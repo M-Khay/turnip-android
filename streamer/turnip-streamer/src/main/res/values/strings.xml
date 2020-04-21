@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">turnip-streamer</string>
+    <string name="start_stream">Start Streaming!</string>
+</resources>

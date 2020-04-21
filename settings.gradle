@@ -1,0 +1,4 @@
+rootProject.name='Turnip-Android'
+include ':app'
+include ':streamer:turnip-streamer'
+include ':streamer:turnip-streamer-api'

@@ -1,0 +1,12 @@
+ext {
+    appVersion = new Properties()
+    appVersion.load(file("${turnipProjectRoot}/appversion.properties").newReader())
+    major = Integer.parseInt(appVersion['major'])
+    minor = Integer.parseInt(appVersion['minor'])
+    patch = Integer.parseInt(appVersion['patch'])
+    build = Integer.parseInt(appVersion['build'])
+
+    //Calculate version info
+    versionCode = build + 100 + patch * 1000 + minor * 10000 + major * 1000000
+    versionName = major + "." + minor + (patch > 0 ? "." + patch : "")
+}

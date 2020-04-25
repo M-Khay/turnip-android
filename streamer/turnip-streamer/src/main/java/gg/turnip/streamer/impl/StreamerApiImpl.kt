@@ -8,4 +8,9 @@ class StreamerApiImpl : StreamerApi {
     override fun launch(activity: Activity) {
         StreamerActivity.launch(activity)
     }
+
+    override fun isStreamRunning(): Boolean {
+        //TODO: Read from sharedPreference
+        return false
+    }
 }

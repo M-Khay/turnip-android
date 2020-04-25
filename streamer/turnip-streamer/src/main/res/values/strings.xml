@@ -1,4 +1,6 @@
 <resources>
-    <string name="app_name">turnip-streamer</string>
-    <string name="start_stream">Start Streaming!</string>
+    <string name="start_stream">Start Streaming</string>
+    <string name="stop_stream">Stop Streaming</string>
+    <string name="channel_name">turnip_stream</string>
+    <string name="channel_description">turnip stream foreground service</string>
 </resources>

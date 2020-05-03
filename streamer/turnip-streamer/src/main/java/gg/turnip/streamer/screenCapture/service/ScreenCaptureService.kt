@@ -7,18 +7,19 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.media.projection.MediaProjectionManager
-import android.os.Build
-import android.os.Bundle
-import android.os.IBinder
-import android.os.SystemClock
+import android.os.*
+import android.util.Log
+import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import gg.turnip.streamer.encoder.audio.AudioEncoderHandler
 import gg.turnip.streamer.R
-import gg.turnip.streamer.StreamerActivity
-import gg.turnip.streamer.StreamerActivity.Companion.STREAM_RUNNING
+import gg.turnip.streamer.encoder.video.VideoEncoderHandler
+import gg.turnip.streamer.network.RtmpPublisher
 import gg.turnip.streamer.screenCapture.ScreenCaptureManager
 
-class ScreenCaptureService : Service() {
+
+class ScreenCaptureService : Service(), RtmpPublisher.RtmpPublisherListener {
     companion object {
         const val EXTRA_RESULT_CODE = "SCREEN_CAPTURE_RESULT_CODE"
     }
@@ -30,6 +31,15 @@ class ScreenCaptureService : Service() {
 
     private var screenCaptureManager: ScreenCaptureManager? = null
     private lateinit var mediaProjectionManager: MediaProjectionManager
+    private val publisherThread = HandlerThread("Publishing Thread", Thread.NORM_PRIORITY)
+    private val audioEncoderThread = HandlerThread("Audio encoding Thread", Thread.NORM_PRIORITY)
+    private val videoEncoderThread = HandlerThread("Video encoding Thread", Thread.NORM_PRIORITY)
+    private var audioEncoder: AudioEncoderHandler? = null
+    private var videoEncoder: VideoEncoderHandler? = null
+
+    private val rtmpPublisher: RtmpPublisher by lazy {
+        RtmpPublisher(publisherThread.looper, this@ScreenCaptureService)
+    }
     private val NOTIFICATION = SystemClock.uptimeMillis().toInt()
     private val NOTIFICATION_CAHNNEL_ID =
         "${NOTIFICATION}_${R.string.channel_name}"
@@ -58,39 +68,64 @@ class ScreenCaptureService : Service() {
         return result
     }
 
+    private fun getProjectionDimensions() = resources.displayMetrics.run {
+        ScreenCaptureManager.ProjectionDimensions(
+            this.widthPixels,
+            this.heightPixels,
+            this.densityDpi
+        )
+    }
+    /*private fun getUploadSpeed() : Int {
+        val cm =
+            this.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+        val nc = cm.getNetworkCapabilities(cm.activeNetworkInfo)
+        return nc.linkUpstreamBandwidthKbps
+    }*/
+
     private fun startCapture(intent: Intent?) {
-        fun getProjectionDimensions() = resources.displayMetrics.run {
-            ScreenCaptureManager.ProjectionDimensions(
-                this.widthPixels,
-                this.heightPixels,
-                this.densityDpi
-            )
-        }
+        publisherThread.start()
         intent?.let {
-            screenCaptureManager = ScreenCaptureManager(
-                mediaProjectionManager.getMediaProjection(
-                    it.getIntExtra(
-                        EXTRA_RESULT_CODE,
-                        0
-                    )
-                    , it
-                ), getProjectionDimensions(), object : ScreenCaptureManager.ScreenCaptureListener {
-                    override fun captureStarted() {
-                        sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STARTED.action))
-                    }
-
-                    override fun captureStopped() {
-                        sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STOPPED.action))
-                    }
-                }
+            createScreenManager(it)
+            val pst = System.currentTimeMillis()
+            audioEncoderThread.start()
+            audioEncoder = AudioEncoderHandler(
+                rtmpPublisher,
+                pst,
+                audioEncoderThread.looper
             )
+
+            videoEncoderThread.start()
+            videoEncoder =
+                VideoEncoderHandler(
+                    screenCaptureManager,
+                    getProjectionDimensions(),
+                    rtmpPublisher,
+                    pst,
+                    videoEncoderThread.looper
+                )
         }
 
-        //TODO: only for testing
-        sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STARTED.action))
+        rtmpPublisher.connect("rtmp://3.20.38.211:1935/obs_rtmp_input/primary")
+    }
 
-        //TODO: Generate MediaCodec or SurfaceTexture and get surface
-//        screenCaptureManager?.capture()
+    private fun createScreenManager(intent: Intent) {
+        screenCaptureManager = ScreenCaptureManager(
+            mediaProjectionManager.getMediaProjection(
+                intent.getIntExtra(
+                    EXTRA_RESULT_CODE,
+                    0
+                )
+                , intent
+            ), getProjectionDimensions(), object : ScreenCaptureManager.ScreenCaptureListener {
+                override fun captureStarted() {
+                    sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STARTED.action))
+                }
+
+                override fun captureStopped() {
+                    sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STOPPED.action))
+                }
+            }
+        )
     }
 
     private fun showNotification() {
@@ -131,11 +166,34 @@ class ScreenCaptureService : Service() {
     }
 
     private fun stopCapture() {
-        screenCaptureManager?.stopCapture()
+        sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STOPPED.action))
         stopForeground(true /*removeNotification*/)
         with(NotificationManagerCompat.from(this)) {
             cancel(NOTIFICATION)
         }
+        videoEncoder?.stopEncoding()
+        audioEncoder?.stopEncoding()
+        rtmpPublisher?.close()
         stopSelf()
+    }
+
+    override fun onConnectionResult(isConnected: Boolean) {
+        val dimensions = getProjectionDimensions()
+        if (isConnected) {
+            Log.d("Turnip Stream", "Streaming stated")
+            videoEncoder?.startEncoding()
+            audioEncoder?.startEncoding()
+        } else {
+            sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STOPPED.action))
+            Toast.makeText(this, "RTMP connection Failed", Toast.LENGTH_LONG).show()
+            stopCapture()
+            Log.e("Turnip Stream", "Streaming failed")
+        }
+    }
+
+    override fun onConnectionLost() {
+        sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STOPPED.action))
+        Toast.makeText(this, "RTMP connection lost", Toast.LENGTH_LONG).show()
+        stopCapture()
     }
 }

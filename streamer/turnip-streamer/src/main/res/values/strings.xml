@@ -3,4 +3,5 @@
     <string name="stop_stream">Stop Streaming</string>
     <string name="channel_name">turnip_stream</string>
     <string name="channel_description">turnip stream foreground service</string>
+    <string name="permission_request">Turnip requires Audio permission to record audio while streaming</string>
 </resources>

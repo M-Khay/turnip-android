@@ -33,6 +33,7 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
 
                 ScreenCaptureBroadcastReceiver.UPDATES.STREAM_STOPPED.value -> {
                     isCapturing = false
+                    toggleLoader(false)
                     setButtonText()
                 }
             }

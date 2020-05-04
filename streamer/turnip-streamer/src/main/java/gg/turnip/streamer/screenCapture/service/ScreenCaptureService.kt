@@ -14,6 +14,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import gg.turnip.streamer.encoder.audio.AudioEncoderHandler
 import gg.turnip.streamer.R
+import gg.turnip.streamer.encoder.video.Resolution
 import gg.turnip.streamer.encoder.video.VideoEncoderHandler
 import gg.turnip.streamer.network.RtmpPublisher
 import gg.turnip.streamer.screenCapture.ScreenCaptureManager
@@ -69,9 +70,10 @@ class ScreenCaptureService : Service(), RtmpPublisher.RtmpPublisherListener {
     }
 
     private fun getProjectionDimensions() = resources.displayMetrics.run {
+        val resolution = Resolution.streamResolution(this.widthPixels, this.heightPixels)
         ScreenCaptureManager.ProjectionDimensions(
-            this.widthPixels,
-            this.heightPixels,
+            resolution.screenWidth,
+            resolution.screenHeight,
             this.densityDpi
         )
     }

@@ -6,7 +6,6 @@ import android.media.MediaFormat
 import android.util.Log
 import android.view.Surface
 import gg.turnip.streamer.network.RtmpPublisher
-import java.util.logging.Handler
 
 /**
  * Detail about bitrate and frame rate can be found at
@@ -39,12 +38,13 @@ class MediaVideoEncoder(
     private fun calcBitRate(uploadSpeed: Int): Int {
         //TODO: get this data from Firebase config
         var bitrate = when (height) {
-            in 0..Resolutions.R_320X240.value -> 250000
-            in Resolutions.R_320X240.value..Resolutions.R_480X270.value -> 400000
-            in Resolutions.R_480X270.value..Resolutions.R_1024X576.value -> 1500000
-            in Resolutions.R_1024X576.value..Resolutions.R_1280X720.value -> 4000000
-            in Resolutions.R_1280X720.value..Resolutions.R_1600x900.value -> 8000000
-            else -> 14000000
+            Resolution.ResolutionValue.RESOLUTION_1440P.screenHeight -> 8000000
+            Resolution.ResolutionValue.RESOLUTION_1080P.screenHeight -> 6000000
+            Resolution.ResolutionValue.RESOLUTION_720P.screenHeight -> 5000000
+            Resolution.ResolutionValue.RESOLUTION_480P.screenHeight -> 3000000
+            Resolution.ResolutionValue.RESOLUTION_360P.screenHeight -> 2000000
+            Resolution.ResolutionValue.RESOLUTION_QVGA.screenHeight -> 2000000
+            else -> 1000000
         }
 
         return bitrate
@@ -66,17 +66,19 @@ class MediaVideoEncoder(
     }
 
     private fun createMediaFormat(): MediaFormat {
-        val format = MediaFormat.createVideoFormat(mimeTYPE, 640, 480)
+        val format = MediaFormat.createVideoFormat(mimeTYPE, width, height)
         format.setInteger(
             MediaFormat.KEY_COLOR_FORMAT,
             MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface
         )
         format.setInteger(
             MediaFormat.KEY_BIT_RATE,
-            1200000
+            calcBitRate(0)
         )
         format.setInteger(MediaFormat.KEY_FRAME_RATE, frameRate)
         format.setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, iFrameInterval)
+        format.setInteger(MediaFormat.KEY_INTRA_REFRESH_PERIOD, 10)
+        format.setInteger(MediaFormat.KEY_ROTATION, 90)
         return format
     }
 
@@ -122,6 +124,10 @@ class MediaVideoEncoder(
     }
 
     override fun onOutputFormatChanged(codec: MediaCodec, format: MediaFormat) {
+        Log.d(
+            TAG,
+            "Video Encoder Output format changes width:${format.getInteger(MediaFormat.KEY_WIDTH)} height:${format.getInteger(MediaFormat.KEY_HEIGHT)}"
+        )
 //        TODO("not implemented") //To change body of created functions use File | Settings | File Templates.
     }
 

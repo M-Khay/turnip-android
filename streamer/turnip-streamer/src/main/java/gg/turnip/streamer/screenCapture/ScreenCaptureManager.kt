@@ -1,0 +1,115 @@
+package gg.turnip.streamer.screenCapture
+
+import android.app.Activity
+import android.content.Context
+import android.content.Intent
+import android.hardware.display.DisplayManager
+import android.hardware.display.VirtualDisplay
+import android.media.projection.MediaProjection
+import android.media.projection.MediaProjectionManager
+import android.os.Handler
+import android.view.Surface
+import gg.turnip.streamer.screenCapture.service.ScreenCaptureService
+import gg.turnip.streamer.screenCapture.service.ScreenCaptureService.Companion.EXTRA_RESULT_CODE
+import kotlin.math.max
+
+/**
+ * Uses MediaProjection api to create Virtual Display
+ * if surface need to be passed then use #capture method
+ * if surface is require from VirtualDisplay then user #prepareSurface method
+ */
+class ScreenCaptureManager(
+    private val mediaProjection: MediaProjection,
+    private val dimension: ProjectionDimensions,
+    private val listener: ScreenCaptureListener? = null
+) {
+    data class ProjectionDimensions(val width: Int, val height: Int, val density: Int)
+
+    private var width = dimension.width
+    private var height = dimension.height
+    private var density = dimension.density
+
+    init {
+        //Calculate Screen dimensions
+        var scale = if (width > height) {
+            val scale_x: Float = width / 1920f
+            val scale_y: Float = height / 1080f
+            max(scale_x, scale_y)
+        } else {
+            val scale_x: Float = width / 1080f
+            val scale_y: Float = height / 1920f
+            max(scale_x, scale_y)
+        }
+        width = (width / scale).toInt()
+        height = (height / scale).toInt()
+    }
+
+    /**
+     * Display the content on the provided Surface
+     */
+    fun capture(
+        surface: Surface,
+        handler: Handler? = null,
+        callback: VirtualDisplay.Callback? = null
+    ) {
+        mediaProjection.createVirtualDisplay(
+            "Capturing Display",
+            width, height, density,
+            DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
+            surface, callback, handler
+        )
+
+        listener?.captureStarted()
+    }
+
+    /**
+     * Create the Virtual Display and return Surface associated to it
+     */
+    fun prepareSurface(handler: Handler? = null, callback: VirtualDisplay.Callback?) {
+        mediaProjection.createVirtualDisplay(
+            "Capturing Display",
+            width, height, density,
+            DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
+            null, callback, handler
+        ).surface
+
+        listener?.captureStarted()
+    }
+
+    fun stopCapture() {
+        mediaProjection.stop()
+        listener?.captureStopped()
+    }
+
+    enum class ScreenCaptureStatusBroadcast(val action: String) {
+        ACTION_CAPTURE_STARTED("gg.turnip.android.ACTION_CAPTURE_STARTED"),
+        ACTION_CAPTURE_STOPPED("gg.turnip.android.ACTION_CAPTURE_STOPPED")
+    }
+
+    companion object {
+        fun requestPermission(context: Activity, requestCode: Int) {
+            val manager =
+                context.getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
+            val permissionIntent = manager.createScreenCaptureIntent()
+            context.startActivityForResult(permissionIntent, requestCode)
+        }
+
+        fun startService(context: Context, resultCode: Int, data: Intent?) =
+            context.startService(Intent(context, ScreenCaptureService::class.java).apply {
+                action = ScreenCaptureService.Action.START_CAPTURE.name
+                putExtra(EXTRA_RESULT_CODE, resultCode)
+                putExtras(data ?: Intent())
+            })
+
+        fun stopService(context: Context) =
+            context.startService(Intent(context, ScreenCaptureService::class.java).apply {
+                action = ScreenCaptureService.Action.STOP_CAPTURE.name
+            })
+    }
+
+    interface ScreenCaptureListener {
+        fun captureStarted()
+        fun captureStopped()
+    }
+
+}

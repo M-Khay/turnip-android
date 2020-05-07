@@ -15,15 +15,21 @@ data class Resolution(var screenWidth: Int, var screenHeight: Int) {
             return Resolution(streamWidth, streamHeight)
         }
 
-        private fun adjustHeight(screenWidth: Int, screenHeight: Int) =
-            if (screenWidth > screenHeight) {
+        private fun adjustHeight(screenWidth: Int, screenHeight: Int): Int {
+            var height = if (screenWidth > screenHeight) {
                 screenHeight
             } else {
                 screenWidth
             }
+            return when {
+                height > 1080 -> 1080
+                else -> height
+            }
+        }
     }
 
     enum class ResolutionValue(val screenWidth: Int, val screenHeight: Int) {
+        RESOLUTION_2160P(3840, 2160),
         RESOLUTION_1440P(2560, 1440),
         RESOLUTION_1080P(1920, 1080),
         RESOLUTION_720P(1280, 720),

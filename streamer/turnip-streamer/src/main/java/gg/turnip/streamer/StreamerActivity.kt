@@ -20,6 +20,8 @@ import kotlinx.android.synthetic.main.activity_streamer.*
 
 class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResultCallback {
     private var isCapturing = false
+    private val defaulRtmpUrl = "rtmp://52.38.143.196:1935/turnip_medialive/primary"
+    private var rtmpUrl = defaulRtmpUrl
 
     private val handler = object : Handler(Looper.getMainLooper()) {
         override fun handleMessage(msg: Message) {
@@ -50,6 +52,9 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
             if (isCapturing) {
                 ScreenCaptureManager.stopService(this)
             } else {
+
+               rtmpUrl = rtmpUrlInput.text.toString()
+
                 if (shouldAskPermission() && !hasPermissionsGranted(PERMISSIONS)) {
                     requestVideoPermissions()
                 } else {
@@ -99,6 +104,10 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
             when (resultCode) {
                 Activity.RESULT_OK -> {
                     toggleLoader(true)
+                    data?.putExtra(
+                        RTMP_URL,
+                        if (rtmpUrl.isNotEmpty()) rtmpUrl else defaulRtmpUrl
+                    )
                     ScreenCaptureManager.startService(this, resultCode, data)
                 }
                 else -> Toast.makeText(this, "Capture permission denied", Toast.LENGTH_LONG).show()
@@ -178,6 +187,7 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
     companion object {
         const val REQUEST_CODE_SCREEN_CAPTURE = 1
         const val REQUEST_CODE_PERMISSION = 2
+        const val RTMP_URL = "rtmp_url"
         val PERMISSIONS = arrayOf(Manifest.permission.RECORD_AUDIO)
 
         const val STREAM_RUNNING = "gg.turnip.android.stream.running"

@@ -19,7 +19,7 @@ class MediaAudioEncoder(private val rtmpPublisher: RtmpPublisher, private val pr
     private val mimeType = MediaFormat.MIMETYPE_AUDIO_AAC
 
     private val channelCount = 1
-    private val bitRate = 64000
+    private val bitRate = 128000
 //    private val smaplesPerFrame = 1024 // AAC, bytes/frame/channel
 //    private val framesPerBuffer = 25 // AAC, frame/buffer/sec
 

@@ -31,19 +31,26 @@ class MediaVideoEncoder(
 
     private val mimeTYPE = MediaFormat.MIMETYPE_VIDEO_AVC
     private val iFrameInterval = 2 // as recommended by twitch https://stream.twitch.tv/encoding/
-    private val frameRate = 30
+    private val frameRate
+        get() =  when (height) {
+            Resolution.ResolutionValue.RESOLUTION_1440P.screenHeight,
+            Resolution.ResolutionValue.RESOLUTION_1080P.screenHeight -> 60
+            else -> 30
+        }
+
     private var videoEncoder: MediaCodec? = null
     private var inputSurface: Surface? = null
 
     private fun calcBitRate(uploadSpeed: Int): Int {
         //TODO: get this data from Firebase config
+//        return (0.25f * frameRate * width * height).toInt()
         var bitrate = when (height) {
-            Resolution.ResolutionValue.RESOLUTION_1440P.screenHeight -> 8000000
-            Resolution.ResolutionValue.RESOLUTION_1080P.screenHeight -> 6000000
-            Resolution.ResolutionValue.RESOLUTION_720P.screenHeight -> 5000000
-            Resolution.ResolutionValue.RESOLUTION_480P.screenHeight -> 3000000
+            Resolution.ResolutionValue.RESOLUTION_1440P.screenHeight -> 6000000
+            Resolution.ResolutionValue.RESOLUTION_1080P.screenHeight -> 4000000
+            Resolution.ResolutionValue.RESOLUTION_720P.screenHeight -> 3000000
+            Resolution.ResolutionValue.RESOLUTION_480P.screenHeight -> 2000000
             Resolution.ResolutionValue.RESOLUTION_360P.screenHeight -> 2000000
-            Resolution.ResolutionValue.RESOLUTION_QVGA.screenHeight -> 2000000
+            Resolution.ResolutionValue.RESOLUTION_QVGA.screenHeight ->1000000
             else -> 1000000
         }
 
@@ -76,8 +83,11 @@ class MediaVideoEncoder(
             calcBitRate(0)
         )
         format.setInteger(MediaFormat.KEY_FRAME_RATE, frameRate)
+        format.setInteger(MediaFormat.KEY_CAPTURE_RATE, frameRate)
         format.setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, iFrameInterval)
         format.setInteger(MediaFormat.KEY_INTRA_REFRESH_PERIOD, 10)
+        format.setInteger(MediaFormat.KEY_CHANNEL_COUNT, 1)
+        format.setInteger(MediaFormat.KEY_REPEAT_PREVIOUS_FRAME_AFTER, 1000000/frameRate)
         format.setInteger(MediaFormat.KEY_ROTATION, 90)
         return format
     }

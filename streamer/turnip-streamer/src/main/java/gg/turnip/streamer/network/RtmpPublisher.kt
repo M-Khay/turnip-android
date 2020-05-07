@@ -236,6 +236,7 @@ class RtmpPublisher(looper: Looper, val listner: RtmpPublisherListener? = null) 
     override fun getLastVideoFrameTimeStamp() = lastVideoFrameTimeStamp
 
     override fun connect(url: String) {
+        Log.d(TAG, "Connecting to ${url}")
         val message = obtainMessage(BasePublisher.PublisherAction.OPEN_CONNECTION.value, url)
         sendMessage(message)
     }

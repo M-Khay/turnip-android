@@ -14,6 +14,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import gg.turnip.streamer.encoder.audio.AudioEncoderHandler
 import gg.turnip.streamer.R
+import gg.turnip.streamer.StreamerActivity.Companion.RTMP_URL
 import gg.turnip.streamer.encoder.video.Resolution
 import gg.turnip.streamer.encoder.video.VideoEncoderHandler
 import gg.turnip.streamer.network.RtmpPublisher
@@ -85,8 +86,9 @@ class ScreenCaptureService : Service(), RtmpPublisher.RtmpPublisherListener {
     }*/
 
     private fun startCapture(intent: Intent?) {
-        publisherThread.start()
         intent?.let {
+            publisherThread.start()
+            val rtmpUrl = it.getStringExtra(RTMP_URL)
             createScreenManager(it)
             val pst = System.currentTimeMillis()
             audioEncoderThread.start()
@@ -105,9 +107,8 @@ class ScreenCaptureService : Service(), RtmpPublisher.RtmpPublisherListener {
                     pst,
                     videoEncoderThread.looper
                 )
+            rtmpPublisher.connect(rtmpUrl)
         }
-
-        rtmpPublisher.connect("rtmp://3.20.38.211:1935/obs_rtmp_input/primary")
     }
 
     private fun createScreenManager(intent: Intent) {
@@ -180,7 +181,7 @@ class ScreenCaptureService : Service(), RtmpPublisher.RtmpPublisherListener {
     }
 
     override fun onConnectionResult(isConnected: Boolean) {
-        val dimensions = getProjectionDimensions()
+//        val dimensions = getProjectionDimensions()
         if (isConnected) {
             Log.d("Turnip Stream", "Streaming stated")
             videoEncoder?.startEncoding()

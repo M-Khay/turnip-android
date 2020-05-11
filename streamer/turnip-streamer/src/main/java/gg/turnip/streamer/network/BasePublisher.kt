@@ -34,8 +34,4 @@ interface BasePublisher {
     fun writeVideo(data: ByteArray, length: Int, presentationTime: Long)
 
     fun stopPublisher()
-
-    fun getFrameCountInQueue(): Int
-
-    fun getVideoFrameCountInQueue(): Int
 }

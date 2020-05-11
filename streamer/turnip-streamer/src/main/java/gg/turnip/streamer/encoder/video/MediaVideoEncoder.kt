@@ -6,6 +6,7 @@ import android.media.MediaFormat
 import android.util.Log
 import android.view.Surface
 import gg.turnip.streamer.network.RtmpPublisher
+import gg.turnip.streamer.recorder.MediaMP4Recorder
 
 /**
  * Detail about bitrate and frame rate can be found at
@@ -16,9 +17,11 @@ class MediaVideoEncoder(
     private val width: Int,
     private val height: Int,
     private val rtmpPublisher: RtmpPublisher,
-    private val presentationTimeStampOffset: Long
+    private val presentationTimeStampOffset: Long,
+    private val recorder: MediaMP4Recorder? = null
 ) : MediaCodec.Callback() {
     private val TAG = MediaVideoEncoder::class.java.name
+    private var timer = 1L
 
     enum class Resolutions(val value: Int) {
         R_320X240(240),
@@ -45,9 +48,9 @@ class MediaVideoEncoder(
         //TODO: get this data from Firebase config
 //        return (0.25f * frameRate * width * height).toInt()
         var bitrate = when (height) {
-            Resolution.ResolutionValue.RESOLUTION_1440P.screenHeight -> 6000000
-            Resolution.ResolutionValue.RESOLUTION_1080P.screenHeight -> 4000000
-            Resolution.ResolutionValue.RESOLUTION_720P.screenHeight -> 3000000
+            Resolution.ResolutionValue.RESOLUTION_1440P.screenHeight -> 12000000
+            Resolution.ResolutionValue.RESOLUTION_1080P.screenHeight -> 8000000
+            Resolution.ResolutionValue.RESOLUTION_720P.screenHeight -> 6000000
             Resolution.ResolutionValue.RESOLUTION_480P.screenHeight -> 2000000
             Resolution.ResolutionValue.RESOLUTION_360P.screenHeight -> 2000000
             Resolution.ResolutionValue.RESOLUTION_QVGA.screenHeight ->1000000
@@ -78,6 +81,8 @@ class MediaVideoEncoder(
             MediaFormat.KEY_COLOR_FORMAT,
             MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface
         )
+        format.setInteger(MediaFormat.KEY_PROFILE, MediaCodecInfo.CodecProfileLevel.AVCProfileBaseline)
+        format.setInteger(MediaFormat.KEY_LEVEL, MediaCodecInfo.CodecProfileLevel.AVCLevel13)
         format.setInteger(
             MediaFormat.KEY_BIT_RATE,
             calcBitRate(0)
@@ -116,16 +121,19 @@ class MediaVideoEncoder(
         index: Int,
         info: MediaCodec.BufferInfo
     ) {
+        val pst = (System.nanoTime() / 1000) - presentationTimeStampOffset
         val byteArray = ByteArray(info.size)
         videoEncoder?.getOutputBuffer(index)?.apply {
             get(byteArray, info.offset, info.size)
+            info.presentationTimeUs = pst
+            recorder?.writeData(MediaMP4Recorder.RecorderData(this, info, MediaMP4Recorder.TrackType.VIDEO))
         }
-        val pst = (System.currentTimeMillis() - presentationTimeStampOffset) * 1000
         Log.d(
             TAG,
             "ByteArray: ${byteArray.size}, info Size: ${info.size}  time: ${pst} | ${Thread.currentThread().name}"
         )
-        rtmpPublisher.writeVideo(byteArray, info.size, pst)
+//        AVSync.updatePst(info.presentationTimeUs)
+        rtmpPublisher.writeVideo(byteArray, info.size, info.presentationTimeUs)
         videoEncoder?.releaseOutputBuffer(index, false)
     }
 
@@ -138,7 +146,10 @@ class MediaVideoEncoder(
             TAG,
             "Video Encoder Output format changes width:${format.getInteger(MediaFormat.KEY_WIDTH)} height:${format.getInteger(MediaFormat.KEY_HEIGHT)}"
         )
-//        TODO("not implemented") //To change body of created functions use File | Settings | File Templates.
+        recorder?.apply {
+            addTrack(MediaMP4Recorder.TrackData(MediaMP4Recorder.TrackType.VIDEO, format))
+            startRecording()
+        }
     }
 
     override fun onError(codec: MediaCodec, e: MediaCodec.CodecException) {

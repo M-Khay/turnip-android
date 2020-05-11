@@ -12,13 +12,16 @@ import android.util.Log
 import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
-import gg.turnip.streamer.encoder.audio.AudioEncoderHandler
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerActivity.Companion.RTMP_URL
+import gg.turnip.streamer.encoder.audio.AudioEncoderHandler
 import gg.turnip.streamer.encoder.video.Resolution
 import gg.turnip.streamer.encoder.video.VideoEncoderHandler
 import gg.turnip.streamer.network.RtmpPublisher
+import gg.turnip.streamer.recorder.MediaMP4Recorder
 import gg.turnip.streamer.screenCapture.ScreenCaptureManager
+import java.io.File
+import java.lang.Long
 
 
 class ScreenCaptureService : Service(), RtmpPublisher.RtmpPublisherListener {
@@ -36,15 +39,30 @@ class ScreenCaptureService : Service(), RtmpPublisher.RtmpPublisherListener {
     private val publisherThread = HandlerThread("Publishing Thread", Thread.NORM_PRIORITY)
     private val audioEncoderThread = HandlerThread("Audio encoding Thread", Thread.NORM_PRIORITY)
     private val videoEncoderThread = HandlerThread("Video encoding Thread", Thread.NORM_PRIORITY)
+    private val mediaRecorderThread = HandlerThread("Media recording Thread", Thread.NORM_PRIORITY)
     private var audioEncoder: AudioEncoderHandler? = null
     private var videoEncoder: VideoEncoderHandler? = null
+    private lateinit var mediaRecorder: MediaMP4Recorder
 
     private val rtmpPublisher: RtmpPublisher by lazy {
-        RtmpPublisher(publisherThread.looper, this@ScreenCaptureService)
+        RtmpPublisher(publisherThread.looper, this@ScreenCaptureService, getPath())
     }
     private val NOTIFICATION = SystemClock.uptimeMillis().toInt()
     private val NOTIFICATION_CAHNNEL_ID =
         "${NOTIFICATION}_${R.string.channel_name}"
+
+    private fun getPath(): String? {
+        val outputFile = File(
+            getExternalFilesDir(
+                Environment.DIRECTORY_MOVIES
+            ).toString() + "/turnip", "rtmp-Screen-record-" +
+                    Long.toHexString(System.currentTimeMillis()) + ".mp4"
+        )
+        if (!outputFile.parentFile.exists()) {
+            outputFile.parentFile.mkdirs()
+        }
+       return outputFile.absolutePath
+    }
 
     override fun onCreate() {
         super.onCreate()
@@ -90,12 +108,16 @@ class ScreenCaptureService : Service(), RtmpPublisher.RtmpPublisherListener {
             publisherThread.start()
             val rtmpUrl = it.getStringExtra(RTMP_URL)
             createScreenManager(it)
-            val pst = System.currentTimeMillis()
+            mediaRecorderThread.start()
+            mediaRecorder = MediaMP4Recorder(this, mediaRecorderThread.looper)
+
+            val pst = System.nanoTime() / 1000
             audioEncoderThread.start()
             audioEncoder = AudioEncoderHandler(
                 rtmpPublisher,
                 pst,
-                audioEncoderThread.looper
+                audioEncoderThread.looper,
+                mediaRecorder
             )
 
             videoEncoderThread.start()
@@ -105,7 +127,8 @@ class ScreenCaptureService : Service(), RtmpPublisher.RtmpPublisherListener {
                     getProjectionDimensions(),
                     rtmpPublisher,
                     pst,
-                    videoEncoderThread.looper
+                    videoEncoderThread.looper,
+                    mediaRecorder
                 )
             rtmpPublisher.connect(rtmpUrl)
         }
@@ -176,6 +199,7 @@ class ScreenCaptureService : Service(), RtmpPublisher.RtmpPublisherListener {
         }
         videoEncoder?.stopEncoding()
         audioEncoder?.stopEncoding()
+        mediaRecorder.stopRecording()
         rtmpPublisher?.close()
         stopSelf()
     }
@@ -186,6 +210,7 @@ class ScreenCaptureService : Service(), RtmpPublisher.RtmpPublisherListener {
             Log.d("Turnip Stream", "Streaming stated")
             videoEncoder?.startEncoding()
             audioEncoder?.startEncoding()
+
         } else {
             sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STOPPED.action))
             Toast.makeText(this, "RTMP connection Failed", Toast.LENGTH_LONG).show()

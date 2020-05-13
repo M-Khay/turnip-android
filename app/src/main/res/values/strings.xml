@@ -4,6 +4,12 @@
     <!-- Strings used for fragments for navigation -->
     <string name="first_fragment_label">First Fragment</string>
     <string name="second_fragment_label">Second Fragment</string>
+    <string name="stream_select_fragment_label">Stream Game Fragment</string>
+    <string name="stream_title_label">Stream Title</string>
+    <string name="stream_feelings_title_label">How are you feeling?</string>
+    <string name="stream_type_title_label">Who are you playing with?</string>
+    <string name="stream_type_solo">SOLO</string>
+    <string name="stream_type_team">TEAM</string>
     <string name="next">Next</string>
     <string name="previous">Previous</string>
 

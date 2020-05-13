@@ -5,7 +5,6 @@ import android.util.Log
 import gg.turnip.streamer.encoder.audio.AudioRecorderThread.Companion.bufferSize
 import gg.turnip.streamer.network.RtmpPublisher
 import gg.turnip.streamer.recorder.MediaMP4Recorder
-import gg.turnip.streamer.utils.AVSync
 import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.BlockingQueue
 
@@ -64,14 +63,15 @@ class MediaAudioEncoder(
                     /*val pst = (System.nanoTime() / 1000) - presentationTimeStampOffset
                     info.presentationTimeUs = pst*/
                     audioEncoder?.getOutputBuffer(index)?.apply {
-                        get(byteArray, info.offset, info.size)
-                        recorder?.writeData(MediaMP4Recorder.RecorderData(this, info, MediaMP4Recorder.TrackType.AUDIO))
+//                        get(byteArray, info.offset, info.size)
+                        rtmpPublisher.writeAudio(this, info)
+//                        recorder?.writeData(MediaMP4Recorder.RecorderData(this, info, MediaMP4Recorder.TrackType.AUDIO))
                     }
                     Log.d(
                         TAG,
                         "OutputBuffer -> ByteArray: ${byteArray.size}, info Size: ${info.size}  time: ${info.presentationTimeUs} | ${Thread.currentThread().name}"
                     )
-                    rtmpPublisher.writeAudio(byteArray, info.size, info.presentationTimeUs)
+//                    rtmpPublisher.writeAudio(byteArray, info.size, info.presentationTimeUs)
 //                    AVSync.updatePst(info.presentationTimeUs)
                     audioEncoder?.releaseOutputBuffer(index, false)
                 }
@@ -107,10 +107,10 @@ class MediaAudioEncoder(
                 }
 
                 override fun onOutputFormatChanged(codec: MediaCodec, format: MediaFormat) {
-                    recorder?.apply {
-                        addTrack(MediaMP4Recorder.TrackData(MediaMP4Recorder.TrackType.AUDIO, format))
-                        startRecording()
-                    }
+//                    recorder?.apply {
+//                        addTrack(MediaMP4Recorder.TrackData(MediaMP4Recorder.TrackType.AUDIO, format))
+//                        startRecording()
+//                    }
                 }
 
                 override fun onError(codec: MediaCodec, e: MediaCodec.CodecException) {

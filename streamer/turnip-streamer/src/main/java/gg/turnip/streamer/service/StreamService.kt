@@ -1,4 +1,4 @@
-package gg.turnip.streamer.screenCapture.service
+package gg.turnip.streamer.service
 
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -13,18 +13,13 @@ import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import gg.turnip.streamer.R
+import gg.turnip.streamer.StreamManager
 import gg.turnip.streamer.StreamerActivity.Companion.RTMP_URL
-import gg.turnip.streamer.encoder.audio.AudioEncoderHandler
 import gg.turnip.streamer.encoder.video.Resolution
-import gg.turnip.streamer.encoder.video.VideoEncoderHandler
-import gg.turnip.streamer.network.RtmpPublisher
-import gg.turnip.streamer.recorder.MediaMP4Recorder
 import gg.turnip.streamer.screenCapture.ScreenCaptureManager
-import java.io.File
-import java.lang.Long
+import net.ossrs.rtmp.ConnectCheckerRtmp
 
-
-class ScreenCaptureService : Service(), RtmpPublisher.RtmpPublisherListener {
+class StreamService : Service(), ConnectCheckerRtmp {
     companion object {
         const val EXTRA_RESULT_CODE = "SCREEN_CAPTURE_RESULT_CODE"
     }
@@ -36,33 +31,13 @@ class ScreenCaptureService : Service(), RtmpPublisher.RtmpPublisherListener {
 
     private var screenCaptureManager: ScreenCaptureManager? = null
     private lateinit var mediaProjectionManager: MediaProjectionManager
-    private val publisherThread = HandlerThread("Publishing Thread", Thread.NORM_PRIORITY)
-    private val audioEncoderThread = HandlerThread("Audio encoding Thread", Thread.NORM_PRIORITY)
-    private val videoEncoderThread = HandlerThread("Video encoding Thread", Thread.NORM_PRIORITY)
-    private val mediaRecorderThread = HandlerThread("Media recording Thread", Thread.NORM_PRIORITY)
-    private var audioEncoder: AudioEncoderHandler? = null
-    private var videoEncoder: VideoEncoderHandler? = null
-    private lateinit var mediaRecorder: MediaMP4Recorder
-
-    private val rtmpPublisher: RtmpPublisher by lazy {
-        RtmpPublisher(publisherThread.looper, this@ScreenCaptureService, getPath())
-    }
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private val streamManager = StreamManager(this)
     private val NOTIFICATION = SystemClock.uptimeMillis().toInt()
     private val NOTIFICATION_CAHNNEL_ID =
         "${NOTIFICATION}_${R.string.channel_name}"
 
-    private fun getPath(): String? {
-        val outputFile = File(
-            getExternalFilesDir(
-                Environment.DIRECTORY_MOVIES
-            ).toString() + "/turnip", "rtmp-Screen-record-" +
-                    Long.toHexString(System.currentTimeMillis()) + ".mp4"
-        )
-        if (!outputFile.parentFile.exists()) {
-            outputFile.parentFile.mkdirs()
-        }
-       return outputFile.absolutePath
-    }
+    private var streamRunning = false
 
     override fun onCreate() {
         super.onCreate()
@@ -96,41 +71,12 @@ class ScreenCaptureService : Service(), RtmpPublisher.RtmpPublisherListener {
             this.densityDpi
         )
     }
-    /*private fun getUploadSpeed() : Int {
-        val cm =
-            this.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-        val nc = cm.getNetworkCapabilities(cm.activeNetworkInfo)
-        return nc.linkUpstreamBandwidthKbps
-    }*/
 
     private fun startCapture(intent: Intent?) {
         intent?.let {
-            publisherThread.start()
             val rtmpUrl = it.getStringExtra(RTMP_URL)
             createScreenManager(it)
-            mediaRecorderThread.start()
-            mediaRecorder = MediaMP4Recorder(this, mediaRecorderThread.looper)
-
-            val pst = System.nanoTime() / 1000
-            audioEncoderThread.start()
-            audioEncoder = AudioEncoderHandler(
-                rtmpPublisher,
-                pst,
-                audioEncoderThread.looper,
-                mediaRecorder
-            )
-
-            videoEncoderThread.start()
-            videoEncoder =
-                VideoEncoderHandler(
-                    screenCaptureManager,
-                    getProjectionDimensions(),
-                    rtmpPublisher,
-                    pst,
-                    videoEncoderThread.looper,
-                    mediaRecorder
-                )
-            rtmpPublisher.connect(rtmpUrl)
+            streamManager.startStreaming(rtmpUrl, getProjectionDimensions(), screenCaptureManager)
         }
     }
 
@@ -144,11 +90,11 @@ class ScreenCaptureService : Service(), RtmpPublisher.RtmpPublisherListener {
                 , intent
             ), getProjectionDimensions(), object : ScreenCaptureManager.ScreenCaptureListener {
                 override fun captureStarted() {
-                    sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STARTED.action))
+//                    sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STARTED.action))
                 }
 
                 override fun captureStopped() {
-                    sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STOPPED.action))
+//                    sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STOPPED.action))
                 }
             }
         )
@@ -172,7 +118,7 @@ class ScreenCaptureService : Service(), RtmpPublisher.RtmpPublisherListener {
     }
 
     private fun getPendingIntent() =
-        PendingIntent.getService(this, 0, Intent(this, ScreenCaptureService::class.java).apply {
+        PendingIntent.getService(this, 0, Intent(this, StreamService::class.java).apply {
             action = Action.STOP_CAPTURE.name
         }, PendingIntent.FLAG_UPDATE_CURRENT)
 
@@ -193,35 +139,51 @@ class ScreenCaptureService : Service(), RtmpPublisher.RtmpPublisherListener {
 
     private fun stopCapture() {
         sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STOPPED.action))
-        stopForeground(true /*removeNotification*/)
-        with(NotificationManagerCompat.from(this)) {
-            cancel(NOTIFICATION)
-        }
-        videoEncoder?.stopEncoding()
-        audioEncoder?.stopEncoding()
-        mediaRecorder.stopRecording()
-        rtmpPublisher?.close()
-        stopSelf()
-    }
-
-    override fun onConnectionResult(isConnected: Boolean) {
-//        val dimensions = getProjectionDimensions()
-        if (isConnected) {
-            Log.d("Turnip Stream", "Streaming stated")
-            videoEncoder?.startEncoding()
-            audioEncoder?.startEncoding()
-
-        } else {
-            sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STOPPED.action))
-            Toast.makeText(this, "RTMP connection Failed", Toast.LENGTH_LONG).show()
-            stopCapture()
-            Log.e("Turnip Stream", "Streaming failed")
+        if (streamRunning) {
+            streamRunning = false
+            mainHandler.post {
+                Toast.makeText(this, "Turnip Streaming stopped", Toast.LENGTH_LONG).show()
+            }
+            stopForeground(true /*removeNotification*/)
+            with(NotificationManagerCompat.from(this)) {
+                cancel(NOTIFICATION)
+            }
+            streamManager.stopStreaming()
+            stopSelf()
         }
     }
 
-    override fun onConnectionLost() {
+    override fun onConnectionSuccessRtmp() {
+        sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STARTED.action))
+        streamRunning = true
+        mainHandler.post {
+            Toast.makeText(this, "Turnip Streaming started", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    override fun onConnectionFailedRtmp(reason: String) {
         sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STOPPED.action))
-        Toast.makeText(this, "RTMP connection lost", Toast.LENGTH_LONG).show()
+        mainHandler.post {
+            Toast.makeText(this, "RTMP connection Failed", Toast.LENGTH_LONG).show()
+        }
         stopCapture()
+        Log.e("Turnip Stream", "Streaming failed")
+    }
+
+    override fun onNewBitrateRtmp(bitrate: kotlin.Long) {
+        //TODO("not implemented") //To change body of created functions use File | Settings | File Templates.
+    }
+
+    override fun onDisconnectRtmp() {
+        sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STOPPED.action))
+        stopCapture()
+    }
+
+    override fun onAuthErrorRtmp() {
+        //TODO("not implemented") //To change body of created functions use File | Settings | File Templates.
+    }
+
+    override fun onAuthSuccessRtmp() {
+        //TODO("not implemented") //To change body of created functions use File | Settings | File Templates.
     }
 }

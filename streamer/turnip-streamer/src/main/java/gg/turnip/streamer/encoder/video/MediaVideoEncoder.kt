@@ -126,14 +126,15 @@ class MediaVideoEncoder(
         videoEncoder?.getOutputBuffer(index)?.apply {
             get(byteArray, info.offset, info.size)
             info.presentationTimeUs = pst
-            recorder?.writeData(MediaMP4Recorder.RecorderData(this, info, MediaMP4Recorder.TrackType.VIDEO))
+            rtmpPublisher.writeVideo(this, info)
+//            recorder?.writeData(MediaMP4Recorder.RecorderData(this, info, MediaMP4Recorder.TrackType.VIDEO))
         }
         Log.d(
             TAG,
             "ByteArray: ${byteArray.size}, info Size: ${info.size}  time: ${pst} | ${Thread.currentThread().name}"
         )
 //        AVSync.updatePst(info.presentationTimeUs)
-        rtmpPublisher.writeVideo(byteArray, info.size, info.presentationTimeUs)
+//        rtmpPublisher.writeVideo(byteArray, info.size, info.presentationTimeUs)
         videoEncoder?.releaseOutputBuffer(index, false)
     }
 
@@ -146,10 +147,11 @@ class MediaVideoEncoder(
             TAG,
             "Video Encoder Output format changes width:${format.getInteger(MediaFormat.KEY_WIDTH)} height:${format.getInteger(MediaFormat.KEY_HEIGHT)}"
         )
-        recorder?.apply {
-            addTrack(MediaMP4Recorder.TrackData(MediaMP4Recorder.TrackType.VIDEO, format))
-            startRecording()
-        }
+        rtmpPublisher.setSpsPPs(format.getByteBuffer("csd-0"), format.getByteBuffer("csd-1"))
+//        recorder?.apply {
+//            addTrack(MediaMP4Recorder.TrackData(MediaMP4Recorder.TrackType.VIDEO, format))
+//            startRecording()
+//        }
     }
 
     override fun onError(codec: MediaCodec, e: MediaCodec.CodecException) {

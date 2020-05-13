@@ -12,7 +12,7 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/AppTheme">
-        <service android:name=".screenCapture.service.ScreenCaptureService" android:exported="false" android:foregroundServiceType="mediaProjection" />
+        <service android:name="gg.turnip.streamer.service.StreamService" android:exported="false" android:foregroundServiceType="mediaProjection" />
         <activity android:name="gg.turnip.streamer.StreamerActivity"/>
     </application>
 

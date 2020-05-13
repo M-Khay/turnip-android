@@ -15,6 +15,17 @@ data class Resolution(var screenWidth: Int, var screenHeight: Int) {
             return Resolution(streamWidth, streamHeight)
         }
 
+        fun gtBitrate(height: Int): Int {
+            var bitrate = when (height) {
+                Resolution.ResolutionValue.RESOLUTION_QVGA.screenHeight ->1000000
+                Resolution.ResolutionValue.RESOLUTION_360P.screenHeight -> 2000000
+                Resolution.ResolutionValue.RESOLUTION_480P.screenHeight -> 2000000
+                Resolution.ResolutionValue.RESOLUTION_720P.screenHeight -> 4000000
+                else -> 6000000
+            }
+            return bitrate
+        }
+
         private fun adjustHeight(screenWidth: Int, screenHeight: Int): Int {
             var height = if (screenWidth > screenHeight) {
                 screenHeight

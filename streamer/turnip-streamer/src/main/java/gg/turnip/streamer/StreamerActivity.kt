@@ -88,8 +88,8 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
         setButtonText()
     }
 
-    override fun onPause() {
-        super.onPause()
+    override fun onDestroy() {
+        super.onDestroy()
         unregisterReceiver(broadcastReceiver)
     }
 

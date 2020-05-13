@@ -1,287 +1,41 @@
 package gg.turnip.streamer.network
 
-import android.os.Handler
-import android.os.Looper
-import android.os.Message
-import android.util.Log
-import net.butterflytv.rtmp_client.RTMPMuxer
+import android.media.MediaCodec
+import net.ossrs.rtmp.ConnectCheckerRtmp
+import net.ossrs.rtmp.SrsFlvMuxer
+import java.nio.ByteBuffer
 
 
-class RtmpPublisher(looper: Looper, val listner: RtmpPublisherListener? = null) : BasePublisher, Handler(looper) {
+class RtmpPublisher(connectCheckerRtp: ConnectCheckerRtmp) {
     private val TAG = RtmpPublisher::class.java.name
-    private val rtmpMuxer = RTMPMuxer()
-    private val videoFrameList = mutableListOf<Frame>()
-    private val audioFrameList = mutableListOf<Frame>()
-    private var frameCount = 0
-    private var isConnected = false
+    private val srsFlvMuxer = SrsFlvMuxer(connectCheckerRtp)
 
-    private var mLastReceivedVideoFrameTimeStamp = -1L
-    private var mLastReceivedAudioFrameTimeStamp = -1L
-    private var lastSentFrameTimeStamp = -1L
-    private var lastVideoFrameTimeStamp = -1L
-    private var lastAudioFrameTimeStamp = -1L
-
-    private enum class FrameCountOperation {
-        INCREMENT,
-        DECREMENT
+    fun connect(url: String, width: Int, height: Int) {
+        srsFlvMuxer.setVideoResolution(width, height)
+        srsFlvMuxer.start(url)
     }
 
-    interface RtmpPublisherListener {
-        fun onConnectionResult(isConnected: Boolean)
-        fun onConnectionLost()
+    fun close() {
+        srsFlvMuxer.stop()
     }
 
-    @Synchronized
-    private fun updateFrameCount(operation: FrameCountOperation) {
-        when (operation) {
-            FrameCountOperation.INCREMENT -> frameCount++
-            FrameCountOperation.DECREMENT -> frameCount--
-        }
+    fun writeAudio(data: ByteBuffer, info: MediaCodec.BufferInfo) {
+        srsFlvMuxer.sendAudio(data, info)
     }
 
-    data class Frame(val byte: ByteArray, var timestamp: Long, val length: Int)
-
-    override fun handleMessage(msg: Message) {
-        when (msg.what) {
-            BasePublisher.PublisherAction.OPEN_CONNECTION.value -> {
-                val url = msg.obj as String
-                listner?.onConnectionResult(open(url))
-            }
-            BasePublisher.PublisherAction.SEND_AUDIO.value -> {
-                /**
-                 * msg.obj aac data,
-                 * msg.arg1 length of the data
-                 * msg.arg2 timestamp
-                 */
-                val frame = msg.obj as Frame
-                if (frame.timestamp >= mLastReceivedAudioFrameTimeStamp && frame.length > 0) {
-                    //some initial frames(decoder params) may be equal to previos ones
-                    // add packet if the new frame timestamp is bigger than the last frame
-                    // otherwise discard the packet. If we don't discard it, rtmp connection totally drops
-                    Log.d(
-                        TAG,
-                        "adding audio packet |  new frame time: ${frame.timestamp} and last frame time: ${mLastReceivedAudioFrameTimeStamp} | frame lenght ${frame.length}"
-                    )
-                    mLastReceivedAudioFrameTimeStamp = frame.timestamp
-                    audioFrameList.add(
-                       frame
-                    )
-                } else {
-                    Log.d(
-                        TAG,
-                        "discarding audio packet because new frame time: ${frame.timestamp} and last frame time: ${mLastReceivedAudioFrameTimeStamp} so condition ${frame.timestamp >= mLastReceivedAudioFrameTimeStamp } or frame lenght ${frame.length}"
-                    )
-                }
-                sendFrames()
-            }
-            BasePublisher.PublisherAction.SEND_VIDEO.value -> {
-
-                /**
-                 * msg.obj h264 nal unit,
-                 * msg.arg1 length of the data
-                 * msg.arg2 timestamp
-                 */
-                /**
-                 * msg.obj h264 nal unit,
-                 * msg.arg1 length of the data
-                 * msg.arg2 timestamp
-                 */
-                val frame = msg.obj as Frame
-                if (frame.timestamp >= mLastReceivedVideoFrameTimeStamp && frame.length > 0) {
-                    //some initial frames(decoder params) may be equal to previous ones
-                    // add packet if the new frame timestamp is bigger than the last frame
-                    // otherwise discard the packet. If we don't discard it, rtmp connection totally drops
-                    mLastReceivedVideoFrameTimeStamp = frame.timestamp
-                    videoFrameList.add(
-                        frame
-                    )
-                    Log.d(
-                        TAG,
-                        "adding Video packet |  new frame time: ${frame.timestamp} and last frame time: ${mLastReceivedVideoFrameTimeStamp} | frame lenght ${frame.length}"
-                    )
-                } else {
-                    Log.d(
-                        TAG,
-                        "discarding video packet because time stamp is older  than last packet or data lenth equal to zero"
-                    )
-                }
-                sendFrames()
-            }
-            BasePublisher.PublisherAction.STOP_STREAMING.value -> {
-                finishFrames()
-                close()
-            }
-        }
+    fun writeVideo(data: ByteBuffer, info: MediaCodec.BufferInfo) {
+        srsFlvMuxer.sendVideo(data, info)
     }
 
-    private fun finishFrames() {
-        var videoFrameListSize: Int
-        var audioFrameListSize: Int
-        do {
-            sendFrames()
-            videoFrameListSize = videoFrameList.size
-            audioFrameListSize = audioFrameList.size
-            //one of the frame list should be exhausted while the other have frames
-        } while (videoFrameListSize > 0 && audioFrameListSize > 0)
-        if (videoFrameListSize > 0) {
-            //send all video frames remained in the list
-            sendVideoFrames(videoFrameList[videoFrameListSize - 1].timestamp)
-        } else if (audioFrameListSize > 0) {
-            //send all audio frames remained in the list
-            sendAudioFrames(audioFrameList[audioFrameListSize - 1].timestamp)
-        }
+    fun setSpsPPs(sps: ByteBuffer, pps: ByteBuffer) {
+        srsFlvMuxer.setSpsPPs(sps, pps)
     }
 
-    private fun sendFrames() {
-        // this is a simple sorting algorithm.
-        // we do not know the audio or video frames timestamp in advance and they are not
-        // deterministic. So we send video frames with the timestamp is less than the first one in the list
-        // and the same algorithm applies for audio frames.
-        if (videoFrameList.isNotEmpty()) {
-            sendAudioFrames(videoFrameList[0].timestamp)
-        }
-        if (audioFrameList.isNotEmpty()) {
-            sendVideoFrames(audioFrameList[0].timestamp)
-        }
-
-        /*if (audioFrameList.isNotEmpty()) sendAudioFrames(audioFrameList[0].timestamp)
-        if (videoFrameList.isNotEmpty()) sendVideoFrames(videoFrameList[0].timestamp)*/
+    fun setIsStereo(isStero: Boolean) {
+        srsFlvMuxer.setIsStereo(isStero)
     }
 
-    private fun sendAudioFrames(timestamp: Long) {
-        val iterator: MutableIterator<Frame> =
-            audioFrameList.iterator()
-        while (iterator.hasNext()) {
-            val audioFrame: Frame =
-                iterator.next()
-            if (audioFrame.timestamp <= timestamp) {
-                // frame time stamp should be equal or less than the previous timestamp
-                // in some cases timestamp of audio and video frames may be equal
-                if (audioFrame.timestamp >= lastSentFrameTimeStamp) {
-                    if (audioFrame.timestamp == lastSentFrameTimeStamp) {
-                        audioFrame.timestamp++
-                    }
-                    if (isConnected) {
-                        val result = rtmpMuxer.writeAudio(
-                            audioFrame.byte,
-                            0,
-                            audioFrame.length,
-                            audioFrame.timestamp
-                        )
-                        Log.d(
-                            TAG,
-                            "send audio result: " + result + " time:" + audioFrame.timestamp + " length:" + audioFrame.length
-                        )
-                        if (result < 0) {
-                            listner?.onConnectionLost()
-                            close()
-                        }
-                    }
-                    lastAudioFrameTimeStamp = audioFrame.timestamp
-                    lastSentFrameTimeStamp = audioFrame.timestamp
-                    updateFrameCount(FrameCountOperation.DECREMENT)
-                }
-                iterator.remove()
-            } else {
-                //if timestamp is bigger than the auio frame timestamp
-                //it will be sent later so break the loop
-                break
-            }
-        }
+    fun setSampleRate(sampleRate: Int) {
+        srsFlvMuxer.setSampleRate(sampleRate)
     }
-
-    private fun sendVideoFrames(timestamp: Long) {
-        val iterator: MutableIterator<Frame> =
-            videoFrameList.iterator()
-        while (iterator.hasNext()) {
-            val frame: Frame = iterator.next()
-            if (frame.timestamp <= timestamp) {
-                // frame time stamp should be equal or less than timestamp
-                // in some cases timestamp of audio and video frames may be equal
-                if (frame.timestamp >= lastSentFrameTimeStamp) {
-                    if (frame.timestamp == lastSentFrameTimeStamp) {
-                        frame.timestamp++
-                    }
-                    if (isConnected) {
-                        val result = rtmpMuxer.writeVideo(
-                            frame.byte,
-                            0,
-                            frame.length,
-                            frame.timestamp
-                        )
-                        Log.d(
-                            TAG,
-                            "send video result: " + result + " time:" + frame.timestamp + " length:" + frame.length
-                        )
-                        if (result < 0) {
-                            listner?.onConnectionLost()
-                            close()
-                        }
-                    }
-                    lastVideoFrameTimeStamp = frame.timestamp
-                    lastSentFrameTimeStamp = frame.timestamp
-                    updateFrameCount(FrameCountOperation.DECREMENT)
-                }
-                iterator.remove()
-            } else {
-                //if frame timestamp is not smaller than the timestamp
-                // break the loop, it will be sent later
-                break
-            }
-        }
-    }
-
-    override fun getLastAudioFrameTimeStamp() = lastAudioFrameTimeStamp
-
-    override fun getLastVideoFrameTimeStamp() = lastVideoFrameTimeStamp
-
-    override fun connect(url: String) {
-        val message = obtainMessage(BasePublisher.PublisherAction.OPEN_CONNECTION.value, url)
-        sendMessage(message)
-    }
-
-    private fun open(url: String): Boolean {
-        frameCount = 0
-        lastVideoFrameTimeStamp = 0
-        lastAudioFrameTimeStamp = 0
-        mLastReceivedVideoFrameTimeStamp = -1
-        mLastReceivedAudioFrameTimeStamp = -1
-        lastSentFrameTimeStamp = -1
-        isConnected = false
-        rtmpMuxer.open(url, 0, 0).let {
-            if (it > 0) {
-                isConnected = true
-            }
-        }
-        return isConnected
-    }
-
-    override fun close() {
-        isConnected = false
-        rtmpMuxer.close()
-    }
-
-    override fun isConnected() = isConnected
-
-    override fun writeAudio(data: ByteArray, size: Int, presentationTime: Long) {
-        val message = obtainMessage(BasePublisher.PublisherAction.SEND_AUDIO.value, Frame(data, presentationTime, size))
-        sendMessage(message)
-        updateFrameCount(FrameCountOperation.INCREMENT)
-    }
-
-    override fun writeVideo(data: ByteArray, length: Int, presentationTime: Long) {
-        val message = obtainMessage(BasePublisher.PublisherAction.SEND_VIDEO.value, Frame(data, presentationTime, length))
-        sendMessage(message)
-        updateFrameCount(FrameCountOperation.INCREMENT)
-    }
-
-    override fun stopPublisher() {
-        sendEmptyMessage(BasePublisher.PublisherAction.STOP_STREAMING.value)
-    }
-
-    @Synchronized
-    override fun getFrameCountInQueue() = frameCount
-
-    @Synchronized
-    override fun getVideoFrameCountInQueue() = videoFrameList.size
 }

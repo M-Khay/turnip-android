@@ -5,20 +5,26 @@ import android.media.AudioRecord
 import android.media.MediaRecorder
 import android.util.Log
 import gg.turnip.streamer.encoder.audio.MediaAudioEncoder.Companion.audioDataQueue
+import java.nio.ByteBuffer
 
 class AudioRecorderThread(private val startTime: Long) : Thread() {
     private val TAG = AudioRecorderThread::class.java.name
-    data class AudioData(val data: ByteArray, val bufferReadResult: Int, val pst: Long)
+    data class AudioData(val data: ByteArray,val offset: Int, val bufferReadResult: Int, val pst: Long)
     companion object {
         const val SAMPLE_AUDIO_RATE_IN_HZ =
             44100  // 44.1[KHz] is only setting guaranteed to be available on all devices.
+        private const val samplesPerFrame = 1024
+        private const val framesPerBuffer = 2
         val bufferSize: Int by lazy {
-            AudioRecord
+            val calcBufferSize = samplesPerFrame * framesPerBuffer
+            val minBufferSize =  AudioRecord
                 .getMinBufferSize(
                     SAMPLE_AUDIO_RATE_IN_HZ,
                     AudioFormat.CHANNEL_IN_MONO,
                     AudioFormat.ENCODING_PCM_16BIT
                 )
+//            if (calcBufferSize < minBufferSize) { (minBufferSize/samplesPerFrame + 1) * framesPerBuffer * 2 } else calcBufferSize
+            minBufferSize
         }
     }
 
@@ -56,13 +62,19 @@ class AudioRecorderThread(private val startTime: Long) : Thread() {
                     TAG,
                     "BufferReadResult: ${bufferReadResult}"
                 )
-                if (bufferReadResult <= 0)
+                if (bufferReadResult in listOf<Int>(AudioRecord.ERROR_BAD_VALUE, AudioRecord.ERROR_INVALID_OPERATION)) {
+                    Log.d(
+                        TAG,
+                        "Audio recording stopped as read result is $bufferReadResult"
+                    )
                     break
+                }
 
                 val audioData = AudioData(
                     data,
+                    0,
                     bufferReadResult,
-                    System.currentTimeMillis() - startTime
+                    (System.nanoTime() / 1000) - startTime
                 )
                 audioDataQueue.offer(audioData)
                 Log.d(

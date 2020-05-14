@@ -6,6 +6,7 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.media.projection.MediaProjectionManager
 import android.os.*
 import android.util.Log
@@ -15,8 +16,11 @@ import androidx.core.app.NotificationManagerCompat
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamManager
 import gg.turnip.streamer.StreamerActivity.Companion.RTMP_URL
+import gg.turnip.streamer.camera.TurnipCameraManager
+import gg.turnip.streamer.camera.ui.AutoFitTextureView
 import gg.turnip.streamer.encoder.video.Resolution
 import gg.turnip.streamer.screenCapture.ScreenCaptureManager
+import gg.turnip.streamer.ui.OverlayManager
 import net.ossrs.rtmp.ConnectCheckerRtmp
 
 class StreamService : Service(), ConnectCheckerRtmp {
@@ -26,7 +30,8 @@ class StreamService : Service(), ConnectCheckerRtmp {
 
     enum class Action {
         START_CAPTURE,
-        STOP_CAPTURE
+        STOP_CAPTURE,
+        STOP_SERVICE,
     }
 
     private var screenCaptureManager: ScreenCaptureManager? = null
@@ -39,8 +44,31 @@ class StreamService : Service(), ConnectCheckerRtmp {
 
     private var streamRunning = false
 
+    private var overlayManager: OverlayManager? = null
+    private var cameraManager: TurnipCameraManager? = null
+    private var captureIntentData: Intent? = null
+
     override fun onCreate() {
         super.onCreate()
+        overlayManager = OverlayManager(this, object : OverlayManager.OverlayListener {
+            override fun startStream() {
+                startCapture(captureIntentData)
+            }
+
+            override fun stopStream() {
+                stopCapture()
+            }
+
+            override fun isStreaming(): Boolean {
+                return streamRunning
+            }
+        }).apply {
+            stepUpView(R.layout.streamer_overlay_ui)
+            textureView?.let { view ->
+                cameraManager = TurnipCameraManager(this@StreamService, view as AutoFitTextureView)
+                cameraManager?.startCamera()
+            }
+        }
         mediaProjectionManager =
             getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
         prepareNotificationChannel()
@@ -54,13 +82,29 @@ class StreamService : Service(), ConnectCheckerRtmp {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         var result = START_STICKY
         when (intent?.action) {
-            Action.START_CAPTURE.name -> startCapture(intent)
+            Action.START_CAPTURE.name -> captureIntentData = intent
             Action.STOP_CAPTURE.name -> {
                 stopCapture()
                 result = START_NOT_STICKY
             }
+            Action.STOP_SERVICE.name -> stopService()
         }
         return result
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        cameraManager?.configurationChange()
+    }
+
+    private fun stopService() {
+        overlayManager?.removeView()
+        cameraManager?.stopCamera()
+        stopForeground(true /*removeNotification*/)
+        with(NotificationManagerCompat.from(this)) {
+            cancel(NOTIFICATION)
+        }
+        stopSelf()
     }
 
     private fun getProjectionDimensions() = resources.displayMetrics.run {
@@ -119,7 +163,7 @@ class StreamService : Service(), ConnectCheckerRtmp {
 
     private fun getPendingIntent() =
         PendingIntent.getService(this, 0, Intent(this, StreamService::class.java).apply {
-            action = Action.STOP_CAPTURE.name
+            action = Action.STOP_SERVICE.name
         }, PendingIntent.FLAG_UPDATE_CURRENT)
 
     private fun prepareNotificationChannel() {
@@ -139,24 +183,20 @@ class StreamService : Service(), ConnectCheckerRtmp {
 
     private fun stopCapture() {
         sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STOPPED.action))
-        if (streamRunning) {
-            streamRunning = false
-            mainHandler.post {
-                Toast.makeText(this, "Turnip Streaming stopped", Toast.LENGTH_LONG).show()
-            }
-            stopForeground(true /*removeNotification*/)
-            with(NotificationManagerCompat.from(this)) {
-                cancel(NOTIFICATION)
-            }
-            streamManager.stopStreaming()
-            stopSelf()
+        streamRunning = false
+        mainHandler.post {
+            Toast.makeText(this, "Turnip Streaming stopped", Toast.LENGTH_LONG).show()
+            overlayManager?.streamStopped()
+
         }
+        streamManager.stopStreaming()
     }
 
     override fun onConnectionSuccessRtmp() {
         sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STARTED.action))
         streamRunning = true
         mainHandler.post {
+            overlayManager?.streamStarted()
             Toast.makeText(this, "Turnip Streaming started", Toast.LENGTH_LONG).show()
         }
     }
@@ -176,7 +216,9 @@ class StreamService : Service(), ConnectCheckerRtmp {
 
     override fun onDisconnectRtmp() {
         sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STOPPED.action))
-        stopCapture()
+        if (streamRunning) {
+            stopCapture()
+        }
     }
 
     override fun onAuthErrorRtmp() {

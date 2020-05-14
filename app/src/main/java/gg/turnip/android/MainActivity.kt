@@ -18,6 +18,7 @@ class MainActivity : AppCompatActivity() {
 
         fab.setOnClickListener { view ->
             App.getAPI<StreamerApi>(StreamerApi::class.java)?.launch(this)
+            finish()
         }
     }
 

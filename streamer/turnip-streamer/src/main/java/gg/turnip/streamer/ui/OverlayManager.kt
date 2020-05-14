@@ -1,0 +1,140 @@
+package gg.turnip.streamer.ui
+
+import android.app.Activity
+import android.content.Context
+import android.content.Context.WINDOW_SERVICE
+import android.content.Intent
+import android.graphics.PixelFormat
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
+import android.view.*
+import gg.turnip.streamer.R
+
+
+class OverlayManager(val context: Context, val listener: OverlayListener? = null) {
+    companion object {
+        const val CODE_DRAW_OVER_OTHER_APP_PERMISSION = 2084
+        fun requireDrawOverlaysPermission(context: Context): Boolean =
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(context)
+
+        fun requestOverlayPermission(activity: Activity) {
+            //If the draw over permission is not available open the settings screen
+            //to grant the permission.
+            val intent = Intent(
+                Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                Uri.parse("package:" + activity.packageName)
+            );
+            activity.startActivityForResult(intent, CODE_DRAW_OVER_OTHER_APP_PERMISSION);
+        }
+    }
+
+    interface OverlayListener {
+        fun startStream()
+        fun stopStream()
+        fun isStreaming(): Boolean
+    }
+
+    private var floatingView: View? = null
+    private var progressBar: View? = null
+    private val windowManager = context.getSystemService(WINDOW_SERVICE) as WindowManager
+    var textureView: TextureView? = null
+
+    fun stepUpView(layoutId: Int) {
+        floatingView = LayoutInflater.from(context).inflate(layoutId, null)
+        textureView = floatingView?.findViewById(R.id.camera_preview) as TextureView
+        progressBar = floatingView?.findViewById(R.id.progress_bar)
+
+        //Add the view to the window.
+        //Add the view to the window.
+        val params = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+            PixelFormat.TRANSLUCENT
+        )
+
+        //Specify the view position
+        params.gravity =
+            Gravity.TOP or Gravity.LEFT //Initially view will be added to top-left corner
+
+        params.x = 0
+        params.y = 100
+
+        windowManager.addView(floatingView, params)
+
+        floatingView?.setOnTouchListener(object : View.OnTouchListener {
+            private var initialX = 0
+            private var initialY = 0
+            private var initialTouchX = 0f
+            private var initialTouchY = 0f
+
+            override fun onTouch(v: View?, event: MotionEvent?): Boolean {
+                when (event!!.action) {
+                    MotionEvent.ACTION_DOWN -> {
+                        //remember the initial position.
+                        initialX = params.x
+                        initialY = params.y
+                        //get the touch location
+                        initialTouchX = event.rawX
+                        initialTouchY = event.rawY
+                        return true
+                    }
+                    MotionEvent.ACTION_UP -> {
+                        val Xdiff = (event.rawX - initialTouchX).toInt()
+                        val Ydiff = (event.rawY - initialTouchY).toInt()
+
+
+                        //The check for Xdiff <10 && YDiff< 10 because sometime elements moves a little while clicking.
+                        //So that is click event.
+                        //The check for Xdiff <10 && YDiff< 10 because sometime elements moves a little while clicking.
+//So that is click event.
+                        if (Xdiff < 10 && Ydiff < 10) {
+                            listener?.run {
+                                if (isStreaming()) {
+                                    stopStream()
+                                } else {
+                                    startStream()
+                                    connectingStream()
+
+                                }
+                            }
+                        }
+                        return true
+                    }
+                    MotionEvent.ACTION_MOVE -> {
+                        //Calculate the X and Y coordinates of the view.
+                        params.x = initialX + (event.rawX - initialTouchX).toInt()
+                        params.y = initialY + (event.rawY - initialTouchY).toInt()
+                        //Update the layout with new X & Y coordinate
+                        windowManager.updateViewLayout(floatingView, params)
+                        return true
+                    }
+                }
+                return false
+            }
+        })
+    }
+
+    private fun connectingStream() {
+        progressBar?.visibility = View.VISIBLE
+        floatingView?.background = context.getDrawable(R.drawable.overlay_border)
+    }
+
+    fun streamStarted() {
+        progressBar?.visibility = View.GONE
+        floatingView?.background = context.getDrawable(R.drawable.green_dot)
+    }
+
+    fun streamStopped() {
+        progressBar?.visibility = View.GONE
+        floatingView?.background = context.getDrawable(R.drawable.overlay_border)
+    }
+
+    fun removeView() {
+        floatingView?.run {
+            windowManager.removeView(this)
+        }
+    }
+}

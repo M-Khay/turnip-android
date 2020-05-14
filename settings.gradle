@@ -1,4 +1,6 @@
 rootProject.name='Turnip-Android'
 include ':app'
 include ':streamer:turnip-streamer'
+include ':core:rtmp'
 include ':streamer:turnip-streamer-api'
+include ':core:turnip-core-encoder'

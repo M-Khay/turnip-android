@@ -8,6 +8,7 @@
     <string name="stream_title_label">Stream Title</string>
     <string name="stream_feelings_title_label">How are you feeling?</string>
     <string name="stream_type_title_label">Who are you playing with?</string>
+    <string name="stream_game_label">Select Game</string>
     <string name="stream_type_solo">SOLO</string>
     <string name="stream_type_team">TEAM</string>
     <string name="next">Next</string>

@@ -7,41 +7,45 @@
     android:padding="@dimen/sixteen_dp">
 
     <TextView
-        android:id="@+id/tv_stream_title"
+        android:id="@+id/tvStreamTitle"
         style="@style/AppTextViewTitleStyle"
-        android:text="@string/stream_title_label" />
+        android:text="@string/stream_title_label"
+        android:textSize="@dimen/sixteen_sp" />
 
     <com.google.android.material.textfield.TextInputEditText
-        android:id="@+id/ed_stream_title"
+        android:id="@+id/edStreamTitle"
         style="@style/AppEditTextStyle"
-        android:layout_below="@+id/tv_stream_title" />
+        android:layout_below="@+id/tvStreamTitle" />
 
     <TextView
-        android:id="@+id/tv_feelings_title"
+        android:id="@+id/tvFeelingsTitle"
         style="@style/AppTextViewTitleStyle"
-        android:layout_below="@+id/ed_stream_title"
-        android:text="@string/stream_feelings_title_label" />
+        android:layout_below="@+id/edStreamTitle"
+        android:text="@string/stream_feelings_title_label"
+        android:textSize="@dimen/sixteen_sp" />
 
     <TextView
-        android:id="@+id/tv_feelings"
+        android:id="@+id/tvFeelings"
         style="@style/AppTitleStyle"
-        android:layout_below="@+id/tv_feelings_title" />
+        android:layout_below="@+id/tvFeelingsTitle" />
 
     <TextView
-        android:id="@+id/tv_stream_type_title"
+        android:id="@+id/tvStreamTypeTitle"
         style="@style/AppTextViewTitleStyle"
-        android:layout_below="@+id/tv_feelings"
-        android:text="@string/stream_type_title_label" />
+        android:layout_below="@+id/tvFeelings"
+        android:text="@string/stream_type_title_label"
+        android:textSize="@dimen/sixteen_sp" />
 
     <RadioGroup
-        android:id="@+id/daysInterval"
+        android:id="@+id/rgPlayType"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_below="@+id/tv_stream_type_title"
+        android:layout_below="@+id/tvStreamTypeTitle"
+        android:layout_marginBottom="@dimen/thirty_two_dp"
         android:orientation="horizontal">
 
         <RadioButton
-            android:id="@+id/rb_solo"
+            android:id="@+id/rbSolo"
             android:layout_width="wrap_content"
             android:layout_height="@dimen/thirty_two_dp"
             android:layout_marginTop="@dimen/two_dp"
@@ -53,29 +57,43 @@
             android:elevation="@dimen/two_dp"
             android:gravity="center"
             android:paddingLeft="@dimen/sixteen_dp"
-            android:paddingTop="@dimen/two_dp"
+            android:paddingTop="@dimen/five_dp"
             android:paddingRight="@dimen/sixteen_dp"
-            android:paddingBottom="@dimen/two_dp"
-            android:text="@string/stream_type_solo" android:textSize="@dimen/fourteen_sp"
-            android:textColor="@drawable/selector_radio_btn_text" />
+            android:paddingBottom="@dimen/five_dp"
+            android:text="@string/stream_type_solo"
+            android:textColor="@drawable/selector_radio_btn_text"
+            android:textSize="@dimen/fourteen_sp" />
 
         <RadioButton
-            android:id="@+id/rb_team"
+            android:id="@+id/rbTeam"
             android:layout_width="wrap_content"
             android:layout_height="@dimen/thirty_two_dp"
             android:layout_margin="@dimen/two_dp"
-            android:layout_weight="1"             android:textSize="@dimen/fourteen_sp"
+            android:layout_weight="1"
             android:background="@drawable/selector_radio_btn"
             android:button="@null"
             android:elevation="@dimen/two_dp"
             android:gravity="center"
             android:paddingLeft="@dimen/sixteen_dp"
-            android:paddingTop="@dimen/two_dp"
+            android:paddingTop="@dimen/five_dp"
             android:paddingRight="@dimen/sixteen_dp"
-            android:paddingBottom="@dimen/two_dp"
+            android:paddingBottom="@dimen/five_dp"
             android:text="@string/stream_type_team"
-            android:textColor="@drawable/selector_radio_btn_text" />
+            android:textColor="@drawable/selector_radio_btn_text"
+            android:textSize="@dimen/fourteen_sp" />
     </RadioGroup>
 
+    <TextView
+        android:id="@+id/tvGameTitle"
+        style="@style/AppTextViewTitleStyle"
+        android:layout_below="@+id/rgPlayType"
+        android:text="@string/stream_game_label"
+        android:textSize="@dimen/eighteen_sp" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvGameList"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_below="@+id/tvGameTitle" />
 
 </RelativeLayout>

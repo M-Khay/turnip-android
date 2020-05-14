@@ -1,15 +1,20 @@
 <resources>
     <dimen name="fab_margin">16dp</dimen>
+    <dimen name="two_dp">2dp</dimen>
     <dimen name="five_dp">5dp</dimen>
     <dimen name="eight_dp">8dp</dimen>
     <dimen name="ten_dp">10dp</dimen>
     <dimen name="twelve_dp">12dp</dimen>
     <dimen name="fourteen_dp">14dp</dimen>
-    <dimen name="twelve_sp">12sp</dimen>
-    <dimen name="fourteen_sp">14sp</dimen>
     <dimen name="sixteen_dp">16dp</dimen>
     <dimen name="thirty_two_dp">32dp</dimen>
+    <dimen name="thirty_seven_dp">32dp</dimen>
     <dimen name="forty_eight_dp">48dp</dimen>
     <dimen name="fifty_six_dp">56dp</dimen>
-    <dimen name="two_dp">2dp</dimen>
+    <dimen name="eighty_eight_dp">88dp</dimen>
+
+    <dimen name="twelve_sp">12sp</dimen>
+    <dimen name="fourteen_sp">14sp</dimen>
+    <dimen name="sixteen_sp">16sp</dimen>
+    <dimen name="eighteen_sp">18sp</dimen>
 </resources>

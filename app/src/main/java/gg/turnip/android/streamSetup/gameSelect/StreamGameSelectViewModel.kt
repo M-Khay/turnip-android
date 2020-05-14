@@ -1,4 +1,4 @@
-package gg.turnip.android.streamSetup
+package gg.turnip.android.streamSetup.gameSelect
 
 import android.app.Application
 import android.util.Log
@@ -8,7 +8,6 @@ import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import gg.turnip.android.remote.ApiClient
 import gg.turnip.android.remote.ApiConstant
-import gg.turnip.android.remote.ResponseHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job

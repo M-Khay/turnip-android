@@ -4,13 +4,17 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Button
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
+import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.GridLayoutManager
-import com.google.android.material.textfield.TextInputEditText
 import gg.turnip.android.R
-import gg.turnip.android.util.MarginItemDecoration
+import gg.turnip.android.streamSetup.gameSelect.GameListAdapter
+import gg.turnip.android.streamSetup.gameSelect.GamesListResponse
+import gg.turnip.android.streamSetup.gameSelect.StreamGameSelectViewModel
+import gg.turnip.android.util.ui.MarginItemDecoration
 import kotlinx.android.synthetic.main.fragment_stream_game_select.*
 
 /**
@@ -38,12 +42,12 @@ class StreamGameSelectFragment : Fragment() {
             else showGames(it)
         })
 
-        view.findViewById<TextInputEditText>(R.id.edStreamTitle).setOnClickListener {
-            //findNavController().navigate(R.id.action_StreamSelectFragment_to_SecondFragment)
+        view.findViewById<Button>(R.id.btnNext).setOnClickListener {
+            findNavController().navigate(R.id.action_StreamSelectFragment_to_StreamSetupFragment)
         }
     }
 
-    fun showGames(gamesList: ArrayList<GamesListResponse>) {
+    private fun showGames(gamesList: ArrayList<GamesListResponse>) {
         try {
             if (rvGameList.adapter == null) {
                 this.rvGameList.layoutManager = GridLayoutManager(
@@ -51,8 +55,11 @@ class StreamGameSelectFragment : Fragment() {
                     2
                 )
                 rvGameList.itemAnimator = null
-                rvGameList.addItemDecoration(MarginItemDecoration(
-                    resources.getDimension(R.dimen.twelve_dp).toInt()))
+                rvGameList.addItemDecoration(
+                    MarginItemDecoration(
+                        resources.getDimension(R.dimen.twelve_dp).toInt()
+                    )
+                )
                 rvGameList.adapter =
                     GameListAdapter(
                         gamesList,

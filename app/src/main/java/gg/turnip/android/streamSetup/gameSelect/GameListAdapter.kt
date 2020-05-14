@@ -1,4 +1,4 @@
-package gg.turnip.android.streamSetup
+package gg.turnip.android.streamSetup.gameSelect
 
 import android.content.Context
 import android.view.LayoutInflater

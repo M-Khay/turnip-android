@@ -1,4 +1,4 @@
-package gg.turnip.android.util
+package gg.turnip.android.util.ui
 
 import android.graphics.Rect
 import android.view.View

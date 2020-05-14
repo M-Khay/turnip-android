@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/color150"
+    android:padding="@dimen/sixteen_dp"
+    tools:context=".streamSetup.StreamSetupFragment">
+
+
+    <TextView
+        android:id="@+id/tvStreamTitle"
+        style="@style/AppTextViewTitleStyle"
+        android:text="@string/stream_quality_title_label"
+        android:textSize="@dimen/sixteen_sp" />
+
+    <SeekBar
+        android:id="@+id/sbStreamQuality"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_below="@+id/tvStreamTitle"
+        android:progress="75"
+        android:progressDrawable="@drawable/seekbar_progress"
+        android:thumb="@drawable/seekbar_thumb" />
+
+    <TextView
+        android:id="@+id/tvLow"
+        style="@style/AppTextViewStyle"
+        android:layout_below="@+id/sbStreamQuality"
+        android:text="@string/low" />
+
+    <TextView
+        android:id="@+id/tvMedium"
+        style="@style/AppTextViewStyle"
+        android:layout_below="@+id/sbStreamQuality"
+        android:layout_centerHorizontal="true"
+        android:text="@string/medium" />
+
+    <TextView
+        android:id="@+id/tvHigh"
+        style="@style/AppTextViewStyle"
+        android:layout_below="@+id/sbStreamQuality"
+        android:layout_alignParentEnd="true"
+        android:text="@string/high" />
+
+    <View
+        android:id="@+id/viewCamera"
+        android:layout_width="@dimen/twenty_four_dp"
+        android:layout_height="@dimen/twenty_four_dp"
+        android:layout_below="@id/tvHigh"
+        android:layout_marginEnd="@dimen/eight_dp"
+        android:layout_marginBottom="32dp"
+        android:background="@drawable/ed_bg" />
+
+    <TextView
+        style="@style/AppTextViewStyle"
+        android:layout_below="@id/tvHigh"
+        android:layout_toEndOf="@+id/viewCamera"
+        android:text="@string/camera"
+        android:textSize="@dimen/sixteen_sp" />
+
+    <androidx.appcompat.widget.SwitchCompat
+        android:layout_width="@dimen/forty_eight_dp"
+        android:layout_height="wrap_content"
+        android:layout_below="@+id/tvLow"
+        android:layout_alignParentEnd="true"
+        android:checked="true"
+        android:thumb="@drawable/switch_thumb"
+        app:track="@drawable/switch_track" />
+
+    <View
+        android:id="@+id/viewMicrophone"
+        android:layout_width="@dimen/twenty_four_dp"
+        android:layout_height="@dimen/twenty_four_dp"
+        android:layout_below="@id/viewCamera"
+        android:layout_marginEnd="@dimen/eight_dp"
+        android:background="@drawable/ed_bg" />
+
+    <TextView
+        style="@style/AppTextViewStyle"
+        android:layout_below="@id/viewCamera"
+        android:layout_toEndOf="@+id/viewMicrophone"
+        android:text="@string/microphone"
+        android:textSize="@dimen/sixteen_sp" />
+
+    <androidx.appcompat.widget.SwitchCompat
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_below="@+id/viewCamera"
+        android:layout_alignParentEnd="true"
+        android:checked="true"
+        android:thumb="@drawable/switch_thumb"
+        app:track="@drawable/switch_track" />
+
+    <Button
+        android:id="@+id/btnNext"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/forty_eight_dp"
+        android:layout_alignParentBottom="true"
+        android:layout_toEndOf="@+id/btnBack"
+        android:background="@color/colorSelected"
+        android:text="@string/next"
+        android:textAllCaps="false" />
+
+    <Button
+        android:id="@+id/btnBack"
+        android:layout_width="@dimen/seventy_eight_dp"
+        android:layout_height="@dimen/forty_eight_dp"
+        android:layout_alignParentStart="true"
+        android:layout_alignParentBottom="true"
+        android:layout_marginEnd="@dimen/sixteen_dp"
+        android:background="@color/colorPrimary"
+        android:text="@string/back"
+        android:textAllCaps="false" />
+
+</RelativeLayout>

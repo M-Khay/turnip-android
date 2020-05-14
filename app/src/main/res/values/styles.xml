@@ -50,4 +50,13 @@
         <item name="android:layout_marginTop">@dimen/two_dp</item>
         <item name="android:layout_marginBottom">@dimen/thirty_two_dp</item>
     </style>
+
+    <style name="AppTextViewStyle" parent="@android:style/TextAppearance">
+        <item name="android:textColor">@color/colorTitleText</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:textSize">@dimen/sixteen_sp</item>
+        <item name="android:layout_marginBottom">@dimen/thirty_two_dp</item>
+    </style>
+
 </resources>

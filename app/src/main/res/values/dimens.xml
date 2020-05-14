@@ -11,9 +11,13 @@
     <dimen name="thirty_two_dp">32dp</dimen>
     <dimen name="twenty_eight_dp">28dp</dimen>
     <dimen name="thirty_seven_dp">37dp</dimen>
+    <dimen name="forty_dp">37dp</dimen>
     <dimen name="forty_eight_dp">48dp</dimen>
     <dimen name="fifty_six_dp">56dp</dimen>
+    <dimen name="seventy_eight_dp">78dp</dimen>
     <dimen name="eighty_eight_dp">88dp</dimen>
+    <dimen name="twenty_four_dp">24dp</dimen>
+    <dimen name="twenty_dp">20dp</dimen>
 
     <dimen name="twelve_sp">12sp</dimen>
     <dimen name="fourteen_sp">14sp</dimen>

@@ -8,13 +8,24 @@
     <string name="stream_title_label">Stream Title</string>
     <string name="stream_feelings_title_label">How are you feeling?</string>
     <string name="stream_type_title_label">Who are you playing with?</string>
+    <string name="stream_quality_title_label">Streaming Quality</string>
     <string name="stream_game_label">Select Game</string>
     <string name="stream_type_solo">SOLO</string>
     <string name="stream_type_team">TEAM</string>
     <string name="next">Next</string>
+    <string name="back">Back</string>
     <string name="previous">Previous</string>
 
     <string name="hello_first_fragment">Hello first fragment</string>
     <string name="hello_second_fragment">Hello second fragment. Arg: %1$s</string>
     <string name="more_games">More Games...</string>
+
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="hello_blank_fragment">Hello blank fragment</string>
+    <string name="stream_setup_fragment_label">"  mjj"</string>
+    <string name="high">High</string>
+    <string name="medium">Medium</string>
+    <string name="low">Low</string>
+    <string name="camera">Camera</string>
+    <string name="microphone">MicroPhone</string>
 </resources>

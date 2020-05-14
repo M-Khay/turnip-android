@@ -8,21 +8,21 @@
     <fragment
         android:id="@+id/StreamSelectFragment"
         android:name="gg.turnip.android.streamSetup.StreamGameSelectFragment"
-        android:label="@string/first_fragment_label"
+        android:label="@string/stream_select_fragment_label"
         tools:layout="@layout/fragment_stream_game_select">
 
         <action
-            android:id="@+id/action_StreamSelectFragment_to_SecondFragment"
-            app:destination="@id/SecondFragment" />
+            android:id="@+id/action_StreamSelectFragment_to_StreamSetupFragment"
+            app:destination="@id/StreamSetupFragment" />
     </fragment>
     <fragment
-        android:id="@+id/SecondFragment"
-        android:name="gg.turnip.android.SecondFragment"
-        android:label="@string/second_fragment_label"
-        tools:layout="@layout/fragment_second">
+        android:id="@+id/StreamSetupFragment"
+        android:name="gg.turnip.android.streamSetup.StreamSetupFragment"
+        android:label="@string/stream_setup_fragment_label"
+        tools:layout="@layout/fragment_stream_setup">
 
         <action
-            android:id="@+id/action_SecondFragment_to_StreamSelectFragment"
+            android:id="@+id/action_StreamSetupFragment_to_StreamSelectFragment"
             app:destination="@id/StreamSelectFragment" />
     </fragment>
 </navigation>

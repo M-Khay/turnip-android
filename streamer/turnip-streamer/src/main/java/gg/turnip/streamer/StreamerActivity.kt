@@ -16,14 +16,17 @@ import androidx.core.content.ContextCompat
 import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
 import gg.turnip.streamer.screenCapture.ScreenCaptureBroadcastReceiver
 import gg.turnip.streamer.screenCapture.ScreenCaptureManager
+import gg.turnip.streamer.ui.OverlayManager
 import kotlinx.android.synthetic.main.activity_streamer.*
 
 class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResultCallback {
     private var isCapturing = false
-//    private val defaulRtmpUrl = "rtmp://52.38.143.196:1935/turnip_medialive/primary"
+    //    private val defaulRtmpUrl = "rtmp://52.38.143.196:1935/turnip_medialive/primary"
 //    private val defaulRtmpUrl = "rtmp://13.233.238.200/live/ydtest"
-    private val defaulRtmpUrl = "rtmp://3.6.223.76:1935/live/ydtest"
+//    private val defaulRtmpUrl = "rtmp://3.6.223.76:1935/live/ydtest"
+    private val defaulRtmpUrl = "rtmp://3.7.63.83:1935/live/ydtest"
     private var rtmpUrl = defaulRtmpUrl
+    private var screenCaptureData: Pair<Int, Intent>? = null
 
     private val handler = object : Handler(Looper.getMainLooper()) {
         override fun handleMessage(msg: Message) {
@@ -55,7 +58,7 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
                 ScreenCaptureManager.stopService(this)
             } else {
 
-               rtmpUrl = rtmpUrlInput.text.toString()
+                rtmpUrl = rtmpUrlInput.text.toString()
 
                 if (shouldAskPermission() && !hasPermissionsGranted(PERMISSIONS)) {
                     requestVideoPermissions()
@@ -102,17 +105,36 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == REQUEST_CODE_SCREEN_CAPTURE) {
-            when (resultCode) {
-                Activity.RESULT_OK -> {
-                    toggleLoader(true)
-                    data?.putExtra(
-                        RTMP_URL,
-                        if (rtmpUrl.isNotEmpty()) rtmpUrl else defaulRtmpUrl
-                    )
-                    ScreenCaptureManager.startService(this, resultCode, data)
+        when (requestCode) {
+            REQUEST_CODE_SCREEN_CAPTURE -> {
+                when (resultCode) {
+                    Activity.RESULT_OK -> {
+                        data?.putExtra(
+                            RTMP_URL,
+                            if (rtmpUrl.isNotEmpty()) rtmpUrl else defaulRtmpUrl
+                        )
+
+                        if (OverlayManager.requireDrawOverlaysPermission(this)) {
+                            OverlayManager.requestOverlayPermission(this)
+                            data?.let { screenCaptureData = Pair(resultCode, data) }
+                        } else {
+                            ScreenCaptureManager.startService(this, resultCode, data)
+                            finish()
+                        }
+                    }
+                    else -> Toast.makeText(
+                        this,
+                        "Capture permission denied",
+                        Toast.LENGTH_LONG
+                    ).show()
                 }
-                else -> Toast.makeText(this, "Capture permission denied", Toast.LENGTH_LONG).show()
+            }
+            OverlayManager.CODE_DRAW_OVER_OTHER_APP_PERMISSION -> {
+                    screenCaptureData?.let {
+                        toggleLoader(true)
+                        finish()
+                        ScreenCaptureManager.startService(this, it.first, it.second)
+                    }
             }
         }
     }
@@ -190,7 +212,8 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
         const val REQUEST_CODE_SCREEN_CAPTURE = 1
         const val REQUEST_CODE_PERMISSION = 2
         const val RTMP_URL = "rtmp_url"
-        val PERMISSIONS = arrayOf(Manifest.permission.RECORD_AUDIO, Manifest.permission.WRITE_EXTERNAL_STORAGE)
+        val PERMISSIONS =
+            arrayOf(Manifest.permission.RECORD_AUDIO, Manifest.permission.WRITE_EXTERNAL_STORAGE, Manifest.permission.CAMERA)
 
         const val STREAM_RUNNING = "gg.turnip.android.stream.running"
         fun launch(activity: Activity) {

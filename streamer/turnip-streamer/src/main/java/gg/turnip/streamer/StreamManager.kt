@@ -19,12 +19,9 @@ import java.nio.ByteBuffer
 class StreamManager(connectCheckerRtmp: ConnectCheckerRtmp) {
     private var streaming = false
     private val rtmpPublisher = RtmpPublisher(connectCheckerRtmp)
+    private var screenCaptureManager: ScreenCaptureManager? = null
 
-    private val microphoneData = object : GetMicrophoneData {
-        override fun inputPCMData(frame: Frame?) {
-            audioEncoder2.inputPCMData(frame)
-        }
-    }
+    private val microphoneData = GetMicrophoneData { frame -> audioEncoder2.inputPCMData(frame) }
     private val microphoneManager: MicrophoneManager = MicrophoneManager(microphoneData)
 
     private val videoData = object : GetVideoData {
@@ -102,6 +99,7 @@ class StreamManager(connectCheckerRtmp: ConnectCheckerRtmp) {
         dimensions: ScreenCaptureManager.ProjectionDimensions,
         screenCaptureManager: ScreenCaptureManager?
     ) {
+        this@StreamManager.screenCaptureManager = screenCaptureManager
         if (prepareEncoder(dimensions)) {
             streaming = true
             videoEncoder2.start()
@@ -117,6 +115,7 @@ class StreamManager(connectCheckerRtmp: ConnectCheckerRtmp) {
         microphoneManager.stop()
         videoEncoder2.stop()
         audioEncoder2.stop()
+        screenCaptureManager?.stopCapture()
         rtmpPublisher.close()
     }
 }

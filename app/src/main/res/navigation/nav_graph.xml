@@ -3,16 +3,16 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/nav_graph"
-    app:startDestination="@id/StreamSelectFragment">
+    app:startDestination="@id/StreamGameSelectFragment">
 
     <fragment
-        android:id="@+id/StreamSelectFragment"
-        android:name="gg.turnip.android.streamSetup.StreamGameSelectFragment"
+        android:id="@+id/StreamGameSelectFragment"
+        android:name="gg.turnip.android.streamSetup.gameSelect.StreamGameSelectFragment"
         android:label="@string/stream_select_fragment_label"
         tools:layout="@layout/fragment_stream_game_select">
 
         <action
-            android:id="@+id/action_StreamSelectFragment_to_StreamSetupFragment"
+            android:id="@+id/action_StreamGameSelectFragment_to_StreamSetupFragment"
             app:destination="@id/StreamSetupFragment" />
     </fragment>
     <fragment
@@ -22,7 +22,7 @@
         tools:layout="@layout/fragment_stream_setup">
 
         <action
-            android:id="@+id/action_StreamSetupFragment_to_StreamSelectFragment"
-            app:destination="@id/StreamSelectFragment" />
+            android:id="@+id/action_StreamSetupFragment_to_StreamGameSelectFragment"
+            app:destination="@id/StreamGameSelectFragment" />
     </fragment>
 </navigation>

@@ -28,4 +28,6 @@
     <string name="low">Low</string>
     <string name="camera">Camera</string>
     <string name="microphone">MicroPhone</string>
+    <string name="relaxed">Relaxed</string>
+    <string name="afternoon_fun">Afternoon Fun</string>
 </resources>

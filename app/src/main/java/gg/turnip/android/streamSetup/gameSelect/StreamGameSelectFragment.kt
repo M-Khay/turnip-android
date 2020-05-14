@@ -1,4 +1,4 @@
-package gg.turnip.android.streamSetup
+package gg.turnip.android.streamSetup.gameSelect
 
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -11,9 +11,6 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.GridLayoutManager
 import gg.turnip.android.R
-import gg.turnip.android.streamSetup.gameSelect.GameListAdapter
-import gg.turnip.android.streamSetup.gameSelect.GamesListResponse
-import gg.turnip.android.streamSetup.gameSelect.StreamGameSelectViewModel
 import gg.turnip.android.util.ui.MarginItemDecoration
 import kotlinx.android.synthetic.main.fragment_stream_game_select.*
 
@@ -43,7 +40,7 @@ class StreamGameSelectFragment : Fragment() {
         })
 
         view.findViewById<Button>(R.id.btnNext).setOnClickListener {
-            findNavController().navigate(R.id.action_StreamSelectFragment_to_StreamSetupFragment)
+            findNavController().navigate(R.id.action_StreamGameSelectFragment_to_StreamSetupFragment)
         }
     }
 

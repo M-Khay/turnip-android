@@ -19,7 +19,8 @@
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/edStreamTitle"
             style="@style/AppEditTextStyle"
-            android:layout_below="@+id/tvStreamTitle" />
+            android:layout_below="@+id/tvStreamTitle"
+            android:text="@string/afternoon_fun" />
 
         <TextView
             android:id="@+id/tvFeelingsTitle"
@@ -31,7 +32,9 @@
         <TextView
             android:id="@+id/tvFeelings"
             style="@style/AppTitleStyle"
-            android:layout_below="@+id/tvFeelingsTitle" />
+            android:layout_below="@+id/tvFeelingsTitle"
+            android:gravity="center_vertical"
+            android:text="@string/relaxed" />
 
         <TextView
             android:id="@+id/tvStreamTypeTitle"

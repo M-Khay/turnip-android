@@ -2,24 +2,35 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="@dimen/eighty_eight_dp"
-    android:background="@drawable/blue_boundry_bg">
+    android:clipToPadding="true">
 
     <ImageView
+        android:id="@+id/ivGameImg"
         android:layout_width="match_parent"
-        android:layout_height="match_parent" />
+        android:layout_height="match_parent"
+        android:padding="@dimen/two_dp" />
 
     <View
         android:layout_width="match_parent"
         android:layout_height="@dimen/thirty_two_dp"
         android:layout_gravity="bottom"
+        android:layout_marginBottom="@dimen/one_dp"
         android:background="@drawable/dark_to_alpha_gradient_bg" />
 
     <TextView
+        android:id="@+id/tvGameName"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom"
         android:padding="@dimen/eight_dp"
         android:textColor="@color/colorWhite"
         android:textSize="@dimen/sixteen_dp" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/blue_boundry_bg"
+      />
+
 
 </FrameLayout>

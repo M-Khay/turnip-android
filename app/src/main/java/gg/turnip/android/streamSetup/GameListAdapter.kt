@@ -1,24 +1,37 @@
 package gg.turnip.android.streamSetup
 
 import android.content.Context
+import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
+import com.bumptech.glide.Glide
+import gg.turnip.android.R
+import kotlinx.android.synthetic.main.games_item.view.*
 
 class GameListAdapter(
     private val gamesList: List<GamesListResponse>,
     private val context: Context
-) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+) : RecyclerView.Adapter<GameListAdapter.DataObjectHolder>() {
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
-        TODO("Not yet implemented")
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): DataObjectHolder {
+        return DataObjectHolder(
+            LayoutInflater.from(context).inflate(R.layout.games_item, parent, false)
+        )
     }
 
     override fun getItemCount(): Int {
-        TODO("Not yet implemented")
+        return gamesList.size
     }
 
-    override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-        TODO("Not yet implemented")
+    override fun onBindViewHolder(holder: DataObjectHolder, position: Int) {
+        holder.tvGameName.text = gamesList[position].name
+        Glide.with(context).load(gamesList[position].img_url).centerCrop().into(holder.ivGameImage)
     }
 
+
+    inner class DataObjectHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+        val tvGameName = itemView.tvGameName!!
+        val ivGameImage = itemView.ivGameImg !!
+    }
 }

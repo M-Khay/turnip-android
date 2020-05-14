@@ -9,7 +9,7 @@ class ResponseHandler<out T>(private val response: Response<T>) {
 
     fun handleResponse(context: Context): T? {
         when (response.code()) {
-            200 -> return response.body()
+            200 -> {return response.body()   }
             401 -> {
                 try {
                     val jsonObject = JSONObject(response.errorBody().toString())

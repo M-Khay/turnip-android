@@ -21,12 +21,14 @@ class ApiClient(context: Context) {
         val interceptor = HttpLoggingInterceptor().apply {
             level = HttpLoggingInterceptor.Level.BODY
         }
+        val mockInterceptor = MockInterceptor()
         val client = OkHttpClient.Builder()
             .connectTimeout(1, TimeUnit.MINUTES)
             .readTimeout(1, TimeUnit.MINUTES)
             .retryOnConnectionFailure(true)
             .apply {
-                networkInterceptors().add(Interceptor { chain ->
+                networkInterceptors().add(
+                    Interceptor { chain ->
                     val original = chain.request()
                     val request = original.newBuilder()
                         .method(original.method(), original.body())
@@ -38,7 +40,7 @@ class ApiClient(context: Context) {
                 addInterceptor(ConnectivityAwareClient(context))
             }
 
-        return Retrofit.Builder().baseUrl("test-url")
+        return Retrofit.Builder().baseUrl("https://test-url")
             .addConverterFactory(GsonConverterFactory.create())
             .client(client.build())
             .build()

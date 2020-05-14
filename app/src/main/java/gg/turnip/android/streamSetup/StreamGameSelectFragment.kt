@@ -10,6 +10,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.GridLayoutManager
 import com.google.android.material.textfield.TextInputEditText
 import gg.turnip.android.R
+import gg.turnip.android.util.MarginItemDecoration
 import kotlinx.android.synthetic.main.fragment_stream_game_select.*
 
 /**
@@ -29,7 +30,6 @@ class StreamGameSelectFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         viewModel = ViewModelProvider(this).get(StreamGameSelectViewModel::class.java)
-
         viewModel.gamesList.observe(viewLifecycleOwner, Observer {
             if (it.isEmpty())
             /**
@@ -43,7 +43,7 @@ class StreamGameSelectFragment : Fragment() {
         }
     }
 
-    fun showGames(gamesList: List<GamesListResponse>) {
+    fun showGames(gamesList: ArrayList<GamesListResponse>) {
         try {
             if (rvGameList.adapter == null) {
                 this.rvGameList.layoutManager = GridLayoutManager(
@@ -51,6 +51,8 @@ class StreamGameSelectFragment : Fragment() {
                     2
                 )
                 rvGameList.itemAnimator = null
+                rvGameList.addItemDecoration(MarginItemDecoration(
+                    resources.getDimension(R.dimen.twelve_dp).toInt()))
                 rvGameList.adapter =
                     GameListAdapter(
                         gamesList,

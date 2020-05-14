@@ -9,7 +9,7 @@ interface ApiService {
 
 
     @GET(ApiConstant.GAME_LIST)
-    suspend fun getGamesList(): Response<GamesListResponse>
+    suspend fun getGamesList(): Response<ArrayList<GamesListResponse>>
 
 
 }

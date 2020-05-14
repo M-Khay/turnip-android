@@ -23,10 +23,10 @@
 
     <style name="AppEditTextStyle" parent="@android:style/Widget.EditText">
         <item name="android:background">@drawable/ed_bg</item>
-        <item name="android:textColor">@color/colorWhite</item>
+        <item name="android:textColor">@color/colorTitleText</item>
         <item name="android:layout_height">@dimen/forty_eight_dp</item>
         <item name="android:layout_width">match_parent</item>
-        <item name="android:padding">@dimen/two_dp</item>
+        <item name="android:paddingLeft">@dimen/twelve_dp</item>
         <item name="android:layout_marginTop">@dimen/two_dp</item>
         <item name="android:layout_marginBottom">@dimen/thirty_two_dp</item>
         <item name="android:inputType">textCapWords</item>
@@ -43,10 +43,10 @@
 
     <style name="AppTitleStyle" parent="@android:style/TextAppearance">
         <item name="android:background">@drawable/ed_bg</item>
-        <item name="android:textColor">@color/colorWhite</item>
+        <item name="android:textColor">@color/colorTitleText</item>
         <item name="android:layout_height">@dimen/forty_eight_dp</item>
         <item name="android:layout_width">match_parent</item>
-        <item name="android:padding">@dimen/two_dp</item>
+        <item name="android:paddingLeft">@dimen/twelve_dp</item>
         <item name="android:layout_marginTop">@dimen/two_dp</item>
         <item name="android:layout_marginBottom">@dimen/thirty_two_dp</item>
     </style>

@@ -1,4 +1,4 @@
-package gg.turnip.android.util
+package gg.turnip.streamer.utils
 
 import android.annotation.SuppressLint
 import android.annotation.TargetApi

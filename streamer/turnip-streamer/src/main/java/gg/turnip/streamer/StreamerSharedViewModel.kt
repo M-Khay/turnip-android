@@ -1,0 +1,36 @@
+package gg.turnip.streamer
+
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
+
+class StreamerSharedViewModel(context: Application) : AndroidViewModel(context) {
+
+    //TODO: remove it, this is only for testing
+    private val rtmpUrlList = arrayListOf<String>(
+        "rtmp://52.38.143.196:1935/turnip_medialive/primary",
+        "rtmp://13.233.238.200/live/ydtest",
+        "rtmp://3.6.223.76:1935/live/ydtest",
+        "rtmp://3.7.63.83:1935/live/ydtest"
+    )
+
+    private val _startStream = MutableLiveData<Boolean>()
+    val startStream: LiveData<Boolean>
+        get() = _startStream
+
+    private val _isStreaming = MutableLiveData<Boolean>()
+
+    val rtmpUrl: String
+        get() = rtmpUrlList[3]
+
+    fun isStreaming(state: Boolean) {
+        _isStreaming.value = state
+    }
+
+    fun checkIsStreaming(): Boolean = _isStreaming.value ?: false
+
+    fun startStream() {
+        _startStream.value = true
+    }
+}

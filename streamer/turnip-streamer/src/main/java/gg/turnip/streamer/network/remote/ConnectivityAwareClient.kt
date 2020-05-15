@@ -1,4 +1,4 @@
-package gg.turnip.android.remote
+package gg.turnip.streamer.network.remote
 
 import android.content.Context
 import okhttp3.Interceptor

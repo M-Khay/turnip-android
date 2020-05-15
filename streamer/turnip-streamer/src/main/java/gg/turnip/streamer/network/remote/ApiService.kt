@@ -1,6 +1,6 @@
-package gg.turnip.android.remote
+package gg.turnip.streamer.network.remote
 
-import gg.turnip.android.streamSetup.gameSelect.GamesListResponse
+import gg.turnip.streamer.ui.streamSetup.gameSelect.GamesListResponse
 import retrofit2.Response
 import retrofit2.http.*
 

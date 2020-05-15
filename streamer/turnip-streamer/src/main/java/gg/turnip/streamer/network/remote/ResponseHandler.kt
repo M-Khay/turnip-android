@@ -1,4 +1,4 @@
-package gg.turnip.android.remote
+package gg.turnip.streamer.network.remote
 
 import `in`.tradelab.android.util.Config
 import android.content.Context

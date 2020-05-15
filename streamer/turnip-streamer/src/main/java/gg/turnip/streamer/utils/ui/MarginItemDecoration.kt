@@ -1,4 +1,4 @@
-package gg.turnip.android.util.ui
+package gg.turnip.streamer.utils.ui
 
 import android.graphics.Rect
 import android.view.View

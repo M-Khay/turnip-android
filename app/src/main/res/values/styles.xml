@@ -16,47 +16,4 @@
     <style name="AppThemeTurnip" parent="AppTheme.NoActionBar">
 
     </style>
-
-    <style name="AppTheme.AppBarOverlay" parent="ThemeOverlay.AppCompat.Dark.ActionBar" />
-
-    <style name="AppTheme.PopupOverlay" parent="ThemeOverlay.AppCompat.Light" />
-
-    <style name="AppEditTextStyle" parent="@android:style/Widget.EditText">
-        <item name="android:background">@drawable/ed_bg</item>
-        <item name="android:textColor">@color/colorTitleText</item>
-        <item name="android:layout_height">@dimen/forty_eight_dp</item>
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:paddingLeft">@dimen/twelve_dp</item>
-        <item name="android:layout_marginTop">@dimen/two_dp</item>
-        <item name="android:layout_marginBottom">@dimen/thirty_two_dp</item>
-        <item name="android:inputType">textCapWords</item>
-        <item name="android:maxLines">1</item>
-    </style>
-
-    <style name="AppTextViewTitleStyle" parent="@android:style/TextAppearance">
-        <item name="android:textColor">@color/colorTextTitle</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_width">wrap_content</item>
-        <item name="android:padding">@dimen/two_dp</item>
-        <item name="android:layout_marginBottom">@dimen/eight_dp</item>
-    </style>
-
-    <style name="AppTitleStyle" parent="@android:style/TextAppearance">
-        <item name="android:background">@drawable/ed_bg</item>
-        <item name="android:textColor">@color/colorTitleText</item>
-        <item name="android:layout_height">@dimen/forty_eight_dp</item>
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:paddingLeft">@dimen/twelve_dp</item>
-        <item name="android:layout_marginTop">@dimen/two_dp</item>
-        <item name="android:layout_marginBottom">@dimen/thirty_two_dp</item>
-    </style>
-
-    <style name="AppTextViewStyle" parent="@android:style/TextAppearance">
-        <item name="android:textColor">@color/colorTitleText</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_width">wrap_content</item>
-        <item name="android:textSize">@dimen/sixteen_sp</item>
-        <item name="android:layout_marginBottom">@dimen/thirty_two_dp</item>
-    </style>
-
 </resources>

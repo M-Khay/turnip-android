@@ -1,4 +1,4 @@
-package gg.turnip.android.remote
+package gg.turnip.streamer.network.remote
 
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.Dispatchers

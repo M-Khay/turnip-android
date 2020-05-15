@@ -1,4 +1,4 @@
-package gg.turnip.android.util.ui
+package gg.turnip.streamer.utils.ui
 
 import android.content.Context
 import android.graphics.Point
@@ -14,7 +14,7 @@ import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.view.ViewTreeObserver.OnGlobalLayoutListener
 import android.widget.PopupWindow
 import android.widget.SeekBar
-import gg.turnip.android.R
+import gg.turnip.streamer.R
 
 
 class SeekBarHint : SeekBar, SeekBar.OnSeekBarChangeListener {

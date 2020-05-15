@@ -1,6 +1,6 @@
-package gg.turnip.android.remote
+package gg.turnip.streamer.network.remote
 
-import gg.turnip.android.BuildConfig
+import gg.turnip.streamer.BuildConfig
 import okhttp3.*
 
 class MockInterceptor : Interceptor {

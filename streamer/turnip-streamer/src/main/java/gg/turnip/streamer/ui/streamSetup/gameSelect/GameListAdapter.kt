@@ -1,4 +1,4 @@
-package gg.turnip.android.streamSetup.gameSelect
+package gg.turnip.streamer.ui.streamSetup.gameSelect
 
 import android.content.Context
 import android.view.LayoutInflater
@@ -6,7 +6,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
-import gg.turnip.android.R
+import gg.turnip.streamer.R
 import kotlinx.android.synthetic.main.games_item.view.*
 
 class GameListAdapter(

@@ -1,4 +1,4 @@
-package gg.turnip.android.streamSetup.gameSelect
+package gg.turnip.streamer.ui.streamSetup.gameSelect
 
 data class GamesListResponse(
     val package_name: String,

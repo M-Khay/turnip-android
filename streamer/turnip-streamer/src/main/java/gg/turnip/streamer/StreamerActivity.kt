@@ -7,41 +7,34 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.os.*
-import android.view.View
 import android.widget.Toast
+import androidx.activity.viewModels
 import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Observer
 import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
 import gg.turnip.streamer.screenCapture.ScreenCaptureBroadcastReceiver
 import gg.turnip.streamer.screenCapture.ScreenCaptureManager
 import gg.turnip.streamer.ui.OverlayManager
-import kotlinx.android.synthetic.main.activity_streamer.*
 
 class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResultCallback {
     private var isCapturing = false
-    //    private val defaulRtmpUrl = "rtmp://52.38.143.196:1935/turnip_medialive/primary"
-//    private val defaulRtmpUrl = "rtmp://13.233.238.200/live/ydtest"
-//    private val defaulRtmpUrl = "rtmp://3.6.223.76:1935/live/ydtest"
-    private val defaulRtmpUrl = "rtmp://3.7.63.83:1935/live/ydtest"
-    private var rtmpUrl = defaulRtmpUrl
     private var screenCaptureData: Pair<Int, Intent>? = null
+
+    private val viewModel: StreamerSharedViewModel by viewModels()
 
     private val handler = object : Handler(Looper.getMainLooper()) {
         override fun handleMessage(msg: Message) {
             super.handleMessage(msg)
             when (msg.what) {
                 ScreenCaptureBroadcastReceiver.UPDATES.STREAM_STARTED.value -> {
-                    isCapturing = true
-                    setButtonText()
-                    toggleLoader(false)
+                    viewModel.isStreaming(true)
                 }
 
                 ScreenCaptureBroadcastReceiver.UPDATES.STREAM_STOPPED.value -> {
                     isCapturing = false
-                    toggleLoader(false)
-                    setButtonText()
                 }
             }
         }
@@ -52,32 +45,21 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_streamer)
-        toggleLoader(false)
-        stream.setOnClickListener {
-            if (isCapturing) {
-                ScreenCaptureManager.stopService(this)
-            } else {
-
-                rtmpUrl = rtmpUrlInput.text.toString()
-
-                if (shouldAskPermission() && !hasPermissionsGranted(PERMISSIONS)) {
-                    requestVideoPermissions()
-                } else {
-                    ScreenCaptureManager.requestPermission(this, REQUEST_CODE_SCREEN_CAPTURE)
-                }
+        viewModel.startStream.observe(this, Observer {
+            if (it) {
+                startStream()
             }
-        }
+        })
     }
 
-    private fun toggleLoader(show: Boolean) {
-        when (show) {
-            true -> {
-                progressBar.visibility = View.VISIBLE
-                stream.isEnabled = false
-            }
-            false -> {
-                progressBar.visibility = View.GONE
-                stream.isEnabled = true
+    private fun startStream() {
+        if (viewModel.checkIsStreaming()) {
+            ScreenCaptureManager.stopService(this)
+        } else {
+            if (shouldAskPermission() && !hasPermissionsGranted(PERMISSIONS)) {
+                requestVideoPermissions()
+            } else {
+                ScreenCaptureManager.requestPermission(this, REQUEST_CODE_SCREEN_CAPTURE)
             }
         }
     }
@@ -88,19 +70,11 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
             addAction(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STARTED.action)
             addAction(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STOPPED.action)
         })
-        setButtonText()
     }
 
     override fun onDestroy() {
         super.onDestroy()
         unregisterReceiver(broadcastReceiver)
-    }
-
-    private fun setButtonText() {
-        stream.text = when (isCapturing) {
-            true -> getString(R.string.stop_stream)
-            else -> getString(R.string.start_stream)
-        }
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
@@ -111,7 +85,7 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
                     Activity.RESULT_OK -> {
                         data?.putExtra(
                             RTMP_URL,
-                            if (rtmpUrl.isNotEmpty()) rtmpUrl else defaulRtmpUrl
+                            viewModel.rtmpUrl
                         )
 
                         if (OverlayManager.requireDrawOverlaysPermission(this)) {
@@ -130,11 +104,10 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
                 }
             }
             OverlayManager.CODE_DRAW_OVER_OTHER_APP_PERMISSION -> {
-                    screenCaptureData?.let {
-                        toggleLoader(true)
-                        finish()
-                        ScreenCaptureManager.startService(this, it.first, it.second)
-                    }
+                screenCaptureData?.let {
+                    finish()
+                    ScreenCaptureManager.startService(this, it.first, it.second)
+                }
             }
         }
     }
@@ -213,7 +186,11 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
         const val REQUEST_CODE_PERMISSION = 2
         const val RTMP_URL = "rtmp_url"
         val PERMISSIONS =
-            arrayOf(Manifest.permission.RECORD_AUDIO, Manifest.permission.WRITE_EXTERNAL_STORAGE, Manifest.permission.CAMERA)
+            arrayOf(
+                Manifest.permission.RECORD_AUDIO,
+                Manifest.permission.WRITE_EXTERNAL_STORAGE,
+                Manifest.permission.CAMERA
+            )
 
         const val STREAM_RUNNING = "gg.turnip.android.stream.running"
         fun launch(activity: Activity) {

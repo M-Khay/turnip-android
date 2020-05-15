@@ -7,7 +7,7 @@
 
     <fragment
         android:id="@+id/StreamGameSelectFragment"
-        android:name="gg.turnip.android.streamSetup.gameSelect.StreamGameSelectFragment"
+        android:name="gg.turnip.streamer.ui.streamSetup.gameSelect.StreamGameSelectFragment"
         android:label="@string/stream_select_fragment_label"
         tools:layout="@layout/fragment_stream_game_select">
 
@@ -17,7 +17,7 @@
     </fragment>
     <fragment
         android:id="@+id/StreamSetupFragment"
-        android:name="gg.turnip.android.streamSetup.StreamSetupFragment"
+        android:name="gg.turnip.streamer.ui.streamSetup.StreamSetupFragment"
         android:label="@string/stream_setup_fragment_label"
         tools:layout="@layout/fragment_stream_setup">
 

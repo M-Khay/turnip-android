@@ -1,4 +1,4 @@
-package gg.turnip.android.streamSetup.gameSelect
+package gg.turnip.streamer.ui.streamSetup.gameSelect
 
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -10,8 +10,8 @@ import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.GridLayoutManager
-import gg.turnip.android.R
-import gg.turnip.android.util.ui.MarginItemDecoration
+import gg.turnip.streamer.R
+import gg.turnip.streamer.utils.ui.MarginItemDecoration
 import kotlinx.android.synthetic.main.fragment_stream_game_select.*
 
 /**

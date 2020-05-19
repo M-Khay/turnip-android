@@ -183,13 +183,18 @@ class StreamService : Service(), ConnectCheckerRtmp {
 
     private fun stopCapture() {
         sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STOPPED.action))
-        streamRunning = false
         mainHandler.post {
-            Toast.makeText(this, "Turnip Streaming stopped", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, "Turnip Streaming stopped", Toast.LENGTH_SHORT).show()
             overlayManager?.streamStopped()
 
         }
-        streamManager.stopStreaming()
+        val recordPath = streamManager.stopStreaming()
+        if (streamRunning) {
+            mainHandler.post {
+                Toast.makeText(this, "Stored @$recordPath", Toast.LENGTH_LONG).show()
+            }
+        }
+        streamRunning = false
     }
 
     override fun onConnectionSuccessRtmp() {

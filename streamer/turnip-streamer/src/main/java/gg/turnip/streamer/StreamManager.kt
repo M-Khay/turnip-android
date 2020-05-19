@@ -1,7 +1,10 @@
 package gg.turnip.streamer
 
+import android.content.Context
 import android.media.MediaCodec
 import android.media.MediaFormat
+import android.os.HandlerThread
+import android.widget.Toast
 import gg.turnip.streamer.encoder.video.Resolution
 import gg.turnip.streamer.encoder2.Frame
 import gg.turnip.streamer.encoder2.audio.AudioEncoder
@@ -12,17 +15,20 @@ import gg.turnip.streamer.encoder2.video.FormatVideoEncoder
 import gg.turnip.streamer.encoder2.video.GetVideoData
 import gg.turnip.streamer.encoder2.video.VideoEncoder
 import gg.turnip.streamer.network.RtmpPublisher
+import gg.turnip.streamer.recorder.MediaMP4Recorder
 import gg.turnip.streamer.screenCapture.ScreenCaptureManager
 import net.ossrs.rtmp.ConnectCheckerRtmp
 import java.nio.ByteBuffer
 
-class StreamManager(connectCheckerRtmp: ConnectCheckerRtmp) {
+class StreamManager(private val connectCheckerRtmp: ConnectCheckerRtmp) {
     private var streaming = false
     private val rtmpPublisher = RtmpPublisher(connectCheckerRtmp)
     private var screenCaptureManager: ScreenCaptureManager? = null
+    private var recorder: MediaMP4Recorder? = null
 
     private val microphoneData = GetMicrophoneData { frame -> audioEncoder2.inputPCMData(frame) }
     private val microphoneManager: MicrophoneManager = MicrophoneManager(microphoneData)
+    private val recorderThread = HandlerThread("Recording Thread").apply { start() }
 
     private val videoData = object : GetVideoData {
         override fun onSpsPps(sps: ByteBuffer, pps: ByteBuffer) {
@@ -35,10 +41,22 @@ class StreamManager(connectCheckerRtmp: ConnectCheckerRtmp) {
 
         override fun getVideoData(h264Buffer: ByteBuffer, info: MediaCodec.BufferInfo) {
             if (streaming) rtmpPublisher.writeVideo(h264Buffer, info)
+            recorder?.writeData(
+                MediaMP4Recorder.RecorderData(
+                    h264Buffer,
+                    info,
+                    MediaMP4Recorder.TrackType.VIDEO
+                )
+            )
         }
 
-        override fun onVideoFormat(mediaFormat: MediaFormat?) {
-           //TODO("not implemented") //To change body of created functions use File | Settings | File Templates.
+        override fun onVideoFormat(mediaFormat: MediaFormat) {
+            recorder?.addTrack(
+                MediaMP4Recorder.TrackData(
+                    MediaMP4Recorder.TrackType.VIDEO,
+                    mediaFormat
+                )
+            )
         }
     }
     private val videoEncoder2: VideoEncoder = VideoEncoder(videoData)
@@ -47,10 +65,22 @@ class StreamManager(connectCheckerRtmp: ConnectCheckerRtmp) {
     private val audioData = object : GetAacData {
         override fun getAacData(aacBuffer: ByteBuffer, info: MediaCodec.BufferInfo) {
             if (streaming) rtmpPublisher.writeAudio(aacBuffer, info)
+            recorder?.writeData(
+                MediaMP4Recorder.RecorderData(
+                    aacBuffer,
+                    info,
+                    MediaMP4Recorder.TrackType.AUDIO
+                )
+            )
         }
 
-        override fun onAudioFormat(mediaFormat: MediaFormat?) {
-            //TODO("not implemented") //To change body of created functions use File | Settings | File Templates.
+        override fun onAudioFormat(mediaFormat: MediaFormat) {
+            recorder?.addTrack(
+                MediaMP4Recorder.TrackData(
+                    MediaMP4Recorder.TrackType.AUDIO,
+                    mediaFormat
+                )
+            )
         }
     }
     private val audioEncoder2: AudioEncoder = AudioEncoder(audioData)
@@ -106,16 +136,18 @@ class StreamManager(connectCheckerRtmp: ConnectCheckerRtmp) {
             audioEncoder2.start()
             screenCaptureManager?.capture(videoEncoder2.inputSurface)
             microphoneManager.start()
+            recorder = MediaMP4Recorder(connectCheckerRtmp as Context, recorderThread.looper).apply { startRecording() }
             rtmpPublisher.connect(rtmpUrl, videoEncoder2.width, videoEncoder2.height)
         }
     }
 
-    fun stopStreaming() {
+    fun stopStreaming(): String? {
         streaming = false
         microphoneManager.stop()
         videoEncoder2.stop()
         audioEncoder2.stop()
         screenCaptureManager?.stopCapture()
         rtmpPublisher.close()
+        return recorder?.stopRecording()
     }
 }

@@ -37,7 +37,7 @@ class StreamService : Service(), ConnectCheckerRtmp {
     private var screenCaptureManager: ScreenCaptureManager? = null
     private lateinit var mediaProjectionManager: MediaProjectionManager
     private val mainHandler = Handler(Looper.getMainLooper())
-    private val streamManager = StreamManager(this)
+    private val streamManager = StreamManager(this,this)
     private val NOTIFICATION = SystemClock.uptimeMillis().toInt()
     private val NOTIFICATION_CAHNNEL_ID =
         "${NOTIFICATION}_${R.string.channel_name}"

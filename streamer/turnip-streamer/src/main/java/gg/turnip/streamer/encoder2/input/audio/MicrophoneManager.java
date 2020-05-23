@@ -1,5 +1,6 @@
 package gg.turnip.streamer.encoder2.input.audio;
 
+import android.media.AudioAttributes;
 import android.media.AudioFormat;
 import android.media.AudioPlaybackCaptureConfiguration;
 import android.media.AudioRecord;
@@ -56,8 +57,25 @@ public class MicrophoneManager {
   /**
    * Create audio record with params and default audio source
    */
+  public void createMicrophone(MediaProjection mediaProjection, int sampleRate, boolean isStereo, boolean echoCanceler,
+                               boolean noiseSuppressor) {
+    //TODO: Check user preference, if selected and Android 10+ then record internal audio
+    if (false && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+      createInternalMicrophone(new AudioPlaybackCaptureConfiguration.Builder(mediaProjection)
+              .addMatchingUsage(AudioAttributes.USAGE_GAME)
+              .addMatchingUsage(AudioAttributes.USAGE_MEDIA)
+              .addMatchingUsage(AudioAttributes.USAGE_UNKNOWN)
+              .build(), sampleRate, isStereo);
+    } else {
+      createMicrophone(MediaRecorder.AudioSource.DEFAULT, sampleRate, isStereo, echoCanceler, noiseSuppressor);
+    }
+  }
+
+  /**
+   * Create audio record with params and default audio source
+   */
   public void createMicrophone(int sampleRate, boolean isStereo, boolean echoCanceler,
-      boolean noiseSuppressor) {
+                               boolean noiseSuppressor) {
     createMicrophone(MediaRecorder.AudioSource.DEFAULT, sampleRate, isStereo, echoCanceler, noiseSuppressor);
   }
 

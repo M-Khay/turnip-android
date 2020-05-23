@@ -90,7 +90,7 @@ class StreamManager(private val connectCheckerRtmp: ConnectCheckerRtmp) {
         bitrate: Int, sampleRate: Int, isStereo: Boolean, echoCanceler: Boolean,
         noiseSuppressor: Boolean
     ): Boolean {
-        microphoneManager.createMicrophone(sampleRate, isStereo, echoCanceler, noiseSuppressor)
+        microphoneManager.createMicrophone(screenCaptureManager?.mediaProjection, sampleRate, isStereo, echoCanceler, noiseSuppressor)
         rtmpPublisher.setIsStereo(isStereo)
         rtmpPublisher.setSampleRate(sampleRate)
         return audioEncoder2.prepareAudioEncoder(
@@ -130,7 +130,7 @@ class StreamManager(private val connectCheckerRtmp: ConnectCheckerRtmp) {
         dimensions: ScreenCaptureManager.ProjectionDimensions,
         screenCaptureManager: ScreenCaptureManager?,
         cameraManager: TurnipCameraManager?
-    ) {
+    ) : Boolean {
         this@StreamManager.screenCaptureManager = screenCaptureManager
         if (prepareEncoder(dimensions)) {
             streaming = true
@@ -145,6 +145,7 @@ class StreamManager(private val connectCheckerRtmp: ConnectCheckerRtmp) {
             recorder = MediaMP4Recorder(connectCheckerRtmp as Context, recorderThread.looper).apply { startRecording() }
             rtmpPublisher.connect(rtmpUrl, videoEncoder2.width, videoEncoder2.height)
         }
+        return streaming
     }
 
     fun stopStreaming(): String? {

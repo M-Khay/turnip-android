@@ -162,14 +162,14 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
                 if (sfr != null) {
                     Log.e("--","ready")
 
-                    cameraManager!!.streamCamera(sfr.surface)
+                 //   cameraManager!!.streamCamera(sfr.surface)
 
                 }
             })
             glInterface!!.setFilter(surfaceFilterRender)
 
             //Video is 360x240 so select a percent to keep aspect ratio (50% x 33.3% screen)
-            surfaceFilterRender.setScale(50f, 33.3f)
+            surfaceFilterRender.setScale(40f, 33.3f)
             //TODO: pass in OpenGl surface 2 and uncomment
            // cameraManager?.streamCamera(openGlSurface)
             microphoneManager.start()

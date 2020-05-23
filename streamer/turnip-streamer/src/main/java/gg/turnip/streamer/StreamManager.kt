@@ -4,10 +4,9 @@ import android.content.Context
 import android.media.MediaCodec
 import android.media.MediaFormat
 import android.os.HandlerThread
-import android.widget.Toast
+import android.util.Log
 import gg.turnip.streamer.camera.TurnipCameraManager
 import gg.turnip.streamer.encoder.video.Resolution
-import gg.turnip.streamer.encoder2.Frame
 import gg.turnip.streamer.encoder2.audio.AudioEncoder
 import gg.turnip.streamer.encoder2.audio.GetAacData
 import gg.turnip.streamer.encoder2.input.audio.GetMicrophoneData
@@ -15,14 +14,19 @@ import gg.turnip.streamer.encoder2.input.audio.MicrophoneManager
 import gg.turnip.streamer.encoder2.video.FormatVideoEncoder
 import gg.turnip.streamer.encoder2.video.GetVideoData
 import gg.turnip.streamer.encoder2.video.VideoEncoder
+import gg.turnip.streamer.gles.OffScreenGlThread
+import gg.turnip.streamer.gles.SurfaceFilterRender
+import gg.turnip.streamer.gles.SurfaceFilterRender.SurfaceReadyCallback
 import gg.turnip.streamer.network.RtmpPublisher
 import gg.turnip.streamer.recorder.MediaMP4Recorder
 import gg.turnip.streamer.screenCapture.ScreenCaptureManager
 import net.ossrs.rtmp.ConnectCheckerRtmp
 import java.nio.ByteBuffer
 
-class StreamManager(private val connectCheckerRtmp: ConnectCheckerRtmp) {
+
+class StreamManager(context: Context, private val connectCheckerRtmp: ConnectCheckerRtmp) {
     private var streaming = false
+    private var context = context
     private val rtmpPublisher = RtmpPublisher(connectCheckerRtmp)
     private var screenCaptureManager: ScreenCaptureManager? = null
     private var recorder: MediaMP4Recorder? = null
@@ -61,6 +65,7 @@ class StreamManager(private val connectCheckerRtmp: ConnectCheckerRtmp) {
         }
     }
     private val videoEncoder2: VideoEncoder = VideoEncoder(videoData)
+    private var glInterface: OffScreenGlThread?  = OffScreenGlThread(context)
 
 
     private val audioData = object : GetAacData {
@@ -107,6 +112,11 @@ class StreamManager(private val connectCheckerRtmp: ConnectCheckerRtmp) {
         rotation: Int,
         dpi: Int
     ): Boolean {
+        if (glInterface != null) {
+            glInterface = OffScreenGlThread(context)
+            glInterface!!.init()
+            glInterface!!.setEncoderSize(videoEncoder2.width, videoEncoder2.height)
+        }
         return videoEncoder2.prepareVideoEncoder(
             width, height, fps, bitrate, rotation, true, 2,
             FormatVideoEncoder.SURFACE, -1, -1
@@ -136,13 +146,37 @@ class StreamManager(private val connectCheckerRtmp: ConnectCheckerRtmp) {
             streaming = true
             videoEncoder2.start()
             audioEncoder2.start()
-            //TODO: use videoEncoder2.inputSurface in OpenGl.addMediaCodecSurface()
-            //TODO: pass in OpenGl surface 1 instead of videoEncoder2.inputSurface
-            screenCaptureManager?.capture(videoEncoder2.inputSurface)
+
+
+            if (glInterface != null) {
+                glInterface!!.setFps(videoEncoder2.fps)
+                glInterface!!.start()
+                glInterface!!.addMediaCodecSurface(videoEncoder2.inputSurface)
+            }
+            val surface =
+                if (glInterface != null) glInterface!!.surface else videoEncoder2.inputSurface
+            screenCaptureManager?.capture(surface)
+
+            var surfaceFilterRender: SurfaceFilterRender? = null
+            surfaceFilterRender = SurfaceFilterRender(SurfaceReadyCallback { sfr ->
+                if (sfr != null) {
+                    Log.e("--","ready")
+
+                 //   cameraManager!!.streamCamera(sfr.surface)
+
+                }
+            })
+            glInterface!!.setFilter(surfaceFilterRender)
+
+            //Video is 360x240 so select a percent to keep aspect ratio (50% x 33.3% screen)
+            surfaceFilterRender.setScale(40f, 33.3f)
             //TODO: pass in OpenGl surface 2 and uncomment
-//            cameraManager?.streamCamera(openGlSurface)
+           // cameraManager?.streamCamera(openGlSurface)
             microphoneManager.start()
-            recorder = MediaMP4Recorder(connectCheckerRtmp as Context, recorderThread.looper).apply { startRecording() }
+            recorder = MediaMP4Recorder(
+                connectCheckerRtmp as Context,
+                recorderThread.looper
+            ).apply { startRecording() }
             rtmpPublisher.connect(rtmpUrl, videoEncoder2.width, videoEncoder2.height)
         }
         return streaming

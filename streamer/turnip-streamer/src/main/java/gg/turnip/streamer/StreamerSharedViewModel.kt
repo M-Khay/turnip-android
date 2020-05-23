@@ -22,7 +22,7 @@ class StreamerSharedViewModel(context: Application) : AndroidViewModel(context) 
     private val _isStreaming = MutableLiveData<Boolean>()
 
     val rtmpUrl: String
-        get() = rtmpUrlList[3]
+        get() = rtmpUrlList[2]
 
     fun isStreaming(state: Boolean) {
         _isStreaming.value = state

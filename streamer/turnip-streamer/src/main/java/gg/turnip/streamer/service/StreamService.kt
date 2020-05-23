@@ -120,7 +120,7 @@ class StreamService : Service(), ConnectCheckerRtmp {
         intent?.let {
             val rtmpUrl = it.getStringExtra(RTMP_URL)
             createScreenManager(it)
-            streamManager.startStreaming(rtmpUrl, getProjectionDimensions(), screenCaptureManager)
+            streamManager.startStreaming(rtmpUrl, getProjectionDimensions(), screenCaptureManager, cameraManager)
         }
     }
 

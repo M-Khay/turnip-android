@@ -5,6 +5,7 @@ import android.media.MediaCodec
 import android.media.MediaFormat
 import android.os.HandlerThread
 import android.widget.Toast
+import gg.turnip.streamer.camera.TurnipCameraManager
 import gg.turnip.streamer.encoder.video.Resolution
 import gg.turnip.streamer.encoder2.Frame
 import gg.turnip.streamer.encoder2.audio.AudioEncoder
@@ -127,14 +128,19 @@ class StreamManager(private val connectCheckerRtmp: ConnectCheckerRtmp) {
     fun startStreaming(
         rtmpUrl: String,
         dimensions: ScreenCaptureManager.ProjectionDimensions,
-        screenCaptureManager: ScreenCaptureManager?
+        screenCaptureManager: ScreenCaptureManager?,
+        cameraManager: TurnipCameraManager?
     ) {
         this@StreamManager.screenCaptureManager = screenCaptureManager
         if (prepareEncoder(dimensions)) {
             streaming = true
             videoEncoder2.start()
             audioEncoder2.start()
+            //TODO: use videoEncoder2.inputSurface in OpenGl.addMediaCodecSurface()
+            //TODO: pass in OpenGl surface 1 instead of videoEncoder2.inputSurface
             screenCaptureManager?.capture(videoEncoder2.inputSurface)
+            //TODO: pass in OpenGl surface 2 and uncomment
+//            cameraManager?.streamCamera(openGlSurface)
             microphoneManager.start()
             recorder = MediaMP4Recorder(connectCheckerRtmp as Context, recorderThread.looper).apply { startRecording() }
             rtmpPublisher.connect(rtmpUrl, videoEncoder2.width, videoEncoder2.height)

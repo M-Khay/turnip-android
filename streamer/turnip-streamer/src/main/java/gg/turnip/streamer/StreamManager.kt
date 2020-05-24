@@ -3,7 +3,6 @@ package gg.turnip.streamer
 import android.content.Context
 import android.media.MediaCodec
 import android.media.MediaFormat
-import android.media.MediaPlayer
 import android.os.HandlerThread
 import android.util.Log
 import gg.turnip.streamer.camera.TurnipCameraManager
@@ -35,6 +34,13 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     private val microphoneData = GetMicrophoneData { frame -> audioEncoder2.inputPCMData(frame) }
     private val microphoneManager: MicrophoneManager = MicrophoneManager(microphoneData)
     private val recorderThread = HandlerThread("Recording Thread").apply { start() }
+    private var glInterface: OffScreenGlThread?  = OffScreenGlThread(context)
+
+    init {
+        glInterface = OffScreenGlThread(context).apply {
+            init()
+        }
+    }
 
     private val videoData = object : GetVideoData {
         override fun onSpsPps(sps: ByteBuffer, pps: ByteBuffer) {
@@ -66,8 +72,6 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
         }
     }
     private val videoEncoder2: VideoEncoder = VideoEncoder(videoData)
-    private var glInterface: OffScreenGlThread?  = OffScreenGlThread(context)
-
 
     private val audioData = object : GetAacData {
         override fun getAacData(aacBuffer: ByteBuffer, info: MediaCodec.BufferInfo) {
@@ -113,15 +117,18 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
         rotation: Int,
         dpi: Int
     ): Boolean {
-        if (glInterface != null) {
-            glInterface = OffScreenGlThread(context)
-            glInterface!!.init()
-            glInterface!!.setEncoderSize(videoEncoder2.width, videoEncoder2.height)
-        }
-        return videoEncoder2.prepareVideoEncoder(
+        val encoderPrepared = videoEncoder2.prepareVideoEncoder(
             width, height, fps, bitrate, rotation, true, 2,
             FormatVideoEncoder.SURFACE, -1, -1
         )
+
+        if (glInterface != null) {
+            glInterface = OffScreenGlThread(context).apply {
+                init()
+                setEncoderSize(videoEncoder2.width, videoEncoder2.height)
+            }
+        }
+        return encoderPrepared
     }
 
     private fun prepareEncoder(dimensions: ScreenCaptureManager.ProjectionDimensions): Boolean =
@@ -148,14 +155,12 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
             videoEncoder2.start()
             audioEncoder2.start()
 
-
-            if (glInterface != null) {
-                glInterface!!.setFps(videoEncoder2.fps)
-                glInterface!!.start()
-                glInterface!!.addMediaCodecSurface(videoEncoder2.inputSurface)
+            glInterface?.apply {
+                setFps(videoEncoder2.fps)
+                start()
+                addMediaCodecSurface(videoEncoder2.inputSurface)
             }
-            val surface =
-                if (glInterface != null) glInterface!!.surface else videoEncoder2.inputSurface
+            val surface = glInterface?.surface ?: videoEncoder2.inputSurface
             screenCaptureManager?.capture(surface)
 
             var surfaceFilterRender: SurfaceFilterRender? = null
@@ -169,12 +174,10 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
                     mediaPlayer.start()*/
                 }
             })
-            glInterface!!.setFilter(surfaceFilterRender)
+            glInterface?.setFilter(surfaceFilterRender)
 
             //Video is 360x240 so select a percent to keep aspect ratio (50% x 33.3% screen)
             surfaceFilterRender.setScale(50f, 33.3f)
-            //TODO: pass in OpenGl surface 2 and uncomment
-           // cameraManager?.streamCamera(openGlSurface)
             microphoneManager.start()
             recorder = MediaMP4Recorder(
                 connectCheckerRtmp as Context,

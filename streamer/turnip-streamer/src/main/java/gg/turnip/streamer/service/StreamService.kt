@@ -116,11 +116,22 @@ class StreamService : Service(), ConnectCheckerRtmp {
         )
     }
 
+    private fun getProjectionDimensions2() = resources.displayMetrics.run {
+        ScreenCaptureManager.ProjectionDimensions(
+            this.widthPixels,
+            this.heightPixels,
+            this.densityDpi
+        )
+    }
+
     private fun startCapture(intent: Intent?) {
         intent?.let {
             val rtmpUrl = it.getStringExtra(RTMP_URL)
             createScreenManager(it)
-            streamManager.startStreaming(rtmpUrl, getProjectionDimensions(), screenCaptureManager, cameraManager)
+            if (!streamManager.
+                startStreaming(rtmpUrl, getProjectionDimensions(), screenCaptureManager, cameraManager)) {
+                stopCapture()
+            }
         }
     }
 

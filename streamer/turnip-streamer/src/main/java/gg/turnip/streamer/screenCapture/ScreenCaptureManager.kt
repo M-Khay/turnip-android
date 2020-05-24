@@ -19,7 +19,7 @@ import kotlin.math.max
  * if surface is require from VirtualDisplay then user #prepareSurface method
  */
 class ScreenCaptureManager(
-    private val mediaProjection: MediaProjection,
+    val mediaProjection: MediaProjection,
     private val dimension: ProjectionDimensions,
     private val listener: ScreenCaptureListener? = null
 ) {

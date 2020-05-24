@@ -11,6 +11,8 @@ import androidx.annotation.RequiresApi;
 import java.util.ArrayList;
 import java.util.List;
 
+import gg.turnip.streamer.gles.BaseFilterRender;
+
 /**
  * Created by pedro on 27/01/18.
  */

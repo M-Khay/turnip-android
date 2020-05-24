@@ -12,10 +12,11 @@ import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.FloatBuffer;
 
-import gg.turnip.streamer.encoder2.utils.gl.GlUtil;
-import gg.turnip.streamer.encoder2.utils.gl.StreamObjectBase;
-import gg.turnip.streamer.encoder2.utils.gl.TranslateTo;
+import gg.turnip.streamer.gles.BaseFilterRender;
 import gg.turnip.streamer.gles.util.Sprite;
+import gg.turnip.streamer.gles.util.gl.GlUtil;
+import gg.turnip.streamer.gles.util.gl.StreamObjectBase;
+import gg.turnip.streamer.gles.util.gl.TranslateTo;
 
 /**
  * Created by pedro on 03/08/18.

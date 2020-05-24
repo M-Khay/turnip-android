@@ -3,7 +3,7 @@ package gg.turnip.streamer.gles.input;
 import android.graphics.SurfaceTexture;
 import android.view.Surface;
 
-import gg.turnip.streamer.gles.render.BaseFilterRender;
+import gg.turnip.streamer.gles.BaseFilterRender;
 
 
 public interface GlInterface {

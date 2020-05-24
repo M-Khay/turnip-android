@@ -15,7 +15,6 @@ import java.util.concurrent.Semaphore;
 import gg.turnip.streamer.gles.filter.Filter;
 import gg.turnip.streamer.gles.input.GlInterface;
 import gg.turnip.streamer.gles.input.SurfaceManager;
-import gg.turnip.streamer.gles.render.BaseFilterRender;
 import gg.turnip.streamer.gles.render.ManagerRender;
 import gg.turnip.streamer.gles.util.FpsLimiter;
 

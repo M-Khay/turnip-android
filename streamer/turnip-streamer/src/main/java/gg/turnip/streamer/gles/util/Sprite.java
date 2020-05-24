@@ -2,7 +2,7 @@ package gg.turnip.streamer.gles.util;
 
 import android.graphics.PointF;
 
-import gg.turnip.streamer.encoder2.utils.gl.TranslateTo;
+import gg.turnip.streamer.gles.util.gl.TranslateTo;
 
 
 /**

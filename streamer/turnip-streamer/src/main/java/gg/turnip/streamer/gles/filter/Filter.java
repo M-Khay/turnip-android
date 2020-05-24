@@ -1,7 +1,7 @@
 package gg.turnip.streamer.gles.filter;
 
 
-import gg.turnip.streamer.gles.render.BaseFilterRender;
+import gg.turnip.streamer.gles.BaseFilterRender;
 
 /**
  * Created by pedro on 30/07/18.

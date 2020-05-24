@@ -7,8 +7,8 @@ import android.os.Build;
 
 import androidx.annotation.RequiresApi;
 
+import gg.turnip.streamer.gles.util.gl.GlUtil;
 
-import gg.turnip.streamer.encoder2.utils.gl.GlUtil;
 
 /**
  * Created by pedro on 9/10/17.

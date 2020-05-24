@@ -262,7 +262,7 @@ class TurnipCameraManager(val context: Context, val textureView: AutoFitTextureV
         surfaceList.forEach {
             previewRequestBuilder.addTarget(it)
         }
-        cameraDevice?.createCaptureSession(listOf(previewSurface),
+        cameraDevice?.createCaptureSession(surfaceList,
             object : CameraCaptureSession.StateCallback() {
 
                 override fun onConfigured(session: CameraCaptureSession) {

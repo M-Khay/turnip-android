@@ -10,7 +10,8 @@ import androidx.annotation.RequiresApi;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 
-import gg.turnip.streamer.encoder2.utils.gl.GlUtil;
+import gg.turnip.streamer.gles.BaseFilterRender;
+import gg.turnip.streamer.gles.util.gl.GlUtil;
 
 /**
  * Created by pedro on 29/01/18.

@@ -12,7 +12,7 @@ import android.view.Surface;
 
 import androidx.annotation.RequiresApi;
 
-import gg.turnip.streamer.encoder2.utils.gl.GlUtil;
+import gg.turnip.streamer.gles.util.gl.GlUtil;
 
 
 @RequiresApi(api = Build.VERSION_CODES.JELLY_BEAN_MR2)

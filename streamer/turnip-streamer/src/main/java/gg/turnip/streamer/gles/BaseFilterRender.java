@@ -1,14 +1,11 @@
-package gg.turnip.streamer.gles.render;
+package gg.turnip.streamer.gles;
 
 import android.content.Context;
 import android.opengl.GLES20;
 import android.os.Build;
-
 import androidx.annotation.RequiresApi;
-
-import gg.turnip.streamer.encoder2.utils.gl.GlUtil;
-import gg.turnip.streamer.gles.BaseRenderOffScreen;
-
+import gg.turnip.streamer.gles.render.RenderHandler;
+import gg.turnip.streamer.gles.util.gl.GlUtil;
 
 /**
  * Created by pedro on 29/01/18.
@@ -42,7 +39,7 @@ public abstract class BaseFilterRender extends BaseRenderOffScreen {
 
   public void initFBOLink() {
     initFBO(width, height, renderHandler.getFboId(), renderHandler.getRboId(),
-        renderHandler.getTexId());
+            renderHandler.getTexId());
   }
 
   protected abstract void initGlFilter(Context context);

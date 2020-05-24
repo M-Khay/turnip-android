@@ -13,9 +13,9 @@ import androidx.annotation.RequiresApi;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 
-import gg.turnip.streamer.encoder2.utils.gl.GlUtil;
 import gg.turnip.streamer.gles.BaseRenderOffScreen;
 import gg.turnip.streamer.gles.util.CameraHelper;
+import gg.turnip.streamer.gles.util.gl.GlUtil;
 
 /**
  * Created by pedro on 29/01/18.
@@ -99,6 +99,7 @@ public class CameraRender extends BaseRenderOffScreen {
         GLES20.glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
         GLES20.glClear(GLES20.GL_DEPTH_BUFFER_BIT | GLES20.GL_COLOR_BUFFER_BIT);
 
+        squareVertex.position(SQUARE_VERTEX_DATA_POS_OFFSET);
         squareVertex.position(SQUARE_VERTEX_DATA_POS_OFFSET);
         GLES20.glVertexAttribPointer(aPositionHandle, 3, GLES20.GL_FLOAT, false,
                 SQUARE_VERTEX_DATA_STRIDE_BYTES, squareVertex);

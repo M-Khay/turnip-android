@@ -3,16 +3,15 @@ package gg.turnip.streamer.encoder.video
 data class Resolution(var screenWidth: Int, var screenHeight: Int) {
     companion object {
         fun streamResolution(width: Int, height: Int): Resolution {
-            val streamHeight = adjustHeight(width, height)
-            val streamWidth = when (streamHeight) {
-                in ResolutionValue.RESOLUTION_QCIF.screenHeight until ResolutionValue.RESOLUTION_QVGA.screenHeight -> ResolutionValue.RESOLUTION_QCIF.screenWidth
-                in ResolutionValue.RESOLUTION_QVGA.screenHeight until ResolutionValue.RESOLUTION_360P.screenHeight -> ResolutionValue.RESOLUTION_QVGA.screenWidth
-                in ResolutionValue.RESOLUTION_360P.screenHeight until ResolutionValue.RESOLUTION_480P.screenHeight -> ResolutionValue.RESOLUTION_360P.screenWidth
-                in ResolutionValue.RESOLUTION_480P.screenHeight until ResolutionValue.RESOLUTION_720P.screenHeight -> ResolutionValue.RESOLUTION_480P.screenWidth
-                in ResolutionValue.RESOLUTION_720P.screenHeight until ResolutionValue.RESOLUTION_1080P.screenHeight -> ResolutionValue.RESOLUTION_720P.screenWidth
-                else -> ResolutionValue.RESOLUTION_1080P.screenWidth
+            val streamDimension = when (adjustHeight(width, height)) {
+                in ResolutionValue.RESOLUTION_QCIF.screenHeight until ResolutionValue.RESOLUTION_QVGA.screenHeight -> ResolutionValue.RESOLUTION_QCIF
+                in ResolutionValue.RESOLUTION_QVGA.screenHeight until ResolutionValue.RESOLUTION_360P.screenHeight -> ResolutionValue.RESOLUTION_QVGA
+                in ResolutionValue.RESOLUTION_360P.screenHeight until ResolutionValue.RESOLUTION_480P.screenHeight -> ResolutionValue.RESOLUTION_360P
+                in ResolutionValue.RESOLUTION_480P.screenHeight until ResolutionValue.RESOLUTION_720P.screenHeight -> ResolutionValue.RESOLUTION_480P
+                in ResolutionValue.RESOLUTION_720P.screenHeight until ResolutionValue.RESOLUTION_1080P.screenHeight -> ResolutionValue.RESOLUTION_720P
+                else -> ResolutionValue.RESOLUTION_1080P
             }
-            return Resolution(streamWidth, streamHeight)
+            return Resolution(streamDimension.screenWidth, streamDimension.screenHeight)
         }
 
         fun gtBitrate(height: Int): Int {

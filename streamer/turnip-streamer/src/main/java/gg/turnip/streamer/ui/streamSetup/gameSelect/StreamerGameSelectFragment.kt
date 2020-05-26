@@ -84,7 +84,9 @@ class StreamerGameSelectFragment : Fragment() {
 
     private fun showStreamOptions(streamOptions: GameSetupStreamOptionsResponse) {
         try {
-            //mood - Mood setup
+            /**
+             * mood - Mood setup
+             * */
             val moods = streamOptions.data.attributes.moods
             if (rvMood.adapter == null) {
                 this.rvMood.layoutManager = StaggeredGridLayoutManager(
@@ -100,6 +102,30 @@ class StreamerGameSelectFragment : Fragment() {
                 rvMood.isNestedScrollingEnabled = true
 
                 if (moods.isNotEmpty()) {
+                    /**
+                     * show games
+                     * */
+                } //else /** empty state*/
+            }
+
+            /**
+             * Team Options setup
+             * */
+            val teamOptions = streamOptions.data.attributes.teamOptions
+            if (rvTeamOption.adapter == null) {
+                this.rvTeamOption.layoutManager = StaggeredGridLayoutManager(
+                    1,
+                    LinearLayoutManager.HORIZONTAL
+                )
+                rvTeamOption.itemAnimator = null
+                rvTeamOption.adapter =
+                    StreamerTeamOptionsAdapter(
+                        teamOptions,
+                        requireContext()
+                    )
+                rvTeamOption.isNestedScrollingEnabled = true
+
+                if (teamOptions.isNotEmpty()) {
                     /**
                      * show games
                      * */

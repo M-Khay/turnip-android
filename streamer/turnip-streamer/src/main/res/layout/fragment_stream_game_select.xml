@@ -13,7 +13,7 @@
         <TextView
             android:id="@+id/tvStreamTitle"
             style="@style/AppTextViewTitleStyle"
-            android:text="@string/stream_Mood_label"
+            android:text="@string/stream_mood_label"
             android:textSize="@dimen/sixteen_sp" />
 
         <androidx.recyclerview.widget.RecyclerView
@@ -24,23 +24,23 @@
             android:layout_marginBottom="@dimen/eight_dp" />
 
         <TextView
-            android:id="@+id/tvMoodTitle"
+            android:id="@+id/tvTeamOption"
             style="@style/AppTextViewTitleStyle"
             android:layout_below="@+id/rvMood"
-            android:text="@string/stream_Mood_title_label"
+            android:text="@string/stream_team_option_label"
             android:textSize="@dimen/sixteen_sp" />
 
-        <TextView
-            android:id="@+id/tvMood"
-            style="@style/AppTitleStyle"
-            android:layout_below="@+id/tvMoodTitle"
-            android:gravity="center_vertical"
-            android:text="@string/relaxed" />
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvTeamOption"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_below="@+id/tvTeamOption"
+            android:layout_marginBottom="@dimen/eight_dp" />
 
         <TextView
             android:id="@+id/tvStreamTypeTitle"
             style="@style/AppTextViewTitleStyle"
-            android:layout_below="@+id/tvMood"
+            android:layout_below="@+id/rvTeamOption"
             android:text="@string/stream_type_title_label"
             android:textSize="@dimen/sixteen_sp" />
 

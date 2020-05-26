@@ -109,6 +109,7 @@ class StreamService : Service(), ConnectCheckerRtmp {
 
     private fun getProjectionDimensions() = resources.displayMetrics.run {
         val resolution = Resolution.streamResolution(this.widthPixels, this.heightPixels)
+        Log.d("Dimension", "Stream width: ${resolution.screenWidth} and height: ${resolution.screenHeight}")
         ScreenCaptureManager.ProjectionDimensions(
             resolution.screenWidth,
             resolution.screenHeight,
@@ -117,6 +118,7 @@ class StreamService : Service(), ConnectCheckerRtmp {
     }
 
     private fun getScreenDimensions() = resources.displayMetrics.run {
+        Log.d("Dimension", "Screen width: ${this.widthPixels} and height: ${this.heightPixels}")
         ScreenCaptureManager.ProjectionDimensions(
             this.widthPixels,
             this.heightPixels,

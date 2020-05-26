@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/color150"
+    android:padding="@dimen/sixteen_dp">
+
+    <androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/color150">
+
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <TextView
+                android:id="@+id/tvStreamTitle"
+                style="@style/AppTextViewTitleStyle"
+                android:text="@string/stream_title_label"
+                android:textSize="@dimen/sixteen_sp" />
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/edStreamTitle"
+                style="@style/AppEditTextStyle"
+                android:layout_below="@+id/tvStreamTitle"
+                android:text="@string/afternoon_fun" />
+
+            <TextView
+                android:id="@+id/tvStreamDesc"
+                style="@style/AppTextViewTitleStyle"
+                android:layout_below="@+id/edStreamTitle"
+                android:text="@string/stream_title_label"
+                android:textSize="@dimen/sixteen_sp" />
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/edStreamDesc"
+                style="@style/AppEditTextStyle"
+                android:layout_height="@dimen/one_hundred_seventy_dp"
+                android:layout_below="@+id/tvStreamDesc"
+                android:gravity="top"
+                android:paddingTop="2dp"
+                android:text="@string/afternoon_fun" />
+
+
+        </RelativeLayout>
+
+
+    </androidx.core.widget.NestedScrollView>
+
+    <Button
+        android:id="@+id/btnNext"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/forty_eight_dp"
+        android:layout_alignParentBottom="true"
+        android:layout_toEndOf="@+id/btnBack"
+        android:background="@color/colorSelected"
+        android:text="@string/next"
+        android:textAllCaps="false" />
+
+    <Button
+        android:id="@+id/btnBack"
+        android:layout_width="@dimen/seventy_eight_dp"
+        android:layout_height="@dimen/forty_eight_dp"
+        android:layout_alignParentStart="true"
+        android:layout_alignParentBottom="true"
+        android:layout_marginEnd="@dimen/sixteen_dp"
+        android:background="@color/colorPrimary"
+        android:text="@string/back"
+        android:textAllCaps="false" />
+</RelativeLayout>

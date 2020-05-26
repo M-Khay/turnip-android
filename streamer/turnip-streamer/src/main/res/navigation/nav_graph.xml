@@ -17,7 +17,7 @@
     </fragment>
     <fragment
         android:id="@+id/StreamSetupFragment"
-        android:name="gg.turnip.streamer.ui.streamSetup.StreamerSetupFragment"
+        android:name="gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerSetupFragment"
         android:label="@string/stream_setup_fragment_label"
         tools:layout="@layout/fragment_stream_setup">
 

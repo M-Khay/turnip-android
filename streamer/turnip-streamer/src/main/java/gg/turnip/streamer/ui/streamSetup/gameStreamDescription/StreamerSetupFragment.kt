@@ -1,4 +1,4 @@
-package gg.turnip.streamer.ui.streamSetup
+package gg.turnip.streamer.ui.streamSetup.gameStreamDescription
 
 import android.os.Bundle
 import android.view.LayoutInflater

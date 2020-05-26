@@ -15,7 +15,7 @@
             android:layout_height="match_parent">
 
             <TextView
-                android:id="@+id/tvStreamTitle"
+                android:id="@+id/tvMood"
                 style="@style/AppTextViewTitleStyle"
                 android:text="@string/stream_mood_label"
                 android:textSize="@dimen/sixteen_sp" />
@@ -24,7 +24,7 @@
                 android:id="@+id/rvMood"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_below="@+id/tvStreamTitle"
+                android:layout_below="@+id/tvMood"
                 android:layout_marginBottom="@dimen/eight_dp" />
 
             <TextView

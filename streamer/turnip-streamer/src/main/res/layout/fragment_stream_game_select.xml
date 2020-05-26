@@ -13,33 +13,34 @@
         <TextView
             android:id="@+id/tvStreamTitle"
             style="@style/AppTextViewTitleStyle"
-            android:text="@string/stream_title_label"
+            android:text="@string/stream_Mood_label"
             android:textSize="@dimen/sixteen_sp" />
 
-        <com.google.android.material.textfield.TextInputEditText
-            android:id="@+id/edStreamTitle"
-            style="@style/AppEditTextStyle"
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvMood"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
             android:layout_below="@+id/tvStreamTitle"
-            android:text="@string/afternoon_fun" />
+            android:layout_marginBottom="@dimen/eight_dp" />
 
         <TextView
-            android:id="@+id/tvFeelingsTitle"
+            android:id="@+id/tvMoodTitle"
             style="@style/AppTextViewTitleStyle"
-            android:layout_below="@+id/edStreamTitle"
-            android:text="@string/stream_feelings_title_label"
+            android:layout_below="@+id/rvMood"
+            android:text="@string/stream_Mood_title_label"
             android:textSize="@dimen/sixteen_sp" />
 
         <TextView
-            android:id="@+id/tvFeelings"
+            android:id="@+id/tvMood"
             style="@style/AppTitleStyle"
-            android:layout_below="@+id/tvFeelingsTitle"
+            android:layout_below="@+id/tvMoodTitle"
             android:gravity="center_vertical"
             android:text="@string/relaxed" />
 
         <TextView
             android:id="@+id/tvStreamTypeTitle"
             style="@style/AppTextViewTitleStyle"
-            android:layout_below="@+id/tvFeelings"
+            android:layout_below="@+id/tvMood"
             android:text="@string/stream_type_title_label"
             android:textSize="@dimen/sixteen_sp" />
 

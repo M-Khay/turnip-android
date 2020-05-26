@@ -10,6 +10,8 @@ import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.GridLayoutManager
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.StaggeredGridLayoutManager
 import gg.turnip.streamer.R
 import gg.turnip.streamer.utils.ui.MarginItemDecoration
 import kotlinx.android.synthetic.main.fragment_stream_game_select.*
@@ -39,6 +41,11 @@ class StreamGameSelectFragment : Fragment() {
             else showGames(it)
         })
 
+        viewModel.MoodBeforeGame.observe(viewLifecycleOwner, Observer {
+            if (it != null)
+                showStreamOptions(it)
+        })
+
         view.findViewById<Button>(R.id.btnNext).setOnClickListener {
             findNavController().navigate(R.id.action_StreamGameSelectFragment_to_StreamSetupFragment)
         }
@@ -65,6 +72,34 @@ class StreamGameSelectFragment : Fragment() {
                 rvGameList.isNestedScrollingEnabled = true
 
                 if (gamesList.isNotEmpty()) {
+                    /**
+                     * show games
+                     * */
+                } //else /** empty state*/
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+    }
+
+    private fun showStreamOptions(streamOptions: GameSetupStreamOptionsResponse) {
+        try {
+            //mood - Mood setup
+            val moods = streamOptions.data.attributes.moods
+            if (rvMood.adapter == null) {
+                this.rvMood.layoutManager = StaggeredGridLayoutManager(
+                    1,
+                    LinearLayoutManager.HORIZONTAL
+                )
+                rvMood.itemAnimator = null
+                rvMood.adapter =
+                    MoodBeforeGameAdapter(
+                        moods,
+                        requireContext()
+                    )
+                rvMood.isNestedScrollingEnabled = true
+
+                if (moods.isNotEmpty()) {
                     /**
                      * show games
                      * */

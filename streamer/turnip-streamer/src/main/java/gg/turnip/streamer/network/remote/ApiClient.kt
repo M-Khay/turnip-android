@@ -11,6 +11,8 @@ import java.util.concurrent.TimeUnit
 
 class ApiClient(context: Context) {
     private lateinit var apiService: ApiService
+    private var testUrl = "https://7998ad8b-adbf-479c-a259-bd951a33c8bf.mock.pstmn.io/"
+
 
     init {
         val retrofit = initRetrofit(context)
@@ -29,18 +31,17 @@ class ApiClient(context: Context) {
             .apply {
                 networkInterceptors().add(
                     Interceptor { chain ->
-                    val original = chain.request()
-                    val request = original.newBuilder()
-                        .method(original.method(), original.body())
-                        .build()
-                    chain.proceed(request)
-                })
+                        val original = chain.request()
+                        val request = original.newBuilder()
+                            .method(original.method(), original.body())
+                            .build()
+                        chain.proceed(request)
+                    })
                 if (BuildConfig.DEBUG)
                     addInterceptor(interceptor)
                 addInterceptor(ConnectivityAwareClient(context))
             }
-
-        return Retrofit.Builder().baseUrl("https://test-url")
+        return Retrofit.Builder().baseUrl(testUrl)
             .addConverterFactory(GsonConverterFactory.create())
             .client(client.build())
             .build()
@@ -54,5 +55,6 @@ class ApiClient(context: Context) {
 
 
     suspend fun getGamesList() = apiService.getGamesList()
+    suspend fun getStreamOptions() = apiService.getStreamOptions()
 
 }

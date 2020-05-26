@@ -8,6 +8,7 @@ import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import gg.turnip.streamer.network.remote.ApiClient
 import gg.turnip.streamer.network.remote.ApiConstant
+import gg.turnip.streamer.network.remote.ResponseHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -17,29 +18,42 @@ import kotlin.coroutines.CoroutineContext
 
 
 class StreamGameSelectViewModel(private val context: Application) : AndroidViewModel(context) {
-    private  val TAG = StreamGameSelectViewModel::class.java.simpleName
-    
+    private val TAG = StreamGameSelectViewModel::class.java.simpleName
+
     private val parentJob = Job()
     private val coroutineContext: CoroutineContext get() = parentJob + Dispatchers.Default
     private val scope = CoroutineScope(coroutineContext)
     private val repository = ApiClient(context)
     val gamesList = MutableLiveData<ArrayList<GamesListResponse>>()
+    val MoodBeforeGame = MutableLiveData<GameSetupStreamOptionsResponse>()
 
     init {
-        getGames()
+        getGameStreamOptions()
     }
 
-     private fun getGames() {
-         Log.e(TAG,"-------")
+    private fun getGames() {
+        Log.e(TAG, "-------")
 
-         scope.launch(ApiConstant.context) {
-             val gson = Gson()
-             val gamesListType: Type = object : TypeToken<ArrayList<GamesListResponse?>?>() {}.type
-             val data: ArrayList<GamesListResponse> = gson.fromJson(getListOfGamesJson, gamesListType)
-            Log.e(TAG,"-------")
+        scope.launch(ApiConstant.context) {
+            val gson = Gson()
+            val gamesListType: Type = object : TypeToken<ArrayList<GamesListResponse?>?>() {}.type
+            val data: ArrayList<GamesListResponse> =
+                gson.fromJson(getListOfGamesJson, gamesListType)
             if (data != null) {
-                Log.e(TAG,data.toString())
                 gamesList.postValue(data)
+            }
+        }
+    }
+
+    private fun getGameStreamOptions() {
+        Log.e(TAG, "--getGameStreamOptions")
+
+        scope.launch(ApiConstant.context) {
+            val data = ResponseHandler(repository.getStreamOptions()).handleResponse(context)
+            if (data != null) {
+                MoodBeforeGame.postValue(data)
+                Log.e(TAG, data.toString())
+
             }
         }
     }

@@ -2,6 +2,7 @@ package gg.turnip.streamer.network.remote
 
 import android.content.Context
 import gg.turnip.streamer.BuildConfig
+import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamDescParam
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
@@ -54,7 +55,7 @@ class ApiClient(context: Context) {
     }
 
 
-    suspend fun getGamesList() = apiService.getGamesList()
     suspend fun getStreamOptions() = apiService.getStreamOptions()
+    suspend fun streamDescription(streamDescParam: StreamDescParam) = apiService.gameDescription(streamDescParam)
 
 }

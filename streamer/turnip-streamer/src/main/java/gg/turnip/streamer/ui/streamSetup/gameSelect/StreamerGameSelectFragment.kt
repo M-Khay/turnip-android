@@ -6,6 +6,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
@@ -13,6 +14,7 @@ import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.StaggeredGridLayoutManager
 import gg.turnip.streamer.R
+import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.utils.ui.MarginItemDecoration
 import kotlinx.android.synthetic.main.fragment_stream_game_select.*
 
@@ -22,6 +24,7 @@ import kotlinx.android.synthetic.main.fragment_stream_game_select.*
 class StreamerGameSelectFragment : Fragment() {
 
     private lateinit var viewModel: StreamerGameSelectViewModel
+    private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -34,13 +37,21 @@ class StreamerGameSelectFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         viewModel = ViewModelProvider(this).get(StreamerGameSelectViewModel::class.java)
 
-        viewModel.MoodBeforeGame.observe(viewLifecycleOwner, Observer {
+        viewModel.moodBeforeGame.observe(viewLifecycleOwner, Observer {
             if (it != null)
                 showStreamOptions(it)
         })
 
+
         view.findViewById<Button>(R.id.btnNext).setOnClickListener {
-            findNavController().navigate(R.id.action_StreamGameSelectFragment_to_StreamSetupFragment)
+            val streamDescParam = StreamDescParam(
+                "PubG",
+                "Hindi",
+                "Solo",
+                "Relaxed"
+            )
+            sharedViewModel.streamDescParam.postValue(streamDescParam)
+            findNavController().navigate(R.id.action_StreamGameSelectFragment_to_StreamDescFragment)
         }
     }
 

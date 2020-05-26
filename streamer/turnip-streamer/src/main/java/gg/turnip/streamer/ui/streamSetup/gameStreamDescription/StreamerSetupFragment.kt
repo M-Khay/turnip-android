@@ -10,7 +10,6 @@ import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
-import kotlinx.android.synthetic.main.fragment_stream_setup.*
 
 
 /**

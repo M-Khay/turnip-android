@@ -33,4 +33,5 @@
     <string name="microphone">MicroPhone</string>
     <string name="relaxed">Relaxed</string>
     <string name="afternoon_fun">Afternoon Fun</string>
+    <string name="stream_game_fragment_label">StreamerSetupGameDescriptionFragment</string>
 </resources>

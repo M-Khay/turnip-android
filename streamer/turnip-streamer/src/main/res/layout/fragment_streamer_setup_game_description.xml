@@ -30,7 +30,7 @@
                 android:id="@+id/tvStreamDesc"
                 style="@style/AppTextViewTitleStyle"
                 android:layout_below="@+id/edStreamTitle"
-                android:text="@string/stream_title_label"
+                android:text="@string/stream_desc_label"
                 android:textSize="@dimen/sixteen_sp" />
 
             <com.google.android.material.textfield.TextInputEditText

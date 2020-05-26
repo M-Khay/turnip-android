@@ -33,13 +33,6 @@ class StreamerGameSelectFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         viewModel = ViewModelProvider(this).get(StreamerGameSelectViewModel::class.java)
-        viewModel.gamesList.observe(viewLifecycleOwner, Observer {
-            if (it.isEmpty())
-            /**
-             * inco-operate empty state
-             * */
-            else showGames(it)
-        })
 
         viewModel.MoodBeforeGame.observe(viewLifecycleOwner, Observer {
             if (it != null)
@@ -51,36 +44,6 @@ class StreamerGameSelectFragment : Fragment() {
         }
     }
 
-    private fun showGames(streamerGamesList: ArrayList<StreamerGamesListResponse>) {
-        try {
-            if (rvGameList.adapter == null) {
-                this.rvGameList.layoutManager = GridLayoutManager(
-                    requireContext(),
-                    2
-                )
-                rvGameList.itemAnimator = null
-                rvGameList.addItemDecoration(
-                    MarginItemDecoration(
-                        resources.getDimension(R.dimen.twelve_dp).toInt()
-                    )
-                )
-                rvGameList.adapter =
-                    StreamerGameListAdapter(
-                        streamerGamesList,
-                        requireContext()
-                    )
-                rvGameList.isNestedScrollingEnabled = true
-
-                if (streamerGamesList.isNotEmpty()) {
-                    /**
-                     * show games
-                     * */
-                } //else /** empty state*/
-            }
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
-    }
 
     private fun showStreamOptions(streamOptions: GameSetupStreamOptionsResponse) {
         try {
@@ -89,8 +52,9 @@ class StreamerGameSelectFragment : Fragment() {
              * */
             val moods = streamOptions.data.attributes.moods
             if (rvMood.adapter == null) {
+                val spanCountForMood = if (moods.size > 3) (moods.size / 3).toInt() else 1
                 rvMood.layoutManager = StaggeredGridLayoutManager(
-                    1,
+                    spanCountForMood,
                     LinearLayoutManager.HORIZONTAL
                 )
                 rvMood.itemAnimator = null
@@ -112,9 +76,11 @@ class StreamerGameSelectFragment : Fragment() {
              * Team Options setup
              * */
             val teamOptions = streamOptions.data.attributes.teamOptions
+            val spanCountForTeamOptions =
+                if (teamOptions.size > 3) (teamOptions.size / 3).toInt() else 1
             if (rvTeamOption.adapter == null) {
                 rvTeamOption.layoutManager = StaggeredGridLayoutManager(
-                    1,
+                    spanCountForTeamOptions,
                     LinearLayoutManager.HORIZONTAL
                 )
                 rvTeamOption.itemAnimator = null
@@ -136,9 +102,10 @@ class StreamerGameSelectFragment : Fragment() {
              * Language setup
              * */
             val languages = streamOptions.data.attributes.languages
+            val spanCountForLanguages = if (languages.size > 3) (languages.size / 3).toInt() else 1
             if (rvLanguages.adapter == null) {
                 rvLanguages.layoutManager = StaggeredGridLayoutManager(
-                    1,
+                    spanCountForLanguages,
                     LinearLayoutManager.HORIZONTAL
                 )
                 rvLanguages.itemAnimator = null
@@ -155,6 +122,38 @@ class StreamerGameSelectFragment : Fragment() {
                      * */
                 } //else /** empty state*/
             }
+
+            val games = streamOptions.data.attributes.games
+            if (rvGameList.adapter == null) {
+                this.rvGameList.layoutManager = GridLayoutManager(
+                    requireContext(),
+                    2
+                )
+                rvGameList.itemAnimator = null
+                rvGameList.addItemDecoration(
+                    MarginItemDecoration(
+                        resources.getDimension(R.dimen.twelve_dp).toInt()
+                    )
+                )
+                rvGameList.adapter =
+                    StreamerGameListAdapter(
+                        games,
+                        requireContext()
+                    )
+                rvGameList.isNestedScrollingEnabled = true
+
+                if (games.isNotEmpty()) {
+                    /**
+                     * show games
+                     * */
+                } //else /** empty state*/
+
+                if (games.size > 8) {
+                    tvMoreGames.visibility = View.VISIBLE
+                }
+            }
+
+
         } catch (e: Exception) {
             e.printStackTrace()
         }

@@ -10,7 +10,7 @@ import gg.turnip.streamer.R
 import kotlinx.android.synthetic.main.games_item.view.*
 
 class StreamerGameListAdapter(
-    private val streamerGamesList: List<StreamerGamesListResponse>,
+    private val streamerGamesList: List<Games>,
     private val context: Context
 ) : RecyclerView.Adapter<StreamerGameListAdapter.DataObjectHolder>() {
 
@@ -25,13 +25,14 @@ class StreamerGameListAdapter(
     }
 
     override fun onBindViewHolder(holder: DataObjectHolder, position: Int) {
-        holder.tvGameName.text = streamerGamesList[position].name
-        Glide.with(context).load(streamerGamesList[position].img_url).centerCrop().into(holder.ivGameImage)
+        holder.tvGameName.text = streamerGamesList[position].title
+        Glide.with(context).load(streamerGamesList[position].showcaseImageUrl).centerCrop()
+            .into(holder.ivGameImage)
     }
 
 
     inner class DataObjectHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         val tvGameName = itemView.tvGameName!!
-        val ivGameImage = itemView.ivGameImg !!
+        val ivGameImage = itemView.ivGameImg!!
     }
 }

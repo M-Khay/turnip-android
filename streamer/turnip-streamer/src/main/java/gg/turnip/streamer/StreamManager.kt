@@ -161,7 +161,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
                 addMediaCodecSurface(videoEncoder2.inputSurface)
             }
             val surface = glInterface?.surface ?: videoEncoder2.inputSurface
-            screenCaptureManager?.capture(surface)
+            screenCaptureManager?.capture(surface, videoEncoder2.width, videoEncoder2.height)
 
             var surfaceFilterRender: SurfaceFilterRender? = null
             surfaceFilterRender = SurfaceFilterRender(SurfaceReadyCallback { sfr ->

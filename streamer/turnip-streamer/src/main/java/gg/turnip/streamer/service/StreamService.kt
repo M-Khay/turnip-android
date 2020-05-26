@@ -116,7 +116,7 @@ class StreamService : Service(), ConnectCheckerRtmp {
         )
     }
 
-    private fun getProjectionDimensions2() = resources.displayMetrics.run {
+    private fun getScreenDimensions() = resources.displayMetrics.run {
         ScreenCaptureManager.ProjectionDimensions(
             this.widthPixels,
             this.heightPixels,
@@ -143,7 +143,7 @@ class StreamService : Service(), ConnectCheckerRtmp {
                     0
                 )
                 , intent
-            ), getProjectionDimensions(), object : ScreenCaptureManager.ScreenCaptureListener {
+            ), getScreenDimensions(), object : ScreenCaptureManager.ScreenCaptureListener {
                 override fun captureStarted() {
 //                    sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STARTED.action))
                 }

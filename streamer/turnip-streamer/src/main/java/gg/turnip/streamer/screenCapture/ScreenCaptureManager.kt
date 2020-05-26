@@ -49,16 +49,19 @@ class ScreenCaptureManager(
      */
     fun capture(
         surface: Surface,
+        streamWidth: Int,
+        streamHeight: Int,
         handler: Handler? = null,
         callback: VirtualDisplay.Callback? = null
     ) {
-        mediaProjection.createVirtualDisplay(
+        val vDisplay = mediaProjection.createVirtualDisplay(
             "Capturing Display",
             width, height, density,
             DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
             surface, callback, handler
         )
 
+        vDisplay.resize(streamWidth,streamHeight, density)
         listener?.captureStarted()
     }
 

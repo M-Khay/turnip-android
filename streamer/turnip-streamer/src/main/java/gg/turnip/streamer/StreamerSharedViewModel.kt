@@ -11,7 +11,7 @@ class StreamerSharedViewModel(context: Application) : AndroidViewModel(context) 
     private val rtmpUrlList = arrayListOf<String>(
         "rtmp://52.38.143.196:1935/turnip_medialive/primary",
         "rtmp://13.233.238.200/live/ydtest",
-        "rtmp://3.6.223.76:1935/live/ydtest11",
+        "rtmp://3.6.223.76:1935/live/ydtest",
         "rtmp://3.7.63.83:1935/live/ydtest"
     )
 

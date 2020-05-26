@@ -9,7 +9,7 @@
     <string name="stream_title_label">Stream Title</string>
     <string name="stream_mood_label">How are you feeling?</string>
     <string name="stream_team_option_label">Who are you playing with?</string>
-    <string name="stream_type_title_label">Who are you playing with?</string>
+    <string name="stream_language_label">What language will you be speaking in?</string>
     <string name="stream_quality_title_label">Streaming Quality</string>
     <string name="stream_game_label">Select Game</string>
     <string name="stream_type_solo">SOLO</string>

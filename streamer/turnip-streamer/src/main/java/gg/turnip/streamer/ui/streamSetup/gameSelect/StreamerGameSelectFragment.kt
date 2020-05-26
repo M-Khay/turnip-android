@@ -89,7 +89,7 @@ class StreamerGameSelectFragment : Fragment() {
              * */
             val moods = streamOptions.data.attributes.moods
             if (rvMood.adapter == null) {
-                this.rvMood.layoutManager = StaggeredGridLayoutManager(
+                rvMood.layoutManager = StaggeredGridLayoutManager(
                     1,
                     LinearLayoutManager.HORIZONTAL
                 )
@@ -113,7 +113,7 @@ class StreamerGameSelectFragment : Fragment() {
              * */
             val teamOptions = streamOptions.data.attributes.teamOptions
             if (rvTeamOption.adapter == null) {
-                this.rvTeamOption.layoutManager = StaggeredGridLayoutManager(
+                rvTeamOption.layoutManager = StaggeredGridLayoutManager(
                     1,
                     LinearLayoutManager.HORIZONTAL
                 )
@@ -126,6 +126,30 @@ class StreamerGameSelectFragment : Fragment() {
                 rvTeamOption.isNestedScrollingEnabled = true
 
                 if (teamOptions.isNotEmpty()) {
+                    /**
+                     * show games
+                     * */
+                } //else /** empty state*/
+            }
+
+            /**
+             * Language setup
+             * */
+            val languages = streamOptions.data.attributes.languages
+            if (rvLanguages.adapter == null) {
+                rvLanguages.layoutManager = StaggeredGridLayoutManager(
+                    1,
+                    LinearLayoutManager.HORIZONTAL
+                )
+                rvLanguages.itemAnimator = null
+                rvLanguages.adapter =
+                    StreamerLanguageAdapter(
+                        languages,
+                        requireContext()
+                    )
+                rvLanguages.isNestedScrollingEnabled = true
+
+                if (languages.isNotEmpty()) {
                     /**
                      * show games
                      * */

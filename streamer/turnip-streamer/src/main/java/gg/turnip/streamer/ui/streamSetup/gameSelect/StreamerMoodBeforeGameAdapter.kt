@@ -8,10 +8,10 @@ import androidx.recyclerview.widget.RecyclerView
 import gg.turnip.streamer.R
 import kotlinx.android.synthetic.main.mood_item.view.*
 
-class MoodBeforeGameAdapter(
+class StreamerMoodBeforeGameAdapter(
     private val moods: ArrayList<Moods>,
     private val context: Context
-) : RecyclerView.Adapter<MoodBeforeGameAdapter.DataObjectHolder>() {
+) : RecyclerView.Adapter<StreamerMoodBeforeGameAdapter.DataObjectHolder>() {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): DataObjectHolder {
         return DataObjectHolder(

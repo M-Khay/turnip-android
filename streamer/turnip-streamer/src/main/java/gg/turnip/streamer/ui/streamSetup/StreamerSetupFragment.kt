@@ -16,7 +16,7 @@ import kotlinx.android.synthetic.main.fragment_stream_setup.*
 /**
  * A simple [Fragment] subclass.
  */
-class StreamSetupFragment : Fragment() {
+class StreamerSetupFragment : Fragment() {
 
     private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
 

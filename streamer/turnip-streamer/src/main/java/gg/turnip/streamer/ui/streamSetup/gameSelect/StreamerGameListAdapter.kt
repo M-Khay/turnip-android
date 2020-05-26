@@ -9,10 +9,10 @@ import com.bumptech.glide.Glide
 import gg.turnip.streamer.R
 import kotlinx.android.synthetic.main.games_item.view.*
 
-class GameListAdapter(
-    private val gamesList: List<GamesListResponse>,
+class StreamerGameListAdapter(
+    private val streamerGamesList: List<StreamerGamesListResponse>,
     private val context: Context
-) : RecyclerView.Adapter<GameListAdapter.DataObjectHolder>() {
+) : RecyclerView.Adapter<StreamerGameListAdapter.DataObjectHolder>() {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): DataObjectHolder {
         return DataObjectHolder(
@@ -21,12 +21,12 @@ class GameListAdapter(
     }
 
     override fun getItemCount(): Int {
-        return gamesList.size
+        return streamerGamesList.size
     }
 
     override fun onBindViewHolder(holder: DataObjectHolder, position: Int) {
-        holder.tvGameName.text = gamesList[position].name
-        Glide.with(context).load(gamesList[position].img_url).centerCrop().into(holder.ivGameImage)
+        holder.tvGameName.text = streamerGamesList[position].name
+        Glide.with(context).load(streamerGamesList[position].img_url).centerCrop().into(holder.ivGameImage)
     }
 
 

@@ -19,9 +19,9 @@ import kotlinx.android.synthetic.main.fragment_stream_game_select.*
 /**
  * A simple [Fragment] subclass as the default destination in the navigation.
  */
-class StreamGameSelectFragment : Fragment() {
+class StreamerGameSelectFragment : Fragment() {
 
-    private lateinit var viewModel: StreamGameSelectViewModel
+    private lateinit var viewModel: StreamerGameSelectViewModel
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -32,7 +32,7 @@ class StreamGameSelectFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        viewModel = ViewModelProvider(this).get(StreamGameSelectViewModel::class.java)
+        viewModel = ViewModelProvider(this).get(StreamerGameSelectViewModel::class.java)
         viewModel.gamesList.observe(viewLifecycleOwner, Observer {
             if (it.isEmpty())
             /**
@@ -51,7 +51,7 @@ class StreamGameSelectFragment : Fragment() {
         }
     }
 
-    private fun showGames(gamesList: ArrayList<GamesListResponse>) {
+    private fun showGames(streamerGamesList: ArrayList<StreamerGamesListResponse>) {
         try {
             if (rvGameList.adapter == null) {
                 this.rvGameList.layoutManager = GridLayoutManager(
@@ -65,13 +65,13 @@ class StreamGameSelectFragment : Fragment() {
                     )
                 )
                 rvGameList.adapter =
-                    GameListAdapter(
-                        gamesList,
+                    StreamerGameListAdapter(
+                        streamerGamesList,
                         requireContext()
                     )
                 rvGameList.isNestedScrollingEnabled = true
 
-                if (gamesList.isNotEmpty()) {
+                if (streamerGamesList.isNotEmpty()) {
                     /**
                      * show games
                      * */
@@ -93,7 +93,7 @@ class StreamGameSelectFragment : Fragment() {
                 )
                 rvMood.itemAnimator = null
                 rvMood.adapter =
-                    MoodBeforeGameAdapter(
+                    StreamerMoodBeforeGameAdapter(
                         moods,
                         requireContext()
                     )

@@ -6,7 +6,7 @@
     android:layout_height="match_parent"
     android:background="@color/color150"
     android:padding="@dimen/sixteen_dp"
-    tools:context="gg.turnip.streamer.ui.streamSetup.StreamSetupFragment">
+    tools:context="gg.turnip.streamer.ui.streamSetup.StreamerSetupFragment">
 
 
     <TextView

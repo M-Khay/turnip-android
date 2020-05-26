@@ -7,7 +7,7 @@
 
     <string name="stream_select_fragment_label">Stream Game Fragment</string>
     <string name="stream_title_label">Stream Title</string>
-    <string name="stream_Mood_label">How are you felling?</string>
+    <string name="stream_Mood_label">How are you feeling?</string>
     <string name="stream_Mood_title_label">How are you Mood?</string>
     <string name="stream_type_title_label">Who are you playing with?</string>
     <string name="stream_quality_title_label">Streaming Quality</string>

@@ -17,14 +17,14 @@ import java.lang.reflect.Type
 import kotlin.coroutines.CoroutineContext
 
 
-class StreamGameSelectViewModel(private val context: Application) : AndroidViewModel(context) {
-    private val TAG = StreamGameSelectViewModel::class.java.simpleName
+class StreamerGameSelectViewModel(private val context: Application) : AndroidViewModel(context) {
+    private val TAG = StreamerGameSelectViewModel::class.java.simpleName
 
     private val parentJob = Job()
     private val coroutineContext: CoroutineContext get() = parentJob + Dispatchers.Default
     private val scope = CoroutineScope(coroutineContext)
     private val repository = ApiClient(context)
-    val gamesList = MutableLiveData<ArrayList<GamesListResponse>>()
+    val gamesList = MutableLiveData<ArrayList<StreamerGamesListResponse>>()
     val MoodBeforeGame = MutableLiveData<GameSetupStreamOptionsResponse>()
 
     init {
@@ -36,8 +36,8 @@ class StreamGameSelectViewModel(private val context: Application) : AndroidViewM
 
         scope.launch(ApiConstant.context) {
             val gson = Gson()
-            val gamesListType: Type = object : TypeToken<ArrayList<GamesListResponse?>?>() {}.type
-            val data: ArrayList<GamesListResponse> =
+            val gamesListType: Type = object : TypeToken<ArrayList<StreamerGamesListResponse?>?>() {}.type
+            val data: ArrayList<StreamerGamesListResponse> =
                 gson.fromJson(getListOfGamesJson, gamesListType)
             if (data != null) {
                 gamesList.postValue(data)

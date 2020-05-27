@@ -17,7 +17,7 @@ import androidx.lifecycle.Observer
 import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
 import gg.turnip.streamer.screenCapture.ScreenCaptureBroadcastReceiver
 import gg.turnip.streamer.screenCapture.ScreenCaptureManager
-import gg.turnip.streamer.ui.OverlayManager
+import gg.turnip.streamer.ui.overlay.OverlayManager
 
 class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResultCallback {
     private var isCapturing = false

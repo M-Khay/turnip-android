@@ -20,7 +20,7 @@ import gg.turnip.streamer.camera.TurnipCameraManager
 import gg.turnip.streamer.camera.ui.AutoFitTextureView
 import gg.turnip.streamer.encoder.video.Resolution
 import gg.turnip.streamer.screenCapture.ScreenCaptureManager
-import gg.turnip.streamer.ui.OverlayManager
+import gg.turnip.streamer.ui.overlay.OverlayManager
 import net.ossrs.rtmp.ConnectCheckerRtmp
 
 class StreamService : Service(), ConnectCheckerRtmp {
@@ -50,19 +50,38 @@ class StreamService : Service(), ConnectCheckerRtmp {
 
     override fun onCreate() {
         super.onCreate()
-        overlayManager = OverlayManager(this, object : OverlayManager.OverlayListener {
-            override fun startStream() {
-                startCapture(captureIntentData)
-            }
+        overlayManager = OverlayManager(
+            this,
+            object :
+                OverlayManager.OverlayListener {
+                override fun startStream() {
+                    startCapture(captureIntentData)
+                }
 
-            override fun stopStream() {
-                stopCapture()
-            }
+                override fun stopStream() {
+                    stopCapture()
+                }
 
-            override fun isStreaming(): Boolean {
-                return streamRunning
-            }
-        }).apply {
+                override fun isStreaming(): Boolean {
+                    return streamRunning
+                }
+
+                override fun muteMic() {
+                    streamManager.muteMic()
+                }
+
+                override fun startMic() {
+                    streamManager.startMic()
+                }
+
+                override fun muteCamera() {
+                    streamManager.muteCamera()
+                }
+
+                override fun startCamera() {
+                    streamManager.startCamera(cameraManager)
+                }
+            }).apply {
             stepUpView(R.layout.streamer_overlay_ui)
             textureView?.let { view ->
                 cameraManager = TurnipCameraManager(this@StreamService, view as AutoFitTextureView)

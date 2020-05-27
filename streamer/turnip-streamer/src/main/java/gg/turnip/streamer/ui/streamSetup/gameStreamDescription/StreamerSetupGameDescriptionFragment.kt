@@ -9,6 +9,7 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
+import androidx.navigation.fragment.findNavController
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamerGameSelectViewModel
@@ -53,6 +54,16 @@ class StreamerSetupGameDescriptionFragment : Fragment() {
             edStreamTitle.setText(it.data.attributes.title)
             edStreamDesc.setText(it.data.attributes.description)
         })
+
+
+        btnBack.setOnClickListener {
+            //   findNavController().currentDestination.
+        }
+
+        btnNext.setOnClickListener {
+            findNavController().navigate(R.id.action_StreamGameDescFragment_to_StreamSelectFragment)
+        }
+
 
     }
 

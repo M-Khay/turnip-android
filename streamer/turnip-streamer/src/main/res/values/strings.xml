@@ -12,6 +12,7 @@
     <string name="stream_team_option_label">Who are you playing with?</string>
     <string name="stream_language_label">What language will you be speaking in?</string>
     <string name="stream_quality_title_label">Streaming Quality</string>
+    <string name="stream_on_label">Stream on</string>
     <string name="stream_game_label">Select Game</string>
     <string name="stream_type_solo">SOLO</string>
     <string name="stream_type_team">TEAM</string>
@@ -25,13 +26,18 @@
 
     <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment">Hello blank fragment</string>
-    <string name="stream_setup_fragment_label">"  mjj"</string>
+    <string name="stream_setup_fragment_label">"Stream Setup Fragment"</string>
     <string name="high">High</string>
     <string name="medium">Medium</string>
     <string name="low">Low</string>
     <string name="camera">Camera</string>
-    <string name="microphone">MicroPhone</string>
+    <string name="stream_quality_label">Stream Quality</string>
+    <string name="microphone">Microphone</string>
     <string name="relaxed">Relaxed</string>
     <string name="afternoon_fun">Afternoon Fun</string>
     <string name="stream_game_fragment_label">StreamerSetupGameDescriptionFragment</string>
+    <string name="auto">Auto</string>
+    <string name="stream_details_label">Stream Details</string>
+    <string name="youtube">Youtube</string>
+    <string name="facebook">Facebook</string>
 </resources>

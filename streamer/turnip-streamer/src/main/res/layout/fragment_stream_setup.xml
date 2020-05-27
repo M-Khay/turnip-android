@@ -10,60 +10,61 @@
 
 
     <TextView
-        android:id="@+id/tvStreamTitle"
+        android:id="@+id/tvStreamDetails"
         style="@style/AppTextViewTitleStyle"
-        android:text="@string/stream_quality_title_label"
+        android:layout_marginBottom="@dimen/ten_dp"
+        android:text="@string/stream_details_label"
         android:textSize="@dimen/sixteen_sp" />
 
-    <SeekBar
-        android:id="@+id/sbStreamQuality"
-        android:layout_width="match_parent"
+
+    <View
+        android:id="@+id/viewStreamQuality"
+        android:layout_width="@dimen/twenty_four_dp"
+        android:layout_height="@dimen/twenty_four_dp"
+        android:layout_below="@id/tvStreamDetails"
+        android:layout_marginEnd="@dimen/eight_dp"
+        android:layout_marginBottom="@dimen/thirty_two_dp"
+        android:background="@drawable/ed_bg" />
+
+    <TextView
+        style="@style/AppTextViewStyle"
+        android:layout_below="@id/tvStreamDetails"
+        android:layout_toRightOf="@+id/viewCamera"
+        android:text="@string/stream_quality_label"
+        android:textSize="@dimen/sixteen_sp" />
+
+    <TextView
+        android:layout_width="@dimen/forty_eight_dp"
         android:layout_height="wrap_content"
-        android:layout_below="@+id/tvStreamTitle"
-        android:progress="75"
-        android:progressDrawable="@drawable/seekbar_progress"
-        android:thumb="@drawable/seekbar_thumb" />
-
-    <TextView
-        android:id="@+id/tvLow"
-        style="@style/AppTextViewStyle"
-        android:layout_below="@+id/sbStreamQuality"
-        android:text="@string/low" />
-
-    <TextView
-        android:id="@+id/tvMedium"
-        style="@style/AppTextViewStyle"
-        android:layout_below="@+id/sbStreamQuality"
-        android:layout_centerHorizontal="true"
-        android:text="@string/medium" />
-
-    <TextView
-        android:id="@+id/tvHigh"
-        style="@style/AppTextViewStyle"
-        android:layout_below="@+id/sbStreamQuality"
+        android:layout_below="@+id/tvStreamDetails"
         android:layout_alignParentEnd="true"
-        android:text="@string/high" />
+        android:background="@drawable/selected_color_bg"
+        android:paddingLeft="@dimen/eight_dp"
+        android:paddingTop="@dimen/two_dp"
+        android:paddingBottom="@dimen/two_dp"
+        android:text="@string/auto"
+        android:textColor="@color/colorWhite" />
 
     <View
         android:id="@+id/viewCamera"
         android:layout_width="@dimen/twenty_four_dp"
         android:layout_height="@dimen/twenty_four_dp"
-        android:layout_below="@id/tvHigh"
+        android:layout_below="@id/viewStreamQuality"
         android:layout_marginEnd="@dimen/eight_dp"
-        android:layout_marginBottom="32dp"
+        android:layout_marginBottom="@dimen/thirty_two_dp"
         android:background="@drawable/ed_bg" />
 
     <TextView
         style="@style/AppTextViewStyle"
-        android:layout_below="@id/tvHigh"
-        android:layout_toEndOf="@+id/viewCamera"
+        android:layout_below="@id/viewStreamQuality"
+        android:layout_toRightOf="@+id/viewCamera"
         android:text="@string/camera"
         android:textSize="@dimen/sixteen_sp" />
 
     <androidx.appcompat.widget.SwitchCompat
         android:layout_width="@dimen/forty_eight_dp"
         android:layout_height="wrap_content"
-        android:layout_below="@+id/tvLow"
+        android:layout_below="@+id/viewStreamQuality"
         android:layout_alignParentEnd="true"
         android:checked="true"
         android:thumb="@drawable/switch_thumb"
@@ -75,6 +76,7 @@
         android:layout_height="@dimen/twenty_four_dp"
         android:layout_below="@id/viewCamera"
         android:layout_marginEnd="@dimen/eight_dp"
+        android:layout_marginBottom="@dimen/thirty_two_dp"
         android:background="@drawable/ed_bg" />
 
     <TextView
@@ -93,6 +95,73 @@
         android:thumb="@drawable/switch_thumb"
         app:track="@drawable/switch_track" />
 
+    <TextView
+        android:id="@+id/tvStreamPlatforms"
+        style="@style/AppTextViewTitleStyle"
+        android:layout_below="@+id/viewMicrophone"
+        android:layout_marginBottom="@dimen/ten_dp"
+        android:text="@string/stream_on_label"
+        android:textSize="@dimen/sixteen_sp" />
+
+    <RelativeLayout
+        android:id="@+id/rl_youtube"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_below="@+id/tvStreamPlatforms"
+        android:layout_marginBottom="@dimen/eight_dp"
+        android:background="@drawable/ed_bg"
+        android:padding="@dimen/sixteen_dp">
+
+        <View
+            android:id="@+id/ivYoutube"
+            android:layout_width="@dimen/twenty_eight_dp"
+            android:layout_height="@dimen/twenty_eight_dp"
+            android:background="@color/colorAccent" />
+
+        <TextView
+            style="@style/AppTextViewStyle"
+            android:layout_marginStart="@dimen/eight_dp"
+            android:layout_marginBottom="@dimen/twenty_dp"
+            android:layout_toEndOf="@+id/ivYoutube"
+            android:text="@string/youtube"
+            android:textSize="@dimen/eighteen_sp" />
+
+        <CheckBox
+            android:layout_width="@dimen/twenty_four_dp"
+            android:layout_height="@dimen/twenty_four_dp"
+            android:layout_alignParentEnd="true" />
+
+    </RelativeLayout>
+
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_below="@+id/rl_youtube"
+        android:layout_marginBottom="@dimen/eight_dp"
+        android:background="@drawable/ed_bg"
+        android:padding="@dimen/sixteen_dp">
+
+        <View
+            android:id="@+id/ivFacebook"
+            android:layout_width="@dimen/twenty_eight_dp"
+            android:layout_height="@dimen/twenty_eight_dp"
+            android:background="@color/colorAccent" />
+
+        <TextView
+            style="@style/AppTextViewStyle"
+            android:layout_marginLeft="@dimen/eight_dp"
+            android:layout_marginBottom="@dimen/twenty_dp"
+            android:layout_toRightOf="@+id/ivFacebook"
+            android:text="@string/facebook"
+            android:textSize="@dimen/eighteen_sp" />
+
+        <CheckBox
+            android:layout_width="@dimen/twenty_four_dp"
+            android:layout_height="@dimen/twenty_four_dp"
+            android:layout_alignParentRight="true" />
+
+    </RelativeLayout>
+
     <Button
         android:id="@+id/btnNext"
         android:layout_width="match_parent"
@@ -101,7 +170,8 @@
         android:layout_toEndOf="@+id/btnBack"
         android:background="@color/colorSelected"
         android:text="@string/next"
-        android:textAllCaps="false" />
+        android:textAllCaps="false"
+        android:textSize="@dimen/twenty_two_sp" />
 
     <Button
         android:id="@+id/btnBack"

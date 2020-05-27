@@ -24,6 +24,7 @@
     <dimen name="sixteen_sp">16sp</dimen>
     <dimen name="eighteen_sp">18sp</dimen>
     <dimen name="twenty_four_sp">24sp</dimen>
+    <dimen name="twenty_two_sp">22sp</dimen>
     <dimen name="one_dp">1dp</dimen>
     <dimen name="one_hundred_seventy_dp">170dp</dimen>
 </resources>

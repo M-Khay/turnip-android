@@ -57,11 +57,12 @@ class StreamerSetupGameDescriptionFragment : Fragment() {
 
 
         btnBack.setOnClickListener {
-            //   findNavController().currentDestination.
+            findNavController().navigate(R.id.action_StreamGameDescFragment_to_StreamSelectFragment)
+
         }
 
         btnNext.setOnClickListener {
-            findNavController().navigate(R.id.action_StreamGameDescFragment_to_StreamSelectFragment)
+            findNavController().navigate(R.id.action_StreamGameDescFragment_to_StreamSetupFragment)
         }
 
 

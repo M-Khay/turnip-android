@@ -4,7 +4,6 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.util.Log
-import androidx.fragment.app.FragmentActivity
 import com.google.android.gms.auth.api.signin.GoogleSignIn
 import com.google.android.gms.auth.api.signin.GoogleSignInAccount
 import com.google.android.gms.auth.api.signin.GoogleSignInClient
@@ -38,14 +37,14 @@ class GoogleSingleSignInHelper private constructor() {
     }
 
     fun initialize(
-        activity: FragmentActivity?,
+        context: Context,
         onGoogleSignInListener: OnGoogleSignInListener?
     ) {
         loginResultCallback = onGoogleSignInListener
-        context = activity
+        this.context = context
         mGoogleSignInClient =
-            GoogleSignIn.getClient(activity!!, gso)
-        val acct = GoogleSignIn.getLastSignedInAccount(activity)
+            GoogleSignIn.getClient(context, gso)
+        val acct = GoogleSignIn.getLastSignedInAccount(context)
         if (acct != null) {
             val personName = acct.displayName
             val personGivenName = acct.givenName
@@ -152,7 +151,8 @@ class GoogleSingleSignInHelper private constructor() {
                 .requestScopes(Scope(Scopes.EMAIL))
                 .requestProfile() //for profile related info
                 .requestEmail() //for email
-                .requestIdToken(webClientID) //for accessToken and id
+               /* .requestIdToken(webClientID) //for accessToken and id*/
                 .build()
+      
     }
 }

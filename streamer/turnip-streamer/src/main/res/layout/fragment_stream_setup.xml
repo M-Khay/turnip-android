@@ -127,6 +127,7 @@
             android:textSize="@dimen/eighteen_sp" />
 
         <CheckBox
+            android:id="@+id/chkBxYoutube"
             android:layout_width="@dimen/twenty_four_dp"
             android:layout_height="@dimen/twenty_four_dp"
             android:layout_alignParentEnd="true" />
@@ -156,6 +157,7 @@
             android:textSize="@dimen/eighteen_sp" />
 
         <CheckBox
+            android:id="@+id/chkBxFacebook"
             android:layout_width="@dimen/twenty_four_dp"
             android:layout_height="@dimen/twenty_four_dp"
             android:layout_alignParentRight="true" />

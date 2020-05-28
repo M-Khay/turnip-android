@@ -86,7 +86,7 @@ class FbConnectHelper {
     private fun callGraphAPI(accessToken: AccessToken) {
         val request = GraphRequest.newMeRequest(
             accessToken
-        ) { `object`, response -> fbSignInListener!!.OnFbSuccess(response) }
+        ) { _, response -> fbSignInListener!!.OnFbSuccess(response) }
         val parameters = Bundle()
         //Explicitly we need to specify the fields to get values else some values will be null.
         parameters.putString(

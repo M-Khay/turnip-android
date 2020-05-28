@@ -59,7 +59,8 @@
         android:layout_toEndOf="@+id/btnBack"
         android:background="@color/colorSelected"
         android:text="@string/next"
-        android:textAllCaps="false" />
+        android:textAllCaps="false"
+        android:textSize="@dimen/twenty_two_sp" />
 
     <Button
         android:id="@+id/btnBack"

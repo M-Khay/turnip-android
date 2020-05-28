@@ -1,23 +1,35 @@
 package gg.turnip.streamer.ui.streamSetup.gameStreamDescription
 
+import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
+import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
+import com.facebook.GraphResponse
+import com.google.android.gms.auth.api.signin.GoogleSignInAccount
+import gg.turnip.auth.helper.FbConnectHelper
+import gg.turnip.auth.helper.GoogleSingleSignInHelper
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
+import kotlinx.android.synthetic.main.fragment_stream_setup.*
 
 
 /**
  * A simple [Fragment] subclass.
  */
-class StreamerSetupFragment : Fragment() {
-
+class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
+    GoogleSingleSignInHelper.OnGoogleSignInListener {
+    private val TAG = StreamerSetupFragment::class.java.simpleName
     private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
+    private lateinit var fbConnectHelper: FbConnectHelper
+    private lateinit var googleSingleSignInHelper: GoogleSingleSignInHelper
+
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -29,11 +41,75 @@ class StreamerSetupFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        fbConnectHelper = FbConnectHelper(this, this)
+
+        googleSingleSignInHelper = GoogleSingleSignInHelper.instance!!
+        googleSingleSignInHelper.initialize(requireContext(), this)
+
+
+
+
         view.findViewById<Button>(R.id.btnBack).setOnClickListener {
-            findNavController().navigate(R.id.action_StreamSetupFragment_to_StreamGameSelectFragment)
+            findNavController().navigate(R.id.action_StreamSetupFragment_to_StreamGameDescFragment)
         }
+
+
         view.findViewById<Button>(R.id.btnNext).setOnClickListener {
             sharedViewModel.startStream()
         }
+
+        chkBxYoutube.setOnCheckedChangeListener { buttonView, isChecked ->
+            if (isChecked) {
+                loginWithGoogle(buttonView)
+            }
+        }
+
+        chkBxFacebook.setOnCheckedChangeListener { buttonView, isChecked ->
+            if (isChecked) {
+                loginWithFacebook(buttonView)
+            }
+        }
+
+    }
+
+    fun loginWithGoogle(view: View?) {
+        googleSingleSignInHelper.signIn(requireActivity())
+    }
+
+    private fun loginWithFacebook(view: View?) {
+        fbConnectHelper.connect()
+    }
+
+    override fun OnFbSuccess(graphResponse: GraphResponse?) {
+        if (graphResponse != null) {
+            Toast.makeText(requireContext(), graphResponse!!.rawResponse, Toast.LENGTH_LONG).show()
+        }
+    }
+
+
+    override fun OnFbError(errorMessage: String?) {
+        Toast.makeText(requireContext(), errorMessage, Toast.LENGTH_LONG).show()
+
+    }
+
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        Log.e(TAG, "onActivityResult")
+        fbConnectHelper.onActivityResult(requestCode, resultCode, data)
+        googleSingleSignInHelper.onActivityResult(requestCode, resultCode, data)
+
+    }
+
+    override fun OnGSignSuccess(googleSignInAccount: GoogleSignInAccount?) {
+        Log.e(TAG, "onActivityResult")
+        Toast.makeText(requireContext(), googleSignInAccount?.displayName, Toast.LENGTH_LONG).show()
+    }
+
+    override fun OnGSignError(errorMessage: Exception?) {
+        Log.e(TAG, errorMessage.toString())
+
+
     }
 }

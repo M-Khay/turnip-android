@@ -1,4 +1,4 @@
-package gg.turnip.streamer.ui.streamSetup
+package gg.turnip.streamer.ui.streamSetup.gameStreamDescription
 
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -10,13 +10,12 @@ import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
-import kotlinx.android.synthetic.main.fragment_stream_setup.*
 
 
 /**
  * A simple [Fragment] subclass.
  */
-class StreamSetupFragment : Fragment() {
+class StreamerSetupFragment : Fragment() {
 
     private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
 

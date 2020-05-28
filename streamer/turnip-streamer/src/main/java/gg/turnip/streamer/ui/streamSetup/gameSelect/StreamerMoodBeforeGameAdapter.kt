@@ -5,33 +5,30 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
-import com.bumptech.glide.Glide
 import gg.turnip.streamer.R
-import kotlinx.android.synthetic.main.games_item.view.*
+import kotlinx.android.synthetic.main.mood_item.view.*
 
-class GameListAdapter(
-    private val gamesList: List<GamesListResponse>,
+class StreamerMoodBeforeGameAdapter(
+    private val moods: ArrayList<Moods>,
     private val context: Context
-) : RecyclerView.Adapter<GameListAdapter.DataObjectHolder>() {
+) : RecyclerView.Adapter<StreamerMoodBeforeGameAdapter.DataObjectHolder>() {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): DataObjectHolder {
         return DataObjectHolder(
-            LayoutInflater.from(context).inflate(R.layout.games_item, parent, false)
+            LayoutInflater.from(context).inflate(R.layout.mood_item, parent, false)
         )
     }
 
     override fun getItemCount(): Int {
-        return gamesList.size
+        return moods.size
     }
 
     override fun onBindViewHolder(holder: DataObjectHolder, position: Int) {
-        holder.tvGameName.text = gamesList[position].name
-        Glide.with(context).load(gamesList[position].img_url).centerCrop().into(holder.ivGameImage)
+        holder.tvMood.text = moods[position].emoji + " " + moods[position].text
     }
 
 
     inner class DataObjectHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        val tvGameName = itemView.tvGameName!!
-        val ivGameImage = itemView.ivGameImg !!
+        val tvMood = itemView.tvMood!!
     }
 }

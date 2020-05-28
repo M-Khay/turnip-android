@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@android:id/background">
+        <shape android:shape="line">
+            <stroke
+                android:width="@dimen/two_dp"
+                android:color="@color/colorAccent" />
+        </shape>
+    </item>
+    <item android:id="@android:id/progress">
+        <clip>
+            <shape android:shape="line">
+                <stroke
+                    android:width="@dimen/three_dp"
+                    android:color="@color/colorSelected"/>
+
+                <!-- <stroke
+                     android:width="@dimen/1dp"
+                     android:color="@color/colorSelected" />-->
+            </shape>
+        </clip>
+    </item>
+</layer-list>

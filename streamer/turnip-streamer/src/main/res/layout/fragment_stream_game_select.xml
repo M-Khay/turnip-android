@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/tv"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/color150"
+    android:padding="@dimen/sixteen_dp">
+
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <TextView
+            android:id="@+id/tvStreamTitle"
+            style="@style/AppTextViewTitleStyle"
+            android:text="@string/stream_title_label"
+            android:textSize="@dimen/sixteen_sp" />
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/edStreamTitle"
+            style="@style/AppEditTextStyle"
+            android:layout_below="@+id/tvStreamTitle"
+            android:text="@string/afternoon_fun" />
+
+        <TextView
+            android:id="@+id/tvFeelingsTitle"
+            style="@style/AppTextViewTitleStyle"
+            android:layout_below="@+id/edStreamTitle"
+            android:text="@string/stream_feelings_title_label"
+            android:textSize="@dimen/sixteen_sp" />
+
+        <TextView
+            android:id="@+id/tvFeelings"
+            style="@style/AppTitleStyle"
+            android:layout_below="@+id/tvFeelingsTitle"
+            android:gravity="center_vertical"
+            android:text="@string/relaxed" />
+
+        <TextView
+            android:id="@+id/tvStreamTypeTitle"
+            style="@style/AppTextViewTitleStyle"
+            android:layout_below="@+id/tvFeelings"
+            android:text="@string/stream_type_title_label"
+            android:textSize="@dimen/sixteen_sp" />
+
+        <RadioGroup
+            android:id="@+id/rgPlayType"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_below="@+id/tvStreamTypeTitle"
+            android:layout_marginBottom="@dimen/thirty_two_dp"
+            android:orientation="horizontal">
+
+            <RadioButton
+                android:id="@+id/rbSolo"
+                android:layout_width="wrap_content"
+                android:layout_height="@dimen/thirty_two_dp"
+                android:layout_marginTop="@dimen/two_dp"
+                android:layout_marginEnd="@dimen/sixteen_dp"
+                android:layout_weight="1"
+                android:background="@drawable/selector_radio_btn"
+                android:button="@null"
+                android:checked="true"
+                android:elevation="@dimen/two_dp"
+                android:gravity="center"
+                android:paddingLeft="@dimen/sixteen_dp"
+                android:paddingTop="@dimen/five_dp"
+                android:paddingRight="@dimen/sixteen_dp"
+                android:paddingBottom="@dimen/five_dp"
+                android:text="@string/stream_type_solo"
+                android:textColor="@drawable/selector_radio_btn_text"
+                android:textSize="@dimen/fourteen_sp" />
+
+            <RadioButton
+                android:id="@+id/rbTeam"
+                android:layout_width="wrap_content"
+                android:layout_height="@dimen/thirty_two_dp"
+                android:layout_margin="@dimen/two_dp"
+                android:layout_weight="1"
+                android:background="@drawable/selector_radio_btn"
+                android:button="@null"
+                android:elevation="@dimen/two_dp"
+                android:gravity="center"
+                android:paddingLeft="@dimen/sixteen_dp"
+                android:paddingTop="@dimen/five_dp"
+                android:paddingRight="@dimen/sixteen_dp"
+                android:paddingBottom="@dimen/five_dp"
+                android:text="@string/stream_type_team"
+                android:textColor="@drawable/selector_radio_btn_text"
+                android:textSize="@dimen/fourteen_sp" />
+        </RadioGroup>
+
+        <TextView
+            android:id="@+id/tvGameTitle"
+            style="@style/AppTextViewTitleStyle"
+            android:layout_below="@+id/rgPlayType"
+            android:text="@string/stream_game_label"
+            android:textSize="@dimen/eighteen_sp" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvGameList"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_below="@+id/tvGameTitle"
+            android:layout_marginBottom="@dimen/eight_dp" />
+
+        <TextView
+            android:id="@+id/tvMoreGames"
+            style="@style/AppTitleStyle"
+            android:layout_below="@+id/rvGameList"
+            android:gravity="center_vertical"
+            android:text="@string/more_games"
+            android:textSize="@dimen/sixteen_sp" />
+
+        <Button
+            android:id="@+id/btnNext"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/forty_eight_dp"
+            android:layout_below="@+id/tvMoreGames"
+            android:background="@color/colorSelected"
+            android:text="@string/next"
+            android:textAllCaps="false"
+            android:textSize="@dimen/twenty_four_sp" />
+    </RelativeLayout>
+
+
+</androidx.core.widget.NestedScrollView>

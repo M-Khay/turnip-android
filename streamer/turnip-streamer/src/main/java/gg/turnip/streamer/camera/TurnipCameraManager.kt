@@ -24,7 +24,9 @@ import java.util.concurrent.TimeUnit
 
 class TurnipCameraManager(val context: Context, val textureView: AutoFitTextureView) {
 
-    private val TAG = gg.turnip.streamer.camera.TurnipCameraManager::class.java.name
+    private val TAG = TurnipCameraManager::class.java.name
+
+    private lateinit var previewSurface: Surface
 
     /**
      * [TextureView.SurfaceTextureListener] handles several lifecycle events on a
@@ -131,6 +133,12 @@ class TurnipCameraManager(val context: Context, val textureView: AutoFitTextureV
 
     fun configurationChange() {
         configureTransform(textureView.width, textureView.height)
+    }
+
+    fun streamCamera(surface: Surface) {
+        closePreviewSession()
+        previewRequestBuilder = cameraDevice!!.createCaptureRequest(CameraDevice.TEMPLATE_RECORD)
+        bindSurfaceToCamera(listOf(previewSurface, surface))
     }
 
     /**
@@ -242,25 +250,31 @@ class TurnipCameraManager(val context: Context, val textureView: AutoFitTextureV
             texture.setDefaultBufferSize(previewSize.width, previewSize.height)
             previewRequestBuilder = cameraDevice!!.createCaptureRequest(CameraDevice.TEMPLATE_PREVIEW)
 
-            val previewSurface = Surface(texture)
-            previewRequestBuilder.addTarget(previewSurface)
-
-            cameraDevice?.createCaptureSession(listOf(previewSurface),
-                object : CameraCaptureSession.StateCallback() {
-
-                    override fun onConfigured(session: CameraCaptureSession) {
-                        captureSession = session
-                        updatePreview()
-                    }
-
-                    override fun onConfigureFailed(session: CameraCaptureSession) {
-                        //TODO: add listener
-//                        if (activity != null) showToast("Failed")
-                    }
-                }, backgroundHandler)
+            previewSurface = Surface(texture)
+            bindSurfaceToCamera(listOf(previewSurface))
         } catch (e: CameraAccessException) {
             Log.e(TAG, e.toString())
         }
+
+    }
+
+    private fun bindSurfaceToCamera(surfaceList: List<Surface>) {
+        surfaceList.forEach {
+            previewRequestBuilder.addTarget(it)
+        }
+        cameraDevice?.createCaptureSession(surfaceList,
+            object : CameraCaptureSession.StateCallback() {
+
+                override fun onConfigured(session: CameraCaptureSession) {
+                    captureSession = session
+                    updatePreview()
+                }
+
+                override fun onConfigureFailed(session: CameraCaptureSession) {
+                    //TODO: add listener
+//                        if (activity != null) showToast("Failed")
+                }
+            }, backgroundHandler)
 
     }
 

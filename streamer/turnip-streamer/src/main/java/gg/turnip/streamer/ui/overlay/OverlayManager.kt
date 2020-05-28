@@ -1,5 +1,6 @@
-package gg.turnip.streamer.ui
+package gg.turnip.streamer.ui.overlay
 
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
 import android.content.Context.WINDOW_SERVICE
@@ -12,7 +13,12 @@ import android.view.*
 import gg.turnip.streamer.R
 
 
-class OverlayManager(val context: Context, val listener: OverlayListener? = null) {
+class OverlayManager(
+    val context: Context,
+    val listener: OverlayListener? = null,
+    private var cameraOn: Boolean = true,
+    private var micOn: Boolean = true
+) : View.OnClickListener {
     companion object {
         const val CODE_DRAW_OVER_OTHER_APP_PERMISSION = 2084
         fun requireDrawOverlaysPermission(context: Context): Boolean =
@@ -25,7 +31,10 @@ class OverlayManager(val context: Context, val listener: OverlayListener? = null
                 Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
                 Uri.parse("package:" + activity.packageName)
             );
-            activity.startActivityForResult(intent, CODE_DRAW_OVER_OTHER_APP_PERMISSION);
+            activity.startActivityForResult(
+                intent,
+                CODE_DRAW_OVER_OTHER_APP_PERMISSION
+            );
         }
     }
 
@@ -33,10 +42,17 @@ class OverlayManager(val context: Context, val listener: OverlayListener? = null
         fun startStream()
         fun stopStream()
         fun isStreaming(): Boolean
+        fun muteMic()
+        fun startMic()
+        fun muteCamera()
+        fun startCamera()
     }
 
     private var floatingView: View? = null
     private var progressBar: View? = null
+    private var cameraControl:View? = null
+    private var micControl:View? = null
+    private var streamControl:View? = null
     private val windowManager = context.getSystemService(WINDOW_SERVICE) as WindowManager
     var textureView: TextureView? = null
 
@@ -61,7 +77,9 @@ class OverlayManager(val context: Context, val listener: OverlayListener? = null
 
         params.x = 0
         params.y = 100
-
+        streamControl = floatingView?.findViewById<View>(R.id.stream_control)?.apply {  setOnClickListener(this@OverlayManager) }
+        micControl = floatingView?.findViewById<View>(R.id.mic_control)?.apply { setOnClickListener(this@OverlayManager) }
+        cameraControl = floatingView?.findViewById<View>(R.id.camera_control)?.apply { setOnClickListener(this@OverlayManager) }
         windowManager.addView(floatingView, params)
 
         floatingView?.setOnTouchListener(object : View.OnTouchListener {
@@ -70,6 +88,7 @@ class OverlayManager(val context: Context, val listener: OverlayListener? = null
             private var initialTouchX = 0f
             private var initialTouchY = 0f
 
+            @SuppressLint("ClickableViewAccessibility")
             override fun onTouch(v: View?, event: MotionEvent?): Boolean {
                 when (event!!.action) {
                     MotionEvent.ACTION_DOWN -> {
@@ -91,7 +110,7 @@ class OverlayManager(val context: Context, val listener: OverlayListener? = null
                         //The check for Xdiff <10 && YDiff< 10 because sometime elements moves a little while clicking.
 //So that is click event.
                         if (Xdiff < 10 && Ydiff < 10) {
-                            listener?.run {
+                           /* listener?.run {
                                 if (isStreaming()) {
                                     stopStream()
                                 } else {
@@ -99,7 +118,7 @@ class OverlayManager(val context: Context, val listener: OverlayListener? = null
                                     connectingStream()
 
                                 }
-                            }
+                            }*/
                         }
                         return true
                     }
@@ -115,6 +134,43 @@ class OverlayManager(val context: Context, val listener: OverlayListener? = null
                 return false
             }
         })
+    }
+
+    override fun onClick(v: View?) {
+        when (v?.id) {
+            R.id.camera_control -> {
+                cameraControl?.background = if (cameraOn) {
+                    listener?.muteCamera()
+                    cameraOn = false
+                    context.getDrawable(R.drawable.videocam_off)
+                } else {
+                    listener?.startCamera()
+                    cameraOn = true
+                    context.getDrawable(R.drawable.videocam_on)
+                }
+            }
+            R.id.mic_control -> {
+                micControl?.background = if (micOn) {
+                    listener?.muteMic()
+                    micOn = false
+                    context.getDrawable(R.drawable.mic_off)
+                } else {
+                    listener?.startMic()
+                    micOn = true
+                    context.getDrawable(R.drawable.mic_on)
+                }
+            }
+            R.id.stream_control -> {
+                streamControl?.background = if (listener?.isStreaming() == true) {
+                    listener?.stopStream()
+                    context.getDrawable(R.drawable.start_stream)
+                } else {
+                    listener?.startStream()
+                    connectingStream()
+                    context.getDrawable(R.drawable.stop_stream)
+                }
+            }
+        }
     }
 
     private fun connectingStream() {

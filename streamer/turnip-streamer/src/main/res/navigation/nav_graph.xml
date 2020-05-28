@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/StreamGameSelectFragment">
+
+    <fragment
+        android:id="@+id/StreamGameSelectFragment"
+        android:name="gg.turnip.streamer.ui.streamSetup.gameSelect.StreamGameSelectFragment"
+        android:label="@string/stream_select_fragment_label"
+        tools:layout="@layout/fragment_stream_game_select">
+
+        <action
+            android:id="@+id/action_StreamGameSelectFragment_to_StreamSetupFragment"
+            app:destination="@id/StreamSetupFragment" />
+    </fragment>
+    <fragment
+        android:id="@+id/StreamSetupFragment"
+        android:name="gg.turnip.streamer.ui.streamSetup.StreamSetupFragment"
+        android:label="@string/stream_setup_fragment_label"
+        tools:layout="@layout/fragment_stream_setup">
+
+        <action
+            android:id="@+id/action_StreamSetupFragment_to_StreamGameSelectFragment"
+            app:destination="@id/StreamGameSelectFragment" />
+    </fragment>
+</navigation>

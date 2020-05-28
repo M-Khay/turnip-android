@@ -29,7 +29,7 @@ class VideoEncoderHandler(
         encoder =
             MediaVideoEncoder(dimensions.width, dimensions.height, rtmpPublisher, presentationTime, recorder).apply {
                 prepareEncoder(0)?.let { surface ->
-                    screenCaptureManager?.capture(surface)
+                    screenCaptureManager?.capture(surface,dimensions.width, dimensions.height)
                 }
             }
     }

@@ -100,6 +100,8 @@ class MediaMP4Recorder(val context: Context, looper: Looper) : Handler(looper) {
 
     private fun writeDataProcessing(data: RecorderData) {
         if (isTrackIDsPresent()) {
+            // if tracks were not added at the time of starting, then recorder will not start. So we need to ensure that it is started before adding data
+            startRecordingProcessing()
 //            data.info.presentationTimeUs = /**= 1000L */(System.nanoTime() / 1000) - startTime
             Log.d(TAG, "writing ${data.trackType.name} data | size: ${data.info.size} | pst: ${data.info.presentationTimeUs} | offset: ${data.info.offset }")
             trackMap[data.trackType]?.let {
@@ -118,7 +120,7 @@ class MediaMP4Recorder(val context: Context, looper: Looper) : Handler(looper) {
         when (msg.what) {
             Action.START.action -> startRecordingProcessing()
             Action.ADD_TRACK.action -> addTrackProcessing(msg.obj as TrackData)
-            Action.WRITE.action -> if (muxerRunning) writeDataProcessing(msg.obj as RecorderData)
+            Action.WRITE.action -> writeDataProcessing(msg.obj as RecorderData)
             Action.STOP.action -> stopRecordingProcessing()
         }
     }
@@ -135,7 +137,6 @@ class MediaMP4Recorder(val context: Context, looper: Looper) : Handler(looper) {
      * Returns storage path
      */
     fun stopRecording(): String? {
-        Toast.makeText(context, "Video stored at ${path}", Toast.LENGTH_LONG).show()
         sendMessage(obtainMessage(Action.STOP.action))
         return path
     }

@@ -20,7 +20,7 @@ import gg.turnip.streamer.camera.TurnipCameraManager
 import gg.turnip.streamer.camera.ui.AutoFitTextureView
 import gg.turnip.streamer.encoder.video.Resolution
 import gg.turnip.streamer.screenCapture.ScreenCaptureManager
-import gg.turnip.streamer.ui.OverlayManager
+import gg.turnip.streamer.ui.overlay.OverlayManager
 import net.ossrs.rtmp.ConnectCheckerRtmp
 
 class StreamService : Service(), ConnectCheckerRtmp {
@@ -37,7 +37,7 @@ class StreamService : Service(), ConnectCheckerRtmp {
     private var screenCaptureManager: ScreenCaptureManager? = null
     private lateinit var mediaProjectionManager: MediaProjectionManager
     private val mainHandler = Handler(Looper.getMainLooper())
-    private val streamManager = StreamManager(this)
+    private val streamManager = StreamManager(this,this)
     private val NOTIFICATION = SystemClock.uptimeMillis().toInt()
     private val NOTIFICATION_CAHNNEL_ID =
         "${NOTIFICATION}_${R.string.channel_name}"
@@ -50,19 +50,38 @@ class StreamService : Service(), ConnectCheckerRtmp {
 
     override fun onCreate() {
         super.onCreate()
-        overlayManager = OverlayManager(this, object : OverlayManager.OverlayListener {
-            override fun startStream() {
-                startCapture(captureIntentData)
-            }
+        overlayManager = OverlayManager(
+            this,
+            object :
+                OverlayManager.OverlayListener {
+                override fun startStream() {
+                    startCapture(captureIntentData)
+                }
 
-            override fun stopStream() {
-                stopCapture()
-            }
+                override fun stopStream() {
+                    stopCapture()
+                }
 
-            override fun isStreaming(): Boolean {
-                return streamRunning
-            }
-        }).apply {
+                override fun isStreaming(): Boolean {
+                    return streamRunning
+                }
+
+                override fun muteMic() {
+                    streamManager.muteMic()
+                }
+
+                override fun startMic() {
+                    streamManager.startMic()
+                }
+
+                override fun muteCamera() {
+                    streamManager.muteCamera()
+                }
+
+                override fun startCamera() {
+                    streamManager.startCamera(cameraManager)
+                }
+            }).apply {
             stepUpView(R.layout.streamer_overlay_ui)
             textureView?.let { view ->
                 cameraManager = TurnipCameraManager(this@StreamService, view as AutoFitTextureView)
@@ -109,9 +128,19 @@ class StreamService : Service(), ConnectCheckerRtmp {
 
     private fun getProjectionDimensions() = resources.displayMetrics.run {
         val resolution = Resolution.streamResolution(this.widthPixels, this.heightPixels)
+        Log.d("Dimension", "Stream width: ${resolution.screenWidth} and height: ${resolution.screenHeight}")
         ScreenCaptureManager.ProjectionDimensions(
             resolution.screenWidth,
             resolution.screenHeight,
+            this.densityDpi
+        )
+    }
+
+    private fun getScreenDimensions() = resources.displayMetrics.run {
+        Log.d("Dimension", "Screen width: ${this.widthPixels} and height: ${this.heightPixels}")
+        ScreenCaptureManager.ProjectionDimensions(
+            this.widthPixels,
+            this.heightPixels,
             this.densityDpi
         )
     }
@@ -120,7 +149,10 @@ class StreamService : Service(), ConnectCheckerRtmp {
         intent?.let {
             val rtmpUrl = it.getStringExtra(RTMP_URL)
             createScreenManager(it)
-            streamManager.startStreaming(rtmpUrl, getProjectionDimensions(), screenCaptureManager)
+            if (!streamManager.
+                startStreaming(rtmpUrl, getProjectionDimensions(), screenCaptureManager, cameraManager)) {
+                stopCapture()
+            }
         }
     }
 
@@ -132,7 +164,7 @@ class StreamService : Service(), ConnectCheckerRtmp {
                     0
                 )
                 , intent
-            ), getProjectionDimensions(), object : ScreenCaptureManager.ScreenCaptureListener {
+            ), getScreenDimensions(), object : ScreenCaptureManager.ScreenCaptureListener {
                 override fun captureStarted() {
 //                    sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STARTED.action))
                 }
@@ -183,13 +215,18 @@ class StreamService : Service(), ConnectCheckerRtmp {
 
     private fun stopCapture() {
         sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STOPPED.action))
-        streamRunning = false
         mainHandler.post {
-            Toast.makeText(this, "Turnip Streaming stopped", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, "Turnip Streaming stopped", Toast.LENGTH_SHORT).show()
             overlayManager?.streamStopped()
 
         }
-        streamManager.stopStreaming()
+        val recordPath = streamManager.stopStreaming()
+        if (streamRunning) {
+            mainHandler.post {
+                Toast.makeText(this, "Stored @$recordPath", Toast.LENGTH_LONG).show()
+            }
+        }
+        streamRunning = false
     }
 
     override fun onConnectionSuccessRtmp() {

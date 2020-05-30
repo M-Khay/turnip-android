@@ -1,22 +1,24 @@
 package gg.turnip.streamer.ui.streamSetup.gameSelect
 
 import android.os.Bundle
+import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
+import android.widget.CompoundButton
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.GridLayoutManager
-import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.StaggeredGridLayoutManager
+import com.google.android.material.chip.Chip
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.utils.ui.MarginItemDecoration
 import kotlinx.android.synthetic.main.fragment_stream_game_select.*
+
 
 /**
  * A simple [Fragment] subclass as the default destination in the navigation.
@@ -55,6 +57,57 @@ class StreamerGameSelectFragment : Fragment() {
         }
     }
 
+    private fun setMoodChips(moods: ArrayList<Moods>) {
+        for (moodChip in moods) {
+            val mChip: Chip =
+                layoutInflater.inflate(R.layout.item_chip, null, false) as Chip
+            mChip.text = moodChip?.emoji + " " + moodChip?.text
+            val paddingDp = TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_DIP, 12f,
+                resources.displayMetrics
+            ).toInt()
+            mChip.run {
+                setPadding(paddingDp, 0, paddingDp, 0)
+                setOnCheckedChangeListener(CompoundButton.OnCheckedChangeListener { compoundButton, b -> })
+            }
+            chipsMood.addView(mChip)
+        }
+    }
+
+    private fun setTeamOptionsChips(teamOptions: ArrayList<String>) {
+        for (teamOption in teamOptions) {
+            val mChip: Chip =
+                layoutInflater.inflate(R.layout.item_chip, null, false) as Chip
+            mChip.text = teamOption
+            val paddingDp = TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_DIP, 12f,
+                resources.displayMetrics
+            ).toInt()
+            mChip.run {
+                setPadding(paddingDp, 0, paddingDp, 0)
+                setOnCheckedChangeListener(CompoundButton.OnCheckedChangeListener { compoundButton, b -> })
+            }
+            chipsTeamOptions.addView(mChip)
+        }
+    }
+
+    private fun setLanguages(languages: ArrayList<String>) {
+        for (language in languages) {
+            val mChip: Chip =
+                layoutInflater.inflate(R.layout.item_chip, null, false) as Chip
+            mChip.text = language
+            val paddingDp = TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_DIP, 12f,
+                resources.displayMetrics
+            ).toInt()
+            mChip.run {
+                setPadding(paddingDp, 0, paddingDp, 0)
+                setOnCheckedChangeListener(CompoundButton.OnCheckedChangeListener { compoundButton, b -> })
+            }
+            chipsLanguages.addView(mChip)
+        }
+    }
+
 
     private fun showStreamOptions(streamOptions: GameSetupStreamOptionsResponse) {
         try {
@@ -62,77 +115,19 @@ class StreamerGameSelectFragment : Fragment() {
              * mood - Mood setup
              * */
             val moods = streamOptions.data.attributes.moods
-            if (rvMood.adapter == null) {
-                val spanCountForMood = if (moods.size > 3) (moods.size / 3).toInt() else 1
-                rvMood.layoutManager = StaggeredGridLayoutManager(
-                    spanCountForMood,
-                    LinearLayoutManager.HORIZONTAL
-                )
-                rvMood.itemAnimator = null
-                rvMood.adapter =
-                    StreamerMoodBeforeGameAdapter(
-                        moods,
-                        requireContext()
-                    )
-                rvMood.isNestedScrollingEnabled = true
-
-                if (moods.isNotEmpty()) {
-                    /**
-                     * show games
-                     * */
-                } //else /** empty state*/
-            }
+            setMoodChips(moods)
 
             /**
              * Team Options setup
              * */
             val teamOptions = streamOptions.data.attributes.teamOptions
-            val spanCountForTeamOptions =
-                if (teamOptions.size > 3) (teamOptions.size / 3).toInt() else 1
-            if (rvTeamOption.adapter == null) {
-                rvTeamOption.layoutManager = StaggeredGridLayoutManager(
-                    spanCountForTeamOptions,
-                    LinearLayoutManager.HORIZONTAL
-                )
-                rvTeamOption.itemAnimator = null
-                rvTeamOption.adapter =
-                    StreamerTeamOptionsAdapter(
-                        teamOptions,
-                        requireContext()
-                    )
-                rvTeamOption.isNestedScrollingEnabled = true
-
-                if (teamOptions.isNotEmpty()) {
-                    /**
-                     * show games
-                     * */
-                } //else /** empty state*/
-            }
+            setTeamOptionsChips(teamOptions)
 
             /**
              * Language setup
              * */
             val languages = streamOptions.data.attributes.languages
-            val spanCountForLanguages = if (languages.size > 3) (languages.size / 3).toInt() else 1
-            if (rvLanguages.adapter == null) {
-                rvLanguages.layoutManager = StaggeredGridLayoutManager(
-                    spanCountForLanguages,
-                    LinearLayoutManager.HORIZONTAL
-                )
-                rvLanguages.itemAnimator = null
-                rvLanguages.adapter =
-                    StreamerLanguageAdapter(
-                        languages,
-                        requireContext()
-                    )
-                rvLanguages.isNestedScrollingEnabled = true
-
-                if (languages.isNotEmpty()) {
-                    /**
-                     * show games
-                     * */
-                } //else /** empty state*/
-            }
+            setLanguages(languages)
 
             val games = streamOptions.data.attributes.games
             if (rvGameList.adapter == null) {

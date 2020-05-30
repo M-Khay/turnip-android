@@ -27,7 +27,6 @@ class StreamerGameSelectFragment : Fragment() {
 
     private lateinit var viewModel: StreamerGameSelectViewModel
     private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
-    private var selectedMoodChip: Int = 0
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -58,7 +57,6 @@ class StreamerGameSelectFragment : Fragment() {
         }
     }
 
-
     private fun setMoodChips(moods: ArrayList<Moods>) {
         for (moodChip in moods) {
             val mChip: Chip =
@@ -79,7 +77,6 @@ class StreamerGameSelectFragment : Fragment() {
              }*/
             if (moodChip == moods[0]) {
                 mChip.isChecked = true
-                selectedMoodChip = 0
             }
 
         }
@@ -102,7 +99,6 @@ class StreamerGameSelectFragment : Fragment() {
 
             if (teamOption == teamOptions[0]) {
                 mChip.isChecked = true
-                selectedMoodChip = 0
             }
         }
     }
@@ -123,11 +119,9 @@ class StreamerGameSelectFragment : Fragment() {
             chipsLanguages.addView(mChip)
             if (language == languages[0]) {
                 mChip.isChecked = true
-                selectedMoodChip = 0
             }
         }
     }
-
 
     private fun showStreamOptions(streamOptions: GameSetupStreamOptionsResponse) {
         try {
@@ -159,7 +153,7 @@ class StreamerGameSelectFragment : Fragment() {
                 gamesToShow = games.slice(0..7) as ArrayList<Games>
                 tvMoreGames.visibility = View.VISIBLE
             }
-            
+
             if (rvGameList.adapter == null) {
                 this.rvGameList.layoutManager = GridLayoutManager(
                     requireContext(),

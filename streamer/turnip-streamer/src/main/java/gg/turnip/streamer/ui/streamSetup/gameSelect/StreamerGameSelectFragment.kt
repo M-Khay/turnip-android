@@ -44,7 +44,6 @@ class StreamerGameSelectFragment : Fragment() {
                 showStreamOptions(it)
         })
 
-
         view.findViewById<Button>(R.id.btnNext).setOnClickListener {
             val streamDescParam = StreamDescParam(
                 "PubG",

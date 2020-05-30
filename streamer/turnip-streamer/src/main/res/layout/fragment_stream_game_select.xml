@@ -27,7 +27,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_below="@+id/tvMood"
-                android:layout_marginBottom="@dimen/eight_dp"
+                android:layout_marginBottom="@dimen/thirty_two_dp"
                 app:chipSpacingHorizontal="@dimen/twelve_dp"
                 app:selectionRequired="true"
                 app:singleSelection="true">
@@ -47,10 +47,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_below="@+id/tvTeamOption"
-                android:layout_marginBottom="@dimen/eight_dp"
+                android:layout_marginBottom="@dimen/thirty_two_dp"
                 app:chipSpacingHorizontal="@dimen/twelve_dp"
                 app:selectionRequired="true"
-
                 app:singleSelection="true">
 
             </com.google.android.material.chip.ChipGroup>
@@ -69,7 +68,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_below="@+id/tvLanguages"
-                android:layout_marginBottom="@dimen/eight_dp"
+                android:layout_marginBottom="@dimen/thirty_two_dp"
                 app:chipSpacingHorizontal="@dimen/twelve_dp"
                 app:selectionRequired="true"
                 app:singleSelection="true">

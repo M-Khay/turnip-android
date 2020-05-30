@@ -13,6 +13,7 @@ class StreamerGameListAdapter(
     private val streamerGamesList: List<Games>,
     private val context: Context
 ) : RecyclerView.Adapter<StreamerGameListAdapter.DataObjectHolder>() {
+    private var checkedPosition = 0
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): DataObjectHolder {
         return DataObjectHolder(
@@ -25,9 +26,31 @@ class StreamerGameListAdapter(
     }
 
     override fun onBindViewHolder(holder: DataObjectHolder, position: Int) {
+        
         holder.tvGameName.text = streamerGamesList[position].title
         Glide.with(context).load(streamerGamesList[position].showcaseImageUrl).centerCrop()
             .into(holder.ivGameImage)
+
+        if (checkedPosition == -1) {
+            holder.ivGameImage.alpha = 1f
+        } else {
+            if (checkedPosition == position) {
+                holder.ivGameImage.alpha = 0.5f
+            } else {
+                holder.ivGameImage.alpha = 1f
+            }
+        }
+
+
+        holder.itemView.setOnClickListener {
+            holder.ivGameImage.alpha = 0.5f
+            if (checkedPosition != position) {
+                notifyItemChanged(checkedPosition)
+                checkedPosition = position
+            }
+        }
+
+
     }
 
 

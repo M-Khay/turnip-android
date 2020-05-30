@@ -33,11 +33,12 @@
             android:padding="@dimen/eight_dp"
             android:textColor="@color/colorWhite"
             android:textSize="@dimen/sixteen_dp" />
-
-        <!-- <View
-             android:layout_width="match_parent"
-             android:layout_height="match_parent"
-             android:background="@drawable/blue_boundry_bg" />-->
+        <!--
+                <View
+                    android:id="@+id/viewSelected"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@color" />-->
 
 
     </FrameLayout>

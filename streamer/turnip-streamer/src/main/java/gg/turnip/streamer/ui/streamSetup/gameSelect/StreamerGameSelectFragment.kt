@@ -7,7 +7,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.CompoundButton
-import androidx.core.view.get
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Observer
@@ -75,9 +74,9 @@ class StreamerGameSelectFragment : Fragment() {
             }
             chipsMood.addView(mChip)
 
-           /* mChip.setOnClickListener {
-                selectedMoodChip= it.id
-            }*/
+            /* mChip.setOnClickListener {
+                 selectedMoodChip= it.id
+             }*/
             if (moodChip == moods[0]) {
                 mChip.isChecked = true
                 selectedMoodChip = 0
@@ -150,7 +149,17 @@ class StreamerGameSelectFragment : Fragment() {
             val languages = streamOptions.data.attributes.languages
             setLanguages(languages)
 
+            /**
+             * Games Grid
+             * */
             val games = streamOptions.data.attributes.games
+            var gamesToShow = games
+            if (games.size > 8) {
+                //slice first 8 games
+                gamesToShow = games.slice(0..7) as ArrayList<Games>
+                tvMoreGames.visibility = View.VISIBLE
+            }
+            
             if (rvGameList.adapter == null) {
                 this.rvGameList.layoutManager = GridLayoutManager(
                     requireContext(),
@@ -164,7 +173,7 @@ class StreamerGameSelectFragment : Fragment() {
                 )
                 rvGameList.adapter =
                     StreamerGameListAdapter(
-                        games,
+                        gamesToShow,
                         requireContext()
                     )
                 rvGameList.isNestedScrollingEnabled = true
@@ -175,9 +184,6 @@ class StreamerGameSelectFragment : Fragment() {
                      * */
                 } //else /** empty state*/
 
-                if (games.size > 8) {
-                    tvMoreGames.visibility = View.VISIBLE
-                }
             }
 
 

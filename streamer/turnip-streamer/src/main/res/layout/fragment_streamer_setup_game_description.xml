@@ -51,7 +51,7 @@
 
     </androidx.core.widget.NestedScrollView>
 
-    <Button
+    <androidx.appcompat.widget.AppCompatButton
         android:id="@+id/btnNext"
         android:layout_width="match_parent"
         android:layout_height="@dimen/forty_eight_dp"
@@ -62,7 +62,7 @@
         android:textAllCaps="false"
         android:textSize="@dimen/twenty_two_sp" />
 
-    <Button
+    <androidx.appcompat.widget.AppCompatButton
         android:id="@+id/btnBack"
         android:layout_width="@dimen/seventy_eight_dp"
         android:layout_height="@dimen/forty_eight_dp"

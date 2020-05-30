@@ -8,6 +8,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.Toast
+import androidx.appcompat.widget.AppCompatImageButton
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
@@ -50,7 +51,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
 
 
 
-        view.findViewById<Button>(R.id.btnBack).setOnClickListener {
+        view.findViewById<AppCompatImageButton>(R.id.btnBack).setOnClickListener {
             findNavController().navigate(R.id.action_StreamSetupFragment_to_StreamGameDescFragment)
         }
 

@@ -62,7 +62,7 @@
         android:textAllCaps="false"
         android:textSize="@dimen/twenty_two_sp" />
 
-    <androidx.appcompat.widget.AppCompatButton
+    <androidx.appcompat.widget.AppCompatImageButton
         android:id="@+id/btnBack"
         android:layout_width="@dimen/seventy_eight_dp"
         android:layout_height="@dimen/forty_eight_dp"
@@ -70,6 +70,6 @@
         android:layout_alignParentBottom="true"
         android:layout_marginEnd="@dimen/sixteen_dp"
         android:background="@color/colorPrimary"
-        android:text="@string/back"
+        android:src="@drawable/ic_back_arrow"
         android:textAllCaps="false" />
 </RelativeLayout>

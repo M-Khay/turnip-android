@@ -7,6 +7,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.CompoundButton
+import androidx.core.view.get
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Observer
@@ -27,6 +28,7 @@ class StreamerGameSelectFragment : Fragment() {
 
     private lateinit var viewModel: StreamerGameSelectViewModel
     private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
+    private var selectedMoodChip: Int = 0
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -57,6 +59,7 @@ class StreamerGameSelectFragment : Fragment() {
         }
     }
 
+
     private fun setMoodChips(moods: ArrayList<Moods>) {
         for (moodChip in moods) {
             val mChip: Chip =
@@ -71,6 +74,15 @@ class StreamerGameSelectFragment : Fragment() {
                 setOnCheckedChangeListener(CompoundButton.OnCheckedChangeListener { compoundButton, b -> })
             }
             chipsMood.addView(mChip)
+
+           /* mChip.setOnClickListener {
+                selectedMoodChip= it.id
+            }*/
+            if (moodChip == moods[0]) {
+                mChip.isChecked = true
+                selectedMoodChip = 0
+            }
+
         }
     }
 
@@ -88,6 +100,11 @@ class StreamerGameSelectFragment : Fragment() {
                 setOnCheckedChangeListener(CompoundButton.OnCheckedChangeListener { compoundButton, b -> })
             }
             chipsTeamOptions.addView(mChip)
+
+            if (teamOption == teamOptions[0]) {
+                mChip.isChecked = true
+                selectedMoodChip = 0
+            }
         }
     }
 
@@ -105,6 +122,10 @@ class StreamerGameSelectFragment : Fragment() {
                 setOnCheckedChangeListener(CompoundButton.OnCheckedChangeListener { compoundButton, b -> })
             }
             chipsLanguages.addView(mChip)
+            if (language == languages[0]) {
+                mChip.isChecked = true
+                selectedMoodChip = 0
+            }
         }
     }
 

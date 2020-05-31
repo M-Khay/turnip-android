@@ -57,6 +57,9 @@ class GoogleSingleSignInHelper private constructor() {
             val personPhoto = acct.photoUrl
 
             signIn(activity)
+            if (loginResultCallback != null) {
+                loginResultCallback!!.OnGSignSuccess(acct)
+            }
             Log.e(TAG, personEmail + "--" + personId + "--" + idToken)
         }
     }

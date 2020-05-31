@@ -1,14 +1,27 @@
 package gg.turnip.streamer
 
 import android.app.Application
+import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import gg.turnip.streamer.encoder.video.Resolution
+import gg.turnip.streamer.network.data.*
+import gg.turnip.streamer.network.remote.ApiClient
+import gg.turnip.streamer.network.remote.ApiConstant
+import gg.turnip.streamer.network.remote.ResponseHandler
 import gg.turnip.streamer.ui.streamSetup.gameSelect.Games
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamDescParam
+import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerSetupGameDescriptionViewModel
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlin.coroutines.CoroutineContext
 
-class StreamerSharedViewModel(context: Application) : AndroidViewModel(context) {
+class StreamerSharedViewModel(private val context: Application) : AndroidViewModel(context) {
 
+    private val TAG = StreamerSharedViewModel::class.java.simpleName
     //TODO: remove it, this is only for testing
     private val rtmpUrlList = arrayListOf<String>(
         "rtmp://52.38.143.196:1935/turnip_medialive/primary",
@@ -17,14 +30,18 @@ class StreamerSharedViewModel(context: Application) : AndroidViewModel(context) 
         "rtmp://3.7.63.83:1935/live/ydtest"
     )
 
+    private val parentJob = Job()
+    private val coroutineContext: CoroutineContext get() = parentJob + Dispatchers.Default
+    private val scope = CoroutineScope(coroutineContext)
+    private val repository = ApiClient(context)
+
     private val _startStream = MutableLiveData<Boolean>()
     val startStream: LiveData<Boolean>
         get() = _startStream
 
     private val _isStreaming = MutableLiveData<Boolean>()
 
-    val rtmpUrl: String
-        get() = rtmpUrlList[2]
+    var rtmpUrl: String? = null
 
     fun isStreaming(state: Boolean) {
         _isStreaming.value = state
@@ -33,13 +50,34 @@ class StreamerSharedViewModel(context: Application) : AndroidViewModel(context) 
     fun checkIsStreaming(): Boolean = _isStreaming.value ?: false
 
     fun startStream() {
-        _startStream.value = true
+        fetchRtmpUrl()
     }
 
      var streamDescParam = MutableLiveData<StreamDescParam>()
      var sharedGames = MutableLiveData<ArrayList<Games>>()
 
+    private fun fetchRtmpUrl() {
+        fun preparePayload() : CreateStreamRequest {
+            val streamDes = streamDescParam.value
+            return CreateStreamRequest("stream",
+                Attributes("Title", "Description"),
+                listOf<String>("3rb24rkh234brl23k4r", "jn234l234bnlr5m234;nr3"),
+                Video("H264", 1920, 1080, 60, Resolution.gtBitrate(1080, 30), "16:9"),
+                Audio("AAC", 2, 44100, 32),
+                listOf<Widget>()
+            )
+        }
+        scope.launch(ApiConstant.context) {
+            val data =
+                ResponseHandler(repository.createStream(preparePayload())).handleResponse(context)
+            if (data != null) {
+                rtmpUrl = "${data.rtmp.url}/${data.rtmp.streamKey}"
+                _startStream.postValue(true)
+                Log.e(TAG, data.toString())
 
+            }
+        }
+    }
 
 
 }

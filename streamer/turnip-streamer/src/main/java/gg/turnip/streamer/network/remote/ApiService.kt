@@ -1,8 +1,9 @@
 package gg.turnip.streamer.network.remote
 
+import gg.turnip.streamer.network.data.CreateStreamRequest
+import gg.turnip.streamer.network.data.CreateStreamResponse
 import gg.turnip.streamer.ui.streamSetup.gameSelect.GameSetupStreamOptionsResponse
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamDescParam
-import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamerGamesListResponse
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerGameDescResponse
 import retrofit2.Response
 import retrofit2.http.Body
@@ -23,5 +24,8 @@ interface ApiService {
         @Body streamDescParam: StreamDescParam
     ): Response<StreamerGameDescResponse>
 
-
+    @POST(ApiConstant.CREATE_STREAM)
+    suspend fun createStream(
+        @Body streamData: CreateStreamRequest
+    ): Response<CreateStreamResponse>
 }

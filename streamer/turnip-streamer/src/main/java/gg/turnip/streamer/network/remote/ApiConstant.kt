@@ -9,6 +9,7 @@ object ApiConstant {
     //endpoints
     const val STREAM_OPTIONS = "api/v1/streams/options"
     const val GAME_DESCRIPTION = "api/v1/streams/suggestions"
+    const val CREATE_STREAM = "api/v1/streams"
 
     val context = Dispatchers.IO + CoroutineExceptionHandler { _, t ->
         t.printStackTrace()

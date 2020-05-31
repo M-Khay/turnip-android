@@ -18,7 +18,7 @@ import gg.turnip.auth.helper.FbConnectHelper
 import gg.turnip.auth.helper.GoogleSingleSignInHelper
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
-import gg.turnip.streamer.ui.bottomSheet.StreamQualityDialog
+import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamQuality.StreamQualityDialog
 import gg.turnip.streamer.utils.StreamQualityEvent
 import kotlinx.android.synthetic.main.fragment_stream_setup.*
 import org.greenrobot.eventbus.EventBus
@@ -75,7 +75,8 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
         }
 
         streamQualitySelector.setOnClickListener {
-            val dialog = StreamQualityDialog()
+            val dialog =
+                StreamQualityDialog()
             dialog.show(requireActivity().supportFragmentManager, dialog.tag)
 
         }

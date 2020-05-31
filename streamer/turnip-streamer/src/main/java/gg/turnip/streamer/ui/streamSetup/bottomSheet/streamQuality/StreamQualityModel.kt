@@ -1,4 +1,4 @@
-package gg.turnip.streamer.ui.bottomSheet
+package gg.turnip.streamer.ui.streamSetup.bottomSheet.streamQuality
 
 data class StreamQualityModel(
     var quality: String,

@@ -9,6 +9,6 @@
     android:background="@color/colorBackground"
     android:paddingLeft="@dimen/twelve_dp"
     android:paddingTop="@dimen/eight_dp"
-    android:paddingRight="@dimen/twelve_dp"
+    android:paddingRight="@dimen/twelve_dp"  android:fontFamily="@font/exo_regular"
     android:paddingBottom="@dimen/eight_dp"
     app:cardCornerRadius="@dimen/two_dp" />

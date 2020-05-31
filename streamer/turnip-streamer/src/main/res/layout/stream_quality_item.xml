@@ -8,6 +8,7 @@
         android:id="@+id/rbStreamQuality"
         android:layout_width="wrap_content"
         android:layout_height="@dimen/forty_eight_dp"
+        android:fontFamily="@font/exo_regular"
         android:padding="@dimen/five_dp"
         android:text="@string/_240p"
         android:textSize="@dimen/sixteen_sp" />
@@ -17,6 +18,7 @@
         android:layout_width="wrap_content"
         android:layout_height="@dimen/forty_eight_dp"
         android:layout_toRightOf="@+id/rbStreamQuality"
+        android:fontFamily="@font/exo_regular"
         android:gravity="center"
         android:padding="@dimen/five_dp"
         android:text="@string/needs_250_kbps" />
@@ -28,6 +30,7 @@
         android:layout_below="@id/rbStreamQuality"
         android:layout_marginLeft="@dimen/thirty_two_dp"
         android:layout_marginBottom="@dimen/eight_dp"
+        android:fontFamily="@font/ibmplexsans_regular"
         android:text="@string/recommended_for_current_connection_auto"
         android:textSize="@dimen/twelve_sp"
         android:visibility="gone" />

@@ -13,6 +13,7 @@
         android:id="@+id/tvStreamDetails"
         style="@style/AppTextViewTitleStyle"
         android:layout_marginBottom="@dimen/ten_dp"
+        android:fontFamily="@font/ibmplexsans_regular"
         android:text="@string/stream_details_label"
         android:textSize="@dimen/sixteen_sp" />
 
@@ -33,6 +34,7 @@
         style="@style/AppTextViewStyle"
         android:layout_below="@id/tvStreamDetails"
         android:layout_toRightOf="@+id/viewCamera"
+        android:fontFamily="@font/exo_regular"
         android:text="@string/stream_quality_label"
         android:textSize="@dimen/sixteen_sp" />
 
@@ -45,6 +47,7 @@
         android:background="@drawable/selected_color_bg"
         android:drawableRight="@drawable/ic_down"
         android:drawablePadding="@dimen/five_dp"
+        android:fontFamily="@font/exo_regular"
         android:paddingLeft="@dimen/eight_dp"
         android:paddingTop="@dimen/two_dp"
         android:paddingRight="@dimen/eight_dp"
@@ -68,6 +71,7 @@
         android:layout_height="@dimen/forty_eight_dp"
         android:layout_below="@id/viewStreamQuality"
         android:layout_toRightOf="@+id/viewCamera"
+        android:fontFamily="@font/exo_regular"
         android:text="@string/camera"
         android:textSize="@dimen/sixteen_sp" />
 
@@ -97,6 +101,7 @@
         style="@style/AppTextViewStyle"
         android:layout_below="@id/viewCamera"
         android:layout_toEndOf="@+id/viewMicrophone"
+        android:fontFamily="@font/exo_regular"
         android:text="@string/microphone"
         android:textSize="@dimen/sixteen_sp" />
 
@@ -116,6 +121,7 @@
         style="@style/AppTextViewTitleStyle"
         android:layout_below="@+id/viewMicrophone"
         android:layout_marginBottom="@dimen/ten_dp"
+        android:fontFamily="@font/ibmplexsans_regular"
         android:text="@string/stream_on_label"
         android:textSize="@dimen/sixteen_sp" />
 
@@ -139,6 +145,7 @@
             android:layout_marginStart="@dimen/eight_dp"
             android:layout_marginBottom="@dimen/twenty_dp"
             android:layout_toEndOf="@+id/ivYoutube"
+            android:fontFamily="@font/exo_regular"
             android:text="@string/youtube"
             android:textSize="@dimen/eighteen_sp" />
 
@@ -169,6 +176,7 @@
             android:layout_marginLeft="@dimen/eight_dp"
             android:layout_marginBottom="@dimen/twenty_dp"
             android:layout_toRightOf="@+id/ivFacebook"
+            android:fontFamily="@font/exo_regular"
             android:text="@string/facebook"
             android:textSize="@dimen/eighteen_sp" />
 

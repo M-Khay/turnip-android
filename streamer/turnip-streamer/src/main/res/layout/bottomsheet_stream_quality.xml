@@ -10,7 +10,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginBottom="@dimen/eight_dp"
-        android:fontFamily=""
+        android:fontFamily="@font/exo_bold"
         android:text="@string/stream_quality_label"
         android:textSize="@dimen/twenty_four_sp" />
 
@@ -20,129 +20,9 @@
         android:layout_height="wrap_content"
         android:layout_below="@+id/tvStreamQualityTitle"
         android:layout_marginBottom="@dimen/twenty_eight_dp"
+        android:fontFamily="@font/ibmplexsans_regular"
         android:text="@string/stream_quality_info"
         android:textSize="@dimen/twelve_sp" />
-
-    <RadioGroup
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_below="@+id/tvStreamQualityInfo"
-        android:checkedButton="@id/rb480p"
-        android:orientation="vertical"
-        android:visibility="gone">
-
-        <RelativeLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="@dimen/eight_dp">
-
-            <RadioButton
-                android:id="@+id/rb240p"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:padding="@dimen/five_dp"
-                android:text="@string/_240p"
-                android:textSize="@dimen/sixteen_sp" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_centerVertical="true"
-                android:layout_toRightOf="@+id/rb240p"
-                android:padding="@dimen/five_dp"
-                android:text="@string/needs_250_kbps" />
-        </RelativeLayout>
-
-        <RelativeLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="@dimen/eight_dp">
-
-            <RadioButton
-                android:id="@+id/rb360p"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:padding="@dimen/five_dp"
-                android:text="@string/_360p"
-                android:textSize="@dimen/sixteen_sp" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_centerVertical="true"
-                android:layout_toRightOf="@+id/rb360p"
-                android:padding="@dimen/five_dp"
-                android:text="@string/needs_500_kbps" />
-        </RelativeLayout>
-
-        <RelativeLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="@dimen/eight_dp">
-
-            <RadioButton
-                android:id="@+id/rb480p"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:checked="true"
-                android:padding="@dimen/five_dp"
-                android:text="@string/_480p"
-                android:textSize="@dimen/sixteen_sp" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_centerVertical="true"
-                android:layout_toRightOf="@+id/rb480p"
-                android:padding="@dimen/five_dp"
-                android:text="@string/needs_1_mbps" />
-        </RelativeLayout>
-
-        <RelativeLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="@dimen/eight_dp">
-
-            <RadioButton
-                android:id="@+id/rb720p"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:padding="@dimen/five_dp"
-                android:text="@string/_720p"
-                android:textSize="@dimen/sixteen_sp" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_centerVertical="true"
-                android:layout_toRightOf="@+id/rb720p"
-                android:padding="@dimen/five_dp"
-                android:text="@string/needs_1_5_mbps" />
-
-        </RelativeLayout>
-
-        <RelativeLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="@dimen/eight_dp">
-
-            <RadioButton
-                android:id="@+id/rb1080p"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:padding="@dimen/five_dp"
-                android:text="@string/_1080p"
-                android:textSize="@dimen/sixteen_sp" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_centerVertical="true"
-                android:layout_toRightOf="@+id/rb1080p"
-                android:padding="@dimen/five_dp"
-                android:text="@string/needs_2_mbps" />
-        </RelativeLayout>
-    </RadioGroup>
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvStreamQuality"

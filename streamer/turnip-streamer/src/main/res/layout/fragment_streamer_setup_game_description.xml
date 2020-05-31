@@ -17,6 +17,7 @@
             <TextView
                 android:id="@+id/tvStreamTitle"
                 style="@style/AppTextViewTitleStyle"
+                android:fontFamily="@font/ibmplexsans_regular"
                 android:text="@string/stream_title_label"
                 android:textSize="@dimen/sixteen_sp" />
 
@@ -24,12 +25,14 @@
                 android:id="@+id/edStreamTitle"
                 style="@style/AppEditTextStyle"
                 android:layout_below="@+id/tvStreamTitle"
+                android:fontFamily="@font/exo_regular"
                 android:text="@string/afternoon_fun" />
 
             <TextView
                 android:id="@+id/tvStreamDesc"
                 style="@style/AppTextViewTitleStyle"
                 android:layout_below="@+id/edStreamTitle"
+                android:fontFamily="@font/ibmplexsans_regular"
                 android:text="@string/stream_desc_label"
                 android:textSize="@dimen/sixteen_sp" />
 
@@ -38,6 +41,7 @@
                 style="@style/AppEditTextStyle"
                 android:layout_height="@dimen/one_hundred_seventy_dp"
                 android:layout_below="@+id/tvStreamDesc"
+                android:fontFamily="@font/exo_regular"
                 android:gravity="top|left"
                 android:inputType="textMultiLine"
                 android:maxLines="10"
@@ -58,6 +62,7 @@
         android:layout_alignParentBottom="true"
         android:layout_toEndOf="@+id/btnBack"
         android:background="@drawable/selected_color_bg"
+        android:fontFamily="@font/exo_bold"
         android:text="@string/next"
         android:textAllCaps="false"
         android:textSize="@dimen/twenty_two_sp" />

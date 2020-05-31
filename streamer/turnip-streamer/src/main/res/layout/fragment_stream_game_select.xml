@@ -19,6 +19,7 @@
                 android:id="@+id/tvMood"
                 style="@style/AppTextViewTitleStyle"
                 android:layout_margin="0dp"
+                android:fontFamily="@font/ibmplexsans_regular"
                 android:text="@string/stream_mood_label"
                 android:textSize="@dimen/sixteen_sp" />
 
@@ -39,6 +40,7 @@
                 style="@style/AppTextViewTitleStyle"
                 android:layout_below="@+id/chipsMood"
                 android:layout_margin="0dp"
+                android:fontFamily="@font/ibmplexsans_regular"
                 android:text="@string/stream_team_option_label"
                 android:textSize="@dimen/sixteen_sp" />
 
@@ -60,6 +62,7 @@
                 style="@style/AppTextViewTitleStyle"
                 android:layout_below="@+id/chipsTeamOptions"
                 android:layout_margin="0dp"
+                android:fontFamily="@font/ibmplexsans_regular"
                 android:text="@string/stream_language_label"
                 android:textSize="@dimen/sixteen_sp" />
 
@@ -79,8 +82,8 @@
                 android:id="@+id/tvGameTitle"
                 style="@style/AppTextViewTitleStyle"
                 android:layout_below="@+id/chipsLanguages"
-                android:text="@string/stream_game_label"
-                android:textSize="@dimen/eighteen_sp" />
+                android:fontFamily="@font/ibmplexsans_regular"
+                android:text="@string/stream_game_label" />
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/rvGameList"
@@ -93,6 +96,7 @@
                 style="@style/AppTitleStyle"
                 android:layout_below="@+id/rvGameList"
                 android:layout_marginBottom="@dimen/fifty_six_dp"
+                android:fontFamily="@font/exo_regular"
                 android:gravity="center_vertical"
                 android:text="@string/more_games"
                 android:textSize="@dimen/sixteen_sp"
@@ -111,6 +115,7 @@
         android:layout_alignParentBottom="true"
         android:background="@drawable/selected_color_bg"
         android:elevation="@dimen/two_dp"
+        android:fontFamily="@font/exo_bold"
         android:text="@string/next"
         android:textAllCaps="false"
         android:textColor="@color/colorWhite"

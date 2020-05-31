@@ -50,8 +50,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
 
         fbConnectHelper = FbConnectHelper(this, this)
 
-        googleSingleSignInHelper = GoogleSingleSignInHelper.instance!!
-        googleSingleSignInHelper.initialize(requireContext(), this)
+
 
 
         view.findViewById<AppCompatImageButton>(R.id.btnBack).setOnClickListener {
@@ -62,13 +61,13 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
             sharedViewModel.startStream()
         }
 
-        chkBxYoutube.setOnCheckedChangeListener { buttonView, isChecked ->
+        switchYoutube.setOnCheckedChangeListener { buttonView, isChecked ->
             if (isChecked) {
                 loginWithGoogle(buttonView)
             }
         }
 
-        chkBxFacebook.setOnCheckedChangeListener { buttonView, isChecked ->
+        switchFb.setOnCheckedChangeListener { buttonView, isChecked ->
             if (isChecked) {
                 loginWithFacebook(buttonView)
             }
@@ -84,7 +83,8 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
     }
 
     private fun loginWithGoogle(view: View?) {
-        googleSingleSignInHelper.signIn(requireActivity())
+        googleSingleSignInHelper = GoogleSingleSignInHelper.instance!!
+        googleSingleSignInHelper.initialize(requireActivity(), this)
     }
 
     private fun loginWithFacebook(view: View?) {
@@ -119,8 +119,6 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
 
     override fun OnGSignError(errorMessage: Exception?) {
         Log.e(TAG, errorMessage.toString())
-
-
     }
 
 

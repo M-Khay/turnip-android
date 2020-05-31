@@ -126,19 +126,16 @@
         android:textSize="@dimen/sixteen_sp" />
 
     <RelativeLayout
-        android:id="@+id/rl_youtube"
+        android:id="@+id/rlYoutube"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_below="@+id/tvStreamPlatforms"
-        android:layout_marginBottom="@dimen/eight_dp"
-        android:background="@drawable/ed_bg"
-        android:padding="@dimen/sixteen_dp">
+        android:layout_below="@+id/tvStreamPlatforms">
 
-        <View
+        <ImageView
             android:id="@+id/ivYoutube"
             android:layout_width="@dimen/twenty_eight_dp"
             android:layout_height="@dimen/twenty_eight_dp"
-            android:background="@color/colorAccent" />
+            android:src="@drawable/ic_youtube" />
 
         <TextView
             style="@style/AppTextViewStyle"
@@ -149,44 +146,167 @@
             android:text="@string/youtube"
             android:textSize="@dimen/eighteen_sp" />
 
-        <CheckBox
-            android:id="@+id/chkBxYoutube"
-            android:layout_width="@dimen/twenty_four_dp"
-            android:layout_height="@dimen/twenty_four_dp"
-            android:layout_alignParentEnd="true" />
+        <androidx.appcompat.widget.SwitchCompat
+            android:id="@+id/switchYoutube"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentEnd="true"
+            android:checked="false"
+            android:gravity="top"
+            android:paddingTop="@dimen/two_dp"
+            android:thumb="@drawable/switch_thumb"
+            app:track="@drawable/switch_track" />
 
     </RelativeLayout>
 
     <RelativeLayout
+        android:id="@+id/rlYoutubeDetails"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_below="@+id/rl_youtube"
-        android:layout_marginBottom="@dimen/eight_dp"
+        android:layout_below="@+id/rlYoutube"
+        android:layout_marginBottom="@dimen/thirty_two_dp"
         android:background="@drawable/ed_bg"
         android:padding="@dimen/sixteen_dp">
 
-        <View
-            android:id="@+id/ivFacebook"
+        <TextView
+            android:id="@+id/tvYouTubeChannelName"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/fourteen_dp"
+            android:fontFamily="@font/exo_regular"
+            android:text="dkjhefkuvuevb"
+            android:textColor="@color/colorWhite"
+            android:textSize="@dimen/eighteen_sp" />
+
+        <ImageView
+            android:layout_width="@dimen/sixteen_dp"
+            android:layout_height="@dimen/eight_dp"
+            android:layout_alignParentRight="true"
+            android:layout_marginTop="@dimen/eight_dp"
+            android:src="@drawable/ic_down" />
+
+        <TextView
+            android:id="@+id/tvYouTubeSubscribers"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_below="@+id/tvYouTubeChannelName"
+            android:layout_marginRight="@dimen/five_dp"
+            android:background="@drawable/ed_color450_bg"
+            android:fontFamily="@font/ibmplexsans_regular"
+            android:paddingLeft="@dimen/twelve_dp"
+            android:paddingTop="@dimen/two_dp"
+            android:paddingRight="@dimen/twelve_dp"
+            android:paddingBottom="@dimen/two_dp"
+            android:text="sdkjfgf"
+            android:textColor="@color/colorWhite" />
+
+        <TextView
+            android:id="@+id/tvYouTubeViewers"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_below="@+id/tvYouTubeChannelName"
+            android:layout_toRightOf="@+id/tvYouTubeSubscribers"
+            android:background="@drawable/ed_color450_bg"
+            android:fontFamily="@font/ibmplexsans_regular"
+            android:paddingLeft="@dimen/twelve_dp"
+            android:paddingTop="@dimen/two_dp"
+            android:paddingRight="@dimen/twelve_dp"
+            android:paddingBottom="@dimen/two_dp"
+            android:text="sdkjfdsuf"
+            android:textColor="@color/colorWhite" />
+    </RelativeLayout>
+
+    <RelativeLayout
+        android:id="@+id/rlFb"
+        android:layout_width="match_parent"
+        android:layout_below="@+id/rlYoutubeDetails"
+        android:layout_height="wrap_content"
+        >
+
+        <ImageView
+            android:id="@+id/ivFb"
             android:layout_width="@dimen/twenty_eight_dp"
             android:layout_height="@dimen/twenty_eight_dp"
-            android:background="@color/colorAccent" />
+            android:src="@drawable/ic_fb" />
 
         <TextView
             style="@style/AppTextViewStyle"
-            android:layout_marginLeft="@dimen/eight_dp"
+            android:layout_marginStart="@dimen/eight_dp"
             android:layout_marginBottom="@dimen/twenty_dp"
-            android:layout_toRightOf="@+id/ivFacebook"
+            android:layout_toEndOf="@+id/ivFb"
             android:fontFamily="@font/exo_regular"
-            android:text="@string/facebook"
+            android:text="@string/youtube"
             android:textSize="@dimen/eighteen_sp" />
 
-        <CheckBox
-            android:id="@+id/chkBxFacebook"
-            android:layout_width="@dimen/twenty_four_dp"
-            android:layout_height="@dimen/twenty_four_dp"
-            android:layout_alignParentRight="true" />
+        <androidx.appcompat.widget.SwitchCompat
+            android:id="@+id/switchFb"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentEnd="true"
+            android:checked="false"
+            android:gravity="top"
+            android:paddingTop="@dimen/two_dp"
+            android:thumb="@drawable/switch_thumb"
+            app:track="@drawable/switch_track" />
 
     </RelativeLayout>
+    <RelativeLayout
+        android:id="@+id/rlFbDetails"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_below="@+id/rlFb"
+        android:layout_marginBottom="@dimen/thirty_two_dp"
+        android:background="@drawable/ed_bg"
+        android:padding="@dimen/sixteen_dp">
+
+        <TextView
+            android:id="@+id/tvFbChannelName"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/fourteen_dp"
+            android:fontFamily="@font/exo_regular"
+            android:text="dkjhefkuvuevb"
+            android:textColor="@color/colorWhite"
+            android:textSize="@dimen/eighteen_sp" />
+
+        <ImageView
+            android:layout_width="@dimen/sixteen_dp"
+            android:layout_height="@dimen/eight_dp"
+            android:layout_alignParentRight="true"
+            android:layout_marginTop="@dimen/eight_dp"
+            android:src="@drawable/ic_down" />
+
+        <TextView
+            android:id="@+id/tvFbSubscribers"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_below="@+id/tvFbChannelName"
+            android:layout_marginRight="@dimen/five_dp"
+            android:background="@drawable/ed_color450_bg"
+            android:fontFamily="@font/ibmplexsans_regular"
+            android:paddingLeft="@dimen/twelve_dp"
+            android:paddingTop="@dimen/two_dp"
+            android:paddingRight="@dimen/twelve_dp"
+            android:paddingBottom="@dimen/two_dp"
+            android:text="sdkjfgf"
+            android:textColor="@color/colorWhite" />
+
+        <TextView
+            android:id="@+id/tvViewers"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_below="@+id/tvFbChannelName"
+            android:layout_toRightOf="@+id/tvFbSubscribers"
+            android:background="@drawable/ed_color450_bg"
+            android:fontFamily="@font/ibmplexsans_regular"
+            android:paddingLeft="@dimen/twelve_dp"
+            android:paddingTop="@dimen/two_dp"
+            android:paddingRight="@dimen/twelve_dp"
+            android:paddingBottom="@dimen/two_dp"
+            android:text="sdkjfdsuf"
+            android:textColor="@color/colorWhite" />
+    </RelativeLayout>
+
 
     <androidx.appcompat.widget.AppCompatButton
         android:id="@+id/btnNext"

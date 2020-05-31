@@ -1,36 +1,54 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="@dimen/eighty_eight_dp"
-    android:clipToPadding="true">
+    android:layout_height="@dimen/one_hundred_dp"
+    android:background="@color/colorSelected"
+    android:elevation="@dimen/two_dp"
+    app:cardBackgroundColor="@color/colorSelected"
+    app:cardCornerRadius="@dimen/ten_dp">
 
-    <ImageView
-        android:id="@+id/ivGameImg"
+    <FrameLayout
+        android:id="@+id/flGame"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:padding="@dimen/two_dp" />
+        android:padding="@dimen/two_dp">
 
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="@dimen/thirty_two_dp"
-        android:layout_gravity="bottom"
-        android:layout_marginBottom="@dimen/one_dp"
-        android:background="@drawable/dark_to_alpha_gradient_bg" />
+        <gg.turnip.streamer.utils.ui.RoundedCornerImageView
+            android:id="@+id/ivGameImg"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            app:cornerBottomDisable="false"
+            app:cornerColor="@color/colorSelected"
+            app:cornerLeftDisable="false"
+            app:cornerRadius="@dimen/three_dp"
+            app:cornerRightDisable="false"
 
-    <TextView
-        android:id="@+id/tvGameName"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="bottom"
-        android:padding="@dimen/eight_dp"
-        android:textColor="@color/colorWhite"
-        android:textSize="@dimen/sixteen_dp" />
+            app:cornerTopDisable="false" />
 
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="@drawable/blue_boundry_bg"
-      />
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/thirty_two_dp"
+            android:layout_gravity="bottom"
+            android:layout_marginBottom="@dimen/one_dp"
+            android:background="@drawable/dark_to_alpha_gradient_bg" />
+
+        <TextView
+            android:id="@+id/tvGameName"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            android:fontFamily="@font/exo_regular"
+            android:padding="@dimen/eight_dp"
+            android:textColor="@color/colorWhite"
+            android:textSize="@dimen/sixteen_dp" />
+        <!--
+                <View
+                    android:id="@+id/viewSelected"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@color" />-->
 
 
-</FrameLayout>
+    </FrameLayout>
+</androidx.cardview.widget.CardView>

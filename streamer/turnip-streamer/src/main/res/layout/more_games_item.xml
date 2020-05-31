@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_margin="@dimen/ten_dp">
+
+    <gg.turnip.streamer.utils.ui.CircleImageView
+        android:id="@+id/ivGame"
+        android:layout_width="@dimen/twenty_four_dp"
+        android:layout_height="@dimen/twenty_four_dp"
+        android:layout_centerVertical="true"
+        android:layout_marginRight="@dimen/eight_dp" />
+
+    <TextView
+        android:id="@+id/tvGameName"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_toRightOf="@+id/ivGame"
+        android:fontFamily="@font/exo_regular"
+        android:padding="@dimen/eight_dp"
+        android:textSize="@dimen/sixteen_sp" />
+</RelativeLayout>

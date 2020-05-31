@@ -12,7 +12,6 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
-import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamerGameSelectViewModel
 import kotlinx.android.synthetic.main.fragment_streamer_setup_game_description.*
 
 /**
@@ -42,6 +41,8 @@ class StreamerSetupGameDescriptionFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        showLoadingUI(true)//loader
+
         viewModel = ViewModelProvider(this).get(StreamerSetupGameDescriptionViewModel::class.java)
 
         sharedViewModel.streamDescParam.observe(viewLifecycleOwner, Observer {
@@ -51,20 +52,37 @@ class StreamerSetupGameDescriptionFragment : Fragment() {
         })
 
         viewModel.gameDesc.observe(viewLifecycleOwner, Observer {
+            showLoadingUI(false)
             edStreamTitle.setText(it.data.attributes.title)
             edStreamDesc.setText(it.data.attributes.description)
         })
 
 
         btnBack.setOnClickListener {
-            //   findNavController().currentDestination.
+            findNavController().navigate(R.id.action_StreamGameDescFragment_to_StreamSelectFragment)
+
         }
 
         btnNext.setOnClickListener {
-            findNavController().navigate(R.id.action_StreamGameDescFragment_to_StreamSelectFragment)
+            findNavController().navigate(R.id.action_StreamGameDescFragment_to_StreamSetupFragment)
         }
 
 
     }
 
+    private fun showLoadingUI(isLoading: Boolean) {
+        if (isLoading) {
+            llProgressBar.visibility = View.VISIBLE
+            nestedScrollView.visibility = View.GONE
+            btnNext.visibility = View.GONE
+            btnBack.visibility = View.GONE
+        } else {
+            llProgressBar.visibility = View.GONE
+            nestedScrollView.visibility = View.VISIBLE
+            btnNext.visibility = View.VISIBLE
+            btnBack.visibility = View.VISIBLE
+
+        }
+
+    }
 }

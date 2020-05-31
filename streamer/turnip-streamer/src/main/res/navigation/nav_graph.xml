@@ -13,7 +13,9 @@
 
         <action
             android:id="@+id/action_StreamGameSelectFragment_to_StreamDescFragment"
-            app:destination="@id/StreamGameDescFragment" />
+            app:destination="@id/StreamGameDescFragment"
+            app:popUpTo="@id/StreamGameSelectFragment"
+            app:popUpToInclusive="true" />
     </fragment>
     <fragment
         android:id="@+id/StreamGameDescFragment"
@@ -22,8 +24,15 @@
         tools:layout="@layout/fragment_streamer_setup_game_description">
 
         <action
+            android:id="@+id/action_StreamGameDescFragment_to_StreamSetupFragment"
+            app:destination="@id/StreamSetupFragment"
+            app:popUpTo="@id/StreamGameDescFragment"
+            app:popUpToInclusive="true" />
+        <action
             android:id="@+id/action_StreamGameDescFragment_to_StreamSelectFragment"
-            app:destination="@id/StreamSetupFragment" />
+            app:destination="@id/StreamGameSelectFragment"
+            app:popUpTo="@id/StreamGameDescFragment"
+            app:popUpToInclusive="true" />
     </fragment>
 
 
@@ -34,8 +43,10 @@
         tools:layout="@layout/fragment_stream_setup">
 
         <action
-            android:id="@+id/action_StreamSetupFragment_to_StreamGameSelectFragment"
-            app:destination="@id/StreamGameSelectFragment" />
+            android:id="@+id/action_StreamSetupFragment_to_StreamGameDescFragment"
+            app:destination="@id/StreamGameDescFragment"
+            app:popUpTo="@id/StreamSetupFragment"
+            app:popUpToInclusive="true" />
         <action
             android:id="@+id/action_StreamSetupFragment_to_StreamOverlayWidgetFragment"
             app:destination="@id/StreamOverlayWidgetFragment" />

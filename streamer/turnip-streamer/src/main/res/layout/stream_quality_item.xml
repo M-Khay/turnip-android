@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <RadioButton
+        android:id="@+id/rbStreamQuality"
+        android:layout_width="wrap_content"
+        android:layout_height="@dimen/forty_eight_dp"
+        android:fontFamily="@font/exo_regular"
+        android:padding="@dimen/five_dp"
+        android:text="@string/_240p"
+        android:textSize="@dimen/sixteen_sp" />
+
+    <TextView
+        android:id="@+id/tvStreamQualityDetails"
+        android:layout_width="wrap_content"
+        android:layout_height="@dimen/forty_eight_dp"
+        android:layout_toRightOf="@+id/rbStreamQuality"
+        android:fontFamily="@font/exo_regular"
+        android:gravity="center"
+        android:padding="@dimen/five_dp"
+        android:text="@string/needs_250_kbps" />
+
+    <TextView
+        android:id="@+id/tvRecommendedText"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/rbStreamQuality"
+        android:layout_marginLeft="@dimen/thirty_two_dp"
+        android:layout_marginBottom="@dimen/eight_dp"
+        android:fontFamily="@font/ibmplexsans_regular"
+        android:text="@string/recommended_for_current_connection_auto"
+        android:textSize="@dimen/twelve_sp"
+        android:visibility="gone" />
+
+</RelativeLayout>

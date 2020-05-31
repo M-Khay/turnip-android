@@ -16,6 +16,7 @@
     <dimen name="fifty_six_dp">56dp</dimen>
     <dimen name="seventy_eight_dp">78dp</dimen>
     <dimen name="eighty_eight_dp">88dp</dimen>
+    <dimen name="one_hundred_dp">100dp</dimen>
     <dimen name="twenty_four_dp">24dp</dimen>
     <dimen name="twenty_dp">20dp</dimen>
 
@@ -27,6 +28,7 @@
     <dimen name="twenty_two_sp">22sp</dimen>
     <dimen name="one_dp">1dp</dimen>
     <dimen name="one_hundred_seventy_dp">170dp</dimen>
-    <dimen name="list_item_spacing">16dp</dimen>
-    <dimen name="list_item_spacing_half">8dp</dimen>
+
+    <dimen name="sixty_eight_dp">68dp</dimen>
+    <dimen name="four_dp">4dp</dimen>
 </resources>

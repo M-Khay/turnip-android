@@ -1,22 +1,25 @@
 package gg.turnip.streamer.ui.streamSetup.gameSelect
 
 import android.os.Bundle
+import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
+import android.widget.CompoundButton
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.GridLayoutManager
-import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.StaggeredGridLayoutManager
+import com.google.android.material.chip.Chip
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
+import gg.turnip.streamer.ui.streamSetup.bottomSheet.moreGames.StreamMoreGamesDialog
 import gg.turnip.streamer.utils.ui.MarginItemDecoration
 import kotlinx.android.synthetic.main.fragment_stream_game_select.*
+
 
 /**
  * A simple [Fragment] subclass as the default destination in the navigation.
@@ -25,6 +28,12 @@ class StreamerGameSelectFragment : Fragment() {
 
     private lateinit var viewModel: StreamerGameSelectViewModel
     private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
+    private val streamDescParam = StreamDescParam(
+        "PubG",
+        "Hindi",
+        "Solo",
+        "Relaxed"
+    )
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -35,6 +44,9 @@ class StreamerGameSelectFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        showLoadingUI(true)  //loader
+
         viewModel = ViewModelProvider(this).get(StreamerGameSelectViewModel::class.java)
 
         viewModel.moodBeforeGame.observe(viewLifecycleOwner, Observer {
@@ -42,99 +54,129 @@ class StreamerGameSelectFragment : Fragment() {
                 showStreamOptions(it)
         })
 
-
         view.findViewById<Button>(R.id.btnNext).setOnClickListener {
-            val streamDescParam = StreamDescParam(
-                "PubG",
-                "Hindi",
-                "Solo",
-                "Relaxed"
-            )
             sharedViewModel.streamDescParam.postValue(streamDescParam)
             findNavController().navigate(R.id.action_StreamGameSelectFragment_to_StreamDescFragment)
         }
+
+        tvMoreGames.setOnClickListener {
+            val dialog =
+                StreamMoreGamesDialog()
+            dialog.show(requireActivity().supportFragmentManager, dialog.tag)
+        }
     }
 
+    private fun setMoodChips(moods: ArrayList<Moods>) {
+        for (moodChip in moods) {
+            val mChip: Chip =
+                layoutInflater.inflate(R.layout.item_chip, null, false) as Chip
+            mChip.text = moodChip?.emoji + " " + moodChip?.text
+            val paddingDp = TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_DIP, 12f,
+                resources.displayMetrics
+            ).toInt()
+            mChip.run {
+                setPadding(paddingDp, 0, paddingDp, 0)
+                setOnCheckedChangeListener(CompoundButton.OnCheckedChangeListener { compoundButton, b ->
+                    streamDescParam.mood = mChip.text.toString()
+                })
+            }
+            chipsMood.addView(mChip)
+
+            /* mChip.setOnClickListener {
+                 selectedMoodChip= it.id
+             }*/
+            if (moodChip == moods[0]) {
+                mChip.isChecked = true
+            }
+
+        }
+    }
+
+    private fun setTeamOptionsChips(teamOptions: ArrayList<String>) {
+        for (teamOption in teamOptions) {
+            val mChip: Chip =
+                layoutInflater.inflate(R.layout.item_chip, null, false) as Chip
+            mChip.text = teamOption
+            val paddingDp = TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_DIP, 12f,
+                resources.displayMetrics
+            ).toInt()
+            mChip.run {
+                setPadding(paddingDp, 0, paddingDp, 0)
+                setOnCheckedChangeListener(CompoundButton.OnCheckedChangeListener { compoundButton, b ->
+                    streamDescParam.team = mChip.text.toString()
+                })
+            }
+            chipsTeamOptions.addView(mChip)
+
+            if (teamOption == teamOptions[0]) {
+                mChip.isChecked = true
+            }
+        }
+    }
+
+    private fun setLanguages(languages: ArrayList<String>) {
+        for (language in languages) {
+            val mChip: Chip =
+                layoutInflater.inflate(R.layout.item_chip, null, false) as Chip
+            mChip.text = language
+            val paddingDp = TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_DIP, 12f,
+                resources.displayMetrics
+            ).toInt()
+            mChip.run {
+                setPadding(paddingDp, 0, paddingDp, 0)
+                setOnCheckedChangeListener(CompoundButton.OnCheckedChangeListener { compoundButton, b ->
+                    streamDescParam.language = compoundButton.text.toString()
+                })
+            }
+            chipsLanguages.addView(mChip)
+            if (language == languages[0]) {
+                mChip.isChecked = true
+            }
+        }
+    }
 
     private fun showStreamOptions(streamOptions: GameSetupStreamOptionsResponse) {
         try {
+            showLoadingUI(false)  //loader
+
             /**
              * mood - Mood setup
              * */
             val moods = streamOptions.data.attributes.moods
-            if (rvMood.adapter == null) {
-                val spanCountForMood = if (moods.size > 3) (moods.size / 3).toInt() else 1
-                rvMood.layoutManager = StaggeredGridLayoutManager(
-                    spanCountForMood,
-                    LinearLayoutManager.HORIZONTAL
-                )
-                rvMood.itemAnimator = null
-                rvMood.adapter =
-                    StreamerMoodBeforeGameAdapter(
-                        moods,
-                        requireContext()
-                    )
-                rvMood.isNestedScrollingEnabled = true
-
-                if (moods.isNotEmpty()) {
-                    /**
-                     * show games
-                     * */
-                } //else /** empty state*/
-            }
+            setMoodChips(moods)
 
             /**
              * Team Options setup
              * */
             val teamOptions = streamOptions.data.attributes.teamOptions
-            val spanCountForTeamOptions =
-                if (teamOptions.size > 3) (teamOptions.size / 3).toInt() else 1
-            if (rvTeamOption.adapter == null) {
-                rvTeamOption.layoutManager = StaggeredGridLayoutManager(
-                    spanCountForTeamOptions,
-                    LinearLayoutManager.HORIZONTAL
-                )
-                rvTeamOption.itemAnimator = null
-                rvTeamOption.adapter =
-                    StreamerTeamOptionsAdapter(
-                        teamOptions,
-                        requireContext()
-                    )
-                rvTeamOption.isNestedScrollingEnabled = true
-
-                if (teamOptions.isNotEmpty()) {
-                    /**
-                     * show games
-                     * */
-                } //else /** empty state*/
-            }
+            setTeamOptionsChips(teamOptions)
 
             /**
              * Language setup
              * */
             val languages = streamOptions.data.attributes.languages
-            val spanCountForLanguages = if (languages.size > 3) (languages.size / 3).toInt() else 1
-            if (rvLanguages.adapter == null) {
-                rvLanguages.layoutManager = StaggeredGridLayoutManager(
-                    spanCountForLanguages,
-                    LinearLayoutManager.HORIZONTAL
-                )
-                rvLanguages.itemAnimator = null
-                rvLanguages.adapter =
-                    StreamerLanguageAdapter(
-                        languages,
-                        requireContext()
-                    )
-                rvLanguages.isNestedScrollingEnabled = true
+            setLanguages(languages)
 
-                if (languages.isNotEmpty()) {
-                    /**
-                     * show games
-                     * */
-                } //else /** empty state*/
+            /**
+             * Games Grid
+             * */
+            val games = streamOptions.data.attributes.games
+
+            /**
+             * sharing game list so more games bottomsheet could access it
+             * */
+            sharedViewModel.sharedGames.postValue(games)
+
+            var gamesToShow = games
+            if (games.size > 8) {
+                //slice first 8 games
+                gamesToShow = games.slice(0..7) as ArrayList<Games>
+                tvMoreGames.visibility = View.VISIBLE
             }
 
-            val games = streamOptions.data.attributes.games
             if (rvGameList.adapter == null) {
                 this.rvGameList.layoutManager = GridLayoutManager(
                     requireContext(),
@@ -148,7 +190,7 @@ class StreamerGameSelectFragment : Fragment() {
                 )
                 rvGameList.adapter =
                     StreamerGameListAdapter(
-                        games,
+                        gamesToShow,
                         requireContext()
                     )
                 rvGameList.isNestedScrollingEnabled = true
@@ -159,14 +201,26 @@ class StreamerGameSelectFragment : Fragment() {
                      * */
                 } //else /** empty state*/
 
-                if (games.size > 8) {
-                    tvMoreGames.visibility = View.VISIBLE
-                }
             }
 
 
         } catch (e: Exception) {
             e.printStackTrace()
         }
+    }
+
+
+    private fun showLoadingUI(isLoading: Boolean) {
+        if (isLoading) {
+            llProgressBar.visibility = View.VISIBLE
+            nestedScrollView.visibility = View.GONE
+            btnNext.visibility = View.GONE
+        } else {
+            llProgressBar.visibility = View.GONE
+            nestedScrollView.visibility = View.VISIBLE
+            btnNext.visibility = View.VISIBLE
+
+        }
+
     }
 }

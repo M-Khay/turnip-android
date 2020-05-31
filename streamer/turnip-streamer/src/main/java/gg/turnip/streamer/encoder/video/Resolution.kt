@@ -14,15 +14,15 @@ data class Resolution(var screenWidth: Int, var screenHeight: Int) {
             return Resolution(streamDimension.screenWidth, streamDimension.screenHeight)
         }
 
-        fun gtBitrate(height: Int): Int {
-            var bitrate = when (height) {
-                Resolution.ResolutionValue.RESOLUTION_QVGA.screenHeight ->1000000
-                Resolution.ResolutionValue.RESOLUTION_360P.screenHeight -> 2000000
-                Resolution.ResolutionValue.RESOLUTION_480P.screenHeight -> 2000000
-                Resolution.ResolutionValue.RESOLUTION_720P.screenHeight -> 4000000
-                else -> 6000000
+        fun gtBitrate(height: Int, fps: Int): Int {
+            var resolution = when (height) {
+                ResolutionValue.RESOLUTION_QVGA.screenHeight -> ResolutionValue.RESOLUTION_QVGA
+                ResolutionValue.RESOLUTION_360P.screenHeight -> ResolutionValue.RESOLUTION_360P
+                ResolutionValue.RESOLUTION_480P.screenHeight -> ResolutionValue.RESOLUTION_480P
+                ResolutionValue.RESOLUTION_720P.screenHeight -> ResolutionValue.RESOLUTION_720P
+                else -> ResolutionValue.RESOLUTION_1080P
             }
-            return bitrate
+            return (resolution.screenWidth * resolution.screenHeight * fps * 2 * 0.07).toInt()
         }
 
         private fun adjustHeight(screenWidth: Int, screenHeight: Int): Int {

@@ -33,7 +33,8 @@ class StreamerSetupFragment : Fragment() {
             findNavController().navigate(R.id.action_StreamSetupFragment_to_StreamGameSelectFragment)
         }
         view.findViewById<Button>(R.id.btnNext).setOnClickListener {
-            sharedViewModel.startStream()
+            findNavController().navigate(R.id.action_StreamSetupFragment_to_StreamOverlayWidgetFragment)
+//            sharedViewModel.startStream()
         }
     }
 }

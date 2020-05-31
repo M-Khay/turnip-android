@@ -27,6 +27,12 @@ class StreamerGameSelectFragment : Fragment() {
 
     private lateinit var viewModel: StreamerGameSelectViewModel
     private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
+    private val streamDescParam = StreamDescParam(
+        "PubG",
+        "Hindi",
+        "Solo",
+        "Relaxed"
+    )
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -45,12 +51,6 @@ class StreamerGameSelectFragment : Fragment() {
         })
 
         view.findViewById<Button>(R.id.btnNext).setOnClickListener {
-            val streamDescParam = StreamDescParam(
-                "PubG",
-                "Hindi",
-                "Solo",
-                "Relaxed"
-            )
             sharedViewModel.streamDescParam.postValue(streamDescParam)
             findNavController().navigate(R.id.action_StreamGameSelectFragment_to_StreamDescFragment)
         }
@@ -67,7 +67,9 @@ class StreamerGameSelectFragment : Fragment() {
             ).toInt()
             mChip.run {
                 setPadding(paddingDp, 0, paddingDp, 0)
-                setOnCheckedChangeListener(CompoundButton.OnCheckedChangeListener { compoundButton, b -> })
+                setOnCheckedChangeListener(CompoundButton.OnCheckedChangeListener { compoundButton, b ->
+                    streamDescParam.mood = mChip.text.toString()
+                })
             }
             chipsMood.addView(mChip)
 
@@ -92,7 +94,9 @@ class StreamerGameSelectFragment : Fragment() {
             ).toInt()
             mChip.run {
                 setPadding(paddingDp, 0, paddingDp, 0)
-                setOnCheckedChangeListener(CompoundButton.OnCheckedChangeListener { compoundButton, b -> })
+                setOnCheckedChangeListener(CompoundButton.OnCheckedChangeListener { compoundButton, b ->
+                    streamDescParam.team = mChip.text.toString()
+                })
             }
             chipsTeamOptions.addView(mChip)
 
@@ -113,7 +117,9 @@ class StreamerGameSelectFragment : Fragment() {
             ).toInt()
             mChip.run {
                 setPadding(paddingDp, 0, paddingDp, 0)
-                setOnCheckedChangeListener(CompoundButton.OnCheckedChangeListener { compoundButton, b -> })
+                setOnCheckedChangeListener(CompoundButton.OnCheckedChangeListener { compoundButton, b ->
+                    streamDescParam.language = compoundButton.text.toString()
+                })
             }
             chipsLanguages.addView(mChip)
             if (language == languages[0]) {

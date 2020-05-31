@@ -35,7 +35,7 @@ class StreamerSharedViewModel(context: Application) : AndroidViewModel(context) 
         _startStream.value = true
     }
 
-     val streamDescParam = MutableLiveData<StreamDescParam>()
+     var streamDescParam = MutableLiveData<StreamDescParam>()
 
 
 

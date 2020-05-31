@@ -24,6 +24,7 @@
         android:layout_below="@id/tvStreamDetails"
         android:layout_marginEnd="@dimen/eight_dp"
         android:layout_marginBottom="@dimen/thirty_two_dp"
+        android:background="@drawable/ic_circle"
         android:padding="@dimen/five_dp"
         android:src="@drawable/ic_setting" />
 
@@ -58,6 +59,7 @@
         android:layout_below="@id/viewStreamQuality"
         android:layout_marginEnd="@dimen/eight_dp"
         android:layout_marginBottom="@dimen/thirty_two_dp"
+        android:background="@drawable/ic_circle"
         android:padding="@dimen/five_dp"
 
         android:src="@drawable/ic_camera" />
@@ -88,6 +90,7 @@
         android:layout_below="@id/viewCamera"
         android:layout_marginEnd="@dimen/eight_dp"
         android:layout_marginBottom="@dimen/thirty_two_dp"
+        android:background="@drawable/ic_circle"
         android:padding="@dimen/five_dp"
         android:src="@drawable/ic_mic" />
 
@@ -184,7 +187,7 @@
         android:layout_height="@dimen/forty_eight_dp"
         android:layout_alignParentBottom="true"
         android:layout_toEndOf="@+id/btnBack"
-        android:background="@color/colorSelected"
+        android:background="@drawable/selected_color_bg"
         android:text="@string/next"
         android:textAllCaps="false"
         android:textSize="@dimen/twenty_two_sp" />
@@ -196,7 +199,7 @@
         android:layout_alignParentStart="true"
         android:layout_alignParentBottom="true"
         android:layout_marginEnd="@dimen/sixteen_dp"
-        android:background="@color/colorPrimary"
+        android:background="@drawable/ed_bg"
         android:src="@drawable/ic_back_arrow"
         android:textAllCaps="false" />
 

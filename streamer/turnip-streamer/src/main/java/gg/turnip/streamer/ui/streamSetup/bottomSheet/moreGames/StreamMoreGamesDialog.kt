@@ -36,8 +36,6 @@ class StreamMoreGamesDialog : BottomSheetDialogFragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-
-
         viewModel = ViewModelProvider(this).get(StreamMoreGameViewModel::class.java)
 
         /*    viewModel.streamQualityList.observe(viewLifecycleOwner, Observer {

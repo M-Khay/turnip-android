@@ -1,7 +1,6 @@
 package gg.turnip.streamer.ui.streamSetup.gameSelect
 
 import android.os.Bundle
-import android.util.Log
 import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.View
@@ -17,12 +16,9 @@ import androidx.recyclerview.widget.GridLayoutManager
 import com.google.android.material.chip.Chip
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
-import gg.turnip.streamer.utils.StreamQualityEvent
+import gg.turnip.streamer.ui.streamSetup.bottomSheet.moreGames.StreamMoreGamesDialog
 import gg.turnip.streamer.utils.ui.MarginItemDecoration
 import kotlinx.android.synthetic.main.fragment_stream_game_select.*
-import org.greenrobot.eventbus.EventBus
-import org.greenrobot.eventbus.Subscribe
-import org.greenrobot.eventbus.ThreadMode
 
 
 /**
@@ -58,6 +54,12 @@ class StreamerGameSelectFragment : Fragment() {
         view.findViewById<Button>(R.id.btnNext).setOnClickListener {
             sharedViewModel.streamDescParam.postValue(streamDescParam)
             findNavController().navigate(R.id.action_StreamGameSelectFragment_to_StreamDescFragment)
+        }
+
+        tvMoreGames.setOnClickListener {
+            val dialog =
+                StreamMoreGamesDialog()
+            dialog.show(requireActivity().supportFragmentManager, dialog.tag)
         }
     }
 
@@ -157,6 +159,12 @@ class StreamerGameSelectFragment : Fragment() {
              * Games Grid
              * */
             val games = streamOptions.data.attributes.games
+
+            /**
+             * sharing game list so more games bottomsheet could access it
+             * */
+            sharedViewModel.sharedGames.postValue(games)
+
             var gamesToShow = games
             if (games.size > 8) {
                 //slice first 8 games

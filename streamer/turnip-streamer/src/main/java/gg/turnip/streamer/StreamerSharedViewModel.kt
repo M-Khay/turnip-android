@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import gg.turnip.streamer.ui.streamSetup.gameSelect.Games
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamDescParam
 
 class StreamerSharedViewModel(context: Application) : AndroidViewModel(context) {
@@ -36,6 +37,7 @@ class StreamerSharedViewModel(context: Application) : AndroidViewModel(context) 
     }
 
      var streamDescParam = MutableLiveData<StreamDescParam>()
+     var sharedGames = MutableLiveData<ArrayList<Games>>()
 
 
 

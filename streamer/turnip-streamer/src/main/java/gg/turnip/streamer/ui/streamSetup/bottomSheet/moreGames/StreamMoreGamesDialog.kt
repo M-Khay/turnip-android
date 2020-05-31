@@ -13,10 +13,9 @@ import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamQuality.StreamMoreGameViewModel
 import gg.turnip.streamer.ui.streamSetup.gameSelect.Games
-import kotlinx.android.synthetic.main.bottomsheet_stream_quality.*
+import kotlinx.android.synthetic.main.bottomsheet_more_games.*
 
 class StreamMoreGamesDialog : BottomSheetDialogFragment() {
-
 
     private lateinit var viewModel: StreamMoreGameViewModel
     private lateinit var moreGames: ArrayList<Games>
@@ -31,7 +30,7 @@ class StreamMoreGamesDialog : BottomSheetDialogFragment() {
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        return inflater.inflate(R.layout.bottomsheet_stream_quality, container, false)
+        return inflater.inflate(R.layout.bottomsheet_more_games, container, false)
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -41,25 +40,30 @@ class StreamMoreGamesDialog : BottomSheetDialogFragment() {
 
         viewModel = ViewModelProvider(this).get(StreamMoreGameViewModel::class.java)
 
-    /*    viewModel.streamQualityList.observe(viewLifecycleOwner, Observer {
+        /*    viewModel.streamQualityList.observe(viewLifecycleOwner, Observer {
+                if (it != null)
+                    showStreamQualities(it)
+            })*/
+        sharedViewModel.sharedGames.observe(viewLifecycleOwner, Observer {
             if (it != null)
-                showStreamQualities(it)
-        })*/
+                showMoreGames(it)
+        })
 
     }
 
     private fun showMoreGames(list: ArrayList<Games>) {
-        if (rvStreamQuality.adapter == null) {
-            this.rvStreamQuality.layoutManager = LinearLayoutManager(
+
+        if (rvMoreGames.adapter == null) {
+            rvMoreGames.layoutManager = LinearLayoutManager(
                 requireContext()
             )
-            rvStreamQuality.itemAnimator = null
-            /*rvStreamQuality.adapter =
-                StreamQualityAdapter(
-                    list,
+            rvMoreGames.itemAnimator = null
+            rvMoreGames.adapter =
+                StreamMoreGamesAdapter(
+                    list.subList(8, list.size),
                     requireContext()
-                )*/
-            rvStreamQuality.isNestedScrollingEnabled = true
+                )
+            rvMoreGames.isNestedScrollingEnabled = true
 
             if (list.isNotEmpty()) {
                 /**
@@ -70,5 +74,5 @@ class StreamMoreGamesDialog : BottomSheetDialogFragment() {
         }
 
     }
-
 }
+

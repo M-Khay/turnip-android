@@ -14,6 +14,7 @@ import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
+import com.facebook.AccessToken
 import com.facebook.GraphResponse
 import com.google.android.gms.auth.api.signin.GoogleSignInAccount
 import gg.turnip.auth.helper.FbConnectHelper
@@ -60,13 +61,16 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
              * Google Channel UI
              * */
             if (it != null) {
-                Log.e(TAG,it.toString())
-                rlYoutubeDetails.visibility = View.VISIBLE
-                tvYouTubeChannelName.text = it.data.socialAccounts?.get(0)?.name
-                tvYouTubeSubscribers.text =
-                    it.data.socialAccounts?.get(0)?.subscriberCount.toString() + " subscribers"
-                tvYouTubeViewers.text =
-                    it.data.socialAccounts?.get(0)?.viewCount.toString() + " viewers"
+                showYouTubeChannel(it)
+            }
+        })
+
+        viewModel.fbAuthResponse.observe(viewLifecycleOwner, Observer {
+            /**
+             * FB Channel UI
+             * */
+            if (it != null) {
+                showFBChannel(it)
             }
         })
 
@@ -81,12 +85,16 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
         switchYoutube.setOnCheckedChangeListener { buttonView, isChecked ->
             if (isChecked) {
                 loginWithGoogle(buttonView)
+            } else {
+                rlYoutubeDetails.visibility = View.GONE
             }
         }
 
         switchFb.setOnCheckedChangeListener { buttonView, isChecked ->
             if (isChecked) {
                 loginWithFacebook(buttonView)
+            } else {
+                rlFbDetails.visibility = View.GONE
             }
         }
 
@@ -98,6 +106,26 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
 
     }
 
+    private fun showYouTubeChannel(data: StreamerGoogleAuthResponse) {
+        Log.e(TAG, data.toString())
+        rlYoutubeDetails.visibility = View.VISIBLE
+        tvYouTubeChannelName.text = data.data.socialAccounts?.get(0)?.name
+        tvYouTubeSubscribers.text =
+            data.data.socialAccounts?.get(0)?.subscriberCount.toString() + " subscribers"
+        tvYouTubeViewers.text =
+            data.data.socialAccounts?.get(0)?.viewCount.toString() + " viewers"
+    }
+
+    private fun showFBChannel(data: StreamerFBAuthResponse) {
+        Log.e(TAG, data.toString())
+        rlFbDetails.visibility = View.VISIBLE
+        tvFbChannelName.text = data.data.socialAccounts?.get(0)?.name
+        tvFbSubscribers.text =
+            data.data.socialAccounts?.get(0)?.subscriberCount.toString() + " subscribers"
+        tvFBViewers.text =
+            data.data.socialAccounts?.get(0)?.viewCount.toString() + " viewers"
+    }
+
     private fun loginWithGoogle(view: View?) {
         googleSingleSignInHelper = GoogleSingleSignInHelper.instance!!
         googleSingleSignInHelper.initialize(requireActivity(), this)
@@ -107,29 +135,31 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
         fbConnectHelper.connect()
     }
 
-    override fun OnFbSuccess(graphResponse: GraphResponse?) {
+    override fun OnFbSuccess(graphResponse: GraphResponse?, accessToken: AccessToken) {
         if (graphResponse != null) {
-            Toast.makeText(requireContext(), graphResponse!!.rawResponse, Toast.LENGTH_LONG).show()
+            Log.e(TAG, accessToken.token)
+            viewModel.fbAuthToken.postValue(accessToken.token)
+            val streamerFBAuthParam =
+                StreamerFBAuthParam(accessToken.token)
+            viewModel.facebookAuth(streamerFBAuthParam)
         }
     }
-
 
     override fun OnFbError(errorMessage: String?) {
         Toast.makeText(requireContext(), errorMessage, Toast.LENGTH_LONG).show()
 
     }
 
-
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         Log.e(TAG, "onActivityResult")
         fbConnectHelper.onActivityResult(requestCode, resultCode, data)
-        googleSingleSignInHelper.onActivityResult(requestCode, resultCode, data)
+//        googleSingleSignInHelper.onActivityResult(requestCode, resultCode, data)
 
     }
 
     override fun OnGSignSuccess(googleSignInAccount: GoogleSignInAccount?) {
-        Toast.makeText(requireContext(), googleSignInAccount?.email, Toast.LENGTH_LONG).show()
+        //   Toast.makeText(requireContext(), googleSignInAccount?.email, Toast.LENGTH_LONG).show()
         viewModel.googleAuthToken.postValue(googleSignInAccount?.idToken.toString())
         val streamerGoogleAuthParam =
             StreamerGoogleAuthParam(googleSignInAccount?.idToken.toString())
@@ -139,7 +169,6 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
     override fun OnGSignError(errorMessage: Exception?) {
         Log.e(TAG, errorMessage.toString())
     }
-
 
     @Subscribe(sticky = true, threadMode = ThreadMode.MAIN)
     fun onStreamQualityReceived(event: StreamQualityEvent) {

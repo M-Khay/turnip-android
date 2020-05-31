@@ -21,7 +21,9 @@ class StreamSetupViewModel(private val context: Application) : AndroidViewModel(
     private val scope = CoroutineScope(coroutineContext)
     private val repository = ApiClient(context)
     var googleAuthResponse = MutableLiveData<StreamerGoogleAuthResponse>()
+    var fbAuthResponse = MutableLiveData<StreamerFBAuthResponse>()
     var googleAuthToken = MutableLiveData<String>()
+    var fbAuthToken = MutableLiveData<String>()
 
 
     fun googleAuth(streamerGoogleAuthParam: StreamerGoogleAuthParam) {
@@ -34,6 +36,20 @@ class StreamSetupViewModel(private val context: Application) : AndroidViewModel(
                 googleAuthResponse.postValue(data)
                 Log.e(TAG, data.toString())
 
+            }
+        }
+    }
+
+
+    fun facebookAuth(streamerFBAuthParam: StreamerFBAuthParam) {
+        scope.launch(ApiConstant.context) {
+            val data =
+                ResponseHandler(repository.faceBookAuth(streamerFBAuthParam)).handleResponse(
+                    context
+                )
+            if (data != null) {
+                fbAuthResponse.postValue(data)
+                Log.e(TAG, data.toString())
             }
         }
     }

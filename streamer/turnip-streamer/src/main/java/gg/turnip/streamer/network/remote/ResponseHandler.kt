@@ -9,12 +9,17 @@ class ResponseHandler<out T>(private val response: Response<T>) {
 
     fun handleResponse(context: Context): T? {
         when (response.code()) {
-            200 -> {return response.body()   }
+            200 -> {
+                return response.body()
+            }
+            201 -> {
+                return response.body()
+            }
             401 -> {
                 try {
                     val jsonObject = JSONObject(response.errorBody().toString())
-                    Config.showToast(jsonObject.getString("message"),context)
-                }catch (e:Exception){
+                    Config.showToast(jsonObject.getString("message"), context)
+                } catch (e: Exception) {
                     e.printStackTrace()
                 }
                 return null
@@ -22,8 +27,8 @@ class ResponseHandler<out T>(private val response: Response<T>) {
             400 -> {
                 try {
                     val jsonObject = JSONObject(response.errorBody().toString())
-                    Config.showToast(jsonObject.getString("message"),context)
-                }catch (e:Exception){
+                    Config.showToast(jsonObject.getString("message"), context)
+                } catch (e: Exception) {
                     e.printStackTrace()
                 }
                 return null

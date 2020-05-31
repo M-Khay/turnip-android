@@ -136,7 +136,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
             dimensions.width,
             dimensions.height,
             30,
-            Resolution.gtBitrate(dimensions.height),
+            Resolution.gtBitrate(dimensions.height, 30),
             0,
             dimensions.density
         ) &&

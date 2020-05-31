@@ -163,7 +163,7 @@
         android:id="@+id/rlYoutubeDetails"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_below="@+id/rlYoutube"
+        android:layout_below="@+id/rlYoutube"   android:visibility="gone"
         android:layout_marginBottom="@dimen/thirty_two_dp"
         android:background="@drawable/ed_bg"
         android:padding="@dimen/sixteen_dp">
@@ -219,9 +219,8 @@
     <RelativeLayout
         android:id="@+id/rlFb"
         android:layout_width="match_parent"
-        android:layout_below="@+id/rlYoutubeDetails"
         android:layout_height="wrap_content"
-        >
+        android:layout_below="@+id/rlYoutubeDetails">
 
         <ImageView
             android:id="@+id/ivFb"
@@ -250,9 +249,10 @@
             app:track="@drawable/switch_track" />
 
     </RelativeLayout>
+
     <RelativeLayout
         android:id="@+id/rlFbDetails"
-        android:layout_width="match_parent"
+        android:layout_width="match_parent"    android:visibility="gone"
         android:layout_height="wrap_content"
         android:layout_below="@+id/rlFb"
         android:layout_marginBottom="@dimen/thirty_two_dp"

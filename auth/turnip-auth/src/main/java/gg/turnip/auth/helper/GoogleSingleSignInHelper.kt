@@ -15,6 +15,7 @@ import com.google.android.gms.common.api.Scope
 import com.google.android.gms.common.api.Status
 import com.google.android.gms.tasks.OnCompleteListener
 import com.google.android.gms.tasks.Task
+import gg.turnip.auth.R
 import java.util.concurrent.Executor
 
 /**
@@ -37,21 +38,26 @@ class GoogleSingleSignInHelper private constructor() {
     }
 
     fun initialize(
-        context: Context,
+        activity: Activity,
         onGoogleSignInListener: OnGoogleSignInListener?
     ) {
+        defaultSignIn(activity)
         loginResultCallback = onGoogleSignInListener
-        this.context = context
+        this.context = activity
         mGoogleSignInClient =
-            GoogleSignIn.getClient(context, gso)
-        val acct = GoogleSignIn.getLastSignedInAccount(context)
+            GoogleSignIn.getClient(activity, gso)
+        val acct = GoogleSignIn.getLastSignedInAccount(activity)
         if (acct != null) {
             val personName = acct.displayName
             val personGivenName = acct.givenName
             val personFamilyName = acct.familyName
             val personEmail = acct.email
             val personId = acct.id
+            val idToken = acct.idToken
             val personPhoto = acct.photoUrl
+
+            signIn(activity)
+            Log.e(TAG, personEmail + "--" + personId + "--" + idToken)
         }
     }
 
@@ -83,7 +89,10 @@ class GoogleSingleSignInHelper private constructor() {
             val account = completedTask.getResult(
                 ApiException::class.java
             )
-
+            Log.e(
+                TAG,
+                account!!.idToken
+            )
             // Signed in successfully, show authenticated UI.
             if (loginResultCallback != null) {
                 loginResultCallback!!.OnGSignSuccess(account)
@@ -124,15 +133,6 @@ class GoogleSingleSignInHelper private constructor() {
         private var sInstance: GoogleSingleSignInHelper? = null
         private var webClientID: String? = null
 
-        /**
-         * This method should be called before calling any instance.
-         * This is neccessary to get access token and id of user.
-         *
-         * @param googleClientId
-         */
-        fun setClientID(googleClientId: String?) {
-            webClientID = googleClientId
-        }
 
         val instance: GoogleSingleSignInHelper?
             get() {
@@ -141,18 +141,32 @@ class GoogleSingleSignInHelper private constructor() {
                 }
                 return sInstance
             }
+
     }
 
-    init {
+
+    /**
+     * This method should be called before calling any instance.
+     * This is neccessary to get access token and id of user.
+     *
+     * @param googleClientId
+     */
+
+    fun defaultSignIn(context: Context) {
         // Configure sign-in to request the user's ID, email address, and basic
         // profile. ID and basic profile are included in DEFAULT_SIGN_IN.
+        webClientID = context!!.resources.getString(R.string.google_client_id)
         gso =
             GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
-                .requestScopes(Scope(Scopes.EMAIL))
+                .requestScopes(Scope(Scopes.EMAIL), Scope(Scopes.OPEN_ID), Scope(Scopes.PROFILE))
                 .requestProfile() //for profile related info
                 .requestEmail() //for email
-               /* .requestIdToken(webClientID) //for accessToken and id*/
+                .requestIdToken(webClientID) //for accessToken and id*/
                 .build()
-      
+
     }
+    /*init {
+
+
+    }*/
 }

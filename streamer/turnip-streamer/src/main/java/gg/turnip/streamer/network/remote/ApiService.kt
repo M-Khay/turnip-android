@@ -1,5 +1,7 @@
 package gg.turnip.streamer.network.remote
 
+import gg.turnip.streamer.network.data.CreateStreamRequest
+import gg.turnip.streamer.network.data.CreateStreamResponse
 import gg.turnip.streamer.ui.streamSetup.gameSelect.GameSetupStreamOptionsResponse
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamDescParam
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerGameDescResponse
@@ -22,11 +24,13 @@ interface ApiService {
         @Body streamDescParam: StreamDescParam
     ): Response<StreamerGameDescResponse>
 
+    @POST(ApiConstant.CREATE_STREAM)
+    suspend fun createStream(
+        @Body streamData: CreateStreamRequest
+    ): Response<CreateStreamResponse>
 
     @POST(ApiConstant.GOOGLE_AUTH)
     suspend fun googleAuth(
         @Body streamerGoogleAuthParam: StreamerGoogleAuthParam
     ): Response<StreamerGoogleAuthResponse>
-
-
 }

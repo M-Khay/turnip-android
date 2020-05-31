@@ -34,7 +34,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     private val microphoneData = GetMicrophoneData { frame -> audioEncoder2.inputPCMData(frame) }
     private val microphoneManager: MicrophoneManager = MicrophoneManager(microphoneData)
     private val recorderThread = HandlerThread("Recording Thread").apply { start() }
-    private var glInterface: OffScreenGlThread?  = OffScreenGlThread(context)
+    private var glInterface: OffScreenGlThread? = OffScreenGlThread(context)
 
     init {
         glInterface = OffScreenGlThread(context).apply {
@@ -100,7 +100,13 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
         bitrate: Int, sampleRate: Int, isStereo: Boolean, echoCanceler: Boolean,
         noiseSuppressor: Boolean
     ): Boolean {
-        microphoneManager.createMicrophone(screenCaptureManager?.mediaProjection, sampleRate, isStereo, echoCanceler, noiseSuppressor)
+        microphoneManager.createMicrophone(
+            screenCaptureManager?.mediaProjection,
+            sampleRate,
+            isStereo,
+            echoCanceler,
+            noiseSuppressor
+        )
         rtmpPublisher.setIsStereo(isStereo)
         rtmpPublisher.setSampleRate(sampleRate)
         return audioEncoder2.prepareAudioEncoder(
@@ -136,7 +142,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
             dimensions.width,
             dimensions.height,
             30,
-            Resolution.gtBitrate(dimensions.height),
+            Resolution.gtBitrate(dimensions.height, 30),
             0,
             dimensions.density
         ) &&
@@ -148,7 +154,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
         dimensions: ScreenCaptureManager.ProjectionDimensions,
         screenCaptureManager: ScreenCaptureManager?,
         cameraManager: TurnipCameraManager?
-    ) : Boolean {
+    ): Boolean {
         this@StreamManager.screenCaptureManager = screenCaptureManager
         if (prepareEncoder(dimensions)) {
             streaming = true
@@ -166,12 +172,12 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
             var surfaceFilterRender: SurfaceFilterRender? = null
             surfaceFilterRender = SurfaceFilterRender(SurfaceReadyCallback { sfr ->
                 if (sfr != null) {
-                    Log.e("--","ready")
+                    Log.e("--", "ready")
 
                     cameraManager?.streamCamera(sfr.surface)
-                  /*  val mediaPlayer: MediaPlayer = MediaPlayer.create(context, R.raw.big_bunny_240p)
-                    mediaPlayer.setSurface(sfr.surface)
-                    mediaPlayer.start()*/
+                    /*  val mediaPlayer: MediaPlayer = MediaPlayer.create(context, R.raw.big_bunny_240p)
+                      mediaPlayer.setSurface(sfr.surface)
+                      mediaPlayer.start()*/
                 }
             })
             glInterface?.setFilter(surfaceFilterRender)

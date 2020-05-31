@@ -5,7 +5,12 @@
     android:background="@color/color150"
     android:padding="@dimen/sixteen_dp">
 
-    <androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    <include
+        android:id="@+id/llProgressBar"
+        layout="@layout/progress_bar"
+        android:visibility="gone" />
+
+    <androidx.core.widget.NestedScrollView       android:id="@+id/nestedScrollView"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:background="@color/color150">

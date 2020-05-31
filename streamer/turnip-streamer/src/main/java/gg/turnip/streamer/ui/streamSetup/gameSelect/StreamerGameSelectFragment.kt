@@ -44,6 +44,9 @@ class StreamerGameSelectFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        showLoadingUI(true)  //loader
+
         viewModel = ViewModelProvider(this).get(StreamerGameSelectViewModel::class.java)
 
         viewModel.moodBeforeGame.observe(viewLifecycleOwner, Observer {
@@ -137,6 +140,8 @@ class StreamerGameSelectFragment : Fragment() {
 
     private fun showStreamOptions(streamOptions: GameSetupStreamOptionsResponse) {
         try {
+            showLoadingUI(false)  //loader
+
             /**
              * mood - Mood setup
              * */
@@ -205,4 +210,17 @@ class StreamerGameSelectFragment : Fragment() {
     }
 
 
+    private fun showLoadingUI(isLoading: Boolean) {
+        if (isLoading) {
+            llProgressBar.visibility = View.VISIBLE
+            nestedScrollView.visibility = View.GONE
+            btnNext.visibility = View.GONE
+        } else {
+            llProgressBar.visibility = View.GONE
+            nestedScrollView.visibility = View.VISIBLE
+            btnNext.visibility = View.VISIBLE
+
+        }
+
+    }
 }

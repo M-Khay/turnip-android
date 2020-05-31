@@ -10,6 +10,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginBottom="@dimen/eight_dp"
+        android:fontFamily=""
         android:text="@string/stream_quality_label"
         android:textSize="@dimen/twenty_four_sp" />
 

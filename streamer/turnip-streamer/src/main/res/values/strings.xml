@@ -31,7 +31,6 @@
     <string name="medium">Medium</string>
     <string name="low">Low</string>
     <string name="camera">Camera</string>
-    <string name="stream_quality_label">Stream Quality</string>
     <string name="microphone">Microphone</string>
     <string name="relaxed">Relaxed</string>
     <string name="afternoon_fun">Afternoon Fun</string>
@@ -40,4 +39,17 @@
     <string name="stream_details_label">Stream Details</string>
     <string name="youtube">Youtube</string>
     <string name="facebook">Facebook</string>
+    <string name="stream_quality_label">Stream Quality</string>
+    <string name="stream_quality_info">Select a lower stream quality if you have a slow internet connection or if you want to conserve data.</string>
+    <string name="_240p">240p</string>
+    <string name="_360p">360p</string>
+    <string name="_480p">480p</string>
+    <string name="_720p">720p</string>
+    <string name="_1080p">1080p</string>
+    <string name="needs_1_mbps">(needs 1 Mbps)</string>
+    <string name="needs_500_kbps">(needs 500 Kbps)</string>
+    <string name="needs_250_kbps">(needs 250 Kbps)</string>
+    <string name="needs_1_5_mbps">(needs 1.5 Mbps)</string>
+    <string name="needs_2_mbps">(needs 2 Mbps)</string>
+    <string name="recommended_for_current_connection_auto">Recommended for current connection- Auto</string>
 </resources>

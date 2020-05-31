@@ -18,7 +18,12 @@ import gg.turnip.auth.helper.FbConnectHelper
 import gg.turnip.auth.helper.GoogleSingleSignInHelper
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
+import gg.turnip.streamer.ui.bottomSheet.StreamQualityDialog
+import gg.turnip.streamer.utils.StreamQualityEvent
 import kotlinx.android.synthetic.main.fragment_stream_setup.*
+import org.greenrobot.eventbus.EventBus
+import org.greenrobot.eventbus.Subscribe
+import org.greenrobot.eventbus.ThreadMode
 
 
 /**
@@ -49,12 +54,9 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
         googleSingleSignInHelper.initialize(requireContext(), this)
 
 
-
-
         view.findViewById<AppCompatImageButton>(R.id.btnBack).setOnClickListener {
             findNavController().navigate(R.id.action_StreamSetupFragment_to_StreamGameDescFragment)
         }
-
 
         view.findViewById<Button>(R.id.btnNext).setOnClickListener {
             sharedViewModel.startStream()
@@ -72,9 +74,15 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
             }
         }
 
+        streamQualitySelector.setOnClickListener {
+            val dialog = StreamQualityDialog()
+            dialog.show(requireActivity().supportFragmentManager, dialog.tag)
+
+        }
+
     }
 
-    fun loginWithGoogle(view: View?) {
+    private fun loginWithGoogle(view: View?) {
         googleSingleSignInHelper.signIn(requireActivity())
     }
 
@@ -112,5 +120,25 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
         Log.e(TAG, errorMessage.toString())
 
 
+    }
+
+
+    @Subscribe(sticky = true, threadMode = ThreadMode.MAIN)
+    fun onStreamQualityReceived(event: StreamQualityEvent) {
+        val stickyEvent = EventBus.getDefault().removeStickyEvent(StreamQualityEvent::class.java)
+        if (stickyEvent != null) {
+            streamQualitySelector.text = event.data.quality
+            Log.d("StreamQuality", event.data.quality)
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        EventBus.getDefault().register(this)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        EventBus.getDefault().unregister(this)
     }
 }

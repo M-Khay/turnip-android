@@ -12,7 +12,6 @@ import gg.turnip.streamer.network.remote.ApiConstant
 import gg.turnip.streamer.network.remote.ResponseHandler
 import gg.turnip.streamer.ui.streamSetup.gameSelect.Games
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamDescParam
-import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerSetupGameDescriptionViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -62,7 +61,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
             return CreateStreamRequest("stream",
                 Attributes("Title", "Description"),
                 listOf<String>("3rb24rkh234brl23k4r", "jn234l234bnlr5m234;nr3"),
-                Video("H264", 1920, 1080, 60, Resolution.gtBitrate(1080, 30), "16:9"),
+                Video("H264", 1920, 1080, 60, Resolution.gtBitrate(1080,30), "16:9"),
                 Audio("AAC", 2, 44100, 32),
                 listOf<Widget>()
             )

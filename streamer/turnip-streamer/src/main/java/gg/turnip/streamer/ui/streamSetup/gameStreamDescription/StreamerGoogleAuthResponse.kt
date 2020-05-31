@@ -8,7 +8,9 @@ data class StreamerGoogleAuthResponseData(
     val type: String,
     val id: String,
     val accessToken: String,
-    val attributes: StreamerGoogleAuthResponseAttributes
+    val attributes: StreamerGoogleAuthResponseAttributes,
+    val socialAccounts: List<SocialAccount>?
+
 )
 
 data class StreamerGoogleAuthResponseAttributes(
@@ -19,11 +21,10 @@ data class StreamerGoogleAuthResponseAttributes(
     val emailVerified: Boolean,
     val phone: String?,
     val phoneVerified: String?,
-    val profilePicUrl: String?,
-    val socialAccounts: ArrayList<SocialAccounts>
+    val profilePicUrl: String?
 )
 
-data class SocialAccounts(
+data class SocialAccount(
     val type: String,
     val name: String,
     val firstName: String,
@@ -33,3 +34,6 @@ data class SocialAccounts(
     val viewCount: Long,
     val subscriberCount: Long
 )
+
+
+

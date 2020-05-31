@@ -166,7 +166,8 @@
         android:layout_below="@+id/rlYoutube"
         android:layout_marginBottom="@dimen/thirty_two_dp"
         android:background="@drawable/ed_bg"
-        android:padding="@dimen/sixteen_dp">
+        android:padding="@dimen/sixteen_dp"
+        android:visibility="gone">
 
         <TextView
             android:id="@+id/tvYouTubeChannelName"
@@ -183,7 +184,8 @@
             android:layout_height="@dimen/eight_dp"
             android:layout_alignParentRight="true"
             android:layout_marginTop="@dimen/eight_dp"
-            android:src="@drawable/ic_down" />
+            android:src="@drawable/ic_down"
+            android:visibility="gone" />
 
         <TextView
             android:id="@+id/tvYouTubeSubscribers"
@@ -219,9 +221,8 @@
     <RelativeLayout
         android:id="@+id/rlFb"
         android:layout_width="match_parent"
-        android:layout_below="@+id/rlYoutubeDetails"
         android:layout_height="wrap_content"
-        >
+        android:layout_below="@+id/rlYoutubeDetails">
 
         <ImageView
             android:id="@+id/ivFb"
@@ -250,6 +251,7 @@
             app:track="@drawable/switch_track" />
 
     </RelativeLayout>
+
     <RelativeLayout
         android:id="@+id/rlFbDetails"
         android:layout_width="match_parent"
@@ -257,7 +259,8 @@
         android:layout_below="@+id/rlFb"
         android:layout_marginBottom="@dimen/thirty_two_dp"
         android:background="@drawable/ed_bg"
-        android:padding="@dimen/sixteen_dp">
+        android:padding="@dimen/sixteen_dp"
+        android:visibility="gone">
 
         <TextView
             android:id="@+id/tvFbChannelName"
@@ -274,7 +277,8 @@
             android:layout_height="@dimen/eight_dp"
             android:layout_alignParentRight="true"
             android:layout_marginTop="@dimen/eight_dp"
-            android:src="@drawable/ic_down" />
+            android:src="@drawable/ic_down"
+            android:visibility="gone" />
 
         <TextView
             android:id="@+id/tvFbSubscribers"
@@ -292,7 +296,7 @@
             android:textColor="@color/colorWhite" />
 
         <TextView
-            android:id="@+id/tvViewers"
+            android:id="@+id/tvFBViewers"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_below="@+id/tvFbChannelName"

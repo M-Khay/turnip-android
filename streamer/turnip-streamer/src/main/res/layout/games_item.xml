@@ -4,8 +4,9 @@
     android:layout_width="match_parent"
     android:layout_height="@dimen/one_hundred_dp"
     android:background="@color/colorSelected"
+    android:elevation="@dimen/two_dp"
     app:cardBackgroundColor="@color/colorSelected"
-    app:cardCornerRadius="@dimen/five_dp">
+    app:cardCornerRadius="@dimen/ten_dp">
 
     <FrameLayout
         android:id="@+id/flGame"
@@ -13,10 +14,17 @@
         android:layout_height="match_parent"
         android:padding="@dimen/two_dp">
 
-        <ImageView
+        <gg.turnip.streamer.utils.ui.RoundedCornerImageView
             android:id="@+id/ivGameImg"
             android:layout_width="match_parent"
-            android:layout_height="match_parent" />
+            android:layout_height="match_parent"
+            app:cornerBottomDisable="false"
+            app:cornerColor="@color/colorSelected"
+            app:cornerLeftDisable="false"
+            app:cornerRadius="@dimen/three_dp"
+            app:cornerRightDisable="false"
+
+            app:cornerTopDisable="false" />
 
         <View
             android:layout_width="match_parent"

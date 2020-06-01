@@ -1,11 +1,11 @@
-package gg.turnip.streamer.ui.streamSetup.gameOverlayWidget
+package gg.turnip.streamer.ui.streamSetup.gameOverlayWidget.bottomSheet
 
 import androidx.fragment.app.Fragment
 import androidx.viewpager2.adapter.FragmentStateAdapter
-import gg.turnip.streamer.ui.streamSetup.gameOverlayWidget.donation.StreamerOverlayDonationWidgetFragment
-import gg.turnip.streamer.ui.streamSetup.gameOverlayWidget.payment.StreamerOverlayPaymentWidgetFragment
+import gg.turnip.streamer.ui.streamSetup.gameOverlayWidget.bottomSheet.donation.StreamerOverlayDonationWidgetFragment
+import gg.turnip.streamer.ui.streamSetup.gameOverlayWidget.bottomSheet.payment.StreamerOverlayPaymentWidgetFragment
 
-class StreamOverlayWidgetBottomSheetPagerAdapter(fragment: Fragment) : FragmentStateAdapter(fragment) {
+class StreamOverlayWidgetHomeFragmentPagerAdapter(fragment: Fragment) : FragmentStateAdapter(fragment) {
     private val pageCount = 2
     override fun getItemCount(): Int = pageCount
 

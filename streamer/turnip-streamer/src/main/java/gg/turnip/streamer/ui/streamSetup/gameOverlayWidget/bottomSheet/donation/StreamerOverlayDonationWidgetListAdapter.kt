@@ -1,4 +1,4 @@
-package gg.turnip.streamer.ui.streamSetup.gameOverlayWidget.payment
+package gg.turnip.streamer.ui.streamSetup.gameOverlayWidget.bottomSheet.donation
 
 import android.content.Context
 import android.view.LayoutInflater
@@ -9,7 +9,7 @@ import androidx.recyclerview.widget.RecyclerView
 import gg.turnip.streamer.R
 import kotlinx.android.synthetic.main.fragment_streamer_overlay_donation_item.view.*
 
-class StreamerOverlayPaymentWidgetListAdapter(val context: Context, val widgetList: List<PaymentWidget>) :
+class StreamerOverlayDonationWidgetListAdapter(val context: Context, val widgetList: List<DonationWidget>) :
     RecyclerView.Adapter<WidgetViewHolder>() {
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): WidgetViewHolder {
         return WidgetViewHolder(
@@ -36,4 +36,4 @@ class WidgetViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
     }
 }
 
-data class PaymentWidget(val image: Int)
+data class DonationWidget(val image: Int)

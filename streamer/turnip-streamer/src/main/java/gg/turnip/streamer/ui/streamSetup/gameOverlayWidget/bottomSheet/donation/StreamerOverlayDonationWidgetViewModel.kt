@@ -1,4 +1,4 @@
-package gg.turnip.streamer.ui.streamSetup.gameOverlayWidget.donation
+package gg.turnip.streamer.ui.streamSetup.gameOverlayWidget.bottomSheet.donation
 
 import androidx.lifecycle.ViewModel
 

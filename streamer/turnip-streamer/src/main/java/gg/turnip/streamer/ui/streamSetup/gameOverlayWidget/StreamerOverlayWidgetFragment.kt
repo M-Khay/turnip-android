@@ -8,6 +8,7 @@ import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.navigation.fragment.findNavController
 
 import gg.turnip.streamer.R
 import kotlinx.android.synthetic.main.fragment_streamer_overlay_widget.*
@@ -37,7 +38,8 @@ class StreamerOverlayWidgetFragment : Fragment() {
         super.onActivityCreated(savedInstanceState)
         viewModel = ViewModelProviders.of(this).get(StreamerOverlayWidgetViewModel::class.java)
         widget.setOnClickListener {
-            StreamOverlayWidgetBottomSheetFragment.newInstance().show(childFragmentManager, "Wigets")
+            findNavController().navigate(R.id.action_StreamerOverlayWidgetFragment_to_StreamOverlayWidgetBottomSheetFragment)
+//            StreamOverlayWidgetBottomSheetFragment.newInstance().show(childFragmentManager, "Wigets")
         }
     }
 

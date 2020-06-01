@@ -61,6 +61,21 @@
         <action
             android:id="@+id/action_StreamerOverlayWidgetFragment_to_StreamerSetupFragment"
             app:destination="@id/StreamSetupFragment" />
+
+        <action
+            android:id="@+id/action_StreamerOverlayWidgetFragment_to_StreamOverlayWidgetBottomSheetFragment"
+            app:destination="@id/StreamOverlayWidgetBottomSheetFragment" />
     </fragment>
+
+    <include app:graph="@navigation/streamer_widget_setup_nav_graph"/>
+
+    <dialog
+        android:id="@+id/StreamOverlayWidgetBottomSheetFragment"
+        android:name="gg.turnip.streamer.ui.streamSetup.gameOverlayWidget.bottomSheet.StreamOverlayWidgetBottomSheetFragment">
+        <action
+            android:id="@+id/action_StreamOverlayWidgetBottomSheetFragment_to_StreamOverlayWidgetFragment"
+            app:destination="@id/StreamOverlayWidgetFragment"/>
+    </dialog>
+
 
 </navigation>

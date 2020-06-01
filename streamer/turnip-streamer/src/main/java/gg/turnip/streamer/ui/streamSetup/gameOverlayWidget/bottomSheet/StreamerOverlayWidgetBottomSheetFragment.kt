@@ -1,0 +1,60 @@
+package gg.turnip.streamer.ui.streamSetup.gameOverlayWidget.bottomSheet
+
+import android.app.Dialog
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import androidx.navigation.fragment.NavHostFragment
+import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+
+import gg.turnip.streamer.R
+
+class StreamOverlayWidgetBottomSheetFragment : BottomSheetDialogFragment() {
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+    }
+
+    override fun onCreateView(
+        inflater: LayoutInflater, container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View? {
+        // Inflate the layout for this fragment
+        return inflater.inflate(
+            R.layout.fragment_stream_overlay_widget_bottom_sheet,
+            container,
+            false
+        )
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        // We can't inflate the NavHostFragment from XML because it will crash the 2nd time the dialog is opened
+        val navHost = NavHostFragment()
+        childFragmentManager.beginTransaction().replace(R.id.filterNavHost, navHost).commitNow()
+        navHost.navController.setGraph(R.navigation.streamer_widget_setup_nav_graph)
+    }
+
+    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
+        val dialog =  super.onCreateDialog(savedInstanceState) as BottomSheetDialog
+        dialog.setOnShowListener {
+            val dialog = it as BottomSheetDialog
+            dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)?.apply {
+                resources.displayMetrics.run{
+                    dialog.behavior.peekHeight = (this.heightPixels * .75).toInt()
+                }
+
+                this.parent.parent.requestLayout()
+//                BottomSheetBehavior.from(this).state = BottomSheetBehavior.STATE_EXPANDED
+            }
+        }
+        return dialog
+    }
+
+    companion object {
+        fun newInstance() =
+            StreamOverlayWidgetBottomSheetFragment()
+    }
+}

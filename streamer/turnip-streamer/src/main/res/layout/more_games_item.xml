@@ -16,7 +16,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_toRightOf="@+id/ivGame"
-        android:fontFamily="@font/exo_regular"
+        android:fontFamily="@font/exo_semibold"
         android:padding="@dimen/eight_dp"
         android:textSize="@dimen/sixteen_sp" />
 </RelativeLayout>

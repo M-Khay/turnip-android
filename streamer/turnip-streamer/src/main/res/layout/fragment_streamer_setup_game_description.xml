@@ -30,7 +30,7 @@
                 android:id="@+id/edStreamTitle"
                 style="@style/AppEditTextStyle"
                 android:layout_below="@+id/tvStreamTitle"
-                android:fontFamily="@font/exo_regular"
+                android:fontFamily="@font/exo_semibold"
                 android:text="@string/afternoon_fun" />
 
             <TextView
@@ -46,7 +46,7 @@
                 style="@style/AppEditTextStyle"
                 android:layout_height="@dimen/one_hundred_seventy_dp"
                 android:layout_below="@+id/tvStreamDesc"
-                android:fontFamily="@font/exo_regular"
+                android:fontFamily="@font/exo_semibold"
                 android:gravity="top|left"
                 android:inputType="textMultiLine"
                 android:maxLines="10"

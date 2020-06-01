@@ -34,7 +34,6 @@
         style="@style/AppTextViewStyle"
         android:layout_below="@id/tvStreamDetails"
         android:layout_toRightOf="@+id/viewCamera"
-        android:fontFamily="@font/exo_regular"
         android:text="@string/stream_quality_label"
         android:textSize="@dimen/sixteen_sp" />
 
@@ -47,7 +46,7 @@
         android:background="@drawable/selected_color_bg"
         android:drawableRight="@drawable/ic_down"
         android:drawablePadding="@dimen/five_dp"
-        android:fontFamily="@font/exo_regular"
+        android:fontFamily="@font/exo_semibold"
         android:paddingLeft="@dimen/eight_dp"
         android:paddingTop="@dimen/two_dp"
         android:paddingRight="@dimen/eight_dp"
@@ -71,7 +70,6 @@
         android:layout_height="@dimen/forty_eight_dp"
         android:layout_below="@id/viewStreamQuality"
         android:layout_toRightOf="@+id/viewCamera"
-        android:fontFamily="@font/exo_regular"
         android:text="@string/camera"
         android:textSize="@dimen/sixteen_sp" />
 
@@ -101,7 +99,6 @@
         style="@style/AppTextViewStyle"
         android:layout_below="@id/viewCamera"
         android:layout_toEndOf="@+id/viewMicrophone"
-        android:fontFamily="@font/exo_regular"
         android:text="@string/microphone"
         android:textSize="@dimen/sixteen_sp" />
 
@@ -142,7 +139,6 @@
             android:layout_marginStart="@dimen/eight_dp"
             android:layout_marginBottom="@dimen/twenty_dp"
             android:layout_toEndOf="@+id/ivYoutube"
-            android:fontFamily="@font/exo_regular"
             android:text="@string/youtube"
             android:textSize="@dimen/eighteen_sp" />
 
@@ -171,10 +167,9 @@
 
         <TextView
             android:id="@+id/tvYouTubeChannelName"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            style="@style/AppTextViewStyle"
             android:layout_marginBottom="@dimen/fourteen_dp"
-            android:fontFamily="@font/exo_regular"
+            android:fontFamily="@font/exo_semibold"
             android:text="dkjhefkuvuevb"
             android:textColor="@color/colorWhite"
             android:textSize="@dimen/eighteen_sp" />
@@ -194,7 +189,7 @@
             android:layout_below="@+id/tvYouTubeChannelName"
             android:layout_marginRight="@dimen/five_dp"
             android:background="@drawable/ed_color450_bg"
-            android:fontFamily="@font/ibmplexsans_regular"
+            android:fontFamily="@font/ibmplexsans_semibold"
             android:paddingLeft="@dimen/twelve_dp"
             android:paddingTop="@dimen/two_dp"
             android:paddingRight="@dimen/twelve_dp"
@@ -209,7 +204,7 @@
             android:layout_below="@+id/tvYouTubeChannelName"
             android:layout_toRightOf="@+id/tvYouTubeSubscribers"
             android:background="@drawable/ed_color450_bg"
-            android:fontFamily="@font/ibmplexsans_regular"
+            android:fontFamily="@font/ibmplexsans_semibold"
             android:paddingLeft="@dimen/twelve_dp"
             android:paddingTop="@dimen/two_dp"
             android:paddingRight="@dimen/twelve_dp"
@@ -235,8 +230,7 @@
             android:layout_marginStart="@dimen/eight_dp"
             android:layout_marginBottom="@dimen/twenty_dp"
             android:layout_toEndOf="@+id/ivFb"
-            android:fontFamily="@font/exo_regular"
-            android:text="@string/youtube"
+            android:text="@string/facebook"
             android:textSize="@dimen/eighteen_sp" />
 
         <androidx.appcompat.widget.SwitchCompat
@@ -264,11 +258,9 @@
 
         <TextView
             android:id="@+id/tvFbChannelName"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            style="@style/AppTextViewStyle"
             android:layout_marginBottom="@dimen/fourteen_dp"
-            android:fontFamily="@font/exo_regular"
-            android:text="dkjhefkuvuevb"
+            android:fontFamily="@font/exo_semibold"
             android:textColor="@color/colorWhite"
             android:textSize="@dimen/eighteen_sp" />
 
@@ -287,12 +279,11 @@
             android:layout_below="@+id/tvFbChannelName"
             android:layout_marginRight="@dimen/five_dp"
             android:background="@drawable/ed_color450_bg"
-            android:fontFamily="@font/ibmplexsans_regular"
+            android:fontFamily="@font/ibmplexsans_semibold"
             android:paddingLeft="@dimen/twelve_dp"
             android:paddingTop="@dimen/two_dp"
             android:paddingRight="@dimen/twelve_dp"
             android:paddingBottom="@dimen/two_dp"
-            android:text="sdkjfgf"
             android:textColor="@color/colorWhite" />
 
         <TextView
@@ -302,12 +293,11 @@
             android:layout_below="@+id/tvFbChannelName"
             android:layout_toRightOf="@+id/tvFbSubscribers"
             android:background="@drawable/ed_color450_bg"
-            android:fontFamily="@font/ibmplexsans_regular"
+            android:fontFamily="@font/ibmplexsans_semibold"
             android:paddingLeft="@dimen/twelve_dp"
             android:paddingTop="@dimen/two_dp"
             android:paddingRight="@dimen/twelve_dp"
             android:paddingBottom="@dimen/two_dp"
-            android:text="sdkjfdsuf"
             android:textColor="@color/colorWhite" />
     </RelativeLayout>
 
@@ -319,6 +309,7 @@
         android:layout_alignParentBottom="true"
         android:layout_toEndOf="@+id/btnBack"
         android:background="@drawable/selected_color_bg"
+        android:fontFamily="@font/exo_bold"
         android:text="@string/next"
         android:textAllCaps="false"
         android:textSize="@dimen/twenty_two_sp" />

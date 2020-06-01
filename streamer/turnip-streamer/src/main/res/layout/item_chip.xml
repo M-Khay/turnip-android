@@ -3,12 +3,10 @@
     style="@style/Widget.MaterialComponents.Chip.Choice"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
-    android:fontFamily="@font/exo_bold"
+    android:textAppearance="@style/chipText"
     android:gravity="center"
     android:paddingLeft="@dimen/twenty_dp"
     android:paddingRight="@dimen/twenty_dp"
-    android:textAppearance="?android:attr/textAppearance"
     android:textColor="@color/colorWhite"
-    android:textSize="@dimen/fourteen_sp"          
     app:chipBackgroundColor="@color/chip_selection_bg"
     app:chipCornerRadius="@dimen/five_dp" />

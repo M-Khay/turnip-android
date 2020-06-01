@@ -7,6 +7,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.os.*
+import android.util.Log
 import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.annotation.RequiresApi
@@ -14,6 +15,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Observer
+import gg.turnip.auth.helper.GoogleSingleSignInHelper
 import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
 import gg.turnip.streamer.screenCapture.ScreenCaptureBroadcastReceiver
 import gg.turnip.streamer.screenCapture.ScreenCaptureManager
@@ -22,7 +24,6 @@ import gg.turnip.streamer.ui.OverlayManager
 class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResultCallback {
     private var isCapturing = false
     private var screenCaptureData: Pair<Int, Intent>? = null
-
     private val viewModel: StreamerSharedViewModel by viewModels()
 
     private val handler = object : Handler(Looper.getMainLooper()) {
@@ -108,6 +109,10 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
                     finish()
                     ScreenCaptureManager.startService(this, it.first, it.second)
                 }
+            }
+            GoogleSingleSignInHelper.RC_SIGN_IN -> {
+                GoogleSingleSignInHelper.instance?.onActivityResult(requestCode, resultCode, data)
+                Log.e("signInResult", data.toString())
             }
         }
     }

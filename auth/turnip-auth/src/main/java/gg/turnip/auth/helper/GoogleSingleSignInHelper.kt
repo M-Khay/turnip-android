@@ -68,7 +68,6 @@ class GoogleSingleSignInHelper private constructor() {
             Log.e(TAG, personEmail + "--" + personId + "--" + serverAuthCode)
         }  else{
             signIn(activity)
-
         }
     }
 

@@ -13,4 +13,5 @@
     <color name="colorSelected">#3000ff</color>
     <color name="colorTitleText">#EDF1F8</color>
     <color name="colorTabLayoutText">#454957</color>
+    <color name="actionBarColor">#1B1D24</color>
 </resources>

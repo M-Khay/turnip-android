@@ -13,7 +13,7 @@
 
         <action
             android:id="@+id/action_StreamOverlayWidgetHomeFragment_to_StreamerOverlayPaymentDetailsFragment"
-            app:destination="@id/StreamOverlayWidgetFragment" />
+            app:destination="@id/StreamerOverlayPaymentDetailsFragment" />
     </fragment>
 
     <fragment
@@ -21,6 +21,10 @@
         android:name="gg.turnip.streamer.ui.streamSetup.gameOverlayWidget.bottomSheet.payment.details.StreamerOverlayPaymentDetailsFragment"
         android:label="@string/stream_game_fragment_label"
         tools:layout="@layout/fragment_streamer_overlay_payment_details">
+
+        <action
+            android:id="@+id/action_StreamerOverlayPaymentDetailsFragment_to_StreamOverlayWidgetHomeFragment"
+            app:destination="@id/StreamOverlayWidgetHomeFragment" />
     </fragment>
 
 </navigation>

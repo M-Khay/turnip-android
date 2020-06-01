@@ -5,11 +5,13 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
 import com.google.android.material.tabs.TabLayoutMediator
 import gg.turnip.streamer.R
 import kotlinx.android.synthetic.main.fragment_stream_overlay_widget_home.view.*
 
 class StreamOverlayWidgetHomeFragment : Fragment() {
+    private val viewModel: StreamOverlayWidgetHomeViewModel by viewModels()
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,

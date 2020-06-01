@@ -6,6 +6,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.viewModels
+import androidx.navigation.findNavController
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 
@@ -51,7 +52,7 @@ class StreamerOverlayPaymentWidgetFragment : Fragment(),
         //TODO: Open payment details screen
         viewModel.paymentWidgetSelected = widget
         view?.let {
-            requireParentFragment().findNavController().navigate(R.id.action_StreamOverlayWidgetHomeFragment_to_StreamerOverlayPaymentDetailsFragment)
+            it.findNavController().navigate(R.id.action_StreamOverlayWidgetHomeFragment_to_StreamerOverlayPaymentDetailsFragment)
         }
     }
 }

@@ -40,6 +40,10 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
 
     private val _isStreaming = MutableLiveData<Boolean>()
 
+    val showLoader: LiveData<Boolean>
+        get() = _showLoader
+    private val _showLoader = MutableLiveData<Boolean>()
+
     var rtmpUrl: String? = null
 
     fun isStreaming(state: Boolean) {
@@ -52,31 +56,32 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
         fetchRtmpUrl()
     }
 
-     var streamDescParam = MutableLiveData<StreamDescParam>()
-     var sharedGames = MutableLiveData<ArrayList<Games>>()
+    var streamDescParam = MutableLiveData<StreamDescParam>()
+    var sharedGames = MutableLiveData<ArrayList<Games>>()
 
     private fun fetchRtmpUrl() {
-        fun preparePayload() : CreateStreamRequest {
+        fun preparePayload(): CreateStreamRequest {
             val streamDes = streamDescParam.value
-            return CreateStreamRequest("stream",
+            return CreateStreamRequest(
+                "stream",
                 Attributes("Title", "Description"),
                 listOf<String>("3rb24rkh234brl23k4r", "jn234l234bnlr5m234;nr3"),
-                Video("H264", 1920, 1080, 60, Resolution.gtBitrate(1080,30), "16:9"),
+                Video("H264", 1920, 1080, 60, Resolution.gtBitrate(1080, 30), "16:9"),
                 Audio("AAC", 2, 44100, 32),
                 listOf<Widget>()
             )
         }
+        _showLoader.postValue(true)
         scope.launch(ApiConstant.context) {
             val data =
                 ResponseHandler(repository.createStream(preparePayload())).handleResponse(context)
             if (data != null) {
-                rtmpUrl = "${data.rtmp.url}/${data.rtmp.streamKey}"
+                rtmpUrl = data.data.rtmp.url
                 _startStream.postValue(true)
                 Log.e(TAG, data.toString())
 
             }
+            _showLoader.postValue(false)
         }
     }
-
-
 }

@@ -15,7 +15,7 @@ import kotlinx.android.synthetic.main.fragment_streamer_overlay_payment_details_
 
 class StreamerOverlayPaymentDetailsListAdapter(
     val context: Context,
-    private val widgetList: List<WidgetInfoType>
+    val widgetList: List<WidgetInfoType>
 ) :
     RecyclerView.Adapter<InfoViewHolder>() {
 

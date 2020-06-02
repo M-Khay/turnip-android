@@ -11,4 +11,10 @@ class StreamerOverlayPaymentDetailsFragmentViewModel : ViewModel() {
         WidgetInfoType.INSTAGRAM_HANDLER,
         WidgetInfoType.FACEBOOK_HANDLE
     )
+
+    fun saveData(dataList: List<InfoWidgetData>) {
+        //TODO: use it to prepare bitmap
+    }
 }
+
+data class InfoWidgetData(val value: String?, val infoType: WidgetInfoType)

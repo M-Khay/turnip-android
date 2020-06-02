@@ -12,6 +12,7 @@ import androidx.recyclerview.widget.StaggeredGridLayoutManager
 
 import gg.turnip.streamer.R
 import kotlinx.android.synthetic.main.fragment_streamer_overlay_payment_details.*
+import kotlinx.android.synthetic.main.fragment_streamer_overlay_payment_details_item.view.*
 
 class StreamerOverlayPaymentDetailsFragment : Fragment() {
 
@@ -25,16 +26,38 @@ class StreamerOverlayPaymentDetailsFragment : Fragment() {
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        return inflater.inflate(R.layout.fragment_streamer_overlay_payment_details, container, false)
+        return inflater.inflate(
+            R.layout.fragment_streamer_overlay_payment_details,
+            container,
+            false
+        )
     }
 
     override fun onActivityCreated(savedInstanceState: Bundle?) {
         super.onActivityCreated(savedInstanceState)
-        payment_and_social_detail_list.layoutManager = StaggeredGridLayoutManager(3, StaggeredGridLayoutManager.VERTICAL)
-        payment_and_social_detail_list.adapter = StreamerOverlayPaymentDetailsListAdapter(requireContext(), viewModel.infoWidgetList)
+        payment_and_social_detail_list.layoutManager =
+            StaggeredGridLayoutManager(3, StaggeredGridLayoutManager.VERTICAL)
+        payment_and_social_detail_list.adapter =
+            StreamerOverlayPaymentDetailsListAdapter(requireContext(), viewModel.infoWidgetList)
 
         btnBack.setOnClickListener {
             findNavController().navigate(R.id.action_StreamerOverlayPaymentDetailsFragment_to_StreamOverlayWidgetHomeFragment)
+        }
+
+        btnSave.setOnClickListener {
+            val list =
+                (payment_and_social_detail_list.adapter as StreamerOverlayPaymentDetailsListAdapter).widgetList
+            val dataList = mutableListOf<InfoWidgetData>()
+
+            for ((index, infoType) in list.withIndex()) {
+                dataList.add(
+                    InfoWidgetData(
+                        payment_and_social_detail_list.getChildAt(index).infoValue.toString(),
+                        infoType
+                    )
+                )
+            }
+            viewModel.saveData(dataList)
         }
     }
 

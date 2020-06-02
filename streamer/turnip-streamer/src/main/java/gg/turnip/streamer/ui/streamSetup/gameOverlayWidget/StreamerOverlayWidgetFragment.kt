@@ -1,20 +1,25 @@
 package gg.turnip.streamer.ui.streamSetup.gameOverlayWidget
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.content.pm.ActivityInfo
+import android.os.Build
 import androidx.lifecycle.ViewModelProviders
 import android.os.Bundle
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.annotation.RequiresApi
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
 
 import gg.turnip.streamer.R
+import gg.turnip.streamer.StreamerActivity
 import gg.turnip.streamer.StreamerSharedViewModel
+import gg.turnip.streamer.camera.TurnipCameraManager
 import kotlinx.android.synthetic.main.fragment_streamer_overlay_widget.*
 
 class StreamerOverlayWidgetFragment : Fragment() {
@@ -25,6 +30,7 @@ class StreamerOverlayWidgetFragment : Fragment() {
 
     private val viewModel: StreamerOverlayWidgetViewModel by viewModels()
     private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
+    private var cameraManager: TurnipCameraManager? = null
 
     @SuppressLint("SourceLockedOrientationActivity")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -41,9 +47,32 @@ class StreamerOverlayWidgetFragment : Fragment() {
 
     override fun onActivityCreated(savedInstanceState: Bundle?) {
         super.onActivityCreated(savedInstanceState)
+        cameraManager = TurnipCameraManager(requireContext(), camera_preview)
+        //Called here in case ViewModel is created before View is created
+        showCameraPreview(true)
+        requestCameraPermission()
+        wireListener()
+        wireObserver()
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+//        cameraManager?.stopCamera()
+    }
+
+    @RequiresApi(Build.VERSION_CODES.M)
+    private fun requestCameraPermission() {
+        (requireActivity() as StreamerActivity).requestVideoPermissions(arrayOf(Manifest.permission.CAMERA))
+    }
+
+    private fun wireListener() {
         widget.setOnClickListener {
             findNavController().navigate(R.id.action_StreamerOverlayWidgetFragment_to_StreamOverlayWidgetBottomSheetFragment)
 //            StreamOverlayWidgetBottomSheetFragment.newInstance().show(childFragmentManager, "Wigets")
+        }
+
+        camera.setOnClickListener {
+            viewModel.toggleCamera()
         }
 
         btn_back.setOnClickListener {
@@ -53,12 +82,27 @@ class StreamerOverlayWidgetFragment : Fragment() {
         btn_start_stream.setOnClickListener {
             sharedViewModel.startStream()
         }
+    }
 
-        sharedViewModel.showLoader.observe(viewLifecycleOwner, Observer {
-            loading_view.visibility = if(it) View.VISIBLE else View.GONE
+    private fun wireObserver() {
+        viewModel.showCamera.observe(viewLifecycleOwner, Observer {
+            showCameraPreview(it)
         })
 
+        sharedViewModel.showLoader.observe(viewLifecycleOwner, Observer {
+            loading_view.visibility = if (it) View.VISIBLE else View.GONE
+        })
+    }
 
+    private fun showCameraPreview(show: Boolean) {
+        if(show) {
+            camera_view_container.visibility = View.VISIBLE
+            camera.setImageResource(R.drawable.overlay_widget_screen_camera_on_icon)
+            cameraManager?.startCamera()
+        } else {
+            camera_view_container.visibility = View.INVISIBLE
+            camera.setImageResource(R.drawable.ic_overlay_widget_screen_camera_off_icon)
+        }
     }
 
 }

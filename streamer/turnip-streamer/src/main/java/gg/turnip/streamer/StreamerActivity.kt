@@ -58,7 +58,7 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
             ScreenCaptureManager.stopService(this)
         } else {
             if (shouldAskPermission() && !hasPermissionsGranted(PERMISSIONS)) {
-                requestVideoPermissions()
+                requestVideoPermissions(PERMISSIONS)
             } else {
                 ScreenCaptureManager.requestPermission(this, REQUEST_CODE_SCREEN_CAPTURE)
             }
@@ -138,11 +138,11 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
      * Requests permissions needed for recording video.
      */
     @RequiresApi(Build.VERSION_CODES.M)
-    private fun requestVideoPermissions() {
-        if (shouldShowRequestPermissionRationale(PERMISSIONS)) {
+    fun requestVideoPermissions(permissions: Array<String>) {
+        if (shouldShowRequestPermissionRationale(permissions)) {
             PermissionConfirmationDialog().show(supportFragmentManager, "Permission Dialog")
         } else {
-            requestPermissions(PERMISSIONS, REQUEST_CODE_PERMISSION)
+            requestPermissions(permissions, REQUEST_CODE_PERMISSION)
         }
     }
 
@@ -156,6 +156,11 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
         grantResults: IntArray
     ) {
         var allPermissionsGranted = true
+
+        //TODO: remove this as it is temporary for camera preview in stream screen
+        if (grantResults.size < PERMISSIONS.size) {
+            return
+        }
         when (requestCode) {
             REQUEST_CODE_PERMISSION -> {
                 if (grantResults.size == PERMISSIONS.size) {

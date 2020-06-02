@@ -131,6 +131,10 @@ class TurnipCameraManager(val context: Context, val textureView: AutoFitTextureV
         stopBackgroundThread()
     }
 
+    fun closePreview() {
+        closePreviewSession()
+    }
+
     fun configurationChange() {
         configureTransform(textureView.width, textureView.height)
     }

@@ -19,6 +19,7 @@ class ResponseHandler<out T>(private val response: Response<T>) {
                 try {
                     val jsonObject = JSONObject(response.errorBody().toString())
                     Config.showToast(jsonObject.getString("message"), context)
+
                 } catch (e: Exception) {
                     e.printStackTrace()
                 }

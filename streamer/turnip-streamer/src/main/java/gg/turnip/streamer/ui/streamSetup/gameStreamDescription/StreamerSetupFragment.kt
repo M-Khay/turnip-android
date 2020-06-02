@@ -161,9 +161,9 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
 
     override fun OnGSignSuccess(googleSignInAccount: GoogleSignInAccount?) {
         //   Toast.makeText(requireContext(), googleSignInAccount?.email, Toast.LENGTH_LONG).show()
-        viewModel.googleAuthToken.postValue(googleSignInAccount?.idToken.toString())
+        viewModel.googleAuthToken.postValue(googleSignInAccount?.serverAuthCode.toString())
         val streamerGoogleAuthParam =
-            StreamerGoogleAuthParam(googleSignInAccount?.idToken.toString())
+            StreamerGoogleAuthParam(googleSignInAccount?.serverAuthCode.toString())
         viewModel.googleAuth(streamerGoogleAuthParam)
     }
 

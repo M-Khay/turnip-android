@@ -53,8 +53,10 @@ class StreamerSetupGameDescriptionFragment : Fragment() {
 
         viewModel.gameDesc.observe(viewLifecycleOwner, Observer {
             showLoadingUI(false)
-            edStreamTitle.setText(it.data.attributes.title)
-            edStreamDesc.setText(it.data.attributes.description)
+            if (it != null) {
+                edStreamTitle.setText(it.data.attributes.title)
+                edStreamDesc.setText(it.data.attributes.description)
+            }
         })
 
 

@@ -26,9 +26,10 @@ class StreamerGameListAdapter(
     }
 
     override fun onBindViewHolder(holder: DataObjectHolder, position: Int) {
-        
+
         holder.tvGameName.text = streamerGamesList[position].title
         Glide.with(context).load(streamerGamesList[position].showcaseImageUrl).centerCrop()
+            .placeholder(R.drawable.ed_bg)
             .into(holder.ivGameImage)
 
         if (checkedPosition == -1) {

@@ -50,6 +50,7 @@ class StreamerGameSelectFragment : Fragment() {
         viewModel = ViewModelProvider(this).get(StreamerGameSelectViewModel::class.java)
 
         viewModel.moodBeforeGame.observe(viewLifecycleOwner, Observer {
+            showLoadingUI(false)
             if (it != null)
                 showStreamOptions(it)
         })

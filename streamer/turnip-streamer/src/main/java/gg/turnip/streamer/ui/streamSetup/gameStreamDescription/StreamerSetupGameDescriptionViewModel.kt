@@ -31,11 +31,7 @@ class StreamerSetupGameDescriptionViewModel(private val context: Application) :
         scope.launch(ApiConstant.context) {
             val data =
                 ResponseHandler(repository.streamDescription(streamDescParam)).handleResponse(context)
-            if (data != null) {
                 gameDesc.postValue(data)
-                Log.e(TAG, data.toString())
-
-            }
         }
     }
 

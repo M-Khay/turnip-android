@@ -55,6 +55,12 @@
         <item name="android:layout_width">wrap_content</item>
         <item name="android:textSize">@dimen/sixteen_sp</item>
         <item name="android:layout_marginBottom">@dimen/thirty_two_dp</item>
+        <item name="android:fontFamily">@font/exo_semibold</item>
+    </style>
+
+    <style name="chipText" parent="TextAppearance.MaterialComponents.Chip">
+        <item name="android:textSize">@dimen/sixteen_sp</item>
+        <item name="android:fontFamily">@font/exo_semibold</item>
     </style>
 
 

@@ -1,9 +1,12 @@
 package gg.turnip.auth.helper
 
+import android.R.attr.data
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.util.Log
+import androidx.core.app.ActivityCompat
+import androidx.fragment.app.FragmentActivity
 import com.google.android.gms.auth.api.signin.GoogleSignIn
 import com.google.android.gms.auth.api.signin.GoogleSignInAccount
 import com.google.android.gms.auth.api.signin.GoogleSignInClient
@@ -17,6 +20,7 @@ import com.google.android.gms.tasks.OnCompleteListener
 import com.google.android.gms.tasks.Task
 import gg.turnip.auth.R
 import java.util.concurrent.Executor
+
 
 /**
  * GooglePlusSignInHelper.java
@@ -38,14 +42,15 @@ class GoogleSingleSignInHelper private constructor() {
     }
 
     fun initialize(
-        activity: Activity,
+        activity: FragmentActivity,
         onGoogleSignInListener: OnGoogleSignInListener?
     ) {
         defaultSignIn(activity)
         loginResultCallback = onGoogleSignInListener
-        this.context = activity
+        context = activity
         mGoogleSignInClient =
             GoogleSignIn.getClient(activity, gso)
+
         val acct = GoogleSignIn.getLastSignedInAccount(activity)
         if (acct != null) {
             val personName = acct.displayName
@@ -54,19 +59,25 @@ class GoogleSingleSignInHelper private constructor() {
             val personEmail = acct.email
             val personId = acct.id
             val idToken = acct.idToken
+            val serverAuthCode = acct.serverAuthCode
             val personPhoto = acct.photoUrl
 
-            signIn(activity)
             if (loginResultCallback != null) {
                 loginResultCallback!!.OnGSignSuccess(acct)
             }
-            Log.e(TAG, personEmail + "--" + personId + "--" + idToken)
+            Log.e(TAG, personEmail + "--" + personId + "--" + serverAuthCode)
+        }  else{
+            signIn(activity)
         }
     }
 
-    fun signIn(activity: Activity) {
+    fun signIn(activity: FragmentActivity) {
         val signInIntent = mGoogleSignInClient!!.signInIntent
-        activity.startActivityForResult(signInIntent, RC_SIGN_IN)
+
+       activity.startActivityForResult(signInIntent, RC_SIGN_IN)
+     /*   val task =
+            GoogleSignIn.getSignedInAccountFromIntent(signInIntent)
+        handleSignInResult(task)*/
     }
 
     private fun revokeAccess(activity: Activity) {
@@ -94,7 +105,7 @@ class GoogleSingleSignInHelper private constructor() {
             )
             Log.e(
                 TAG,
-                account!!.idToken
+                account!!.serverAuthCode
             )
             // Signed in successfully, show authenticated UI.
             if (loginResultCallback != null) {
@@ -131,7 +142,7 @@ class GoogleSingleSignInHelper private constructor() {
 
     companion object {
         private const val TAG = "GoogleSingleSignIn"
-        private const val RC_SIGN_IN = 100
+        const val RC_SIGN_IN = 1001
         private lateinit var gso: GoogleSignInOptions
         private var sInstance: GoogleSingleSignInHelper? = null
         private var webClientID: String? = null
@@ -161,10 +172,11 @@ class GoogleSingleSignInHelper private constructor() {
         webClientID = context!!.resources.getString(R.string.google_client_id)
         gso =
             GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
-                .requestScopes(Scope(Scopes.EMAIL), Scope(Scopes.OPEN_ID), Scope(Scopes.PROFILE))
+                .requestScopes(Scope(Scopes.EMAIL), Scope(Scopes.PROFILE),Scope("https://www.googleapis.com/auth/youtube"))
                 .requestProfile() //for profile related info
                 .requestEmail() //for email
-                .requestIdToken(webClientID) //for accessToken and id*/
+                .requestServerAuthCode(webClientID) //for server cred
+               // .requestIdToken(webClientID) //for accessToken and id*/
                 .build()
 
     }

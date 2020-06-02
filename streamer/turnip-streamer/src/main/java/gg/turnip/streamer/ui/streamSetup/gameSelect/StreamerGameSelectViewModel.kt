@@ -33,11 +33,7 @@ class StreamerGameSelectViewModel(private val context: Application) : AndroidVie
 
         scope.launch(ApiConstant.context) {
             val data = ResponseHandler(repository.getStreamOptions()).handleResponse(context)
-            if (data != null) {
                 moodBeforeGame.postValue(data)
-                Log.e(TAG, data.toString())
-
-            }
         }
     }
 

@@ -1,0 +1,89 @@
+package gg.turnip.streamer.ui.overlay.expanded
+
+import android.content.Context
+import android.graphics.PixelFormat
+import android.view.Gravity
+import android.view.LayoutInflater
+import android.view.View
+import android.view.WindowManager
+import gg.turnip.streamer.R
+import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayPanel
+import kotlinx.android.synthetic.main.streamer_overlay_expanded_content_ui.view.*
+
+class ExpandedOverlay(val context: Context, val listener: ExpandedOverlayListener) :
+    OverlaySidePanel.OverlaySidePanelClickListener {
+
+    interface ExpandedOverlayListener {
+        fun repositionBubble()
+    }
+
+    private var overlayVisible: Boolean = false
+    private var overlayView: View? = null
+    private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
+    private val expandedUIScreenPercentage = 0.73
+    private var overlaySidePanel: OverlaySidePanel? = null
+
+    init {
+        initializePanels()
+    }
+
+    fun toggleOverlayView() {
+        if (!overlayVisible)
+            drawExpandedUI()
+        else
+            removeExpandedUI()
+    }
+
+    override fun changePanelView(panel: OverlayPanel?) {
+        panel?.let {
+            overlayView?.let { view ->
+                view.content_frame.apply {
+                    removeAllViews()
+                    addView(it.getView())
+                }
+            }
+        }
+    }
+
+    private fun initializePanels() {
+        //TODO: create all side panel objects here and push then to this class
+//        overlaySidePanel.pushOverlayPanelObject()
+    }
+
+    private fun drawExpandedUI() {
+        overlayVisible = true
+        listener.repositionBubble()
+        val displayMetrics = context.resources.displayMetrics
+        val overlayWidth = (displayMetrics.widthPixels * expandedUIScreenPercentage).toInt()
+        overlayView =
+            LayoutInflater.from(context).inflate(R.layout.streamer_overlay_expanded_ui, null)
+        overlayView?.findViewById<View>(R.id.side_panel)?.run {
+            overlaySidePanel = OverlaySidePanel(this, this@ExpandedOverlay)
+
+        }
+        //Add the view to the window.
+        //Add the view to the window.
+        val params = WindowManager.LayoutParams(
+            overlayWidth,
+            WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+            PixelFormat.TRANSLUCENT
+        )
+
+        //Specify the view position
+        params.gravity =
+            Gravity.TOP or Gravity.LEFT //Initially view will be added to top-left corner
+
+        params.x = (displayMetrics.widthPixels * (1 - expandedUIScreenPercentage)).toInt()
+        params.y = 0
+        windowManager.addView(overlayView, params)
+    }
+
+    private fun removeExpandedUI() {
+        overlayVisible = false
+        overlayView?.run {
+            windowManager.removeView(this)
+        }
+    }
+}

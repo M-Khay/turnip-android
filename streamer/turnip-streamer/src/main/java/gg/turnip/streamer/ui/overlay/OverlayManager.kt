@@ -11,6 +11,7 @@ import android.os.Build
 import android.provider.Settings
 import android.view.*
 import gg.turnip.streamer.R
+import gg.turnip.streamer.ui.overlay.expanded.ExpandedOverlay
 
 
 class OverlayManager(
@@ -18,7 +19,7 @@ class OverlayManager(
     val listener: OverlayListener? = null,
     private var cameraOn: Boolean = true,
     private var micOn: Boolean = true
-) : View.OnClickListener {
+) : View.OnClickListener, ExpandedOverlay.ExpandedOverlayListener {
     companion object {
         const val CODE_DRAW_OVER_OTHER_APP_PERMISSION = 2084
         fun requireDrawOverlaysPermission(context: Context): Boolean =
@@ -49,14 +50,29 @@ class OverlayManager(
     }
 
     private val expandedUIScreenPercentage = 0.73
+    private var overlayExpanded = false
     private var floatingView: View? = null
     private var expandedView: View? = null
     private var progressBar: View? = null
-    private var cameraControl:View? = null
-    private var micControl:View? = null
-    private var streamControl:View? = null
+    private var cameraControl: View? = null
+    private var micControl: View? = null
+    private var streamControl: View? = null
     private val windowManager = context.getSystemService(WINDOW_SERVICE) as WindowManager
+    private val expandedOverlay = ExpandedOverlay(context, this)
     var textureView: TextureView? = null
+
+    private fun bubbleViewInitialParams() = WindowManager.LayoutParams(
+        WindowManager.LayoutParams.WRAP_CONTENT,
+        WindowManager.LayoutParams.WRAP_CONTENT,
+        WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+        WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+        PixelFormat.TRANSLUCENT
+    ).apply {
+        gravity =
+            Gravity.TOP or Gravity.LEFT //Initially view will be added to top-left corner
+        x = 0
+        y = 100
+    }
 
     fun stepUpBubbleView(layoutId: Int) {
         floatingView = LayoutInflater.from(context).inflate(layoutId, null)
@@ -65,23 +81,13 @@ class OverlayManager(
 
         //Add the view to the window.
         //Add the view to the window.
-        val params = WindowManager.LayoutParams(
-            WindowManager.LayoutParams.WRAP_CONTENT,
-            WindowManager.LayoutParams.WRAP_CONTENT,
-            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
-            PixelFormat.TRANSLUCENT
-        )
-
-        //Specify the view position
-        params.gravity =
-            Gravity.TOP or Gravity.LEFT //Initially view will be added to top-left corner
-
-        params.x = 0
-        params.y = 100
-        streamControl = floatingView?.findViewById<View>(R.id.stream_control)?.apply {  setOnClickListener(this@OverlayManager) }
-        micControl = floatingView?.findViewById<View>(R.id.mic_control)?.apply { setOnClickListener(this@OverlayManager) }
-        cameraControl = floatingView?.findViewById<View>(R.id.camera_control)?.apply { setOnClickListener(this@OverlayManager) }
+        val params = bubbleViewInitialParams()
+        streamControl = floatingView?.findViewById<View>(R.id.stream_control)
+            ?.apply { setOnClickListener(this@OverlayManager) }
+        micControl = floatingView?.findViewById<View>(R.id.mic_control)
+            ?.apply { setOnClickListener(this@OverlayManager) }
+        cameraControl = floatingView?.findViewById<View>(R.id.camera_control)
+            ?.apply { setOnClickListener(this@OverlayManager) }
         windowManager.addView(floatingView, params)
 
         floatingView?.setOnTouchListener(object : View.OnTouchListener {
@@ -112,16 +118,16 @@ class OverlayManager(
                         //The check for Xdiff <10 && YDiff< 10 because sometime elements moves a little while clicking.
 //So that is click event.
                         if (Xdiff < 10 && Ydiff < 10) {
-                            drawExpandedUI()
-                           /* listener?.run {
-                                if (isStreaming()) {
-                                    stopStream()
-                                } else {
-                                    startStream()
-                                    connectingStream()
+                            expandedOverlay.toggleOverlayView()
+                            /* listener?.run {
+                                 if (isStreaming()) {
+                                     stopStream()
+                                 } else {
+                                     startStream()
+                                     connectingStream()
 
-                                }
-                            }*/
+                                 }
+                             }*/
                         }
                         return true
                     }
@@ -139,27 +145,11 @@ class OverlayManager(
         })
     }
 
-    private fun drawExpandedUI() {
-        val displayMetrics = context.resources.displayMetrics
-        val overlayWidth = (displayMetrics.widthPixels * expandedUIScreenPercentage).toInt()
-        expandedView =  LayoutInflater.from(context).inflate(R.layout.streamer_overlay_expanded_ui, null)
-        //Add the view to the window.
-        //Add the view to the window.
-        val params = WindowManager.LayoutParams(
-            overlayWidth,
-            WindowManager.LayoutParams.MATCH_PARENT,
-            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
-            PixelFormat.TRANSLUCENT
-        )
-
-        //Specify the view position
-        params.gravity =
-            Gravity.TOP or Gravity.LEFT //Initially view will be added to top-left corner
-
-        params.x = (displayMetrics.widthPixels * (1 - expandedUIScreenPercentage)).toInt()
-        params.y = 0
-        windowManager.addView(expandedView, params)
+    override fun repositionBubble() {
+        //reposition bubble view
+        floatingView?.apply {
+            windowManager.updateViewLayout(this, bubbleViewInitialParams())
+        }
     }
 
     override fun onClick(v: View?) {

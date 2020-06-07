@@ -34,6 +34,10 @@ class ExpandedOverlay(val context: Context, val listener: ExpandedOverlayListene
             removeExpandedUI()
     }
 
+    fun removeView() {
+        removeExpandedUI()
+    }
+
     override fun changePanelView(panel: OverlayPanel?) {
         panel?.let {
             overlayView?.let { view ->
@@ -73,9 +77,9 @@ class ExpandedOverlay(val context: Context, val listener: ExpandedOverlayListene
 
         //Specify the view position
         params.gravity =
-            Gravity.TOP or Gravity.LEFT //Initially view will be added to top-left corner
+            Gravity.TOP or Gravity.RIGHT //Initially view will be added to top-left corner
 
-        params.x = (displayMetrics.widthPixels * (1 - expandedUIScreenPercentage)).toInt()
+        params.x = 0
         params.y = 0
         windowManager.addView(overlayView, params)
     }

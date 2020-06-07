@@ -49,10 +49,7 @@ class OverlayManager(
         fun startCamera()
     }
 
-    private val expandedUIScreenPercentage = 0.73
-    private var overlayExpanded = false
     private var floatingView: View? = null
-    private var expandedView: View? = null
     private var progressBar: View? = null
     private var cameraControl: View? = null
     private var micControl: View? = null
@@ -208,5 +205,6 @@ class OverlayManager(
         floatingView?.run {
             windowManager.removeView(this)
         }
+        expandedOverlay.removeView()
     }
 }

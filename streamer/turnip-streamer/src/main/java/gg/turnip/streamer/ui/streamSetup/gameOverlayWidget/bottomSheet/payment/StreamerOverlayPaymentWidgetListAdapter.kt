@@ -7,16 +7,18 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import androidx.recyclerview.widget.RecyclerView
 import gg.turnip.streamer.R
+import gg.turnip.streamer.ui.streamSetup.gameOverlayWidget.InfoBar
+import gg.turnip.streamer.ui.streamSetup.gameOverlayWidget.InfoBarType
 import kotlinx.android.synthetic.main.fragment_streamer_overlay_donation_item.view.*
 
 class StreamerOverlayPaymentWidgetListAdapter(
     val context: Context,
-    private val widgetList: List<PaymentWidget>,
+    private val widgetList: List<InfoBarBanner>,
     private val listener: PaymentWidgetSelectionListener
 ) :
     RecyclerView.Adapter<WidgetViewHolder>() {
     interface PaymentWidgetSelectionListener {
-        fun paymentWidgetSelected(widget: PaymentWidget)
+        fun paymentWidgetSelected(widget: InfoBarBanner)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): WidgetViewHolder {
@@ -40,9 +42,9 @@ class StreamerOverlayPaymentWidgetListAdapter(
     }
 }
 
-class WidgetViewHolder(itemView: View, val itemSelectedListener: (widget: PaymentWidget) -> Unit) :
+class WidgetViewHolder(itemView: View, val itemSelectedListener: (widget: InfoBarBanner) -> Unit) :
     RecyclerView.ViewHolder(itemView) {
-    fun bind(widget: PaymentWidget) {
+    fun bind(widget: InfoBarBanner) {
         (itemView.widget_image as ImageView).setBackgroundResource(widget.image)
         itemView.setOnClickListener {
             itemSelectedListener(widget)
@@ -50,4 +52,4 @@ class WidgetViewHolder(itemView: View, val itemSelectedListener: (widget: Paymen
     }
 }
 
-data class PaymentWidget(val image: Int)
+data class InfoBarBanner(val image: Int, val infoBar: InfoBar)

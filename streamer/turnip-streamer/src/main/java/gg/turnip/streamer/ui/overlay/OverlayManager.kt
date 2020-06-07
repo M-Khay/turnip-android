@@ -56,7 +56,7 @@ class OverlayManager(
     private val windowManager = context.getSystemService(WINDOW_SERVICE) as WindowManager
     var textureView: TextureView? = null
 
-    fun stepUpView(layoutId: Int) {
+    fun stepUpBubbleView(layoutId: Int) {
         floatingView = LayoutInflater.from(context).inflate(layoutId, null)
         textureView = floatingView?.findViewById(R.id.camera_preview) as TextureView
         progressBar = floatingView?.findViewById(R.id.progress_bar)

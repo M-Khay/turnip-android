@@ -1,6 +1,7 @@
 package gg.turnip.streamer
 
 import android.app.Application
+import android.graphics.Bitmap
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
@@ -44,6 +45,10 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
         get() = _showLoader
     private val _showLoader = MutableLiveData<Boolean>()
 
+    val infoBarBitmap: LiveData<Bitmap>
+        get() = _infoBarBitmap
+    private val _infoBarBitmap = MutableLiveData<Bitmap>()
+
     var rtmpUrl: String? = null
 
     fun isStreaming(state: Boolean) {
@@ -83,5 +88,9 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
             }
             _showLoader.postValue(false)
         }
+    }
+
+    fun setStreamInfoBar(bitmap: Bitmap) {
+        _infoBarBitmap.value = bitmap
     }
 }

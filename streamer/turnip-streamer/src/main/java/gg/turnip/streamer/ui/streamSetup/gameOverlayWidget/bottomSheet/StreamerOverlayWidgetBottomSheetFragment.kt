@@ -5,16 +5,21 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.Observer
+import androidx.lifecycle.ViewModelProviders
 import androidx.navigation.fragment.NavHostFragment
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 
 import gg.turnip.streamer.R
+import gg.turnip.streamer.StreamerSharedViewModel
 
 class StreamOverlayWidgetBottomSheetFragment : BottomSheetDialogFragment() {
 
-    private val viewModel: StreamOverlayWidgetBottomSheetViewModel by viewModels()
+    private lateinit var viewModel: StreamOverlayWidgetBottomSheetViewModel
+    private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -34,10 +39,20 @@ class StreamOverlayWidgetBottomSheetFragment : BottomSheetDialogFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        viewModel = ViewModelProviders.of(requireParentFragment())[StreamOverlayWidgetBottomSheetViewModel::class.java]
         // We can't inflate the NavHostFragment from XML because it will crash the 2nd time the dialog is opened
         val navHost = NavHostFragment()
         childFragmentManager.beginTransaction().replace(R.id.widgetNavHost, navHost).commitNow()
         navHost.navController.setGraph(R.navigation.streamer_widget_setup_nav_graph)
+        wireObserver()
+    }
+
+    private fun wireObserver() {
+        viewModel.drawInfoBar.observe(viewLifecycleOwner, Observer {
+            val bitmap = it.getBitmap(requireContext())
+            sharedViewModel.setStreamInfoBar(bitmap)
+            dismiss()
+        })
     }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {

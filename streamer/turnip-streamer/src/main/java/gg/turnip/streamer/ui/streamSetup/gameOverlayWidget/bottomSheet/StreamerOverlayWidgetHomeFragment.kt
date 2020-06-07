@@ -6,12 +6,15 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.Observer
+import androidx.lifecycle.ViewModelProviders
 import com.google.android.material.tabs.TabLayoutMediator
 import gg.turnip.streamer.R
 import kotlinx.android.synthetic.main.fragment_stream_overlay_widget_home.view.*
 
 class StreamOverlayWidgetHomeFragment : Fragment() {
-    private val viewModel: StreamOverlayWidgetHomeViewModel by viewModels()
+    private lateinit var viewModel: StreamOverlayWidgetHomeViewModel
+    private lateinit var sharedViewModel: StreamOverlayWidgetBottomSheetViewModel
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -26,6 +29,8 @@ class StreamOverlayWidgetHomeFragment : Fragment() {
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        viewModel = ViewModelProviders.of(requireParentFragment())[StreamOverlayWidgetHomeViewModel::class.java]
+        sharedViewModel = ViewModelProviders.of(requireParentFragment().requireParentFragment())[StreamOverlayWidgetBottomSheetViewModel::class.java]
         view.view_pager.adapter =
             StreamOverlayWidgetHomeFragmentPagerAdapter(
                 this
@@ -36,6 +41,14 @@ class StreamOverlayWidgetHomeFragment : Fragment() {
                 else -> "Widgets"
             }
         }.attach()
+
+        wireObserver()
+    }
+
+    private fun wireObserver() {
+        viewModel.infoBarSelected.observe(viewLifecycleOwner, Observer { inforBar ->
+            sharedViewModel.setSelectedInfoBar(inforBar)
+        })
     }
 
     companion object {

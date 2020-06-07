@@ -82,7 +82,7 @@ class StreamService : Service(), ConnectCheckerRtmp {
                     streamManager.startCamera(cameraManager)
                 }
             }).apply {
-            stepUpView(R.layout.streamer_overlay_ui)
+            stepUpBubbleView(R.layout.streamer_overlay_ui)
             textureView?.let { view ->
                 cameraManager = TurnipCameraManager(this@StreamService, view as AutoFitTextureView)
                 cameraManager?.startCamera()

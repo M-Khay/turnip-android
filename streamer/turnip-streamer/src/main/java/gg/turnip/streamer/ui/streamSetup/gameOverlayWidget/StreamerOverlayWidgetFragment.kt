@@ -92,6 +92,11 @@ class StreamerOverlayWidgetFragment : Fragment() {
         sharedViewModel.showLoader.observe(viewLifecycleOwner, Observer {
             loading_view.visibility = if (it) View.VISIBLE else View.GONE
         })
+
+        sharedViewModel.infoBarBitmap.observe(viewLifecycleOwner, Observer {
+            info_bar.setImageBitmap(it)
+            info_bar.visibility = View.VISIBLE
+        })
     }
 
     private fun showCameraPreview(show: Boolean) {

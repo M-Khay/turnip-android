@@ -11,6 +11,7 @@ import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.StaggeredGridLayoutManager
 
 import gg.turnip.streamer.R
+import gg.turnip.streamer.ui.streamSetup.gameOverlayWidget.bottomSheet.StreamOverlayWidgetHomeViewModel
 import kotlinx.android.synthetic.main.fragment_streamer_overlay_payment_details.*
 import kotlinx.android.synthetic.main.fragment_streamer_overlay_payment_details_item.view.*
 
@@ -21,6 +22,7 @@ class StreamerOverlayPaymentDetailsFragment : Fragment() {
     }
 
     private val viewModel: StreamerOverlayPaymentDetailsFragmentViewModel by viewModels()
+    private lateinit var sharedViewModel: StreamOverlayWidgetHomeViewModel
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -35,6 +37,8 @@ class StreamerOverlayPaymentDetailsFragment : Fragment() {
 
     override fun onActivityCreated(savedInstanceState: Bundle?) {
         super.onActivityCreated(savedInstanceState)
+        sharedViewModel =
+            ViewModelProviders.of(requireParentFragment())[StreamOverlayWidgetHomeViewModel::class.java]
         payment_and_social_detail_list.layoutManager =
             StaggeredGridLayoutManager(3, StaggeredGridLayoutManager.VERTICAL)
         payment_and_social_detail_list.adapter =
@@ -50,14 +54,17 @@ class StreamerOverlayPaymentDetailsFragment : Fragment() {
             val dataList = mutableListOf<InfoWidgetData>()
 
             for ((index, infoType) in list.withIndex()) {
-                dataList.add(
-                    InfoWidgetData(
-                        payment_and_social_detail_list.getChildAt(index).infoValue.toString(),
-                        infoType
+                payment_and_social_detail_list.getChildAt(index).infoValue.text?.let {
+                    dataList.add(
+                        InfoWidgetData(
+                            it.toString(),
+                            infoType
+                        )
                     )
-                )
+                }
             }
             viewModel.saveData(dataList)
+            sharedViewModel.prepareInfoBarBanner(viewModel.infoWidgetDataList)
         }
     }
 

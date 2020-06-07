@@ -14,4 +14,10 @@
     <color name="colorTitleText">#EDF1F8</color>
     <color name="colorTabLayoutText">#454957</color>
     <color name="actionBarColor">#1B1D24</color>
+    <color name="overlayBackground">#D9000000</color>
+    <color name="overlayDivider">#26FFFFFF</color>
+    <color name="overlayControlBackground">#020303</color>
+    <color name="overlaySecondaryText">#A7AEBE</color>
+    <color name="overlaySelectedSection">#3000FF</color>
+    <color name="overlaySection">#454957</color>
 </resources>

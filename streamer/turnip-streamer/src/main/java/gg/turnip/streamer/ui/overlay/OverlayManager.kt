@@ -48,7 +48,9 @@ class OverlayManager(
         fun startCamera()
     }
 
+    private val expandedUIScreenPercentage = 0.73
     private var floatingView: View? = null
+    private var expandedView: View? = null
     private var progressBar: View? = null
     private var cameraControl:View? = null
     private var micControl:View? = null
@@ -110,6 +112,7 @@ class OverlayManager(
                         //The check for Xdiff <10 && YDiff< 10 because sometime elements moves a little while clicking.
 //So that is click event.
                         if (Xdiff < 10 && Ydiff < 10) {
+                            drawExpandedUI()
                            /* listener?.run {
                                 if (isStreaming()) {
                                     stopStream()
@@ -134,6 +137,29 @@ class OverlayManager(
                 return false
             }
         })
+    }
+
+    private fun drawExpandedUI() {
+        val displayMetrics = context.resources.displayMetrics
+        val overlayWidth = (displayMetrics.widthPixels * expandedUIScreenPercentage).toInt()
+        expandedView =  LayoutInflater.from(context).inflate(R.layout.streamer_overlay_expanded_ui, null)
+        //Add the view to the window.
+        //Add the view to the window.
+        val params = WindowManager.LayoutParams(
+            overlayWidth,
+            WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+            PixelFormat.TRANSLUCENT
+        )
+
+        //Specify the view position
+        params.gravity =
+            Gravity.TOP or Gravity.LEFT //Initially view will be added to top-left corner
+
+        params.x = (displayMetrics.widthPixels * (1 - expandedUIScreenPercentage)).toInt()
+        params.y = 0
+        windowManager.addView(expandedView, params)
     }
 
     override fun onClick(v: View?) {

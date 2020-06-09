@@ -7,6 +7,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.WindowManager
 import gg.turnip.streamer.R
+import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatOverlayPanel
 import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayPanel
 import kotlinx.android.synthetic.main.streamer_overlay_expanded_content_ui.view.*
 
@@ -63,7 +64,13 @@ class ExpandedOverlay(val context: Context, val listener: ExpandedOverlayListene
             LayoutInflater.from(context).inflate(R.layout.streamer_overlay_expanded_ui, null)
         overlayView?.findViewById<View>(R.id.side_panel)?.run {
             overlaySidePanel = OverlaySidePanel(this, this@ExpandedOverlay)
+        }
 
+        overlayView?.findViewById<View>(R.id.content)?.run {
+            val chatOverlayPanel=
+                ChatOverlayPanel(
+                    this
+                )
         }
         //Add the view to the window.
         //Add the view to the window.

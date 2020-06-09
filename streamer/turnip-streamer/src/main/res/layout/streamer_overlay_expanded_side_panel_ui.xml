@@ -32,6 +32,7 @@
         app:layout_constraintTop_toTopOf="parent">
 
         <FrameLayout
+            android:id="@+id/chat_background"
             android:layout_width="@dimen/thirty_two_dp"
             android:layout_height="@dimen/thirty_two_dp"
             android:background="@drawable/overlay_section_selected_background">
@@ -67,6 +68,7 @@
         app:layout_constraintTop_toBottomOf="@+id/chat">
 
         <FrameLayout
+            android:id="@+id/subscribers_background"
             android:layout_width="@dimen/thirty_two_dp"
             android:layout_height="@dimen/thirty_two_dp"
             android:background="@drawable/overlay_section_background">
@@ -102,6 +104,7 @@
         app:layout_constraintTop_toBottomOf="@+id/subscribers">
 
         <FrameLayout
+            android:id="@+id/donations_background"
             android:layout_width="@dimen/thirty_two_dp"
             android:layout_height="@dimen/thirty_two_dp"
             android:background="@drawable/overlay_section_background">
@@ -136,6 +139,7 @@
         app:layout_constraintTop_toBottomOf="@+id/donations">
 
         <FrameLayout
+            android:id="@+id/effects_background"
             android:layout_width="@dimen/thirty_two_dp"
             android:layout_height="@dimen/thirty_two_dp"
             android:background="@drawable/overlay_section_background">

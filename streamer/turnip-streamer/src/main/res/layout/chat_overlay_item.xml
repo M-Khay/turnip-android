@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:padding="@dimen/eight_dp">
+
+    <gg.turnip.streamer.utils.ui.CircleImageView
+        android:id="@+id/ivUser"
+        android:layout_width="@dimen/twenty_four_dp"
+        android:layout_height="@dimen/twenty_four_dp"
+        android:layout_marginRight="@dimen/ten_dp"
+        app:civ_border_color="@color/colorSelected"
+        app:civ_border_width="@dimen/one_dp" />
+
+    <TextView
+        android:id="@+id/tvUserName"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginRight="@dimen/ten_dp"
+        android:layout_toRightOf="@+id/ivUser"
+        android:fontFamily="@font/exo_semibold"
+        android:textColor="@color/colorWhite"
+        android:textSize="@dimen/twelve_sp" />
+
+    <TextView
+        android:id="@+id/tvChatText"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_toRightOf="@+id/tvUserName"
+        android:fontFamily="@font/ibmplexsans_regular"
+        android:maxLines="10"
+        android:textColor="@color/colorWhite"
+        android:textSize="@dimen/twelve_sp" />
+
+</RelativeLayout>

@@ -1,4 +1,4 @@
-package gg.turnip.streamer.ui.streamSetup.gameOverlayWidget.bottomSheet.payment.details
+package gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container.infobar.details
 
 import androidx.lifecycle.ViewModel
 
@@ -17,7 +17,11 @@ class StreamerOverlayPaymentDetailsFragmentViewModel : ViewModel() {
     )
 
     fun saveData(dataList: List<InfoWidgetData>) {
-        _infoWidgetDataList.addAll(dataList)
+        dataList.forEach { data ->
+            data.takeIf { it.value.isNullOrEmpty() }?.let {
+                _infoWidgetDataList.add(it)
+            }
+        }
     }
 }
 

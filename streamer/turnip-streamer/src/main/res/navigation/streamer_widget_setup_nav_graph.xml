@@ -7,7 +7,7 @@
 
     <fragment
         android:id="@+id/StreamOverlayWidgetHomeFragment"
-        android:name="gg.turnip.streamer.ui.streamSetup.gameOverlayWidget.bottomSheet.StreamOverlayWidgetHomeFragment"
+        android:name="gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container.StreamOverlayWidgetContainerFragment"
         android:label="@string/stream_select_fragment_label"
         tools:layout="@layout/fragment_stream_overlay_widget_home">
 
@@ -18,7 +18,7 @@
 
     <fragment
         android:id="@+id/StreamerOverlayPaymentDetailsFragment"
-        android:name="gg.turnip.streamer.ui.streamSetup.gameOverlayWidget.bottomSheet.payment.details.StreamerOverlayPaymentDetailsFragment"
+        android:name="gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container.infobar.details.StreamerOverlayPaymentDetailsFragment"
         android:label="@string/stream_game_fragment_label"
         tools:layout="@layout/fragment_streamer_overlay_payment_details">
 

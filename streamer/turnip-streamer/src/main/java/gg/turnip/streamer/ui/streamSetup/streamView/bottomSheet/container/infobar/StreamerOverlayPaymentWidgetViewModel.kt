@@ -1,8 +1,8 @@
-package gg.turnip.streamer.ui.streamSetup.gameOverlayWidget.bottomSheet.payment
+package gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container.infobar
 
 import androidx.lifecycle.ViewModel
 import gg.turnip.streamer.R
-import gg.turnip.streamer.ui.streamSetup.gameOverlayWidget.*
+import gg.turnip.streamer.ui.streamSetup.streamView.*
 
 class StreamerOverlayPaymentWidgetViewModel : ViewModel() {
     private val listOfInfoBar: List<InfoBar>

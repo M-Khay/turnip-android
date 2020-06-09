@@ -1,5 +1,6 @@
-package gg.turnip.streamer.ui.streamSetup.gameOverlayWidget
+package gg.turnip.streamer.ui.streamSetup.streamView
 
+import android.graphics.Bitmap
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
@@ -10,6 +11,10 @@ class StreamerOverlayWidgetViewModel : ViewModel() {
     val showCamera: LiveData<Boolean>
         get() = _showCamera
 
+    private val _infoBarBitmap = MutableLiveData<Bitmap>()
+    val infoBarBitmap: LiveData<Bitmap>
+        get() = _infoBarBitmap
+
     init {
         _showCamera.value = true
     }
@@ -19,5 +24,9 @@ class StreamerOverlayWidgetViewModel : ViewModel() {
             true -> false
             else -> true
         }
+    }
+
+    fun drawInfoBar(infoBarBitmap: Bitmap) {
+        _infoBarBitmap.value = infoBarBitmap
     }
 }

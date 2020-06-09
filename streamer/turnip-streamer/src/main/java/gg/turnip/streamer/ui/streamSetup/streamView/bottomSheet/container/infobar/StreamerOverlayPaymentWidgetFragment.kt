@@ -1,4 +1,4 @@
-package gg.turnip.streamer.ui.streamSetup.gameOverlayWidget.bottomSheet.payment
+package gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container.infobar
 
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -6,12 +6,11 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
-import androidx.lifecycle.ViewModelProviders
 import androidx.navigation.findNavController
+import androidx.navigation.navGraphViewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import gg.turnip.streamer.R
-import gg.turnip.streamer.ui.streamSetup.gameOverlayWidget.InfoBarType
-import gg.turnip.streamer.ui.streamSetup.gameOverlayWidget.bottomSheet.StreamOverlayWidgetHomeViewModel
+import gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container.StreamOverlayWidgetContainerViewModel
 import kotlinx.android.synthetic.main.fragment_streamer_overlay_donation.*
 
 
@@ -23,7 +22,7 @@ class StreamerOverlayPaymentWidgetFragment : Fragment(),
     }
 
     private val viewModel: StreamerOverlayPaymentWidgetViewModel by viewModels()
-    private lateinit var sharedViewModel: StreamOverlayWidgetHomeViewModel
+    private val sharedViewModel: StreamOverlayWidgetContainerViewModel by navGraphViewModels(R.id.streamer_widget_setup_nav_graph)
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -34,8 +33,6 @@ class StreamerOverlayPaymentWidgetFragment : Fragment(),
 
     override fun onActivityCreated(savedInstanceState: Bundle?) {
         super.onActivityCreated(savedInstanceState)
-        sharedViewModel =
-            ViewModelProviders.of(requireParentFragment().requireParentFragment())[StreamOverlayWidgetHomeViewModel::class.java]
         widget_list.layoutManager =
             LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
         widget_list.adapter = StreamerOverlayPaymentWidgetListAdapter(

@@ -4,6 +4,7 @@ import android.view.View
 import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.overlay.expanded.panel.*
 import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatOverlayPanel
+import gg.turnip.streamer.ui.overlay.expanded.panel.donationOverlay.DonationOverlayPanel
 import kotlinx.android.synthetic.main.streamer_overlay_expanded_side_panel_ui.view.*
 
 class OverlaySidePanel(val view: View, private val listener: OverlaySidePanelClickListener) :

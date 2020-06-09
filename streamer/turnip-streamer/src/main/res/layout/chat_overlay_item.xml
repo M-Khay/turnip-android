@@ -19,9 +19,9 @@
         android:layout_height="wrap_content"
         android:layout_marginRight="@dimen/ten_dp"
         android:layout_toRightOf="@+id/ivUser"
-        android:fontFamily="@font/exo_bold"
+        android:fontFamily="@font/exo_semibold"
         android:textColor="@color/colorWhite"
-        android:textSize="@dimen/twelve_sp" />\
+        android:textSize="@dimen/twelve_sp" />
 
     <TextView
         android:id="@+id/tvChatText"

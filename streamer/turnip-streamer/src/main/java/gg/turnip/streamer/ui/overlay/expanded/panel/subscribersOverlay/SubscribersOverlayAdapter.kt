@@ -14,7 +14,7 @@ import kotlinx.android.synthetic.main.chat_overlay_item.view.tvUserName
 import kotlinx.android.synthetic.main.subscriber_overlay_item.view.*
 
 class SubscribersOverlayAdapter(
-    private val chats: List<SubscribersOverlayModel>,
+    private val subscribers: List<SubscribersOverlayModel>,
     private val context: Context
 ) : RecyclerView.Adapter<SubscribersOverlayAdapter.DataObjectHolder>() {
 
@@ -25,14 +25,14 @@ class SubscribersOverlayAdapter(
     }
 
     override fun getItemCount(): Int {
-        return chats.size
+        return subscribers.size
     }
 
     override fun onBindViewHolder(holder: DataObjectHolder, position: Int) {
-        Glide.with(context).load(chats[position].imgUrl).centerCrop()
+        Glide.with(context).load(subscribers[position].imgUrl).centerCrop()
             .into(holder.ivUser)
-        holder.tvUserName.text = chats[position].userName
-        holder.tvUserDetail.text = chats[position].userDetail
+        holder.tvUserName.text = subscribers[position].userName
+        holder.tvUserDetail.text = subscribers[position].userDetail
     }
 
     inner class DataObjectHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {

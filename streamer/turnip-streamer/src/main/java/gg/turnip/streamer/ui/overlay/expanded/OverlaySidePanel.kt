@@ -5,6 +5,7 @@ import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.overlay.expanded.panel.*
 import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatOverlayPanel
 import gg.turnip.streamer.ui.overlay.expanded.panel.donationOverlay.DonationOverlayPanel
+import gg.turnip.streamer.ui.overlay.expanded.panel.effectsOverlay.EffectsOverlayPanel
 import gg.turnip.streamer.ui.overlay.expanded.panel.subscribersOverlay.SubscribersOverlayPanel
 import kotlinx.android.synthetic.main.streamer_overlay_expanded_side_panel_ui.view.*
 

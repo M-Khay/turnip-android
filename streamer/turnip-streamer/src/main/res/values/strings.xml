@@ -53,6 +53,7 @@
     <string name="needs_2_mbps">(needs 2 Mbps)</string>
     <string name="recommended_for_current_connection_auto">Recommended for current connection- Auto</string>
     <string name="all">ALL</string>
+    <string name="no_subscribers_emptystate">No new subscribers yet</string>
 
 
 </resources>

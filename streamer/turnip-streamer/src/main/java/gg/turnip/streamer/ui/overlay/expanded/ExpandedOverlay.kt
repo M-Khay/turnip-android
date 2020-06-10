@@ -499,7 +499,7 @@ class ExpandedOverlay(val context: Context, val listener: ExpandedOverlayListene
 
         //meed to remove these when live data will be implemented
         initializeSampleChatData()
-        initializeSampleSubscribersData()
+     //   initializeSampleSubscribersData()
         initializeSampleDonationsData()
         initializeSampleEffectsData()
     }
@@ -517,9 +517,9 @@ class ExpandedOverlay(val context: Context, val listener: ExpandedOverlayListene
 
         overlayView?.findViewById<View>(R.id.content)?.run {
             //  chatOverlayPanel = ChatOverlayPanel(this, chats)
-            //subscribersOverlayPanel = SubscribersOverlayPanel(this, subscribers)
+            subscribersOverlayPanel = SubscribersOverlayPanel(this, subscribers)
            // donationOverlayPanel = DonationOverlayPanel(this, donations)
-            effectsOverlayPanel = EffectsOverlayPanel(this, effects)
+           // effectsOverlayPanel = EffectsOverlayPanel(this, effects)
         }
 
         //Add the view to the window.

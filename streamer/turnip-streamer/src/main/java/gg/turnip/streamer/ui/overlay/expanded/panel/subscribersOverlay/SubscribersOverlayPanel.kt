@@ -1,6 +1,9 @@
 package gg.turnip.streamer.ui.overlay.expanded.panel.subscribersOverlay
 
 import android.view.View
+import android.widget.ImageView
+import android.widget.RelativeLayout
+import android.widget.TextView
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import gg.turnip.streamer.R
@@ -13,6 +16,8 @@ class SubscribersOverlayPanel(view: View, subscribers: ArrayList<SubscribersOver
         /**
          * Setting Subscribers in overlay
          * */
+
+
         view.findViewById<RecyclerView>(R.id.recyclerView).run {
             if (this!!.adapter == null) {
                 this.layoutManager = GridLayoutManager(
@@ -35,7 +40,22 @@ class SubscribersOverlayPanel(view: View, subscribers: ArrayList<SubscribersOver
                     /**
                      * show chats down updating
                      * */
-                } //else /** empty state*/
+                } else {
+
+                    /**
+                     * Empty State
+                     * */
+                    view.findViewById<RelativeLayout>(R.id.emptyState).run {
+                        this.findViewById<ImageView>(R.id.ivEmptyState).apply {
+                            this.setImageResource(R.drawable.ic_subscribers_emptystate)
+                        }
+                        this.findViewById<TextView>(R.id.tvEmptyState).apply {
+                            this.text = context.getString(R.string.no_subscribers_emptystate)
+                        }
+
+                        this.visibility = View.VISIBLE
+                    }
+                }
 
             }
 

@@ -24,4 +24,12 @@
         android:text="@string/all"
         android:textColor="@color/colorWhite"
         android:textSize="@dimen/fourteen_sp" />
+
+    <include
+        android:id="@+id/emptyState"
+        layout="@layout/overlay_emptystate"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_centerInParent="true"
+        android:visibility="gone" />
 </RelativeLayout>

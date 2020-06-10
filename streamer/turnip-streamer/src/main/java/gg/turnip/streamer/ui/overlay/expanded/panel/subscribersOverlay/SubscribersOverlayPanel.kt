@@ -21,11 +21,11 @@ class SubscribersOverlayPanel(view: View, subscribers: ArrayList<SubscribersOver
                         context ,2
                     )
                     this.itemAnimator = null
-                      this.addItemDecoration(
+                   /*   this.addItemDecoration(
                           MarginItemDecoration(
                               resources.getDimension(R.dimen.twelve_dp).toInt()
                           )
-                      )
+                      )*/
                     this.adapter =
                         SubscribersOverlayAdapter(
                             subscribers,

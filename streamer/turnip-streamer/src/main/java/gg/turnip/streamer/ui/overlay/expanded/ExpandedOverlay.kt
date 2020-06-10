@@ -25,6 +25,7 @@ class ExpandedOverlay(val context: Context, val listener: ExpandedOverlayListene
     private val expandedUIScreenPercentage = 0.73
     private var overlaySidePanel: OverlaySidePanel? = null
     private var chatOverlayPanel: ChatOverlayPanel? = null
+    private var chats = ArrayList<ChatOverlayModel>()
 
     init {
         initializePanels()
@@ -58,22 +59,91 @@ class ExpandedOverlay(val context: Context, val listener: ExpandedOverlayListene
         //TODO: create all side panel objects here and push then to this class
         //  overlaySidePanel!!.pushOverlayPanelObject()
         //   chatOverlayPanel = ChatOverlayPanel(this,)
+        /**
+         * Sample Chat overlay data
+         * */
+        chats.add(
+            ChatOverlayModel(
+                "https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg",
+                "Vikas",
+                "Hey shout out for me"
+            )
+        )
+        chats.add(
+            ChatOverlayModel(
+                "https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg",
+                "Vikas",
+                "Rana"
+            )
+        )
+        chats.add(
+            ChatOverlayModel(
+                "https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg",
+                "Vikas",
+                "Rana"
+            )
+        )
+        chats.add(
+            ChatOverlayModel(
+                "https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg",
+                "Vikas",
+                "Rana"
+            )
+        )
+        chats.add(
+            ChatOverlayModel(
+                "https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg",
+                "Vikas",
+                "Rana"
+            )
+        )
+        chats.add(
+            ChatOverlayModel(
+                "https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg",
+                "Vikas",
+                "Rana"
+            )
+        )
+        chats.add(
+            ChatOverlayModel(
+                "https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg",
+                "Vikas",
+                "Rana"
+            )
+        )
+        chats.add(
+            ChatOverlayModel(
+                "https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg",
+                "Vikas",
+                "Rana"
+            )
+        )
+        chats.add(
+            ChatOverlayModel(
+                "https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg",
+                "Vikas",
+                "Rana"
+            )
+        )
+        chats.add(
+            ChatOverlayModel(
+                "https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg",
+                "Vikas",
+                "Rana"
+            )
+        )
+        chats.add(
+            ChatOverlayModel(
+                "https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg",
+                "Vikas",
+                "Rana"
+            )
+        )
+
+
     }
 
     private fun drawExpandedUI() {
-        val chats = ArrayList<ChatOverlayModel>()
-        chats.add(ChatOverlayModel("https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg", "Vikas", "Rana"))
-        chats.add(ChatOverlayModel("https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg", "Vikas", "Rana"))
-        chats.add(ChatOverlayModel("https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg", "Vikas", "Rana"))
-        chats.add(ChatOverlayModel("https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg", "Vikas", "Rana"))
-        chats.add(ChatOverlayModel("https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg", "Vikas", "Rana"))
-        chats.add(ChatOverlayModel("https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg", "Vikas", "Rana"))
-        chats.add(ChatOverlayModel("https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg", "Vikas", "Rana"))
-        chats.add(ChatOverlayModel("https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg", "Vikas", "Rana"))
-        chats.add(ChatOverlayModel("https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg", "Vikas", "Rana"))
-        chats.add(ChatOverlayModel("https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg", "Vikas", "Rana"))
-        chats.add(ChatOverlayModel("https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg", "Vikas", "Rana"))
-
 
 
         overlayVisible = true

@@ -52,6 +52,7 @@
     <string name="needs_1_5_mbps">(needs 1.5 Mbps)</string>
     <string name="needs_2_mbps">(needs 2 Mbps)</string>
     <string name="recommended_for_current_connection_auto">Recommended for current connection- Auto</string>
+    <string name="all">ALL</string>
 
 
 </resources>

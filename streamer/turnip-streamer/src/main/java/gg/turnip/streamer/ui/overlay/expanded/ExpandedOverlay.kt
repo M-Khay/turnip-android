@@ -7,8 +7,9 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.WindowManager
 import gg.turnip.streamer.R
-import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatOverlayPanel
 import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayPanel
+import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatOverlayModel
+import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatOverlayPanel
 import kotlinx.android.synthetic.main.streamer_overlay_expanded_content_ui.view.*
 
 class ExpandedOverlay(val context: Context, val listener: ExpandedOverlayListener) :
@@ -23,6 +24,7 @@ class ExpandedOverlay(val context: Context, val listener: ExpandedOverlayListene
     private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
     private val expandedUIScreenPercentage = 0.73
     private var overlaySidePanel: OverlaySidePanel? = null
+    private var chatOverlayPanel: ChatOverlayPanel? = null
 
     init {
         initializePanels()
@@ -40,6 +42,8 @@ class ExpandedOverlay(val context: Context, val listener: ExpandedOverlayListene
     }
 
     override fun changePanelView(panel: OverlayPanel?) {
+        val chats = ArrayList<ChatOverlayModel>()
+
         panel?.let {
             overlayView?.let { view ->
                 view.content_frame.apply {
@@ -52,10 +56,26 @@ class ExpandedOverlay(val context: Context, val listener: ExpandedOverlayListene
 
     private fun initializePanels() {
         //TODO: create all side panel objects here and push then to this class
-//        overlaySidePanel.pushOverlayPanelObject()
+        //  overlaySidePanel!!.pushOverlayPanelObject()
+        //   chatOverlayPanel = ChatOverlayPanel(this,)
     }
 
     private fun drawExpandedUI() {
+        val chats = ArrayList<ChatOverlayModel>()
+        chats.add(ChatOverlayModel("https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg", "Vikas", "Rana"))
+        chats.add(ChatOverlayModel("https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg", "Vikas", "Rana"))
+        chats.add(ChatOverlayModel("https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg", "Vikas", "Rana"))
+        chats.add(ChatOverlayModel("https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg", "Vikas", "Rana"))
+        chats.add(ChatOverlayModel("https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg", "Vikas", "Rana"))
+        chats.add(ChatOverlayModel("https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg", "Vikas", "Rana"))
+        chats.add(ChatOverlayModel("https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg", "Vikas", "Rana"))
+        chats.add(ChatOverlayModel("https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg", "Vikas", "Rana"))
+        chats.add(ChatOverlayModel("https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg", "Vikas", "Rana"))
+        chats.add(ChatOverlayModel("https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg", "Vikas", "Rana"))
+        chats.add(ChatOverlayModel("https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg", "Vikas", "Rana"))
+
+
+
         overlayVisible = true
         listener.repositionBubble()
         val displayMetrics = context.resources.displayMetrics
@@ -67,11 +87,9 @@ class ExpandedOverlay(val context: Context, val listener: ExpandedOverlayListene
         }
 
         overlayView?.findViewById<View>(R.id.content)?.run {
-            val chatOverlayPanel=
-                ChatOverlayPanel(
-                    this
-                )
+            chatOverlayPanel = ChatOverlayPanel(this, chats)
         }
+
         //Add the view to the window.
         //Add the view to the window.
         val params = WindowManager.LayoutParams(

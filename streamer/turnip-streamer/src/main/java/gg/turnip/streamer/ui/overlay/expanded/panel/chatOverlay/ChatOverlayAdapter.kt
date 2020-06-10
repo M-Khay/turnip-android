@@ -29,12 +29,14 @@ class ChatOverlayAdapter(
             .into(holder.ivUser)
 
         holder.tvUserName.text = chats[position].userName
+        holder.tvChatText.text = chats[position].chatText
 
     }
 
     inner class DataObjectHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         val ivUser = itemView.ivUser!!
         val tvUserName = itemView.tvUserName!!
+        val tvChatText = itemView.tvChatText!!
     }
 
 

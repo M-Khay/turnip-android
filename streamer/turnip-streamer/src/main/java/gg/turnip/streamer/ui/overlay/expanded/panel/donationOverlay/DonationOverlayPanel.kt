@@ -1,5 +1,6 @@
 package gg.turnip.streamer.ui.overlay.expanded.panel.donationOverlay
 
+import android.util.Log
 import android.view.View
 import android.widget.ImageView
 import android.widget.RelativeLayout
@@ -9,16 +10,14 @@ import androidx.recyclerview.widget.RecyclerView
 import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayPanel
 
-class DonationOverlayPanel(view: View, donations: ArrayList<DonationOverlayModel>) :
+class DonationOverlayPanel(
+    private val view: View,
+    private val donations: ArrayList<DonationOverlayModel>
+) :
     OverlayPanel {
-
     init {
-        /**
-         * Setting Donations in overlay
-         * */
-
         view.findViewById<TextView>(R.id.tvTitle).apply {
-            this.text = context.getString(R.string.subscribers)
+            this.text = context.getString(R.string.donations)
         }
 
         view.findViewById<RecyclerView>(R.id.recyclerView).run {
@@ -65,6 +64,11 @@ class DonationOverlayPanel(view: View, donations: ArrayList<DonationOverlayModel
     }
 
     override fun getView(): View {
-        TODO("not implemented") //To change body of created functions use File | Settings | File Templates.
+        /**
+         * Setting Donations in overlay
+         * */
+        Log.e("DonationOverlayPanel", "----")
+
+        return view
     }
 }

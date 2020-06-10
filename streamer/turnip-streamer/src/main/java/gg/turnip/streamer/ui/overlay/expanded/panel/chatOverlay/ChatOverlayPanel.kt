@@ -1,5 +1,6 @@
 package gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay
 
+import android.util.Log
 import android.view.View
 import android.widget.ImageView
 import android.widget.RelativeLayout
@@ -9,15 +10,9 @@ import androidx.recyclerview.widget.RecyclerView
 import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayPanel
 
-class ChatOverlayPanel(view: View, chats: ArrayList<ChatOverlayModel>) :
+class ChatOverlayPanel(private val view: View, private val chats: ArrayList<ChatOverlayModel>) :
     OverlayPanel {
-
-
     init {
-        /**
-         * Setting Chats in overlay
-         * */
-
         view.findViewById<TextView>(R.id.tvTitle).apply {
             this.text = context.getString(R.string.all)
         }
@@ -62,10 +57,13 @@ class ChatOverlayPanel(view: View, chats: ArrayList<ChatOverlayModel>) :
             }
 
         }
-
     }
 
     override fun getView(): View {
-        TODO("not implemented") //To change body of created functions use File | Settings | File Templates.
+        /**
+         * Setting Chats in overlay
+         * */
+        Log.e("ChatOverlayPanel", "----")
+        return view
     }
 }

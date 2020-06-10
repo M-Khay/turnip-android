@@ -1,5 +1,6 @@
 package gg.turnip.streamer.ui.overlay.expanded.panel.subscribersOverlay
 
+import android.util.Log
 import android.view.View
 import android.widget.ImageView
 import android.widget.RelativeLayout
@@ -9,19 +10,15 @@ import androidx.recyclerview.widget.RecyclerView
 import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayPanel
 
-class SubscribersOverlayPanel(view: View, subscribers: ArrayList<SubscribersOverlayModel>) :
+class SubscribersOverlayPanel(
+    private val view: View,
+    private val subscribers: ArrayList<SubscribersOverlayModel>
+) :
     OverlayPanel {
-
     init {
-        /**
-         * Setting Subscribers in overlay
-         * */
-
-
         view.findViewById<TextView>(R.id.tvTitle).apply {
             this.text = context.getString(R.string.subscribers)
         }
-
         view.findViewById<RecyclerView>(R.id.recyclerView).run {
             if (this!!.adapter == null) {
                 this.layoutManager = GridLayoutManager(
@@ -63,10 +60,16 @@ class SubscribersOverlayPanel(view: View, subscribers: ArrayList<SubscribersOver
             }
 
         }
-
     }
 
     override fun getView(): View {
-        TODO("not implemented") //To change body of created functions use File | Settings | File Templates.
+        /**
+         * Setting Subscribers in overlay
+         * */
+
+        Log.e("SubscribersOverlayPanel", "----")
+
+
+        return view
     }
 }

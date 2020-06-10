@@ -6,6 +6,7 @@ import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.WindowManager
+import android.widget.RelativeLayout
 import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayPanel
 import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatOverlayModel
@@ -17,6 +18,7 @@ import gg.turnip.streamer.ui.overlay.expanded.panel.effectsOverlay.EffectsOverla
 import gg.turnip.streamer.ui.overlay.expanded.panel.subscribersOverlay.SubscribersOverlayModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.subscribersOverlay.SubscribersOverlayPanel
 import kotlinx.android.synthetic.main.streamer_overlay_expanded_content_ui.view.*
+import kotlinx.android.synthetic.main.streamer_overlay_expanded_ui.view.*
 
 class ExpandedOverlay(val context: Context, val listener: ExpandedOverlayListener) :
     OverlaySidePanel.OverlaySidePanelClickListener {
@@ -55,12 +57,13 @@ class ExpandedOverlay(val context: Context, val listener: ExpandedOverlayListene
     }
 
     override fun changePanelView(panel: OverlayPanel?) {
-
+        panel.hashCode()
         panel?.let {
             overlayView?.let { view ->
                 view.content_frame.apply {
                     removeAllViews()
                     addView(it.getView())
+                    invalidate()
                 }
             }
         }
@@ -148,6 +151,7 @@ class ExpandedOverlay(val context: Context, val listener: ExpandedOverlayListene
             )
         )
     }
+
     private fun initializeSampleDonationsData() {
         /**
          * Sample Chat overlay data
@@ -281,6 +285,7 @@ class ExpandedOverlay(val context: Context, val listener: ExpandedOverlayListene
             )
         )
     }
+
     private fun initializeSampleEffectsData() {
         /**
          * Sample Chat overlay data
@@ -388,7 +393,8 @@ class ExpandedOverlay(val context: Context, val listener: ExpandedOverlayListene
         effects.add(
             EffectsOverlayModel(
                 "https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg"
-            )                                                                                                                                                 )
+            )
+        )
         effects.add(
             EffectsOverlayModel(
                 "https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg"
@@ -515,15 +521,20 @@ class ExpandedOverlay(val context: Context, val listener: ExpandedOverlayListene
             overlaySidePanel = OverlaySidePanel(this, this@ExpandedOverlay)
         }
 
-        overlayView?.findViewById<View>(R.id.content)?.run {
-            //  chatOverlayPanel = ChatOverlayPanel(this, chats)
+        overlayView?.findViewById<RelativeLayout>(R.id.content_frame)?.run {
+            chatOverlayPanel = ChatOverlayPanel(this, chats)
             subscribersOverlayPanel = SubscribersOverlayPanel(this, subscribers)
-           // donationOverlayPanel = DonationOverlayPanel(this, donations)
-           // effectsOverlayPanel = EffectsOverlayPanel(this, effects)
+            donationOverlayPanel = DonationOverlayPanel(this, donations)
+            effectsOverlayPanel = EffectsOverlayPanel(this, effects)
         }
 
-        //Add the view to the window.
-        //Add the view to the window.
+        val listOfOverlays = ArrayList<OverlayPanel>()
+        chatOverlayPanel?.let { listOfOverlays.add(it) }
+        subscribersOverlayPanel?.let { listOfOverlays.add(it) }
+        effectsOverlayPanel?.let { listOfOverlays.add(it) }
+        donationOverlayPanel?.let { listOfOverlays.add(it) }
+        overlaySidePanel!!.pushOverlayPanelObject(listOfOverlays)
+
         val params = WindowManager.LayoutParams(
             overlayWidth,
             WindowManager.LayoutParams.MATCH_PARENT,

@@ -45,7 +45,7 @@ class ChatOverlayPanel(view: View, chats: ArrayList<ChatOverlayModel>) :
                      * */
                     view.findViewById<RelativeLayout>(R.id.emptyState).run {
                         this.findViewById<ImageView>(R.id.ivEmptyState).apply {
-                            this.setImageResource(R.drawable.ic_donations_emptystate)
+                            this.setImageResource(R.drawable.ic_chat_emptystate)
                         }
                         this.findViewById<TextView>(R.id.tvEmptyState).apply {
                             this.text = context.getString(R.string.no_donations_emptystate)

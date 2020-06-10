@@ -22,7 +22,7 @@
         android:layout_toRightOf="@+id/ivUser"
         android:fontFamily="@font/exo_semibold"
         android:textColor="@color/colorWhite"
-        android:textSize="@dimen/fourteen_sp" />
+        android:textSize="@dimen/sixteen_sp" />
 
     <TextView
         android:id="@+id/tvChatText"

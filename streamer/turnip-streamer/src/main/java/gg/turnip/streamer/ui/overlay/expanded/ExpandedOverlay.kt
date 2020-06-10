@@ -10,6 +10,8 @@ import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayPanel
 import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatOverlayModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatOverlayPanel
+import gg.turnip.streamer.ui.overlay.expanded.panel.subscribersOverlay.SubscribersOverlayModel
+import gg.turnip.streamer.ui.overlay.expanded.panel.subscribersOverlay.SubscribersOverlayPanel
 import kotlinx.android.synthetic.main.streamer_overlay_expanded_content_ui.view.*
 
 class ExpandedOverlay(val context: Context, val listener: ExpandedOverlayListener) :
@@ -25,7 +27,9 @@ class ExpandedOverlay(val context: Context, val listener: ExpandedOverlayListene
     private val expandedUIScreenPercentage = 0.73
     private var overlaySidePanel: OverlaySidePanel? = null
     private var chatOverlayPanel: ChatOverlayPanel? = null
+    private var subscribersOverlayPanel: SubscribersOverlayPanel? = null
     private var chats = ArrayList<ChatOverlayModel>()
+    private var subscribers = ArrayList<SubscribersOverlayModel>()
 
     init {
         initializePanels()
@@ -43,7 +47,6 @@ class ExpandedOverlay(val context: Context, val listener: ExpandedOverlayListene
     }
 
     override fun changePanelView(panel: OverlayPanel?) {
-        val chats = ArrayList<ChatOverlayModel>()
 
         panel?.let {
             overlayView?.let { view ->
@@ -55,10 +58,7 @@ class ExpandedOverlay(val context: Context, val listener: ExpandedOverlayListene
         }
     }
 
-    private fun initializePanels() {
-        //TODO: create all side panel objects here and push then to this class
-        //  overlaySidePanel!!.pushOverlayPanelObject()
-        //   chatOverlayPanel = ChatOverlayPanel(this,)
+    private fun initializeSampleChatData() {
         /**
          * Sample Chat overlay data
          * */
@@ -139,13 +139,114 @@ class ExpandedOverlay(val context: Context, val listener: ExpandedOverlayListene
                 "Rana"
             )
         )
+    }
 
+    private fun initializeSampleSubscribersData() {
+        /**
+         * Sample Chat overlay data
+         * */
+        subscribers.add(
+            SubscribersOverlayModel(
+                "https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg",
+                "Vikas",
+                "Hey shout out for me"
+            )
+        )
+        subscribers.add(
+            SubscribersOverlayModel(
+                "https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg",
+                "Vikas",
+                "Hey shout out for me"
+            )
+        )
+        subscribers.add(
+            SubscribersOverlayModel(
+                "https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg",
+                "Vikas",
+                "Hey shout out for me"
+            )
+        )
+        subscribers.add(
+            SubscribersOverlayModel(
+                "https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg",
+                "Vikas",
+                "Hey shout out for me"
+            )
+        )
+        subscribers.add(
+            SubscribersOverlayModel(
+                "https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg",
+                "Vikas",
+                "Hey shout out for me"
+            )
+        )
+        subscribers.add(
+            SubscribersOverlayModel(
+                "https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg",
+                "Vikas",
+                "Hey shout out for me"
+            )
+        )
+        subscribers.add(
+            SubscribersOverlayModel(
+                "https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg",
+                "Vikas",
+                "Hey shout out for me"
+            )
+        )
+        subscribers.add(
+            SubscribersOverlayModel(
+                "https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg",
+                "Vikas",
+                "Hey shout out for me"
+            )
+        )
+        subscribers.add(
+            SubscribersOverlayModel(
+                "https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg",
+                "Vikas",
+                "Hey shout out for me"
+            )
+        )
+        subscribers.add(
+            SubscribersOverlayModel(
+                "https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg",
+                "Vikas",
+                "Hey shout out for me"
+            )
+        )
+        subscribers.add(
+            SubscribersOverlayModel(
+                "https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg",
+                "Vikas",
+                "Hey shout out for me"
+            )
+        )
+        subscribers.add(
+            SubscribersOverlayModel(
+                "https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg",
+                "Vikas",
+                "Hey shout out for me"
+            )
+        )
+        subscribers.add(
+            SubscribersOverlayModel(
+                "https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg",
+                "Vikas",
+                "Hey shout out for me"
+            )
+        )
+    }
+
+    private fun initializePanels() {
+        //TODO: create all side panel objects here and push then to this class
+        //  overlaySidePanel!!.pushOverlayPanelObject()
+        initializeSampleChatData()
+          initializeSampleSubscribersData()
 
     }
 
     private fun drawExpandedUI() {
-
-
         overlayVisible = true
         listener.repositionBubble()
         val displayMetrics = context.resources.displayMetrics
@@ -157,7 +258,8 @@ class ExpandedOverlay(val context: Context, val listener: ExpandedOverlayListene
         }
 
         overlayView?.findViewById<View>(R.id.content)?.run {
-            chatOverlayPanel = ChatOverlayPanel(this, chats)
+            //  chatOverlayPanel = ChatOverlayPanel(this, chats)
+            subscribersOverlayPanel = SubscribersOverlayPanel(this, subscribers)
         }
 
         //Add the view to the window.

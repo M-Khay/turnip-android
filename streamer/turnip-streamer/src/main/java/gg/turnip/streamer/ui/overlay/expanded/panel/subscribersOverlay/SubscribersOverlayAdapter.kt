@@ -7,14 +7,12 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import gg.turnip.streamer.R
-import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatOverlayModel
-import kotlinx.android.synthetic.main.chat_overlay_item.view.*
 import kotlinx.android.synthetic.main.chat_overlay_item.view.ivUser
 import kotlinx.android.synthetic.main.chat_overlay_item.view.tvUserName
 import kotlinx.android.synthetic.main.subscriber_overlay_item.view.*
 
 class SubscribersOverlayAdapter(
-    private val subscribers: List<SubscribersOverlayModel>,
+    private val subscribers: ArrayList<SubscribersOverlayModel>,
     private val context: Context
 ) : RecyclerView.Adapter<SubscribersOverlayAdapter.DataObjectHolder>() {
 

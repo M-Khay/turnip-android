@@ -12,6 +12,8 @@ import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatOverlayModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatOverlayPanel
 import gg.turnip.streamer.ui.overlay.expanded.panel.donationOverlay.DonationOverlayModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.donationOverlay.DonationOverlayPanel
+import gg.turnip.streamer.ui.overlay.expanded.panel.effectsOverlay.EffectsOverlayModel
+import gg.turnip.streamer.ui.overlay.expanded.panel.effectsOverlay.EffectsOverlayPanel
 import gg.turnip.streamer.ui.overlay.expanded.panel.subscribersOverlay.SubscribersOverlayModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.subscribersOverlay.SubscribersOverlayPanel
 import kotlinx.android.synthetic.main.streamer_overlay_expanded_content_ui.view.*
@@ -31,9 +33,11 @@ class ExpandedOverlay(val context: Context, val listener: ExpandedOverlayListene
     private var chatOverlayPanel: ChatOverlayPanel? = null
     private var subscribersOverlayPanel: SubscribersOverlayPanel? = null
     private var donationOverlayPanel: DonationOverlayPanel? = null
+    private var effectsOverlayPanel: EffectsOverlayPanel? = null
     private var chats = ArrayList<ChatOverlayModel>()
     private var subscribers = ArrayList<SubscribersOverlayModel>()
     private var donations = ArrayList<DonationOverlayModel>()
+    private var effects = ArrayList<EffectsOverlayModel>()
 
     init {
         initializePanels()
@@ -277,6 +281,120 @@ class ExpandedOverlay(val context: Context, val listener: ExpandedOverlayListene
             )
         )
     }
+    private fun initializeSampleEffectsData() {
+        /**
+         * Sample Chat overlay data
+         * */
+        effects.add(
+            EffectsOverlayModel(
+                "https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg"
+            )
+        )
+        effects.add(
+            EffectsOverlayModel(
+                "https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg"
+            )
+        )
+        effects.add(
+            EffectsOverlayModel(
+                "https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg"
+            )
+        )
+        effects.add(
+            EffectsOverlayModel(
+                "https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg"
+            )
+        )
+        effects.add(
+            EffectsOverlayModel(
+                "https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg"
+            )
+        )
+        effects.add(
+            EffectsOverlayModel(
+                "https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg"
+            )
+        )
+        effects.add(
+            EffectsOverlayModel(
+                "https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg"
+            )
+        )
+        effects.add(
+            EffectsOverlayModel(
+                "https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg"
+            )
+        )
+        effects.add(
+            EffectsOverlayModel(
+                "https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg"
+            )
+        )
+        effects.add(
+            EffectsOverlayModel(
+                "https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg"
+            )
+        )
+        effects.add(
+            EffectsOverlayModel(
+                "https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg"
+            )
+        )
+        effects.add(
+            EffectsOverlayModel(
+                "https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg"
+            )
+        )
+        effects.add(
+            EffectsOverlayModel(
+                "https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg"
+            )
+        )
+        effects.add(
+            EffectsOverlayModel(
+                "https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg"
+            )
+        )
+        effects.add(
+            EffectsOverlayModel(
+                "https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg"
+            )
+        )
+        effects.add(
+            EffectsOverlayModel(
+                "https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg"
+            )
+        )
+        effects.add(
+            EffectsOverlayModel(
+                "https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg"
+            )
+        )
+        effects.add(
+            EffectsOverlayModel(
+                "https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg"
+            )
+        )
+        effects.add(
+            EffectsOverlayModel(
+                "https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg"
+            )
+        )
+        effects.add(
+            EffectsOverlayModel(
+                "https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg"
+            )
+        )
+        effects.add(
+            EffectsOverlayModel(
+                "https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg"
+            )                                                                                                                                                 )
+        effects.add(
+            EffectsOverlayModel(
+                "https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg"
+            )
+        )
+    }
 
     private fun initializeSampleSubscribersData() {
         /**
@@ -383,7 +501,7 @@ class ExpandedOverlay(val context: Context, val listener: ExpandedOverlayListene
         initializeSampleChatData()
         initializeSampleSubscribersData()
         initializeSampleDonationsData()
-
+        initializeSampleEffectsData()
     }
 
     private fun drawExpandedUI() {
@@ -400,7 +518,8 @@ class ExpandedOverlay(val context: Context, val listener: ExpandedOverlayListene
         overlayView?.findViewById<View>(R.id.content)?.run {
             //  chatOverlayPanel = ChatOverlayPanel(this, chats)
             //subscribersOverlayPanel = SubscribersOverlayPanel(this, subscribers)
-            donationOverlayPanel = DonationOverlayPanel(this, donations)
+           // donationOverlayPanel = DonationOverlayPanel(this, donations)
+            effectsOverlayPanel = EffectsOverlayPanel(this, effects)
         }
 
         //Add the view to the window.

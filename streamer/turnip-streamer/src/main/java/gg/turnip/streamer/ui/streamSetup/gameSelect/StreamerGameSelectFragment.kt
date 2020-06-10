@@ -186,7 +186,7 @@ class StreamerGameSelectFragment : Fragment() {
                 rvGameList.itemAnimator = null
                 rvGameList.addItemDecoration(
                     MarginItemDecoration(
-                        resources.getDimension(R.dimen.twelve_dp).toInt()
+                        resources.getDimension(R.dimen.twelve_dp).toInt() ,false
                     )
                 )
                 rvGameList.adapter =

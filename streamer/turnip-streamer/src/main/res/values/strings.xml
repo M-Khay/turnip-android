@@ -56,6 +56,10 @@
     <string name="no_subscribers_emptystate">No new subscribers yet</string>
     <string name="no_donations_emptystate">No donations yet</string>
     <string name="no_chat_emptystate">No chats comments yet</string>
+    <string name="chat">Chat</string>
+    <string name="subscribers">Subscribers</string>
+    <string name="donations">Donations</string>
+    <string name="effects">Effects</string>
 
 
 </resources>

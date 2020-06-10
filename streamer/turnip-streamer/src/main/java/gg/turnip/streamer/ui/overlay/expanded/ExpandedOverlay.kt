@@ -499,7 +499,7 @@ class ExpandedOverlay(val context: Context, val listener: ExpandedOverlayListene
 
         //meed to remove these when live data will be implemented
         initializeSampleChatData()
-     //   initializeSampleSubscribersData()
+        initializeSampleSubscribersData()
         initializeSampleDonationsData()
         initializeSampleEffectsData()
     }

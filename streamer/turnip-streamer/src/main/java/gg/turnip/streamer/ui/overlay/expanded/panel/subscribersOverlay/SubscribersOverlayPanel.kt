@@ -18,6 +18,10 @@ class SubscribersOverlayPanel(view: View, subscribers: ArrayList<SubscribersOver
          * */
 
 
+        view.findViewById<TextView>(R.id.tvTitle).apply {
+            this.text = context.getString(R.string.subscribers)
+        }
+
         view.findViewById<RecyclerView>(R.id.recyclerView).run {
             if (this!!.adapter == null) {
                 this.layoutManager = GridLayoutManager(

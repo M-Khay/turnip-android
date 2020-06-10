@@ -1,6 +1,7 @@
 package gg.turnip.streamer.ui.overlay.expanded.panel.effectsOverlay
 
 import android.view.View
+import android.widget.TextView
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import gg.turnip.streamer.R
@@ -16,6 +17,12 @@ class EffectsOverlayPanel(view: View, effects: ArrayList<EffectsOverlayModel>) :
         /**
          * Setting Effects images and Gifs in overlay
          * */
+
+        view.findViewById<TextView>(R.id.tvTitle).apply {
+            this.text = context.getString(R.string.effects)
+        }
+
+
         view.findViewById<RecyclerView>(R.id.recyclerView).run {
             if (this!!.adapter == null) {
                 this.layoutManager = GridLayoutManager(

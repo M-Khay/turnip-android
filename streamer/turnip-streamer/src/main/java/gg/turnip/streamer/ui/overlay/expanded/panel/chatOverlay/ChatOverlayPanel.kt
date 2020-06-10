@@ -17,6 +17,11 @@ class ChatOverlayPanel(view: View, chats: ArrayList<ChatOverlayModel>) :
         /**
          * Setting Chats in overlay
          * */
+
+        view.findViewById<TextView>(R.id.tvTitle).apply {
+            this.text = context.getString(R.string.all)
+        }
+
         view.findViewById<RecyclerView>(R.id.recyclerView).run {
             if (this!!.adapter == null) {
                 this.layoutManager = LinearLayoutManager(
@@ -39,7 +44,7 @@ class ChatOverlayPanel(view: View, chats: ArrayList<ChatOverlayModel>) :
                     /**
                      * show chats down updating
                      * */
-                }  else {
+                } else {
                     /**
                      * Empty State
                      * */

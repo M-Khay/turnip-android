@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="wrap_content"
     android:layout_height="match_parent"
     app:layout_constraintBottom_toTopOf="@+id/footer"
@@ -48,9 +47,9 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:fontFamily="@font/exo_black"
-            android:text="Chat"
+            android:text="@string/chat"
             android:textColor="@color/colorWhite"
-            android:textSize="10sp" />
+            android:textSize="@dimen/twelve_sp" />
 
     </LinearLayout>
 
@@ -59,10 +58,10 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/twenty_four_dp"
-        android:paddingStart="@dimen/twelve_dp"
-        android:paddingEnd="@dimen/twelve_dp"
         android:gravity="center"
         android:orientation="vertical"
+        android:paddingStart="@dimen/twelve_dp"
+        android:paddingEnd="@dimen/twelve_dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@+id/separator"
         app:layout_constraintTop_toBottomOf="@+id/chat">
@@ -84,9 +83,9 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:fontFamily="@font/exo_black"
-            android:text="Subscribers"
+            android:text="@string/subscribers"
             android:textColor="@color/colorWhite"
-            android:textSize="10sp" />
+            android:textSize="@dimen/twelve_sp" />
 
     </LinearLayout>
 
@@ -95,10 +94,10 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/twenty_four_dp"
-        android:paddingStart="@dimen/twelve_dp"
-        android:paddingEnd="@dimen/twelve_dp"
         android:gravity="center"
         android:orientation="vertical"
+        android:paddingStart="@dimen/twelve_dp"
+        android:paddingEnd="@dimen/twelve_dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@+id/separator"
         app:layout_constraintTop_toBottomOf="@+id/subscribers">
@@ -120,9 +119,9 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:fontFamily="@font/exo_black"
-            android:text="Donations"
+            android:text="@string/donations"
             android:textColor="@color/colorWhite"
-            android:textSize="10sp" />
+            android:textSize="@dimen/twelve_sp" />
     </LinearLayout>
 
     <LinearLayout
@@ -130,10 +129,10 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/twenty_four_dp"
-        android:paddingStart="@dimen/twelve_dp"
-        android:paddingEnd="@dimen/twelve_dp"
         android:gravity="center"
         android:orientation="vertical"
+        android:paddingStart="@dimen/twelve_dp"
+        android:paddingEnd="@dimen/twelve_dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@+id/separator"
         app:layout_constraintTop_toBottomOf="@+id/donations">
@@ -155,9 +154,9 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:fontFamily="@font/exo_black"
-            android:text="Effects"
+            android:text="@string/effects"
             android:textColor="@color/colorWhite"
-            android:textSize="10sp" />
+            android:textSize="@dimen/twelve_sp" />
 
     </LinearLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -16,6 +16,11 @@ class DonationOverlayPanel(view: View, donations: ArrayList<DonationOverlayModel
         /**
          * Setting Donations in overlay
          * */
+
+        view.findViewById<TextView>(R.id.tvTitle).apply {
+            this.text = context.getString(R.string.subscribers)
+        }
+
         view.findViewById<RecyclerView>(R.id.recyclerView).run {
             if (this!!.adapter == null) {
                 this.layoutManager = LinearLayoutManager(

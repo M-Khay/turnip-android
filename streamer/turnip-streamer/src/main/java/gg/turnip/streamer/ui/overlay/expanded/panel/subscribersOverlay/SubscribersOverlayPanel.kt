@@ -50,9 +50,8 @@ class SubscribersOverlayPanel(view: View, subscribers: ArrayList<SubscribersOver
                             this.setImageResource(R.drawable.ic_subscribers_emptystate)
                         }
                         this.findViewById<TextView>(R.id.tvEmptyState).apply {
-                            this.text = context.getString(R.string.no_subscribers_emptystate)
+                            this.text = context.getString(R.string.no_chat_emptystate)
                         }
-
                         this.visibility = View.VISIBLE
                     }
                 }

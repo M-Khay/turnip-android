@@ -1,6 +1,9 @@
 package gg.turnip.streamer.ui.overlay.expanded.panel.donationOverlay
 
 import android.view.View
+import android.widget.ImageView
+import android.widget.RelativeLayout
+import android.widget.TextView
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import gg.turnip.streamer.R
@@ -35,7 +38,20 @@ class DonationOverlayPanel(view: View, donations: ArrayList<DonationOverlayModel
                     /**
                      * show chats down updating
                      * */
-                } //else /** empty state*/
+                } else {
+                    /**
+                     * Empty State
+                     * */
+                    view.findViewById<RelativeLayout>(R.id.emptyState).run {
+                        this.findViewById<ImageView>(R.id.ivEmptyState).apply {
+                            this.setImageResource(R.drawable.ic_donations_emptystate)
+                        }
+                        this.findViewById<TextView>(R.id.tvEmptyState).apply {
+                            this.text = context.getString(R.string.no_donations_emptystate)
+                        }
+                        this.visibility = View.VISIBLE
+                    }
+                }
 
             }
 

@@ -54,6 +54,8 @@
     <string name="recommended_for_current_connection_auto">Recommended for current connection- Auto</string>
     <string name="all">ALL</string>
     <string name="no_subscribers_emptystate">No new subscribers yet</string>
+    <string name="no_donations_emptystate">No donations yet</string>
+    <string name="no_chat_emptystate">No chats comments yet</string>
 
 
 </resources>

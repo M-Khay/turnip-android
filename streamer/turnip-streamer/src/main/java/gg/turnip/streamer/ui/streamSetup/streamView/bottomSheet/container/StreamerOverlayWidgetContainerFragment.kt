@@ -49,6 +49,11 @@ class StreamOverlayWidgetContainerFragment : Fragment() {
         viewModel.infoBarSelected.observe(viewLifecycleOwner, Observer { inforBar ->
             sharedViewModel.setSelectedInfoBar(inforBar)
         })
+        viewModel.testObserver.observe(viewLifecycleOwner, Observer {
+            if (it == true) {
+
+            }
+        })
     }
 
     companion object {

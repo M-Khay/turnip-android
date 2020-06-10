@@ -48,7 +48,7 @@ class StreamerOverlayPaymentWidgetFragment : Fragment(),
         //TODO: Open payment details screen
         sharedViewModel.selectedInfoBarBanner = widget.copy()
         view?.let {
-            it.findNavController().navigate(R.id.action_StreamOverlayWidgetHomeFragment_to_StreamerOverlayPaymentDetailsFragment)
+            it.findNavController().navigate(R.id.action_StreamOverlayWidgetContainerFragment_to_StreamerOverlayPaymentDetailsFragment)
         }
     }
 }

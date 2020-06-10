@@ -2,6 +2,7 @@ package gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet
 
 import android.app.Dialog
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -51,6 +52,7 @@ class StreamOverlayWidgetBottomSheetFragment : BottomSheetDialogFragment() {
     private fun wireObserver() {
         viewModel.drawInfoBar.observe(viewLifecycleOwner, Observer {
             sharedViewModel.drawInfoBar(it.getBitmap(requireContext()))
+            this@StreamOverlayWidgetBottomSheetFragment.dismiss()
         })
     }
 
@@ -71,6 +73,7 @@ class StreamOverlayWidgetBottomSheetFragment : BottomSheetDialogFragment() {
     }
 
     companion object {
+        val TAG = StreamOverlayWidgetBottomSheetFragment::class.java.name
         fun newInstance() =
             StreamOverlayWidgetBottomSheetFragment()
     }

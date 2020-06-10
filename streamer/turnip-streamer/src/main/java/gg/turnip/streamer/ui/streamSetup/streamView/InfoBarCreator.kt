@@ -74,7 +74,7 @@ data class InfoBar(
 
                 it.logo.let { logo ->
                     canvas.drawBitmap(
-                        it.getDrawable(resources, percentToHeight(logo.height).toInt()),
+                        it.getDrawable(resources, (bitmap.height * percentToHeight(logo.height)).toInt()),
                         bitmap.width * percentToWidth(logo.x),
                         (bitmap.height * percentToHeight(logo.y)),
                         null

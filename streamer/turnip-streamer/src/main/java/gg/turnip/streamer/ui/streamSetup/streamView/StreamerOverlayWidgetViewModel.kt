@@ -7,13 +7,15 @@ import androidx.lifecycle.ViewModel
 
 class StreamerOverlayWidgetViewModel : ViewModel() {
 
+    var infoBarBitmap: Bitmap? = null
+
     private val _showCamera = MutableLiveData<Boolean>()
     val showCamera: LiveData<Boolean>
         get() = _showCamera
 
-    private val _infoBarBitmap = MutableLiveData<Bitmap>()
-    val infoBarBitmap: LiveData<Bitmap>
-        get() = _infoBarBitmap
+    private val _drawInfoBarBitmap = MutableLiveData<Boolean>()
+    val drawInfoBarBitmap: LiveData<Boolean>
+        get() = _drawInfoBarBitmap
 
     init {
         _showCamera.value = true
@@ -27,6 +29,7 @@ class StreamerOverlayWidgetViewModel : ViewModel() {
     }
 
     fun drawInfoBar(infoBarBitmap: Bitmap) {
-        _infoBarBitmap.value = infoBarBitmap
+        this@StreamerOverlayWidgetViewModel.infoBarBitmap = infoBarBitmap
+        _drawInfoBarBitmap.value = true
     }
 }

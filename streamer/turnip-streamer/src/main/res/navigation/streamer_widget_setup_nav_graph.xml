@@ -3,16 +3,16 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/streamer_widget_setup_nav_graph"
-    app:startDestination="@id/StreamOverlayWidgetHomeFragment">
+    app:startDestination="@id/StreamOverlayWidgetContainerFragment">
 
     <fragment
-        android:id="@+id/StreamOverlayWidgetHomeFragment"
+        android:id="@+id/StreamOverlayWidgetContainerFragment"
         android:name="gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container.StreamOverlayWidgetContainerFragment"
         android:label="@string/stream_select_fragment_label"
         tools:layout="@layout/fragment_stream_overlay_widget_home">
 
         <action
-            android:id="@+id/action_StreamOverlayWidgetHomeFragment_to_StreamerOverlayPaymentDetailsFragment"
+            android:id="@+id/action_StreamOverlayWidgetContainerFragment_to_StreamerOverlayPaymentDetailsFragment"
             app:destination="@id/StreamerOverlayPaymentDetailsFragment" />
     </fragment>
 
@@ -23,8 +23,8 @@
         tools:layout="@layout/fragment_streamer_overlay_payment_details">
 
         <action
-            android:id="@+id/action_StreamerOverlayPaymentDetailsFragment_to_StreamOverlayWidgetHomeFragment"
-            app:destination="@id/StreamOverlayWidgetHomeFragment" />
+            android:id="@+id/action_StreamerOverlayPaymentDetailsFragment_to_StreamOverlayWidgetContainerFragment"
+            app:destination="@id/StreamOverlayWidgetContainerFragment" />
     </fragment>
 
 </navigation>

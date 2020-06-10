@@ -84,9 +84,14 @@ class StreamerOverlayWidgetFragment : Fragment() {
     }
 
     private fun wireObserver() {
-        viewModel.infoBarBitmap.observe(viewLifecycleOwner, Observer {bitmap ->
-            info_bar.setImageBitmap(bitmap)
-            info_bar.visibility = View.VISIBLE
+        viewModel.drawInfoBarBitmap.observe(viewLifecycleOwner, Observer {
+            if(it == true) {
+                viewModel.infoBarBitmap?.let { bitmap ->
+                    info_bar.setImageBitmap(bitmap)
+                    info_bar.visibility = View.VISIBLE
+                }
+            }
+
         })
 
         viewModel.showCamera.observe(viewLifecycleOwner, Observer {

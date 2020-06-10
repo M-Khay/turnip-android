@@ -37,7 +37,7 @@ class DonationOverlayAdapter(
 
     inner class DataObjectHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         val ivUser = itemView.ivUser!!
-        val tvUserName = itemView.tvUserDetail!!
+        val tvUserName = itemView.tvUserName!!
         val tvUserDetail = itemView.tvUserDetail!!
         val tvAmount = itemView.tvAmount!!
     }

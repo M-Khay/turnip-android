@@ -10,6 +10,8 @@ import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayPanel
 import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatOverlayModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatOverlayPanel
+import gg.turnip.streamer.ui.overlay.expanded.panel.donationOverlay.DonationOverlayModel
+import gg.turnip.streamer.ui.overlay.expanded.panel.donationOverlay.DonationOverlayPanel
 import gg.turnip.streamer.ui.overlay.expanded.panel.subscribersOverlay.SubscribersOverlayModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.subscribersOverlay.SubscribersOverlayPanel
 import kotlinx.android.synthetic.main.streamer_overlay_expanded_content_ui.view.*
@@ -28,8 +30,10 @@ class ExpandedOverlay(val context: Context, val listener: ExpandedOverlayListene
     private var overlaySidePanel: OverlaySidePanel? = null
     private var chatOverlayPanel: ChatOverlayPanel? = null
     private var subscribersOverlayPanel: SubscribersOverlayPanel? = null
+    private var donationOverlayPanel: DonationOverlayPanel? = null
     private var chats = ArrayList<ChatOverlayModel>()
     private var subscribers = ArrayList<SubscribersOverlayModel>()
+    private var donations = ArrayList<DonationOverlayModel>()
 
     init {
         initializePanels()
@@ -140,6 +144,139 @@ class ExpandedOverlay(val context: Context, val listener: ExpandedOverlayListene
             )
         )
     }
+    private fun initializeSampleDonationsData() {
+        /**
+         * Sample Chat overlay data
+         * */
+        donations.add(
+            DonationOverlayModel(
+                "https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg",
+                "Vikas",
+                "Hey shout out for me",
+                "50000"
+            )
+        )
+        donations.add(
+            DonationOverlayModel(
+                "https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg",
+                "Vikas",
+                "Hey shout out for me",
+                "50000"
+            )
+        )
+        donations.add(
+            DonationOverlayModel(
+                "https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg",
+                "Vikas",
+                "Hey shout out for me",
+                "50000"
+            )
+        )
+        donations.add(
+            DonationOverlayModel(
+                "https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg",
+                "Vikas",
+                "Hey shout out for me",
+                "50000"
+            )
+        )
+        donations.add(
+            DonationOverlayModel(
+                "https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg",
+                "Vikas",
+                "Hey shout out for me",
+                "50000"
+            )
+        )
+        donations.add(
+            DonationOverlayModel(
+                "https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg",
+                "Vikas",
+                "Hey shout out for me",
+                "50000"
+            )
+        )
+        donations.add(
+            DonationOverlayModel(
+                "https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg",
+                "Vikas",
+                "Hey shout out for me",
+                "50000"
+            )
+        )
+        donations.add(
+            DonationOverlayModel(
+                "https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg",
+                "Vikas",
+                "Hey shout out for me",
+                "50000"
+            )
+        )
+        donations.add(
+            DonationOverlayModel(
+                "https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg",
+                "Vikas",
+                "Hey shout out for me",
+                "50000"
+            )
+        )
+        donations.add(
+            DonationOverlayModel(
+                "https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg",
+                "Vikas",
+                "Hey shout out for me",
+                "50000"
+            )
+        )
+        donations.add(
+            DonationOverlayModel(
+                "https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg",
+                "Vikas",
+                "Hey shout out for me",
+                "50000"
+            )
+        )
+        donations.add(
+            DonationOverlayModel(
+                "https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg",
+                "Vikas",
+                "Hey shout out for me",
+                "50000"
+            )
+        )
+        donations.add(
+            DonationOverlayModel(
+                "https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg",
+                "Vikas",
+                "Hey shout out for me",
+                "50000"
+            )
+        )
+        donations.add(
+            DonationOverlayModel(
+                "https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg",
+                "Vikas",
+                "Hey shout out for me",
+                "50000"
+            )
+        )
+        donations.add(
+            DonationOverlayModel(
+                "https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg",
+                "Vikas",
+                "Hey shout out for me",
+                "50000"
+            )
+        )
+        donations.add(
+            DonationOverlayModel(
+                "https://image.freepik.com/free-vector/young-man-wear-masks-use-alcohol-antiseptic-gel-clean-hands-prevent-germs_213307-148.jpg",
+                "Vikas",
+                "Hey shout out for me",
+                "50000"
+            )
+        )
+    }
 
     private fun initializeSampleSubscribersData() {
         /**
@@ -241,8 +378,11 @@ class ExpandedOverlay(val context: Context, val listener: ExpandedOverlayListene
     private fun initializePanels() {
         //TODO: create all side panel objects here and push then to this class
         //  overlaySidePanel!!.pushOverlayPanelObject()
+
+        //meed to remove these when live data will be implemented
         initializeSampleChatData()
-          initializeSampleSubscribersData()
+        initializeSampleSubscribersData()
+        initializeSampleDonationsData()
 
     }
 
@@ -259,7 +399,8 @@ class ExpandedOverlay(val context: Context, val listener: ExpandedOverlayListene
 
         overlayView?.findViewById<View>(R.id.content)?.run {
             //  chatOverlayPanel = ChatOverlayPanel(this, chats)
-            subscribersOverlayPanel = SubscribersOverlayPanel(this, subscribers)
+            //subscribersOverlayPanel = SubscribersOverlayPanel(this, subscribers)
+            donationOverlayPanel = DonationOverlayPanel(this, donations)
         }
 
         //Add the view to the window.

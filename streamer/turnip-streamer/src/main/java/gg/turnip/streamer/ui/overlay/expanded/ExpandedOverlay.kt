@@ -2,10 +2,7 @@ package gg.turnip.streamer.ui.overlay.expanded
 
 import android.content.Context
 import android.graphics.PixelFormat
-import android.view.Gravity
-import android.view.LayoutInflater
-import android.view.View
-import android.view.WindowManager
+import android.view.*
 import android.widget.RelativeLayout
 import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayPanel
@@ -60,7 +57,7 @@ class ExpandedOverlay(val context: Context, val listener: ExpandedOverlayListene
         panel.hashCode()
         panel?.let {
             overlayView?.let { view ->
-                view.content_frame.apply {
+                (view.content as ViewGroup).apply {
                     removeAllViews()
                     addView(it.getView())
                     invalidate()
@@ -521,7 +518,7 @@ class ExpandedOverlay(val context: Context, val listener: ExpandedOverlayListene
             overlaySidePanel = OverlaySidePanel(this, this@ExpandedOverlay)
         }
 
-        overlayView?.findViewById<RelativeLayout>(R.id.content_frame)?.run {
+        overlayView?.findViewById<RelativeLayout>(R.id.content)?.run {
             chatOverlayPanel = ChatOverlayPanel(this, chats)
             subscribersOverlayPanel = SubscribersOverlayPanel(this, subscribers)
             donationOverlayPanel = DonationOverlayPanel(this, donations)
@@ -533,7 +530,7 @@ class ExpandedOverlay(val context: Context, val listener: ExpandedOverlayListene
         subscribersOverlayPanel?.let { listOfOverlays.add(it) }
         effectsOverlayPanel?.let { listOfOverlays.add(it) }
         donationOverlayPanel?.let { listOfOverlays.add(it) }
-        overlaySidePanel!!.pushOverlayPanelObject(listOfOverlays)
+        overlaySidePanel?.pushOverlayPanelObject(listOfOverlays)
 
         val params = WindowManager.LayoutParams(
             overlayWidth,

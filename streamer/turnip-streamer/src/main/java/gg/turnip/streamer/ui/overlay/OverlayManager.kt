@@ -9,7 +9,9 @@ import android.graphics.PixelFormat
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import android.util.Log
 import android.view.*
+import gg.turnip.realtime.*
 import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.overlay.expanded.ExpandedOverlay
 
@@ -56,6 +58,7 @@ class OverlayManager(
     private var streamControl: View? = null
     private val windowManager = context.getSystemService(WINDOW_SERVICE) as WindowManager
     private val expandedOverlay = ExpandedOverlay(context, this)
+    private val realTimeApi = TurnipRealTimeApiImpl()
     var textureView: TextureView? = null
 
     private fun bubbleViewInitialParams() = WindowManager.LayoutParams(
@@ -72,6 +75,10 @@ class OverlayManager(
     }
 
     fun stepUpBubbleView(layoutId: Int) {
+        //TODO: remove, only for testing
+        realTimeApi.connect()
+        subscribeEvents()
+
         floatingView = LayoutInflater.from(context).inflate(layoutId, null)
         textureView = floatingView?.findViewById(R.id.camera_preview) as TextureView
         progressBar = floatingView?.findViewById(R.id.progress_bar)
@@ -179,11 +186,24 @@ class OverlayManager(
                     context.getDrawable(R.drawable.start_stream)
                 } else {
                     listener?.startStream()
+                    realTimeApi.connect()
                     connectingStream()
                     context.getDrawable(R.drawable.stop_stream)
                 }
             }
         }
+    }
+
+    private fun subscribeEvents() {
+        val subscribe = Subscribe(ChannelType.CHAT, listOf<EventType>(EventType.YOUTUBE))
+        realTimeApi.subscribe(subscribe, object : TurnipRealTimeEventListener {
+            override fun onEvent(channelType: ChannelType, eventType: EventType, data: String) {
+                Log.d(
+                    "Pusher Event",
+                    "channel: ${channelType.channelName}  event: ${eventType.eventName} data: $data"
+                )
+            }
+        })
     }
 
     private fun connectingStream() {
@@ -194,6 +214,7 @@ class OverlayManager(
     fun streamStarted() {
         progressBar?.visibility = View.GONE
         floatingView?.background = context.getDrawable(R.drawable.green_dot)
+        subscribeEvents()
     }
 
     fun streamStopped() {

@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.PixelFormat
 import android.util.Log
 import android.view.*
+import android.widget.FrameLayout
 import android.widget.RelativeLayout
 import gg.turnip.realtime.*
 import gg.turnip.streamer.R
@@ -16,7 +17,6 @@ import gg.turnip.streamer.ui.overlay.expanded.panel.effectsOverlay.EffectsOverla
 import gg.turnip.streamer.ui.overlay.expanded.panel.effectsOverlay.EffectsOverlayPanel
 import gg.turnip.streamer.ui.overlay.expanded.panel.subscribersOverlay.SubscribersOverlayModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.subscribersOverlay.SubscribersOverlayPanel
-import kotlinx.android.synthetic.main.streamer_overlay_expanded_content_ui.view.*
 import kotlinx.android.synthetic.main.streamer_overlay_expanded_ui.view.*
 
 class ExpandedOverlay(val context: Context,private val listener: ExpandedOverlayListener) :
@@ -30,6 +30,7 @@ class ExpandedOverlay(val context: Context,private val listener: ExpandedOverlay
     private val viewModel = ExpandedOverlayViewModel()
     private val realTimeApi = TurnipRealTimeApiImpl()
 
+    private var TAG: String = ExpandedOverlay::class.java.simpleName
     private var overlayVisible: Boolean = false
     private var overlayView: View? = null
     private val expandedUIScreenPercentage = 0.73
@@ -75,18 +76,17 @@ class ExpandedOverlay(val context: Context,private val listener: ExpandedOverlay
     }
 
     override fun changePanelView(panel: OverlayPanel?) {
-        panel.hashCode()
+      //  panel.hashCode()
         panel?.let {
             overlayView?.let { view ->
-                (view.content as ViewGroup).apply {
+                (view.content as FrameLayout).apply {
                     removeAllViews()
                     addView(it.getView())
-                    invalidate()
+                 //   invalidate()
                 }
             }
         }
     }
-
     private fun initializeSampleChatData() {
         /**
          * Sample Chat overlay data
@@ -539,11 +539,13 @@ class ExpandedOverlay(val context: Context,private val listener: ExpandedOverlay
             overlaySidePanel = OverlaySidePanel(this, this@ExpandedOverlay)
         }
 
-        overlayView?.findViewById<RelativeLayout>(R.id.content)?.run {
+        overlayView?.findViewById<FrameLayout>(R.id.content)?.apply {
             chatOverlayPanel = ChatOverlayPanel(this, chats)
             subscribersOverlayPanel = SubscribersOverlayPanel(this, subscribers)
             donationOverlayPanel = DonationOverlayPanel(this, donations)
             effectsOverlayPanel = EffectsOverlayPanel(this, effects)
+          //  removeView(this)
+           addView(chatOverlayPanel!!.getView())
         }
 
         val listOfOverlays = ArrayList<OverlayPanel>()

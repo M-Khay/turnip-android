@@ -7,7 +7,7 @@ import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatOverlayViewM
 
 class ExpandedOverlayViewModel {
     private val moshi = Moshi.Builder().build()
-    private val chatViewModel: ChatOverlayViewModel = ChatOverlayViewModel(moshi)
+    val chatViewModel: ChatOverlayViewModel = ChatOverlayViewModel(moshi)
 
     fun parseJSON(channelType: ChannelType, eventType: EventType, data: String) {
         when (eventType) {

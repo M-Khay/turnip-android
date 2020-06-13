@@ -6,6 +6,7 @@ import android.util.Log
 import android.view.*
 import android.widget.FrameLayout
 import android.widget.RelativeLayout
+import androidx.lifecycle.LifecycleOwner
 import gg.turnip.realtime.*
 import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayPanel
@@ -19,7 +20,7 @@ import gg.turnip.streamer.ui.overlay.expanded.panel.subscribersOverlay.Subscribe
 import gg.turnip.streamer.ui.overlay.expanded.panel.subscribersOverlay.SubscribersOverlayPanel
 import kotlinx.android.synthetic.main.streamer_overlay_expanded_ui.view.*
 
-class ExpandedOverlay(val context: Context,private val listener: ExpandedOverlayListener) :
+class ExpandedOverlay(val context: Context, private val lifecycleOwner: LifecycleOwner, private val listener: ExpandedOverlayListener) :
     OverlaySidePanel.OverlaySidePanelClickListener {
 
     interface ExpandedOverlayListener {
@@ -540,7 +541,7 @@ class ExpandedOverlay(val context: Context,private val listener: ExpandedOverlay
         }
 
         overlayView?.findViewById<FrameLayout>(R.id.content)?.apply {
-            chatOverlayPanel = ChatOverlayPanel(this, chats)
+            chatOverlayPanel = ChatOverlayPanel(this, lifecycleOwner, viewModel.chatViewModel)
             subscribersOverlayPanel = SubscribersOverlayPanel(this, subscribers)
             donationOverlayPanel = DonationOverlayPanel(this, donations)
             effectsOverlayPanel = EffectsOverlayPanel(this, effects)

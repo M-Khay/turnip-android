@@ -11,6 +11,7 @@ import android.os.Build
 import android.provider.Settings
 import android.util.Log
 import android.view.*
+import androidx.lifecycle.LifecycleOwner
 import gg.turnip.realtime.*
 import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.overlay.expanded.ExpandedOverlay
@@ -18,6 +19,7 @@ import gg.turnip.streamer.ui.overlay.expanded.ExpandedOverlay
 
 class OverlayManager(
     val context: Context,
+    val lifecycleOwner: LifecycleOwner,
     val listener: OverlayListener? = null,
     private var cameraOn: Boolean = true,
     private var micOn: Boolean = true
@@ -57,7 +59,7 @@ class OverlayManager(
     private var micControl: View? = null
     private var streamControl: View? = null
     private val windowManager = context.getSystemService(WINDOW_SERVICE) as WindowManager
-    private val expandedOverlay = ExpandedOverlay(context, this)
+    private val expandedOverlay = ExpandedOverlay(context, lifecycleOwner, this)
     var textureView: TextureView? = null
 
     private fun bubbleViewInitialParams() = WindowManager.LayoutParams(

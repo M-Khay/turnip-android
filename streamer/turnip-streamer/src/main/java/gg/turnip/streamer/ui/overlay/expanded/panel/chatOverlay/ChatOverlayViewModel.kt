@@ -1,10 +1,16 @@
 package gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay
 
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
 import com.squareup.moshi.Moshi
 import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayViewModel
 
 class ChatOverlayViewModel(moshi: Moshi) : OverlayViewModel {
-    val chatModelList = mutableListOf<ChatOverlayModel>()
+    private val chatModelList = mutableListOf<ChatOverlayModel>()
+
+    val chatEvents: LiveData<List<ChatOverlayModel>>
+        get() = _chatEvents
+    private val _chatEvents = MutableLiveData<List<ChatOverlayModel>>()
 
     private val adapter = moshi.adapter(ChatEntity::class.java)
 
@@ -17,6 +23,7 @@ class ChatOverlayViewModel(moshi: Moshi) : OverlayViewModel {
                     , entity.user.name, entity.payload.message.text
                 )
             )
+            _chatEvents.postValue(chatModelList)
         }
     }
 }

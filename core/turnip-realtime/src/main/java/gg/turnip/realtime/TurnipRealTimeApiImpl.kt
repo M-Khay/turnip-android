@@ -12,12 +12,12 @@ class TurnipRealTimeApiImpl : TurnipRealTimeApi {
 
     private fun getChannelType(channelName: String): ChannelType =
         when (channelName) {
-            ChannelType.CHAT.channelName -> ChannelType.CHAT
+            ChannelType.YOUTUBE.channelName -> ChannelType.YOUTUBE
             else -> ChannelType.DEFAULT
         }
 
     private fun getEventType(eventName: String): EventType = when (eventName) {
-        EventType.YOUTUBE.eventName -> EventType.YOUTUBE
+        EventType.CHAT.eventName -> EventType.CHAT
         else -> EventType.DEFAULT
     }
 

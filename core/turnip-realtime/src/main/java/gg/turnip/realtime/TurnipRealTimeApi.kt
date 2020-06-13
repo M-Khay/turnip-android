@@ -13,10 +13,11 @@ data class Subscribe(val channelType: ChannelType, val eventList: List<EventType
 
 enum class EventType(val eventName: String) {
     DEFAULT("default_event"),
-    YOUTUBE("youtube")
+    CHAT("chat")
 }
 
 enum class ChannelType(val channelName: String) {
     DEFAULT("default"),
-    CHAT("chat")
+    YOUTUBE("youtube"),
+    FACEBOOK("facebook")
 }

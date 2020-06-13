@@ -2,8 +2,10 @@ package gg.turnip.streamer.ui.overlay.expanded
 
 import android.content.Context
 import android.graphics.PixelFormat
+import android.util.Log
 import android.view.*
 import android.widget.RelativeLayout
+import gg.turnip.realtime.*
 import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayPanel
 import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatOverlayModel
@@ -17,16 +19,19 @@ import gg.turnip.streamer.ui.overlay.expanded.panel.subscribersOverlay.Subscribe
 import kotlinx.android.synthetic.main.streamer_overlay_expanded_content_ui.view.*
 import kotlinx.android.synthetic.main.streamer_overlay_expanded_ui.view.*
 
-class ExpandedOverlay(val context: Context, val listener: ExpandedOverlayListener) :
+class ExpandedOverlay(val context: Context,private val listener: ExpandedOverlayListener) :
     OverlaySidePanel.OverlaySidePanelClickListener {
 
     interface ExpandedOverlayListener {
         fun repositionBubble()
     }
 
+    private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
+    private val viewModel = ExpandedOverlayViewModel()
+    private val realTimeApi = TurnipRealTimeApiImpl()
+
     private var overlayVisible: Boolean = false
     private var overlayView: View? = null
-    private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
     private val expandedUIScreenPercentage = 0.73
     private var overlaySidePanel: OverlaySidePanel? = null
     private var chatOverlayPanel: ChatOverlayPanel? = null
@@ -38,8 +43,11 @@ class ExpandedOverlay(val context: Context, val listener: ExpandedOverlayListene
     private var donations = ArrayList<DonationOverlayModel>()
     private var effects = ArrayList<EffectsOverlayModel>()
 
+
     init {
         initializePanels()
+        realTimeApi.connect()
+        subscribeEvents()
     }
 
     fun toggleOverlayView() {
@@ -51,6 +59,19 @@ class ExpandedOverlay(val context: Context, val listener: ExpandedOverlayListene
 
     fun removeView() {
         removeExpandedUI()
+    }
+
+    private fun subscribeEvents() {
+        val subscribe = Subscribe(ChannelType.YOUTUBE, listOf<EventType>(EventType.CHAT))
+        realTimeApi.subscribe(subscribe, object : TurnipRealTimeEventListener {
+            override fun onEvent(channelType: ChannelType, eventType: EventType, data: String) {
+                Log.d(
+                    "Pusher Event",
+                    "channel: ${channelType.channelName}  event: ${eventType.eventName} data: $data"
+                )
+                viewModel.parseJSON(channelType, eventType, data)
+            }
+        })
     }
 
     override fun changePanelView(panel: OverlayPanel?) {

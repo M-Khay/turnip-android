@@ -31,8 +31,8 @@ class OverlaySidePanel(val view: View, private val listener: OverlaySidePanelCli
             when (panelObject) {
                 is ChatOverlayPanel -> panelMap[R.id.chat] = panelObject
                 is SubscribersOverlayPanel -> panelMap[R.id.subscribers] = panelObject
-                is DonationOverlayPanel -> panelMap[R.id.chat] = panelObject
-                is EffectsOverlayPanel -> panelMap[R.id.chat] = panelObject
+                is DonationOverlayPanel -> panelMap[R.id.donations] = panelObject
+                is EffectsOverlayPanel -> panelMap[R.id.effects] = panelObject
             }
         }
     }

@@ -62,7 +62,7 @@ class ExpandedOverlay(val context: Context, val listener: ExpandedOverlayListene
                 (view.content as FrameLayout).apply {
                     removeAllViews()
                     addView(it.getView())
-                    invalidate()
+                 //   invalidate()
                 }
             }
         }
@@ -525,7 +525,7 @@ class ExpandedOverlay(val context: Context, val listener: ExpandedOverlayListene
             donationOverlayPanel = DonationOverlayPanel(this, donations)
             effectsOverlayPanel = EffectsOverlayPanel(this, effects)
           //  removeView(this)
-           // addView(chatOverlayPanel!!.getView())
+           addView(chatOverlayPanel!!.getView())
         }
 
         val listOfOverlays = ArrayList<OverlayPanel>()

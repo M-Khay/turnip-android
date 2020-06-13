@@ -2,49 +2,65 @@ package gg.turnip.streamer.ui.overlay.expanded.panel.effectsOverlay
 
 import android.util.Log
 import android.view.View
-import android.widget.TextView
+import android.widget.FrameLayout
 import androidx.recyclerview.widget.GridLayoutManager
+import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayPanel
+import gg.turnip.streamer.ui.overlay.expanded.panel.donationOverlay.DonationOverlayAdapter
 import gg.turnip.streamer.utils.ui.MarginItemDecoration
 
 class EffectsOverlayPanel(
-    private val view: View,
+    private val view: FrameLayout,
     private val effects: ArrayList<EffectsOverlayModel>
 ) :
     OverlayPanel {
-    init {
-        view.findViewById<TextView>(R.id.tvTitle).apply {
-            this.text = context.getString(R.string.effects)
-        }
-        view.findViewById<RecyclerView>(R.id.recyclerView).run {
-            if (this!!.adapter == null) {
-                this.layoutManager = GridLayoutManager(
-                    context, 3
-                )
-                this.itemAnimator = null
-                this.addItemDecoration(
-                    MarginItemDecoration(
-                        resources.getDimension(R.dimen.twelve_dp).toInt(), true
-                    )
-                )
-                this.adapter =
-                    EffectsOverlayAdapter(
-                        effects,
-                        context
-                    )
-                this.isNestedScrollingEnabled = true
 
-                if (effects.isNotEmpty()) {
-                    /**
-                     * effects
-                     * */
-                } //else /** empty state*/
+    private var recyclerView: RecyclerView? = null
+
+    init {
+        fillContent(view)
+        /*     view.findViewById<TextView>(R.id.tvTitle).apply {
+                 this.text = context.getString(R.string.effects)
+             }*/
+    }
+
+    private fun fillContent(view: View): View {
+        view!!.run {
+            recyclerView = RecyclerView(context)
+            recyclerView?.run {
+                if (adapter == null) {
+                    layoutManager = GridLayoutManager(
+                        context, 3
+                    )
+                    itemAnimator = null
+                    addItemDecoration(
+                        MarginItemDecoration(
+                            resources.getDimension(R.dimen.twelve_dp).toInt(), true
+                        )
+                    )
+                    adapter =
+                        EffectsOverlayAdapter(
+                            effects,
+                            context
+                        )
+                    isNestedScrollingEnabled = true
+
+                    if (effects.isNotEmpty()) {
+                        /**
+                         * effects
+                         */
+                    } //else * empty state
+
+                }
 
             }
 
+
         }
+
+        return recyclerView!!
     }
 
     override fun getView(): View {
@@ -53,6 +69,6 @@ class EffectsOverlayPanel(
          * */
         Log.e("EffectsOverlayPanel", "----")
 
-        return view
+        return fillContent(view)
     }
 }

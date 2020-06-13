@@ -1,59 +1,68 @@
 package gg.turnip.streamer.ui.overlay.expanded.panel.donationOverlay
 
-import android.util.Log
 import android.view.View
-import android.widget.ImageView
-import android.widget.RelativeLayout
-import android.widget.TextView
+import android.widget.FrameLayout
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayPanel
 
 class DonationOverlayPanel(
-    private val view: View,
+    private val view: FrameLayout,
     private val donations: ArrayList<DonationOverlayModel>
 ) :
     OverlayPanel {
+    private var recyclerView: RecyclerView? = null
+
     init {
-        view.findViewById<TextView>(R.id.tvTitle).apply {
+
+        fillContent(view)
+
+        /*view.findViewById<TextView>(R.id.tvTitle).apply {
             this.text = context.getString(R.string.donations)
         }
+*/
 
-        view.findViewById<RecyclerView>(R.id.recyclerView).run {
-            if (this!!.adapter == null) {
-                this.layoutManager = LinearLayoutManager(
-                    context
-                )
-                this.itemAnimator = null
-                /*   this.addItemDecoration(
-                       MarginItemDecoration(
-                           resources.getDimension(R.dimen.twelve_dp).toInt()
-                       )
-                   )*/
-                this.adapter =
-                    DonationOverlayAdapter(
-                        donations,
+    }
+
+
+    private fun fillContent(view: View): View {
+        view!!.run {
+            recyclerView = RecyclerView(context)
+            recyclerView.run {
+                if (this!!.adapter == null) {
+                    layoutManager = LinearLayoutManager(
                         context
                     )
-                this.isNestedScrollingEnabled = true
+                    itemAnimator = null
+                    /*   this.addItemDecoration(
+                           MarginItemDecoration(
+                               resources.getDimension(R.dimen.twelve_dp).toInt()
+                           )
+                       )*/
+                    adapter =
+                        DonationOverlayAdapter(
+                            donations,
+                            context
+                        )
+                    isNestedScrollingEnabled = true
 
-                if (donations.isNotEmpty()) {
-                    /**
-                     * show chats down updating
-                     * */
-                } else {
-                    /**
-                     * Empty State
-                     * */
-                    view.findViewById<RelativeLayout>(R.id.emptyState).run {
-                        this.findViewById<ImageView>(R.id.ivEmptyState).apply {
-                            this.setImageResource(R.drawable.ic_donations_emptystate)
-                        }
-                        this.findViewById<TextView>(R.id.tvEmptyState).apply {
-                            this.text = context.getString(R.string.no_donations_emptystate)
-                        }
-                        this.visibility = View.VISIBLE
+                    if (donations.isNotEmpty()) {
+                        /**
+                         * show chats down updating
+                         * */
+                    } else {
+                        /**
+                         * Empty State
+                         * */
+
+                        /* view.findViewById<RelativeLayout>(R.id.emptyState).run {
+                             this.findViewById<ImageView>(R.id.ivEmptyState).apply {
+                                 this.setImageResource(R.drawable.ic_donations_emptystate)
+                             }
+                             this.findViewById<TextView>(R.id.tvEmptyState).apply {
+                                 this.text = context.getString(R.string.no_donations_emptystate)
+                             }
+                             this.visibility = View.VISIBLE*/
                     }
                 }
 
@@ -61,14 +70,14 @@ class DonationOverlayPanel(
 
         }
 
+        return recyclerView!!
     }
+
 
     override fun getView(): View {
-        /**
-         * Setting Donations in overlay
-         * */
-        Log.e("DonationOverlayPanel", "----")
-
-        return view
+        return fillContent(view)
     }
+
 }
+
+

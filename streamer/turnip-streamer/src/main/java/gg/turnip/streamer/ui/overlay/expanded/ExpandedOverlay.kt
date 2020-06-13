@@ -2,7 +2,9 @@ package gg.turnip.streamer.ui.overlay.expanded
 
 import android.content.Context
 import android.graphics.PixelFormat
+import android.util.Log
 import android.view.*
+import android.widget.FrameLayout
 import android.widget.RelativeLayout
 import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayPanel
@@ -14,7 +16,6 @@ import gg.turnip.streamer.ui.overlay.expanded.panel.effectsOverlay.EffectsOverla
 import gg.turnip.streamer.ui.overlay.expanded.panel.effectsOverlay.EffectsOverlayPanel
 import gg.turnip.streamer.ui.overlay.expanded.panel.subscribersOverlay.SubscribersOverlayModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.subscribersOverlay.SubscribersOverlayPanel
-import kotlinx.android.synthetic.main.streamer_overlay_expanded_content_ui.view.*
 import kotlinx.android.synthetic.main.streamer_overlay_expanded_ui.view.*
 
 class ExpandedOverlay(val context: Context, val listener: ExpandedOverlayListener) :
@@ -24,6 +25,7 @@ class ExpandedOverlay(val context: Context, val listener: ExpandedOverlayListene
         fun repositionBubble()
     }
 
+    private var TAG: String = ExpandedOverlay::class.java.simpleName
     private var overlayVisible: Boolean = false
     private var overlayView: View? = null
     private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
@@ -54,10 +56,10 @@ class ExpandedOverlay(val context: Context, val listener: ExpandedOverlayListene
     }
 
     override fun changePanelView(panel: OverlayPanel?) {
-        panel.hashCode()
+      //  panel.hashCode()
         panel?.let {
             overlayView?.let { view ->
-                (view.content as ViewGroup).apply {
+                (view.content as FrameLayout).apply {
                     removeAllViews()
                     addView(it.getView())
                     invalidate()
@@ -65,7 +67,6 @@ class ExpandedOverlay(val context: Context, val listener: ExpandedOverlayListene
             }
         }
     }
-
     private fun initializeSampleChatData() {
         /**
          * Sample Chat overlay data
@@ -518,11 +519,13 @@ class ExpandedOverlay(val context: Context, val listener: ExpandedOverlayListene
             overlaySidePanel = OverlaySidePanel(this, this@ExpandedOverlay)
         }
 
-        overlayView?.findViewById<RelativeLayout>(R.id.content)?.run {
+        overlayView?.findViewById<FrameLayout>(R.id.content)?.apply {
             chatOverlayPanel = ChatOverlayPanel(this, chats)
             subscribersOverlayPanel = SubscribersOverlayPanel(this, subscribers)
             donationOverlayPanel = DonationOverlayPanel(this, donations)
             effectsOverlayPanel = EffectsOverlayPanel(this, effects)
+          //  removeView(this)
+           // addView(chatOverlayPanel!!.getView())
         }
 
         val listOfOverlays = ArrayList<OverlayPanel>()

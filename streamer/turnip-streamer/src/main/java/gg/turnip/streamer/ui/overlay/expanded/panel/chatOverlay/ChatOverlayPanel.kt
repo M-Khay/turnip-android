@@ -42,14 +42,19 @@ class ChatOverlayPanel(
                 /**
                  * Empty State
                  * */
-                /*view.findViewById<RelativeLayout>(R.id.emptyState).run {
-                                    this.findViewById<ImageView>(R.id.ivEmptyState).apply {
-                                        this.setImageResource(R.drawable.ic_chat_emptystate)
-                                    }
-                                    this.findViewById<TextView>(R.id.tvEmptyState).apply {
-                                        this.text = context.getString(R.string.no_donations_emptystate)
-                                    }
-                                    this.visibility = View.VISIBLE*/
+//                val emptyState =
+//                    LayoutInflater.from(context)
+//                        .inflate(R.layout.overlay_emptystate, null)
+//                emptyState.run {
+//                    this.findViewById<ImageView>(R.id.ivEmptyState).apply {
+//                        this.setImageResource(R.drawable.ic_chat_emptystate)
+//                    }
+//                    this.findViewById<TextView>(R.id.tvEmptyState).apply {
+//                        this.text = context.getString(R.string.no_chat_emptystate)
+//                    }
+//                    this.visibility = View.VISIBLE
+//                }
+//                return emptyState
             }
         }
     }
@@ -79,29 +84,6 @@ class ChatOverlayPanel(
                             context
                         )
                     isNestedScrollingEnabled = true
-                            val list =chatViewModel.chatEvents.value
-                    if (list!!.isNotEmpty()) {
-                        /**
-                         * show chats down updating
-                         * */
-                    } else {
-                        /**
-                         * Empty State
-                         * */
-                        val emptyState =
-                            LayoutInflater.from(context)
-                                .inflate(R.layout.overlay_emptystate, null)
-                        emptyState.run {
-                            this.findViewById<ImageView>(R.id.ivEmptyState).apply {
-                                this.setImageResource(R.drawable.ic_chat_emptystate)
-                            }
-                            this.findViewById<TextView>(R.id.tvEmptyState).apply {
-                                this.text = context.getString(R.string.no_chat_emptystate)
-                            }
-                            this.visibility = View.VISIBLE
-                        }
-                        return emptyState
-                    }
                 }
 
             }

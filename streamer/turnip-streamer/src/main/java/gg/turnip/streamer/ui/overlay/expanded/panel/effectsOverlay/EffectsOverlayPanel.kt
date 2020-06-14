@@ -4,11 +4,9 @@ import android.util.Log
 import android.view.View
 import android.widget.FrameLayout
 import androidx.recyclerview.widget.GridLayoutManager
-import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayPanel
-import gg.turnip.streamer.ui.overlay.expanded.panel.donationOverlay.DonationOverlayAdapter
 import gg.turnip.streamer.utils.ui.MarginItemDecoration
 
 class EffectsOverlayPanel(
@@ -52,12 +50,8 @@ class EffectsOverlayPanel(
                          * effects
                          */
                     } //else * empty state
-
                 }
-
             }
-
-
         }
 
         return recyclerView!!

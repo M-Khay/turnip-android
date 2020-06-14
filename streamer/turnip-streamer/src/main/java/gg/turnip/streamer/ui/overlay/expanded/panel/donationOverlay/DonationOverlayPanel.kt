@@ -7,7 +7,6 @@ import androidx.lifecycle.Observer
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayPanel
-import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatOverlayViewModel
 
 class DonationOverlayPanel(
     private val view: FrameLayout,
@@ -40,14 +39,19 @@ class DonationOverlayPanel(
                  * Empty State
                  * */
 
-                /* view.findViewById<RelativeLayout>(R.id.emptyState).run {
-                     this.findViewById<ImageView>(R.id.ivEmptyState).apply {
-                         this.setImageResource(R.drawable.ic_donations_emptystate)
-                     }
-                     this.findViewById<TextView>(R.id.tvEmptyState).apply {
-                         this.text = context.getString(R.string.no_donations_emptystate)
-                     }
-                     this.visibility = View.VISIBLE*/
+                /* val emptyState =
+                            LayoutInflater.from(context)
+                                .inflate(R.layout.overlay_emptystate, null)
+                        emptyState.run {
+                            this.findViewById<ImageView>(R.id.ivEmptyState).apply {
+                                this.setImageResource(R.drawable.ic_donations_emptystate)
+                            }
+                            this.findViewById<TextView>(R.id.tvEmptyState).apply {
+                                this.text = context.getString(R.string.no_donations_emptystate)
+                            }
+                            this.visibility = View.VISIBLE
+                        }
+                        return emptyState*/
             }
         }
     }
@@ -77,7 +81,6 @@ class DonationOverlayPanel(
                         DonationOverlayAdapter(context)
                     isNestedScrollingEnabled = true
                 }
-
             }
 
         }

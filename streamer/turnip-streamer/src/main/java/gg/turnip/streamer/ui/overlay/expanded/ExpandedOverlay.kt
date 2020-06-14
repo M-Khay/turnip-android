@@ -524,8 +524,8 @@ class ExpandedOverlay(val context: Context, private val lifecycleOwner: Lifecycl
         //  overlaySidePanel!!.pushOverlayPanelObject()
 
         //meed to remove these when live data will be implemented
-        initializeSampleChatData()
-        initializeSampleSubscribersData()
+     //   initializeSampleChatData()
+       // initializeSampleSubscribersData()
         initializeSampleDonationsData()
         initializeSampleEffectsData()
     }

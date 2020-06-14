@@ -3,18 +3,11 @@ package gg.turnip.streamer.ui.overlay.expanded.panel.subscribersOverlay
 import android.util.Log
 import android.view.View
 import android.widget.FrameLayout
-import android.widget.ImageView
-import android.widget.RelativeLayout
-import android.widget.TextView
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.Observer
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayPanel
-import gg.turnip.streamer.ui.overlay.expanded.panel.donationOverlay.DonationOverlayViewModel
-import gg.turnip.streamer.ui.overlay.expanded.panel.effectsOverlay.EffectsOverlayAdapter
-import gg.turnip.streamer.utils.ui.MarginItemDecoration
 
 class SubscribersOverlayPanel(
     private val view: FrameLayout,
@@ -87,15 +80,19 @@ class SubscribersOverlayPanel(
                 /**
                  * Empty State
                  * */
-                /*   view.findViewById<RelativeLayout>(R.id.emptyState).run {
-                       this.findViewById<ImageView>(R.id.ivEmptyState).apply {
-                           this.setImageResource(R.drawable.ic_subscribers_emptystate)
-                       }
-                       this.findViewById<TextView>(R.id.tvEmptyState).apply {
-                           this.text = context.getString(R.string.no_chat_emptystate)
-                       }
-                       this.visibility = View.VISIBLE
-                   }*/
+               /* val emptyState =
+                    LayoutInflater.from(context)
+                        .inflate(R.layout.overlay_emptystate, null)
+                emptyState.run {
+                    this.findViewById<ImageView>(R.id.ivEmptyState).apply {
+                        this.setImageResource(R.drawable.ic_subscribers_emptystate)
+                    }
+                    this.findViewById<TextView>(R.id.tvEmptyState).apply {
+                        this.text = context.getString(R.string.no_subscribers_emptystate)
+                    }
+                    this.visibility = View.VISIBLE
+                }
+                return emptyState*/
             }
         }
     }
@@ -123,12 +120,8 @@ class SubscribersOverlayPanel(
                     this.adapter = SubscribersOverlayAdapter(context)
                     this.isNestedScrollingEnabled = true
                 }
-
             }
-
-
         }
-
         return recyclerView!!
     }
 

@@ -18,6 +18,8 @@ class TurnipRealTimeApiImpl : TurnipRealTimeApi {
 
     private fun getEventType(eventName: String): EventType = when (eventName) {
         EventType.CHAT.eventName -> EventType.CHAT
+        EventType.DONATION.eventName -> EventType.DONATION
+        EventType.SUBSCRIPTION.eventName -> EventType.SUBSCRIPTION
         else -> EventType.DEFAULT
     }
 

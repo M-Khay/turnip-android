@@ -12,9 +12,15 @@ import kotlinx.android.synthetic.main.chat_overlay_item.view.tvUserName
 import kotlinx.android.synthetic.main.subscriber_overlay_item.view.*
 
 class SubscribersOverlayAdapter(
-    private val subscribers: ArrayList<SubscribersOverlayModel>,
     private val context: Context
 ) : RecyclerView.Adapter<SubscribersOverlayAdapter.DataObjectHolder>() {
+    private val subscribers = mutableListOf<SubscribersOverlayModel>()
+
+    fun updateSubscriberList(list: List<SubscribersOverlayModel>) {
+        subscribers.clear()
+        subscribers.addAll(list)
+        notifyDataSetChanged()
+    }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): DataObjectHolder {
         return DataObjectHolder(

@@ -11,10 +11,15 @@ import kotlinx.android.synthetic.main.chat_overlay_item.view.ivUser
 import kotlinx.android.synthetic.main.donation_overlay_item.view.*
 
 class DonationOverlayAdapter(
-    private val donations: List<DonationOverlayModel>,
     private val context: Context
 ) : RecyclerView.Adapter<DonationOverlayAdapter.DataObjectHolder>() {
+    private val donations = mutableListOf<DonationOverlayModel>()
 
+    fun updateDonationList(list: List<DonationOverlayModel>) {
+        donations.clear()
+        donations.addAll(list)
+        notifyDataSetChanged()
+    }
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): DataObjectHolder {
         return DataObjectHolder(
             LayoutInflater.from(context).inflate(R.layout.donation_overlay_item, parent, false)

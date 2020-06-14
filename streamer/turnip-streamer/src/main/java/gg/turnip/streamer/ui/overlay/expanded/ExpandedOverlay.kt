@@ -64,7 +64,8 @@ class ExpandedOverlay(val context: Context, private val lifecycleOwner: Lifecycl
     }
 
     private fun subscribeEvents() {
-        val subscribe = Subscribe(ChannelType.YOUTUBE, listOf<EventType>(EventType.CHAT))
+        //TODO: change channel as it will be something related to stream id or user id
+        val subscribe = Subscribe(ChannelType.YOUTUBE, listOf<EventType>(EventType.CHAT, EventType.DONATION, EventType.SUBSCRIPTION))
         realTimeApi.subscribe(subscribe, object : TurnipRealTimeEventListener {
             override fun onEvent(channelType: ChannelType, eventType: EventType, data: String) {
                 Log.d(
@@ -542,8 +543,8 @@ class ExpandedOverlay(val context: Context, private val lifecycleOwner: Lifecycl
 
         overlayView?.findViewById<FrameLayout>(R.id.content)?.apply {
             chatOverlayPanel = ChatOverlayPanel(this, lifecycleOwner, viewModel.chatViewModel)
-            subscribersOverlayPanel = SubscribersOverlayPanel(this, subscribers)
-            donationOverlayPanel = DonationOverlayPanel(this, donations)
+            subscribersOverlayPanel = SubscribersOverlayPanel(this, lifecycleOwner, viewModel.subscriberViewModel)
+            donationOverlayPanel = DonationOverlayPanel(this, lifecycleOwner, viewModel.donationViewModel)
             effectsOverlayPanel = EffectsOverlayPanel(this, effects)
           //  removeView(this)
            addView(chatOverlayPanel!!.getView())

@@ -19,8 +19,8 @@ class ChatOverlayViewModel(moshi: Moshi) : OverlayViewModel {
         entity?.let {
             chatModelList.add(
                 ChatOverlayModel(
-                    entity.user.profilePicUrl
-                    , entity.user.name, entity.payload.message.text
+                    it.user.profilePicUrl
+                    , it.user.name, it.payload.message.text
                 )
             )
             _chatEvents.postValue(chatModelList)

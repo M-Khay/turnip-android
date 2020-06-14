@@ -5,14 +5,13 @@ import android.app.Activity
 import android.content.Context
 import android.content.Context.WINDOW_SERVICE
 import android.content.Intent
+import android.content.res.Configuration
 import android.graphics.PixelFormat
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
-import android.util.Log
 import android.view.*
 import androidx.lifecycle.LifecycleOwner
-import gg.turnip.realtime.*
 import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.overlay.expanded.ExpandedOverlay
 
@@ -119,7 +118,10 @@ class OverlayManager(
                         //The check for Xdiff <10 && YDiff< 10 because sometime elements moves a little while clicking.
 //So that is click event.
                         if (Xdiff < 10 && Ydiff < 10) {
-                            expandedOverlay.toggleOverlayView()
+                            val orientation: Int = context.getResources().getConfiguration().orientation
+                            if (orientation == Configuration.ORIENTATION_LANDSCAPE) { // In landscape
+                                expandedOverlay.toggleOverlayView()
+                            }
                             /* listener?.run {
                                  if (isStreaming()) {
                                      stopStream()

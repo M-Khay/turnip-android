@@ -1,10 +1,9 @@
-package gg.turnip.streamer.ui.streamSetup.gameOverlayWidget
+package gg.turnip.streamer.ui.streamSetup.streamView
 
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.pm.ActivityInfo
 import android.os.Build
-import androidx.lifecycle.ViewModelProviders
 import android.os.Bundle
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
@@ -12,9 +11,9 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.annotation.RequiresApi
 import androidx.fragment.app.activityViewModels
-import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
+import androidx.navigation.navGraphViewModels
 
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerActivity
@@ -28,7 +27,7 @@ class StreamerOverlayWidgetFragment : Fragment() {
         fun newInstance() = StreamerOverlayWidgetFragment()
     }
 
-    private val viewModel: StreamerOverlayWidgetViewModel by viewModels()
+    private val viewModel: StreamerOverlayWidgetViewModel by navGraphViewModels(R.id.nav_graph)
     private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
     private var cameraManager: TurnipCameraManager? = null
 
@@ -85,17 +84,22 @@ class StreamerOverlayWidgetFragment : Fragment() {
     }
 
     private fun wireObserver() {
+        viewModel.drawInfoBarBitmap.observe(viewLifecycleOwner, Observer {
+            if(it == true) {
+                viewModel.infoBarBitmap?.let { bitmap ->
+                    info_bar.setImageBitmap(bitmap)
+                    info_bar.visibility = View.VISIBLE
+                }
+            }
+
+        })
+
         viewModel.showCamera.observe(viewLifecycleOwner, Observer {
             showCameraPreview(it)
         })
 
         sharedViewModel.showLoader.observe(viewLifecycleOwner, Observer {
             loading_view.visibility = if (it) View.VISIBLE else View.GONE
-        })
-
-        sharedViewModel.infoBarBitmap.observe(viewLifecycleOwner, Observer {
-            info_bar.setImageBitmap(it)
-            info_bar.visibility = View.VISIBLE
         })
     }
 

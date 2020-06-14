@@ -10,9 +10,15 @@ import gg.turnip.streamer.R
 import kotlinx.android.synthetic.main.chat_overlay_item.view.*
 
 class ChatOverlayAdapter(
-    private val chats: List<ChatOverlayModel>,
     private val context: Context
 ) : RecyclerView.Adapter<ChatOverlayAdapter.DataObjectHolder>() {
+    private val chats = mutableListOf<ChatOverlayModel>()
+
+    fun updateList(list: List<ChatOverlayModel>) {
+        chats.clear()
+        chats.addAll(list)
+        notifyDataSetChanged()
+    }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): DataObjectHolder {
         return DataObjectHolder(

@@ -13,6 +13,7 @@ import android.util.Log
 import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import androidx.lifecycle.LifecycleService
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamManager
 import gg.turnip.streamer.StreamerActivity.Companion.RTMP_URL
@@ -23,7 +24,7 @@ import gg.turnip.streamer.screenCapture.ScreenCaptureManager
 import gg.turnip.streamer.ui.overlay.OverlayManager
 import net.ossrs.rtmp.ConnectCheckerRtmp
 
-class StreamService : Service(), ConnectCheckerRtmp {
+class StreamService : LifecycleService(), ConnectCheckerRtmp {
     companion object {
         const val EXTRA_RESULT_CODE = "SCREEN_CAPTURE_RESULT_CODE"
     }
@@ -51,6 +52,7 @@ class StreamService : Service(), ConnectCheckerRtmp {
     override fun onCreate() {
         super.onCreate()
         overlayManager = OverlayManager(
+            this,
             this,
             object :
                 OverlayManager.OverlayListener {
@@ -94,11 +96,12 @@ class StreamService : Service(), ConnectCheckerRtmp {
         showNotification()
     }
 
-    override fun onBind(intent: Intent?): IBinder? {
-        return null//To change body of created functions use File | Settings | File Templates.
+    override fun onBind(intent: Intent): IBinder? {
+        return super.onBind(intent)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        super.onStartCommand(intent, flags, startId)
         var result = START_STICKY
         when (intent?.action) {
             Action.START_CAPTURE.name -> captureIntentData = intent

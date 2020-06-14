@@ -1,9 +1,13 @@
 package gg.turnip.streamer.ui.overlay.expanded.panel.donationOverlay
 
+import android.view.LayoutInflater
 import android.view.View
 import android.widget.FrameLayout
+import android.widget.ImageView
+import android.widget.TextView
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayPanel
 
 class DonationOverlayPanel(
@@ -54,18 +58,21 @@ class DonationOverlayPanel(
                         /**
                          * Empty State
                          * */
-
-                        /* view.findViewById<RelativeLayout>(R.id.emptyState).run {
-                             this.findViewById<ImageView>(R.id.ivEmptyState).apply {
-                                 this.setImageResource(R.drawable.ic_donations_emptystate)
-                             }
-                             this.findViewById<TextView>(R.id.tvEmptyState).apply {
-                                 this.text = context.getString(R.string.no_donations_emptystate)
-                             }
-                             this.visibility = View.VISIBLE*/
+                        val emptyState =
+                            LayoutInflater.from(context)
+                                .inflate(R.layout.overlay_emptystate, null)
+                        emptyState.run {
+                            this.findViewById<ImageView>(R.id.ivEmptyState).apply {
+                                this.setImageResource(R.drawable.ic_donations_emptystate)
+                            }
+                            this.findViewById<TextView>(R.id.tvEmptyState).apply {
+                                this.text = context.getString(R.string.no_donations_emptystate)
+                            }
+                            this.visibility = View.VISIBLE
+                        }
+                        return emptyState
                     }
                 }
-
             }
 
         }

@@ -502,8 +502,8 @@ class ExpandedOverlay(val context: Context, val listener: ExpandedOverlayListene
         //  overlaySidePanel!!.pushOverlayPanelObject()
 
         //meed to remove these when live data will be implemented
-        initializeSampleChatData()
-        initializeSampleSubscribersData()
+     //   initializeSampleChatData()
+       // initializeSampleSubscribersData()
         initializeSampleDonationsData()
         initializeSampleEffectsData()
     }

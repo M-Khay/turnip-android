@@ -52,12 +52,8 @@ class EffectsOverlayPanel(
                          * effects
                          */
                     } //else * empty state
-
                 }
-
             }
-
-
         }
 
         return recyclerView!!

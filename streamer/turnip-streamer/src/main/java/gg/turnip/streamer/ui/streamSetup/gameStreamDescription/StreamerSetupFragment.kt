@@ -168,7 +168,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
             StreamerGoogleAuthParam(googleSignInAccount?.serverAuthCode.toString())
         viewModel.googleAuth(streamerGoogleAuthParam)
         //saving to sharedviewmodel
-        sharedViewModel.fbAuthToken.postValue(googleSignInAccount?.serverAuthCode.toString())
+        sharedViewModel.googleAuthToken.postValue(googleSignInAccount?.serverAuthCode.toString())
 
     }
 

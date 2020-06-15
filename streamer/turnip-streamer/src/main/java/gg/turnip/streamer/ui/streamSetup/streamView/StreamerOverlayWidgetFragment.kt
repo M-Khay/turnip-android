@@ -34,6 +34,7 @@ class StreamerOverlayWidgetFragment : Fragment() {
     @SuppressLint("SourceLockedOrientationActivity")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        sharedViewModel.fetchStreamDetails()
         requireActivity().requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
     }
 
@@ -85,7 +86,7 @@ class StreamerOverlayWidgetFragment : Fragment() {
 
     private fun wireObserver() {
         viewModel.drawInfoBarBitmap.observe(viewLifecycleOwner, Observer {
-            if(it == true) {
+            if (it == true) {
                 viewModel.infoBarBitmap?.let { bitmap ->
                     info_bar.setImageBitmap(bitmap)
                     info_bar.visibility = View.VISIBLE
@@ -99,12 +100,15 @@ class StreamerOverlayWidgetFragment : Fragment() {
         })
 
         sharedViewModel.showLoader.observe(viewLifecycleOwner, Observer {
-            loading_view.visibility = if (it) View.VISIBLE else View.GONE
+            btn_start_stream.isEnabled = !it
+            if(it) {
+
+            }
         })
     }
 
     private fun showCameraPreview(show: Boolean) {
-        if(show) {
+        if (show) {
             camera_view_container.visibility = View.VISIBLE
             camera.setImageResource(R.drawable.overlay_widget_screen_camera_on_icon)
             cameraManager?.startCamera()

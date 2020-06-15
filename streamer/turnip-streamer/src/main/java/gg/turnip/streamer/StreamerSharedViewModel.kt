@@ -34,6 +34,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     private val coroutineContext: CoroutineContext get() = parentJob + Dispatchers.Default
     private val scope = CoroutineScope(coroutineContext)
     private val repository = ApiClient(context)
+    private var streamId: String? = null
 
     private val _startStream = MutableLiveData<Boolean>()
     val startStream: LiveData<Boolean>
@@ -53,8 +54,12 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
 
     fun checkIsStreaming(): Boolean = _isStreaming.value ?: false
 
-    fun startStream() {
+    fun fetchStreamDetails() {
         fetchRtmpUrl()
+    }
+
+    fun startStream() {
+        liveStream()
     }
 
     var streamDescParam = MutableLiveData<StreamDescParam>()
@@ -78,11 +83,24 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                 ResponseHandler(repository.createStream(preparePayload())).handleResponse(context)
             if (data != null) {
                 rtmpUrl = data.data.rtmp.url
-                _startStream.postValue(true)
+                streamId = data.data._id
                 Log.e(TAG, data.toString())
 
             }
             _showLoader.postValue(false)
+        }
+    }
+
+    private fun liveStream() {
+        scope.launch(ApiConstant.context) {
+            streamId?.let {
+                val data = ResponseHandler(repository.liveStream(it)).handleResponse(context)
+                if (data != null) {
+                    _startStream.postValue(true)
+                } else {
+                    //API failed
+                }
+            }
         }
     }
 }

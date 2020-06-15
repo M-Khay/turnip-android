@@ -63,6 +63,7 @@ class ApiClient(context: Context) {
         apiService.gameDescription(streamDescParam)
 
     suspend fun createStream(streamInfo: CreateStreamRequest) = apiService.createStream(streamInfo)
+    suspend fun liveStream(streamId: String) = apiService.liveStream(streamId)
     suspend fun googleAuth(streamerGoogleAuthParam: StreamerGoogleAuthParam) =
         apiService.googleAuth(streamerGoogleAuthParam)
 

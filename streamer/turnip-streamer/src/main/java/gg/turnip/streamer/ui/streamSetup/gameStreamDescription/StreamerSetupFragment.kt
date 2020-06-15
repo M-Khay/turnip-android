@@ -143,6 +143,8 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
             val streamerFBAuthParam =
                 StreamerFBAuthParam(accessToken.token)
             viewModel.facebookAuth(streamerFBAuthParam)
+            //sharing it to shared view model
+            sharedViewModel.fbAuthToken.postValue(accessToken.token)
         }
     }
 
@@ -165,6 +167,9 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
         val streamerGoogleAuthParam =
             StreamerGoogleAuthParam(googleSignInAccount?.serverAuthCode.toString())
         viewModel.googleAuth(streamerGoogleAuthParam)
+        //saving to sharedviewmodel
+        sharedViewModel.fbAuthToken.postValue(googleSignInAccount?.serverAuthCode.toString())
+
     }
 
     override fun OnGSignError(errorMessage: Exception?) {

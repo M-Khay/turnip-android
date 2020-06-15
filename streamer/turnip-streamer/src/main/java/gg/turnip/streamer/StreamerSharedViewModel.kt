@@ -22,6 +22,7 @@ import kotlin.coroutines.CoroutineContext
 class StreamerSharedViewModel(private val context: Application) : AndroidViewModel(context) {
 
     private val TAG = StreamerSharedViewModel::class.java.simpleName
+
     //TODO: remove it, this is only for testing
     private val rtmpUrlList = arrayListOf<String>(
         "rtmp://52.38.143.196:1935/turnip_medialive/primary",
@@ -50,6 +51,9 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     private val _infoBarBitmap = MutableLiveData<Bitmap>()
 
     var rtmpUrl: String? = null
+
+    var googleAuthToken= MutableLiveData<String>()
+    var fbAuthToken= MutableLiveData<String>()
 
     fun isStreaming(state: Boolean) {
         _isStreaming.value = state

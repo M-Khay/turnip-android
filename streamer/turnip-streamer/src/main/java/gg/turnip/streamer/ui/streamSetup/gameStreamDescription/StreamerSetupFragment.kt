@@ -22,6 +22,8 @@ import gg.turnip.auth.helper.GoogleSingleSignInHelper
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamQuality.StreamQualityDialog
+import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.Prefs
 import gg.turnip.streamer.utils.StreamQualityEvent
 import kotlinx.android.synthetic.main.fragment_stream_setup.*
 import org.greenrobot.eventbus.EventBus
@@ -145,35 +147,38 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
             viewModel.facebookAuth(streamerFBAuthParam)
             //sharing it to shared view model
             sharedViewModel.fbAuthToken.postValue(accessToken.token)
+            Prefs.putString(Constants.FB_AUTH_TOKEN, accessToken.token)
         }
     }
 
     override fun OnFbError(errorMessage: String?) {
         Toast.makeText(requireContext(), errorMessage, Toast.LENGTH_LONG).show()
-
+        switchFb.isChecked = false
+        Prefs.remove(Constants.FB_AUTH_TOKEN)
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        Log.e(TAG, "onActivityResult")
         fbConnectHelper.onActivityResult(requestCode, resultCode, data)
-//        googleSingleSignInHelper.onActivityResult(requestCode, resultCode, data)
-
     }
 
     override fun OnGSignSuccess(googleSignInAccount: GoogleSignInAccount?) {
-        //   Toast.makeText(requireContext(), googleSignInAccount?.email, Toast.LENGTH_LONG).show()
         viewModel.googleAuthToken.postValue(googleSignInAccount?.serverAuthCode.toString())
         val streamerGoogleAuthParam =
             StreamerGoogleAuthParam(googleSignInAccount?.serverAuthCode.toString())
         viewModel.googleAuth(streamerGoogleAuthParam)
         //saving to sharedviewmodel
         sharedViewModel.googleAuthToken.postValue(googleSignInAccount?.serverAuthCode.toString())
-
+        Prefs.putString(
+            Constants.YOUTUBE_AUTH_TOKEN,
+            googleSignInAccount?.serverAuthCode.toString()
+        )
     }
 
     override fun OnGSignError(errorMessage: Exception?) {
         Log.e(TAG, errorMessage.toString())
+        switchYoutube.isChecked = false
+        Prefs.remove(Constants.YOUTUBE_AUTH_TOKEN)
     }
 
     @Subscribe(sticky = true, threadMode = ThreadMode.MAIN)
@@ -181,7 +186,6 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
         val stickyEvent = EventBus.getDefault().removeStickyEvent(StreamQualityEvent::class.java)
         if (stickyEvent != null) {
             streamQualitySelector.text = event.data.quality
-            Log.d("StreamQuality", event.data.quality)
         }
     }
 

@@ -54,7 +54,7 @@
 
     <fragment
         android:id="@+id/StreamOverlayWidgetFragment"
-        android:name="gg.turnip.streamer.ui.streamSetup.gameOverlayWidget.StreamerOverlayWidgetFragment"
+        android:name="gg.turnip.streamer.ui.streamSetup.streamView.StreamerOverlayWidgetFragment"
         android:label="@string/stream_game_fragment_label"
         tools:layout="@layout/fragment_streamer_overlay_widget">
 
@@ -71,7 +71,7 @@
 
     <dialog
         android:id="@+id/StreamOverlayWidgetBottomSheetFragment"
-        android:name="gg.turnip.streamer.ui.streamSetup.gameOverlayWidget.bottomSheet.StreamOverlayWidgetBottomSheetFragment">
+        android:name="gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.StreamOverlayWidgetBottomSheetFragment">
         <action
             android:id="@+id/action_StreamOverlayWidgetBottomSheetFragment_to_StreamOverlayWidgetFragment"
             app:destination="@id/StreamOverlayWidgetFragment"/>

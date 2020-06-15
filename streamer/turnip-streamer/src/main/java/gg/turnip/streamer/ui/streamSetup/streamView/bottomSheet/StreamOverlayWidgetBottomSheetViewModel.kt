@@ -1,10 +1,9 @@
-package gg.turnip.streamer.ui.streamSetup.gameOverlayWidget.bottomSheet
+package gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet
 
-import android.graphics.Bitmap
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
-import gg.turnip.streamer.ui.streamSetup.gameOverlayWidget.InfoBar
+import gg.turnip.streamer.ui.streamSetup.streamView.InfoBar
 
 class StreamOverlayWidgetBottomSheetViewModel : ViewModel() {
 

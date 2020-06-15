@@ -1,7 +1,8 @@
-package gg.turnip.streamer.ui.streamSetup.gameOverlayWidget.bottomSheet
+package gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet
 
 import android.app.Dialog
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -10,16 +11,18 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProviders
 import androidx.navigation.fragment.NavHostFragment
+import androidx.navigation.navGraphViewModels
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
+import gg.turnip.streamer.ui.streamSetup.streamView.StreamerOverlayWidgetViewModel
 
 class StreamOverlayWidgetBottomSheetFragment : BottomSheetDialogFragment() {
 
-    private lateinit var viewModel: StreamOverlayWidgetBottomSheetViewModel
-    private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
+    private val viewModel: StreamOverlayWidgetBottomSheetViewModel by viewModels()
+    private val sharedViewModel: StreamerOverlayWidgetViewModel by navGraphViewModels(R.id.nav_graph)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -39,7 +42,6 @@ class StreamOverlayWidgetBottomSheetFragment : BottomSheetDialogFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        viewModel = ViewModelProviders.of(requireParentFragment())[StreamOverlayWidgetBottomSheetViewModel::class.java]
         // We can't inflate the NavHostFragment from XML because it will crash the 2nd time the dialog is opened
         val navHost = NavHostFragment()
         childFragmentManager.beginTransaction().replace(R.id.widgetNavHost, navHost).commitNow()
@@ -49,9 +51,8 @@ class StreamOverlayWidgetBottomSheetFragment : BottomSheetDialogFragment() {
 
     private fun wireObserver() {
         viewModel.drawInfoBar.observe(viewLifecycleOwner, Observer {
-            val bitmap = it.getBitmap(requireContext())
-            sharedViewModel.setStreamInfoBar(bitmap)
-            dismiss()
+            sharedViewModel.drawInfoBar(it.getBitmap(requireContext()))
+            this@StreamOverlayWidgetBottomSheetFragment.dismiss()
         })
     }
 
@@ -72,6 +73,7 @@ class StreamOverlayWidgetBottomSheetFragment : BottomSheetDialogFragment() {
     }
 
     companion object {
+        val TAG = StreamOverlayWidgetBottomSheetFragment::class.java.name
         fun newInstance() =
             StreamOverlayWidgetBottomSheetFragment()
     }

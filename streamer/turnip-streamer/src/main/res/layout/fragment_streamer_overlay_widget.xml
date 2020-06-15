@@ -5,7 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/color150"
-    tools:context=".ui.streamSetup.gameOverlayWidget.StreamerOverlayWidgetFragment">
+    tools:context=".ui.streamSetup.streamView.StreamerOverlayWidgetFragment">
 
     <include
         android:id="@+id/loading_view"
@@ -111,6 +111,7 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
+                android:scaleType="fitCenter"
                 app:layout_constraintBottom_toTopOf="@+id/info_bar"
                 android:background="@drawable/pubg_background" />
 

@@ -1,16 +1,12 @@
-package gg.turnip.streamer.ui.streamSetup.gameOverlayWidget.bottomSheet.payment.details
+package gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container.infobar.details
 
 import android.content.Context
 import android.text.InputType
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ImageView
 import androidx.recyclerview.widget.RecyclerView
-import com.google.android.material.textfield.TextInputEditText
-import com.google.android.material.textfield.TextInputLayout
 import gg.turnip.streamer.R
-import kotlinx.android.synthetic.main.fragment_streamer_overlay_donation_item.view.*
 import kotlinx.android.synthetic.main.fragment_streamer_overlay_payment_details_item.view.*
 
 class StreamerOverlayPaymentDetailsListAdapter(

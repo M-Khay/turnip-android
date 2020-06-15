@@ -1,22 +1,22 @@
-package gg.turnip.streamer.ui.streamSetup.gameOverlayWidget.bottomSheet
+package gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container
 
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
-import gg.turnip.streamer.ui.streamSetup.gameOverlayWidget.InfoBar
-import gg.turnip.streamer.ui.streamSetup.gameOverlayWidget.InfoBarType
-import gg.turnip.streamer.ui.streamSetup.gameOverlayWidget.Line
-import gg.turnip.streamer.ui.streamSetup.gameOverlayWidget.UserInfoType
-import gg.turnip.streamer.ui.streamSetup.gameOverlayWidget.bottomSheet.payment.InfoBarBanner
-import gg.turnip.streamer.ui.streamSetup.gameOverlayWidget.bottomSheet.payment.details.InfoWidgetData
-import gg.turnip.streamer.ui.streamSetup.gameOverlayWidget.bottomSheet.payment.details.WidgetInfoType
+import gg.turnip.streamer.ui.streamSetup.streamView.InfoBar
+import gg.turnip.streamer.ui.streamSetup.streamView.UserInfoType
+import gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container.infobar.InfoBarBanner
+import gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container.infobar.details.InfoWidgetData
+import gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container.infobar.details.WidgetInfoType
 
-class StreamOverlayWidgetHomeViewModel : ViewModel() {
+class StreamOverlayWidgetContainerViewModel : ViewModel() {
     private val _infoBarSelected = MutableLiveData<InfoBar>()
     val infoBarSelected: LiveData<InfoBar>
         get() = _infoBarSelected
+    val testObserver = MutableLiveData<Boolean>()
 
     var selectedInfoBarBanner: InfoBarBanner? = null
+
     fun prepareInfoBarBanner(infoBarDataList: List<InfoWidgetData>) {
         selectedInfoBarBanner?.let {
             val map = mutableMapOf<UserInfoType, String>()
@@ -32,11 +32,12 @@ class StreamOverlayWidgetHomeViewModel : ViewModel() {
                 }
             }
 
-            it.infoBar.userInfo.forEach { userInfo ->
+            it.infoBar.userInfoList.forEach { userInfo ->
                 userInfo.text.line1.text = map[userInfo.type]
             }
 
             _infoBarSelected.value = it.infoBar
+            testObserver.value = true
         }
     }
 }

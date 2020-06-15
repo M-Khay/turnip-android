@@ -1,4 +1,4 @@
-package gg.turnip.streamer.ui.streamSetup.gameOverlayWidget.bottomSheet.payment
+package gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container.infobar
 
 import android.content.Context
 import android.view.LayoutInflater
@@ -7,8 +7,7 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import androidx.recyclerview.widget.RecyclerView
 import gg.turnip.streamer.R
-import gg.turnip.streamer.ui.streamSetup.gameOverlayWidget.InfoBar
-import gg.turnip.streamer.ui.streamSetup.gameOverlayWidget.InfoBarType
+import gg.turnip.streamer.ui.streamSetup.streamView.InfoBar
 import kotlinx.android.synthetic.main.fragment_streamer_overlay_donation_item.view.*
 
 class StreamerOverlayPaymentWidgetListAdapter(

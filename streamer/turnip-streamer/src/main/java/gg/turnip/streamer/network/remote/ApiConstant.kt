@@ -12,6 +12,7 @@ object ApiConstant {
     const val GOOGLE_AUTH = "api/v1/oauth/callback/google"
     const val FACEBOOK_AUTH = "api/v1/oauth/callback/facebook"
     const val CREATE_STREAM = "api/v1/streams"
+    const val LIVE_STREAM = "api/v1/streams/{{streamId}}/live"
 
 
     val context = Dispatchers.IO + CoroutineExceptionHandler { _, t ->

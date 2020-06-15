@@ -1,4 +1,4 @@
-package gg.turnip.streamer.ui.streamSetup.gameOverlayWidget
+package gg.turnip.streamer.ui.streamSetup.streamView
 
 import android.content.Context
 import android.content.res.Resources
@@ -12,7 +12,7 @@ data class InfoBar(
     val backgroundUrl: String,
     val width: Float,
     val height: Float,
-    val userInfo: List<UserInfo>,
+    val userInfoList: List<UserInfo>,
     val type: InfoBarType
 ) {
     private val paint: Paint
@@ -74,7 +74,7 @@ data class InfoBar(
 
                 it.logo.let { logo ->
                     canvas.drawBitmap(
-                        it.getDrawable(resources, percentToHeight(logo.height).toInt()),
+                        it.getDrawable(resources, (bitmap.height * percentToHeight(logo.height)).toInt()),
                         bitmap.width * percentToWidth(logo.x),
                         (bitmap.height * percentToHeight(logo.y)),
                         null
@@ -83,7 +83,7 @@ data class InfoBar(
             }
         }
 
-        userInfo.forEach {
+        userInfoList.forEach {
             drawOnCanvas(it)
         }
         return bitmap

@@ -6,6 +6,7 @@ import kotlinx.coroutines.Dispatchers
 object Constants {
 
     //endpoints
+    const val ACCESS_TOKEN = "access_token"
     const val FB_AUTH_TOKEN = "fb_auth_token"
     const val YOUTUBE_AUTH_TOKEN = "youtube_auth_token"
 

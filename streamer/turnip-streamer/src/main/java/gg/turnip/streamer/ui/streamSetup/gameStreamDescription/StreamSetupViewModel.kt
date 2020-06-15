@@ -7,6 +7,8 @@ import androidx.lifecycle.MutableLiveData
 import gg.turnip.streamer.network.remote.ApiClient
 import gg.turnip.streamer.network.remote.ApiConstant
 import gg.turnip.streamer.network.remote.ResponseHandler
+import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.Prefs
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -49,6 +51,7 @@ class StreamSetupViewModel(private val context: Application) : AndroidViewModel(
                 )
             if (data != null) {
                 fbAuthResponse.postValue(data)
+                Prefs.putString(Constants.ACCESS_TOKEN, data.data.accessToken)
                 Log.e(TAG, data.toString())
             }
         }

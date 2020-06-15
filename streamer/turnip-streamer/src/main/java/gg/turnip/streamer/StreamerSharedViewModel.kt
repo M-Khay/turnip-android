@@ -36,12 +36,15 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     private val scope = CoroutineScope(coroutineContext)
     private val repository = ApiClient(context)
 
+    //Auth token of Google and FB
+    var authMap = MutableLiveData<Map<String, String>>()
+
     private val _startStream = MutableLiveData<Boolean>()
     val startStream: LiveData<Boolean>
         get() = _startStream
 
     private val _isStreaming = MutableLiveData<Boolean>()
-    
+
     //medata
     var meDataResponse = MutableLiveData<StreamMeDataResponse>()
 

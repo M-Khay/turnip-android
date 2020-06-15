@@ -5,11 +5,7 @@ data class StreamerGameDescResponse(
 )
 
 data class Data(
-    val type: String,
-    val attributes: Attributes
-)
-
-data class Attributes(
     val title: String,
     val description: String
 )
+

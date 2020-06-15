@@ -153,25 +153,25 @@ class StreamerGameSelectFragment : Fragment() {
             /**
              * mood - Mood setup
              * */
-            val moods = streamOptions.data.attributes.moods
+            val moods = streamOptions.data.moods
             setMoodChips(moods)
 
             /**
              * Team Options setup
              * */
-            val teamOptions = streamOptions.data.attributes.teamOptions
+            val teamOptions = streamOptions.data.teamOptions
             setTeamOptionsChips(teamOptions)
 
             /**
              * Language setup
              * */
-            val languages = streamOptions.data.attributes.languages
+            val languages = streamOptions.data.languages
             setLanguages(languages)
 
             /**
              * Games Grid
              * */
-            val games = streamOptions.data.attributes.games
+            val games = streamOptions.data.games
 
             /**
              * sharing game list so more games bottomsheet could access it

@@ -50,34 +50,16 @@ class GoogleSingleSignInHelper private constructor() {
         context = activity
         mGoogleSignInClient =
             GoogleSignIn.getClient(activity, gso)
-
-        val acct = GoogleSignIn.getLastSignedInAccount(activity)
-        if (acct != null) {
-            val personName = acct.displayName
-            val personGivenName = acct.givenName
-            val personFamilyName = acct.familyName
-            val personEmail = acct.email
-            val personId = acct.id
-            val idToken = acct.idToken
-            val serverAuthCode = acct.serverAuthCode
-            val personPhoto = acct.photoUrl
-
-            if (loginResultCallback != null) {
-                loginResultCallback!!.OnGSignSuccess(acct)
-            }
-            Log.e(TAG, personEmail + "--" + personId + "--" + serverAuthCode)
-        }  else{
             signIn(activity)
-        }
     }
 
     fun signIn(activity: FragmentActivity) {
         val signInIntent = mGoogleSignInClient!!.signInIntent
 
-       activity.startActivityForResult(signInIntent, RC_SIGN_IN)
-     /*   val task =
-            GoogleSignIn.getSignedInAccountFromIntent(signInIntent)
-        handleSignInResult(task)*/
+        activity.startActivityForResult(signInIntent, RC_SIGN_IN)
+        /*   val task =
+               GoogleSignIn.getSignedInAccountFromIntent(signInIntent)
+           handleSignInResult(task)*/
     }
 
     private fun revokeAccess(activity: Activity) {
@@ -169,14 +151,14 @@ class GoogleSingleSignInHelper private constructor() {
     fun defaultSignIn(context: Context) {
         // Configure sign-in to request the user's ID, email address, and basic
         // profile. ID and basic profile are included in DEFAULT_SIGN_IN.
-        webClientID = context!!.resources.getString(R.string.google_client_id)
+        webClientID = context.resources.getString(R.string.google_client_id)
         gso =
             GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
-                .requestScopes(Scope(Scopes.EMAIL), Scope(Scopes.PROFILE),Scope("https://www.googleapis.com/auth/youtube"))
+                .requestScopes(Scope("https://www.googleapis.com/auth/youtube"))
                 .requestProfile() //for profile related info
                 .requestEmail() //for email
                 .requestServerAuthCode(webClientID) //for server cred
-               // .requestIdToken(webClientID) //for accessToken and id*/
+                // .requestIdToken(webClientID) //for accessToken and id*/
                 .build()
 
     }

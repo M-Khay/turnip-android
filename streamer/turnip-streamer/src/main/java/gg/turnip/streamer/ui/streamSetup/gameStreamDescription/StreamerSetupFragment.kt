@@ -56,8 +56,6 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
         viewModel = ViewModelProvider(this).get(StreamSetupViewModel::class.java)
 
         fbConnectHelper = FbConnectHelper(this, this)
-
-
         viewModel.googleAuthResponse.observe(viewLifecycleOwner, Observer {
             /**
              * Google Channel UI
@@ -116,7 +114,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
         tvYouTubeSubscribers.text =
             data.data.streamingAccounts?.get(0)?.statistics.subscriberCount.toString() + " subscribers"
         tvYouTubeViewers.text =
-            data.data.streamingAccounts?.get(0)?.statistics.subscriberCount.toString() + " viewers"
+            data.data.streamingAccounts?.get(0)?.statistics.viewCount.toString() + " viewers"
     }
 
     private fun showFBChannel(data: StreamerFBAuthResponse) {

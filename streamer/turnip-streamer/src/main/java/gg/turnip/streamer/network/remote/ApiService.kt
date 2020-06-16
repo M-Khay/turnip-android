@@ -40,7 +40,7 @@ interface ApiService {
     @POST(ApiConstant.GOOGLE_AUTH)
     suspend fun googleAuth(
         @Body streamerGoogleAuthParam: StreamerGoogleAuthParam
-    ): Response<StreamerGoogleAuthResponse>
+    ): Response<StreamerGoogleAuthResponseX>
 
     @POST(ApiConstant.FACEBOOK_AUTH)
     suspend fun facebookAuth(

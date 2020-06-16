@@ -1,7 +1,7 @@
 package gg.turnip.streamer.ui.streamSetup.gameStreamDescription
 
 data class StreamerFBAuthResponse(
-    val data: StreamerGoogleAuthResponseData
+    val data: StreamerFBAuthResponseData
 )
 
 data class StreamerFBAuthResponseData(

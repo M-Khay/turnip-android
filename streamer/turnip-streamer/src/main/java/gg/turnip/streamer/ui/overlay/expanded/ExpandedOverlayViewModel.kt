@@ -3,6 +3,7 @@ package gg.turnip.streamer.ui.overlay.expanded
 import com.squareup.moshi.Moshi
 import gg.turnip.realtime.ChannelType
 import gg.turnip.realtime.EventType
+import gg.turnip.streamer.ui.overlay.expanded.footer.OverlayFooterPanelViewModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatOverlayViewModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.donationOverlay.DonationOverlayViewModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.subscribersOverlay.SubscribersOverlayViewModel
@@ -12,12 +13,17 @@ class ExpandedOverlayViewModel {
     val chatViewModel: ChatOverlayViewModel = ChatOverlayViewModel(moshi)
     val donationViewModel: DonationOverlayViewModel = DonationOverlayViewModel(moshi)
     val subscriberViewModel: SubscribersOverlayViewModel = SubscribersOverlayViewModel(moshi)
+    val overlayFooterPanelViewModel: OverlayFooterPanelViewModel =
+        OverlayFooterPanelViewModel(
+            moshi
+        )
 
     fun parseJSON(channelType: ChannelType, eventType: EventType, data: String) {
         when (eventType) {
             EventType.CHAT -> chatViewModel.parseJSON(data)
             EventType.DONATION -> donationViewModel.parseJSON(data)
             EventType.SUBSCRIPTION -> subscriberViewModel.parseJSON(data)
+            EventType.STATS -> overlayFooterPanelViewModel.parseJSON(data)
         }
     }
 }

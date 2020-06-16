@@ -15,7 +15,8 @@ enum class EventType(val eventName: String) {
     DEFAULT("default_event"),
     CHAT("chat"),
     DONATION("donation"),
-    SUBSCRIPTION("subscription")
+    SUBSCRIPTION("subscription"),
+    STATS("stats")
 }
 
 enum class ChannelType(val channelName: String) {

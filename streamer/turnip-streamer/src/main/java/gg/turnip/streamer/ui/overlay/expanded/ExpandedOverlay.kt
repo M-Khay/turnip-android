@@ -9,6 +9,7 @@ import android.widget.RelativeLayout
 import androidx.lifecycle.LifecycleOwner
 import gg.turnip.realtime.*
 import gg.turnip.streamer.R
+import gg.turnip.streamer.ui.overlay.expanded.footer.OverlayFooterPanel
 import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayPanel
 import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatOverlayModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatOverlayPanel
@@ -20,7 +21,11 @@ import gg.turnip.streamer.ui.overlay.expanded.panel.subscribersOverlay.Subscribe
 import gg.turnip.streamer.ui.overlay.expanded.panel.subscribersOverlay.SubscribersOverlayPanel
 import kotlinx.android.synthetic.main.streamer_overlay_expanded_ui.view.*
 
-class ExpandedOverlay(val context: Context, private val lifecycleOwner: LifecycleOwner, private val listener: ExpandedOverlayListener) :
+class ExpandedOverlay(
+    val context: Context,
+    private val lifecycleOwner: LifecycleOwner,
+    private val listener: ExpandedOverlayListener
+) :
     OverlaySidePanel.OverlaySidePanelClickListener {
 
     interface ExpandedOverlayListener {
@@ -44,6 +49,7 @@ class ExpandedOverlay(val context: Context, private val lifecycleOwner: Lifecycl
     private var subscribers = ArrayList<SubscribersOverlayModel>()
     private var donations = ArrayList<DonationOverlayModel>()
     private var effects = ArrayList<EffectsOverlayModel>()
+    private var footerPanel: OverlayFooterPanel? = null
 
 
     init {
@@ -65,7 +71,15 @@ class ExpandedOverlay(val context: Context, private val lifecycleOwner: Lifecycl
 
     private fun subscribeEvents() {
         //TODO: change channel as it will be something related to stream id or user id
-        val subscribe = Subscribe(ChannelType.YOUTUBE, listOf<EventType>(EventType.CHAT, EventType.DONATION, EventType.SUBSCRIPTION))
+        val subscribe = Subscribe(
+            ChannelType.YOUTUBE,
+            listOf<EventType>(
+                EventType.CHAT,
+                EventType.DONATION,
+                EventType.SUBSCRIPTION,
+                EventType.STATS
+            )
+        )
         realTimeApi.subscribe(subscribe, object : TurnipRealTimeEventListener {
             override fun onEvent(channelType: ChannelType, eventType: EventType, data: String) {
                 Log.d(
@@ -78,17 +92,18 @@ class ExpandedOverlay(val context: Context, private val lifecycleOwner: Lifecycl
     }
 
     override fun changePanelView(panel: OverlayPanel?) {
-      //  panel.hashCode()
+        //  panel.hashCode()
         panel?.let {
             overlayView?.let { view ->
                 (view.content as FrameLayout).apply {
                     removeAllViews()
                     addView(it.getView())
-                 //   invalidate()
+                    //   invalidate()
                 }
             }
         }
     }
+
     private fun initializeSampleChatData() {
         /**
          * Sample Chat overlay data
@@ -524,10 +539,34 @@ class ExpandedOverlay(val context: Context, private val lifecycleOwner: Lifecycl
         //  overlaySidePanel!!.pushOverlayPanelObject()
 
         //meed to remove these when live data will be implemented
-     //   initializeSampleChatData()
-       // initializeSampleSubscribersData()
+        //   initializeSampleChatData()
+        // initializeSampleSubscribersData()
         initializeSampleDonationsData()
         initializeSampleEffectsData()
+    }
+
+    private fun initializeViews(overlayView: View?) {
+        overlayView?.run {
+            findViewById<View>(R.id.footer)?.run {
+                footerPanel =
+                    OverlayFooterPanel(this, lifecycleOwner, viewModel.overlayFooterPanelViewModel)
+            }
+
+            findViewById<View>(R.id.side_panel)?.run {
+                overlaySidePanel = OverlaySidePanel(this, this@ExpandedOverlay)
+            }
+
+            findViewById<FrameLayout>(R.id.content)?.apply {
+                chatOverlayPanel = ChatOverlayPanel(this, lifecycleOwner, viewModel.chatViewModel)
+                subscribersOverlayPanel =
+                    SubscribersOverlayPanel(this, lifecycleOwner, viewModel.subscriberViewModel)
+                donationOverlayPanel =
+                    DonationOverlayPanel(this, lifecycleOwner, viewModel.donationViewModel)
+                effectsOverlayPanel = EffectsOverlayPanel(this, effects)
+                //  removeView(this)
+                addView(chatOverlayPanel!!.getView())
+            }
+        }
     }
 
     private fun drawExpandedUI() {
@@ -537,18 +576,7 @@ class ExpandedOverlay(val context: Context, private val lifecycleOwner: Lifecycl
         val overlayWidth = (displayMetrics.widthPixels * expandedUIScreenPercentage).toInt()
         overlayView =
             LayoutInflater.from(context).inflate(R.layout.streamer_overlay_expanded_ui, null)
-        overlayView?.findViewById<View>(R.id.side_panel)?.run {
-            overlaySidePanel = OverlaySidePanel(this, this@ExpandedOverlay)
-        }
-
-        overlayView?.findViewById<FrameLayout>(R.id.content)?.apply {
-            chatOverlayPanel = ChatOverlayPanel(this, lifecycleOwner, viewModel.chatViewModel)
-            subscribersOverlayPanel = SubscribersOverlayPanel(this, lifecycleOwner, viewModel.subscriberViewModel)
-            donationOverlayPanel = DonationOverlayPanel(this, lifecycleOwner, viewModel.donationViewModel)
-            effectsOverlayPanel = EffectsOverlayPanel(this, effects)
-          //  removeView(this)
-           addView(chatOverlayPanel!!.getView())
-        }
+        initializeViews(overlayView)
 
         val listOfOverlays = ArrayList<OverlayPanel>()
         chatOverlayPanel?.let { listOfOverlays.add(it) }

@@ -17,14 +17,20 @@ class OverlayFooterPanelViewModel(moshi: Moshi) : OverlayViewModel {
 
     private val adapter = moshi.adapter(StatsEntity::class.java)
 
-    fun initializeValues() {
-        _totalViewers.postValue(0)
-        _currentViewers.postValue(0)
+    private var totalViewersCount = 0
+    private var currentViewersCount = 0
+
+    override fun setupInitialValue() {
+        _totalViewers.postValue(totalViewersCount)
+        _currentViewers.postValue(currentViewersCount)
     }
 
     override fun parseJSON(data: String) {
         adapter.fromJson(data)?.let {
+            totalViewersCount = it.payload.totalViewers
             _totalViewers.postValue(it.payload.totalViewers)
+
+            currentViewersCount = it.payload.currentViewers
             _currentViewers.postValue(it.payload.currentViewers)
         }
     }

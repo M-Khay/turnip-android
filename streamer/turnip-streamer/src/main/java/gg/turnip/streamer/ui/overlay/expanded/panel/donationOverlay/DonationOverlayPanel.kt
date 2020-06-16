@@ -91,6 +91,7 @@ class DonationOverlayPanel(
 
     override fun getView(): View {
         wireObserver()
+        donationViewModel.setupInitialValue()
         return fillContent(view)
     }
 

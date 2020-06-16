@@ -133,6 +133,7 @@ class SubscribersOverlayPanel(
 
         Log.e("SubscribersOverlayPanel", "----")
         wireObserver()
+        subscriberViewModel.setupInitialValue()
         return fillContent(view)
     }
 }

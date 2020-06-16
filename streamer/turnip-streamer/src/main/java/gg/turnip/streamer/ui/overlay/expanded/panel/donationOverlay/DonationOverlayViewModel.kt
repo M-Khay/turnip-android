@@ -14,6 +14,10 @@ class DonationOverlayViewModel(moshi: Moshi) : OverlayViewModel {
 
     private val adapter = moshi.adapter(DonationEntity::class.java)
 
+    override fun setupInitialValue() {
+        _donationEvents.postValue(donationModelList)
+    }
+
     override fun parseJSON(data: String) {
         val entity = adapter.fromJson(data)
         entity?.let {

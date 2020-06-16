@@ -13,7 +13,14 @@ class OverlayFooterPanel(
 
     init {
         wireObserver()
-        viewModel.initializeValues()
+        wireListener()
+        viewModel.setupInitialValue()
+    }
+
+    private fun wireListener() {
+        view.mic_control.setOnClickListener {  }
+        view.pause_control.setOnClickListener {  }
+        view.stop_control.setOnClickListener {  }
     }
 
     private fun wireObserver() {

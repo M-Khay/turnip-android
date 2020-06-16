@@ -3,6 +3,7 @@ package gg.turnip.streamer.ui.streamSetup.streamView
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.pm.ActivityInfo
+import android.graphics.drawable.BitmapDrawable
 import android.os.Build
 import android.os.Bundle
 import androidx.fragment.app.Fragment
@@ -88,7 +89,8 @@ class StreamerOverlayWidgetFragment : Fragment() {
         viewModel.drawInfoBarBitmap.observe(viewLifecycleOwner, Observer {
             if (it == true) {
                 viewModel.infoBarBitmap?.let { bitmap ->
-                    info_bar.setImageBitmap(bitmap)
+                    val drawable = BitmapDrawable(requireContext().resources, bitmap)
+                    info_bar.background = drawable
                     info_bar.visibility = View.VISIBLE
                 }
             }

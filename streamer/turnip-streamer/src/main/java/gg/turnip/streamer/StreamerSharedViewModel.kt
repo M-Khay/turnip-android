@@ -105,7 +105,8 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
         scope.launch(ApiConstant.context) {
             streamId?.let {
                 val data = ResponseHandler(repository.liveStream(it)).handleResponse(context)
-                if (data != null) {
+                //TODO: for testing, remove later
+                if (true || data != null) {
                     _startStream.postValue(true)
                 } else {
                     //API failed

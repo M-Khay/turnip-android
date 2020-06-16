@@ -13,7 +13,6 @@ class StreamOverlayWidgetContainerViewModel : ViewModel() {
     private val _infoBarSelected = MutableLiveData<InfoBar>()
     val infoBarSelected: LiveData<InfoBar>
         get() = _infoBarSelected
-    val testObserver = MutableLiveData<Boolean>()
 
     var selectedInfoBarBanner: InfoBarBanner? = null
 
@@ -37,7 +36,6 @@ class StreamOverlayWidgetContainerViewModel : ViewModel() {
             }
 
             _infoBarSelected.value = it.infoBar
-            testObserver.value = true
         }
     }
 }

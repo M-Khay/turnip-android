@@ -109,14 +109,14 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
 
     }
 
-    private fun showYouTubeChannel(data: StreamerGoogleAuthResponse) {
+    private fun showYouTubeChannel(data: StreamerGoogleAuthResponseX) {
         Log.e(TAG, data.toString())
         rlYoutubeDetails.visibility = View.VISIBLE
-        tvYouTubeChannelName.text = data.data.socialAccounts?.get(0)?.name
+        tvYouTubeChannelName.text = data.data.streamingAccounts?.get(0)?.title
         tvYouTubeSubscribers.text =
-            data.data.socialAccounts?.get(0)?.subscriberCount.toString() + " subscribers"
+            data.data.streamingAccounts?.get(0)?.statistics.subscriberCount.toString() + " subscribers"
         tvYouTubeViewers.text =
-            data.data.socialAccounts?.get(0)?.viewCount.toString() + " viewers"
+            data.data.streamingAccounts?.get(0)?.statistics.subscriberCount.toString() + " viewers"
     }
 
     private fun showFBChannel(data: StreamerFBAuthResponse) {

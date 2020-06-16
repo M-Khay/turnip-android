@@ -22,7 +22,7 @@ class StreamSetupViewModel(private val context: Application) : AndroidViewModel(
     private val coroutineContext: CoroutineContext get() = parentJob + Dispatchers.Default
     private val scope = CoroutineScope(coroutineContext)
     private val repository = ApiClient(context)
-    var googleAuthResponse = MutableLiveData<StreamerGoogleAuthResponse>()
+    var googleAuthResponse = MutableLiveData<StreamerGoogleAuthResponseX>()
     var fbAuthResponse = MutableLiveData<StreamerFBAuthResponse>()
     var googleAuthToken = MutableLiveData<String>()
     var fbAuthToken = MutableLiveData<String>()

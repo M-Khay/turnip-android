@@ -1,0 +1,17 @@
+package gg.turnip.streamer.utils
+
+import kotlinx.coroutines.CoroutineExceptionHandler
+import kotlinx.coroutines.Dispatchers
+
+object Constants {
+
+    //endpoints
+    const val ACCESS_TOKEN = "access_token"
+    const val FB_AUTH_TOKEN = "fb_auth_token"
+    const val YOUTUBE_AUTH_TOKEN = "youtube_auth_token"
+
+    val context = Dispatchers.IO + CoroutineExceptionHandler { _, t ->
+        t.printStackTrace()
+    }
+
+}

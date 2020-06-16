@@ -5,12 +5,10 @@ import gg.turnip.streamer.network.data.CreateStreamResponse
 import gg.turnip.streamer.network.data.TurnipResponse
 import gg.turnip.streamer.ui.streamSetup.gameSelect.GameSetupStreamOptionsResponse
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamDescParam
+import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamMeDataResponse
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.*
 import retrofit2.Response
-import retrofit2.http.Body
-import retrofit2.http.GET
-import retrofit2.http.POST
-import retrofit2.http.Path
+import retrofit2.http.*
 
 
 interface ApiService {
@@ -18,6 +16,11 @@ interface ApiService {
 
     @GET(ApiConstant.STREAM_OPTIONS)
     suspend fun getStreamOptions(): Response<GameSetupStreamOptionsResponse>
+
+    @GET(ApiConstant.ME_DATA)
+    suspend fun getMeData(
+        @Header("Token") accessToken: String
+    ): Response<StreamMeDataResponse>
 
     @POST(ApiConstant.GAME_DESCRIPTION)
     suspend fun gameDescription(

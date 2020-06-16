@@ -1,7 +1,6 @@
 package gg.turnip.streamer
 
 import android.app.Application
-import android.graphics.Bitmap
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
@@ -13,6 +12,7 @@ import gg.turnip.streamer.network.remote.ApiConstant
 import gg.turnip.streamer.network.remote.ResponseHandler
 import gg.turnip.streamer.ui.streamSetup.gameSelect.Games
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamDescParam
+import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamMeDataResponse
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -37,11 +37,17 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     private val repository = ApiClient(context)
     private var streamId: String? = null
 
+    //Auth token of Google and FB
+    var authMap = MutableLiveData<Map<String, String>>()
+
     private val _startStream = MutableLiveData<Boolean>()
     val startStream: LiveData<Boolean>
         get() = _startStream
 
     private val _isStreaming = MutableLiveData<Boolean>()
+
+    //medata
+    var meDataResponse = MutableLiveData<StreamMeDataResponse>()
 
     val showLoader: LiveData<Boolean>
         get() = _showLoader
@@ -49,8 +55,8 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
 
     var rtmpUrl: String? = null
 
-    var googleAuthToken= MutableLiveData<String>()
-    var fbAuthToken= MutableLiveData<String>()
+    var googleAuthToken = MutableLiveData<String>()
+    var fbAuthToken = MutableLiveData<String>()
 
     fun isStreaming(state: Boolean) {
         _isStreaming.value = state
@@ -104,6 +110,22 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                 } else {
                     //API failed
                 }
+            }
+        }
+    }
+
+
+    fun meData(accessToken: String) {
+        getMeData(accessToken)
+    }
+
+    private fun getMeData(accessToken: String) {
+        scope.launch(ApiConstant.context) {
+            val data =
+                ResponseHandler(repository.getMeData(accessToken)).handleResponse(context)
+            if (data != null) {
+                meDataResponse.postValue(data)
+                Log.e(TAG, data.toString())
             }
         }
     }

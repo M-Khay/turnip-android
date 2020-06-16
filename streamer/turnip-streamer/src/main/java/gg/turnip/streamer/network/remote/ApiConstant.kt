@@ -8,6 +8,7 @@ object ApiConstant {
 
     //endpoints
     const val STREAM_OPTIONS = "api/v1/streams/options"
+    const val ME_DATA = "api/v1/users/me"
     const val GAME_DESCRIPTION = "api/v1/streams/suggestions"
     const val GOOGLE_AUTH = "api/v1/oauth/callback/google"
     const val FACEBOOK_AUTH = "api/v1/oauth/callback/facebook"

@@ -17,6 +17,8 @@ import com.google.android.material.chip.Chip
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.moreGames.StreamMoreGamesDialog
+import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.Prefs
 import gg.turnip.streamer.utils.ui.MarginItemDecoration
 import kotlinx.android.synthetic.main.fragment_stream_game_select.*
 
@@ -65,6 +67,11 @@ class StreamerGameSelectFragment : Fragment() {
                 StreamMoreGamesDialog()
             dialog.show(requireActivity().supportFragmentManager, dialog.tag)
         }
+
+        /**
+         * request for medata and save it to shared viewmodel
+         * */
+        sharedViewModel.meData(Prefs.getString(Constants.ACCESS_TOKEN))
     }
 
     private fun setMoodChips(moods: ArrayList<Moods>) {
@@ -146,25 +153,25 @@ class StreamerGameSelectFragment : Fragment() {
             /**
              * mood - Mood setup
              * */
-            val moods = streamOptions.data.attributes.moods
+            val moods = streamOptions.data.moods
             setMoodChips(moods)
 
             /**
              * Team Options setup
              * */
-            val teamOptions = streamOptions.data.attributes.teamOptions
+            val teamOptions = streamOptions.data.teamOptions
             setTeamOptionsChips(teamOptions)
 
             /**
              * Language setup
              * */
-            val languages = streamOptions.data.attributes.languages
+            val languages = streamOptions.data.languages
             setLanguages(languages)
 
             /**
              * Games Grid
              * */
-            val games = streamOptions.data.attributes.games
+            val games = streamOptions.data.games
 
             /**
              * sharing game list so more games bottomsheet could access it
@@ -186,7 +193,7 @@ class StreamerGameSelectFragment : Fragment() {
                 rvGameList.itemAnimator = null
                 rvGameList.addItemDecoration(
                     MarginItemDecoration(
-                        resources.getDimension(R.dimen.twelve_dp).toInt() ,false
+                        resources.getDimension(R.dimen.twelve_dp).toInt(), false
                     )
                 )
                 rvGameList.adapter =

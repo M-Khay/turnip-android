@@ -14,7 +14,11 @@ class SubscribersOverlayViewModel(moshi: Moshi) : OverlayViewModel {
         get() = _subscriberEvents
     private val _subscriberEvents = MutableLiveData<List<SubscribersOverlayModel>>()
 
-    private val adapter = moshi.adapter(DonationEntity::class.java)
+    private val adapter = moshi.adapter(SubscriptionEntity::class.java)
+
+    override fun setupInitialValue() {
+        _subscriberEvents.postValue(subscriberModelList)
+    }
 
     override fun parseJSON(data: String) {
         val entity = adapter.fromJson(data)

@@ -14,6 +14,10 @@ class ChatOverlayViewModel(moshi: Moshi) : OverlayViewModel {
 
     private val adapter = moshi.adapter(ChatEntity::class.java)
 
+    override fun setupInitialValue() {
+        _chatEvents.postValue(chatModelList)
+    }
+
     override fun parseJSON(data: String) {
         val entity = adapter.fromJson(data)
         entity?.let {

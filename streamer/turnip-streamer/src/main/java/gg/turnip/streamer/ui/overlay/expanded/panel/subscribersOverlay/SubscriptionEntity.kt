@@ -13,6 +13,5 @@ data class SubscriptionEntity(val eventType: String,
                               val eventId: String,
                               @Json(name = "timestamp")
                               val timeStamp: Long,
-                              val payload: Payload,
                               val user: User
 )

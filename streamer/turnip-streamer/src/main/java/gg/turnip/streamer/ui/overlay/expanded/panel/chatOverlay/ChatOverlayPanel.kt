@@ -93,6 +93,7 @@ class ChatOverlayPanel(
 
     override fun getView(): View {
         wireObserver()
+        chatViewModel.setupInitialValue()
         return fillContent(view)
     }
 }

@@ -6,7 +6,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
-import android.widget.CompoundButton
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Observer
@@ -30,7 +29,7 @@ class StreamerGameSelectFragment : Fragment() {
 
     private lateinit var viewModel: StreamerGameSelectViewModel
     private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
-    private val streamDescParam = StreamDescParam(
+    private var streamDescParam = StreamDescParam(
         "PubG",
         "Hindi",
         "Solo",
@@ -85,15 +84,11 @@ class StreamerGameSelectFragment : Fragment() {
             ).toInt()
             mChip.run {
                 setPadding(paddingDp, 0, paddingDp, 0)
-                setOnCheckedChangeListener(CompoundButton.OnCheckedChangeListener { compoundButton, b ->
+                setOnClickListener {
                     streamDescParam.mood = mChip.text.toString()
-                })
+                }
             }
             chipsMood.addView(mChip)
-
-            /* mChip.setOnClickListener {
-                 selectedMoodChip= it.id
-             }*/
             if (moodChip == moods[0]) {
                 mChip.isChecked = true
             }
@@ -112,9 +107,9 @@ class StreamerGameSelectFragment : Fragment() {
             ).toInt()
             mChip.run {
                 setPadding(paddingDp, 0, paddingDp, 0)
-                setOnCheckedChangeListener(CompoundButton.OnCheckedChangeListener { compoundButton, b ->
+                setOnClickListener {
                     streamDescParam.team = mChip.text.toString()
-                })
+                }
             }
             chipsTeamOptions.addView(mChip)
 
@@ -135,9 +130,9 @@ class StreamerGameSelectFragment : Fragment() {
             ).toInt()
             mChip.run {
                 setPadding(paddingDp, 0, paddingDp, 0)
-                setOnCheckedChangeListener(CompoundButton.OnCheckedChangeListener { compoundButton, b ->
-                    streamDescParam.language = compoundButton.text.toString()
-                })
+                setOnClickListener {
+                    streamDescParam.language = mChip.text.toString()
+                }
             }
             chipsLanguages.addView(mChip)
             if (language == languages[0]) {
@@ -196,11 +191,17 @@ class StreamerGameSelectFragment : Fragment() {
                         resources.getDimension(R.dimen.twelve_dp).toInt(), false
                     )
                 )
-                rvGameList.adapter =
-                    StreamerGameListAdapter(
-                        gamesToShow,
-                        requireContext()
-                    )
+
+                val streamerGameListAdapter = StreamerGameListAdapter(
+                    gamesToShow,
+                    requireContext()
+                )
+                rvGameList.adapter = streamerGameListAdapter
+                streamerGameListAdapter.setListener(object : StreamerGameListAdapter.GameListener {
+                    override fun onClick(name: String?) {
+                        streamDescParam.game = name!!
+                    }
+                })
                 rvGameList.isNestedScrollingEnabled = true
 
                 if (games.isNotEmpty()) {

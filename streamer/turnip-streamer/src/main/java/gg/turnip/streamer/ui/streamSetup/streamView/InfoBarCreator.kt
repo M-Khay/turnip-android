@@ -15,12 +15,6 @@ data class InfoBar(
     val userInfoList: List<UserInfo>,
     val type: InfoBarType
 ) {
-    private val paint: Paint
-        get() = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.rgb(255, 255, 255)
-            setShadowLayer(1f, 0f, 1f, Color.WHITE)
-        }
-
     private fun percentToWidth(value: Float): Float = value / width
     private fun percentToHeight(value: Float): Float = value / height
 
@@ -53,10 +47,16 @@ data class InfoBar(
         ) {
             fun drawLine(line: Line) {
                 line.text?.let { text ->
-                    //set text size
-                    paint.textSize = (bitmap.height * percentToHeight(line.size))
-                    //set Font
-                    paint.typeface = ResourcesCompat.getFont(context, line.font.fontId)
+                    val paint: Paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                        color = Color.rgb(255, 255, 255)
+                        textSize = (bitmap.height * percentToHeight(line.size))
+                        setShadowLayer(1f, 0f, 1f, Color.WHITE)
+                        typeface = ResourcesCompat.getFont(context, line.font.fontId)
+                    }
+//                    //set text size
+//                    paint.textSize = (bitmap.height * percentToHeight(line.size))
+//                    //set Font
+//                    paint.typeface = ResourcesCompat.getFont(context, line.font.fontId)
                     val lineText = text
                     paint.getTextBounds(lineText, 0, lineText.length, bounds)
                     canvas.drawText(

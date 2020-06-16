@@ -20,6 +20,7 @@ class TurnipRealTimeApiImpl : TurnipRealTimeApi {
         EventType.CHAT.eventName -> EventType.CHAT
         EventType.DONATION.eventName -> EventType.DONATION
         EventType.SUBSCRIPTION.eventName -> EventType.SUBSCRIPTION
+        EventType.STATS.eventName -> EventType.STATS
         else -> EventType.DEFAULT
     }
 

@@ -12,8 +12,10 @@ import android.os.Build
 import android.provider.Settings
 import android.view.*
 import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.Observer
 import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.overlay.expanded.ExpandedOverlay
+import gg.turnip.streamer.ui.overlay.expanded.footer.OverlayFooterPanelViewModel
 
 
 class OverlayManager(
@@ -52,13 +54,26 @@ class OverlayManager(
         fun startCamera()
     }
 
+    private val viewModel = OverlaySharedViewModel()
     private var floatingView: View? = null
     private var progressBar: View? = null
+    private var live: View? = null
+    private var play: View? = null
+    private var audio: View? = null
     private var cameraControl: View? = null
     private var micControl: View? = null
     private var streamControl: View? = null
     private val windowManager = context.getSystemService(WINDOW_SERVICE) as WindowManager
-    private val expandedOverlay = ExpandedOverlay(context, lifecycleOwner, this)
+    private val expandedOverlay = ExpandedOverlay(
+        context,
+        lifecycleOwner,
+        this,
+        viewModel,
+        micOn,
+        cameraOn
+    ) {
+        listener?.isStreaming() ?: false
+    }
     var textureView: TextureView? = null
 
     private fun bubbleViewInitialParams() = WindowManager.LayoutParams(
@@ -74,10 +89,43 @@ class OverlayManager(
         y = 100
     }
 
+    fun configurationChange(orientation: Int) {
+        if (orientation == Configuration.ORIENTATION_PORTRAIT) {
+            expandedOverlay.removeView()
+        }
+    }
+
+    private fun wireObserver() {
+        viewModel.controllerEvent.observe(lifecycleOwner, Observer {
+            when (it) {
+                OverlayFooterPanelViewModel.Controller.MUTE_MICE -> {
+                    listener?.muteMic()
+                    audio?.visibility = View.GONE
+                }
+                OverlayFooterPanelViewModel.Controller.UNMUTE_MICE -> {
+                    listener?.startMic()
+                    audio?.visibility = View.VISIBLE
+                }
+
+                OverlayFooterPanelViewModel.Controller.CAMERA_ON -> listener?.startCamera()
+                OverlayFooterPanelViewModel.Controller.CAMERA_OFF -> listener?.muteCamera()
+
+                OverlayFooterPanelViewModel.Controller.START_STREAM -> {
+                    listener?.startStream()
+                    connectingStream()
+                }
+                OverlayFooterPanelViewModel.Controller.STOP_STREAM -> listener?.stopStream()
+            }
+        })
+    }
+
     fun stepUpBubbleView(layoutId: Int) {
         floatingView = LayoutInflater.from(context).inflate(layoutId, null)
         textureView = floatingView?.findViewById(R.id.camera_preview) as TextureView
         progressBar = floatingView?.findViewById(R.id.progress_bar)
+        live = floatingView?.findViewById(R.id.live)
+        audio = floatingView?.findViewById(R.id.audio_icon)
+        play = floatingView?.findViewById(R.id.play_button)
 
         //Add the view to the window.
         //Add the view to the window.
@@ -118,19 +166,17 @@ class OverlayManager(
                         //The check for Xdiff <10 && YDiff< 10 because sometime elements moves a little while clicking.
 //So that is click event.
                         if (Xdiff < 10 && Ydiff < 10) {
-                            val orientation: Int = context.getResources().getConfiguration().orientation
-                            if (orientation == Configuration.ORIENTATION_LANDSCAPE) { // In landscape
-                                expandedOverlay.toggleOverlayView()
-                            }
-                            /* listener?.run {
+                             listener?.run {
                                  if (isStreaming()) {
-                                     stopStream()
+                                     val orientation: Int = context.resources.configuration.orientation
+                                     if (orientation == Configuration.ORIENTATION_LANDSCAPE) { // In landscape
+                                         expandedOverlay.toggleOverlayView()
+                                     }
                                  } else {
                                      startStream()
                                      connectingStream()
-
                                  }
-                             }*/
+                             }
                         }
                         return true
                     }
@@ -146,6 +192,8 @@ class OverlayManager(
                 return false
             }
         })
+
+        wireObserver()
     }
 
     override fun repositionBubble() {
@@ -155,56 +203,67 @@ class OverlayManager(
         }
     }
 
+    private fun toggleCamera() {
+        cameraControl?.background = if (cameraOn) {
+            listener?.muteCamera()
+            cameraOn = false
+            context.getDrawable(R.drawable.videocam_off)
+        } else {
+            listener?.startCamera()
+            cameraOn = true
+            context.getDrawable(R.drawable.videocam_on)
+        }
+    }
+
+    private fun toggleMic() {
+        micControl?.background = if (micOn) {
+            listener?.muteMic()
+            micOn = false
+            context.getDrawable(R.drawable.mic_off)
+        } else {
+            listener?.startMic()
+            micOn = true
+            context.getDrawable(R.drawable.mic_on)
+        }
+    }
+
+    private fun toggleStreamPlay() {
+        streamControl?.background = if (listener?.isStreaming() == true) {
+            listener?.stopStream()
+            context.getDrawable(R.drawable.start_stream)
+        } else {
+            listener?.startStream()
+            connectingStream()
+            context.getDrawable(R.drawable.stop_stream)
+        }
+    }
+
     override fun onClick(v: View?) {
         when (v?.id) {
-            R.id.camera_control -> {
-                cameraControl?.background = if (cameraOn) {
-                    listener?.muteCamera()
-                    cameraOn = false
-                    context.getDrawable(R.drawable.videocam_off)
-                } else {
-                    listener?.startCamera()
-                    cameraOn = true
-                    context.getDrawable(R.drawable.videocam_on)
-                }
-            }
-            R.id.mic_control -> {
-                micControl?.background = if (micOn) {
-                    listener?.muteMic()
-                    micOn = false
-                    context.getDrawable(R.drawable.mic_off)
-                } else {
-                    listener?.startMic()
-                    micOn = true
-                    context.getDrawable(R.drawable.mic_on)
-                }
-            }
-            R.id.stream_control -> {
-                streamControl?.background = if (listener?.isStreaming() == true) {
-                    listener?.stopStream()
-                    context.getDrawable(R.drawable.start_stream)
-                } else {
-                    listener?.startStream()
-                    connectingStream()
-                    context.getDrawable(R.drawable.stop_stream)
-                }
-            }
+            R.id.camera_control -> toggleCamera()
+
+            R.id.mic_control -> toggleMic()
+            R.id.stream_control -> toggleStreamPlay()
         }
     }
 
     private fun connectingStream() {
+        play?.visibility = View.GONE
         progressBar?.visibility = View.VISIBLE
-        floatingView?.background = context.getDrawable(R.drawable.overlay_border)
     }
 
     fun streamStarted() {
         progressBar?.visibility = View.GONE
-        floatingView?.background = context.getDrawable(R.drawable.green_dot)
+        play?.visibility = View.GONE
+        live?.visibility = View.VISIBLE
+        viewModel.setStreamStatus(true)
     }
 
     fun streamStopped() {
         progressBar?.visibility = View.GONE
-        floatingView?.background = context.getDrawable(R.drawable.overlay_border)
+        live?.visibility = View.GONE
+        play?.visibility = View.VISIBLE
+        viewModel.setStreamStatus(false)
     }
 
     fun removeView() {

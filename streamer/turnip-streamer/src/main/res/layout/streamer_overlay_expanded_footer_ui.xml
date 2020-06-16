@@ -17,16 +17,18 @@
         android:layout_height="wrap_content"
         android:background="@color/overlayControlBackground"
         android:orientation="horizontal"
+        android:gravity="center_vertical"
         android:padding="@dimen/eight_dp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toBottomOf="parent">
 
         <ImageView
+            android:id="@+id/mic_icon"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:src="@drawable/overlay_mic_on" />
+            android:src="@drawable/mic_on" />
 
         <TextView
             android:layout_width="wrap_content"
@@ -46,6 +48,7 @@
         android:layout_marginStart="@dimen/twelve_dp"
         android:background="@color/overlayControlBackground"
         android:orientation="horizontal"
+        android:gravity="center_vertical"
         android:padding="@dimen/eight_dp"
         app:layout_constraintStart_toEndOf="@+id/mic_control"
         app:layout_constraintTop_toTopOf="parent"
@@ -55,13 +58,14 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:src="@drawable/overlay_pause" />
+            android:src="@drawable/videocam_on"
+            android:id="@+id/camera_icon"/>
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="5dp"
-            android:text="Pause"
+            android:text="Camera"
             android:fontFamily="@font/exo_black"
             android:textColor="@color/colorWhite"
             android:textSize="12sp" />
@@ -75,6 +79,7 @@
         android:background="@color/overlayControlBackground"
         android:orientation="horizontal"
         android:padding="@dimen/eight_dp"
+        android:gravity="center_vertical"
         app:layout_constraintStart_toEndOf="@+id/pause_control"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toBottomOf="parent">
@@ -83,7 +88,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:src="@drawable/overlay_stop" />
+            android:src="@drawable/stop_stream"
+            android:id="@+id/stream_icon"/>
 
         <TextView
             android:layout_width="wrap_content"
@@ -92,7 +98,8 @@
             android:text="Stop"
             android:fontFamily="@font/exo_black"
             android:textColor="@color/colorWhite"
-            android:textSize="12sp" />
+            android:textSize="12sp"
+            android:id="@+id/stream_text"/>
     </LinearLayout>
 
     <TextView

@@ -7,9 +7,13 @@ import android.view.*
 import android.widget.FrameLayout
 import android.widget.RelativeLayout
 import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.Observer
 import gg.turnip.realtime.*
 import gg.turnip.streamer.R
+import gg.turnip.streamer.ui.overlay.OverlayManager
+import gg.turnip.streamer.ui.overlay.OverlaySharedViewModel
 import gg.turnip.streamer.ui.overlay.expanded.footer.OverlayFooterPanel
+import gg.turnip.streamer.ui.overlay.expanded.footer.OverlayFooterPanelViewModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayPanel
 import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatOverlayModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatOverlayPanel
@@ -24,7 +28,11 @@ import kotlinx.android.synthetic.main.streamer_overlay_expanded_ui.view.*
 class ExpandedOverlay(
     val context: Context,
     private val lifecycleOwner: LifecycleOwner,
-    private val listener: ExpandedOverlayListener
+    private val listener: ExpandedOverlayListener,
+    private val sharedViewModel: OverlaySharedViewModel,
+    micOn: Boolean,
+    cameraOn: Boolean,
+    streamOn: () -> Boolean
 ) :
     OverlaySidePanel.OverlaySidePanelClickListener {
 
@@ -33,7 +41,7 @@ class ExpandedOverlay(
     }
 
     private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
-    private val viewModel = ExpandedOverlayViewModel()
+    private val viewModel = ExpandedOverlayViewModel(micOn, cameraOn, streamOn)
     private val realTimeApi = TurnipRealTimeApiImpl()
 
     private var TAG: String = ExpandedOverlay::class.java.simpleName
@@ -56,6 +64,16 @@ class ExpandedOverlay(
         initializePanels()
         realTimeApi.connect()
         subscribeEvents()
+        wireObserver()
+    }
+
+    private fun wireObserver() {
+        viewModel.overlayFooterPanelViewModel.controllerEvent.observe(lifecycleOwner, Observer {
+            sharedViewModel.handleEvent(it)
+        })
+        sharedViewModel.streamStatus.observe(lifecycleOwner, Observer {
+            viewModel.overlayFooterPanelViewModel.streamStatusUpdated(it)
+        })
     }
 
     fun toggleOverlayView() {

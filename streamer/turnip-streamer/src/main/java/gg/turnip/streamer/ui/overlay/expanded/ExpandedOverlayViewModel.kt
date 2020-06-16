@@ -8,14 +8,17 @@ import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatOverlayViewM
 import gg.turnip.streamer.ui.overlay.expanded.panel.donationOverlay.DonationOverlayViewModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.subscribersOverlay.SubscribersOverlayViewModel
 
-class ExpandedOverlayViewModel {
+class ExpandedOverlayViewModel(micOn: Boolean, cameraOn: Boolean, streamOn: () -> Boolean) {
     private val moshi = Moshi.Builder().build()
     val chatViewModel: ChatOverlayViewModel = ChatOverlayViewModel(moshi)
     val donationViewModel: DonationOverlayViewModel = DonationOverlayViewModel(moshi)
     val subscriberViewModel: SubscribersOverlayViewModel = SubscribersOverlayViewModel(moshi)
     val overlayFooterPanelViewModel: OverlayFooterPanelViewModel =
         OverlayFooterPanelViewModel(
-            moshi
+            moshi,
+            micOn,
+            cameraOn,
+            streamOn
         )
 
     fun parseJSON(channelType: ChannelType, eventType: EventType, data: String) {

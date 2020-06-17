@@ -1,8 +1,13 @@
 package gg.turnip.streamer.network.data
 
 data class CreateStreamRequest(
-    val type: String?,
-    val attributes: Attributes,
+    val data: CreateStreamRequestData
+)
+
+
+data class CreateStreamRequestData(
+    val title: String,
+    val description: String,
     val streamTargets: List<String>,
     val video: Video,
     val audio: Audio,
@@ -15,8 +20,9 @@ data class Video(
     val width: Int?,
     val height: Int?,
     val frameRate: Int?,
-    val bitRate: Int?,
-    val aspectRatio: String?
+    val bitrate: Int?,
+    val aspectRatio: String?,
+    val gopSize: Int?
 )
 
 data class Audio(

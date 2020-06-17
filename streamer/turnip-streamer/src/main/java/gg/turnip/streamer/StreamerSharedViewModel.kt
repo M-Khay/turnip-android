@@ -13,6 +13,7 @@ import gg.turnip.streamer.network.remote.ResponseHandler
 import gg.turnip.streamer.ui.streamSetup.gameSelect.Games
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamDescParam
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamMeDataResponse
+import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamingAccount
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -36,6 +37,10 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     private val scope = CoroutineScope(coroutineContext)
     private val repository = ApiClient(context)
     private var streamId: String? = null
+    var streamAccountIdList = mutableListOf<String>()
+    var streamTitle: String? = null
+    var streamDescription: String? = null
+
 
     //Auth token of Google and FB
     var authMap = MutableLiveData<Map<String, String>>()
@@ -77,14 +82,16 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
 
     private fun fetchRtmpUrl() {
         fun preparePayload(): CreateStreamRequest {
-            val streamDes = streamDescParam.value
+
             return CreateStreamRequest(
-                "stream",
-                Attributes("Title", "Description"),
-                listOf<String>("3rb24rkh234brl23k4r", "jn234l234bnlr5m234;nr3"),
-                Video("H264", 1920, 1080, 60, Resolution.gtBitrate(1080, 30), "16:9"),
-                Audio("AAC", 2, 44100, 32),
-                listOf<Widget>()
+                CreateStreamRequestData(
+                    streamTitle ?: "Default Title",
+                    streamDescription ?: "Default description",
+                    streamAccountIdList,
+                    Video("H264", 1920, 1080, 60, Resolution.gtBitrate(1080, 30), "16:9", 2),
+                    Audio("AAC", 2, 44100, 32),
+                    listOf<Widget>()
+                )
             )
         }
         _showLoader.postValue(true)
@@ -125,6 +132,10 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
             val data =
                 ResponseHandler(repository.getMeData(accessToken)).handleResponse(context)
             if (data != null) {
+                streamAccountIdList.clear()
+                data.data.streamingAccounts.forEach { streamingAccount ->
+                    streamAccountIdList.add(streamingAccount._id)
+                }
                 meDataResponse.postValue(data)
                 Log.e(TAG, data.toString())
             }

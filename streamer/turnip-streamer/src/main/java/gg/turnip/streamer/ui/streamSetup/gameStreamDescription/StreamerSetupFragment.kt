@@ -42,7 +42,6 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
     private lateinit var googleSingleSignInHelper: GoogleSingleSignInHelper
     private lateinit var viewModel: StreamSetupViewModel
 
-
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -61,6 +60,10 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
              * Google Channel UI
              * */
             if (it != null) {
+                sharedViewModel.streamAccountIdList.clear()
+                it.data.streamingAccounts.forEach { streamingAccount ->
+                    sharedViewModel.streamAccountIdList.add(streamingAccount._id)
+                }
                 showYouTubeChannel(it)
             }
         })
@@ -70,6 +73,10 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
              * FB Channel UI
              * */
             if (it != null) {
+                /*sharedViewModel.streamAccountIdList.clear()
+                it.data.streamingAccounts.forEach { streamingAccount ->
+                    sharedViewModel.streamAccountIdList.add(streamingAccount._id)
+                }*/
                 showFBChannel(it)
             }
         })

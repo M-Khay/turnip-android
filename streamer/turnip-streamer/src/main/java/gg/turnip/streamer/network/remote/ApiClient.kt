@@ -1,6 +1,7 @@
 package gg.turnip.streamer.network.remote
 
 import android.content.Context
+import com.facebook.stetho.okhttp3.StethoInterceptor
 import gg.turnip.streamer.BuildConfig
 import gg.turnip.streamer.network.data.CreateStreamRequest
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamDescParam
@@ -43,14 +44,16 @@ class ApiClient(context: Context) {
                             .method(original.method(), original.body())
                         if (Prefs.contains(Constants.ACCESS_TOKEN)) {
                             requestBuilder.addHeader(
-                                "Authorization", "Bearer $Prefs.getString(Constants.ACCESS_TOKEN"
+                                "Authorization", "Bearer ${Prefs.getString(Constants.ACCESS_TOKEN)}"
                             )
                         }
                         val request = requestBuilder.build()
                         chain.proceed(request)
                     })
-                if (BuildConfig.DEBUG)
+                if (BuildConfig.DEBUG) {
                     addInterceptor(interceptor)
+                    addNetworkInterceptor(StethoInterceptor())
+                }
                 addInterceptor(ConnectivityAwareClient(context))
             }
         return Retrofit.Builder().baseUrl(testUrl)

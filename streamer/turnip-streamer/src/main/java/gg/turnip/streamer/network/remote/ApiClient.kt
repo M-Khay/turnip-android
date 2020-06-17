@@ -6,6 +6,8 @@ import gg.turnip.streamer.network.data.CreateStreamRequest
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamDescParam
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerFBAuthParam
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerGoogleAuthParam
+import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.Prefs
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
@@ -37,9 +39,14 @@ class ApiClient(context: Context) {
                 networkInterceptors().add(
                     Interceptor { chain ->
                         val original = chain.request()
-                        val request = original.newBuilder()
+                        val requestBuilder = original.newBuilder()
                             .method(original.method(), original.body())
-                            .build()
+                        if (Prefs.contains(Constants.ACCESS_TOKEN)) {
+                            requestBuilder.addHeader(
+                                "Authorization", "Bearer $Prefs.getString(Constants.ACCESS_TOKEN"
+                            )
+                        }
+                        val request = requestBuilder.build()
                         chain.proceed(request)
                     })
                 if (BuildConfig.DEBUG)

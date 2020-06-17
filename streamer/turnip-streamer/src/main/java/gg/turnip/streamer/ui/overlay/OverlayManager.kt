@@ -114,7 +114,10 @@ class OverlayManager(
                     listener?.startStream()
                     connectingStream()
                 }
-                OverlayFooterPanelViewModel.Controller.STOP_STREAM -> listener?.stopStream()
+                OverlayFooterPanelViewModel.Controller.STOP_STREAM -> {
+                    listener?.stopStream()
+                    expandedOverlay.removeView()
+                }
             }
         })
     }

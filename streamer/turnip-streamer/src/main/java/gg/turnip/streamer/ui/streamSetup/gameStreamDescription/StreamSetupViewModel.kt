@@ -36,6 +36,7 @@ class StreamSetupViewModel(private val context: Application) : AndroidViewModel(
                 )
             if (data != null) {
                 googleAuthResponse.postValue(data)
+                Prefs.putString(Constants.ACCESS_TOKEN, data.data.accessToken)
                 Log.e(TAG, data.toString())
 
             }

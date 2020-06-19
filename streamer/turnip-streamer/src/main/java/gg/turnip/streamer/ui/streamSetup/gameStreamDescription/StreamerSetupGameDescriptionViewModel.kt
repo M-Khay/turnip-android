@@ -25,13 +25,14 @@ class StreamerSetupGameDescriptionViewModel(private val context: Application) :
     private val repository = ApiClient(context)
     val gameDesc = MutableLiveData<StreamerGameDescResponse>()
 
-     fun gameDescription(streamDescParam: StreamDescParam) {
+    fun gameDescription(streamDescParam: StreamDescParam) {
         Log.e(TAG, "--gameDescription")
-
         scope.launch(ApiConstant.context) {
             val data =
-                ResponseHandler(repository.streamDescription(streamDescParam)).handleResponse(context)
-                gameDesc.postValue(data)
+                ResponseHandler(repository.streamDescription(streamDescParam)).handleResponse(
+                    context
+                )
+            gameDesc.postValue(data)
         }
     }
 

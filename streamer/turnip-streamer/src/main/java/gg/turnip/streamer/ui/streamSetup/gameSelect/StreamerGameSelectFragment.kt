@@ -199,7 +199,7 @@ class StreamerGameSelectFragment : Fragment() {
                 rvGameList.adapter = streamerGameListAdapter
                 streamerGameListAdapter.setListener(object : StreamerGameListAdapter.GameListener {
                     override fun onClick(name: String?) {
-                        streamDescParam.game = name!!
+                           streamDescParam.game = name!!
                     }
                 })
                 rvGameList.isNestedScrollingEnabled = true

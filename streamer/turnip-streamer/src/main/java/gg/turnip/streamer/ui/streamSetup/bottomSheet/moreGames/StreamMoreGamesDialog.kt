@@ -13,6 +13,8 @@ import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamQuality.StreamMoreGameViewModel
 import gg.turnip.streamer.ui.streamSetup.gameSelect.Games
+import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamInstalledApp
+import gg.turnip.streamer.utils.InstalledAppInfo
 import kotlinx.android.synthetic.main.bottomsheet_more_games.*
 
 class StreamMoreGamesDialog : BottomSheetDialogFragment() {
@@ -36,20 +38,20 @@ class StreamMoreGamesDialog : BottomSheetDialogFragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        viewModel = ViewModelProvider(this).get(StreamMoreGameViewModel::class.java)
+       // viewModel = ViewModelProvider(this).get(StreamMoreGameViewModel::class.java)
 
         /*    viewModel.streamQualityList.observe(viewLifecycleOwner, Observer {
                 if (it != null)
                     showStreamQualities(it)
             })*/
-        sharedViewModel.sharedGames.observe(viewLifecycleOwner, Observer {
+       /* sharedViewModel.sharedGames.observe(viewLifecycleOwner, Observer {
             if (it != null)
-                showMoreGames(it)
-        })
-
+                showMoreGames(InstalledAppInfo.getInstalledApps(requireContext()))
+        })*/
+        showMoreGames(InstalledAppInfo.getInstalledApps(requireContext()))
     }
 
-    private fun showMoreGames(list: ArrayList<Games>) {
+    private fun showMoreGames(list: ArrayList<StreamInstalledApp>) {
 
         if (rvMoreGames.adapter == null) {
             rvMoreGames.layoutManager = LinearLayoutManager(
@@ -58,7 +60,7 @@ class StreamMoreGamesDialog : BottomSheetDialogFragment() {
             rvMoreGames.itemAnimator = null
             rvMoreGames.adapter =
                 StreamMoreGamesAdapter(
-                    list.subList(8, list.size),
+                    list,
                     requireContext()
                 )
             rvMoreGames.isNestedScrollingEnabled = true

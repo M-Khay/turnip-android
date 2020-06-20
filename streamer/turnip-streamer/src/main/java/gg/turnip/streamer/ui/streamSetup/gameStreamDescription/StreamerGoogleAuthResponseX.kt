@@ -1,5 +1,7 @@
 package gg.turnip.streamer.ui.streamSetup.gameStreamDescription
 
+import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamingAccount
+
 data class StreamerGoogleAuthResponseX(
     val data: StreamerGoogleAuthResponseXData
 )
@@ -20,6 +22,7 @@ data class StreamerGoogleAuthResponseXData(
     val updatedAt: String
 )
 
+/*
 data class StreamingAccount(
     val __v: Int,
     val _id: String,
@@ -34,6 +37,7 @@ data class StreamingAccount(
     val updatedAt: String,
     val userId: String
 )
+*/
 
 data class Statistics(
     val commentCount: Int,

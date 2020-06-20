@@ -16,6 +16,7 @@ import com.google.android.material.chip.Chip
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.moreGames.StreamMoreGamesDialog
+import gg.turnip.streamer.utils.AuthUtils
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Prefs
 import gg.turnip.streamer.utils.ui.MarginItemDecoration
@@ -70,7 +71,9 @@ class StreamerGameSelectFragment : Fragment() {
         /**
          * request for medata and save it to shared viewmodel
          * */
-        sharedViewModel.meData(Prefs.getString(Constants.ACCESS_TOKEN))
+        if(AuthUtils.isUserTokenPresent()) {
+            sharedViewModel.meData(AuthUtils.getAccessToken())
+        }
     }
 
     private fun setMoodChips(moods: ArrayList<Moods>) {

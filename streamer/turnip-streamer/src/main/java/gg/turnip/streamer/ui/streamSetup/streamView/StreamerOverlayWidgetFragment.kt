@@ -24,10 +24,6 @@ import kotlinx.android.synthetic.main.fragment_streamer_overlay_widget.*
 
 class StreamerOverlayWidgetFragment : Fragment() {
 
-    companion object {
-        fun newInstance() = StreamerOverlayWidgetFragment()
-    }
-
     private val viewModel: StreamerOverlayWidgetViewModel by navGraphViewModels(R.id.nav_graph)
     private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
     private var cameraManager: TurnipCameraManager? = null
@@ -35,7 +31,6 @@ class StreamerOverlayWidgetFragment : Fragment() {
     @SuppressLint("SourceLockedOrientationActivity")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        sharedViewModel.fetchStreamDetails()
         requireActivity().requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
     }
 
@@ -99,6 +94,10 @@ class StreamerOverlayWidgetFragment : Fragment() {
 
         viewModel.showCamera.observe(viewLifecycleOwner, Observer {
             showCameraPreview(it)
+        })
+
+        viewModel.createStream.observe(viewLifecycleOwner, Observer {
+            sharedViewModel.fetchStreamDetails()
         })
 
         sharedViewModel.showLoader.observe(viewLifecycleOwner, Observer {

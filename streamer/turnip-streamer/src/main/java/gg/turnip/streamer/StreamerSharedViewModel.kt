@@ -13,7 +13,7 @@ import gg.turnip.streamer.network.remote.ResponseHandler
 import gg.turnip.streamer.ui.streamSetup.gameSelect.Games
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamDescParam
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamMeDataResponse
-import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamingAccount
+import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamingAccount
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -32,14 +32,22 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
         "rtmp://3.7.63.83:1935/live/ydtest"
     )
 
+    enum class StreamingPlatform {
+        DEFAULT,
+        YOUTUBE,
+        FACEBOOK
+    }
+
     private val parentJob = Job()
     private val coroutineContext: CoroutineContext get() = parentJob + Dispatchers.Default
     private val scope = CoroutineScope(coroutineContext)
     private val repository = ApiClient(context)
     private var streamId: String? = null
-    var streamAccountIdList = mutableListOf<String>()
+    val selectedStreamingPlatform = mutableListOf<StreamingPlatform>()
     var streamTitle: String? = null
     var streamDescription: String? = null
+
+    private val streamingAccounts = mutableMapOf<StreamingPlatform, String>()
 
 
     //Auth token of Google and FB
@@ -63,6 +71,12 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     var googleAuthToken = MutableLiveData<String>()
     var fbAuthToken = MutableLiveData<String>()
 
+    private fun getPlatform(platform: String): StreamingPlatform = when (platform) {
+        "youtube" -> StreamingPlatform.YOUTUBE
+        "facebook" -> StreamingPlatform.FACEBOOK
+        else -> StreamingPlatform.DEFAULT
+    }
+
     fun isStreaming(state: Boolean) {
         _isStreaming.value = state
     }
@@ -81,13 +95,19 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     var sharedGames = MutableLiveData<ArrayList<Games>>()
 
     private fun fetchRtmpUrl() {
+        fun getStreamTargets(): List<String> = selectedStreamingPlatform.flatMap {
+            listOf(
+                streamingAccounts[it] ?: ""
+            )
+        }.filter { it.isNotEmpty() }
+
         fun preparePayload(): CreateStreamRequest {
 
             return CreateStreamRequest(
                 CreateStreamRequestData(
                     streamTitle ?: "Default Title",
                     streamDescription ?: "Default description",
-                    streamAccountIdList,
+                    getStreamTargets(),
                     Video("H264", 1920, 1080, 60, Resolution.gtBitrate(1080, 30), "16:9", 2),
                     Audio("AAC", 2, 44100, 32),
                     listOf<Widget>()
@@ -124,7 +144,13 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
 
 
     fun meData(accessToken: String) {
-        getMeData(accessToken)
+        accessToken.takeIf { it.isNotEmpty() }?.apply { getMeData(this) }
+    }
+
+    fun processStreamingAccounts(streamingAccounts: List<StreamingAccount>) {
+        streamingAccounts.forEach { streamingAccount ->
+            this.streamingAccounts[getPlatform(streamingAccount.platform)] = streamingAccount._id
+        }
     }
 
     private fun getMeData(accessToken: String) {
@@ -132,10 +158,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
             val data =
                 ResponseHandler(repository.getMeData(accessToken)).handleResponse(context)
             if (data != null) {
-                streamAccountIdList.clear()
-                data.data.streamingAccounts.forEach { streamingAccount ->
-                    streamAccountIdList.add(streamingAccount._id)
-                }
+                processStreamingAccounts(data.data.streamingAccounts)
                 meDataResponse.postValue(data)
                 Log.e(TAG, data.toString())
             }

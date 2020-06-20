@@ -4,7 +4,6 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
-import com.facebook.stetho.inspector.protocol.module.Database
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamInstalledApp
 import java.util.*
 import kotlin.Comparator
@@ -39,6 +38,11 @@ object InstalledAppInfo {
         Collections.sort(appInfoList,
             Comparator<StreamInstalledApp> { o1, o2 -> o2?.name?.let { o1?.name?.compareTo(it) }!! })
         return appInfoList
+    }
+
+    fun isAppAlreadyInstalled(context: Context, packageName: String): Boolean {
+        val appInfoList = getInstalledApps(context)
+        return appInfoList.any { x -> x.packageName.equals(packageName) }
     }
 
 }

@@ -19,10 +19,6 @@ import kotlinx.android.synthetic.main.bottomsheet_more_games.*
 
 class StreamMoreGamesDialog : BottomSheetDialogFragment() {
 
-    private lateinit var viewModel: StreamMoreGameViewModel
-    private lateinit var moreGames: ArrayList<Games>
-    private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // setStyle(STYLE_NORMAL, R.style.BottomSheetDialog)
@@ -37,17 +33,6 @@ class StreamMoreGamesDialog : BottomSheetDialogFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-
-       // viewModel = ViewModelProvider(this).get(StreamMoreGameViewModel::class.java)
-
-        /*    viewModel.streamQualityList.observe(viewLifecycleOwner, Observer {
-                if (it != null)
-                    showStreamQualities(it)
-            })*/
-       /* sharedViewModel.sharedGames.observe(viewLifecycleOwner, Observer {
-            if (it != null)
-                showMoreGames(InstalledAppInfo.getInstalledApps(requireContext()))
-        })*/
         showMoreGames(InstalledAppInfo.getInstalledApps(requireContext()))
     }
 

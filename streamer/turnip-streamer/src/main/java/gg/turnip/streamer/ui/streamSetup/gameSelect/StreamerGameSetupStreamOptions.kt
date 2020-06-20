@@ -22,5 +22,6 @@ data class Games(
     val position: Int,
     val title: String,
     val iconUrl: String,
-    val showcaseImageUrl: String
+    val showcaseImageUrl: String,
+    val packageName: String
 )

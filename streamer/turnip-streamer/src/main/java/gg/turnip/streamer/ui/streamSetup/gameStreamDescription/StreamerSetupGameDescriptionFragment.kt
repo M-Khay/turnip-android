@@ -18,14 +18,7 @@ import kotlinx.android.synthetic.main.fragment_streamer_setup_game_description.*
  * A simple [Fragment] subclass.
  */
 class StreamerSetupGameDescriptionFragment : Fragment() {
-    /**
-     * Expect {
-    "game": "PubG",
-    "language": "Hindi",
-    "team": "Solo",
-    "mood": "Relaxed"
-    } from -  prv frag
-     * */
+
     private lateinit var viewModel: StreamerSetupGameDescriptionViewModel
 
     private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
@@ -47,7 +40,6 @@ class StreamerSetupGameDescriptionFragment : Fragment() {
 
         sharedViewModel.streamDescParam.observe(viewLifecycleOwner, Observer {
             if (it != null)
-                Log.e("StreamerSetupGameDesc", "" + it)
             viewModel.gameDescription(it)
         })
 

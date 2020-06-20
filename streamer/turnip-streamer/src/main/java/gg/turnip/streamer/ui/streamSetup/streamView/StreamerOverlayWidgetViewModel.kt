@@ -17,8 +17,13 @@ class StreamerOverlayWidgetViewModel : ViewModel() {
     val drawInfoBarBitmap: LiveData<Boolean>
         get() = _drawInfoBarBitmap
 
+    private val _createStream = MutableLiveData<Boolean>()
+    val createStream: LiveData<Boolean>
+        get() = _createStream
+
     init {
-        _showCamera.value = true
+        _showCamera.postValue(true)
+        _createStream.postValue(true)
     }
 
     fun toggleCamera() {

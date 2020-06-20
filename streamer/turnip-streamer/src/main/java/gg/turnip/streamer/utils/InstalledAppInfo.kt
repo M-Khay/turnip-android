@@ -4,14 +4,12 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
-import android.util.Log
-import android.widget.Toast
-import gg.turnip.streamer.ui.streamSetup.gameSelect.Games
+import com.facebook.stetho.inspector.protocol.module.Database
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamInstalledApp
-import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamerGamesListResponse
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.GlobalScope
-import kotlinx.coroutines.launch
+import java.util.*
+import kotlin.Comparator
+import kotlin.collections.ArrayList
+
 
 object InstalledAppInfo {
     @SuppressLint("WrongConstant")
@@ -23,7 +21,7 @@ object InstalledAppInfo {
         val size = packs.size
         for (i in 0 until size) {
             val p = packs[i]
-            if(p.packageName == context.packageName) continue // current app should be shown in list
+            if (p.packageName == context.packageName) continue // current app shouldn't be shown in list
             if (p.applicationInfo.flags and (ApplicationInfo.FLAG_UPDATED_SYSTEM_APP or ApplicationInfo.FLAG_SYSTEM) > 0) {
                 //system installed apps
                 continue
@@ -35,8 +33,11 @@ object InstalledAppInfo {
                     p.applicationInfo.loadIcon(context.packageManager)
                 )
                 appInfoList.add(app)
+
             }
         }
+        Collections.sort(appInfoList,
+            Comparator<StreamInstalledApp> { o1, o2 -> o2?.name?.let { o1?.name?.compareTo(it) }!! })
         return appInfoList
     }
 

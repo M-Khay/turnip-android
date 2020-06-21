@@ -1,6 +1,7 @@
 package gg.turnip.streamer
 
 import android.app.Application
+import android.content.Intent
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
@@ -48,14 +49,16 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     var streamDescription: String? = null
 
     private val streamingAccounts = mutableMapOf<StreamingPlatform, String>()
+    val permissionRequested = mutableListOf<String>()
+
+    private val _permissionGranted = MutableLiveData<Boolean>()
+    val permissionGranted: LiveData<Boolean>
+        get() = _permissionGranted
 
 
     //Auth token of Google and FB
     var authMap = MutableLiveData<Map<String, String>>()
-
-    private val _startStream = MutableLiveData<Boolean>()
-    val startStream: LiveData<Boolean>
-        get() = _startStream
+    var screenCaptureData: Pair<Int, Intent>? = null
 
     private val _isStreaming = MutableLiveData<Boolean>()
 
@@ -66,6 +69,10 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
         get() = _showLoader
     private val _showLoader = MutableLiveData<Boolean>()
 
+    val overlayPermissionGranted: LiveData<Boolean>
+        get() = _overlayPermissionGranted
+    private val _overlayPermissionGranted = MutableLiveData<Boolean>()
+
     var rtmpUrl: String? = null
 
     var googleAuthToken = MutableLiveData<String>()
@@ -75,6 +82,10 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
         "youtube" -> StreamingPlatform.YOUTUBE
         "facebook" -> StreamingPlatform.FACEBOOK
         else -> StreamingPlatform.DEFAULT
+    }
+
+    fun overlayPermission(granted: Boolean) {
+        _overlayPermissionGranted.value = granted
     }
 
     fun isStreaming(state: Boolean) {
@@ -134,12 +145,16 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                 val data = ResponseHandler(repository.liveStream(it)).handleResponse(context)
                 //TODO: for testing, remove later
                 if (true || data != null) {
-                    _startStream.postValue(true)
+
                 } else {
                     //API failed
                 }
             }
         }
+    }
+
+    fun allPermissionsGranted(granted: Boolean) {
+       _permissionGranted.value = granted
     }
 
 

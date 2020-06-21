@@ -52,6 +52,7 @@ class OverlayManager(
         fun startMic()
         fun muteCamera()
         fun startCamera()
+        fun stopService()
     }
 
     private val viewModel = OverlaySharedViewModel()
@@ -117,6 +118,7 @@ class OverlayManager(
                 OverlayFooterPanelViewModel.Controller.STOP_STREAM -> {
                     listener?.stopStream()
                     expandedOverlay.removeView()
+                    listener?.stopService()
                 }
             }
         })

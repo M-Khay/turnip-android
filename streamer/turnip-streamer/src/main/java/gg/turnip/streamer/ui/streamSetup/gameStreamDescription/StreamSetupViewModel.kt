@@ -1,5 +1,6 @@
 package gg.turnip.streamer.ui.streamSetup.gameStreamDescription
 
+import android.Manifest
 import android.app.Application
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
@@ -27,6 +28,7 @@ class StreamSetupViewModel(private val context: Application) : AndroidViewModel(
     var fbAuthResponse = MutableLiveData<StreamerFBAuthResponse>()
     var googleAuthToken = MutableLiveData<String>()
     var fbAuthToken = MutableLiveData<String>()
+    val permissionsToAsk = listOf<String>(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO,  Manifest.permission.WRITE_EXTERNAL_STORAGE)
 
 
     fun googleAuth(streamerGoogleAuthParam: StreamerGoogleAuthParam) {

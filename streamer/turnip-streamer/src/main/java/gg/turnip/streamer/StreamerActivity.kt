@@ -20,10 +20,11 @@ import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
 import gg.turnip.streamer.screenCapture.ScreenCaptureBroadcastReceiver
 import gg.turnip.streamer.screenCapture.ScreenCaptureManager
 import gg.turnip.streamer.ui.overlay.OverlayManager
+import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_PERMISSION
+import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_SCREEN_CAPTURE
 
 class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResultCallback {
     private var isCapturing = false
-    private var screenCaptureData: Pair<Int, Intent>? = null
     private val viewModel: StreamerSharedViewModel by viewModels()
 
     private val handler = object : Handler(Looper.getMainLooper()) {
@@ -46,23 +47,6 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_streamer)
-        viewModel.startStream.observe(this, Observer {
-            if (it) {
-                startStream()
-            }
-        })
-    }
-
-    private fun startStream() {
-        if (viewModel.checkIsStreaming()) {
-            ScreenCaptureManager.stopService(this)
-        } else {
-            if (shouldAskPermission() && !hasPermissionsGranted(PERMISSIONS)) {
-                requestVideoPermissions(PERMISSIONS)
-            } else {
-                ScreenCaptureManager.requestPermission(this, REQUEST_CODE_SCREEN_CAPTURE)
-            }
-        }
     }
 
     override fun onResume() {
@@ -89,13 +73,8 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
                             viewModel.rtmpUrl
                         )
 
-                        if (OverlayManager.requireDrawOverlaysPermission(this)) {
-                            OverlayManager.requestOverlayPermission(this)
-                            data?.let { screenCaptureData = Pair(resultCode, data) }
-                        } else {
-                            ScreenCaptureManager.startService(this, resultCode, data)
-                            finish()
-                        }
+                        ScreenCaptureManager.startService(this, resultCode, data)
+                        finish()
                     }
                     else -> Toast.makeText(
                         this,
@@ -105,49 +84,13 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
                 }
             }
             OverlayManager.CODE_DRAW_OVER_OTHER_APP_PERMISSION -> {
-                screenCaptureData?.let {
-                    finish()
-                    ScreenCaptureManager.startService(this, it.first, it.second)
-                }
+                viewModel.overlayPermission(true)
             }
             GoogleSingleSignInHelper.RC_SIGN_IN -> {
                 GoogleSingleSignInHelper.instance?.onActivityResult(requestCode, resultCode, data)
                 Log.e("signInResult", data.toString())
             }
         }
-    }
-
-    /**
-     * Gets whether you should show UI with rationale for requesting permissions.
-     *
-     * @param permissions The permissions your app wants to request.
-     * @return Whether you can show permission rationale UI.
-     */
-    private fun shouldShowRequestPermissionRationale(permissions: Array<String>) =
-        permissions.any { ActivityCompat.shouldShowRequestPermissionRationale(this, it) }
-
-    private fun hasPermissionsGranted(permissions: Array<String>) =
-        permissions.none {
-            ContextCompat.checkSelfPermission(
-                this,
-                it
-            ) != PackageManager.PERMISSION_GRANTED
-        }
-
-    /**
-     * Requests permissions needed for recording video.
-     */
-    @RequiresApi(Build.VERSION_CODES.M)
-    fun requestVideoPermissions(permissions: Array<String>) {
-        if (shouldShowRequestPermissionRationale(permissions)) {
-            PermissionConfirmationDialog().show(supportFragmentManager, "Permission Dialog")
-        } else {
-            requestPermissions(permissions, REQUEST_CODE_PERMISSION)
-        }
-    }
-
-    private fun shouldAskPermission(): Boolean {
-        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.M
     }
 
     override fun onRequestPermissionsResult(
@@ -157,43 +100,30 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
     ) {
         var allPermissionsGranted = true
 
-        //TODO: remove this as it is temporary for camera preview in stream screen
-        if (grantResults.size < PERMISSIONS.size) {
-            return
-        }
         when (requestCode) {
             REQUEST_CODE_PERMISSION -> {
-                if (grantResults.size == PERMISSIONS.size) {
+                if (grantResults.size == viewModel.permissionRequested.size) {
                     for (result in grantResults) {
                         if (result != PackageManager.PERMISSION_GRANTED) {
                             allPermissionsGranted = false
-                            AlertDialog.Builder(this)
-                                .setTitle("Error")
-                                .setMessage("Permissions are required to start streaming.")
-                                .setNeutralButton(android.R.string.ok, null)
-                                .show()
                             break
                         }
                     }
 
-                    if (allPermissionsGranted) {
-                        ScreenCaptureManager.requestPermission(this, REQUEST_CODE_SCREEN_CAPTURE)
-                    }
-                } else {
+                    viewModel.allPermissionsGranted(allPermissionsGranted)
+                } /*else {
                     AlertDialog.Builder(this)
                         .setTitle("Error")
                         .setMessage("All Permissions are not requested. Please restart.")
                         .setNeutralButton(android.R.string.ok, null)
                         .show()
-                }
+                }*/
             }
             else -> super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         }
     }
 
     companion object {
-        const val REQUEST_CODE_SCREEN_CAPTURE = 1
-        const val REQUEST_CODE_PERMISSION = 2
         const val RTMP_URL = "rtmp_url"
         val PERMISSIONS =
             arrayOf(

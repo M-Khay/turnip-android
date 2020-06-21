@@ -10,6 +10,7 @@ import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.annotation.RequiresApi
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Observer
@@ -20,6 +21,11 @@ import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerActivity
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.camera.TurnipCameraManager
+import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
+import gg.turnip.streamer.screenCapture.ScreenCaptureManager
+import gg.turnip.streamer.ui.overlay.OverlayManager
+import gg.turnip.streamer.utils.PermissionHelper
+import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_SCREEN_CAPTURE
 import kotlinx.android.synthetic.main.fragment_streamer_overlay_widget.*
 
 class StreamerOverlayWidgetFragment : Fragment() {
@@ -34,6 +40,12 @@ class StreamerOverlayWidgetFragment : Fragment() {
         requireActivity().requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
     }
 
+    @SuppressLint("SourceLockedOrientationActivity")
+    override fun onDestroyView() {
+        super.onDestroyView()
+        requireActivity().requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+    }
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -43,22 +55,28 @@ class StreamerOverlayWidgetFragment : Fragment() {
 
     override fun onActivityCreated(savedInstanceState: Bundle?) {
         super.onActivityCreated(savedInstanceState)
+        viewModel.isCameraPermissionGranted(
+            if (PermissionHelper.shouldAskPermission()) {
+                PermissionHelper.hasPermissionsGranted(
+                    requireContext(),
+                    listOf<String>(Manifest.permission.CAMERA)
+                )
+            } else true
+        )
+        viewModel.isAudioPermissionGranted(
+            if (PermissionHelper.shouldAskPermission()) {
+                PermissionHelper.hasPermissionsGranted(
+                    requireContext(),
+                    listOf<String>(Manifest.permission.RECORD_AUDIO)
+                )
+            } else true
+        )
+
         cameraManager = TurnipCameraManager(requireContext(), camera_preview)
         //Called here in case ViewModel is created before View is created
         showCameraPreview(true)
-        requestCameraPermission()
         wireListener()
         wireObserver()
-    }
-
-    override fun onDestroyView() {
-        super.onDestroyView()
-//        cameraManager?.stopCamera()
-    }
-
-    @RequiresApi(Build.VERSION_CODES.M)
-    private fun requestCameraPermission() {
-        (requireActivity() as StreamerActivity).requestVideoPermissions(arrayOf(Manifest.permission.CAMERA))
     }
 
     private fun wireListener() {
@@ -68,16 +86,49 @@ class StreamerOverlayWidgetFragment : Fragment() {
         }
 
         camera.setOnClickListener {
-            viewModel.toggleCamera()
+            when (viewModel.showCamera.value) {
+                true -> viewModel.toggleCamera()
+                else -> {
+                    //checkPermission
+                    if (PermissionHelper.shouldAskPermission() && !PermissionHelper.hasPermissionsGranted(
+                            requireContext(),
+                            listOf(Manifest.permission.CAMERA)
+                        )
+                    ) {
+                        PermissionHelper.requestPermissions(
+                            requireActivity(),
+                            listOf(Manifest.permission.CAMERA)
+                        ) {
+                            PermissionConfirmationDialog("Require Camera permission to show you while streaming").show(
+                                childFragmentManager,
+                                "Permission Dialog"
+                            )
+                        }
+                    } else {
+                        viewModel.toggleCamera()
+                    }
+                }
+            }
         }
 
         btn_back.setOnClickListener {
-
+            findNavController().navigate(R.id.action_StreamerOverlayWidgetFragment_to_StreamerSetupFragment)
         }
 
         btn_start_stream.setOnClickListener {
-            sharedViewModel.startStream()
+            if (OverlayManager.requireDrawOverlaysPermission(requireContext())) {
+                OverlayManager.requestOverlayPermission(requireActivity())
+            } else {
+                startScreenCapture()
+            }
         }
+    }
+
+    private fun startScreenCapture() {
+        ScreenCaptureManager.requestPermission(
+            requireActivity(),
+            REQUEST_CODE_SCREEN_CAPTURE
+        )
     }
 
     private fun wireObserver() {
@@ -100,10 +151,32 @@ class StreamerOverlayWidgetFragment : Fragment() {
             sharedViewModel.fetchStreamDetails()
         })
 
+        viewModel.showMic.observe(viewLifecycleOwner, Observer {
+
+        })
+
         sharedViewModel.showLoader.observe(viewLifecycleOwner, Observer {
             btn_start_stream.isEnabled = !it
-            if(it) {
+            if (it) {
 
+            }
+        })
+
+        sharedViewModel.permissionGranted.observe(viewLifecycleOwner, Observer {
+            if (it) {
+                when {
+                    sharedViewModel.permissionRequested.contains(Manifest.permission.CAMERA) -> {
+                        viewModel.toggleCamera()
+                    }
+                    sharedViewModel.permissionRequested.contains(Manifest.permission.RECORD_AUDIO) -> {
+                    }
+                }
+            }
+        })
+
+        sharedViewModel.overlayPermissionGranted.observe(viewLifecycleOwner, Observer {
+            if (it) {
+                startScreenCapture()
             }
         })
     }

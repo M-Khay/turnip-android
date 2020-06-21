@@ -83,6 +83,10 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                 override fun startCamera() {
                     streamManager.startCamera(cameraManager)
                 }
+
+                override fun stopService() {
+                    stopService()
+                }
             }).apply {
             stepUpBubbleView(R.layout.streamer_overlay_ui)
             textureView?.let { view ->

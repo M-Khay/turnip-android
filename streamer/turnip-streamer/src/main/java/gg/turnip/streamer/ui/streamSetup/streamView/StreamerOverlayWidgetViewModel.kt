@@ -13,6 +13,10 @@ class StreamerOverlayWidgetViewModel : ViewModel() {
     val showCamera: LiveData<Boolean>
         get() = _showCamera
 
+    private val _showMic = MutableLiveData<Boolean>()
+    val showMic: LiveData<Boolean>
+        get() = _showMic
+
     private val _drawInfoBarBitmap = MutableLiveData<Boolean>()
     val drawInfoBarBitmap: LiveData<Boolean>
         get() = _drawInfoBarBitmap
@@ -22,8 +26,16 @@ class StreamerOverlayWidgetViewModel : ViewModel() {
         get() = _createStream
 
     init {
-        _showCamera.postValue(true)
+//        _showCamera.postValue(true)
         _createStream.postValue(true)
+    }
+
+    fun isCameraPermissionGranted(granted: Boolean) {
+        _showCamera.value = granted
+    }
+
+    fun isAudioPermissionGranted(granted: Boolean) {
+        _showMic.value = granted
     }
 
     fun toggleCamera() {

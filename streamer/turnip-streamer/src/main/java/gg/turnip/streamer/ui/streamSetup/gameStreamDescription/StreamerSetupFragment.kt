@@ -1,5 +1,6 @@
 package gg.turnip.streamer.ui.streamSetup.gameStreamDescription
 
+import android.Manifest
 import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.os.Bundle
@@ -21,12 +22,12 @@ import com.google.android.gms.auth.api.signin.GoogleSignInAccount
 import gg.turnip.auth.helper.FbConnectHelper
 import gg.turnip.auth.helper.GoogleSingleSignInHelper
 import gg.turnip.streamer.R
+import gg.turnip.streamer.StreamerActivity
 import gg.turnip.streamer.StreamerSharedViewModel
+import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
+import gg.turnip.streamer.screenCapture.ScreenCaptureManager
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamQuality.StreamQualityDialog
-import gg.turnip.streamer.utils.AuthUtils
-import gg.turnip.streamer.utils.Constants
-import gg.turnip.streamer.utils.Prefs
-import gg.turnip.streamer.utils.StreamQualityEvent
+import gg.turnip.streamer.utils.*
 import kotlinx.android.synthetic.main.fragment_stream_setup.*
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
@@ -86,11 +87,25 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
         }
 
         view.findViewById<Button>(R.id.btnNext).setOnClickListener {
-            findNavController().navigate(R.id.action_StreamSetupFragment_to_StreamOverlayWidgetFragment)
+            if (PermissionHelper.shouldAskPermission() && !PermissionHelper.hasPermissionsGranted(
+                    requireContext(),
+                    viewModel.permissionsToAsk
+                )
+            ) {
+                sharedViewModel.permissionRequested.clear()
+                sharedViewModel.permissionRequested.addAll(viewModel.permissionsToAsk)
+
+                PermissionHelper.requestPermissions(requireActivity(), viewModel.permissionsToAsk) {
+                    //TODO: need to handle it properly
+                    PermissionConfirmationDialog("Require these permission to stream").show(childFragmentManager, "Permission Dialog")
+                }
+            } else {
+                goToNext()
+            }
         }
 
         switchYoutube.setOnCheckedChangeListener { buttonView, isChecked ->
-            when(isChecked) {
+            when (isChecked) {
                 true -> {
                     if (AuthUtils.isUserTokenPresent()) {
                         sharedViewModel.selectedStreamingPlatform.add(StreamerSharedViewModel.StreamingPlatform.YOUTUBE)
@@ -106,7 +121,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
         }
 
         switchFb.setOnCheckedChangeListener { buttonView, isChecked ->
-            when(isChecked) {
+            when (isChecked) {
                 true -> {
                     if (AuthUtils.isUserTokenPresent()) {
                         sharedViewModel.selectedStreamingPlatform.add(StreamerSharedViewModel.StreamingPlatform.FACEBOOK)
@@ -127,7 +142,17 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
             dialog.show(requireActivity().supportFragmentManager, dialog.tag)
         }
 
+        wireObserver()
     }
+
+    private fun wireObserver() {
+        sharedViewModel.permissionGranted.observe(viewLifecycleOwner, Observer {
+            goToNext()
+        })
+    }
+
+    private fun goToNext() =
+        findNavController().navigate(R.id.action_StreamSetupFragment_to_StreamOverlayWidgetFragment)
 
     private fun showYouTubeChannel(data: StreamerGoogleAuthResponseX) {
         Log.e(TAG, data.toString())

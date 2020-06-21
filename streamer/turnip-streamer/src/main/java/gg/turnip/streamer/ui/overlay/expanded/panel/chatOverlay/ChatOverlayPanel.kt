@@ -68,11 +68,16 @@ class ChatOverlayPanel(
     private fun fillContent(view: View): View {
         view.run {
             recyclerView = RecyclerView(context)
+
             recyclerView?.run {
                 if (adapter == null) {
                     layoutManager = LinearLayoutManager(
                         context
-                    )
+                    ).apply {
+                        stackFromEnd = true
+                        reverseLayout = true
+                    }
+
                     this.itemAnimator = null
                     /*  this.addItemDecoration(
                                       MarginItemDecoration(

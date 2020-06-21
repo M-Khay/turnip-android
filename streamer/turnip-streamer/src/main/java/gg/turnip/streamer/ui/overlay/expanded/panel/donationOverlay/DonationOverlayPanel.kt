@@ -70,7 +70,10 @@ class DonationOverlayPanel(
                 if (this!!.adapter == null) {
                     layoutManager = LinearLayoutManager(
                         context
-                    )
+                    ).apply {
+                        stackFromEnd = true
+                        reverseLayout = true
+                    }
                     itemAnimator = null
                     /*   this.addItemDecoration(
                            MarginItemDecoration(

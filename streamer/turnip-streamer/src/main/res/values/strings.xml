@@ -60,6 +60,9 @@
     <string name="subscribers">Subscribers</string>
     <string name="donations">Donations</string>
     <string name="effects">Effects</string>
+    <string name="not_installed">Not Installed</string>
+    <string name="install">Install</string>
+    <string name="game_not_installed">Selected game isn\'t installed in your mobile. Would you like to install it from play store?</string>
 
 
 </resources>

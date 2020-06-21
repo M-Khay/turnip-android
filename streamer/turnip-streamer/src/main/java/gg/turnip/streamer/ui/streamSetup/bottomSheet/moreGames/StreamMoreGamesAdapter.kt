@@ -8,10 +8,11 @@ import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.streamSetup.gameSelect.Games
+import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamInstalledApp
 import kotlinx.android.synthetic.main.more_games_item.view.*
 
 class StreamMoreGamesAdapter(
-    private val games: List<Games>,
+    private val games: List<StreamInstalledApp>,
     private val context: Context
 ) : RecyclerView.Adapter<StreamMoreGamesAdapter.DataObjectHolder>() {
     private var checkedPosition = -1
@@ -27,10 +28,10 @@ class StreamMoreGamesAdapter(
     }
 
     override fun onBindViewHolder(holder: DataObjectHolder, position: Int) {
-        Glide.with(context).load(games[position].iconUrl).centerCrop()
+        Glide.with(context).load(games[position].icon).centerCrop()
             .into(holder.ivGame)
 
-        holder.tvGameName.text = games[position].title
+        holder.tvGameName.text = games[position].name
 
     }
 

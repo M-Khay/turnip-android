@@ -17,8 +17,6 @@ import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.moreGames.StreamMoreGamesDialog
 import gg.turnip.streamer.utils.AuthUtils
-import gg.turnip.streamer.utils.Constants
-import gg.turnip.streamer.utils.Prefs
 import gg.turnip.streamer.utils.ui.MarginItemDecoration
 import kotlinx.android.synthetic.main.fragment_stream_game_select.*
 
@@ -71,7 +69,7 @@ class StreamerGameSelectFragment : Fragment() {
         /**
          * request for medata and save it to shared viewmodel
          * */
-        if(AuthUtils.isUserTokenPresent()) {
+        if (AuthUtils.isUserTokenPresent()) {
             sharedViewModel.meData(AuthUtils.getAccessToken())
         }
     }
@@ -197,12 +195,18 @@ class StreamerGameSelectFragment : Fragment() {
 
                 val streamerGameListAdapter = StreamerGameListAdapter(
                     gamesToShow,
-                    requireContext()
+                    requireContext(),
+                    requireActivity().supportFragmentManager
                 )
                 rvGameList.adapter = streamerGameListAdapter
                 streamerGameListAdapter.setListener(object : StreamerGameListAdapter.GameListener {
-                    override fun onClick(name: String?) {
-                           streamDescParam.game = name!!
+                    override fun onClick(_game: Games?) {
+                        //selected game
+                        streamDescParam.game = _game!!.title
+                    }
+
+                    override fun onGameNotInstalled(_game: Games?) {
+                        sharedViewModel.gamePackageName!!.postValue(_game!!.packageName)
                     }
                 })
                 rvGameList.isNestedScrollingEnabled = true

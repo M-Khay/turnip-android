@@ -53,6 +53,12 @@ class StreamerOverlayWidgetFragment : Fragment() {
         return inflater.inflate(R.layout.fragment_streamer_overlay_widget, container, false)
     }
 
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        wireListener()
+        wireObserver()
+    }
+
     override fun onActivityCreated(savedInstanceState: Bundle?) {
         super.onActivityCreated(savedInstanceState)
         viewModel.isCameraPermissionGranted(
@@ -75,8 +81,6 @@ class StreamerOverlayWidgetFragment : Fragment() {
         cameraManager = TurnipCameraManager(requireContext(), camera_preview)
         //Called here in case ViewModel is created before View is created
         showCameraPreview(true)
-        wireListener()
-        wireObserver()
     }
 
     private fun wireListener() {
@@ -163,7 +167,8 @@ class StreamerOverlayWidgetFragment : Fragment() {
         })
 
         sharedViewModel.permissionGranted.observe(viewLifecycleOwner, Observer {
-            if (it) {
+            // As this screen can only request a permission at a time
+            if (it && sharedViewModel.permissionRequested.size == 1) {
                 when {
                     sharedViewModel.permissionRequested.contains(Manifest.permission.CAMERA) -> {
                         viewModel.toggleCamera()
@@ -175,7 +180,7 @@ class StreamerOverlayWidgetFragment : Fragment() {
         })
 
         sharedViewModel.overlayPermissionGranted.observe(viewLifecycleOwner, Observer {
-            if (it) {
+            if (it && !OverlayManager.requireDrawOverlaysPermission(requireContext())) {
                 startScreenCapture()
             }
         })

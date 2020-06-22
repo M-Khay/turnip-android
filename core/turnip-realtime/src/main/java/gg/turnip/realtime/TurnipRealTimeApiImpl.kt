@@ -26,7 +26,7 @@ class TurnipRealTimeApiImpl : TurnipRealTimeApi {
 
     override fun subscribe(subscribe: Subscribe, eventListener: TurnipRealTimeEventListener) {
         pusherManager?.subscribe(
-            subscribe.channelType,
+            subscribe.channelId,
             subscribe.eventList,
             object : PusherListener {
                 override fun onEvent(channelName: String, eventName: String, data: String) {

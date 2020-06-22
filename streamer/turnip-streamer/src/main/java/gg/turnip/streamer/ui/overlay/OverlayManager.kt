@@ -22,6 +22,7 @@ class OverlayManager(
     val context: Context,
     val lifecycleOwner: LifecycleOwner,
     val listener: OverlayListener? = null,
+    channelId: String?,
     private var cameraOn: Boolean = true,
     private var micOn: Boolean = true
 ) : View.OnClickListener, ExpandedOverlay.ExpandedOverlayListener {
@@ -70,6 +71,7 @@ class OverlayManager(
         lifecycleOwner,
         this,
         viewModel,
+        channelId,
         micOn,
         cameraOn
     ) {

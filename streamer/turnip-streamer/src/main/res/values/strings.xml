@@ -22,7 +22,7 @@
 
     <string name="hello_first_fragment">Hello first fragment</string>
     <string name="hello_second_fragment">Hello second fragment. Arg: %1$s</string>
-    <string name="more_games">More Games...</string>
+    <string name="more_games">More Games</string>
 
     <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment">Hello blank fragment</string>
@@ -44,13 +44,14 @@
     <string name="_240p">240p</string>
     <string name="_360p">360p</string>
     <string name="_480p">480p</string>
+    <string name="_480p_autoselect">480p . Needs 1 Mbps</string>
     <string name="_720p">720p</string>
     <string name="_1080p">1080p</string>
-    <string name="needs_1_mbps">(needs 1 Mbps)</string>
-    <string name="needs_500_kbps">(needs 500 Kbps)</string>
-    <string name="needs_250_kbps">(needs 250 Kbps)</string>
-    <string name="needs_1_5_mbps">(needs 1.5 Mbps)</string>
-    <string name="needs_2_mbps">(needs 2 Mbps)</string>
+    <string name="needs_1_mbps"> . Needs 1 Mbps</string>
+    <string name="needs_500_kbps"> . Needs 500 Kbps</string>
+    <string name="needs_250_kbps"> . Needs 250 Kbps</string>
+    <string name="needs_1_5_mbps"> . Needs 1.5 Mbps</string>
+    <string name="needs_2_mbps"> . Needs 2 Mbps</string>
     <string name="recommended_for_current_connection_auto">Recommended for current connection- Auto</string>
     <string name="all">ALL</string>
     <string name="no_subscribers_emptystate">No new subscribers yet</string>
@@ -63,6 +64,7 @@
     <string name="not_installed">Not Installed</string>
     <string name="install">Install</string>
     <string name="game_not_installed">Selected game isn\'t installed in your mobile. Would you like to install it from play store?</string>
+    <string name="stream_desc_note">✨ Streams with a catchy title and description have higher chances of getting noticed.</string>
 
 
 </resources>

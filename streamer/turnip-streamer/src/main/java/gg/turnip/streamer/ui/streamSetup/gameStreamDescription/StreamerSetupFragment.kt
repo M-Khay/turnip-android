@@ -1,6 +1,7 @@
 package gg.turnip.streamer.ui.streamSetup.gameStreamDescription
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.os.Bundle
@@ -59,6 +60,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         viewModel = ViewModelProvider(this).get(StreamSetupViewModel::class.java)
+        tvStreamQualityDesc.text = requireContext().resources.getString(R.string._480p_autoselect)
 
         fbConnectHelper = FbConnectHelper(this, this)
         viewModel.googleAuthResponse.observe(viewLifecycleOwner, Observer {
@@ -99,7 +101,10 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
 
                 PermissionHelper.requestPermissions(requireActivity(), viewModel.permissionsToAsk) {
                     //TODO: need to handle it properly
-                    PermissionConfirmationDialog("Require these permission to stream").show(childFragmentManager, "Permission Dialog")
+                    PermissionConfirmationDialog("Require these permission to stream").show(
+                        childFragmentManager,
+                        "Permission Dialog"
+                    )
                 }
             } else {
                 goToNext()
@@ -116,7 +121,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
                     }
                 }
                 false -> {
-                    rlYoutubeDetails.visibility = View.GONE
+                    showYoutubeChannelView(false)
                     sharedViewModel.selectedStreamingPlatform.remove(StreamerSharedViewModel.StreamingPlatform.YOUTUBE)
                 }
             }
@@ -132,7 +137,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
                     }
                 }
                 false -> {
-                    rlFbDetails.visibility = View.GONE
+                    showFbChannelView(false)
                     sharedViewModel.selectedStreamingPlatform.remove(StreamerSharedViewModel.StreamingPlatform.FACEBOOK)
                 }
             }
@@ -162,22 +167,19 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
 
     private fun showYouTubeChannel(data: StreamerGoogleAuthResponseX) {
         Log.e(TAG, data.toString())
-        rlYoutubeDetails.visibility = View.VISIBLE
+        showYoutubeChannelView(true)
         tvYouTubeChannelName.text = data.data.streamingAccounts?.get(0)?.title
         tvYouTubeSubscribers.text =
-            data.data.streamingAccounts?.get(0)?.statistics.subscriberCount.toString() + " subscribers"
-        tvYouTubeViewers.text =
-            data.data.streamingAccounts?.get(0)?.statistics.viewCount.toString() + " viewers"
+            data.data.streamingAccounts[0].statistics.subscriberCount.toString() + " subscribers"+ " . " + data.data.streamingAccounts[0].statistics.viewCount.toString() + " viewers"
     }
 
     private fun showFBChannel(data: StreamerFBAuthResponse) {
         Log.e(TAG, data.toString())
-        rlFbDetails.visibility = View.VISIBLE
+        showFbChannelView(false)
         tvFbChannelName.text = data.data.socialAccounts?.get(0)?.name
         tvFbSubscribers.text =
-            data.data.socialAccounts?.get(0)?.subscriberCount.toString() + " subscribers"
-        tvFBViewers.text =
-            data.data.socialAccounts?.get(0)?.viewCount.toString() + " viewers"
+            data.data.socialAccounts?.get(0)?.subscriberCount.toString() + " subscribers" + " . " + data.data.socialAccounts?.get(0)?.viewCount.toString() + " viewers"
+
     }
 
     private fun loginWithGoogle(view: View?) {
@@ -241,6 +243,39 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
         val stickyEvent = EventBus.getDefault().removeStickyEvent(StreamQualityEvent::class.java)
         if (stickyEvent != null) {
             streamQualitySelector.text = event.data.quality
+            tvStreamQualityDesc.text = event.data.quality + " " + event.data.network_req
+        }
+    }
+
+    private fun showYoutubeChannelView(visible: Boolean) {
+        if (visible) {
+            viewYtSeparator.visibility = View.VISIBLE
+            tvYouTubeChannelName.visibility = View.VISIBLE
+            tvYouTubeSubscribers.visibility = View.VISIBLE
+        //    tvYouTubeChannelName.visibility = View.VISIBLE
+            ivYtMore.visibility = View.VISIBLE
+        } else {
+            viewYtSeparator.visibility = View.GONE
+            tvYouTubeChannelName.visibility = View.GONE
+            tvYouTubeSubscribers.visibility = View.GONE
+         //   tvYouTubeChannelName.visibility = View.GONE
+            ivYtMore.visibility = View.GONE
+        }
+    }
+
+    private fun showFbChannelView(visible: Boolean) {
+        if (visible) {
+            viewFbSeparator.visibility = View.VISIBLE
+            tvFbChannelName.visibility = View.VISIBLE
+            tvFbSubscribers.visibility = View.VISIBLE
+          //  tvFbChannelName.visibility = View.VISIBLE
+            ivFbMore.visibility = View.VISIBLE
+        } else {
+            viewFbSeparator.visibility = View.GONE
+            tvFbChannelName.visibility = View.GONE
+            tvFbSubscribers.visibility = View.GONE
+          //  tvFbChannelName.visibility = View.GONE
+            ivFbMore.visibility = View.GONE
         }
     }
 

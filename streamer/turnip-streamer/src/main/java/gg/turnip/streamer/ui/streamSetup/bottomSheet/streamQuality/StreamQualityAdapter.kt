@@ -34,7 +34,7 @@ class StreamQualityAdapter(
             /**
              * Recommended auto select first time
              * */
-            holder.tvRecommendedText.visibility = View.VISIBLE
+          //  holder.tvRecommendedText.visibility = View.VISIBLE
             streamQualityList[position].recommended = false
             streamQualityList[position].select = true
             checkedPosition = position

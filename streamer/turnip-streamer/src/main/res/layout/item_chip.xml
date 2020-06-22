@@ -7,6 +7,6 @@
     android:gravity="center"
     android:paddingLeft="@dimen/twenty_dp"
     android:paddingRight="@dimen/twenty_dp"
-    android:textColor="@color/colorWhite"
+    android:textColor="@color/chip_selection_text_color"
     app:chipBackgroundColor="@color/chip_selection_bg"
     app:chipCornerRadius="@dimen/five_dp" />

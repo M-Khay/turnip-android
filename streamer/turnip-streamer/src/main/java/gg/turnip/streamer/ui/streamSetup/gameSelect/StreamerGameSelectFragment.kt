@@ -18,6 +18,7 @@ import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.moreGames.StreamMoreGamesDialog
 import gg.turnip.streamer.utils.AuthUtils
 import gg.turnip.streamer.utils.ui.MarginItemDecoration
+import kotlinx.android.synthetic.main.bottom_buttons_layout.*
 import kotlinx.android.synthetic.main.fragment_stream_game_select.*
 
 
@@ -174,27 +175,27 @@ class StreamerGameSelectFragment : Fragment() {
              * */
             sharedViewModel.sharedGames.postValue(games)
 
-            var gamesToShow = games
+          /*  var gamesToShow = games
             if (games.size > 8) {
                 //slice first 8 games
                 gamesToShow = games.slice(0..7) as ArrayList<Games>
                 tvMoreGames.visibility = View.VISIBLE
             }
-
+*/
             if (rvGameList.adapter == null) {
                 this.rvGameList.layoutManager = GridLayoutManager(
                     requireContext(),
-                    2
+                    3
                 )
                 rvGameList.itemAnimator = null
                 rvGameList.addItemDecoration(
                     MarginItemDecoration(
-                        resources.getDimension(R.dimen.twelve_dp).toInt(), false
+                        resources.getDimension(R.dimen.ten_dp).toInt(), true
                     )
                 )
 
                 val streamerGameListAdapter = StreamerGameListAdapter(
-                    gamesToShow,
+                    games,
                     requireContext(),
                     requireActivity().supportFragmentManager
                 )
@@ -231,11 +232,12 @@ class StreamerGameSelectFragment : Fragment() {
             llProgressBar.visibility = View.VISIBLE
             nestedScrollView.visibility = View.GONE
             btnNext.visibility = View.GONE
+            btnBack.visibility = View.GONE
         } else {
             llProgressBar.visibility = View.GONE
             nestedScrollView.visibility = View.VISIBLE
+            btnBack.visibility = View.VISIBLE
             btnNext.visibility = View.VISIBLE
-
         }
 
     }

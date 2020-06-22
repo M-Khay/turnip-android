@@ -2,9 +2,13 @@ package gg.turnip.streamer.ui.streamSetup.gameSelect
 
 import android.app.Activity
 import android.content.Context
+import android.graphics.Color
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.cardview.widget.CardView
+import androidx.core.content.ContextCompat
+import androidx.core.view.updatePadding
 import androidx.fragment.app.FragmentManager
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
@@ -46,17 +50,26 @@ class StreamerGameListAdapter(
     override fun onBindViewHolder(holder: DataObjectHolder, position: Int) {
 
         holder.tvGameName.text = streamerGamesList[position].title
-        Glide.with(context).load(streamerGamesList[position].showcaseImageUrl).centerCrop()
+        Glide.with(context).load(streamerGamesList[position].showcaseImageUrl)
+            .centerCrop()
             .placeholder(R.drawable.ed_bg)
             .into(holder.ivGameImage)
 
         if (checkedPosition == -1) {
             holder.ivGameImage.alpha = 1f
+            holder.ivGameImage.setBorderWidthDP(0f)
+            holder.ivCheckbox.visibility =View.GONE
+
         } else {
             if (checkedPosition == position) {
-                holder.ivGameImage.alpha = 0.5f
+                holder.ivGameImage.alpha = 0.8f
+                holder.ivGameImage.setBorderWidthDP(2F)
+                holder.ivGameImage.borderColor = Color.WHITE
+                holder.ivCheckbox.visibility =View.VISIBLE
             } else {
                 holder.ivGameImage.alpha = 1f
+                holder.ivGameImage.setBorderWidthDP(0f)
+                holder.ivCheckbox.visibility =View.GONE
             }
         }
 
@@ -66,15 +79,15 @@ class StreamerGameListAdapter(
                     streamerGamesList[position].packageName
                 )
             ) {
-                holder.ivGameImage.alpha = 0.5f
+
                 if (checkedPosition != position) {
                     notifyItemChanged(checkedPosition)
                     checkedPosition = position
+                    notifyItemChanged(checkedPosition)
+                    mListener?.onClick(streamerGamesList[position])
                 }
-                mListener?.onClick(streamerGamesList[position])
             } else {
                 //Game is not installed, ask for install it from playstore
-
                 mListener?.onGameNotInstalled(streamerGamesList[position])
                 val dialog =
                     StreamGameInstallDialog()
@@ -89,6 +102,8 @@ class StreamerGameListAdapter(
 
     inner class DataObjectHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         val tvGameName = itemView.tvGameName!!
-        val ivGameImage = itemView.ivGameImg!!
+        var ivGameImage = itemView.ivGameImg!!
+        var ivCheckbox = itemView.ivCheckbox!!
+
     }
 }

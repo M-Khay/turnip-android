@@ -1,5 +1,6 @@
 <resources>
     <dimen name="fab_margin">16dp</dimen>
+    <dimen name="zero_dp">0dp</dimen>
     <dimen name="two_dp">2dp</dimen>
     <dimen name="three_dp">3dp</dimen>
     <dimen name="five_dp">5dp</dimen>
@@ -8,6 +9,7 @@
     <dimen name="twelve_dp">12dp</dimen>
     <dimen name="fourteen_dp">14dp</dimen>
     <dimen name="sixteen_dp">16dp</dimen>
+    <dimen name="eighteen_dp">18dp</dimen>
     <dimen name="thirty_two_dp">32dp</dimen>
     <dimen name="twenty_eight_dp">28dp</dimen>
     <dimen name="thirty_seven_dp">37dp</dimen>

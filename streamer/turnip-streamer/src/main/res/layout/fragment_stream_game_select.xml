@@ -14,8 +14,7 @@
     <androidx.core.widget.NestedScrollView
         android:id="@+id/nestedScrollView"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="@color/color150">
+        android:layout_height="match_parent">
 
         <RelativeLayout
             android:layout_width="match_parent"
@@ -24,10 +23,9 @@
             <TextView
                 android:id="@+id/tvMood"
                 style="@style/AppTextViewTitleStyle"
+                android:layout_below="@+id/tvMoreGames"
                 android:layout_margin="0dp"
-                android:fontFamily="@font/ibmplexsans_regular"
-                android:text="@string/stream_mood_label"
-                android:textSize="@dimen/sixteen_sp" />
+                android:text="@string/stream_mood_label" />
 
             <com.google.android.material.chip.ChipGroup
                 android:id="@+id/chipsMood"
@@ -46,9 +44,7 @@
                 style="@style/AppTextViewTitleStyle"
                 android:layout_below="@+id/chipsMood"
                 android:layout_margin="0dp"
-                android:fontFamily="@font/ibmplexsans_regular"
-                android:text="@string/stream_team_option_label"
-                android:textSize="@dimen/sixteen_sp" />
+                android:text="@string/stream_team_option_label" />
 
             <com.google.android.material.chip.ChipGroup
                 android:id="@+id/chipsTeamOptions"
@@ -68,16 +64,14 @@
                 style="@style/AppTextViewTitleStyle"
                 android:layout_below="@+id/chipsTeamOptions"
                 android:layout_margin="0dp"
-                android:fontFamily="@font/ibmplexsans_regular"
-                android:text="@string/stream_language_label"
-                android:textSize="@dimen/sixteen_sp" />
+                android:text="@string/stream_language_label" />
 
             <com.google.android.material.chip.ChipGroup
                 android:id="@+id/chipsLanguages"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_below="@+id/tvLanguages"
-                android:layout_marginBottom="@dimen/thirty_two_dp"
+                android:layout_marginBottom="@dimen/seventy_eight_dp"
                 app:chipSpacingHorizontal="@dimen/twelve_dp"
                 app:selectionRequired="true"
                 app:singleSelection="true">
@@ -87,7 +81,7 @@
             <TextView
                 android:id="@+id/tvGameTitle"
                 style="@style/AppTextViewTitleStyle"
-                android:layout_below="@+id/chipsLanguages"
+                android:layout_marginBottom="@dimen/zero_dp"
                 android:fontFamily="@font/ibmplexsans_regular"
                 android:text="@string/stream_game_label" />
 
@@ -101,29 +95,17 @@
                 android:id="@+id/tvMoreGames"
                 style="@style/AppTitleStyle"
                 android:layout_below="@+id/rvGameList"
-                android:layout_marginBottom="@dimen/fifty_six_dp"
-                android:fontFamily="@font/exo_semibold"
                 android:gravity="center_vertical"
                 android:text="@string/more_games"
-                android:textSize="@dimen/sixteen_sp"
-                android:visibility="invisible" />
-
+                android:textSize="@dimen/sixteen_sp" />
 
         </RelativeLayout>
 
-
     </androidx.core.widget.NestedScrollView>
 
-    <androidx.appcompat.widget.AppCompatButton
-        android:id="@+id/btnNext"
-        android:layout_width="match_parent"
-        android:layout_height="@dimen/forty_eight_dp"
-        android:layout_alignParentBottom="true"
-        android:background="@drawable/selected_color_bg"
-        android:elevation="@dimen/two_dp"
-        android:fontFamily="@font/exo_bold"
-        android:text="@string/next"
-        android:textAllCaps="false"
-        android:textColor="@color/colorWhite"
-        android:textSize="@dimen/twenty_four_sp" />
+    <include
+        layout="@layout/bottom_buttons_layout"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentBottom="true" />
 </RelativeLayout>

@@ -10,7 +10,8 @@
         layout="@layout/progress_bar"
         android:visibility="gone" />
 
-    <androidx.core.widget.NestedScrollView       android:id="@+id/nestedScrollView"
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/nestedScrollView"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:background="@color/color150">
@@ -22,64 +23,45 @@
             <TextView
                 android:id="@+id/tvStreamTitle"
                 style="@style/AppTextViewTitleStyle"
-                android:fontFamily="@font/ibmplexsans_regular"
-                android:text="@string/stream_title_label"
-                android:textSize="@dimen/sixteen_sp" />
+                android:text="@string/stream_title_label" />
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/edStreamTitle"
                 style="@style/AppEditTextStyle"
                 android:layout_below="@+id/tvStreamTitle"
-                android:fontFamily="@font/exo_semibold"
                 android:text="@string/afternoon_fun" />
 
             <TextView
                 android:id="@+id/tvStreamDesc"
                 style="@style/AppTextViewTitleStyle"
                 android:layout_below="@+id/edStreamTitle"
-                android:fontFamily="@font/ibmplexsans_regular"
-                android:text="@string/stream_desc_label"
-                android:textSize="@dimen/sixteen_sp" />
+                android:text="@string/stream_desc_label" />
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/edStreamDesc"
                 style="@style/AppEditTextStyle"
                 android:layout_height="@dimen/one_hundred_seventy_dp"
                 android:layout_below="@+id/tvStreamDesc"
-                android:fontFamily="@font/exo_semibold"
                 android:gravity="top|left"
                 android:inputType="textMultiLine"
                 android:maxLines="10"
                 android:minLines="5"
-                android:paddingTop="2dp"
+                android:paddingTop="@dimen/twelve_dp"
                 android:scrollbars="vertical" />
 
-
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_below="@+id/edStreamDesc"
+                android:text="@string/stream_desc_note" />
         </RelativeLayout>
 
 
     </androidx.core.widget.NestedScrollView>
 
-    <androidx.appcompat.widget.AppCompatButton
-        android:id="@+id/btnNext"
+    <include
+        layout="@layout/bottom_buttons_layout"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/forty_eight_dp"
-        android:layout_alignParentBottom="true"
-        android:layout_toEndOf="@+id/btnBack"
-        android:background="@drawable/selected_color_bg"
-        android:fontFamily="@font/exo_bold"
-        android:text="@string/next"
-        android:textAllCaps="false"
-        android:textSize="@dimen/twenty_two_sp" />
-
-    <androidx.appcompat.widget.AppCompatImageButton
-        android:id="@+id/btnBack"
-        android:layout_width="@dimen/seventy_eight_dp"
-        android:layout_height="@dimen/forty_eight_dp"
-        android:layout_alignParentStart="true"
-        android:layout_alignParentBottom="true"
-        android:layout_marginEnd="@dimen/sixteen_dp"
-        android:background="@drawable/ed_bg"
-        android:src="@drawable/ic_back_arrow"
-        android:textAllCaps="false" />
+        android:layout_height="wrap_content"
+        android:layout_alignParentBottom="true" />
 </RelativeLayout>

@@ -20,11 +20,11 @@ class StreamQualityViewModel(private val context: Application) : AndroidViewMode
     private val scope = CoroutineScope(coroutineContext)
     private val repository = ApiClient(context)
     private val streamQualityJson = "[\n" +
-            "{\"quality\": \"240p\",\"network_req\":\"(needs 1 Mbps)\" ,\"recommended\":false},\n" +
-            "{\"quality\": \"360p\",\"network_req\":\"(needs 500 Kbps)\" ,\"recommended\":false},\n" +
-            "{\"quality\": \"480p\",\"network_req\":\"(needs 250 Kbps)\" ,\"recommended\":true},\n" +
-            "{\"quality\": \"720p\",\"network_req\":\"(needs 1.5 Mbps)\" ,\"recommended\":false},\n" +
-            "{\"quality\": \"1080p\",\"network_req\":\"(needs 2 Mbps)\" ,\"recommended\":false}\n" +
+            "{\"quality\": \"240p\",\"network_req\":\". Needs 250 Kbps\" ,\"recommended\":false},\n" +
+            "{\"quality\": \"360p\",\"network_req\":\". Needs 500 Kbps\" ,\"recommended\":false},\n" +
+            "{\"quality\": \"480p\",\"network_req\":\". Needs 1 Mbps\" ,\"recommended\":true},\n" +
+            "{\"quality\": \"720p\",\"network_req\":\". Needs 1.5 Mbps\" ,\"recommended\":false},\n" +
+            "{\"quality\": \"1080p\",\"network_req\":\". Needs 2 Mbps\" ,\"recommended\":false}\n" +
             "]"
     var streamQualityList = MutableLiveData<ArrayList<StreamQualityModel>>()
 

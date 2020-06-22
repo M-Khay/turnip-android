@@ -21,7 +21,7 @@
         android:fontFamily="@font/exo_semibold"
         android:gravity="center"
         android:padding="@dimen/five_dp"
-        android:text="@string/needs_250_kbps" />
+        android:text="@string/needs_1_mbps" />
 
     <TextView
         android:id="@+id/tvRecommendedText"

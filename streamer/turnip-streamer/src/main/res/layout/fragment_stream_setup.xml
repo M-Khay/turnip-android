@@ -124,7 +124,6 @@
             android:layout_marginTop="@dimen/sixteen_dp"
             android:layout_marginBottom="@dimen/zero_dp"
             android:fontFamily="@font/exo_semibold"
-            android:text="dkjhefkuvuevb"
             android:textColor="@color/colorWhite"
             android:textSize="@dimen/eighteen_sp"
             android:visibility="gone" />
@@ -148,7 +147,6 @@
             android:paddingTop="@dimen/two_dp"
             android:paddingRight="@dimen/twelve_dp"
             android:paddingBottom="@dimen/two_dp"
-            android:text="sdkjfgf"
             android:visibility="gone" />
 
         <TextView
@@ -160,7 +158,6 @@
             android:paddingTop="@dimen/two_dp"
             android:paddingRight="@dimen/twelve_dp"
             android:paddingBottom="@dimen/two_dp"
-            android:text="sdkjfdsuf"
             android:visibility="gone" />
     </RelativeLayout>
 
@@ -217,7 +214,6 @@
             android:layout_marginTop="@dimen/sixteen_dp"
             android:layout_marginBottom="@dimen/zero_dp"
             android:fontFamily="@font/exo_semibold"
-            android:text="dkjhefkuvuevb"
             android:textColor="@color/colorWhite"
             android:textSize="@dimen/eighteen_sp"
             android:visibility="gone" />
@@ -241,7 +237,6 @@
             android:paddingTop="@dimen/two_dp"
             android:paddingRight="@dimen/twelve_dp"
             android:paddingBottom="@dimen/two_dp"
-            android:text="sdkjfgf"
             android:visibility="gone" />
 
         <TextView
@@ -253,7 +248,6 @@
             android:paddingTop="@dimen/two_dp"
             android:paddingRight="@dimen/twelve_dp"
             android:paddingBottom="@dimen/two_dp"
-            android:text="sdkjfdsuf"
             android:visibility="gone" />
     </RelativeLayout>
 

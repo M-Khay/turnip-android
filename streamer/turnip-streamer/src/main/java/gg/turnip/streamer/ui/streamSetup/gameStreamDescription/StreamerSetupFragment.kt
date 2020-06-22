@@ -175,7 +175,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
 
     private fun showFBChannel(data: StreamerFBAuthResponse) {
         Log.e(TAG, data.toString())
-        showFbChannelView(false)
+        showFbChannelView(true)
         tvFbChannelName.text = data.data.socialAccounts?.get(0)?.name
         tvFbSubscribers.text =
             data.data.socialAccounts?.get(0)?.subscriberCount.toString() + " subscribers" + " . " + data.data.socialAccounts?.get(0)?.viewCount.toString() + " viewers"

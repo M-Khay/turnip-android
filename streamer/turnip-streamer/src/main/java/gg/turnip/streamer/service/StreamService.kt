@@ -22,6 +22,7 @@ import gg.turnip.streamer.camera.ui.AutoFitTextureView
 import gg.turnip.streamer.encoder.video.Resolution
 import gg.turnip.streamer.screenCapture.ScreenCaptureManager
 import gg.turnip.streamer.ui.overlay.OverlayManager
+import gg.turnip.streamer.ui.streamSetup.streamView.InfoBarBitmapPool
 import net.ossrs.rtmp.ConnectCheckerRtmp
 
 class StreamService : LifecycleService(), ConnectCheckerRtmp {
@@ -131,6 +132,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         with(NotificationManagerCompat.from(this)) {
             cancel(NOTIFICATION)
         }
+        InfoBarBitmapPool.bitmap = null
         stopSelf()
     }
 

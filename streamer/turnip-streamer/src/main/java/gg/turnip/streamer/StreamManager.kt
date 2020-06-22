@@ -1,6 +1,8 @@
 package gg.turnip.streamer
 
 import android.content.Context
+import android.graphics.BitmapFactory
+import android.graphics.drawable.BitmapDrawable
 import android.media.MediaCodec
 import android.media.MediaFormat
 import android.os.HandlerThread
@@ -14,13 +16,16 @@ import gg.turnip.streamer.encoder2.input.audio.MicrophoneManager
 import gg.turnip.streamer.encoder2.video.FormatVideoEncoder
 import gg.turnip.streamer.encoder2.video.GetVideoData
 import gg.turnip.streamer.encoder2.video.VideoEncoder
+import gg.turnip.streamer.gles.ImageObjectFilterRender
 import gg.turnip.streamer.gles.OffScreenGlThread
 import gg.turnip.streamer.gles.SurfaceFilterRender
 import gg.turnip.streamer.gles.SurfaceFilterRender.SurfaceReadyCallback
 import gg.turnip.streamer.gles.render.NoFilterRender
+import gg.turnip.streamer.gles.util.gl.TranslateTo
 import gg.turnip.streamer.network.RtmpPublisher
 import gg.turnip.streamer.recorder.MediaMP4Recorder
 import gg.turnip.streamer.screenCapture.ScreenCaptureManager
+import gg.turnip.streamer.ui.streamSetup.streamView.InfoBarBitmapPool
 import net.ossrs.rtmp.ConnectCheckerRtmp
 import java.nio.ByteBuffer
 
@@ -172,6 +177,14 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
             val surface = glInterface?.surface ?: videoEncoder2.inputSurface
             screenCaptureManager?.capture(surface, videoEncoder2.width, videoEncoder2.height)
             if (!muteCamera) { startCamera(cameraManager) }
+
+            InfoBarBitmapPool.bitmap?.let {
+                val imageObjectFilterRender = ImageObjectFilterRender()
+                glInterface?.setFilter(1,imageObjectFilterRender)
+                imageObjectFilterRender.setImage(BitmapDrawable(context.resources, it).bitmap)
+                imageObjectFilterRender.setDefaultScale(videoEncoder2.width, videoEncoder2.height)
+                imageObjectFilterRender.setPosition(TranslateTo.BOTTOM)
+            }
 
             if (!muteMic) microphoneManager.start()
             recorder = MediaMP4Recorder(

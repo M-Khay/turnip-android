@@ -6,6 +6,10 @@ import android.graphics.*
 import androidx.core.content.res.ResourcesCompat
 import gg.turnip.streamer.R
 
+object InfoBarBitmapPool {
+    var bitmap: Bitmap? = null
+}
+
 data class InfoBarCreator(val infoBarList: List<InfoBar>)
 
 data class InfoBar(

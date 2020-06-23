@@ -15,7 +15,7 @@
     <View
         android:id="@+id/actionBar"
         android:layout_width="match_parent"
-        android:layout_height="48dp"
+        android:layout_height="@dimen/forty_eight_dp"
         android:background="@color/actionBarColor"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
@@ -24,7 +24,7 @@
         android:id="@+id/btn_back"
         android:layout_width="@dimen/seventy_eight_dp"
         android:layout_height="@dimen/forty_eight_dp"
-        android:background="@drawable/ed_bg"
+        android:background="@android:color/transparent"
         android:src="@drawable/ic_back_arrow"
         app:layout_constraintBottom_toBottomOf="@+id/actionBar"
         app:layout_constraintStart_toStartOf="@+id/actionBar"
@@ -34,12 +34,15 @@
         android:id="@+id/btn_start_stream"
         android:layout_width="wrap_content"
         android:layout_height="@dimen/twenty_eight_dp"
-        android:layout_marginEnd="12dp"
+        android:layout_marginEnd="@dimen/twelve_dp"
         android:background="@drawable/selected_color_bg"
-        android:padding="6dp"
-        android:text="Start Streaming"
+        android:fontFamily="@font/exo_semibold"
+        android:gravity="center_vertical"
+        android:paddingLeft="@dimen/sixteen_dp"
+        android:paddingRight="@dimen/sixteen_dp"
+        android:text="@string/start_streaming"
         android:textAllCaps="false"
-        android:textSize="@dimen/twelve_sp"
+        android:textSize="@dimen/fourteen_sp"
         app:layout_constraintBottom_toBottomOf="@+id/actionBar"
         app:layout_constraintEnd_toEndOf="@+id/actionBar"
         app:layout_constraintTop_toTopOf="@+id/actionBar" />
@@ -48,6 +51,7 @@
         android:id="@+id/title"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:fontFamily="@font/exo_bold"
         android:text="Stream View"
         android:textColor="@color/colorWhite"
         android:textSize="@dimen/sixteen_sp"
@@ -58,14 +62,14 @@
 
     <ImageView
         android:id="@+id/camera"
-        android:layout_width="24dp"
-        android:layout_height="24dp"
-        android:layout_marginStart="16dp"
-        android:layout_marginEnd="16dp"
-        android:layout_marginBottom="16dp"
+        android:layout_width="@dimen/thirty_two_dp"
+        android:layout_height="@dimen/thirty_two_dp"
+        android:layout_marginStart="@dimen/eight_dp"
+        android:layout_marginEnd="@dimen/eight_dp"
+        android:layout_marginBottom="@dimen/sixteen_dp"
         android:background="?selectableItemBackground"
-        android:src="@drawable/overlay_widget_screen_camera_on_icon"
         android:scaleType="fitCenter"
+        android:src="@drawable/overlay_widget_screen_camera_on_icon"
         app:layout_constraintBottom_toTopOf="@+id/widget"
         app:layout_constraintEnd_toStartOf="@+id/game_image_container"
         app:layout_constraintStart_toStartOf="parent"
@@ -73,13 +77,13 @@
 
     <ImageView
         android:id="@+id/widget"
-        android:layout_width="24dp"
-        android:layout_height="24dp"
-        android:layout_marginStart="16dp"
-        android:layout_marginEnd="16dp"
-        android:layout_marginBottom="16dp"
-        android:scaleType="fitCenter"
+        android:layout_width="@dimen/thirty_two_dp"
+        android:layout_height="@dimen/thirty_two_dp"
+        android:layout_marginStart="@dimen/eight_dp"
+        android:layout_marginEnd="@dimen/eight_dp"
+        android:layout_marginBottom="@dimen/sixteen_dp"
         android:background="?selectableItemBackground"
+        android:scaleType="fitCenter"
         android:src="@drawable/ic_overlay_widget_screen_effect_icon"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toStartOf="@+id/game_image_container"
@@ -88,12 +92,12 @@
 
     <androidx.cardview.widget.CardView
         android:id="@+id/game_image_container"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:layout_marginTop="2dp"
-        android:layout_marginEnd="8dp"
-        android:layout_marginBottom="8dp"
-        app:cardCornerRadius="10dp"
+        android:layout_width="@dimen/zero_dp"
+        android:layout_height="@dimen/zero_dp"
+        android:layout_marginTop="@dimen/two_dp"
+        android:layout_marginEnd="@dimen/eight_dp"
+        android:layout_marginBottom="@dimen/eight_dp"
+        app:cardCornerRadius="@dimen/ten_dp"
         app:cardPreventCornerOverlap="false"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
@@ -108,22 +112,22 @@
             <ImageView
                 android:id="@+id/game_image"
                 android:layout_width="match_parent"
-                android:layout_height="0dp"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toTopOf="parent"
+                android:layout_height="@dimen/zero_dp"
+                android:background="@drawable/pubg_background"
                 android:scaleType="fitCenter"
                 app:layout_constraintBottom_toTopOf="@+id/info_bar"
-                android:background="@drawable/pubg_background" />
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
 
             <androidx.cardview.widget.CardView
                 android:id="@+id/camera_view_container"
-                android:layout_width="60dp"
-                android:layout_height="60dp"
-                app:cardCornerRadius="10dp"
-                app:cardPreventCornerOverlap="false"
+                android:layout_width="@dimen/sixty_dp"
+                android:layout_height="@dimen/sixty_dp"
                 android:layout_marginStart="@dimen/four_dp"
                 android:layout_marginBottom="@dimen/four_dp"
+                app:cardCornerRadius="@dimen/ten_dp"
+                app:cardPreventCornerOverlap="false"
                 app:layout_constraintBottom_toBottomOf="@+id/game_image"
                 app:layout_constraintStart_toStartOf="@+id/game_image">
 
@@ -137,12 +141,12 @@
             <ImageView
                 android:id="@+id/info_bar"
                 android:layout_width="match_parent"
-                android:layout_height="30dp"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/game_image"
+                android:layout_height="@dimen/thirty_two_dp"
+                android:visibility="gone"
                 app:layout_constraintBottom_toBottomOf="parent"
-                android:visibility="gone"/>
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/game_image" />
         </androidx.constraintlayout.widget.ConstraintLayout>
     </androidx.cardview.widget.CardView>
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -13,15 +13,14 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <androidx.appcompat.widget.AppCompatButton
+    <androidx.appcompat.widget.AppCompatImageButton
         android:id="@+id/btnBack"
         android:layout_width="@dimen/seventy_eight_dp"
         android:layout_height="@dimen/twenty_eight_dp"
-        android:background="@drawable/ed_bg"
         android:layout_marginStart="@dimen/sixteen_dp"
-        android:text="Back"
+        android:src="@drawable/ic_back_arrow"
         android:textAllCaps="false"
-        android:textSize="@dimen/twelve_sp"
+        android:textSize="@dimen/twelve_sp" android:background="@android:color/transparent"
         app:layout_constraintBottom_toBottomOf="@+id/actionBar"
         app:layout_constraintStart_toStartOf="@+id/actionBar"
         app:layout_constraintTop_toTopOf="@+id/actionBar" />
@@ -31,10 +30,11 @@
         android:layout_width="wrap_content"
         android:layout_height="@dimen/twenty_eight_dp"
         android:layout_marginEnd="@dimen/sixteen_dp"
-        android:background="@drawable/selected_color_bg"
+        android:background="@drawable/white_bg"
         android:padding="6dp"
         android:text="Save"
         android:textAllCaps="false"
+        android:textColor="@color/color150"
         android:textSize="@dimen/twelve_sp"
         app:layout_constraintBottom_toBottomOf="@+id/actionBar"
         app:layout_constraintEnd_toEndOf="@+id/actionBar"
@@ -44,6 +44,7 @@
         android:id="@+id/title"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:fontFamily="@font/exo_semibold"
         android:text="Info Bar Details"
         android:textColor="@color/colorWhite"
         android:textSize="@dimen/sixteen_sp"
@@ -61,14 +62,14 @@
         app:layout_constraintTop_toBottomOf="@+id/actionBar" />
 
     <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/payment_and_social_detail_list"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        app:layout_constraintTop_toBottomOf="@+id/divider"
-        app:layout_constraintBottom_toBottomOf="parent"
-        android:id="@+id/payment_and_social_detail_list"
         android:clipToPadding="false"
-        app:layout_constrainedHeight="true"
         android:paddingStart="16dp"
-        android:paddingEnd="16dp"/>
+        android:paddingEnd="16dp"
+        app:layout_constrainedHeight="true"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/divider" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -30,6 +30,8 @@ import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
 import gg.turnip.streamer.screenCapture.ScreenCaptureManager
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamQuality.StreamQualityDialog
+import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamMeDataResponse
+import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamingAccount
 import gg.turnip.streamer.utils.*
 import kotlinx.android.synthetic.main.fragment_stream_setup.*
 import org.greenrobot.eventbus.EventBus
@@ -69,7 +71,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
              * */
             if (it != null) {
                 sharedViewModel.processStreamingAccounts(it.data.streamingAccounts)
-                showYouTubeChannel(it)
+                showYouTubeChannel(it.data.streamingAccounts?.get(0))
             }
         })
 
@@ -116,6 +118,11 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
                 true -> {
                     if (AuthUtils.isUserTokenPresent()) {
                         sharedViewModel.selectedStreamingPlatform.add(StreamerSharedViewModel.StreamingPlatform.YOUTUBE)
+                        val streamingAccount =
+                            (sharedViewModel.meDataResponse.value as StreamMeDataResponse).data.streamingAccounts.firstOrNull {
+                                it.platform == "youtube"
+                            }
+                        showYouTubeChannel(streamingAccount)
                     } else {
                         loginWithGoogle(buttonView)
                     }
@@ -165,12 +172,14 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
     private fun goToNext() =
         findNavController().navigate(R.id.action_StreamSetupFragment_to_StreamOverlayWidgetFragment)
 
-    private fun showYouTubeChannel(data: StreamerGoogleAuthResponseX) {
+    private fun showYouTubeChannel(data: StreamingAccount?) {
         Log.e(TAG, data.toString())
-        showYoutubeChannelView(true)
-        tvYouTubeChannelName.text = data.data.streamingAccounts?.get(0)?.title
-        tvYouTubeSubscribers.text =
-            data.data.streamingAccounts[0].statistics.subscriberCount.toString() + " subscribers"+ " . " + data.data.streamingAccounts[0].statistics.viewCount.toString() + " viewers"
+        data?.let {
+            showYoutubeChannelView(true)
+            tvYouTubeChannelName.text = it.title
+            tvYouTubeSubscribers.text =
+                it.statistics.subscriberCount.toString() + " subscribers"+ " . " + it.statistics.viewCount.toString() + " viewers"
+        }
     }
 
     private fun showFBChannel(data: StreamerFBAuthResponse) {

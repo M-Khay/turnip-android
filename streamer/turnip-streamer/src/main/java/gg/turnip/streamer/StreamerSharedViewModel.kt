@@ -44,6 +44,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     private val scope = CoroutineScope(coroutineContext)
     private val repository = ApiClient(context)
     private var streamId: String? = null
+    var channelId: String? = null
     val selectedStreamingPlatform = mutableListOf<StreamingPlatform>()
     var streamTitle: String? = null
     var streamDescription: String? = null
@@ -134,6 +135,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
             if (data != null) {
                 rtmpUrl = data.data.rtmp.url
                 streamId = data.data._id
+                channelId = data.data.channelId
                 Log.e(TAG, data.toString())
 
             }

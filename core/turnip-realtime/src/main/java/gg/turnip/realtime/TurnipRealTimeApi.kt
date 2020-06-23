@@ -9,7 +9,7 @@ interface TurnipRealTimeEventListener {
     fun onEvent(channelType: ChannelType, eventType: EventType, data: String)
 }
 
-data class Subscribe(val channelType: ChannelType, val eventList: List<EventType>)
+data class Subscribe(val channelId: String, val eventList: List<EventType>)
 
 enum class EventType(val eventName: String) {
     DEFAULT("default_event"),

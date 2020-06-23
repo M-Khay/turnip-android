@@ -16,12 +16,14 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.LifecycleService
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamManager
+import gg.turnip.streamer.StreamerActivity.Companion.CHANNEL_ID
 import gg.turnip.streamer.StreamerActivity.Companion.RTMP_URL
 import gg.turnip.streamer.camera.TurnipCameraManager
 import gg.turnip.streamer.camera.ui.AutoFitTextureView
 import gg.turnip.streamer.encoder.video.Resolution
 import gg.turnip.streamer.screenCapture.ScreenCaptureManager
 import gg.turnip.streamer.ui.overlay.OverlayManager
+import gg.turnip.streamer.ui.streamSetup.streamView.InfoBarBitmapPool
 import net.ossrs.rtmp.ConnectCheckerRtmp
 
 class StreamService : LifecycleService(), ConnectCheckerRtmp {
@@ -87,7 +89,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                 override fun stopService() {
                     stopService()
                 }
-            }).apply {
+            }, captureIntentData?.getStringExtra(CHANNEL_ID)).apply {
             stepUpBubbleView(R.layout.streamer_overlay_ui)
             textureView?.let { view ->
                 cameraManager = TurnipCameraManager(this@StreamService, view as AutoFitTextureView)
@@ -131,6 +133,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         with(NotificationManagerCompat.from(this)) {
             cancel(NOTIFICATION)
         }
+        InfoBarBitmapPool.bitmap = null
         stopSelf()
     }
 

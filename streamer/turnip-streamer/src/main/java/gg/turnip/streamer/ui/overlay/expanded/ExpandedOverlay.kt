@@ -30,6 +30,7 @@ class ExpandedOverlay(
     private val lifecycleOwner: LifecycleOwner,
     private val listener: ExpandedOverlayListener,
     private val sharedViewModel: OverlaySharedViewModel,
+    private val channelId: String?,
     micOn: Boolean,
     cameraOn: Boolean,
     streamOn: () -> Boolean
@@ -90,7 +91,7 @@ class ExpandedOverlay(
     private fun subscribeEvents() {
         //TODO: change channel as it will be something related to stream id or user id
         val subscribe = Subscribe(
-            ChannelType.YOUTUBE,
+            channelId ?: "",
             listOf<EventType>(
                 EventType.CHAT,
                 EventType.DONATION,

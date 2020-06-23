@@ -46,6 +46,7 @@ class StreamerOverlayWidgetViewModel : ViewModel() {
     }
 
     fun drawInfoBar(infoBarBitmap: Bitmap) {
+        InfoBarBitmapPool.bitmap = infoBarBitmap
         this@StreamerOverlayWidgetViewModel.infoBarBitmap = infoBarBitmap
         _drawInfoBarBitmap.value = true
     }

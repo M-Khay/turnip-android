@@ -314,7 +314,7 @@ public class VideoEncoder extends BaseEncoder implements GetCameraData {
   @Override
   protected MediaCodecInfo chooseEncoder(String mime) {
     List<MediaCodecInfo> mediaCodecInfoList;
-    if (true || force == CodecUtil.Force.HARDWARE) {
+    if (force == CodecUtil.Force.HARDWARE) {
       mediaCodecInfoList = CodecUtil.getAllHardwareEncoders(mime);
     } else if (force == CodecUtil.Force.SOFTWARE) {
       mediaCodecInfoList = CodecUtil.getAllSoftwareEncoders(mime);

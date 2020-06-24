@@ -27,6 +27,8 @@ class StreamerGameListAdapter(
     private var checkedPosition = 0
 
     private var mListener: GameListener? = null
+    private val dialog =
+        StreamGameInstallDialog()
 
     interface GameListener {
         fun onClick(game: Games?)
@@ -89,8 +91,6 @@ class StreamerGameListAdapter(
             } else {
                 //Game is not installed, ask for install it from playstore
                 mListener?.onGameNotInstalled(streamerGamesList[position])
-                val dialog =
-                    StreamGameInstallDialog()
                 if (!dialog.isVisible) dialog.show(supportFragmentManager, dialog.tag)
             }
 

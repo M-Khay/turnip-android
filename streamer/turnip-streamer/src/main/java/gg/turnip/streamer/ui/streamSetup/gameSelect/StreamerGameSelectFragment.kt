@@ -35,6 +35,8 @@ class StreamerGameSelectFragment : Fragment() {
         "Solo",
         "Relaxed"
     )
+    private val dialog =
+        StreamMoreGamesDialog()
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -62,9 +64,7 @@ class StreamerGameSelectFragment : Fragment() {
         }
 
         tvMoreGames.setOnClickListener {
-            val dialog =
-                StreamMoreGamesDialog()
-            dialog.show(requireActivity().supportFragmentManager, dialog.tag)
+            if (!dialog.isVisible) dialog.show(requireActivity().supportFragmentManager, dialog.tag)
         }
 
         /**
@@ -175,13 +175,13 @@ class StreamerGameSelectFragment : Fragment() {
              * */
             sharedViewModel.sharedGames.postValue(games)
 
-          /*  var gamesToShow = games
-            if (games.size > 8) {
-                //slice first 8 games
-                gamesToShow = games.slice(0..7) as ArrayList<Games>
-                tvMoreGames.visibility = View.VISIBLE
-            }
-*/
+            /*  var gamesToShow = games
+              if (games.size > 8) {
+                  //slice first 8 games
+                  gamesToShow = games.slice(0..7) as ArrayList<Games>
+                  tvMoreGames.visibility = View.VISIBLE
+              }
+  */
             if (rvGameList.adapter == null) {
                 this.rvGameList.layoutManager = GridLayoutManager(
                     requireContext(),

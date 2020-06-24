@@ -170,7 +170,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
         showYoutubeChannelView(true)
         tvYouTubeChannelName.text = data.data.streamingAccounts?.get(0)?.title
         tvYouTubeSubscribers.text =
-            data.data.streamingAccounts[0].statistics.subscriberCount.toString() + " subscribers"+ " . " + data.data.streamingAccounts[0].statistics.viewCount.toString() + " viewers"
+            data.data.streamingAccounts[0].statistics.subscriberCount.toString() + " subscribers"+ " . " + data.data.streamingAccounts[0].statistics.viewCount.toString() + " views"
     }
 
     private fun showFBChannel(data: StreamerFBAuthResponse) {
@@ -178,7 +178,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
         showFbChannelView(true)
         tvFbChannelName.text = data.data.socialAccounts?.get(0)?.name
         tvFbSubscribers.text =
-            data.data.socialAccounts?.get(0)?.subscriberCount.toString() + " subscribers" + " . " + data.data.socialAccounts?.get(0)?.viewCount.toString() + " viewers"
+            data.data.socialAccounts?.get(0)?.subscriberCount.toString() + " subscribers" + " . " + data.data.socialAccounts?.get(0)?.viewCount.toString() + " views"
 
     }
 

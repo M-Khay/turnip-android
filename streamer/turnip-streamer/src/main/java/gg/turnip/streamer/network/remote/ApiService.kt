@@ -45,5 +45,5 @@ interface ApiService {
     @POST(ApiConstant.FACEBOOK_AUTH)
     suspend fun facebookAuth(
         @Body streamerFBAuthParam: StreamerFBAuthParam
-    ): Response<StreamerFBAuthResponse>
+    ): Response<StreamerFBAuthResponseX>
 }

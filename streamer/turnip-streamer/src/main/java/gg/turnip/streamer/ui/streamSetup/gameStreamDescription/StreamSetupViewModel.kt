@@ -25,7 +25,7 @@ class StreamSetupViewModel(private val context: Application) : AndroidViewModel(
     private val repository = ApiClient(context)
 
     var googleAuthResponse = MutableLiveData<StreamerGoogleAuthResponseX>()
-    var fbAuthResponse = MutableLiveData<StreamerFBAuthResponse>()
+    var fbAuthResponse = MutableLiveData<StreamerFBAuthResponseX>()
     var googleAuthToken = MutableLiveData<String>()
     var fbAuthToken = MutableLiveData<String>()
     val permissionsToAsk = listOf<String>(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO,  Manifest.permission.WRITE_EXTERNAL_STORAGE)

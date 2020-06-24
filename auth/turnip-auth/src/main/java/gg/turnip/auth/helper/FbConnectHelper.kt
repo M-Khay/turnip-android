@@ -18,8 +18,12 @@ class FbConnectHelper {
             "public_profile ",
             "email",
             "user_birthday",
-            "user_location"
-        )
+            "user_location",
+            "publish_video",
+            "pages_show_list",
+            "pages_read_engagement",
+            "pages_manage_posts"
+            )
     private var callbackManager: CallbackManager? = null
     private var loginManager: LoginManager? = null
     private var shareDialog: ShareDialog? = null
@@ -31,7 +35,7 @@ class FbConnectHelper {
      * Interface to listen the Facebook connect
      */
     interface OnFbSignInListener {
-        fun OnFbSuccess(graphResponse: GraphResponse?,token: AccessToken)
+        fun OnFbSuccess(graphResponse: GraphResponse?, token: AccessToken)
         fun OnFbError(errorMessage: String?)
     }
 
@@ -86,7 +90,7 @@ class FbConnectHelper {
     private fun callGraphAPI(accessToken: AccessToken) {
         val request = GraphRequest.newMeRequest(
             accessToken
-        ) { _, response -> fbSignInListener!!.OnFbSuccess(response,accessToken) }
+        ) { _, response -> fbSignInListener!!.OnFbSuccess(response, accessToken) }
         val parameters = Bundle()
         //Explicitly we need to specify the fields to get values else some values will be null.
         parameters.putString(

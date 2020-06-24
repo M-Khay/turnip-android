@@ -58,25 +58,25 @@ class StreamerGameListAdapter(
         if (checkedPosition == -1) {
             holder.ivGameImage.alpha = 1f
             holder.ivGameImage.setBorderWidthDP(0f)
-            holder.ivCheckbox.visibility =View.GONE
+            holder.ivCheckbox.visibility = View.GONE
 
         } else {
             if (checkedPosition == position) {
                 holder.ivGameImage.alpha = 0.8f
                 holder.ivGameImage.setBorderWidthDP(2F)
                 holder.ivGameImage.borderColor = Color.WHITE
-                holder.ivCheckbox.visibility =View.VISIBLE
+                holder.ivCheckbox.visibility = View.VISIBLE
             } else {
                 holder.ivGameImage.alpha = 1f
                 holder.ivGameImage.setBorderWidthDP(0f)
-                holder.ivCheckbox.visibility =View.GONE
+                holder.ivCheckbox.visibility = View.GONE
             }
         }
 
         holder.itemView.setOnClickListener {
             if (InstalledAppInfo.isAppAlreadyInstalled(
                     context,
-                    streamerGamesList[position].packageName
+                    streamerGamesList[position].packageName!!
                 )
             ) {
 
@@ -91,7 +91,7 @@ class StreamerGameListAdapter(
                 mListener?.onGameNotInstalled(streamerGamesList[position])
                 val dialog =
                     StreamGameInstallDialog()
-                dialog.show(supportFragmentManager, dialog.tag)
+                if (!dialog.isVisible) dialog.show(supportFragmentManager, dialog.tag)
             }
 
         }

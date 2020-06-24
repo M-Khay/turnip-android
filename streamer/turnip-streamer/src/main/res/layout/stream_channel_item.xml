@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="@dimen/twenty_four_dp"
+    android:background="?attr/selectableItemBackground">
+
+    <RadioButton
+        android:id="@+id/channelRadioBtn"
+        android:layout_width="@dimen/sixteen_dp"
+        android:layout_height="@dimen/sixteen_dp"
+        android:layout_marginStart="@dimen/twenty_four_dp"
+        app:layout_constraintEnd_toStartOf="@+id/channelName"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <TextView
+        android:id="@+id/channelName"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/sixteen_dp"
+        android:fontFamily="@font/exo_semibold"
+        android:textColor="@color/colorWhite"
+        android:textSize="@dimen/sixteen_sp"
+        app:layout_constraintStart_toEndOf="@+id/channelRadioBtn"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:text="Channel No. 1" />
+
+    <TextView
+        android:id="@+id/description"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/four_dp"
+        android:fontFamily="@font/ibmplexsans_regular"
+        android:textColor="@color/colorTextTitle"
+        android:textSize="@dimen/fourteen_sp"
+        app:layout_constraintStart_toStartOf="@+id/channelName"
+        app:layout_constraintTop_toBottomOf="@+id/channelName"
+        tools:text="2.1k subscribers . 3248 viewers" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

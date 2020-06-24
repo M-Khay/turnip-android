@@ -25,10 +25,9 @@ import com.google.android.gms.auth.api.signin.GoogleSignInAccount
 import gg.turnip.auth.helper.FbConnectHelper
 import gg.turnip.auth.helper.GoogleSingleSignInHelper
 import gg.turnip.streamer.R
-import gg.turnip.streamer.StreamerActivity
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
-import gg.turnip.streamer.screenCapture.ScreenCaptureManager
+import gg.turnip.streamer.ui.streamSetup.bottomSheet.StreamChannelDialog
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamQuality.StreamQualityDialog
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamMeDataResponse
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamingAccount
@@ -71,7 +70,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
              * */
             if (it != null) {
                 sharedViewModel.processStreamingAccounts(it.data.streamingAccounts)
-                showYouTubeChannel(it.data.streamingAccounts?.get(0))
+                showYoutubeChannel()
             }
         })
 
@@ -118,11 +117,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
                 true -> {
                     if (AuthUtils.isUserTokenPresent()) {
                         sharedViewModel.selectedStreamingPlatform.add(StreamerSharedViewModel.StreamingPlatform.YOUTUBE)
-                        val streamingAccount =
-                            (sharedViewModel.meDataResponse.value as StreamMeDataResponse).data.streamingAccounts.firstOrNull {
-                                it.platform == "youtube"
-                            }
-                        showYouTubeChannel(streamingAccount)
+                        showYoutubeChannel()
                     } else {
                         loginWithGoogle(buttonView)
                     }
@@ -159,6 +154,19 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
         wireObserver()
     }
 
+    private fun showYoutubeChannel() {
+        sharedViewModel.getAccountsForPlatform(StreamerSharedViewModel.StreamingPlatform.YOUTUBE)
+            ?.let {
+                if (it.size == 1) {
+                    showYouTubeChannel(it[0])
+                } else {
+                    StreamChannelDialog.newInstance(StreamerSharedViewModel.StreamingPlatform.YOUTUBE).apply {
+                        show(requireActivity().supportFragmentManager, tag)
+                    }
+                }
+            }
+    }
+
     private fun wireObserver() {
         //Delay is added to remove sudden change of screen
         sharedViewModel.permissionGranted.observe(viewLifecycleOwner, Observer {
@@ -166,6 +174,17 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
                 goToNext()
             }, 300)
 
+        })
+
+        sharedViewModel.accountSelected.observe(viewLifecycleOwner, Observer {
+            when(it) {
+                StreamerSharedViewModel.StreamingPlatform.YOUTUBE -> showYouTubeChannel(
+                    sharedViewModel.getSelectedChannel(it)
+                )
+               /* StreamerSharedViewModel.StreamingPlatform.FACEBOOK -> showFBChannel(
+                    sharedViewModel.getSelectedChannel(it)
+                )*/
+            }
         })
     }
 

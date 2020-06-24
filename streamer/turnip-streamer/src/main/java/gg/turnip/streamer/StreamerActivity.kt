@@ -126,7 +126,7 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
 
     companion object {
         const val RTMP_URL = "rtmp_url"
-        const val CHANNEL_ID = "rtmp_url"
+        const val CHANNEL_ID = "channel_id"
         val PERMISSIONS =
             arrayOf(
                 Manifest.permission.RECORD_AUDIO,

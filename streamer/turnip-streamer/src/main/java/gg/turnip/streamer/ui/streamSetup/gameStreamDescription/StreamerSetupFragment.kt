@@ -32,7 +32,6 @@ import kotlinx.android.synthetic.main.fragment_stream_setup.*
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
-import java.lang.NullPointerException
 
 
 /**
@@ -59,6 +58,17 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
         super.onDestroyView()
         showYoutubeChannelView(false)
         showFbChannelView(false)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (sharedViewModel.getSelectedChannel(StreamerSharedViewModel.StreamingPlatform.YOUTUBE) == null) {
+            showYoutubeChannelView(false)
+        }
+
+        if (sharedViewModel.getSelectedChannel(StreamerSharedViewModel.StreamingPlatform.FACEBOOK) == null) {
+            showFbChannelView(false)
+        }
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -115,7 +125,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
         switchYoutube.setOnCheckedChangeListener { buttonView, isChecked ->
             when (isChecked) {
                 true -> {
-                    if (AuthUtils.isUserTokenPresent()) {
+                    if (AuthUtils.isUserTokenPresent() && sharedViewModel.getAccountsForPlatform(StreamerSharedViewModel.StreamingPlatform.YOUTUBE) != null) {
                         sharedViewModel.selectedStreamingPlatform.add(StreamerSharedViewModel.StreamingPlatform.YOUTUBE)
                         showYoutubeChannel()
                     } else {
@@ -132,8 +142,9 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
         switchFb.setOnCheckedChangeListener { buttonView, isChecked ->
             when (isChecked) {
                 true -> {
-                    if (AuthUtils.isUserTokenPresent()) {
+                    if (AuthUtils.isUserTokenPresent() && sharedViewModel.getAccountsForPlatform(StreamerSharedViewModel.StreamingPlatform.FACEBOOK) != null) {
                         sharedViewModel.selectedStreamingPlatform.add(StreamerSharedViewModel.StreamingPlatform.FACEBOOK)
+                        showFBChannel()
                     } else {
                         loginWithFacebook(buttonView)
                     }
@@ -200,9 +211,9 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
                 StreamerSharedViewModel.StreamingPlatform.YOUTUBE -> showYouTubeChannel(
                     sharedViewModel.getSelectedChannel(it)
                 )
-               /* StreamerSharedViewModel.StreamingPlatform.FACEBOOK -> showFBChannel(
+                StreamerSharedViewModel.StreamingPlatform.FACEBOOK -> showFBChannel(
                     sharedViewModel.getSelectedChannel(it)
-                )*/
+                )
             }
         })
     }

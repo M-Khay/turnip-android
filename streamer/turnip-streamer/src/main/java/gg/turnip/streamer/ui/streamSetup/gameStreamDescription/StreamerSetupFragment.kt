@@ -246,9 +246,11 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
         data?.let {
             showFbChannelView(true)
             tvFbChannelName.text = it.title
+            if (it.statistics != null) {
+                tvFbSubscribers.text =
+                    it.statistics.subscriberCount?.toString() + " subscribers" + " . " + it.statistics.viewCount.toString() + " views"
+            }
 
-            tvFbSubscribers.text =
-                it.statistics.subscriberCount?.toString() + " subscribers" + " . " + it.statistics.viewCount.toString() + " views"
         } ?: showFbChannelView(false)
     }
 

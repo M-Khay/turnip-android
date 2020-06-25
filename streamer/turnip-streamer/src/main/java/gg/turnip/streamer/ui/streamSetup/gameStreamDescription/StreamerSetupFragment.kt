@@ -1,6 +1,7 @@
 package gg.turnip.streamer.ui.streamSetup.gameStreamDescription
 
 import android.annotation.SuppressLint
+import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
@@ -12,11 +13,13 @@ import android.widget.Button
 import android.widget.Toast
 import androidx.appcompat.widget.AppCompatImageButton
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.FragmentActivity
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
 import com.facebook.AccessToken
+import com.facebook.CustomTabActivity
 import com.facebook.GraphResponse
 import com.google.android.gms.auth.api.signin.GoogleSignInAccount
 import gg.turnip.auth.helper.FbConnectHelper
@@ -93,7 +96,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
              * */
             if (it != null) {
                 sharedViewModel.processStreamingAccounts(it.data.streamingAccounts)
-                showFBChannel()
+                showFBChannel(requireActivity())
             }
         })
 
@@ -150,7 +153,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
                         ) != null
                     ) {
                         sharedViewModel.selectedStreamingPlatform.add(StreamerSharedViewModel.StreamingPlatform.FACEBOOK)
-                        showFBChannel()
+                        showFBChannel(requireActivity())
                     } else {
                         loginWithFacebook(buttonView)
                     }
@@ -187,7 +190,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
             }
     }
 
-    private fun showFBChannel() {
+    private fun showFBChannel(activity: FragmentActivity) {
         sharedViewModel.getAccountsForPlatform(StreamerSharedViewModel.StreamingPlatform.FACEBOOK)
             ?.let {
                 if (it.size == 1) {
@@ -199,7 +202,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
                 } else {
                     StreamChannelDialog.newInstance(StreamerSharedViewModel.StreamingPlatform.FACEBOOK)
                         .apply {
-                            show(requireActivity().supportFragmentManager, tag)
+                            show(activity.supportFragmentManager, tag)
                         }
                 }
             }

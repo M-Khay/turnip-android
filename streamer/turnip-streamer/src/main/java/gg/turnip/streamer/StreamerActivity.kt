@@ -68,11 +68,15 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
             REQUEST_CODE_SCREEN_CAPTURE -> {
                 when (resultCode) {
                     Activity.RESULT_OK -> {
-                        data?.putExtra(
+                        data?.apply {
+                            putExtra(
                             RTMP_URL,
                             viewModel.rtmpUrl
                         )
-                        data?.putExtra(CHANNEL_ID, viewModel.channelId)
+                            putExtra(CHANNEL_ID, viewModel.channelId)
+                            putExtra(STREAM_QUALITY, viewModel.getQuality()?.quality ?: "1080")
+                        }
+
 
                         ScreenCaptureManager.startService(this, resultCode, data)
                         finish()
@@ -127,6 +131,7 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
     companion object {
         const val RTMP_URL = "rtmp_url"
         const val CHANNEL_ID = "channel_id"
+        const val STREAM_QUALITY = "stream_quality"
         val PERMISSIONS =
             arrayOf(
                 Manifest.permission.RECORD_AUDIO,

@@ -12,6 +12,8 @@ import gg.turnip.streamer.network.remote.ApiClient
 import gg.turnip.streamer.network.remote.ApiConstant
 import gg.turnip.streamer.network.remote.ResponseHandler
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.StreamChannelDialog
+import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamQuality.StreamQualityDialog
+import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamQuality.StreamQualityModel
 import gg.turnip.streamer.ui.streamSetup.gameSelect.Games
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamDescParam
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamMeDataResponse
@@ -23,7 +25,8 @@ import kotlinx.coroutines.launch
 import kotlin.coroutines.CoroutineContext
 
 class StreamerSharedViewModel(private val context: Application) : AndroidViewModel(context),
-    StreamChannelDialog.StreamChannelViewModelContract {
+    StreamChannelDialog.StreamChannelViewModelContract,
+    StreamQualityDialog.StreamQualityViewModelContract {
 
     private val TAG = StreamerSharedViewModel::class.java.simpleName
 
@@ -71,6 +74,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     var authMap = MutableLiveData<Map<String, String>>()
     var screenCaptureData: Pair<Int, Intent>? = null
 
+    private var selectedStreamQuality: StreamQualityModel? = null
     private val _isStreaming = MutableLiveData<Boolean>()
 
     //medata
@@ -192,6 +196,12 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
         selectedStreamingAccount[platform] = streamingAccount
         _accountSelected.value = platform
     }
+
+    override fun setSelectedQuality(quality: StreamQualityModel) {
+        selectedStreamQuality = quality
+    }
+
+    fun getQuality() : StreamQualityModel? = selectedStreamQuality
 
     fun getSelectedChannel(platform: StreamingPlatform) = selectedStreamingAccount[platform]
 

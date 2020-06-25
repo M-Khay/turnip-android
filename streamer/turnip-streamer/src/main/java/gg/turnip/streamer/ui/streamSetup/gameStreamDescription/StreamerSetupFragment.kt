@@ -164,9 +164,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
                     )
                     showYouTubeChannel(it[0])
                 } else {
-                    StreamChannelDialog.newInstance(StreamerSharedViewModel.StreamingPlatform.YOUTUBE).apply {
-                        show(requireActivity().supportFragmentManager, tag)
-                    }
+                    StreamChannelDialog.newInstance(StreamerSharedViewModel.StreamingPlatform.YOUTUBE).show(requireActivity().supportFragmentManager, tag)
                 }
             }
     }

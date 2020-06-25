@@ -10,9 +10,10 @@
 
     <RadioButton
         android:id="@+id/channelRadioBtn"
-        android:layout_width="@dimen/sixteen_dp"
-        android:layout_height="@dimen/sixteen_dp"
-        android:layout_marginStart="@dimen/twenty_four_dp"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/eight_dp"
+        android:gravity="start"
         app:layout_constraintEnd_toStartOf="@+id/channelName"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
@@ -21,7 +22,6 @@
         android:id="@+id/channelName"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/sixteen_dp"
         android:fontFamily="@font/exo_semibold"
         android:textColor="@color/colorWhite"
         android:textSize="@dimen/sixteen_sp"

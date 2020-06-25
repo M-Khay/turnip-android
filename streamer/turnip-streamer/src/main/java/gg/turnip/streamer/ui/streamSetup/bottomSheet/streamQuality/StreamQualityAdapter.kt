@@ -10,7 +10,7 @@ import gg.turnip.streamer.utils.StreamQualityEvent
 import kotlinx.android.synthetic.main.stream_quality_item.view.*
 import org.greenrobot.eventbus.EventBus
 
-class StreamQualityAdapter(
+class StreamQualityAdapter  (
     private val streamQualityList: List<StreamQualityModel>,
     private val context: Context,
     private val maxQuality: Int,

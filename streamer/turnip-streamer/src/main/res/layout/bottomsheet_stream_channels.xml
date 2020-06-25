@@ -9,7 +9,8 @@
         android:id="@+id/channelTitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="@dimen/eight_dp"
+        android:textColor="@color/colorWhite"
+        android:layout_marginBottom="@dimen/twelve_dp"
         android:fontFamily="@font/exo_bold"
         android:textSize="@dimen/twenty_four_sp" />
 
@@ -17,15 +18,16 @@
         android:id="@+id/channelInfo"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_below="@+id/tvStreamQualityTitle"
-        android:layout_marginBottom="@dimen/twenty_eight_dp"
+        android:layout_below="@+id/channelTitle"
+        android:layout_marginBottom="@dimen/thirty_two_dp"
+        android:textColor="@color/colorTextTitle"
         android:fontFamily="@font/ibmplexsans_regular"
-        android:textSize="@dimen/twelve_sp" />
+        android:textSize="@dimen/fourteen_sp" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/channelsList"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_below="@+id/tvStreamQualityInfo" />
+        android:layout_below="@+id/channelInfo" />
 
 </RelativeLayout>

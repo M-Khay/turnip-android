@@ -26,10 +26,16 @@ class StreamChannelDialog : BottomSheetDialogFragment() {
     }
 
     private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
-    private val platform: StreamerSharedViewModel.StreamingPlatform? =
-        arguments?.getSerializable(PLATFORM) as StreamerSharedViewModel.StreamingPlatform
-    private val streamingAccountList: List<StreamingAccount>? =
-        sharedViewModel.getAccountsForPlatform(platform)
+    private val platform: StreamerSharedViewModel.StreamingPlatform?
+        get() = arguments?.getString(PLATFORM)?.let {
+            when (it) {
+                StreamerSharedViewModel.StreamingPlatform.YOUTUBE.name -> StreamerSharedViewModel.StreamingPlatform.YOUTUBE
+                StreamerSharedViewModel.StreamingPlatform.FACEBOOK.name -> StreamerSharedViewModel.StreamingPlatform.FACEBOOK
+                else -> StreamerSharedViewModel.StreamingPlatform.DEFAULT
+            }
+        }
+    private val streamingAccountList: List<StreamingAccount>?
+        get() = platform?.let { sharedViewModel.getAccountsForPlatform(it) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -54,7 +60,7 @@ class StreamChannelDialog : BottomSheetDialogFragment() {
         when (platform) {
             StreamerSharedViewModel.StreamingPlatform.YOUTUBE -> {
                 channelTitle.text = resources.getString(R.string.stream_channel_title_youtube)
-                channelInfo.text = resources.getString(R.string.stream_channel_info_facebook)
+                channelInfo.text = resources.getString(R.string.stream_channel_info_youtube)
             }
 
             StreamerSharedViewModel.StreamingPlatform.FACEBOOK -> {
@@ -89,7 +95,7 @@ class StreamChannelDialog : BottomSheetDialogFragment() {
         fun newInstance(platform: StreamerSharedViewModel.StreamingPlatform): StreamChannelDialog =
             StreamChannelDialog().apply {
                 arguments = Bundle().apply {
-                    putSerializable(PLATFORM, platform)
+                    putString(PLATFORM, platform.name)
                 }
             }
     }

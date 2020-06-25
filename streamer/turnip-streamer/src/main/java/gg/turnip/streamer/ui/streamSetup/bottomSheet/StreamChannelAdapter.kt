@@ -42,6 +42,12 @@ class StreamChannelAdapter(
             holder.radioBtn.isChecked = true
             selected = streamAccountsList[position]
             selectionListener(streamAccountsList[position])
+            notifyDataSetChanged()
+        }
+        holder.radioBtn.setOnCheckedChangeListener { buttonView, isChecked ->
+            selected = streamAccountsList[position]
+            selectionListener(streamAccountsList[position])
+            notifyDataSetChanged()
         }
     }
 

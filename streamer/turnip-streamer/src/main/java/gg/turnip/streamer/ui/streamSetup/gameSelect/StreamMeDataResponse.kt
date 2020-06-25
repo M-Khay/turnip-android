@@ -37,8 +37,8 @@ data class StreamingAccount(
 )
 
 data class Statistics(
-    val commentCount: Int,
-    val subscriberCount: Int,
-    val videoCount: Int,
-    val viewCount: Int
+    val commentCount: Int?= null,
+    val subscriberCount: Int? = null,
+    val videoCount: Int? = null,
+    val viewCount: Int?= null
 )

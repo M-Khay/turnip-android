@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="colorPrimary">#1b1d28</color>
-    <color name="colorPrimaryDark">#0e0e10</color>
+    <color name="colorPrimaryDark">#17202a</color>
     <color name="colorAccent">#3000ff</color>
     <color name="color150">#17202a</color>
     <color name="color250">#0C0D0E</color>
     <color name="color350">#131418</color>
     <color name="color450">#272932</color>
-    <color name="colorBackground">#1b1d28</color>
+    <color name="colorBackground">#17202a</color>
     <color name="colorTitleBackground">#28333f</color>
     <color name="colorTextTitle">#8b98a4</color>
     <color name="colorText">#FFFFFF</color>

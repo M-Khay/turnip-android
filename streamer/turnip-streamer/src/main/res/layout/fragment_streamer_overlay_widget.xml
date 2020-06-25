@@ -33,7 +33,7 @@
     <androidx.appcompat.widget.AppCompatButton
         android:id="@+id/btn_start_stream"
         android:layout_width="wrap_content"
-        android:layout_height="@dimen/twenty_eight_dp"
+        android:layout_height="@dimen/thirty_two_dp"
         android:layout_marginEnd="@dimen/twelve_dp"
         android:background="@drawable/selected_color_bg"
         android:fontFamily="@font/exo_semibold"

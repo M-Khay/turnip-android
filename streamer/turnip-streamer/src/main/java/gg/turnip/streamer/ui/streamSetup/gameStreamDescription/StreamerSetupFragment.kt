@@ -1,12 +1,9 @@
 package gg.turnip.streamer.ui.streamSetup.gameStreamDescription
 
-import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Intent
-import android.content.pm.ActivityInfo
 import android.os.Bundle
 import android.os.Handler
-import android.os.Looper
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
@@ -29,13 +26,13 @@ import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.StreamChannelDialog
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamQuality.StreamQualityDialog
-import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamMeDataResponse
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamingAccount
 import gg.turnip.streamer.utils.*
 import kotlinx.android.synthetic.main.fragment_stream_setup.*
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
+import java.lang.NullPointerException
 
 
 /**
@@ -201,12 +198,20 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
         }
     }
 
-    private fun showFBChannel(data: StreamerFBAuthResponse) {
+    @SuppressLint("SetTextI18n")
+    private fun showFBChannel(data: StreamerFBAuthResponseX) {
         Log.e(TAG, data.toString())
-        showFbChannelView(true)
-        tvFbChannelName.text = data.data.socialAccounts?.get(0)?.name
-        tvFbSubscribers.text =
-            data.data.socialAccounts?.get(0)?.subscriberCount.toString() + " subscribers" + " . " + data.data.socialAccounts?.get(0)?.viewCount.toString() + " viewers"
+        try {
+            showFbChannelView(true)
+            tvFbChannelName.text = data.data.streamingAccounts[0].title
+
+            tvFbSubscribers.text =
+                data.data.streamingAccounts[0].statistics.subscriberCount?.toString() + " subscribers" + " . " + data.data.streamingAccounts[0].statistics.viewCount.toString() + " views"
+
+        }catch (npE: NullPointerException){
+            showFbChannelView(false)
+
+        }
 
     }
 
@@ -230,6 +235,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
             sharedViewModel.fbAuthToken.postValue(accessToken.token)
             sharedViewModel.selectedStreamingPlatform.add(StreamerSharedViewModel.StreamingPlatform.FACEBOOK)
             Prefs.putString(Constants.FB_AUTH_TOKEN, accessToken.token)
+
         }
     }
 
@@ -280,13 +286,13 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
             viewYtSeparator.visibility = View.VISIBLE
             tvYouTubeChannelName.visibility = View.VISIBLE
             tvYouTubeSubscribers.visibility = View.VISIBLE
-        //    tvYouTubeChannelName.visibility = View.VISIBLE
+            //    tvYouTubeChannelName.visibility = View.VISIBLE
             ivYtMore.visibility = View.VISIBLE
         } else {
             viewYtSeparator.visibility = View.GONE
             tvYouTubeChannelName.visibility = View.GONE
             tvYouTubeSubscribers.visibility = View.GONE
-         //   tvYouTubeChannelName.visibility = View.GONE
+            //   tvYouTubeChannelName.visibility = View.GONE
             ivYtMore.visibility = View.GONE
         }
     }
@@ -296,13 +302,13 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
             viewFbSeparator.visibility = View.VISIBLE
             tvFbChannelName.visibility = View.VISIBLE
             tvFbSubscribers.visibility = View.VISIBLE
-          //  tvFbChannelName.visibility = View.VISIBLE
+            //  tvFbChannelName.visibility = View.VISIBLE
             ivFbMore.visibility = View.VISIBLE
         } else {
             viewFbSeparator.visibility = View.GONE
             tvFbChannelName.visibility = View.GONE
             tvFbSubscribers.visibility = View.GONE
-          //  tvFbChannelName.visibility = View.GONE
+            //  tvFbChannelName.visibility = View.GONE
             ivFbMore.visibility = View.GONE
         }
     }

@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.util.Log
 import androidx.fragment.app.Fragment
 import com.facebook.*
 import com.facebook.login.LoginManager
@@ -13,12 +14,18 @@ import com.facebook.share.widget.ShareDialog
 
 
 class FbConnectHelper {
-    private val permissions: Collection<String> =
+    private val readPermissions: Collection<String> =
         listOf(
-            "public_profile ",
+            "public_profile",
             "email",
-            "user_birthday",
-            "user_location"
+            "pages_show_list",
+            "pages_read_engagement",
+            "pages_manage_posts"
+        )
+
+    private val writePermissions: Collection<String> =
+        listOf(
+            "publish_video"
         )
     private var callbackManager: CallbackManager? = null
     private var loginManager: LoginManager? = null
@@ -31,7 +38,7 @@ class FbConnectHelper {
      * Interface to listen the Facebook connect
      */
     interface OnFbSignInListener {
-        fun OnFbSuccess(graphResponse: GraphResponse?,token: AccessToken)
+        fun OnFbSuccess(graphResponse: GraphResponse?, token: AccessToken)
         fun OnFbError(errorMessage: String?)
     }
 
@@ -58,13 +65,21 @@ class FbConnectHelper {
         loginManager = LoginManager.getInstance()
         if (activity != null) loginManager?.logInWithReadPermissions(
             activity,
-            permissions
-        ) else loginManager?.logInWithReadPermissions(fragment, permissions)
+            readPermissions
+        ) else {
+            loginManager?.logInWithReadPermissions(fragment, readPermissions)
+            //   loginManager?.logInWithPublishPermissions(fragment, writePermissions)
+        }
+
         loginManager?.registerCallback(callbackManager,
             object : FacebookCallback<LoginResult?> {
                 override fun onSuccess(loginResult: LoginResult?) {
                     if (loginResult != null) {
-                        callGraphAPI(loginResult.accessToken)
+                        Log.e("FB---", loginResult.recentlyGrantedPermissions.toString())
+                        if (loginResult.recentlyGrantedPermissions.contains("public_profile")) {
+                            loginManager?.logInWithPublishPermissions(fragment, writePermissions)
+                        }
+                        fbSignInListener!!.OnFbSuccess(null, loginResult.accessToken)
                     }
                 }
 
@@ -83,10 +98,18 @@ class FbConnectHelper {
             })
     }
 
+    fun connectWithPublishPermissions() {
+        loginManager?.logInWithReadPermissions(fragment, readPermissions)
+
+    }
+
     private fun callGraphAPI(accessToken: AccessToken) {
         val request = GraphRequest.newMeRequest(
             accessToken
-        ) { _, response -> fbSignInListener!!.OnFbSuccess(response,accessToken) }
+        ) { _, response ->
+            Log.e("FB", response.toString())
+
+        }
         val parameters = Bundle()
         //Explicitly we need to specify the fields to get values else some values will be null.
         parameters.putString(

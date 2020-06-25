@@ -18,12 +18,9 @@ class FbConnectHelper {
         listOf(
             "public_profile",
             "email",
-            "user_birthday",
-            "user_location"/*,*/
-            /*  "publish_video",*/
-            /*"pages_show_list",
+            "pages_show_list",
             "pages_read_engagement",
-            "pages_manage_posts"*/
+            "pages_manage_posts"
         )
 
     private val writePermissions: Collection<String> =

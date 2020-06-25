@@ -1,0 +1,102 @@
+package gg.turnip.streamer.ui.streamSetup.bottomSheet
+
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.Observer
+import androidx.lifecycle.ViewModelProvider
+import androidx.recyclerview.widget.LinearLayoutManager
+import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import gg.turnip.streamer.R
+import gg.turnip.streamer.StreamerSharedViewModel
+import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamingAccount
+import kotlinx.android.synthetic.main.bottomsheet_stream_channels.*
+import kotlinx.android.synthetic.main.bottomsheet_stream_quality.*
+
+class StreamChannelDialog : BottomSheetDialogFragment() {
+
+    interface StreamChannelViewModelContract {
+        fun getAccountsForPlatform(platform: StreamerSharedViewModel.StreamingPlatform?): List<StreamingAccount>?
+        fun setSelectedAccount(
+            platform: StreamerSharedViewModel.StreamingPlatform,
+            streamingAccount: StreamingAccount
+        )
+    }
+
+    private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
+    private val platform: StreamerSharedViewModel.StreamingPlatform?
+        get() = arguments?.getString(PLATFORM)?.let {
+            when (it) {
+                StreamerSharedViewModel.StreamingPlatform.YOUTUBE.name -> StreamerSharedViewModel.StreamingPlatform.YOUTUBE
+                StreamerSharedViewModel.StreamingPlatform.FACEBOOK.name -> StreamerSharedViewModel.StreamingPlatform.FACEBOOK
+                else -> StreamerSharedViewModel.StreamingPlatform.DEFAULT
+            }
+        }
+    private val streamingAccountList: List<StreamingAccount>?
+        get() = platform?.let { sharedViewModel.getAccountsForPlatform(it) }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        // setStyle(STYLE_NORMAL, R.style.BottomSheetDialog)
+    }
+
+    override fun onCreateView(
+        inflater: LayoutInflater, container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View? {
+        return inflater.inflate(R.layout.bottomsheet_stream_channels, container, false)
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        setUpViewForPlatform()
+        showChannels()
+    }
+
+    private fun setUpViewForPlatform() {
+        when (platform) {
+            StreamerSharedViewModel.StreamingPlatform.YOUTUBE -> {
+                channelTitle.text = resources.getString(R.string.stream_channel_title_youtube)
+                channelInfo.text = resources.getString(R.string.stream_channel_info_youtube)
+            }
+
+            StreamerSharedViewModel.StreamingPlatform.FACEBOOK -> {
+                channelTitle.text = resources.getString(R.string.stream_channel_title_facebook)
+                channelInfo.text = resources.getString(R.string.stream_channel_info_facebook)
+            }
+        }
+    }
+
+    private fun showChannels() {
+        if (channelsList.adapter == null) {
+            this.channelsList.layoutManager = LinearLayoutManager(
+                requireContext()
+            )
+            channelsList.itemAnimator = null
+            channelsList.adapter =
+                StreamChannelAdapter(
+                    streamingAccountList ?: listOf<StreamingAccount>(),
+                    requireContext()
+                ) { streamingAccount ->
+                    platform?.let { sharedViewModel.setSelectedAccount(it, streamingAccount) }
+                    dismiss()
+                }
+            channelsList.isNestedScrollingEnabled = true
+        }
+
+    }
+
+    companion object {
+        private const val PLATFORM = "platform"
+
+        fun newInstance(platform: StreamerSharedViewModel.StreamingPlatform): StreamChannelDialog =
+            StreamChannelDialog().apply {
+                arguments = Bundle().apply {
+                    putString(PLATFORM, platform.name)
+                }
+            }
+    }
+}

@@ -18,6 +18,7 @@ import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamManager
 import gg.turnip.streamer.StreamerActivity.Companion.CHANNEL_ID
 import gg.turnip.streamer.StreamerActivity.Companion.RTMP_URL
+import gg.turnip.streamer.StreamerActivity.Companion.STREAM_QUALITY
 import gg.turnip.streamer.camera.TurnipCameraManager
 import gg.turnip.streamer.camera.ui.AutoFitTextureView
 import gg.turnip.streamer.encoder.video.Resolution
@@ -138,7 +139,8 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
     }
 
     private fun getProjectionDimensions() = resources.displayMetrics.run {
-        val resolution = Resolution.streamResolution(this.widthPixels, this.heightPixels)
+        val resolution = Resolution.streamResolution(this.widthPixels, this.heightPixels, captureIntentData?.getStringExtra(
+            STREAM_QUALITY))
         Log.d("Dimension", "Stream width: ${resolution.screenWidth} and height: ${resolution.screenHeight}")
         ScreenCaptureManager.ProjectionDimensions(
             resolution.screenWidth,

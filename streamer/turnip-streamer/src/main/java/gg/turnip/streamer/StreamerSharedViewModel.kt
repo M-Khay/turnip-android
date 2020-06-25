@@ -11,6 +11,9 @@ import gg.turnip.streamer.network.data.*
 import gg.turnip.streamer.network.remote.ApiClient
 import gg.turnip.streamer.network.remote.ApiConstant
 import gg.turnip.streamer.network.remote.ResponseHandler
+import gg.turnip.streamer.ui.streamSetup.bottomSheet.StreamChannelDialog
+import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamQuality.StreamQualityDialog
+import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamQuality.StreamQualityModel
 import gg.turnip.streamer.ui.streamSetup.gameSelect.Games
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamDescParam
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamMeDataResponse
@@ -21,7 +24,9 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlin.coroutines.CoroutineContext
 
-class StreamerSharedViewModel(private val context: Application) : AndroidViewModel(context) {
+class StreamerSharedViewModel(private val context: Application) : AndroidViewModel(context),
+    StreamChannelDialog.StreamChannelViewModelContract,
+    StreamQualityDialog.StreamQualityViewModelContract {
 
     private val TAG = StreamerSharedViewModel::class.java.simpleName
 
@@ -51,7 +56,13 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
 
     var gamePackageName = MutableLiveData<String>()
 
-    private val streamingAccounts = mutableMapOf<StreamingPlatform, String>()
+    private val streamingAccounts = mutableMapOf<StreamingPlatform, List<StreamingAccount>>()
+    private val selectedStreamingAccount = mutableMapOf<StreamingPlatform, StreamingAccount>()
+
+    val accountSelected: LiveData<StreamingPlatform>
+        get() = _accountSelected
+    private val _accountSelected = MutableLiveData<StreamingPlatform>()
+
     val permissionRequested = mutableListOf<String>()
 
     private val _permissionGranted = MutableLiveData<Boolean>()
@@ -63,6 +74,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     var authMap = MutableLiveData<Map<String, String>>()
     var screenCaptureData: Pair<Int, Intent>? = null
 
+    private var selectedStreamQuality: StreamQualityModel? = null
     private val _isStreaming = MutableLiveData<Boolean>()
 
     //medata
@@ -111,7 +123,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     private fun fetchRtmpUrl() {
         fun getStreamTargets(): List<String> = selectedStreamingPlatform.flatMap {
             listOf(
-                streamingAccounts[it] ?: ""
+                selectedStreamingAccount[it]?._id ?: ""
             )
         }.filter { it.isNotEmpty() }
 
@@ -167,10 +179,31 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     }
 
     fun processStreamingAccounts(streamingAccounts: List<StreamingAccount>) {
-        streamingAccounts.forEach { streamingAccount ->
-            this.streamingAccounts[getPlatform(streamingAccount.platform)] = streamingAccount._id
+        val map = streamingAccounts.groupBy { it.platform }
+        map.keys.forEach {
+            this.streamingAccounts[getPlatform(it)] = map[it] as List<StreamingAccount>
         }
     }
+
+    override fun getAccountsForPlatform(platform: StreamingPlatform?): List<StreamingAccount>? {
+        return platform?.let { streamingAccounts[it] } ?: null
+    }
+
+    override fun setSelectedAccount(
+        platform: StreamingPlatform,
+        streamingAccount: StreamingAccount
+    ) {
+        selectedStreamingAccount[platform] = streamingAccount
+        _accountSelected.value = platform
+    }
+
+    override fun setSelectedQuality(quality: StreamQualityModel) {
+        selectedStreamQuality = quality
+    }
+
+    fun getQuality() : StreamQualityModel? = selectedStreamQuality
+
+    fun getSelectedChannel(platform: StreamingPlatform) = selectedStreamingAccount[platform]
 
     private fun getMeData(accessToken: String) {
         scope.launch(ApiConstant.context) {

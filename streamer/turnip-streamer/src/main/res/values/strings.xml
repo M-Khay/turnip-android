@@ -67,5 +67,9 @@
     <string name="stream_desc_note">✨ Streams with a catchy title and description have higher chances of getting noticed.</string>
     <string name="start_streaming">Start Streaming</string>
 
+    <string name="stream_channel_title_youtube">YouTube Channel</string>
+    <string name="stream_channel_info_youtube">Select the channel that you want to stream on YouTube.</string>
 
+    <string name="stream_channel_title_facebook">Facebook Pages</string>
+    <string name="stream_channel_info_facebook">Select the page that you want to stream on Facebook.</string>
 </resources>

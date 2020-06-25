@@ -15,6 +15,10 @@ import kotlinx.android.synthetic.main.bottomsheet_stream_quality.*
 
 class StreamQualityDialog : BottomSheetDialogFragment() {
 
+    interface StreamQualityViewModelContract {
+        fun setSelectedQuality(quality: StreamQualityModel)
+    }
+
 
     private lateinit var viewModel: StreamQualityViewModel
     private lateinit var streamQualityList: ArrayList<StreamQualityModel>
@@ -58,8 +62,12 @@ class StreamQualityDialog : BottomSheetDialogFragment() {
             rvStreamQuality.adapter =
                 StreamQualityAdapter(
                     list,
-                    requireContext()
-                )
+                    requireContext(),
+                    viewModel.getMaxQuality()
+                ) {
+                    sharedViewModel.setSelectedQuality(it)
+                    dismiss()
+                }
             rvStreamQuality.isNestedScrollingEnabled = true
 
             if (list.isNotEmpty()) {

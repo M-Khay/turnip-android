@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/color250"
+    android:padding="@dimen/sixteen_dp">
+
+    <TextView
+        android:id="@+id/channelTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textColor="@color/colorWhite"
+        android:layout_marginBottom="@dimen/twelve_dp"
+        android:fontFamily="@font/exo_bold"
+        android:textSize="@dimen/twenty_four_sp" />
+
+    <TextView
+        android:id="@+id/channelInfo"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_below="@+id/channelTitle"
+        android:layout_marginBottom="@dimen/thirty_two_dp"
+        android:textColor="@color/colorTextTitle"
+        android:fontFamily="@font/ibmplexsans_regular"
+        android:textSize="@dimen/fourteen_sp" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/channelsList"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_below="@+id/channelInfo" />
+
+</RelativeLayout>

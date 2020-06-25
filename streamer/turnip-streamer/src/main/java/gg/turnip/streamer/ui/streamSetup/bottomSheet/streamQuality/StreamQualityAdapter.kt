@@ -10,9 +10,11 @@ import gg.turnip.streamer.utils.StreamQualityEvent
 import kotlinx.android.synthetic.main.stream_quality_item.view.*
 import org.greenrobot.eventbus.EventBus
 
-class StreamQualityAdapter(
+class StreamQualityAdapter  (
     private val streamQualityList: List<StreamQualityModel>,
-    private val context: Context
+    private val context: Context,
+    private val maxQuality: Int,
+    private val qualitySelected: (quality: StreamQualityModel) -> Unit
 ) : RecyclerView.Adapter<StreamQualityAdapter.DataObjectHolder>() {
     private var checkedPosition = -1
 
@@ -29,6 +31,8 @@ class StreamQualityAdapter(
     override fun onBindViewHolder(holder: DataObjectHolder, position: Int) {
         holder.rbStreamQuality.text = streamQualityList[position].quality
         holder.tvStreamQualityDetails.text = streamQualityList[position].network_req
+        holder.itemView.isClickable = streamQualityList[position].value <= maxQuality
+        holder.rbStreamQuality.isEnabled = streamQualityList[position].value <= maxQuality
 
         if (streamQualityList[position].recommended) {
             /**
@@ -61,6 +65,7 @@ class StreamQualityAdapter(
         holder.rbStreamQuality.setOnCheckedChangeListener { buttonView, isChecked ->
             if (isChecked) {
                 holder.rbStreamQuality.isActivated = true
+                qualitySelected(streamQualityList[position])
                 EventBus.getDefault().postSticky(StreamQualityEvent(streamQualityList[position]))
                 if (checkedPosition != position) {
                     notifyItemChanged(checkedPosition)

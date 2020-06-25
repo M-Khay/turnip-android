@@ -46,4 +46,9 @@ interface ApiService {
     suspend fun facebookAuth(
         @Body streamerFBAuthParam: StreamerFBAuthParam
     ): Response<StreamerFBAuthResponseX>
+
+    @POST(ApiConstant.END_STREAM)
+    suspend fun endStream(
+        @Path("streamId") streamId: String
+    ): Response<TurnipResponse>
 }

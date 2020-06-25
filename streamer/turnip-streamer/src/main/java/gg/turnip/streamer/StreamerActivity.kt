@@ -75,6 +75,7 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
                         )
                             putExtra(CHANNEL_ID, viewModel.channelId)
                             putExtra(STREAM_QUALITY, viewModel.getQuality()?.quality ?: "1080")
+                            putExtra(STREAM_ID, viewModel.getStreamId())
                         }
 
 
@@ -131,6 +132,7 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
     companion object {
         const val RTMP_URL = "rtmp_url"
         const val CHANNEL_ID = "channel_id"
+        const val STREAM_ID = "stream_id"
         const val STREAM_QUALITY = "stream_quality"
         val PERMISSIONS =
             arrayOf(

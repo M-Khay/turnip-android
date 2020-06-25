@@ -18,13 +18,21 @@ import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamManager
 import gg.turnip.streamer.StreamerActivity.Companion.CHANNEL_ID
 import gg.turnip.streamer.StreamerActivity.Companion.RTMP_URL
+import gg.turnip.streamer.StreamerActivity.Companion.STREAM_ID
 import gg.turnip.streamer.StreamerActivity.Companion.STREAM_QUALITY
 import gg.turnip.streamer.camera.TurnipCameraManager
 import gg.turnip.streamer.camera.ui.AutoFitTextureView
 import gg.turnip.streamer.encoder.video.Resolution
+import gg.turnip.streamer.network.remote.ApiClient
+import gg.turnip.streamer.network.remote.ApiConstant
+import gg.turnip.streamer.network.remote.ResponseHandler
 import gg.turnip.streamer.screenCapture.ScreenCaptureManager
 import gg.turnip.streamer.ui.overlay.OverlayManager
 import gg.turnip.streamer.ui.streamSetup.streamView.InfoBarBitmapPool
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import net.ossrs.rtmp.ConnectCheckerRtmp
 
 class StreamService : LifecycleService(), ConnectCheckerRtmp {
@@ -37,6 +45,10 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         STOP_CAPTURE,
         STOP_SERVICE,
     }
+
+    private val job = Job()
+    private val coroutineScope = CoroutineScope(job + Dispatchers.Main)
+    private val repository = ApiClient(this)
 
     private var screenCaptureManager: ScreenCaptureManager? = null
     private lateinit var mediaProjectionManager: MediaProjectionManager
@@ -88,7 +100,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                 }
 
                 override fun stopService() {
-                    stopService()
+                    this@StreamService.stopService()
                 }
             }, captureIntentData?.getStringExtra(CHANNEL_ID)).apply {
             stepUpBubbleView(R.layout.streamer_overlay_ui)
@@ -130,11 +142,15 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
     private fun stopService() {
         overlayManager?.removeView()
         cameraManager?.stopCamera()
+        endStream()
+        InfoBarBitmapPool.bitmap = null
+    }
+
+    private fun stopServiceNotification() {
         stopForeground(true /*removeNotification*/)
         with(NotificationManagerCompat.from(this)) {
             cancel(NOTIFICATION)
         }
-        InfoBarBitmapPool.bitmap = null
         stopSelf()
     }
 
@@ -240,6 +256,22 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
             }
         }
         streamRunning = false
+    }
+
+    private fun endStream() {
+        coroutineScope.launch(ApiConstant.context) {
+            captureIntentData?.getStringExtra(STREAM_ID)?.let {
+                val data =
+                    ResponseHandler(repository.endStream(it)).handleResponse(this@StreamService)
+                if (data != null) {
+                    stopServiceNotification()
+                } else {
+                    mainHandler.post {
+                        Toast.makeText(this@StreamService, "Unable to stop the stream. Please try again.", Toast.LENGTH_LONG).show()
+                    }
+                }
+            }
+        }
     }
 
     override fun onConnectionSuccessRtmp() {

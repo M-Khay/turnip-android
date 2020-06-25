@@ -81,4 +81,5 @@ class ApiClient(context: Context) {
 
     suspend fun faceBookAuth(streamerFBAuthParam: StreamerFBAuthParam) =
         apiService.facebookAuth(streamerFBAuthParam)
+    suspend fun endStream(streamId: String) = apiService.endStream(streamId)
 }

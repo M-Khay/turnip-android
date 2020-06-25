@@ -14,6 +14,7 @@ object ApiConstant {
     const val FACEBOOK_AUTH = "api/v1/oauth/callback/facebook"
     const val CREATE_STREAM = "api/v1/streams"
     const val LIVE_STREAM = "api/v1/streams/{streamId}/live"
+    const val END_STREAM = "api/v1/streams/{streamId}/end"
 
 
     val context = Dispatchers.IO + CoroutineExceptionHandler { _, t ->

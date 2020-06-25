@@ -173,6 +173,8 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
        _permissionGranted.value = granted
     }
 
+    fun getStreamId() = streamId
+
 
     fun meData(accessToken: String) {
         accessToken.takeIf { it.isNotEmpty() }?.apply { getMeData(this) }

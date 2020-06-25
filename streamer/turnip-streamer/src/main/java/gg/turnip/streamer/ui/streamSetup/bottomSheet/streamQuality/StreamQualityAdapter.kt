@@ -31,10 +31,8 @@ class StreamQualityAdapter(
     override fun onBindViewHolder(holder: DataObjectHolder, position: Int) {
         holder.rbStreamQuality.text = streamQualityList[position].quality
         holder.tvStreamQualityDetails.text = streamQualityList[position].network_req
-
-        if (streamQualityList[position].value > maxQuality) {
-            holder.itemView.isEnabled = false
-        }
+        holder.itemView.isClickable = streamQualityList[position].value <= maxQuality
+        holder.rbStreamQuality.isEnabled = streamQualityList[position].value <= maxQuality
 
         if (streamQualityList[position].recommended) {
             /**

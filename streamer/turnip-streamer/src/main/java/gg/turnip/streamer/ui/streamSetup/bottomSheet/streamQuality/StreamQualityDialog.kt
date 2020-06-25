@@ -63,7 +63,7 @@ class StreamQualityDialog : BottomSheetDialogFragment() {
                 StreamQualityAdapter(
                     list,
                     requireContext(),
-                    480
+                    viewModel.getMaxQuality()
                 ) {
                     sharedViewModel.setSelectedQuality(it)
                     dismiss()

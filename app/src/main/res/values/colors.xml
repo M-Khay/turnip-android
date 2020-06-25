@@ -10,4 +10,13 @@
     <color name="colorSelected">#3000ff</color>
     <color name="colorTitleText">#EDF1F8</color>
     <color name="colorGetStartedButton">#FAFAFA</color>
+    <color name="colorFirstOnBoardingStart">#000000</color>
+    <color name="colorSecondOnBoardingStart">#06040c</color>
+    <color name="colorThirdOnBoardingStart">#03070c</color>
+    <color name="colorFirstOnBoardingCentre">#25120e</color>
+    <color name="colorSecondOnBoardingCentre">#1b1332</color>
+    <color name="colorThirdOnBoardingCentre">#0e2341</color>
+    <color name="colorFirstOnBoardingEnd">#c5625c</color>
+    <color name="colorSecondOnBoardingEnd">#6e4dcd</color>
+    <color name="colorThirdOnBoardingEnd">#5f9bf4</color>
 </resources>

@@ -25,7 +25,7 @@ class OnBoardingActivity : AppCompatActivity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
         }
-        //updateStatusColor(R.color.color150)
+        updateStatusColor(R.color.colorFirstOnBoardingEnd)
         setContentView(R.layout.activity_onboarding)
         configureOnboardingViews()
         configurePagerAdapter()
@@ -50,9 +50,9 @@ class OnBoardingActivity : AppCompatActivity() {
 
             override fun onPageSelected(position: Int) {
                 when (position + 1) {
-                    SCREEN_1 -> updateStatusColor(R.color.color150)
-                    SCREEN_2 -> updateStatusColor(R.color.color150)
-                    SCREEN_3 -> updateStatusColor(R.color.color150)
+                    SCREEN_1 -> updateStatusColor(R.color.colorFirstOnBoardingEnd)
+                    SCREEN_2 -> updateStatusColor(R.color.colorSecondOnBoardingEnd)
+                    SCREEN_3 -> updateStatusColor(R.color.colorThirdOnBoardingEnd)
                 }
                 if ((pager.currentItem) < (PAGE_COUNT - 1)) {
                     pageindicator.visibility = View.VISIBLE

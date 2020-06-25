@@ -11,9 +11,14 @@
     <style name="AppTheme.NoActionBar">
         <item name="windowActionBar">true</item>
         <item name="windowNoTitle">true</item>
+
     </style>
 
     <style name="AppThemeTurnip" parent="AppTheme.NoActionBar">
 
+    </style>
+    <style name="AppThemeTurnipOnBoarding" parent="AppTheme.NoActionBar">
+        <item name="android:windowTranslucentStatus">true</item>
+        <item name="android:windowTranslucentNavigation">false</item>
     </style>
 </resources>

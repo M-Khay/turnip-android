@@ -7,6 +7,7 @@
     <gg.turnip.android.util.SquareImageView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/thirty_two_dp"
         android:scaleType="fitXY"
         android:src="@drawable/third_onboarding_image" />
 

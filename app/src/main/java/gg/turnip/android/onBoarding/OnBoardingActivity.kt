@@ -3,6 +3,7 @@ package gg.turnip.android.onBoarding
 import android.os.Build
 import android.os.Bundle
 import android.view.View
+import android.view.WindowManager
 import androidx.annotation.ColorRes
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
@@ -72,9 +73,6 @@ class OnBoardingActivity : AppCompatActivity() {
                      pager.currentItem = (pager.currentItem + 1)
                  }
              }*/
-    }
-
-    private fun configureViews() {
     }
 
     fun updateStatusColor(@ColorRes colorId: Int) {

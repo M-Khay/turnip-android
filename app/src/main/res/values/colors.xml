@@ -9,4 +9,5 @@
     <color name="colorWhite">#FFFFFF</color>
     <color name="colorSelected">#3000ff</color>
     <color name="colorTitleText">#EDF1F8</color>
+    <color name="colorGetStartedButton">#FAFAFA</color>
 </resources>

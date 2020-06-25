@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/third_onboarding_screen_bg">
+
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:scaleType="fitXY"
+        android:src="@drawable/third_onboarding_image" />
+
+    <include
+        layout="@layout/onboarding_bottom_layout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_above="@+id/btnGetStarted"
+        android:layout_marginBottom="@dimen/thirty_two_dp" />
+
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/btnGetStarted"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/forty_eight_dp"
+        android:layout_alignParentBottom="true"
+        android:layout_marginLeft="@dimen/sixty_dp"
+        android:layout_marginRight="@dimen/sixty_dp"
+        android:layout_marginBottom="@dimen/twenty_eight_dp"
+        android:background="@color/colorGetStartedButton"
+        android:text="@string/get_started"
+        android:textAllCaps="false"
+        android:textColor="@color/color150"
+        android:textSize="@dimen/sixteen_dp" />
+</RelativeLayout>

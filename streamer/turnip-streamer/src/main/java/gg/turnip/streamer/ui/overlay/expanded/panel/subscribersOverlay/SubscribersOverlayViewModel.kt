@@ -27,7 +27,8 @@ class SubscribersOverlayViewModel(moshi: Moshi) : OverlayViewModel {
                 SubscribersOverlayModel(
                     it.user.profilePicUrl,
                     it.user.name,
-                    it.user.handle
+                    it.user.name
+                  //  it.user.handle
                 )
             )
             _subscriberEvents.postValue(subscriberModelList)

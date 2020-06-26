@@ -334,7 +334,8 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
         if (visible) {
             viewYtSeparator.visibility = View.VISIBLE
             tvYtChannel.visibility = View.VISIBLE
-            ivYtMore.visibility = if(sharedViewModel.getAccountsForPlatform(StreamerSharedViewModel.StreamingPlatform.YOUTUBE)?.size == 1) View.VISIBLE else View.GONE
+            val channelsCount = sharedViewModel.getAccountsForPlatform(StreamerSharedViewModel.StreamingPlatform.YOUTUBE)?.size ?: 0
+            ivYtMore.visibility = if(channelsCount > 1) View.VISIBLE else View.GONE
         } else {
             tvYtChannel.visibility = View.GONE
         }
@@ -343,16 +344,11 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
     private fun showFbChannelView(visible: Boolean) {
         if (visible) {
             viewFbSeparator.visibility = View.VISIBLE
-            tvFbChannelName.visibility = View.VISIBLE
-            tvFbSubscribers.visibility = View.VISIBLE
-            //  tvFbChannelName.visibility = View.VISIBLE
-            ivFbMore.visibility = View.VISIBLE
+            tvFBChannel.visibility = View.VISIBLE
+            val channelsCount = sharedViewModel.getAccountsForPlatform(StreamerSharedViewModel.StreamingPlatform.FACEBOOK)?.size ?: 0
+            ivFbMore.visibility = if(channelsCount > 1) View.VISIBLE else View.GONE
         } else {
-            viewFbSeparator.visibility = View.GONE
-            tvFbChannelName.visibility = View.GONE
-            tvFbSubscribers.visibility = View.GONE
-            //  tvFbChannelName.visibility = View.GONE
-            ivFbMore.visibility = View.GONE
+            tvFBChannel.visibility = View.GONE
         }
     }
 

@@ -18,6 +18,7 @@ import gg.turnip.streamer.utils.InstalledAppInfo
 import kotlinx.android.synthetic.main.bottomsheet_more_games.*
 
 class StreamMoreGamesDialog : BottomSheetDialogFragment() {
+    private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -47,7 +48,10 @@ class StreamMoreGamesDialog : BottomSheetDialogFragment() {
                 StreamMoreGamesAdapter(
                     list,
                     requireContext()
-                )
+                ) {
+                    sharedViewModel.selectedGamePackageName = it.packageName
+                    dismiss()
+                }
             rvMoreGames.isNestedScrollingEnabled = true
 
             if (list.isNotEmpty()) {

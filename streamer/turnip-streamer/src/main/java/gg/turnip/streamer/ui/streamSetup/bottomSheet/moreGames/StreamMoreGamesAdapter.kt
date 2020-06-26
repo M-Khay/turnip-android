@@ -13,7 +13,8 @@ import kotlinx.android.synthetic.main.more_games_item.view.*
 
 class StreamMoreGamesAdapter(
     private val games: List<StreamInstalledApp>,
-    private val context: Context
+    private val context: Context,
+    private val gameSelected: (app: StreamInstalledApp) -> Unit
 ) : RecyclerView.Adapter<StreamMoreGamesAdapter.DataObjectHolder>() {
     private var checkedPosition = -1
 
@@ -30,6 +31,9 @@ class StreamMoreGamesAdapter(
     override fun onBindViewHolder(holder: DataObjectHolder, position: Int) {
         Glide.with(context).load(games[position].icon).centerCrop()
             .into(holder.ivGame)
+        holder.itemView.setOnClickListener {
+            gameSelected(games[position])
+        }
 
         holder.tvGameName.text = games[position].name
 

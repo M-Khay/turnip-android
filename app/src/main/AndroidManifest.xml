@@ -21,7 +21,7 @@
         <activity
             android:name=".onBoarding.OnBoardingActivity"
             android:label="@string/app_name"
-            android:theme="@style/AppThemeTurnip">
+            android:theme="@style/AppThemeTurnipOnBoarding">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 

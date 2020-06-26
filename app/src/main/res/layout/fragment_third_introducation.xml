@@ -7,6 +7,7 @@
     <gg.turnip.android.util.SquareImageView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/thirty_two_dp"
         android:scaleType="fitXY"
         android:src="@drawable/third_onboarding_image" />
 
@@ -25,7 +26,7 @@
         android:layout_marginLeft="@dimen/sixty_dp"
         android:layout_marginRight="@dimen/sixty_dp"
         android:layout_marginBottom="@dimen/twenty_eight_dp"
-        android:background="@color/colorGetStartedButton"
+        android:background="@drawable/getstarted_bg"
         android:text="@string/get_started"
         android:textAllCaps="false"
         android:textColor="@color/color150"

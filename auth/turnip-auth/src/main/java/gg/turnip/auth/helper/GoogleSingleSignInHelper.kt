@@ -157,7 +157,7 @@ class GoogleSingleSignInHelper private constructor() {
                 .requestScopes(Scope("https://www.googleapis.com/auth/youtube"))
                 .requestProfile() //for profile related info
                 .requestEmail() //for email
-                .requestServerAuthCode(webClientID) //for server cred
+                .requestServerAuthCode(webClientID,true) //for server cred
                 // .requestIdToken(webClientID) //for accessToken and id*/
                 .build()
 

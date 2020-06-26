@@ -171,6 +171,14 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
             dialog.show(requireActivity().supportFragmentManager, dialog.tag)
         }
 
+        ivYtMore.setOnClickListener {
+            showChannelSelectionDialog(StreamerSharedViewModel.StreamingPlatform.YOUTUBE)
+        }
+
+        ivFbMore.setOnClickListener {
+            showChannelSelectionDialog(StreamerSharedViewModel.StreamingPlatform.FACEBOOK)
+        }
+
         wireObserver()
     }
 
@@ -184,10 +192,14 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
                     )
                     showYouTubeChannel(it[0])
                 } else {
-                    StreamChannelDialog.newInstance(StreamerSharedViewModel.StreamingPlatform.YOUTUBE)
-                        .show(requireActivity().supportFragmentManager, tag)
+                    showChannelSelectionDialog(StreamerSharedViewModel.StreamingPlatform.YOUTUBE)
                 }
             }
+    }
+
+    private fun showChannelSelectionDialog(platform: StreamerSharedViewModel.StreamingPlatform) {
+        StreamChannelDialog.newInstance(platform)
+            .show(requireActivity().supportFragmentManager, tag)
     }
 
     private fun showFBChannel(activity: FragmentActivity) {
@@ -200,10 +212,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
                     )
                     showFBChannel(it[0])
                 } else {
-                    StreamChannelDialog.newInstance(StreamerSharedViewModel.StreamingPlatform.FACEBOOK)
-                        .apply {
-                            show(activity.supportFragmentManager, tag)
-                        }
+                    showChannelSelectionDialog(StreamerSharedViewModel.StreamingPlatform.FACEBOOK)
                 }
             }
     }
@@ -324,16 +333,10 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
     private fun showYoutubeChannelView(visible: Boolean) {
         if (visible) {
             viewYtSeparator.visibility = View.VISIBLE
-            tvYouTubeChannelName.visibility = View.VISIBLE
-            tvYouTubeSubscribers.visibility = View.VISIBLE
-            //    tvYouTubeChannelName.visibility = View.VISIBLE
-            ivYtMore.visibility = View.VISIBLE
+            tvYtChannel.visibility = View.VISIBLE
+            ivYtMore.visibility = if(sharedViewModel.getAccountsForPlatform(StreamerSharedViewModel.StreamingPlatform.YOUTUBE)?.size == 1) View.VISIBLE else View.GONE
         } else {
-            viewYtSeparator.visibility = View.GONE
-            tvYouTubeChannelName.visibility = View.GONE
-            tvYouTubeSubscribers.visibility = View.GONE
-            //   tvYouTubeChannelName.visibility = View.GONE
-            ivYtMore.visibility = View.GONE
+            tvYtChannel.visibility = View.GONE
         }
     }
 

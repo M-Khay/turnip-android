@@ -116,49 +116,59 @@
             android:background="@color/color150"
             android:visibility="gone" />
 
-        <TextView
-            android:id="@+id/tvYouTubeChannelName"
-            style="@style/AppTextViewStyle"
-            android:layout_below="@+id/viewYtSeparator"
-            android:layout_marginLeft="@dimen/sixteen_dp"
-            android:layout_marginTop="@dimen/sixteen_dp"
-            android:layout_marginBottom="@dimen/zero_dp"
-            android:fontFamily="@font/exo_semibold"
-            android:textColor="@color/colorWhite"
-            android:textSize="@dimen/eighteen_sp"
-            android:visibility="gone" />
-
-        <ImageView android:id="@+id/ivYtMore"
-            android:layout_width="wrap_content"
+        <RelativeLayout
+            android:id="@+id/tvYtChannel"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_below="@+id/viewYtSeparator"
-            android:layout_alignParentRight="true"
-            android:layout_margin="@dimen/twenty_four_dp"
-            android:padding="@dimen/two_dp"
-            android:src="@drawable/ic_down"
-            android:visibility="gone" />
+            android:visibility="gone"
+            tools:visibility="visible">
 
-        <TextView
-            android:id="@+id/tvYouTubeSubscribers"
-            style="@style/AppTextViewTitleStyle"
-            android:layout_below="@+id/tvYouTubeChannelName"
-            android:layout_marginLeft="@dimen/sixteen_dp"
-            android:paddingLeft="@dimen/twelve_dp"
-            android:paddingTop="@dimen/two_dp"
-            android:paddingRight="@dimen/twelve_dp"
-            android:paddingBottom="@dimen/two_dp"
-            android:visibility="gone" />
+            <TextView
+                android:id="@+id/tvYouTubeChannelName"
+                style="@style/AppTextViewStyle"
+                android:layout_marginLeft="@dimen/sixteen_dp"
+                android:layout_marginTop="@dimen/sixteen_dp"
+                android:layout_marginBottom="@dimen/zero_dp"
+                android:fontFamily="@font/exo_semibold"
+                android:textColor="@color/colorWhite"
+                android:textSize="@dimen/eighteen_sp"
+                tools:text="Channel 1"
+                />
 
-        <TextView
-            android:id="@+id/tvYouTubeViewers"
-            style="@style/AppTextViewTitleStyle"
-            android:layout_below="@+id/tvYouTubeChannelName"
-            android:layout_toRightOf="@+id/tvYouTubeSubscribers"
-            android:paddingLeft="@dimen/twelve_dp"
-            android:paddingTop="@dimen/two_dp"
-            android:paddingRight="@dimen/twelve_dp"
-            android:paddingBottom="@dimen/two_dp"
-            android:visibility="gone" />
+            <ImageView
+                android:id="@+id/ivYtMore"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_alignParentRight="true"
+                android:layout_margin="@dimen/twenty_four_dp"
+                android:padding="@dimen/ten_dp"
+                android:background="?attr/selectableItemBackground"
+                android:src="@drawable/ic_down"
+                />
+
+            <TextView
+                android:id="@+id/tvYouTubeSubscribers"
+                style="@style/AppTextViewTitleStyle"
+                android:layout_below="@+id/tvYouTubeChannelName"
+                android:layout_marginLeft="@dimen/sixteen_dp"
+                android:paddingLeft="@dimen/twelve_dp"
+                android:paddingTop="@dimen/two_dp"
+                android:paddingRight="@dimen/twelve_dp"
+                android:paddingBottom="@dimen/two_dp"
+                tools:text = "239 subscribers" />
+
+            <TextView
+                android:id="@+id/tvYouTubeViewers"
+                style="@style/AppTextViewTitleStyle"
+                android:layout_below="@+id/tvYouTubeChannelName"
+                android:layout_toRightOf="@+id/tvYouTubeSubscribers"
+                android:paddingLeft="@dimen/twelve_dp"
+                android:paddingTop="@dimen/two_dp"
+                android:paddingRight="@dimen/twelve_dp"
+                android:paddingBottom="@dimen/two_dp"
+                tools:text = ". 24 viewers" />
+        </RelativeLayout>
     </RelativeLayout>
 
 
@@ -206,27 +216,33 @@
             android:background="@color/color150"
             android:visibility="gone" />
 
+        <RelativeLayout
+            android:id="@+id/tvFBChannel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_below="@+id/viewFbSeparator"
+            android:visibility="gone"
+            tools:visibility="visible">
+
         <TextView
             android:id="@+id/tvFbChannelName"
             style="@style/AppTextViewStyle"
-            android:layout_below="@+id/viewFbSeparator"
             android:layout_marginLeft="@dimen/sixteen_dp"
             android:layout_marginTop="@dimen/sixteen_dp"
             android:layout_marginBottom="@dimen/zero_dp"
             android:fontFamily="@font/exo_semibold"
             android:textColor="@color/colorWhite"
             android:textSize="@dimen/eighteen_sp"
-            android:visibility="gone" />
+            tools:text="Channel 1" />
 
         <ImageView android:id="@+id/ivFbMore"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_below="@+id/viewFbSeparator"
             android:layout_alignParentRight="true"
             android:layout_margin="@dimen/twenty_four_dp"
-            android:padding="@dimen/two_dp"
+            android:padding="@dimen/ten_dp"
             android:src="@drawable/ic_down"
-            android:visibility="gone" />
+            />
 
         <TextView
             android:id="@+id/tvFbSubscribers"
@@ -237,7 +253,7 @@
             android:paddingTop="@dimen/two_dp"
             android:paddingRight="@dimen/twelve_dp"
             android:paddingBottom="@dimen/two_dp"
-            android:visibility="gone" />
+            tools:text="234 subscribers" />
 
         <TextView
             android:id="@+id/tvFBViewers"
@@ -248,7 +264,8 @@
             android:paddingTop="@dimen/two_dp"
             android:paddingRight="@dimen/twelve_dp"
             android:paddingBottom="@dimen/two_dp"
-            android:visibility="gone" />
+            tools:text=" . 23 viewers" />
+        </RelativeLayout>
     </RelativeLayout>
 
     <include

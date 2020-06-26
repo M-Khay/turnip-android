@@ -3,7 +3,6 @@ package gg.turnip.streamer.service
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
-import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
@@ -16,6 +15,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.LifecycleService
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamManager
+import gg.turnip.streamer.StreamerActivity
 import gg.turnip.streamer.StreamerActivity.Companion.CHANNEL_ID
 import gg.turnip.streamer.StreamerActivity.Companion.RTMP_URL
 import gg.turnip.streamer.StreamerActivity.Companion.STREAM_ID
@@ -154,7 +154,14 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         with(NotificationManagerCompat.from(this)) {
             cancel(NOTIFICATION)
         }
+        launchApp()
         stopSelf()
+    }
+
+    private fun launchApp() {
+        val i = Intent(this, StreamerActivity::class.java)
+        i.flags = Intent.FLAG_ACTIVITY_NEW_TASK
+        this.startActivity(i)
     }
 
     private fun getProjectionDimensions() = resources.displayMetrics.run {

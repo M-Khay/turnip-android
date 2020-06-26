@@ -34,6 +34,8 @@ class DonationOverlayPanel(
     }
 
     private fun populateDonation(list: List<DonationOverlayModel>) {
+        donationCount = list.size
+        if (donationCount == 1) fillContent(view)
         if (list.isNotEmpty()) recyclerView?.adapter.let {
             (it as DonationOverlayAdapter).updateDonationList(list)
             donationCount = list.size

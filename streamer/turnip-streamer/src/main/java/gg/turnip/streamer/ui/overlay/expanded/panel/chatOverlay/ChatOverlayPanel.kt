@@ -28,11 +28,13 @@ class ChatOverlayPanel(
     }
 
     private fun populateChat(list: List<ChatOverlayModel>) {
+        chatCount = list.size
+                if (chatCount == 1) fillContent(view)
         if (list.isNotEmpty()) recyclerView?.adapter.let {
             (it as ChatOverlayAdapter).updateList(list)
-            chatCount =
-                list.size
+
         }
+
 
     }
 

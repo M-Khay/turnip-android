@@ -77,6 +77,8 @@ class SubscribersOverlayPanel(
     }
 
     private fun populateSubscribers(list: List<SubscribersOverlayModel>) {
+        subscribersCount = list.size
+        if (subscribersCount == 1) fillContent(view)
         if (list.isNotEmpty()) recyclerView?.adapter.let {
             (it as SubscribersOverlayAdapter).updateSubscriberList(list)
             subscribersCount =

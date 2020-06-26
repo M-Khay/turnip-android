@@ -6,6 +6,7 @@
     <string name="permission_request">Turnip requires Audio permission to record audio while streaming</string>
 
     <string name="stream_select_fragment_label">Stream Game Fragment</string>
+    <string name="stream_start_fragment_label">Start Stream Fragment</string>
     <string name="stream_title_label">Stream Title</string>
     <string name="stream_desc_label">Stream Description</string>
     <string name="stream_mood_label">How are you feeling?</string>
@@ -72,4 +73,6 @@
 
     <string name="stream_channel_title_facebook">Facebook Pages</string>
     <string name="stream_channel_info_facebook">Select the page that you want to stream on Facebook.</string>
+    <string name="select_a_game_add_your_stream_accounts_and_start_streaming">Select a game, add your stream accounts, and start streaming.</string>
+    <string name="setup_stream">Setup First Stream</string>
 </resources>

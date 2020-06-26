@@ -101,7 +101,7 @@ object Prefs {
      * @see android.content.SharedPreferences.getBoolean
      */
     fun getBoolean(key: String): Boolean {
-        return preferences.getBoolean(key, false)
+        return preferences.getBoolean(key, true)
     }
 
     /**

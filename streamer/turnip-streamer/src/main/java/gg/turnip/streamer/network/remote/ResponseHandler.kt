@@ -23,12 +23,14 @@ class ResponseHandler<out T>(private val response: Response<T>) {
             }
             401 -> {
                 try {
-                    val jsonObject = JSONObject(response.errorBody().toString())
-                    Config.showToast(jsonObject.getString("message"), context)
-                    //Remove FB and Youtube auth tokens
-                    Prefs.remove(Constants.YOUTUBE_AUTH_TOKEN)
-                    Prefs.remove(Constants.FB_AUTH_TOKEN)
-
+                    val errorResponse: ErrorResponse = Gson().fromJson(
+                        response.errorBody()?.string(),
+                        object : TypeToken<ErrorResponse>() {}.type
+                    )
+                    Config.showToast(
+                        errorResponse.errors[0].title + " - " + errorResponse.errors[0].detail,
+                        context
+                    )
                 } catch (e: Exception) {
                     e.printStackTrace()
                 }
@@ -49,7 +51,7 @@ class ResponseHandler<out T>(private val response: Response<T>) {
                 }
                 return null
             }
-            500 -> {
+    /*        500 -> {
                 return null
             }
             404 -> {
@@ -57,8 +59,21 @@ class ResponseHandler<out T>(private val response: Response<T>) {
             }
             502 -> {
                 return null
-            }
-            else -> return null
+            }*/
+            else ->  {
+                try {
+                    val errorResponse: ErrorResponse = Gson().fromJson(
+                        response.errorBody()?.string(),
+                        object : TypeToken<ErrorResponse>() {}.type
+                    )
+                    Config.showToast(
+                        errorResponse.errors[0].title + " - " + errorResponse.errors[0].detail,
+                        context
+                    )
+                } catch (e: Exception) {
+                    e.printStackTrace()
+                }
+                return null}
         }
     }
 }

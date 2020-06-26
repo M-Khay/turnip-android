@@ -3,7 +3,20 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/nav_graph"
-    app:startDestination="@id/StreamGameSelectFragment">
+    app:startDestination="@id/StreamGameStartFragment">
+
+    <fragment
+        android:id="@+id/StreamGameStartFragment"
+        android:name="gg.turnip.streamer.ui.streamSetup.gameStart.StreamGameStartFragment"
+        android:label="@string/stream_start_fragment_label"
+        tools:layout="@layout/fragment_game_start_stream">
+
+        <action
+            android:id="@+id/action_StreamGameStartFragment_to_StreamGameSelectFragment"
+            app:destination="@id/StreamGameSelectFragment"
+            app:popUpTo="@id/StreamGameStartFragment"
+            app:popUpToInclusive="true" />
+    </fragment>
 
     <fragment
         android:id="@+id/StreamGameSelectFragment"
@@ -67,14 +80,14 @@
             app:destination="@id/StreamOverlayWidgetBottomSheetFragment" />
     </fragment>
 
-    <include app:graph="@navigation/streamer_widget_setup_nav_graph"/>
+    <include app:graph="@navigation/streamer_widget_setup_nav_graph" />
 
     <dialog
         android:id="@+id/StreamOverlayWidgetBottomSheetFragment"
         android:name="gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.StreamOverlayWidgetBottomSheetFragment">
         <action
             android:id="@+id/action_StreamOverlayWidgetBottomSheetFragment_to_StreamOverlayWidgetFragment"
-            app:destination="@id/StreamOverlayWidgetFragment"/>
+            app:destination="@id/StreamOverlayWidgetFragment" />
     </dialog>
 
 

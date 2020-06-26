@@ -22,7 +22,6 @@ class OverlayManager(
     val context: Context,
     val lifecycleOwner: LifecycleOwner,
     val listener: OverlayListener? = null,
-    channelId: String?,
     private var cameraOn: Boolean = true,
     private var micOn: Boolean = true
 ) : View.OnClickListener, ExpandedOverlay.ExpandedOverlayListener {
@@ -71,7 +70,6 @@ class OverlayManager(
         lifecycleOwner,
         this,
         viewModel,
-        channelId,
         micOn,
         cameraOn
     ) {
@@ -90,6 +88,10 @@ class OverlayManager(
             Gravity.TOP or Gravity.LEFT //Initially view will be added to top-left corner
         x = 0
         y = 100
+    }
+
+    fun subscribeEvetns(channelId: String) {
+        expandedOverlay.subscribeEvents(channelId)
     }
 
     fun configurationChange(orientation: Int) {

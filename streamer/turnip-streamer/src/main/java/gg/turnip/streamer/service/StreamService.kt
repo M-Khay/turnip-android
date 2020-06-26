@@ -102,7 +102,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                 override fun stopService() {
                     this@StreamService.stopService()
                 }
-            }, captureIntentData?.getStringExtra(CHANNEL_ID)).apply {
+            }).apply {
             stepUpBubbleView(R.layout.streamer_overlay_ui)
             textureView?.let { view ->
                 cameraManager = TurnipCameraManager(this@StreamService, view as AutoFitTextureView)
@@ -123,7 +123,10 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         super.onStartCommand(intent, flags, startId)
         var result = START_STICKY
         when (intent?.action) {
-            Action.START_CAPTURE.name -> captureIntentData = intent
+            Action.START_CAPTURE.name ->  { captureIntentData = intent
+                captureIntentData?.getStringExtra(CHANNEL_ID)
+                    ?.let { overlayManager?.subscribeEvetns(it) }
+            }
             Action.STOP_CAPTURE.name -> {
                 stopCapture()
                 result = START_NOT_STICKY

@@ -30,7 +30,6 @@ class ExpandedOverlay(
     private val lifecycleOwner: LifecycleOwner,
     private val listener: ExpandedOverlayListener,
     private val sharedViewModel: OverlaySharedViewModel,
-    private val channelId: String?,
     micOn: Boolean,
     cameraOn: Boolean,
     streamOn: () -> Boolean
@@ -64,7 +63,6 @@ class ExpandedOverlay(
     init {
         initializePanels()
         realTimeApi.connect()
-        subscribeEvents()
         wireObserver()
     }
 
@@ -88,7 +86,7 @@ class ExpandedOverlay(
         removeExpandedUI()
     }
 
-    private fun subscribeEvents() {
+    fun subscribeEvents(channelId: String) {
         //TODO: change channel as it will be something related to stream id or user id
         val subscribe = Subscribe(
             channelId ?: "",

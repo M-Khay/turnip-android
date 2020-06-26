@@ -20,43 +20,20 @@ class ChatOverlayPanel(
     OverlayPanel {
 
     private var recyclerView: RecyclerView? = null
+    private var emptyState: View? = null
+    private var chatCount = 0
 
     init {
         fillContent(view)
-
-        /*    view.findViewById<TextView>(R.id.tvTitle).apply {
-                this.text = context.getString(R.string.all)
-            }   */
-
-
     }
 
     private fun populateChat(list: List<ChatOverlayModel>) {
-        recyclerView?.adapter.let {
+        if (list.isNotEmpty()) recyclerView?.adapter.let {
             (it as ChatOverlayAdapter).updateList(list)
-            if (list.isNotEmpty()) {
-                /**
-                 * show chats down updating
-                 * */
-            } else {
-                /**
-                 * Empty State
-                 * */
-//                val emptyState =
-//                    LayoutInflater.from(context)
-//                        .inflate(R.layout.overlay_emptystate, null)
-//                emptyState.run {
-//                    this.findViewById<ImageView>(R.id.ivEmptyState).apply {
-//                        this.setImageResource(R.drawable.ic_chat_emptystate)
-//                    }
-//                    this.findViewById<TextView>(R.id.tvEmptyState).apply {
-//                        this.text = context.getString(R.string.no_chat_emptystate)
-//                    }
-//                    this.visibility = View.VISIBLE
-//                }
-//                return emptyState
-            }
+            chatCount =
+                list.size
         }
+
     }
 
     private fun wireObserver() {
@@ -66,34 +43,53 @@ class ChatOverlayPanel(
     }
 
     private fun fillContent(view: View): View {
-        view.run {
-            recyclerView = RecyclerView(context)
+        if (chatCount == 0) {
+            view.run {
+                emptyState =
+                    LayoutInflater.from(context)
+                        .inflate(R.layout.overlay_emptystate, null)
+                emptyState?.apply {
+                    this.findViewById<ImageView>(R.id.ivEmptyState).apply {
+                        this.setImageResource(R.drawable.ic_chat_emptystate)
+                    }
+                    this.findViewById<TextView>(R.id.tvEmptyState).apply {
+                        this.text = context.getString(R.string.no_chat_emptystate)
+                    }
+                    visibility = View.VISIBLE
+                }
+            }
 
-            recyclerView?.run {
-                if (adapter == null) {
-                    layoutManager = LinearLayoutManager(
-                        context
-                    ).apply {
-                        stackFromEnd = true
-                        reverseLayout = true
+            return emptyState!!
+        } else {
+            view.run {
+                recyclerView = RecyclerView(context)
+
+                recyclerView?.run {
+                    if (adapter == null) {
+                        layoutManager = LinearLayoutManager(
+                            context
+                        ).apply {
+                            stackFromEnd = false
+                            reverseLayout = true
+                        }
+
+                        this.itemAnimator = null
+                        /*  this.addItemDecoration(
+                                          MarginItemDecoration(
+                                              resources.getDimension(R.dimen.twelve_dp).toInt()
+                                          )
+                                      )*/
+                        adapter =
+                            ChatOverlayAdapter(
+                                context
+                            )
+                        isNestedScrollingEnabled = true
                     }
 
-                    this.itemAnimator = null
-                    /*  this.addItemDecoration(
-                                      MarginItemDecoration(
-                                          resources.getDimension(R.dimen.twelve_dp).toInt()
-                                      )
-                                  )*/
-                    adapter =
-                        ChatOverlayAdapter(
-                            context
-                        )
-                    isNestedScrollingEnabled = true
                 }
-
             }
+            return recyclerView!!
         }
-        return recyclerView!!
     }
 
     override fun getView(): View {

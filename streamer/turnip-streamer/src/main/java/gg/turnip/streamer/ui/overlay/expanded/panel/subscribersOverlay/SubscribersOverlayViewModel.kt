@@ -24,11 +24,12 @@ class SubscribersOverlayViewModel(moshi: Moshi) : OverlayViewModel {
         val entity = adapter.fromJson(data)
         entity?.let {
             subscriberModelList.add(
+                0,
                 SubscribersOverlayModel(
                     it.user.profilePicUrl,
                     it.user.name,
                     it.user.name
-                  //  it.user.handle
+                    //  it.user.handle
                 )
             )
             _subscriberEvents.postValue(subscriberModelList)

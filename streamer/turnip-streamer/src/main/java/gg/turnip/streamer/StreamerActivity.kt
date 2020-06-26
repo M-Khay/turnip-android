@@ -83,7 +83,7 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
                         viewModel.selectedGamePackageName?.let {
                             startActivity(packageManager.getLaunchIntentForPackage(it))
                         }
-                        finish()
+                        finishAndRemoveTask()
                     }
                     else -> Toast.makeText(
                         this,

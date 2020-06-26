@@ -23,4 +23,7 @@
     <color name="overlaySecondaryText">#A7AEBE</color>
     <color name="overlaySelectedSection">#3000FF</color>
     <color name="overlaySection">#454957</color>
+    <color name="colorSetupStreamEnd">#9e04142a</color>
+    <color name="colorSetupStreamCentre">#0007172c</color>
+    <color name="colorSetupStreamStart">#bd04142a</color>
 </resources>

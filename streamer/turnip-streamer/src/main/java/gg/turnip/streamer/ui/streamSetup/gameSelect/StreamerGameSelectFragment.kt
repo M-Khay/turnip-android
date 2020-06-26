@@ -6,6 +6,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Observer
@@ -47,6 +48,10 @@ class StreamerGameSelectFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        //changing status bar color
+        requireActivity().window.statusBarColor =
+            ContextCompat.getColor(requireContext(), R.color.color150)
+
 
         showLoadingUI(true)  //loader
 

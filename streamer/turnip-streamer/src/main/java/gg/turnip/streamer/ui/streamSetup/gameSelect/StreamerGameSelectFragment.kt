@@ -1,6 +1,7 @@
 package gg.turnip.streamer.ui.streamSetup.gameSelect
 
 import android.os.Bundle
+import android.util.Log
 import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.View
@@ -14,10 +15,13 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.GridLayoutManager
 import com.google.android.material.chip.Chip
+import com.google.android.material.tabs.TabLayout
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
+import gg.turnip.streamer.ui.streamSetup.bottomSheet.StreamGameInstallDialog
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.moreGames.StreamMoreGamesDialog
 import gg.turnip.streamer.utils.AuthUtils
+import gg.turnip.streamer.utils.InstalledAppInfo
 import gg.turnip.streamer.utils.ui.MarginItemDecoration
 import kotlinx.android.synthetic.main.bottom_buttons_layout.*
 import kotlinx.android.synthetic.main.fragment_stream_game_select.*
@@ -30,14 +34,12 @@ class StreamerGameSelectFragment : Fragment() {
 
     private lateinit var viewModel: StreamerGameSelectViewModel
     private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
-    private var streamDescParam = StreamDescParam(
-        "PubG",
-        "Hindi",
-        "Solo",
-        "Relaxed"
-    )
+    private var streamDescParam = StreamDescParam()
+
     private val dialog =
         StreamMoreGamesDialog()
+    private val dialogGameNotInstalled =
+        StreamGameInstallDialog()
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -52,7 +54,6 @@ class StreamerGameSelectFragment : Fragment() {
         requireActivity().window.statusBarColor =
             ContextCompat.getColor(requireContext(), R.color.color150)
 
-
         showLoadingUI(true)  //loader
 
         viewModel = ViewModelProvider(this).get(StreamerGameSelectViewModel::class.java)
@@ -64,8 +65,21 @@ class StreamerGameSelectFragment : Fragment() {
         })
 
         view.findViewById<Button>(R.id.btnNext).setOnClickListener {
-            sharedViewModel.streamDescParam.postValue(streamDescParam)
-            findNavController().navigate(R.id.action_StreamGameSelectFragment_to_StreamDescFragment)
+            if (InstalledAppInfo.isAppAlreadyInstalled(
+                    requireContext(),
+                    sharedViewModel.selectedGamePackageName.value.toString()
+                )
+            ) {// pass to next
+                sharedViewModel.streamDescParam.postValue(streamDescParam)
+                findNavController().navigate(R.id.action_StreamGameSelectFragment_to_StreamDescFragment)
+            } else {
+                //Game not installed
+                if (!dialogGameNotInstalled.isVisible) dialogGameNotInstalled.show(
+                    requireActivity().supportFragmentManager,
+                    dialogGameNotInstalled.tag
+                )
+            }
+
         }
 
         tvMoreGames.setOnClickListener {
@@ -98,6 +112,7 @@ class StreamerGameSelectFragment : Fragment() {
             chipsMood.addView(mChip)
             if (moodChip == moods[0]) {
                 mChip.isChecked = true
+                streamDescParam.mood = mChip.text.toString()
             }
 
         }
@@ -122,6 +137,7 @@ class StreamerGameSelectFragment : Fragment() {
 
             if (teamOption == teamOptions[0]) {
                 mChip.isChecked = true
+                streamDescParam.team = mChip.text.toString()
             }
         }
     }
@@ -144,6 +160,8 @@ class StreamerGameSelectFragment : Fragment() {
             chipsLanguages.addView(mChip)
             if (language == languages[0]) {
                 mChip.isChecked = true
+                streamDescParam.language = mChip.text.toString()
+
             }
         }
     }
@@ -180,13 +198,6 @@ class StreamerGameSelectFragment : Fragment() {
              * */
             sharedViewModel.sharedGames.postValue(games)
 
-            /*  var gamesToShow = games
-              if (games.size > 8) {
-                  //slice first 8 games
-                  gamesToShow = games.slice(0..7) as ArrayList<Games>
-                  tvMoreGames.visibility = View.VISIBLE
-              }
-  */
             if (rvGameList.adapter == null) {
                 this.rvGameList.layoutManager = GridLayoutManager(
                     requireContext(),
@@ -206,14 +217,14 @@ class StreamerGameSelectFragment : Fragment() {
                 )
                 rvGameList.adapter = streamerGameListAdapter
                 streamerGameListAdapter.setListener(object : StreamerGameListAdapter.GameListener {
-                    override fun onClick(_game: Games?) {
+                    override fun onClick(game: Games?) {
                         //selected game
-                        streamDescParam.game = _game!!.title
-                        sharedViewModel.selectedGamePackageName = _game?.packageName
+                        streamDescParam.game = game!!.title
+                        sharedViewModel.selectedGamePackageName.postValue(game.packageName)
                     }
 
-                    override fun onGameNotInstalled(_game: Games?) {
-                        sharedViewModel.gamePackageName!!.postValue(_game!!.packageName)
+                    override fun onGameNotInstalled(game: Games?) {
+                        sharedViewModel.selectedGamePackageName.postValue(game!!.packageName)
                     }
                 })
                 rvGameList.isNestedScrollingEnabled = true

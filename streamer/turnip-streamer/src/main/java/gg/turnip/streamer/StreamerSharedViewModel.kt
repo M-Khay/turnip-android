@@ -54,8 +54,8 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     var streamTitle: String? = null
     var streamDescription: String? = null
 
-    var gamePackageName = MutableLiveData<String>()
-    var selectedGamePackageName: String? = null
+   // var gamePackageName = MutableLiveData<String>()
+    var selectedGamePackageName= MutableLiveData<String>()
 
     private val streamingAccounts = mutableMapOf<StreamingPlatform, List<StreamingAccount>>()
     private val selectedStreamingAccount = mutableMapOf<StreamingPlatform, StreamingAccount>()

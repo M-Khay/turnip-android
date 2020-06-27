@@ -70,9 +70,9 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
                     Activity.RESULT_OK -> {
                         data?.apply {
                             putExtra(
-                            RTMP_URL,
-                            viewModel.rtmpUrl
-                        )
+                                RTMP_URL,
+                                viewModel.rtmpUrl
+                            )
                             putExtra(CHANNEL_ID, viewModel.channelId)
                             putExtra(STREAM_QUALITY, viewModel.getQuality()?.quality ?: "1080")
                             putExtra(STREAM_ID, viewModel.getStreamId())
@@ -80,9 +80,8 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
 
 
                         ScreenCaptureManager.startService(this, resultCode, data)
-                        viewModel.selectedGamePackageName?.let {
-                            startActivity(packageManager.getLaunchIntentForPackage(it))
-                        }
+
+                        startActivity(packageManager.getLaunchIntentForPackage(viewModel.selectedGamePackageName.value.toString()))
                         finishAndRemoveTask()
                     }
                     else -> Toast.makeText(

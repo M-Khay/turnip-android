@@ -50,7 +50,7 @@ class StreamMoreGamesDialog : BottomSheetDialogFragment() {
                     list,
                     requireContext()
                 ) {
-                    sharedViewModel.selectedGamePackageName = it.packageName
+                    sharedViewModel.selectedGamePackageName.postValue(it.packageName)
                     dismiss()
                 }
             rvMoreGames.isNestedScrollingEnabled = true

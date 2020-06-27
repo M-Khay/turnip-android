@@ -36,7 +36,7 @@ class StreamGameInstallDialog : BottomSheetDialogFragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        sharedViewModel.gamePackageName!!.observe(viewLifecycleOwner, androidx.lifecycle.Observer {
+        sharedViewModel.selectedGamePackageName.observe(viewLifecycleOwner, androidx.lifecycle.Observer {
             packageName = it
         })
 

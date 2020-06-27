@@ -3,6 +3,7 @@ package gg.turnip.streamer.ui.streamSetup.gameSelect
 import android.app.Activity
 import android.content.Context
 import android.graphics.Color
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -24,11 +25,10 @@ class StreamerGameListAdapter(
     private val context: Context,
     private val supportFragmentManager: FragmentManager
 ) : RecyclerView.Adapter<StreamerGameListAdapter.DataObjectHolder>() {
+    //-1 for not to select any game by default
     private var checkedPosition = 0
 
     private var mListener: GameListener? = null
-    private val dialog =
-        StreamGameInstallDialog()
 
     interface GameListener {
         fun onClick(game: Games?)
@@ -68,6 +68,7 @@ class StreamerGameListAdapter(
                 holder.ivGameImage.setBorderWidthDP(2F)
                 holder.ivGameImage.borderColor = Color.WHITE
                 holder.ivCheckbox.visibility = View.VISIBLE
+                mListener?.onClick(streamerGamesList[position])
             } else {
                 holder.ivGameImage.alpha = 1f
                 holder.ivGameImage.setBorderWidthDP(0f)
@@ -76,27 +77,13 @@ class StreamerGameListAdapter(
         }
 
         holder.itemView.setOnClickListener {
-            if (InstalledAppInfo.isAppAlreadyInstalled(
-                    context,
-                    streamerGamesList[position].packageName!!
-                )
-            ) {
-
-                if (checkedPosition != position) {
-                    notifyItemChanged(checkedPosition)
-                    checkedPosition = position
-                    notifyItemChanged(checkedPosition)
-                    mListener?.onClick(streamerGamesList[position])
-                }
-            } else {
-                //Game is not installed, ask for install it from playstore
-                mListener?.onGameNotInstalled(streamerGamesList[position])
-                if (!dialog.isVisible) dialog.show(supportFragmentManager, dialog.tag)
+            if (checkedPosition != position) {
+                notifyItemChanged(checkedPosition)
+                checkedPosition = position
+                notifyItemChanged(checkedPosition)
+                //mListener?.onClick(streamerGamesList[position])
             }
-
         }
-
-
     }
 
 

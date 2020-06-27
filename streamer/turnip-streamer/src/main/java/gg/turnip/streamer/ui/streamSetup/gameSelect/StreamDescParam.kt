@@ -1,8 +1,8 @@
 package gg.turnip.streamer.ui.streamSetup.gameSelect
 
 data class StreamDescParam(
-    var game: String,
-    var language: String,
-    var team: String,
-    var mood: String
+    var game: String? = null,
+    var language: String? = null,
+    var team: String? = null,
+    var mood: String? = null
 )

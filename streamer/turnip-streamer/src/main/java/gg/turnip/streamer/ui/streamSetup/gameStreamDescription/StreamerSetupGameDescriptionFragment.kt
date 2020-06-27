@@ -41,26 +41,32 @@ class StreamerSetupGameDescriptionFragment : Fragment() {
 
         sharedViewModel.streamDescParam.observe(viewLifecycleOwner, Observer {
             if (it != null)
-            viewModel.gameDescription(it)
+                viewModel.gameDescription(it)
         })
 
         viewModel.gameDesc.observe(viewLifecycleOwner, Observer {
             showLoadingUI(false)
-            if (it != null) {
-                edStreamTitle.setText(it.data.title)
-                edStreamDesc.setText(it.data.description)
+            when {
+                it != null -> when {
+                        sharedViewModel.streamTitle != null -> {
+                            edStreamTitle.setText(sharedViewModel.streamTitle)
+                            edStreamDesc.setText(sharedViewModel.streamDescription)
+                        }
+                        else -> {
+                            edStreamTitle.setText(it.data.title)
+                            edStreamDesc.setText(it.data.description)
+                        }
+                    }
             }
         })
 
-
         btnBack.setOnClickListener {
-            findNavController().navigate(R.id.action_StreamGameDescFragment_to_StreamSelectFragment)
+            requireActivity().onBackPressed()
         }
 
         btnNext.setOnClickListener {
             sharedViewModel.streamTitle = edStreamTitle.text.toString()
             sharedViewModel.streamDescription = edStreamDesc.text.toString()
-
             findNavController().navigate(R.id.action_StreamGameDescFragment_to_StreamSetupFragment)
         }
 

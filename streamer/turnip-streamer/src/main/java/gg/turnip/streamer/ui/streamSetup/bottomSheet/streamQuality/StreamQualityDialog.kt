@@ -59,15 +59,29 @@ class StreamQualityDialog : BottomSheetDialogFragment() {
                 requireContext()
             )
             rvStreamQuality.itemAnimator = null
+
+            var positionToSelect = list.indexOf(sharedViewModel.selectedStreamQuality.value)
+            if (positionToSelect == -1) {
+                //-1 nothing found
+                positionToSelect = 2
+            }
+            val streamQualityAdapter = StreamQualityAdapter(
+                list,
+                requireContext(),
+                viewModel.getMaxQuality(),
+                positionToSelect
+            ) {
+                sharedViewModel.setSelectedQuality(it)
+                dismiss()
+            }
             rvStreamQuality.adapter =
-                StreamQualityAdapter(
-                    list,
-                    requireContext(),
-                    viewModel.getMaxQuality()
-                ) {
-                    sharedViewModel.setSelectedQuality(it)
-                    dismiss()
+                streamQualityAdapter
+
+            streamQualityAdapter.setListener(object : StreamQualityAdapter.StreamQualityListener {
+                override fun onClick(streamQualityModel: StreamQualityModel) {
+                    sharedViewModel.setSelectedQuality(streamQualityModel)
                 }
+            })
             rvStreamQuality.isNestedScrollingEnabled = true
 
             if (list.isNotEmpty()) {

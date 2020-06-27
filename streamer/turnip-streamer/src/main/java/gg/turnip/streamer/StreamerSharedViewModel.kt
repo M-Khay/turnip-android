@@ -54,8 +54,8 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     var streamTitle: String? = null
     var streamDescription: String? = null
 
-   // var gamePackageName = MutableLiveData<String>()
-    var selectedGamePackageName= MutableLiveData<String>()
+    // var gamePackageName = MutableLiveData<String>()
+    var selectedGamePackageName = MutableLiveData<String>()
 
     private val streamingAccounts = mutableMapOf<StreamingPlatform, List<StreamingAccount>>()
     private val selectedStreamingAccount = mutableMapOf<StreamingPlatform, StreamingAccount>()
@@ -72,10 +72,12 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
 
 
     //Auth token of Google and FB
-    var authMap = MutableLiveData<Map<String, String>>()
+    var isFbSelected = MutableLiveData<Boolean>()
+    var isYtSelected = MutableLiveData<Boolean>()
+
     var screenCaptureData: Pair<Int, Intent>? = null
 
-    private var selectedStreamQuality: StreamQualityModel? = null
+    var selectedStreamQuality = MutableLiveData<StreamQualityModel>()
     private val _isStreaming = MutableLiveData<Boolean>()
 
     //medata
@@ -119,6 +121,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     }
 
     var streamDescParam = MutableLiveData<StreamDescParam>()
+    var selectedGame = MutableLiveData<Games>()
     var sharedGames = MutableLiveData<ArrayList<Games>>()
 
     private fun fetchRtmpUrl() {
@@ -171,7 +174,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     }
 
     fun allPermissionsGranted(granted: Boolean) {
-       _permissionGranted.value = granted
+        _permissionGranted.value = granted
     }
 
     fun getStreamId() = streamId
@@ -201,10 +204,10 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     }
 
     override fun setSelectedQuality(quality: StreamQualityModel) {
-        selectedStreamQuality = quality
+        selectedStreamQuality.postValue(quality)
     }
 
-    fun getQuality() : StreamQualityModel? = selectedStreamQuality
+    fun getQuality(): StreamQualityModel? = selectedStreamQuality.value
 
     fun getSelectedChannel(platform: StreamingPlatform) = selectedStreamingAccount[platform]
 

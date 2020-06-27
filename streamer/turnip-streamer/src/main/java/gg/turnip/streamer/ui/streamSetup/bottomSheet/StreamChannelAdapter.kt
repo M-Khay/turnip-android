@@ -9,10 +9,7 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamingAccount
-import gg.turnip.streamer.utils.StreamQualityEvent
 import kotlinx.android.synthetic.main.stream_channel_item.view.*
-import kotlinx.android.synthetic.main.stream_quality_item.view.*
-import org.greenrobot.eventbus.EventBus
 
 class StreamChannelAdapter(
     private val streamAccountsList: List<StreamingAccount>,

@@ -1,22 +1,33 @@
 package gg.turnip.streamer.ui.streamSetup.bottomSheet.streamQuality
 
 import android.content.Context
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import gg.turnip.streamer.R
-import gg.turnip.streamer.utils.StreamQualityEvent
-import kotlinx.android.synthetic.main.stream_quality_item.view.*
-import org.greenrobot.eventbus.EventBus
 
-class StreamQualityAdapter  (
+import kotlinx.android.synthetic.main.stream_quality_item.view.*
+
+
+class StreamQualityAdapter(
     private val streamQualityList: List<StreamQualityModel>,
     private val context: Context,
     private val maxQuality: Int,
+    private val positionToSelect: Int,
     private val qualitySelected: (quality: StreamQualityModel) -> Unit
 ) : RecyclerView.Adapter<StreamQualityAdapter.DataObjectHolder>() {
-    private var checkedPosition = -1
+    private var checkedPosition = positionToSelect
+    private var mListener: StreamQualityListener? = null
+
+    interface StreamQualityListener {
+        fun onClick(streamQualityModel: StreamQualityModel)
+    }
+
+    fun setListener(listener: StreamQualityListener) {
+        mListener = listener
+    }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): DataObjectHolder {
         return DataObjectHolder(
@@ -29,20 +40,11 @@ class StreamQualityAdapter  (
     }
 
     override fun onBindViewHolder(holder: DataObjectHolder, position: Int) {
+        Log.e("--", checkedPosition.toString() + positionToSelect.toString())
         holder.rbStreamQuality.text = streamQualityList[position].quality
         holder.tvStreamQualityDetails.text = streamQualityList[position].network_req
         holder.itemView.isClickable = streamQualityList[position].value <= maxQuality
         holder.rbStreamQuality.isEnabled = streamQualityList[position].value <= maxQuality
-
-        if (streamQualityList[position].recommended) {
-            /**
-             * Recommended auto select first time
-             * */
-          //  holder.tvRecommendedText.visibility = View.VISIBLE
-            streamQualityList[position].recommended = false
-            streamQualityList[position].select = true
-            checkedPosition = position
-        }
 
         if (checkedPosition == -1) {
             holder.rbStreamQuality.isChecked = false
@@ -51,22 +53,14 @@ class StreamQualityAdapter  (
         } else {
             holder.rbStreamQuality.isChecked = checkedPosition == position
             streamQualityList[position].select = checkedPosition == position
-            // holder.rbStreamQuality.isChecked = checkedPosition == position
         }
-        /*    holder.itemView.setOnClickListener {
-                holder.rbStreamQuality.isActivated = true
-                streamQualityList[position].select = true
-                if (checkedPosition != position) {
-                    notifyItemChanged(checkedPosition)
-                    checkedPosition = position
-                }
-            }*/
+
 
         holder.rbStreamQuality.setOnCheckedChangeListener { buttonView, isChecked ->
             if (isChecked) {
                 holder.rbStreamQuality.isActivated = true
                 qualitySelected(streamQualityList[position])
-                EventBus.getDefault().postSticky(StreamQualityEvent(streamQualityList[position]))
+                mListener?.onClick(streamQualityList[position])
                 if (checkedPosition != position) {
                     notifyItemChanged(checkedPosition)
                     checkedPosition = position

@@ -75,7 +75,6 @@ class FbConnectHelper {
             object : FacebookCallback<LoginResult?> {
                 override fun onSuccess(loginResult: LoginResult?) {
                     if (loginResult != null) {
-                        Log.e("FB---", loginResult.recentlyGrantedPermissions.toString())
                         if (loginResult.recentlyGrantedPermissions.contains("public_profile")) {
                             loginManager?.logInWithPublishPermissions(fragment, writePermissions)
                         } else {// getting publish permission granted here

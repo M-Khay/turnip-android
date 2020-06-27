@@ -23,16 +23,15 @@ import kotlinx.android.synthetic.main.games_item.view.*
 class StreamerGameListAdapter(
     private val streamerGamesList: List<Games>,
     private val context: Context,
-    private val supportFragmentManager: FragmentManager
+    private val positionToSelect: Int
 ) : RecyclerView.Adapter<StreamerGameListAdapter.DataObjectHolder>() {
     //-1 for not to select any game by default
-    private var checkedPosition = 0
+    private var checkedPosition = positionToSelect
 
     private var mListener: GameListener? = null
 
     interface GameListener {
-        fun onClick(game: Games?)
-        fun onGameNotInstalled(game: Games?)
+        fun onClick(game: Games)
     }
 
     fun setListener(listener: GameListener) {

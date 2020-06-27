@@ -25,6 +25,7 @@ import gg.turnip.streamer.utils.InstalledAppInfo
 import gg.turnip.streamer.utils.ui.MarginItemDecoration
 import kotlinx.android.synthetic.main.bottom_buttons_layout.*
 import kotlinx.android.synthetic.main.fragment_stream_game_select.*
+import kotlinx.android.synthetic.main.fragment_streamer_overlay_widget.*
 
 
 /**
@@ -54,9 +55,9 @@ class StreamerGameSelectFragment : Fragment() {
         requireActivity().window.statusBarColor =
             ContextCompat.getColor(requireContext(), R.color.color150)
 
-        showLoadingUI(true)  //loader
-
         viewModel = ViewModelProvider(this).get(StreamerGameSelectViewModel::class.java)
+
+        showLoadingUI(true)  //loader
 
         viewModel.moodBeforeGame.observe(viewLifecycleOwner, Observer {
             showLoadingUI(false)
@@ -85,13 +86,16 @@ class StreamerGameSelectFragment : Fragment() {
         tvMoreGames.setOnClickListener {
             if (!dialog.isVisible) dialog.show(requireActivity().supportFragmentManager, dialog.tag)
         }
-
+        btnBack.setOnClickListener {
+            requireActivity().onBackPressed()
+        }
         /**
          * request for medata and save it to shared viewmodel
          * */
         if (AuthUtils.isUserTokenPresent()) {
             sharedViewModel.meData(AuthUtils.getAccessToken())
         }
+
     }
 
     private fun setMoodChips(moods: ArrayList<Moods>) {
@@ -110,9 +114,24 @@ class StreamerGameSelectFragment : Fragment() {
                 }
             }
             chipsMood.addView(mChip)
-            if (moodChip == moods[0]) {
-                mChip.isChecked = true
-                streamDescParam.mood = mChip.text.toString()
+
+            when {
+                sharedViewModel.streamDescParam.value != null -> {
+                    when (sharedViewModel.streamDescParam.value!!.mood) {
+                        mChip.text.toString() -> {
+                            mChip.isChecked = true
+                            streamDescParam.mood = mChip.text.toString()
+                        }
+                    }
+                }
+                else -> {
+                    when (moodChip) {
+                        moods[0] -> {
+                            mChip.isChecked = true
+                            streamDescParam.mood = mChip.text.toString()
+                        }
+                    }
+                }
             }
 
         }
@@ -135,10 +154,26 @@ class StreamerGameSelectFragment : Fragment() {
             }
             chipsTeamOptions.addView(mChip)
 
-            if (teamOption == teamOptions[0]) {
-                mChip.isChecked = true
-                streamDescParam.team = mChip.text.toString()
+
+            when {
+                sharedViewModel.streamDescParam.value != null -> {
+                    when (sharedViewModel.streamDescParam.value!!.team) {
+                        mChip.text.toString() -> {
+                            mChip.isChecked = true
+                            streamDescParam.team = mChip.text.toString()
+                        }
+                    }
+                }
+                else -> {
+                    when (teamOption) {
+                        teamOptions[0] -> {
+                            mChip.isChecked = true
+                            streamDescParam.team = mChip.text.toString()
+                        }
+                    }
+                }
             }
+
         }
     }
 
@@ -158,11 +193,26 @@ class StreamerGameSelectFragment : Fragment() {
                 }
             }
             chipsLanguages.addView(mChip)
-            if (language == languages[0]) {
-                mChip.isChecked = true
-                streamDescParam.language = mChip.text.toString()
 
+            when {
+                sharedViewModel.streamDescParam.value != null -> {
+                    when (sharedViewModel.streamDescParam.value!!.language) {
+                        mChip.text.toString() -> {
+                            mChip.isChecked = true
+                            streamDescParam.language = mChip.text.toString()
+                        }
+                    }
+                }
+                else -> {
+                    when (language) {
+                        languages[0] -> {
+                            mChip.isChecked = true
+                            streamDescParam.language = mChip.text.toString()
+                        }
+                    }
+                }
             }
+
         }
     }
 
@@ -209,22 +259,22 @@ class StreamerGameSelectFragment : Fragment() {
                         resources.getDimension(R.dimen.ten_dp).toInt(), true
                     )
                 )
-
+                var positionToSelect = 0
+                if (sharedViewModel.selectedGame.value!= null) {
+                  positionToSelect= games.indexOf(sharedViewModel.selectedGame.value!!)
+                }
                 val streamerGameListAdapter = StreamerGameListAdapter(
                     games,
                     requireContext(),
-                    requireActivity().supportFragmentManager
+                    positionToSelect
                 )
                 rvGameList.adapter = streamerGameListAdapter
                 streamerGameListAdapter.setListener(object : StreamerGameListAdapter.GameListener {
-                    override fun onClick(game: Games?) {
+                    override fun onClick(game: Games) {
                         //selected game
-                        streamDescParam.game = game!!.title
+                        streamDescParam.game = game.title
                         sharedViewModel.selectedGamePackageName.postValue(game.packageName)
-                    }
-
-                    override fun onGameNotInstalled(game: Games?) {
-                        sharedViewModel.selectedGamePackageName.postValue(game!!.packageName)
+                        sharedViewModel.selectedGame.postValue(game)
                     }
                 })
                 rvGameList.isNestedScrollingEnabled = true
@@ -242,7 +292,6 @@ class StreamerGameSelectFragment : Fragment() {
             e.printStackTrace()
         }
     }
-
 
     private fun showLoadingUI(isLoading: Boolean) {
         if (isLoading) {

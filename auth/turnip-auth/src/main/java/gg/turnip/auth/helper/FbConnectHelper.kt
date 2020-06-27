@@ -78,8 +78,9 @@ class FbConnectHelper {
                         Log.e("FB---", loginResult.recentlyGrantedPermissions.toString())
                         if (loginResult.recentlyGrantedPermissions.contains("public_profile")) {
                             loginManager?.logInWithPublishPermissions(fragment, writePermissions)
+                        } else {// getting publish permission granted here
+                            fbSignInListener!!.OnFbSuccess(null, loginResult.accessToken)
                         }
-                        fbSignInListener!!.OnFbSuccess(null, loginResult.accessToken)
                     }
                 }
 

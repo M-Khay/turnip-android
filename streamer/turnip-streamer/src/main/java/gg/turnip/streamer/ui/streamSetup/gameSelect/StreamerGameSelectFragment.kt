@@ -209,6 +209,7 @@ class StreamerGameSelectFragment : Fragment() {
                     override fun onClick(_game: Games?) {
                         //selected game
                         streamDescParam.game = _game!!.title
+                        sharedViewModel.selectedGame= _game
                         sharedViewModel.selectedGamePackageName = _game?.packageName
                     }
 

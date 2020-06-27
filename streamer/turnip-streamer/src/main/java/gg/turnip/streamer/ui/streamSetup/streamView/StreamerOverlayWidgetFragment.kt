@@ -16,6 +16,7 @@ import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.navGraphViewModels
+import com.bumptech.glide.Glide
 
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerActivity
@@ -55,6 +56,9 @@ class StreamerOverlayWidgetFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        sharedViewModel.selectedGame?.gameplayImageUrl?.let {
+            Glide.with(this).load(it).centerInside().into(game_image)
+        }
         wireListener()
         wireObserver()
     }

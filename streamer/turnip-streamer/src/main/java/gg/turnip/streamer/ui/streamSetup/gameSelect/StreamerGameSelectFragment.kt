@@ -275,6 +275,7 @@ class StreamerGameSelectFragment : Fragment() {
                         streamDescParam.game = game.title
                         sharedViewModel.selectedGamePackageName.postValue(game.packageName)
                         sharedViewModel.selectedGame.postValue(game)
+
                     }
                 })
                 rvGameList.isNestedScrollingEnabled = true

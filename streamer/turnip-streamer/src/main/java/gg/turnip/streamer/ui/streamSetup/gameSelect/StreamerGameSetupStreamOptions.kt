@@ -23,5 +23,6 @@ data class Games(
     val title: String,
     val iconUrl: String,
     val showcaseImageUrl: String,
-    val packageName: String
+    val packageName: String,
+    val gameplayImageUrl: String
 )

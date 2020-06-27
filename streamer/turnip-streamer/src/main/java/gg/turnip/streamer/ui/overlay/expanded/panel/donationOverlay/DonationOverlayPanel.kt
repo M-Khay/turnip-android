@@ -1,11 +1,16 @@
 package gg.turnip.streamer.ui.overlay.expanded.panel.donationOverlay
 
+import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
 import android.widget.FrameLayout
+import android.widget.ImageView
+import android.widget.TextView
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.Observer
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayPanel
 
 class DonationOverlayPanel(
@@ -15,6 +20,10 @@ class DonationOverlayPanel(
 ) :
     OverlayPanel {
     private var recyclerView: RecyclerView? = null
+    private var emptyState: View? = null
+    private var donationCount = 0
+    private var parentLayout: FrameLayout? = null
+
 
     init {
 
@@ -28,31 +37,22 @@ class DonationOverlayPanel(
     }
 
     private fun populateDonation(list: List<DonationOverlayModel>) {
-        recyclerView?.adapter.let {
-            (it as DonationOverlayAdapter).updateDonationList(list)
-            if (list.isNotEmpty()) {
-                /**
-                 * show chats down updating
-                 * */
-            } else {
-                /**
-                 * Empty State
-                 * */
-
-                /* val emptyState =
-                            LayoutInflater.from(context)
-                                .inflate(R.layout.overlay_emptystate, null)
-                        emptyState.run {
-                            this.findViewById<ImageView>(R.id.ivEmptyState).apply {
-                                this.setImageResource(R.drawable.ic_donations_emptystate)
-                            }
-                            this.findViewById<TextView>(R.id.tvEmptyState).apply {
-                                this.text = context.getString(R.string.no_donations_emptystate)
-                            }
-                            this.visibility = View.VISIBLE
-                        }
-                        return emptyState*/
+        donationCount = list.size
+        if (this.recyclerView != null) {
+            when {
+                donationCount > 0 -> {
+                    recyclerView!!.visibility = View.VISIBLE
+                    emptyState!!.visibility = View.GONE
+                }
+                else -> {
+                    recyclerView!!.visibility = View.GONE
+                    emptyState!!.visibility = View.VISIBLE
+                }
             }
+        }
+        if (list.isNotEmpty()) recyclerView?.adapter.let {
+            (it as DonationOverlayAdapter).updateDonationList(list)
+            donationCount = list.size
         }
     }
 
@@ -64,14 +64,22 @@ class DonationOverlayPanel(
 
 
     private fun fillContent(view: View): View {
-        view!!.run {
+        view.run {
+            parentLayout = FrameLayout(context)
+            var params = parentLayout!!.layoutParams
+            if (params == null) ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+            ).also { params = it }
+            parentLayout!!.layoutParams = params
+
             recyclerView = RecyclerView(context)
             recyclerView.run {
                 if (this!!.adapter == null) {
                     layoutManager = LinearLayoutManager(
                         context
                     ).apply {
-                        stackFromEnd = true
+                        stackFromEnd = false
                         reverseLayout = true
                     }
                     itemAnimator = null
@@ -86,9 +94,25 @@ class DonationOverlayPanel(
                 }
             }
 
+            emptyState =
+                LayoutInflater.from(context)
+                    .inflate(R.layout.overlay_emptystate, null)
+            emptyState?.apply {
+                this.findViewById<ImageView>(R.id.ivEmptyState).apply {
+                    this.setImageResource(R.drawable.ic_donations_emptystate)
+                }
+                this.findViewById<TextView>(R.id.tvEmptyState).apply {
+                    this.text = context.getString(R.string.no_donations_emptystate)
+                }
+                visibility = View.VISIBLE
+            }
+            emptyState!!.visibility = View.VISIBLE
+            recyclerView!!.visibility = View.GONE
+            parentLayout!!.addView(recyclerView)
+            parentLayout!!.addView(emptyState)
         }
 
-        return recyclerView!!
+        return parentLayout!!
     }
 
 

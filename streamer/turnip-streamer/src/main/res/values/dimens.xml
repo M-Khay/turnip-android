@@ -30,6 +30,7 @@
     <dimen name="twenty_four_sp">24sp</dimen>
     <dimen name="twenty_sp">20sp</dimen>
     <dimen name="twenty_two_sp">22sp</dimen>
+    <dimen name="forty_eight_sp">48sp</dimen>
     <dimen name="one_dp">1dp</dimen>
     <dimen name="one_hundred_seventy_dp">170dp</dimen>
 

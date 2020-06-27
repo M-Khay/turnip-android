@@ -100,7 +100,6 @@ class FbConnectHelper {
 
     fun connectWithPublishPermissions() {
         loginManager?.logInWithReadPermissions(fragment, readPermissions)
-
     }
 
     private fun callGraphAPI(accessToken: AccessToken) {
@@ -120,20 +119,6 @@ class FbConnectHelper {
         request.executeAsync()
     }
 
-    fun shareOnFBWall(
-        title: String?,
-        description: String?,
-        url: String?
-    ) {
-        if (ShareDialog.canShow(ShareLinkContent::class.java)) {
-            val linkContent = ShareLinkContent.Builder()
-                .setContentTitle(title)
-                .setContentDescription(description)
-                .setContentUrl(Uri.parse(url))
-                .build()
-            shareDialog!!.show(linkContent)
-        }
-    }
 
     fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         if (callbackManager != null) callbackManager!!.onActivityResult(

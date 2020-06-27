@@ -1,6 +1,7 @@
 package gg.turnip.streamer.ui.streamSetup.bottomSheet.moreGames
 
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -38,7 +39,7 @@ class StreamMoreGamesDialog : BottomSheetDialogFragment() {
     }
 
     private fun showMoreGames(list: ArrayList<StreamInstalledApp>) {
-
+        Log.e("-----", list.toString())
         if (rvMoreGames.adapter == null) {
             rvMoreGames.layoutManager = LinearLayoutManager(
                 requireContext()

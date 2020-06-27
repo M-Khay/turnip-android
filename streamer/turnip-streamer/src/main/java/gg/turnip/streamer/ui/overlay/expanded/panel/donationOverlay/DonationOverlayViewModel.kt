@@ -22,6 +22,7 @@ class DonationOverlayViewModel(moshi: Moshi) : OverlayViewModel {
         val entity = adapter.fromJson(data)
         entity?.let {
             donationModelList.add(
+                0,
                 DonationOverlayModel(
                     it.user.profilePicUrl,
                     it.user.name,

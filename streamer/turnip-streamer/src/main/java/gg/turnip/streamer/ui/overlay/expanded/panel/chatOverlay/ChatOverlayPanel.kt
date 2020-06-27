@@ -1,7 +1,9 @@
 package gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay
 
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.TextView
@@ -12,6 +14,7 @@ import androidx.recyclerview.widget.RecyclerView
 import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayPanel
 
+
 class ChatOverlayPanel(
     private val view: FrameLayout,
     private val lifecycleOwner: LifecycleOwner,
@@ -19,44 +22,34 @@ class ChatOverlayPanel(
 ) :
     OverlayPanel {
 
+    private var parentLayout: FrameLayout? = null
     private var recyclerView: RecyclerView? = null
+    private var emptyState: View? = null
+    private var chatCount = 0
 
     init {
         fillContent(view)
-
-        /*    view.findViewById<TextView>(R.id.tvTitle).apply {
-                this.text = context.getString(R.string.all)
-            }   */
-
-
     }
 
     private fun populateChat(list: List<ChatOverlayModel>) {
-        recyclerView?.adapter.let {
-            (it as ChatOverlayAdapter).updateList(list)
-            if (list.isNotEmpty()) {
-                /**
-                 * show chats down updating
-                 * */
-            } else {
-                /**
-                 * Empty State
-                 * */
-//                val emptyState =
-//                    LayoutInflater.from(context)
-//                        .inflate(R.layout.overlay_emptystate, null)
-//                emptyState.run {
-//                    this.findViewById<ImageView>(R.id.ivEmptyState).apply {
-//                        this.setImageResource(R.drawable.ic_chat_emptystate)
-//                    }
-//                    this.findViewById<TextView>(R.id.tvEmptyState).apply {
-//                        this.text = context.getString(R.string.no_chat_emptystate)
-//                    }
-//                    this.visibility = View.VISIBLE
-//                }
-//                return emptyState
+        chatCount = list.size
+        if (this.recyclerView != null) {
+            when {
+                chatCount > 0 -> {
+                    recyclerView!!.visibility = View.VISIBLE
+                    emptyState!!.visibility = View.GONE
+                }
+                else -> {
+                    recyclerView!!.visibility = View.GONE
+                    emptyState!!.visibility = View.VISIBLE
+                }
             }
         }
+        if (list.isNotEmpty()) recyclerView?.adapter.let {
+            (it as ChatOverlayAdapter).updateList(list)
+        }
+
+
     }
 
     private fun wireObserver() {
@@ -67,14 +60,21 @@ class ChatOverlayPanel(
 
     private fun fillContent(view: View): View {
         view.run {
-            recyclerView = RecyclerView(context)
+            parentLayout = FrameLayout(context)
+            var params = parentLayout!!.layoutParams
+            if (params == null) ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+            ).also { params = it }
+            parentLayout!!.layoutParams = params
 
+            recyclerView = RecyclerView(context)
             recyclerView?.run {
                 if (adapter == null) {
                     layoutManager = LinearLayoutManager(
                         context
                     ).apply {
-                        stackFromEnd = true
+                        stackFromEnd = false
                         reverseLayout = true
                     }
 
@@ -92,8 +92,28 @@ class ChatOverlayPanel(
                 }
 
             }
+
+            emptyState =
+                LayoutInflater.from(context)
+                    .inflate(R.layout.overlay_emptystate, null)
+            emptyState?.apply {
+                this.findViewById<ImageView>(R.id.ivEmptyState).apply {
+                    this.setImageResource(R.drawable.ic_chat_emptystate)
+                }
+                this.findViewById<TextView>(R.id.tvEmptyState).apply {
+                    this.text = context.getString(R.string.no_chat_emptystate)
+                }
+                visibility = View.VISIBLE
+            }
+
+            emptyState!!.visibility = View.VISIBLE
+            recyclerView!!.visibility = View.GONE
+            parentLayout!!.addView(recyclerView)
+            parentLayout!!.addView(emptyState)
+
         }
-        return recyclerView!!
+        return parentLayout!!
+        //  }
     }
 
     override fun getView(): View {

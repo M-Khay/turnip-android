@@ -25,6 +25,6 @@ data class Message(val text: String)
 @JsonClass(generateAdapter = true)
 data class User(
     val name: String,
-    val profilePicUrl: String,
-    val handle: String
+    val profilePicUrl: String
+   // val handle: String
 )

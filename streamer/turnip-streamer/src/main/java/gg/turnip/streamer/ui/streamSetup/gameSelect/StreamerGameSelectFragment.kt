@@ -37,11 +37,11 @@ class StreamerGameSelectFragment : Fragment() {
     private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
     private var streamDescParam = StreamDescParam()
 
-    private val dialog =
+    private val dialogStreamMoreGames =
         StreamMoreGamesDialog()
     private val dialogGameNotInstalled =
         StreamGameInstallDialog()
-
+    private lateinit var streamerGameListAdapter: StreamerGameListAdapter
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -65,6 +65,22 @@ class StreamerGameSelectFragment : Fragment() {
                 showStreamOptions(it)
         })
 
+        sharedViewModel.gamePackageNameFromInstalledApps.observe(viewLifecycleOwner, Observer {
+            when {
+                it != null -> {
+                    val selectedGames = InstalledAppInfo.getInstallGameInfo(requireContext(), it)
+                    if (selectedGames.isNotEmpty())
+                        tvMoreGames.text =
+                            selectedGames[0].name
+
+                    streamerGameListAdapter.unCheckGames()
+                    streamerGameListAdapter.notifyDataSetChanged()
+                }
+                else -> tvMoreGames.text =
+                    requireContext().resources.getString(R.string.more_games)
+            }
+        })
+
         view.findViewById<Button>(R.id.btnNext).setOnClickListener {
             if (InstalledAppInfo.isAppAlreadyInstalled(
                     requireContext(),
@@ -72,8 +88,8 @@ class StreamerGameSelectFragment : Fragment() {
                 )
             ) {// pass to next
                 sharedViewModel.streamDescParam.postValue(streamDescParam)
-                sharedViewModel.streamTitle= null
-                sharedViewModel.streamDescription= null
+                sharedViewModel.streamTitle = null
+                sharedViewModel.streamDescription = null
                 findNavController().navigate(R.id.action_StreamGameSelectFragment_to_StreamDescFragment)
             } else {
                 //Game not installed
@@ -86,7 +102,10 @@ class StreamerGameSelectFragment : Fragment() {
         }
 
         tvMoreGames.setOnClickListener {
-            if (!dialog.isVisible) dialog.show(requireActivity().supportFragmentManager, dialog.tag)
+            if (!dialogStreamMoreGames.isVisible) dialogStreamMoreGames.show(
+                requireActivity().supportFragmentManager,
+                dialogStreamMoreGames.tag
+            )
         }
         btnBack.setOnClickListener {
             requireActivity().onBackPressed()
@@ -221,7 +240,6 @@ class StreamerGameSelectFragment : Fragment() {
     private fun showStreamOptions(streamOptions: GameSetupStreamOptionsResponse) {
         try {
             showLoadingUI(false)  //loader
-
             /**
              * mood - Mood setup
              * */
@@ -244,12 +262,10 @@ class StreamerGameSelectFragment : Fragment() {
              * Games Grid
              * */
             val games = streamOptions.data.games
-
+            sharedViewModel.featuredGames = games
             /**
              * sharing game list so more games bottomsheet could access it
              * */
-            sharedViewModel.sharedGames.postValue(games)
-
             if (rvGameList.adapter == null) {
                 this.rvGameList.layoutManager = GridLayoutManager(
                     requireContext(),
@@ -258,14 +274,14 @@ class StreamerGameSelectFragment : Fragment() {
                 rvGameList.itemAnimator = null
                 rvGameList.addItemDecoration(
                     MarginItemDecoration(
-                        resources.getDimension(R.dimen.ten_dp).toInt(), true
+                        resources.getDimension(R.dimen.eight_dp).toInt(), true
                     )
                 )
                 var positionToSelect = 0
-                if (sharedViewModel.selectedGame.value!= null) {
-                  positionToSelect= games.indexOf(sharedViewModel.selectedGame.value!!)
+                if (sharedViewModel.selectedGame.value != null) {
+                    positionToSelect = games.indexOf(sharedViewModel.selectedGame.value!!)
                 }
-                val streamerGameListAdapter = StreamerGameListAdapter(
+                streamerGameListAdapter = StreamerGameListAdapter(
                     games,
                     requireContext(),
                     positionToSelect
@@ -276,6 +292,7 @@ class StreamerGameSelectFragment : Fragment() {
                         //selected game
                         streamDescParam.game = game.title
                         sharedViewModel.selectedGamePackageName.postValue(game.packageName)
+                        sharedViewModel.gamePackageNameFromInstalledApps.postValue(null)
                         sharedViewModel.selectedGame.postValue(game)
 
                     }
@@ -289,8 +306,6 @@ class StreamerGameSelectFragment : Fragment() {
                 } //else /** empty state*/
 
             }
-
-
         } catch (e: Exception) {
             e.printStackTrace()
         }

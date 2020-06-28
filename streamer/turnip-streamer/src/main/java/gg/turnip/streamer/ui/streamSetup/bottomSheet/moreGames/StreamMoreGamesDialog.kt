@@ -35,8 +35,21 @@ class StreamMoreGamesDialog : BottomSheetDialogFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        showMoreGames(InstalledAppInfo.getInstalledApps(requireContext()))
+        val featuredGames = sharedViewModel.featuredGames
+        val installedApps = InstalledAppInfo.getInstalledApps(requireContext())
+        for (games in featuredGames) {
+            for (installedGame in installedApps) {
+                if (installedGame.packageName.equals(games.packageName)) {
+                    installedApps.remove(installedGame)
+                }
+            }
+        }
+
+        if (installedApps.isNotEmpty()) showMoreGames(installedApps) else emptyState.visibility =
+            View.VISIBLE
+
     }
+
 
     private fun showMoreGames(list: ArrayList<StreamInstalledApp>) {
         Log.e("-----", list.toString())
@@ -51,6 +64,8 @@ class StreamMoreGamesDialog : BottomSheetDialogFragment() {
                     requireContext()
                 ) {
                     sharedViewModel.selectedGamePackageName.postValue(it.packageName)
+                    // to show at more games
+                    sharedViewModel.gamePackageNameFromInstalledApps.postValue(it.packageName)
                     dismiss()
                 }
             rvMoreGames.isNestedScrollingEnabled = true

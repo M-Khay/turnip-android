@@ -58,7 +58,8 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
 
     // var gamePackageName = MutableLiveData<String>()
     var selectedGamePackageName = MutableLiveData<String>()
-    var gamePackageName = MutableLiveData<String>()
+    var gamePackageNameFromInstalledApps = MutableLiveData<String>()
+    var featuredGames = ArrayList<Games>()
 
     private val streamQualityList = mutableListOf<StreamQualityModel>().apply {
         add(StreamQualityModel("240p", "Needs 250 Kbps", false, false, false, 240, 250))

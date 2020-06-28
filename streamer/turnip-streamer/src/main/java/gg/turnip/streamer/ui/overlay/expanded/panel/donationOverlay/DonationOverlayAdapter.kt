@@ -38,6 +38,23 @@ class DonationOverlayAdapter(
         holder.tvUserDetail.text = donations[position].userDetail
         holder.tvAmount.text = donations[position].amount
 
+        when (donations[position].platform) {
+            "facebook" -> {
+                holder.ivPlatformBadge.visibility = View.VISIBLE
+                Glide.with(context).load(R.drawable.ic_fb_badge)
+                    .centerCrop()
+                    .into(holder.ivPlatformBadge)
+            }
+
+            "youtube" ->{
+                holder.ivPlatformBadge.visibility = View.VISIBLE
+                Glide.with(context).load(R.drawable.iv_yt_badge)
+                    .centerCrop()
+                    .into(holder.ivPlatformBadge)
+            }
+        }
+
+
     }
 
     inner class DataObjectHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
@@ -45,6 +62,7 @@ class DonationOverlayAdapter(
         val tvUserName = itemView.tvUserName!!
         val tvUserDetail = itemView.tvUserDetail!!
         val tvAmount = itemView.tvAmount!!
+        val ivPlatformBadge = itemView.ivPlatformBadge!!
     }
 
 

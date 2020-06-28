@@ -44,7 +44,7 @@ class StreamerOverlayPaymentWidgetListAdapter(
 class WidgetViewHolder(itemView: View, val itemSelectedListener: (widget: InfoBarBanner) -> Unit) :
     RecyclerView.ViewHolder(itemView) {
     fun bind(widget: InfoBarBanner) {
-        (itemView.widget_image as ImageView).setBackgroundResource(widget.image)
+        (itemView.widget_image as ImageView).setImageDrawable(itemView.resources.getDrawable(widget.image))
         itemView.setOnClickListener {
             itemSelectedListener(widget)
         }

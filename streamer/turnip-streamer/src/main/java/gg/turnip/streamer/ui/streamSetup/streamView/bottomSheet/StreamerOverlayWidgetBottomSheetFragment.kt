@@ -51,7 +51,7 @@ class StreamOverlayWidgetBottomSheetFragment : BottomSheetDialogFragment() {
 
     private fun wireObserver() {
         viewModel.drawInfoBar.observe(viewLifecycleOwner, Observer {
-            sharedViewModel.drawInfoBar(it.getBitmap(requireContext()))
+            sharedViewModel.drawInfoBar(it)
             this@StreamOverlayWidgetBottomSheetFragment.dismiss()
         })
     }

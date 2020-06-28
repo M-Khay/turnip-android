@@ -12,6 +12,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.annotation.RequiresApi
+import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
@@ -34,6 +35,7 @@ class StreamerOverlayWidgetFragment : Fragment() {
     private val viewModel: StreamerOverlayWidgetViewModel by navGraphViewModels(R.id.nav_graph)
     private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
     private var cameraManager: TurnipCameraManager? = null
+    private var rootView: View? = null
 
     @SuppressLint("SourceLockedOrientationActivity")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -56,6 +58,7 @@ class StreamerOverlayWidgetFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        rootView = view
         sharedViewModel.selectedGame.value?.gameplayImageUrl.let {
             Glide.with(this).load(it).fitCenter().into(game_image)
         }
@@ -142,10 +145,22 @@ class StreamerOverlayWidgetFragment : Fragment() {
     private fun wireObserver() {
         viewModel.drawInfoBarBitmap.observe(viewLifecycleOwner, Observer {
             if (it == true) {
-                viewModel.infoBarBitmap?.let { bitmap ->
-                    val drawable = BitmapDrawable(requireContext().resources, bitmap)
-                    info_bar.background = drawable
+                rootView?.let { view ->
+                    val bitmap = getBitmapFromView(
+                        requireContext(),
+                        LayoutInflater.from(requireContext()).inflate(
+                            R.layout.infobar_widget_layout,
+                            (view as ViewGroup),
+                            false
+                        ), viewModel.infoBar
+                    )
+                    val drawable = BitmapDrawable(
+                        requireContext().resources,
+                        bitmap
+                    )
+                    info_bar.setImageDrawable(drawable)
                     info_bar.visibility = View.VISIBLE
+                    InfoBarBitmapPool.bitmap = bitmap
                 }
             }
 

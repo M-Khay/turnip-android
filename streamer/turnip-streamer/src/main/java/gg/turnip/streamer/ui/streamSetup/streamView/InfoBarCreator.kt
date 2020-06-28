@@ -3,14 +3,112 @@ package gg.turnip.streamer.ui.streamSetup.streamView
 import android.content.Context
 import android.content.res.Resources
 import android.graphics.*
+import android.view.View
+import android.view.View.MeasureSpec
+import android.widget.TextView
 import androidx.core.content.res.ResourcesCompat
+import androidx.core.view.updatePadding
 import gg.turnip.streamer.R
+import kotlinx.android.synthetic.main.infobar_widget_layout.view.*
+
 
 object InfoBarBitmapPool {
     var bitmap: Bitmap? = null
 }
 
 data class InfoBarCreator(val infoBarList: List<InfoBar>)
+
+fun getBitmapFromView(context: Context, view: View, infoBar: InfoBar?): Bitmap {
+    fun showView(view: View, textView: TextView, text: String?) {
+        text?.let {
+            view.visibility = View.VISIBLE
+            textView.text = it
+        }
+    }
+
+    fun padding(sizeInDp: Int): Int {
+        val scale: Float = context.resources.displayMetrics.density
+        return (sizeInDp*scale + 0.5f).toInt()
+    }
+    infoBar?.let {
+        when (it.type) {
+            InfoBarType.TYPE1 -> {
+                view.updatePadding(top = padding(12), bottom = padding(6))
+                view.background = context.getDrawable(R.drawable.infobar_type1_bg)
+                view.rupee_icon.background = context.getDrawable(R.drawable.infobar_type1_ruppee_logo)
+                view.instagram_icon.background = context.getDrawable(R.drawable.infobar_type1_instagram_logo)
+                view.facebook_icon.background = context.getDrawable(R.drawable.infobar_type1_facebook_logo)
+                view.twitter_icon.background = context.getDrawable(R.drawable.infobar_type1_twitter_logo)
+                view.upi_icon.background = context.getDrawable(R.drawable.infobar_type1_upi_logo)
+            }
+            InfoBarType.TYPE2 -> {
+                view.updatePadding(top = padding(9), bottom = padding(12))
+                view.background = context.getDrawable(R.drawable.infobar_type2_bg)
+                view.rupee_icon.background = context.getDrawable(R.drawable.infobar_type2_rupee_logo)
+                view.instagram_icon.background = context.getDrawable(R.drawable.infobar_type2_instagram_logo)
+                view.facebook_icon.background = context.getDrawable(R.drawable.infobar_type2_facebook_logo)
+                view.twitter_icon.background = context.getDrawable(R.drawable.infobar_type2_twitter_logo)
+                view.upi_icon.background = context.getDrawable(R.drawable.infobar_type2_upi_logo)
+            }
+            InfoBarType.TYPE3 ->{
+                view.updatePadding(top = padding(9), bottom = padding(9))
+                view.background = context.getDrawable(R.drawable.infobar_type3_bg)
+                view.rupee_icon.background = context.getDrawable(R.drawable.infobar_type3_rupee_logo)
+                view.instagram_icon.background = context.getDrawable(R.drawable.infobar_type3_instagram_logo)
+                view.facebook_icon.background = context.getDrawable(R.drawable.infobar_type3_facebook_logo)
+                view.twitter_icon.background = context.getDrawable(R.drawable.infobar_type3_twitter_logo)
+                view.upi_icon.background = context.getDrawable(R.drawable.infobar_type3_upi_logo)
+            }
+        }
+        it.userInfoList.forEach { userInfo ->
+            when (userInfo.type) {
+                UserInfoType.PAYMENT -> {
+                    showView(view.rupee, (view.rupee_text as TextView), userInfo.text.line1.text)
+                }
+                UserInfoType.FACEBOOK -> {
+                    showView(
+                        view.instagram,
+                        (view.instagram_text as TextView),
+                        userInfo.text.line1.text
+                    )
+                }
+                UserInfoType.TWITTER -> {
+                    showView(
+                        view.facebook,
+                        (view.facebook_text as TextView),
+                        userInfo.text.line1.text
+                    )
+                }
+                UserInfoType.INSTAGRAM -> {
+                    showView(
+                        view.twitter,
+                        (view.twitter_text as TextView),
+                        userInfo.text.line1.text
+                    )
+                }
+                UserInfoType.UPI -> {
+                    showView(view.upi, (view.upi_text as TextView), userInfo.text.line1.text)
+                }
+            }
+
+        }
+    }
+
+    view.measure(
+        MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED),
+        MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
+    )
+    view.layout(0, 0, view.measuredWidth, view.measuredHeight)
+
+    val bitmap = Bitmap.createBitmap(
+        view.measuredWidth,
+        view.measuredHeight, Bitmap.Config.ARGB_8888
+    )
+
+    val canvas = Canvas(bitmap)
+    view.draw(canvas)
+    return bitmap
+}
 
 data class InfoBar(
     val backgroundUrl: String,
@@ -24,9 +122,9 @@ data class InfoBar(
 
     private fun getDrawable(resources: Resources): Bitmap {
         val resId = when (type) {
-            InfoBarType.TYPE1 -> R.drawable.type1_infobar
-            InfoBarType.TYPE2 -> R.drawable.type1_infobar
-            InfoBarType.TYPE3 -> R.drawable.type1_infobar
+            InfoBarType.TYPE1 -> R.drawable.infobar_type1_bg
+            InfoBarType.TYPE2 -> R.drawable.infobar_type2_bg
+            InfoBarType.TYPE3 -> R.drawable.infobar_type3_bg
         }
         return BitmapFactory.decodeResource(resources, resId)
     }
@@ -103,11 +201,11 @@ enum class InfoBarType {
 data class UserInfo(val logo: Logo, val text: Text, val type: UserInfoType) {
     fun getDrawable(resources: Resources, scaleToSize: Int? = null): Bitmap {
         val resId = when (type) {
-            UserInfoType.PAYMENT -> R.drawable.rupee_logo
-            UserInfoType.FACEBOOK -> R.drawable.facebook_logo
-            UserInfoType.TWITTER -> R.drawable.twitter_logo
-            UserInfoType.INSTAGRAM -> R.drawable.insta_logo
-            UserInfoType.UPI -> R.drawable.upi_logo
+            UserInfoType.PAYMENT -> R.drawable.infobar_type1_ruppee_logo
+            UserInfoType.FACEBOOK -> R.drawable.infobar_type1_facebook_logo
+            UserInfoType.TWITTER -> R.drawable.infobar_type1_twitter_logo
+            UserInfoType.INSTAGRAM -> R.drawable.infobar_type1_twitter_logo
+            UserInfoType.UPI -> R.drawable.infobar_type1_upi_logo
         }
         var bitmap = BitmapFactory.decodeResource(resources, resId)
         scaleToSize?.let {

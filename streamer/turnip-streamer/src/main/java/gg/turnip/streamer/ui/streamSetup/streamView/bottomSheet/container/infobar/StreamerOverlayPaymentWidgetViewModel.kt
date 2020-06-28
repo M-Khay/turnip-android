@@ -129,9 +129,9 @@ class StreamerOverlayPaymentWidgetViewModel : ViewModel() {
     val listOfInfoBarBanner: List<InfoBarBanner>
         get() {
             fun getImage(type: InfoBarType) = when (type) {
-                InfoBarType.TYPE1 -> R.drawable.payment_widget_1
-                InfoBarType.TYPE2 -> R.drawable.payment_widget_2
-                InfoBarType.TYPE3 -> R.drawable.payment_widget_3
+                InfoBarType.TYPE1 -> R.drawable.infobar_widget_1
+                InfoBarType.TYPE2 -> R.drawable.infobar_widget_2
+                InfoBarType.TYPE3 -> R.drawable.infobar_widget_3
             }
 
             val list = mutableListOf<InfoBarBanner>()

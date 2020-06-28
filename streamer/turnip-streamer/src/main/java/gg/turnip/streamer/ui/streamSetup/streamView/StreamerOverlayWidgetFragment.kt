@@ -56,8 +56,8 @@ class StreamerOverlayWidgetFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        sharedViewModel.selectedGame.value!!.gameplayImageUrl.let {
-            Glide.with(this).load(it).centerInside().into(game_image)
+        sharedViewModel.selectedGame.value?.gameplayImageUrl.let {
+            Glide.with(this).load(it).fitCenter().into(game_image)
         }
         wireListener()
         wireObserver()

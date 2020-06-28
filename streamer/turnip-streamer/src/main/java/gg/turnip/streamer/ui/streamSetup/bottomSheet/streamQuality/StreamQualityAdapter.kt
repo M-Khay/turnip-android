@@ -62,11 +62,7 @@ class StreamQualityAdapter(
             }
         }
 
-        if (checkedPosition == -1) {
-            holder.rbStreamQuality.isChecked = false
-            streamQualityList[position].select = false
-
-        } else {
+        if (checkedPosition != -1) {
             holder.rbStreamQuality.isChecked = checkedPosition == position
             streamQualityList[position].select = checkedPosition == position
         }

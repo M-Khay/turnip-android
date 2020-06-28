@@ -1,5 +1,6 @@
 package gg.turnip.streamer.ui.streamSetup.bottomSheet
 
+import android.content.DialogInterface
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -71,6 +72,10 @@ class StreamChannelDialog : BottomSheetDialogFragment() {
     }
 
     private fun showChannels() {
+        var selectedChannel = platform?.let { sharedViewModel.getSelectedChannel(it)?.title }
+        if (selectedChannel == null) {
+            selectedChannel = (streamingAccountList ?: listOf<StreamingAccount>())[0].title
+        }
         if (channelsList.adapter == null) {
             this.channelsList.layoutManager = LinearLayoutManager(
                 requireContext()
@@ -79,7 +84,8 @@ class StreamChannelDialog : BottomSheetDialogFragment() {
             channelsList.adapter =
                 StreamChannelAdapter(
                     streamingAccountList ?: listOf<StreamingAccount>(),
-                    requireContext()
+                    requireContext(),
+                    selectedChannel
                 ) { streamingAccount ->
                     platform?.let { sharedViewModel.setSelectedAccount(it, streamingAccount) }
                     dismiss()
@@ -98,5 +104,19 @@ class StreamChannelDialog : BottomSheetDialogFragment() {
                     putString(PLATFORM, platform.name)
                 }
             }
+    }
+
+    override fun onCancel(dialog: DialogInterface) {
+        super.onCancel(dialog)
+        var selectedChannel = sharedViewModel.getSelectedChannel(platform!!)
+        if (selectedChannel == null) {
+            selectedChannel = streamingAccountList?.get(0)!!
+        }
+        platform?.let {
+            sharedViewModel.setSelectedAccount(
+                it,
+                selectedChannel
+            )
+        }
     }
 }

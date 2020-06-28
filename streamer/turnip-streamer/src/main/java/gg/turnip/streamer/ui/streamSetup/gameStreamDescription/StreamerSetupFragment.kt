@@ -9,6 +9,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
+import android.widget.CompoundButton
 import android.widget.Toast
 import androidx.appcompat.widget.AppCompatImageButton
 import androidx.core.view.isVisible
@@ -107,6 +108,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
              * */
             if (it != null) {
                 sharedViewModel.processStreamingAccounts(it.data.streamingAccounts)
+                /***/
                 showFBChannel(requireActivity())
             }
         })
@@ -195,6 +197,10 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
             }
         }
 
+        rlYtLaout.setOnClickListener {
+            switchYoutube.performClick()
+        }
+
         switchFb.setOnClickListener {
             when (switchFb.isChecked) {
                 true -> {
@@ -217,6 +223,12 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
             }
         }
 
+        rlFbLayout.setOnClickListener {
+            switchFb.performClick()
+        }
+
+        llStreamLayout.setOnClickListener { streamQualitySelector.performClick() }
+
         streamQualitySelector.setOnClickListener {
             val dialog =
                 StreamQualityDialog()
@@ -235,6 +247,9 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
                 requireActivity(),
                 StreamerSharedViewModel.StreamingPlatform.FACEBOOK
             )
+        }
+        rlFbLayout.setOnClickListener {
+            switchFb.performClick()
         }
 
         wireObserver()
@@ -262,10 +277,10 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
     private fun enableNextButton(isEnable: Boolean) {
         if (isEnable) {
             btnNext.alpha = 1f
-            btnNext.isClickable = true
+            btnNext.isEnabled = true
         } else {
             btnNext.alpha = 0.5f
-            btnNext.isClickable = false
+            btnNext.isEnabled = false
         }
     }
 
@@ -276,7 +291,6 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
         if (!StreamChannelDialog.newInstance(platform).isVisible) StreamChannelDialog.newInstance(
             platform
         ).run {
-            isCancelable = false
             show(activity.supportFragmentManager, tag)
         }
     }
@@ -302,26 +316,34 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
     private fun wireObserver() {
         //Delay is added to remove sudden change of screen
         sharedViewModel.permissionGranted.observe(viewLifecycleOwner, Observer {
-            Handler().postDelayed({
+            if (it != null && !sharedViewModel._permissionAlreadyGranted) Handler().postDelayed({
                 goToNext()
             }, 300)
-
         })
 
         sharedViewModel.accountSelected.observe(viewLifecycleOwner, Observer {
+
             when (it) {
-                StreamerSharedViewModel.StreamingPlatform.YOUTUBE -> showYouTubeChannel(
-                    sharedViewModel.getSelectedChannel(it)
-                )
-                StreamerSharedViewModel.StreamingPlatform.FACEBOOK -> showFBChannel(
-                    sharedViewModel.getSelectedChannel(it)
-                )
+                StreamerSharedViewModel.StreamingPlatform.YOUTUBE -> {
+                    showYouTubeChannel(
+                        sharedViewModel.getSelectedChannel(it)
+                    )
+                    enableNextButton(true)
+                }
+                StreamerSharedViewModel.StreamingPlatform.FACEBOOK -> {
+                    /***/
+                    showFBChannel(
+                        sharedViewModel.getSelectedChannel(it)
+                    )
+                    enableNextButton(true)
+                }
             }
         })
     }
 
     private fun goToNext() {
         findNavController().navigate(R.id.action_StreamSetupFragment_to_StreamOverlayWidgetFragment)
+
     }
 
     private fun showYouTubeChannel(data: StreamingAccount?) {
@@ -329,7 +351,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
             showYoutubeChannelView(true)
             tvYouTubeChannelName.text = it.title
             tvYouTubeSubscribers.text =
-                it.statistics.subscriberCount.toString() + " subscribers" + " . " + it.statistics.viewCount.toString() + " viewers"
+                it.statistics.subscriberCount.toString() + " subscribers" + " . " + it.statistics.viewCount.toString() + " views"
         } ?: showYoutubeChannelView(false)
     }
 
@@ -403,12 +425,16 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
         if (visible) {
             viewYtSeparator.visibility = View.VISIBLE
             tvYtChannel.visibility = View.VISIBLE
+            tvYouTubeSubscribers.visibility = View.VISIBLE
+
             val channelsCount =
                 sharedViewModel.getAccountsForPlatform(StreamerSharedViewModel.StreamingPlatform.YOUTUBE)?.size
                     ?: 0
             ivYtMore.visibility = if (channelsCount > 1) View.VISIBLE else View.GONE
         } else {
             tvYtChannel.visibility = View.GONE
+            viewFbSeparator.visibility = View.GONE
+            tvFbSubscribers.visibility = View.GONE
         }
     }
 

@@ -79,6 +79,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     val permissionRequested = mutableListOf<String>()
 
     private val _permissionGranted = MutableLiveData<Boolean>()
+    var _permissionAlreadyGranted: Boolean = false
     val permissionGranted: LiveData<Boolean>
         get() = _permissionGranted
 
@@ -109,9 +110,9 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     var fbAuthToken = MutableLiveData<String>()
     var uploadSpeedInKbps: Int? = null
     private val speedTestSocket = SpeedTestSocket().apply {
-        addSpeedTestListener(object: ISpeedTestListener {
+        addSpeedTestListener(object : ISpeedTestListener {
             override fun onCompletion(report: SpeedTestReport?) {
-                uploadSpeedInKbps = report?.let { it.transferRateBit.toInt()/ 1024 }
+                uploadSpeedInKbps = report?.let { it.transferRateBit.toInt() / 1024 }
                 Log.d("Internet_upload_speed", uploadSpeedInKbps.toString())
             }
 
@@ -214,6 +215,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
 
     fun allPermissionsGranted(granted: Boolean) {
         _permissionGranted.value = granted
+        _permissionAlreadyGranted = true
     }
 
     fun getStreamId() = streamId
@@ -275,11 +277,13 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
         maxQuality: Int = getMaxQuality()
     ): StreamQualityModel? {
         val maxStreamQualityModel = qualityList.find { it.value == maxQuality }
-        val recommendedStreamQualityModel = internetSpeed?.let { speed -> qualityList.last { it.speed < speed } } ?: maxStreamQualityModel
+        val recommendedStreamQualityModel =
+            internetSpeed?.let { speed -> qualityList.last { it.speed < speed } }
+                ?: maxStreamQualityModel
 
         var finalRecommendedQuality = recommendedStreamQualityModel
         maxStreamQualityModel?.let { maxQuality ->
-            recommendedStreamQualityModel?.let {recommendedQuality ->
+            recommendedStreamQualityModel?.let { recommendedQuality ->
                 if (recommendedQuality.value > maxQuality.value) {
                     finalRecommendedQuality = maxQuality
                 }

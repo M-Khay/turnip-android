@@ -90,6 +90,8 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     var isFbSelected = MutableLiveData<Boolean>()
     var isYtSelected = MutableLiveData<Boolean>()
 
+
+
     var screenCaptureData: Pair<Int, Intent>? = null
 
     var selectedStreamQuality = MutableLiveData<StreamQualityModel>()

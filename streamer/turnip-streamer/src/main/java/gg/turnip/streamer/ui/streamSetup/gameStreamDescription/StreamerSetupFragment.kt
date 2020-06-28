@@ -63,6 +63,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
         super.onResume()
         if (sharedViewModel.getSelectedChannel(StreamerSharedViewModel.StreamingPlatform.YOUTUBE) == null) {
             showYoutubeChannelView(false)
+            sharedViewModel.isYtSelected.postValue(false)
         } else {
             switchYoutube.isChecked = true
             sharedViewModel.isYtSelected.postValue(true)
@@ -71,6 +72,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
 
         if (sharedViewModel.getSelectedChannel(StreamerSharedViewModel.StreamingPlatform.FACEBOOK) == null) {
             showFbChannelView(false)
+            sharedViewModel.isYtSelected.postValue(false)
         } else {
             switchFb.isChecked = true
             sharedViewModel.isFbSelected.postValue(true)
@@ -87,8 +89,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
         streamQualitySelector.text = recommendedQuality?.quality
 
         fbConnectHelper = FbConnectHelper(this, this)
-        sharedViewModel.isYtSelected.postValue(false)
-        sharedViewModel.isFbSelected.postValue(false)
+
 
         viewModel.googleAuthResponse.observe(viewLifecycleOwner, Observer {
             /**

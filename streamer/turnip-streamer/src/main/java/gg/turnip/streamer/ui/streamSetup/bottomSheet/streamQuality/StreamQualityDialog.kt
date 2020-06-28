@@ -60,10 +60,7 @@ class StreamQualityDialog : BottomSheetDialogFragment() {
             )
             rvStreamQuality.itemAnimator = null
             var positionToSelect = list.indexOf(sharedViewModel.selectedStreamQuality.value)
-            if (positionToSelect == -1) {
-                //-1 nothing found
-                positionToSelect = 2
-            }
+
             list.forEach { streamQuality ->
                 recommendedQualityModel?.let {
                     streamQuality.recommended = streamQuality.value == it.value

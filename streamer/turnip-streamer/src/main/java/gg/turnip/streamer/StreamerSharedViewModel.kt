@@ -23,7 +23,6 @@ import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamDescParam
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamMeDataResponse
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamingAccount
 import kotlinx.coroutines.*
-import java.math.BigDecimal
 import kotlin.coroutines.CoroutineContext
 
 class StreamerSharedViewModel(private val context: Application) : AndroidViewModel(context),
@@ -72,6 +71,9 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     private val streamingAccounts = mutableMapOf<StreamingPlatform, List<StreamingAccount>>()
     private val selectedStreamingAccount = mutableMapOf<StreamingPlatform, StreamingAccount>()
 
+    fun clearSelectedStreamAccount(){
+        selectedStreamingAccount.clear()
+    }
     val accountSelected: LiveData<StreamingPlatform>
         get() = _accountSelected
     private val _accountSelected = MutableLiveData<StreamingPlatform>()
@@ -238,9 +240,9 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
 
     override fun setSelectedAccount(
         platform: StreamingPlatform,
-        streamingAccount: StreamingAccount
+        streamingAccount: StreamingAccount?
     ) {
-        selectedStreamingAccount[platform] = streamingAccount
+        selectedStreamingAccount[platform] = streamingAccount!!
         _accountSelected.value = platform
     }
 

@@ -6,15 +6,12 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.activityViewModels
-import androidx.lifecycle.Observer
-import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamingAccount
 import kotlinx.android.synthetic.main.bottomsheet_stream_channels.*
-import kotlinx.android.synthetic.main.bottomsheet_stream_quality.*
 
 class StreamChannelDialog : BottomSheetDialogFragment() {
 
@@ -22,7 +19,7 @@ class StreamChannelDialog : BottomSheetDialogFragment() {
         fun getAccountsForPlatform(platform: StreamerSharedViewModel.StreamingPlatform?): List<StreamingAccount>?
         fun setSelectedAccount(
             platform: StreamerSharedViewModel.StreamingPlatform,
-            streamingAccount: StreamingAccount
+            streamingAccount: StreamingAccount?
         )
     }
 

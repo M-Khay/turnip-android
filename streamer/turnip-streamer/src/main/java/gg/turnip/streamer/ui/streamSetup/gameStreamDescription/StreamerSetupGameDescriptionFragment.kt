@@ -1,7 +1,6 @@
 package gg.turnip.streamer.ui.streamSetup.gameStreamDescription
 
 import android.os.Bundle
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -65,6 +64,7 @@ class StreamerSetupGameDescriptionFragment : Fragment() {
         }
 
         btnNext.setOnClickListener {
+            sharedViewModel.clearSelectedStreamAccount()
             sharedViewModel.streamTitle = edStreamTitle.text.toString()
             sharedViewModel.streamDescription = edStreamDesc.text.toString()
             findNavController().navigate(R.id.action_StreamGameDescFragment_to_StreamSetupFragment)

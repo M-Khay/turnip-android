@@ -25,7 +25,7 @@ class StreamGameStartFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         //changing status bar color
         requireActivity().window.statusBarColor =
-            ContextCompat.getColor(requireContext(), R.color.colorSetupStreamEnd)
+            ContextCompat.getColor(requireContext(), R.color.color150)
 
         Prefs.putBoolean(Constants.IS_FIRST_TIME_USER, false)
         

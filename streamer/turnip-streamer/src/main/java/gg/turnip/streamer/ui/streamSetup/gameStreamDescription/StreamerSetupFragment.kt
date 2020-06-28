@@ -224,11 +224,17 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
         }
 
         ivYtMore.setOnClickListener {
-            showChannelSelectionDialog(requireActivity(),StreamerSharedViewModel.StreamingPlatform.YOUTUBE)
+            showChannelSelectionDialog(
+                requireActivity(),
+                StreamerSharedViewModel.StreamingPlatform.YOUTUBE
+            )
         }
 
         ivFbMore.setOnClickListener {
-            showChannelSelectionDialog(requireActivity(),StreamerSharedViewModel.StreamingPlatform.FACEBOOK)
+            showChannelSelectionDialog(
+                requireActivity(),
+                StreamerSharedViewModel.StreamingPlatform.FACEBOOK
+            )
         }
 
         wireObserver()
@@ -244,7 +250,10 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
                     )
                     showYouTubeChannel(it[0])
                 } else {
-                    showChannelSelectionDialog(activity,StreamerSharedViewModel.StreamingPlatform.YOUTUBE)
+                    showChannelSelectionDialog(
+                        activity,
+                        StreamerSharedViewModel.StreamingPlatform.YOUTUBE
+                    )
                 }
             }
     }
@@ -260,7 +269,10 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
         }
     }
 
-    private fun showChannelSelectionDialog(activity: FragmentActivity,platform: StreamerSharedViewModel.StreamingPlatform) {
+    private fun showChannelSelectionDialog(
+        activity: FragmentActivity,
+        platform: StreamerSharedViewModel.StreamingPlatform
+    ) {
         if (!StreamChannelDialog.newInstance(platform).isVisible) StreamChannelDialog.newInstance(
             platform
         ).run {
@@ -279,7 +291,10 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
                     )
                     showFBChannel(it[0])
                 } else {
-                    showChannelSelectionDialog(activity,StreamerSharedViewModel.StreamingPlatform.FACEBOOK)
+                    showChannelSelectionDialog(
+                        activity,
+                        StreamerSharedViewModel.StreamingPlatform.FACEBOOK
+                    )
                 }
             }
     }
@@ -306,7 +321,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
     }
 
     private fun goToNext() {
-        if (switchFb.isChecked || switchYoutube.isChecked) findNavController().navigate(R.id.action_StreamSetupFragment_to_StreamOverlayWidgetFragment)
+        findNavController().navigate(R.id.action_StreamSetupFragment_to_StreamOverlayWidgetFragment)
     }
 
     private fun showYouTubeChannel(data: StreamingAccount?) {

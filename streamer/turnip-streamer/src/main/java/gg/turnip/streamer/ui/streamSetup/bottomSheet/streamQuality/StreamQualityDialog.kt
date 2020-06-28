@@ -5,8 +5,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.activityViewModels
-import androidx.lifecycle.Observer
-import androidx.lifecycle.ViewModelProvider
+import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import gg.turnip.streamer.R
@@ -19,9 +18,7 @@ class StreamQualityDialog : BottomSheetDialogFragment() {
         fun setSelectedQuality(quality: StreamQualityModel)
     }
 
-
-    private lateinit var viewModel: StreamQualityViewModel
-    private lateinit var streamQualityList: ArrayList<StreamQualityModel>
+    private val viewModel: StreamQualityViewModel by viewModels()
     private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -43,37 +40,46 @@ class StreamQualityDialog : BottomSheetDialogFragment() {
          * ]
          * */
 
-
-        viewModel = ViewModelProvider(this).get(StreamQualityViewModel::class.java)
-
-        viewModel.streamQualityList.observe(viewLifecycleOwner, Observer {
-            if (it != null)
-                showStreamQualities(it)
-        })
+        showStreamQualities(sharedViewModel.getSystemStreamQualityList())
 
     }
 
-    private fun showStreamQualities(list: ArrayList<StreamQualityModel>) {
+    private fun showStreamQualities(list: List<StreamQualityModel>) {
+        val maxQuality = sharedViewModel.getMaxQuality()
+        val recommendedQualityModel = sharedViewModel.getSystemStreamQualityList().let { quality ->
+            sharedViewModel.getRecommendedQuality(
+                quality,
+                sharedViewModel.uploadSpeedInKbps,
+                maxQuality
+            )
+        }
+
         if (rvStreamQuality.adapter == null) {
             this.rvStreamQuality.layoutManager = LinearLayoutManager(
                 requireContext()
             )
             rvStreamQuality.itemAnimator = null
-
             var positionToSelect = list.indexOf(sharedViewModel.selectedStreamQuality.value)
             if (positionToSelect == -1) {
                 //-1 nothing found
                 positionToSelect = 2
             }
-            val streamQualityAdapter = StreamQualityAdapter(
-                list,
-                requireContext(),
-                viewModel.getMaxQuality(),
-                positionToSelect
-            ) {
-                sharedViewModel.setSelectedQuality(it)
-                dismiss()
+            list.forEach { streamQuality ->
+                recommendedQualityModel?.let {
+                    streamQuality.recommended = streamQuality.value == it.value
+                    streamQuality.enabled = it.value <= maxQuality
+                }
             }
+            val streamQualityAdapter =
+                StreamQualityAdapter(
+                    list,
+                    requireContext(),
+                    sharedViewModel.getQuality(),
+                    positionToSelect
+                ) {
+                    sharedViewModel.setSelectedQuality(it)
+                    dismiss()
+                }
             rvStreamQuality.adapter =
                 streamQualityAdapter
 

@@ -6,6 +6,10 @@ import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import fr.bmartel.speedtest.SpeedTestReport
+import fr.bmartel.speedtest.SpeedTestSocket
+import fr.bmartel.speedtest.inter.ISpeedTestListener
+import fr.bmartel.speedtest.model.SpeedTestError
 import gg.turnip.streamer.encoder.video.Resolution
 import gg.turnip.streamer.network.data.*
 import gg.turnip.streamer.network.remote.ApiClient
@@ -18,10 +22,8 @@ import gg.turnip.streamer.ui.streamSetup.gameSelect.Games
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamDescParam
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamMeDataResponse
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamingAccount
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.*
+import java.math.BigDecimal
 import kotlin.coroutines.CoroutineContext
 
 class StreamerSharedViewModel(private val context: Application) : AndroidViewModel(context),
@@ -58,6 +60,14 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     var selectedGamePackageName = MutableLiveData<String>()
     var gamePackageNameFromInstalledApps = MutableLiveData<String>()
     var featuredGames = ArrayList<Games>()
+
+    private val streamQualityList = mutableListOf<StreamQualityModel>().apply {
+        add(StreamQualityModel("240p", "Needs 250 Kbps", false, false, false, 240, 250))
+        add(StreamQualityModel("360p", "Needs 500 Kbps", false, false, false, 360, 500))
+        add(StreamQualityModel("480p", "Needs 1 Mbps", false, false, false, 480, 1024))
+        add(StreamQualityModel("720p", "Needs 1.5 Mbps", false, false, false, 720, 1536))
+        add(StreamQualityModel("1080p", "Needs 2 Mbps", false, false, false, 1080, 2048))
+    }
 
     private val streamingAccounts = mutableMapOf<StreamingPlatform, List<StreamingAccount>>()
     private val selectedStreamingAccount = mutableMapOf<StreamingPlatform, StreamingAccount>()
@@ -97,6 +107,33 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
 
     var googleAuthToken = MutableLiveData<String>()
     var fbAuthToken = MutableLiveData<String>()
+    var uploadSpeedInKbps: Int? = null
+    private val speedTestSocket = SpeedTestSocket().apply {
+        addSpeedTestListener(object: ISpeedTestListener {
+            override fun onCompletion(report: SpeedTestReport?) {
+                uploadSpeedInKbps = report?.let { it.transferRateBit.toInt()/ 1024 }
+                Log.d("Internet_upload_speed", uploadSpeedInKbps.toString())
+            }
+
+            override fun onProgress(percent: Float, report: SpeedTestReport?) {
+            }
+
+            override fun onError(speedTestError: SpeedTestError?, errorMessage: String?) {
+            }
+        })
+    }
+
+    fun speedCheck() {
+        scope.launch {
+            speedTestNetwork()
+        }
+    }
+
+    private suspend fun speedTestNetwork() {
+        withContext(Dispatchers.IO) {
+            speedTestSocket.startUpload("http://ipv4.ikoula.testdebit.info/", 1000000)
+        }
+    }
 
     private fun getPlatform(platform: String): StreamingPlatform = when (platform) {
         "youtube" -> StreamingPlatform.YOUTUBE
@@ -223,5 +260,32 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                 Log.e(TAG, data.toString())
             }
         }
+    }
+
+    fun getMaxQuality() = context.resources.displayMetrics.run {
+        val resolution = Resolution.streamResolution(this.widthPixels, this.heightPixels)
+        resolution.screenHeight
+    }
+
+    fun getSystemStreamQualityList(): List<StreamQualityModel> = streamQualityList
+
+    fun getRecommendedQuality(
+        qualityList: List<StreamQualityModel> = getSystemStreamQualityList(),
+        internetSpeed: Int? = uploadSpeedInKbps,
+        maxQuality: Int = getMaxQuality()
+    ): StreamQualityModel? {
+        val maxStreamQualityModel = qualityList.find { it.value == maxQuality }
+        val recommendedStreamQualityModel = internetSpeed?.let { speed -> qualityList.last { it.speed < speed } } ?: maxStreamQualityModel
+
+        var finalRecommendedQuality = recommendedStreamQualityModel
+        maxStreamQualityModel?.let { maxQuality ->
+            recommendedStreamQualityModel?.let {recommendedQuality ->
+                if (recommendedQuality.value > maxQuality.value) {
+                    finalRecommendedQuality = maxQuality
+                }
+            }
+        }
+
+        return finalRecommendedQuality
     }
 }

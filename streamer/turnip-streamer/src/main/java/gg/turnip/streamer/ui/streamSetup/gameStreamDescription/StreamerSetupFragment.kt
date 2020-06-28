@@ -83,7 +83,9 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         viewModel = ViewModelProvider(this).get(StreamSetupViewModel::class.java)
-        tvStreamQualityDesc.text = requireContext().resources.getString(R.string._480p_autoselect)
+        val recommendedQuality = sharedViewModel.getRecommendedQuality()
+        tvStreamQualityDesc.text = recommendedQuality?.let { "${it.quality}.${it.network_req}" }
+        streamQualitySelector.text = recommendedQuality?.quality
 
         fbConnectHelper = FbConnectHelper(this, this)
         sharedViewModel.isYtSelected.postValue(false)

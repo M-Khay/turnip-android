@@ -71,9 +71,10 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     private val streamingAccounts = mutableMapOf<StreamingPlatform, List<StreamingAccount>>()
     private val selectedStreamingAccount = mutableMapOf<StreamingPlatform, StreamingAccount>()
 
-    fun clearSelectedStreamAccount(){
+    fun clearSelectedStreamAccount() {
         selectedStreamingAccount.clear()
     }
+
     val accountSelected: LiveData<StreamingPlatform>
         get() = _accountSelected
     private val _accountSelected = MutableLiveData<StreamingPlatform>()
@@ -89,7 +90,6 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     //Auth token of Google and FB
     var isFbSelected = MutableLiveData<Boolean>()
     var isYtSelected = MutableLiveData<Boolean>()
-
 
 
     var screenCaptureData: Pair<Int, Intent>? = null

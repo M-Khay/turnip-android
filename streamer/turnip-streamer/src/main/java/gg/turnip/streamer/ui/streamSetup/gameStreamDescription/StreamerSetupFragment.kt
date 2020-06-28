@@ -90,7 +90,6 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
 
         fbConnectHelper = FbConnectHelper(this, this)
 
-
         viewModel.googleAuthResponse.observe(viewLifecycleOwner, Observer {
             /**
              * Google Channel UI

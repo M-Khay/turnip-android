@@ -5,7 +5,8 @@
     android:layout_height="wrap_content"
     android:padding="@dimen/ten_dp">
 
-    <FrameLayout android:id="@+id/flUser"
+    <FrameLayout
+        android:id="@+id/flUser"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginRight="@dimen/ten_dp">
@@ -14,7 +15,7 @@
             android:id="@+id/ivUser"
             android:layout_width="@dimen/thirty_two_dp"
             android:layout_height="@dimen/thirty_two_dp"
-            android:layout_marginRight="5dp"
+            android:layout_marginRight="@dimen/five_dp"
             app:civ_border_color="@color/colorSelected"
             app:civ_border_width="@dimen/one_dp" />
 
@@ -22,8 +23,9 @@
             android:id="@+id/ivPlatformBadge"
             android:layout_width="@dimen/eighteen_dp"
             android:layout_height="@dimen/eighteen_dp"
-            android:layout_gravity="right|bottom" android:visibility="gone"
-            android:src="@drawable/iv_yt_badge" />
+            android:layout_gravity="right|bottom"
+            android:src="@drawable/iv_yt_badge"
+            android:visibility="invisible" />
     </FrameLayout>
 
 

@@ -55,8 +55,7 @@
         <action
             android:id="@+id/action_StreamSetupFragment_to_StreamGameDescFragment"
             app:destination="@id/StreamGameDescFragment"
-            app:popUpTo="@id/StreamGameDescFragment"
-            app:popUpToInclusive="true" />
+      />
         <action
             android:id="@+id/action_StreamSetupFragment_to_StreamOverlayWidgetFragment"
             app:destination="@id/StreamOverlayWidgetFragment" />

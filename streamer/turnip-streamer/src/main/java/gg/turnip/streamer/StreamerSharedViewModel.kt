@@ -23,7 +23,6 @@ import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamDescParam
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamMeDataResponse
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamingAccount
 import kotlinx.coroutines.*
-import java.math.BigDecimal
 import kotlin.coroutines.CoroutineContext
 
 class StreamerSharedViewModel(private val context: Application) : AndroidViewModel(context),
@@ -72,6 +71,9 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     private val streamingAccounts = mutableMapOf<StreamingPlatform, List<StreamingAccount>>()
     private val selectedStreamingAccount = mutableMapOf<StreamingPlatform, StreamingAccount>()
 
+    fun clearSelectedStreamAccount(){
+        selectedStreamingAccount.clear()
+    }
     val accountSelected: LiveData<StreamingPlatform>
         get() = _accountSelected
     private val _accountSelected = MutableLiveData<StreamingPlatform>()
@@ -79,6 +81,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     val permissionRequested = mutableListOf<String>()
 
     private val _permissionGranted = MutableLiveData<Boolean>()
+    var _permissionAlreadyGranted: Boolean = false
     val permissionGranted: LiveData<Boolean>
         get() = _permissionGranted
 
@@ -109,9 +112,9 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     var fbAuthToken = MutableLiveData<String>()
     var uploadSpeedInKbps: Int? = null
     private val speedTestSocket = SpeedTestSocket().apply {
-        addSpeedTestListener(object: ISpeedTestListener {
+        addSpeedTestListener(object : ISpeedTestListener {
             override fun onCompletion(report: SpeedTestReport?) {
-                uploadSpeedInKbps = report?.let { it.transferRateBit.toInt()/ 1024 }
+                uploadSpeedInKbps = report?.let { it.transferRateBit.toInt() / 1024 }
                 Log.d("Internet_upload_speed", uploadSpeedInKbps.toString())
             }
 
@@ -214,6 +217,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
 
     fun allPermissionsGranted(granted: Boolean) {
         _permissionGranted.value = granted
+        _permissionAlreadyGranted = true
     }
 
     fun getStreamId() = streamId
@@ -236,9 +240,9 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
 
     override fun setSelectedAccount(
         platform: StreamingPlatform,
-        streamingAccount: StreamingAccount
+        streamingAccount: StreamingAccount?
     ) {
-        selectedStreamingAccount[platform] = streamingAccount
+        selectedStreamingAccount[platform] = streamingAccount!!
         _accountSelected.value = platform
     }
 
@@ -275,11 +279,13 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
         maxQuality: Int = getMaxQuality()
     ): StreamQualityModel? {
         val maxStreamQualityModel = qualityList.find { it.value == maxQuality }
-        val recommendedStreamQualityModel = internetSpeed?.let { speed -> qualityList.last { it.speed < speed } } ?: maxStreamQualityModel
+        val recommendedStreamQualityModel =
+            internetSpeed?.let { speed -> qualityList.last { it.speed < speed } }
+                ?: maxStreamQualityModel
 
         var finalRecommendedQuality = recommendedStreamQualityModel
         maxStreamQualityModel?.let { maxQuality ->
-            recommendedStreamQualityModel?.let {recommendedQuality ->
+            recommendedStreamQualityModel?.let { recommendedQuality ->
                 if (recommendedQuality.value > maxQuality.value) {
                     finalRecommendedQuality = maxQuality
                 }

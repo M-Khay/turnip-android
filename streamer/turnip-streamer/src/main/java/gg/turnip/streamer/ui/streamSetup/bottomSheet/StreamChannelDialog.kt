@@ -1,19 +1,17 @@
 package gg.turnip.streamer.ui.streamSetup.bottomSheet
 
+import android.content.DialogInterface
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.activityViewModels
-import androidx.lifecycle.Observer
-import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamingAccount
 import kotlinx.android.synthetic.main.bottomsheet_stream_channels.*
-import kotlinx.android.synthetic.main.bottomsheet_stream_quality.*
 
 class StreamChannelDialog : BottomSheetDialogFragment() {
 
@@ -21,7 +19,7 @@ class StreamChannelDialog : BottomSheetDialogFragment() {
         fun getAccountsForPlatform(platform: StreamerSharedViewModel.StreamingPlatform?): List<StreamingAccount>?
         fun setSelectedAccount(
             platform: StreamerSharedViewModel.StreamingPlatform,
-            streamingAccount: StreamingAccount
+            streamingAccount: StreamingAccount?
         )
     }
 
@@ -71,6 +69,10 @@ class StreamChannelDialog : BottomSheetDialogFragment() {
     }
 
     private fun showChannels() {
+        var selectedChannel = platform?.let { sharedViewModel.getSelectedChannel(it)?.title }
+        if (selectedChannel == null) {
+            selectedChannel = (streamingAccountList ?: listOf<StreamingAccount>())[0].title
+        }
         if (channelsList.adapter == null) {
             this.channelsList.layoutManager = LinearLayoutManager(
                 requireContext()
@@ -79,7 +81,8 @@ class StreamChannelDialog : BottomSheetDialogFragment() {
             channelsList.adapter =
                 StreamChannelAdapter(
                     streamingAccountList ?: listOf<StreamingAccount>(),
-                    requireContext()
+                    requireContext(),
+                    selectedChannel
                 ) { streamingAccount ->
                     platform?.let { sharedViewModel.setSelectedAccount(it, streamingAccount) }
                     dismiss()
@@ -98,5 +101,19 @@ class StreamChannelDialog : BottomSheetDialogFragment() {
                     putString(PLATFORM, platform.name)
                 }
             }
+    }
+
+    override fun onCancel(dialog: DialogInterface) {
+        super.onCancel(dialog)
+        var selectedChannel = sharedViewModel.getSelectedChannel(platform!!)
+        if (selectedChannel == null) {
+            selectedChannel = streamingAccountList?.get(0)!!
+        }
+        platform?.let {
+            sharedViewModel.setSelectedAccount(
+                it,
+                selectedChannel
+            )
+        }
     }
 }

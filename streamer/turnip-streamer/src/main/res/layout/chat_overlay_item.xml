@@ -9,13 +9,13 @@
         android:id="@+id/flUser"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginRight="@dimen/ten_dp">
+        android:layout_marginEnd="@dimen/ten_dp">
 
         <gg.turnip.streamer.utils.ui.CircleImageView
             android:id="@+id/ivUser"
             android:layout_width="@dimen/thirty_two_dp"
             android:layout_height="@dimen/thirty_two_dp"
-            android:layout_marginRight="@dimen/five_dp"
+            android:layout_marginEnd="@dimen/five_dp"
             app:civ_border_color="@color/colorSelected"
             app:civ_border_width="@dimen/one_dp" />
 
@@ -24,8 +24,8 @@
             android:layout_width="@dimen/eighteen_dp"
             android:layout_height="@dimen/eighteen_dp"
             android:layout_gravity="right|bottom"
-            android:src="@drawable/iv_yt_badge"
-            android:visibility="invisible" />
+            android:src="@drawable/ic_fb_badge"
+            android:visibility="visible" />
     </FrameLayout>
 
 
@@ -34,8 +34,8 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_centerVertical="true"
-        android:layout_marginRight="@dimen/ten_dp"
-        android:layout_toRightOf="@+id/flUser"
+        android:layout_marginEnd="@dimen/ten_dp"
+        android:layout_toEndOf="@+id/flUser"
         android:fontFamily="@font/exo_semibold"
         android:textColor="@color/colorWhite"
         android:textSize="@dimen/sixteen_sp" />

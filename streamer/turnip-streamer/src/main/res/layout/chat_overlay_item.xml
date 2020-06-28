@@ -5,13 +5,27 @@
     android:layout_height="wrap_content"
     android:padding="@dimen/ten_dp">
 
-    <gg.turnip.streamer.utils.ui.CircleImageView
-        android:id="@+id/ivUser"
-        android:layout_width="@dimen/thirty_two_dp"
-        android:layout_height="@dimen/thirty_two_dp"
-        android:layout_marginRight="@dimen/ten_dp"
-        app:civ_border_color="@color/colorSelected"
-        app:civ_border_width="@dimen/one_dp" />
+    <FrameLayout android:id="@+id/flUser"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginRight="@dimen/ten_dp">
+
+        <gg.turnip.streamer.utils.ui.CircleImageView
+            android:id="@+id/ivUser"
+            android:layout_width="@dimen/thirty_two_dp"
+            android:layout_height="@dimen/thirty_two_dp"
+            android:layout_marginRight="5dp"
+            app:civ_border_color="@color/colorSelected"
+            app:civ_border_width="@dimen/one_dp" />
+
+        <ImageView
+            android:id="@+id/ivPlatformBadge"
+            android:layout_width="@dimen/eighteen_dp"
+            android:layout_height="@dimen/eighteen_dp"
+            android:layout_gravity="right|bottom" android:visibility="gone"
+            android:src="@drawable/iv_yt_badge" />
+    </FrameLayout>
+
 
     <TextView
         android:id="@+id/tvUserName"
@@ -19,7 +33,7 @@
         android:layout_height="wrap_content"
         android:layout_centerVertical="true"
         android:layout_marginRight="@dimen/ten_dp"
-        android:layout_toRightOf="@+id/ivUser"
+        android:layout_toRightOf="@+id/flUser"
         android:fontFamily="@font/exo_semibold"
         android:textColor="@color/colorWhite"
         android:textSize="@dimen/sixteen_sp" />

@@ -1,10 +1,12 @@
 package gg.turnip.streamer.ui.streamSetup.bottomSheet.moreGames
 
+import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.annotation.RequiresApi
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
@@ -37,13 +39,20 @@ class StreamMoreGamesDialog : BottomSheetDialogFragment() {
         super.onViewCreated(view, savedInstanceState)
         val featuredGames = sharedViewModel.featuredGames
         val installedApps = InstalledAppInfo.getInstalledApps(requireContext())
+        val streamInstalledAppIterator = installedApps.iterator()
+
+
         for (games in featuredGames) {
-            for (installedGame in installedApps) {
-                if (installedGame.packageName.equals(games.packageName)) {
-                    installedApps.remove(installedGame)
+            while (streamInstalledAppIterator.hasNext()) {
+                val installedGame = streamInstalledAppIterator.next()
+                if (installedGame.packageName == games.packageName) {
+                    streamInstalledAppIterator.remove()
                 }
             }
+            // android N minimum supported for below
+            // installedApps.removeIf { t: StreamInstalledApp -> t.packageName!! == games.packageName }
         }
+
 
         if (installedApps.isNotEmpty()) showMoreGames(installedApps) else emptyState.visibility =
             View.VISIBLE

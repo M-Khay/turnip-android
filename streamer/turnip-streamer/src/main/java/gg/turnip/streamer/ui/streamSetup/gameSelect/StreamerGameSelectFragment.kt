@@ -72,7 +72,8 @@ class StreamerGameSelectFragment : Fragment() {
                     if (selectedGames.isNotEmpty())
                         tvMoreGames.text =
                             selectedGames[0].name
-
+                    streamDescParam.game = selectedGames[0].name
+                    sharedViewModel.selectedGamePackageName.postValue(selectedGames[0].packageName)
                     streamerGameListAdapter.unCheckGames()
                     streamerGameListAdapter.notifyDataSetChanged()
                 }

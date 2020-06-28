@@ -42,15 +42,8 @@ class StreamMoreGamesDialog : BottomSheetDialogFragment() {
         val streamInstalledAppIterator = installedApps.iterator()
 
 
-        for (games in featuredGames) {
-            while (streamInstalledAppIterator.hasNext()) {
-                val installedGame = streamInstalledAppIterator.next()
-                if (installedGame.packageName == games.packageName) {
-                    streamInstalledAppIterator.remove()
-                }
-            }
-            // android N minimum supported for below
-            // installedApps.removeIf { t: StreamInstalledApp -> t.packageName!! == games.packageName }
+        for (game in featuredGames) {
+            installedApps.removeAll { it.packageName == game.packageName }
         }
 
 

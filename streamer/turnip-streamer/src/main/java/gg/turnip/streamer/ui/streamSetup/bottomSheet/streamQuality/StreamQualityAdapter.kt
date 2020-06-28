@@ -14,7 +14,7 @@ import kotlinx.android.synthetic.main.stream_quality_item.view.*
 class StreamQualityAdapter(
     private val streamQualityList: List<StreamQualityModel>,
     private val context: Context,
-    private val maxQuality: Int,
+    private val selectedQualityModel: StreamQualityModel?,
     private val positionToSelect: Int,
     private val qualitySelected: (quality: StreamQualityModel) -> Unit
 ) : RecyclerView.Adapter<StreamQualityAdapter.DataObjectHolder>() {
@@ -43,8 +43,24 @@ class StreamQualityAdapter(
         Log.e("--", checkedPosition.toString() + positionToSelect.toString())
         holder.rbStreamQuality.text = streamQualityList[position].quality
         holder.tvStreamQualityDetails.text = streamQualityList[position].network_req
-        holder.itemView.isClickable = streamQualityList[position].value <= maxQuality
-        holder.rbStreamQuality.isEnabled = streamQualityList[position].value <= maxQuality
+        holder.itemView.isClickable = streamQualityList[position].enabled
+        holder.rbStreamQuality.isEnabled = streamQualityList[position].enabled
+        holder.tvRecommendedText.visibility = if(streamQualityList[position].recommended) View.VISIBLE else View.GONE
+
+        if (streamQualityList[position].recommended && selectedQualityModel == null) {
+            /**
+             * Recommended auto select first time
+             * */
+            streamQualityList[position].select = true
+            checkedPosition = position
+        }
+
+        selectedQualityModel?.let {
+            if (it.value == streamQualityList[position].value) {
+                streamQualityList[position].select = true
+                checkedPosition = position
+            }
+        }
 
         if (checkedPosition == -1) {
             holder.rbStreamQuality.isChecked = false

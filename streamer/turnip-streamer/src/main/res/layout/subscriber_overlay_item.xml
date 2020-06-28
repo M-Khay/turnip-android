@@ -45,7 +45,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_alignParentBottom="true"
-        android:layout_toRightOf="@+id/ivUser"
+        android:layout_toRightOf="@+id/flUser"
         android:ellipsize="marquee"
         android:fontFamily="@font/ibmplexsans_regular"
         android:textColor="@color/overlaySecondaryText"

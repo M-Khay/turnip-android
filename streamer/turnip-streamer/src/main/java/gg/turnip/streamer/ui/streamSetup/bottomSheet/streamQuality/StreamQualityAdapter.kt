@@ -45,7 +45,8 @@ class StreamQualityAdapter(
         holder.tvStreamQualityDetails.text = streamQualityList[position].network_req
         holder.itemView.isClickable = streamQualityList[position].enabled
         holder.rbStreamQuality.isEnabled = streamQualityList[position].enabled
-        holder.tvRecommendedText.visibility = if(streamQualityList[position].recommended) View.VISIBLE else View.GONE
+        holder.tvRecommendedText.visibility =
+            if (streamQualityList[position].recommended) View.VISIBLE else View.GONE
 
         if (streamQualityList[position].recommended && selectedQualityModel == null) {
             /**
@@ -67,7 +68,17 @@ class StreamQualityAdapter(
             streamQualityList[position].select = checkedPosition == position
         }
 
+        holder.itemView.setOnClickListener {
+            holder.rbStreamQuality.isChecked = true
+            holder.rbStreamQuality.isActivated = true
+            qualitySelected(streamQualityList[position])
+            mListener?.onClick(streamQualityList[position])
+            if (checkedPosition != position) {
+                notifyItemChanged(checkedPosition)
+                checkedPosition = position
+            }
 
+        }
         holder.rbStreamQuality.setOnCheckedChangeListener { buttonView, isChecked ->
             if (isChecked) {
                 holder.rbStreamQuality.isActivated = true

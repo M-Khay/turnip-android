@@ -120,7 +120,7 @@ class StreamerOverlayWidgetFragment : Fragment() {
         }
 
         btn_back.setOnClickListener {
-            findNavController().navigate(R.id.action_StreamerOverlayWidgetFragment_to_StreamerSetupFragment)
+            requireActivity().onBackPressed()
         }
 
         btn_start_stream.setOnClickListener {

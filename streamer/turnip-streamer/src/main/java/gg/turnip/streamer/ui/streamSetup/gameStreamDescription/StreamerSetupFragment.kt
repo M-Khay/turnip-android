@@ -1,7 +1,6 @@
 package gg.turnip.streamer.ui.streamSetup.gameStreamDescription
 
 import android.annotation.SuppressLint
-import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
@@ -12,6 +11,7 @@ import android.view.ViewGroup
 import android.widget.Button
 import android.widget.Toast
 import androidx.appcompat.widget.AppCompatImageButton
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentActivity
 import androidx.fragment.app.activityViewModels
@@ -19,7 +19,6 @@ import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
 import com.facebook.AccessToken
-import com.facebook.CustomTabActivity
 import com.facebook.GraphResponse
 import com.google.android.gms.auth.api.signin.GoogleSignInAccount
 import gg.turnip.auth.helper.FbConnectHelper
@@ -33,7 +32,6 @@ import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamingAccount
 import gg.turnip.streamer.utils.*
 import kotlinx.android.synthetic.main.bottom_buttons_layout.*
 import kotlinx.android.synthetic.main.fragment_stream_setup.*
-
 
 
 /**
@@ -66,10 +64,14 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
         super.onResume()
         if (sharedViewModel.getSelectedChannel(StreamerSharedViewModel.StreamingPlatform.YOUTUBE) == null) {
             showYoutubeChannelView(false)
+        } else {
+            showYoutubeChannelView(true)
         }
 
         if (sharedViewModel.getSelectedChannel(StreamerSharedViewModel.StreamingPlatform.FACEBOOK) == null) {
             showFbChannelView(false)
+        } else {
+            showFbChannelView(true)
         }
     }
 
@@ -253,8 +255,9 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
     }
 
     private fun showChannelSelectionDialog(platform: StreamerSharedViewModel.StreamingPlatform) {
-        StreamChannelDialog.newInstance(platform)
-            .show(requireActivity().supportFragmentManager, tag)
+        if (!StreamChannelDialog.newInstance(platform).isVisible) StreamChannelDialog.newInstance(
+            platform
+        ).show(requireActivity().supportFragmentManager, tag)
     }
 
     private fun showFBChannel(activity: FragmentActivity) {
@@ -267,7 +270,9 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
                     )
                     showFBChannel(it[0])
                 } else {
-                    showChannelSelectionDialog(StreamerSharedViewModel.StreamingPlatform.FACEBOOK)
+                    if (!tvFBChannel.isVisible) {
+                        showChannelSelectionDialog(StreamerSharedViewModel.StreamingPlatform.FACEBOOK)
+                    }
                 }
             }
     }
@@ -298,7 +303,6 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
     }
 
     private fun showYouTubeChannel(data: StreamingAccount?) {
-        Log.e(TAG, data.toString())
         data?.let {
             showYoutubeChannelView(true)
             tvYouTubeChannelName.text = it.title
@@ -309,8 +313,6 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
 
     @SuppressLint("SetTextI18n")
     private fun showFBChannel(data: StreamingAccount?) {
-        Log.e(TAG, data.toString())
-
         data?.let {
             showFbChannelView(true)
             tvFbChannelName.text = it.title
@@ -332,8 +334,6 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
     }
 
     override fun OnFbSuccess(graphResponse: GraphResponse?, accessToken: AccessToken) {
-
-        Log.e(TAG, accessToken.token)
         viewModel.fbAuthToken.postValue(accessToken.token)
         val streamerFBAuthParam =
             StreamerFBAuthParam(accessToken.token)

@@ -47,7 +47,8 @@
                 android:maxLines="10"
                 android:minLines="5"
                 android:paddingTop="@dimen/twelve_dp"
-                android:scrollbars="vertical" />
+                android:scrollbars="vertical"
+                android:verticalScrollbarPosition="right" />
 
             <TextView
                 android:layout_width="match_parent"

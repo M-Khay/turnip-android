@@ -39,17 +39,12 @@ class StreamMoreGamesDialog : BottomSheetDialogFragment() {
         super.onViewCreated(view, savedInstanceState)
         val featuredGames = sharedViewModel.featuredGames
         val installedApps = InstalledAppInfo.getInstalledApps(requireContext())
-        val streamInstalledAppIterator = installedApps.iterator()
-
-
         for (game in featuredGames) {
             installedApps.removeAll { it.packageName == game.packageName }
         }
 
-
         if (installedApps.isNotEmpty()) showMoreGames(installedApps) else emptyState.visibility =
             View.VISIBLE
-
     }
 
 

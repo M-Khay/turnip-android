@@ -1,8 +1,11 @@
 package gg.turnip.streamer.ui.streamSetup.gameStreamDescription
 
+import android.annotation.SuppressLint
 import android.os.Bundle
 import android.view.LayoutInflater
+import android.view.MotionEvent
 import android.view.View
+import android.view.View.OnTouchListener
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
@@ -13,6 +16,7 @@ import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
 import kotlinx.android.synthetic.main.bottom_buttons_layout.*
 import kotlinx.android.synthetic.main.fragment_streamer_setup_game_description.*
+
 
 /**
  * A simple [Fragment] subclass.
@@ -32,6 +36,7 @@ class StreamerSetupGameDescriptionFragment : Fragment() {
         return inflater.inflate(R.layout.fragment_streamer_setup_game_description, container, false)
     }
 
+    @SuppressLint("ClickableViewAccessibility")
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         showLoadingUI(true)//loader
@@ -59,6 +64,7 @@ class StreamerSetupGameDescriptionFragment : Fragment() {
             }
         })
 
+
         btnBack.setOnClickListener {
             requireActivity().onBackPressed()
         }
@@ -70,6 +76,18 @@ class StreamerSetupGameDescriptionFragment : Fragment() {
             findNavController().navigate(R.id.action_StreamGameDescFragment_to_StreamSetupFragment)
         }
 
+
+        //scrollable editext
+        edStreamDesc.setOnTouchListener(OnTouchListener { v, event ->
+            if (v.id == R.id.edStreamDesc) {
+                v.parent.requestDisallowInterceptTouchEvent(true)
+                when (event.action and MotionEvent.ACTION_MASK) {
+                    MotionEvent.ACTION_UP -> v.parent
+                        .requestDisallowInterceptTouchEvent(false)
+                }
+            }
+            false
+        })
 
     }
 

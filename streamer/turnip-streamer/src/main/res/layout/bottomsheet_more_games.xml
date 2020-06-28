@@ -5,6 +5,16 @@
     android:background="@color/color150"
     android:padding="@dimen/sixteen_dp">
 
+    <TextView
+        android:id="@+id/emptyState"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_centerInParent="true"
+        android:fontFamily="@font/exo_bold"
+        android:text="@string/no_more_games"
+        android:textSize="@dimen/twenty_four_sp"
+        android:visibility="gone" />
+
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvMoreGames"
         android:layout_width="match_parent"

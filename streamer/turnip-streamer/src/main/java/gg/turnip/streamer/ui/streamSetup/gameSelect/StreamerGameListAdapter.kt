@@ -27,6 +27,9 @@ class StreamerGameListAdapter(
 ) : RecyclerView.Adapter<StreamerGameListAdapter.DataObjectHolder>() {
     //-1 for not to select any game by default
     private var checkedPosition = positionToSelect
+    fun unCheckGames() {
+        checkedPosition = -1
+    }
 
     private var mListener: GameListener? = null
 

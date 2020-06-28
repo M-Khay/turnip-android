@@ -95,7 +95,10 @@
                 android:id="@+id/tvMoreGames"
                 style="@style/AppTitleStyle"
                 android:layout_below="@+id/rvGameList"
+                android:layout_marginTop="@dimen/twelve_dp"
+                android:drawableEnd="@drawable/ic_down"
                 android:gravity="center_vertical"
+                android:paddingEnd="@dimen/sixteen_dp"
                 android:text="@string/more_games"
                 android:textSize="@dimen/sixteen_sp" />
 

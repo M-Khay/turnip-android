@@ -68,4 +68,9 @@ object InstalledAppInfo {
         return appInfoList.any { x -> x.packageName.equals(packageName) }
     }
 
+    fun getInstallGameInfo(context: Context, packageName: String) : List<StreamInstalledApp> {
+        val appInfoList = getInstalledApps(context)
+        return appInfoList.filter { x -> x.packageName.equals(packageName) }
+    }
+
 }

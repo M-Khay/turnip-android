@@ -62,9 +62,9 @@
     <string name="subscribers">Subscribers</string>
     <string name="donations">Donations</string>
     <string name="effects">Effects</string>
-    <string name="not_installed">Not Installed</string>
+    <string name="not_installed">Game Not Installed</string>
     <string name="install">Install</string>
-    <string name="game_not_installed">Selected game isn\'t installed in your mobile. Would you like to install it from play store?</string>
+    <string name="game_not_installed">Go to the play store and download the game to live stream.</string>
     <string name="stream_desc_note">✨ Streams with a catchy title and description have higher chances of getting noticed.</string>
     <string name="start_streaming">Start Streaming</string>
 
@@ -80,4 +80,7 @@
     <string name="you_were_simply_amazing_there_it_s_time_to_take_a_break">You were simply amazing there! It’s time to take a break.</string>
     <string name="stream_again">Stream Again</string>
     <string name="no_more_games">No More Games</string>
+    <string name="game_not_installed_note">⚠️ If game is not installed, you will be taken to your home screen after setup.</string>
+    <string name="continue_anyway">Continue Anyway</string>
+    <string name="install_game">Install Game</string>
 </resources>

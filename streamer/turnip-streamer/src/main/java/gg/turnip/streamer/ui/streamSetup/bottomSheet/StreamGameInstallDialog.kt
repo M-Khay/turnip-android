@@ -7,14 +7,14 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.LinearLayout
 import android.widget.RelativeLayout
 import androidx.fragment.app.activityViewModels
+import androidx.navigation.fragment.findNavController
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
-import kotlinx.android.synthetic.main.bottom_buttons_layout.view.*
-import kotlinx.android.synthetic.main.fragment_streamer_setup_game_description.*
-import java.util.*
+import kotlinx.android.synthetic.main.bottomsheet_game_install.view.*
 
 
 class StreamGameInstallDialog : BottomSheetDialogFragment() {
@@ -36,13 +36,14 @@ class StreamGameInstallDialog : BottomSheetDialogFragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        sharedViewModel.selectedGamePackageName.observe(viewLifecycleOwner, androidx.lifecycle.Observer {
-            packageName = it
-        })
+        sharedViewModel.selectedGamePackageName.observe(
+            viewLifecycleOwner,
+            androidx.lifecycle.Observer {
+                packageName = it
+            })
 
-        view.findViewById<RelativeLayout>(R.id.bottom)?.run {
-            btnNext.text = requireContext().resources.getString(R.string.install)
-            btnNext.setOnClickListener {
+        view.findViewById<LinearLayout>(R.id.bottom)?.run {
+            btnInstallGame.setOnClickListener {
                 try {
                     startActivity(
                         Intent(
@@ -61,7 +62,11 @@ class StreamGameInstallDialog : BottomSheetDialogFragment() {
 
                 dismiss()
             }
-            btnBack.setOnClickListener {
+
+            btnContinueAnyway.setOnClickListener {
+                sharedViewModel.streamTitle = null
+                sharedViewModel.streamDescription = null
+                findNavController().navigate(R.id.action_StreamGameSelectFragment_to_StreamDescFragment)
                 dismiss()
             }
         }

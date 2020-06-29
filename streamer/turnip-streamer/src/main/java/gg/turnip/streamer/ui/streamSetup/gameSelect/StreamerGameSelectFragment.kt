@@ -94,6 +94,7 @@ class StreamerGameSelectFragment : Fragment() {
                 findNavController().navigate(R.id.action_StreamGameSelectFragment_to_StreamDescFragment)
             } else {
                 //Game not installed
+                sharedViewModel.streamDescParam.postValue(streamDescParam)
                 if (!dialogGameNotInstalled.isVisible) dialogGameNotInstalled.show(
                     requireActivity().supportFragmentManager,
                     dialogGameNotInstalled.tag

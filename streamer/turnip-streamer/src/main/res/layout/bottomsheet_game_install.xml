@@ -19,14 +19,54 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_below="@+id/tvStreamQualityTitle"
-        android:layout_marginBottom="@dimen/twenty_eight_dp"
+        android:layout_marginBottom="@dimen/thirty_two_dp"
         android:fontFamily="@font/ibmplexsans_regular"
         android:text="@string/game_not_installed"
         android:textSize="@dimen/twelve_sp" />
 
-    <include android:id="@+id/bottom"
-        layout="@layout/bottom_buttons_layout"
+
+    <LinearLayout
+        android:id="@+id/bottom"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/forty_eight_dp"
+        android:layout_below="@+id/tvStreamQualityInfo"
+        android:orientation="horizontal"
+        android:weightSum="2">
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btnContinueAnyway"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/forty_eight_dp"
+            android:layout_marginRight="@dimen/ten_dp"
+            android:layout_weight="1"
+            android:background="@drawable/ed_bg"
+            android:fontFamily="@font/exo_bold"
+            android:text="@string/continue_anyway"
+            android:textAllCaps="false"
+            android:textColor="@color/colorTextTitle"
+            android:textSize="@dimen/sixteen_sp" />
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btnInstallGame"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/forty_eight_dp"
+            android:layout_marginLeft="@dimen/ten_dp"
+            android:layout_weight="1"
+            android:background="@drawable/selected_color_bg"
+            android:fontFamily="@font/exo_bold"
+            android:text="@string/install_game"
+            android:textAllCaps="false"
+            android:textSize="@dimen/sixteen_sp" />
+    </LinearLayout>
+
+    <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_below="@+id/tvStreamQualityInfo" />
+        android:layout_below="@+id/bottom"
+        android:layout_marginTop="@dimen/thirty_two_dp"
+        android:layout_marginBottom="@dimen/twelve_dp"
+        android:fontFamily="@font/ibmplexsans_regular"
+        android:text="@string/game_not_installed_note"
+        android:textColor="@color/colorTextTitle"
+        android:textSize="@dimen/fourteen_sp" />
 </RelativeLayout>

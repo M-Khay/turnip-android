@@ -7,6 +7,7 @@ import android.view.ViewGroup
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
+import com.bumptech.glide.Glide
 import gg.turnip.streamer.R
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Prefs
@@ -28,7 +29,8 @@ class StreamGameStartFragment : Fragment() {
             ContextCompat.getColor(requireContext(), R.color.color150)
 
         Prefs.putBoolean(Constants.IS_FIRST_TIME_USER, false)
-        
+        Glide.with(requireContext()).load(R.drawable.homepage_footer)
+            .into(ivBottom)
         btnSetupStream.setOnClickListener {
             findNavController().navigate(R.id.action_StreamGameStartFragment_to_StreamGameSelectFragment)
         }

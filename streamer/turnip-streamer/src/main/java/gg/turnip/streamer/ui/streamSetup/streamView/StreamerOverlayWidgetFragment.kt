@@ -4,23 +4,17 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.content.pm.ActivityInfo
 import android.graphics.drawable.BitmapDrawable
-import android.os.Build
 import android.os.Bundle
-import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Toast
-import androidx.annotation.RequiresApi
-import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.navGraphViewModels
 import com.bumptech.glide.Glide
-
 import gg.turnip.streamer.R
-import gg.turnip.streamer.StreamerActivity
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.camera.TurnipCameraManager
 import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
@@ -29,6 +23,7 @@ import gg.turnip.streamer.ui.overlay.OverlayManager
 import gg.turnip.streamer.utils.PermissionHelper
 import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_SCREEN_CAPTURE
 import kotlinx.android.synthetic.main.fragment_streamer_overlay_widget.*
+
 
 class StreamerOverlayWidgetFragment : Fragment() {
 
@@ -47,12 +42,29 @@ class StreamerOverlayWidgetFragment : Fragment() {
     override fun onDestroyView() {
         super.onDestroyView()
         requireActivity().requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        //show status bar
+        val decorView = requireActivity().window.decorView
+        val uiOptions = View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+        decorView.systemUiVisibility = uiOptions
     }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
+        val flags = (View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                or View.SYSTEM_UI_FLAG_FULLSCREEN
+                or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY)
+
+        requireActivity().window.decorView.systemUiVisibility = flags
+        val decorView = requireActivity().window.decorView
+        decorView.setOnSystemUiVisibilityChangeListener { visibility ->
+            if (visibility and View.SYSTEM_UI_FLAG_FULLSCREEN == 0) {
+                decorView.systemUiVisibility = flags
+            }
+        }
+
         return inflater.inflate(R.layout.fragment_streamer_overlay_widget, container, false)
     }
 

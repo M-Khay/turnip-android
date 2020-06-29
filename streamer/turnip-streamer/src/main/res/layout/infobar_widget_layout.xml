@@ -24,8 +24,8 @@
 
         <ImageView
             android:id="@+id/rupee_icon"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_width="@dimen/fourteen_dp"
+            android:layout_height="@dimen/fourteen_dp"
             android:background="@drawable/infobar_type1_ruppee_logo" />
 
         <TextView

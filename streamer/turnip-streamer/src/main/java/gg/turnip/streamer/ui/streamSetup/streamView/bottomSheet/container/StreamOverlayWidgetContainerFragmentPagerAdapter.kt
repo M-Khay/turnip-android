@@ -6,7 +6,7 @@ import gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container.donati
 import gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container.infobar.StreamerOverlayPaymentWidgetFragment
 
 class StreamOverlayWidgetContainerFragmentPagerAdapter(fragment: Fragment) : FragmentStateAdapter(fragment) {
-    private val pageCount = 2
+    private val pageCount = 1
     override fun getItemCount(): Int = pageCount
 
     override fun createFragment(position: Int): Fragment {

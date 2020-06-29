@@ -16,7 +16,6 @@
         android:id="@+id/actionBar"
         android:layout_width="match_parent"
         android:layout_height="@dimen/forty_eight_dp"
-        android:background="@color/actionBarColor"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
@@ -122,7 +121,7 @@
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:background="@color/color150">
+            android:background="@color/overlayBackground">
 
             <ImageView
                 android:id="@+id/game_image"
@@ -157,10 +156,11 @@
             <ImageView
                 android:id="@+id/info_bar"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="@dimen/thirty_two_dp"
                 android:visibility="gone"
                 android:adjustViewBounds="true"
                 android:scaleType="fitXY"
+                android:background="@color/overlayBackground"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"

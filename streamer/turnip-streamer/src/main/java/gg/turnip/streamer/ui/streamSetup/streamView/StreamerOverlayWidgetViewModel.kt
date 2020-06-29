@@ -45,6 +45,13 @@ class StreamerOverlayWidgetViewModel : ViewModel() {
         }
     }
 
+    fun toggleMic() {
+        _showMic.value = when (_showMic.value) {
+            true -> false
+            else -> true
+        }
+    }
+
     fun drawInfoBar(infoBar: InfoBar) {
         this@StreamerOverlayWidgetViewModel.infoBar = infoBar
         _drawInfoBarBitmap.value = true

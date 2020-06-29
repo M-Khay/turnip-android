@@ -108,6 +108,10 @@ class ExpandedOverlay(
         })
     }
 
+    fun setInitialCameraAndAudioState(streamCamera: Boolean, streamAudio: Boolean) {
+        viewModel.overlayFooterPanelViewModel.setInitialCameraAndAudioState(streamCamera, streamAudio)
+    }
+
     override fun changePanelView(panel: OverlayPanel?) {
         //  panel.hashCode()
         panel?.let {
@@ -623,6 +627,7 @@ class ExpandedOverlay(
         overlayVisible = false
         overlayView?.run {
             windowManager.removeView(this)
+            overlayView = null
         }
     }
 }

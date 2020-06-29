@@ -90,6 +90,10 @@ class OverlayManager(
         y = 100
     }
 
+    fun setInitialCameraAndAudioState(streamCamera: Boolean, streamAudio: Boolean) {
+        expandedOverlay.setInitialCameraAndAudioState(streamCamera, streamAudio)
+    }
+
     fun subscribeEvetns(channelId: String) {
         expandedOverlay.subscribeEvents(channelId)
     }

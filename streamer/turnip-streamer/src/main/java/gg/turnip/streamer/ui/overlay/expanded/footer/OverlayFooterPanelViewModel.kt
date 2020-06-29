@@ -42,6 +42,11 @@ class OverlayFooterPanelViewModel(moshi: Moshi, micOn: Boolean, cameraOn: Boolea
         START_STREAM
     }
 
+    fun setInitialCameraAndAudioState(streamCamera: Boolean, streamAudio: Boolean) {
+        cameraOn = streamCamera
+        micOn = streamAudio
+    }
+
     fun toggleMic() {
         _controllerEvent.postValue(if (micOn) Controller.MUTE_MICE else Controller.UNMUTE_MICE)
         micOn = !micOn

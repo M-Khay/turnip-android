@@ -107,6 +107,9 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     private val _overlayPermissionGranted = MutableLiveData<Boolean>()
 
     var rtmpUrl: String? = null
+    var streamCamera: Boolean? = null
+    var streamAudio: Boolean? = null
+
 
     var googleAuthToken = MutableLiveData<String>()
     var fbAuthToken = MutableLiveData<String>()

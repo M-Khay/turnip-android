@@ -19,10 +19,15 @@ object InfoBarBitmapPool {
 data class InfoBarCreator(val infoBarList: List<InfoBar>)
 
 fun getBitmapFromView(context: Context, view: View, infoBar: InfoBar?): Bitmap {
-    fun showView(view: View, textView: TextView, text: String?) {
+    fun showView(view: View, textView: TextView, text: String?, infoBarType: InfoBarType) {
         text?.let {
             view.visibility = View.VISIBLE
             textView.text = it
+        }
+
+        when(infoBarType) {
+            InfoBarType.TYPE1, InfoBarType.TYPE2 -> textView.setTextColor(Color.WHITE)
+            InfoBarType.TYPE3 -> textView.setTextColor(Color.BLACK)
         }
     }
 
@@ -63,31 +68,39 @@ fun getBitmapFromView(context: Context, view: View, infoBar: InfoBar?): Bitmap {
         it.userInfoList.forEach { userInfo ->
             when (userInfo.type) {
                 UserInfoType.PAYMENT -> {
-                    showView(view.rupee, (view.rupee_text as TextView), userInfo.text.line1.text)
+                    showView(view.rupee, (view.rupee_text as TextView), userInfo.text.line1.text, it.type)
                 }
                 UserInfoType.FACEBOOK -> {
                     showView(
                         view.instagram,
                         (view.instagram_text as TextView),
-                        userInfo.text.line1.text
+                        userInfo.text.line1.text,
+                        it.type
                     )
                 }
                 UserInfoType.TWITTER -> {
                     showView(
                         view.facebook,
                         (view.facebook_text as TextView),
-                        userInfo.text.line1.text
+                        userInfo.text.line1.text,
+                        it.type
                     )
                 }
                 UserInfoType.INSTAGRAM -> {
                     showView(
                         view.twitter,
                         (view.twitter_text as TextView),
-                        userInfo.text.line1.text
+                        userInfo.text.line1.text,
+                        it.type
                     )
                 }
                 UserInfoType.UPI -> {
-                    showView(view.upi, (view.upi_text as TextView), userInfo.text.line1.text)
+                    showView(
+                        view.upi,
+                        (view.upi_text as TextView),
+                        userInfo.text.line1.text,
+                        it.type
+                    )
                 }
             }
 

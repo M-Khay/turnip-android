@@ -1,6 +1,13 @@
-<vector android:autoMirrored="true" android:height="32dp"
-    android:viewportHeight="32" android:viewportWidth="32"
-    android:width="32dp" xmlns:android="http://schemas.android.com/apk/res/android">
-    <path android:fillColor="#28333F" android:fillType="evenOdd" android:pathData="M16,32c8.837,0 16,-7.163 16,-16S24.837,0 16,0 0,7.163 0,16s7.163,16 16,16z"/>
-    <path android:fillColor="#fff" android:pathData="M14.5,23h-3.75v1.5h3.75L14.5,26l2.25,-2.25 -2.25,-2.25L14.5,23zM17.5,23v1.5h3.75L21.25,23L17.5,23zM16,14c0.825,0 1.5,-0.675 1.5,-1.5S16.825,11 16,11s-1.492,0.675 -1.492,1.5S15.175,14 16,14zM19.75,8h-7.5c-0.825,0 -1.5,0.675 -1.5,1.5L10.75,20c0,0.825 0.675,1.5 1.5,1.5h7.5c0.825,0 1.5,-0.675 1.5,-1.5L21.25,9.5c0,-0.825 -0.675,-1.5 -1.5,-1.5zM12.25,9.5h7.5v7.875c0,-1.253 -2.497,-1.875 -3.75,-1.875 -1.252,0 -3.75,0.622 -3.75,1.875L12.25,9.5z"/>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp"
+    android:height="32dp"
+    android:viewportWidth="32"
+    android:viewportHeight="32">
+  <path
+      android:pathData="M16,32C24.8366,32 32,24.8366 32,16C32,7.1634 24.8366,0 16,0C7.1634,0 0,7.1634 0,16C0,24.8366 7.1634,32 16,32Z"
+      android:fillColor="#28333F"
+      android:fillType="evenOdd"/>
+  <path
+      android:pathData="M20.4444,14.75V11.8333C20.4444,11.375 20.0444,11 19.5556,11H8.8889C8.4,11 8,11.375 8,11.8333V20.1667C8,20.625 8.4,21 8.8889,21H19.5556C20.0444,21 20.4444,20.625 20.4444,20.1667V17.25L24,20.5833V11.4167L20.4444,14.75Z"
+      android:fillColor="#ffffff"/>
 </vector>

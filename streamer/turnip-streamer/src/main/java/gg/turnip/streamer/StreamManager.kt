@@ -179,9 +179,10 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
             if (!muteCamera) { startCamera(cameraManager) }
 
             InfoBarBitmapPool.bitmap?.let {
+                val bitmap = android.graphics.Bitmap.createScaledBitmap(it, videoEncoder2.width, it.height, true)
                 val imageObjectFilterRender = ImageObjectFilterRender()
                 glInterface?.setFilter(1,imageObjectFilterRender)
-                imageObjectFilterRender.setImage(BitmapDrawable(context.resources, it).bitmap)
+                imageObjectFilterRender.setImage(BitmapDrawable(context.resources, bitmap).bitmap)
                 imageObjectFilterRender.setDefaultScale(videoEncoder2.width, videoEncoder2.height)
                 imageObjectFilterRender.setPosition(TranslateTo.BOTTOM)
             }
@@ -243,6 +244,11 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
         //Video is 360x240 so select a percent to keep aspect ratio (50% x 33.3% screen)
         surfaceFilterRender.setScale(25f, 33.3f)
         surfaceFilterRender.setPosition(0f, 61.0f)
+    }
+
+    fun setInitialState(streamCamera: Boolean, streamAudio: Boolean) {
+        muteCamera = !streamCamera
+        muteMic = !streamAudio
     }
 }
 

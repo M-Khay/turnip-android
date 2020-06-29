@@ -61,6 +61,21 @@
         app:layout_constraintTop_toTopOf="@+id/actionBar" />
 
     <ImageView
+        android:id="@+id/mic"
+        android:layout_width="@dimen/thirty_two_dp"
+        android:layout_height="@dimen/thirty_two_dp"
+        android:layout_marginStart="@dimen/eight_dp"
+        android:layout_marginEnd="@dimen/eight_dp"
+        android:layout_marginBottom="@dimen/sixteen_dp"
+        android:background="?selectableItemBackground"
+        android:scaleType="fitCenter"
+        android:src="@drawable/overlay_widget_screen_camera_on_icon"
+        app:layout_constraintBottom_toTopOf="@+id/camera"
+        app:layout_constraintEnd_toStartOf="@+id/game_image_container"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="@+id/widget" />
+
+    <ImageView
         android:id="@+id/camera"
         android:layout_width="@dimen/thirty_two_dp"
         android:layout_height="@dimen/thirty_two_dp"
@@ -73,7 +88,7 @@
         app:layout_constraintBottom_toTopOf="@+id/widget"
         app:layout_constraintEnd_toStartOf="@+id/game_image_container"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="@+id/widget" />
+        app:layout_constraintTop_toBottomOf="@id/mic" />
 
     <ImageView
         android:id="@+id/widget"
@@ -88,7 +103,7 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toStartOf="@+id/game_image_container"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/camera" />
+        app:layout_constraintTop_toBottomOf="@id/camera" />
 
     <androidx.cardview.widget.CardView
         android:id="@+id/game_image_container"
@@ -123,8 +138,8 @@
 
             <androidx.cardview.widget.CardView
                 android:id="@+id/camera_view_container"
-                android:layout_width="@dimen/sixty_dp"
-                android:layout_height="@dimen/sixty_dp"
+                android:layout_width="@dimen/one_hundred_sixty_dp"
+                android:layout_height="@dimen/ninety_dp"
                 android:layout_marginStart="@dimen/four_dp"
                 android:layout_marginBottom="@dimen/four_dp"
                 app:cardCornerRadius="@dimen/ten_dp"

@@ -18,6 +18,8 @@ import gg.turnip.streamer.StreamManager
 import gg.turnip.streamer.StreamerActivity
 import gg.turnip.streamer.StreamerActivity.Companion.CHANNEL_ID
 import gg.turnip.streamer.StreamerActivity.Companion.RTMP_URL
+import gg.turnip.streamer.StreamerActivity.Companion.STREAM_AUDIO
+import gg.turnip.streamer.StreamerActivity.Companion.STREAM_CAMERA
 import gg.turnip.streamer.StreamerActivity.Companion.STREAM_ID
 import gg.turnip.streamer.StreamerActivity.Companion.STREAM_QUALITY
 import gg.turnip.streamer.camera.TurnipCameraManager
@@ -186,8 +188,16 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
 
     private fun startCapture(intent: Intent?) {
         intent?.let {
-            val rtmpUrl = it.getStringExtra(RTMP_URL)
+            val rtmpUrl = "rtmp://3.7.63.83/fixed/ydtest"//it.getStringExtra(RTMP_URL)
             createScreenManager(it)
+            streamManager.setInitialState(
+                captureIntentData?.getBooleanExtra(STREAM_CAMERA, true) ?: true,
+                captureIntentData?.getBooleanExtra(STREAM_AUDIO, true) ?: true
+            )
+            overlayManager?.setInitialCameraAndAudioState(
+                captureIntentData?.getBooleanExtra(STREAM_CAMERA, true) ?: true,
+                captureIntentData?.getBooleanExtra(STREAM_AUDIO, true) ?: true
+            )
             if (!streamManager.
                 startStreaming(rtmpUrl, getProjectionDimensions(), screenCaptureManager, cameraManager)) {
                 stopCapture()

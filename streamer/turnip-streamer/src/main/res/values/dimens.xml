@@ -33,8 +33,10 @@
     <dimen name="forty_eight_sp">48sp</dimen>
     <dimen name="one_dp">1dp</dimen>
     <dimen name="one_hundred_seventy_dp">170dp</dimen>
+    <dimen name="one_hundred_sixty_dp">160dp</dimen>
 
     <dimen name="sixty_eight_dp">68dp</dimen>
     <dimen name="four_dp">4dp</dimen>
     <dimen name="sixty_dp">60dp</dimen>
+    <dimen name="ninety_dp">90dp</dimen>
 </resources>

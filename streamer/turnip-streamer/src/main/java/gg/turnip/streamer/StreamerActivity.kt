@@ -77,6 +77,8 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
                             putExtra(CHANNEL_ID, viewModel.channelId)
                             putExtra(STREAM_QUALITY, viewModel.getQuality()?.quality ?: "1080")
                             putExtra(STREAM_ID, viewModel.getStreamId())
+                            putExtra(STREAM_CAMERA, viewModel.streamCamera)
+                            putExtra(STREAM_AUDIO, viewModel.streamAudio)
                         }
 
 
@@ -137,6 +139,8 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
         const val CHANNEL_ID = "channel_id"
         const val STREAM_ID = "stream_id"
         const val STREAM_QUALITY = "stream_quality"
+        const val STREAM_CAMERA = "stream_camera"
+        const val STREAM_AUDIO = "stream_audio"
         val PERMISSIONS =
             arrayOf(
                 Manifest.permission.RECORD_AUDIO,

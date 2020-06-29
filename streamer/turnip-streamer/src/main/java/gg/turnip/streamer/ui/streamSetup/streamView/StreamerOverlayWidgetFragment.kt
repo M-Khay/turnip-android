@@ -88,6 +88,7 @@ class StreamerOverlayWidgetFragment : Fragment() {
         cameraManager = TurnipCameraManager(requireContext(), camera_preview)
         //Called here in case ViewModel is created before View is created
         showCameraPreview(true)
+        enableMic(true)
     }
 
     private fun wireListener() {
@@ -117,6 +118,32 @@ class StreamerOverlayWidgetFragment : Fragment() {
                         }
                     } else {
                         viewModel.toggleCamera()
+                    }
+                }
+            }
+        }
+
+        mic.setOnClickListener {
+            when (viewModel.showMic.value) {
+                true -> viewModel.toggleMic()
+                else -> {
+                    //checkPermission
+                    if (PermissionHelper.shouldAskPermission() && !PermissionHelper.hasPermissionsGranted(
+                            requireContext(),
+                            listOf(Manifest.permission.RECORD_AUDIO)
+                        )
+                    ) {
+                        PermissionHelper.requestPermissions(
+                            requireActivity(),
+                            listOf(Manifest.permission.RECORD_AUDIO)
+                        ) {
+                            PermissionConfirmationDialog("Require Audio permission to stream your game audio while streaming").show(
+                                childFragmentManager,
+                                "Permission Dialog"
+                            )
+                        }
+                    } else {
+                        viewModel.toggleMic()
                     }
                 }
             }
@@ -175,7 +202,7 @@ class StreamerOverlayWidgetFragment : Fragment() {
         })
 
         viewModel.showMic.observe(viewLifecycleOwner, Observer {
-
+            enableMic(it)
         })
 
         sharedViewModel.showLoader.observe(viewLifecycleOwner, Observer {
@@ -206,13 +233,23 @@ class StreamerOverlayWidgetFragment : Fragment() {
     }
 
     private fun showCameraPreview(show: Boolean) {
+        sharedViewModel.streamCamera = show
         if (show) {
             camera_view_container.visibility = View.VISIBLE
             camera.setImageResource(R.drawable.overlay_widget_screen_camera_on_icon)
             cameraManager?.startCamera()
         } else {
             camera_view_container.visibility = View.INVISIBLE
-            camera.setImageResource(R.drawable.ic_overlay_widget_screen_camera_off_icon)
+            camera.setImageResource(R.drawable.overlay_widget_screen_camera_off_icon)
+        }
+    }
+
+    private fun enableMic(enable: Boolean) {
+        sharedViewModel.streamAudio = enable
+        if (enable) {
+            mic.setImageResource(R.drawable.overlay_widget_screen_mic_on_icon)
+        } else {
+            mic.setImageResource(R.drawable.overlay_widget_screen_mic_off_icon)
         }
     }
 

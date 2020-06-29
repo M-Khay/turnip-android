@@ -83,8 +83,9 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
 
 
                         ScreenCaptureManager.startService(this, resultCode, data)
-
-                        startActivity(packageManager.getLaunchIntentForPackage(viewModel.selectedGamePackageName.value.toString()))
+                        if (packageManager.getLaunchIntentForPackage(viewModel.selectedGamePackageName.value.toString()) != null) startActivity(
+                            packageManager.getLaunchIntentForPackage(viewModel.selectedGamePackageName.value.toString())
+                        )
                         finishAndRemoveTask()
                     }
                     else -> Toast.makeText(

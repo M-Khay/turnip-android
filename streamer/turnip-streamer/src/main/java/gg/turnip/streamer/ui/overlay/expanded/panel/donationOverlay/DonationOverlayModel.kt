@@ -4,5 +4,6 @@ data class DonationOverlayModel(
     val imgUrl: String,
     val userName: String,
     val userDetail: String,
-    val amount: String
+    val amount: String,
+    val platform: String
 )

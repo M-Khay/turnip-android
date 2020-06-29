@@ -21,10 +21,13 @@ class ChatOverlayViewModel(moshi: Moshi) : OverlayViewModel {
     override fun parseJSON(data: String) {
         val entity = adapter.fromJson(data)
         entity?.let {
-            chatModelList.add(0,
+            chatModelList.add(
+                0,
                 ChatOverlayModel(
-                    it.user.profilePicUrl
-                    , it.user.name, it.payload.message.text
+                    it.user.profilePicUrl,
+                    it.user.name,
+                    it.payload.message.text,
+                    it.platform
                 )
             )
             _chatEvents.postValue(chatModelList)

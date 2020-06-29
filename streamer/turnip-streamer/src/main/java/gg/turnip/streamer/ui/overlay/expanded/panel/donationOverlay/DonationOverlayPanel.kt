@@ -26,14 +26,7 @@ class DonationOverlayPanel(
 
 
     init {
-
         fillContent(view)
-
-        /*view.findViewById<TextView>(R.id.tvTitle).apply {
-            this.text = context.getString(R.string.donations)
-        }
-*/
-
     }
 
     private fun populateDonation(list: List<DonationOverlayModel>) {

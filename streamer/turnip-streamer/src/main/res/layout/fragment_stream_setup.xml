@@ -115,21 +115,19 @@
         </RelativeLayout>
 
 
-        <View
-            android:id="@+id/viewYtSeparator"
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/one_dp"
-            android:layout_below="@+id/rlYtLaout"
-            android:background="@color/color150"
-            android:visibility="gone" />
-
         <RelativeLayout
-            android:id="@+id/tvYtChannel"
+            android:id="@+id/rlYtChannel"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_below="@+id/viewYtSeparator"
+            android:layout_below="@+id/rlYtLaout"
             android:visibility="gone"
             tools:visibility="visible">
+
+            <View
+                android:id="@+id/viewYtSeparator"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/one_dp"
+                android:background="@color/color150" />
 
             <TextView
                 android:id="@+id/tvYouTubeChannelName"
@@ -220,21 +218,19 @@
         </RelativeLayout>
 
 
-        <View
-            android:id="@+id/viewFbSeparator"
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/one_dp"
-            android:layout_below="@+id/rlFbLayout"
-            android:background="@color/color150"
-            android:visibility="gone" />
-
         <RelativeLayout
-            android:id="@+id/tvFBChannel"
+            android:id="@+id/rlFBChannel"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_below="@+id/viewFbSeparator"
+            android:layout_below="@+id/rlFbLayout"
             android:visibility="gone"
             tools:visibility="visible">
+
+            <View
+                android:id="@+id/viewFbSeparator"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/one_dp"
+                android:background="@color/color150" />
 
             <TextView
                 android:id="@+id/tvFbChannelName"

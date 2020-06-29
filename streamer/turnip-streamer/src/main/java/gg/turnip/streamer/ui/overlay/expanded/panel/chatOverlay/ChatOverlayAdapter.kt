@@ -1,6 +1,7 @@
 package gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay
 
 import android.content.Context
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -36,13 +37,28 @@ class ChatOverlayAdapter(
 
         holder.tvUserName.text = chats[position].userName
         holder.tvChatText.text = chats[position].chatText
+        when (chats[position].platform) {
+            "facebook" -> {
+                holder.ivPlatformBadge.visibility = View.VISIBLE
+                Glide.with(context).load(R.drawable.ic_fb_badge)
+                    .centerCrop()
+                    .into(holder.ivPlatformBadge)
+            }
 
+            "youtube" ->{
+                holder.ivPlatformBadge.visibility = View.VISIBLE
+                Glide.with(context).load(R.drawable.iv_yt_badge)
+                    .centerCrop()
+                    .into(holder.ivPlatformBadge)
+            }
+        }
     }
 
     inner class DataObjectHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         val ivUser = itemView.ivUser!!
         val tvUserName = itemView.tvUserName!!
         val tvChatText = itemView.tvChatText!!
+        val ivPlatformBadge = itemView.ivPlatformBadge!!
     }
 
 

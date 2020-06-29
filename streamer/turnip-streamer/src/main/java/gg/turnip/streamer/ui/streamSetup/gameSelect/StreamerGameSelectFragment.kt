@@ -41,7 +41,7 @@ class StreamerGameSelectFragment : Fragment() {
         StreamMoreGamesDialog()
     private val dialogGameNotInstalled =
         StreamGameInstallDialog()
-    private lateinit var streamerGameListAdapter: StreamerGameListAdapter
+    private var streamerGameListAdapter: StreamerGameListAdapter? = null
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -74,8 +74,8 @@ class StreamerGameSelectFragment : Fragment() {
                             selectedGames[0].name
                     streamDescParam.game = selectedGames[0].name
                     sharedViewModel.selectedGamePackageName.postValue(selectedGames[0].packageName)
-                    streamerGameListAdapter.unCheckGames()
-                    streamerGameListAdapter.notifyDataSetChanged()
+                    streamerGameListAdapter?.unCheckGames()
+                    streamerGameListAdapter?.notifyDataSetChanged()
                 }
                 else -> tvMoreGames.text =
                     requireContext().resources.getString(R.string.more_games)
@@ -94,6 +94,7 @@ class StreamerGameSelectFragment : Fragment() {
                 findNavController().navigate(R.id.action_StreamGameSelectFragment_to_StreamDescFragment)
             } else {
                 //Game not installed
+                sharedViewModel.streamDescParam.postValue(streamDescParam)
                 if (!dialogGameNotInstalled.isVisible) dialogGameNotInstalled.show(
                     requireActivity().supportFragmentManager,
                     dialogGameNotInstalled.tag
@@ -288,7 +289,7 @@ class StreamerGameSelectFragment : Fragment() {
                     positionToSelect
                 )
                 rvGameList.adapter = streamerGameListAdapter
-                streamerGameListAdapter.setListener(object : StreamerGameListAdapter.GameListener {
+                streamerGameListAdapter?.setListener(object : StreamerGameListAdapter.GameListener {
                     override fun onClick(game: Games) {
                         //selected game
                         streamDescParam.game = game.title

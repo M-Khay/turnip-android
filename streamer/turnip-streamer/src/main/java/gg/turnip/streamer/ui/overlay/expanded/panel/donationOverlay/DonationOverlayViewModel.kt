@@ -27,7 +27,8 @@ class DonationOverlayViewModel(moshi: Moshi) : OverlayViewModel {
                     it.user.profilePicUrl,
                     it.user.name,
                     it.payload.message.text,
-                    it.payload.donation.amountText
+                    it.payload.donation.amountText,
+                    it.platform
                 )
             )
             _donationEvents.postValue(donationModelList)

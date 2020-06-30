@@ -47,10 +47,9 @@ class InfoViewHolder(itemView: View) :
 
     fun bind(widgetInfo: WidgetInfoType) {
         itemView.infoTitle.text = widgetInfo.title
-        Log.e("----", widgetInfo.toString() + "--" + widgetInfo.name)
         itemView.infoValue.apply {
+            isFocusable =true
             inputType = getInputType(widgetInfo)
-
             Prefs.getString(widgetInfo.name).let {
                 return@let when {
                     TextUtils.isEmpty(it) -> hint = widgetInfo.hint
@@ -58,6 +57,7 @@ class InfoViewHolder(itemView: View) :
                 }
             }
         }
+
 
     }
 }

@@ -5,5 +5,5 @@
     android:layout_marginTop="@dimen/thirty_two_dp"
     android:layout_width="match_parent"
     android:adjustViewBounds="true"
-    android:scaleType="fitXY"
-    android:layout_height="@dimen/thirty_two_dp" />
+    android:scaleType="centerInside"
+    android:layout_height="wrap_content" />

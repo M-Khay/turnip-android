@@ -1,11 +1,14 @@
 package gg.turnip.streamer.ui.streamSetup.streamView
 
+import android.app.Activity
 import android.content.Context
 import android.content.res.Resources
 import android.graphics.*
+import android.util.DisplayMetrics
 import android.view.View
-import android.view.View.MeasureSpec
+import android.view.ViewGroup
 import android.widget.TextView
+import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.updatePadding
 import gg.turnip.streamer.R
@@ -18,7 +21,7 @@ object InfoBarBitmapPool {
 
 data class InfoBarCreator(val infoBarList: List<InfoBar>)
 
-fun getBitmapFromView(context: Context, view: View, infoBar: InfoBar?): Bitmap {
+fun getBitmapFromView(context: Context, view: View, infoBar: InfoBar?): Bitmap? {
     fun showView(view: View, textView: TextView, text: String?, infoBarType: InfoBarType) {
         text?.let {
             view.visibility = View.VISIBLE
@@ -107,12 +110,34 @@ fun getBitmapFromView(context: Context, view: View, infoBar: InfoBar?): Bitmap {
         }
     }
 
-    view.measure(
+    /*view.measure(
         MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED),
         MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
     )
     view.layout(0, 0, view.measuredWidth, view.measuredHeight)
 
+    val bitmap = Bitmap.createBitmap(
+        view.measuredWidth,
+        view.measuredHeight, Bitmap.Config.ARGB_8888
+    )
+
+    val canvas = Canvas(bitmap)
+    view.draw(canvas)*/
+    return null
+}
+
+fun viewToBitmap(context: Context,view: View): Bitmap {
+    /*view.measure(
+        MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED),
+        MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
+    )
+    view.layout(0, 0, view.measuredWidth, view.measuredHeight)*/
+
+    val dm = context.resources.displayMetrics;
+    view.measure(View.MeasureSpec.makeMeasureSpec(dm.widthPixels,
+        View.MeasureSpec.EXACTLY),
+        View.MeasureSpec.UNSPECIFIED)
+    view.layout(0, 0, view.measuredWidth, view.measuredHeight);
     val bitmap = Bitmap.createBitmap(
         view.measuredWidth,
         view.measuredHeight, Bitmap.Config.ARGB_8888

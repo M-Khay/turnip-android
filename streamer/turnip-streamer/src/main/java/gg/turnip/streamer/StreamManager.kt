@@ -141,6 +141,8 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
             glInterface = OffScreenGlThread(context).apply {
                 init()
                 setEncoderSize(videoEncoder2.width, videoEncoder2.height)
+//                val dimensions = context.resources.displayMetrics
+//                setPreviewSize(dimensions.widthPixels, dimensions.heightPixels)
             }
         }
         return encoderPrepared
@@ -240,13 +242,13 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
             }
         })
         glInterface?.setFilter(surfaceFilterRender)
-//        val scale = context.resources.displayMetrics.density
+        val scale = context.resources.displayMetrics.density
 
-        val screenWidthAtFullScale = videoEncoder2.width / 0.8
+        /*val screenWidthAtFullScale = videoEncoder2.width / 0.8
         val screenHeightAtFullScale = videoEncoder2.height / 0.8
         val scaleX = 800 / screenWidthAtFullScale
         val scaleY = 600 / screenHeightAtFullScale
-        val scale = scaleX.coerceAtMost(scaleY)
+        val scale = scaleX.coerceAtMost(scaleY)*/
         val cameraHeight = (90 * scale +0.5f).toInt()
         val cameraWidth = (160 * scale +0.5f).toInt()
 

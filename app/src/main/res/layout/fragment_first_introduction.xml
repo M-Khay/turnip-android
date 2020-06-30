@@ -1,20 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/rlParent"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/first_onboarding_screen_bg">
 
-    <gg.turnip.android.util.SquareImageView
+    <ImageView
+        android:id="@+id/ivOnboarding"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/thirty_two_dp"
-        android:scaleType="fitXY"
-        android:src="@drawable/first_onboarding_image" />
+        android:layout_marginTop="@dimen/forty_eight_dp"
+        android:scaleType="fitXY" />
 
     <include
         layout="@layout/onboarding_bottom_layout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_above="@+id/btnGetStarted" />
+
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/btnGetStarted"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/forty_eight_dp"
         android:layout_alignParentBottom="true"
-        android:layout_marginBottom="@dimen/eighty_eight_dp" />
+        android:layout_marginLeft="@dimen/sixty_dp"
+        android:layout_marginRight="@dimen/sixty_dp"
+        android:layout_marginBottom="@dimen/forty_eight_dp"
+        android:background="@drawable/getstarted_bg"
+        android:text="@string/get_started"
+        android:textAllCaps="false"         android:textColor="@color/color150"
+        android:textSize="@dimen/sixteen_dp"
+        android:visibility="invisible" />
+
 </RelativeLayout>

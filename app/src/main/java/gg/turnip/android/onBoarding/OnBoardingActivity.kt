@@ -1,11 +1,11 @@
 package gg.turnip.android.onBoarding
 
-import android.content.Context
 import android.content.Intent
+import android.graphics.PixelFormat
 import android.os.Build
 import android.os.Bundle
 import android.view.View
-import android.view.WindowManager
+import android.view.Window
 import androidx.annotation.ColorRes
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
@@ -15,6 +15,7 @@ import gg.turnip.android.R
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.activity_onboarding.*
+
 
 class OnBoardingActivity : AppCompatActivity() {
 
@@ -92,5 +93,11 @@ class OnBoardingActivity : AppCompatActivity() {
             window.statusBarColor = ContextCompat.getColor(this, colorId)
         } catch (e: Exception) {
         }
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        val window: Window = window
+        window.setFormat(PixelFormat.RGBA_8888)
     }
 }

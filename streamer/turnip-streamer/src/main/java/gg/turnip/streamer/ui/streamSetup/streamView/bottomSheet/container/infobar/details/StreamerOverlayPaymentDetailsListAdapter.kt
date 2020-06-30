@@ -48,24 +48,17 @@ class InfoViewHolder(itemView: View) :
     fun bind(widgetInfo: WidgetInfoType) {
         itemView.infoTitle.text = widgetInfo.title
         Log.e("----", widgetInfo.toString() + "--" + widgetInfo.name)
-        Prefs.getString(widgetInfo.name).let {
-            return@let when {
-                TextUtils.isEmpty(it) -> {
-                    itemView.infoValue.apply {
-                        hint = widgetInfo.hint
-                        inputType = getInputType(widgetInfo)
-                    }
-                }
-                else -> {
-                    itemView.infoValue.apply {
-                        setText(it)
-                        inputType = getInputType(widgetInfo)
-                    }
+        itemView.infoValue.apply {
+            inputType = getInputType(widgetInfo)
+
+            Prefs.getString(widgetInfo.name).let {
+                return@let when {
+                    TextUtils.isEmpty(it) -> hint = widgetInfo.hint
+                    else -> setText(it)
                 }
             }
-
-
         }
+
     }
 }
 

@@ -21,7 +21,7 @@ class StreamOverlayWidgetContainerViewModel : ViewModel() {
             val map = mutableMapOf<UserInfoType, String>()
             infoBarDataList.forEach { infoBarData ->
                 when (infoBarData.infoType) {
-                    WidgetInfoType.PAYTM, WidgetInfoType.GOOGLE_PAY -> map[UserInfoType.PAYMENT] =
+                    WidgetInfoType.PAYTM -> map[UserInfoType.PAYMENT] =
                         infoBarData.value
                     WidgetInfoType.TWITTER_HANDLE -> map[UserInfoType.TWITTER] = infoBarData.value
                     WidgetInfoType.INSTAGRAM_HANDLER -> map[UserInfoType.INSTAGRAM] =

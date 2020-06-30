@@ -4,23 +4,23 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/color250">
+    android:background="@color/color150">
 
     <View
         android:id="@+id/actionBar"
         android:layout_width="match_parent"
         android:layout_height="48dp"
+        android:layout_marginTop="@dimen/twenty_four_dp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
     <androidx.appcompat.widget.AppCompatImageButton
         android:id="@+id/btnBack"
         android:layout_width="@dimen/seventy_eight_dp"
-        android:layout_height="@dimen/twenty_eight_dp"
-        android:layout_marginStart="@dimen/sixteen_dp"
+        android:layout_height="@dimen/forty_eight_dp"
+        android:background="@android:color/transparent"
         android:src="@drawable/ic_back_arrow"
         android:textAllCaps="false"
-        android:textSize="@dimen/twelve_sp" android:background="@android:color/transparent"
         app:layout_constraintBottom_toBottomOf="@+id/actionBar"
         app:layout_constraintStart_toStartOf="@+id/actionBar"
         app:layout_constraintTop_toTopOf="@+id/actionBar" />
@@ -28,14 +28,14 @@
     <androidx.appcompat.widget.AppCompatButton
         android:id="@+id/btnSave"
         android:layout_width="wrap_content"
-        android:layout_height="@dimen/twenty_eight_dp"
+        android:layout_height="@dimen/thirty_seven_dp"
         android:layout_marginEnd="@dimen/sixteen_dp"
         android:background="@drawable/white_bg"
-        android:padding="6dp"
-        android:text="Save"
+        android:fontFamily="@font/exo_bold"
+        android:text="@string/save"
         android:textAllCaps="false"
         android:textColor="@color/color150"
-        android:textSize="@dimen/twelve_sp"
+        android:textSize="@dimen/fourteen_sp"
         app:layout_constraintBottom_toBottomOf="@+id/actionBar"
         app:layout_constraintEnd_toEndOf="@+id/actionBar"
         app:layout_constraintTop_toTopOf="@+id/actionBar" />
@@ -45,7 +45,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:fontFamily="@font/exo_semibold"
-        android:text="Info Bar Details"
+        android:text="@string/info_bar_details"
         android:textColor="@color/colorWhite"
         android:textSize="@dimen/sixteen_sp"
         app:layout_constraintBottom_toBottomOf="@+id/actionBar"

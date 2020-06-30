@@ -1,6 +1,7 @@
 package gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container.infobar.details
 
 import android.os.Bundle
+import android.util.Log
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
@@ -14,6 +15,7 @@ import androidx.recyclerview.widget.StaggeredGridLayoutManager
 import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.StreamOverlayWidgetBottomSheetViewModel
 import gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container.StreamOverlayWidgetContainerViewModel
+import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.fragment_streamer_overlay_payment_details.*
 import kotlinx.android.synthetic.main.fragment_streamer_overlay_payment_details_item.view.*
 
@@ -25,7 +27,8 @@ class StreamerOverlayPaymentDetailsFragment : Fragment() {
 
     private val viewModel: StreamerOverlayPaymentDetailsFragmentViewModel by viewModels()
     private val sharedViewModel: StreamOverlayWidgetContainerViewModel by navGraphViewModels(R.id.streamer_widget_setup_nav_graph)
-    private val bottomSheetViewModel: StreamOverlayWidgetBottomSheetViewModel by viewModels(ownerProducer = { requireParentFragment().requireParentFragment() })
+    private val bottomSheetViewModel: StreamOverlayWidgetBottomSheetViewModel by viewModels(
+        ownerProducer = { requireParentFragment().requireParentFragment() })
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -41,7 +44,7 @@ class StreamerOverlayPaymentDetailsFragment : Fragment() {
     override fun onActivityCreated(savedInstanceState: Bundle?) {
         super.onActivityCreated(savedInstanceState)
         payment_and_social_detail_list.layoutManager =
-            StaggeredGridLayoutManager(3, StaggeredGridLayoutManager.VERTICAL)
+            StaggeredGridLayoutManager(2, StaggeredGridLayoutManager.VERTICAL)
         payment_and_social_detail_list.adapter =
             StreamerOverlayPaymentDetailsListAdapter(requireContext(), viewModel.infoWidgetList)
 
@@ -56,6 +59,9 @@ class StreamerOverlayPaymentDetailsFragment : Fragment() {
 
             for ((index, infoType) in list.withIndex()) {
                 payment_and_social_detail_list.getChildAt(index).infoValue.text?.let {
+                    //- Storing handles to shared prefs
+                    Prefs.putString(infoType.toString(), it.toString())
+
                     dataList.add(
                         InfoWidgetData(
                             it.toString(),

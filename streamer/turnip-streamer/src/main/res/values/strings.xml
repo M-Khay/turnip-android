@@ -83,4 +83,6 @@
     <string name="game_not_installed_note">⚠️ If game is not installed, you will be taken to your home screen after setup.</string>
     <string name="continue_anyway">Continue Anyway</string>
     <string name="install_game">Install Game</string>
+    <string name="info_bar_details">Info Bar Details</string>
+    <string name="save">Save</string>
 </resources>

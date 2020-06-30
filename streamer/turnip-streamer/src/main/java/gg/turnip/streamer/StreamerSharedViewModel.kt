@@ -191,7 +191,6 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                 )
             )
         }
-        _showLoader.postValue(true)
         scope.launch(ApiConstant.context) {
             val data =
                 ResponseHandler(repository.createStream(preparePayload())).handleResponse(context)
@@ -200,9 +199,10 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                 streamId = data.data._id
                 channelId = data.data.channelId
                 Log.e(TAG, data.toString())
-
+                _showLoader.postValue(false)
+            }else{
+                _showLoader.postValue(true)
             }
-            _showLoader.postValue(false)
         }
     }
 

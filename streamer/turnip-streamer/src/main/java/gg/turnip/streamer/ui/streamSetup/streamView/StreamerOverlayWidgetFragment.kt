@@ -187,19 +187,15 @@ class StreamerOverlayWidgetFragment : Fragment() {
                 rootView?.let { view ->
                     val bitmap = getBitmapFromView(
                         requireContext(),
-                        LayoutInflater.from(requireContext()).inflate(
-                            R.layout.infobar_widget_layout,
-                            (view as ViewGroup),
-                            false
-                        ), viewModel.infoBar
+                        info_bar, viewModel.infoBar
                     )
                     val drawable = BitmapDrawable(
                         requireContext().resources,
                         bitmap
                     )
-                    info_bar.setImageDrawable(drawable)
+//                    info_bar.setImageDrawable(drawable)
                     info_bar.visibility = View.VISIBLE
-                    InfoBarBitmapPool.bitmap = bitmap
+                    InfoBarBitmapPool.bitmap = viewToBitmap(requireContext(), info_bar)
                 }
             }
 

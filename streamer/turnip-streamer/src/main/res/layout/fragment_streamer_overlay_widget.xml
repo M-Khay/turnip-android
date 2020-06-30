@@ -153,7 +153,17 @@
 
             </androidx.cardview.widget.CardView>
 
-            <ImageView
+            <include android:id="@+id/info_bar"
+                android:visibility="gone"
+                layout="@layout/infobar_widget_layout"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/game_image"
+                android:layout_height="wrap_content"
+                android:layout_width="match_parent"/>
+
+            <!--<ImageView
                 android:id="@+id/info_bar"
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/thirty_two_dp"
@@ -164,7 +174,7 @@
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/game_image" />
+                app:layout_constraintTop_toBottomOf="@+id/game_image" />-->
         </androidx.constraintlayout.widget.ConstraintLayout>
     </androidx.cardview.widget.CardView>
 </androidx.constraintlayout.widget.ConstraintLayout>

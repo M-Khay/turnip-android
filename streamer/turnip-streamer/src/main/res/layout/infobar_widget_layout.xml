@@ -37,7 +37,7 @@
             android:maxLines="1"
             android:textColor="@color/colorWhite"
             tools:text="9789781234"
-            android:textSize="7sp" />
+            android:textSize="10sp" />
     </LinearLayout>
 
     <LinearLayout
@@ -68,7 +68,7 @@
             android:maxLines="1"
             tools:text="9789781234"
             android:textColor="@color/colorWhite"
-            android:textSize="7sp" />
+            android:textSize="10sp" />
     </LinearLayout>
 
     <LinearLayout
@@ -99,7 +99,7 @@
             android:maxLines="1"
             tools:text="9789781234"
             android:textColor="@color/colorWhite"
-            android:textSize="7sp" />
+            android:textSize="10sp" />
     </LinearLayout>
 
     <LinearLayout
@@ -130,7 +130,7 @@
             android:maxLines="1"
             tools:text="9789781234"
             android:textColor="@color/colorWhite"
-            android:textSize="7sp" />
+            android:textSize="10sp" />
     </LinearLayout>
 
     <LinearLayout
@@ -161,6 +161,6 @@
             android:maxLines="1"
             tools:text="9789781234"
             android:textColor="@color/colorWhite"
-            android:textSize="7sp" />
+            android:textSize="10sp" />
     </LinearLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

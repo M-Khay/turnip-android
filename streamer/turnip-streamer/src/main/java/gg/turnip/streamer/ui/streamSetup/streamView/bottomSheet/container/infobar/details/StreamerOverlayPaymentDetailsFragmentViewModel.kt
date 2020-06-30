@@ -17,6 +17,7 @@ class StreamerOverlayPaymentDetailsFragmentViewModel : ViewModel() {
     )
 
     fun saveData(dataList: List<InfoWidgetData>) {
+        _infoWidgetDataList.clear()
         dataList.forEach { data ->
             data.takeIf { it.value.isNotEmpty() }?.let {
                 _infoWidgetDataList.add(it)

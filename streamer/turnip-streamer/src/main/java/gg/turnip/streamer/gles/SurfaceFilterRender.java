@@ -16,6 +16,7 @@ import java.nio.ByteOrder;
 import java.nio.FloatBuffer;
 
 import gg.turnip.streamer.gles.render.BaseObjectFilterRender;
+import gg.turnip.streamer.gles.util.CameraSprite;
 import gg.turnip.streamer.gles.util.Sprite;
 import gg.turnip.streamer.gles.util.gl.GlUtil;
 import gg.turnip.streamer.gles.util.gl.TranslateTo;
@@ -51,7 +52,7 @@ public class SurfaceFilterRender extends BaseObjectFilterRender {
     private int uAlphaHandle = -1;
 
     private int[] surfaceId = new int[]{-1};
-    private Sprite sprite;
+    private CameraSprite sprite;
     private FloatBuffer squareVertexSurface;
     private SurfaceTexture surfaceTexture;
     private Surface surface;
@@ -68,7 +69,7 @@ public class SurfaceFilterRender extends BaseObjectFilterRender {
                 .order(ByteOrder.nativeOrder())
                 .asFloatBuffer();
         squareVertex.put(squareVertexDataFilter).position(0);
-        sprite = new Sprite();
+        sprite = new CameraSprite();
         float[] vertices = sprite.getTransformedVertices();
         squareVertexSurface = ByteBuffer.allocateDirect(vertices.length * FLOAT_SIZE_BYTES)
                 .order(ByteOrder.nativeOrder())

@@ -240,10 +240,19 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
             }
         })
         glInterface?.setFilter(surfaceFilterRender)
+//        val scale = context.resources.displayMetrics.density
+
+        val screenWidthAtFullScale = videoEncoder2.width / 0.8
+        val screenHeightAtFullScale = videoEncoder2.height / 0.8
+        val scaleX = 800 / screenWidthAtFullScale
+        val scaleY = 600 / screenHeightAtFullScale
+        val scale = scaleX.coerceAtMost(scaleY)
+        val cameraHeight = (90 * scale +0.5f).toInt()
+        val cameraWidth = (160 * scale +0.5f).toInt()
 
         //Video is 360x240 so select a percent to keep aspect ratio (50% x 33.3% screen)
-        surfaceFilterRender.setScale(25f, 33.3f)
-        surfaceFilterRender.setPosition(0f, 61.0f)
+        surfaceFilterRender.setScale((cameraWidth.toFloat()/videoEncoder2.width)*100, (cameraHeight.toFloat()/videoEncoder2.height)*100)
+        surfaceFilterRender.setPosition(if (InfoBarBitmapPool.bitmap != null) TranslateTo.BOTTOM_LEFT_WITH_INFO_BAR else TranslateTo.BOTTOM_LEFT)
     }
 
     fun setInitialState(streamCamera: Boolean, streamAudio: Boolean) {

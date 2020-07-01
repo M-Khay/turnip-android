@@ -12,6 +12,7 @@ import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProviders
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.navGraphViewModels
+import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 
@@ -61,11 +62,18 @@ class StreamOverlayWidgetBottomSheetFragment : BottomSheetDialogFragment() {
         dialog.setOnShowListener {
             val dialog = it as BottomSheetDialog
             dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)?.apply {
-                resources.displayMetrics.run {
-                    dialog.behavior.peekHeight = (this.heightPixels * .75).toInt()
-                }
+                    resources.displayMetrics.run {
+                         dialog.behavior.peekHeight = (this.heightPixels * .60).toInt()
+                     }
 
                 this.parent.parent.requestLayout()
+
+                val behavior = BottomSheetBehavior.from(this)
+                behavior.isFitToContents = true
+              /*  val metrics = resources.displayMetrics
+                behavior.peekHeight = metrics.heightPixels / 2
+                behavior.state = BottomSheetBehavior.STATE_HALF_EXPANDED*/
+                behavior.halfExpandedRatio = 0.6f
 //                BottomSheetBehavior.from(this).state = BottomSheetBehavior.STATE_EXPANDED
             }
         }

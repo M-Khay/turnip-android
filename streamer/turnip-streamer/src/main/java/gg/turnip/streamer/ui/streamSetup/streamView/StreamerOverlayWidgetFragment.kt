@@ -75,7 +75,6 @@ class StreamerOverlayWidgetFragment : Fragment() {
         rootView = view
 
         sharedViewModel.selectedGame.value?.gameplayImageUrl.let {
-            Log.e("--",it.toString())
             Glide.with(this).load(it).fitCenter().diskCacheStrategy(DiskCacheStrategy.NONE)
                 .skipMemoryCache(true)
                 .placeholder(R.drawable.game_preview_placeholder).into(game_image)

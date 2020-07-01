@@ -77,6 +77,7 @@ class OverlayManager(
     }
     var textureView: TextureView? = null
     var expandedOverlayClosed = false
+    var expandedOverlayClosedEvent: MotionEvent? = null
 
     private fun bubbleViewInitialParams() = WindowManager.LayoutParams(
         WindowManager.LayoutParams.WRAP_CONTENT,
@@ -131,6 +132,15 @@ class OverlayManager(
                 }
             }
         })
+    }
+
+    private fun isExpandedOverlayEvent(overlayEvent: MotionEvent): Boolean {
+        if (expandedOverlayClosed) {
+            expandedOverlayClosedEvent?.let {
+                return it.x == overlayEvent.x && it.y == overlayEvent.y
+            }
+        }
+        return false
     }
 
     fun stepUpBubbleView(layoutId: Int) {
@@ -218,8 +228,9 @@ class OverlayManager(
         }
     }
 
-    override fun closedExpandedOverlayIntentional() {
+    override fun closedExpandedOverlayIntentional(event: MotionEvent) {
         expandedOverlayClosed = true
+        expandedOverlayClosedEvent = event
     }
 
     private fun toggleCamera() {

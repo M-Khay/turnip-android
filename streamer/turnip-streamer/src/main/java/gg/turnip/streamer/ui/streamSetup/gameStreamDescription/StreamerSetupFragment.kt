@@ -90,63 +90,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
 
         fbConnectHelper = FbConnectHelper(this, this)
 
-        viewModel.googleAuthResponse.observe(viewLifecycleOwner, Observer {
-            /**
-             * Google Channel UI
-             * */
-            if (it != null) {
-                sharedViewModel.processStreamingAccounts(it.data.streamingAccounts)
-                showYoutubeChannel(requireActivity())
-            }
-        })
 
-        viewModel.fbAuthResponse.observe(viewLifecycleOwner, Observer {
-            /**
-             * FB Channel UI
-             * */
-            if (it != null) {
-                sharedViewModel.processStreamingAccounts(it.data.streamingAccounts)
-                /***/
-                showFBChannel(requireActivity())
-            }
-        })
-
-        sharedViewModel.isYtSelected.observe(viewLifecycleOwner, Observer {
-            /**
-             * show/hide next button
-             * */
-            if (it != null && sharedViewModel.isFbSelected.value != null) {
-                if (it || sharedViewModel.isFbSelected.value!!) {
-                    enableNextButton(true)
-                } else {
-                    enableNextButton(false)
-                }
-            }
-        })
-
-        sharedViewModel.isFbSelected.observe(viewLifecycleOwner, Observer {
-            /**
-             * show/hide next button
-             * */
-            if (it != null && sharedViewModel.isYtSelected.value != null) {
-                if (it || sharedViewModel.isYtSelected.value!!) {
-                    enableNextButton(true)
-                } else {
-                    enableNextButton(false)
-                }
-            }
-        })
-
-
-        sharedViewModel.selectedStreamQuality.observe(viewLifecycleOwner, Observer {
-            /**
-             * show/hide next button
-             * */
-            if (it != null) {
-                streamQualitySelector.text = it.quality
-                tvStreamQualityDesc.text = it.quality + " " + it.network_req
-            }
-        })
 
         view.findViewById<AppCompatImageButton>(R.id.btnBack).setOnClickListener {
             requireActivity().onBackPressed()
@@ -335,6 +279,66 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
                     )
                     enableNextButton(true)
                 }
+            }
+        })
+
+
+
+        viewModel.googleAuthResponse.observe(viewLifecycleOwner, Observer {
+            /**
+             * Google Channel UI
+             * */
+            if (it != null) {
+                sharedViewModel.processStreamingAccounts(it.data.streamingAccounts)
+                showYoutubeChannel(requireActivity())
+            }
+        })
+
+        viewModel.fbAuthResponse.observe(viewLifecycleOwner, Observer {
+            /**
+             * FB Channel UI
+             * */
+            if (it != null) {
+                sharedViewModel.processStreamingAccounts(it.data.streamingAccounts)
+                /***/
+                showFBChannel(requireActivity())
+            }
+        })
+
+        sharedViewModel.isYtSelected.observe(viewLifecycleOwner, Observer {
+            /**
+             * show/hide next button
+             * */
+            if (it != null && sharedViewModel.isFbSelected.value != null) {
+                if (it || sharedViewModel.isFbSelected.value!!) {
+                    enableNextButton(true)
+                } else {
+                    enableNextButton(false)
+                }
+            }
+        })
+
+        sharedViewModel.isFbSelected.observe(viewLifecycleOwner, Observer {
+            /**
+             * show/hide next button
+             * */
+            if (it != null && sharedViewModel.isYtSelected.value != null) {
+                if (it || sharedViewModel.isYtSelected.value!!) {
+                    enableNextButton(true)
+                } else {
+                    enableNextButton(false)
+                }
+            }
+        })
+
+
+        sharedViewModel.selectedStreamQuality.observe(viewLifecycleOwner, Observer {
+            /**
+             * show/hide next button
+             * */
+            if (it != null) {
+                streamQualitySelector.text = it.quality
+                tvStreamQualityDesc.text = it.quality + " " + it.network_req
             }
         })
     }

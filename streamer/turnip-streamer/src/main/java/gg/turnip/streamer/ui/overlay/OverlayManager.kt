@@ -76,6 +76,7 @@ class OverlayManager(
         listener?.isStreaming() ?: false
     }
     var textureView: TextureView? = null
+    var expandedOverlayClosed = false
 
     private fun bubbleViewInitialParams() = WindowManager.LayoutParams(
         WindowManager.LayoutParams.WRAP_CONTENT,
@@ -181,7 +182,8 @@ class OverlayManager(
                         if (Xdiff < 10 && Ydiff < 10) {
                              listener?.run {
                                  if (isStreaming()) {
-                                     val orientation: Int = context.resources.configuration.orientation
+                                     val orientation: Int =
+                                         context.resources.configuration.orientation
                                      if (orientation == Configuration.ORIENTATION_LANDSCAPE) { // In landscape
                                          expandedOverlay.toggleOverlayView()
                                      }
@@ -214,6 +216,10 @@ class OverlayManager(
         floatingView?.apply {
             windowManager.updateViewLayout(this, bubbleViewInitialParams())
         }
+    }
+
+    override fun closedExpandedOverlayIntentional() {
+        expandedOverlayClosed = true
     }
 
     private fun toggleCamera() {

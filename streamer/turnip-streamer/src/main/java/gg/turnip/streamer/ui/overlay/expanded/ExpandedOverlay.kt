@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.PixelFormat
 import android.util.Log
 import android.view.*
+import android.view.WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
 import android.widget.FrameLayout
 import android.widget.RelativeLayout
 import androidx.lifecycle.LifecycleOwner
@@ -38,6 +39,7 @@ class ExpandedOverlay(
 
     interface ExpandedOverlayListener {
         fun repositionBubble()
+        fun closedExpandedOverlayIntentional()
     }
 
     private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
@@ -58,7 +60,6 @@ class ExpandedOverlay(
     private var donations = ArrayList<DonationOverlayModel>()
     private var effects = ArrayList<EffectsOverlayModel>()
     private var footerPanel: OverlayFooterPanel? = null
-
 
     init {
         realTimeApi.connect()
@@ -157,6 +158,24 @@ class ExpandedOverlay(
             LayoutInflater.from(context).inflate(R.layout.streamer_overlay_expanded_ui, null)
         initializeViews(overlayView)
 
+        overlayView?.setOnTouchListener(object : View.OnTouchListener {
+            override fun onTouch(v: View?, event: MotionEvent?): Boolean {
+                event?.let {
+                    if (it.action == MotionEvent.ACTION_OUTSIDE) {
+                        listener?.closedExpandedOverlayIntentional()
+                        removeExpandedUI()
+                    }
+
+                    if (it.action in listOf<Int>(MotionEvent.ACTION_CANCEL, MotionEvent.ACTION_UP)) {
+                        v?.parent?.requestDisallowInterceptTouchEvent(true)
+                    } else {
+                        v?.parent?.requestDisallowInterceptTouchEvent(false)
+                    }
+                }
+                return true
+            }
+        })
+
         val listOfOverlays = ArrayList<OverlayPanel>()
         chatOverlayPanel?.let { listOfOverlays.add(it) }
         subscribersOverlayPanel?.let { listOfOverlays.add(it) }
@@ -168,7 +187,7 @@ class ExpandedOverlay(
             overlayWidth,
             WindowManager.LayoutParams.MATCH_PARENT,
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or FLAG_NOT_TOUCH_MODAL or WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH,
             PixelFormat.TRANSLUCENT
         )
 

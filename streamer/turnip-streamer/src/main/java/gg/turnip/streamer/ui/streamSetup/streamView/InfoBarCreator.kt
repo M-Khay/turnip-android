@@ -23,6 +23,9 @@ data class InfoBarCreator(val infoBarList: List<InfoBar>)
 
 fun getBitmapFromView(context: Context, view: View, infoBar: InfoBar?): Bitmap? {
     fun showView(view: View, textView: TextView, text: String?, infoBarType: InfoBarType) {
+        view.visibility = View.GONE
+        textView.text = ""
+
         text?.let {
             view.visibility = View.VISIBLE
             textView.text = it

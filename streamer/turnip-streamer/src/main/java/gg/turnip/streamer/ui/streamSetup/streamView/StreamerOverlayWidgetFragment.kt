@@ -180,6 +180,11 @@ class StreamerOverlayWidgetFragment : Fragment() {
             REQUEST_CODE_SCREEN_CAPTURE
         )
     }
+    
+    private fun removeInfoBar() {
+        info_bar.visibility = View.GONE
+        InfoBarBitmapPool.bitmap = null
+    }
 
     private fun wireObserver() {
         viewModel.drawInfoBarBitmap.observe(viewLifecycleOwner, Observer {

@@ -185,7 +185,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
                 val imageObjectFilterRender = ImageObjectFilterRender()
                 glInterface?.setFilter(1,imageObjectFilterRender)
                 imageObjectFilterRender.setImage(BitmapDrawable(context.resources, bitmap).bitmap)
-                imageObjectFilterRender.setDefaultScale(videoEncoder2.width, videoEncoder2.height)
+                imageObjectFilterRender.setDefaultScale(videoEncoder2.width, bitmap.height*10)
                 imageObjectFilterRender.setPosition(TranslateTo.BOTTOM)
             }
 
@@ -253,7 +253,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
         val cameraWidth = (160 * scale +0.5f).toInt()
 
         //Video is 360x240 so select a percent to keep aspect ratio (50% x 33.3% screen)
-        surfaceFilterRender.setScale((cameraWidth.toFloat()/videoEncoder2.width)*100, (cameraHeight.toFloat()/videoEncoder2.height)*100)
+        surfaceFilterRender.setScale(29.41f, 28.5f)
         surfaceFilterRender.setPosition(if (InfoBarBitmapPool.bitmap != null) TranslateTo.BOTTOM_LEFT_WITH_INFO_BAR else TranslateTo.BOTTOM_LEFT)
     }
 

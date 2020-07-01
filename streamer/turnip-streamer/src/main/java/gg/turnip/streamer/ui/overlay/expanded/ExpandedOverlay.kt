@@ -39,7 +39,7 @@ class ExpandedOverlay(
 
     interface ExpandedOverlayListener {
         fun repositionBubble()
-        fun closedExpandedOverlayIntentional()
+        fun closedExpandedOverlayIntentional(event: MotionEvent)
     }
 
     private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
@@ -162,7 +162,7 @@ class ExpandedOverlay(
             override fun onTouch(v: View?, event: MotionEvent?): Boolean {
                 event?.let {
                     if (it.action == MotionEvent.ACTION_OUTSIDE) {
-                        listener?.closedExpandedOverlayIntentional()
+                        listener?.closedExpandedOverlayIntentional(event)
                         removeExpandedUI()
                     }
 

@@ -30,7 +30,7 @@
 
         <TextView
             android:id="@+id/rupee_text"
-            android:layout_width="44dp"
+            android:layout_width="64dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/four_dp"
             android:fontFamily="@font/exo_bold"
@@ -61,7 +61,7 @@
 
         <TextView
             android:id="@+id/instagram_text"
-            android:layout_width="44dp"
+            android:layout_width="64dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/four_dp"
             android:fontFamily="@font/exo_bold"
@@ -92,7 +92,7 @@
 
         <TextView
             android:id="@+id/facebook_text"
-            android:layout_width="44dp"
+            android:layout_width="64dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/four_dp"
             android:fontFamily="@font/exo_bold"
@@ -123,7 +123,7 @@
 
         <TextView
             android:id="@+id/twitter_text"
-            android:layout_width="44dp"
+            android:layout_width="64dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/four_dp"
             android:fontFamily="@font/exo_bold"
@@ -154,7 +154,7 @@
 
         <TextView
             android:id="@+id/upi_text"
-            android:layout_width="44dp"
+            android:layout_width="64dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/four_dp"
             android:fontFamily="@font/exo_bold"

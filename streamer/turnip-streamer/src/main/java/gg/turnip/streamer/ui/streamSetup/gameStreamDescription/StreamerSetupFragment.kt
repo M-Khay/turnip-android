@@ -49,7 +49,6 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
         savedInstanceState: Bundle?
     ): View? {
         // Inflate the layout for this fragment
-        sharedViewModel.selectedStreamingPlatform.clear()
         return inflater.inflate(R.layout.fragment_stream_setup, container, false)
     }
 

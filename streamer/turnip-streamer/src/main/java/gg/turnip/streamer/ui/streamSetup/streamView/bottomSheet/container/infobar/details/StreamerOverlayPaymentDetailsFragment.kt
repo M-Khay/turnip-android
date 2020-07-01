@@ -44,7 +44,7 @@ class StreamerOverlayPaymentDetailsFragment : Fragment() {
     override fun onActivityCreated(savedInstanceState: Bundle?) {
         super.onActivityCreated(savedInstanceState)
         payment_and_social_detail_list.layoutManager =
-            StaggeredGridLayoutManager(2, StaggeredGridLayoutManager.VERTICAL)
+            StaggeredGridLayoutManager(3, StaggeredGridLayoutManager.VERTICAL)
         payment_and_social_detail_list.adapter =
             StreamerOverlayPaymentDetailsListAdapter(requireContext(), viewModel.infoWidgetList)
 

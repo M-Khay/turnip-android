@@ -49,6 +49,7 @@ class StreamerOverlayPaymentDetailsFragment : Fragment() {
                 StreamerOverlayPaymentDetailsListAdapter(requireContext(), viewModel.infoWidgetList)
         }
 
+
         btnBack.setOnClickListener {
             findNavController().navigate(R.id.action_StreamerOverlayPaymentDetailsFragment_to_StreamOverlayWidgetContainerFragment)
         }

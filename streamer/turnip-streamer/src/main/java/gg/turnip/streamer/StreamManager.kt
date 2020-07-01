@@ -185,7 +185,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
                 val imageObjectFilterRender = ImageObjectFilterRender()
                 glInterface?.setFilter(1,imageObjectFilterRender)
                 imageObjectFilterRender.setImage(BitmapDrawable(context.resources, bitmap).bitmap)
-                imageObjectFilterRender.setDefaultScale(videoEncoder2.width, bitmap.height*10)
+                imageObjectFilterRender.setDefaultScale(videoEncoder2.width, bitmap.height*12)
                 imageObjectFilterRender.setPosition(TranslateTo.BOTTOM)
             }
 

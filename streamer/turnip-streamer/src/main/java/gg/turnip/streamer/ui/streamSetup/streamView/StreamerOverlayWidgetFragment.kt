@@ -5,6 +5,7 @@ import android.annotation.SuppressLint
 import android.content.pm.ActivityInfo
 import android.graphics.drawable.BitmapDrawable
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -74,6 +75,7 @@ class StreamerOverlayWidgetFragment : Fragment() {
         rootView = view
 
         sharedViewModel.selectedGame.value?.gameplayImageUrl.let {
+            Log.e("--",it.toString())
             Glide.with(this).load(it).fitCenter().diskCacheStrategy(DiskCacheStrategy.NONE)
                 .skipMemoryCache(true)
                 .placeholder(R.drawable.game_preview_placeholder).into(game_image)

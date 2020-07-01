@@ -1,7 +1,6 @@
 package gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container.infobar.details
 
 import android.os.Bundle
-import android.util.Log
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
@@ -10,6 +9,7 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.navGraphViewModels
+import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.StaggeredGridLayoutManager
 
 import gg.turnip.streamer.R
@@ -43,10 +43,11 @@ class StreamerOverlayPaymentDetailsFragment : Fragment() {
 
     override fun onActivityCreated(savedInstanceState: Bundle?) {
         super.onActivityCreated(savedInstanceState)
-        payment_and_social_detail_list.layoutManager =
-            StaggeredGridLayoutManager(2, StaggeredGridLayoutManager.VERTICAL)
-        payment_and_social_detail_list.adapter =
-            StreamerOverlayPaymentDetailsListAdapter(requireContext(), viewModel.infoWidgetList)
+        payment_and_social_detail_list.apply {
+            layoutManager = StaggeredGridLayoutManager(2, StaggeredGridLayoutManager.VERTICAL)
+            adapter =
+                StreamerOverlayPaymentDetailsListAdapter(requireContext(), viewModel.infoWidgetList)
+        }
 
         btnBack.setOnClickListener {
             findNavController().navigate(R.id.action_StreamerOverlayPaymentDetailsFragment_to_StreamOverlayWidgetContainerFragment)

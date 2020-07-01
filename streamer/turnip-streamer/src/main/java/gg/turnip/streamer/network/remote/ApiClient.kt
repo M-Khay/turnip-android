@@ -31,10 +31,9 @@ class ApiClient(context: Context) {
         val interceptor = HttpLoggingInterceptor().apply {
             level = HttpLoggingInterceptor.Level.BODY
         }
-        val mockInterceptor = MockInterceptor()
         val client = OkHttpClient.Builder()
-            .connectTimeout(1, TimeUnit.MINUTES)
-            .readTimeout(1, TimeUnit.MINUTES)
+            .connectTimeout(10000, TimeUnit.SECONDS) //10 sec - test
+            .readTimeout(10000, TimeUnit.SECONDS)
             .retryOnConnectionFailure(true)
             .apply {
                 networkInterceptors().add(

@@ -100,6 +100,7 @@ class GoogleSingleSignInHelper private constructor() {
                 TAG,
                 "signInResult:failed code=" + e.statusCode
             )
+            Log.e(TAG, "Signed out" + e.toString())
             Log.i(TAG, "Signed out")
             if (loginResultCallback != null) {
                 loginResultCallback!!.OnGSignError(e)

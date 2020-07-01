@@ -88,13 +88,15 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
             }
 
             R.id.rlYtLaout -> {
-                onClickSwitchYt(switchYoutube.isChecked)
-                if (v.id != R.id.switchYoutube) switchYoutube.isChecked = !switchYoutube.isChecked
+                switchYoutube.performClick()
+              /*  onClickSwitchYt(switchYoutube.isChecked)
+                if (v.id != R.id.switchYoutube) switchYoutube.isChecked = !switchYoutube.isChecked*/
             }
 
             R.id.rlFbLayout -> {
-                onClickSwitchFb(switchFb.isChecked)
-                if (v.id != R.id.switchFb) switchFb.isChecked = !switchFb.isChecked
+                switchFb.performClick()
+               // onClickSwitchFb(switchFb.isChecked)
+               // if (v.id != R.id.switchFb) switchFb.isChecked = !switchFb.isChecked
             }
 
             R.id.streamQualitySelector, R.id.llStreamLayout -> {
@@ -419,6 +421,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
     }
 
     override fun OnGSignError(errorMessage: Exception?) {
+        Toast.makeText(requireContext(), errorMessage.toString(), Toast.LENGTH_LONG).show()
         sharedViewModel.isYtSelected.postValue(false)
         switchYoutube.isChecked = false
         sharedViewModel.selectedStreamingPlatform.remove(StreamerSharedViewModel.StreamingPlatform.YOUTUBE)

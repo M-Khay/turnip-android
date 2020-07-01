@@ -71,7 +71,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
 
         if (sharedViewModel.getSelectedChannel(StreamerSharedViewModel.StreamingPlatform.FACEBOOK) == null) {
             showFbChannelView(false)
-            sharedViewModel.isYtSelected.postValue(false)
+            sharedViewModel.isFbSelected.postValue(false)
         } else {
             switchFb.isChecked = true
             sharedViewModel.isFbSelected.postValue(true)

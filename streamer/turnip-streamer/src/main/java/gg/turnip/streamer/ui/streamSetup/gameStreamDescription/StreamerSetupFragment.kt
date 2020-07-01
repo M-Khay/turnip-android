@@ -10,6 +10,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.Toast
+import androidx.appcompat.widget.AppCompatButton
 import androidx.appcompat.widget.AppCompatImageButton
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentActivity
@@ -36,7 +37,7 @@ import kotlinx.android.synthetic.main.fragment_stream_setup.*
 /**
  * A simple [Fragment] subclass.
  */
-class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
+class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, View.OnClickListener,
     GoogleSingleSignInHelper.OnGoogleSignInListener {
     private val TAG = StreamerSetupFragment::class.java.simpleName
     private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
@@ -54,28 +55,66 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
 
     override fun onDestroyView() {
         super.onDestroyView()
-        showYoutubeChannelView(false)
-        showFbChannelView(false)
+        enableYoutubeView(false)
+        enableFBView(false)
     }
 
-    override fun onResume() {
-        super.onResume()
-        if (sharedViewModel.getSelectedChannel(StreamerSharedViewModel.StreamingPlatform.YOUTUBE) == null) {
-            showYoutubeChannelView(false)
-            sharedViewModel.isYtSelected.postValue(false)
-        } else {
-            switchYoutube.isChecked = true
-            sharedViewModel.isYtSelected.postValue(true)
-            enableNextButton(true)
-        }
+    override fun onClick(v: View?) {
+        when (v?.id) {
+            R.id.btnBack -> requireActivity().onBackPressed()
 
-        if (sharedViewModel.getSelectedChannel(StreamerSharedViewModel.StreamingPlatform.FACEBOOK) == null) {
-            showFbChannelView(false)
-            sharedViewModel.isFbSelected.postValue(false)
-        } else {
-            switchFb.isChecked = true
-            sharedViewModel.isFbSelected.postValue(true)
-            enableNextButton(true)
+            R.id.btnNext -> {
+                if (PermissionHelper.shouldAskPermission() && !PermissionHelper.hasPermissionsGranted(
+                        requireContext(),
+                        viewModel.permissionsToAsk
+                    )
+                ) {
+                    sharedViewModel.permissionRequested.clear()
+                    sharedViewModel.permissionRequested.addAll(viewModel.permissionsToAsk)
+
+                    PermissionHelper.requestPermissions(
+                        requireActivity(),
+                        viewModel.permissionsToAsk
+                    ) {
+                        //TODO: need to handle it properly
+                        PermissionConfirmationDialog("Require these permission to stream").show(
+                            childFragmentManager,
+                            "Permission Dialog"
+                        )
+                    }
+                } else {
+                    goToNext()
+                }
+            }
+
+            R.id.rlYtLaout -> {
+                onClickSwitchYt(switchYoutube.isChecked)
+                if (v.id != R.id.switchYoutube) switchYoutube.isChecked = !switchYoutube.isChecked
+            }
+
+            R.id.rlFbLayout -> {
+                onClickSwitchFb(switchFb.isChecked)
+                if (v.id != R.id.switchFb) switchFb.isChecked = !switchFb.isChecked
+            }
+
+            R.id.streamQualitySelector, R.id.llStreamLayout -> {
+                val dialog =
+                    StreamQualityDialog()
+                dialog.show(requireActivity().supportFragmentManager, dialog.tag)
+            }
+
+            R.id.rlYtChannel ->
+                showChannelSelectionDialog(
+                    requireActivity(),
+                    StreamerSharedViewModel.StreamingPlatform.YOUTUBE
+                )
+
+            R.id.rlFBChannel -> showChannelSelectionDialog(
+                requireActivity(),
+                StreamerSharedViewModel.StreamingPlatform.FACEBOOK
+            )
+
+
         }
     }
 
@@ -89,108 +128,23 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
 
         fbConnectHelper = FbConnectHelper(this, this)
 
+        btnBack.setOnClickListener(this)
+        btnNext.setOnClickListener(this)
+        btnNext.setOnClickListener(this)
+        rlYtLaout.setOnClickListener(this)
+        rlFbLayout.setOnClickListener(this)
+        streamQualitySelector.setOnClickListener(this)
+        llStreamLayout.setOnClickListener(this)
+        rlYtChannel.setOnClickListener(this)
+        rlFBChannel.setOnClickListener(this)
 
 
-        view.findViewById<AppCompatImageButton>(R.id.btnBack).setOnClickListener {
-            requireActivity().onBackPressed()
+        switchFb.setOnCheckedChangeListener { buttonView, isChecked ->
+            onClickSwitchFb(isChecked)
         }
 
-        view.findViewById<Button>(R.id.btnNext).setOnClickListener {
-            if (PermissionHelper.shouldAskPermission() && !PermissionHelper.hasPermissionsGranted(
-                    requireContext(),
-                    viewModel.permissionsToAsk
-                )
-            ) {
-                sharedViewModel.permissionRequested.clear()
-                sharedViewModel.permissionRequested.addAll(viewModel.permissionsToAsk)
-
-                PermissionHelper.requestPermissions(requireActivity(), viewModel.permissionsToAsk) {
-                    //TODO: need to handle it properly
-                    PermissionConfirmationDialog("Require these permission to stream").show(
-                        childFragmentManager,
-                        "Permission Dialog"
-                    )
-                }
-            } else {
-                goToNext()
-            }
-        }
-
-        switchYoutube.setOnClickListener {
-            when (switchYoutube.isChecked) {
-                true -> {
-                    if (AuthUtils.isUserTokenPresent() && sharedViewModel.getAccountsForPlatform(
-                            StreamerSharedViewModel.StreamingPlatform.YOUTUBE
-                        ) != null
-                    ) {
-                        sharedViewModel.isYtSelected.postValue(true)
-                        sharedViewModel.selectedStreamingPlatform.add(StreamerSharedViewModel.StreamingPlatform.YOUTUBE)
-                        showYoutubeChannel(requireActivity())
-                    } else {
-                        loginWithGoogle()
-                    }
-                }
-                false -> {
-                    sharedViewModel.isYtSelected.postValue(false)
-                    showYoutubeChannelView(false)
-                    sharedViewModel.selectedStreamingPlatform.remove(StreamerSharedViewModel.StreamingPlatform.YOUTUBE)
-                }
-            }
-        }
-
-        rlYtLaout.setOnClickListener {
-            switchYoutube.performClick()
-        }
-
-        switchFb.setOnClickListener {
-            when (switchFb.isChecked) {
-                true -> {
-                    if (AuthUtils.isUserTokenPresent() && sharedViewModel.getAccountsForPlatform(
-                            StreamerSharedViewModel.StreamingPlatform.FACEBOOK
-                        ) != null
-                    ) {
-                        sharedViewModel.isFbSelected.postValue(true)
-                        sharedViewModel.selectedStreamingPlatform.add(StreamerSharedViewModel.StreamingPlatform.FACEBOOK)
-                        showFBChannel(requireActivity())
-                    } else {
-                        loginWithFacebook()
-                    }
-                }
-                false -> {
-                    sharedViewModel.isFbSelected.postValue(false)
-                    showFbChannelView(false)
-                    sharedViewModel.selectedStreamingPlatform.remove(StreamerSharedViewModel.StreamingPlatform.FACEBOOK)
-                }
-            }
-        }
-
-        rlFbLayout.setOnClickListener {
-            switchFb.performClick()
-        }
-
-        llStreamLayout.setOnClickListener { streamQualitySelector.performClick() }
-
-        streamQualitySelector.setOnClickListener {
-            val dialog =
-                StreamQualityDialog()
-            dialog.show(requireActivity().supportFragmentManager, dialog.tag)
-        }
-
-        rlYtChannel.setOnClickListener {
-            showChannelSelectionDialog(
-                requireActivity(),
-                StreamerSharedViewModel.StreamingPlatform.YOUTUBE
-            )
-        }
-
-        rlFBChannel.setOnClickListener {
-            showChannelSelectionDialog(
-                requireActivity(),
-                StreamerSharedViewModel.StreamingPlatform.FACEBOOK
-            )
-        }
-        rlFbLayout.setOnClickListener {
-            switchFb.performClick()
+        switchYoutube.setOnCheckedChangeListener { buttonView, isChecked ->
+            onClickSwitchYt(isChecked)
         }
 
         wireObserver()
@@ -214,6 +168,51 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
             }
     }
 
+
+    private fun onClickSwitchYt(isChecked: Boolean) {
+        when (isChecked) {
+            true -> {
+                //  switchYoutube.isChecked = false
+                if (AuthUtils.isUserTokenPresent() && sharedViewModel.getAccountsForPlatform(
+                        StreamerSharedViewModel.StreamingPlatform.YOUTUBE
+                    ) != null
+                ) {
+                    sharedViewModel.isYtSelected.postValue(true)
+                    sharedViewModel.selectedStreamingPlatform.add(StreamerSharedViewModel.StreamingPlatform.YOUTUBE)
+                    showYoutubeChannel(requireActivity())
+                } else {
+                    loginWithGoogle()
+                }
+            }
+            false -> {
+                sharedViewModel.isYtSelected.postValue(false)
+                enableYoutubeView(false)
+                sharedViewModel.selectedStreamingPlatform.remove(StreamerSharedViewModel.StreamingPlatform.YOUTUBE)
+            }
+        }
+    }
+
+    private fun onClickSwitchFb(isChecked: Boolean) {
+        when (isChecked) {
+            true -> {
+                if (AuthUtils.isUserTokenPresent() && sharedViewModel.getAccountsForPlatform(
+                        StreamerSharedViewModel.StreamingPlatform.FACEBOOK
+                    ) != null
+                ) {
+                    sharedViewModel.isFbSelected.postValue(true)
+                    sharedViewModel.selectedStreamingPlatform.add(StreamerSharedViewModel.StreamingPlatform.FACEBOOK)
+                    showFBChannel(requireActivity())
+                } else {
+                    loginWithFacebook()
+                }
+            }
+            false -> {
+                sharedViewModel.isFbSelected.postValue(false)
+                enableFBView(false)
+                sharedViewModel.selectedStreamingPlatform.remove(StreamerSharedViewModel.StreamingPlatform.FACEBOOK)
+            }
+        }
+    }
 
     private fun enableNextButton(isEnable: Boolean) {
         if (isEnable) {
@@ -269,14 +268,12 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
                     showYouTubeChannel(
                         sharedViewModel.getSelectedChannel(it)
                     )
-                    enableNextButton(true)
                 }
                 StreamerSharedViewModel.StreamingPlatform.FACEBOOK -> {
                     /***/
                     showFBChannel(
                         sharedViewModel.getSelectedChannel(it)
                     )
-                    enableNextButton(true)
                 }
             }
         })
@@ -290,6 +287,12 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
             if (it != null) {
                 sharedViewModel.processStreamingAccounts(it.data.streamingAccounts)
                 showYoutubeChannel(requireActivity())
+                sharedViewModel.isYtSelected.postValue(true)
+
+            } else {
+                switchYoutube.isChecked = false
+                sharedViewModel.selectedStreamingPlatform.remove(StreamerSharedViewModel.StreamingPlatform.YOUTUBE)
+                sharedViewModel.isYtSelected.postValue(false)
             }
         })
 
@@ -301,6 +304,12 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
                 sharedViewModel.processStreamingAccounts(it.data.streamingAccounts)
                 /***/
                 showFBChannel(requireActivity())
+                sharedViewModel.isFbSelected.postValue(true)
+
+            } else {
+                switchFb.isChecked = false
+                sharedViewModel.selectedStreamingPlatform.remove(StreamerSharedViewModel.StreamingPlatform.FACEBOOK)
+                sharedViewModel.isFbSelected.postValue(false)
             }
         })
 
@@ -347,26 +356,27 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
 
     }
 
+    @SuppressLint("SetTextI18n")
     private fun showYouTubeChannel(data: StreamingAccount?) {
         data?.let {
-            showYoutubeChannelView(true)
+            enableYoutubeView(true)
             tvYouTubeChannelName.text = it.title
             tvYouTubeSubscribers.text =
                 it.statistics.subscriberCount.toString() + " subscribers" + " . " + it.statistics.viewCount.toString() + " views"
-        } ?: showYoutubeChannelView(false)
+        } ?: enableYoutubeView(false)
     }
 
     @SuppressLint("SetTextI18n")
     private fun showFBChannel(data: StreamingAccount?) {
         data?.let {
-            showFbChannelView(true)
+            enableFBView(true)
             tvFbChannelName.text = it.title
             if (it.statistics != null) {
                 tvFbSubscribers.text =
                     it.statistics.subscriberCount?.toString() + " subscribers" + " . " + it.statistics.viewCount.toString() + " views"
             }
 
-        } ?: showFbChannelView(false)
+        } ?: enableFBView(false)
     }
 
     private fun loginWithGoogle() {
@@ -379,20 +389,18 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
     }
 
     override fun OnFbSuccess(graphResponse: GraphResponse?, accessToken: AccessToken) {
-        viewModel.fbAuthToken.postValue(accessToken.token)
-        val streamerFBAuthParam =
-            StreamerFBAuthParam(accessToken.token)
-        viewModel.facebookAuth(streamerFBAuthParam)
-        //sharing it to shared view model
-        sharedViewModel.fbAuthToken.postValue(accessToken.token)
-        sharedViewModel.selectedStreamingPlatform.add(StreamerSharedViewModel.StreamingPlatform.FACEBOOK)
-        Prefs.putString(Constants.FB_AUTH_TOKEN, accessToken.token)
+        accessToken.token.run {
+            viewModel.fbAuthToken.postValue(this)
+            viewModel.facebookAuth(StreamerFBAuthParam(this))
+            sharedViewModel.fbAuthToken.postValue(this)
+            sharedViewModel.selectedStreamingPlatform.add(StreamerSharedViewModel.StreamingPlatform.FACEBOOK)
+        }
     }
 
     override fun OnFbError(errorMessage: String?) {
         Toast.makeText(requireContext(), errorMessage, Toast.LENGTH_LONG).show()
+        sharedViewModel.isFbSelected.postValue(false)
         switchFb.isChecked = false
-        Prefs.remove(Constants.FB_AUTH_TOKEN)
         sharedViewModel.selectedStreamingPlatform.remove(StreamerSharedViewModel.StreamingPlatform.FACEBOOK)
     }
 
@@ -402,27 +410,21 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
     }
 
     override fun OnGSignSuccess(googleSignInAccount: GoogleSignInAccount?) {
-        viewModel.googleAuthToken.postValue(googleSignInAccount?.serverAuthCode.toString())
-        val streamerGoogleAuthParam =
-            StreamerGoogleAuthParam(googleSignInAccount?.serverAuthCode.toString())
-        viewModel.googleAuth(streamerGoogleAuthParam)
-        //saving to sharedviewmodel
-        sharedViewModel.googleAuthToken.postValue(googleSignInAccount?.serverAuthCode.toString())
-        sharedViewModel.selectedStreamingPlatform.add(StreamerSharedViewModel.StreamingPlatform.YOUTUBE)
-        Prefs.putString(
-            Constants.YOUTUBE_AUTH_TOKEN,
-            googleSignInAccount?.serverAuthCode.toString()
-        )
+        googleSignInAccount?.serverAuthCode.toString().run {
+            viewModel.googleAuthToken.postValue(this)
+            viewModel.googleAuth(StreamerGoogleAuthParam(this))
+            sharedViewModel.googleAuthToken.postValue(this)
+            sharedViewModel.selectedStreamingPlatform.add(StreamerSharedViewModel.StreamingPlatform.YOUTUBE)
+        }
     }
 
     override fun OnGSignError(errorMessage: Exception?) {
-        Log.e(TAG, errorMessage.toString())
+        sharedViewModel.isYtSelected.postValue(false)
         switchYoutube.isChecked = false
-        Prefs.remove(Constants.YOUTUBE_AUTH_TOKEN)
         sharedViewModel.selectedStreamingPlatform.remove(StreamerSharedViewModel.StreamingPlatform.YOUTUBE)
     }
 
-    private fun showYoutubeChannelView(visible: Boolean) {
+    private fun enableYoutubeView(visible: Boolean) {
         if (visible) {
             rlYtChannel.visibility = View.VISIBLE
             val channelsCount =
@@ -434,7 +436,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
         }
     }
 
-    private fun showFbChannelView(visible: Boolean) {
+    private fun enableFBView(visible: Boolean) {
         if (visible) {
             rlFBChannel.visibility = View.VISIBLE
             val channelsCount =
@@ -445,5 +447,6 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener,
             rlFBChannel.visibility = View.GONE
         }
     }
+
 
 }

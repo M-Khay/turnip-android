@@ -28,7 +28,11 @@ class StreamSetupViewModel(private val context: Application) : AndroidViewModel(
     var fbAuthResponse = MutableLiveData<StreamerFBAuthResponseX>()
     var googleAuthToken = MutableLiveData<String>()
     var fbAuthToken = MutableLiveData<String>()
-    val permissionsToAsk = listOf<String>(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO,  Manifest.permission.WRITE_EXTERNAL_STORAGE)
+    val permissionsToAsk = listOf<String>(
+        Manifest.permission.CAMERA,
+        Manifest.permission.RECORD_AUDIO,
+        Manifest.permission.WRITE_EXTERNAL_STORAGE
+    )
 
 
     fun googleAuth(streamerGoogleAuthParam: StreamerGoogleAuthParam) {
@@ -37,11 +41,10 @@ class StreamSetupViewModel(private val context: Application) : AndroidViewModel(
                 ResponseHandler(repository.googleAuth(streamerGoogleAuthParam)).handleResponse(
                     context
                 )
-            if (data != null) {
-                googleAuthResponse.postValue(data)
-                Prefs.putString(Constants.ACCESS_TOKEN, data.data.accessToken)
-                Log.e(TAG, data.toString())
+            googleAuthResponse.postValue(data)
 
+            if (data != null) {
+                Prefs.putString(Constants.ACCESS_TOKEN, data.data.accessToken)
             }
         }
     }
@@ -53,8 +56,8 @@ class StreamSetupViewModel(private val context: Application) : AndroidViewModel(
                 ResponseHandler(repository.faceBookAuth(streamerFBAuthParam)).handleResponse(
                     context
                 )
+            fbAuthResponse.postValue(data)
             if (data != null) {
-                fbAuthResponse.postValue(data)
                 Prefs.putString(Constants.ACCESS_TOKEN, data.data.accessToken)
                 Log.e(TAG, data.toString())
             }

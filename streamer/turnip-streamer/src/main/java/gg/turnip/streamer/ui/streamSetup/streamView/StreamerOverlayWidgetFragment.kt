@@ -14,6 +14,7 @@ import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.navGraphViewModels
 import com.bumptech.glide.Glide
+import com.bumptech.glide.load.engine.DiskCacheStrategy
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.camera.TurnipCameraManager
@@ -71,8 +72,11 @@ class StreamerOverlayWidgetFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         rootView = view
+
         sharedViewModel.selectedGame.value?.gameplayImageUrl.let {
-            Glide.with(this).load(it).fitCenter().into(game_image)
+            Glide.with(this).load(it).fitCenter().diskCacheStrategy(DiskCacheStrategy.NONE)
+                .skipMemoryCache(true)
+                .placeholder(R.drawable.game_preview_placeholder).into(game_image)
         }
         wireListener()
         wireObserver()

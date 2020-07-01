@@ -9,7 +9,6 @@ class StreamerOverlayPaymentDetailsFragmentViewModel : ViewModel() {
 
     val infoWidgetList = listOf<WidgetInfoType>(
         WidgetInfoType.PAYTM,
-        WidgetInfoType.GOOGLE_PAY,
         WidgetInfoType.UPI_HANDLE,
         WidgetInfoType.TWITTER_HANDLE,
         WidgetInfoType.INSTAGRAM_HANDLER,

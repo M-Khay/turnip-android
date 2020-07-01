@@ -10,13 +10,13 @@
     <color name="colorSelected">#3000ff</color>
     <color name="colorTitleText">#EDF1F8</color>
     <color name="colorGetStartedButton">#FAFAFA</color>
-    <color name="colorFirstOnBoardingStart">#000000</color>
-    <color name="colorSecondOnBoardingStart">#06040c</color>
-    <color name="colorThirdOnBoardingStart">#03070c</color>
-    <color name="colorFirstOnBoardingCentre">#25120e</color>
-    <color name="colorSecondOnBoardingCentre">#1b1332</color>
-    <color name="colorThirdOnBoardingCentre">#0e2341</color>
-    <color name="colorFirstOnBoardingEnd">#c5625c</color>
-    <color name="colorSecondOnBoardingEnd">#6e4dcd</color>
-    <color name="colorThirdOnBoardingEnd">#5f9bf4</color>
+    <color name="colorFirstOnBoardingStart">#FE0a0610</color>
+    <color name="colorSecondOnBoardingStart">#FE07040c</color>
+    <color name="colorThirdOnBoardingStart">#FE080c16</color>
+    <color name="colorFirstOnBoardingCentre">#FE24163c</color>
+    <color name="colorSecondOnBoardingCentre">#FE201a3a</color>
+    <color name="colorThirdOnBoardingCentre">#FE13234e</color>
+    <color name="colorFirstOnBoardingEnd">#FEb378ff</color>
+    <color name="colorSecondOnBoardingEnd">#FE8c82ff</color>
+    <color name="colorThirdOnBoardingEnd">#FE769cff</color>
 </resources>

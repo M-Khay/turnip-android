@@ -127,9 +127,9 @@
                 android:id="@+id/game_image"
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/zero_dp"
-                android:src="@drawable/pubg_background"
                 android:background="@color/overlayBackground"
                 android:scaleType="centerInside"
+                android:src="@drawable/game_preview_placeholder"
                 app:layout_constraintBottom_toTopOf="@+id/info_bar"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
@@ -153,15 +153,16 @@
 
             </androidx.cardview.widget.CardView>
 
-            <include android:id="@+id/info_bar"
-                android:visibility="gone"
+            <include
+                android:id="@+id/info_bar"
                 layout="@layout/infobar_widget_layout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:visibility="gone"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/game_image"
-                android:layout_height="wrap_content"
-                android:layout_width="match_parent"/>
+                app:layout_constraintTop_toBottomOf="@+id/game_image" />
 
             <!--<ImageView
                 android:id="@+id/info_bar"

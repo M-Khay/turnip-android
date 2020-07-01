@@ -158,7 +158,7 @@ class ExpandedOverlay(
             LayoutInflater.from(context).inflate(R.layout.streamer_overlay_expanded_ui, null)
         initializeViews(overlayView)
 
-        overlayView?.setOnTouchListener(object : View.OnTouchListener {
+        /*overlayView?.setOnTouchListener(object : View.OnTouchListener {
             override fun onTouch(v: View?, event: MotionEvent?): Boolean {
                 event?.let {
                     if (it.action == MotionEvent.ACTION_OUTSIDE) {
@@ -174,7 +174,7 @@ class ExpandedOverlay(
                 }
                 return true
             }
-        })
+        })*/
 
         val listOfOverlays = ArrayList<OverlayPanel>()
         chatOverlayPanel?.let { listOfOverlays.add(it) }

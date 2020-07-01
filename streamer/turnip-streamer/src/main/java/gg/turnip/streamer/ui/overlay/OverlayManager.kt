@@ -194,7 +194,7 @@ class OverlayManager(
                                  if (isStreaming()) {
                                      val orientation: Int =
                                          context.resources.configuration.orientation
-                                     if (orientation == Configuration.ORIENTATION_LANDSCAPE && !isExpandedOverlayEvent(event)) { // In landscape
+                                     if (orientation == Configuration.ORIENTATION_LANDSCAPE) { // In landscape
                                          expandedOverlay.toggleOverlayView()
                                      }
                                  } else {

@@ -74,6 +74,16 @@ class StreamerGameSelectFragment : Fragment() {
                             selectedGames[0].name
                     streamDescParam.game = selectedGames[0].name
                     sharedViewModel.selectedGamePackageName.postValue(selectedGames[0].packageName)
+                    sharedViewModel.selectedGame.postValue(
+                        Games(
+                            null,
+                            selectedGames[0].name,
+                            null,
+                            null,
+                            selectedGames[0].packageName,
+                            null
+                        )
+                    )
                     streamerGameListAdapter?.unCheckGames()
                     streamerGameListAdapter?.notifyDataSetChanged()
                 }

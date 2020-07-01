@@ -52,15 +52,15 @@ class StreamerSetupGameDescriptionFragment : Fragment() {
             showLoadingUI(false)
             when {
                 it != null -> when {
-                        sharedViewModel.streamTitle != null -> {
-                            edStreamTitle.setText(sharedViewModel.streamTitle)
-                            edStreamDesc.setText(sharedViewModel.streamDescription)
-                        }
-                        else -> {
-                            edStreamTitle.setText(it.data.title)
-                            edStreamDesc.setText(it.data.description)
-                        }
+                    sharedViewModel.streamTitle != null -> {
+                        edStreamTitle.setText(sharedViewModel.streamTitle)
+                        edStreamDesc.setText(sharedViewModel.streamDescription)
                     }
+                    else -> {
+                        edStreamTitle.setText(it.data.title)
+                        edStreamDesc.setText(it.data.description)
+                    }
+                }
             }
         })
 
@@ -73,6 +73,8 @@ class StreamerSetupGameDescriptionFragment : Fragment() {
             sharedViewModel.clearSelectedStreamAccount()
             sharedViewModel.streamTitle = edStreamTitle.text.toString()
             sharedViewModel.streamDescription = edStreamDesc.text.toString()
+            sharedViewModel.isYtSelected.postValue(false)
+            sharedViewModel.isFbSelected.postValue(false)
             findNavController().navigate(R.id.action_StreamGameDescFragment_to_StreamSetupFragment)
         }
 

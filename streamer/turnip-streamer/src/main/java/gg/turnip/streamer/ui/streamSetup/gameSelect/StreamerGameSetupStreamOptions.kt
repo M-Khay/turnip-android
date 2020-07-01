@@ -19,10 +19,10 @@ data class Moods(
 )
 
 data class Games(
-    val position: Int,
-    val title: String,
-    val iconUrl: String,
-    val showcaseImageUrl: String,
-    val packageName: String,
-    val gameplayImageUrl: String
+    val position: Int? = null,
+    val title: String? = null,
+    val iconUrl: String? = null,
+    val showcaseImageUrl: String? = null,
+    val packageName: String? = null,
+    val gameplayImageUrl: String?= null
 )

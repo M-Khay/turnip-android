@@ -70,11 +70,14 @@ class StreamerSetupGameDescriptionFragment : Fragment() {
         }
 
         btnNext.setOnClickListener {
+
             sharedViewModel.clearSelectedStreamAccount()
             sharedViewModel.streamTitle = edStreamTitle.text.toString()
             sharedViewModel.streamDescription = edStreamDesc.text.toString()
             sharedViewModel.isYtSelected.postValue(false)
             sharedViewModel.isFbSelected.postValue(false)
+            sharedViewModel.selectedStreamingPlatform.clear()
+
             findNavController().navigate(R.id.action_StreamGameDescFragment_to_StreamSetupFragment)
         }
 

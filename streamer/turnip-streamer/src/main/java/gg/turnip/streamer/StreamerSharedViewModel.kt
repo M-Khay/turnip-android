@@ -60,12 +60,13 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     var gamePackageNameFromInstalledApps = MutableLiveData<String>()
     var featuredGames = ArrayList<Games>()
 
+    //Speed recommendation https://support.google.com/youtube/answer/2853702?hl=en
     private val streamQualityList = mutableListOf<StreamQualityModel>().apply {
-        add(StreamQualityModel("240p", "Needs 250 Kbps", false, false, false, 240, 250))
-        add(StreamQualityModel("360p", "Needs 500 Kbps", false, false, false, 360, 500))
-        add(StreamQualityModel("480p", "Needs 1 Mbps", false, false, false, 480, 1024))
-        add(StreamQualityModel("720p", "Needs 1.5 Mbps", false, false, false, 720, 1536))
-        add(StreamQualityModel("1080p", "Needs 2 Mbps", false, false, false, 1080, 2048))
+        add(StreamQualityModel("240p", "Needs 500 Kbps", false, false, false, 240, 500))
+        add(StreamQualityModel("360p", "Needs 700 Kbps", false, false, false, 360, 700))
+        add(StreamQualityModel("480p", "Needs 1.5 Mbps", false, false, false, 480, 1526))
+        add(StreamQualityModel("720p", "Needs 3 Mbps", false, false, false, 720, 3072))
+        add(StreamQualityModel("1080p", "Needs 4 Mbps", false, false, false, 1080, 4096))
     }
 
     private val streamingAccounts = mutableMapOf<StreamingPlatform, List<StreamingAccount>>()
@@ -179,14 +180,21 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
         }.filter { it.isNotEmpty() }
 
         fun preparePayload(): CreateStreamRequest {
+            val streamQuality = context.resources.displayMetrics.run {
+                Resolution.streamResolution(
+                    this.widthPixels,
+                    this.heightPixels,
+                    getQuality()?.quality
+                )
+            }
 
             return CreateStreamRequest(
                 CreateStreamRequestData(
                     streamTitle ?: "Default Title",
                     streamDescription ?: "Default description",
                     getStreamTargets(),
-                    Video("H264", 1920, 1080, 60, Resolution.gtBitrate(1080, 30), "16:9", 2),
-                    Audio("AAC", 2, 44100, 32),
+                    Video("H264", streamQuality.screenWidth, streamQuality.screenHeight, 30, Resolution.gtBitrate(streamQuality.screenHeight, 30), "16:9", 2),
+                    Audio("AAC", 2, 44100, 64 * 1024),
                     listOf<Widget>()
                 )
             )

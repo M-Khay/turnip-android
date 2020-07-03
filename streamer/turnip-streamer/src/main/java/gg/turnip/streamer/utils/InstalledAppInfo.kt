@@ -64,11 +64,19 @@ object InstalledAppInfo {
     }
 
     fun isAppAlreadyInstalled(context: Context, packageName: String): Boolean {
-        val appInfoList = getInstalledApps(context)
-        return appInfoList.any { x -> x.packageName.equals(packageName) }
+        val pm: PackageManager = context.packageManager
+        try {
+            pm.getPackageInfo(packageName, PackageManager.GET_ACTIVITIES)
+            return true
+        } catch (e: PackageManager.NameNotFoundException) {
+        }
+        return false
+
+        //   val appInfoList = getInstalledApps(context)
+        //    return appInfoList.any { x -> x.packageName.equals(packageName) }
     }
 
-    fun getInstallGameInfo(context: Context, packageName: String) : List<StreamInstalledApp> {
+    fun getInstallGameInfo(context: Context, packageName: String): List<StreamInstalledApp> {
         val appInfoList = getInstalledApps(context)
         return appInfoList.filter { x -> x.packageName.equals(packageName) }
     }

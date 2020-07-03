@@ -15,6 +15,7 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.Observer
 import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.overlay.expanded.ExpandedOverlay
+import gg.turnip.streamer.ui.overlay.expanded.ExpandedPortraitOverlay
 import gg.turnip.streamer.ui.overlay.expanded.footer.OverlayFooterPanelViewModel
 
 
@@ -24,7 +25,8 @@ class OverlayManager(
     val listener: OverlayListener? = null,
     private var cameraOn: Boolean = true,
     private var micOn: Boolean = true
-) : View.OnClickListener, ExpandedOverlay.ExpandedOverlayListener {
+) : View.OnClickListener, ExpandedOverlay.ExpandedOverlayListener,
+    ExpandedPortraitOverlay.ExpandedPortraitOverlayListener {
     companion object {
         const val CODE_DRAW_OVER_OTHER_APP_PERMISSION = 2084
         fun requireDrawOverlaysPermission(context: Context): Boolean =
@@ -75,6 +77,17 @@ class OverlayManager(
     ) {
         listener?.isStreaming() ?: false
     }
+
+    private val expandedPortraitOverlay = ExpandedPortraitOverlay(
+        context,
+        lifecycleOwner,
+        this,
+        viewModel,
+        micOn,
+        cameraOn
+    ) {
+        listener?.isStreaming() ?: false
+    }
     var textureView: TextureView? = null
     var expandedOverlayClosed = false
     var expandedOverlayClosedEvent: MotionEvent? = null
@@ -103,6 +116,8 @@ class OverlayManager(
     fun configurationChange(orientation: Int) {
         if (orientation == Configuration.ORIENTATION_PORTRAIT) {
             expandedOverlay.removeView()
+        } else if (orientation == Configuration.ORIENTATION_LANDSCAPE) {
+            expandedPortraitOverlay.removeView()
         }
     }
 
@@ -128,6 +143,7 @@ class OverlayManager(
                 OverlayFooterPanelViewModel.Controller.STOP_STREAM -> {
                     listener?.stopStream()
                     expandedOverlay.removeView()
+                    expandedPortraitOverlay.removeView()
                     listener?.stopService()
                 }
             }
@@ -198,7 +214,7 @@ class OverlayManager(
                                         expandedOverlay.toggleOverlayView()
                                     } else {
                                         //in portrait
-
+                                        expandedPortraitOverlay.toggleOverlayView()
                                     }
                                 } else {
                                     startStream()
@@ -304,5 +320,6 @@ class OverlayManager(
             windowManager.removeView(this)
         }
         expandedOverlay.removeView()
+        expandedPortraitOverlay.removeView()
     }
 }

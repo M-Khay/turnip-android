@@ -55,7 +55,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
     private var screenCaptureManager: ScreenCaptureManager? = null
     private lateinit var mediaProjectionManager: MediaProjectionManager
     private val mainHandler = Handler(Looper.getMainLooper())
-    private val streamManager = StreamManager(this,this)
+    private val streamManager = StreamManager(this, this)
     private val NOTIFICATION = SystemClock.uptimeMillis().toInt()
     private val NOTIFICATION_CAHNNEL_ID =
         "${NOTIFICATION}_${R.string.channel_name}"
@@ -125,7 +125,8 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         super.onStartCommand(intent, flags, startId)
         var result = START_STICKY
         when (intent?.action) {
-            Action.START_CAPTURE.name ->  { captureIntentData = intent
+            Action.START_CAPTURE.name -> {
+                captureIntentData = intent
                 captureIntentData?.getStringExtra(CHANNEL_ID)
                     ?.let { overlayManager?.subscribeEvetns(it) }
             }
@@ -167,9 +168,15 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
     }
 
     private fun getProjectionDimensions() = resources.displayMetrics.run {
-        val resolution = Resolution.streamResolution(this.widthPixels, this.heightPixels, captureIntentData?.getStringExtra(
-            STREAM_QUALITY))
-        Log.d("Dimension", "Stream width: ${resolution.screenWidth} and height: ${resolution.screenHeight}")
+        val resolution = Resolution.streamResolution(
+            this.widthPixels, this.heightPixels, captureIntentData?.getStringExtra(
+                STREAM_QUALITY
+            )
+        )
+        Log.d(
+            "Dimension",
+            "Stream width: ${resolution.screenWidth} and height: ${resolution.screenHeight}"
+        )
         ScreenCaptureManager.ProjectionDimensions(
             resolution.screenWidth,
             resolution.screenHeight,
@@ -198,8 +205,20 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                 captureIntentData?.getBooleanExtra(STREAM_CAMERA, true) ?: true,
                 captureIntentData?.getBooleanExtra(STREAM_AUDIO, true) ?: true
             )
-            if (!streamManager.
-                startStreaming(rtmpUrl, getProjectionDimensions(), screenCaptureManager, cameraManager)) {
+
+            if (rtmpUrl != null) {
+                if (streamManager.startStreaming(
+                        rtmpUrl,
+                        getProjectionDimensions(),
+                        screenCaptureManager,
+                        cameraManager
+                    )
+                ) {
+                } else {
+                    stopCapture()
+                }
+            } else {
+                Log.e("Stream Service", "rtmpUrl is null")
                 stopCapture()
             }
         }
@@ -287,7 +306,11 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                     stopServiceNotification()
                 } else {
                     mainHandler.post {
-                        Toast.makeText(this@StreamService, "Unable to stop the stream. Please try again.", Toast.LENGTH_LONG).show()
+                        Toast.makeText(
+                            this@StreamService,
+                            "Unable to stop the stream. Please try again.",
+                            Toast.LENGTH_LONG
+                        ).show()
                     }
                 }
             }

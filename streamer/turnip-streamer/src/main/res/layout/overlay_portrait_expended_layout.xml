@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/rlPortraitOverlay"
+    android:layout_width="288dp"
+    android:layout_height="wrap_content"
+    android:layout_gravity="center_horizontal"
+    android:background="@drawable/ed_bg_color_primary"
+    android:padding="@dimen/twenty_dp">
+
+
+    <TextView
+        android:id="@+id/tvMute"
+        android:layout_width="wrap_content"
+        android:layout_height="@dimen/twenty_eight_dp"
+        android:background="@drawable/ed_bg_4dp_corner"
+        android:drawableStart="@drawable/ic_dark_mute"
+        android:fontFamily="@font/exo_semibold"
+        android:gravity="center_vertical"
+        android:paddingLeft="@dimen/twelve_dp"
+        android:paddingRight="@dimen/twelve_dp"
+        android:text="@string/mute"
+        android:textSize="@dimen/twelve_sp" />
+
+    <TextView
+        android:id="@+id/tvCamera"
+        android:layout_width="wrap_content"
+        android:layout_height="@dimen/twenty_eight_dp"
+        android:layout_centerHorizontal="true"
+        android:background="@drawable/ed_bg_4dp_corner"
+        android:drawableStart="@drawable/ic_dark_pause"
+        android:fontFamily="@font/exo_semibold"
+        android:gravity="center_vertical"
+        android:paddingLeft="@dimen/twelve_dp"
+        android:paddingRight="@dimen/twelve_dp"
+        android:text="@string/stop"
+        android:textSize="@dimen/twelve_sp" />
+
+    <TextView
+        android:id="@+id/tvStop"
+        android:layout_width="wrap_content"
+        android:layout_height="@dimen/twenty_eight_dp"
+        android:layout_alignParentEnd="true"
+        android:layout_centerHorizontal="true"
+        android:layout_marginBottom="@dimen/twenty_eight_dp"
+        android:background="@drawable/ed_bg_4dp_corner"
+        android:drawableStart="@drawable/ic_dark_stop"
+        android:fontFamily="@font/exo_semibold"
+        android:gravity="center_vertical"
+        android:paddingLeft="@dimen/twelve_dp"
+        android:paddingRight="@dimen/twelve_dp"
+        android:text="@string/stop"
+        android:textSize="@dimen/twelve_sp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_below="@+id/tvStop"
+        android:fontFamily="@font/ibmplexsans_regular"
+        android:text="@string/overlay_portrait_desc"
+        android:textColor="@color/colorTextTitle"
+        android:textSize="10sp" />
+</RelativeLayout>

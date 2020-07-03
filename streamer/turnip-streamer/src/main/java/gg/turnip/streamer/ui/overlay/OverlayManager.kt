@@ -190,18 +190,21 @@ class OverlayManager(
                         //The check for Xdiff <10 && YDiff< 10 because sometime elements moves a little while clicking.
 //So that is click event.
                         if (Xdiff < 10 && Ydiff < 10) {
-                             listener?.run {
-                                 if (isStreaming()) {
-                                     val orientation: Int =
-                                         context.resources.configuration.orientation
-                                     if (orientation == Configuration.ORIENTATION_LANDSCAPE) { // In landscape
-                                         expandedOverlay.toggleOverlayView()
-                                     }
-                                 } else {
-                                     startStream()
-                                     connectingStream()
-                                 }
-                             }
+                            listener?.run {
+                                if (isStreaming()) {
+                                    val orientation: Int =
+                                        context.resources.configuration.orientation
+                                    if (orientation == Configuration.ORIENTATION_LANDSCAPE) { // In landscape
+                                        expandedOverlay.toggleOverlayView()
+                                    } else {
+                                        //in portrait
+
+                                    }
+                                } else {
+                                    startStream()
+                                    connectingStream()
+                                }
+                            }
                         }
                         return true
                     }

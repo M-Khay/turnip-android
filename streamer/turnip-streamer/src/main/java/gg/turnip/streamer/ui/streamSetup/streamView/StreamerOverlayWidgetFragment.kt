@@ -24,6 +24,7 @@ import gg.turnip.streamer.screenCapture.ScreenCaptureManager
 import gg.turnip.streamer.ui.overlay.OverlayManager
 import gg.turnip.streamer.utils.PermissionHelper
 import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_SCREEN_CAPTURE
+import kotlinx.android.synthetic.main.bottom_buttons_layout.*
 import kotlinx.android.synthetic.main.fragment_streamer_overlay_widget.*
 
 
@@ -224,7 +225,7 @@ class StreamerOverlayWidgetFragment : Fragment() {
         })
 
         sharedViewModel.showLoader.observe(viewLifecycleOwner, Observer {
-            btn_start_stream.isEnabled = !it
+            enableStartStreamingButton(!it)
             if (it) {
 
             }
@@ -268,6 +269,16 @@ class StreamerOverlayWidgetFragment : Fragment() {
             mic.setImageResource(R.drawable.overlay_widget_screen_mic_on_icon)
         } else {
             mic.setImageResource(R.drawable.overlay_widget_screen_mic_off_icon)
+        }
+    }
+
+    private fun enableStartStreamingButton(isEnable: Boolean) {
+        if (isEnable) {
+            btn_start_stream.alpha = 1f
+            btn_start_stream.isEnabled = true
+        } else {
+            btn_start_stream.alpha = 0.5f
+            btn_start_stream.isEnabled = false
         }
     }
 

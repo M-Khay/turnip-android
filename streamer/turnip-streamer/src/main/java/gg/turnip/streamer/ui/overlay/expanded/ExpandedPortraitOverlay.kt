@@ -1,0 +1,185 @@
+package gg.turnip.streamer.ui.overlay.expanded
+
+import android.content.Context
+import android.graphics.PixelFormat
+import android.util.Log
+import android.view.*
+import android.widget.FrameLayout
+import android.widget.TextView
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.Observer
+import gg.turnip.realtime.*
+import gg.turnip.streamer.R
+import gg.turnip.streamer.ui.overlay.OverlaySharedViewModel
+import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayPanel
+import kotlinx.android.synthetic.main.streamer_overlay_expanded_footer_ui.view.*
+import kotlinx.android.synthetic.main.streamer_overlay_expanded_ui.view.*
+import org.w3c.dom.Text
+
+
+class ExpandedPortraitOverlay(
+    val context: Context,
+    private val lifecycleOwner: LifecycleOwner,
+    private val listener: ExpandedPortraitOverlayListener,
+    private val sharedViewModel: OverlaySharedViewModel,
+    micOn: Boolean,
+    cameraOn: Boolean,
+    streamOn: () -> Boolean
+) :
+    OverlaySidePanel.OverlaySidePanelClickListener {
+
+    interface ExpandedPortraitOverlayListener {
+        fun repositionBubble()
+        fun closedExpandedOverlayIntentional(event: MotionEvent)
+    }
+
+    private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
+    private val viewModel = ExpandedOverlayViewModel(micOn, cameraOn, streamOn)
+
+    private var TAG: String = ExpandedPortraitOverlay::class.java.simpleName
+    private var overlayVisible: Boolean = false
+    private var overlayView: View? = null
+    private val expandedUIScreenPercentage = 0.73
+
+    init {
+        wireObserver()
+    }
+
+    private fun wireObserver() {
+        viewModel.overlayFooterPanelViewModel.controllerEvent.observe(lifecycleOwner, Observer {
+            sharedViewModel.handleEvent(it)
+        })
+        sharedViewModel.streamStatus.observe(lifecycleOwner, Observer {
+            viewModel.overlayFooterPanelViewModel.streamStatusUpdated(it)
+        })
+    }
+
+    fun toggleOverlayView() {
+        if (!overlayVisible)
+            drawExpandedUI()
+        else
+            removeExpandedUI()
+    }
+
+    fun removeView() {
+        removeExpandedUI()
+    }
+
+
+    fun setInitialCameraAndAudioState(streamCamera: Boolean, streamAudio: Boolean) {
+        viewModel.overlayFooterPanelViewModel.setInitialCameraAndAudioState(
+            streamCamera,
+            streamAudio
+        )
+    }
+
+    override fun changePanelView(panel: OverlayPanel?) {
+        //  panel.hashCode()
+        panel?.let {
+            overlayView?.let { view ->
+                (view.content as FrameLayout).apply {
+                    removeAllViews()
+                    addView(it.getView())
+                    //   invalidate()
+                }
+            }
+        }
+    }
+
+    /*  private fun setupView() {
+          tvMute.background =
+              view.context.getDrawable(if (viewModel.micOn) R.drawable.mic_on else R.drawable.mic_off)
+          view.camera_icon.background =
+              view.context.getDrawable(if (viewModel.cameraOn) R.drawable.videocam_on else R.drawable.videocam_off)
+          streamButtonView(viewModel.streamOn())
+      }
+      */
+    private fun initializeViews(overlayView: View?) {
+        overlayView?.apply {
+            findViewById<TextView>(R.id.tvCamera)?.setOnClickListener {
+                viewModel.overlayFooterPanelViewModel.toggleCamera()
+                findViewById<TextView>(R.id.tvCamera)?.setCompoundDrawablesWithIntrinsicBounds(
+                    if (viewModel.overlayFooterPanelViewModel.cameraOn) R.drawable.videocam_on else R.drawable.videocam_off,
+                    0,
+                    0,
+                    0
+                )
+            }
+            findViewById<TextView>(R.id.tvMute)?.setOnClickListener {
+                viewModel.overlayFooterPanelViewModel.toggleMic()
+                findViewById<TextView>(R.id.tvMute)?.setCompoundDrawablesWithIntrinsicBounds(
+                    if (viewModel.overlayFooterPanelViewModel.micOn) R.drawable.mic_on else R.drawable.mic_off,
+                    0,
+                    0,
+                    0
+                )
+
+            }
+            findViewById<TextView>(R.id.tvStop)?.setOnClickListener {
+                viewModel.overlayFooterPanelViewModel.toggleStream()
+                /*  findViewById<TextView>(R.id.tvStop)?.setCompoundDrawablesWithIntrinsicBounds(
+                      if (streamOn) R.drawable.stop_stream else R.drawable.overlay_play_icon
+                      0,
+                      0,
+                      0
+                  )
+  */
+                //  view.context.getDrawable(if (streamOn) R.drawable.stop_stream else R.drawable.overlay_play_icon)
+                // findViewById<TextView>(R.id.tvStop)?.text = if (streamOn) "Stop" else "Start"
+            }
+        }
+    }
+
+    private fun drawExpandedUI() {
+        overlayVisible = true
+        listener.repositionBubble()
+        val displayMetrics = context.resources.displayMetrics
+        val overlayWidth = (displayMetrics.widthPixels * expandedUIScreenPercentage).toInt()
+        overlayView =
+            LayoutInflater.from(context).inflate(R.layout.overlay_portrait_expended_layout, null)
+        initializeViews(overlayView)
+
+        /*overlayView?.setOnTouchListener(object : View.OnTouchListener {
+            override fun onTouch(v: View?, event: MotionEvent?): Boolean {
+                event?.let {
+                    if (it.action == MotionEvent.ACTION_OUTSIDE) {
+                        listener?.closedExpandedOverlayIntentional(event)
+                        removeExpandedUI()
+                    }
+
+                    if (it.action in listOf<Int>(MotionEvent.ACTION_CANCEL, MotionEvent.ACTION_UP)) {
+                        v?.parent?.requestDisallowInterceptTouchEvent(true)
+                    } else {
+                        v?.parent?.requestDisallowInterceptTouchEvent(false)
+                    }
+                }
+                return true
+            }
+        })*/
+
+
+        val params = WindowManager.LayoutParams(
+            overlayWidth,
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH,
+            PixelFormat.TRANSLUCENT
+        )
+
+        //Specify the view position
+        params.gravity =
+            Gravity.CENTER  //Initially view will be added to top-left corner
+
+        params.x = 0
+        params.y = 0
+        windowManager.addView(overlayView, params)
+    }
+
+    private fun removeExpandedUI() {
+        overlayVisible = false
+        overlayView?.run {
+            windowManager.removeView(this)
+            overlayView = null
+        }
+    }
+}

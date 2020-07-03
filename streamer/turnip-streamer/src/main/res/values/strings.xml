@@ -31,7 +31,7 @@
     <string name="high">High</string>
     <string name="medium">Medium</string>
     <string name="low">Low</string>
-    <string name="camera">Camera</string>
+    <string name="camera"> Camera </string>
     <string name="microphone">Microphone</string>
     <string name="relaxed">Relaxed</string>
     <string name="afternoon_fun">Afternoon Fun</string>
@@ -85,4 +85,7 @@
     <string name="install_game">Install Game</string>
     <string name="info_bar_details">Info Bar Details</string>
     <string name="save">Save</string>
+    <string name="mute"> Mute </string>
+    <string name="stop"> Stop </string>
+    <string name="overlay_portrait_desc">👉 We only support landscape mode right now. Switch to landscape to see stream chats, donations etc.</string>
 </resources>

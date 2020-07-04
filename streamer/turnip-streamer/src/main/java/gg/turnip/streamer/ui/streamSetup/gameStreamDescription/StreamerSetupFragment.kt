@@ -89,14 +89,14 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
 
             R.id.rlYtLaout -> {
                 switchYoutube.performClick()
-              /*  onClickSwitchYt(switchYoutube.isChecked)
-                if (v.id != R.id.switchYoutube) switchYoutube.isChecked = !switchYoutube.isChecked*/
+                /*  onClickSwitchYt(switchYoutube.isChecked)
+                  if (v.id != R.id.switchYoutube) switchYoutube.isChecked = !switchYoutube.isChecked*/
             }
 
             R.id.rlFbLayout -> {
                 switchFb.performClick()
-               // onClickSwitchFb(switchFb.isChecked)
-               // if (v.id != R.id.switchFb) switchFb.isChecked = !switchFb.isChecked
+                // onClickSwitchFb(switchFb.isChecked)
+                // if (v.id != R.id.switchFb) switchFb.isChecked = !switchFb.isChecked
             }
 
             R.id.streamQualitySelector, R.id.llStreamLayout -> {

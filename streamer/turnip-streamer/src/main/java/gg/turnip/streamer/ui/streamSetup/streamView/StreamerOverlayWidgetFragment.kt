@@ -9,6 +9,10 @@ import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowManager
+import android.widget.Button
+import android.widget.TextView
+import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Observer
@@ -16,14 +20,17 @@ import androidx.navigation.fragment.findNavController
 import androidx.navigation.navGraphViewModels
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.engine.DiskCacheStrategy
+import com.skydoves.balloon.balloon
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.camera.TurnipCameraManager
 import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
 import gg.turnip.streamer.screenCapture.ScreenCaptureManager
 import gg.turnip.streamer.ui.overlay.OverlayManager
+import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.PermissionHelper
 import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_SCREEN_CAPTURE
+import gg.turnip.streamer.utils.ui.InfoBarTooltipHelper
 import kotlinx.android.synthetic.main.bottom_buttons_layout.*
 import kotlinx.android.synthetic.main.fragment_streamer_overlay_widget.*
 
@@ -34,6 +41,7 @@ class StreamerOverlayWidgetFragment : Fragment() {
     private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
     private var cameraManager: TurnipCameraManager? = null
     private var rootView: View? = null
+
 
     @SuppressLint("SourceLockedOrientationActivity")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -110,6 +118,8 @@ class StreamerOverlayWidgetFragment : Fragment() {
     }
 
     private fun wireListener() {
+        val infoBarTooltipHelper by balloon(InfoBarTooltipHelper::class)
+
         widget.setOnClickListener {
             findNavController().navigate(R.id.action_StreamerOverlayWidgetFragment_to_StreamOverlayWidgetBottomSheetFragment)
 //            StreamOverlayWidgetBottomSheetFragment.newInstance().show(childFragmentManager, "Wigets")
@@ -178,6 +188,33 @@ class StreamerOverlayWidgetFragment : Fragment() {
                 startScreenCapture()
             }
         }
+
+        info_bar.setOnClickListener {
+            val displayMetrics = requireContext().resources.displayMetrics
+            infoBarTooltipHelper?.show(it, (displayMetrics.widthPixels - 100), 0)
+        }
+
+
+        val infoBarSettings: TextView =
+            infoBarTooltipHelper?.getContentView()!!.findViewById(R.id.tvSettings)
+        val infoBarRemove: TextView =
+            infoBarTooltipHelper?.getContentView()!!.findViewById(R.id.tvRemove)
+
+        infoBarSettings.setOnClickListener {//remove info bar here
+            infoBarTooltipHelper?.dismiss()
+            val bundle = bundleOf(Constants.SHOULD_OPEN_INFOBAR_SETTINGS to true)
+            findNavController().navigate(
+                R.id.action_StreamerOverlayWidgetFragment_to_StreamOverlayWidgetBottomSheetFragment,
+                bundle
+            )
+        }
+
+        infoBarRemove.setOnClickListener {//remove info bar here
+            infoBarTooltipHelper?.dismiss()
+            removeInfoBar()
+        }
+
+
     }
 
     private fun startScreenCapture() {
@@ -186,7 +223,7 @@ class StreamerOverlayWidgetFragment : Fragment() {
             REQUEST_CODE_SCREEN_CAPTURE
         )
     }
-    
+
     private fun removeInfoBar() {
         info_bar.visibility = View.GONE
         InfoBarBitmapPool.bitmap = null

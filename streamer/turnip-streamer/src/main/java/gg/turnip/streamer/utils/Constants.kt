@@ -10,6 +10,7 @@ object Constants {
     const val FB_AUTH_TOKEN = "fb_auth_token"
     const val YOUTUBE_AUTH_TOKEN = "youtube_auth_token"
     const val IS_FIRST_TIME_USER = "isFirstTimeUser"
+    const val SHOULD_OPEN_INFOBAR_SETTINGS = "shouldOpenInfoBarSetting"
 
     val context = Dispatchers.IO + CoroutineExceptionHandler { _, t ->
         t.printStackTrace()

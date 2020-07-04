@@ -1,0 +1,29 @@
+package gg.turnip.streamer.utils.ui
+
+import android.content.Context
+import android.graphics.Color
+import androidx.lifecycle.LifecycleOwner
+import com.skydoves.balloon.*
+import gg.turnip.streamer.R
+import gg.turnip.streamer.utils.BalloonUtils
+
+class InfoBarTooltipHelper : Balloon.Factory() {
+
+    override fun create(context: Context, lifecycle: LifecycleOwner?): Balloon {
+        return createBalloon(context) {
+            setLayout(R.layout.tooltip_infobar)
+            setArrowSize(10)
+            setArrowColor(R.color.transparent)
+            setArrowPosition(0f)
+            setBackgroundColor(R.color.toolTipBackground)
+            isRtlSupport(BalloonUtils.isRtlLayout())
+            setCornerRadius(10f)
+            setElevation(6)
+           // setBackgroundColorResource .color.colorWhite)
+            setBalloonAnimation(BalloonAnimation.ELASTIC)
+            setDismissWhenTouchOutside(true)
+            setDismissWhenShowAgain(true)
+            setLifecycleOwner(lifecycle)
+        }
+    }
+}

@@ -1,6 +1,5 @@
 package gg.turnip.android.onBoarding
 
-import android.content.Intent
 import android.graphics.PixelFormat
 import android.os.Build
 import android.os.Bundle
@@ -10,10 +9,7 @@ import androidx.annotation.ColorRes
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.viewpager.widget.ViewPager
-import gg.turnip.android.MainActivity
 import gg.turnip.android.R
-import gg.turnip.streamer.utils.Constants
-import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.activity_onboarding.*
 
 

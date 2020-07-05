@@ -3,20 +3,17 @@ package gg.turnip.android
 import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
-import com.google.android.material.snackbar.Snackbar
 import androidx.appcompat.app.AppCompatActivity
 import android.view.Menu
 import android.view.MenuItem
 import android.view.WindowManager
-import androidx.core.content.ContextCompat
+import gg.turnip.android.onBoarding.OnBoardingActivity
 import gg.turnip.android.util.App
 import gg.turnip.api.StreamerApi
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Prefs
 
-import kotlinx.android.synthetic.main.activity_main.*
-
-class MainActivity : AppCompatActivity() {
+class SplashScreenActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -26,11 +23,12 @@ class MainActivity : AppCompatActivity() {
             WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS
         );
         setContentView(R.layout.activity_main)
+
         Handler().postDelayed({
             if (!Prefs.getBoolean(Constants.IS_FIRST_TIME_USER)) {
                 App.getAPI<StreamerApi>(StreamerApi::class.java)?.launch(this)
             } else {
-                startActivity(Intent(this, MainActivity::class.java))
+                startActivity(Intent(this, OnBoardingActivity::class.java))
             }
             finish()
 

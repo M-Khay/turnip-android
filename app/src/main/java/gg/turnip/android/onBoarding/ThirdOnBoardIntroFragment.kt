@@ -7,8 +7,10 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import com.bumptech.glide.Glide
-import gg.turnip.android.MainActivity
+import gg.turnip.android.SplashScreenActivity
 import gg.turnip.android.R
+import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.fragment_first_introduction.*
 import kotlinx.android.synthetic.main.onboarding_bottom_layout.*
 
@@ -45,7 +47,8 @@ class ThirdOnBoardIntroFragment : Fragment() {
         onBoardingDesc.text = requireContext().getString(R.string.onboarding_third_desc)
         btnGetStarted.visibility = View.VISIBLE
         btnGetStarted.setOnClickListener {
-            startActivity(Intent(requireActivity(), MainActivity::class.java))
+            Prefs.putBoolean(Constants.IS_FIRST_TIME_USER, false)
+            startActivity(Intent(requireActivity(), SplashScreenActivity::class.java))
             requireActivity().finish()
         }
     }

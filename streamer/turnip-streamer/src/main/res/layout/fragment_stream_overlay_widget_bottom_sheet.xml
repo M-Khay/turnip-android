@@ -3,4 +3,4 @@
     android:id="@+id/widgetNavHost"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/color150" />
+    android:background="@drawable/top_left_right_corners_round_color150" />

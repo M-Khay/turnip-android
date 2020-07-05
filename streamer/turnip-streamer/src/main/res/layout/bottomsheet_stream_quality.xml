@@ -2,16 +2,29 @@
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@color/color150"
-    android:padding="@dimen/sixteen_dp">
+    android:background="@drawable/top_left_right_corners_round_color150"
+    android:paddingLeft="@dimen/sixteen_dp"
+    android:paddingTop="@dimen/eight_dp"
+    android:paddingRight="@dimen/sixteen_dp"
+    android:paddingBottom="@dimen/sixteen_dp">
+
+    <include
+        android:id="@+id/handle"
+        layout="@layout/bottomsheet_handle"
+        android:layout_width="@dimen/twenty_four_dp"
+        android:layout_height="@dimen/four_dp"
+        android:layout_centerHorizontal="true"
+        android:layout_marginBottom="@dimen/twenty_four_dp" />
 
     <TextView
         android:id="@+id/tvStreamQualityTitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_below="@+id/handle"
         android:layout_marginBottom="@dimen/eight_dp"
         android:fontFamily="@font/exo_bold"
         android:text="@string/stream_quality_label"
+        android:textColor="@color/colorText"
         android:textSize="@dimen/twenty_four_sp" />
 
     <TextView
@@ -22,6 +35,7 @@
         android:layout_marginBottom="@dimen/twenty_eight_dp"
         android:fontFamily="@font/ibmplexsans_regular"
         android:text="@string/stream_quality_info"
+        android:textColor="@color/colorTextTitle"
         android:textSize="@dimen/twelve_sp" />
 
     <androidx.recyclerview.widget.RecyclerView

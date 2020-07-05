@@ -16,6 +16,8 @@
     <color name="colorTitleText">#EDF1F8</color>
     <color name="colorTabLayoutText">#454957</color>
     <color name="actionBarColor">#1B1D24</color>
+    <color name="toolTipBackground">#b317202a</color>
+    <color name="transparent">#00000000</color>
     <color name="overlayBackground">#D9000000</color>
     <color name="overlayBubbleBackground">#80000000</color>
     <color name="overlayDivider">#26FFFFFF</color>

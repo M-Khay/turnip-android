@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="@dimen/one_hundred_seventy_dp"
+    android:layout_height="wrap_content"
+    android:background="@color/toolTipBackground"
+    android:padding="@dimen/eight_dp">
+
+    <TextView
+        android:id="@+id/tvSettings"
+        style="@style/AppTextViewStyle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/eight_dp"
+        android:padding="@dimen/two_dp"
+        android:text="@string/settings"
+        android:textSize="@dimen/sixteen_dp" />
+
+    <TextView
+        android:id="@+id/tvRemove"
+        style="@style/AppTextViewStyle"
+        android:layout_width="wrap_content"
+
+        android:layout_height="wrap_content"
+        android:layout_below="@+id/tvSettings"
+        android:layout_marginBottom="@dimen/zero_dp"
+        android:padding="@dimen/two_dp"
+        android:text="@string/remove"
+        android:textSize="@dimen/sixteen_dp" />
+</RelativeLayout>

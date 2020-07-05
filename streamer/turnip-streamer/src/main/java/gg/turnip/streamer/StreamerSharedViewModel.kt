@@ -193,22 +193,30 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                     streamTitle ?: "Default Title",
                     streamDescription ?: "Default description",
                     getStreamTargets(),
-                    Video("H264", streamQuality.screenWidth, streamQuality.screenHeight, 30, Resolution.gtBitrate(streamQuality.screenHeight, 30), "16:9", 2),
+                    Video(
+                        "H264",
+                        streamQuality.screenWidth,
+                        streamQuality.screenHeight,
+                        30,
+                        Resolution.gtBitrate(streamQuality.screenHeight, 30),
+                        "16:9",
+                        2
+                    ),
                     Audio("AAC", 2, 44100, 64 * 1024),
                     listOf<Widget>()
                 )
             )
         }
         scope.launch(ApiConstant.context) {
+            _showLoader.postValue(true)
             val data =
                 ResponseHandler(repository.createStream(preparePayload())).handleResponse(context)
             if (data != null) {
                 rtmpUrl = data.data.rtmp.url
                 streamId = data.data._id
                 channelId = data.data.channelId
-                Log.e(TAG, data.toString())
                 _showLoader.postValue(false)
-            }else{
+            } else {
                 _showLoader.postValue(true)
             }
         }

@@ -246,9 +246,9 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
 
     private fun showNotification() {
         val notification = NotificationCompat.Builder(this, NOTIFICATION_CAHNNEL_ID)
-            .setSmallIcon(R.drawable.ic_launcher_background)
-            .setContentTitle("Turnip Stream")
-            .setContentText("Notification to show screen capture service")
+            .setSmallIcon(R.drawable.ic_avatar)
+            .setContentTitle("You are currently live")
+            .setContentText("Tap here to stop streaming")
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setContentIntent(getPendingIntent())
             .setAutoCancel(false)

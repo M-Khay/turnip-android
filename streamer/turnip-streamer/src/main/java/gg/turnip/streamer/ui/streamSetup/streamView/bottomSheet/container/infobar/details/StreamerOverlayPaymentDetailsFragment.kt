@@ -1,6 +1,7 @@
 package gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container.infobar.details
 
 import android.os.Bundle
+import android.util.Log
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
@@ -73,10 +74,15 @@ class StreamerOverlayPaymentDetailsFragment : Fragment() {
                 }
             }
             viewModel.saveData(dataList)
+
             sharedViewModel.prepareInfoBarBanner(viewModel.infoWidgetDataList)
             sharedViewModel.infoBarSelected.observe(viewLifecycleOwner, Observer {
-                bottomSheetViewModel.setSelectedInfoBar(it)
+               bottomSheetViewModel.setSelectedInfoBar(it)
+                bottomSheetViewModel.closeBottomSheet.postValue(false)
+
             })
+            bottomSheetViewModel.closeBottomSheet.postValue(true)
+
         }
     }
 

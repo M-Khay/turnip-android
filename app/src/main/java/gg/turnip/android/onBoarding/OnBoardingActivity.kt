@@ -1,6 +1,5 @@
 package gg.turnip.android.onBoarding
 
-import android.content.Intent
 import android.graphics.PixelFormat
 import android.os.Build
 import android.os.Bundle
@@ -10,10 +9,7 @@ import androidx.annotation.ColorRes
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.viewpager.widget.ViewPager
-import gg.turnip.android.MainActivity
 import gg.turnip.android.R
-import gg.turnip.streamer.utils.Constants
-import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.activity_onboarding.*
 
 
@@ -33,11 +29,7 @@ class OnBoardingActivity : AppCompatActivity() {
             window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
         }
 
-        //will move it to splash , once logo  is done
-        if (!Prefs.getBoolean(Constants.IS_FIRST_TIME_USER)) {
-            startActivity(Intent(this, MainActivity::class.java))
-            finish()
-        }
+
 
         updateStatusColor(R.color.colorFirstOnBoardingEnd)
         setContentView(R.layout.activity_onboarding)

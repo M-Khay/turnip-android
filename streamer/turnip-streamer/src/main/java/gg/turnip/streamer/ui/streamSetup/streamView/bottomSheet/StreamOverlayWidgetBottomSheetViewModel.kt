@@ -14,4 +14,7 @@ class StreamOverlayWidgetBottomSheetViewModel : ViewModel() {
     fun setSelectedInfoBar(infoBar: InfoBar) {
         _drawInfoBar.value = infoBar
     }
+
+
+    var closeBottomSheet = MutableLiveData<Boolean>()
 }

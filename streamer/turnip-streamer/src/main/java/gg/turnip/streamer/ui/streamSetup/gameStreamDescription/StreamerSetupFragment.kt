@@ -89,14 +89,14 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
 
             R.id.rlYtLaout -> {
                 switchYoutube.performClick()
-              /*  onClickSwitchYt(switchYoutube.isChecked)
-                if (v.id != R.id.switchYoutube) switchYoutube.isChecked = !switchYoutube.isChecked*/
+                /*  onClickSwitchYt(switchYoutube.isChecked)
+                  if (v.id != R.id.switchYoutube) switchYoutube.isChecked = !switchYoutube.isChecked*/
             }
 
             R.id.rlFbLayout -> {
                 switchFb.performClick()
-               // onClickSwitchFb(switchFb.isChecked)
-               // if (v.id != R.id.switchFb) switchFb.isChecked = !switchFb.isChecked
+                // onClickSwitchFb(switchFb.isChecked)
+                // if (v.id != R.id.switchFb) switchFb.isChecked = !switchFb.isChecked
             }
 
             R.id.streamQualitySelector, R.id.llStreamLayout -> {
@@ -127,6 +127,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
         val recommendedQuality = sharedViewModel.getRecommendedQuality()
         tvStreamQualityDesc.text = recommendedQuality?.let { "${it.quality}.${it.network_req}" }
         streamQualitySelector.text = recommendedQuality?.quality
+        tvRecommendedText.visibility = View.VISIBLE
 
         fbConnectHelper = FbConnectHelper(this, this)
 
@@ -348,7 +349,10 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
              * */
             if (it != null) {
                 streamQualitySelector.text = it.quality
-                tvStreamQualityDesc.text = it.quality + " " + it.network_req
+                tvStreamQualityDesc.text = "${it.quality}.${it.network_req}"
+                if (it.quality == sharedViewModel.getRecommendedQuality()?.quality) tvRecommendedText.visibility =
+                    View.VISIBLE
+                else tvRecommendedText.visibility = View.GONE
             }
         })
     }

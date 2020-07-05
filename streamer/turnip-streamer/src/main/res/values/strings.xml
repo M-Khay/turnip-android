@@ -53,7 +53,7 @@
     <string name="needs_250_kbps"> . Needs 250 Kbps</string>
     <string name="needs_1_5_mbps"> . Needs 1.5 Mbps</string>
     <string name="needs_2_mbps"> . Needs 2 Mbps</string>
-    <string name="recommended_for_current_connection_auto">Recommended for current connection- Auto</string>
+    <string name="recommended_for_current_connection_auto">Recommended</string>
     <string name="all">ALL</string>
     <string name="no_subscribers_emptystate">No new subscribers yet</string>
     <string name="no_donations_emptystate">No donations yet</string>
@@ -88,4 +88,6 @@
     <string name="mute"> Mute </string>
     <string name="stop"> Stop </string>
     <string name="overlay_portrait_desc">👉 We only support landscape mode right now. Switch to landscape to see stream chats, donations etc.</string>
+    <string name="settings">Settings</string>
+    <string name="remove">Remove</string>
 </resources>

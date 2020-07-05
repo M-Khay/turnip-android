@@ -62,6 +62,24 @@
             android:layout_marginBottom="@dimen/zero_dp"
             android:layout_toRightOf="@+id/viewStreamQuality" />
 
+        <TextView
+            android:id="@+id/tvRecommendedText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_below="@+id/streamQualitySelector"
+            android:layout_alignParentRight="true"
+            android:layout_marginStart="@dimen/thirty_two_dp"
+            android:layout_marginTop="@dimen/five_dp"
+            android:layout_marginBottom="@dimen/zero_dp"
+            android:background="@drawable/ed_color450_bg"
+            android:fontFamily="@font/exo_semibold"
+            android:paddingLeft="@dimen/twelve_dp"
+            android:paddingTop="@dimen/four_dp"
+            android:paddingRight="@dimen/twelve_dp"
+            android:paddingBottom="@dimen/four_dp"
+            android:text="@string/recommended_for_current_connection_auto"
+            android:textSize="@dimen/twelve_sp"
+            android:visibility="invisible" />
     </RelativeLayout>
 
 

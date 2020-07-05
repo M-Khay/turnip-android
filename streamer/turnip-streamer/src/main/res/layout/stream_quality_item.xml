@@ -27,12 +27,17 @@
         android:id="@+id/tvRecommendedText"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_below="@id/rbStreamQuality"
-        android:layout_marginLeft="@dimen/thirty_two_dp"
+        android:layout_centerVertical="true"
+        android:layout_marginStart="@dimen/thirty_two_dp"
         android:layout_marginBottom="@dimen/eight_dp"
-        android:fontFamily="@font/ibmplexsans_regular"
+        android:layout_toEndOf="@id/tvStreamQualityDetails"
+        android:background="@drawable/ed_bg_4dp_corner"
+        android:fontFamily="@font/exo_semibold"
+        android:paddingLeft="@dimen/twelve_dp"
+        android:paddingTop="@dimen/four_dp"
+        android:paddingRight="@dimen/twelve_dp"
+        android:paddingBottom="@dimen/four_dp"
         android:text="@string/recommended_for_current_connection_auto"
-        android:textSize="@dimen/twelve_sp"
-        android:visibility="gone" />
+        android:textSize="@dimen/twelve_sp" />
 
 </RelativeLayout>

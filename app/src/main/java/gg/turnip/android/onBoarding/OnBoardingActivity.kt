@@ -33,11 +33,7 @@ class OnBoardingActivity : AppCompatActivity() {
             window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
         }
 
-        //will move it to splash , once logo  is done
-        if (!Prefs.getBoolean(Constants.IS_FIRST_TIME_USER)) {
-            startActivity(Intent(this, MainActivity::class.java))
-            finish()
-        }
+
 
         updateStatusColor(R.color.colorFirstOnBoardingEnd)
         setContentView(R.layout.activity_onboarding)

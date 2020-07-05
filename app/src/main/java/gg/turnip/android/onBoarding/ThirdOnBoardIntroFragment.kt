@@ -48,7 +48,12 @@ class ThirdOnBoardIntroFragment : Fragment() {
         btnGetStarted.visibility = View.VISIBLE
         btnGetStarted.setOnClickListener {
             Prefs.putBoolean(Constants.IS_FIRST_TIME_USER, false)
-            startActivity(Intent(requireActivity(), SplashScreenActivity::class.java))
+            startActivity(
+                Intent(requireActivity(), SplashScreenActivity::class.java).putExtra(
+                    Constants.IS_FIRST_TIME_USER,
+                    false
+                )
+            )
             requireActivity().finish()
         }
     }

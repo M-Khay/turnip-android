@@ -18,22 +18,31 @@ class SplashScreenActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        if (!intent.getBooleanExtra(Constants.IS_FIRST_TIME_USER, true)) goToStartStreaming()
+
         window.setFlags(
             WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
             WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS
-        );
+        )
         setContentView(R.layout.activity_main)
 
         Handler().postDelayed({
-            if (!Prefs.getBoolean(Constants.IS_FIRST_TIME_USER)) {
-                App.getAPI<StreamerApi>(StreamerApi::class.java)?.launch(this)
-            } else {
-                startActivity(Intent(this, OnBoardingActivity::class.java))
-            }
-            finish()
+
+            if (!Prefs.getBoolean(Constants.IS_FIRST_TIME_USER)) goToStartStreaming()
+            else goToOnBoarding()
 
         }, 2000)
 
+    }
+
+    private fun goToStartStreaming() {
+        App.getAPI<StreamerApi>(StreamerApi::class.java)?.launch(this)
+        finish()
+    }
+
+    private fun goToOnBoarding() {
+        startActivity(Intent(this, OnBoardingActivity::class.java))
+        finish()
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {

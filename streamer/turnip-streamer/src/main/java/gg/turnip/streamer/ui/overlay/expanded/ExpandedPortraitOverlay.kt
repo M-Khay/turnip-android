@@ -30,7 +30,6 @@ class ExpandedPortraitOverlay(
 
     interface ExpandedPortraitOverlayListener {
         fun repositionBubble()
-        fun closedExpandedOverlayIntentional(event: MotionEvent)
     }
 
     private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
@@ -139,28 +138,21 @@ class ExpandedPortraitOverlay(
             LayoutInflater.from(context).inflate(R.layout.overlay_portrait_expended_layout, null)
         initializeViews(overlayView)
 
-        /*overlayView?.setOnTouchListener(object : View.OnTouchListener {
+        overlayView?.setOnTouchListener(object : View.OnTouchListener {
             override fun onTouch(v: View?, event: MotionEvent?): Boolean {
                 event?.let {
-                    if (it.action == MotionEvent.ACTION_OUTSIDE) {
-                        listener?.closedExpandedOverlayIntentional(event)
+                    if (it.action == MotionEvent.ACTION_UP) {
                         removeExpandedUI()
-                    }
-
-                    if (it.action in listOf<Int>(MotionEvent.ACTION_CANCEL, MotionEvent.ACTION_UP)) {
-                        v?.parent?.requestDisallowInterceptTouchEvent(true)
-                    } else {
-                        v?.parent?.requestDisallowInterceptTouchEvent(false)
                     }
                 }
                 return true
             }
-        })*/
+        })
 
 
         val params = WindowManager.LayoutParams(
-            overlayWidth,
-            WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.MATCH_PARENT,
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH,
             PixelFormat.TRANSLUCENT
@@ -168,7 +160,7 @@ class ExpandedPortraitOverlay(
 
         //Specify the view position
         params.gravity =
-            Gravity.CENTER  //Initially view will be added to top-left corner
+            Gravity.TOP  //Initially view will be added to top-left corner
 
         params.x = 0
         params.y = 0

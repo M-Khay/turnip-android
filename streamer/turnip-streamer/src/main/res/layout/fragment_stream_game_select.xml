@@ -3,8 +3,15 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/color150"
-    android:padding="@dimen/sixteen_dp">
+    android:background="@color/color150">
+
+    <ImageView
+        android:id="@+id/ivStepper"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/color150"
+        android:scaleType="centerInside"
+        android:src="@drawable/ic_game_select_stepper" />
 
     <include
         android:id="@+id/llProgressBar"
@@ -14,7 +21,10 @@
     <androidx.core.widget.NestedScrollView
         android:id="@+id/nestedScrollView"
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="wrap_content"
+        android:layout_below="@+id/ivStepper"
+        android:paddingLeft="@dimen/sixteen_dp"
+        android:paddingRight="@dimen/sixteen_dp">
 
         <RelativeLayout
             android:layout_width="match_parent"
@@ -110,5 +120,6 @@
         layout="@layout/bottom_buttons_layout"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_alignParentBottom="true" />
+        android:layout_alignParentBottom="true"
+        android:layout_margin="16dp" />
 </RelativeLayout>

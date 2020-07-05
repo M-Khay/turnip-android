@@ -5,6 +5,8 @@ import android.annotation.SuppressLint
 import android.content.pm.ActivityInfo
 import android.graphics.drawable.BitmapDrawable
 import android.os.Bundle
+import android.os.Handler
+import android.text.TextUtils
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
@@ -30,9 +32,12 @@ import gg.turnip.streamer.ui.overlay.OverlayManager
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.PermissionHelper
 import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_SCREEN_CAPTURE
+import gg.turnip.streamer.utils.Prefs
 import gg.turnip.streamer.utils.ui.InfoBarTooltipHelper
+import gg.turnip.streamer.utils.ui.InfoTooltip
 import kotlinx.android.synthetic.main.bottom_buttons_layout.*
 import kotlinx.android.synthetic.main.fragment_streamer_overlay_widget.*
+import kotlinx.android.synthetic.main.streamer_overlay_expanded_ui.view.*
 
 
 class StreamerOverlayWidgetFragment : Fragment() {
@@ -88,7 +93,7 @@ class StreamerOverlayWidgetFragment : Fragment() {
                 .skipMemoryCache(true)
                 .placeholder(R.drawable.game_preview_placeholder).into(game_image)
         }
-        wireListener()
+        wireListener(view)
         wireObserver()
     }
 
@@ -117,7 +122,7 @@ class StreamerOverlayWidgetFragment : Fragment() {
         enableMic(true)
     }
 
-    private fun wireListener() {
+    private fun wireListener(view: View) {
         val infoBarTooltipHelper by balloon(InfoBarTooltipHelper::class)
 
         widget.setOnClickListener {
@@ -214,6 +219,18 @@ class StreamerOverlayWidgetFragment : Fragment() {
             removeInfoBar()
         }
 
+        showWidgetToolTip()
+    }
+
+    private fun showWidgetToolTip() {
+        if (TextUtils.isEmpty(Prefs.getString(Constants.TOOLTIP_TEXT))) {
+            val widgetInfoTooltipHelper by balloon(InfoTooltip::class)
+            // tootip for widget
+            Handler().postDelayed({
+                Prefs.putString(Constants.TOOLTIP_TEXT, "Click here to add overlays")
+                widgetInfoTooltipHelper?.showAlignRight(widget)
+            }, 200)
+        }
 
     }
 

@@ -5,6 +5,8 @@ import kotlinx.coroutines.Dispatchers
 
 object Constants {
 
+    const val TOOLTIP_TEXT = "tooltip_text"
+
     //endpoints
     const val ACCESS_TOKEN = "access_token"
     const val FB_AUTH_TOKEN = "fb_auth_token"

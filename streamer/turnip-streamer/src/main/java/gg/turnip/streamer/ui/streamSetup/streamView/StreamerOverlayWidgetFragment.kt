@@ -93,7 +93,7 @@ class StreamerOverlayWidgetFragment : Fragment() {
                 .skipMemoryCache(true)
                 .placeholder(R.drawable.game_preview_placeholder).into(game_image)
         }
-        wireListener(view)
+        wireListener()
         wireObserver()
     }
 
@@ -122,7 +122,7 @@ class StreamerOverlayWidgetFragment : Fragment() {
         enableMic(true)
     }
 
-    private fun wireListener(view: View) {
+    private fun wireListener() {
         val infoBarTooltipHelper by balloon(InfoBarTooltipHelper::class)
 
         widget.setOnClickListener {

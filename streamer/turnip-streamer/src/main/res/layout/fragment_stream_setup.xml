@@ -39,7 +39,7 @@
                 android:layout_height="wrap_content"
                 android:layout_below="@id/tvStreamDetails"
                 android:layout_marginBottom="@dimen/thirty_two_dp"
-                android:background="@drawable/ed_bg"
+                android:background="@drawable/background_rounded_corners_8dp"
                 android:padding="@dimen/twelve_dp">
 
                 <ImageView
@@ -89,7 +89,7 @@
                     android:layout_marginStart="@dimen/thirty_two_dp"
                     android:layout_marginTop="@dimen/five_dp"
                     android:layout_marginBottom="@dimen/zero_dp"
-                    android:background="@drawable/ed_color450_bg"
+                    android:background="@drawable/background_rounded_corners_color_primary_4dp"
                     android:fontFamily="@font/exo_semibold"
                     android:paddingLeft="@dimen/twelve_dp"
                     android:paddingTop="@dimen/four_dp"
@@ -113,7 +113,7 @@
                 android:layout_height="wrap_content"
                 android:layout_below="@+id/tvStreamPlatforms"
                 android:layout_marginBottom="@dimen/thirty_two_dp"
-                android:background="@drawable/ed_bg">
+                android:background="@drawable/background_rounded_corners_8dp">
 
                 <RelativeLayout
                     android:id="@+id/rlYtLaout"
@@ -215,7 +215,7 @@
                 android:layout_height="wrap_content"
                 android:layout_below="@+id/rlYoutubeDetails"
                 android:layout_marginBottom="@dimen/thirty_two_dp"
-                android:background="@drawable/ed_bg">
+                android:background="@drawable/background_rounded_corners_8dp">
 
                 <RelativeLayout
                     android:id="@+id/rlFbLayout"

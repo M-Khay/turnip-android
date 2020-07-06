@@ -42,7 +42,7 @@ class ThirdOnBoardIntroFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        rlParent.setBackgroundResource(R.drawable.third_onboarding_screen_bg)
+        //rlParent.setBackgroundResource(R.drawable.third_onboarding_screen_bg)
         Glide.with(requireContext()).load(R.drawable.onboarding_three).fitCenter()
             .into(ivOnboarding)
         onBoardingTitle.text = requireContext().getString(R.string.onboarding_third_lable)

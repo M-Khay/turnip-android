@@ -22,7 +22,7 @@ class SecondOnBoardIntroFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        rlParent.setBackgroundResource(R.drawable.second_onboarding_screen_bg)
+     //   rlParent.setBackgroundResource(R.drawable.second_onboarding_screen_bg)
         Glide.with(requireContext()).load(R.drawable.onboarding_second).fitCenter()
             .into(ivOnboarding)
         onBoardingTitle.text = requireContext().getString(R.string.onboarding_second_lable)

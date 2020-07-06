@@ -39,7 +39,6 @@ class ExpandedOverlay(
 
     interface ExpandedOverlayListener {
         fun repositionBubble()
-        fun closedExpandedOverlayIntentional(event: MotionEvent)
     }
 
     private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
@@ -49,6 +48,7 @@ class ExpandedOverlay(
     private var TAG: String = ExpandedOverlay::class.java.simpleName
     private var overlayVisible: Boolean = false
     private var overlayView: View? = null
+    private var overlayUIView: View? = null
     private val expandedUIScreenPercentage = 0.73
     private var overlaySidePanel: OverlaySidePanel? = null
     private var chatOverlayPanel: ChatOverlayPanel? = null
@@ -85,6 +85,8 @@ class ExpandedOverlay(
     fun removeView() {
         removeExpandedUI()
     }
+
+    fun isOverlayShown() = overlayVisible
 
     fun subscribeEvents(channelId: String) {
         //TODO: change channel as it will be something related to stream id or user id
@@ -158,23 +160,17 @@ class ExpandedOverlay(
             LayoutInflater.from(context).inflate(R.layout.streamer_overlay_expanded_ui, null)
         initializeViews(overlayView)
 
-        /*overlayView?.setOnTouchListener(object : View.OnTouchListener {
+        overlayUIView = overlayView?.ui_view
+        overlayView?.setOnTouchListener(object : View.OnTouchListener {
             override fun onTouch(v: View?, event: MotionEvent?): Boolean {
                 event?.let {
-                    if (it.action == MotionEvent.ACTION_OUTSIDE) {
-                        listener?.closedExpandedOverlayIntentional(event)
+                    if(it.action == MotionEvent.ACTION_UP) {
                         removeExpandedUI()
-                    }
-
-                    if (it.action in listOf<Int>(MotionEvent.ACTION_CANCEL, MotionEvent.ACTION_UP)) {
-                        v?.parent?.requestDisallowInterceptTouchEvent(true)
-                    } else {
-                        v?.parent?.requestDisallowInterceptTouchEvent(false)
                     }
                 }
                 return true
             }
-        })*/
+        })
 
         val listOfOverlays = ArrayList<OverlayPanel>()
         chatOverlayPanel?.let { listOfOverlays.add(it) }
@@ -184,7 +180,7 @@ class ExpandedOverlay(
         overlaySidePanel?.pushOverlayPanelObject(listOfOverlays)
 
         val params = WindowManager.LayoutParams(
-            overlayWidth,
+            WindowManager.LayoutParams.MATCH_PARENT,
             WindowManager.LayoutParams.MATCH_PARENT,
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or FLAG_NOT_TOUCH_MODAL or WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH,

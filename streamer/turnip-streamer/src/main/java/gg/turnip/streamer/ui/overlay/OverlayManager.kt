@@ -89,8 +89,6 @@ class OverlayManager(
         listener?.isStreaming() ?: false
     }
     var textureView: TextureView? = null
-    var expandedOverlayClosed = false
-    var expandedOverlayClosedEvent: MotionEvent? = null
 
     private fun bubbleViewInitialParams() = WindowManager.LayoutParams(
         WindowManager.LayoutParams.WRAP_CONTENT,
@@ -150,15 +148,6 @@ class OverlayManager(
         })
     }
 
-    private fun isExpandedOverlayEvent(overlayEvent: MotionEvent): Boolean {
-        if (expandedOverlayClosed) {
-            expandedOverlayClosedEvent?.let {
-                return it.x == overlayEvent.x && it.y == overlayEvent.y
-            }
-        }
-        return false
-    }
-
     fun stepUpBubbleView(layoutId: Int) {
         floatingView = LayoutInflater.from(context).inflate(layoutId, null)
         textureView = floatingView?.findViewById(R.id.camera_preview) as TextureView
@@ -206,21 +195,20 @@ class OverlayManager(
                         //The check for Xdiff <10 && YDiff< 10 because sometime elements moves a little while clicking.
 //So that is click event.
                         if (Xdiff < 10 && Ydiff < 10) {
-                            listener?.run {
-                                if (isStreaming()) {
-                                    val orientation: Int =
-                                        context.resources.configuration.orientation
-                                    if (orientation == Configuration.ORIENTATION_LANDSCAPE) { // In landscape
-                                        expandedOverlay.toggleOverlayView()
-                                    } else {
-                                        //in portrait
-                                        expandedPortraitOverlay.toggleOverlayView()
-                                    }
-                                } else {
-                                    startStream()
-                                    connectingStream()
-                                }
-                            }
+                             listener?.run {
+                                 if (isStreaming()) {
+                                     val orientation: Int =
+                                         context.resources.configuration.orientation
+                                         if (orientation == Configuration.ORIENTATION_LANDSCAPE) { // In landscape
+                                             expandedOverlay.toggleOverlayView()
+                                         } else {
+                                             expandedPortraitOverlay.toggleOverlayView()
+                                         }
+                                 } else {
+                                     startStream()
+                                     connectingStream()
+                                 }
+                             }
                         }
                         return true
                     }
@@ -242,14 +230,9 @@ class OverlayManager(
 
     override fun repositionBubble() {
         //reposition bubble view
-        floatingView?.apply {
+       /* floatingView?.apply {
             windowManager.updateViewLayout(this, bubbleViewInitialParams())
-        }
-    }
-
-    override fun closedExpandedOverlayIntentional(event: MotionEvent) {
-        expandedOverlayClosed = true
-        expandedOverlayClosedEvent = event
+        }*/
     }
 
     private fun toggleCamera() {

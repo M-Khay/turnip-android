@@ -1,5 +1,6 @@
 package gg.turnip.android.onBoarding
 
+import android.animation.ArgbEvaluator
 import android.graphics.PixelFormat
 import android.os.Build
 import android.os.Bundle
@@ -22,14 +23,16 @@ class OnBoardingActivity : AppCompatActivity() {
         const val SCREEN_3 = 3
     }
 
+    val colorList = ArrayList<Int>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
-        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) window.decorView.systemUiVisibility =
+            View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
 
-
+        colorList.add(R.drawable.first_onboarding_screen_bg)
+        colorList.add(R.drawable.second_onboarding_screen_bg)
+        colorList.add(R.drawable.third_onboarding_screen_bg)
 
         updateStatusColor(R.color.colorFirstOnBoardingEnd)
         setContentView(R.layout.activity_onboarding)
@@ -39,11 +42,15 @@ class OnBoardingActivity : AppCompatActivity() {
 
 
     private fun configurePagerAdapter() {
+        val evaluator = ArgbEvaluator()
         pager.adapter = OnBoardingAdapter(supportFragmentManager, true)
         pageindicator.setViewPager(pager)
         pager.addOnPageChangeListener(object : ViewPager.OnPageChangeListener {
             override fun onPageScrollStateChanged(state: Int) {
-                //do nothing
+                /*
+         color update
+          */
+
             }
 
             override fun onPageScrolled(
@@ -51,6 +58,15 @@ class OnBoardingActivity : AppCompatActivity() {
                 positionOffset: Float,
                 positionOffsetPixels: Int
             ) {
+
+                pager.setBackgroundColor(
+                    evaluator.evaluate(
+                        positionOffset,
+                        colorList[position],
+                        colorList[if (position === 2) position else position + 1]
+                    ) as Int
+                )
+
                 //do nothing
             }
 

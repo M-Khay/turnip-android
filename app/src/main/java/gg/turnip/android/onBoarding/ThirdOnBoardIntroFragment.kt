@@ -9,6 +9,8 @@ import androidx.fragment.app.Fragment
 import com.bumptech.glide.Glide
 import gg.turnip.android.SplashScreenActivity
 import gg.turnip.android.R
+import gg.turnip.android.util.App
+import gg.turnip.api.StreamerApi
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.fragment_first_introduction.*
@@ -48,12 +50,7 @@ class ThirdOnBoardIntroFragment : Fragment() {
         btnGetStarted.visibility = View.VISIBLE
         btnGetStarted.setOnClickListener {
             Prefs.putBoolean(Constants.IS_FIRST_TIME_USER, false)
-            startActivity(
-                Intent(requireActivity(), SplashScreenActivity::class.java).putExtra(
-                    Constants.IS_FIRST_TIME_USER,
-                    false
-                )
-            )
+            App.getAPI<StreamerApi>(StreamerApi::class.java)?.launch(requireActivity())
             requireActivity().finish()
         }
     }

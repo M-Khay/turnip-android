@@ -1,14 +1,17 @@
 package gg.turnip.streamer.service
 
+import android.app.AlertDialog
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
+import android.content.DialogInterface
 import android.content.Intent
 import android.content.res.Configuration
 import android.media.projection.MediaProjectionManager
 import android.os.*
 import android.util.Log
+import android.view.WindowManager
 import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -134,7 +137,8 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                 stopCapture()
                 result = START_NOT_STICKY
             }
-            Action.STOP_SERVICE.name -> stopService()
+            Action.STOP_SERVICE.name -> stopStreamConfirmationDialog()
+
         }
         return result
     }
@@ -261,7 +265,23 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         }
     }
 
+    private fun stopStreamConfirmationDialog() {
+        val alertDialog = AlertDialog.Builder(this)
+            .setTitle(this.getString(R.string.stop_streaming))
+            .setMessage(this.getString(R.string.stop_streaming_desc))
+            .setPositiveButton(android.R.string.yes,
+                DialogInterface.OnClickListener { dialog, which ->
+                    stopService()
+                }) // A null listener allows the button to dismiss the dialog and take no further action.
+            .setNegativeButton(android.R.string.no, null)
+            .create()
+        alertDialog.window!!.setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY)
+        alertDialog.show()
+
+    }
+
     private fun getPendingIntent() =
+
         PendingIntent.getService(this, 0, Intent(this, StreamService::class.java).apply {
             action = Action.STOP_SERVICE.name
         }, PendingIntent.FLAG_UPDATE_CURRENT)

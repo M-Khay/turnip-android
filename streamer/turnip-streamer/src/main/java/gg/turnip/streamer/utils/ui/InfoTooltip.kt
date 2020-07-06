@@ -32,12 +32,13 @@ class InfoTooltip : Balloon.Factory() {
             setArrowConstraints(ArrowConstraints.ALIGN_ANCHOR)
             setArrowOrientation(ArrowOrientation.LEFT)
             setBackgroundColorResource(R.color.colorWhite)
-            setAutoDismissDuration(2500L)
+            setAutoDismissDuration(4000L)
             /* setOnBalloonClickListener {
                  Toast.makeText(context, "dismissed", Toast.LENGTH_SHORT).show()
              }*/
             setDismissWhenClicked(true)
             setDismissWhenShowAgain(true)
+            setDismissWhenTouchOutside(true)
             setBalloonAnimation(BalloonAnimation.ELASTIC)
             setLifecycleOwner(lifecycle)
             build()

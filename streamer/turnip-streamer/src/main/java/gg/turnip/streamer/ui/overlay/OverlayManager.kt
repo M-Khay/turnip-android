@@ -2,13 +2,16 @@ package gg.turnip.streamer.ui.overlay
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.Context
 import android.content.Context.WINDOW_SERVICE
+import android.content.DialogInterface
 import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.PixelFormat
 import android.net.Uri
 import android.os.Build
+import android.os.Handler
 import android.provider.Settings
 import android.view.*
 import androidx.lifecycle.LifecycleOwner
@@ -38,11 +41,11 @@ class OverlayManager(
             val intent = Intent(
                 Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
                 Uri.parse("package:" + activity.packageName)
-            );
+            )
             activity.startActivityForResult(
                 intent,
                 CODE_DRAW_OVER_OTHER_APP_PERMISSION
-            );
+            )
         }
     }
 
@@ -139,10 +142,7 @@ class OverlayManager(
                     connectingStream()
                 }
                 OverlayFooterPanelViewModel.Controller.STOP_STREAM -> {
-                    listener?.stopStream()
-                    expandedOverlay.removeView()
-                    expandedPortraitOverlay.removeView()
-                    listener?.stopService()
+                    stopStreamConfirmationDialog()
                 }
             }
         })
@@ -195,20 +195,20 @@ class OverlayManager(
                         //The check for Xdiff <10 && YDiff< 10 because sometime elements moves a little while clicking.
 //So that is click event.
                         if (Xdiff < 10 && Ydiff < 10) {
-                             listener?.run {
-                                 if (isStreaming()) {
-                                     val orientation: Int =
-                                         context.resources.configuration.orientation
-                                         if (orientation == Configuration.ORIENTATION_LANDSCAPE) { // In landscape
-                                             expandedOverlay.toggleOverlayView()
-                                         } else {
-                                             expandedPortraitOverlay.toggleOverlayView()
-                                         }
-                                 } else {
-                                     startStream()
-                                     connectingStream()
-                                 }
-                             }
+                            listener?.run {
+                                if (isStreaming()) {
+                                    val orientation: Int =
+                                        context.resources.configuration.orientation
+                                    if (orientation == Configuration.ORIENTATION_LANDSCAPE) { // In landscape
+                                        expandedOverlay.toggleOverlayView()
+                                    } else {
+                                        expandedPortraitOverlay.toggleOverlayView()
+                                    }
+                                } else {
+                                    startStream()
+                                    connectingStream()
+                                }
+                            }
                         }
                         return true
                     }
@@ -230,9 +230,9 @@ class OverlayManager(
 
     override fun repositionBubble() {
         //reposition bubble view
-       /* floatingView?.apply {
-            windowManager.updateViewLayout(this, bubbleViewInitialParams())
-        }*/
+        /* floatingView?.apply {
+             windowManager.updateViewLayout(this, bubbleViewInitialParams())
+         }*/
     }
 
     private fun toggleCamera() {
@@ -261,7 +261,7 @@ class OverlayManager(
 
     private fun toggleStreamPlay() {
         streamControl?.background = if (listener?.isStreaming() == true) {
-            listener?.stopStream()
+            listener.stopStream()
             context.getDrawable(R.drawable.start_stream)
         } else {
             listener?.startStream()
@@ -304,5 +304,25 @@ class OverlayManager(
         }
         expandedOverlay.removeView()
         expandedPortraitOverlay.removeView()
+    }
+
+    private fun stopStreamConfirmationDialog() {
+        Handler().postDelayed({
+            val alertDialog = AlertDialog.Builder(context)
+                .setTitle(context.getString(R.string.stop_streaming))
+                .setMessage(context.getString(R.string.stop_streaming_desc))
+                .setPositiveButton(android.R.string.yes,
+                    DialogInterface.OnClickListener { dialog, which ->
+                        listener?.stopStream()
+                        expandedOverlay.removeView()
+                        expandedPortraitOverlay.removeView()
+                        listener?.stopService()
+                    }) // A null listener allows the button to dismiss the dialog and take no further action.
+                .setNegativeButton(android.R.string.no, null)
+                .create()
+            alertDialog.window!!.setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY)
+            alertDialog.show()
+        }, 500)
+
     }
 }

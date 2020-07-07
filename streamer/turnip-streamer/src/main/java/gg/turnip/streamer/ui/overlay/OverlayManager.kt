@@ -82,6 +82,8 @@ class OverlayManager(
         listener?.isStreaming() ?: false
     }
 
+    private var shouldUpdateUI: Boolean = false
+
     private val expandedPortraitOverlay = ExpandedPortraitOverlay(
         context,
         lifecycleOwner,
@@ -116,14 +118,15 @@ class OverlayManager(
     }
 
     fun configurationChange(orientation: Int) {
+        shouldUpdateUI = true
         if (orientation == Configuration.ORIENTATION_PORTRAIT) {
-            val (_micOn, _cameraOn) =  expandedOverlay.removeView()
-            micOn =_micOn
-            cameraOn =_cameraOn
+            val (_micOn, _cameraOn) = expandedOverlay.removeView()
+            micOn = _micOn
+            cameraOn = _cameraOn
         } else if (orientation == Configuration.ORIENTATION_LANDSCAPE) {
-            val (_micOn, _cameraOn) =  expandedPortraitOverlay.removeView()
-            micOn =_micOn
-            cameraOn =_cameraOn
+            val (_micOn, _cameraOn) = expandedPortraitOverlay.removeView()
+            micOn = _micOn
+            cameraOn = _cameraOn
         }
     }
 
@@ -205,9 +208,17 @@ class OverlayManager(
                                     val orientation: Int =
                                         context.resources.configuration.orientation
                                     if (orientation == Configuration.ORIENTATION_LANDSCAPE) { // In landscape
-                                       expandedOverlay.toggleOverlayView(micOn,cameraOn)
+                                        shouldUpdateUI = expandedOverlay.toggleOverlayView(
+                                            micOn,
+                                            cameraOn,
+                                            shouldUpdateUI
+                                        )
                                     } else {
-                                        expandedPortraitOverlay.toggleOverlayView(micOn,cameraOn)
+                                        shouldUpdateUI = expandedPortraitOverlay.toggleOverlayView(
+                                            micOn,
+                                            cameraOn,
+                                            shouldUpdateUI
+                                        )
                                     }
                                 } else {
                                     startStream()

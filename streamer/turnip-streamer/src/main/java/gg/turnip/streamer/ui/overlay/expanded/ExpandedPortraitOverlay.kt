@@ -53,15 +53,22 @@ class ExpandedPortraitOverlay(
         })
     }
 
-    fun toggleOverlayView(_micOn: Boolean, _cameraOn: Boolean) {
+    fun toggleOverlayView(
+        _micOn: Boolean,
+        _cameraOn: Boolean,
+        updateWithCarriedData: Boolean
+    ): Boolean {
 
         if (!overlayVisible) {
-            viewModel.overlayFooterPanelViewModel.cameraOn = _cameraOn
-            viewModel.overlayFooterPanelViewModel.micOn = _micOn
+            if (updateWithCarriedData) {
+                viewModel.overlayFooterPanelViewModel.cameraOn = _cameraOn
+                viewModel.overlayFooterPanelViewModel.micOn = _micOn
+            }
             drawExpandedUI()
         } else
             removeExpandedUI()
 
+        return false
     }
 
     fun removeView(): Pair<Boolean, Boolean> {

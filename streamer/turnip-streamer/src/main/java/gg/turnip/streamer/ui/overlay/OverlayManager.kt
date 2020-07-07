@@ -205,23 +205,9 @@ class OverlayManager(
                                     val orientation: Int =
                                         context.resources.configuration.orientation
                                     if (orientation == Configuration.ORIENTATION_LANDSCAPE) { // In landscape
-                                        Log.e(
-                                            "----",
-                                            micOn.toString() + "-***-" + cameraOn.toString()
-                                        )
-
-                                        val (_micOn, _cameraOn) = expandedOverlay.toggleOverlayView(micOn,cameraOn)
-                                        micOn = _micOn
-                                        cameraOn = _cameraOn
+                                       expandedOverlay.toggleOverlayView(micOn,cameraOn)
                                     } else {
-                                        Log.e(
-                                            "----",
-                                            micOn.toString() + "-*--*-" + cameraOn.toString()
-                                        )
-
-                                        val (_micOn, _cameraOn) = expandedPortraitOverlay.toggleOverlayView(micOn,cameraOn)
-                                        micOn = _micOn
-                                        cameraOn = _cameraOn
+                                        expandedPortraitOverlay.toggleOverlayView(micOn,cameraOn)
                                     }
                                 } else {
                                     startStream()

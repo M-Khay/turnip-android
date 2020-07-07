@@ -75,7 +75,7 @@ class ExpandedOverlay(
         })
     }
 
-    fun toggleOverlayView(_micOn: Boolean, _cameraOn: Boolean): Pair<Boolean, Boolean> {
+    fun toggleOverlayView(_micOn: Boolean, _cameraOn: Boolean) {
 
         if (!overlayVisible) {
             viewModel.overlayFooterPanelViewModel.cameraOn = _cameraOn
@@ -85,10 +85,6 @@ class ExpandedOverlay(
         } else
             removeExpandedUI()
 
-        return Pair(
-            viewModel.overlayFooterPanelViewModel.micOn,
-            viewModel.overlayFooterPanelViewModel.cameraOn
-        )
     }
 
     fun removeView(): Pair<Boolean, Boolean> {

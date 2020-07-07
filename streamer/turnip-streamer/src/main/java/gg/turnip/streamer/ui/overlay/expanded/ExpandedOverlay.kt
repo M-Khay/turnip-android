@@ -75,15 +75,28 @@ class ExpandedOverlay(
         })
     }
 
-    fun toggleOverlayView() {
-        if (!overlayVisible)
+    fun toggleOverlayView(_micOn: Boolean, _cameraOn: Boolean): Pair<Boolean, Boolean> {
+
+        if (!overlayVisible) {
+            viewModel.overlayFooterPanelViewModel.cameraOn = _cameraOn
+            viewModel.overlayFooterPanelViewModel.micOn = _micOn
+
             drawExpandedUI()
-        else
+        } else
             removeExpandedUI()
+
+        return Pair(
+            viewModel.overlayFooterPanelViewModel.micOn,
+            viewModel.overlayFooterPanelViewModel.cameraOn
+        )
     }
 
-    fun removeView() {
+    fun removeView(): Pair<Boolean, Boolean> {
         removeExpandedUI()
+        return Pair(
+            viewModel.overlayFooterPanelViewModel.micOn,
+            viewModel.overlayFooterPanelViewModel.cameraOn
+        )
     }
 
     fun isOverlayShown() = overlayVisible
@@ -111,7 +124,10 @@ class ExpandedOverlay(
     }
 
     fun setInitialCameraAndAudioState(streamCamera: Boolean, streamAudio: Boolean) {
-        viewModel.overlayFooterPanelViewModel.setInitialCameraAndAudioState(streamCamera, streamAudio)
+        viewModel.overlayFooterPanelViewModel.setInitialCameraAndAudioState(
+            streamCamera,
+            streamAudio
+        )
     }
 
     override fun changePanelView(panel: OverlayPanel?) {
@@ -164,7 +180,7 @@ class ExpandedOverlay(
         overlayView?.setOnTouchListener(object : View.OnTouchListener {
             override fun onTouch(v: View?, event: MotionEvent?): Boolean {
                 event?.let {
-                    if(it.action == MotionEvent.ACTION_UP) {
+                    if (it.action == MotionEvent.ACTION_UP) {
                         removeExpandedUI()
                     }
                 }
@@ -194,6 +210,7 @@ class ExpandedOverlay(
         params.x = 0
         params.y = 0
         windowManager.addView(overlayView, params)
+        footerPanel?.setupView()
     }
 
     private fun removeExpandedUI() {

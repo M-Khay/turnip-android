@@ -13,6 +13,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Handler
 import android.provider.Settings
+import android.util.Log
 import android.view.*
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.Observer
@@ -116,9 +117,13 @@ class OverlayManager(
 
     fun configurationChange(orientation: Int) {
         if (orientation == Configuration.ORIENTATION_PORTRAIT) {
-            expandedOverlay.removeView()
+            val (_micOn, _cameraOn) =  expandedOverlay.removeView()
+            micOn =_micOn
+            cameraOn =_cameraOn
         } else if (orientation == Configuration.ORIENTATION_LANDSCAPE) {
-            expandedPortraitOverlay.removeView()
+            val (_micOn, _cameraOn) =  expandedPortraitOverlay.removeView()
+            micOn =_micOn
+            cameraOn =_cameraOn
         }
     }
 
@@ -200,9 +205,23 @@ class OverlayManager(
                                     val orientation: Int =
                                         context.resources.configuration.orientation
                                     if (orientation == Configuration.ORIENTATION_LANDSCAPE) { // In landscape
-                                        expandedOverlay.toggleOverlayView()
+                                        Log.e(
+                                            "----",
+                                            micOn.toString() + "-***-" + cameraOn.toString()
+                                        )
+
+                                        val (_micOn, _cameraOn) = expandedOverlay.toggleOverlayView(micOn,cameraOn)
+                                        micOn = _micOn
+                                        cameraOn = _cameraOn
                                     } else {
-                                        expandedPortraitOverlay.toggleOverlayView()
+                                        Log.e(
+                                            "----",
+                                            micOn.toString() + "-*--*-" + cameraOn.toString()
+                                        )
+
+                                        val (_micOn, _cameraOn) = expandedPortraitOverlay.toggleOverlayView(micOn,cameraOn)
+                                        micOn = _micOn
+                                        cameraOn = _cameraOn
                                     }
                                 } else {
                                     startStream()

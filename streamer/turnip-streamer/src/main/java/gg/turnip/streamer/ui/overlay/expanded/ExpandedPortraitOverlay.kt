@@ -53,15 +53,27 @@ class ExpandedPortraitOverlay(
         })
     }
 
-    fun toggleOverlayView() {
-        if (!overlayVisible)
+    fun toggleOverlayView(_micOn: Boolean, _cameraOn: Boolean): Pair<Boolean, Boolean> {
+
+        if (!overlayVisible) {
+            viewModel.overlayFooterPanelViewModel.cameraOn = _cameraOn
+            viewModel.overlayFooterPanelViewModel.micOn = _micOn
             drawExpandedUI()
-        else
+        } else
             removeExpandedUI()
+
+        return Pair(
+            viewModel.overlayFooterPanelViewModel.micOn,
+            viewModel.overlayFooterPanelViewModel.cameraOn
+        )
     }
 
-    fun removeView() {
+    fun removeView(): Pair<Boolean, Boolean> {
         removeExpandedUI()
+        return Pair(
+            viewModel.overlayFooterPanelViewModel.micOn,
+            viewModel.overlayFooterPanelViewModel.cameraOn
+        )
     }
 
 
@@ -85,34 +97,39 @@ class ExpandedPortraitOverlay(
         }
     }
 
-    /*  private fun setupView() {
-          tvMute.background =
-              view.context.getDrawable(if (viewModel.micOn) R.drawable.mic_on else R.drawable.mic_off)
-          view.camera_icon.background =
-              view.context.getDrawable(if (viewModel.cameraOn) R.drawable.videocam_on else R.drawable.videocam_off)
-          streamButtonView(viewModel.streamOn())
-      }
-      */
+
+    private fun configureViews(overlayView: View?) {
+        Log.e(
+            "----",
+            viewModel.overlayFooterPanelViewModel.cameraOn.toString() + "---" + viewModel.overlayFooterPanelViewModel.micOn
+        )
+        overlayView?.apply {
+            findViewById<TextView>(R.id.tvCamera)?.setCompoundDrawablesWithIntrinsicBounds(
+                if (viewModel.overlayFooterPanelViewModel.cameraOn) R.drawable.videocam_on else R.drawable.videocam_off,
+                0,
+                0,
+                0
+            )
+            findViewById<TextView>(R.id.tvMute)?.setCompoundDrawablesWithIntrinsicBounds(
+                if (viewModel.overlayFooterPanelViewModel.micOn) R.drawable.mic_on else R.drawable.mic_off,
+                0,
+                0,
+                0
+            )
+
+        }
+
+    }
+
     private fun initializeViews(overlayView: View?) {
         overlayView?.apply {
             findViewById<TextView>(R.id.tvCamera)?.setOnClickListener {
                 viewModel.overlayFooterPanelViewModel.toggleCamera()
-                findViewById<TextView>(R.id.tvCamera)?.setCompoundDrawablesWithIntrinsicBounds(
-                    if (viewModel.overlayFooterPanelViewModel.cameraOn) R.drawable.videocam_on else R.drawable.videocam_off,
-                    0,
-                    0,
-                    0
-                )
+                configureViews(this)
             }
             findViewById<TextView>(R.id.tvMute)?.setOnClickListener {
                 viewModel.overlayFooterPanelViewModel.toggleMic()
-                findViewById<TextView>(R.id.tvMute)?.setCompoundDrawablesWithIntrinsicBounds(
-                    if (viewModel.overlayFooterPanelViewModel.micOn) R.drawable.mic_on else R.drawable.mic_off,
-                    0,
-                    0,
-                    0
-                )
-
+                configureViews(this)
             }
             findViewById<TextView>(R.id.tvStop)?.setOnClickListener {
                 viewModel.overlayFooterPanelViewModel.toggleStream()
@@ -165,6 +182,7 @@ class ExpandedPortraitOverlay(
         params.x = 0
         params.y = 0
         windowManager.addView(overlayView, params)
+        configureViews(overlayView)
     }
 
     private fun removeExpandedUI() {

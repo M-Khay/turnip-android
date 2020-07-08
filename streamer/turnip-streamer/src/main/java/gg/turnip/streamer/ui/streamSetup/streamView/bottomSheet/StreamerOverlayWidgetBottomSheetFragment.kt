@@ -1,6 +1,7 @@
 package gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet
 
 import android.app.Dialog
+import android.content.DialogInterface
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
@@ -19,6 +20,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
+import gg.turnip.streamer.ui.streamSetup.streamView.InfoBar
 import gg.turnip.streamer.ui.streamSetup.streamView.StreamerOverlayWidgetViewModel
 import gg.turnip.streamer.utils.Constants
 
@@ -26,7 +28,6 @@ class StreamOverlayWidgetBottomSheetFragment : BottomSheetDialogFragment() {
 
     private val viewModel: StreamOverlayWidgetBottomSheetViewModel by viewModels()
     private val sharedViewModel: StreamerOverlayWidgetViewModel by navGraphViewModels(R.id.nav_graph)
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setStyle(STYLE_NORMAL, R.style.BottomSheetDialog)
@@ -52,6 +53,11 @@ class StreamOverlayWidgetBottomSheetFragment : BottomSheetDialogFragment() {
 
         val shouldOpenInfoBarSetting =
             arguments?.getBoolean(Constants.SHOULD_OPEN_INFOBAR_SETTINGS, false)
+        //when user came to edit the content of selected infobar set already selected infobar
+        if (shouldOpenInfoBarSetting != null) if (shouldOpenInfoBarSetting) viewModel.tempInfoBar =
+            sharedViewModel.infoBar!!
+
+
         val bundle = bundleOf(Constants.SHOULD_OPEN_INFOBAR_SETTINGS to shouldOpenInfoBarSetting)
         navHost.navController.setGraph(
             R.navigation.streamer_widget_setup_nav_graph,
@@ -63,12 +69,6 @@ class StreamOverlayWidgetBottomSheetFragment : BottomSheetDialogFragment() {
     private fun wireObserver() {
         viewModel.drawInfoBar.observe(viewLifecycleOwner, Observer {
             sharedViewModel.drawInfoBar(it)
-            this@StreamOverlayWidgetBottomSheetFragment.dismiss()
-        })
-
-        viewModel.closeBottomSheet.observe(viewLifecycleOwner, Observer {
-            if (it != null)
-                if (it)  sharedViewModel.drawInfoBar(sharedViewModel.infoBar!!)
             this@StreamOverlayWidgetBottomSheetFragment.dismiss()
         })
     }

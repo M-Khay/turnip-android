@@ -19,6 +19,7 @@ class InfoTooltip : Balloon.Factory() {
             setText(Prefs.getString(Constants.TOOLTIP_TEXT))
             setTextSize(15f)
             setTextColorResource(R.color.color150)
+          //  textTypefaceObject(R.font.exo_semibold)
         }
 
         return createBalloon(context) {

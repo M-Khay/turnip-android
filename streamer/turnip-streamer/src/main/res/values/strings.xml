@@ -92,4 +92,5 @@
     <string name="remove">Remove</string>
     <string name="stop_streaming">Stop streaming?</string>
     <string name="stop_streaming_desc">"Do you want to stop streaming?"</string>
+    <string name="camera_bubble_tooltip_text">Click here to start streaming</string>
 </resources>

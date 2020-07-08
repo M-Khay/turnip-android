@@ -13,14 +13,23 @@ import android.net.Uri
 import android.os.Build
 import android.os.Handler
 import android.provider.Settings
+import android.text.TextUtils
 import android.util.Log
 import android.view.*
+import androidx.cardview.widget.CardView
+import androidx.core.view.marginEnd
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.Observer
+import com.skydoves.balloon.balloon
+import com.skydoves.balloon.createBalloon
 import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.overlay.expanded.ExpandedOverlay
 import gg.turnip.streamer.ui.overlay.expanded.ExpandedPortraitOverlay
 import gg.turnip.streamer.ui.overlay.expanded.footer.OverlayFooterPanelViewModel
+import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.Prefs
+import gg.turnip.streamer.utils.ui.InfoTooltip
+import kotlinx.android.synthetic.main.fragment_streamer_overlay_widget.*
 
 
 class OverlayManager(
@@ -64,6 +73,7 @@ class OverlayManager(
     private val viewModel = OverlaySharedViewModel()
     private var floatingView: View? = null
     private var progressBar: View? = null
+    private var toolTipView: View? = null
     private var live: View? = null
     private var play: View? = null
     private var audio: View? = null
@@ -161,10 +171,9 @@ class OverlayManager(
         textureView = floatingView?.findViewById(R.id.camera_preview) as TextureView
         progressBar = floatingView?.findViewById(R.id.progress_bar)
         live = floatingView?.findViewById(R.id.live)
+        toolTipView = floatingView?.findViewById(R.id.toolTipView)
         audio = floatingView?.findViewById(R.id.audio_icon)
         play = floatingView?.findViewById(R.id.play_button)
-
-        //Add the view to the window.
         //Add the view to the window.
         val params = bubbleViewInitialParams()
         streamControl = floatingView?.findViewById<View>(R.id.stream_control)
@@ -173,9 +182,13 @@ class OverlayManager(
             ?.apply { setOnClickListener(this@OverlayManager) }
         cameraControl = floatingView?.findViewById<View>(R.id.camera_control)
             ?.apply { setOnClickListener(this@OverlayManager) }
-        windowManager.addView(floatingView, params)
 
-        floatingView?.setOnTouchListener(object : View.OnTouchListener {
+        windowManager.addView(floatingView, params)
+        /*  val cameraViewParams = cameraViewContainer?.layoutParams as ViewGroup.MarginLayoutParams
+          cameraViewParams.setMargins(10,10 , 100, 10)
+          cameraViewContainer?.layoutParams = cameraViewParams*/
+        showBubbleToolTip(floatingView!!)
+        textureView?.setOnTouchListener(object : View.OnTouchListener {
             private var initialX = 0
             private var initialY = 0
             private var initialTouchX = 0f
@@ -242,6 +255,33 @@ class OverlayManager(
         })
 
         wireObserver()
+    }
+
+    private fun showToolTipView(toShow: Boolean) {
+        if (toShow) toolTipView?.visibility = View.VISIBLE else toolTipView?.visibility = View.GONE
+    }
+
+    private fun showBubbleToolTip(view: View) {
+        val infoTooltip = InfoTooltip().create(context, lifecycleOwner)
+        // tootip view needs to removed after the popup
+        if (Prefs.getString(Constants.TOOLTIP_TEXT) != context.getString(R.string.camera_bubble_tooltip_text)) Handler().postDelayed(
+            {
+                showToolTipView(true)
+                Prefs.putString(
+                    Constants.TOOLTIP_TEXT,
+                    context.getString(R.string.camera_bubble_tooltip_text)
+                )
+                infoTooltip.showAlignRight(view)
+                infoTooltip.setOnBalloonDismissListener {
+                    showToolTipView(false)
+                }
+            },
+            200
+        )
+        else Handler().postDelayed({ //after 4 sec tooltip view should be removed
+                showToolTipView(false)
+            }, 4000)
+
     }
 
     override fun repositionBubble() {
@@ -337,7 +377,7 @@ class OverlayManager(
                 .setNegativeButton(android.R.string.no, null)
                 .create()
             alertDialog.window!!.setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY)
-            alertDialog.show()
+            if (!alertDialog.isShowing) alertDialog.show()
         }, 500)
 
     }

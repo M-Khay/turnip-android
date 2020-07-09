@@ -66,6 +66,7 @@
     <string name="install">Install</string>
     <string name="game_not_installed">Go to the play store and download the game to live stream.</string>
     <string name="stream_desc_note">✨ Streams with a catchy title and description have higher chances of getting noticed.</string>
+    <string name="stream_setup_note">😍 You can stream on multiple platforms at the same time</string>
     <string name="start_streaming">Start Streaming</string>
 
     <string name="stream_channel_title_youtube">YouTube Channel</string>

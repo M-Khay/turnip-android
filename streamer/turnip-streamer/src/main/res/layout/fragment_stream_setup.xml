@@ -214,7 +214,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_below="@+id/rlYoutubeDetails"
-                android:layout_marginBottom="@dimen/thirty_two_dp"
+                android:layout_marginBottom="@dimen/sixteen_dp"
                 android:background="@drawable/background_rounded_corners_8dp">
 
                 <RelativeLayout
@@ -309,6 +309,16 @@
                         tools:text=" . 23 viewers" />
                 </RelativeLayout>
             </RelativeLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_below="@+id/rlFbDetails"
+                android:fontFamily="@font/ibmplexsans_regular"
+                android:text="@string/stream_setup_note"
+                android:textColor="@color/colorTextTitle"
+                android:textSize="@dimen/fourteen_sp" />
+
         </RelativeLayout>
     </androidx.core.widget.NestedScrollView>
 

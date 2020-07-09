@@ -2,6 +2,7 @@ package gg.turnip.streamer.ui.streamSetup.streamView
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.content.Context
 import android.content.pm.ActivityInfo
 import android.graphics.drawable.BitmapDrawable
 import android.os.Bundle
@@ -219,19 +220,22 @@ class StreamerOverlayWidgetFragment : Fragment() {
             removeInfoBar()
         }
 
-        showWidgetToolTip()
+        showWidgetToolTip(requireContext(),widget)
     }
 
-    private fun showWidgetToolTip() {
-        if (TextUtils.isEmpty(Prefs.getString(Constants.TOOLTIP_TEXT))) {
-            val widgetInfoTooltipHelper by balloon(InfoTooltip::class)
-            // tootip for widget
-            Handler().postDelayed({
-                Prefs.putString(Constants.TOOLTIP_TEXT, "Click here to add overlays")
-                widgetInfoTooltipHelper?.showAlignRight(widget)
+    private fun showWidgetToolTip(context:Context,view: View) {
+        if (TextUtils.isEmpty(Prefs.getString(Constants.TOOLTIP_TEXT))) Handler().postDelayed({
+                val infoTooltip =
+                    InfoTooltip(context.getString(R.string.add_overlay_tooltip_text)).create(
+                        context,
+                        this
+                    )
+                Prefs.putString(
+                    Constants.TOOLTIP_TEXT,
+                    context.getString(R.string.add_overlay_tooltip_text)
+                )
+                infoTooltip.showAlignRight(view)
             }, 200)
-        }
-
     }
 
     private fun startScreenCapture() {

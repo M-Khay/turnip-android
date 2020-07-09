@@ -262,10 +262,10 @@ class OverlayManager(
     }
 
     private fun showBubbleToolTip(view: View) {
-        val infoTooltip = InfoTooltip().create(context, lifecycleOwner)
         // tootip view needs to removed after the popup
         if (Prefs.getString(Constants.TOOLTIP_TEXT) != context.getString(R.string.camera_bubble_tooltip_text)) Handler().postDelayed(
             {
+                val infoTooltip = InfoTooltip(context.getString(R.string.camera_bubble_tooltip_text)).create(context, lifecycleOwner)
                 showToolTipView(true)
                 Prefs.putString(
                     Constants.TOOLTIP_TEXT,

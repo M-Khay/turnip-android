@@ -11,7 +11,7 @@
         android:layout_marginBottom="@dimen/twelve_dp"
         android:fontFamily="@font/exo_bold"
         android:paddingLeft="@dimen/forty_eight_dp"
-        android:paddingRight="@dimen/forty_eight_dp"
+        android:paddingRight="@dimen/forty_eight_dp" android:textColor="@color/colorWhite"
         android:text="@string/onboarding_first_lable"
         android:textAlignment="center"
         android:textSize="@dimen/twenty_two_sp" />

@@ -106,10 +106,10 @@ class OverlayManager(
     }
     var textureView: TextureView? = null
 
-    private fun bubbleViewInitialParams() = WindowManager.LayoutParams(
+    private fun bubbleViewInitialParams(flag:Int) = WindowManager.LayoutParams(
         WindowManager.LayoutParams.WRAP_CONTENT,
         WindowManager.LayoutParams.WRAP_CONTENT,
-        WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+        flag,
         WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
         PixelFormat.TRANSLUCENT
     ).apply {
@@ -175,7 +175,14 @@ class OverlayManager(
         audio = floatingView?.findViewById(R.id.audio_icon)
         play = floatingView?.findViewById(R.id.play_button)
         //Add the view to the window.
-        val params = bubbleViewInitialParams()
+
+        var LAYOUT_FLAG: Int? = null
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            LAYOUT_FLAG = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY;
+        } else {
+            LAYOUT_FLAG = WindowManager.LayoutParams.TYPE_PHONE;
+        }
+        val params = bubbleViewInitialParams(LAYOUT_FLAG)
         streamControl = floatingView?.findViewById<View>(R.id.stream_control)
             ?.apply { setOnClickListener(this@OverlayManager) }
         micControl = floatingView?.findViewById<View>(R.id.mic_control)
@@ -265,7 +272,11 @@ class OverlayManager(
         // tootip view needs to removed after the popup
         if (Prefs.getString(Constants.TOOLTIP_TEXT) != context.getString(R.string.camera_bubble_tooltip_text)) Handler().postDelayed(
             {
-                val infoTooltip = InfoTooltip(context.getString(R.string.camera_bubble_tooltip_text)).create(context, lifecycleOwner)
+                val infoTooltip =
+                    InfoTooltip(context.getString(R.string.camera_bubble_tooltip_text)).create(
+                        context,
+                        lifecycleOwner
+                    )
                 showToolTipView(true)
                 Prefs.putString(
                     Constants.TOOLTIP_TEXT,
@@ -279,8 +290,8 @@ class OverlayManager(
             200
         )
         else Handler().postDelayed({ //after 4 sec tooltip view should be removed
-                showToolTipView(false)
-            }, 4000)
+            showToolTipView(false)
+        }, 4000)
 
     }
 

@@ -31,6 +31,13 @@ android {
             keyAlias "androiddebugkey"
             keyPassword "android"
         }
+
+        release {
+            storeFile file('../keystore/release')
+            storePassword "turn123ip"
+            keyAlias "release"
+            keyPassword "turn123ip"
+        }
     }
 
     defaultConfig {
@@ -43,22 +50,15 @@ android {
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
 
-    flavorDimensions "version"
-    productFlavors {
-        dev {
-            dimension "version"
-            versionNameSuffix "-dev"
-        }
-        qa {
-            dimension "version"
-            versionNameSuffix "-qa"
-        }
-    }
-
     buildTypes {
         release {
+            signingConfig signingConfigs.release
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+
+        qa {
+            matchingFallbacks = ['debug', 'qa', 'release']
         }
     }
 

@@ -1,6 +1,7 @@
 package gg.turnip.streamer
 
 import android.content.Context
+import android.content.res.Configuration.ORIENTATION_PORTRAIT
 import android.graphics.BitmapFactory
 import android.graphics.drawable.BitmapDrawable
 import android.media.MediaCodec
@@ -44,6 +45,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     private var glInterface: OffScreenGlThread?  = OffScreenGlThread(context)
     private var muteCamera: Boolean = false
     private var muteMic: Boolean = false
+    private var surfaceFilterRender: SurfaceFilterRender? = null
 
     init {
         glInterface = OffScreenGlThread(context).apply {
@@ -230,7 +232,6 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
 
     override fun startCamera(cameraManager: TurnipCameraManager?) {
         muteCamera = false
-        var surfaceFilterRender: SurfaceFilterRender? = null
         surfaceFilterRender = SurfaceFilterRender(SurfaceReadyCallback { sfr ->
             if (sfr != null) {
                 Log.e("--", "ready")
@@ -253,13 +254,21 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
         val cameraWidth = (160 * scale +0.5f).toInt()
 
         //Video is 360x240 so select a percent to keep aspect ratio (50% x 33.3% screen)
-        surfaceFilterRender.setScale(29.41f, 28.5f)
-        surfaceFilterRender.setPosition(if (InfoBarBitmapPool.bitmap != null) TranslateTo.BOTTOM_LEFT_WITH_INFO_BAR else TranslateTo.BOTTOM_LEFT)
+        surfaceFilterRender?.setScale(29.41f, 28.5f)
+        configurationChanged(context.resources.configuration.orientation)
+        surfaceFilterRender?.setPosition(if (InfoBarBitmapPool.bitmap != null) TranslateTo.BOTTOM_LEFT_WITH_INFO_BAR else TranslateTo.BOTTOM_LEFT)
     }
 
     fun setInitialState(streamCamera: Boolean, streamAudio: Boolean) {
         muteCamera = !streamCamera
         muteMic = !streamAudio
+    }
+
+    fun configurationChanged(orientation: Int) {
+        surfaceFilterRender?.orientationChanges(when(orientation) {
+            ORIENTATION_PORTRAIT -> 0
+            else -> 90
+        })
     }
 }
 

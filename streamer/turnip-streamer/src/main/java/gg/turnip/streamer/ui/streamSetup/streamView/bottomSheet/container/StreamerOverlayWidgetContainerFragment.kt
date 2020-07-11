@@ -16,6 +16,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.android.material.tabs.TabLayoutMediator
 import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.StreamOverlayWidgetBottomSheetViewModel
+import gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container.infobar.InfoBarBanner
 import gg.turnip.streamer.utils.Constants
 import kotlinx.android.synthetic.main.fragment_stream_overlay_widget_home.view.*
 
@@ -50,7 +51,10 @@ class StreamOverlayWidgetContainerFragment : Fragment() {
                 arguments?.getBoolean(Constants.SHOULD_OPEN_INFOBAR_SETTINGS, false)!!
         }
         if (shouldOpenInfoBarSetting) {
+
             //when user will click setting from the tooltip - infobar details should open
+            if (sharedViewModel.tempInfoBar != null) viewModel.selectedInfoBarBanner =
+                InfoBarBanner(0, sharedViewModel.tempInfoBar!!)
             val bundle =
                 bundleOf(Constants.SHOULD_OPEN_INFOBAR_SETTINGS to shouldOpenInfoBarSetting)
             findNavController().navigate(

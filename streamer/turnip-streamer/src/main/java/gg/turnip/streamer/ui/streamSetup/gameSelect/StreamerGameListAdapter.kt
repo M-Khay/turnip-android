@@ -1,23 +1,13 @@
 package gg.turnip.streamer.ui.streamSetup.gameSelect
 
-import android.app.Activity
 import android.content.Context
 import android.graphics.Color
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.cardview.widget.CardView
-import androidx.core.content.ContextCompat
-import androidx.core.view.updatePadding
-import androidx.fragment.app.FragmentManager
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import gg.turnip.streamer.R
-import gg.turnip.streamer.StreamerSharedViewModel
-import gg.turnip.streamer.ui.streamSetup.bottomSheet.StreamGameInstallDialog
-import gg.turnip.streamer.ui.streamSetup.bottomSheet.moreGames.StreamMoreGamesDialog
-import gg.turnip.streamer.utils.InstalledAppInfo
 import kotlinx.android.synthetic.main.games_item.view.*
 
 class StreamerGameListAdapter(
@@ -56,7 +46,7 @@ class StreamerGameListAdapter(
         holder.tvGameName.text = streamerGamesList[position].title
         Glide.with(context).load(streamerGamesList[position].showcaseImageUrl)
             .centerCrop()
-            .placeholder(R.drawable.ed_bg)
+            .placeholder(R.drawable.background_rounded_corners_8dp)
             .into(holder.ivGameImage)
 
         if (checkedPosition == -1) {

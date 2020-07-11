@@ -2,21 +2,34 @@ package gg.turnip.streamer.ui.overlay
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.Context
 import android.content.Context.WINDOW_SERVICE
+import android.content.DialogInterface
 import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.PixelFormat
 import android.net.Uri
 import android.os.Build
+import android.os.Handler
 import android.provider.Settings
+import android.text.TextUtils
+import android.util.Log
 import android.view.*
+import androidx.cardview.widget.CardView
+import androidx.core.view.marginEnd
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.Observer
+import com.skydoves.balloon.balloon
+import com.skydoves.balloon.createBalloon
 import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.overlay.expanded.ExpandedOverlay
 import gg.turnip.streamer.ui.overlay.expanded.ExpandedPortraitOverlay
 import gg.turnip.streamer.ui.overlay.expanded.footer.OverlayFooterPanelViewModel
+import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.Prefs
+import gg.turnip.streamer.utils.ui.InfoTooltip
+import kotlinx.android.synthetic.main.fragment_streamer_overlay_widget.*
 
 
 class OverlayManager(
@@ -38,11 +51,11 @@ class OverlayManager(
             val intent = Intent(
                 Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
                 Uri.parse("package:" + activity.packageName)
-            );
+            )
             activity.startActivityForResult(
                 intent,
                 CODE_DRAW_OVER_OTHER_APP_PERMISSION
-            );
+            )
         }
     }
 
@@ -60,6 +73,7 @@ class OverlayManager(
     private val viewModel = OverlaySharedViewModel()
     private var floatingView: View? = null
     private var progressBar: View? = null
+    private var toolTipView: View? = null
     private var live: View? = null
     private var play: View? = null
     private var audio: View? = null
@@ -78,6 +92,8 @@ class OverlayManager(
         listener?.isStreaming() ?: false
     }
 
+    private var shouldUpdateUI: Boolean = false
+
     private val expandedPortraitOverlay = ExpandedPortraitOverlay(
         context,
         lifecycleOwner,
@@ -90,10 +106,10 @@ class OverlayManager(
     }
     var textureView: TextureView? = null
 
-    private fun bubbleViewInitialParams() = WindowManager.LayoutParams(
+    private fun bubbleViewInitialParams(flag:Int) = WindowManager.LayoutParams(
         WindowManager.LayoutParams.WRAP_CONTENT,
         WindowManager.LayoutParams.WRAP_CONTENT,
-        WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+        flag,
         WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
         PixelFormat.TRANSLUCENT
     ).apply {
@@ -112,10 +128,15 @@ class OverlayManager(
     }
 
     fun configurationChange(orientation: Int) {
+        shouldUpdateUI = true
         if (orientation == Configuration.ORIENTATION_PORTRAIT) {
-            expandedOverlay.removeView()
+            val (_micOn, _cameraOn) = expandedOverlay.removeView()
+            micOn = _micOn
+            cameraOn = _cameraOn
         } else if (orientation == Configuration.ORIENTATION_LANDSCAPE) {
-            expandedPortraitOverlay.removeView()
+            val (_micOn, _cameraOn) = expandedPortraitOverlay.removeView()
+            micOn = _micOn
+            cameraOn = _cameraOn
         }
     }
 
@@ -139,10 +160,7 @@ class OverlayManager(
                     connectingStream()
                 }
                 OverlayFooterPanelViewModel.Controller.STOP_STREAM -> {
-                    listener?.stopStream()
-                    expandedOverlay.removeView()
-                    expandedPortraitOverlay.removeView()
-                    listener?.stopService()
+                    stopStreamConfirmationDialog()
                 }
             }
         })
@@ -153,21 +171,31 @@ class OverlayManager(
         textureView = floatingView?.findViewById(R.id.camera_preview) as TextureView
         progressBar = floatingView?.findViewById(R.id.progress_bar)
         live = floatingView?.findViewById(R.id.live)
+        toolTipView = floatingView?.findViewById(R.id.toolTipView)
         audio = floatingView?.findViewById(R.id.audio_icon)
         play = floatingView?.findViewById(R.id.play_button)
+        //Add the view to the window.
 
-        //Add the view to the window.
-        //Add the view to the window.
-        val params = bubbleViewInitialParams()
+        var LAYOUT_FLAG: Int? = null
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            LAYOUT_FLAG = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY;
+        } else {
+            LAYOUT_FLAG = WindowManager.LayoutParams.TYPE_PHONE;
+        }
+        val params = bubbleViewInitialParams(LAYOUT_FLAG)
         streamControl = floatingView?.findViewById<View>(R.id.stream_control)
             ?.apply { setOnClickListener(this@OverlayManager) }
         micControl = floatingView?.findViewById<View>(R.id.mic_control)
             ?.apply { setOnClickListener(this@OverlayManager) }
         cameraControl = floatingView?.findViewById<View>(R.id.camera_control)
             ?.apply { setOnClickListener(this@OverlayManager) }
-        windowManager.addView(floatingView, params)
 
-        floatingView?.setOnTouchListener(object : View.OnTouchListener {
+        windowManager.addView(floatingView, params)
+        /*  val cameraViewParams = cameraViewContainer?.layoutParams as ViewGroup.MarginLayoutParams
+          cameraViewParams.setMargins(10,10 , 100, 10)
+          cameraViewContainer?.layoutParams = cameraViewParams*/
+        showBubbleToolTip(floatingView!!)
+        textureView?.setOnTouchListener(object : View.OnTouchListener {
             private var initialX = 0
             private var initialY = 0
             private var initialTouchX = 0f
@@ -195,20 +223,28 @@ class OverlayManager(
                         //The check for Xdiff <10 && YDiff< 10 because sometime elements moves a little while clicking.
 //So that is click event.
                         if (Xdiff < 10 && Ydiff < 10) {
-                             listener?.run {
-                                 if (isStreaming()) {
-                                     val orientation: Int =
-                                         context.resources.configuration.orientation
-                                         if (orientation == Configuration.ORIENTATION_LANDSCAPE) { // In landscape
-                                             expandedOverlay.toggleOverlayView()
-                                         } else {
-                                             expandedPortraitOverlay.toggleOverlayView()
-                                         }
-                                 } else {
-                                     startStream()
-                                     connectingStream()
-                                 }
-                             }
+                            listener?.run {
+                                if (isStreaming()) {
+                                    val orientation: Int =
+                                        context.resources.configuration.orientation
+                                    if (orientation == Configuration.ORIENTATION_LANDSCAPE) { // In landscape
+                                        shouldUpdateUI = expandedOverlay.toggleOverlayView(
+                                            micOn,
+                                            cameraOn,
+                                            shouldUpdateUI
+                                        )
+                                    } else {
+                                        shouldUpdateUI = expandedPortraitOverlay.toggleOverlayView(
+                                            micOn,
+                                            cameraOn,
+                                            shouldUpdateUI
+                                        )
+                                    }
+                                } else {
+                                    startStream()
+                                    connectingStream()
+                                }
+                            }
                         }
                         return true
                     }
@@ -228,11 +264,42 @@ class OverlayManager(
         wireObserver()
     }
 
+    private fun showToolTipView(toShow: Boolean) {
+        if (toShow) toolTipView?.visibility = View.VISIBLE else toolTipView?.visibility = View.GONE
+    }
+
+    private fun showBubbleToolTip(view: View) {
+        // tootip view needs to removed after the popup
+        if (Prefs.getString(Constants.TOOLTIP_TEXT) != context.getString(R.string.camera_bubble_tooltip_text)) Handler().postDelayed(
+            {
+                val infoTooltip =
+                    InfoTooltip(context.getString(R.string.camera_bubble_tooltip_text)).create(
+                        context,
+                        lifecycleOwner
+                    )
+                showToolTipView(true)
+                Prefs.putString(
+                    Constants.TOOLTIP_TEXT,
+                    context.getString(R.string.camera_bubble_tooltip_text)
+                )
+                infoTooltip.showAlignRight(view)
+                infoTooltip.setOnBalloonDismissListener {
+                    showToolTipView(false)
+                }
+            },
+            200
+        )
+        else Handler().postDelayed({ //after 4 sec tooltip view should be removed
+            showToolTipView(false)
+        }, 4000)
+
+    }
+
     override fun repositionBubble() {
         //reposition bubble view
-       /* floatingView?.apply {
-            windowManager.updateViewLayout(this, bubbleViewInitialParams())
-        }*/
+        /* floatingView?.apply {
+             windowManager.updateViewLayout(this, bubbleViewInitialParams())
+         }*/
     }
 
     private fun toggleCamera() {
@@ -261,7 +328,7 @@ class OverlayManager(
 
     private fun toggleStreamPlay() {
         streamControl?.background = if (listener?.isStreaming() == true) {
-            listener?.stopStream()
+            listener.stopStream()
             context.getDrawable(R.drawable.start_stream)
         } else {
             listener?.startStream()
@@ -304,5 +371,25 @@ class OverlayManager(
         }
         expandedOverlay.removeView()
         expandedPortraitOverlay.removeView()
+    }
+
+    private fun stopStreamConfirmationDialog() {
+        Handler().postDelayed({
+            val alertDialog = AlertDialog.Builder(context)
+                .setTitle(context.getString(R.string.stop_streaming))
+                .setMessage(context.getString(R.string.stop_streaming_desc))
+                .setPositiveButton(android.R.string.yes,
+                    DialogInterface.OnClickListener { dialog, which ->
+                        listener?.stopStream()
+                        expandedOverlay.removeView()
+                        expandedPortraitOverlay.removeView()
+                        listener?.stopService()
+                    }) // A null listener allows the button to dismiss the dialog and take no further action.
+                .setNegativeButton(android.R.string.no, null)
+                .create()
+            alertDialog.window!!.setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY)
+            if (!alertDialog.isShowing) alertDialog.show()
+        }, 500)
+
     }
 }

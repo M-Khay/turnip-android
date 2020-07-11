@@ -40,17 +40,18 @@
 
         />
 
+
     <androidx.cardview.widget.CardView
         android:id="@+id/camera_view_container"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginEnd="@dimen/five_dp"
         android:background="@color/colorWhite"
+        android:clickable="false"
+        android:focusable="false"
         android:padding="1dp"
         app:cardCornerRadius="360dp"
         app:cardPreventCornerOverlap="false"
-        android:layout_marginEnd="10dp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
 
@@ -99,8 +100,7 @@
         android:textSize="12sp"
         android:translationZ="2dp"
         android:visibility="gone"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintEnd_toEndOf="@+id/camera_view_container" />
 
 
     <FrameLayout
@@ -119,4 +119,13 @@
             android:layout_gravity="center"
             android:background="@drawable/overlay_audio_enabled" />
     </FrameLayout>
+
+    <View
+        android:id="@+id/toolTipView"
+        android:layout_width="280dp"
+        android:layout_height="60dp"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="@id/camera_view_container"
+        app:layout_constraintStart_toStartOf="parent"
+        tools:ignore="MissingConstraints" />
 </androidx.constraintlayout.widget.ConstraintLayout>

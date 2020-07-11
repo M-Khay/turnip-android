@@ -76,12 +76,10 @@ class StreamerOverlayPaymentDetailsFragment : Fragment() {
             viewModel.saveData(dataList)
 
             sharedViewModel.prepareInfoBarBanner(viewModel.infoWidgetDataList)
-            sharedViewModel.infoBarSelected.observe(viewLifecycleOwner, Observer {
-               bottomSheetViewModel.setSelectedInfoBar(it)
-                bottomSheetViewModel.closeBottomSheet.postValue(false)
 
+            sharedViewModel.infoBarSelected.observe(viewLifecycleOwner, Observer {
+                bottomSheetViewModel.setSelectedInfoBar(it)
             })
-            bottomSheetViewModel.closeBottomSheet.postValue(true)
 
         }
     }

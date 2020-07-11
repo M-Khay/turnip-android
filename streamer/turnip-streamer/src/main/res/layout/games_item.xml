@@ -22,7 +22,7 @@
                 android:layout_height="match_parent"
                 app:sriv_border_color="@color/colorWhite"
                 app:sriv_border_width="2dp" android:scaleType="centerCrop"
-                android:src="@drawable/ed_bg"
+                android:src="@drawable/background_rounded_corners_8dp"
                 app:sriv_left_bottom_corner_radius="@dimen/eight_dp"
                 app:sriv_left_top_corner_radius="@dimen/eight_dp"
                 app:sriv_right_bottom_corner_radius="@dimen/eight_dp"

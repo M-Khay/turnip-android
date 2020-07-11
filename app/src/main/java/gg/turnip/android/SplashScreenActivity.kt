@@ -18,8 +18,6 @@ class SplashScreenActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        if (!intent.getBooleanExtra(Constants.IS_FIRST_TIME_USER, true)) goToStartStreaming()
-
         window.setFlags(
             WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
             WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS
@@ -32,8 +30,8 @@ class SplashScreenActivity : AppCompatActivity() {
             else goToOnBoarding()
 
         }, 2000)
-
     }
+
 
     private fun goToStartStreaming() {
         App.getAPI<StreamerApi>(StreamerApi::class.java)?.launch(this)

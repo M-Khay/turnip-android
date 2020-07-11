@@ -11,14 +11,15 @@ import gg.turnip.streamer.utils.BalloonUtils
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Prefs
 
-class InfoTooltip : Balloon.Factory() {
+class InfoTooltip(private val messageToShow:String) : Balloon.Factory() {
 
     override fun create(context: Context, lifecycle: LifecycleOwner?): Balloon {
 
         val textForm = textForm(context) {
-            setText(Prefs.getString(Constants.TOOLTIP_TEXT))
-            setTextSize(15f)
+            setText(messageToShow)
+            setTextSize(14f)
             setTextColorResource(R.color.color150)
+            //  textTypefaceObject(R.font.exo_semibold)
         }
 
         return createBalloon(context) {
@@ -32,12 +33,13 @@ class InfoTooltip : Balloon.Factory() {
             setArrowConstraints(ArrowConstraints.ALIGN_ANCHOR)
             setArrowOrientation(ArrowOrientation.LEFT)
             setBackgroundColorResource(R.color.colorWhite)
-            setAutoDismissDuration(2500L)
+            setAutoDismissDuration(4000L)
             /* setOnBalloonClickListener {
                  Toast.makeText(context, "dismissed", Toast.LENGTH_SHORT).show()
              }*/
             setDismissWhenClicked(true)
             setDismissWhenShowAgain(true)
+            setDismissWhenTouchOutside(false)
             setBalloonAnimation(BalloonAnimation.ELASTIC)
             setLifecycleOwner(lifecycle)
             build()

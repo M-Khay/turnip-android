@@ -17,6 +17,7 @@
         <activity
             android:name=".SplashScreenActivity"
             android:label="@string/app_name"
+            android:screenOrientation="portrait"
             android:theme="@style/AppThemeTurnip">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -26,6 +27,7 @@
         <activity
             android:name=".onBoarding.OnBoardingActivity"
             android:label="@string/app_name"
+            android:screenOrientation="portrait"
             android:theme="@style/AppThemeTurnipOnBoarding">
 
         </activity>

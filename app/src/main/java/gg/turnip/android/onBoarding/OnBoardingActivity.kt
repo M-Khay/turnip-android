@@ -1,14 +1,17 @@
 package gg.turnip.android.onBoarding
 
+import android.animation.ArgbEvaluator
 import android.graphics.PixelFormat
 import android.os.Build
 import android.os.Bundle
+import android.util.Log
 import android.view.View
 import android.view.Window
 import androidx.annotation.ColorRes
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.viewpager.widget.ViewPager
+import com.rd.animation.type.AnimationType
 import gg.turnip.android.R
 import kotlinx.android.synthetic.main.activity_onboarding.*
 
@@ -22,13 +25,12 @@ class OnBoardingActivity : AppCompatActivity() {
         const val SCREEN_3 = 3
     }
 
+    val colorList = ArrayList<Int>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
-        }
-
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) window.decorView.systemUiVisibility =
+            View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
 
 
         updateStatusColor(R.color.colorFirstOnBoardingEnd)
@@ -39,11 +41,11 @@ class OnBoardingActivity : AppCompatActivity() {
 
 
     private fun configurePagerAdapter() {
+        val evaluator = ArgbEvaluator()
         pager.adapter = OnBoardingAdapter(supportFragmentManager, true)
         pageindicator.setViewPager(pager)
         pager.addOnPageChangeListener(object : ViewPager.OnPageChangeListener {
             override fun onPageScrollStateChanged(state: Int) {
-                //do nothing
             }
 
             override fun onPageScrolled(
@@ -51,10 +53,18 @@ class OnBoardingActivity : AppCompatActivity() {
                 positionOffset: Float,
                 positionOffsetPixels: Int
             ) {
-                //do nothing
+                parentLayout.setBackgroundColor(
+                    evaluator.evaluate(
+                        positionOffset,
+                        colorList[position],
+                        colorList[if (position == 2) position else position + 1]
+                    ) as Int
+                )
+
             }
 
             override fun onPageSelected(position: Int) {
+                pageindicator.selection = position
                 when (position + 1) {
                     SCREEN_1 -> updateStatusColor(R.color.colorFirstOnBoardingEnd)
                     SCREEN_2 -> updateStatusColor(R.color.colorSecondOnBoardingEnd)
@@ -71,13 +81,13 @@ class OnBoardingActivity : AppCompatActivity() {
     }
 
     private fun configureOnboardingViews() {
-        /*
-             setOnClickListener {
+        colorList.add(ContextCompat.getColor(this, R.color.colorFirstOnBoarding))
+        colorList.add(ContextCompat.getColor(this, R.color.colorSecondOnBoardingEnd))
+        colorList.add(ContextCompat.getColor(this, R.color.colorThirdOnBoardingEnd))
 
-                 if (pager.currentItem < (PAGE_COUNT - 1)) {
-                     pager.currentItem = (pager.currentItem + 1)
-                 }
-             }*/
+        pageindicator.count = 3
+        pageindicator.setAnimationType(AnimationType.WORM)
+
     }
 
     fun updateStatusColor(@ColorRes colorId: Int) {
@@ -93,3 +103,5 @@ class OnBoardingActivity : AppCompatActivity() {
         window.setFormat(PixelFormat.RGBA_8888)
     }
 }
+
+

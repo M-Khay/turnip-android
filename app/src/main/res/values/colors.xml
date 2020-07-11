@@ -16,7 +16,8 @@
     <color name="colorFirstOnBoardingCentre">#FE24163c</color>
     <color name="colorSecondOnBoardingCentre">#FE201a3a</color>
     <color name="colorThirdOnBoardingCentre">#FE13234e</color>
-    <color name="colorFirstOnBoardingEnd">#FEb378ff</color>
+    <color name="colorFirstOnBoarding">#FEb378ff</color>
+    <color name="colorFirstOnBoardingEnd">#00000000</color>
     <color name="colorSecondOnBoardingEnd">#FE8c82ff</color>
     <color name="colorThirdOnBoardingEnd">#FE769cff</color>
 </resources>

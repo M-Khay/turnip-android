@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/streamer_widget_setup_nav_graph"
+    app:startDestination="@id/StreamOverlayWidgetContainerFragment">
+
+    <fragment
+        android:id="@+id/StreamOverlayWidgetContainerFragment"
+        android:name="gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container.StreamOverlayWidgetContainerFragment"
+        android:label="@string/stream_select_fragment_label"
+        tools:layout="@layout/fragment_stream_overlay_widget_home">
+
+        <action
+            android:id="@+id/action_StreamOverlayWidgetContainerFragment_to_StreamerOverlayPaymentDetailsFragment"
+            app:destination="@id/StreamerOverlayPaymentDetailsFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/StreamerOverlayPaymentDetailsFragment"
+        android:name="gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container.infobar.details.StreamerOverlayPaymentDetailsFragment"
+        android:label="@string/stream_game_fragment_label"
+        tools:layout="@layout/fragment_streamer_overlay_payment_details">
+
+        <action
+            android:id="@+id/action_StreamerOverlayPaymentDetailsFragment_to_StreamOverlayWidgetContainerFragment"
+            app:destination="@id/StreamOverlayWidgetContainerFragment" />
+    </fragment>
+
+</navigation>

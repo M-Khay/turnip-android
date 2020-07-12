@@ -1,29 +1,46 @@
 package gg.turnip.streamer.service
 
+import android.app.AlertDialog
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
-import android.app.Service
 import android.content.Context
+import android.content.DialogInterface
 import android.content.Intent
 import android.content.res.Configuration
 import android.media.projection.MediaProjectionManager
 import android.os.*
 import android.util.Log
+import android.view.WindowManager
 import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import androidx.lifecycle.LifecycleService
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamManager
+import gg.turnip.streamer.StreamerActivity
+import gg.turnip.streamer.StreamerActivity.Companion.CHANNEL_ID
 import gg.turnip.streamer.StreamerActivity.Companion.RTMP_URL
+import gg.turnip.streamer.StreamerActivity.Companion.STREAM_AUDIO
+import gg.turnip.streamer.StreamerActivity.Companion.STREAM_CAMERA
+import gg.turnip.streamer.StreamerActivity.Companion.STREAM_ID
+import gg.turnip.streamer.StreamerActivity.Companion.STREAM_QUALITY
 import gg.turnip.streamer.camera.TurnipCameraManager
 import gg.turnip.streamer.camera.ui.AutoFitTextureView
 import gg.turnip.streamer.encoder.video.Resolution
+import gg.turnip.streamer.network.remote.ApiClient
+import gg.turnip.streamer.network.remote.ApiConstant
+import gg.turnip.streamer.network.remote.ResponseHandler
 import gg.turnip.streamer.screenCapture.ScreenCaptureManager
 import gg.turnip.streamer.ui.overlay.OverlayManager
+import gg.turnip.streamer.ui.streamSetup.streamView.InfoBarBitmapPool
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import net.ossrs.rtmp.ConnectCheckerRtmp
 
-class StreamService : Service(), ConnectCheckerRtmp {
+class StreamService : LifecycleService(), ConnectCheckerRtmp {
     companion object {
         const val EXTRA_RESULT_CODE = "SCREEN_CAPTURE_RESULT_CODE"
     }
@@ -34,10 +51,14 @@ class StreamService : Service(), ConnectCheckerRtmp {
         STOP_SERVICE,
     }
 
+    private val job = Job()
+    private val coroutineScope = CoroutineScope(job + Dispatchers.Main)
+    private val repository = ApiClient(this)
+
     private var screenCaptureManager: ScreenCaptureManager? = null
     private lateinit var mediaProjectionManager: MediaProjectionManager
     private val mainHandler = Handler(Looper.getMainLooper())
-    private val streamManager = StreamManager(this,this)
+    private val streamManager = StreamManager(this, this)
     private val NOTIFICATION = SystemClock.uptimeMillis().toInt()
     private val NOTIFICATION_CAHNNEL_ID =
         "${NOTIFICATION}_${R.string.channel_name}"
@@ -51,6 +72,7 @@ class StreamService : Service(), ConnectCheckerRtmp {
     override fun onCreate() {
         super.onCreate()
         overlayManager = OverlayManager(
+            this,
             this,
             object :
                 OverlayManager.OverlayListener {
@@ -81,8 +103,12 @@ class StreamService : Service(), ConnectCheckerRtmp {
                 override fun startCamera() {
                     streamManager.startCamera(cameraManager)
                 }
+
+                override fun stopService() {
+                    this@StreamService.stopService()
+                }
             }).apply {
-            stepUpView(R.layout.streamer_overlay_ui)
+            stepUpBubbleView(R.layout.streamer_overlay_ui)
             textureView?.let { view ->
                 cameraManager = TurnipCameraManager(this@StreamService, view as AutoFitTextureView)
                 cameraManager?.startCamera()
@@ -94,19 +120,25 @@ class StreamService : Service(), ConnectCheckerRtmp {
         showNotification()
     }
 
-    override fun onBind(intent: Intent?): IBinder? {
-        return null//To change body of created functions use File | Settings | File Templates.
+    override fun onBind(intent: Intent): IBinder? {
+        return super.onBind(intent)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        super.onStartCommand(intent, flags, startId)
         var result = START_STICKY
         when (intent?.action) {
-            Action.START_CAPTURE.name -> captureIntentData = intent
+            Action.START_CAPTURE.name -> {
+                captureIntentData = intent
+                captureIntentData?.getStringExtra(CHANNEL_ID)
+                    ?.let { overlayManager?.subscribeEvetns(it) }
+            }
             Action.STOP_CAPTURE.name -> {
                 stopCapture()
                 result = START_NOT_STICKY
             }
-            Action.STOP_SERVICE.name -> stopService()
+            Action.STOP_SERVICE.name -> stopStreamConfirmationDialog()
+
         }
         return result
     }
@@ -114,21 +146,42 @@ class StreamService : Service(), ConnectCheckerRtmp {
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         cameraManager?.configurationChange()
+        streamManager.configurationChanged(newConfig.orientation)
+        overlayManager?.configurationChange(newConfig.orientation)
     }
 
     private fun stopService() {
         overlayManager?.removeView()
         cameraManager?.stopCamera()
+        endStream()
+        InfoBarBitmapPool.bitmap = null
+    }
+
+    private fun stopServiceNotification() {
         stopForeground(true /*removeNotification*/)
         with(NotificationManagerCompat.from(this)) {
             cancel(NOTIFICATION)
         }
+        launchApp()
         stopSelf()
     }
 
+    private fun launchApp() {
+        val i = Intent(this, StreamerActivity::class.java)
+        i.flags = Intent.FLAG_ACTIVITY_NEW_TASK
+        this.startActivity(i)
+    }
+
     private fun getProjectionDimensions() = resources.displayMetrics.run {
-        val resolution = Resolution.streamResolution(this.widthPixels, this.heightPixels)
-        Log.d("Dimension", "Stream width: ${resolution.screenWidth} and height: ${resolution.screenHeight}")
+        val resolution = Resolution.streamResolution(
+            this.widthPixels, this.heightPixels, captureIntentData?.getStringExtra(
+                STREAM_QUALITY
+            )
+        )
+        Log.d(
+            "Dimension",
+            "Stream width: ${resolution.screenWidth} and height: ${resolution.screenHeight}"
+        )
         ScreenCaptureManager.ProjectionDimensions(
             resolution.screenWidth,
             resolution.screenHeight,
@@ -149,8 +202,28 @@ class StreamService : Service(), ConnectCheckerRtmp {
         intent?.let {
             val rtmpUrl = it.getStringExtra(RTMP_URL)
             createScreenManager(it)
-            if (!streamManager.
-                startStreaming(rtmpUrl, getProjectionDimensions(), screenCaptureManager, cameraManager)) {
+            streamManager.setInitialState(
+                captureIntentData?.getBooleanExtra(STREAM_CAMERA, true) ?: true,
+                captureIntentData?.getBooleanExtra(STREAM_AUDIO, true) ?: true
+            )
+            overlayManager?.setInitialCameraAndAudioState(
+                captureIntentData?.getBooleanExtra(STREAM_CAMERA, true) ?: true,
+                captureIntentData?.getBooleanExtra(STREAM_AUDIO, true) ?: true
+            )
+
+            if (rtmpUrl != null) {
+                if (streamManager.startStreaming(
+                        rtmpUrl,
+                        getProjectionDimensions(),
+                        screenCaptureManager,
+                        cameraManager
+                    )
+                ) {
+                } else {
+                    stopCapture()
+                }
+            } else {
+                Log.e("Stream Service", "rtmpUrl is null")
                 stopCapture()
             }
         }
@@ -178,9 +251,9 @@ class StreamService : Service(), ConnectCheckerRtmp {
 
     private fun showNotification() {
         val notification = NotificationCompat.Builder(this, NOTIFICATION_CAHNNEL_ID)
-            .setSmallIcon(R.drawable.ic_launcher_background)
-            .setContentTitle("Turnip Stream")
-            .setContentText("Notification to show screen capture service")
+            .setSmallIcon(R.drawable.ic_avatar)
+            .setContentTitle("You are currently live")
+            .setContentText("Tap here to stop streaming")
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setContentIntent(getPendingIntent())
             .setAutoCancel(false)
@@ -193,7 +266,23 @@ class StreamService : Service(), ConnectCheckerRtmp {
         }
     }
 
+    private fun stopStreamConfirmationDialog() {
+        val alertDialog = AlertDialog.Builder(this)
+            .setTitle(this.getString(R.string.stop_streaming))
+            .setMessage(this.getString(R.string.stop_streaming_desc))
+            .setPositiveButton(android.R.string.yes,
+                DialogInterface.OnClickListener { dialog, which ->
+                    stopService()
+                }) // A null listener allows the button to dismiss the dialog and take no further action.
+            .setNegativeButton(android.R.string.no, null)
+            .create()
+        alertDialog.window!!.setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY)
+        alertDialog.show()
+
+    }
+
     private fun getPendingIntent() =
+
         PendingIntent.getService(this, 0, Intent(this, StreamService::class.java).apply {
             action = Action.STOP_SERVICE.name
         }, PendingIntent.FLAG_UPDATE_CURRENT)
@@ -227,6 +316,26 @@ class StreamService : Service(), ConnectCheckerRtmp {
             }
         }
         streamRunning = false
+    }
+
+    private fun endStream() {
+        coroutineScope.launch(ApiConstant.context) {
+            captureIntentData?.getStringExtra(STREAM_ID)?.let {
+                val data =
+                    ResponseHandler(repository.endStream(it)).handleResponse(this@StreamService)
+                if (data != null) {
+                    stopServiceNotification()
+                } else {
+                    mainHandler.post {
+                        Toast.makeText(
+                            this@StreamService,
+                            "Unable to stop the stream. Please try again.",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+                }
+            }
+        }
     }
 
     override fun onConnectionSuccessRtmp() {

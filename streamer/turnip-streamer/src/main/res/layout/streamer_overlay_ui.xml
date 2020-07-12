@@ -3,20 +3,18 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="wrap_content"
-    android:layout_height="wrap_content"
-    android:background="@drawable/overlay_border"
-    android:padding="8dp">
+    android:layout_height="wrap_content">
 
     <ImageView
         android:id="@+id/mic_control"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:background="@drawable/mic_on"
         android:layout_marginBottom="8dp"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
+        android:background="@drawable/mic_on"
+        android:visibility="gone"
         app:layout_constraintBottom_toTopOf="@+id/camera_view_container"
-    />
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
 
     <ImageView
         android:id="@+id/camera_control"
@@ -24,10 +22,10 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:background="@drawable/videocam_on"
-        app:layout_constraintStart_toStartOf="parent"
+        android:visibility="gone"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/camera_view_container"
-        />
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/camera_view_container" />
 
     <ImageView
         android:id="@+id/stream_control"
@@ -35,19 +33,25 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="8dp"
         android:background="@drawable/start_stream"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toEndOf="@+id/camera_view_container"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent"
 
         />
+
+
     <androidx.cardview.widget.CardView
         android:id="@+id/camera_view_container"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:cardCornerRadius="60dp"
+        android:layout_marginEnd="@dimen/five_dp"
+        android:background="@color/colorWhite"
+        android:clickable="false"
+        android:focusable="false"
+        android:padding="1dp"
+        app:cardCornerRadius="360dp"
         app:cardPreventCornerOverlap="false"
-        android:layout_marginStart="24dp"
-        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
 
@@ -56,10 +60,72 @@
             android:layout_width="60dp"
             android:layout_height="60dp" />
 
+        <FrameLayout
+            android:id="@+id/play_button"
+            android:layout_width="60dp"
+            android:layout_height="60dp"
+            android:background="@color/overlayBubbleBackground">
+
+            <ImageView
+                android:id="@+id/play_button_icon"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_gravity="center"
+                android:background="@drawable/overlay_play_icon"
+                android:scaleType="fitCenter" />
+
+        </FrameLayout>
+
         <ProgressBar
             android:id="@+id/progress_bar"
             android:layout_width="60dp"
             android:layout_height="60dp"
             android:visibility="gone" />
+
     </androidx.cardview.widget.CardView>
+
+
+    <TextView
+        android:id="@+id/live"
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:layout_gravity="center"
+        android:background="@drawable/overlay_live_background"
+        android:fontFamily="@font/exo_black"
+        android:gravity="center"
+        android:paddingLeft="3dp"
+        android:paddingRight="3dp"
+        android:text="Live"
+        android:textColor="#FBE4E4"
+        android:textSize="12sp"
+        android:translationZ="2dp"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="@+id/camera_view_container" />
+
+
+    <FrameLayout
+        android:id="@+id/audio_icon"
+        android:layout_width="15dp"
+        android:layout_height="15dp"
+        android:background="@drawable/overlay_audio_background"
+        android:padding="1dp"
+        android:translationZ="2dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
+
+        <ImageView
+            android:layout_width="6dp"
+            android:layout_height="6dp"
+            android:layout_gravity="center"
+            android:background="@drawable/overlay_audio_enabled" />
+    </FrameLayout>
+
+    <View
+        android:id="@+id/toolTipView"
+        android:layout_width="280dp"
+        android:layout_height="60dp"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="@id/camera_view_container"
+        app:layout_constraintStart_toStartOf="parent"
+        tools:ignore="MissingConstraints" />
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -1,12 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="colorPrimary">#1b1d28</color>
-    <color name="colorPrimaryDark">#0e0e10</color>
+    <color name="colorPrimaryDark">#17202a</color>
     <color name="colorAccent">#6B7181</color>
-    <color name="color150">#0e0e10</color>
+    <color name="color150">#17202a</color>
     <color name="colorBackground">#1b1d28</color>
     <color name="colorTextTitle">#6B7181</color>
     <color name="colorWhite">#FFFFFF</color>
     <color name="colorSelected">#3000ff</color>
     <color name="colorTitleText">#EDF1F8</color>
+    <color name="colorGetStartedButton">#FAFAFA</color>
+    <color name="colorFirstOnBoardingStart">#FE0a0610</color>
+    <color name="colorSecondOnBoardingStart">#FE07040c</color>
+    <color name="colorThirdOnBoardingStart">#FE080c16</color>
+    <color name="colorFirstOnBoardingCentre">#FE24163c</color>
+    <color name="colorSecondOnBoardingCentre">#FE201a3a</color>
+    <color name="colorThirdOnBoardingCentre">#FE13234e</color>
+    <color name="colorFirstOnBoarding">#FEb378ff</color>
+    <color name="colorFirstOnBoardingEnd">#00000000</color>
+    <color name="colorSecondOnBoardingEnd">#FE8c82ff</color>
+    <color name="colorThirdOnBoardingEnd">#FE769cff</color>
 </resources>

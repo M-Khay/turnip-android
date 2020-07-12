@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="600dp"
+    android:layout_height="32dp"
+    tools:background="@drawable/infobar_type1_bg"
+    android:gravity="center"
+    android:paddingStart="86dp"
+    android:paddingEnd="86dp">
+
+    <LinearLayout
+        android:id="@+id/rupee"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/instagram"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:visibility="visible">
+
+        <ImageView
+            android:id="@+id/rupee_icon"
+            android:layout_width="@dimen/fourteen_dp"
+            android:layout_height="@dimen/fourteen_dp"
+            android:background="@drawable/infobar_type1_ruppee_logo" />
+
+        <TextView
+            android:id="@+id/rupee_text"
+            android:layout_width="64dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/four_dp"
+            android:fontFamily="@font/exo_bold"
+            android:maxLines="1"
+            android:textColor="@color/colorWhite"
+            tools:text="9789781234"
+            android:textSize="10sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/instagram"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/facebook"
+        app:layout_constraintStart_toEndOf="@id/rupee"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:visibility="visible">
+
+        <ImageView
+            android:id="@+id/instagram_icon"
+            android:layout_width="@dimen/fourteen_dp"
+            android:layout_height="@dimen/fourteen_dp"
+            android:background="@drawable/infobar_type1_instagram_logo" />
+
+        <TextView
+            android:id="@+id/instagram_text"
+            android:layout_width="64dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/four_dp"
+            android:fontFamily="@font/exo_bold"
+            android:maxLines="1"
+            tools:text="9789781234"
+            android:textColor="@color/colorWhite"
+            android:textSize="10sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/facebook"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/twitter"
+        app:layout_constraintStart_toEndOf="@id/instagram"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:visibility="visible">
+
+        <ImageView
+            android:id="@+id/facebook_icon"
+            android:layout_width="@dimen/fourteen_dp"
+            android:layout_height="@dimen/fourteen_dp"
+            android:background="@drawable/infobar_type1_facebook_logo" />
+
+        <TextView
+            android:id="@+id/facebook_text"
+            android:layout_width="64dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/four_dp"
+            android:fontFamily="@font/exo_bold"
+            android:maxLines="1"
+            tools:text="9789781234"
+            android:textColor="@color/colorWhite"
+            android:textSize="10sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/twitter"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/upi"
+        app:layout_constraintStart_toEndOf="@id/facebook"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:visibility="visible">
+
+        <ImageView
+            android:id="@+id/twitter_icon"
+            android:layout_width="@dimen/fourteen_dp"
+            android:layout_height="@dimen/fourteen_dp"
+            android:background="@drawable/infobar_type1_twitter_logo" />
+
+        <TextView
+            android:id="@+id/twitter_text"
+            android:layout_width="64dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/four_dp"
+            android:fontFamily="@font/exo_bold"
+            android:maxLines="1"
+            tools:text="9789781234"
+            android:textColor="@color/colorWhite"
+            android:textSize="10sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/upi"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@id/twitter"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:visibility="visible">
+
+        <ImageView
+            android:id="@+id/upi_icon"
+            android:layout_width="@dimen/fourteen_dp"
+            android:layout_height="@dimen/fourteen_dp"
+            android:background="@drawable/infobar_type1_upi_logo" />
+
+        <TextView
+            android:id="@+id/upi_text"
+            android:layout_width="64dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/four_dp"
+            android:fontFamily="@font/exo_bold"
+            android:maxLines="1"
+            tools:text="9789781234"
+            android:textColor="@color/colorWhite"
+            android:textSize="10sp" />
+    </LinearLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

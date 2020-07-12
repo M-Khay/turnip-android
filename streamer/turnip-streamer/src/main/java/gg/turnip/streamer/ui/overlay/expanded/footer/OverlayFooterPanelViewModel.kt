@@ -1,0 +1,82 @@
+package gg.turnip.streamer.ui.overlay.expanded.footer
+
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
+import com.squareup.moshi.Moshi
+import gg.turnip.streamer.ui.overlay.OverlaySharedViewModel
+import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayViewModel
+
+class OverlayFooterPanelViewModel(moshi: Moshi, micOn: Boolean, cameraOn: Boolean,val streamOn: () -> Boolean) : OverlayViewModel {
+
+    val totalViewers: LiveData<Int>
+        get() = _totalViewers
+    private val _totalViewers = MutableLiveData<Int>()
+
+    val currentViewers: LiveData<Int>
+        get() = _currentViewers
+    private val _currentViewers = MutableLiveData<Int>()
+
+    val streaming: LiveData<Boolean>
+        get() = _streaming
+    private val _streaming = MutableLiveData<Boolean>()
+
+    val controllerEvent: LiveData<Controller>
+        get() = _controllerEvent
+    private val _controllerEvent = MutableLiveData<Controller>()
+
+    private val adapter = moshi.adapter(StatsEntity::class.java)
+
+    private var totalViewersCount = 0
+    private var currentViewersCount = 0
+
+    var micOn = micOn
+    var cameraOn = cameraOn
+//    var streamOn = streamOn()
+
+    enum class Controller {
+        MUTE_MICE,
+        UNMUTE_MICE,
+        CAMERA_ON,
+        CAMERA_OFF,
+        STOP_STREAM,
+        START_STREAM
+    }
+
+    fun setInitialCameraAndAudioState(streamCamera: Boolean, streamAudio: Boolean) {
+        cameraOn = streamCamera
+        micOn = streamAudio
+    }
+
+    fun toggleMic() {
+        _controllerEvent.postValue(if (micOn) Controller.MUTE_MICE else Controller.UNMUTE_MICE)
+        micOn = !micOn
+    }
+
+    fun toggleCamera() {
+        _controllerEvent.postValue(if (cameraOn) Controller.CAMERA_OFF else Controller.CAMERA_ON)
+        cameraOn = !cameraOn
+    }
+
+    fun toggleStream() {
+        _controllerEvent.postValue(if (streamOn()) Controller.STOP_STREAM else Controller.START_STREAM)
+    }
+
+    fun streamStatusUpdated(status: OverlaySharedViewModel.StreamStatus) {
+        _streaming.postValue(status == OverlaySharedViewModel.StreamStatus.LIVE)
+    }
+
+    override fun setupInitialValue() {
+        _totalViewers.postValue(totalViewersCount)
+        _currentViewers.postValue(currentViewersCount)
+    }
+
+    override fun parseJSON(data: String) {
+        adapter.fromJson(data)?.let {
+            totalViewersCount = it.payload.totalViewers
+            _totalViewers.postValue(it.payload.totalViewers)
+
+            currentViewersCount = it.payload.currentViewers
+            _currentViewers.postValue(it.payload.currentViewers)
+        }
+    }
+}

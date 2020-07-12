@@ -1,11 +1,35 @@
 package gg.turnip.streamer
 
 import android.app.Application
+import android.content.Intent
+import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import fr.bmartel.speedtest.SpeedTestReport
+import fr.bmartel.speedtest.SpeedTestSocket
+import fr.bmartel.speedtest.inter.ISpeedTestListener
+import fr.bmartel.speedtest.model.SpeedTestError
+import gg.turnip.streamer.encoder.video.Resolution
+import gg.turnip.streamer.network.data.*
+import gg.turnip.streamer.network.remote.ApiClient
+import gg.turnip.streamer.network.remote.ApiConstant
+import gg.turnip.streamer.network.remote.ResponseHandler
+import gg.turnip.streamer.ui.streamSetup.bottomSheet.StreamChannelDialog
+import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamQuality.StreamQualityDialog
+import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamQuality.StreamQualityModel
+import gg.turnip.streamer.ui.streamSetup.gameSelect.Games
+import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamDescParam
+import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamMeDataResponse
+import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamingAccount
+import kotlinx.coroutines.*
+import kotlin.coroutines.CoroutineContext
 
-class StreamerSharedViewModel(context: Application) : AndroidViewModel(context) {
+class StreamerSharedViewModel(private val context: Application) : AndroidViewModel(context),
+    StreamChannelDialog.StreamChannelViewModelContract,
+    StreamQualityDialog.StreamQualityViewModelContract {
+
+    private val TAG = StreamerSharedViewModel::class.java.simpleName
 
     //TODO: remove it, this is only for testing
     private val rtmpUrlList = arrayListOf<String>(
@@ -15,14 +39,120 @@ class StreamerSharedViewModel(context: Application) : AndroidViewModel(context) 
         "rtmp://3.7.63.83:1935/live/ydtest"
     )
 
-    private val _startStream = MutableLiveData<Boolean>()
-    val startStream: LiveData<Boolean>
-        get() = _startStream
+    enum class StreamingPlatform {
+        DEFAULT,
+        YOUTUBE,
+        FACEBOOK
+    }
 
+    private val parentJob = Job()
+    private val coroutineContext: CoroutineContext get() = parentJob + Dispatchers.Default
+    private val scope = CoroutineScope(coroutineContext)
+    private val repository = ApiClient(context)
+    private var streamId: String? = null
+    var channelId: String? = null
+    val selectedStreamingPlatform = mutableListOf<StreamingPlatform>()
+    var streamTitle: String? = null
+    var streamDescription: String? = null
+
+    // var gamePackageName = MutableLiveData<String>()
+    var selectedGamePackageName = MutableLiveData<String>()
+    var gamePackageNameFromInstalledApps = MutableLiveData<String>()
+    var featuredGames = ArrayList<Games>()
+
+    //Speed recommendation https://support.google.com/youtube/answer/2853702?hl=en
+    private val streamQualityList = mutableListOf<StreamQualityModel>().apply {
+        add(StreamQualityModel("240p", "Needs 500 Kbps", false, false, false, 240, 500))
+        add(StreamQualityModel("360p", "Needs 700 Kbps", false, false, false, 360, 700))
+        add(StreamQualityModel("480p", "Needs 1.5 Mbps", false, false, false, 480, 1526))
+        add(StreamQualityModel("720p", "Needs 3 Mbps", false, false, false, 720, 3072))
+        add(StreamQualityModel("1080p", "Needs 4 Mbps", false, false, false, 1080, 4096))
+    }
+
+    private val streamingAccounts = mutableMapOf<StreamingPlatform, List<StreamingAccount>>()
+    private val selectedStreamingAccount = mutableMapOf<StreamingPlatform, StreamingAccount>()
+
+    fun clearSelectedStreamAccount() {
+        selectedStreamingAccount.clear()
+    }
+
+    val accountSelected: LiveData<StreamingPlatform>
+        get() = _accountSelected
+    private val _accountSelected = MutableLiveData<StreamingPlatform>()
+
+    val permissionRequested = mutableListOf<String>()
+
+    private val _permissionGranted = MutableLiveData<Boolean>()
+    var _permissionAlreadyGranted: Boolean = false
+    val permissionGranted: LiveData<Boolean>
+        get() = _permissionGranted
+
+
+    //Auth token of Google and FB
+    var isFbSelected = MutableLiveData<Boolean>()
+    var isYtSelected = MutableLiveData<Boolean>()
+
+
+    var screenCaptureData: Pair<Int, Intent>? = null
+
+    var selectedStreamQuality = MutableLiveData<StreamQualityModel>()
     private val _isStreaming = MutableLiveData<Boolean>()
 
-    val rtmpUrl: String
-        get() = rtmpUrlList[2]
+    //medata
+    var meDataResponse = MutableLiveData<StreamMeDataResponse>()
+
+    val showLoader: LiveData<Boolean>
+        get() = _showLoader
+    private val _showLoader = MutableLiveData<Boolean>()
+
+    val overlayPermissionGranted: LiveData<Boolean>
+        get() = _overlayPermissionGranted
+    private val _overlayPermissionGranted = MutableLiveData<Boolean>()
+
+    var rtmpUrl: String? = null
+    var streamCamera: Boolean? = null
+    var streamAudio: Boolean? = null
+
+
+    var googleAuthToken = MutableLiveData<String>()
+    var fbAuthToken = MutableLiveData<String>()
+    var uploadSpeedInKbps: Int? = null
+    private val speedTestSocket = SpeedTestSocket().apply {
+        addSpeedTestListener(object : ISpeedTestListener {
+            override fun onCompletion(report: SpeedTestReport?) {
+                uploadSpeedInKbps = report?.let { it.transferRateBit.toInt() / 1024 }
+                Log.d("Internet_upload_speed", uploadSpeedInKbps.toString())
+            }
+
+            override fun onProgress(percent: Float, report: SpeedTestReport?) {
+            }
+
+            override fun onError(speedTestError: SpeedTestError?, errorMessage: String?) {
+            }
+        })
+    }
+
+    fun speedCheck() {
+        scope.launch {
+            speedTestNetwork()
+        }
+    }
+
+    private suspend fun speedTestNetwork() {
+        withContext(Dispatchers.IO) {
+            speedTestSocket.startUpload("http://ipv4.ikoula.testdebit.info/", 1000000)
+        }
+    }
+
+    private fun getPlatform(platform: String): StreamingPlatform = when (platform) {
+        "youtube" -> StreamingPlatform.YOUTUBE
+        "facebook" -> StreamingPlatform.FACEBOOK
+        else -> StreamingPlatform.DEFAULT
+    }
+
+    fun overlayPermission(granted: Boolean) {
+        _overlayPermissionGranted.value = granted
+    }
 
     fun isStreaming(state: Boolean) {
         _isStreaming.value = state
@@ -30,7 +160,159 @@ class StreamerSharedViewModel(context: Application) : AndroidViewModel(context) 
 
     fun checkIsStreaming(): Boolean = _isStreaming.value ?: false
 
+    fun fetchStreamDetails() {
+        fetchRtmpUrl()
+    }
+
     fun startStream() {
-        _startStream.value = true
+        liveStream()
+    }
+
+    var streamDescParam = MutableLiveData<StreamDescParam>()
+    var selectedGame = MutableLiveData<Games>()
+    var sharedGames = MutableLiveData<ArrayList<Games>>()
+
+    private fun fetchRtmpUrl() {
+        fun getStreamTargets(): List<String> = selectedStreamingPlatform.flatMap {
+            listOf(
+                selectedStreamingAccount[it]?._id ?: ""
+            )
+        }.filter { it.isNotEmpty() }
+
+        fun preparePayload(): CreateStreamRequest {
+            val streamQuality = context.resources.displayMetrics.run {
+                Resolution.streamResolution(
+                    this.widthPixels,
+                    this.heightPixels,
+                    getQuality()?.quality
+                )
+            }
+
+            return CreateStreamRequest(
+                CreateStreamRequestData(
+                    streamTitle ?: "Default Title",
+                    streamDescription ?: "Default description",
+                    getStreamTargets(),
+                    Video(
+                        "H264",
+                        streamQuality.screenWidth,
+                        streamQuality.screenHeight,
+                        30,
+                        Resolution.gtBitrate(streamQuality.screenHeight, 30),
+                        "16:9",
+                        2
+                    ),
+                    Audio("AAC", 2, 44100, 64 * 1024),
+                    listOf<Widget>()
+                )
+            )
+        }
+        scope.launch(ApiConstant.context) {
+            _showLoader.postValue(true)
+            val data =
+                ResponseHandler(repository.createStream(preparePayload())).handleResponse(context)
+            if (data != null) {
+                rtmpUrl = data.data.rtmp.url
+                streamId = data.data._id
+                channelId = data.data.channelId
+                _showLoader.postValue(false)
+            } else {
+                _showLoader.postValue(true)
+            }
+        }
+    }
+
+    private fun liveStream() {
+        scope.launch(ApiConstant.context) {
+            streamId?.let {
+                val data = ResponseHandler(repository.liveStream(it)).handleResponse(context)
+                //TODO: for testing, remove later
+                if (true || data != null) {
+
+                } else {
+                    //API failed
+                }
+            }
+        }
+    }
+
+    fun allPermissionsGranted(granted: Boolean) {
+        _permissionGranted.value = granted
+        _permissionAlreadyGranted = true
+    }
+
+    fun getStreamId() = streamId
+
+
+    fun meData(accessToken: String) {
+        accessToken.takeIf { it.isNotEmpty() }?.apply { getMeData(this) }
+    }
+
+    fun processStreamingAccounts(streamingAccounts: List<StreamingAccount>) {
+        val map = streamingAccounts.groupBy { it.platform }
+        map.keys.forEach {
+            this.streamingAccounts[getPlatform(it)] = map[it] as List<StreamingAccount>
+        }
+    }
+
+    override fun getAccountsForPlatform(platform: StreamingPlatform?): List<StreamingAccount>? {
+        return platform?.let { streamingAccounts[it] } ?: null
+    }
+
+    override fun setSelectedAccount(
+        platform: StreamingPlatform,
+        streamingAccount: StreamingAccount?
+    ) {
+        selectedStreamingAccount[platform] = streamingAccount!!
+        _accountSelected.value = platform
+    }
+
+    override fun setSelectedQuality(quality: StreamQualityModel) {
+        selectedStreamQuality.postValue(quality)
+    }
+
+    fun getQuality(): StreamQualityModel? = selectedStreamQuality.value
+
+    fun getSelectedChannel(platform: StreamingPlatform) = selectedStreamingAccount[platform]
+
+    private fun getMeData(accessToken: String) {
+        scope.launch(ApiConstant.context) {
+            val data =
+                ResponseHandler(repository.getMeData(accessToken)).handleResponse(context)
+            if (data != null) {
+                processStreamingAccounts(data.data.streamingAccounts)
+                meDataResponse.postValue(data)
+                Log.e(TAG, data.toString())
+            }
+        }
+    }
+
+    fun getMaxQuality() = context.resources.displayMetrics.run {
+        val resolution = Resolution.streamResolution(this.widthPixels, this.heightPixels)
+        resolution.screenHeight
+    }
+
+    fun getSystemStreamQualityList(): List<StreamQualityModel> = streamQualityList
+
+    fun getRecommendedQuality(
+        qualityList: List<StreamQualityModel> = getSystemStreamQualityList(),
+        internetSpeed: Int? = uploadSpeedInKbps,
+        maxQuality: Int = getMaxQuality()
+    ): StreamQualityModel? {
+        val maxStreamQualityModel = qualityList.find { it.value == maxQuality }
+        val recommendedStreamQualityModel =
+            internetSpeed?.let { speed -> qualityList.last { it.speed < speed } }
+                ?: maxStreamQualityModel
+
+        var finalRecommendedQuality = recommendedStreamQualityModel
+        maxStreamQualityModel?.let { maxQuality ->
+            recommendedStreamQualityModel?.let { recommendedQuality ->
+                if (recommendedQuality.value > maxQuality.value) {
+                    finalRecommendedQuality = maxQuality
+                }
+            }
+        }
+
+        return finalRecommendedQuality
     }
 }

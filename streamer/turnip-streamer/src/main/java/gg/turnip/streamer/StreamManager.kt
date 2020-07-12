@@ -1,6 +1,9 @@
 package gg.turnip.streamer
 
 import android.content.Context
+import android.content.res.Configuration.ORIENTATION_PORTRAIT
+import android.graphics.BitmapFactory
+import android.graphics.drawable.BitmapDrawable
 import android.media.MediaCodec
 import android.media.MediaFormat
 import android.os.HandlerThread
@@ -14,13 +17,16 @@ import gg.turnip.streamer.encoder2.input.audio.MicrophoneManager
 import gg.turnip.streamer.encoder2.video.FormatVideoEncoder
 import gg.turnip.streamer.encoder2.video.GetVideoData
 import gg.turnip.streamer.encoder2.video.VideoEncoder
+import gg.turnip.streamer.gles.ImageObjectFilterRender
 import gg.turnip.streamer.gles.OffScreenGlThread
 import gg.turnip.streamer.gles.SurfaceFilterRender
 import gg.turnip.streamer.gles.SurfaceFilterRender.SurfaceReadyCallback
 import gg.turnip.streamer.gles.render.NoFilterRender
+import gg.turnip.streamer.gles.util.gl.TranslateTo
 import gg.turnip.streamer.network.RtmpPublisher
 import gg.turnip.streamer.recorder.MediaMP4Recorder
 import gg.turnip.streamer.screenCapture.ScreenCaptureManager
+import gg.turnip.streamer.ui.streamSetup.streamView.InfoBarBitmapPool
 import net.ossrs.rtmp.ConnectCheckerRtmp
 import java.nio.ByteBuffer
 
@@ -35,9 +41,11 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     private val microphoneData = GetMicrophoneData { frame -> audioEncoder2.inputPCMData(frame) }
     private val microphoneManager: MicrophoneManager = MicrophoneManager(microphoneData)
     private val recorderThread = HandlerThread("Recording Thread").apply { start() }
+
     private var glInterface: OffScreenGlThread?  = OffScreenGlThread(context)
     private var muteCamera: Boolean = false
     private var muteMic: Boolean = false
+    private var surfaceFilterRender: SurfaceFilterRender? = null
 
     init {
         glInterface = OffScreenGlThread(context).apply {
@@ -103,7 +111,13 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
         bitrate: Int, sampleRate: Int, isStereo: Boolean, echoCanceler: Boolean,
         noiseSuppressor: Boolean
     ): Boolean {
-        microphoneManager.createMicrophone(screenCaptureManager?.mediaProjection, sampleRate, isStereo, echoCanceler, noiseSuppressor)
+        microphoneManager.createMicrophone(
+            screenCaptureManager?.mediaProjection,
+            sampleRate,
+            isStereo,
+            echoCanceler,
+            noiseSuppressor
+        )
         rtmpPublisher.setIsStereo(isStereo)
         rtmpPublisher.setSampleRate(sampleRate)
         return audioEncoder2.prepareAudioEncoder(
@@ -129,6 +143,8 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
             glInterface = OffScreenGlThread(context).apply {
                 init()
                 setEncoderSize(videoEncoder2.width, videoEncoder2.height)
+//                val dimensions = context.resources.displayMetrics
+//                setPreviewSize(dimensions.widthPixels, dimensions.heightPixels)
             }
         }
         return encoderPrepared
@@ -139,7 +155,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
             dimensions.width,
             dimensions.height,
             30,
-            Resolution.gtBitrate(dimensions.height),
+            Resolution.gtBitrate(dimensions.height, 30),
             0,
             dimensions.density
         ) &&
@@ -150,7 +166,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
         dimensions: ScreenCaptureManager.ProjectionDimensions,
         screenCaptureManager: ScreenCaptureManager?,
         cameraManager: TurnipCameraManager?
-    ) : Boolean {
+    ): Boolean {
         this@StreamManager.screenCaptureManager = screenCaptureManager
         if (prepareEncoder(dimensions)) {
             streaming = true
@@ -165,6 +181,15 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
             val surface = glInterface?.surface ?: videoEncoder2.inputSurface
             screenCaptureManager?.capture(surface, videoEncoder2.width, videoEncoder2.height)
             if (!muteCamera) { startCamera(cameraManager) }
+
+            InfoBarBitmapPool.bitmap?.let {
+                val bitmap = android.graphics.Bitmap.createScaledBitmap(it, videoEncoder2.width, it.height, true)
+                val imageObjectFilterRender = ImageObjectFilterRender()
+                glInterface?.setFilter(1,imageObjectFilterRender)
+                imageObjectFilterRender.setImage(BitmapDrawable(context.resources, bitmap).bitmap)
+                imageObjectFilterRender.setDefaultScale(videoEncoder2.width, bitmap.height*12)
+                imageObjectFilterRender.setPosition(TranslateTo.BOTTOM)
+            }
 
             if (!muteMic) microphoneManager.start()
             recorder = MediaMP4Recorder(
@@ -207,10 +232,9 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
 
     override fun startCamera(cameraManager: TurnipCameraManager?) {
         muteCamera = false
-        var surfaceFilterRender: SurfaceFilterRender? = null
         surfaceFilterRender = SurfaceFilterRender(SurfaceReadyCallback { sfr ->
             if (sfr != null) {
-                Log.e("--","ready")
+                Log.e("--", "ready")
 
                 cameraManager?.streamCamera(sfr.surface)
                 /*  val mediaPlayer: MediaPlayer = MediaPlayer.create(context, R.raw.big_bunny_240p)
@@ -219,10 +243,32 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
             }
         })
         glInterface?.setFilter(surfaceFilterRender)
+        val scale = context.resources.displayMetrics.density
+
+        /*val screenWidthAtFullScale = videoEncoder2.width / 0.8
+        val screenHeightAtFullScale = videoEncoder2.height / 0.8
+        val scaleX = 800 / screenWidthAtFullScale
+        val scaleY = 600 / screenHeightAtFullScale
+        val scale = scaleX.coerceAtMost(scaleY)*/
+        val cameraHeight = (90 * scale +0.5f).toInt()
+        val cameraWidth = (160 * scale +0.5f).toInt()
 
         //Video is 360x240 so select a percent to keep aspect ratio (50% x 33.3% screen)
-        surfaceFilterRender.setScale(25f, 33.3f)
-        surfaceFilterRender.setPosition(0f, 0f)
+        surfaceFilterRender?.setScale(29.41f, 28.5f)
+        configurationChanged(context.resources.configuration.orientation)
+        surfaceFilterRender?.setPosition(if (InfoBarBitmapPool.bitmap != null) TranslateTo.BOTTOM_LEFT_WITH_INFO_BAR else TranslateTo.BOTTOM_LEFT)
+    }
+
+    fun setInitialState(streamCamera: Boolean, streamAudio: Boolean) {
+        muteCamera = !streamCamera
+        muteMic = !streamAudio
+    }
+
+    fun configurationChanged(orientation: Int) {
+        surfaceFilterRender?.orientationChanges(when(orientation) {
+            ORIENTATION_PORTRAIT -> 0
+            else -> 90
+        })
     }
 }
 

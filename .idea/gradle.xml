@@ -11,9 +11,12 @@
           <set>
             <option value="$PROJECT_DIR$" />
             <option value="$PROJECT_DIR$/app" />
+            <option value="$PROJECT_DIR$/auth" />
+            <option value="$PROJECT_DIR$/auth/turnip-auth" />
             <option value="$PROJECT_DIR$/core" />
             <option value="$PROJECT_DIR$/core/rtmp" />
             <option value="$PROJECT_DIR$/core/turnip-core-encoder" />
+            <option value="$PROJECT_DIR$/core/turnip-realtime" />
             <option value="$PROJECT_DIR$/streamer" />
             <option value="$PROJECT_DIR$/streamer/turnip-streamer" />
             <option value="$PROJECT_DIR$/streamer/turnip-streamer-api" />

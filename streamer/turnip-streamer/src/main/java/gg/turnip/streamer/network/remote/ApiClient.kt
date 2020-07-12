@@ -1,7 +1,14 @@
 package gg.turnip.streamer.network.remote
 
 import android.content.Context
+import com.facebook.stetho.okhttp3.StethoInterceptor
 import gg.turnip.streamer.BuildConfig
+import gg.turnip.streamer.network.data.CreateStreamRequest
+import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamDescParam
+import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerFBAuthParam
+import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerGoogleAuthParam
+import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.Prefs
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
@@ -11,6 +18,9 @@ import java.util.concurrent.TimeUnit
 
 class ApiClient(context: Context) {
     private lateinit var apiService: ApiService
+   // private var testUrl = "https://7998ad8b-adbf-479c-a259-bd951a33c8bf.mock.pstmn.io/"
+    private var testUrl = "http://asphalt.turnip.gg"
+
 
     init {
         val retrofit = initRetrofit(context)
@@ -21,26 +31,31 @@ class ApiClient(context: Context) {
         val interceptor = HttpLoggingInterceptor().apply {
             level = HttpLoggingInterceptor.Level.BODY
         }
-        val mockInterceptor = MockInterceptor()
         val client = OkHttpClient.Builder()
-            .connectTimeout(1, TimeUnit.MINUTES)
-            .readTimeout(1, TimeUnit.MINUTES)
+            .connectTimeout(10000, TimeUnit.SECONDS) //10 sec - test
+            .readTimeout(10000, TimeUnit.SECONDS)
             .retryOnConnectionFailure(true)
             .apply {
                 networkInterceptors().add(
                     Interceptor { chain ->
-                    val original = chain.request()
-                    val request = original.newBuilder()
-                        .method(original.method(), original.body())
-                        .build()
-                    chain.proceed(request)
-                })
-                if (BuildConfig.DEBUG)
+                        val original = chain.request()
+                        val requestBuilder = original.newBuilder()
+                            .method(original.method(), original.body())
+                        if (Prefs.contains(Constants.ACCESS_TOKEN)) {
+                            requestBuilder.addHeader(
+                                "Authorization", "Bearer ${Prefs.getString(Constants.ACCESS_TOKEN)}"
+                            )
+                        }
+                        val request = requestBuilder.build()
+                        chain.proceed(request)
+                    })
+                if (BuildConfig.DEBUG) {
                     addInterceptor(interceptor)
+                    addNetworkInterceptor(StethoInterceptor())
+                }
                 addInterceptor(ConnectivityAwareClient(context))
             }
-
-        return Retrofit.Builder().baseUrl("https://test-url")
+        return Retrofit.Builder().baseUrl(testUrl)
             .addConverterFactory(GsonConverterFactory.create())
             .client(client.build())
             .build()
@@ -53,6 +68,17 @@ class ApiClient(context: Context) {
     }
 
 
-    suspend fun getGamesList() = apiService.getGamesList()
+    suspend fun getStreamOptions() = apiService.getStreamOptions()
+    suspend fun getMeData(accessToken :String) = apiService.getMeData(accessToken)
+    suspend fun streamDescription(streamDescParam: StreamDescParam) =
+        apiService.gameDescription(streamDescParam)
 
+    suspend fun createStream(streamInfo: CreateStreamRequest) = apiService.createStream(streamInfo)
+    suspend fun liveStream(streamId: String) = apiService.liveStream(streamId)
+    suspend fun googleAuth(streamerGoogleAuthParam: StreamerGoogleAuthParam) =
+        apiService.googleAuth(streamerGoogleAuthParam)
+
+    suspend fun faceBookAuth(streamerFBAuthParam: StreamerFBAuthParam) =
+        apiService.facebookAuth(streamerFBAuthParam)
+    suspend fun endStream(streamId: String) = apiService.endStream(streamId)
 }

@@ -1,0 +1,37 @@
+package gg.turnip.streamer.ui.overlay.expanded.panel.donationOverlay
+
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
+import com.squareup.moshi.Moshi
+import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayViewModel
+
+class DonationOverlayViewModel(moshi: Moshi) : OverlayViewModel {
+    private val donationModelList = mutableListOf<DonationOverlayModel>()
+
+    val donationEvents: LiveData<List<DonationOverlayModel>>
+        get() = _donationEvents
+    private val _donationEvents = MutableLiveData<List<DonationOverlayModel>>()
+
+    private val adapter = moshi.adapter(DonationEntity::class.java)
+
+    override fun setupInitialValue() {
+        _donationEvents.postValue(donationModelList)
+    }
+
+    override fun parseJSON(data: String) {
+        val entity = adapter.fromJson(data)
+        entity?.let {
+            donationModelList.add(
+                0,
+                DonationOverlayModel(
+                    it.user.profilePicUrl,
+                    it.user.name,
+                    it.payload.message.text,
+                    it.payload.donation.amountText,
+                    it.platform
+                )
+            )
+            _donationEvents.postValue(donationModelList)
+        }
+    }
+}

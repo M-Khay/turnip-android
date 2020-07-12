@@ -1,0 +1,65 @@
+package gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay
+
+import android.content.Context
+import android.util.Log
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import androidx.recyclerview.widget.RecyclerView
+import com.bumptech.glide.Glide
+import gg.turnip.streamer.R
+import kotlinx.android.synthetic.main.chat_overlay_item.view.*
+
+class ChatOverlayAdapter(
+    private val context: Context
+) : RecyclerView.Adapter<ChatOverlayAdapter.DataObjectHolder>() {
+    private val chats = mutableListOf<ChatOverlayModel>()
+
+    fun updateList(list: List<ChatOverlayModel>) {
+        chats.clear()
+        chats.addAll(list)
+        notifyDataSetChanged()
+    }
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): DataObjectHolder {
+        return DataObjectHolder(
+            LayoutInflater.from(context).inflate(R.layout.chat_overlay_item, parent, false)
+        )
+    }
+
+    override fun getItemCount(): Int {
+        return chats.size
+    }
+
+    override fun onBindViewHolder(holder: DataObjectHolder, position: Int) {
+        Glide.with(context).load(chats[position].imgUrl).centerCrop()
+            .into(holder.ivUser)
+
+        holder.tvUserName.text = chats[position].userName
+        holder.tvChatText.text = chats[position].chatText
+        when (chats[position].platform) {
+            "facebook" -> {
+                holder.ivPlatformBadge.visibility = View.VISIBLE
+                Glide.with(context).load(R.drawable.ic_fb_badge)
+                    .centerCrop()
+                    .into(holder.ivPlatformBadge)
+            }
+
+            "youtube" ->{
+                holder.ivPlatformBadge.visibility = View.VISIBLE
+                Glide.with(context).load(R.drawable.iv_yt_badge)
+                    .centerCrop()
+                    .into(holder.ivPlatformBadge)
+            }
+        }
+    }
+
+    inner class DataObjectHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+        val ivUser = itemView.ivUser!!
+        val tvUserName = itemView.tvUserName!!
+        val tvChatText = itemView.tvChatText!!
+        val ivPlatformBadge = itemView.ivPlatformBadge!!
+    }
+
+
+}

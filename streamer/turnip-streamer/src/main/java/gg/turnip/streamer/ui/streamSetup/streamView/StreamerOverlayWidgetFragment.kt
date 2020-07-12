@@ -1,0 +1,343 @@
+package gg.turnip.streamer.ui.streamSetup.streamView
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.content.Context
+import android.content.pm.ActivityInfo
+import android.graphics.drawable.BitmapDrawable
+import android.os.Bundle
+import android.os.Handler
+import android.text.TextUtils
+import android.util.Log
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.view.WindowManager
+import android.widget.Button
+import android.widget.TextView
+import androidx.core.os.bundleOf
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.Observer
+import androidx.navigation.fragment.findNavController
+import androidx.navigation.navGraphViewModels
+import com.bumptech.glide.Glide
+import com.bumptech.glide.load.engine.DiskCacheStrategy
+import com.skydoves.balloon.balloon
+import gg.turnip.streamer.R
+import gg.turnip.streamer.StreamerSharedViewModel
+import gg.turnip.streamer.camera.TurnipCameraManager
+import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
+import gg.turnip.streamer.screenCapture.ScreenCaptureManager
+import gg.turnip.streamer.ui.overlay.OverlayManager
+import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.PermissionHelper
+import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_SCREEN_CAPTURE
+import gg.turnip.streamer.utils.Prefs
+import gg.turnip.streamer.utils.ui.InfoBarTooltipHelper
+import gg.turnip.streamer.utils.ui.InfoTooltip
+import kotlinx.android.synthetic.main.bottom_buttons_layout.*
+import kotlinx.android.synthetic.main.fragment_streamer_overlay_widget.*
+import kotlinx.android.synthetic.main.streamer_overlay_expanded_ui.view.*
+
+
+class StreamerOverlayWidgetFragment : Fragment() {
+
+    private val viewModel: StreamerOverlayWidgetViewModel by navGraphViewModels(R.id.nav_graph)
+    private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
+    private var cameraManager: TurnipCameraManager? = null
+    private var rootView: View? = null
+
+
+    @SuppressLint("SourceLockedOrientationActivity")
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        requireActivity().requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+    }
+
+    @SuppressLint("SourceLockedOrientationActivity")
+    override fun onDestroyView() {
+        super.onDestroyView()
+        requireActivity().requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        //show status bar
+        val decorView = requireActivity().window.decorView
+        val uiOptions = View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+        decorView.systemUiVisibility = uiOptions
+    }
+
+    override fun onCreateView(
+        inflater: LayoutInflater, container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View? {
+        val flags = (View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                or View.SYSTEM_UI_FLAG_FULLSCREEN
+                or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY)
+
+        requireActivity().window.decorView.systemUiVisibility = flags
+        val decorView = requireActivity().window.decorView
+        decorView.setOnSystemUiVisibilityChangeListener { visibility ->
+            if (visibility and View.SYSTEM_UI_FLAG_FULLSCREEN == 0) {
+                decorView.systemUiVisibility = flags
+            }
+        }
+
+        return inflater.inflate(R.layout.fragment_streamer_overlay_widget, container, false)
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        rootView = view
+
+        sharedViewModel.selectedGame.value?.gameplayImageUrl.let {
+            Glide.with(this).load(it).fitCenter().diskCacheStrategy(DiskCacheStrategy.NONE)
+                .skipMemoryCache(true)
+                .placeholder(R.drawable.game_preview_placeholder).into(game_image)
+        }
+        wireListener()
+        wireObserver()
+    }
+
+    override fun onActivityCreated(savedInstanceState: Bundle?) {
+        super.onActivityCreated(savedInstanceState)
+        viewModel.isCameraPermissionGranted(
+            if (PermissionHelper.shouldAskPermission()) {
+                PermissionHelper.hasPermissionsGranted(
+                    requireContext(),
+                    listOf<String>(Manifest.permission.CAMERA)
+                )
+            } else true
+        )
+        viewModel.isAudioPermissionGranted(
+            if (PermissionHelper.shouldAskPermission()) {
+                PermissionHelper.hasPermissionsGranted(
+                    requireContext(),
+                    listOf<String>(Manifest.permission.RECORD_AUDIO)
+                )
+            } else true
+        )
+
+        cameraManager = TurnipCameraManager(requireContext(), camera_preview)
+        //Called here in case ViewModel is created before View is created
+        showCameraPreview(true)
+        enableMic(true)
+    }
+
+    private fun wireListener() {
+        val infoBarTooltipHelper by balloon(InfoBarTooltipHelper::class)
+
+        widget.setOnClickListener {
+            findNavController().navigate(R.id.action_StreamerOverlayWidgetFragment_to_StreamOverlayWidgetBottomSheetFragment)
+//            StreamOverlayWidgetBottomSheetFragment.newInstance().show(childFragmentManager, "Wigets")
+        }
+
+        camera.setOnClickListener {
+            when (viewModel.showCamera.value) {
+                true -> viewModel.toggleCamera()
+                else -> {
+                    //checkPermission
+                    if (PermissionHelper.shouldAskPermission() && !PermissionHelper.hasPermissionsGranted(
+                            requireContext(),
+                            listOf(Manifest.permission.CAMERA)
+                        )
+                    ) {
+                        PermissionHelper.requestPermissions(
+                            requireActivity(),
+                            listOf(Manifest.permission.CAMERA)
+                        ) {
+                            PermissionConfirmationDialog("Require Camera permission to show you while streaming").show(
+                                childFragmentManager,
+                                "Permission Dialog"
+                            )
+                        }
+                    } else {
+                        viewModel.toggleCamera()
+                    }
+                }
+            }
+        }
+
+        mic.setOnClickListener {
+            when (viewModel.showMic.value) {
+                true -> viewModel.toggleMic()
+                else -> {
+                    //checkPermission
+                    if (PermissionHelper.shouldAskPermission() && !PermissionHelper.hasPermissionsGranted(
+                            requireContext(),
+                            listOf(Manifest.permission.RECORD_AUDIO)
+                        )
+                    ) {
+                        PermissionHelper.requestPermissions(
+                            requireActivity(),
+                            listOf(Manifest.permission.RECORD_AUDIO)
+                        ) {
+                            PermissionConfirmationDialog("Require Audio permission to stream your game audio while streaming").show(
+                                childFragmentManager,
+                                "Permission Dialog"
+                            )
+                        }
+                    } else {
+                        viewModel.toggleMic()
+                    }
+                }
+            }
+        }
+
+        btn_back.setOnClickListener {
+            requireActivity().onBackPressed()
+        }
+
+        btn_start_stream.setOnClickListener {
+            if (OverlayManager.requireDrawOverlaysPermission(requireContext())) {
+                OverlayManager.requestOverlayPermission(requireActivity())
+            } else {
+                startScreenCapture()
+            }
+        }
+
+        info_bar.setOnClickListener {
+            val displayMetrics = requireContext().resources.displayMetrics
+            infoBarTooltipHelper?.show(it, (displayMetrics.widthPixels - 100), 0)
+        }
+
+
+        val infoBarSettings: TextView =
+            infoBarTooltipHelper?.getContentView()!!.findViewById(R.id.tvSettings)
+        val infoBarRemove: TextView =
+            infoBarTooltipHelper?.getContentView()!!.findViewById(R.id.tvRemove)
+
+        infoBarSettings.setOnClickListener {//remove info bar here
+            infoBarTooltipHelper?.dismiss()
+            val bundle = bundleOf(Constants.SHOULD_OPEN_INFOBAR_SETTINGS to true)
+            findNavController().navigate(
+                R.id.action_StreamerOverlayWidgetFragment_to_StreamOverlayWidgetBottomSheetFragment,
+                bundle
+            )
+        }
+
+        infoBarRemove.setOnClickListener {//remove info bar here
+            infoBarTooltipHelper?.dismiss()
+            removeInfoBar()
+        }
+
+        showWidgetToolTip(requireContext(),widget)
+    }
+
+    private fun showWidgetToolTip(context:Context,view: View) {
+        if (TextUtils.isEmpty(Prefs.getString(Constants.TOOLTIP_TEXT))) Handler().postDelayed({
+                val infoTooltip =
+                    InfoTooltip(context.getString(R.string.add_overlay_tooltip_text)).create(
+                        context,
+                        this
+                    )
+                Prefs.putString(
+                    Constants.TOOLTIP_TEXT,
+                    context.getString(R.string.add_overlay_tooltip_text)
+                )
+                infoTooltip.showAlignRight(view)
+            }, 200)
+    }
+
+    private fun startScreenCapture() {
+        ScreenCaptureManager.requestPermission(
+            requireActivity(),
+            REQUEST_CODE_SCREEN_CAPTURE
+        )
+    }
+
+    private fun removeInfoBar() {
+        info_bar.visibility = View.GONE
+        InfoBarBitmapPool.bitmap = null
+    }
+
+    private fun wireObserver() {
+        viewModel.drawInfoBarBitmap.observe(viewLifecycleOwner, Observer {
+            if (it == true) {
+                rootView?.let { view ->
+                    val bitmap = getBitmapFromView(
+                        requireContext(),
+                        info_bar, viewModel.infoBar
+                    )
+                    val drawable = BitmapDrawable(
+                        requireContext().resources,
+                        bitmap
+                    )
+//                    info_bar.setImageDrawable(drawable)
+                    info_bar.visibility = View.VISIBLE
+                    InfoBarBitmapPool.bitmap = viewToBitmap(requireContext(), info_bar)
+                }
+            }
+
+        })
+
+        viewModel.showCamera.observe(viewLifecycleOwner, Observer {
+            showCameraPreview(it)
+        })
+
+        viewModel.createStream.observe(viewLifecycleOwner, Observer {
+            sharedViewModel.fetchStreamDetails()
+        })
+
+        viewModel.showMic.observe(viewLifecycleOwner, Observer {
+            enableMic(it)
+        })
+
+        sharedViewModel.showLoader.observe(viewLifecycleOwner, Observer {
+            enableStartStreamingButton(!it)
+            if (it) {
+
+            }
+        })
+
+        sharedViewModel.permissionGranted.observe(viewLifecycleOwner, Observer {
+            // As this screen can only request a permission at a time
+            if (it && sharedViewModel.permissionRequested.size == 1) {
+                when {
+                    sharedViewModel.permissionRequested.contains(Manifest.permission.CAMERA) -> {
+                        viewModel.toggleCamera()
+                    }
+                    sharedViewModel.permissionRequested.contains(Manifest.permission.RECORD_AUDIO) -> {
+                    }
+                }
+            }
+        })
+
+        sharedViewModel.overlayPermissionGranted.observe(viewLifecycleOwner, Observer {
+            if (it && !OverlayManager.requireDrawOverlaysPermission(requireContext())) {
+                startScreenCapture()
+            }
+        })
+    }
+
+    private fun showCameraPreview(show: Boolean) {
+        sharedViewModel.streamCamera = show
+        if (show) {
+            camera_view_container.visibility = View.VISIBLE
+            camera.setImageResource(R.drawable.overlay_widget_screen_camera_on_icon)
+            cameraManager?.startCamera()
+        } else {
+            camera_view_container.visibility = View.INVISIBLE
+            camera.setImageResource(R.drawable.overlay_widget_screen_camera_off_icon)
+        }
+    }
+
+    private fun enableMic(enable: Boolean) {
+        sharedViewModel.streamAudio = enable
+        if (enable) {
+            mic.setImageResource(R.drawable.overlay_widget_screen_mic_on_icon)
+        } else {
+            mic.setImageResource(R.drawable.overlay_widget_screen_mic_off_icon)
+        }
+    }
+
+    private fun enableStartStreamingButton(isEnable: Boolean) {
+        if (isEnable) {
+            btn_start_stream.alpha = 1f
+            btn_start_stream.isEnabled = true
+        } else {
+            btn_start_stream.alpha = 0.5f
+            btn_start_stream.isEnabled = false
+        }
+    }
+
+}

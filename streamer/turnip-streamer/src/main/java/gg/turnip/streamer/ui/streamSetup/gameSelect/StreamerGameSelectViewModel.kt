@@ -1,0 +1,41 @@
+package gg.turnip.streamer.ui.streamSetup.gameSelect
+
+import android.app.Application
+import android.util.Log
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.MutableLiveData
+import gg.turnip.streamer.network.remote.ApiClient
+import gg.turnip.streamer.network.remote.ApiConstant
+import gg.turnip.streamer.network.remote.ResponseHandler
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlin.coroutines.CoroutineContext
+
+
+class StreamerGameSelectViewModel(private val context: Application) : AndroidViewModel(context) {
+    private val TAG = StreamerGameSelectViewModel::class.java.simpleName
+
+    private val parentJob = Job()
+    private val coroutineContext: CoroutineContext get() = parentJob + Dispatchers.Default
+    private val scope = CoroutineScope(coroutineContext)
+    private val repository = ApiClient(context)
+    val gamesList = MutableLiveData<ArrayList<StreamerGamesListResponse>>()
+    val moodBeforeGame = MutableLiveData<GameSetupStreamOptionsResponse>()
+
+    init {
+        getGameStreamOptions()
+    }
+
+    private fun getGameStreamOptions() {
+        Log.e(TAG, "--getGameStreamOptions")
+
+        scope.launch(ApiConstant.context) {
+            val data = ResponseHandler(repository.getStreamOptions()).handleResponse(context)
+                moodBeforeGame.postValue(data)
+        }
+    }
+
+
+}

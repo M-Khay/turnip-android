@@ -21,20 +21,19 @@ import android.os.Build
 import android.os.Bundle
 import androidx.annotation.RequiresApi
 import androidx.fragment.app.DialogFragment
-import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerActivity.Companion.PERMISSIONS
-import gg.turnip.streamer.StreamerActivity.Companion.REQUEST_CODE_PERMISSION
+import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_PERMISSION
 
 /**
  * Shows OK/Cancel confirmation dialog about camera permission.
  */
 @RequiresApi(Build.VERSION_CODES.M)
-class PermissionConfirmationDialog : DialogFragment() {
+class PermissionConfirmationDialog(val message: String) : DialogFragment() {
 
-    override fun onCreateDialog(savedInstanceState: Bundle?) =
+    override fun onCreateDialog(savedInstanceState: Bundle?): AlertDialog =
         AlertDialog.Builder(activity)
-            .setMessage(R.string.permission_request)
-            .setPositiveButton(android.R.string.ok) { _ , _ ->
+            .setMessage(message)
+            .setPositiveButton(android.R.string.ok) { _, _ ->
                 activity?.requestPermissions(
                     PERMISSIONS,
                     REQUEST_CODE_PERMISSION
@@ -44,5 +43,4 @@ class PermissionConfirmationDialog : DialogFragment() {
                 activity?.finish()
             }
             .create()
-
 }

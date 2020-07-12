@@ -4,4 +4,11 @@
     <!-- Strings used for fragments for navigation -->
     <string name="first_fragment_label">First Fragment</string>
     <string name="second_fragment_label">Second Fragment</string>
+    <string name="onboarding_first_lable">Stream to Multiple Platforms for FREE</string>
+    <string name="onboarding_first_desc"> </string>
+    <string name="onboarding_second_lable">Cool Stickers, Overlays, Effects &amp; more!</string>
+    <string name="onboarding_second_desc"> </string>
+    <string name="onboarding_third_lable">Turnip Loves Streamers ♥</string>
+    <string name="onboarding_third_desc">Start streaming and come get your love!</string>
+    <string name="get_started">Get Started</string>
 </resources>

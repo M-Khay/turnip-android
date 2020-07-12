@@ -1,0 +1,228 @@
+package gg.turnip.streamer.ui.overlay.expanded
+
+import android.content.Context
+import android.graphics.PixelFormat
+import android.os.Build
+import android.util.Log
+import android.view.*
+import android.view.WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
+import android.widget.FrameLayout
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.Observer
+import gg.turnip.realtime.*
+import gg.turnip.streamer.R
+import gg.turnip.streamer.ui.overlay.OverlaySharedViewModel
+import gg.turnip.streamer.ui.overlay.expanded.footer.OverlayFooterPanel
+import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayPanel
+import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatOverlayModel
+import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatOverlayPanel
+import gg.turnip.streamer.ui.overlay.expanded.panel.donationOverlay.DonationOverlayModel
+import gg.turnip.streamer.ui.overlay.expanded.panel.donationOverlay.DonationOverlayPanel
+import gg.turnip.streamer.ui.overlay.expanded.panel.effectsOverlay.EffectsOverlayModel
+import gg.turnip.streamer.ui.overlay.expanded.panel.effectsOverlay.EffectsOverlayPanel
+import gg.turnip.streamer.ui.overlay.expanded.panel.subscribersOverlay.SubscribersOverlayModel
+import gg.turnip.streamer.ui.overlay.expanded.panel.subscribersOverlay.SubscribersOverlayPanel
+import kotlinx.android.synthetic.main.streamer_overlay_expanded_ui.view.*
+
+class ExpandedOverlay(
+    val context: Context,
+    private val lifecycleOwner: LifecycleOwner,
+    private val listener: ExpandedOverlayListener,
+    private val sharedViewModel: OverlaySharedViewModel,
+    micOn: Boolean,
+    cameraOn: Boolean,
+    streamOn: () -> Boolean
+) :
+    OverlaySidePanel.OverlaySidePanelClickListener {
+
+    interface ExpandedOverlayListener {
+        fun repositionBubble()
+    }
+
+    private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
+    private val viewModel = ExpandedOverlayViewModel(micOn, cameraOn, streamOn)
+    private val realTimeApi = TurnipRealTimeApiImpl()
+
+    private var TAG: String = ExpandedOverlay::class.java.simpleName
+    private var overlayVisible: Boolean = false
+    private var overlayView: View? = null
+    private var overlayUIView: View? = null
+    private val expandedUIScreenPercentage = 0.73
+    private var overlaySidePanel: OverlaySidePanel? = null
+    private var chatOverlayPanel: ChatOverlayPanel? = null
+    private var subscribersOverlayPanel: SubscribersOverlayPanel? = null
+    private var donationOverlayPanel: DonationOverlayPanel? = null
+    private var effectsOverlayPanel: EffectsOverlayPanel? = null
+    private var chats = ArrayList<ChatOverlayModel>()
+    private var subscribers = ArrayList<SubscribersOverlayModel>()
+    private var donations = ArrayList<DonationOverlayModel>()
+    private var effects = ArrayList<EffectsOverlayModel>()
+    private var footerPanel: OverlayFooterPanel? = null
+
+    init {
+        realTimeApi.connect()
+        wireObserver()
+    }
+
+    private fun wireObserver() {
+        viewModel.overlayFooterPanelViewModel.controllerEvent.observe(lifecycleOwner, Observer {
+            sharedViewModel.handleEvent(it)
+        })
+        sharedViewModel.streamStatus.observe(lifecycleOwner, Observer {
+            viewModel.overlayFooterPanelViewModel.streamStatusUpdated(it)
+        })
+    }
+
+    fun toggleOverlayView(
+        _micOn: Boolean,
+        _cameraOn: Boolean,
+        updateWithCarriedData: Boolean
+    ): Boolean {
+
+        if (!overlayVisible) {
+            if (updateWithCarriedData) {
+                viewModel.overlayFooterPanelViewModel.cameraOn = _cameraOn
+                viewModel.overlayFooterPanelViewModel.micOn = _micOn
+            }
+            drawExpandedUI()
+        } else
+            removeExpandedUI()
+
+        return false
+    }
+
+    fun removeView(): Pair<Boolean, Boolean> {
+        removeExpandedUI()
+        return Pair(
+            viewModel.overlayFooterPanelViewModel.micOn,
+            viewModel.overlayFooterPanelViewModel.cameraOn
+        )
+    }
+
+    fun isOverlayShown() = overlayVisible
+
+    fun subscribeEvents(channelId: String) {
+        //TODO: change channel as it will be something related to stream id or user id
+        val subscribe = Subscribe(
+            channelId ?: "",
+            listOf<EventType>(
+                EventType.CHAT,
+                EventType.DONATION,
+                EventType.SUBSCRIPTION,
+                EventType.STATS
+            )
+        )
+        realTimeApi.subscribe(subscribe, object : TurnipRealTimeEventListener {
+            override fun onEvent(channelType: ChannelType, eventType: EventType, data: String) {
+                Log.d(
+                    "Pusher Event",
+                    "channel: ${channelType.channelName}  event: ${eventType.eventName} data: $data"
+                )
+                viewModel.parseJSON(channelType, eventType, data)
+            }
+        })
+    }
+
+    fun setInitialCameraAndAudioState(streamCamera: Boolean, streamAudio: Boolean) {
+        viewModel.overlayFooterPanelViewModel.setInitialCameraAndAudioState(
+            streamCamera,
+            streamAudio
+        )
+    }
+
+    override fun changePanelView(panel: OverlayPanel?) {
+        //  panel.hashCode()
+        panel?.let {
+            overlayView?.let { view ->
+                (view.content as FrameLayout).apply {
+                    removeAllViews()
+                    addView(it.getView())
+                    //   invalidate()
+                }
+            }
+        }
+    }
+
+    private fun initializeViews(overlayView: View?) {
+        overlayView?.run {
+            findViewById<View>(R.id.footer)?.run {
+                footerPanel =
+                    OverlayFooterPanel(this, lifecycleOwner, viewModel.overlayFooterPanelViewModel)
+            }
+
+            findViewById<View>(R.id.side_panel)?.run {
+                overlaySidePanel = OverlaySidePanel(this, this@ExpandedOverlay)
+            }
+
+            findViewById<FrameLayout>(R.id.content)?.apply {
+                chatOverlayPanel = ChatOverlayPanel(this, lifecycleOwner, viewModel.chatViewModel)
+                subscribersOverlayPanel =
+                    SubscribersOverlayPanel(this, lifecycleOwner, viewModel.subscriberViewModel)
+                donationOverlayPanel =
+                    DonationOverlayPanel(this, lifecycleOwner, viewModel.donationViewModel)
+                effectsOverlayPanel = EffectsOverlayPanel(this, effects)
+                //  removeView(this)
+                addView(chatOverlayPanel!!.getView())
+            }
+        }
+    }
+
+    private fun drawExpandedUI() {
+        overlayVisible = true
+        listener.repositionBubble()
+        val displayMetrics = context.resources.displayMetrics
+        val overlayWidth = (displayMetrics.widthPixels * expandedUIScreenPercentage).toInt()
+        overlayView =
+            LayoutInflater.from(context).inflate(R.layout.streamer_overlay_expanded_ui, null)
+        initializeViews(overlayView)
+
+        overlayUIView = overlayView?.ui_view
+        overlayView?.setOnTouchListener(object : View.OnTouchListener {
+            override fun onTouch(v: View?, event: MotionEvent?): Boolean {
+                event?.let {
+                    if (it.action == MotionEvent.ACTION_UP) {
+                        removeExpandedUI()
+                    }
+                }
+                return true
+            }
+        })
+
+        val listOfOverlays = ArrayList<OverlayPanel>()
+        chatOverlayPanel?.let { listOfOverlays.add(it) }
+        subscribersOverlayPanel?.let { listOfOverlays.add(it) }
+        effectsOverlayPanel?.let { listOfOverlays.add(it) }
+        donationOverlayPanel?.let { listOfOverlays.add(it) }
+        overlaySidePanel?.pushOverlayPanelObject(listOfOverlays)
+
+        var flag: Int =  WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY;
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+            flag = WindowManager.LayoutParams.TYPE_PHONE;
+        }
+
+        val params = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.MATCH_PARENT,
+            flag,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or FLAG_NOT_TOUCH_MODAL or WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH,
+            PixelFormat.TRANSLUCENT
+        )
+
+        //Specify the view position
+        params.gravity =
+            Gravity.TOP or Gravity.RIGHT //Initially view will be added to top-left corner
+
+        params.x = 0
+        params.y = 0
+        windowManager.addView(overlayView, params)
+        footerPanel?.setupView()
+    }
+
+    private fun removeExpandedUI() {
+        overlayVisible = false
+        overlayView?.run {
+            windowManager.removeView(this)
+            overlayView = null
+        }
+    }
+}

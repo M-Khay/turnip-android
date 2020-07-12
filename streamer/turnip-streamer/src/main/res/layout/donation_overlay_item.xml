@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:padding="@dimen/ten_dp">
+
+    <RelativeLayout
+        android:id="@+id/rlInfo"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content">
+
+        <FrameLayout
+            android:id="@+id/flUser"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginRight="@dimen/ten_dp"
+            android:layout_marginBottom="@dimen/two_dp">
+
+            <gg.turnip.streamer.utils.ui.CircleImageView
+                android:id="@+id/ivUser"
+                android:layout_width="@dimen/thirty_two_dp"
+                android:layout_height="@dimen/thirty_two_dp"
+                android:layout_marginRight="@dimen/five_dp"
+                app:civ_border_color="@color/colorSelected"
+                app:civ_border_width="@dimen/one_dp" />
+
+            <ImageView
+                android:id="@+id/ivPlatformBadge"
+                android:layout_width="@dimen/eighteen_dp"
+                android:layout_height="@dimen/eighteen_dp"
+                android:layout_gravity="right|bottom"
+                android:src="@drawable/iv_yt_badge"
+                android:visibility="invisible" />
+        </FrameLayout>
+
+
+        <TextView
+            android:id="@+id/tvUserName"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_centerVertical="true"
+            android:layout_toRightOf="@+id/flUser"
+            android:fontFamily="@font/exo_semibold"
+            android:textColor="@color/colorWhite"
+            android:textSize="@dimen/fourteen_sp" />
+    </RelativeLayout>
+
+
+    <TextView
+        android:id="@+id/tvUserDetail"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_below="@+id/rlInfo"
+        android:fontFamily="@font/ibmplexsans_regular"
+        android:maxLines="10"
+        android:textColor="@color/overlaySecondaryText"
+        android:textSize="@dimen/twelve_sp" />
+
+    <TextView
+        android:id="@+id/tvAmount"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentEnd="true"
+        android:layout_centerVertical="true"
+        android:fontFamily="@font/exo_extrabold"
+        android:textColor="@color/colorWhite"
+        android:textSize="@dimen/fourteen_sp" />
+
+</RelativeLayout>

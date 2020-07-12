@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/color150">
+
+    <ImageView
+        android:id="@+id/ivStepper"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/color150"
+        android:scaleType="centerInside"
+        android:src="@drawable/ic_game_desc_stepper" />
+
+    <include
+        android:id="@+id/llProgressBar"
+        layout="@layout/progress_bar"
+        android:visibility="gone" />
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/nestedScrollView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_below="@+id/ivStepper"
+        android:background="@color/color150"
+        android:paddingLeft="@dimen/sixteen_dp"
+        android:paddingRight="16dp">
+
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <TextView
+                android:id="@+id/tvStreamTitle"
+                style="@style/AppTextViewTitleStyle"
+                android:text="@string/stream_title_label" />
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/edStreamTitle"
+                style="@style/AppEditTextStyle"
+                android:layout_below="@+id/tvStreamTitle"
+                android:text="@string/afternoon_fun" />
+
+            <TextView
+                android:id="@+id/tvStreamDesc"
+                style="@style/AppTextViewTitleStyle"
+                android:layout_below="@+id/edStreamTitle"
+                android:text="@string/stream_desc_label" />
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/edStreamDesc"
+                style="@style/AppEditTextStyle"
+                android:layout_height="@dimen/one_hundred_seventy_dp"
+                android:layout_below="@+id/tvStreamDesc"
+                android:layout_marginBottom="@dimen/sixteen_dp"
+                android:gravity="top|left"
+                android:inputType="textMultiLine"
+                android:maxLines="10"
+                android:minLines="5"
+                android:paddingTop="@dimen/twelve_dp"
+                android:scrollbars="vertical"
+                android:verticalScrollbarPosition="right" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_below="@+id/edStreamDesc"
+                android:fontFamily="@font/ibmplexsans_regular"
+                android:text="@string/stream_desc_note"
+                android:textColor="@color/colorTextTitle"
+                android:textSize="@dimen/fourteen_sp" />
+        </RelativeLayout>
+
+
+    </androidx.core.widget.NestedScrollView>
+
+    <include
+        layout="@layout/bottom_buttons_layout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_alignParentBottom="true"
+        android:layout_margin="@dimen/sixteen_dp" />
+</RelativeLayout>

@@ -7,7 +7,15 @@ import kotlinx.coroutines.Dispatchers
 object ApiConstant {
 
     //endpoints
-    const val GAME_LIST = "test"
+    const val STREAM_OPTIONS = "api/v1/streams/options"
+    const val ME_DATA = "api/v1/users/me"
+    const val GAME_DESCRIPTION = "api/v1/streams/suggestions"
+    const val GOOGLE_AUTH = "api/v1/oauth/callback/google"
+    const val FACEBOOK_AUTH = "api/v1/oauth/callback/facebook"
+    const val CREATE_STREAM = "api/v1/streams"
+    const val LIVE_STREAM = "api/v1/streams/{streamId}/live"
+    const val END_STREAM = "api/v1/streams/{streamId}/end"
+
 
     val context = Dispatchers.IO + CoroutineExceptionHandler { _, t ->
         t.printStackTrace()

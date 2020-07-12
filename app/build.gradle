@@ -51,6 +51,12 @@ android {
     }
 
     buildTypes {
+        android.applicationVariants.all { variant ->
+            variant.outputs.all {
+                outputFileName = "${applicationId}_${versionName}_${variant.buildType.name}.apk"
+            }
+        }
+
         release {
             signingConfig signingConfigs.release
             minifyEnabled false

@@ -2,6 +2,7 @@ package gg.turnip.streamer.ui.overlay.expanded
 
 import android.content.Context
 import android.graphics.PixelFormat
+import android.os.Build
 import android.util.Log
 import android.view.*
 import android.widget.FrameLayout
@@ -169,11 +170,15 @@ class ExpandedPortraitOverlay(
             }
         })
 
+        var flag: Int =  WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY;
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+            flag = WindowManager.LayoutParams.TYPE_PHONE;
+        }
 
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.MATCH_PARENT,
             WindowManager.LayoutParams.MATCH_PARENT,
-            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            flag,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH,
             PixelFormat.TRANSLUCENT
         )

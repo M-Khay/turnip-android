@@ -200,7 +200,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
 
     private fun startCapture(intent: Intent?) {
         intent?.let {
-            val rtmpUrl = "rtmp://3.7.63.83/fixed/ydtest" //it.getStringExtra(RTMP_URL)
+            val rtmpUrl = it.getStringExtra(RTMP_URL)
             createScreenManager(it)
             streamManager.setInitialState(
                 captureIntentData?.getBooleanExtra(STREAM_CAMERA, true) ?: true,

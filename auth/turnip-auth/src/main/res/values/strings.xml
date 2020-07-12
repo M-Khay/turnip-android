@@ -2,7 +2,6 @@
 <resources>
     <string name="facebook_app_id">569783073972784</string>
     <string name="fb_login_protocol_scheme">fb569783073972784</string>
-    <string name="google_client_id">395128011873-285mjeint7aicibqljqupthv36i6mv3m.apps.googleusercontent.com
-</string>
+    <string name="google_client_id">980128397010-p88ejh3u65bv4qs7gcqelp04024ve1p9.apps.googleusercontent.com</string>
 
 </resources>

@@ -207,7 +207,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                 )
             )
         }
-        scope.launch(ApiConstant.context) {
+        /*scope.launch(ApiConstant.context) {
             _showLoader.postValue(true)
             val data =
                 ResponseHandler(repository.createStream(preparePayload())).handleResponse(context)
@@ -219,7 +219,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
             } else {
                 _showLoader.postValue(true)
             }
-        }
+        }*/
     }
 
     private fun liveStream() {

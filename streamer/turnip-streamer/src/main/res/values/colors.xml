@@ -2,7 +2,7 @@
 <resources>
     <color name="colorPrimary">#1b1d28</color>
     <color name="colorPrimaryDark">#17202a</color>
-    <color name="colorAccent">#3000ff</color>
+    <color name="colorAccent">#7d72fa</color>
     <color name="color150">#17202a</color>
     <color name="color250">#0C0D0E</color>
     <color name="color350">#131418</color>
@@ -12,7 +12,7 @@
     <color name="colorTextTitle">#8b98a4</color>
     <color name="colorText">#FFFFFF</color>
     <color name="colorWhite">#FFFFFF</color>
-    <color name="colorSelected">#3000ff</color>
+    <color name="colorSelected">#7d72fa</color>
     <color name="colorTitleText">#EDF1F8</color>
     <color name="colorTabLayoutText">#454957</color>
     <color name="actionBarColor">#1B1D24</color>
@@ -23,7 +23,7 @@
     <color name="overlayDivider">#26FFFFFF</color>
     <color name="overlayControlBackground">#020303</color>
     <color name="overlaySecondaryText">#A7AEBE</color>
-    <color name="overlaySelectedSection">#3000FF</color>
+    <color name="overlaySelectedSection">#7d72fa</color>
     <color name="overlaySection">#454957</color>
     <color name="colorSetupStreamEnd">#9e04142a</color>
     <color name="colorSetupStreamCentre">#0007172c</color>

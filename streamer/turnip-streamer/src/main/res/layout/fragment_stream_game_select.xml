@@ -120,6 +120,5 @@
         layout="@layout/bottom_buttons_layout"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_alignParentBottom="true"
-        android:layout_margin="16dp" />
+        android:layout_alignParentBottom="true" />
 </RelativeLayout>

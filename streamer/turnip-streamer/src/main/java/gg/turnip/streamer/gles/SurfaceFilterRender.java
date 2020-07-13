@@ -11,6 +11,7 @@ import android.view.Surface;
 
 import androidx.annotation.RequiresApi;
 
+import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.FloatBuffer;
@@ -50,6 +51,10 @@ public class SurfaceFilterRender extends BaseObjectFilterRender {
     private int uSamplerSurfaceHandle = -1;
     private int aTextureObjectHandle = -1;
     private int uAlphaHandle = -1;
+    private int uAngleHandle = -1;
+    private int uFlipXHandle = -1;
+    private int uFlipYHandle = -1;
+    private int uAspectHandle = -1;
 
     private int[] surfaceId = new int[]{-1};
     private CameraSprite sprite;
@@ -58,6 +63,10 @@ public class SurfaceFilterRender extends BaseObjectFilterRender {
     private Surface surface;
     private float alpha = 1f;
     private SurfaceReadyCallback surfaceReadyCallback;
+
+    private float angle = 0.0f;
+    private float flipX = 0.0f;
+    private float flipY = 0.0f;
 
     public SurfaceFilterRender() {
         this(null);
@@ -101,13 +110,26 @@ public class SurfaceFilterRender extends BaseObjectFilterRender {
                 "uniform samplerExternalOES uSamplerSurface;\n" +
                 "uniform sampler2D uSampler;\n" +
                 "uniform float uAlpha;\n" +
+                "uniform float uAngle;\n" +
+                "uniform float uFlipX;\n" +
+                "uniform float uFlipY;\n" +
+                "uniform float uAspect;\n" +
+                "const vec2 HALF = vec2(0.5);\n" +
                 "\n" +
                 "varying vec2 vTextureCoord;\n" +
                 "varying vec2 vTextureObjectCoord;\n" +
                 "\n" +
                 "void main() {\n" +
+                "  float sinFactor = sin(uAngle);\n" +
+                "  float cosFactor = cos(uAngle);\n" +
+                "  vec2 tc = vTextureObjectCoord;\n" +
+                "  tc -= HALF.xy;\n" +
+                "  tc *= mat2(cosFactor, sinFactor, -sinFactor, cosFactor);\n" +
+                "  tc.x *= 1.0/uAspect;\n" +
+                "  tc += HALF.xy;\n" +
+                "  tc = vec2(tc.x, tc.y);\n" +
                 "  vec4 color = texture2D(uSampler, vTextureCoord);\n" +
-                "  vec4 surfaceColor = texture2D(uSamplerSurface, vTextureObjectCoord);\n" +
+                "  vec4 surfaceColor = texture2D(uSamplerSurface, tc);\n" +
                 "  if (vTextureObjectCoord.x < 0.0 || vTextureObjectCoord.x > 1.0 ||\n" +
                 "  vTextureObjectCoord.y < 0.0 || vTextureObjectCoord.y > 1.0) {\n" +
                 "    gl_FragColor = color;\n" +
@@ -125,6 +147,10 @@ public class SurfaceFilterRender extends BaseObjectFilterRender {
         uSamplerHandle = GLES20.glGetUniformLocation(program, "uSampler");
         uSamplerSurfaceHandle = GLES20.glGetUniformLocation(program, "uSamplerSurface");
         uAlphaHandle = GLES20.glGetUniformLocation(program, "uAlpha");
+        uAngleHandle = GLES20.glGetUniformLocation(program, "uAngle");
+        uFlipXHandle = GLES20.glGetUniformLocation(program, "uFlipX");
+        uFlipYHandle = GLES20.glGetUniformLocation(program, "uFlipY");
+        uAspectHandle = GLES20.glGetUniformLocation(program, "uAspect");
 
         GlUtil.createExternalTextures(1, surfaceId, 0);
         surfaceTexture = new SurfaceTexture(surfaceId[0]);
@@ -173,6 +199,10 @@ public class SurfaceFilterRender extends BaseObjectFilterRender {
        /// GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, 0);
         //Set alpha. 0f if no image loaded.
         GLES20.glUniform1f(uAlphaHandle, 1f);
+        GLES20.glUniform1f(uAngleHandle, angle);
+        GLES20.glUniform1f(uFlipXHandle, flipX);
+        GLES20.glUniform1f(uFlipYHandle, flipY);
+        GLES20.glUniform1f(uAspectHandle, 1.78f);
     }
 
     @Override
@@ -185,6 +215,20 @@ public class SurfaceFilterRender extends BaseObjectFilterRender {
 
     public SurfaceTexture getSurfaceTexture() {
         return surfaceTexture;
+    }
+
+    public void orientationChanges(int angle) {
+        switch (angle) {
+            case 0:
+            case 180:
+                this.angle = -1.5f;
+                flipY = 0.0f;
+                flipX = 1.0f;
+                break;
+            default: this.angle = 0.0f;
+                flipY = 1.0f;
+                flipX = 0.0f;
+        }
     }
 
     public Surface getSurface() {

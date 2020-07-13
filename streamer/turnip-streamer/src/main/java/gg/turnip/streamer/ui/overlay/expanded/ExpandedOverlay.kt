@@ -2,19 +2,17 @@ package gg.turnip.streamer.ui.overlay.expanded
 
 import android.content.Context
 import android.graphics.PixelFormat
+import android.os.Build
 import android.util.Log
 import android.view.*
 import android.view.WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
 import android.widget.FrameLayout
-import android.widget.RelativeLayout
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.Observer
 import gg.turnip.realtime.*
 import gg.turnip.streamer.R
-import gg.turnip.streamer.ui.overlay.OverlayManager
 import gg.turnip.streamer.ui.overlay.OverlaySharedViewModel
 import gg.turnip.streamer.ui.overlay.expanded.footer.OverlayFooterPanel
-import gg.turnip.streamer.ui.overlay.expanded.footer.OverlayFooterPanelViewModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayPanel
 import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatOverlayModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatOverlayPanel
@@ -197,10 +195,15 @@ class ExpandedOverlay(
         donationOverlayPanel?.let { listOfOverlays.add(it) }
         overlaySidePanel?.pushOverlayPanelObject(listOfOverlays)
 
+        var flag: Int =  WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY;
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+            flag = WindowManager.LayoutParams.TYPE_PHONE;
+        }
+
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.MATCH_PARENT,
             WindowManager.LayoutParams.MATCH_PARENT,
-            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            flag,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or FLAG_NOT_TOUCH_MODAL or WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH,
             PixelFormat.TRANSLUCENT
         )

@@ -22,7 +22,9 @@
     <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_above="@+id/ivBottom"
         android:layout_centerInParent="true"
+        android:layout_marginBottom="@dimen/fourteen_dp"
         android:gravity="center"
         android:orientation="vertical"
         android:paddingLeft="@dimen/forty_eight_dp"

@@ -2,8 +2,7 @@
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/rlParent"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    >
+    android:layout_height="match_parent">
 
     <ImageView
         android:id="@+id/ivOnboarding"
@@ -28,7 +27,8 @@
         android:layout_marginBottom="@dimen/forty_eight_dp"
         android:background="@drawable/getstarted_bg"
         android:text="@string/get_started"
-        android:textAllCaps="false"         android:textColor="@color/color150"
+        android:textAllCaps="false"
+        android:textColor="@color/color150"
         android:textSize="@dimen/sixteen_dp"
         android:visibility="invisible" />
 

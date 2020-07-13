@@ -8,6 +8,4 @@
         android:startColor="@color/colorFirstOnBoardingStart"
         android:type="linear" />
 
-
-
 </shape>

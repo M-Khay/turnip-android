@@ -62,7 +62,7 @@ class TurnipCameraManager(val context: Context, val textureView: AutoFitTextureV
     /**
      * The [android.util.Size] of camera preview.
      */
-    private lateinit var previewSize: Size
+    private var previewSize: Size? = null
 
     /**
      * An additional thread for running tasks that shouldn't block the UI.
@@ -203,11 +203,14 @@ class TurnipCameraManager(val context: Context, val textureView: AutoFitTextureV
                     width, height, Size(textureView.width, textureView.height)
                 )
 
-                if (context.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) {
-                    textureView.setAspectRatio(previewSize.width, previewSize.height)
-                } else {
-                    textureView.setAspectRatio(previewSize.height, previewSize.width)
+                previewSize?.let {
+                    if (context.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) {
+                        textureView.setAspectRatio(it.width, it.height)
+                    } else {
+                        textureView.setAspectRatio(it.height, it.width)
+                    }
                 }
+
                 configureTransform(width, height)
                 manager.openCamera(cameraId, stateCallback, null)
             }
@@ -251,7 +254,7 @@ class TurnipCameraManager(val context: Context, val textureView: AutoFitTextureV
         try {
             closePreviewSession()
             val texture = textureView.surfaceTexture
-            texture.setDefaultBufferSize(previewSize.width, previewSize.height)
+            previewSize?.let { texture.setDefaultBufferSize(it.width, it.height) }
             previewRequestBuilder = cameraDevice!!.createCaptureRequest(CameraDevice.TEMPLATE_PREVIEW)
 
             previewSurface = Surface(texture)
@@ -312,25 +315,27 @@ class TurnipCameraManager(val context: Context, val textureView: AutoFitTextureV
      * @param viewHeight The height of `textureView`
      */
     private fun configureTransform(viewWidth: Int, viewHeight: Int) {
-        val rotation = windowManager.defaultDisplay.rotation
-        val matrix = Matrix()
-        val viewRect = RectF(0f, 0f, viewWidth.toFloat(), viewHeight.toFloat())
-        val bufferRect = RectF(0f, 0f, previewSize.height.toFloat(), previewSize.width.toFloat())
-        val centerX = viewRect.centerX()
-        val centerY = viewRect.centerY()
+        previewSize?.let {
+            val rotation = windowManager.defaultDisplay.rotation
+            val matrix = Matrix()
+            val viewRect = RectF(0f, 0f, viewWidth.toFloat(), viewHeight.toFloat())
+            val bufferRect = RectF(0f, 0f, it.height.toFloat(), it.width.toFloat())
+            val centerX = viewRect.centerX()
+            val centerY = viewRect.centerY()
 
-        if (Surface.ROTATION_90 == rotation || Surface.ROTATION_270 == rotation) {
-            bufferRect.offset(centerX - bufferRect.centerX(), centerY - bufferRect.centerY())
-            matrix.setRectToRect(viewRect, bufferRect, Matrix.ScaleToFit.FILL)
-            val scale = Math.max(
-                viewHeight.toFloat() / previewSize.height,
-                viewWidth.toFloat() / previewSize.width)
-            with(matrix) {
-                postScale(scale, scale, centerX, centerY)
-                postRotate((90 * (rotation - 2)).toFloat(), centerX, centerY)
+            if (Surface.ROTATION_90 == rotation || Surface.ROTATION_270 == rotation) {
+                bufferRect.offset(centerX - bufferRect.centerX(), centerY - bufferRect.centerY())
+                matrix.setRectToRect(viewRect, bufferRect, Matrix.ScaleToFit.FILL)
+                val scale = Math.max(
+                    viewHeight.toFloat() / it.height,
+                    viewWidth.toFloat() / it.width)
+                with(matrix) {
+                    postScale(scale, scale, centerX, centerY)
+                    postRotate((90 * (rotation - 2)).toFloat(), centerX, centerY)
+                }
             }
+            textureView.setTransform(matrix)
         }
-        textureView.setTransform(matrix)
     }
 
     private fun closePreviewSession() {

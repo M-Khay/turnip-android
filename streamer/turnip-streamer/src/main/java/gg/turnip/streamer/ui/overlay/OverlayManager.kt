@@ -57,6 +57,13 @@ class OverlayManager(
                 CODE_DRAW_OVER_OTHER_APP_PERMISSION
             )
         }
+
+        fun getAlertWindowFlag(): Int =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY;
+            } else {
+                WindowManager.LayoutParams.TYPE_PHONE;
+            }
     }
 
     interface OverlayListener {
@@ -387,7 +394,7 @@ class OverlayManager(
                     }) // A null listener allows the button to dismiss the dialog and take no further action.
                 .setNegativeButton(android.R.string.no, null)
                 .create()
-            alertDialog.window!!.setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY)
+            alertDialog.window!!.setType(getAlertWindowFlag())
             if (!alertDialog.isShowing) alertDialog.show()
         }, 500)
 

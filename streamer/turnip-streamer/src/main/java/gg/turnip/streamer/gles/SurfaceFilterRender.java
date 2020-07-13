@@ -221,7 +221,7 @@ public class SurfaceFilterRender extends BaseObjectFilterRender {
         switch (angle) {
             case 0:
             case 180:
-                this.angle = -1.5f;
+                this.angle = -1.58f;
                 flipY = 0.0f;
                 flipX = 1.0f;
                 break;

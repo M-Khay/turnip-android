@@ -25,6 +25,7 @@ android {
             keyPassword "android"
         }
 
+
         qa {
             storeFile file('../keystore/debug.keystore')
             storePassword "android"

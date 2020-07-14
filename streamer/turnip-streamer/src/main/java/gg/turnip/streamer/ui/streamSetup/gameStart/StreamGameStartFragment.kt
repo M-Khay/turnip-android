@@ -29,7 +29,7 @@ class StreamGameStartFragment : Fragment() {
             ContextCompat.getColor(requireContext(), R.color.color150)
 
         Prefs.putBoolean(Constants.IS_FIRST_TIME_USER, false)
-        Glide.with(requireContext()).load(R.drawable.homepage_footer)
+        Glide.with(requireContext()).load(R.drawable.footer)
             .into(ivBottom)
         btnSetupStream.setOnClickListener {
             findNavController().navigate(R.id.action_StreamGameStartFragment_to_StreamGameSelectFragment)

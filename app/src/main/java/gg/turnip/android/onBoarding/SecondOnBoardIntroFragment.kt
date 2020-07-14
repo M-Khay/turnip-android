@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.fragment.app.Fragment
 import com.bumptech.glide.Glide
@@ -24,7 +25,7 @@ class SecondOnBoardIntroFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
      //   rlParent.setBackgroundResource(R.drawable.second_onboarding_screen_bg)
         Glide.with(requireContext()).load(R.drawable.onboarding_second).fitCenter()
-            .into(ivOnboarding)
+            .into(ivOnboarding as ImageView)
         onBoardingTitle.text = requireContext().getString(R.string.onboarding_second_lable)
         onBoardingDesc.text = requireContext().getString(R.string.onboarding_second_desc)
     }

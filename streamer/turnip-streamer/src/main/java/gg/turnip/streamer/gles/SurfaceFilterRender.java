@@ -67,6 +67,7 @@ public class SurfaceFilterRender extends BaseObjectFilterRender {
     private float angle = 0.0f;
     private float flipX = 0.0f;
     private float flipY = 0.0f;
+    private float aspectRatio = 16/9;
 
     public SurfaceFilterRender() {
         this(null);
@@ -127,7 +128,9 @@ public class SurfaceFilterRender extends BaseObjectFilterRender {
                 "  tc *= mat2(cosFactor, sinFactor, -sinFactor, cosFactor);\n" +
                 "  tc.x *= 1.0/uAspect;\n" +
                 "  tc += HALF.xy;\n" +
-                "  tc = vec2(tc.x, tc.y);\n" +
+                "  float x = abs(uFlipX - tc.x);\n" +
+                "  float y = abs(uFlipY - tc.y);\n" +
+                "  tc = vec2(x, y);\n" +
                 "  vec4 color = texture2D(uSampler, vTextureCoord);\n" +
                 "  vec4 surfaceColor = texture2D(uSamplerSurface, tc);\n" +
                 "  if (vTextureObjectCoord.x < 0.0 || vTextureObjectCoord.x > 1.0 ||\n" +
@@ -202,7 +205,7 @@ public class SurfaceFilterRender extends BaseObjectFilterRender {
         GLES20.glUniform1f(uAngleHandle, angle);
         GLES20.glUniform1f(uFlipXHandle, flipX);
         GLES20.glUniform1f(uFlipYHandle, flipY);
-        GLES20.glUniform1f(uAspectHandle, 1.78f);
+        GLES20.glUniform1f(uAspectHandle, getWidth()/getHeight());
     }
 
     @Override
@@ -218,16 +221,25 @@ public class SurfaceFilterRender extends BaseObjectFilterRender {
     }
 
     public void orientationChanges(int angle) {
+        int width = getWidth();
+        int height = getHeight();
+
         switch (angle) {
             case 0:
             case 180:
-                this.angle = -1.5f;
-                flipY = 0.0f;
-                flipX = 1.0f;
-                break;
-            default: this.angle = 0.0f;
+                this.angle = -1.58f;
                 flipY = 1.0f;
                 flipX = 0.0f;
+                height = getWidth();
+                width = getHeight();
+                break;
+            default: this.angle = 0.0f;
+                flipY = 0.0f;
+                flipX = 1.0f;
+        }
+
+        if (width > 0 && height > 0) {
+            aspectRatio = width / height;
         }
     }
 

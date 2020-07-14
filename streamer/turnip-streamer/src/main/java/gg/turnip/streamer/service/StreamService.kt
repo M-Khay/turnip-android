@@ -276,7 +276,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                 }) // A null listener allows the button to dismiss the dialog and take no further action.
             .setNegativeButton(android.R.string.no, null)
             .create()
-        alertDialog.window!!.setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY)
+        alertDialog.window!!.setType(OverlayManager.getAlertWindowFlag())
         alertDialog.show()
 
     }

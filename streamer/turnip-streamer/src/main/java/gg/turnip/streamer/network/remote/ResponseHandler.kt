@@ -3,8 +3,10 @@ package gg.turnip.streamer.network.remote
 import `in`.tradelab.android.util.Config
 import android.content.Context
 import android.util.Log
+import androidx.fragment.app.FragmentActivity
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
+import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamerError.ErrorParam
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Prefs
 import org.json.JSONObject
@@ -51,16 +53,16 @@ class ResponseHandler<out T>(private val response: Response<T>) {
                 }
                 return null
             }
-    /*        500 -> {
-                return null
-            }
-            404 -> {
-                return null
-            }
-            502 -> {
-                return null
-            }*/
-            else ->  {
+            /*        500 -> {
+                        return null
+                    }
+                    404 -> {
+                        return null
+                    }
+                    502 -> {
+                        return null
+                    }*/
+            else -> {
                 try {
                     val errorResponse: ErrorResponse = Gson().fromJson(
                         response.errorBody()?.string(),
@@ -73,7 +75,81 @@ class ResponseHandler<out T>(private val response: Response<T>) {
                 } catch (e: Exception) {
                     e.printStackTrace()
                 }
-                return null}
+                return null
+            }
+        }
+    }
+
+    fun handleResponse(activity: FragmentActivity): T? {
+        when (response.code()) {
+            200 -> {
+                return response.body()
+            }
+            201 -> {
+                return response.body()
+            }
+            401 -> {
+                try {
+                    val errorResponse: ErrorResponse = Gson().fromJson(
+                        response.errorBody()?.string(),
+                        object : TypeToken<ErrorResponse>() {}.type
+                    )
+                    Config.showErrorBottomSheet(
+                        ErrorParam(
+                            errorResponse.errors[0].title,
+                            errorResponse.errors[0].detail,
+                            "OK"
+                        ),
+                        activity
+                    )
+                } catch (e: Exception) {
+                    e.printStackTrace()
+                }
+                return null
+            }
+            400 -> {
+                try {
+                    val errorResponse: ErrorResponse = Gson().fromJson(
+                        response.errorBody()?.string(),
+                        object : TypeToken<ErrorResponse>() {}.type
+                    )
+                    Config.showErrorBottomSheet(
+                        ErrorParam(
+                            errorResponse.errors[0].title,
+                            errorResponse.errors[0].detail,
+                            "OK"
+                        ),
+                        activity
+                    )
+                } catch (e: Exception) {
+                    e.printStackTrace()
+                }
+                return null
+            }
+            /*        500 -> {
+                        return null
+                    }
+                    404 -> {
+                        return null
+                    }
+                    502 -> {
+                        return null
+                    }*/
+            else -> {
+                try {
+                    val errorResponse: ErrorResponse = Gson().fromJson(
+                        response.errorBody()?.string(),
+                        object : TypeToken<ErrorResponse>() {}.type
+                    )
+                    Config.showToast(
+                        errorResponse.errors[0].title + " - " + errorResponse.errors[0].detail,
+                        activity
+                    )
+                } catch (e: Exception) {
+                    e.printStackTrace()
+                }
+                return null
+            }
         }
     }
 }

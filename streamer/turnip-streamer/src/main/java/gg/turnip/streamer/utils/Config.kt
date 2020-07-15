@@ -17,6 +17,9 @@ import androidx.core.app.ActivityCompat
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentActivity
 import androidx.fragment.app.FragmentTransaction
+import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamQuality.StreamQualityDialog
+import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamerError.ErrorParam
+import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamerError.StreamerErrorBottomSheet
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
@@ -59,6 +62,14 @@ object Config {
     fun showToast(message: String, context: Context) {
         GlobalScope.launch(Dispatchers.Main) {
             Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+        }
+    }
+
+    fun showErrorBottomSheet(error: ErrorParam, activity: FragmentActivity) {
+        GlobalScope.launch(Dispatchers.Main) {
+            val dialog =
+                StreamerErrorBottomSheet.newInstance(error)
+            dialog.show(activity.supportFragmentManager, dialog.tag)
         }
     }
 

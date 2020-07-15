@@ -1,5 +1,6 @@
 package gg.turnip.streamer.ui.streamSetup.gameStreamDescription
 
+import `in`.tradelab.android.util.Config
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.os.Bundle
@@ -28,6 +29,7 @@ import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.StreamChannelDialog
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamQuality.StreamQualityDialog
+import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamerError.ErrorParam
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamingAccount
 import gg.turnip.streamer.utils.*
 import kotlinx.android.synthetic.main.bottom_buttons_layout.*
@@ -144,29 +146,22 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
         rlFBChannel.setOnClickListener(this)
 
 
-          switchFb.setOnCheckedChangeListener { buttonView, isChecked ->
-              //doing this because while coming back from landscape switch listeners are automatically
-              if (!buttonView.isPressed) {
-                  return@setOnCheckedChangeListener
-              }
-              onClickSwitchFb(isChecked)
-          }
-
-          switchYoutube.setOnCheckedChangeListener { buttonView, isChecked ->
-              if (!buttonView.isPressed) {
-                  return@setOnCheckedChangeListener
-              }
-              onClickSwitchYt(isChecked)
-          }
-
-       /* switchFb.setOnClickListener {
-            // if(switchFb.isChecked)
-            onClickSwitchFb(switchFb.isChecked)
+        switchFb.setOnCheckedChangeListener { buttonView, isChecked ->
+            //doing this because while coming back from landscape switch listeners are automatically
+            if (!buttonView.isPressed) {
+                return@setOnCheckedChangeListener
+            }
+            onClickSwitchFb(isChecked)
         }
-        switchYoutube.setOnClickListener {
-            onClickSwitchYt(switchYoutube.isChecked)
+
+        switchYoutube.setOnCheckedChangeListener { buttonView, isChecked ->
+            if (!buttonView.isPressed) {
+                return@setOnCheckedChangeListener
+            }
+            onClickSwitchYt(isChecked)
         }
-*/
+
+
         wireObserver()
     }
 
@@ -414,14 +409,18 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
     override fun OnFbSuccess(graphResponse: GraphResponse?, accessToken: AccessToken) {
         accessToken.token.run {
             viewModel.fbAuthToken.postValue(this)
-            viewModel.facebookAuth(StreamerFBAuthParam(this))
+            viewModel.facebookAuth(StreamerFBAuthParam(this), requireActivity())
             sharedViewModel.fbAuthToken.postValue(this)
             sharedViewModel.selectedStreamingPlatform.add(StreamerSharedViewModel.StreamingPlatform.FACEBOOK)
         }
     }
 
     override fun OnFbError(errorMessage: String?) {
-        Toast.makeText(requireContext(), errorMessage, Toast.LENGTH_LONG).show()
+      //  Toast.makeText(requireContext(), errorMessage, Toast.LENGTH_LONG).show()
+        Config.showErrorBottomSheet(
+            ErrorParam("Facebook Error", errorMessage.toString(), "OK"),
+            requireActivity()
+        )
         sharedViewModel.isFbSelected.postValue(false)
         switchFb.isChecked = false
         sharedViewModel.selectedStreamingPlatform.remove(StreamerSharedViewModel.StreamingPlatform.FACEBOOK)
@@ -435,14 +434,18 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
     override fun OnGSignSuccess(googleSignInAccount: GoogleSignInAccount?) {
         googleSignInAccount?.serverAuthCode.toString().run {
             viewModel.googleAuthToken.postValue(this)
-            viewModel.googleAuth(StreamerGoogleAuthParam(this))
+            viewModel.googleAuth(StreamerGoogleAuthParam(this), requireActivity())
             sharedViewModel.googleAuthToken.postValue(this)
             sharedViewModel.selectedStreamingPlatform.add(StreamerSharedViewModel.StreamingPlatform.YOUTUBE)
         }
     }
 
     override fun OnGSignError(errorMessage: Exception?) {
-        Toast.makeText(requireContext(), errorMessage.toString(), Toast.LENGTH_LONG).show()
+       // Toast.makeText(requireContext(), errorMessage.toString(), Toast.LENGTH_LONG).show()
+        Config.showErrorBottomSheet(
+            ErrorParam("Youtube Error", errorMessage.toString(), "OK"),
+            requireActivity()
+        )
         sharedViewModel.isYtSelected.postValue(false)
         switchYoutube.isChecked = false
         sharedViewModel.selectedStreamingPlatform.remove(StreamerSharedViewModel.StreamingPlatform.YOUTUBE)

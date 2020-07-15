@@ -1,8 +1,10 @@
 package gg.turnip.streamer.ui.streamSetup.gameStreamDescription
 
 import android.Manifest
+import android.app.Activity
 import android.app.Application
 import android.util.Log
+import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.MutableLiveData
 import gg.turnip.streamer.network.remote.ApiClient
@@ -35,11 +37,11 @@ class StreamSetupViewModel(private val context: Application) : AndroidViewModel(
     )
 
 
-    fun googleAuth(streamerGoogleAuthParam: StreamerGoogleAuthParam) {
+    fun googleAuth(streamerGoogleAuthParam: StreamerGoogleAuthParam,activity: FragmentActivity) {
         scope.launch(ApiConstant.context) {
             val data =
                 ResponseHandler(repository.googleAuth(streamerGoogleAuthParam)).handleResponse(
-                    context
+                    activity
                 )
             googleAuthResponse.postValue(data)
 
@@ -50,11 +52,11 @@ class StreamSetupViewModel(private val context: Application) : AndroidViewModel(
     }
 
 
-    fun facebookAuth(streamerFBAuthParam: StreamerFBAuthParam) {
+    fun facebookAuth(streamerFBAuthParam: StreamerFBAuthParam,activity: FragmentActivity) {
         scope.launch(ApiConstant.context) {
             val data =
                 ResponseHandler(repository.faceBookAuth(streamerFBAuthParam)).handleResponse(
-                    context
+                    activity
                 )
             fbAuthResponse.postValue(data)
             if (data != null) {

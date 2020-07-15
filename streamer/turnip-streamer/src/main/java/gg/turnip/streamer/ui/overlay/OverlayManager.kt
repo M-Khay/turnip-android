@@ -201,7 +201,7 @@ class OverlayManager(
         /*  val cameraViewParams = cameraViewContainer?.layoutParams as ViewGroup.MarginLayoutParams
           cameraViewParams.setMargins(10,10 , 100, 10)
           cameraViewContainer?.layoutParams = cameraViewParams*/
-        showBubbleToolTip(floatingView!!)
+        showBubbleToolTip(textureView!!)
         textureView?.setOnTouchListener(object : View.OnTouchListener {
             private var initialX = 0
             private var initialY = 0

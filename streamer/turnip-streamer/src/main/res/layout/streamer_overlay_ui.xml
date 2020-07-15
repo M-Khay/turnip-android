@@ -128,8 +128,7 @@
     <View
         android:id="@+id/toolTipView"
         android:layout_width="280dp"
-        android:layout_height="60dp"
-        android:visibility="visible"
+        android:layout_height="60dp" android:visibility="gone"
         app:layout_constraintStart_toEndOf="@+id/camera_view_container"
-        tools:ignore="MissingConstraints" />
+        app:layout_constraintTop_toTopOf="parent" />
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -144,7 +144,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
         rlFBChannel.setOnClickListener(this)
 
 
-        /*  switchFb.setOnCheckedChangeListener { buttonView, isChecked ->
+          switchFb.setOnCheckedChangeListener { buttonView, isChecked ->
               //doing this because while coming back from landscape switch listeners are automatically
               if (!buttonView.isPressed) {
                   return@setOnCheckedChangeListener
@@ -157,16 +157,16 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
                   return@setOnCheckedChangeListener
               }
               onClickSwitchYt(isChecked)
-          }*/
+          }
 
-        switchFb.setOnClickListener {
+       /* switchFb.setOnClickListener {
             // if(switchFb.isChecked)
             onClickSwitchFb(switchFb.isChecked)
         }
         switchYoutube.setOnClickListener {
             onClickSwitchYt(switchYoutube.isChecked)
         }
-
+*/
         wireObserver()
     }
 

@@ -56,11 +56,16 @@
             android:background="@drawable/selected_color_bg"
             android:drawableStart="@drawable/ic_play_arrow_24_px"
             android:fontFamily="@font/exo_semibold"
+            android:maxLines="1"
             android:paddingLeft="@dimen/forty_eight_dp"
             android:paddingRight="@dimen/forty_eight_dp"
             android:text="@string/setup_stream"
             android:textAllCaps="false"
-            android:textSize="@dimen/sixteen_sp" />
+            android:textSize="@dimen/sixteen_sp"
+            app:autoSizeMaxTextSize="16sp"
+            app:autoSizeMinTextSize="10sp"
+            app:autoSizeStepGranularity="2sp"
+            app:autoSizeTextType="uniform" />
     </LinearLayout>
 
 

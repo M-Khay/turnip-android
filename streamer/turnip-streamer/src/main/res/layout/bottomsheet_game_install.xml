@@ -34,7 +34,7 @@
         android:layout_height="wrap_content"
         android:layout_below="@+id/tvStreamQualityTitle"
         android:layout_marginBottom="@dimen/thirty_two_dp"
-        android:fontFamily="@font/ibmplexsans_regular"
+        android:fontFamily="@font/rubik_regular"
         android:text="@string/game_not_installed"
         android:textColor="@color/colorTextTitle"
         android:textSize="@dimen/fourteen_sp" />
@@ -81,7 +81,7 @@
         android:layout_below="@+id/bottom"
         android:layout_marginTop="@dimen/thirty_two_dp"
         android:layout_marginBottom="@dimen/twelve_dp"
-        android:fontFamily="@font/ibmplexsans_regular"
+        android:fontFamily="@font/rubik_regular"
         android:text="@string/game_not_installed_note"
         android:textColor="@color/colorTextTitle"
         android:textSize="@dimen/fourteen_sp" />

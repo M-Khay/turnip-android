@@ -92,7 +92,7 @@
                 android:id="@+id/tvGameTitle"
                 style="@style/AppTextViewTitleStyle"
                 android:layout_marginBottom="@dimen/zero_dp"
-                android:fontFamily="@font/ibmplexsans_regular"
+                android:fontFamily="@font/rubik_regular"
                 android:text="@string/stream_game_label" />
 
             <androidx.recyclerview.widget.RecyclerView

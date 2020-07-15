@@ -343,7 +343,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         streamRunning = true
         mainHandler.post {
             overlayManager?.streamStarted()
-            Toast.makeText(this, "Turnip Streaming started", Toast.LENGTH_LONG).show()
+            //Toast.makeText(this, "Turnip Streaming started", Toast.LENGTH_LONG).show()
         }
     }
 

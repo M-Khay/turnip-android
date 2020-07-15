@@ -44,10 +44,9 @@
 
                 <ImageView
                     android:id="@+id/viewStreamQuality"
-                    android:layout_width="@dimen/twenty_four_dp"
-                    android:layout_height="@dimen/twenty_four_dp"
+                    android:layout_width="@dimen/twenty_eight_dp"
+                    android:layout_height="@dimen/twenty_eight_dp"
                     android:layout_marginEnd="@dimen/eight_dp"
-                    android:padding="@dimen/two_dp"
                     android:src="@drawable/ic_setting" />
 
                 <TextView
@@ -63,6 +62,7 @@
                     android:layout_marginBottom="@dimen/zero_dp"
                     android:drawableEnd="@drawable/ic_down"
                     android:drawablePadding="@dimen/five_dp"
+                    android:drawableTint="@color/colorWhite"
                     android:paddingLeft="@dimen/eight_dp"
                     android:paddingTop="@dimen/two_dp"
                     android:paddingRight="@dimen/eight_dp"
@@ -171,7 +171,7 @@
                         style="@style/AppTextViewStyle"
                         android:layout_marginLeft="@dimen/sixteen_dp"
                         android:layout_marginTop="@dimen/sixteen_dp"
-                        android:layout_marginBottom="@dimen/zero_dp"
+                        android:layout_marginBottom="@dimen/four_dp"
                         android:fontFamily="@font/exo_semibold"
                         android:textColor="@color/colorWhite"
                         android:textSize="@dimen/eighteen_sp"
@@ -181,10 +181,10 @@
                         android:id="@+id/ivYtMore"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:layout_alignParentTop="true"
                         android:layout_alignParentRight="true"
-                        android:layout_margin="@dimen/twenty_four_dp"
+                        android:layout_margin="@dimen/sixteen_dp"
                         android:background="?attr/selectableItemBackground"
-                        android:padding="@dimen/ten_dp"
                         android:src="@drawable/ic_down" />
 
                     <TextView
@@ -239,6 +239,7 @@
                         android:layout_toEndOf="@+id/ivFb"
                         android:text="@string/facebook"
                         android:textSize="@dimen/eighteen_sp" />
+
                     <androidx.appcompat.widget.SwitchCompat
                         android:id="@+id/switchFb"
                         android:layout_width="wrap_content"
@@ -273,7 +274,7 @@
                         style="@style/AppTextViewStyle"
                         android:layout_marginLeft="@dimen/sixteen_dp"
                         android:layout_marginTop="@dimen/sixteen_dp"
-                        android:layout_marginBottom="@dimen/zero_dp"
+                        android:layout_marginBottom="@dimen/four_dp"
                         android:fontFamily="@font/exo_semibold"
                         android:textColor="@color/colorWhite"
                         android:textSize="@dimen/eighteen_sp"
@@ -284,8 +285,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_alignParentRight="true"
-                        android:layout_margin="@dimen/twenty_four_dp"
-                        android:padding="@dimen/ten_dp"
+                        android:layout_margin="@dimen/sixteen_dp"
                         android:src="@drawable/ic_down" />
 
                     <TextView
@@ -316,7 +316,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_below="@+id/rlFbDetails"
-                android:fontFamily="@font/ibmplexsans_regular"
+                android:fontFamily="@font/rubik_regular"
                 android:text="@string/stream_setup_note"
                 android:textColor="@color/colorTextTitle"
                 android:textSize="@dimen/fourteen_sp" />

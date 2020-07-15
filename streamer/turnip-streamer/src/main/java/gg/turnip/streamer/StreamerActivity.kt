@@ -1,5 +1,6 @@
 package gg.turnip.streamer
 
+import `in`.tradelab.android.util.Config
 import android.Manifest
 import android.app.Activity
 import android.app.AlertDialog
@@ -20,6 +21,7 @@ import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
 import gg.turnip.streamer.screenCapture.ScreenCaptureBroadcastReceiver
 import gg.turnip.streamer.screenCapture.ScreenCaptureManager
 import gg.turnip.streamer.ui.overlay.OverlayManager
+import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamerError.ErrorParam
 import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_PERMISSION
 import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_SCREEN_CAPTURE
 
@@ -88,11 +90,14 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
                         )
                         finishAndRemoveTask()
                     }
-                    else -> Toast.makeText(
+                    else -> Config.showErrorBottomSheet(
+                        ErrorParam("Error", "Capture permission denied", "OK")
+                        , this
+                    ) /*Toast.makeText(
                         this,
-                        "Capture permission denied",
+                       ,
                         Toast.LENGTH_LONG
-                    ).show()
+                    ).show()*/
                 }
             }
             OverlayManager.CODE_DRAW_OVER_OTHER_APP_PERMISSION -> {

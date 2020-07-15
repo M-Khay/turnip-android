@@ -111,7 +111,7 @@
                 android:layout_height="wrap_content"
                 android:layout_below="@+id/tvStop"
                 android:layout_marginTop="@dimen/twenty_dp"
-                android:fontFamily="@font/ibmplexsans_regular"
+                android:fontFamily="@font/rubik_regular"
                 android:text="@string/overlay_portrait_desc"
                 android:textColor="@color/colorTextTitle"
                 android:textSize="@dimen/fourteen_sp" />

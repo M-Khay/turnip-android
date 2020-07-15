@@ -9,7 +9,7 @@
     <TextView
         android:id="@+id/infoTitle"
         style="@style/AppTextViewTitleStyle"
-        android:fontFamily="@font/ibmplexsans_regular"
+        android:fontFamily="@font/rubik_regular"
         android:textSize="@dimen/fourteen_sp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"

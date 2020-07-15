@@ -46,7 +46,7 @@
         android:layout_height="wrap_content"
         android:layout_centerVertical="true"
         android:layout_toRightOf="@+id/tvUserName"
-        android:fontFamily="@font/ibmplexsans_regular"
+        android:fontFamily="@font/rubik_regular"
         android:maxLines="10"
         android:textColor="@color/colorWhite"
         android:textSize="@dimen/twelve_sp" />

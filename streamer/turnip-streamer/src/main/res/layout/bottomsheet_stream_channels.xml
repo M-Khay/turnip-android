@@ -32,7 +32,7 @@
         android:layout_height="wrap_content"
         android:layout_below="@+id/channelTitle"
         android:layout_marginBottom="@dimen/thirty_two_dp"
-        android:fontFamily="@font/ibmplexsans_regular"
+        android:fontFamily="@font/rubik_regular"
         android:textColor="@color/colorTextTitle"
         android:textSize="@dimen/fourteen_sp" />
 

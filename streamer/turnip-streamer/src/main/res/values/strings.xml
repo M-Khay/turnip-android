@@ -75,7 +75,7 @@
     <string name="stream_channel_title_facebook">Facebook Pages</string>
     <string name="stream_channel_info_facebook">Select the page that you want to stream on Facebook.</string>
     <string name="select_a_game_add_your_stream_accounts_and_start_streaming">Select a game, add your stream accounts, and start streaming.</string>
-    <string name="setup_stream">Setup First Stream</string>
+    <string name="setup_stream">Setup Stream</string>
     <string name="live_stream_ended">Live Stream Ended</string>
     <string name="excited_emoji">🤩</string>
     <string name="you_were_simply_amazing_there_it_s_time_to_take_a_break">You were simply amazing there! It’s time to take a break.</string>
@@ -95,4 +95,5 @@
     <string name="stop_streaming_desc">"Do you want to stop streaming?"</string>
     <string name="camera_bubble_tooltip_text">Click here to start streaming</string>
     <string name="add_overlay_tooltip_text">Click here to add overlays</string>
+    <string name="choose_another_account">Choose Another Account</string>
 </resources>

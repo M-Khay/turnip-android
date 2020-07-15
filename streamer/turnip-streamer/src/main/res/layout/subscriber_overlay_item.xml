@@ -47,7 +47,7 @@
         android:layout_alignParentBottom="true"
         android:layout_toRightOf="@+id/flUser"
         android:ellipsize="marquee"
-        android:fontFamily="@font/ibmplexsans_regular"
+        android:fontFamily="@font/rubik_regular"
         android:textColor="@color/overlaySecondaryText"
         android:textSize="@dimen/fourteen_sp" />
 </RelativeLayout>

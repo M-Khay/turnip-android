@@ -33,7 +33,7 @@
         android:layout_height="wrap_content"
         android:layout_below="@+id/tvStreamQualityTitle"
         android:layout_marginBottom="@dimen/twenty_eight_dp"
-        android:fontFamily="@font/ibmplexsans_regular"
+        android:fontFamily="@font/rubik_regular"
         android:text="@string/stream_quality_info"
         android:textColor="@color/colorTextTitle"
         android:textSize="@dimen/twelve_sp" />

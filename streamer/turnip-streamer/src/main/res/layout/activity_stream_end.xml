@@ -35,7 +35,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginBottom="@dimen/twenty_four_dp"
-            android:fontFamily="@font/ibmplexsans_regular"
+            android:fontFamily="@font/rubik_regular"
             android:text="@string/you_were_simply_amazing_there_it_s_time_to_take_a_break"
             android:textAlignment="center"
             android:textColor="@color/colorTextTitle"

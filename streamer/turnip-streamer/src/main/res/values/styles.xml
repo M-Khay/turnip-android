@@ -27,6 +27,7 @@
         <item name="android:layout_height">@dimen/forty_eight_dp</item>
         <item name="android:layout_width">match_parent</item>
         <item name="android:paddingLeft">@dimen/twelve_dp</item>
+        <item name="android:paddingRight">@dimen/twelve_dp</item>
         <item name="android:layout_marginTop">@dimen/two_dp</item>
         <item name="android:layout_marginBottom">@dimen/thirty_two_dp</item>
         <item name="android:inputType">textCapWords</item>
@@ -42,7 +43,7 @@
         <item name="android:padding">@dimen/two_dp</item>
         <item name="android:textSize">@dimen/fourteen_sp</item>
         <item name="android:layout_marginBottom">@dimen/eight_dp</item>
-        <item name="android:fontFamily">@font/ibmplexsans_regular</item>
+        <item name="android:fontFamily">@font/rubik_regular</item>
 
     </style>
 

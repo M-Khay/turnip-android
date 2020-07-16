@@ -1,5 +1,6 @@
 package gg.turnip.streamer.ui.overlay.expanded.panel.donationOverlay
 
+import android.content.Context
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.squareup.moshi.Moshi
@@ -33,5 +34,9 @@ class DonationOverlayViewModel(moshi: Moshi) : OverlayViewModel {
             )
             _donationEvents.postValue(donationModelList)
         }
+    }
+
+    override fun parseJSON(data: String, context: Context) {
+        TODO("Not yet implemented")
     }
 }

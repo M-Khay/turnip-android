@@ -1,5 +1,6 @@
 package gg.turnip.streamer.ui.overlay.expanded
 
+import android.content.Context
 import com.squareup.moshi.Moshi
 import gg.turnip.realtime.ChannelType
 import gg.turnip.realtime.EventType
@@ -21,9 +22,9 @@ class ExpandedOverlayViewModel(micOn: Boolean, cameraOn: Boolean, streamOn: () -
             streamOn
         )
 
-    fun parseJSON(channelType: ChannelType, eventType: EventType, data: String) {
+    fun parseJSON(channelType: ChannelType, eventType: EventType, data: String, context: Context) {
         when (eventType) {
-            EventType.CHAT -> chatViewModel.parseJSON(data)
+            EventType.CHAT -> chatViewModel.parseJSON(data,context)
             EventType.DONATION -> donationViewModel.parseJSON(data)
             EventType.SUBSCRIPTION -> subscriberViewModel.parseJSON(data)
             EventType.STATS -> overlayFooterPanelViewModel.parseJSON(data)

@@ -57,7 +57,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
 
     // var gamePackageName = MutableLiveData<String>()
     var selectedGamePackageName = MutableLiveData<String>()
-    var gamePackageNameFromInstalledApps = MutableLiveData<String>()
+    var selectedGameFromMoreGames = MutableLiveData<Games>()
     var featuredGames = ArrayList<Games>()
 
     //Speed recommendation https://support.google.com/youtube/answer/2853702?hl=en

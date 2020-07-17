@@ -1,15 +1,11 @@
 package gg.turnip.streamer.ui.streamSetup.bottomSheet.moreGames
 
-import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.annotation.RequiresApi
 import androidx.fragment.app.activityViewModels
-import androidx.lifecycle.Observer
-import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import gg.turnip.streamer.R
@@ -34,12 +30,13 @@ class StreamMoreGamesDialog : BottomSheetDialogFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-            if (sharedViewModel.featuredGames != null) {
-                val list = sharedViewModel.featuredGames.slice(6 until sharedViewModel.featuredGames.size)
-                Log.e("---", list.size.toString()+"---"+list.toString())
-                if (list.isNotEmpty()) showMoreGames(list as ArrayList<Games>) else emptyState.visibility =
-                    View.VISIBLE
-            }
+        if (sharedViewModel.featuredGames != null) {
+            val list =
+                sharedViewModel.featuredGames.slice(0 until sharedViewModel.featuredGames.size)
+            Log.e("---", list.size.toString() + "---" + list.toString())
+            if (list.isNotEmpty()) showMoreGames(list as ArrayList<Games>) else emptyState.visibility =
+                View.VISIBLE
+        }
 
 
         /* if (installedApps.isNotEmpty()) showMoreGames(installedApps) else emptyState.visibility =
@@ -52,13 +49,15 @@ class StreamMoreGamesDialog : BottomSheetDialogFragment() {
                 requireContext()
             )
             rvMoreGames.itemAnimator = null
+
             rvMoreGames.adapter =
                 StreamMoreGamesAdapter(
                     list,
-                    requireContext()
+                    requireContext(),
+                    sharedViewModel.selectedGameFromMoreGames.value
                 ) {
                     sharedViewModel.selectedGamePackageName.postValue(it.packageName)
-                    sharedViewModel.gamePackageNameFromInstalledApps.postValue(it.packageName)
+                    sharedViewModel.selectedGameFromMoreGames.postValue(it)
                     dismiss()
                 }
             rvMoreGames.isNestedScrollingEnabled = true
@@ -85,7 +84,7 @@ class StreamMoreGamesDialog : BottomSheetDialogFragment() {
                     requireContext()
                 ) {
                     sharedViewModel.selectedGamePackageName.postValue(it.packageName)
-                    sharedViewModel.gamePackageNameFromInstalledApps.postValue(it.packageName)
+                    sharedViewModel.selectedGameFromMoreGames.postValue(it.packageName)
                     dismiss()
                 }
             rvMoreGames.isNestedScrollingEnabled = true

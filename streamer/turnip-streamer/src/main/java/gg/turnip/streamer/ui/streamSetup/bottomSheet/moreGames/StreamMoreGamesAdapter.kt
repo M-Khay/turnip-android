@@ -8,12 +8,13 @@ import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.streamSetup.gameSelect.Games
-import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamInstalledApp
 import kotlinx.android.synthetic.main.more_games_item.view.*
+import java.util.*
 
 class StreamMoreGamesAdapter(
     private val games: List<Games>,
     private val context: Context,
+    private val alreadySelectedGame: Games?,
     private val gameSelected: (app: Games) -> Unit
 ) : RecyclerView.Adapter<StreamMoreGamesAdapter.DataObjectHolder>() {
     private var checkedPosition = -1
@@ -32,16 +33,25 @@ class StreamMoreGamesAdapter(
         Glide.with(context).load(games[position].iconUrl).centerCrop()
             .into(holder.ivGame)
         holder.itemView.setOnClickListener {
-            gameSelected(games[position])
+            holder.channelGameSelect.performClick()
         }
 
         holder.tvGameName.text = games[position].title
+        holder.channelGameSelect.setOnClickListener {
+            gameSelected(games[position])
+        }
+        holder.channelGameSelect.isChecked = false
+
+        if (alreadySelectedGame != null) if (Objects.equals(games[position], alreadySelectedGame)) {
+            holder.channelGameSelect.isChecked = true
+        }
 
     }
 
     inner class DataObjectHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         val ivGame = itemView.ivGame!!
         val tvGameName = itemView.tvGameName!!
+        val channelGameSelect = itemView.channelGameSelect!!
     }
 
 

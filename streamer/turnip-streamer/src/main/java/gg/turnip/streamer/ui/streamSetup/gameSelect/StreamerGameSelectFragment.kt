@@ -65,24 +65,15 @@ class StreamerGameSelectFragment : Fragment() {
                 showStreamOptions(it)
         })
 
-        sharedViewModel.gamePackageNameFromInstalledApps.observe(viewLifecycleOwner, Observer {
+        sharedViewModel.selectedGameFromMoreGames.observe(viewLifecycleOwner, Observer {
             when {
                 it != null -> {
-                    val selectedGames = InstalledAppInfo.getInstallGameInfo(requireContext(), it)
-                    if (selectedGames.isNotEmpty())
-                        tvMoreGames.text =
-                            selectedGames[0].name
-                    streamDescParam.game = selectedGames[0].name
-                    sharedViewModel.selectedGamePackageName.postValue(selectedGames[0].packageName)
+                    tvMoreGames.text =
+                        it.title
+                    streamDescParam.game = it.title
+                    sharedViewModel.selectedGamePackageName.postValue(it.packageName)
                     sharedViewModel.selectedGame.postValue(
-                        Games(
-                            null,
-                            selectedGames[0].name,
-                            null,
-                            null,
-                            selectedGames[0].packageName,
-                            null
-                        )
+                        it
                     )
                     streamerGameListAdapter?.unCheckGames()
                     streamerGameListAdapter?.notifyDataSetChanged()
@@ -306,7 +297,7 @@ class StreamerGameSelectFragment : Fragment() {
                         //selected game
                         streamDescParam.game = game.title
                         sharedViewModel.selectedGamePackageName.postValue(game.packageName)
-                        sharedViewModel.gamePackageNameFromInstalledApps.postValue(null)
+                        sharedViewModel.selectedGameFromMoreGames.postValue(null)
                         sharedViewModel.selectedGame.postValue(game)
 
                     }

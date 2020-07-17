@@ -1,7 +1,9 @@
 package gg.turnip.streamer.ui.streamSetup.gameSelect
 
+import android.graphics.Bitmap
+import android.graphics.drawable.BitmapDrawable
+import android.graphics.drawable.Drawable
 import android.os.Bundle
-import android.util.Log
 import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.View
@@ -14,8 +16,10 @@ import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.GridLayoutManager
+import com.bumptech.glide.Glide
+import com.bumptech.glide.request.target.CustomTarget
+import com.bumptech.glide.request.transition.Transition
 import com.google.android.material.chip.Chip
-import com.google.android.material.tabs.TabLayout
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.StreamGameInstallDialog
@@ -25,7 +29,6 @@ import gg.turnip.streamer.utils.InstalledAppInfo
 import gg.turnip.streamer.utils.ui.MarginItemDecoration
 import kotlinx.android.synthetic.main.bottom_buttons_layout.*
 import kotlinx.android.synthetic.main.fragment_stream_game_select.*
-import kotlinx.android.synthetic.main.fragment_streamer_overlay_widget.*
 
 
 /**
@@ -70,6 +73,37 @@ class StreamerGameSelectFragment : Fragment() {
                 it != null -> {
                     tvMoreGames.text =
                         it.title
+                    Glide.with(this)
+                        .asBitmap()
+                        .load(it.iconUrl)
+                        //.centerCrop()
+                        .circleCrop()
+                        .into(object : CustomTarget<Bitmap>() {
+                            override fun onResourceReady(
+                                resource: Bitmap,
+                                transition: Transition<in Bitmap>?
+                            ) {
+                                val resizedBitmap = Bitmap.createScaledBitmap(
+                                    resource, 90, 90, false
+                                )
+                                val drawable: Drawable = BitmapDrawable(resources, resizedBitmap)
+                                val rightArrowIcon =ContextCompat.getDrawable(requireContext(),R.drawable.ic_down)
+                                tvMoreGames.compoundDrawablePadding = 20
+                                tvMoreGames.setCompoundDrawablesWithIntrinsicBounds(
+                                    drawable,
+                                    null,
+                                    rightArrowIcon,
+                                    null
+                                )
+                            }
+
+                            override fun onLoadCleared(placeholder: Drawable?) {
+                                // this is called when imageView is cleared on lifecycle call or for
+                                // some other reason.
+                                // if you are referencing the bitmap somewhere else too other than this imageView
+                                // clear it here as you can no longer have the bitmap
+                            }
+                        })
                     streamDescParam.game = it.title
                     sharedViewModel.selectedGamePackageName.postValue(it.packageName)
                     sharedViewModel.selectedGame.postValue(
@@ -78,8 +112,17 @@ class StreamerGameSelectFragment : Fragment() {
                     streamerGameListAdapter?.unCheckGames()
                     streamerGameListAdapter?.notifyDataSetChanged()
                 }
-                else -> tvMoreGames.text =
-                    requireContext().resources.getString(R.string.more_games)
+                else -> {
+                    tvMoreGames.text =
+                        requireContext().resources.getString(R.string.more_games)
+                    tvMoreGames.setCompoundDrawablesWithIntrinsicBounds(
+                        0,
+                        0,
+                        R.drawable.ic_down,
+                        0
+                    )
+
+                }
             }
         })
 
@@ -126,7 +169,7 @@ class StreamerGameSelectFragment : Fragment() {
         for (moodChip in moods) {
             val mChip: Chip =
                 layoutInflater.inflate(R.layout.item_chip, null, false) as Chip
-            mChip.text = moodChip?.emoji + " " + moodChip?.text
+            mChip.text = moodChip.emoji + " " + moodChip.text
             val paddingDp = TypedValue.applyDimension(
                 TypedValue.COMPLEX_UNIT_DIP, 12f,
                 resources.displayMetrics

@@ -32,8 +32,7 @@ class StreamMoreGamesDialog : BottomSheetDialogFragment() {
         super.onViewCreated(view, savedInstanceState)
         if (sharedViewModel.featuredGames != null) {
             val list =
-                sharedViewModel.featuredGames.slice(0 until sharedViewModel.featuredGames.size)
-            Log.e("---", list.size.toString() + "---" + list.toString())
+                sharedViewModel.featuredGames.slice(6 until sharedViewModel.featuredGames.size)
             if (list.isNotEmpty()) showMoreGames(list as ArrayList<Games>) else emptyState.visibility =
                 View.VISIBLE
         }

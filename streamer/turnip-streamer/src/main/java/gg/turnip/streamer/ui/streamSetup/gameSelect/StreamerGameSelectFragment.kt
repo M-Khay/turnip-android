@@ -275,6 +275,8 @@ class StreamerGameSelectFragment : Fragment() {
              * */
             val games = streamOptions.data.games
             sharedViewModel.featuredGames = games
+            if (games.size > 6) sharedViewModel.featuredGames =
+                games.slice(0..5) as ArrayList<Games>
             /**
              * sharing game list so more games bottomsheet could access it
              * */

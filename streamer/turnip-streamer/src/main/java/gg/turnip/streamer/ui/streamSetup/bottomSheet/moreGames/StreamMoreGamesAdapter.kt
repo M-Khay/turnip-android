@@ -12,9 +12,9 @@ import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamInstalledApp
 import kotlinx.android.synthetic.main.more_games_item.view.*
 
 class StreamMoreGamesAdapter(
-    private val games: List<StreamInstalledApp>,
+    private val games: List<Games>,
     private val context: Context,
-    private val gameSelected: (app: StreamInstalledApp) -> Unit
+    private val gameSelected: (app: Games) -> Unit
 ) : RecyclerView.Adapter<StreamMoreGamesAdapter.DataObjectHolder>() {
     private var checkedPosition = -1
 
@@ -29,13 +29,13 @@ class StreamMoreGamesAdapter(
     }
 
     override fun onBindViewHolder(holder: DataObjectHolder, position: Int) {
-        Glide.with(context).load(games[position].icon).centerCrop()
+        Glide.with(context).load(games[position].iconUrl).centerCrop()
             .into(holder.ivGame)
         holder.itemView.setOnClickListener {
             gameSelected(games[position])
         }
 
-        holder.tvGameName.text = games[position].name
+        holder.tvGameName.text = games[position].title
 
     }
 

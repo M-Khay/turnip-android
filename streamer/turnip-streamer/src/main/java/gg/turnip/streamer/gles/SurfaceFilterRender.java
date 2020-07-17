@@ -7,6 +7,7 @@ import android.opengl.GLES11Ext;
 import android.opengl.GLES20;
 import android.opengl.Matrix;
 import android.os.Build;
+import android.util.Log;
 import android.view.Surface;
 
 import androidx.annotation.RequiresApi;
@@ -224,18 +225,29 @@ public class SurfaceFilterRender extends BaseObjectFilterRender {
         int width = getWidth();
         int height = getHeight();
 
+        Log.d("Orientation", angle+"");
+
         switch (angle) {
             case 0:
             case 180:
                 this.angle = -1.58f;
                 flipY = 1.0f;
                 flipX = 0.0f;
-                height = getWidth();
-                width = getHeight();
+                height = getHeight();
+                width = getWidth();
                 break;
-            default: this.angle = 0.0f;
+            case 90: this.angle = 0.0f;
                 flipY = 0.0f;
                 flipX = 1.0f;
+                height = getHeight();
+                width = getWidth();
+                break;
+
+            case 270: this.angle = -3.06f;
+                flipY = 0.0f;
+                flipX = 1.0f;
+                height = getHeight();
+                width = getWidth();
         }
 
         if (width > 0 && height > 0) {

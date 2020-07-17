@@ -8,6 +8,8 @@ import android.media.MediaCodec
 import android.media.MediaFormat
 import android.os.HandlerThread
 import android.util.Log
+import android.view.Surface
+import android.view.WindowManager
 import gg.turnip.streamer.camera.TurnipCameraManager
 import gg.turnip.streamer.encoder.video.Resolution
 import gg.turnip.streamer.encoder2.audio.AudioEncoder
@@ -265,10 +267,17 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     }
 
     fun configurationChanged(orientation: Int) {
-        surfaceFilterRender?.orientationChanges(when(orientation) {
-            ORIENTATION_PORTRAIT -> 0
-            else -> 90
-        })
+        val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
+        windowManager.defaultDisplay.rotation
+        surfaceFilterRender?.orientationChanges(
+            when (windowManager.defaultDisplay.rotation) {
+                Surface.ROTATION_0 -> 0
+                Surface.ROTATION_90 -> 90
+                Surface.ROTATION_180 -> 180
+                Surface.ROTATION_270 -> 270
+                else -> 0
+            }
+        )
     }
 }
 

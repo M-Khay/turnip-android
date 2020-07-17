@@ -37,9 +37,6 @@ class StreamMoreGamesDialog : BottomSheetDialogFragment() {
                 View.VISIBLE
         }
 
-
-        /* if (installedApps.isNotEmpty()) showMoreGames(installedApps) else emptyState.visibility =
-             View.VISIBLE*/
     }
 
     private fun showMoreGames(list: ArrayList<Games>) {
@@ -71,29 +68,5 @@ class StreamMoreGamesDialog : BottomSheetDialogFragment() {
 
     }
 
-/* private fun showMoreGames(list: ArrayList<StreamInstalledApp>) {
-        if (rvMoreGames.adapter == null) {
-            rvMoreGames.layoutManager = LinearLayoutManager(
-                requireContext()
-            )
-            rvMoreGames.itemAnimator = null
-            rvMoreGames.adapter =
-                StreamMoreGamesAdapter(
-                    list,
-                    requireContext()
-                ) {
-                    sharedViewModel.selectedGamePackageName.postValue(it.packageName)
-                    sharedViewModel.selectedGameFromMoreGames.postValue(it.packageName)
-                    dismiss()
-                }
-            rvMoreGames.isNestedScrollingEnabled = true
-
-            if (list.isNotEmpty()) {
-
-            }
-
-        }
-
-    }*/
 }
 

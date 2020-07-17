@@ -11,6 +11,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.ui.streamSetup.gameSelect.Games
+import gg.turnip.streamer.utils.InstalledAppInfo
 import kotlinx.android.synthetic.main.bottomsheet_more_games.*
 
 class StreamMoreGamesDialog : BottomSheetDialogFragment() {
@@ -30,10 +31,10 @@ class StreamMoreGamesDialog : BottomSheetDialogFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        if (sharedViewModel.featuredGames != null) {
+        if (sharedViewModel.moreGames != null) {
             val list =
-                sharedViewModel.featuredGames.slice(6 until sharedViewModel.featuredGames.size)
-            if (list.isNotEmpty()) showMoreGames(list as ArrayList<Games>) else emptyState.visibility =
+                sharedViewModel.moreGames
+            if (list.isNotEmpty()) showMoreGames(list) else emptyState.visibility =
                 View.VISIBLE
         }
 

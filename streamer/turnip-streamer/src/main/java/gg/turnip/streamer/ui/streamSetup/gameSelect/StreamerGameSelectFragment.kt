@@ -87,7 +87,8 @@ class StreamerGameSelectFragment : Fragment() {
                                     resource, 90, 90, false
                                 )
                                 val drawable: Drawable = BitmapDrawable(resources, resizedBitmap)
-                                val rightArrowIcon =ContextCompat.getDrawable(requireContext(),R.drawable.ic_down)
+                                val rightArrowIcon =
+                                    ContextCompat.getDrawable(requireContext(), R.drawable.ic_down)
                                 tvMoreGames.compoundDrawablePadding = 20
                                 tvMoreGames.setCompoundDrawablesWithIntrinsicBounds(
                                     drawable,
@@ -311,6 +312,10 @@ class StreamerGameSelectFragment : Fragment() {
             sharedViewModel.featuredGames = games
             if (games.size > 6) sharedViewModel.featuredGames =
                 games.slice(0..5) as ArrayList<Games>
+
+            //setting up more games and installed apps on top
+            sharedViewModel.setMoreGamesIntersectionWithInstalledApps()
+
             /**
              * sharing game list so more games bottomsheet could access it
              * */

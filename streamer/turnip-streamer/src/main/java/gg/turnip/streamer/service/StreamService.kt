@@ -11,7 +11,7 @@ import android.content.res.Configuration
 import android.media.projection.MediaProjectionManager
 import android.os.*
 import android.util.Log
-import android.view.WindowManager
+import android.view.OrientationEventListener
 import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -132,6 +132,8 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                 captureIntentData = intent
                 captureIntentData?.getStringExtra(CHANNEL_ID)
                     ?.let { overlayManager?.subscribeEvetns(it) }
+
+                setupOrientationListener()
             }
             Action.STOP_CAPTURE.name -> {
                 stopCapture()
@@ -145,11 +147,26 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
-        cameraManager?.configurationChange()
+        /*cameraManager?.configurationChange()
         streamManager.configurationChanged(newConfig.orientation)
-        overlayManager?.configurationChange(newConfig.orientation)
+        overlayManager?.configurationChange(newConfig.orientation)*/
     }
 
+    private fun setupOrientationListener() {
+        val mOrientationListener: OrientationEventListener = object : OrientationEventListener(
+            applicationContext
+        ) {
+            override fun onOrientationChanged(orientation: Int) {
+                cameraManager?.configurationChange()
+                streamManager.configurationChanged(orientation)
+                overlayManager?.configurationChange(orientation)
+            }
+        }
+
+        if (mOrientationListener.canDetectOrientation()) {
+            mOrientationListener.enable()
+        }
+    }
     private fun stopService() {
         overlayManager?.removeView()
         cameraManager?.stopCamera()

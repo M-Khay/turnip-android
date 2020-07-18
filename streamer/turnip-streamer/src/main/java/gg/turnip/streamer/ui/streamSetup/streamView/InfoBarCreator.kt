@@ -79,7 +79,7 @@ fun getBitmapFromView(context: Context, view: View, infoBar: InfoBar?): Bitmap? 
                 UserInfoType.FACEBOOK -> {
                     showView(
                         view.facebook,
-                        (view.instagram_text as TextView),
+                        (view.facebook_text as TextView),
                         userInfo.text.line1.text,
                         it.type
                     )
@@ -87,7 +87,7 @@ fun getBitmapFromView(context: Context, view: View, infoBar: InfoBar?): Bitmap? 
                 UserInfoType.TWITTER -> {
                     showView(
                         view.twitter,
-                        (view.facebook_text as TextView),
+                        (view.twitter_text as TextView),
                         userInfo.text.line1.text,
                         it.type
                     )
@@ -95,7 +95,7 @@ fun getBitmapFromView(context: Context, view: View, infoBar: InfoBar?): Bitmap? 
                 UserInfoType.INSTAGRAM -> {
                     showView(
                         view.instagram,
-                        (view.twitter_text as TextView),
+                        (view.instagram_text as TextView),
                         userInfo.text.line1.text,
                         it.type
                     )

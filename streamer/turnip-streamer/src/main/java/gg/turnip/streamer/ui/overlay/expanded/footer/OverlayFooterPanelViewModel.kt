@@ -1,5 +1,6 @@
 package gg.turnip.streamer.ui.overlay.expanded.footer
 
+import android.content.Context
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.squareup.moshi.Moshi
@@ -78,5 +79,9 @@ class OverlayFooterPanelViewModel(moshi: Moshi, micOn: Boolean, cameraOn: Boolea
             currentViewersCount = it.payload.currentViewers
             _currentViewers.postValue(it.payload.currentViewers)
         }
+    }
+
+    override fun parseJSON(data: String, context: Context) {
+        TODO("Not yet implemented")
     }
 }

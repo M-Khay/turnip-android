@@ -22,11 +22,11 @@ object InstalledAppInfo {
         val size = packs.size
         for (i in 0 until size) {
             val p = packs[i]
-            if (p.packageName == context.packageName || !packageIsGame(
+            if (p.packageName == context.packageName)/*|| packageIsGame(
                     context,
                     p.packageName
                 )
-            ) continue // current app shouldn't be shown in list
+            ) */ continue // current app shouldn't be shown in list
             if (p.applicationInfo.flags and (ApplicationInfo.FLAG_UPDATED_SYSTEM_APP or ApplicationInfo.FLAG_SYSTEM) > 0) {
                 //system installed apps
                 continue

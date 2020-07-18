@@ -1,33 +1,21 @@
 package `in`.tradelab.android.util
 
-import android.Manifest
-import android.app.Activity
 import android.content.Context
-import android.content.pm.PackageManager
 import android.content.res.Resources.Theme
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
-import android.os.Build
-import android.telephony.TelephonyManager
 import android.util.TypedValue
-import android.widget.RadioButton
-import android.widget.RadioGroup
+import android.view.Gravity
+import android.view.LayoutInflater
+import android.widget.TextView
 import android.widget.Toast
-import androidx.core.app.ActivityCompat
-import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentActivity
-import androidx.fragment.app.FragmentTransaction
-import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamQuality.StreamQualityDialog
+import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamerError.ErrorParam
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamerError.StreamerErrorBottomSheet
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
-import java.math.BigDecimal
-import java.math.RoundingMode
-import java.text.DecimalFormat
-import java.text.SimpleDateFormat
-import java.util.*
 
 
 object Config {
@@ -62,6 +50,19 @@ object Config {
     fun showToast(message: String, context: Context) {
         GlobalScope.launch(Dispatchers.Main) {
             Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+        }
+    }
+
+    fun showCustomToastWhileStreaming(message: String, context: Context) {
+        GlobalScope.launch(Dispatchers.Main) {
+            val layoutInflater =
+                LayoutInflater.from(context).inflate(R.layout.custom_toast_while_streaming, null) as TextView
+            layoutInflater.text = message
+            val toast = Toast(context)
+            toast.duration = Toast.LENGTH_SHORT
+            toast.setGravity(Gravity.TOP or Gravity.CENTER_HORIZONTAL, 0, 0)
+            toast.view = layoutInflater //setting the view of custom toast layout
+            toast.show()
         }
     }
 

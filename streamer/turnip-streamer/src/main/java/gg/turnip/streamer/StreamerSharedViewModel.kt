@@ -63,21 +63,51 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
 
     fun setMoreGamesIntersectionWithInstalledApps() {
         moreGames.clear()
-        val games = featuredGames.slice(6 until featuredGames.size)
-        if (games.isNotEmpty())
-            for (game in games) {
+        for (installedApp in InstalledAppInfo.getInstalledApps(context)) {
+            moreGames.add(
+                0,
+                Games(
+                    0,
+                    installedApp.name,
+                    null,
+                    null,
+                    installedApp.packageName,
+                    null
+                )
+            )
+        }
+        moreGamesList()
+
+    }
+
+    private fun moreGamesList() {
+        if (featuredGames.isNotEmpty())
+            for (game in featuredGames) {
                 for (installedApp in InstalledAppInfo.getInstalledApps(context)) {
                     if (game.packageName == installedApp.packageName) {
-                        moreGames.add(0, game)
+                        moreGames.remove(
+                            Games(
+                                0,
+                                installedApp.name,
+                                null,
+                                null,
+                                installedApp.packageName,
+                                null
+                            )
+                        )
                         break
                     }
                 }
-                if (!Objects.equals(moreGames[0], game)) moreGames.add(game)
             }
+        val games = featuredGames.slice(6 until featuredGames.size)
+        if (games.isNotEmpty()) // as some game may be already present in the featured games
+            moreGames.addAll(games)
     }
 
     //Speed recommendation https://support.google.com/youtube/answer/2853702?hl=en
-    private val streamQualityList = mutableListOf<StreamQualityModel>().apply {
+    private
+
+    val streamQualityList = mutableListOf<StreamQualityModel>().apply {
         add(StreamQualityModel("240p", "Needs 500 Kbps", false, false, false, 240, 500))
         add(StreamQualityModel("360p", "Needs 700 Kbps", false, false, false, 360, 700))
         add(StreamQualityModel("480p", "Needs 1.5 Mbps", false, false, false, 480, 1526))

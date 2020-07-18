@@ -308,9 +308,9 @@ class StreamerGameSelectFragment : Fragment() {
             /**
              * Games Grid
              * */
-            val games = streamOptions.data.games
+            var games = streamOptions.data.games
             sharedViewModel.featuredGames = games
-            if (games.size > 6) sharedViewModel.featuredGames =
+            if (games.size > 6) games =
                 games.slice(0..5) as ArrayList<Games>
 
             //setting up more games and installed apps on top
@@ -332,10 +332,10 @@ class StreamerGameSelectFragment : Fragment() {
                 )
                 var positionToSelect = 0
                 if (sharedViewModel.selectedGame.value != null) {
-                    positionToSelect = sharedViewModel.featuredGames.indexOf(sharedViewModel.selectedGame.value!!)
+                    positionToSelect = games.indexOf(sharedViewModel.selectedGame.value!!)
                 }
                 streamerGameListAdapter = StreamerGameListAdapter(
-                    sharedViewModel.featuredGames,
+                    games,
                     requireContext(),
                     positionToSelect
                 )

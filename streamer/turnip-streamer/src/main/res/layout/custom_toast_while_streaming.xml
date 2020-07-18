@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <TextView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="250dp"
+    android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@drawable/backgound_4dp_custom_toast"
     android:ellipsize="end"
     android:fontFamily="@font/rubik_regular"
     android:maxLines="1"
-    android:paddingLeft="@dimen/thirty_two_dp"
+    android:paddingLeft="@dimen/sixteen_dp"
     android:paddingTop="@dimen/four_dp"
-    android:paddingRight="@dimen/thirty_two_dp"
+    android:paddingRight="@dimen/sixteen_dp"
     android:paddingBottom="@dimen/four_dp"
     android:textColor="@color/colorWhite"
     android:textSize="@dimen/fourteen_sp" />

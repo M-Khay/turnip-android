@@ -332,10 +332,10 @@ class StreamerGameSelectFragment : Fragment() {
                 )
                 var positionToSelect = 0
                 if (sharedViewModel.selectedGame.value != null) {
-                    positionToSelect = games.indexOf(sharedViewModel.selectedGame.value!!)
+                    positionToSelect = sharedViewModel.featuredGames.indexOf(sharedViewModel.selectedGame.value!!)
                 }
                 streamerGameListAdapter = StreamerGameListAdapter(
-                    games,
+                    sharedViewModel.featuredGames,
                     requireContext(),
                     positionToSelect
                 )

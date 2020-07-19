@@ -70,6 +70,7 @@ dependencies {
     implementation 'com.facebook.stetho:stetho-okhttp3:1.5.1'
     implementation 'fr.bmartel:jspeedtest:1.32.1'
 
+
     //for tooltips
     implementation "com.github.skydoves:balloon:1.1.9"
     annotationProcessor 'com.github.bumptech.glide:compiler:4.11.0'

@@ -21,7 +21,6 @@
         android:paddingTop="@dimen/five_dp"
         android:paddingRight="@dimen/sixteen_dp"
         android:paddingBottom="@dimen/five_dp"
-        android:text="edbedgtbgbegb"
         android:textColor="@color/colorWhite"
         android:textSize="@dimen/fourteen_sp" />
 </RelativeLayout>

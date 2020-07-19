@@ -103,10 +103,6 @@ class ExpandedPortraitOverlay(
 
 
     private fun configureViews(overlayView: View?) {
-        Log.e(
-            "----",
-            viewModel.overlayFooterPanelViewModel.cameraOn.toString() + "---" + viewModel.overlayFooterPanelViewModel.micOn
-        )
         overlayView?.apply {
             findViewById<TextView>(R.id.tvCamera)?.setCompoundDrawablesWithIntrinsicBounds(
                 if (viewModel.overlayFooterPanelViewModel.cameraOn) R.drawable.videocam_on else R.drawable.videocam_off,
@@ -170,7 +166,7 @@ class ExpandedPortraitOverlay(
             }
         })
 
-        var flag: Int =  WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY;
+        var flag: Int = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY;
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
             flag = WindowManager.LayoutParams.TYPE_PHONE;
         }

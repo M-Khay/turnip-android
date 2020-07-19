@@ -145,7 +145,8 @@ class StreamerOverlayWidgetFragment : Fragment() {
                             requireActivity(),
                             listOf(Manifest.permission.CAMERA)
                         ) {
-                            PermissionConfirmationDialog("Require Camera permission to show you while streaming").show(
+                            PermissionConfirmationDialog("Require Camera permission to show you while streaming")
+                                .show(
                                 childFragmentManager,
                                 "Permission Dialog"
                             )

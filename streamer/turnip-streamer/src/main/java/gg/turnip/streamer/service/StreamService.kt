@@ -147,9 +147,9 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
-   /*     cameraManager?.configurationChange()
+        cameraManager?.configurationChange()
         streamManager.configurationChanged(newConfig.orientation)
-        overlayManager?.configurationChange(newConfig.orientation)*/
+        overlayManager?.configurationChange(newConfig.orientation)
     }
 
     private fun setupOrientationListener() {
@@ -159,7 +159,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
             override fun onOrientationChanged(orientation: Int) {
                 cameraManager?.configurationChange()
                 streamManager.configurationChanged(orientation)
-                overlayManager?.configurationChange(orientation)
+                //overlayManager?.configurationChange(orientation)
             }
         }
 
@@ -167,6 +167,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
             mOrientationListener.enable()
         }
     }
+
     private fun stopService() {
         overlayManager?.removeView()
         cameraManager?.stopCamera()

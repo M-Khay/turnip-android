@@ -17,10 +17,8 @@
 package gg.turnip.streamer.screenCapture
 
 import android.R
-import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
-import android.view.ContextThemeWrapper
 import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
@@ -36,9 +34,9 @@ import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_PERMISSION
 class PermissionConfirmationDialog(val message: String) : DialogFragment() {
 
     override fun onCreateDialog(savedInstanceState: Bundle?): AlertDialog {
-     //   return super.onCreateDialog(savedInstanceState)
+        //   return super.onCreateDialog(savedInstanceState)
         val dialog = AlertDialog.Builder(
-         requireContext(),R.style.Theme_DeviceDefault_Light_Dialog_NoActionBar
+            requireContext(), R.style.Theme_DeviceDefault_Light_Dialog_NoActionBar
         )
             .setTitle("Permissions Required")
             .setMessage(message)
@@ -54,10 +52,12 @@ class PermissionConfirmationDialog(val message: String) : DialogFragment() {
             }
             .create()
 
-dialog.setOnShowListener {
-    dialog.getButton(AlertDialog.BUTTON_POSITIVE).setBackgroundColor(ContextCompat.getColor(requireContext(),R.color.transparent))
-    dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setBackgroundColor(ContextCompat.getColor(requireContext(),R.color.transparent))
-}
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+                .setBackgroundColor(ContextCompat.getColor(requireContext(), R.color.transparent))
+            dialog.getButton(AlertDialog.BUTTON_NEGATIVE)
+                .setBackgroundColor(ContextCompat.getColor(requireContext(), R.color.transparent))
+        }
         return dialog
     }
 

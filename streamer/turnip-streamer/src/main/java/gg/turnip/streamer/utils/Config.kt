@@ -7,6 +7,7 @@ import android.graphics.drawable.GradientDrawable
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.LayoutInflater
+import android.widget.RelativeLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.fragment.app.FragmentActivity
@@ -56,11 +57,12 @@ object Config {
     fun showCustomToastWhileStreaming(message: String, context: Context) {
         GlobalScope.launch(Dispatchers.Main) {
             val layoutInflater =
-                LayoutInflater.from(context).inflate(R.layout.custom_toast_while_streaming, null) as TextView
-            layoutInflater.text = message
+                LayoutInflater.from(context)
+                    .inflate(R.layout.custom_toast_while_streaming, null) as RelativeLayout
+            (layoutInflater.findViewById<TextView>(R.id.toastText)).text = message
             val toast = Toast(context)
             toast.duration = Toast.LENGTH_SHORT
-            toast.setGravity(Gravity.TOP or Gravity.CENTER_HORIZONTAL, 0, 0)
+            toast.setGravity(Gravity.TOP or Gravity.HORIZONTAL_GRAVITY_MASK, 0, 0)
             toast.view = layoutInflater //setting the view of custom toast layout
             toast.show()
         }

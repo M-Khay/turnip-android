@@ -374,20 +374,23 @@ class OverlayManager(
     }
 
     private fun stopStreamConfirmationDialog() {
-        alertDialog = AlertDialog.Builder(context)
-            .setTitle(context.getString(R.string.stop_streaming))
-            .setMessage(context.getString(R.string.stop_streaming_desc))
-            .setPositiveButton(android.R.string.yes,
-                DialogInterface.OnClickListener { dialog, which ->
-                    listener?.stopStream()
-                    expandedOverlay.removeView()
-                    expandedPortraitOverlay.removeView()
-                    listener?.stopService()
-                }) // A null listener allows the button to dismiss the dialog and take no further action.
-            .setNegativeButton(android.R.string.no, null)
-            .create()
+        if (alertDialog == null) {
+            alertDialog = AlertDialog.Builder(context)
+                .setTitle(context.getString(R.string.stop_streaming))
+                .setMessage(context.getString(R.string.stop_streaming_desc))
+                .setPositiveButton(android.R.string.yes,
+                    DialogInterface.OnClickListener { dialog, which ->
+                        listener?.stopStream()
+                        expandedOverlay.removeView()
+                        expandedPortraitOverlay.removeView()
+                        listener?.stopService()
+                    }) // A null listener allows the button to dismiss the dialog and take no further action.
+                .setNegativeButton(android.R.string.no, null)
+                .create()
+        }
+
         alertDialog!!.window!!.setType(getAlertWindowFlag())
-        if (!alertDialog!!.isShowing) alertDialog!!.show()
+        alertDialog!!.show()
 
     }
 }

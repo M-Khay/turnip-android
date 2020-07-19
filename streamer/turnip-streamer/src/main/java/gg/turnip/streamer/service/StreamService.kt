@@ -285,7 +285,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
     }
 
     private fun stopStreamConfirmationDialog() {
-        alertDialog = AlertDialog.Builder(this)
+        if (alertDialog == null) alertDialog = AlertDialog.Builder(this)
             .setTitle(this.getString(R.string.stop_streaming))
             .setMessage(this.getString(R.string.stop_streaming_desc))
             .setPositiveButton(android.R.string.yes,

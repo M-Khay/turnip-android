@@ -3,19 +3,15 @@ package gg.turnip.streamer.ui.overlay.expanded
 import android.content.Context
 import android.graphics.PixelFormat
 import android.os.Build
-import android.util.Log
 import android.view.*
 import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.Observer
-import gg.turnip.realtime.*
 import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.overlay.OverlaySharedViewModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayPanel
-import kotlinx.android.synthetic.main.streamer_overlay_expanded_footer_ui.view.*
 import kotlinx.android.synthetic.main.streamer_overlay_expanded_ui.view.*
-import org.w3c.dom.Text
 
 
 class ExpandedPortraitOverlay(
@@ -86,6 +82,7 @@ class ExpandedPortraitOverlay(
             streamCamera,
             streamAudio
         )
+        configureViews(overlayView)
     }
 
     override fun changePanelView(panel: OverlayPanel?) {
@@ -103,6 +100,7 @@ class ExpandedPortraitOverlay(
 
 
     private fun configureViews(overlayView: View?) {
+
         overlayView?.apply {
             findViewById<TextView>(R.id.tvCamera)?.setCompoundDrawablesWithIntrinsicBounds(
                 if (viewModel.overlayFooterPanelViewModel.cameraOn) R.drawable.videocam_on else R.drawable.videocam_off,

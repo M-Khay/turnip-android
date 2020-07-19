@@ -1,6 +1,5 @@
 package gg.turnip.streamer.ui.overlay.expanded.footer
 
-import android.util.Log
 import android.view.View
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.Observer
@@ -20,8 +19,6 @@ class OverlayFooterPanel(
     }
 
     fun setupView() {
-        Log.e("----",viewModel.cameraOn.toString()+"---"+viewModel.micOn)
-
         view.mic_icon.background =
             view.context.getDrawable(if (viewModel.micOn) R.drawable.mic_on else R.drawable.mic_off)
         view.camera_icon.background =

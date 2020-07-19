@@ -13,6 +13,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Handler
 import android.provider.Settings
+import android.util.Log
 import android.view.*
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.Observer
@@ -120,7 +121,10 @@ class OverlayManager(
     }
 
     fun setInitialCameraAndAudioState(streamCamera: Boolean, streamAudio: Boolean) {
+        micOn = streamAudio
+        cameraOn = streamCamera
         expandedOverlay.setInitialCameraAndAudioState(streamCamera, streamAudio)
+        expandedPortraitOverlay.setInitialCameraAndAudioState(streamCamera, streamAudio)
     }
 
     fun subscribeEvetns(channelId: String) {
@@ -227,6 +231,7 @@ class OverlayManager(
                                 if (isStreaming()) {
                                     val orientation: Int =
                                         context.resources.configuration.orientation
+                                    Log.e("******", cameraOn.toString() + "---" + micOn)
                                     if (orientation == Configuration.ORIENTATION_LANDSCAPE) { // In landscape
                                         shouldUpdateUI = expandedOverlay.toggleOverlayView(
                                             micOn,

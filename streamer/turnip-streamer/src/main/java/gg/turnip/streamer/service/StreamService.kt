@@ -68,7 +68,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
     private var overlayManager: OverlayManager? = null
     private var cameraManager: TurnipCameraManager? = null
     private var captureIntentData: Intent? = null
-
+    private var alertDialog: AlertDialog? = null
     override fun onCreate() {
         super.onCreate()
         overlayManager = OverlayManager(
@@ -285,7 +285,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
     }
 
     private fun stopStreamConfirmationDialog() {
-        val alertDialog = AlertDialog.Builder(this)
+        alertDialog = AlertDialog.Builder(this)
             .setTitle(this.getString(R.string.stop_streaming))
             .setMessage(this.getString(R.string.stop_streaming_desc))
             .setPositiveButton(android.R.string.yes,
@@ -294,8 +294,8 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                 }) // A null listener allows the button to dismiss the dialog and take no further action.
             .setNegativeButton(android.R.string.no, null)
             .create()
-        alertDialog.window!!.setType(OverlayManager.getAlertWindowFlag())
-        alertDialog.show()
+        alertDialog!!.window!!.setType(OverlayManager.getAlertWindowFlag())
+        if (!alertDialog!!.isShowing) alertDialog!!.show()
 
     }
 

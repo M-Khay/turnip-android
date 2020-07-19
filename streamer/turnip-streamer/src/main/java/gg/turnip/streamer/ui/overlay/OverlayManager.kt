@@ -13,15 +13,9 @@ import android.net.Uri
 import android.os.Build
 import android.os.Handler
 import android.provider.Settings
-import android.text.TextUtils
-import android.util.Log
 import android.view.*
-import androidx.cardview.widget.CardView
-import androidx.core.view.marginEnd
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.Observer
-import com.skydoves.balloon.balloon
-import com.skydoves.balloon.createBalloon
 import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.overlay.expanded.ExpandedOverlay
 import gg.turnip.streamer.ui.overlay.expanded.ExpandedPortraitOverlay
@@ -29,7 +23,6 @@ import gg.turnip.streamer.ui.overlay.expanded.footer.OverlayFooterPanelViewModel
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Prefs
 import gg.turnip.streamer.utils.ui.InfoTooltip
-import kotlinx.android.synthetic.main.fragment_streamer_overlay_widget.*
 
 
 class OverlayManager(
@@ -98,7 +91,7 @@ class OverlayManager(
     ) {
         listener?.isStreaming() ?: false
     }
-
+    private var alertDialog: AlertDialog? = null
     private var shouldUpdateUI: Boolean = false
 
     private val expandedPortraitOverlay = ExpandedPortraitOverlay(
@@ -113,7 +106,7 @@ class OverlayManager(
     }
     var textureView: TextureView? = null
 
-    private fun bubbleViewInitialParams(flag:Int) = WindowManager.LayoutParams(
+    private fun bubbleViewInitialParams(flag: Int) = WindowManager.LayoutParams(
         WindowManager.LayoutParams.WRAP_CONTENT,
         WindowManager.LayoutParams.WRAP_CONTENT,
         flag,
@@ -381,22 +374,20 @@ class OverlayManager(
     }
 
     private fun stopStreamConfirmationDialog() {
-        Handler().postDelayed({
-            val alertDialog = AlertDialog.Builder(context)
-                .setTitle(context.getString(R.string.stop_streaming))
-                .setMessage(context.getString(R.string.stop_streaming_desc))
-                .setPositiveButton(android.R.string.yes,
-                    DialogInterface.OnClickListener { dialog, which ->
-                        listener?.stopStream()
-                        expandedOverlay.removeView()
-                        expandedPortraitOverlay.removeView()
-                        listener?.stopService()
-                    }) // A null listener allows the button to dismiss the dialog and take no further action.
-                .setNegativeButton(android.R.string.no, null)
-                .create()
-            alertDialog.window!!.setType(getAlertWindowFlag())
-            if (!alertDialog.isShowing) alertDialog.show()
-        }, 500)
+        alertDialog = AlertDialog.Builder(context)
+            .setTitle(context.getString(R.string.stop_streaming))
+            .setMessage(context.getString(R.string.stop_streaming_desc))
+            .setPositiveButton(android.R.string.yes,
+                DialogInterface.OnClickListener { dialog, which ->
+                    listener?.stopStream()
+                    expandedOverlay.removeView()
+                    expandedPortraitOverlay.removeView()
+                    listener?.stopService()
+                }) // A null listener allows the button to dismiss the dialog and take no further action.
+            .setNegativeButton(android.R.string.no, null)
+            .create()
+        alertDialog!!.window!!.setType(getAlertWindowFlag())
+        if (!alertDialog!!.isShowing) alertDialog!!.show()
 
     }
 }

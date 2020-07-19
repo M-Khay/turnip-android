@@ -147,7 +147,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
-        /*cameraManager?.configurationChange()
+   /*     cameraManager?.configurationChange()
         streamManager.configurationChanged(newConfig.orientation)
         overlayManager?.configurationChange(newConfig.orientation)*/
     }

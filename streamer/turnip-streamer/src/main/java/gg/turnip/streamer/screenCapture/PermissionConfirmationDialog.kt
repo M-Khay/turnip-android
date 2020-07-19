@@ -38,10 +38,7 @@ class PermissionConfirmationDialog(val message: String) : DialogFragment() {
     override fun onCreateDialog(savedInstanceState: Bundle?): AlertDialog {
      //   return super.onCreateDialog(savedInstanceState)
         val dialog = AlertDialog.Builder(
-            ContextThemeWrapper(
-                activity,
-                R.style.Theme_DeviceDefault_Light_Dialog_NoActionBar
-            )
+         requireContext(),R.style.Theme_DeviceDefault_Light_Dialog_NoActionBar
         )
             .setTitle("Permissions Required")
             .setMessage(message)
@@ -57,7 +54,10 @@ class PermissionConfirmationDialog(val message: String) : DialogFragment() {
             }
             .create()
 
-
+dialog.setOnShowListener {
+    dialog.getButton(AlertDialog.BUTTON_POSITIVE).setBackgroundColor(ContextCompat.getColor(requireContext(),R.color.transparent))
+    dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setBackgroundColor(ContextCompat.getColor(requireContext(),R.color.transparent))
+}
         return dialog
     }
 

@@ -85,22 +85,15 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     private fun moreGamesList() {
         if (featuredGames.isNotEmpty())
             for (game in featuredGames) {
-                for (installedApp in InstalledAppInfo.getInstalledApps(context)) {
-                    if (game.packageName == installedApp.packageName) {
-                        moreGames.remove(
-                            Games(
-                                0,
-                                installedApp.name,
-                                null,
-                                null,
-                                installedApp.packageName,
-                                null
-                            )
-                        )
-                        break
-                    }
+                val itr: MutableIterator<Games> = moreGames.iterator()
+                while (itr.hasNext()) {
+                    val x = itr.next() as Games
+                    if (x.packageName == game.packageName) itr.remove()
                 }
+                continue
             }
+
+
         val games = featuredGames.slice(6 until featuredGames.size)
         if (games.isNotEmpty()) // as some game may be already present in the featured games
             moreGames.addAll(games)

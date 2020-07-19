@@ -18,11 +18,12 @@ import gg.turnip.streamer.network.remote.ResponseHandler
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.StreamChannelDialog
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamQuality.StreamQualityDialog
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamQuality.StreamQualityModel
-import gg.turnip.streamer.ui.streamSetup.gameSelect.*
+import gg.turnip.streamer.ui.streamSetup.gameSelect.Games
+import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamDescParam
+import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamMeDataResponse
+import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamingAccount
 import gg.turnip.streamer.utils.InstalledAppInfo
 import kotlinx.coroutines.*
-import java.util.*
-import kotlin.collections.ArrayList
 import kotlin.coroutines.CoroutineContext
 
 class StreamerSharedViewModel(private val context: Application) : AndroidViewModel(context),
@@ -72,7 +73,8 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                     null,
                     null,
                     installedApp.packageName,
-                    null
+                    null,
+                    installedApp.icon
                 )
             )
         }

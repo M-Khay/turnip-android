@@ -30,7 +30,10 @@ class StreamMoreGamesAdapter(
     }
 
     override fun onBindViewHolder(holder: DataObjectHolder, position: Int) {
-        Glide.with(context).load(games[position].iconUrl).centerCrop()
+
+        Glide.with(context)
+            .load(if (games[position].drawableImage != null) games[position].drawableImage else games[position].iconUrl)
+            .centerCrop()
             .into(holder.ivGame)
         holder.itemView.setOnClickListener {
             holder.channelGameSelect.performClick()

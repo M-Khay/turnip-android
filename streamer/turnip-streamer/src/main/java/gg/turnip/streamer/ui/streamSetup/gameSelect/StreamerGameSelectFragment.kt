@@ -1,5 +1,6 @@
 package gg.turnip.streamer.ui.streamSetup.gameSelect
 
+import `in`.tradelab.android.util.Config
 import android.graphics.Bitmap
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
@@ -8,7 +9,6 @@ import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Button
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
@@ -45,6 +45,7 @@ class StreamerGameSelectFragment : Fragment() {
     private val dialogGameNotInstalled =
         StreamGameInstallDialog()
     private var streamerGameListAdapter: StreamerGameListAdapter? = null
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -54,80 +55,17 @@ class StreamerGameSelectFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        //changing status bar color
+        configureUI()
+        wireListeners()
+    }
+
+    private fun configureUI() {
         requireActivity().window.statusBarColor =
             ContextCompat.getColor(requireContext(), R.color.color150)
 
-        viewModel = ViewModelProvider(this).get(StreamerGameSelectViewModel::class.java)
-
         showLoadingUI(true)  //loader
 
-        viewModel.moodBeforeGame.observe(viewLifecycleOwner, Observer {
-            showLoadingUI(false)
-            if (it != null)
-                showStreamOptions(it)
-        })
-
-        sharedViewModel.selectedGameFromMoreGames.observe(viewLifecycleOwner, Observer {
-            when {
-                it != null -> {
-                    tvMoreGames.text =
-                        it.title
-                    Glide.with(this)
-                        .asBitmap()
-                        .load(it.iconUrl)
-                        //.centerCrop()
-                        .circleCrop()
-                        .into(object : CustomTarget<Bitmap>() {
-                            override fun onResourceReady(
-                                resource: Bitmap,
-                                transition: Transition<in Bitmap>?
-                            ) {
-                                val resizedBitmap = Bitmap.createScaledBitmap(
-                                    resource, 90, 90, false
-                                )
-                                val drawable: Drawable = BitmapDrawable(resources, resizedBitmap)
-                                val rightArrowIcon =
-                                    ContextCompat.getDrawable(requireContext(), R.drawable.ic_down)
-                                tvMoreGames.compoundDrawablePadding = 20
-                                tvMoreGames.setCompoundDrawablesWithIntrinsicBounds(
-                                    drawable,
-                                    null,
-                                    rightArrowIcon,
-                                    null
-                                )
-                            }
-
-                            override fun onLoadCleared(placeholder: Drawable?) {
-                                // this is called when imageView is cleared on lifecycle call or for
-                                // some other reason.
-                                // if you are referencing the bitmap somewhere else too other than this imageView
-                                // clear it here as you can no longer have the bitmap
-                            }
-                        })
-                    streamDescParam.game = it.title
-                    sharedViewModel.selectedGamePackageName.postValue(it.packageName)
-                    sharedViewModel.selectedGame.postValue(
-                        it
-                    )
-                    streamerGameListAdapter?.unCheckGames()
-                    streamerGameListAdapter?.notifyDataSetChanged()
-                }
-                else -> {
-                    tvMoreGames.text =
-                        requireContext().resources.getString(R.string.more_games)
-                    tvMoreGames.setCompoundDrawablesWithIntrinsicBounds(
-                        0,
-                        0,
-                        R.drawable.ic_down,
-                        0
-                    )
-
-                }
-            }
-        })
-
-        view.findViewById<Button>(R.id.btnNext).setOnClickListener {
+        btnNext.setOnClickListener {
             if (InstalledAppInfo.isAppAlreadyInstalled(
                     requireContext(),
                     sharedViewModel.selectedGamePackageName.value.toString()
@@ -154,6 +92,7 @@ class StreamerGameSelectFragment : Fragment() {
                 dialogStreamMoreGames.tag
             )
         }
+
         btnBack.setOnClickListener {
             requireActivity().onBackPressed()
         }
@@ -164,6 +103,63 @@ class StreamerGameSelectFragment : Fragment() {
             sharedViewModel.meData(AuthUtils.getAccessToken())
         }
 
+    }
+
+    private fun wireListeners() {
+        viewModel = ViewModelProvider(this).get(StreamerGameSelectViewModel::class.java)
+
+        viewModel.moodBeforeGame.observe(viewLifecycleOwner, Observer {
+            showLoadingUI(false)
+            if (it != null)
+                showStreamOptions(it)
+        })
+
+        sharedViewModel.selectedGameFromMoreGames.observe(viewLifecycleOwner, Observer {
+            when {
+                it != null -> {
+                    tvMoreGames.text =
+                        it.title
+                    if (it.drawableImage == null) Glide.with(this)
+                        .asBitmap()
+                        .load(it.iconUrl)
+                        //.centerCrop()
+                        .circleCrop()
+                        .into(object : CustomTarget<Bitmap>() {
+                            override fun onResourceReady(
+                                resource: Bitmap,
+                                transition: Transition<in Bitmap>?
+                            ) {
+                                setMoreGameDrawableIconLeft(resource)
+                            }
+
+                            override fun onLoadCleared(placeholder: Drawable?) {
+                            }
+                        }) else {
+                        setMoreGameDrawableIconLeft(
+                            Config.getCroppedBitmap((it.drawableImage as BitmapDrawable).bitmap)!!
+                        )
+                    }
+                    streamDescParam.game = it.title
+                    sharedViewModel.selectedGamePackageName.postValue(it.packageName)
+                    sharedViewModel.selectedGame.postValue(
+                        it
+                    )
+                    streamerGameListAdapter?.unCheckGames()
+                    streamerGameListAdapter?.notifyDataSetChanged()
+                }
+                else -> {
+                    tvMoreGames.text =
+                        requireContext().resources.getString(R.string.more_games)
+                    tvMoreGames.setCompoundDrawablesWithIntrinsicBounds(
+                        0,
+                        0,
+                        R.drawable.ic_down,
+                        0
+                    )
+
+                }
+            }
+        })
     }
 
     private fun setMoodChips(moods: ArrayList<Moods>) {
@@ -377,5 +373,23 @@ class StreamerGameSelectFragment : Fragment() {
             btnNext.visibility = View.VISIBLE
         }
 
+    }
+
+    private fun setMoreGameDrawableIconLeft(bitmap: Bitmap) {
+
+
+        val resizedBitmap = Bitmap.createScaledBitmap(
+            bitmap!!, 90, 90, false
+        )
+        val drawable: Drawable = BitmapDrawable(resources, resizedBitmap)
+        val rightArrowIcon =
+            ContextCompat.getDrawable(requireContext(), R.drawable.ic_down)
+        tvMoreGames.compoundDrawablePadding = 20
+        tvMoreGames.setCompoundDrawablesWithIntrinsicBounds(
+            drawable,
+            null,
+            rightArrowIcon,
+            null
+        )
     }
 }

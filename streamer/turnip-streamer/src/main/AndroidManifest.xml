@@ -33,7 +33,7 @@
                 <category android:name="android.intent.category.BROWSABLE" />
 
                 <data
-                    android:scheme="com.googleusercontent.apps.980128397010-nrsosudgftaigemq24grj247119eb01s" />
+                    android:scheme="gg.turnip.android" />
             </intent-filter>
         </activity>
     </application>

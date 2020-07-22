@@ -400,7 +400,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
             enableYoutubeView(true)
             tvYouTubeChannelName.text = it.title
             tvYouTubeSubscribers.text =
-                it.statistics.subscriberCount.toString() + " subscribers" + " . " + it.statistics.viewCount.toString() + " views"
+                it.statistics.subscriberCount.toString() + " subscribers" + " · " + it.statistics.viewCount.toString() + " views"
         } ?: enableYoutubeView(false)
     }
 
@@ -411,7 +411,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
             tvFbChannelName.text = it.title
             if (it.statistics != null) {
                 tvFbSubscribers.text =
-                    it.statistics.subscriberCount?.toString() + " subscribers" + " . " + it.statistics.viewCount.toString() + " views"
+                    it.statistics.subscriberCount?.toString() + " subscribers" + " · " + it.statistics.viewCount.toString() + " views"
             }
 
         } ?: enableFBView(false)

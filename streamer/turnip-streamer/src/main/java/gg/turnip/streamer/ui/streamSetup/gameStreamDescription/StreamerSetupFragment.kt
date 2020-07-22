@@ -123,9 +123,9 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
         super.onViewCreated(view, savedInstanceState)
         viewModel = ViewModelProvider(requireActivity()).get(StreamSetupViewModel::class.java)
         val recommendedQuality = sharedViewModel.getRecommendedQuality()
-        tvStreamQualityDesc.text = recommendedQuality?.let { "${it.quality} . ${it.network_req}" }
+        tvStreamQualityDesc.text = recommendedQuality?.let { "Recommended . ${it.network_req}" }
         streamQualitySelector.text = recommendedQuality?.quality
-        tvRecommendedText.visibility = View.VISIBLE
+
 
         fbConnectHelper = FbConnectHelper(this, this)
 
@@ -373,7 +373,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
         sharedViewModel.isChromeCustomTabClosed.observe(viewLifecycleOwner, Observer {
             if (viewLifecycleOwner.lifecycle
                     .currentState == Lifecycle.State.RESUMED
-            )  switchYoutube.isChecked = it
+            ) switchYoutube.isChecked = it
 
         })
         sharedViewModel.selectedStreamQuality.observe(viewLifecycleOwner, Observer {
@@ -381,11 +381,10 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
              * show/hide next button
              * */
             if (it != null) {
+               // "${it.quality}.${it.network_req}"
                 streamQualitySelector.text = it.quality
-                tvStreamQualityDesc.text = "${it.quality}.${it.network_req}"
-                if (it.quality == sharedViewModel.getRecommendedQuality()?.quality) tvRecommendedText.visibility =
-                    View.VISIBLE
-                else tvRecommendedText.visibility = View.GONE
+                tvStreamQualityDesc.text =
+                    if (it.quality == sharedViewModel.getRecommendedQuality()?.quality) "Recommended . ${it.network_req}" else "${it.network_req}"
             }
         })
     }

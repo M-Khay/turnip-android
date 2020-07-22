@@ -36,7 +36,7 @@
         android:fontFamily="@font/rubik_regular"
         android:text="@string/stream_quality_info"
         android:textColor="@color/colorTextTitle"
-        android:textSize="@dimen/twelve_sp" />
+        android:textSize="@dimen/fourteen_sp" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvStreamQuality"

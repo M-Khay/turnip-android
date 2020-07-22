@@ -96,4 +96,5 @@
     <string name="add_overlay_tooltip_text">Click here to add overlays</string>
     <string name="choose_another_account">Choose Another Account</string>
     <string name="more_games">More Games</string>
+    <string name="stream_preview">Stream Preview</string>
 </resources>

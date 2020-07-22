@@ -193,7 +193,7 @@
                         android:paddingTop="@dimen/two_dp"
                         android:paddingRight="@dimen/twelve_dp"
                         android:paddingBottom="@dimen/two_dp"
-                        tools:text=". 24 viewers" />
+                        tools:text=" · 24 viewers" />
                 </RelativeLayout>
             </RelativeLayout>
 
@@ -295,7 +295,7 @@
                         android:paddingTop="@dimen/two_dp"
                         android:paddingRight="@dimen/twelve_dp"
                         android:paddingBottom="@dimen/two_dp"
-                        tools:text=" . 23 viewers" />
+                        tools:text=" · 23 viewers" />
                 </RelativeLayout>
             </RelativeLayout>
 

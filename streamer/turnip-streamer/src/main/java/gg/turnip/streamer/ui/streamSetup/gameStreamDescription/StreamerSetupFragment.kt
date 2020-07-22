@@ -123,7 +123,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
         super.onViewCreated(view, savedInstanceState)
         viewModel = ViewModelProvider(requireActivity()).get(StreamSetupViewModel::class.java)
         val recommendedQuality = sharedViewModel.getRecommendedQuality()
-        tvStreamQualityDesc.text = recommendedQuality?.let { "Recommended . ${it.network_req}" }
+        tvStreamQualityDesc.text = recommendedQuality?.let { "Recommended · ${it.network_req}" }
         streamQualitySelector.text = recommendedQuality?.quality
 
 
@@ -384,7 +384,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
                // "${it.quality}.${it.network_req}"
                 streamQualitySelector.text = it.quality
                 tvStreamQualityDesc.text =
-                    if (it.quality == sharedViewModel.getRecommendedQuality()?.quality) "Recommended . ${it.network_req}" else "${it.network_req}"
+                    if (it.quality == sharedViewModel.getRecommendedQuality()?.quality) "Recommended · ${it.network_req}" else "${it.network_req}"
             }
         })
     }

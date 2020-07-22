@@ -63,6 +63,13 @@
                 android:id="@+id/camera_preview"
                 android:layout_width="60dp"
                 android:layout_height="60dp" />
+            <ImageView
+                android:id="@+id/turnip_logo"
+                android:layout_width="60dp"
+                android:layout_height="60dp"
+                android:src="@drawable/turnip_bubble_logo"
+                android:visibility="gone"
+                />
         </FrameLayout>
 
         <FrameLayout

@@ -78,6 +78,7 @@ class OverlayManager(
     private var live: View? = null
     private var play: View? = null
     private var audio: View? = null
+    private var logo: View? = null
     private var cameraControl: View? = null
     private var micControl: View? = null
     private var streamControl: View? = null
@@ -123,6 +124,7 @@ class OverlayManager(
     fun setInitialCameraAndAudioState(streamCamera: Boolean, streamAudio: Boolean) {
         micOn = streamAudio
         cameraOn = streamCamera
+        initializeViewState()
         expandedOverlay.setInitialCameraAndAudioState(streamCamera, streamAudio)
         expandedPortraitOverlay.setInitialCameraAndAudioState(streamCamera, streamAudio)
     }
@@ -156,8 +158,14 @@ class OverlayManager(
                     audio?.visibility = View.VISIBLE
                 }
 
-                OverlayFooterPanelViewModel.Controller.CAMERA_ON -> listener?.startCamera()
-                OverlayFooterPanelViewModel.Controller.CAMERA_OFF -> listener?.muteCamera()
+                OverlayFooterPanelViewModel.Controller.CAMERA_ON -> {
+                    listener?.startCamera()
+                    logo?.visibility = View.GONE
+                }
+                OverlayFooterPanelViewModel.Controller.CAMERA_OFF -> {
+                    listener?.muteCamera()
+                    logo?.visibility = View.VISIBLE
+                }
 
                 OverlayFooterPanelViewModel.Controller.START_STREAM -> {
                     listener?.startStream()
@@ -170,13 +178,14 @@ class OverlayManager(
         })
     }
 
-    fun stepUpBubbleView(layoutId: Int) {
+    fun setUpBubbleView(layoutId: Int) {
         floatingView = LayoutInflater.from(context).inflate(layoutId, null)
         textureView = floatingView?.findViewById(R.id.camera_preview) as TextureView
         progressBar = floatingView?.findViewById(R.id.progress_bar)
         live = floatingView?.findViewById(R.id.live)
         toolTipView = floatingView?.findViewById(R.id.toolTipView)
         audio = floatingView?.findViewById(R.id.audio_icon)
+        logo = floatingView?.findViewById(R.id.turnip_logo)
         play = floatingView?.findViewById(R.id.play_button)
         //Add the view to the window.
 
@@ -266,7 +275,13 @@ class OverlayManager(
             }
         })
 
+        initializeViewState()
         wireObserver()
+    }
+
+    private fun initializeViewState() {
+        audio?.visibility = if(micOn) View.VISIBLE else View.GONE
+        logo?.visibility = if(cameraOn) View.GONE else View.VISIBLE
     }
 
     private fun showToolTipView(toShow: Boolean) {

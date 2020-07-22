@@ -10,6 +10,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.drawable.toBitmap
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Observer
@@ -136,7 +137,7 @@ class StreamerGameSelectFragment : Fragment() {
                             }
                         }) else {
                         setMoreGameDrawableIconLeft(
-                            Config.getCroppedBitmap((it.drawableImage as BitmapDrawable).bitmap)!!
+                            Config.getCroppedBitmap(Config.getBitmapFromDrawable(it.drawableImage))!!
                         )
                     }
                     streamDescParam.game = it.title

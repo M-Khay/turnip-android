@@ -1,8 +1,6 @@
 package gg.turnip.streamer
 
 import android.content.Context
-import android.content.res.Configuration.ORIENTATION_PORTRAIT
-import android.graphics.BitmapFactory
 import android.graphics.drawable.BitmapDrawable
 import android.media.MediaCodec
 import android.media.MediaFormat
@@ -10,6 +8,7 @@ import android.os.HandlerThread
 import android.util.Log
 import android.view.Surface
 import android.view.WindowManager
+import androidx.core.graphics.drawable.toBitmap
 import gg.turnip.streamer.camera.TurnipCameraManager
 import gg.turnip.streamer.encoder.video.Resolution
 import gg.turnip.streamer.encoder2.audio.AudioEncoder

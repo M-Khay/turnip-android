@@ -108,7 +108,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                     this@StreamService.stopService()
                 }
             }).apply {
-            stepUpBubbleView(R.layout.streamer_overlay_ui)
+            setUpBubbleView(R.layout.streamer_overlay_ui)
             textureView?.let { view ->
                 cameraManager = TurnipCameraManager(this@StreamService, view as AutoFitTextureView)
                 cameraManager?.startCamera()
@@ -132,6 +132,10 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                 captureIntentData = intent
                 captureIntentData?.getStringExtra(CHANNEL_ID)
                     ?.let { overlayManager?.subscribeEvetns(it) }
+                overlayManager?.setInitialCameraAndAudioState(
+                    captureIntentData?.getBooleanExtra(STREAM_CAMERA, true) ?: true,
+                    captureIntentData?.getBooleanExtra(STREAM_AUDIO, true) ?: true
+                )
 
                 setupOrientationListener()
             }

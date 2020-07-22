@@ -43,7 +43,6 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
     private val TAG = StreamerSetupFragment::class.java.simpleName
     private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
     private lateinit var fbConnectHelper: FbConnectHelper
-    private lateinit var googleSingleSignInHelper: GoogleSingleSignInHelper
     private lateinit var youtubeBrandSignInHelper: YoutubeBrandSignInHelper
     private lateinit var viewModel: StreamSetupViewModel
 
@@ -55,13 +54,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
         return inflater.inflate(R.layout.fragment_stream_setup, container, false)
     }
 
-    override fun onDestroyView() {
-        super.onDestroyView()
-        enableYoutubeView(false)
-        enableFBView(false)
-        sharedViewModel.fbAuthResponse.removeObservers(requireActivity())
-        sharedViewModel.googleAuthResponse.removeObservers(requireActivity())
-    }
+
 
     override fun onClick(v: View?) {
         when (v?.id) {
@@ -421,10 +414,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
         } ?: enableFBView(false)
     }
 
-    private fun loginWithGoogle() {
-        googleSingleSignInHelper = GoogleSingleSignInHelper.instance!!
-        googleSingleSignInHelper.initialize(requireActivity(), this)
-    }
+
 
     private fun loginWithYoutube() {
         youtubeBrandSignInHelper = YoutubeBrandSignInHelper.instance!!

@@ -124,7 +124,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
         super.onViewCreated(view, savedInstanceState)
         viewModel = ViewModelProvider(requireActivity()).get(StreamSetupViewModel::class.java)
         val recommendedQuality = sharedViewModel.getRecommendedQuality()
-        tvStreamQualityDesc.text = recommendedQuality?.let { "${it.quality}.${it.network_req}" }
+        tvStreamQualityDesc.text = recommendedQuality?.let { "${it.quality} . ${it.network_req}" }
         streamQualitySelector.text = recommendedQuality?.quality
         tvRecommendedText.visibility = View.VISIBLE
 

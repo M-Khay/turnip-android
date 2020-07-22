@@ -32,7 +32,7 @@
         <item name="android:layout_marginBottom">@dimen/thirty_two_dp</item>
         <item name="android:inputType">textCapWords</item>
         <item name="android:maxLines">2</item>
-        <item name="android:fontFamily">@font/exo_semibold</item>
+        <item name="android:fontFamily">@font/space_semibold</item>
         <item name="android:textSize">@dimen/sixteen_sp</item>
     </style>
 
@@ -57,7 +57,7 @@
         <item name="android:layout_marginTop">@dimen/two_dp</item>
         <item name="android:layout_marginBottom">@dimen/thirty_two_dp</item>
         <item name="android:textSize">@dimen/fourteen_sp</item>
-        <item name="android:fontFamily">@font/exo_semibold</item>
+        <item name="android:fontFamily">@font/space_semibold</item>
     </style>
 
     <style name="AppTextViewStyle" parent="@android:style/TextAppearance">
@@ -66,7 +66,7 @@
         <item name="android:layout_width">wrap_content</item>
         <item name="android:textSize">@dimen/fourteen_sp</item>
         <item name="android:layout_marginBottom">@dimen/thirty_two_dp</item>
-        <item name="android:fontFamily">@font/exo_semibold</item>
+        <item name="android:fontFamily">@font/space_semibold</item>
     </style>
     <style name="AppTextViewHeadlineStyle" parent="@android:style/TextAppearance">
         <item name="android:textColor">@color/colorTitleText</item>
@@ -74,12 +74,12 @@
         <item name="android:layout_width">wrap_content</item>
         <item name="android:textSize">@dimen/sixteen_sp</item>
         <item name="android:layout_marginBottom">@dimen/thirty_two_dp</item>
-        <item name="android:fontFamily">@font/exo_semibold</item>
+        <item name="android:fontFamily">@font/space_semibold</item>
     </style>
 
     <style name="chipText" parent="TextAppearance.MaterialComponents.Chip">
         <item name="android:textSize">@dimen/fourteen_sp</item>
-        <item name="android:fontFamily">@font/exo_semibold</item>
+        <item name="android:fontFamily">@font/space_semibold</item>
     </style>
 
 
@@ -93,7 +93,7 @@
         <item name="tabPaddingEnd">@dimen/eight_dp</item>
         <item name="tabTextAppearance">@style/AppTabTextAppearance</item>
         <item name="tabSelectedTextColor">@color/colorWhite</item>
-        <item name="fontFamily">@font/exo_bold</item>
+        <item name="fontFamily">@font/space_bold</item>
         <item name="android:textSize">@dimen/sixteen_dp</item>
 
     </style>

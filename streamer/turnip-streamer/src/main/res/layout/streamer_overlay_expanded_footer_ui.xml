@@ -34,7 +34,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="5dp"
-            android:fontFamily="@font/exo_black"
+            android:fontFamily="@font/space_semibold"
             android:text="Mute"
             android:textColor="@color/colorWhite"
             android:textSize="12sp" />
@@ -66,7 +66,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="5dp"
             android:text="Camera"
-            android:fontFamily="@font/exo_black"
+            android:fontFamily="@font/space_semibold"
             android:textColor="@color/colorWhite"
             android:textSize="12sp" />
     </LinearLayout>
@@ -96,7 +96,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="5dp"
             android:text="Stop"
-            android:fontFamily="@font/exo_black"
+            android:fontFamily="@font/space_semibold"
             android:textColor="@color/colorWhite"
             android:textSize="12sp"
             android:id="@+id/stream_text"/>
@@ -111,7 +111,7 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toEndOf="@+id/stop_control"
         tools:text="499"
-        android:fontFamily="@font/exo_black"
+        android:fontFamily="@font/space_semibold"
         android:textColor="@color/colorWhite"
         android:textSize="20sp" />
 
@@ -124,7 +124,7 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toEndOf="@+id/live_count"
         android:text="Live"
-        android:fontFamily="@font/exo_light"
+        android:fontFamily="@font/space_light"
         android:textColor="@color/overlaySecondaryText"
         android:textSize="12sp" />
 
@@ -137,7 +137,7 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toEndOf="@+id/live_count_label"
         tools:text="14245"
-        android:fontFamily="@font/exo_black"
+        android:fontFamily="@font/space_semibold"
         android:textColor="@color/colorWhite"
         android:textSize="20sp" />
 
@@ -150,7 +150,7 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toEndOf="@+id/total_viewer_count"
         android:text="Total Viewers"
-        android:fontFamily="@font/exo_light"
+        android:fontFamily="@font/space_light"
         android:textColor="@color/overlaySecondaryText"
         android:textSize="12sp" />
 

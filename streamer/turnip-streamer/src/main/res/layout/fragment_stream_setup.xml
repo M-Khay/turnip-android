@@ -90,7 +90,7 @@
                     android:layout_marginTop="@dimen/five_dp"
                     android:layout_marginBottom="@dimen/zero_dp"
                     android:background="@drawable/background_rounded_corners_color_primary_4dp"
-                    android:fontFamily="@font/exo_semibold"
+                    android:fontFamily="@font/space_semibold"
                     android:paddingLeft="@dimen/twelve_dp"
                     android:paddingTop="@dimen/four_dp"
                     android:paddingRight="@dimen/twelve_dp"
@@ -172,7 +172,7 @@
                         android:layout_marginLeft="@dimen/sixteen_dp"
                         android:layout_marginTop="@dimen/sixteen_dp"
                         android:layout_marginBottom="@dimen/four_dp"
-                        android:fontFamily="@font/exo_semibold"
+                        android:fontFamily="@font/space_semibold"
                         android:textColor="@color/colorWhite"
                         android:textSize="@dimen/eighteen_sp"
                         tools:text="Channel 1" />
@@ -275,7 +275,7 @@
                         android:layout_marginLeft="@dimen/sixteen_dp"
                         android:layout_marginTop="@dimen/sixteen_dp"
                         android:layout_marginBottom="@dimen/four_dp"
-                        android:fontFamily="@font/exo_semibold"
+                        android:fontFamily="@font/space_semibold"
                         android:textColor="@color/colorWhite"
                         android:textSize="@dimen/eighteen_sp"
                         tools:text="Channel 1" />

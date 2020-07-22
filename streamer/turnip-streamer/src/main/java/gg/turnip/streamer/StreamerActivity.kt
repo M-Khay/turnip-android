@@ -51,9 +51,11 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
             viewModel.googleAuth(StreamerGoogleAuthParam(code), this)
             viewModel.googleAuthToken.postValue(code)
             viewModel.selectedStreamingPlatform.add(StreamerSharedViewModel.StreamingPlatform.YOUTUBE)
-        } else {
-            val error = intent?.data?.getQueryParameter("code")
+            viewModel.isChromeCustomTabClosed.postValue(true)
 
+        } else {
+            val error = intent?.data?.getQueryParameter("error")
+            viewModel.isChromeCustomTabClosed.postValue(false)
             Config.showErrorBottomSheet(ErrorParam("Youtube Error", error!!, "OK"), this)
         }
     }
@@ -123,7 +125,7 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
 
             YoutubeBrandSignInHelper.CHROME_CUSTOM_TAB_REQUEST_CODE -> {//check if chrome custom tab is closed without selecting any acc
                 Log.e("code", data.toString() + "----------------------")
-                viewModel.isYtSelected.postValue(false)
+                viewModel.isChromeCustomTabClosed.postValue(false)
             }
         }
     }

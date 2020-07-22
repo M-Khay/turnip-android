@@ -55,7 +55,6 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
     }
 
 
-
     override fun onClick(v: View?) {
         when (v?.id) {
             R.id.btnBack -> requireActivity().onBackPressed()
@@ -371,7 +370,12 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
             }
         })
 
+        sharedViewModel.isChromeCustomTabClosed.observe(viewLifecycleOwner, Observer {
+            if (viewLifecycleOwner.lifecycle
+                    .currentState == Lifecycle.State.RESUMED
+            )  switchYoutube.isChecked = it
 
+        })
         sharedViewModel.selectedStreamQuality.observe(viewLifecycleOwner, Observer {
             /**
              * show/hide next button
@@ -413,7 +417,6 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
 
         } ?: enableFBView(false)
     }
-
 
 
     private fun loginWithYoutube() {

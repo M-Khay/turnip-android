@@ -141,8 +141,12 @@ class ResponseHandler<out T>(private val response: Response<T>) {
                         response.errorBody()?.string(),
                         object : TypeToken<ErrorResponse>() {}.type
                     )
-                    Config.showToast(
-                        errorResponse.errors[0].title + " - " + errorResponse.errors[0].detail,
+                    Config.showErrorBottomSheet(
+                        ErrorParam(
+                            errorResponse.errors[0].title,
+                            errorResponse.errors[0].detail,
+                            "OK"
+                        ),
                         activity
                     )
                 } catch (e: Exception) {

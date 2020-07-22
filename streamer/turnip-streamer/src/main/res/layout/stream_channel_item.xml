@@ -22,7 +22,7 @@
         android:id="@+id/channelName"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:fontFamily="@font/exo_semibold"
+        android:fontFamily="@font/space_semibold"
         android:textColor="@color/colorWhite"
         android:textSize="@dimen/sixteen_sp"
         app:layout_constraintStart_toEndOf="@+id/channelRadioBtn"

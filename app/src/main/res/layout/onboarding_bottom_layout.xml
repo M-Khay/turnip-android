@@ -9,7 +9,7 @@
         android:layout_height="wrap_content"
         android:layout_centerHorizontal="true"
         android:layout_marginBottom="@dimen/twelve_dp"
-        android:fontFamily="@font/exo_bold"
+        android:fontFamily="@font/space_bold"
         android:paddingLeft="@dimen/thirty_two_dp"
         android:paddingRight="@dimen/thirty_two_dp"
         android:text="@string/onboarding_first_lable"

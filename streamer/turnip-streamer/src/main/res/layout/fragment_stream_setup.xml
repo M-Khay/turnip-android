@@ -52,6 +52,7 @@
                 <TextView
                     android:id="@+id/tvStreamQuality"
                     style="@style/AppTextViewHeadlineStyle"
+                    android:layout_marginTop="@dimen/two_dp"
                     android:layout_toEndOf="@+id/viewStreamQuality"
                     android:text="@string/stream_quality_label" />
 
@@ -63,6 +64,7 @@
                     android:drawableEnd="@drawable/ic_down"
                     android:drawablePadding="@dimen/five_dp"
                     android:drawableTint="@color/colorWhite"
+                    android:gravity="center"
                     android:paddingLeft="@dimen/eight_dp"
                     android:paddingTop="@dimen/two_dp"
                     android:paddingRight="@dimen/eight_dp"
@@ -90,7 +92,7 @@
                     android:layout_marginTop="@dimen/five_dp"
                     android:layout_marginBottom="@dimen/zero_dp"
                     android:background="@drawable/background_rounded_corners_color_primary_4dp"
-                    android:fontFamily="@font/exo_semibold"
+                    android:fontFamily="@font/space_semibold"
                     android:paddingLeft="@dimen/twelve_dp"
                     android:paddingTop="@dimen/four_dp"
                     android:paddingRight="@dimen/twelve_dp"
@@ -118,20 +120,20 @@
                 <RelativeLayout
                     android:id="@+id/rlYtLaout"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
+                    android:layout_height="@dimen/sixty_dp">
 
                     <ImageView
                         android:id="@+id/ivYoutube"
                         android:layout_width="@dimen/twenty_eight_dp"
                         android:layout_height="@dimen/twenty_eight_dp"
-                        android:layout_margin="@dimen/twelve_dp"
+                        android:layout_centerVertical="true"
+                        android:layout_marginStart="@dimen/twelve_dp"
                         android:src="@drawable/ic_youtube" />
 
                     <TextView
                         style="@style/AppTextViewStyle"
+                        android:layout_centerVertical="true"
                         android:layout_marginStart="@dimen/eight_dp"
-                        android:layout_marginTop="@dimen/twelve_dp"
-                        android:layout_marginBottom="@dimen/twenty_dp"
                         android:layout_toEndOf="@+id/ivYoutube"
                         android:text="@string/youtube"
                         android:textSize="@dimen/eighteen_sp" />
@@ -142,7 +144,8 @@
                         android:layout_width="wrap_content"
                         android:layout_height="@dimen/twenty_eight_dp"
                         android:layout_alignParentEnd="true"
-                        android:layout_margin="@dimen/twelve_dp"
+                        android:layout_centerVertical="true"
+                        android:layout_marginEnd="@dimen/twelve_dp"
                         android:checked="false"
                         android:gravity="top"
                         android:paddingTop="@dimen/two_dp"
@@ -172,7 +175,7 @@
                         android:layout_marginLeft="@dimen/sixteen_dp"
                         android:layout_marginTop="@dimen/sixteen_dp"
                         android:layout_marginBottom="@dimen/four_dp"
-                        android:fontFamily="@font/exo_semibold"
+                        android:fontFamily="@font/space_semibold"
                         android:textColor="@color/colorWhite"
                         android:textSize="@dimen/eighteen_sp"
                         tools:text="Channel 1" />
@@ -222,20 +225,20 @@
                 <RelativeLayout
                     android:id="@+id/rlFbLayout"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
+                    android:layout_height="@dimen/sixty_dp">
 
                     <gg.turnip.streamer.utils.ui.CircleImageView
                         android:id="@+id/ivFb"
                         android:layout_width="@dimen/twenty_eight_dp"
                         android:layout_height="@dimen/twenty_eight_dp"
-                        android:layout_margin="@dimen/twelve_dp"
+                        android:layout_centerVertical="true"
+                        android:layout_marginStart="@dimen/twelve_dp"
                         android:src="@drawable/ic_fb" />
 
                     <TextView
                         style="@style/AppTextViewStyle"
+                        android:layout_centerVertical="true"
                         android:layout_marginStart="@dimen/eight_dp"
-                        android:layout_marginTop="@dimen/twelve_dp"
-                        android:layout_marginBottom="@dimen/twenty_dp"
                         android:layout_toEndOf="@+id/ivFb"
                         android:text="@string/facebook"
                         android:textSize="@dimen/eighteen_sp" />
@@ -245,7 +248,8 @@
                         android:layout_width="wrap_content"
                         android:layout_height="@dimen/twenty_eight_dp"
                         android:layout_alignParentEnd="true"
-                        android:layout_margin="@dimen/twelve_dp"
+                        android:layout_centerVertical="true"
+                        android:layout_marginEnd="@dimen/twelve_dp"
                         android:checked="false"
                         android:gravity="top"
                         android:paddingTop="@dimen/two_dp"
@@ -275,7 +279,7 @@
                         android:layout_marginLeft="@dimen/sixteen_dp"
                         android:layout_marginTop="@dimen/sixteen_dp"
                         android:layout_marginBottom="@dimen/four_dp"
-                        android:fontFamily="@font/exo_semibold"
+                        android:fontFamily="@font/space_semibold"
                         android:textColor="@color/colorWhite"
                         android:textSize="@dimen/eighteen_sp"
                         tools:text="Channel 1" />

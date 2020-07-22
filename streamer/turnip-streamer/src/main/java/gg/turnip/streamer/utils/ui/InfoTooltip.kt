@@ -19,7 +19,7 @@ class InfoTooltip(private val messageToShow:String) : Balloon.Factory() {
             setText(messageToShow)
             setTextSize(14f)
             setTextColorResource(R.color.color150)
-            //  textTypefaceObject(R.font.exo_semibold)
+            //  textTypefaceObject(R.font.space_semibold)
         }
 
         return createBalloon(context) {

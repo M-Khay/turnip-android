@@ -17,7 +17,7 @@
         android:layout_height="wrap_content"
         android:layout_below="@+id/ivEmptyState"
         android:layout_centerHorizontal="true"
-        android:fontFamily="@font/exo_bold"
+        android:fontFamily="@font/space_bold"
         android:textColor="@color/colorWhite"
         android:textSize="@dimen/fourteen_sp" />
 </RelativeLayout>

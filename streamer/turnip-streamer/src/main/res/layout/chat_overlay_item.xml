@@ -36,7 +36,7 @@
         android:layout_marginTop="@dimen/five_dp"
         android:layout_marginEnd="@dimen/ten_dp"
         android:layout_toEndOf="@+id/flUser"
-        android:fontFamily="@font/exo_semibold"
+        android:fontFamily="@font/space_semibold"
         android:textColor="@color/colorWhite"
         android:textSize="@dimen/sixteen_sp" />
 

@@ -103,7 +103,7 @@
         android:layout_height="match_parent"
         android:layout_gravity="center"
         android:background="@drawable/overlay_live_background"
-        android:fontFamily="@font/exo_black"
+        android:fontFamily="@font/space_semibold"
         android:gravity="center"
         android:paddingLeft="3dp"
         android:paddingRight="3dp"

@@ -19,7 +19,7 @@
         android:id="@+id/infoValue"
         style="@style/AppEditTextStyle"
         android:layout_below="@+id/tvStreamTitle"
-        android:fontFamily="@font/exo_regular"
+        android:fontFamily="@font/space_regular"
         android:layout_marginTop="@dimen/eight_dp"
         android:padding="@dimen/eight_dp"
         android:hint="8855885588"

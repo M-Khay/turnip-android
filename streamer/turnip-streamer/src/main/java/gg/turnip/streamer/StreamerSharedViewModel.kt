@@ -3,13 +3,16 @@ package gg.turnip.streamer
 import android.app.Application
 import android.content.Intent
 import android.util.Log
+import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import com.google.android.gms.auth.api.signin.GoogleSignInOptions
 import fr.bmartel.speedtest.SpeedTestReport
 import fr.bmartel.speedtest.SpeedTestSocket
 import fr.bmartel.speedtest.inter.ISpeedTestListener
 import fr.bmartel.speedtest.model.SpeedTestError
+import gg.turnip.auth.helper.GoogleSingleSignInHelper
 import gg.turnip.streamer.encoder.video.Resolution
 import gg.turnip.streamer.network.data.*
 import gg.turnip.streamer.network.remote.ApiClient
@@ -22,7 +25,13 @@ import gg.turnip.streamer.ui.streamSetup.gameSelect.Games
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamDescParam
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamMeDataResponse
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamingAccount
+import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerFBAuthParam
+import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerFBAuthResponseX
+import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerGoogleAuthParam
+import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerGoogleAuthResponseX
+import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.InstalledAppInfo
+import gg.turnip.streamer.utils.Prefs
 import kotlinx.coroutines.*
 import kotlin.coroutines.CoroutineContext
 
@@ -61,6 +70,8 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     var selectedGameFromMoreGames = MutableLiveData<Games>()
     var featuredGames = ArrayList<Games>()
     var moreGames = ArrayList<Games>()
+    var googleAuthResponse = MutableLiveData<StreamerGoogleAuthResponseX>()
+    var fbAuthResponse = MutableLiveData<StreamerFBAuthResponseX>()
 
     fun setMoreGamesIntersectionWithInstalledApps() {
         moreGames.clear()
@@ -132,6 +143,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     //Auth token of Google and FB
     var isFbSelected = MutableLiveData<Boolean>()
     var isYtSelected = MutableLiveData<Boolean>()
+    var isChromeCustomTabClosed = MutableLiveData<Boolean>()
 
 
     var screenCaptureData: Pair<Int, Intent>? = null
@@ -356,4 +368,37 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
 
         return finalRecommendedQuality
     }
+
+
+    fun googleAuth(streamerGoogleAuthParam: StreamerGoogleAuthParam, activity: FragmentActivity) {
+        scope.launch(ApiConstant.context) {
+            val data =
+                ResponseHandler(repository.googleAuth(streamerGoogleAuthParam)).handleResponse(
+                    activity
+                )
+            googleAuthResponse.postValue(data)
+
+            if (data != null) {
+                Prefs.putString(Constants.ACCESS_TOKEN, data.data.accessToken)
+            }
+        }
+    }
+
+    fun facebookAuth(streamerFBAuthParam: StreamerFBAuthParam, activity: FragmentActivity) {
+        scope.launch(ApiConstant.context) {
+            val data =
+                ResponseHandler(repository.faceBookAuth(streamerFBAuthParam)).handleResponse(
+                    activity
+                )
+
+            fbAuthResponse.postValue(data)
+            if (data != null) {
+                Prefs.putString(Constants.ACCESS_TOKEN, data.data.accessToken)
+                Log.e(TAG, data.toString())
+            }
+        }
+    }
+
+
+
 }

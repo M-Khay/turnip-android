@@ -36,7 +36,7 @@
         android:layout_alignParentTop="true"
         android:layout_toRightOf="@+id/flUser"
         android:ellipsize="marquee"
-        android:fontFamily="@font/exo_semibold"
+        android:fontFamily="@font/space_semibold"
         android:textColor="@color/colorWhite"
         android:textSize="@dimen/sixteen_sp" />
 

@@ -6,8 +6,8 @@
     android:layout_height="32dp"
     tools:background="@drawable/infobar_type1_bg"
     android:gravity="center"
-    android:paddingStart="86dp"
-    android:paddingEnd="86dp">
+    android:paddingStart="48dp"
+    android:paddingEnd="48dp">
 
     <LinearLayout
         android:id="@+id/rupee"
@@ -16,6 +16,7 @@
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:visibility="gone"
+        android:layout_marginEnd="@dimen/sixteen_dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toStartOf="@id/instagram"
         app:layout_constraintStart_toStartOf="parent"
@@ -30,14 +31,15 @@
 
         <TextView
             android:id="@+id/rupee_text"
-            android:layout_width="64dp"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/four_dp"
             android:fontFamily="@font/space_bold"
             android:maxLines="1"
+            android:maxLength="10"
             android:textColor="@color/colorWhite"
             tools:text="9789781234"
-            android:textSize="10sp" />
+            android:textSize="@dimen/info_bar_text_size" />
     </LinearLayout>
 
     <LinearLayout
@@ -47,6 +49,7 @@
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:visibility="gone"
+        android:layout_marginEnd="@dimen/sixteen_dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toStartOf="@id/facebook"
         app:layout_constraintStart_toEndOf="@id/rupee"
@@ -61,14 +64,14 @@
 
         <TextView
             android:id="@+id/instagram_text"
-            android:layout_width="64dp"
+            android:layout_width="48dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/four_dp"
             android:fontFamily="@font/space_bold"
-            android:maxLines="1"
-            tools:text="9789781234"
+            android:maxLines="2"
+            tools:text="shivansh.singh_cincinnatirun67"
             android:textColor="@color/colorWhite"
-            android:textSize="10sp" />
+            android:textSize="@dimen/info_bar_text_size" />
     </LinearLayout>
 
     <LinearLayout
@@ -78,6 +81,7 @@
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:visibility="gone"
+        android:layout_marginEnd="@dimen/sixteen_dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toStartOf="@id/twitter"
         app:layout_constraintStart_toEndOf="@id/instagram"
@@ -92,14 +96,14 @@
 
         <TextView
             android:id="@+id/facebook_text"
-            android:layout_width="64dp"
+            android:layout_width="86dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/four_dp"
             android:fontFamily="@font/space_bold"
-            android:maxLines="1"
-            tools:text="9789781234"
+            android:maxLines="2"
+            tools:text="12345678901234567890123456789012345678901234567890"
             android:textColor="@color/colorWhite"
-            android:textSize="10sp" />
+            android:textSize="@dimen/info_bar_text_size" />
     </LinearLayout>
 
     <LinearLayout
@@ -109,6 +113,7 @@
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:visibility="gone"
+        android:layout_marginEnd="@dimen/sixteen_dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toStartOf="@id/upi"
         app:layout_constraintStart_toEndOf="@id/facebook"
@@ -123,14 +128,15 @@
 
         <TextView
             android:id="@+id/twitter_text"
-            android:layout_width="64dp"
+            android:layout_width="50dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/four_dp"
             android:fontFamily="@font/space_bold"
-            android:maxLines="1"
-            tools:text="9789781234"
+            android:maxLines="2"
+            android:maxLength="15"
+            tools:text="shivansh1103950"
             android:textColor="@color/colorWhite"
-            android:textSize="10sp" />
+            android:textSize="@dimen/info_bar_text_size" />
     </LinearLayout>
 
     <LinearLayout
@@ -154,13 +160,13 @@
 
         <TextView
             android:id="@+id/upi_text"
-            android:layout_width="64dp"
+            android:layout_width="82dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/four_dp"
             android:fontFamily="@font/space_bold"
-            android:maxLines="1"
-            tools:text="9789781234"
+            android:maxLines="2"
+            tools:text="shivansh.singh@okaxis234567890123456789012345"
             android:textColor="@color/colorWhite"
-            android:textSize="10sp" />
+            android:textSize="@dimen/info_bar_text_size" />
     </LinearLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

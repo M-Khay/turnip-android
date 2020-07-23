@@ -40,4 +40,5 @@
     <dimen name="four_dp">4dp</dimen>
     <dimen name="sixty_dp">60dp</dimen>
     <dimen name="ninety_dp">90dp</dimen>
+    <dimen name="info_bar_text_size">6sp</dimen>
 </resources>

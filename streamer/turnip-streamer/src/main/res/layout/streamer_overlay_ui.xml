@@ -106,7 +106,7 @@
         android:fontFamily="@font/space_semibold"
         android:gravity="center"
         android:paddingLeft="4dp"
-        android:paddingRight="4dp"
+        android:paddingRight="4dp" android:visibility="gone"
         android:text="@string/live"
         android:textColor="#FBE4E4"
         android:textSize="12sp"

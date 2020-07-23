@@ -16,6 +16,7 @@ import kotlinx.android.synthetic.main.infobar_widget_layout.view.*
 
 
 object InfoBarBitmapPool {
+    @JvmField
     var bitmap: Bitmap? = null
 }
 

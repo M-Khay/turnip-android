@@ -22,6 +22,7 @@ import gg.turnip.streamer.gles.util.CameraSprite;
 import gg.turnip.streamer.gles.util.Sprite;
 import gg.turnip.streamer.gles.util.gl.GlUtil;
 import gg.turnip.streamer.gles.util.gl.TranslateTo;
+import gg.turnip.streamer.ui.streamSetup.streamView.InfoBarBitmapPool;
 
 /**
  * Created by pedro on 18/07/18.
@@ -126,8 +127,11 @@ public class SurfaceFilterRender extends BaseObjectFilterRender {
                 "  float cosFactor = cos(uAngle);\n" +
                 "  vec2 tc = vTextureObjectCoord;\n" +
                 "  tc -= HALF.xy;\n" +
+                "  tc.x *= uAspect;\n" +
+                "  tc.y *= uAspect;\n" +
                 "  tc *= mat2(cosFactor, sinFactor, -sinFactor, cosFactor);\n" +
                 "  tc.x *= 1.0/uAspect;\n" +
+                "  tc.y *= 1.0/uAspect;\n" +
                 "  tc += HALF.xy;\n" +
                 "  float x = abs(uFlipX - tc.x);\n" +
                 "  float y = abs(uFlipY - tc.y);\n" +
@@ -206,7 +210,7 @@ public class SurfaceFilterRender extends BaseObjectFilterRender {
         GLES20.glUniform1f(uAngleHandle, angle);
         GLES20.glUniform1f(uFlipXHandle, flipX);
         GLES20.glUniform1f(uFlipYHandle, flipY);
-        GLES20.glUniform1f(uAspectHandle, getWidth()/getHeight());
+        GLES20.glUniform1f(uAspectHandle, aspectRatio);
     }
 
     @Override
@@ -222,8 +226,8 @@ public class SurfaceFilterRender extends BaseObjectFilterRender {
     }
 
     public void orientationChanges(int angle) {
-        int width = getWidth();
-        int height = getHeight();
+        float width = getWidth();
+        float height = getHeight();
 
         Log.d("Orientation", angle+"");
 
@@ -235,12 +239,18 @@ public class SurfaceFilterRender extends BaseObjectFilterRender {
                 flipX = 0.0f;
                 height = getHeight();
                 width = getWidth();
+                aspectRatio = width / height;
+                setScale(16.54f, 50.54f);
                 break;
             case 90: this.angle = 0.0f;
                 flipY = 0.0f;
                 flipX = 1.0f;
                 height = getHeight();
                 width = getWidth();
+                if (width > 0 && height > 0) {
+                    aspectRatio = width / height;
+                }
+                setScale(29.41f, 28.5f);
                 break;
 
             case 270: this.angle = -3.06f;
@@ -248,11 +258,17 @@ public class SurfaceFilterRender extends BaseObjectFilterRender {
                 flipX = 1.0f;
                 height = getHeight();
                 width = getWidth();
+                if (width > 0 && height > 0) {
+                    aspectRatio = width / height;
+                }
+                setScale(29.41f, 28.5f);
+                break;
         }
-
-        if (width > 0 && height > 0) {
-            aspectRatio = width / height;
-        }
+        setPosition(InfoBarBitmapPool.bitmap != null ? TranslateTo.BOTTOM_LEFT_WITH_INFO_BAR : TranslateTo.BOTTOM_LEFT);
+//        Log.d("Surface_Camera", "width: "+width+ "   height: "+height);
+//        if (width > 0 && height > 0) {
+//            aspectRatio = 1.0f;// width / height; //4608/2304; //width / height;
+//        }
     }
 
     public Surface getSurface() {

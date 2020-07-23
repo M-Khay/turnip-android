@@ -53,6 +53,7 @@
                     android:id="@+id/tvStreamQuality"
                     style="@style/AppTextViewHeadlineStyle"
                     android:layout_marginTop="@dimen/two_dp"
+                    android:layout_marginBottom="0dp"
                     android:layout_toEndOf="@+id/viewStreamQuality"
                     android:text="@string/stream_quality_label" />
 
@@ -78,28 +79,10 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_below="@+id/streamQualitySelector"
-                    android:layout_marginTop="@dimen/five_dp"
                     android:layout_marginBottom="@dimen/zero_dp"
                     android:layout_toRightOf="@+id/viewStreamQuality" />
 
-                <TextView
-                    android:id="@+id/tvRecommendedText"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_below="@+id/streamQualitySelector"
-                    android:layout_alignParentRight="true"
-                    android:layout_marginStart="@dimen/thirty_two_dp"
-                    android:layout_marginTop="@dimen/five_dp"
-                    android:layout_marginBottom="@dimen/zero_dp"
-                    android:background="@drawable/background_rounded_corners_color_primary_4dp"
-                    android:fontFamily="@font/space_semibold"
-                    android:paddingLeft="@dimen/twelve_dp"
-                    android:paddingTop="@dimen/four_dp"
-                    android:paddingRight="@dimen/twelve_dp"
-                    android:paddingBottom="@dimen/four_dp"
-                    android:text="@string/recommended_for_current_connection_auto"
-                    android:textSize="@dimen/twelve_sp"
-                    android:visibility="invisible" />
+
             </RelativeLayout>
 
             <TextView
@@ -210,7 +193,7 @@
                         android:paddingTop="@dimen/two_dp"
                         android:paddingRight="@dimen/twelve_dp"
                         android:paddingBottom="@dimen/two_dp"
-                        tools:text=". 24 viewers" />
+                        tools:text=" · 24 viewers" />
                 </RelativeLayout>
             </RelativeLayout>
 
@@ -312,7 +295,7 @@
                         android:paddingTop="@dimen/two_dp"
                         android:paddingRight="@dimen/twelve_dp"
                         android:paddingBottom="@dimen/two_dp"
-                        tools:text=" . 23 viewers" />
+                        tools:text=" · 23 viewers" />
                 </RelativeLayout>
             </RelativeLayout>
 

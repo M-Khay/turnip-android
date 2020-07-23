@@ -6,6 +6,7 @@ import android.os.Build
 import android.view.*
 import android.widget.FrameLayout
 import android.widget.TextView
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.Observer
 import gg.turnip.streamer.R
@@ -102,18 +103,25 @@ class ExpandedPortraitOverlay(
     private fun configureViews(overlayView: View?) {
 
         overlayView?.apply {
-            findViewById<TextView>(R.id.tvCamera)?.setCompoundDrawablesWithIntrinsicBounds(
-                if (viewModel.overlayFooterPanelViewModel.cameraOn) R.drawable.videocam_on else R.drawable.videocam_off,
-                0,
-                0,
-                0
-            )
-            findViewById<TextView>(R.id.tvMute)?.setCompoundDrawablesWithIntrinsicBounds(
-                if (viewModel.overlayFooterPanelViewModel.micOn) R.drawable.mic_on else R.drawable.mic_off,
-                0,
-                0,
-                0
-            )
+            findViewById<TextView>(R.id.tvCamera)?.apply {
+                setCompoundDrawablesWithIntrinsicBounds(
+                    if (viewModel.overlayFooterPanelViewModel.cameraOn) R.drawable.videocam_on else R.drawable.videocam_off,
+                    0,
+                    0,
+                    0
+                )
+                setTextColor(ContextCompat.getColor(context,   if (viewModel.overlayFooterPanelViewModel.cameraOn) R.color.colorWhite else R.color.colorTextTitle))
+            }
+            findViewById<TextView>(R.id.tvMute)?.apply {
+                setCompoundDrawablesWithIntrinsicBounds(
+                    if (viewModel.overlayFooterPanelViewModel.micOn) R.drawable.mic_on else R.drawable.mic_off,
+                    0,
+                    0,
+                    0
+                )
+
+                setTextColor(ContextCompat.getColor(context,   if (viewModel.overlayFooterPanelViewModel.micOn) R.color.colorWhite else R.color.colorTextTitle))
+            }
 
         }
 
@@ -131,15 +139,6 @@ class ExpandedPortraitOverlay(
             }
             findViewById<TextView>(R.id.tvStop)?.setOnClickListener {
                 viewModel.overlayFooterPanelViewModel.toggleStream()
-                /*  findViewById<TextView>(R.id.tvStop)?.setCompoundDrawablesWithIntrinsicBounds(
-                      if (streamOn) R.drawable.stop_stream else R.drawable.overlay_play_icon
-                      0,
-                      0,
-                      0
-                  )
-  */
-                //  view.context.getDrawable(if (streamOn) R.drawable.stop_stream else R.drawable.overlay_play_icon)
-                // findViewById<TextView>(R.id.tvStop)?.text = if (streamOn) "Stop" else "Start"
             }
         }
     }

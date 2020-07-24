@@ -28,7 +28,7 @@
         android:id="@+id/side_panel"
         layout="@layout/streamer_overlay_expanded_side_panel_ui"
         android:layout_width="wrap_content"
-        android:layout_height="match_parent"
+        android:layout_height="match_parent" android:layout_above="@+id/footer"
         android:layout_alignParentRight="true" />
 
     <include

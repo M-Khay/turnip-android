@@ -2,7 +2,6 @@
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginEnd="@dimen/thirty_seven_dp"
     android:layout_marginBottom="@dimen/five_dp"
     android:background="?attr/selectableItemBackground">
 
@@ -17,7 +16,7 @@
         android:layout_width="@dimen/twenty_four_dp"
         android:layout_height="@dimen/twenty_four_dp"
         android:layout_alignParentEnd="true"
-        android:layout_marginEnd="@dimen/eight_dp" />
+         />
 
     <TextView
         android:id="@+id/tvGameName"

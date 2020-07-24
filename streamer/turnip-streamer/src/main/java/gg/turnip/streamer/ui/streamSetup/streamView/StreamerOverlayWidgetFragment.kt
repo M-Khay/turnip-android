@@ -226,6 +226,8 @@ class StreamerOverlayWidgetFragment : Fragment() {
             infoBarTooltipHelper?.getContentView()!!.findViewById(R.id.tvSettings)
         val infoBarRemove: TextView =
             infoBarTooltipHelper?.getContentView()!!.findViewById(R.id.tvRemove)
+        val infoBarChange: TextView =
+            infoBarTooltipHelper?.getContentView()!!.findViewById(R.id.tvChange)
 
         infoBarSettings.setOnClickListener {//remove info bar here
             infoBarTooltipHelper?.dismiss()
@@ -239,6 +241,11 @@ class StreamerOverlayWidgetFragment : Fragment() {
         infoBarRemove.setOnClickListener {//remove info bar here
             infoBarTooltipHelper?.dismiss()
             removeInfoBar()
+        }
+
+        infoBarChange.setOnClickListener {//remove info bar here
+            infoBarTooltipHelper?.dismiss()
+            widget.performClick()
         }
 
         showWidgetToolTip(requireContext(), widget)

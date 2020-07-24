@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:paddingStart="19dp"
+    android:paddingStart="@dimen/sixteen_dp"
     android:paddingBottom="@dimen/eight_dp"
     app:layout_constraintBottom_toBottomOf="parent"
     app:layout_constraintEnd_toEndOf="parent"
@@ -35,7 +35,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="5dp"
             android:fontFamily="@font/space_semibold"
-            android:text="Mute  "
+            android:text="Mute"
             android:textColor="@color/colorWhite"
             android:textSize="@dimen/twelve_sp" />
     </LinearLayout>
@@ -67,7 +67,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="5dp"
             android:fontFamily="@font/space_semibold"
-            android:text="Camera  "
+            android:text="Camera"
             android:textColor="@color/colorWhite"
             android:textSize="12sp" />
     </LinearLayout>
@@ -98,7 +98,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="5dp"
             android:fontFamily="@font/space_semibold"
-            android:text="Stop   "
+            android:text="Stop"
             android:textColor="@color/colorWhite"
             android:textSize="12sp" />
     </LinearLayout>

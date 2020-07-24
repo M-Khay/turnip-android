@@ -278,15 +278,10 @@ class StreamerOverlayWidgetFragment : Fragment() {
         viewModel.drawInfoBarBitmap.observe(viewLifecycleOwner, Observer {
             if (it == true) {
                 rootView?.let { view ->
-                    val bitmap = getBitmapFromView(
+                    getBitmapFromView(
                         requireContext(),
                         info_bar, viewModel.infoBar
                     )
-                    val drawable = BitmapDrawable(
-                        requireContext().resources,
-                        bitmap
-                    )
-//                    info_bar.setImageDrawable(drawable)
                     info_bar.visibility = View.VISIBLE
                     InfoBarBitmapPool.bitmap = viewToBitmap(requireContext(), info_bar)
                 }

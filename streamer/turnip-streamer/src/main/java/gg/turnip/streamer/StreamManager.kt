@@ -203,14 +203,13 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     }
 
     @Override
-    override fun stopStreaming(): String? {
+    override fun stopStreaming() {
         streaming = false
         if (!muteMic) microphoneManager.stop()
         videoEncoder2.stop()
         audioEncoder2.stop()
         screenCaptureManager?.stopCapture()
         rtmpPublisher.close()
-        return null //recorder?.stopRecording()
     }
 
     override fun muteMic() {
@@ -288,7 +287,7 @@ interface StreamAction {
         cameraManager: TurnipCameraManager?
     ): Boolean
 
-    fun stopStreaming(): String?
+    fun stopStreaming()
     fun muteMic()
     fun startMic()
     fun muteCamera()

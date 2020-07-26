@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.drawable.BitmapDrawable
 import android.media.MediaCodec
 import android.media.MediaFormat
+import android.os.Handler
 import android.os.HandlerThread
 import android.util.Log
 import android.view.Surface
@@ -237,6 +238,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
                 Log.e("--", "ready")
 
                 cameraManager?.streamCamera(sfr.surface)
+                configurationChanged()
                 /*  val mediaPlayer: MediaPlayer = MediaPlayer.create(context, R.raw.big_bunny_240p)
                   mediaPlayer.setSurface(sfr.surface)
                   mediaPlayer.start()*/
@@ -255,7 +257,6 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
 
         //Video is 360x240 so select a percent to keep aspect ratio (50% x 33.3% screen)
         surfaceFilterRender?.setScale(29.41f, 28.5f)
-        configurationChanged(context.resources.configuration.orientation)
         surfaceFilterRender?.setPosition(if (InfoBarBitmapPool.bitmap != null) TranslateTo.BOTTOM_LEFT_WITH_INFO_BAR else TranslateTo.BOTTOM_LEFT)
     }
 
@@ -264,19 +265,18 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
         muteMic = !streamAudio
     }
 
-    fun configurationChanged(orientation: Int) {
-        val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
-        windowManager.defaultDisplay.rotation
-        surfaceFilterRender?.orientationChanges(
-            when (windowManager.defaultDisplay.rotation) {
-                Surface.ROTATION_0 -> 0
-                Surface.ROTATION_90 -> 90
-                Surface.ROTATION_180 -> 180
-                Surface.ROTATION_270 -> 270
-                else -> 0
-            }
-        )
+    fun configurationChanged() {
+        surfaceFilterRender?.orientationChanges(getOrientation())
     }
+
+    private fun getOrientation(): Int =
+        when ((context.getSystemService(Context.WINDOW_SERVICE) as WindowManager).defaultDisplay.rotation) {
+            Surface.ROTATION_0 -> 0
+            Surface.ROTATION_90 -> 90
+            Surface.ROTATION_180 -> 180
+            Surface.ROTATION_270 -> 270
+            else -> 0
+        }
 }
 
 interface StreamAction {

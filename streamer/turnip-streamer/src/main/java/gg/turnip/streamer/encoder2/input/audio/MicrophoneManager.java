@@ -93,6 +93,7 @@ public class MicrophoneManager {
     audioPostProcessEffect = new AudioPostProcessEffect(audioRecord.getAudioSessionId());
     if (echoCanceler) audioPostProcessEffect.enableEchoCanceler();
     if (noiseSuppressor) audioPostProcessEffect.enableNoiseSuppressor();
+    audioPostProcessEffect.enableAutoGainControl();
     String chl = (isStereo) ? "Stereo" : "Mono";
     Log.i(TAG, "Microphone created, " + sampleRate + "hz, " + chl);
     created = true;
@@ -211,6 +212,7 @@ public class MicrophoneManager {
     if (audioPostProcessEffect != null) {
       audioPostProcessEffect.releaseEchoCanceler();
       audioPostProcessEffect.releaseNoiseSuppressor();
+      audioPostProcessEffect.releaseAutoGainControl();
     }
     Log.i(TAG, "Microphone stopped");
   }

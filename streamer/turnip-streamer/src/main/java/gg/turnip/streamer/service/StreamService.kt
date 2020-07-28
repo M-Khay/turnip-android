@@ -152,7 +152,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         cameraManager?.configurationChange()
-        streamManager.configurationChanged(newConfig.orientation)
+        streamManager.configurationChanged()
         overlayManager?.configurationChange(newConfig.orientation)
     }
 
@@ -162,7 +162,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         ) {
             override fun onOrientationChanged(orientation: Int) {
                 cameraManager?.configurationChange()
-                streamManager.configurationChanged(orientation)
+                streamManager.configurationChanged()
                 //overlayManager?.configurationChange(orientation)
             }
         }
@@ -331,12 +331,12 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
             overlayManager?.streamStopped()
 
         }
-        val recordPath = streamManager.stopStreaming()
-        if (streamRunning) {
+        streamManager.stopStreaming()
+        /*if (streamRunning) {
             mainHandler.post {
                 Toast.makeText(this, "Stored @$recordPath", Toast.LENGTH_LONG).show()
             }
-        }
+        }*/
         streamRunning = false
     }
 

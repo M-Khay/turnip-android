@@ -129,6 +129,13 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
 
         fbConnectHelper = FbConnectHelper(this, this)
 
+        wireListeners()
+        wireObserver()
+
+
+    }
+
+    private fun wireListeners() {
         btnBack.setOnClickListener(this)
         btnNext.setOnClickListener(this)
         btnNext.setOnClickListener(this)
@@ -156,7 +163,16 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
         }
 
 
-        wireObserver()
+        if (sharedViewModel.isFbSelected.value!!) showFBChannel(
+            sharedViewModel.getSelectedChannel(
+                StreamerSharedViewModel.StreamingPlatform.FACEBOOK
+            )
+        ) else enableFBView(false)
+        if (sharedViewModel.isYtSelected.value!!) showYouTubeChannel(
+            sharedViewModel.getSelectedChannel(
+                StreamerSharedViewModel.StreamingPlatform.YOUTUBE
+            )
+        ) else enableYoutubeView(false)
     }
 
 
@@ -277,14 +293,18 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
     private fun wireObserver() {
         //Delay is added to remove sudden change of screen
         sharedViewModel.permissionGranted.observe(viewLifecycleOwner, Observer {
-            if (it != null && !sharedViewModel._permissionAlreadyGranted) Handler().postDelayed({
+            if (viewLifecycleOwner.lifecycle
+                    .currentState == Lifecycle.State.RESUMED
+            ) if (it != null) Handler().postDelayed({
                 goToNext()
             }, 300)
         })
 
         sharedViewModel.accountSelected.observe(viewLifecycleOwner, Observer {
 
-            when (it) {
+            if (viewLifecycleOwner.lifecycle
+                    .currentState == Lifecycle.State.RESUMED
+            ) when (it) {
                 StreamerSharedViewModel.StreamingPlatform.YOUTUBE -> {
                     showYouTubeChannel(
                         sharedViewModel.getSelectedChannel(it)
@@ -381,7 +401,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
              * show/hide next button
              * */
             if (it != null) {
-               // "${it.quality}.${it.network_req}"
+                // "${it.quality}.${it.network_req}"
                 streamQualitySelector.text = it.quality
                 tvStreamQualityDesc.text =
                     if (it.quality == sharedViewModel.getRecommendedQuality()?.quality) "Recommended · ${it.network_req}" else "${it.network_req}"
@@ -497,6 +517,5 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
             rlFBChannel.visibility = View.GONE
         }
     }
-
 
 }

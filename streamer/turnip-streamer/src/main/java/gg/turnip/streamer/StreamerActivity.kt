@@ -56,7 +56,13 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
         } else {
             val error = intent?.data?.getQueryParameter("error")
             viewModel.isChromeCustomTabClosed.postValue(false)
-            Config.showErrorBottomSheet(ErrorParam("Youtube Error", error!!, "OK"), this)
+            if (error != null) Config.showErrorBottomSheet(
+                ErrorParam(
+                    "Youtube Error",
+                    error!!,
+                    "OK"
+                ), this
+            )
         }
     }
 

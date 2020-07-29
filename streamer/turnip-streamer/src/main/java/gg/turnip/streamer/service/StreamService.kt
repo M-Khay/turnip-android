@@ -331,12 +331,12 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
             overlayManager?.streamStopped()
 
         }
-        streamManager.stopStreaming()
-        /*if (streamRunning) {
+        val recordPath = streamManager.stopStreaming()
+        if (streamRunning) {
             mainHandler.post {
                 Toast.makeText(this, "Stored @$recordPath", Toast.LENGTH_LONG).show()
             }
-        }*/
+        }
         streamRunning = false
     }
 

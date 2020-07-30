@@ -135,7 +135,7 @@ class OverlayManager(
 
     fun configurationChange(orientation: Int) {
         shouldUpdateUI = true
-        if (orientation == Configuration.ORIENTATION_PORTRAIT) {
+       /* if (orientation == Configuration.ORIENTATION_PORTRAIT) {
             val (_micOn, _cameraOn) = expandedOverlay.removeView()
             micOn = _micOn
             cameraOn = _cameraOn
@@ -143,7 +143,7 @@ class OverlayManager(
             val (_micOn, _cameraOn) = expandedPortraitOverlay.removeView()
             micOn = _micOn
             cameraOn = _cameraOn
-        }
+        }*/
     }
 
     private fun wireObserver() {
@@ -151,19 +151,23 @@ class OverlayManager(
             when (it) {
                 OverlayFooterPanelViewModel.Controller.MUTE_MICE -> {
                     listener?.muteMic()
+                    micOn = false
                     audio?.visibility = View.GONE
                 }
                 OverlayFooterPanelViewModel.Controller.UNMUTE_MICE -> {
                     listener?.startMic()
+                    micOn = true
                     audio?.visibility = View.VISIBLE
                 }
 
                 OverlayFooterPanelViewModel.Controller.CAMERA_ON -> {
                     listener?.startCamera()
+                    cameraOn = true
                     logo?.visibility = View.GONE
                 }
                 OverlayFooterPanelViewModel.Controller.CAMERA_OFF -> {
                     listener?.muteCamera()
+                    cameraOn = false
                     logo?.visibility = View.VISIBLE
                 }
 

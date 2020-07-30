@@ -331,12 +331,12 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
             overlayManager?.streamStopped()
 
         }
-        streamManager.stopStreaming()
-        /*if (streamRunning) {
+        val recordPath = streamManager.stopStreaming()
+        if (streamRunning) {
             mainHandler.post {
                 Toast.makeText(this, "Stored @$recordPath", Toast.LENGTH_LONG).show()
             }
-        }*/
+        }
         streamRunning = false
     }
 
@@ -356,7 +356,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                         ).show()
                     }
                 }
-            }
+            } ?: stopServiceNotification()
         }
     }
 
@@ -383,10 +383,10 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
     }
 
     override fun onDisconnectRtmp() {
-        sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STOPPED.action))
-        if (streamRunning) {
+//        sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STOPPED.action))
+        /*if (streamRunning) {
             stopCapture()
-        }
+        }*/
     }
 
     override fun onAuthErrorRtmp() {

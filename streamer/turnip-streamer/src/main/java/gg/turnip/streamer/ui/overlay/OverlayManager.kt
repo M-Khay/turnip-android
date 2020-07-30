@@ -388,6 +388,7 @@ class OverlayManager(
     fun removeView() {
         floatingView?.run {
             windowManager.removeView(this)
+            floatingView = null
         }
         expandedOverlay.removeView()
         expandedPortraitOverlay.removeView()

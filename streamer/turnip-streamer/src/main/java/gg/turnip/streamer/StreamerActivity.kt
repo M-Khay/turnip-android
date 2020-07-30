@@ -176,7 +176,8 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
         val PERMISSIONS =
             arrayOf(
                 Manifest.permission.RECORD_AUDIO,
-                Manifest.permission.CAMERA
+                Manifest.permission.CAMERA,
+                Manifest.permission.WRITE_EXTERNAL_STORAGE
             )
 
         const val STREAM_RUNNING = "gg.turnip.android.stream.running"

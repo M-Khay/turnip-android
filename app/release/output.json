@@ -11,10 +11,10 @@
       "type": "SINGLE",
       "filters": [],
       "properties": [],
-      "versionCode": 1023101,
-      "versionName": "1023101",
+      "versionCode": 1027101,
+      "versionName": "1027101",
       "enabled": true,
-      "outputFile": "gg.turnip.android_1.1.13_release.apk"
+      "outputFile": "gg.turnip.android_1.1.17_release.apk"
     }
   ]
 }

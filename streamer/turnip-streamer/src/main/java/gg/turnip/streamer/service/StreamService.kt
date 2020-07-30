@@ -173,8 +173,6 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
     }
 
     private fun stopService() {
-        overlayManager?.removeView()
-        cameraManager?.stopCamera()
         endStream()
         InfoBarBitmapPool.bitmap = null
     }
@@ -340,13 +338,19 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         streamRunning = false
     }
 
+    private fun stopNotificationAndBubble() {
+        stopServiceNotification()
+        overlayManager?.removeView()
+        cameraManager?.stopCamera()
+    }
+
     private fun endStream() {
         coroutineScope.launch(ApiConstant.context) {
             captureIntentData?.getStringExtra(STREAM_ID)?.let {
                 val data =
                     ResponseHandler(repository.endStream(it)).handleResponse(this@StreamService)
                 if (data != null) {
-                    stopServiceNotification()
+                    stopNotificationAndBubble()
                 } else {
                     mainHandler.post {
                         Toast.makeText(
@@ -356,7 +360,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                         ).show()
                     }
                 }
-            } ?: stopServiceNotification()
+            } ?: stopNotificationAndBubble()
         }
     }
 

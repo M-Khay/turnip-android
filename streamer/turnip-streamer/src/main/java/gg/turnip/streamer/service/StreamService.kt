@@ -356,7 +356,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                         ).show()
                     }
                 }
-            }
+            } ?: stopServiceNotification()
         }
     }
 
@@ -383,10 +383,10 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
     }
 
     override fun onDisconnectRtmp() {
-        sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STOPPED.action))
-        if (streamRunning) {
+//        sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STOPPED.action))
+        /*if (streamRunning) {
             stopCapture()
-        }
+        }*/
     }
 
     override fun onAuthErrorRtmp() {

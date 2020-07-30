@@ -1,9 +1,11 @@
 package gg.turnip.streamer
 
+import android.Manifest
 import android.content.Context
 import android.graphics.drawable.BitmapDrawable
 import android.media.MediaCodec
 import android.media.MediaFormat
+import android.os.Build
 import android.os.Handler
 import android.os.HandlerThread
 import android.util.Log
@@ -29,6 +31,7 @@ import gg.turnip.streamer.network.RtmpPublisher
 import gg.turnip.streamer.recorder.MediaMP4Recorder
 import gg.turnip.streamer.screenCapture.ScreenCaptureManager
 import gg.turnip.streamer.ui.streamSetup.streamView.InfoBarBitmapPool
+import gg.turnip.streamer.utils.PermissionHelper
 import net.ossrs.rtmp.ConnectCheckerRtmp
 import java.nio.ByteBuffer
 
@@ -38,7 +41,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     private var context = context
     private val rtmpPublisher = RtmpPublisher(connectCheckerRtmp)
     private var screenCaptureManager: ScreenCaptureManager? = null
-//    private var recorder: MediaMP4Recorder? = null
+    private var recorder: MediaMP4Recorder? = null
 
     private val microphoneData = GetMicrophoneData { frame -> audioEncoder2.inputPCMData(frame) }
     private val microphoneManager: MicrophoneManager = MicrophoneManager(microphoneData)
@@ -66,22 +69,22 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
 
         override fun getVideoData(h264Buffer: ByteBuffer, info: MediaCodec.BufferInfo) {
             if (streaming) rtmpPublisher.writeVideo(h264Buffer, info)
-            /*recorder?.writeData(
+            recorder?.writeData(
                 MediaMP4Recorder.RecorderData(
                     h264Buffer,
                     info,
                     MediaMP4Recorder.TrackType.VIDEO
                 )
-            )*/
+            )
         }
 
         override fun onVideoFormat(mediaFormat: MediaFormat) {
-            /*recorder?.addTrack(
+            recorder?.addTrack(
                 MediaMP4Recorder.TrackData(
                     MediaMP4Recorder.TrackType.VIDEO,
                     mediaFormat
                 )
-            )*/
+            )
         }
     }
     private val videoEncoder2: VideoEncoder = VideoEncoder(videoData)
@@ -89,22 +92,22 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     private val audioData = object : GetAacData {
         override fun getAacData(aacBuffer: ByteBuffer, info: MediaCodec.BufferInfo) {
             if (streaming) rtmpPublisher.writeAudio(aacBuffer, info)
-            /*recorder?.writeData(
+            recorder?.writeData(
                 MediaMP4Recorder.RecorderData(
                     aacBuffer,
                     info,
                     MediaMP4Recorder.TrackType.AUDIO
                 )
-            )*/
+            )
         }
 
         override fun onAudioFormat(mediaFormat: MediaFormat) {
-            /*recorder?.addTrack(
+            recorder?.addTrack(
                 MediaMP4Recorder.TrackData(
                     MediaMP4Recorder.TrackType.AUDIO,
                     mediaFormat
                 )
-            )*/
+            )
         }
     }
     private val audioEncoder2: AudioEncoder = AudioEncoder(audioData)
@@ -193,25 +196,36 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
                 imageObjectFilterRender.setPosition(TranslateTo.BOTTOM)
             }
 
-            if (!muteMic) microphoneManager.start()
-            /*recorder = MediaMP4Recorder(
-                connectCheckerRtmp as Context,
-                recorderThread.looper
-            ).apply { startRecording() }*/
+            /*if (!muteMic) */microphoneManager.start()
+            if (muteMic) microphoneManager.mute()
+            recordStream()
             rtmpPublisher.connect(rtmpUrl, videoEncoder2.width, videoEncoder2.height)
         }
         return streaming
     }
 
+    private fun recordStream() {
+        if (PermissionHelper.hasPermissionsGranted(
+                context,
+                listOf(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+            )
+        ) {
+            recorder = MediaMP4Recorder(
+                connectCheckerRtmp as Context,
+                recorderThread.looper
+            ).apply { startRecording() }
+        }
+    }
+
     @Override
     override fun stopStreaming(): String? {
         streaming = false
-        if (!muteMic) microphoneManager.stop()
+        /*if (!muteMic)*/ microphoneManager.stop()
         videoEncoder2.stop()
         audioEncoder2.stop()
         screenCaptureManager?.stopCapture()
         rtmpPublisher.close()
-        return null //recorder?.stopRecording()
+        return recorder?.stopRecording()
     }
 
     override fun muteMic() {

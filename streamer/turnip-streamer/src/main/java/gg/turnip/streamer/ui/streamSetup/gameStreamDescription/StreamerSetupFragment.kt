@@ -293,9 +293,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
     private fun wireObserver() {
         //Delay is added to remove sudden change of screen
         sharedViewModel.permissionGranted.observe(viewLifecycleOwner, Observer {
-            if (viewLifecycleOwner.lifecycle
-                    .currentState == Lifecycle.State.RESUMED
-            ) if (it != null) Handler().postDelayed({
+           if (it != null && sharedViewModel._permissionAlreadyGranted) Handler().postDelayed({
                 goToNext()
             }, 300)
         })

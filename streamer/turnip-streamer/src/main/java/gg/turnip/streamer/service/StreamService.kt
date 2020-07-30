@@ -332,7 +332,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
 
         }
         val recordPath = streamManager.stopStreaming()
-        if (streamRunning) {
+        if (streamRunning && recordPath?.isNotEmpty() == true) {
             mainHandler.post {
                 Toast.makeText(this, "Stored @$recordPath", Toast.LENGTH_LONG).show()
             }

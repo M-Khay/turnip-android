@@ -18,7 +18,8 @@ class StreamSetupViewModel(private val context: Application) : AndroidViewModel(
     var fbAuthToken = MutableLiveData<String>()
     val permissionsToAsk = listOf<String>(
         Manifest.permission.CAMERA,
-        Manifest.permission.RECORD_AUDIO
+        Manifest.permission.RECORD_AUDIO,
+        Manifest.permission.WRITE_EXTERNAL_STORAGE
     )
 
 

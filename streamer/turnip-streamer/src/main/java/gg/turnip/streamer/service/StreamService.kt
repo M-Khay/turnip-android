@@ -281,8 +281,8 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         notificationBuilder?.let {
             val notification = it
                 .setSmallIcon(R.drawable.ic_avatar)
-                .setContentTitle("Stream your adventures to the world")
-                .setContentText("Tap here to start streaming")
+                .setContentTitle("‘All set for an awesome live stream?")
+                .setContentText("Tap here to go live")
                 .setPriority(NotificationCompat.PRIORITY_LOW)
                 .setContentIntent(getPendingIntent())
                 .setAutoCancel(false)
@@ -355,8 +355,8 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
 
     private fun updateNotificationToInformCapturingStopped() {
         notificationBuilder?.let {
-            it.setContentTitle("Streaming has stopped")
-                .setContentText("Notifying streaming channels")
+            it.setContentTitle("Screen Sharing Stopped")
+                .setContentText("Please wait while we try ending the stream")
 
             with(NotificationManagerCompat.from(this)) {
                 notify(NOTIFICATION, it.build())

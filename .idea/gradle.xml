@@ -20,6 +20,8 @@
             <option value="$PROJECT_DIR$/streamer" />
             <option value="$PROJECT_DIR$/streamer/turnip-streamer" />
             <option value="$PROJECT_DIR$/streamer/turnip-streamer-api" />
+            <option value="$PROJECT_DIR$/user" />
+            <option value="$PROJECT_DIR$/user/turnip-user" />
           </set>
         </option>
         <option name="resolveModulePerSourceSet" value="false" />

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/colorPrimaryDark"
+    android:padding="@dimen/sixteen_dp"
+    tools:context=".UserProfileActivity">
+
+    <ImageView
+        android:id="@+id/ivTurnip"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_centerHorizontal="true"
+        android:layout_marginTop="@dimen/thirty_seven_dp"
+        android:src="@drawable/ic_turnip_profile" />
+
+    <ImageView
+        android:id="@+id/ivBack"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/twelve_dp"
+        android:paddingTop="@dimen/ten_dp"
+        android:paddingRight="@dimen/ten_dp"
+        android:paddingBottom="@dimen/ten_dp"
+        android:src="@drawable/ic_back_arrow" />
+
+    <TextView
+        style="@style/AppTextViewTitleStyle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_below="@+id/ivTurnip"
+        android:layout_marginTop="@dimen/twelve_dp"
+        android:text="@string/your_streaming_accounts" />
+    \
+
+</RelativeLayout>

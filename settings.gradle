@@ -1,3 +1,5 @@
+include ':user:turnip-user'
+include ':user'
 rootProject.name='Turnip-Android'
 include ':app'
 include ':streamer:turnip-streamer'

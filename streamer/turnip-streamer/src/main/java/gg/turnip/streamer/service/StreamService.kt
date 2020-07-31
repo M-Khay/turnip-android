@@ -49,6 +49,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         START_CAPTURE,
         STOP_CAPTURE,
         STOP_SERVICE,
+        NOTIFICATION_ACTION
     }
 
     private val job = Job()
@@ -69,6 +70,8 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
     private var cameraManager: TurnipCameraManager? = null
     private var captureIntentData: Intent? = null
     private var alertDialog: AlertDialog? = null
+    private var notificationBuilder: NotificationCompat.Builder? = null
+
     override fun onCreate() {
         super.onCreate()
         overlayManager = OverlayManager(
@@ -143,8 +146,14 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                 stopCapture()
                 result = START_NOT_STICKY
             }
-            Action.STOP_SERVICE.name -> stopStreamConfirmationDialog()
-
+            Action.NOTIFICATION_ACTION.name -> when (streamRunning) {
+                true -> stopStreamConfirmationDialog()
+                else -> if (overlayManager?.isBubbleVisible() == true) overlayManager?.toggleStreamPlay()
+                else {
+                    stopServiceNotification()
+                    launchApp()
+                }
+            }
         }
         return result
     }
@@ -174,7 +183,6 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
 
     private fun stopService() {
         endStream()
-        InfoBarBitmapPool.bitmap = null
     }
 
     private fun stopServiceNotification() {
@@ -182,7 +190,6 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         with(NotificationManagerCompat.from(this)) {
             cancel(NOTIFICATION)
         }
-        launchApp()
         stopSelf()
     }
 
@@ -270,19 +277,22 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
     }
 
     private fun showNotification() {
-        val notification = NotificationCompat.Builder(this, NOTIFICATION_CAHNNEL_ID)
-            .setSmallIcon(R.drawable.ic_avatar)
-            .setContentTitle("You are currently live")
-            .setContentText("Tap here to stop streaming")
-            .setPriority(NotificationCompat.PRIORITY_LOW)
-            .setContentIntent(getPendingIntent())
-            .setAutoCancel(false)
-            .setOngoing(true)
-            .build()
+        notificationBuilder = NotificationCompat.Builder(this, NOTIFICATION_CAHNNEL_ID)
+        notificationBuilder?.let {
+            val notification = it
+                .setSmallIcon(R.drawable.ic_avatar)
+                .setContentTitle("Stream your adventures to the world")
+                .setContentText("Tap here to start streaming")
+                .setPriority(NotificationCompat.PRIORITY_LOW)
+                .setContentIntent(getPendingIntent())
+                .setAutoCancel(false)
+                .setOngoing(true)
+                .build()
 
-        with(NotificationManagerCompat.from(this)) {
-            startForeground(NOTIFICATION, notification)
-            notify(NOTIFICATION, notification)
+            with(NotificationManagerCompat.from(this)) {
+                startForeground(NOTIFICATION, notification)
+                notify(NOTIFICATION, notification)
+            }
         }
     }
 
@@ -292,7 +302,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
             .setMessage(this.getString(R.string.stop_streaming_desc))
             .setPositiveButton(android.R.string.yes,
                 DialogInterface.OnClickListener { dialog, which ->
-                    stopService()
+                    overlayManager?.toggleStreamPlay()
                 }) // A null listener allows the button to dismiss the dialog and take no further action.
             .setNegativeButton(android.R.string.no, null)
             .create()
@@ -304,7 +314,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
     private fun getPendingIntent() =
 
         PendingIntent.getService(this, 0, Intent(this, StreamService::class.java).apply {
-            action = Action.STOP_SERVICE.name
+            action = Action.NOTIFICATION_ACTION.name
         }, PendingIntent.FLAG_UPDATE_CURRENT)
 
     private fun prepareNotificationChannel() {
@@ -335,13 +345,34 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                 Toast.makeText(this, "Stored @$recordPath", Toast.LENGTH_LONG).show()
             }
         }
+        InfoBarBitmapPool.bitmap = null
         streamRunning = false
-    }
-
-    private fun stopNotificationAndBubble() {
-        stopServiceNotification()
         overlayManager?.removeView()
         cameraManager?.stopCamera()
+        launchApp()
+        updateNotificationToInformCapturingStopped()
+    }
+
+    private fun updateNotificationToInformCapturingStopped() {
+        notificationBuilder?.let {
+            it.setContentTitle("Streaming has stopped")
+                .setContentText("Notifying streaming channels")
+
+            with(NotificationManagerCompat.from(this)) {
+                notify(NOTIFICATION, it.build())
+            }
+        }
+    }
+
+    private fun updateNotificationToInformStreamLive() {
+        notificationBuilder?.let {
+            it.setContentTitle("You are currently live")
+                .setContentText("Tap here to stop streaming")
+
+            with(NotificationManagerCompat.from(this)) {
+                notify(NOTIFICATION, it.build())
+            }
+        }
     }
 
     private fun endStream() {
@@ -350,7 +381,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                 val data =
                     ResponseHandler(repository.endStream(it)).handleResponse(this@StreamService)
                 if (data != null) {
-                    stopNotificationAndBubble()
+                    stopServiceNotification()
                 } else {
                     mainHandler.post {
                         Toast.makeText(
@@ -360,13 +391,14 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                         ).show()
                     }
                 }
-            } ?: stopNotificationAndBubble()
+            } ?: stopServiceNotification()
         }
     }
 
     override fun onConnectionSuccessRtmp() {
         sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STARTED.action))
         streamRunning = true
+        updateNotificationToInformStreamLive()
         mainHandler.post {
             overlayManager?.streamStarted()
             //Toast.makeText(this, "Turnip Streaming started", Toast.LENGTH_LONG).show()

@@ -182,6 +182,8 @@ class OverlayManager(
         })
     }
 
+    fun isBubbleVisible() = floatingView != null
+
     fun setUpBubbleView(layoutId: Int) {
         floatingView = LayoutInflater.from(context).inflate(layoutId, null)
         textureView = floatingView?.findViewById(R.id.camera_preview) as TextureView
@@ -350,7 +352,7 @@ class OverlayManager(
         }
     }
 
-    private fun toggleStreamPlay() {
+    fun toggleStreamPlay() {
         streamControl?.background = if (listener?.isStreaming() == true) {
             listener.stopStream()
             context.getDrawable(R.drawable.start_stream)

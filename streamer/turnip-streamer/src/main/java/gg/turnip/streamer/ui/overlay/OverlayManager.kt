@@ -354,7 +354,7 @@ class OverlayManager(
 
     fun toggleStreamPlay() {
         streamControl?.background = if (listener?.isStreaming() == true) {
-            listener.stopStream()
+            endStream()
             context.getDrawable(R.drawable.start_stream)
         } else {
             listener?.startStream()
@@ -407,10 +407,7 @@ class OverlayManager(
                 .setMessage(context.getString(R.string.stop_streaming_desc))
                 .setPositiveButton(android.R.string.yes,
                     DialogInterface.OnClickListener { dialog, which ->
-                        listener?.stopStream()
-                        expandedOverlay.removeView()
-                        expandedPortraitOverlay.removeView()
-                        listener?.stopService()
+                        endStream()
                     }) // A null listener allows the button to dismiss the dialog and take no further action.
                 .setNegativeButton(android.R.string.no, null)
                 .create()
@@ -418,6 +415,12 @@ class OverlayManager(
 
         alertDialog!!.window!!.setType(getAlertWindowFlag())
         alertDialog!!.show()
+    }
 
+    private fun endStream() {
+        listener?.stopStream()
+        expandedOverlay.removeView()
+        expandedPortraitOverlay.removeView()
+        listener?.stopService()
     }
 }

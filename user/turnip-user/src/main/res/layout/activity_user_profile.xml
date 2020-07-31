@@ -26,12 +26,18 @@
         android:src="@drawable/ic_back_arrow" />
 
     <TextView
+        android:id="@+id/tvStreamAccounts"
         style="@style/AppTextViewTitleStyle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_below="@+id/ivTurnip"
         android:layout_marginTop="@dimen/twelve_dp"
         android:text="@string/your_streaming_accounts" />
-    \
+
+    <include
+        layout="@layout/input_streaming_accounts"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_below="@+id/tvStreamAccounts" />
 
 </RelativeLayout>

@@ -1,4 +1,4 @@
-package com.example.turnip_user
+package gg.turnip.turnip_user
 
 import org.junit.Test
 

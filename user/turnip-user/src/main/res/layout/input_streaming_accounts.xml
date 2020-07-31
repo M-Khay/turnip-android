@@ -1,6 +1,118 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout
-    xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent"
-    android:layout_height="match_parent">
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/rlStreamingDetailsDetails"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="@dimen/thirty_two_dp"
+    android:background="@drawable/background_rounded_corners_8dp">
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+    <RelativeLayout
+        android:id="@+id/rlLayout"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/sixty_dp">
+
+        <ImageView
+            android:id="@+id/ivStreamingPlatform"
+            android:layout_width="@dimen/twenty_eight_dp"
+            android:layout_height="@dimen/twenty_eight_dp"
+            android:layout_centerVertical="true"
+            android:layout_marginLeft="@dimen/twelve_dp"
+            android:src="@drawable/ic_youtube" />
+
+        <TextView
+            android:id="@+id/tvStreamingPlatform"
+            style="@style/AppTextViewStyle"
+            android:layout_centerVertical="true"
+            android:layout_marginLeft="@dimen/eight_dp"
+            android:layout_toRightOf="@+id/ivStreamingPlatform"
+            android:text="@string/youtube"
+            android:textSize="@dimen/eighteen_sp" />
+
+
+        <androidx.appcompat.widget.SwitchCompat
+            android:id="@+id/switchStreamingPlatform"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/twenty_eight_dp"
+            android:layout_alignParentRight="true"
+            android:layout_centerVertical="true"
+            android:layout_marginRight="@dimen/twelve_dp"
+            android:checked="false"
+            android:gravity="top"
+            android:paddingTop="@dimen/two_dp"
+            android:thumb="@drawable/switch_thumb"
+            app:track="@drawable/switch_track" />
+
+    </RelativeLayout>
+
+
+    <RelativeLayout
+        android:id="@+id/rlChannel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_below="@+id/rlLayout"
+        android:visibility="gone"
+        tools:visibility="visible">
+
+        <View
+            android:id="@+id/viewSeparator"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/one_dp"
+            android:background="@color/color150" />
+
+        <gg.turnip.turnip_user.utils.CircleImageView
+            android:id="@+id/ivChannel"
+            android:layout_width="@dimen/twenty_four_dp"
+            android:layout_height="@dimen/twenty_four_dp"
+            android:layout_marginLeft="@dimen/twelve_dp"
+            android:layout_marginTop="@dimen/twenty_dp"
+            android:src="@color/colorPlaceholder" />
+
+        <TextView
+            android:id="@+id/tvChannelName"
+            style="@style/AppTextViewStyle"
+            android:layout_marginLeft="@dimen/eight_dp"
+            android:layout_marginTop="@dimen/sixteen_dp"
+            android:layout_marginBottom="@dimen/four_dp"
+            android:layout_toRightOf="@+id/ivChannel"
+            android:fontFamily="@font/space_semibold"
+            android:textColor="@color/colorWhite"
+            android:textSize="@dimen/eighteen_sp"
+            tools:text="Channel 1" />
+
+        <ImageView
+            android:id="@+id/ivMore"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentTop="true"
+            android:layout_alignParentRight="true"
+            android:layout_margin="@dimen/sixteen_dp"
+            android:background="?attr/selectableItemBackground"
+            android:src="@drawable/ic_down" />
+
+        <TextView
+            android:id="@+id/tvSubscribers"
+            style="@style/AppTextViewTitleStyle"
+            android:layout_below="@+id/tvChannelName"
+            android:layout_marginLeft="@dimen/eight_dp"
+            android:layout_toRightOf="@+id/ivChannel"
+            android:paddingLeft="@dimen/twelve_dp"
+            android:paddingTop="@dimen/two_dp"
+            android:paddingRight="@dimen/twelve_dp"
+            android:paddingBottom="@dimen/two_dp"
+            tools:text="239 subscribers" />
+
+        <TextView
+            android:id="@+id/tvViewers"
+            style="@style/AppTextViewTitleStyle"
+            android:layout_below="@+id/tvChannelName"
+            android:layout_toRightOf="@+id/tvSubscribers"
+            android:paddingLeft="@dimen/twelve_dp"
+            android:paddingTop="@dimen/two_dp"
+            android:paddingRight="@dimen/twelve_dp"
+            android:paddingBottom="@dimen/two_dp"
+            tools:text=" · 24 viewers" />
+    </RelativeLayout>
+</RelativeLayout>
+

@@ -1,4 +1,10 @@
 <resources>
     <string name="your_streaming_accounts">Your Streaming Accounts</string>
     <string name="youtube">Youtube</string>
+    <string name="no_account_added_yet">No account added yet.</string>
+    <string name="add_account">Add Account</string>
+    <string name="write_to_us">Write to Us</string>
+    <string name="give_feedback">Give Feedback</string>
+    <string name="terms_amp_conditions"><![CDATA[Terms & Conditions]]></string>
+    <string name="privacy">Privacy</string>
 </resources>

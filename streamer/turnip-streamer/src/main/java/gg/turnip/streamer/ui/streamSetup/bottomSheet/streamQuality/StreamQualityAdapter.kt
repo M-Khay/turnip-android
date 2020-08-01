@@ -40,7 +40,7 @@ class StreamQualityAdapter(
     }
 
     override fun onBindViewHolder(holder: DataObjectHolder, position: Int) {
-        Log.e("--", checkedPosition.toString() + positionToSelect.toString())
+       // Log.e("--", checkedPosition.toString() + positionToSelect.toString())
         holder.rbStreamQuality.text = streamQualityList[position].quality
         holder.tvStreamQualityDetails.text = streamQualityList[position].network_req
         holder.itemView.isClickable = streamQualityList[position].enabled

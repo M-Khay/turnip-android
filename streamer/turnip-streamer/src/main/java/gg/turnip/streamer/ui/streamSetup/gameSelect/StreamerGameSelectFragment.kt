@@ -97,12 +97,7 @@ class StreamerGameSelectFragment : Fragment() {
         btnBack.setOnClickListener {
             requireActivity().onBackPressed()
         }
-        /**
-         * request for medata and save it to shared viewmodel
-         * */
-        if (AuthUtils.isUserTokenPresent()) {
-            sharedViewModel.meData(AuthUtils.getAccessToken())
-        }
+
 
     }
 

@@ -7,9 +7,12 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
 import com.bumptech.glide.Glide
 import gg.turnip.streamer.R
+import gg.turnip.streamer.StreamerSharedViewModel
+import gg.turnip.streamer.utils.AuthUtils
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.fragment_game_start_stream.*
@@ -22,6 +25,7 @@ class StreamGameStartFragment : Fragment() {
     ): View? {
         return inflater.inflate(R.layout.fragment_game_start_stream, container, false)
     }
+    private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -37,6 +41,13 @@ class StreamGameStartFragment : Fragment() {
         }
         ic_avatar.setOnClickListener {
             findNavController().navigate(R.id.action_StreamGameStartFragment_to_ProfileFragment)
+        }
+
+        /**
+         * request for medata and save it to shared viewmodel
+         * */
+        if (AuthUtils.isUserTokenPresent()) {
+            sharedViewModel.meData(AuthUtils.getAccessToken())
         }
     }
 }

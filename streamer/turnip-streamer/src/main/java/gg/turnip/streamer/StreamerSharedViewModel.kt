@@ -7,12 +7,10 @@ import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
-import com.google.android.gms.auth.api.signin.GoogleSignInOptions
 import fr.bmartel.speedtest.SpeedTestReport
 import fr.bmartel.speedtest.SpeedTestSocket
 import fr.bmartel.speedtest.inter.ISpeedTestListener
 import fr.bmartel.speedtest.model.SpeedTestError
-import gg.turnip.auth.helper.GoogleSingleSignInHelper
 import gg.turnip.streamer.encoder.video.Resolution
 import gg.turnip.streamer.network.data.*
 import gg.turnip.streamer.network.remote.ApiClient
@@ -340,6 +338,9 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
         }
     }
 
+    fun clearStreamingAccounts() {
+        streamingAccounts.clear()
+    }
     fun getMaxQuality() = context.resources.displayMetrics.run {
         val resolution = Resolution.streamResolution(this.widthPixels, this.heightPixels)
         resolution.screenHeight
@@ -398,7 +399,6 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
             }
         }
     }
-
 
 
 }

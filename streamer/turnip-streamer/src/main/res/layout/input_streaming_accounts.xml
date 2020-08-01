@@ -17,8 +17,7 @@
             android:layout_width="@dimen/twenty_eight_dp"
             android:layout_height="@dimen/twenty_eight_dp"
             android:layout_centerVertical="true"
-            android:layout_marginLeft="@dimen/twelve_dp"
-            android:src="@drawable/ic_youtube" />
+            android:layout_marginLeft="@dimen/twelve_dp" />
 
         <TextView
             android:id="@+id/tvStreamingPlatform"
@@ -26,7 +25,6 @@
             android:layout_centerVertical="true"
             android:layout_marginLeft="@dimen/eight_dp"
             android:layout_toRightOf="@+id/ivStreamingPlatform"
-            android:text="@string/youtube"
             android:textSize="@dimen/eighteen_sp" />
 
 
@@ -45,6 +43,7 @@
             app:track="@drawable/switch_track" />
 
         <View
+            android:id="@+id/viewSeparator"
             android:layout_width="match_parent"
             android:layout_height="1dp"
             android:layout_alignParentBottom="true"
@@ -56,18 +55,20 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_below="@+id/rlLayout"
+        android:layout_marginBottom="@dimen/sixteen_dp"
         android:visibility="gone" />
 
     <TextView
         android:id="@+id/tvEmptyState"
         style="@style/AppTextViewTitleStyle"
-        android:layout_below="@+id/rlLayout"
+        android:layout_below="@+id/recyclerViewForChannels"
         android:layout_marginLeft="@dimen/twelve_dp"
         android:layout_marginTop="@dimen/sixteen_dp"
         android:layout_marginBottom="@dimen/sixteen_dp"
         android:text="@string/no_account_added_yet" />
 
     <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/btnAddAccount"
         android:layout_width="match_parent"
         android:layout_height="@dimen/thirty_two_dp"
         android:layout_below="@+id/tvEmptyState"

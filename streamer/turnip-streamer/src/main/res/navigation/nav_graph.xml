@@ -15,6 +15,18 @@
             android:id="@+id/action_StreamGameStartFragment_to_StreamGameSelectFragment"
             app:destination="@id/StreamGameSelectFragment"
          />
+        <action
+            android:id="@+id/action_StreamGameStartFragment_to_ProfileFragment"
+            app:destination="@id/ProfileFragment"
+         />
+    </fragment>
+
+    <fragment
+        android:id="@+id/ProfileFragment"
+        android:name="gg.turnip.streamer.ui.user.ProfileFragment"
+        android:label="@string/profile_fragment_label"
+        tools:layout="@layout/fragment_profile">
+
     </fragment>
 
     <fragment

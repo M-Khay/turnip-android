@@ -1,5 +1,6 @@
 package gg.turnip.streamer.ui.streamSetup.gameStart
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -33,6 +34,9 @@ class StreamGameStartFragment : Fragment() {
             .into(ivBottom)
         btnSetupStream.setOnClickListener {
             findNavController().navigate(R.id.action_StreamGameStartFragment_to_StreamGameSelectFragment)
+        }
+        ic_avatar.setOnClickListener {
+            findNavController().navigate(R.id.action_StreamGameStartFragment_to_ProfileFragment)
         }
     }
 }

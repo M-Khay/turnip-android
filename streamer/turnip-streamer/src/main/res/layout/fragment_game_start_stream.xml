@@ -5,7 +5,7 @@
     android:layout_height="match_parent"
     android:background="@color/color150">
 
-    <ImageView
+    <ImageView android:id="@+id/ic_avatar"
         android:layout_width="@dimen/eighty_eight_dp"
         android:layout_height="@dimen/seventy_eight_dp"
         android:layout_centerHorizontal="true"

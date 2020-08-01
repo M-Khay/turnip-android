@@ -41,6 +41,7 @@
             android:gravity="top"
             android:paddingTop="@dimen/two_dp"
             android:thumb="@drawable/switch_thumb"
+            android:visibility="gone"
             app:track="@drawable/switch_track" />
 
         <View
@@ -74,9 +75,12 @@
         android:layout_marginRight="@dimen/twelve_dp"
         android:layout_marginBottom="@dimen/twelve_dp"
         android:background="@drawable/background_4dp_white_border"
+        android:fontFamily="@font/space_bold"
         android:gravity="center"
         android:text="@string/add_account"
-        android:textColor="@color/colorWhite" />
+        android:textAllCaps="false"
+        android:textColor="@color/colorWhite"
+        android:textSize="@dimen/fourteen_sp" />
 
 </RelativeLayout>
 

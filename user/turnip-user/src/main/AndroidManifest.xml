@@ -1,9 +1,0 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="gg.turnip.turnip_user">
-
-
-    <application>
-        <activity android:name=".UserProfileActivity"></activity>
-    </application>
-
-</manifest>

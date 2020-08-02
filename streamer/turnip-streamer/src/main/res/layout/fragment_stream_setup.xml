@@ -152,12 +152,21 @@
                         android:layout_height="@dimen/one_dp"
                         android:background="@color/color150" />
 
+                    <gg.turnip.streamer.utils.ui.CircleImageView
+                        android:id="@+id/ivYTChannel"
+                        android:layout_width="@dimen/twenty_four_dp"
+                        android:layout_height="@dimen/twenty_four_dp"
+                        android:layout_marginStart="@dimen/twelve_dp"
+                        android:layout_marginTop="@dimen/twenty_dp"
+                        android:src="@color/colorPlaceholder" />
+
                     <TextView
                         android:id="@+id/tvYouTubeChannelName"
                         style="@style/AppTextViewStyle"
-                        android:layout_marginLeft="@dimen/sixteen_dp"
+                        android:layout_marginLeft="@dimen/eight_dp"
                         android:layout_marginTop="@dimen/sixteen_dp"
                         android:layout_marginBottom="@dimen/four_dp"
+                        android:layout_toEndOf="@+id/ivYTChannel"
                         android:fontFamily="@font/space_semibold"
                         android:textColor="@color/colorWhite"
                         android:textSize="@dimen/eighteen_sp"
@@ -177,7 +186,8 @@
                         android:id="@+id/tvYouTubeSubscribers"
                         style="@style/AppTextViewTitleStyle"
                         android:layout_below="@+id/tvYouTubeChannelName"
-                        android:layout_marginLeft="@dimen/sixteen_dp"
+                        android:layout_marginLeft="@dimen/eight_dp"
+                        android:layout_toEndOf="@+id/ivYTChannel"
                         android:paddingLeft="@dimen/twelve_dp"
                         android:paddingTop="@dimen/two_dp"
                         android:paddingRight="@dimen/twelve_dp"
@@ -256,12 +266,21 @@
                         android:layout_height="@dimen/one_dp"
                         android:background="@color/color150" />
 
+                    <gg.turnip.streamer.utils.ui.CircleImageView
+                        android:id="@+id/ivFBChannel"
+                        android:layout_width="@dimen/twenty_four_dp"
+                        android:layout_height="@dimen/twenty_four_dp"
+                        android:layout_marginStart="@dimen/twelve_dp"
+                        android:layout_marginTop="@dimen/twenty_dp"
+                        android:src="@color/colorPlaceholder" />
+
                     <TextView
                         android:id="@+id/tvFbChannelName"
                         style="@style/AppTextViewStyle"
-                        android:layout_marginLeft="@dimen/sixteen_dp"
+                        android:layout_marginLeft="@dimen/eight_dp"
                         android:layout_marginTop="@dimen/sixteen_dp"
                         android:layout_marginBottom="@dimen/four_dp"
+                        android:layout_toEndOf="@id/ivFBChannel"
                         android:fontFamily="@font/space_semibold"
                         android:textColor="@color/colorWhite"
                         android:textSize="@dimen/eighteen_sp"
@@ -279,7 +298,8 @@
                         android:id="@+id/tvFbSubscribers"
                         style="@style/AppTextViewTitleStyle"
                         android:layout_below="@+id/tvFbChannelName"
-                        android:layout_marginLeft="@dimen/sixteen_dp"
+                        android:layout_marginLeft="@dimen/eight_dp"
+                        android:layout_toEndOf="@+id/ivFBChannel"
                         android:paddingLeft="@dimen/twelve_dp"
                         android:paddingTop="@dimen/two_dp"
                         android:paddingRight="@dimen/twelve_dp"

@@ -1,6 +1,6 @@
 package gg.turnip.streamer
 
-import `in`.tradelab.android.util.Config
+import gg.turnip.streamer.utils.Config
 import android.Manifest
 import android.app.Activity
 import android.content.Intent

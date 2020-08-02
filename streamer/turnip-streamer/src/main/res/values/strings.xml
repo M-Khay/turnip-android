@@ -7,6 +7,7 @@
 
     <string name="stream_select_fragment_label">Stream Game Fragment</string>
     <string name="stream_start_fragment_label">Start Stream Fragment</string>
+    <string name="profile_fragment_label">Profile Fragment</string>
     <string name="stream_title_label">Stream Title</string>
     <string name="stream_desc_label">Stream Description</string>
     <string name="stream_mood_label">How are you feeling?</string>
@@ -98,4 +99,13 @@
     <string name="more_games">More Games</string>
     <string name="stream_preview">Stream Preview</string>
     <string name="live">LIVE</string>
+
+    <string name="your_streaming_accounts">Your Streaming Accounts</string>
+    <string name="no_account_added_yet">No account added yet.</string>
+    <string name="add_account">Add Account</string>
+    <string name="write_to_us">Write to Us</string>
+    <string name="give_feedback">Give Feedback</string>
+    <string name="terms_amp_conditions"><![CDATA[Terms & Conditions]]></string>
+    <string name="privacy">Privacy</string>
+    <!-- TODO: Remove or change this placeholder text -->
 </resources>

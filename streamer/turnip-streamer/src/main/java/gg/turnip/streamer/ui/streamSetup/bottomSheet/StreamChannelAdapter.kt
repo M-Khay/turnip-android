@@ -8,8 +8,11 @@ import android.view.ViewGroup
 import android.widget.RadioButton
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
+import com.bumptech.glide.Glide
 import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamingAccount
+import gg.turnip.streamer.utils.ui.CircleImageView
+import kotlinx.android.synthetic.main.fragment_game_start_stream.*
 import kotlinx.android.synthetic.main.stream_channel_item.view.*
 
 class StreamChannelAdapter(
@@ -35,7 +38,7 @@ class StreamChannelAdapter(
 
 
         if (streamAccountsList[position].statistics != null) holder.channelDesc.text =
-            "${streamAccountsList[position].statistics.subscriberCount} subscribers . ${streamAccountsList[position].statistics.viewCount} viewers"
+            "${streamAccountsList[position].statistics.subscriberCount} subscribers · ${streamAccountsList[position].statistics.viewCount} viewers"
      /*   holder.radioBtn.isChecked = selected?.let {
             it._id == streamAccountsList[position]._id
         } ?: false*/
@@ -55,11 +58,15 @@ class StreamChannelAdapter(
             selectionListener(streamAccountsList[position])
             notifyDataSetChanged()
         }
+
+        if(streamAccountsList[position].thumbnailUrl !=null)  Glide.with(context).load(streamAccountsList[position].thumbnailUrl)
+            .into(holder.ivChannel)
     }
 
     inner class ChannelViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         val radioBtn: RadioButton = itemView.channelRadioBtn
         val channelName: TextView = itemView.channelName
         val channelDesc: TextView = itemView.description
+        val ivChannel: CircleImageView = itemView.ivChannel
     }
 }

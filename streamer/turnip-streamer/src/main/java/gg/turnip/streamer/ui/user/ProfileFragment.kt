@@ -25,6 +25,7 @@ import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamerError.ErrorParam
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamingAccount
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerFBAuthParam
+import gg.turnip.streamer.utils.AuthUtils
 import gg.turnip.streamer.utils.Config
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Prefs
@@ -54,6 +55,12 @@ class ProfileFragment : Fragment(), FbConnectHelper.OnFbSignInListener, View.OnC
         configureFBLayout(view)
         wireObserver(view)
 
+        /**
+         * request for medata and save it to shared viewmodel
+         * */
+        if (AuthUtils.isUserTokenPresent()) {
+            sharedViewModel.meData(AuthUtils.getAccessToken())
+        }
 
         btnLogout.setOnClickListener(this)
         tvWriteToUs.setOnClickListener(this)
@@ -102,6 +109,22 @@ class ProfileFragment : Fragment(), FbConnectHelper.OnFbSignInListener, View.OnC
                         configureFBLayout(view)
                     } else {
                         sharedViewModel.selectedStreamingPlatform.remove(StreamerSharedViewModel.StreamingPlatform.FACEBOOK)
+                    }
+                }
+            })
+
+
+
+
+        sharedViewModel.meDataResponse.observe(
+            viewLifecycleOwner,
+            Observer {
+                if (viewLifecycleOwner.lifecycle
+                        .currentState == Lifecycle.State.RESUMED
+                ) {
+                    if (it != null) {
+                        configureYTLayout(view)
+                        configureFBLayout(view)
                     }
                 }
             })

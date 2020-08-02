@@ -17,6 +17,7 @@ object Constants {
     const val  TURNIP_CONTACT_EMAIL = "hello@turnip.gg"
     const val  TURNIP_PRIVACY_URL = "https://turnip.gg/privacy/"
     const val  TURNIP_TERMS_AND_CONDITIONS_URL = "https://turnip.gg/terms/"
+    const val  IS_STREAM_END = "isStreamEnd"
 
 
     val context = Dispatchers.IO + CoroutineExceptionHandler { _, t ->

@@ -107,5 +107,7 @@
     <string name="give_feedback">Give Feedback</string>
     <string name="terms_amp_conditions"><![CDATA[Terms & Conditions]]></string>
     <string name="privacy">Privacy</string>
+    <string name="stream_end">🤩 \n\nLive Stream Ended</string>
+
     <!-- TODO: Remove or change this placeholder text -->
 </resources>

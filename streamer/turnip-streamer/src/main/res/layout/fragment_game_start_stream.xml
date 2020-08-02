@@ -19,7 +19,8 @@
         android:layout_height="wrap_content"
         android:layout_alignParentRight="true"
         android:layout_margin="@dimen/sixteen_dp"
-        android:src="@drawable/ic_profile_setting" />
+        android:src="@drawable/ic_profile_setting"
+        android:visibility="gone" />
 
     <androidx.appcompat.widget.AppCompatImageView
         android:id="@+id/ivBottom"

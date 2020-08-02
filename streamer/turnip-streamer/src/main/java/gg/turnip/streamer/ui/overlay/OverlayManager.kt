@@ -135,7 +135,7 @@ class OverlayManager(
 
     fun configurationChange(orientation: Int) {
         shouldUpdateUI = true
-        if (orientation == Configuration.ORIENTATION_PORTRAIT) {
+       /* if (orientation == Configuration.ORIENTATION_PORTRAIT) {
             val (_micOn, _cameraOn) = expandedOverlay.removeView()
             micOn = _micOn
             cameraOn = _cameraOn
@@ -143,7 +143,7 @@ class OverlayManager(
             val (_micOn, _cameraOn) = expandedPortraitOverlay.removeView()
             micOn = _micOn
             cameraOn = _cameraOn
-        }
+        }*/
     }
 
     private fun wireObserver() {
@@ -151,19 +151,23 @@ class OverlayManager(
             when (it) {
                 OverlayFooterPanelViewModel.Controller.MUTE_MICE -> {
                     listener?.muteMic()
+                    micOn = false
                     audio?.visibility = View.GONE
                 }
                 OverlayFooterPanelViewModel.Controller.UNMUTE_MICE -> {
                     listener?.startMic()
+                    micOn = true
                     audio?.visibility = View.VISIBLE
                 }
 
                 OverlayFooterPanelViewModel.Controller.CAMERA_ON -> {
                     listener?.startCamera()
+                    cameraOn = true
                     logo?.visibility = View.GONE
                 }
                 OverlayFooterPanelViewModel.Controller.CAMERA_OFF -> {
                     listener?.muteCamera()
+                    cameraOn = false
                     logo?.visibility = View.VISIBLE
                 }
 
@@ -177,6 +181,8 @@ class OverlayManager(
             }
         })
     }
+
+    fun isBubbleVisible() = floatingView != null
 
     fun setUpBubbleView(layoutId: Int) {
         floatingView = LayoutInflater.from(context).inflate(layoutId, null)
@@ -346,9 +352,9 @@ class OverlayManager(
         }
     }
 
-    private fun toggleStreamPlay() {
+    fun toggleStreamPlay() {
         streamControl?.background = if (listener?.isStreaming() == true) {
-            listener.stopStream()
+            endStream()
             context.getDrawable(R.drawable.start_stream)
         } else {
             listener?.startStream()
@@ -401,10 +407,7 @@ class OverlayManager(
                 .setMessage(context.getString(R.string.stop_streaming_desc))
                 .setPositiveButton(android.R.string.yes,
                     DialogInterface.OnClickListener { dialog, which ->
-                        listener?.stopStream()
-                        expandedOverlay.removeView()
-                        expandedPortraitOverlay.removeView()
-                        listener?.stopService()
+                        endStream()
                     }) // A null listener allows the button to dismiss the dialog and take no further action.
                 .setNegativeButton(android.R.string.no, null)
                 .create()
@@ -412,6 +415,12 @@ class OverlayManager(
 
         alertDialog!!.window!!.setType(getAlertWindowFlag())
         alertDialog!!.show()
+    }
 
+    private fun endStream() {
+        listener?.stopStream()
+        expandedOverlay.removeView()
+        expandedPortraitOverlay.removeView()
+        listener?.stopService()
     }
 }

@@ -1,6 +1,6 @@
 package gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay
 
-import `in`.tradelab.android.util.Config
+import gg.turnip.streamer.utils.Config
 import android.content.Context
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData

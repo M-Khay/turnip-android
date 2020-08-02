@@ -1,7 +1,7 @@
 package gg.turnip.streamer.ui.user
 
-import `in`.tradelab.android.util.Config
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -25,13 +25,14 @@ import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamerError.ErrorParam
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamingAccount
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerFBAuthParam
+import gg.turnip.streamer.utils.Config
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.fragment_profile.*
 import kotlinx.android.synthetic.main.fragment_profile.view.*
 
 
-class ProfileFragment : Fragment(), FbConnectHelper.OnFbSignInListener {
+class ProfileFragment : Fragment(), FbConnectHelper.OnFbSignInListener, View.OnClickListener {
 
     private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
     private lateinit var fbConnectHelper: FbConnectHelper
@@ -52,13 +53,18 @@ class ProfileFragment : Fragment(), FbConnectHelper.OnFbSignInListener {
         configureYTLayout(view)
         configureFBLayout(view)
         wireObserver(view)
-        btnLogout.setOnClickListener {
-            Prefs.clear()
-            // sharedViewModel.clearSelectedStreamAccount()
-            sharedViewModel.clearStreamingAccounts()
-            requireActivity().onBackPressed()
-        }
+
+
+        btnLogout.setOnClickListener(this)
+        tvWriteToUs.setOnClickListener(this)
+        tvFeedback.setOnClickListener(this)
+        tvTermsConditions.setOnClickListener(this)
+        tvPrivacy.setOnClickListener(this)
+
+        tvVersion.text = Config.getVersion(requireActivity())
+
     }
+
 
     private fun wireObserver(view: View) {
         sharedViewModel.googleAuthResponse.observe(viewLifecycleOwner, Observer {
@@ -220,6 +226,39 @@ class ProfileFragment : Fragment(), FbConnectHelper.OnFbSignInListener {
         )
         sharedViewModel.isFbSelected.postValue(false)
         // sharedViewModel.selectedStreamingPlatform.remove(StreamerSharedViewModel.StreamingPlatform.FACEBOOK)
+    }
+
+    override fun onClick(v: View?) {
+        when (v!!.id) {
+            R.id.btnLogout -> {
+                Prefs.clear()
+                // sharedViewModel.clearSelectedStreamAccount()
+                sharedViewModel.clearStreamingAccounts()
+                requireActivity().onBackPressed()
+            }
+
+            R.id.tvWriteToUs -> Config.sendEmail(
+                requireActivity(),
+                EmailParam(Constants.TURNIP_CONTACT_EMAIL, "Write to Us", "")
+            )
+
+            R.id.tvFeedback -> Config.sendEmail(
+                requireActivity(),
+                EmailParam(Constants.TURNIP_CONTACT_EMAIL, "FeedBack", "")
+            )
+
+            R.id.tvTermsConditions -> Config.openChromeCustomTab(
+                requireActivity(),
+                Uri.parse(Constants.TURNIP_TERMS_AND_CONDITIONS_URL)
+            )
+
+            R.id.tvPrivacy -> Config.openChromeCustomTab(
+                requireActivity(),
+                Uri.parse(Constants.TURNIP_PRIVACY_URL)
+            )
+
+
+        }
     }
 
 }

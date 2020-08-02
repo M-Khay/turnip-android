@@ -1,17 +1,12 @@
 package gg.turnip.streamer.network.remote
 
-import `in`.tradelab.android.util.Config
+import gg.turnip.streamer.utils.Config
 import android.content.Context
-import android.util.Log
 import androidx.fragment.app.FragmentActivity
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamerError.ErrorParam
-import gg.turnip.streamer.utils.Constants
-import gg.turnip.streamer.utils.Prefs
-import org.json.JSONObject
 import retrofit2.Response
-import java.util.prefs.PreferenceChangeEvent
 
 class ResponseHandler<out T>(private val response: Response<T>) {
 

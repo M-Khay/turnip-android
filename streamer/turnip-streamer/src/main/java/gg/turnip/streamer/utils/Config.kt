@@ -1,20 +1,26 @@
-package `in`.tradelab.android.util
+package gg.turnip.streamer.utils
 
 import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageInfo
+import android.content.pm.PackageManager
 import android.content.res.Resources.Theme
 import android.graphics.*
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
+import android.net.Uri
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.widget.RelativeLayout
 import android.widget.TextView
 import android.widget.Toast
+import androidx.browser.customtabs.CustomTabsIntent
 import androidx.fragment.app.FragmentActivity
 import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamerError.ErrorParam
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamerError.StreamerErrorBottomSheet
+import gg.turnip.streamer.ui.user.EmailParam
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
@@ -77,13 +83,48 @@ object Config {
         }
     }
 
+    fun sendEmail(activity: FragmentActivity, emailParam: EmailParam) {
+        val emailIntent = Intent(
+            Intent.ACTION_SENDTO, Uri.fromParts(
+                "mailto", emailParam.address, null
+            )
+        )
+        emailIntent.putExtra(Intent.EXTRA_SUBJECT, emailParam.subject)
+        emailIntent.putExtra(Intent.EXTRA_TEXT, emailParam.body)
+        if (emailIntent.resolveActivity(activity.packageManager) != null) {
+            activity.startActivity(Intent.createChooser(emailIntent, emailParam.subject + "..."))
+        }
+    }
+
+
+    fun openChromeCustomTab(activity: FragmentActivity, uri: Uri) {
+        val builder = CustomTabsIntent.Builder()
+        val customTabsIntent = builder.build()!!
+        customTabsIntent.intent.data = uri
+
+        customTabsIntent.launchUrl(
+            activity, uri
+        )
+    }
+
+    fun getVersion(activity: FragmentActivity): String {
+        try {
+            val pInfo: PackageInfo = activity.packageManager.getPackageInfo(activity.packageName, 0)
+            return "v ${pInfo.versionName}"
+        } catch (e: PackageManager.NameNotFoundException) {
+            e.printStackTrace()
+        }
+        return ""
+    }
+
     fun colorFromReference(context: Context, attr: Int): Int {
         val typedValue = TypedValue()
         val theme: Theme = context.theme
         theme.resolveAttribute(attr, typedValue, true)
         return typedValue.data
     }
-     fun getBitmapFromDrawable(drawable: Drawable): Bitmap {
+
+    fun getBitmapFromDrawable(drawable: Drawable): Bitmap {
         val bmp = Bitmap.createBitmap(
             drawable.intrinsicWidth,
             drawable.intrinsicHeight,
@@ -94,6 +135,7 @@ object Config {
         drawable.draw(canvas)
         return bmp
     }
+
     fun getCroppedBitmap(bitmap: Bitmap): Bitmap? {
         val output = Bitmap.createBitmap(
             bitmap.width,

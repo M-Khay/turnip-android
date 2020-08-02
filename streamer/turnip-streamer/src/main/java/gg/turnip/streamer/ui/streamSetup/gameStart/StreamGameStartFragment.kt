@@ -39,7 +39,7 @@ class StreamGameStartFragment : Fragment() {
         btnSetupStream.setOnClickListener {
             findNavController().navigate(R.id.action_StreamGameStartFragment_to_StreamGameSelectFragment)
         }
-        ic_avatar.setOnClickListener {
+        ivProfile.setOnClickListener {
             findNavController().navigate(R.id.action_StreamGameStartFragment_to_ProfileFragment)
         }
 

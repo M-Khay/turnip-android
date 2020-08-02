@@ -60,6 +60,7 @@ class ProfileFragment : Fragment(), FbConnectHelper.OnFbSignInListener, View.OnC
         tvFeedback.setOnClickListener(this)
         tvTermsConditions.setOnClickListener(this)
         tvPrivacy.setOnClickListener(this)
+        ivBack.setOnClickListener(this)
 
         tvVersion.text = Config.getVersion(requireActivity())
 
@@ -257,7 +258,7 @@ class ProfileFragment : Fragment(), FbConnectHelper.OnFbSignInListener, View.OnC
                 Uri.parse(Constants.TURNIP_PRIVACY_URL)
             )
 
-
+            R.id.ivBack -> requireActivity().onBackPressed()
         }
     }
 

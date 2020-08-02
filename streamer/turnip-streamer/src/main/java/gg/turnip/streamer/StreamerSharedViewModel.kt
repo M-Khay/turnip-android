@@ -288,8 +288,9 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     }
 
     fun allPermissionsGranted(granted: Boolean) {
-        _permissionAlreadyGranted = true
         _permissionGranted.value = granted
+        _permissionAlreadyGranted = true
+
     }
 
     fun getStreamId() = streamId

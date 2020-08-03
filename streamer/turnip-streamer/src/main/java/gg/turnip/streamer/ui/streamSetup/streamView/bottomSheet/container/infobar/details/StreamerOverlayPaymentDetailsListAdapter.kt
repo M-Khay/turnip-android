@@ -1,8 +1,10 @@
 package gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container.infobar.details
 
 import android.content.Context
+import android.text.Editable
 import android.text.InputType
 import android.text.TextUtils
+import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -14,9 +16,12 @@ import kotlinx.android.synthetic.main.fragment_streamer_overlay_payment_details_
 
 class StreamerOverlayPaymentDetailsListAdapter(
     val context: Context,
-    val widgetList: List<WidgetInfoType>
+    val widgetList: List<WidgetInfoType>,
+    private val onDataChanged: (dataChanged: Boolean) -> Unit
 ) :
-    RecyclerView.Adapter<InfoViewHolder>() {
+    RecyclerView.Adapter<InfoViewHolder>(){
+
+
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): InfoViewHolder {
         return InfoViewHolder(
@@ -25,7 +30,9 @@ class StreamerOverlayPaymentDetailsListAdapter(
                 parent,
                 false
             )
-        )
+        ) {
+            onDataChanged(it)
+        }
     }
 
     override fun getItemCount(): Int {
@@ -35,11 +42,10 @@ class StreamerOverlayPaymentDetailsListAdapter(
     override fun onBindViewHolder(holder: InfoViewHolder, position: Int) {
         holder.bind(widgetList[position], position, widgetList.size)
 
-        if (position == widgetList.size - 1) widgetList[position]
     }
 }
 
-class InfoViewHolder(itemView: View) :
+class InfoViewHolder(itemView: View, val onDataChanged: (dataChanged: Boolean) -> Unit) :
     RecyclerView.ViewHolder(itemView) {
     private fun getInputType(widgetInfo: WidgetInfoType) =
         when (widgetInfo) {
@@ -58,8 +64,39 @@ class InfoViewHolder(itemView: View) :
                     else -> setText(it)
                 }
             }
-           if(position==size-1)  imeOptions = EditorInfo.IME_ACTION_DONE
+            if (position == size - 1) imeOptions = EditorInfo.IME_ACTION_DONE
+
+
+            val textBeforeChange = text.toString()
+            addTextChangedListener(object : TextWatcher {
+                override fun afterTextChanged(s: Editable?) {
+                }
+
+                override fun beforeTextChanged(
+                    s: CharSequence?,
+                    start: Int,
+                    count: Int,
+                    after: Int
+                ) {
+                }
+
+                override fun onTextChanged(
+                    s: CharSequence?,
+                    start: Int,
+                    before: Int,
+                    count: Int
+                ) {
+                    //sharing this for the the SAVE button enable disable
+                    if (textBeforeChange == s.toString()) onDataChanged(false)
+                    else onDataChanged(
+                        true
+                    )
+                }
+
+            })
         }
+
+
     }
 }
 

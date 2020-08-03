@@ -4,8 +4,6 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.ActivityInfo
-import android.content.res.Configuration
-import android.graphics.drawable.BitmapDrawable
 import android.os.Bundle
 import android.os.Handler
 import android.text.TextUtils
@@ -41,16 +39,22 @@ import kotlinx.android.synthetic.main.fragment_streamer_overlay_widget.*
 
 class StreamerOverlayWidgetFragment : Fragment() {
 
+    companion object {
+        val TAG = StreamerOverlayWidgetFragment::class.java.name
+    }
+
     private val viewModel: StreamerOverlayWidgetViewModel by navGraphViewModels(R.id.nav_graph)
     private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
     private var cameraManager: TurnipCameraManager? = null
     private var rootView: View? = null
+    private var firstLoad: Boolean = true
 
 
     @SuppressLint("SourceLockedOrientationActivity")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        requireActivity().requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+        firstLoad = savedInstanceState == null
+        requireActivity().requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
     }
 
     @SuppressLint("SourceLockedOrientationActivity")
@@ -117,8 +121,21 @@ class StreamerOverlayWidgetFragment : Fragment() {
 
         cameraManager = TurnipCameraManager(requireContext(), camera_preview)
         //Called here in case ViewModel is created before View is created
-        showCameraPreview(true)
         enableMic(true)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (!firstLoad) {
+            cameraManager?.startCamera()
+        }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        if (!firstLoad) {
+            cameraManager?.stopCamera()
+        }
     }
 
     private fun setupOrientationListener() {
@@ -340,7 +357,6 @@ class StreamerOverlayWidgetFragment : Fragment() {
         if (show) {
             camera_view_container.visibility = View.VISIBLE
             camera.setImageResource(R.drawable.overlay_widget_screen_camera_on_icon)
-            cameraManager?.startCamera()
         } else {
             camera_view_container.visibility = View.INVISIBLE
             camera.setImageResource(R.drawable.overlay_widget_screen_camera_off_icon)

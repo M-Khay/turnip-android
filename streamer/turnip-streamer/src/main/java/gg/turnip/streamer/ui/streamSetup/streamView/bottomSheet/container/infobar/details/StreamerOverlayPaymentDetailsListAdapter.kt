@@ -3,10 +3,10 @@ package gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container.infob
 import android.content.Context
 import android.text.InputType
 import android.text.TextUtils
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
 import androidx.recyclerview.widget.RecyclerView
 import gg.turnip.streamer.R
 import gg.turnip.streamer.utils.Prefs
@@ -33,7 +33,9 @@ class StreamerOverlayPaymentDetailsListAdapter(
     }
 
     override fun onBindViewHolder(holder: InfoViewHolder, position: Int) {
-        holder.bind(widgetList[position])
+        holder.bind(widgetList[position], position, widgetList.size)
+
+        if (position == widgetList.size - 1) widgetList[position]
     }
 }
 
@@ -45,10 +47,10 @@ class InfoViewHolder(itemView: View) :
             else -> InputType.TYPE_CLASS_TEXT
         }
 
-    fun bind(widgetInfo: WidgetInfoType) {
+    fun bind(widgetInfo: WidgetInfoType, position: Int, size: Int) {
         itemView.infoTitle.text = widgetInfo.title
         itemView.infoValue.apply {
-            isFocusable =true
+            isFocusable = true
             inputType = getInputType(widgetInfo)
             Prefs.getString(widgetInfo.name).let {
                 return@let when {
@@ -56,16 +58,15 @@ class InfoViewHolder(itemView: View) :
                     else -> setText(it)
                 }
             }
+           if(position==size-1)  imeOptions = EditorInfo.IME_ACTION_DONE
         }
-
-
     }
 }
 
 enum class WidgetInfoType(val title: String, val hint: String) {
     PAYTM("PayTM/GPay/PhonePe Number", "8855885588"),
-    UPI_HANDLE("UPI Handle", "123456789012345678901234"),
-    TWITTER_HANDLE("Twitter Handle", "twitter_user"),
-    FACEBOOK_HANDLE("Facebook Handle", "facebook_user"),
-    INSTAGRAM_HANDLER("Instagram Handle", "instagram_user")
+    UPI_HANDLE("UPI Handle", "upi id"),
+    TWITTER_HANDLE("Twitter Handle", "twitter handle"),
+    FACEBOOK_HANDLE("Facebook Handle", "facebook handle"),
+    INSTAGRAM_HANDLER("Instagram Handle", "instagram handle")
 }

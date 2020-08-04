@@ -2,6 +2,7 @@ package gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container.infob
 
 import android.os.Bundle
 import android.os.Handler
+import android.text.TextUtils
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -43,7 +44,6 @@ class StreamerOverlayPaymentDetailsFragment : Fragment() {
     override fun onActivityCreated(savedInstanceState: Bundle?) {
         super.onActivityCreated(savedInstanceState)
 
-        var list: MutableList<InfoWidgetData>? = null
         enableSave(false)
 
         payment_and_social_detail_list.apply {
@@ -53,16 +53,12 @@ class StreamerOverlayPaymentDetailsFragment : Fragment() {
                     requireContext(),
                     viewModel.infoWidgetList
                 ) {
-
-                    if (!list!!.zip(getDataList().toTypedArray())
-                            .all { (x, y) -> x == y }
-                    )
-                        enableSave(true) else enableSave(false)
+                    if(it)enableSave(true)
                 }
         }
 
         Handler().postDelayed(
-            { list = getDataList() }, 300
+            { enableSave(checkFieldsEmpty()) }, 300
         )
 
 
@@ -108,6 +104,21 @@ class StreamerOverlayPaymentDetailsFragment : Fragment() {
             }
         }
         return dataList
+    }
+
+    private fun checkFieldsEmpty(): Boolean {
+        val _list =
+            (payment_and_social_detail_list.adapter as StreamerOverlayPaymentDetailsListAdapter).widgetList
+
+        for ((index, infoType) in _list.withIndex()) {
+            payment_and_social_detail_list.getChildAt(index).infoValue.text?.let {
+                //- Storing handles to shared prefs
+                if (!TextUtils.isEmpty(Prefs.getString(infoType.toString(), ""))) return true
+
+
+            }
+        }
+        return false
     }
 
 }

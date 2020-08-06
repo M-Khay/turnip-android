@@ -459,6 +459,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
             sharedViewModel.facebookAuth(StreamerFBAuthParam(this), requireActivity())
             sharedViewModel.fbAuthToken.postValue(this)
             sharedViewModel.selectedStreamingPlatform.add(StreamerSharedViewModel.StreamingPlatform.FACEBOOK)
+            fbConnectHelper.logout()
         }
     }
 

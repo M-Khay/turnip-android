@@ -12,7 +12,6 @@ import androidx.appcompat.widget.AppCompatButton
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentActivity
 import androidx.fragment.app.activityViewModels
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.Observer
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -53,9 +52,9 @@ class ProfileFragment : Fragment(), FbConnectHelper.OnFbSignInListener, View.OnC
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        configureYTLayout(requireActivity(),view)
-        configureFBLayout(requireActivity(),view)
-        wireObserver(requireActivity(),view)
+        configureYTLayout(requireActivity(), view)
+        configureFBLayout(requireActivity(), view)
+        wireObserver(requireActivity(), view)
 
         /**
          * request for medata and save it to shared viewmodel
@@ -77,43 +76,39 @@ class ProfileFragment : Fragment(), FbConnectHelper.OnFbSignInListener, View.OnC
     }
 
 
-    private fun wireObserver(activity:FragmentActivity,view: View) {
+    private fun wireObserver(activity: FragmentActivity, view: View) {
         sharedViewModel.googleAuthResponse.observe(viewLifecycleOwner, Observer {
             /**
              * Google Channel UI
              * */
-            if (viewLifecycleOwner.lifecycle
-                    .currentState == Lifecycle.State.RESUMED
-            ) {
-                if (it != null) {
-                    sharedViewModel.processStreamingAccounts(it.data.streamingAccounts)
-                    configureYTLayout(activity,view)
-                    configureFBLayout(activity,view)
 
-                } else {
-                    sharedViewModel.selectedStreamingPlatform.remove(StreamerSharedViewModel.StreamingPlatform.YOUTUBE)
-                }
+            if (it != null) {
+                sharedViewModel.processStreamingAccounts(it.data.streamingAccounts)
+                configureYTLayout(activity, view)
+                configureFBLayout(activity, view)
+
+            } else {
+                sharedViewModel.selectedStreamingPlatform.remove(StreamerSharedViewModel.StreamingPlatform.YOUTUBE)
             }
+
         })
 
 
         sharedViewModel.fbAuthResponse.observe(
             viewLifecycleOwner,
             Observer {
-                if (viewLifecycleOwner.lifecycle
-                        .currentState == Lifecycle.State.RESUMED
-                ) {
-                    /**
-                     * FB Channel UI
-                     * */
-                    if (it != null) {
-                        sharedViewModel.processStreamingAccounts(it.data.streamingAccounts)
-                        configureYTLayout(activity,view)
-                        configureFBLayout(activity,view)
-                    } else {
-                        sharedViewModel.selectedStreamingPlatform.remove(StreamerSharedViewModel.StreamingPlatform.FACEBOOK)
-                    }
+
+                /**
+                 * FB Channel UI
+                 * */
+                if (it != null) {
+                    sharedViewModel.processStreamingAccounts(it.data.streamingAccounts)
+                    configureYTLayout(activity, view)
+                    configureFBLayout(activity, view)
+                } else {
+                    sharedViewModel.selectedStreamingPlatform.remove(StreamerSharedViewModel.StreamingPlatform.FACEBOOK)
                 }
+
             })
 
 
@@ -122,19 +117,17 @@ class ProfileFragment : Fragment(), FbConnectHelper.OnFbSignInListener, View.OnC
         sharedViewModel.meDataResponse.observe(
             viewLifecycleOwner,
             Observer {
-                if (viewLifecycleOwner.lifecycle
-                        .currentState == Lifecycle.State.RESUMED
-                ) {
-                    if (it != null) {
-                        configureYTLayout(activity,view)
-                        configureFBLayout(activity,view)
-                    }
+
+                if (it != null) {
+                    configureYTLayout(activity, view)
+                    configureFBLayout(activity, view)
                 }
+
             })
 
     }
 
-    private fun configureYTLayout(activity: FragmentActivity,view: View) {
+    private fun configureYTLayout(activity: FragmentActivity, view: View) {
         Glide.with(view.context).load(R.drawable.ic_youtube).centerCrop()
             .into(view.yt.findViewById<ImageView>(R.id.ivStreamingPlatform))
 
@@ -151,7 +144,8 @@ class ProfileFragment : Fragment(), FbConnectHelper.OnFbSignInListener, View.OnC
             view.yt.findViewById<View>(R.id.viewSeparator).visibility = View.GONE
             view.yt.findViewById<AppCompatButton>(R.id.btnAddAccount).text = "Add Another Account"
 
-            setYTChannelsList(activity,
+            setYTChannelsList(
+                activity,
                 view,
                 sharedViewModel.getAccountsForPlatform(StreamerSharedViewModel.StreamingPlatform.YOUTUBE)!!
             )
@@ -162,7 +156,7 @@ class ProfileFragment : Fragment(), FbConnectHelper.OnFbSignInListener, View.OnC
         }
     }
 
-    private fun configureFBLayout(activity: FragmentActivity,view: View) {
+    private fun configureFBLayout(activity: FragmentActivity, view: View) {
         Glide.with(view.context).load(R.drawable.ic_fb).circleCrop()
             .into(view.fb.findViewById<ImageView>(R.id.ivStreamingPlatform))
 
@@ -180,7 +174,8 @@ class ProfileFragment : Fragment(), FbConnectHelper.OnFbSignInListener, View.OnC
                 view.fb.findViewById<AppCompatButton>(R.id.btnAddAccount).text =
                     "Add Another Account"
                 view.fb.findViewById<View>(R.id.viewSeparator).visibility = View.GONE
-                setFBChannelsList(activity,
+                setFBChannelsList(
+                    activity,
                     view,
                     sharedViewModel.getAccountsForPlatform(StreamerSharedViewModel.StreamingPlatform.FACEBOOK)!!
                 )
@@ -194,7 +189,11 @@ class ProfileFragment : Fragment(), FbConnectHelper.OnFbSignInListener, View.OnC
     }
 
 
-    private fun setYTChannelsList(activity: FragmentActivity,view: View, list: List<StreamingAccount>) {
+    private fun setYTChannelsList(
+        activity: FragmentActivity,
+        view: View,
+        list: List<StreamingAccount>
+    ) {
         val ytChannelList = view.yt.findViewById<RecyclerView>(R.id.recyclerViewForChannels)
         if (ytChannelList.adapter == null) {
             ytChannelList!!.layoutManager = LinearLayoutManager(
@@ -213,7 +212,11 @@ class ProfileFragment : Fragment(), FbConnectHelper.OnFbSignInListener, View.OnC
 
     }
 
-    private fun setFBChannelsList(activity: FragmentActivity,view: View, list: List<StreamingAccount>) {
+    private fun setFBChannelsList(
+        activity: FragmentActivity,
+        view: View,
+        list: List<StreamingAccount>
+    ) {
         val fbChannelList = view.fb.findViewById<RecyclerView>(R.id.recyclerViewForChannels)
         if (fbChannelList.adapter == null) {
             fbChannelList!!.layoutManager = LinearLayoutManager(

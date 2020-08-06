@@ -108,6 +108,8 @@
     <string name="terms_amp_conditions"><![CDATA[Terms & Conditions]]></string>
     <string name="privacy">Privacy</string>
     <string name="stream_end">🤩 \n\nLive Stream Ended</string>
+    <string name="are_you_sure_you_want_to_remove">Are you sure you want to remove</string>
+    <string name="remove_account">Remove Account</string>
 
     <!-- TODO: Remove or change this placeholder text -->
 </resources>

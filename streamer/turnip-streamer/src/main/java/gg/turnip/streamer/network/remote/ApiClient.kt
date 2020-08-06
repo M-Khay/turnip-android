@@ -5,6 +5,7 @@ import com.facebook.stetho.okhttp3.StethoInterceptor
 import gg.turnip.streamer.BuildConfig
 import gg.turnip.streamer.network.data.CreateStreamRequest
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamDescParam
+import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamingAccount
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerFBAuthParam
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerGoogleAuthParam
 import gg.turnip.streamer.utils.Constants
@@ -80,5 +81,9 @@ class ApiClient(context: Context) {
 
     suspend fun faceBookAuth(streamerFBAuthParam: StreamerFBAuthParam) =
         apiService.facebookAuth(streamerFBAuthParam)
+
+    suspend fun removeStreamingAccount(streamingAccountID: String) =
+        apiService.removeStreamingAccount(streamingAccountID)
+
     suspend fun endStream(streamId: String) = apiService.endStream(streamId)
 }

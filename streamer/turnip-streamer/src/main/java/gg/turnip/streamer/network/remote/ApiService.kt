@@ -51,4 +51,9 @@ interface ApiService {
     suspend fun endStream(
         @Path("streamId") streamId: String
     ): Response<TurnipResponse>
+
+    @DELETE(ApiConstant.REMOVE_STREAMING_ACCOUNT)
+    suspend fun removeStreamingAccount(
+        @Path("removeStreamingAccount") removeStreamingAccount: String
+    ): Response<StreamerFBAuthResponseX>
 }

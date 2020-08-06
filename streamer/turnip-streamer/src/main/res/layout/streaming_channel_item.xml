@@ -33,7 +33,7 @@
         tools:text="Channel 1" />
 
     <TextView
-        android:id="@+id/ivMore"
+        android:id="@+id/tvRemove"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_alignParentTop="true"
@@ -41,7 +41,7 @@
         android:layout_marginTop="@dimen/twenty_dp"
         android:layout_marginRight="@dimen/twelve_dp"
         android:fontFamily="@font/space_bold"
-        android:text="Remove"
+        android:text="@string/remove"
         android:textColor="@color/colorSelected"
         android:textSize="@dimen/fourteen_sp" />
 

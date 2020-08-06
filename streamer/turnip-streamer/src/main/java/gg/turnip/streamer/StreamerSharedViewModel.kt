@@ -402,4 +402,20 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     }
 
 
+    fun removeStreamingAccount(streamingAccountID: String, activity: FragmentActivity) {
+        scope.launch(ApiConstant.context) {
+            val data =
+                ResponseHandler(repository.removeStreamingAccount(streamingAccountID)).handleResponse(
+                    activity
+                )
+
+            fbAuthResponse.postValue(data)
+            if (data != null) {
+                Prefs.putString(Constants.ACCESS_TOKEN, data.data.accessToken)
+                Log.e(TAG, data.toString())
+            }
+        }
+    }
+
+
 }

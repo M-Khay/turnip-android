@@ -37,7 +37,7 @@ class StreamChannelDialog : BottomSheetDialogFragment() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-         setStyle(STYLE_NORMAL, R.style.BottomSheetDialog)
+        setStyle(STYLE_NORMAL, R.style.BottomSheetDialog)
     }
 
     override fun onCreateView(
@@ -52,6 +52,20 @@ class StreamChannelDialog : BottomSheetDialogFragment() {
 
         setUpViewForPlatform()
         showChannels()
+
+        btnAddAccount.setOnClickListener {
+            when(platform){
+                StreamerSharedViewModel.StreamingPlatform.YOUTUBE -> {
+                   sharedViewModel.loginWithYt.postValue(true)
+                }
+
+                StreamerSharedViewModel.StreamingPlatform.FACEBOOK -> {
+                    sharedViewModel.loginWithFB.postValue(true)
+                }
+
+            }
+            dismiss()
+        }
     }
 
     private fun setUpViewForPlatform() {

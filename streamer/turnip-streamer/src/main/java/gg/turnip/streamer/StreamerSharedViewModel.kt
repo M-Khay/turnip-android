@@ -417,5 +417,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
         }
     }
 
+    var loginWithFB = MutableLiveData<Boolean>()
+    var loginWithYt = MutableLiveData<Boolean>()
 
 }

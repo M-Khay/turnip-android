@@ -9,6 +9,7 @@ import android.graphics.*
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
+import android.os.Handler
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.LayoutInflater
@@ -77,9 +78,15 @@ object Config {
 
     fun showErrorBottomSheet(error: ErrorParam, activity: FragmentActivity) {
         GlobalScope.launch(Dispatchers.Main) {
-            val dialog =
-                StreamerErrorBottomSheet.newInstance(error)
-            dialog.show(activity.supportFragmentManager, dialog.tag)
+
+            Handler().postDelayed(
+                {
+                    val dialog =
+                        StreamerErrorBottomSheet.newInstance(error)
+                    dialog.show(activity.supportFragmentManager, dialog.tag)
+                }, 500
+            )
+
         }
     }
 

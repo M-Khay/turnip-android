@@ -1,6 +1,7 @@
 package gg.turnip.streamer.ui.streamSetup.bottomSheet.streamerError
 
 import android.app.Dialog
+import android.content.DialogInterface
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -71,5 +72,10 @@ class StreamerErrorBottomSheet : BottomSheetDialogFragment() {
                     putString(ACTION_TEXT, error.actionText)
                 }
             }
+    }
+
+    override fun onDismiss(dialog: DialogInterface) {
+        super.onDismiss(dialog)
+        sharedViewModel.loginWithFB
     }
 }

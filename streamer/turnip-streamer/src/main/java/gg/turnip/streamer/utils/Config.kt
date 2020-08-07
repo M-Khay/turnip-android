@@ -78,7 +78,6 @@ object Config {
 
     fun showErrorBottomSheet(error: ErrorParam, activity: FragmentActivity) {
         GlobalScope.launch(Dispatchers.Main) {
-
             Handler().postDelayed(
                 {
                     val dialog =

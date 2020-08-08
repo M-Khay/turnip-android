@@ -42,7 +42,9 @@ class StreamChannelAdapter(
      /*   holder.radioBtn.isChecked = selected?.let {
             it._id == streamAccountsList[position]._id
         } ?: false*/
-        if(streamAccountsList[position].title == selectedChannel){
+
+
+        if(streamAccountsList[position]._id == selectedChannel){
             holder.radioBtn.isChecked =true
             selected = streamAccountsList[position]
            // selectionListener(streamAccountsList[position])

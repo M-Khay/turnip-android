@@ -83,7 +83,7 @@ class StreamChannelDialog : BottomSheetDialogFragment() {
     }
 
     private fun showChannels() {
-        var selectedChannel = platform?.let { sharedViewModel.getSelectedChannel(it)?.title }
+        var selectedChannel = platform?.let { sharedViewModel.getSelectedChannel(it)?._id }
         if (selectedChannel == null) {
             selectedChannel = (streamingAccountList ?: listOf<StreamingAccount>())[0].title
         }

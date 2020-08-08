@@ -258,7 +258,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
     private fun showYoutubeChannel(activity: FragmentActivity) {
         sharedViewModel.getAccountsForPlatform(StreamerSharedViewModel.StreamingPlatform.YOUTUBE)
             ?.let {
-                if (it.size == 1) {
+              if(it.isNotEmpty())  if (it.size == 1) {
                     sharedViewModel.setSelectedAccount(
                         StreamerSharedViewModel.StreamingPlatform.YOUTUBE,
                         it[0]
@@ -276,7 +276,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
     private fun showFBChannel(activity: FragmentActivity) {
         sharedViewModel.getAccountsForPlatform(StreamerSharedViewModel.StreamingPlatform.FACEBOOK)
             ?.let {
-                if (it.size == 1) {
+                if(it.isNotEmpty())     if (it.size == 1) {
                     sharedViewModel.setSelectedAccount(
                         StreamerSharedViewModel.StreamingPlatform.FACEBOOK,
                         it[0]
@@ -333,7 +333,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
                     sharedViewModel.isYtSelected.postValue(true)
 
                 } else {
-                    if (!AuthUtils.isUserTokenPresent() && sharedViewModel.getAccountsForPlatform(
+                    if (!AuthUtils.isUserTokenPresent() || sharedViewModel.getAccountsForPlatform(
                             StreamerSharedViewModel.StreamingPlatform.YOUTUBE
                         ) == null
                     ) {
@@ -367,7 +367,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
                         sharedViewModel.isFbSelected.postValue(true)
 
                     } else {
-                        if (!AuthUtils.isUserTokenPresent() && sharedViewModel.getAccountsForPlatform(
+                        if (!AuthUtils.isUserTokenPresent() || sharedViewModel.getAccountsForPlatform(
                                 StreamerSharedViewModel.StreamingPlatform.FACEBOOK
                             ) == null
                         ) {
@@ -456,8 +456,6 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
             tvYouTubeChannelName.text = it.title
             tvYouTubeSubscribers.text =
                 it.statistics.subscriberCount.toString() + " subscribers" + " · " + it.statistics.viewCount.toString() + " views"
-
-
             if (it.thumbnailUrl != null) Glide.with(requireContext()).load(it.thumbnailUrl)
                 .into(ivYTChannel)
         } ?: enableYoutubeView(false)

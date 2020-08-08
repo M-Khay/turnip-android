@@ -1,6 +1,6 @@
 package gg.turnip.streamer.ui.overlay.expanded.panel.subscribersOverlay
 
-import android.util.Log
+import gg.turnip.streamer.utils.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup

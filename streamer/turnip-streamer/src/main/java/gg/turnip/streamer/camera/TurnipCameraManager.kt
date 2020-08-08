@@ -10,7 +10,7 @@ import android.hardware.camera2.*
 import android.media.MediaRecorder
 import android.os.Handler
 import android.os.HandlerThread
-import android.util.Log
+import gg.turnip.streamer.utils.Log
 import android.util.Size
 import android.view.Surface
 import android.view.TextureView
@@ -29,6 +29,8 @@ class TurnipCameraManager(val context: Context, val textureView: AutoFitTextureV
     private lateinit var previewSurface: Surface
 
     private var cameraRunning = false
+    private var cameraDisconnected = false
+    private var selectedCameraId: String? = null
 
     /**
      * [TextureView.SurfaceTextureListener] handles several lifecycle events on a
@@ -37,6 +39,10 @@ class TurnipCameraManager(val context: Context, val textureView: AutoFitTextureV
     private val surfaceTextureListener = object : TextureView.SurfaceTextureListener {
 
         override fun onSurfaceTextureAvailable(texture: SurfaceTexture, width: Int, height: Int) {
+            (context.getSystemService(Context.CAMERA_SERVICE) as CameraManager).registerAvailabilityCallback(
+                availabilityCallback,
+                backgroundHandler
+            )
             openCamera(width, height)
         }
 
@@ -97,20 +103,38 @@ class TurnipCameraManager(val context: Context, val textureView: AutoFitTextureV
 
     private val availabilityCallback = object : CameraManager.AvailabilityCallback() {
         override fun onCameraUnavailable(cameraId: String) {
+            Log.d(TAG, "onCameraUnavailable cameraId: $cameraId")
             super.onCameraUnavailable(cameraId)
         }
 
         override fun onCameraAccessPrioritiesChanged() {
+            Log.d(TAG, "onCameraAccessPrioritiesChanged")
             super.onCameraAccessPrioritiesChanged()
         }
 
         @SuppressLint("MissingPermission")
         override fun onCameraAvailable(cameraId: String) {
+            Log.d(TAG, "onCameraAvailable cameraId: $cameraId")
             super.onCameraAvailable(cameraId)
-            if (cameraRunning && bubbleView) {
-                stopCamera()
-                startCamera()
-                cameraRunning = false
+            selectedCameraId?.let {
+                // we are not checking for cameraId to be same of selected cameraId cause when camera
+                // app opens(showing back camera preview) then onCameraUnavailable for cameraId of front camera is not called
+                // but preview is blacked out, so the hack is if any camera gets available try to open previous selected camera (Front)
+                if (cameraDisconnected && bubbleView) {
+                    try {
+                        (context.getSystemService(Context.CAMERA_SERVICE) as CameraManager).openCamera(
+                            it,
+                            stateCallback,
+                            backgroundHandler
+                        )
+                        Log.d(TAG, "onCameraAvailable reopening camera")
+                    } catch (e: CameraAccessException) {
+                        Log.e(TAG, e.message)
+                    }
+
+//                stopCamera()
+//                startCamera()
+                }
             }
         }
     }
@@ -121,23 +145,28 @@ class TurnipCameraManager(val context: Context, val textureView: AutoFitTextureV
     private val stateCallback = object : CameraDevice.StateCallback() {
 
         override fun onOpened(cameraDevice: CameraDevice) {
+            Log.d(TAG, "onOpened")
             cameraOpenCloseLock.release()
             this@TurnipCameraManager.cameraDevice = cameraDevice
             cameraRunning = true
+            cameraDisconnected = false
             startPreview()
             configureTransform(textureView.width, textureView.height)
         }
 
         override fun onDisconnected(cameraDevice: CameraDevice) {
+            Log.d(TAG, "onDisconnected")
             cameraOpenCloseLock.release()
+            cameraDisconnected = true && cameraRunning
+            cameraRunning = false
             cameraDevice.close()
             this@TurnipCameraManager.cameraDevice = null
         }
 
         override fun onError(cameraDevice: CameraDevice, error: Int) {
+            Log.d(TAG, "onError $error")
             cameraOpenCloseLock.release()
             cameraDevice.close()
-            cameraRunning = true
             this@TurnipCameraManager.cameraDevice = null
 //            activity?.finish()
         }
@@ -157,8 +186,10 @@ class TurnipCameraManager(val context: Context, val textureView: AutoFitTextureV
     }
 
     fun stopCamera() {
-        closeCamera()
-        stopBackgroundThread()
+        backgroundHandler?.post {
+            closeCamera()
+            stopBackgroundThread()
+        }
     }
 
     fun closePreview() {
@@ -220,12 +251,13 @@ class TurnipCameraManager(val context: Context, val textureView: AutoFitTextureV
     @SuppressLint("MissingPermission")
     private fun openCamera(width: Int, height: Int) {
         val manager = context.getSystemService(Context.CAMERA_SERVICE) as CameraManager
-        manager.registerAvailabilityCallback(availabilityCallback, mainHandler)
         try {
             if (!cameraOpenCloseLock.tryAcquire(2500, TimeUnit.MILLISECONDS)) {
                 throw RuntimeException("Time out waiting to lock camera opening.")
             }
             getFrontCamera(manager)?.let { cameraId ->
+                Log.d(TAG, "camera id: $cameraId")
+                selectedCameraId = cameraId
                 // Choose the sizes for camera preview and video recording
                 val characteristics = manager.getCameraCharacteristics(cameraId)
                 val map = characteristics.get(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP) ?:
@@ -238,14 +270,16 @@ class TurnipCameraManager(val context: Context, val textureView: AutoFitTextureV
 
                 previewSize?.let {
                     if (context.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) {
+                        Log.d(TAG, "Preview size: width: ${it.width}  height: ${it.height}")
                         textureView.setAspectRatio(it.width, it.height)
                     } else {
+                        Log.d(TAG, "Preview size: width: ${it.height}  height: ${it.width}")
                         textureView.setAspectRatio(it.height, it.width)
                     }
                 }
 
                 configureTransform(width, height)
-                manager.openCamera(cameraId, stateCallback, null)
+                manager.openCamera(cameraId, stateCallback, backgroundHandler)
             }
         } catch (e: CameraAccessException) {
             // TODO: add listener to update
@@ -282,6 +316,8 @@ class TurnipCameraManager(val context: Context, val textureView: AutoFitTextureV
             cameraDevice = null
         } catch (e: InterruptedException) {
             throw RuntimeException("Interrupted while trying to lock camera closing.", e)
+        } catch (e: CameraAccessException) {
+            Log.e(TAG, e.message)
         } finally {
             cameraOpenCloseLock.release()
         }
@@ -320,6 +356,7 @@ class TurnipCameraManager(val context: Context, val textureView: AutoFitTextureV
                 }
 
                 override fun onConfigureFailed(session: CameraCaptureSession) {
+                    Log.e(TAG, "capturesession failed")
                     //TODO: add listener
 //                        if (activity != null) showToast("Failed")
                 }
@@ -335,7 +372,6 @@ class TurnipCameraManager(val context: Context, val textureView: AutoFitTextureV
 
         try {
             setUpCaptureRequestBuilder(previewRequestBuilder)
-            HandlerThread("CameraPreview").start()
             captureSession?.setRepeatingRequest(previewRequestBuilder.build(),
                 null, backgroundHandler)
         } catch (e: CameraAccessException) {

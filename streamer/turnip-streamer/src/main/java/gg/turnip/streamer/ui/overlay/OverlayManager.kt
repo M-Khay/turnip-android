@@ -13,7 +13,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Handler
 import android.provider.Settings
-import android.util.Log
+import gg.turnip.streamer.utils.Log
 import android.view.*
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.Observer

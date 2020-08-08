@@ -18,7 +18,7 @@ import android.hardware.camera2.params.StreamConfigurationMap;
 import android.os.Build;
 import android.os.Handler;
 import android.os.HandlerThread;
-import android.util.Log;
+import gg.turnip.streamer.utils.Log;
 import android.util.Size;
 import android.view.MotionEvent;
 import android.view.Surface;

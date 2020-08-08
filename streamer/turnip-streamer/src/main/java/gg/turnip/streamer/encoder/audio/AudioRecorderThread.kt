@@ -3,7 +3,7 @@ package gg.turnip.streamer.encoder.audio
 import android.media.AudioFormat
 import android.media.AudioRecord
 import android.media.MediaRecorder
-import android.util.Log
+import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.encoder.audio.MediaAudioEncoder.Companion.audioDataQueue
 import java.nio.ByteBuffer
 

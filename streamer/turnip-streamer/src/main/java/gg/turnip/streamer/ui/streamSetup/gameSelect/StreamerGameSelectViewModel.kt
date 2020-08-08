@@ -1,7 +1,7 @@
 package gg.turnip.streamer.ui.streamSetup.gameSelect
 
 import android.app.Application
-import android.util.Log
+import gg.turnip.streamer.utils.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.MutableLiveData
 import gg.turnip.streamer.network.remote.ApiClient

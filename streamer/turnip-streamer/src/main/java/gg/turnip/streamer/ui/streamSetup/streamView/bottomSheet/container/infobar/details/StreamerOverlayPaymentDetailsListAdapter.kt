@@ -3,7 +3,6 @@ package gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container.infob
 import android.content.Context
 import android.text.InputType
 import android.text.TextUtils
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup

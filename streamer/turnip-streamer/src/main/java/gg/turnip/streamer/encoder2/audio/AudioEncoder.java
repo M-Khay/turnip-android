@@ -3,7 +3,7 @@ package gg.turnip.streamer.encoder2.audio;
 import android.media.MediaCodec;
 import android.media.MediaCodecInfo;
 import android.media.MediaFormat;
-import android.util.Log;
+import gg.turnip.streamer.utils.Log;
 import androidx.annotation.NonNull;
 import java.io.IOException;
 import java.nio.ByteBuffer;

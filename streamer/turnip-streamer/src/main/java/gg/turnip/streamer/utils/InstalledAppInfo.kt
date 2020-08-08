@@ -5,7 +5,7 @@ import android.content.Context
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.os.Build
-import android.util.Log
+import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamInstalledApp
 import java.util.*
 import kotlin.Comparator

@@ -23,7 +23,7 @@ import android.graphics.drawable.Drawable;
 import android.graphics.drawable.LayerDrawable;
 import android.net.Uri;
 import android.util.AttributeSet;
-import android.util.Log;
+import gg.turnip.streamer.utils.Log;
 import android.widget.ImageView;
 
 import gg.turnip.streamer.R;

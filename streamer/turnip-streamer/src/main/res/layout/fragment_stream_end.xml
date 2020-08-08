@@ -13,7 +13,7 @@
         android:layout_marginTop="@dimen/forty_eight_dp"
         android:src="@drawable/ic_avatar" />
 
-    <ImageView
+    <ImageView android:id="@+id/ivProfile"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_alignParentRight="true"
@@ -43,7 +43,8 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="@dimen/eight_dp"
             android:fontFamily="@font/space_bold"
-            android:text="@string/start_streaming"
+            android:gravity="center"
+            android:text="@string/stream_end"
             android:textColor="@color/colorWhite"
             android:textSize="@dimen/twenty_two_sp" />
 
@@ -52,7 +53,7 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="@dimen/thirty_two_dp"
             android:fontFamily="@font/rubik_regular"
-            android:text="@string/select_a_game_add_your_stream_accounts_and_start_streaming"
+            android:text="@string/you_were_simply_amazing_there_it_s_time_to_take_a_break"
             android:textAlignment="center"
             android:textColor="@color/colorTextTitle"
             android:textSize="@dimen/sixteen_sp" />
@@ -67,7 +68,7 @@
             android:maxLines="1"
             android:paddingLeft="@dimen/forty_eight_dp"
             android:paddingRight="@dimen/forty_eight_dp"
-            android:text="@string/setup_stream"
+            android:text="@string/stream_again"
             android:textAllCaps="false"
             android:textSize="@dimen/sixteen_sp"
             app:autoSizeMaxTextSize="16sp"

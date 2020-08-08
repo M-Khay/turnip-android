@@ -19,6 +19,30 @@
             android:id="@+id/action_StreamGameStartFragment_to_ProfileFragment"
             app:destination="@id/ProfileFragment"
          />
+
+        <action
+            android:id="@+id/action_StreamGameStartFragment_to_StreamGameEndFragment"
+            app:destination="@id/StreamGameEndFragment"
+            app:launchSingleTop="true"
+            app:popUpTo="@+id/nav_graph"
+            app:popUpToInclusive="true"
+         />
+    </fragment>
+    <fragment
+        android:id="@+id/StreamGameEndFragment"
+        android:name="gg.turnip.streamer.ui.streamEnd.StreamEndFragment"
+        android:label="@string/stream_start_fragment_label"
+        tools:layout="@layout/fragment_game_start_stream">
+
+        <action
+            android:id="@+id/action_StreamGameStartFragment_to_StreamGameSelectFragment"
+            app:destination="@id/StreamGameSelectFragment"
+         />
+        <action
+            android:id="@+id/action_StreamGameStartFragment_to_ProfileFragment"
+            app:destination="@id/ProfileFragment"
+         />
+
     </fragment>
 
     <fragment

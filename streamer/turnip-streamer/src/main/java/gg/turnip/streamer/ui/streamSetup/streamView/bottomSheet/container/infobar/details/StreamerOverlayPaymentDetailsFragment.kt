@@ -1,18 +1,17 @@
 package gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container.infobar.details
 
 import android.os.Bundle
-import android.util.Log
-import androidx.fragment.app.Fragment
+import android.os.Handler
+import android.text.TextUtils
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.navGraphViewModels
-import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.StaggeredGridLayoutManager
-
 import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.StreamOverlayWidgetBottomSheetViewModel
 import gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container.StreamOverlayWidgetContainerViewModel
@@ -44,11 +43,23 @@ class StreamerOverlayPaymentDetailsFragment : Fragment() {
 
     override fun onActivityCreated(savedInstanceState: Bundle?) {
         super.onActivityCreated(savedInstanceState)
+
+        enableSave(false)
+
         payment_and_social_detail_list.apply {
             layoutManager = StaggeredGridLayoutManager(2, StaggeredGridLayoutManager.VERTICAL)
             adapter =
-                StreamerOverlayPaymentDetailsListAdapter(requireContext(), viewModel.infoWidgetList)
+                StreamerOverlayPaymentDetailsListAdapter(
+                    requireContext(),
+                    viewModel.infoWidgetList
+                ) {
+                    if(it)enableSave(true)
+                }
         }
+
+        Handler().postDelayed(
+            { enableSave(checkFieldsEmpty()) }, 300
+        )
 
 
         btnBack.setOnClickListener {
@@ -56,24 +67,8 @@ class StreamerOverlayPaymentDetailsFragment : Fragment() {
         }
 
         btnSave.setOnClickListener {
-            val list =
-                (payment_and_social_detail_list.adapter as StreamerOverlayPaymentDetailsListAdapter).widgetList
-            val dataList = mutableListOf<InfoWidgetData>()
 
-            for ((index, infoType) in list.withIndex()) {
-                payment_and_social_detail_list.getChildAt(index).infoValue.text?.let {
-                    //- Storing handles to shared prefs
-                    Prefs.putString(infoType.toString(), it.toString())
-
-                    dataList.add(
-                        InfoWidgetData(
-                            it.toString(),
-                            infoType
-                        )
-                    )
-                }
-            }
-            viewModel.saveData(dataList)
+            viewModel.saveData(getDataList())
 
             sharedViewModel.prepareInfoBarBanner(viewModel.infoWidgetDataList)
 
@@ -82,6 +77,48 @@ class StreamerOverlayPaymentDetailsFragment : Fragment() {
             })
 
         }
+    }
+
+    private fun enableSave(isEnable: Boolean) {
+        btnSave.isEnabled = isEnable
+        if (isEnable) btnSave.alpha = 1f
+        else btnSave.alpha = 0.2f
+    }
+
+    private fun getDataList(): MutableList<InfoWidgetData> {
+        val _list =
+            (payment_and_social_detail_list.adapter as StreamerOverlayPaymentDetailsListAdapter).widgetList
+        val dataList = mutableListOf<InfoWidgetData>()
+
+        for ((index, infoType) in _list.withIndex()) {
+            payment_and_social_detail_list.getChildAt(index).infoValue.text?.let {
+                //- Storing handles to shared prefs
+                Prefs.putString(infoType.toString(), it.toString())
+
+                dataList.add(
+                    InfoWidgetData(
+                        it.toString(),
+                        infoType
+                    )
+                )
+            }
+        }
+        return dataList
+    }
+
+    private fun checkFieldsEmpty(): Boolean {
+        val _list =
+            (payment_and_social_detail_list.adapter as StreamerOverlayPaymentDetailsListAdapter).widgetList
+
+        for ((index, infoType) in _list.withIndex()) {
+            payment_and_social_detail_list.getChildAt(index).infoValue.text?.let {
+                //- Storing handles to shared prefs
+                if (!TextUtils.isEmpty(Prefs.getString(infoType.toString(), ""))) return true
+
+
+            }
+        }
+        return false
     }
 
 }

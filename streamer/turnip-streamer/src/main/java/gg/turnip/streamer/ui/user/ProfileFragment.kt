@@ -10,8 +10,8 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.appcompat.widget.AppCompatButton
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.FragmentActivity
 import androidx.fragment.app.activityViewModels
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.Observer
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -25,6 +25,8 @@ import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamerError.ErrorParam
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamingAccount
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerFBAuthParam
+import gg.turnip.streamer.ui.user.bottomsheet.StreamRemoveChannelBottomsheet
+import gg.turnip.streamer.utils.AuthUtils
 import gg.turnip.streamer.utils.Config
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Prefs
@@ -50,10 +52,16 @@ class ProfileFragment : Fragment(), FbConnectHelper.OnFbSignInListener, View.OnC
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        configureYTLayout(view)
-        configureFBLayout(view)
-        wireObserver(view)
+        configureYTLayout(requireActivity(), view)
+        configureFBLayout(requireActivity(), view)
+        wireObserver(requireActivity(), view)
 
+        /**
+         * request for medata and save it to shared viewmodel
+         * */
+        if (AuthUtils.isUserTokenPresent()) {
+            sharedViewModel.meData(AuthUtils.getAccessToken())
+        }
 
         btnLogout.setOnClickListener(this)
         tvWriteToUs.setOnClickListener(this)
@@ -61,74 +69,96 @@ class ProfileFragment : Fragment(), FbConnectHelper.OnFbSignInListener, View.OnC
         tvTermsConditions.setOnClickListener(this)
         tvPrivacy.setOnClickListener(this)
         ivBack.setOnClickListener(this)
+        ivBack.setOnClickListener(this)
 
         tvVersion.text = Config.getVersion(requireActivity())
 
     }
 
 
-    private fun wireObserver(view: View) {
+    private fun wireObserver(activity: FragmentActivity, view: View) {
         sharedViewModel.googleAuthResponse.observe(viewLifecycleOwner, Observer {
             /**
              * Google Channel UI
              * */
-            if (viewLifecycleOwner.lifecycle
-                    .currentState == Lifecycle.State.RESUMED
-            ) {
-                if (it != null) {
-                    sharedViewModel.processStreamingAccounts(it.data.streamingAccounts)
-                    configureYTLayout(view)
-                    configureFBLayout(view)
 
-                } else {
-                    sharedViewModel.selectedStreamingPlatform.remove(StreamerSharedViewModel.StreamingPlatform.YOUTUBE)
-                }
+            if (it != null) {
+                sharedViewModel.processStreamingAccounts(it.data.streamingAccounts)
+                configureYTLayout(activity, view)
+                configureFBLayout(activity, view)
+
+            } else {
+                sharedViewModel.selectedStreamingPlatform.remove(StreamerSharedViewModel.StreamingPlatform.YOUTUBE)
             }
+
         })
 
 
         sharedViewModel.fbAuthResponse.observe(
             viewLifecycleOwner,
             Observer {
-                if (viewLifecycleOwner.lifecycle
-                        .currentState == Lifecycle.State.RESUMED
-                ) {
-                    /**
-                     * FB Channel UI
-                     * */
-                    if (it != null) {
-                        sharedViewModel.processStreamingAccounts(it.data.streamingAccounts)
-                        configureYTLayout(view)
-                        configureFBLayout(view)
-                    } else {
-                        sharedViewModel.selectedStreamingPlatform.remove(StreamerSharedViewModel.StreamingPlatform.FACEBOOK)
-                    }
+
+                /**
+                 * FB Channel UI
+                 * */
+                if (it != null) {
+                    sharedViewModel.processStreamingAccounts(it.data.streamingAccounts)
+                    configureYTLayout(activity, view)
+                    configureFBLayout(activity, view)
+                } else {
+                    sharedViewModel.selectedStreamingPlatform.remove(StreamerSharedViewModel.StreamingPlatform.FACEBOOK)
                 }
+
             })
+
+
+
+
+        sharedViewModel.meDataResponse.observe(
+            viewLifecycleOwner,
+            Observer {
+
+                if (it != null) {
+                    configureYTLayout(activity, view)
+                    configureFBLayout(activity, view)
+                }
+
+            })
+
 
     }
 
-    private fun configureYTLayout(view: View) {
-        Glide.with(view.context).load(R.drawable.ic_youtube).centerCrop()
-            .into(view.yt.findViewById<ImageView>(R.id.ivStreamingPlatform))
+    private fun configureYTLayout(activity: FragmentActivity, view: View) {
+        view.yt.apply {
+            Glide.with(view.context).load(R.drawable.ic_youtube).centerCrop()
+                .into(findViewById<ImageView>(R.id.ivStreamingPlatform))
+            findViewById<TextView>(R.id.tvStreamingPlatform).text =
+                view.context.resources.getString(R.string.youtube)
+            sharedViewModel.getAccountsForPlatform(StreamerSharedViewModel.StreamingPlatform.YOUTUBE)
+                .apply {
 
-        view.yt.findViewById<TextView>(R.id.tvStreamingPlatform).text =
-            view.context.resources.getString(R.string.youtube)
+                    findViewById<RecyclerView>(R.id.recyclerViewForChannels).visibility =
+                        View.GONE
+                    findViewById<TextView>(R.id.tvEmptyState).visibility = View.VISIBLE
+                    findViewById<AppCompatButton>(R.id.btnAddAccount).text =
+                        "Add Account"
+                    findViewById<View>(R.id.viewSeparator).visibility = View.VISIBLE
 
-        if (sharedViewModel.getAccountsForPlatform(StreamerSharedViewModel.StreamingPlatform.YOUTUBE) != null) if (sharedViewModel.getAccountsForPlatform(
-                StreamerSharedViewModel.StreamingPlatform.YOUTUBE
-            )!!.isNotEmpty()
-        ) {
-            view.yt.findViewById<RecyclerView>(R.id.recyclerViewForChannels).visibility =
-                View.VISIBLE
-            view.yt.findViewById<TextView>(R.id.tvEmptyState).visibility = View.GONE
-            view.yt.findViewById<View>(R.id.viewSeparator).visibility = View.GONE
-            view.yt.findViewById<AppCompatButton>(R.id.btnAddAccount).text = "Add Another Account"
+                    this?.let {
+                        findViewById<RecyclerView>(R.id.recyclerViewForChannels).visibility =
+                            View.VISIBLE
+                        findViewById<TextView>(R.id.tvEmptyState).visibility = View.GONE
+                        findViewById<AppCompatButton>(R.id.btnAddAccount).text =
+                            "Add Another Account"
+                        findViewById<View>(R.id.viewSeparator).visibility = View.GONE
 
-            setYTChannelsList(
-                view,
-                sharedViewModel.getAccountsForPlatform(StreamerSharedViewModel.StreamingPlatform.YOUTUBE)!!
-            )
+                        setYTChannelsList(
+                            activity,
+                            view,
+                            it
+                        )
+                    }
+                }
         }
 
         view.yt.findViewById<AppCompatButton>(R.id.btnAddAccount).setOnClickListener {
@@ -136,31 +166,41 @@ class ProfileFragment : Fragment(), FbConnectHelper.OnFbSignInListener, View.OnC
         }
     }
 
-    private fun configureFBLayout(view: View) {
-        Glide.with(view.context).load(R.drawable.ic_fb).circleCrop()
-            .into(view.fb.findViewById<ImageView>(R.id.ivStreamingPlatform))
+    private fun configureFBLayout(activity: FragmentActivity, view: View) {
 
-        view.fb.findViewById<TextView>(R.id.tvStreamingPlatform).text =
-            view.context.resources.getString(R.string.facebook)
+        view.fb.apply {
 
-        if (sharedViewModel.getAccountsForPlatform(StreamerSharedViewModel.StreamingPlatform.FACEBOOK) != null)
-            if (sharedViewModel.getAccountsForPlatform(
-                    StreamerSharedViewModel.StreamingPlatform.FACEBOOK
-                )!!.isNotEmpty()
-            ) {
-                view.fb.findViewById<RecyclerView>(R.id.recyclerViewForChannels).visibility =
-                    View.VISIBLE
-                view.fb.findViewById<TextView>(R.id.tvEmptyState).visibility = View.GONE
-                view.fb.findViewById<AppCompatButton>(R.id.btnAddAccount).text =
-                    "Add Another Account"
-                view.fb.findViewById<View>(R.id.viewSeparator).visibility = View.GONE
-                setFBChannelsList(
-                    view,
-                    sharedViewModel.getAccountsForPlatform(StreamerSharedViewModel.StreamingPlatform.FACEBOOK)!!
-                )
-            }
+            Glide.with(view.context).load(R.drawable.ic_fb).circleCrop()
+                .into(findViewById<ImageView>(R.id.ivStreamingPlatform))
 
+            findViewById<TextView>(R.id.tvStreamingPlatform).text =
+                view.context.resources.getString(R.string.facebook)
+            sharedViewModel.getAccountsForPlatform(StreamerSharedViewModel.StreamingPlatform.FACEBOOK)
+                .apply {
+                    findViewById<RecyclerView>(R.id.recyclerViewForChannels).visibility =
+                        View.GONE
+                    findViewById<TextView>(R.id.tvEmptyState).visibility = View.VISIBLE
+                    findViewById<AppCompatButton>(R.id.btnAddAccount).text =
+                        "Add Account"
+                    findViewById<View>(R.id.viewSeparator).visibility = View.VISIBLE
 
+                    this?.let {
+                        findViewById<RecyclerView>(R.id.recyclerViewForChannels).visibility =
+                            View.VISIBLE
+                        findViewById<TextView>(R.id.tvEmptyState).visibility = View.GONE
+                        findViewById<AppCompatButton>(R.id.btnAddAccount).text =
+                            "Add Another Account"
+                        findViewById<View>(R.id.viewSeparator).visibility = View.GONE
+                        setFBChannelsList(
+                            activity,
+                            view,
+                            it
+                        )
+                    }
+
+                }
+
+        }
 
         view.fb.findViewById<AppCompatButton>(R.id.btnAddAccount).setOnClickListener {
             loginWithFacebook()
@@ -168,29 +208,46 @@ class ProfileFragment : Fragment(), FbConnectHelper.OnFbSignInListener, View.OnC
     }
 
 
-    private fun setYTChannelsList(view: View, list: List<StreamingAccount>) {
+    private fun setYTChannelsList(
+        activity: FragmentActivity,
+        view: View,
+        list: List<StreamingAccount>
+    ) {
         val ytChannelList = view.yt.findViewById<RecyclerView>(R.id.recyclerViewForChannels)
-        if (ytChannelList.adapter == null) {
             ytChannelList!!.layoutManager = LinearLayoutManager(
                 requireContext()
             )
             ytChannelList.itemAnimator = null
-            val ytChannelAdapter = ChannelAdapter(view.context, list)
+            val ytChannelAdapter = ChannelAdapter(view.context, list) {
+                StreamRemoveChannelBottomsheet.newInstance(
+                    it._id, it.title
+                ).run {
+                    show(activity.supportFragmentManager, tag)
+                }
+            }
             ytChannelList.adapter = ytChannelAdapter
-        }
 
     }
 
-    private fun setFBChannelsList(view: View, list: List<StreamingAccount>) {
+    private fun setFBChannelsList(
+        activity: FragmentActivity,
+        view: View,
+        list: List<StreamingAccount>
+    ) {
         val fbChannelList = view.fb.findViewById<RecyclerView>(R.id.recyclerViewForChannels)
-        if (fbChannelList.adapter == null) {
-            fbChannelList!!.layoutManager = LinearLayoutManager(
-                requireContext()
-            )
-            fbChannelList.itemAnimator = null
-            val ytChannelAdapter = ChannelAdapter(view.context, list)
-            fbChannelList.adapter = ytChannelAdapter
+        fbChannelList!!.layoutManager = LinearLayoutManager(
+            requireContext()
+        )
+        fbChannelList.itemAnimator = null
+        val ytChannelAdapter = ChannelAdapter(view.context, list) {
+            StreamRemoveChannelBottomsheet.newInstance(
+                it._id, it.title
+            ).run {
+                show(activity.supportFragmentManager, tag)
+            }
+            //    sharedViewModel.removeStreamingAccount(it,requireActivity())
         }
+        fbChannelList.adapter = ytChannelAdapter
     }
 
     private fun loginWithYoutube() {
@@ -217,6 +274,7 @@ class ProfileFragment : Fragment(), FbConnectHelper.OnFbSignInListener, View.OnC
             sharedViewModel.facebookAuth(StreamerFBAuthParam(this), requireActivity())
             sharedViewModel.fbAuthToken.postValue(this)
             sharedViewModel.selectedStreamingPlatform.add(StreamerSharedViewModel.StreamingPlatform.FACEBOOK)
+            fbConnectHelper.logout()
         }
     }
 
@@ -235,6 +293,8 @@ class ProfileFragment : Fragment(), FbConnectHelper.OnFbSignInListener, View.OnC
                 Prefs.clear()
                 // sharedViewModel.clearSelectedStreamAccount()
                 sharedViewModel.clearStreamingAccounts()
+                sharedViewModel.fbAuthResponse.postValue(null)
+                sharedViewModel.googleAuthResponse.postValue(null)
                 requireActivity().onBackPressed()
             }
 

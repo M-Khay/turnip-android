@@ -288,8 +288,9 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     }
 
     fun allPermissionsGranted(granted: Boolean) {
-        _permissionAlreadyGranted = true
         _permissionGranted.value = granted
+        _permissionAlreadyGranted = true
+
     }
 
     fun getStreamId() = streamId
@@ -300,6 +301,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     }
 
     fun processStreamingAccounts(streamingAccounts: List<StreamingAccount>) {
+        this.streamingAccounts.clear()
         val map = streamingAccounts.groupBy { it.platform }
         map.keys.forEach {
             this.streamingAccounts[getPlatform(it)] = map[it] as List<StreamingAccount>
@@ -307,7 +309,8 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     }
 
     override fun getAccountsForPlatform(platform: StreamingPlatform?): List<StreamingAccount>? {
-        return platform?.let { streamingAccounts[it] } ?: null
+        Log.e(TAG,platform?.let { streamingAccounts[it] }.toString() +"--")
+        return platform?.let { streamingAccounts[it] }
     }
 
     override fun setSelectedAccount(
@@ -339,7 +342,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     }
 
     fun clearStreamingAccounts() {
-        streamingAccounts.clear()
+        this.streamingAccounts.clear()
     }
     fun getMaxQuality() = context.resources.displayMetrics.run {
         val resolution = Resolution.streamResolution(this.widthPixels, this.heightPixels)
@@ -400,5 +403,23 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
         }
     }
 
+
+    fun removeStreamingAccount(streamingAccountID: String, activity: FragmentActivity) {
+        scope.launch(ApiConstant.context) {
+            val data =
+                ResponseHandler(repository.removeStreamingAccount(streamingAccountID)).handleResponse(
+                    activity
+                )
+            processStreamingAccounts(data!!.data.streamingAccounts)
+            fbAuthResponse.postValue(data)
+            if (data != null) {
+                Prefs.putString(Constants.ACCESS_TOKEN, data.data.accessToken)
+                Log.e(TAG, data.toString())
+            }
+        }
+    }
+
+    var loginWithFB = MutableLiveData<Boolean>()
+    var loginWithYt = MutableLiveData<Boolean>()
 
 }

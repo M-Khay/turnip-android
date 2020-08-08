@@ -43,7 +43,7 @@
                 android:src="@drawable/overlay_chat" />
         </FrameLayout>
 
-        <TextView
+        <TextView android:id="@+id/tvChats"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/four_dp"
@@ -77,16 +77,16 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
-                android:src="@drawable/overlay_chat" />
+                android:src="@drawable/overlay_subscribers" />
         </FrameLayout>
 
-        <TextView
+        <TextView android:id="@+id/tvSubscribers"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/four_dp"
             android:fontFamily="@font/space_semibold"
             android:text="@string/subscribers"
-            android:textColor="@color/colorWhite"
+            android:textColor="@color/overlaySection"
             android:textSize="@dimen/twelve_sp" />
 
     </LinearLayout>
@@ -114,16 +114,16 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
-                android:src="@drawable/overlay_chat" />
+                android:src="@drawable/overlay_donations" />
         </FrameLayout>
 
-        <TextView
+        <TextView android:id="@+id/tvDonations"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/four_dp"
             android:fontFamily="@font/space_semibold"
             android:text="@string/donations"
-            android:textColor="@color/colorWhite"
+            android:textColor="@color/overlaySection"
             android:textSize="@dimen/twelve_sp" />
     </LinearLayout>
 
@@ -154,7 +154,7 @@
                 android:src="@drawable/overlay_chat" />
         </FrameLayout>
 
-        <TextView
+        <TextView android:id="@+id/tvEffects"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:fontFamily="@font/space_semibold"

@@ -1,11 +1,12 @@
 package gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay
 
-import android.util.Log
+import android.R.attr
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.ImageView
+import android.widget.RelativeLayout
 import android.widget.TextView
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.Observer
@@ -37,11 +38,14 @@ class ChatOverlayPanel(
             when {
                 chatCount > 0 -> {
                     recyclerView!!.visibility = View.VISIBLE
-                    emptyState!!.visibility = View.GONE
+                    emptyState!!.findViewById<RelativeLayout>(R.id.emptyState).visibility =
+                        View.GONE
                 }
                 else -> {
                     recyclerView!!.visibility = View.GONE
-                    emptyState!!.visibility = View.VISIBLE
+                    emptyState!!.findViewById<RelativeLayout>(R.id.emptyState).visibility =
+                        View.VISIBLE
+
                 }
             }
         }
@@ -70,6 +74,14 @@ class ChatOverlayPanel(
 
             recyclerView = RecyclerView(context)
             recyclerView?.run {
+                val recyclerViewParam= RecyclerView.LayoutParams(
+                    RecyclerView.LayoutParams.MATCH_PARENT,
+                    RecyclerView.LayoutParams.MATCH_PARENT
+                )
+                recyclerViewParam.setMargins(0, 60, 0, 0)
+                layoutParams = recyclerViewParam
+
+
                 if (adapter == null) {
                     layoutManager = LinearLayoutManager(
                         context
@@ -89,13 +101,14 @@ class ChatOverlayPanel(
                             context
                         )
                     isNestedScrollingEnabled = true
+
+
                 }
 
             }
 
-            emptyState =
-                LayoutInflater.from(context)
-                    .inflate(R.layout.overlay_emptystate, null)
+            emptyState = LayoutInflater.from(context)
+                .inflate(R.layout.overlay_emptystate, null)
             emptyState?.apply {
                 this.findViewById<ImageView>(R.id.ivEmptyState).apply {
                     this.setImageResource(R.drawable.ic_chat_emptystate)
@@ -104,9 +117,10 @@ class ChatOverlayPanel(
                     this.text = context.getString(R.string.no_chat_emptystate)
                 }
                 visibility = View.VISIBLE
+                findViewById<RelativeLayout>(R.id.emptyState).visibility = View.VISIBLE
+                findViewById<TextView>(R.id.tvTitle).text = resources.getString(R.string.all_chats)
             }
-
-            emptyState!!.visibility = View.VISIBLE
+            // emptyState!!.findViewById<RelativeLayout>(R.id.emptyState).visibility=View.VISIBLE
             recyclerView!!.visibility = View.GONE
             parentLayout!!.addView(recyclerView)
             parentLayout!!.addView(emptyState)

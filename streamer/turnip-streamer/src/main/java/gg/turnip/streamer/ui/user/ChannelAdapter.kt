@@ -5,13 +5,15 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
+import com.bumptech.glide.Glide
 import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamingAccount
 import kotlinx.android.synthetic.main.streaming_channel_item.view.*
 
 class ChannelAdapter(
     private val context: Context,
-    private val accountList: List<StreamingAccount>
+    private val accountList: List<StreamingAccount>,
+    private val streamingAccount: (streamingAccount: StreamingAccount) -> Unit
 ) :
     RecyclerView.Adapter<ChannelAdapter.DataObjectHolder>() {
     override fun onCreateViewHolder(
@@ -31,10 +33,14 @@ class ChannelAdapter(
         val streamingAccount = accountList[position]
         holder.tvChannelName.text = streamingAccount.title
         if (streamingAccount.statistics != null) holder.tvSubscribers.text =
-            streamingAccount.statistics.subscriberCount.toString() + " subscribers" + " · " + streamingAccount.statistics.viewCount.toString() + " views"
-        //   holder.tvViewers.text = streamingAccount.statistics.viewCount.toString()
+        "${streamingAccount.statistics.subscriberCount.toString()} subscribers · ${streamingAccount.statistics.viewCount.toString()} views"
+        if (streamingAccount.thumbnailUrl != null) Glide.with(context)
+            .load(streamingAccount.thumbnailUrl)
+            .into(holder.ivChannel)
 
-        //   it.statistics.subscriberCount.toString() + " subscribers" + " · " + it.statistics.viewCount.toString() + " views"
+        holder.tvRemove.setOnClickListener {
+            streamingAccount(streamingAccount)
+        }
     }
 
 
@@ -42,6 +48,7 @@ class ChannelAdapter(
         val tvChannelName = itemView.tvChannelName
         val ivChannel = itemView.ivChannel
         val tvSubscribers = itemView.tvSubscribers
-        val tvViewers = itemView.tvViewers
+        val tvRemove = itemView.tvRemove
+        // val tvViewers = itemView.tvViewers
     }
 }

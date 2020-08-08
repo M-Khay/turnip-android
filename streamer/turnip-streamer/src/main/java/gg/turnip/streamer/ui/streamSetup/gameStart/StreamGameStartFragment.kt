@@ -1,6 +1,5 @@
 package gg.turnip.streamer.ui.streamSetup.gameStart
 
-import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -23,8 +22,16 @@ class StreamGameStartFragment : Fragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
+        //Directly going to end stream Frag
+        if (requireActivity().intent.getBooleanExtra(
+                Constants.IS_STREAM_END,
+                false
+            )
+        ) findNavController().navigate(R.id.action_StreamGameStartFragment_to_StreamGameEndFragment)
+
         return inflater.inflate(R.layout.fragment_game_start_stream, container, false)
     }
+
     private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {

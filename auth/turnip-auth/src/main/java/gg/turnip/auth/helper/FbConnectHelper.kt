@@ -97,6 +97,9 @@ class FbConnectHelper {
                 }
             })
     }
+    fun logout() {
+        LoginManager.getInstance().logOut()
+    }
 
     fun connectWithPublishPermissions() {
         loginManager?.logInWithReadPermissions(fragment, readPermissions)

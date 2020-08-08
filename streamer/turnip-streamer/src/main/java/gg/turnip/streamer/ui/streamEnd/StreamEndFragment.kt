@@ -6,11 +6,13 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
+import androidx.navigation.fragment.findNavController
 import com.bumptech.glide.Glide
 import gg.turnip.streamer.R
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Prefs
-import kotlinx.android.synthetic.main.fragment_game_start_stream.*
+import kotlinx.android.synthetic.main.fragment_stream_end.*
+
 
 class StreamEndFragment : Fragment() {
 
@@ -33,6 +35,16 @@ class StreamEndFragment : Fragment() {
 
         Glide.with(requireContext()).load(R.drawable.homepage_footer)
             .into(ivBottom)
+
+        btnSetupStream.setOnClickListener {
+            findNavController().navigate(R.id.action_StreamGameStartFragment_to_StreamGameSelectFragment)
+        }
+        ivProfile.setOnClickListener {
+            findNavController().navigate(R.id.action_StreamGameStartFragment_to_ProfileFragment)
+        }
+
     }
+
+
 
 }

@@ -238,8 +238,8 @@ class TurnipCameraManager(val context: Context, val textureView: AutoFitTextureV
             closePreviewSession()
             cameraDevice?.close()
             cameraDevice = null
-        } catch (e: InterruptedException) {
-            throw RuntimeException("Interrupted while trying to lock camera closing.", e)
+        } catch (e: Exception) {
+//            throw RuntimeException("Interrupted while trying to lock camera closing.", e)
         } finally {
             cameraOpenCloseLock.release()
         }

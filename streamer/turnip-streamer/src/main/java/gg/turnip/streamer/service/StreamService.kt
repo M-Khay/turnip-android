@@ -34,6 +34,7 @@ import gg.turnip.streamer.network.remote.ResponseHandler
 import gg.turnip.streamer.screenCapture.ScreenCaptureManager
 import gg.turnip.streamer.ui.overlay.OverlayManager
 import gg.turnip.streamer.ui.streamSetup.streamView.InfoBarBitmapPool
+import gg.turnip.streamer.utils.Constants
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -195,6 +196,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
 
     private fun launchApp() {
         val i = Intent(this, StreamerActivity::class.java)
+        i.putExtra(Constants.IS_STREAM_END, true)
         i.flags = Intent.FLAG_ACTIVITY_NEW_TASK
         this.startActivity(i)
     }

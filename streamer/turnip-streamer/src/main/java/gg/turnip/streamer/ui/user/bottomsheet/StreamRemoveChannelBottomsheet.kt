@@ -37,7 +37,7 @@ class StreamRemoveChannelBottomsheet : BottomSheetDialogFragment() {
         btnRemove.setOnClickListener {
             dismiss()
             sharedViewModel.removeStreamingAccount(
-                arguments?.getString(STREAMING_ACCOUNT)!!,
+                arguments?.getString(STREAMING_ACCOUNT_ID)!!,
                 requireActivity()
             )
         }

@@ -31,6 +31,7 @@ class TurnipCameraManager(val context: Context, val textureView: AutoFitTextureV
     private var cameraRunning = false
     private var cameraDisconnected = false
     private var selectedCameraId: String? = null
+    private var streamSurface: Surface? = null
 
     /**
      * [TextureView.SurfaceTextureListener] handles several lifecycle events on a
@@ -150,7 +151,7 @@ class TurnipCameraManager(val context: Context, val textureView: AutoFitTextureV
             this@TurnipCameraManager.cameraDevice = cameraDevice
             cameraRunning = true
             cameraDisconnected = false
-            startPreview()
+            streamSurface?.let { streamCamera(it) } ?: startPreview()
             configureTransform(textureView.width, textureView.height)
         }
 
@@ -201,6 +202,7 @@ class TurnipCameraManager(val context: Context, val textureView: AutoFitTextureV
     }
 
     fun streamCamera(surface: Surface) {
+        streamSurface = surface
         closePreviewSession()
         cameraDevice?.let {
             previewRequestBuilder = it.createCaptureRequest(CameraDevice.TEMPLATE_RECORD)
@@ -314,6 +316,7 @@ class TurnipCameraManager(val context: Context, val textureView: AutoFitTextureV
             unregisterCallback()
             cameraDevice?.close()
             cameraDevice = null
+            streamSurface = null
         } catch (e: InterruptedException) {
             throw RuntimeException("Interrupted while trying to lock camera closing.", e)
         } catch (e: CameraAccessException) {

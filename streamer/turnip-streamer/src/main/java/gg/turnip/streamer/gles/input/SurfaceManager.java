@@ -7,7 +7,7 @@ import android.opengl.EGLDisplay;
 import android.opengl.EGLExt;
 import android.opengl.EGLSurface;
 import android.os.Build;
-import android.util.Log;
+import gg.turnip.streamer.utils.Log;
 import android.view.Surface;
 
 import androidx.annotation.RequiresApi;

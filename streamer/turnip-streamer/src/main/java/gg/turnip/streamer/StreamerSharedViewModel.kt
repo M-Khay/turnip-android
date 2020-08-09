@@ -2,7 +2,7 @@ package gg.turnip.streamer
 
 import android.app.Application
 import android.content.Intent
-import android.util.Log
+import gg.turnip.streamer.utils.Log
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData

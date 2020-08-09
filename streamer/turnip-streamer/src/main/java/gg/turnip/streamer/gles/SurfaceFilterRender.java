@@ -7,7 +7,7 @@ import android.opengl.GLES11Ext;
 import android.opengl.GLES20;
 import android.opengl.Matrix;
 import android.os.Build;
-import android.util.Log;
+import gg.turnip.streamer.utils.Log;
 import android.view.Surface;
 
 import androidx.annotation.RequiresApi;

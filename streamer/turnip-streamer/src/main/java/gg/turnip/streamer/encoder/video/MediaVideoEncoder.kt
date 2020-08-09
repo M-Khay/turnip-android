@@ -3,7 +3,7 @@ package gg.turnip.streamer.encoder.video
 import android.media.MediaCodec
 import android.media.MediaCodecInfo
 import android.media.MediaFormat
-import android.util.Log
+import gg.turnip.streamer.utils.Log
 import android.view.Surface
 import gg.turnip.streamer.network.RtmpPublisher
 import gg.turnip.streamer.recorder.MediaMP4Recorder

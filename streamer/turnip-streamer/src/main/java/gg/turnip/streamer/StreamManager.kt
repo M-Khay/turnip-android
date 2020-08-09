@@ -8,7 +8,7 @@ import android.media.MediaFormat
 import android.os.Build
 import android.os.Handler
 import android.os.HandlerThread
-import android.util.Log
+import gg.turnip.streamer.utils.Log
 import android.view.Surface
 import android.view.WindowManager
 import androidx.core.graphics.drawable.toBitmap

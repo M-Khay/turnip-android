@@ -9,7 +9,7 @@ import android.opengl.GLES11Ext;
 import android.opengl.GLES20;
 import android.os.Build;
 import androidx.annotation.RequiresApi;
-import android.util.Log;
+import gg.turnip.streamer.utils.Log;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;

@@ -1,7 +1,6 @@
 package gg.turnip.streamer.ui.streamSetup.bottomSheet.streamQuality
 
 import android.app.Application
-import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.MutableLiveData
 import com.google.gson.Gson

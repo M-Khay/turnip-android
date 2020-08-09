@@ -9,7 +9,7 @@ import android.media.projection.MediaProjection;
 import android.os.Build;
 import android.os.Handler;
 import android.os.HandlerThread;
-import android.util.Log;
+import gg.turnip.streamer.utils.Log;
 import java.nio.ByteBuffer;
 
 import gg.turnip.streamer.encoder2.Frame;

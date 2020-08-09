@@ -6,7 +6,7 @@ import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.PorterDuff;
 import android.graphics.Typeface;
-import android.util.Log;
+import gg.turnip.streamer.utils.Log;
 
 /**
  * Created by pedro on 23/09/17.

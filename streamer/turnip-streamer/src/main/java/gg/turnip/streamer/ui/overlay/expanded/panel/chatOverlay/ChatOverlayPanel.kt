@@ -1,6 +1,5 @@
 package gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay
 
-import android.R.attr
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup

@@ -1,7 +1,7 @@
 package gg.turnip.streamer.gles.util.gl;
 
 import android.graphics.Bitmap;
-import android.util.Log;
+import gg.turnip.streamer.utils.Log;
 
 /**
  * Created by pedro on 23/09/17.

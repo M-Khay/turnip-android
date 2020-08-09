@@ -10,7 +10,7 @@ import android.content.Intent
 import android.content.res.Configuration
 import android.media.projection.MediaProjectionManager
 import android.os.*
-import android.util.Log
+import gg.turnip.streamer.utils.Log
 import android.view.OrientationEventListener
 import android.widget.Toast
 import androidx.core.app.NotificationCompat
@@ -114,7 +114,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
             }).apply {
             setUpBubbleView(R.layout.streamer_overlay_ui)
             textureView?.let { view ->
-                cameraManager = TurnipCameraManager(this@StreamService, view as AutoFitTextureView)
+                cameraManager = TurnipCameraManager(this@StreamService, view as AutoFitTextureView, true)
                 cameraManager?.startCamera()
             }
         }

@@ -1,6 +1,6 @@
 package gg.turnip.streamer.ui.overlay.expanded.panel.subscribersOverlay
 
-import android.util.Log
+import gg.turnip.streamer.utils.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -30,52 +30,6 @@ class SubscribersOverlayPanel(
 
     init {
         fillContent(view)
-        /*   view.findViewById<TextView>(R.id.tvTitle).apply {
-               this.text = context.getString(R.string.subscribers)
-           }
-           view.findViewById<RecyclerView>(R.id.recyclerView).run {
-               if (this!!.adapter == null) {
-                   this.layoutManager = GridLayoutManager(
-                       context, 2
-                   )
-                   this.itemAnimator = null
-                   *//*   this.addItemDecoration(
-                       MarginItemDecoration(
-                           resources.getDimension(R.dimen.twelve_dp).toInt()
-                       )
-                   )*//*
-                this.adapter =
-                    SubscribersOverlayAdapter(
-                        subscribers,
-                        context
-                    )
-                this.isNestedScrollingEnabled = true
-
-                if (subscribers.isNotEmpty()) {
-                    */
-        /**
-         * show chats down updating
-         * *//*
-                } else {
-
-                    */
-        /**
-         * Empty State
-         * *//*
-                    view.findViewById<RelativeLayout>(R.id.emptyState).run {
-                        this.findViewById<ImageView>(R.id.ivEmptyState).apply {
-                            this.setImageResource(R.drawable.ic_subscribers_emptystate)
-                        }
-                        this.findViewById<TextView>(R.id.tvEmptyState).apply {
-                            this.text = context.getString(R.string.no_chat_emptystate)
-                        }
-                        this.visibility = View.VISIBLE
-                    }
-                }
-
-            }
-
-        }*/
     }
 
     private fun populateSubscribers(list: List<SubscribersOverlayModel>) {
@@ -84,11 +38,13 @@ class SubscribersOverlayPanel(
             when {
                 subscribersCount > 0 -> {
                     recyclerView!!.visibility = View.VISIBLE
-                    emptyState!!.visibility = View.GONE
+                    emptyState!!.findViewById<RelativeLayout>(R.id.emptyState).visibility =
+                        View.GONE
                 }
                 else -> {
                     recyclerView!!.visibility = View.GONE
-                    emptyState!!.visibility = View.VISIBLE
+                    emptyState!!.findViewById<RelativeLayout>(R.id.emptyState).visibility =
+                        View.VISIBLE
                 }
             }
         }
@@ -117,6 +73,12 @@ class SubscribersOverlayPanel(
             parentLayout!!.layoutParams = params
             recyclerView = RecyclerView(context)
             recyclerView?.run {
+                val recyclerViewParam= RecyclerView.LayoutParams(
+                    RecyclerView.LayoutParams.MATCH_PARENT,
+                    RecyclerView.LayoutParams.MATCH_PARENT
+                )
+                recyclerViewParam.setMargins(0, 60, 0, 0)
+                layoutParams =recyclerViewParam
                 if (this.adapter == null) {
                     this.layoutManager = GridLayoutManager(
                         context, 2
@@ -141,8 +103,9 @@ class SubscribersOverlayPanel(
                     text = context.getString(R.string.no_subscribers_emptystate)
                 }
                 visibility = View.VISIBLE
+                findViewById<RelativeLayout>(R.id.emptyState).visibility = View.VISIBLE
+                findViewById<TextView>(R.id.tvTitle).text = resources.getString(R.string.subscribers)
             }
-            emptyState!!.visibility = View.VISIBLE
             recyclerView!!.visibility = View.GONE
             parentLayout!!.addView(recyclerView)
             parentLayout!!.addView(emptyState)

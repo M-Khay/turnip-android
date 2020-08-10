@@ -3,7 +3,7 @@ package gg.turnip.streamer.encoder2.input.audio;
 import android.media.audiofx.AcousticEchoCanceler;
 import android.media.audiofx.AutomaticGainControl;
 import android.media.audiofx.NoiseSuppressor;
-import android.util.Log;
+import gg.turnip.streamer.utils.Log;
 
 /**
  * Created by pedro on 11/05/17.

@@ -22,7 +22,7 @@
         android:layout_height="wrap_content"
         android:layout_below="@+id/handle"
         android:layout_marginBottom="@dimen/twelve_dp"
-        android:fontFamily="@font/exo_bold"
+        android:fontFamily="@font/space_bold"
         android:textColor="@color/colorWhite"
         android:textSize="@dimen/twenty_four_sp" />
 
@@ -32,7 +32,7 @@
         android:layout_height="wrap_content"
         android:layout_below="@+id/channelTitle"
         android:layout_marginBottom="@dimen/thirty_two_dp"
-        android:fontFamily="@font/ibmplexsans_regular"
+        android:fontFamily="@font/rubik_regular"
         android:textColor="@color/colorTextTitle"
         android:textSize="@dimen/fourteen_sp" />
 
@@ -40,6 +40,24 @@
         android:id="@+id/channelsList"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_below="@+id/channelInfo" />
+        android:layout_below="@+id/channelInfo"
+        android:layout_marginBottom="@dimen/twenty_four_dp" />
+
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/btnAddAccount"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/thirty_two_dp"
+        android:layout_below="@+id/channelsList"
+        android:layout_marginLeft="@dimen/twelve_dp"
+        android:layout_marginRight="@dimen/twelve_dp"
+        android:layout_marginBottom="@dimen/twelve_dp"
+        android:background="@drawable/background_4dp_white_border"
+        android:fontFamily="@font/space_bold"
+        android:gravity="center"
+        android:text="@string/add_account"
+        android:textAllCaps="false"
+        android:textColor="@color/colorWhite"
+        android:textSize="@dimen/fourteen_sp" />
+
 
 </RelativeLayout>

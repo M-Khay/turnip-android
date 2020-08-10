@@ -19,11 +19,17 @@ android {
 
     signingConfigs {
         debug {
-            storeFile file('../keystore/debug.keystore')
+            /*storeFile file('../keystore/debug.keystore')
             storePassword "android"
             keyAlias "androiddebugkey"
-            keyPassword "android"
+            keyPassword "android"*/
+
+            storeFile file('../keystore/release')
+            storePassword "turn123ip"
+            keyAlias "release"
+            keyPassword "turn123ip"
         }
+
 
         qa {
             storeFile file('../keystore/debug.keystore')

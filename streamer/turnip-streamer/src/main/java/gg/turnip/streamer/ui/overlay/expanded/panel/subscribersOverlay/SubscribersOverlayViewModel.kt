@@ -1,5 +1,6 @@
 package gg.turnip.streamer.ui.overlay.expanded.panel.subscribersOverlay
 
+import android.content.Context
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.squareup.moshi.Moshi
@@ -34,5 +35,9 @@ class SubscribersOverlayViewModel(moshi: Moshi) : OverlayViewModel {
             )
             _subscriberEvents.postValue(subscriberModelList)
         }
+    }
+
+    override fun parseJSON(data: String, context: Context) {
+        TODO("Not yet implemented")
     }
 }

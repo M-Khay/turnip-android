@@ -1,7 +1,6 @@
 package gg.turnip.streamer.ui.streamSetup.bottomSheet.streamQuality
 
 import android.content.Context
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -40,7 +39,7 @@ class StreamQualityAdapter(
     }
 
     override fun onBindViewHolder(holder: DataObjectHolder, position: Int) {
-        Log.e("--", checkedPosition.toString() + positionToSelect.toString())
+       // Log.e("--", checkedPosition.toString() + positionToSelect.toString())
         holder.rbStreamQuality.text = streamQualityList[position].quality
         holder.tvStreamQualityDetails.text = streamQualityList[position].network_req
         holder.itemView.isClickable = streamQualityList[position].enabled

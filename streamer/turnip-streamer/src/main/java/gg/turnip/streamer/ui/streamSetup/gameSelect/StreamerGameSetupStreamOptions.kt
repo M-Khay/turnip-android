@@ -1,5 +1,7 @@
 package gg.turnip.streamer.ui.streamSetup.gameSelect
 
+import android.graphics.drawable.Drawable
+
 data class GameSetupStreamOptionsResponse(
     val data: Data
 )
@@ -24,5 +26,6 @@ data class Games(
     val iconUrl: String? = null,
     val showcaseImageUrl: String? = null,
     val packageName: String? = null,
-    val gameplayImageUrl: String?= null
+    val gameplayImageUrl: String?= null,
+    val drawableImage: Drawable?= null
 )

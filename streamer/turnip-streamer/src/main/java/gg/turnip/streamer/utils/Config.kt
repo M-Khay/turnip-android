@@ -1,30 +1,30 @@
-package `in`.tradelab.android.util
+package gg.turnip.streamer.utils
 
-import android.Manifest
-import android.app.Activity
 import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.content.res.Resources.Theme
-import android.graphics.Color
+import android.graphics.*
+import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
-import android.os.Build
-import android.telephony.TelephonyManager
+import android.net.Uri
+import android.os.Handler
 import android.util.TypedValue
-import android.widget.RadioButton
-import android.widget.RadioGroup
+import android.view.Gravity
+import android.view.LayoutInflater
+import android.widget.RelativeLayout
+import android.widget.TextView
 import android.widget.Toast
-import androidx.core.app.ActivityCompat
-import androidx.fragment.app.DialogFragment
+import androidx.browser.customtabs.CustomTabsIntent
 import androidx.fragment.app.FragmentActivity
-import androidx.fragment.app.FragmentTransaction
+import gg.turnip.streamer.R
+import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamerError.ErrorParam
+import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamerError.StreamerErrorBottomSheet
+import gg.turnip.streamer.ui.user.EmailParam
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
-import java.math.BigDecimal
-import java.math.RoundingMode
-import java.text.DecimalFormat
-import java.text.SimpleDateFormat
-import java.util.*
 
 
 object Config {
@@ -62,11 +62,108 @@ object Config {
         }
     }
 
+    fun showCustomToastWhileStreaming(message: String, context: Context) {
+        GlobalScope.launch(Dispatchers.Main) {
+            val layoutInflater =
+                LayoutInflater.from(context)
+                    .inflate(R.layout.custom_toast_while_streaming, null) as RelativeLayout
+            (layoutInflater.findViewById<TextView>(R.id.toastText)).text = message
+            val toast = Toast(context)
+            toast.duration = Toast.LENGTH_SHORT
+            toast.setGravity(Gravity.TOP or Gravity.HORIZONTAL_GRAVITY_MASK, 0, 0)
+            toast.view = layoutInflater //setting the view of custom toast layout
+            toast.show()
+        }
+    }
+
+    fun showErrorBottomSheet(error: ErrorParam, activity: FragmentActivity) {
+        GlobalScope.launch(Dispatchers.Main) {
+            Handler().postDelayed(
+                {
+                    val dialog =
+                        StreamerErrorBottomSheet.newInstance(error)
+                    dialog.show(activity.supportFragmentManager, dialog.tag)
+                }, 500
+            )
+
+        }
+    }
+
+    fun sendEmail(activity: FragmentActivity, emailParam: EmailParam) {
+        val emailIntent = Intent(
+            Intent.ACTION_SENDTO, Uri.fromParts(
+                "mailto", emailParam.address, null
+            )
+        )
+        emailIntent.putExtra(Intent.EXTRA_SUBJECT, emailParam.subject)
+        emailIntent.putExtra(Intent.EXTRA_TEXT, emailParam.body)
+        if (emailIntent.resolveActivity(activity.packageManager) != null) {
+            activity.startActivity(Intent.createChooser(emailIntent, emailParam.subject + "..."))
+        }
+    }
+
+
+    fun openChromeCustomTab(activity: FragmentActivity, uri: Uri) {
+        val builder = CustomTabsIntent.Builder()
+        val customTabsIntent = builder.build()!!
+        customTabsIntent.intent.data = uri
+
+        customTabsIntent.launchUrl(
+            activity, uri
+        )
+    }
+
+    fun getVersion(activity: FragmentActivity): String {
+        try {
+            val pInfo: PackageInfo = activity.packageManager.getPackageInfo(activity.packageName, 0)
+            return "v ${pInfo.versionName}"
+        } catch (e: PackageManager.NameNotFoundException) {
+            e.printStackTrace()
+        }
+        return ""
+    }
+
     fun colorFromReference(context: Context, attr: Int): Int {
         val typedValue = TypedValue()
         val theme: Theme = context.theme
         theme.resolveAttribute(attr, typedValue, true)
         return typedValue.data
+    }
+
+    fun getBitmapFromDrawable(drawable: Drawable): Bitmap {
+        val bmp = Bitmap.createBitmap(
+            drawable.intrinsicWidth,
+            drawable.intrinsicHeight,
+            Bitmap.Config.ARGB_8888
+        )
+        val canvas = Canvas(bmp)
+        drawable.setBounds(0, 0, canvas.width, canvas.height)
+        drawable.draw(canvas)
+        return bmp
+    }
+
+    fun getCroppedBitmap(bitmap: Bitmap): Bitmap? {
+        val output = Bitmap.createBitmap(
+            bitmap.width,
+            bitmap.height, Bitmap.Config.ARGB_8888
+        )
+        val canvas = Canvas(output)
+        val color = -0xbdbdbe
+        val paint = Paint()
+        val rect = Rect(0, 0, bitmap.width, bitmap.height)
+        paint.isAntiAlias = true
+        canvas.drawARGB(0, 0, 0, 0)
+        paint.color = color
+        // canvas.drawRoundRect(rectF, roundPx, roundPx, paint);
+        canvas.drawCircle(
+            (bitmap.width / 2).toFloat(), (bitmap.height / 2).toFloat(),
+            (bitmap.width / 2).toFloat(), paint
+        )
+        paint.xfermode = PorterDuffXfermode(PorterDuff.Mode.SRC_IN)
+        canvas.drawBitmap(bitmap, rect, rect, paint)
+        //Bitmap _bmp = Bitmap.createScaledBitmap(output, 60, 60, false);
+        //return _bmp;
+        return output
     }
 
 }

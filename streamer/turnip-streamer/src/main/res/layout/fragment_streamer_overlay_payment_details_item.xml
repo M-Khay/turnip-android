@@ -9,7 +9,7 @@
     <TextView
         android:id="@+id/infoTitle"
         style="@style/AppTextViewTitleStyle"
-        android:fontFamily="@font/ibmplexsans_regular"
+        android:fontFamily="@font/rubik_regular"
         android:textSize="@dimen/fourteen_sp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
@@ -19,10 +19,10 @@
         android:id="@+id/infoValue"
         style="@style/AppEditTextStyle"
         android:layout_below="@+id/tvStreamTitle"
-        android:fontFamily="@font/exo_regular"
         android:layout_marginTop="@dimen/eight_dp"
+        android:fontFamily="@font/space_regular"
+        android:imeOptions="actionNext"
         android:padding="@dimen/eight_dp"
-        android:hint="8855885588"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/infoTitle" />
 

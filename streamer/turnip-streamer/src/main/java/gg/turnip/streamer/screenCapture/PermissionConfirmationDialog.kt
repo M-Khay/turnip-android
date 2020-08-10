@@ -16,13 +16,16 @@
 
 package gg.turnip.streamer.screenCapture
 
-import android.app.AlertDialog
+import android.R
 import android.os.Build
 import android.os.Bundle
 import androidx.annotation.RequiresApi
+import androidx.appcompat.app.AlertDialog
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.DialogFragment
 import gg.turnip.streamer.StreamerActivity.Companion.PERMISSIONS
 import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_PERMISSION
+
 
 /**
  * Shows OK/Cancel confirmation dialog about camera permission.
@@ -30,9 +33,14 @@ import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_PERMISSION
 @RequiresApi(Build.VERSION_CODES.M)
 class PermissionConfirmationDialog(val message: String) : DialogFragment() {
 
-    override fun onCreateDialog(savedInstanceState: Bundle?): AlertDialog =
-        AlertDialog.Builder(activity)
+    override fun onCreateDialog(savedInstanceState: Bundle?): AlertDialog {
+        //   return super.onCreateDialog(savedInstanceState)
+        val dialog = AlertDialog.Builder(
+            requireContext(), R.style.Theme_DeviceDefault_Light_Dialog_NoActionBar
+        )
+            .setTitle("Permissions Required")
             .setMessage(message)
+
             .setPositiveButton(android.R.string.ok) { _, _ ->
                 activity?.requestPermissions(
                     PERMISSIONS,
@@ -43,4 +51,14 @@ class PermissionConfirmationDialog(val message: String) : DialogFragment() {
                 activity?.finish()
             }
             .create()
+
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+                .setBackgroundColor(ContextCompat.getColor(requireContext(), R.color.transparent))
+            dialog.getButton(AlertDialog.BUTTON_NEGATIVE)
+                .setBackgroundColor(ContextCompat.getColor(requireContext(), R.color.transparent))
+        }
+        return dialog
+    }
+
 }

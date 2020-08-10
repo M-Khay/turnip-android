@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/rlStreamingDetailsDetails"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="@dimen/thirty_two_dp"
+    android:background="@drawable/background_rounded_corners_8dp">
+
+    <RelativeLayout
+        android:id="@+id/rlLayout"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/sixty_dp">
+
+        <ImageView
+            android:id="@+id/ivStreamingPlatform"
+            android:layout_width="@dimen/twenty_eight_dp"
+            android:layout_height="@dimen/twenty_eight_dp"
+            android:layout_centerVertical="true"
+            android:layout_marginLeft="@dimen/twelve_dp" />
+
+        <TextView
+            android:id="@+id/tvStreamingPlatform"
+            style="@style/AppTextViewStyle"
+            android:layout_centerVertical="true"
+            android:layout_marginLeft="@dimen/eight_dp"
+            android:layout_toRightOf="@+id/ivStreamingPlatform"
+            android:textSize="@dimen/eighteen_sp" />
+
+
+        <androidx.appcompat.widget.SwitchCompat
+            android:id="@+id/switchStreamingPlatform"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/twenty_eight_dp"
+            android:layout_alignParentRight="true"
+            android:layout_centerVertical="true"
+            android:layout_marginRight="@dimen/twelve_dp"
+            android:checked="false"
+            android:gravity="top"
+            android:paddingTop="@dimen/two_dp"
+            android:thumb="@drawable/switch_thumb"
+            android:visibility="gone"
+            app:track="@drawable/switch_track" />
+
+        <View
+            android:id="@+id/viewSeparator"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_alignParentBottom="true"
+            android:background="@color/colorBackground" />
+    </RelativeLayout>
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/recyclerViewForChannels"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_below="@+id/rlLayout"
+        android:layout_marginBottom="@dimen/sixteen_dp"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/tvEmptyState"
+        style="@style/AppTextViewTitleStyle"
+        android:layout_below="@+id/recyclerViewForChannels"
+        android:layout_marginLeft="@dimen/twelve_dp"
+        android:layout_marginTop="@dimen/sixteen_dp"
+        android:layout_marginBottom="@dimen/sixteen_dp"
+        android:text="@string/no_account_added_yet" />
+
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/btnAddAccount"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/thirty_two_dp"
+        android:layout_below="@+id/tvEmptyState"
+        android:layout_marginLeft="@dimen/twelve_dp"
+        android:layout_marginRight="@dimen/twelve_dp"
+        android:layout_marginBottom="@dimen/twelve_dp"
+        android:background="@drawable/background_4dp_white_border"
+        android:fontFamily="@font/space_bold"
+        android:gravity="center"
+        android:text="@string/add_account"
+        android:textAllCaps="false"
+        android:textColor="@color/colorWhite"
+        android:textSize="@dimen/fourteen_sp" />
+
+</RelativeLayout>
+

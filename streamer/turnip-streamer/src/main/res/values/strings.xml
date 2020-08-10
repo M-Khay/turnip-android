@@ -7,6 +7,7 @@
 
     <string name="stream_select_fragment_label">Stream Game Fragment</string>
     <string name="stream_start_fragment_label">Start Stream Fragment</string>
+    <string name="profile_fragment_label">Profile Fragment</string>
     <string name="stream_title_label">Stream Title</string>
     <string name="stream_desc_label">Stream Description</string>
     <string name="stream_mood_label">How are you feeling?</string>
@@ -23,7 +24,6 @@
 
     <string name="hello_first_fragment">Hello first fragment</string>
     <string name="hello_second_fragment">Hello second fragment. Arg: %1$s</string>
-    <string name="more_games">More Games</string>
 
     <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment">Hello blank fragment</string>
@@ -75,7 +75,7 @@
     <string name="stream_channel_title_facebook">Facebook Pages</string>
     <string name="stream_channel_info_facebook">Select the page that you want to stream on Facebook.</string>
     <string name="select_a_game_add_your_stream_accounts_and_start_streaming">Select a game, add your stream accounts, and start streaming.</string>
-    <string name="setup_stream">Setup First Stream</string>
+    <string name="setup_stream">Setup Stream</string>
     <string name="live_stream_ended">Live Stream Ended</string>
     <string name="excited_emoji">🤩</string>
     <string name="you_were_simply_amazing_there_it_s_time_to_take_a_break">You were simply amazing there! It’s time to take a break.</string>
@@ -86,7 +86,7 @@
     <string name="install_game">Install Game</string>
     <string name="info_bar_details">Info Bar Details</string>
     <string name="save">Save</string>
-    <string name="mute"> Mute </string>
+    <string name="mute">   Mute </string>
     <string name="stop"> Stop </string>
     <string name="overlay_portrait_desc">👉 We only support landscape mode right now. Switch to landscape to see stream chats, donations etc.</string>
     <string name="settings">Settings</string>
@@ -95,4 +95,22 @@
     <string name="stop_streaming_desc">"Do you want to stop streaming?"</string>
     <string name="camera_bubble_tooltip_text">Click here to start streaming</string>
     <string name="add_overlay_tooltip_text">Click here to add overlays</string>
+    <string name="choose_another_account">Choose Another Account</string>
+    <string name="more_games">More Games</string>
+    <string name="stream_preview">Stream Preview</string>
+    <string name="live">LIVE</string>
+
+    <string name="your_streaming_accounts">Your Streaming Accounts</string>
+    <string name="no_account_added_yet">No account added yet.</string>
+    <string name="add_account">Add Account</string>
+    <string name="write_to_us">Write to Us</string>
+    <string name="give_feedback">Give Feedback</string>
+    <string name="terms_amp_conditions"><![CDATA[Terms & Conditions]]></string>
+    <string name="privacy">Privacy</string>
+    <string name="stream_end">🤩 \n\nLive Stream Ended</string>
+    <string name="are_you_sure_you_want_to_remove">Are you sure you want to remove</string>
+    <string name="remove_account">Remove Account</string>
+    <string name="all_chats">All Chats</string>
+
+    <!-- TODO: Remove or change this placeholder text -->
 </resources>

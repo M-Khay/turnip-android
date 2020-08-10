@@ -3,7 +3,7 @@ package gg.turnip.streamer.ui.overlay.expanded
 import android.content.Context
 import android.graphics.PixelFormat
 import android.os.Build
-import android.util.Log
+import gg.turnip.streamer.utils.Log
 import android.view.*
 import android.view.WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
 import android.widget.FrameLayout
@@ -118,7 +118,7 @@ class ExpandedOverlay(
                     "Pusher Event",
                     "channel: ${channelType.channelName}  event: ${eventType.eventName} data: $data"
                 )
-                viewModel.parseJSON(channelType, eventType, data)
+                viewModel.parseJSON(channelType, eventType, data, context)
             }
         })
     }
@@ -195,7 +195,7 @@ class ExpandedOverlay(
         donationOverlayPanel?.let { listOfOverlays.add(it) }
         overlaySidePanel?.pushOverlayPanelObject(listOfOverlays)
 
-        var flag: Int =  WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY;
+        var flag: Int = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY;
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
             flag = WindowManager.LayoutParams.TYPE_PHONE;
         }

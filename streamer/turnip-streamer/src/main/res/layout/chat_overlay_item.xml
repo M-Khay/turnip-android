@@ -33,10 +33,10 @@
         android:id="@+id/tvUserName"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_centerVertical="true"
+        android:layout_marginTop="@dimen/five_dp"
         android:layout_marginEnd="@dimen/ten_dp"
         android:layout_toEndOf="@+id/flUser"
-        android:fontFamily="@font/exo_semibold"
+        android:fontFamily="@font/space_semibold"
         android:textColor="@color/colorWhite"
         android:textSize="@dimen/sixteen_sp" />
 
@@ -44,9 +44,9 @@
         android:id="@+id/tvChatText"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_centerVertical="true"
-        android:layout_toRightOf="@+id/tvUserName"
-        android:fontFamily="@font/ibmplexsans_regular"
+        android:layout_toEndOf="@+id/tvUserName"
+        android:layout_marginTop="@dimen/ten_dp"
+        android:fontFamily="@font/rubik_regular"
         android:maxLines="10"
         android:textColor="@color/colorWhite"
         android:textSize="@dimen/twelve_sp" />

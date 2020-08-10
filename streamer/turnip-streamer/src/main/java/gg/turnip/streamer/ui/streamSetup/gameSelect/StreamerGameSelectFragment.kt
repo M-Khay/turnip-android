@@ -1,12 +1,14 @@
 package gg.turnip.streamer.ui.streamSetup.gameSelect
 
+import gg.turnip.streamer.utils.Config
+import android.graphics.Bitmap
+import android.graphics.drawable.BitmapDrawable
+import android.graphics.drawable.Drawable
 import android.os.Bundle
-import android.util.Log
 import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Button
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
@@ -14,18 +16,18 @@ import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.GridLayoutManager
+import com.bumptech.glide.Glide
+import com.bumptech.glide.request.target.CustomTarget
+import com.bumptech.glide.request.transition.Transition
 import com.google.android.material.chip.Chip
-import com.google.android.material.tabs.TabLayout
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.StreamGameInstallDialog
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.moreGames.StreamMoreGamesDialog
-import gg.turnip.streamer.utils.AuthUtils
 import gg.turnip.streamer.utils.InstalledAppInfo
 import gg.turnip.streamer.utils.ui.MarginItemDecoration
 import kotlinx.android.synthetic.main.bottom_buttons_layout.*
 import kotlinx.android.synthetic.main.fragment_stream_game_select.*
-import kotlinx.android.synthetic.main.fragment_streamer_overlay_widget.*
 
 
 /**
@@ -42,6 +44,7 @@ class StreamerGameSelectFragment : Fragment() {
     private val dialogGameNotInstalled =
         StreamGameInstallDialog()
     private var streamerGameListAdapter: StreamerGameListAdapter? = null
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -51,48 +54,17 @@ class StreamerGameSelectFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        //changing status bar color
+        configureUI()
+        wireListeners()
+    }
+
+    private fun configureUI() {
         requireActivity().window.statusBarColor =
             ContextCompat.getColor(requireContext(), R.color.color150)
 
-        viewModel = ViewModelProvider(this).get(StreamerGameSelectViewModel::class.java)
-
         showLoadingUI(true)  //loader
 
-        viewModel.moodBeforeGame.observe(viewLifecycleOwner, Observer {
-            showLoadingUI(false)
-            if (it != null)
-                showStreamOptions(it)
-        })
-
-        sharedViewModel.gamePackageNameFromInstalledApps.observe(viewLifecycleOwner, Observer {
-            when {
-                it != null -> {
-                    val selectedGames = InstalledAppInfo.getInstallGameInfo(requireContext(), it)
-                    if (selectedGames.isNotEmpty())
-                        tvMoreGames.text =
-                            selectedGames[0].name
-                    streamDescParam.game = selectedGames[0].name
-                    sharedViewModel.selectedGamePackageName.postValue(selectedGames[0].packageName)
-                    sharedViewModel.selectedGame.postValue(
-                        Games(
-                            null,
-                            selectedGames[0].name,
-                            null,
-                            null,
-                            selectedGames[0].packageName,
-                            null
-                        )
-                    )
-                    streamerGameListAdapter?.unCheckGames()
-                    streamerGameListAdapter?.notifyDataSetChanged()
-                }
-                else -> tvMoreGames.text =
-                    requireContext().resources.getString(R.string.more_games)
-            }
-        })
-
-        view.findViewById<Button>(R.id.btnNext).setOnClickListener {
+        btnNext.setOnClickListener {
             if (InstalledAppInfo.isAppAlreadyInstalled(
                     requireContext(),
                     sharedViewModel.selectedGamePackageName.value.toString()
@@ -119,23 +91,76 @@ class StreamerGameSelectFragment : Fragment() {
                 dialogStreamMoreGames.tag
             )
         }
+
         btnBack.setOnClickListener {
             requireActivity().onBackPressed()
         }
-        /**
-         * request for medata and save it to shared viewmodel
-         * */
-        if (AuthUtils.isUserTokenPresent()) {
-            sharedViewModel.meData(AuthUtils.getAccessToken())
-        }
 
+
+    }
+
+    private fun wireListeners() {
+        viewModel = ViewModelProvider(this).get(StreamerGameSelectViewModel::class.java)
+
+        viewModel.moodBeforeGame.observe(viewLifecycleOwner, Observer {
+            showLoadingUI(false)
+            if (it != null)
+                showStreamOptions(it)
+        })
+
+        sharedViewModel.selectedGameFromMoreGames.observe(viewLifecycleOwner, Observer {
+            when {
+                it != null -> {
+                    tvMoreGames.text =
+                        it.title
+                    if (it.drawableImage == null) Glide.with(this)
+                        .asBitmap()
+                        .load(it.iconUrl)
+                        //.centerCrop()
+                        .circleCrop()
+                        .into(object : CustomTarget<Bitmap>() {
+                            override fun onResourceReady(
+                                resource: Bitmap,
+                                transition: Transition<in Bitmap>?
+                            ) {
+                                setMoreGameDrawableIconLeft(resource)
+                            }
+
+                            override fun onLoadCleared(placeholder: Drawable?) {
+                            }
+                        }) else {
+                        setMoreGameDrawableIconLeft(
+                            Config.getCroppedBitmap(Config.getBitmapFromDrawable(it.drawableImage))!!
+                        )
+                    }
+                    streamDescParam.game = it.title
+                    sharedViewModel.selectedGamePackageName.postValue(it.packageName)
+                    sharedViewModel.selectedGame.postValue(
+                        it
+                    )
+                    streamerGameListAdapter?.unCheckGames()
+                    streamerGameListAdapter?.notifyDataSetChanged()
+                }
+                else -> {
+                    tvMoreGames.text =
+                        requireContext().resources.getString(R.string.more_games)
+                    tvMoreGames.setCompoundDrawablesWithIntrinsicBounds(
+                        0,
+                        0,
+                        R.drawable.ic_down,
+                        0
+                    )
+
+                }
+            }
+        })
     }
 
     private fun setMoodChips(moods: ArrayList<Moods>) {
         for (moodChip in moods) {
             val mChip: Chip =
                 layoutInflater.inflate(R.layout.item_chip, null, false) as Chip
-            mChip.text = moodChip?.emoji + " " + moodChip?.text
+            mChip.text = moodChip.emoji + " " + moodChip.text
             val paddingDp = TypedValue.applyDimension(
                 TypedValue.COMPLEX_UNIT_DIP, 12f,
                 resources.displayMetrics
@@ -273,8 +298,14 @@ class StreamerGameSelectFragment : Fragment() {
             /**
              * Games Grid
              * */
-            val games = streamOptions.data.games
+            var games = streamOptions.data.games
             sharedViewModel.featuredGames = games
+            if (games.size > 6) games =
+                games.slice(0..5) as ArrayList<Games>
+
+            //setting up more games and installed apps on top
+            sharedViewModel.setMoreGamesIntersectionWithInstalledApps()
+
             /**
              * sharing game list so more games bottomsheet could access it
              * */
@@ -304,7 +335,7 @@ class StreamerGameSelectFragment : Fragment() {
                         //selected game
                         streamDescParam.game = game.title
                         sharedViewModel.selectedGamePackageName.postValue(game.packageName)
-                        sharedViewModel.gamePackageNameFromInstalledApps.postValue(null)
+                        sharedViewModel.selectedGameFromMoreGames.postValue(null)
                         sharedViewModel.selectedGame.postValue(game)
 
                     }
@@ -336,5 +367,23 @@ class StreamerGameSelectFragment : Fragment() {
             btnNext.visibility = View.VISIBLE
         }
 
+    }
+
+    private fun setMoreGameDrawableIconLeft(bitmap: Bitmap) {
+
+
+        val resizedBitmap = Bitmap.createScaledBitmap(
+            bitmap!!, 90, 90, false
+        )
+        val drawable: Drawable = BitmapDrawable(resources, resizedBitmap)
+        val rightArrowIcon =
+            ContextCompat.getDrawable(requireContext(), R.drawable.ic_down)
+        tvMoreGames.compoundDrawablePadding = 20
+        tvMoreGames.setCompoundDrawablesWithIntrinsicBounds(
+            drawable,
+            null,
+            rightArrowIcon,
+            null
+        )
     }
 }

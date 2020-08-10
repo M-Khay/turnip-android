@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
@@ -47,11 +46,11 @@
                         android:layout_margin="@dimen/five_dp"
                         android:background="@drawable/ed_bg_4dp_corner"
                         android:drawableStart="@drawable/mic_on"
-                        android:fontFamily="@font/exo_semibold"
+                        android:fontFamily="@font/space_semibold"
                         android:gravity="center"
                         android:paddingLeft="@dimen/twelve_dp"
                         android:paddingRight="@dimen/twelve_dp"
-                        android:text="@string/mute"
+                        android:text="  Mute"
                         android:textColor="@color/colorWhite"
                         android:textSize="@dimen/twelve_sp" />
 
@@ -71,11 +70,11 @@
                         android:layout_margin="@dimen/five_dp"
                         android:background="@drawable/ed_bg_4dp_corner"
                         android:drawableStart="@drawable/videocam_on"
-                        android:fontFamily="@font/exo_semibold"
+                        android:fontFamily="@font/space_semibold"
                         android:gravity="center"
                         android:paddingLeft="@dimen/twelve_dp"
                         android:paddingRight="@dimen/twelve_dp"
-                        android:text="@string/camera"
+                        android:text="  Camera"
                         android:textColor="@color/colorWhite"
                         android:textSize="@dimen/twelve_sp" />
 
@@ -95,11 +94,11 @@
                         android:layout_marginBottom="@dimen/twenty_eight_dp"
                         android:background="@drawable/ed_bg_4dp_corner"
                         android:drawableStart="@drawable/stop_stream"
-                        android:fontFamily="@font/exo_semibold"
+                        android:fontFamily="@font/space_semibold"
                         android:gravity="center"
                         android:paddingLeft="@dimen/twelve_dp"
                         android:paddingRight="@dimen/twelve_dp"
-                        android:text="@string/stop"
+                        android:text="  Stop"
                         android:textColor="@color/colorWhite"
                         android:textSize="@dimen/twelve_sp" />
 
@@ -111,7 +110,7 @@
                 android:layout_height="wrap_content"
                 android:layout_below="@+id/tvStop"
                 android:layout_marginTop="@dimen/twenty_dp"
-                android:fontFamily="@font/ibmplexsans_regular"
+                android:fontFamily="@font/rubik_regular"
                 android:text="@string/overlay_portrait_desc"
                 android:textColor="@color/colorTextTitle"
                 android:textSize="@dimen/fourteen_sp" />

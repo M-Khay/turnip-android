@@ -1,25 +1,26 @@
 package gg.turnip.streamer
 
+import gg.turnip.streamer.utils.Config
 import android.Manifest
 import android.app.Activity
-import android.app.AlertDialog
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
-import android.os.*
-import android.util.Log
-import android.widget.Toast
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.os.Message
+import gg.turnip.streamer.utils.Log
 import androidx.activity.viewModels
-import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
-import androidx.core.content.ContextCompat
-import androidx.lifecycle.Observer
 import gg.turnip.auth.helper.GoogleSingleSignInHelper
-import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
+import gg.turnip.auth.helper.YoutubeBrandSignInHelper
 import gg.turnip.streamer.screenCapture.ScreenCaptureBroadcastReceiver
 import gg.turnip.streamer.screenCapture.ScreenCaptureManager
 import gg.turnip.streamer.ui.overlay.OverlayManager
+import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamerError.ErrorParam
+import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerGoogleAuthParam
 import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_PERMISSION
 import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_SCREEN_CAPTURE
 
@@ -39,6 +40,29 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
                     isCapturing = false
                 }
             }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent?) {
+        super.onNewIntent(intent)
+        val code = intent?.data?.getQueryParameter("code")
+        if (code != null) {
+            Log.e("Code", code)
+            viewModel.googleAuth(StreamerGoogleAuthParam(code), this)
+            viewModel.googleAuthToken.postValue(code)
+            viewModel.selectedStreamingPlatform.add(StreamerSharedViewModel.StreamingPlatform.YOUTUBE)
+            viewModel.isChromeCustomTabClosed.postValue(true)
+
+        } else {
+            val error = intent?.data?.getQueryParameter("error")
+            viewModel.isChromeCustomTabClosed.postValue(false)
+            if (error != null) Config.showErrorBottomSheet(
+                ErrorParam(
+                    "Youtube Error",
+                    error!!,
+                    "OK"
+                ), this
+            )
         }
     }
 
@@ -88,11 +112,14 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
                         )
                         finishAndRemoveTask()
                     }
-                    else -> Toast.makeText(
+                    else -> Config.showErrorBottomSheet(
+                        ErrorParam("Error", "Capture permission denied", "OK")
+                        , this
+                    ) /*Toast.makeText(
                         this,
-                        "Capture permission denied",
+                       ,
                         Toast.LENGTH_LONG
-                    ).show()
+                    ).show()*/
                 }
             }
             OverlayManager.CODE_DRAW_OVER_OTHER_APP_PERMISSION -> {
@@ -100,7 +127,11 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
             }
             GoogleSingleSignInHelper.RC_SIGN_IN -> {
                 GoogleSingleSignInHelper.instance?.onActivityResult(requestCode, resultCode, data)
-                Log.e("signInResult", data.toString())
+            }
+
+            YoutubeBrandSignInHelper.CHROME_CUSTOM_TAB_REQUEST_CODE -> {//check if chrome custom tab is closed without selecting any acc
+                Log.e("code", data.toString() + "----------------------")
+                viewModel.isChromeCustomTabClosed.postValue(false)
             }
         }
     }
@@ -145,8 +176,8 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
         val PERMISSIONS =
             arrayOf(
                 Manifest.permission.RECORD_AUDIO,
-                Manifest.permission.WRITE_EXTERNAL_STORAGE,
-                Manifest.permission.CAMERA
+                Manifest.permission.CAMERA,
+                Manifest.permission.WRITE_EXTERNAL_STORAGE
             )
 
         const val STREAM_RUNNING = "gg.turnip.android.stream.running"

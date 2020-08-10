@@ -1,13 +1,17 @@
 package gg.turnip.streamer
 
+import android.Manifest
 import android.content.Context
-import android.content.res.Configuration.ORIENTATION_PORTRAIT
-import android.graphics.BitmapFactory
 import android.graphics.drawable.BitmapDrawable
 import android.media.MediaCodec
 import android.media.MediaFormat
+import android.os.Build
+import android.os.Handler
 import android.os.HandlerThread
-import android.util.Log
+import gg.turnip.streamer.utils.Log
+import android.view.Surface
+import android.view.WindowManager
+import androidx.core.graphics.drawable.toBitmap
 import gg.turnip.streamer.camera.TurnipCameraManager
 import gg.turnip.streamer.encoder.video.Resolution
 import gg.turnip.streamer.encoder2.audio.AudioEncoder
@@ -27,6 +31,7 @@ import gg.turnip.streamer.network.RtmpPublisher
 import gg.turnip.streamer.recorder.MediaMP4Recorder
 import gg.turnip.streamer.screenCapture.ScreenCaptureManager
 import gg.turnip.streamer.ui.streamSetup.streamView.InfoBarBitmapPool
+import gg.turnip.streamer.utils.PermissionHelper
 import net.ossrs.rtmp.ConnectCheckerRtmp
 import java.nio.ByteBuffer
 
@@ -191,20 +196,31 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
                 imageObjectFilterRender.setPosition(TranslateTo.BOTTOM)
             }
 
-            if (!muteMic) microphoneManager.start()
-            recorder = MediaMP4Recorder(
-                connectCheckerRtmp as Context,
-                recorderThread.looper
-            ).apply { startRecording() }
+            /*if (!muteMic) */microphoneManager.start()
+            if (muteMic) microphoneManager.mute()
+            recordStream()
             rtmpPublisher.connect(rtmpUrl, videoEncoder2.width, videoEncoder2.height)
         }
         return streaming
     }
 
+    private fun recordStream() {
+        if (PermissionHelper.hasPermissionsGranted(
+                context,
+                listOf(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+            )
+        ) {
+            recorder = MediaMP4Recorder(
+                connectCheckerRtmp as Context,
+                recorderThread.looper
+            ).apply { startRecording() }
+        }
+    }
+
     @Override
     override fun stopStreaming(): String? {
         streaming = false
-        if (!muteMic) microphoneManager.stop()
+        /*if (!muteMic)*/ microphoneManager.stop()
         videoEncoder2.stop()
         audioEncoder2.stop()
         screenCaptureManager?.stopCapture()
@@ -237,6 +253,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
                 Log.e("--", "ready")
 
                 cameraManager?.streamCamera(sfr.surface)
+                configurationChanged()
                 /*  val mediaPlayer: MediaPlayer = MediaPlayer.create(context, R.raw.big_bunny_240p)
                   mediaPlayer.setSurface(sfr.surface)
                   mediaPlayer.start()*/
@@ -255,7 +272,6 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
 
         //Video is 360x240 so select a percent to keep aspect ratio (50% x 33.3% screen)
         surfaceFilterRender?.setScale(29.41f, 28.5f)
-        configurationChanged(context.resources.configuration.orientation)
         surfaceFilterRender?.setPosition(if (InfoBarBitmapPool.bitmap != null) TranslateTo.BOTTOM_LEFT_WITH_INFO_BAR else TranslateTo.BOTTOM_LEFT)
     }
 
@@ -264,12 +280,18 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
         muteMic = !streamAudio
     }
 
-    fun configurationChanged(orientation: Int) {
-        surfaceFilterRender?.orientationChanges(when(orientation) {
-            ORIENTATION_PORTRAIT -> 0
-            else -> 90
-        })
+    fun configurationChanged() {
+        surfaceFilterRender?.orientationChanges(getOrientation())
     }
+
+    private fun getOrientation(): Int =
+        when ((context.getSystemService(Context.WINDOW_SERVICE) as WindowManager).defaultDisplay.rotation) {
+            Surface.ROTATION_0 -> 0
+            Surface.ROTATION_90 -> 90
+            Surface.ROTATION_180 -> 180
+            Surface.ROTATION_270 -> 270
+            else -> 0
+        }
 }
 
 interface StreamAction {

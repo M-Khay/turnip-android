@@ -41,7 +41,7 @@
             android:layout_height="wrap_content"
             android:layout_centerVertical="true"
             android:layout_toRightOf="@+id/flUser"
-            android:fontFamily="@font/exo_semibold"
+            android:fontFamily="@font/space_semibold"
             android:textColor="@color/colorWhite"
             android:textSize="@dimen/fourteen_sp" />
     </RelativeLayout>
@@ -52,7 +52,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_below="@+id/rlInfo"
-        android:fontFamily="@font/ibmplexsans_regular"
+        android:fontFamily="@font/rubik_regular"
         android:maxLines="10"
         android:textColor="@color/overlaySecondaryText"
         android:textSize="@dimen/twelve_sp" />
@@ -63,7 +63,7 @@
         android:layout_height="wrap_content"
         android:layout_alignParentEnd="true"
         android:layout_centerVertical="true"
-        android:fontFamily="@font/exo_extrabold"
+        android:fontFamily="@font/space_bold"
         android:textColor="@color/colorWhite"
         android:textSize="@dimen/fourteen_sp" />
 

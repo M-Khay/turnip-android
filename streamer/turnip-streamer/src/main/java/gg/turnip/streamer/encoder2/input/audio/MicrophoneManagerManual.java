@@ -1,7 +1,7 @@
 package gg.turnip.streamer.encoder2.input.audio;
 
 import android.os.HandlerThread;
-import android.util.Log;
+import gg.turnip.streamer.utils.Log;
 
 import java.nio.ByteBuffer;
 

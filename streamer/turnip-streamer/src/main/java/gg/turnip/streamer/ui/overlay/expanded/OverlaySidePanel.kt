@@ -1,8 +1,11 @@
 package gg.turnip.streamer.ui.overlay.expanded
 
+import android.graphics.Color
 import android.view.View
+import android.widget.TextView
+import androidx.core.content.ContextCompat
 import gg.turnip.streamer.R
-import gg.turnip.streamer.ui.overlay.expanded.panel.*
+import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayPanel
 import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatOverlayPanel
 import gg.turnip.streamer.ui.overlay.expanded.panel.donationOverlay.DonationOverlayPanel
 import gg.turnip.streamer.ui.overlay.expanded.panel.effectsOverlay.EffectsOverlayPanel
@@ -47,15 +50,32 @@ class OverlaySidePanel(val view: View, private val listener: OverlaySidePanelCli
                 else -> -1
             }
 
+        fun getTextView(id: Int): Int =
+            when (id) {
+                R.id.chat -> R.id.tvChats
+                R.id.subscribers -> R.id.tvSubscribers
+                R.id.donations -> R.id.tvDonations
+                R.id.effects -> R.id.tvEffects
+                else -> -1
+            }
+
         val listOfIds = listOf<Int>(R.id.chat, R.id.subscribers, R.id.donations, R.id.effects)
         listOfIds.forEach {
             val backgroundViewId = getBackgroundView(it)
+            val textViewId = getTextView(it)
             if (backgroundViewId != -1) {
                 view.findViewById<View>(backgroundViewId)?.setBackgroundResource(
                     if (it == selectedViewId) {
                         R.drawable.overlay_section_selected_background
                     } else {
                         R.drawable.overlay_section_background
+                    }
+                )
+                view.findViewById<TextView>(textViewId)?.setTextColor(
+                    if (it == selectedViewId) {
+                       ContextCompat.getColor(view.context,R.color.colorWhite)
+                    } else {
+                        ContextCompat.getColor(view.context,R.color.overlaySection)
                     }
                 )
             }

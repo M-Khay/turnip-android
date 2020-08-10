@@ -6,6 +6,7 @@
     <dimen name="five_dp">5dp</dimen>
     <dimen name="eight_dp">8dp</dimen>
     <dimen name="ten_dp">10dp</dimen>
+    <dimen name="ten_sp">10sp</dimen>
     <dimen name="twelve_dp">12dp</dimen>
     <dimen name="fourteen_dp">14dp</dimen>
     <dimen name="sixteen_dp">16dp</dimen>
@@ -39,4 +40,22 @@
     <dimen name="four_dp">4dp</dimen>
     <dimen name="sixty_dp">60dp</dimen>
     <dimen name="ninety_dp">90dp</dimen>
+    <dimen name="info_bar_text_size">12sp</dimen>
+
+    <!-- infor bar dimens -->
+    <dimen name="text_size_2560">12sp</dimen>
+    <dimen name="logo_size_2560">18dp</dimen>
+    <dimen name="payment_max_width_2560">60dp</dimen>
+    <dimen name="instagram_max_width_2560">96dp</dimen>
+    <dimen name="facebook_max_width_2560">172dp</dimen>
+    <dimen name="twitter_max_width_2560">98dp</dimen>
+    <dimen name="upi_max_width_2560">190dp</dimen>
+
+    <dimen name="text_size_1920">8sp</dimen>
+    <dimen name="logo_size_1920">14dp</dimen>
+    <dimen name="payment_max_width_1920">60dp</dimen>
+    <dimen name="instagram_max_width_1920">60dp</dimen>
+    <dimen name="facebook_max_width_1920">115dp</dimen>
+    <dimen name="twitter_max_width_1920">64dp</dimen>
+    <dimen name="upi_max_width_1920">108dp</dimen>
 </resources>

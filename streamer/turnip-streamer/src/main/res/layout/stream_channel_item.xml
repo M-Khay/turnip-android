@@ -22,7 +22,7 @@
         android:id="@+id/channelName"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:fontFamily="@font/exo_semibold"
+        android:fontFamily="@font/space_semibold"
         android:textColor="@color/colorWhite"
         android:textSize="@dimen/sixteen_sp"
         app:layout_constraintStart_toEndOf="@+id/channelRadioBtn"
@@ -34,11 +34,21 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/four_dp"
-        android:fontFamily="@font/ibmplexsans_regular"
+        android:fontFamily="@font/rubik_regular"
         android:textColor="@color/colorTextTitle"
         android:textSize="@dimen/fourteen_sp"
         app:layout_constraintStart_toStartOf="@+id/channelName"
         app:layout_constraintTop_toBottomOf="@+id/channelName"
         tools:text="2.1k subscribers . 3248 viewers" />
+
+    <gg.turnip.streamer.utils.ui.CircleImageView
+        android:id="@+id/ivChannel"
+        android:layout_width="@dimen/twenty_four_dp"
+        android:layout_height="@dimen/twenty_four_dp"
+        android:layout_marginTop="@dimen/five_dp"
+        android:src="@color/colorPlaceholder"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
 
 </androidx.constraintlayout.widget.ConstraintLayout>

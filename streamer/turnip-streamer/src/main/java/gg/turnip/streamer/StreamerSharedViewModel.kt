@@ -2,7 +2,8 @@ package gg.turnip.streamer
 
 import android.app.Application
 import android.content.Intent
-import android.util.Log
+import gg.turnip.streamer.utils.Log
+import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
@@ -22,6 +23,13 @@ import gg.turnip.streamer.ui.streamSetup.gameSelect.Games
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamDescParam
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamMeDataResponse
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamingAccount
+import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerFBAuthParam
+import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerFBAuthResponseX
+import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerGoogleAuthParam
+import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerGoogleAuthResponseX
+import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.InstalledAppInfo
+import gg.turnip.streamer.utils.Prefs
 import kotlinx.coroutines.*
 import kotlin.coroutines.CoroutineContext
 
@@ -57,11 +65,53 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
 
     // var gamePackageName = MutableLiveData<String>()
     var selectedGamePackageName = MutableLiveData<String>()
-    var gamePackageNameFromInstalledApps = MutableLiveData<String>()
+    var selectedGameFromMoreGames = MutableLiveData<Games>()
     var featuredGames = ArrayList<Games>()
+    var moreGames = ArrayList<Games>()
+    var googleAuthResponse = MutableLiveData<StreamerGoogleAuthResponseX>()
+    var fbAuthResponse = MutableLiveData<StreamerFBAuthResponseX>()
+
+    fun setMoreGamesIntersectionWithInstalledApps() {
+        moreGames.clear()
+        for (installedApp in InstalledAppInfo.getInstalledApps(context)) {
+            moreGames.add(
+                0,
+                Games(
+                    0,
+                    installedApp.name,
+                    null,
+                    null,
+                    installedApp.packageName,
+                    null,
+                    installedApp.icon
+                )
+            )
+        }
+        moreGamesList()
+
+    }
+
+    private fun moreGamesList() {
+        if (featuredGames.isNotEmpty())
+            for (game in featuredGames) {
+                val itr: MutableIterator<Games> = moreGames.iterator()
+                while (itr.hasNext()) {
+                    val x = itr.next() as Games
+                    if (x.packageName == game.packageName) itr.remove()
+                }
+                continue
+            }
+
+
+        val games = featuredGames.slice(6 until featuredGames.size)
+        if (games.isNotEmpty()) // as some game may be already present in the featured games
+            moreGames.addAll(games)
+    }
 
     //Speed recommendation https://support.google.com/youtube/answer/2853702?hl=en
-    private val streamQualityList = mutableListOf<StreamQualityModel>().apply {
+    private
+
+    val streamQualityList = mutableListOf<StreamQualityModel>().apply {
         add(StreamQualityModel("240p", "Needs 500 Kbps", false, false, false, 240, 500))
         add(StreamQualityModel("360p", "Needs 700 Kbps", false, false, false, 360, 700))
         add(StreamQualityModel("480p", "Needs 1.5 Mbps", false, false, false, 480, 1526))
@@ -91,6 +141,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     //Auth token of Google and FB
     var isFbSelected = MutableLiveData<Boolean>()
     var isYtSelected = MutableLiveData<Boolean>()
+    var isChromeCustomTabClosed = MutableLiveData<Boolean>()
 
 
     var screenCaptureData: Pair<Int, Intent>? = null
@@ -239,6 +290,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     fun allPermissionsGranted(granted: Boolean) {
         _permissionGranted.value = granted
         _permissionAlreadyGranted = true
+
     }
 
     fun getStreamId() = streamId
@@ -249,6 +301,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     }
 
     fun processStreamingAccounts(streamingAccounts: List<StreamingAccount>) {
+        this.streamingAccounts.clear()
         val map = streamingAccounts.groupBy { it.platform }
         map.keys.forEach {
             this.streamingAccounts[getPlatform(it)] = map[it] as List<StreamingAccount>
@@ -256,7 +309,8 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     }
 
     override fun getAccountsForPlatform(platform: StreamingPlatform?): List<StreamingAccount>? {
-        return platform?.let { streamingAccounts[it] } ?: null
+        Log.e(TAG,platform?.let { streamingAccounts[it] }.toString() +"--")
+        return platform?.let { streamingAccounts[it] }
     }
 
     override fun setSelectedAccount(
@@ -287,6 +341,9 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
         }
     }
 
+    fun clearStreamingAccounts() {
+        this.streamingAccounts.clear()
+    }
     fun getMaxQuality() = context.resources.displayMetrics.run {
         val resolution = Resolution.streamResolution(this.widthPixels, this.heightPixels)
         resolution.screenHeight
@@ -315,4 +372,54 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
 
         return finalRecommendedQuality
     }
+
+
+    fun googleAuth(streamerGoogleAuthParam: StreamerGoogleAuthParam, activity: FragmentActivity) {
+        scope.launch(ApiConstant.context) {
+            val data =
+                ResponseHandler(repository.googleAuth(streamerGoogleAuthParam)).handleResponse(
+                    activity
+                )
+            googleAuthResponse.postValue(data)
+
+            if (data != null) {
+                Prefs.putString(Constants.ACCESS_TOKEN, data.data.accessToken)
+            }
+        }
+    }
+
+    fun facebookAuth(streamerFBAuthParam: StreamerFBAuthParam, activity: FragmentActivity) {
+        scope.launch(ApiConstant.context) {
+            val data =
+                ResponseHandler(repository.faceBookAuth(streamerFBAuthParam)).handleResponse(
+                    activity
+                )
+
+            fbAuthResponse.postValue(data)
+            if (data != null) {
+                Prefs.putString(Constants.ACCESS_TOKEN, data.data.accessToken)
+                Log.e(TAG, data.toString())
+            }
+        }
+    }
+
+
+    fun removeStreamingAccount(streamingAccountID: String, activity: FragmentActivity) {
+        scope.launch(ApiConstant.context) {
+            val data =
+                ResponseHandler(repository.removeStreamingAccount(streamingAccountID)).handleResponse(
+                    activity
+                )
+            processStreamingAccounts(data!!.data.streamingAccounts)
+            fbAuthResponse.postValue(data)
+            if (data != null) {
+                Prefs.putString(Constants.ACCESS_TOKEN, data.data.accessToken)
+                Log.e(TAG, data.toString())
+            }
+        }
+    }
+
+    var loginWithFB = MutableLiveData<Boolean>()
+    var loginWithYt = MutableLiveData<Boolean>()
+
 }

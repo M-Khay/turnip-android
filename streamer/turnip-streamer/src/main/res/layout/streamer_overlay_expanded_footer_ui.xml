@@ -4,40 +4,40 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:paddingStart="@dimen/sixteen_dp"
+    android:paddingBottom="@dimen/eight_dp"
     app:layout_constraintBottom_toBottomOf="parent"
     app:layout_constraintEnd_toEndOf="parent"
-    app:layout_constraintStart_toStartOf="parent"
-    android:paddingBottom="@dimen/eight_dp"
-    android:paddingStart="19dp"
-    >
+    app:layout_constraintStart_toStartOf="parent">
 
     <LinearLayout
         android:id="@+id/mic_control"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:background="@color/overlayControlBackground"
-        android:orientation="horizontal"
+        android:background="@drawable/ed_bg_4dp_corner"
         android:gravity="center_vertical"
+        android:orientation="horizontal"
         android:padding="@dimen/eight_dp"
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent">
+        app:layout_constraintTop_toTopOf="parent">
 
         <ImageView
             android:id="@+id/mic_icon"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_width="15dp"
+            android:layout_height="15dp"
             android:layout_gravity="center"
             android:src="@drawable/mic_on" />
 
         <TextView
+            android:id="@+id/tv_mic"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="5dp"
-            android:fontFamily="@font/exo_black"
+            android:fontFamily="@font/space_semibold"
             android:text="Mute"
             android:textColor="@color/colorWhite"
-            android:textSize="12sp" />
+            android:textSize="@dimen/twelve_sp" />
     </LinearLayout>
 
 
@@ -46,27 +46,28 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/twelve_dp"
-        android:background="@color/overlayControlBackground"
-        android:orientation="horizontal"
+        android:background="@drawable/ed_bg_4dp_corner"
         android:gravity="center_vertical"
+        android:orientation="horizontal"
         android:padding="@dimen/eight_dp"
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toEndOf="@+id/mic_control"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent">
+        app:layout_constraintTop_toTopOf="parent">
 
         <ImageView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:id="@+id/camera_icon"
+            android:layout_width="15dp"
+            android:layout_height="15dp"
             android:layout_gravity="center"
-            android:src="@drawable/videocam_on"
-            android:id="@+id/camera_icon"/>
+            android:src="@drawable/videocam_on" />
 
         <TextView
+            android:id="@+id/tv_camera"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="5dp"
+            android:fontFamily="@font/space_semibold"
             android:text="Camera"
-            android:fontFamily="@font/exo_black"
             android:textColor="@color/colorWhite"
             android:textSize="12sp" />
     </LinearLayout>
@@ -76,30 +77,30 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/twelve_dp"
-        android:background="@color/overlayControlBackground"
+        android:background="@drawable/ed_bg_4dp_corner"
+        android:gravity="center_vertical"
         android:orientation="horizontal"
         android:padding="@dimen/eight_dp"
-        android:gravity="center_vertical"
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toEndOf="@+id/pause_control"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent">
+        app:layout_constraintTop_toTopOf="parent">
 
         <ImageView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:id="@+id/stream_icon"
+            android:layout_width="15dp"
+            android:layout_height="15dp"
             android:layout_gravity="center"
-            android:src="@drawable/stop_stream"
-            android:id="@+id/stream_icon"/>
+            android:src="@drawable/stop_stream" />
 
         <TextView
+            android:id="@+id/stream_text"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="5dp"
+            android:fontFamily="@font/space_semibold"
             android:text="Stop"
-            android:fontFamily="@font/exo_black"
             android:textColor="@color/colorWhite"
-            android:textSize="12sp"
-            android:id="@+id/stream_text"/>
+            android:textSize="12sp" />
     </LinearLayout>
 
     <TextView
@@ -107,52 +108,52 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/twenty_eight_dp"
-        app:layout_constraintTop_toTopOf="parent"
+        android:fontFamily="@font/space_semibold"
+        android:textColor="@color/colorWhite"
+        android:textSize="20sp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toEndOf="@+id/stop_control"
-        tools:text="499"
-        android:fontFamily="@font/exo_black"
-        android:textColor="@color/colorWhite"
-        android:textSize="20sp" />
+        app:layout_constraintTop_toTopOf="parent"
+        tools:text="499" />
 
     <TextView
         android:id="@+id/live_count_label"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/five_dp"
-        app:layout_constraintTop_toTopOf="parent"
+        android:fontFamily="@font/space_light"
+        android:text="Live"
+        android:textColor="@color/overlaySecondaryText"
+        android:textSize="12sp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toEndOf="@+id/live_count"
-        android:text="Live"
-        android:fontFamily="@font/exo_light"
-        android:textColor="@color/overlaySecondaryText"
-        android:textSize="12sp" />
+        app:layout_constraintTop_toTopOf="parent" />
 
     <TextView
         android:id="@+id/total_viewer_count"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/sixteen_dp"
-        app:layout_constraintTop_toTopOf="parent"
+        android:fontFamily="@font/space_semibold"
+        android:textColor="@color/colorWhite"
+        android:textSize="20sp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toEndOf="@+id/live_count_label"
-        tools:text="14245"
-        android:fontFamily="@font/exo_black"
-        android:textColor="@color/colorWhite"
-        android:textSize="20sp" />
+        app:layout_constraintTop_toTopOf="parent"
+        tools:text="14245" />
 
     <TextView
         android:id="@+id/total_viewer_count_label"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/five_dp"
-        app:layout_constraintTop_toTopOf="parent"
+        android:fontFamily="@font/space_light"
+        android:text="Total Viewers"
+        android:textColor="@color/overlaySecondaryText"
+        android:textSize="12sp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toEndOf="@+id/total_viewer_count"
-        android:text="Total Viewers"
-        android:fontFamily="@font/exo_light"
-        android:textColor="@color/overlaySecondaryText"
-        android:textSize="12sp" />
+        app:layout_constraintTop_toTopOf="parent" />
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>

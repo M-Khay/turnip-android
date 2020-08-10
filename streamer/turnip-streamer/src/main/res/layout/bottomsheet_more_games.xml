@@ -17,12 +17,23 @@
         android:layout_marginBottom="@dimen/twenty_four_dp" />
 
     <TextView
+        android:id="@+id/title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_below="@+id/handle"
+        android:layout_marginBottom="@dimen/twenty_four_dp"
+        android:fontFamily="@font/space_semibold"
+        android:text="@string/more_games"
+        android:textColor="@color/colorWhite"
+        android:textSize="@dimen/twenty_sp" />
+
+    <TextView
         android:id="@+id/emptyState"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_below="@id/handle"
+        android:layout_below="@id/title"
         android:layout_centerInParent="true"
-        android:fontFamily="@font/exo_bold"
+        android:fontFamily="@font/space_bold"
         android:text="@string/no_more_games"
         android:textColor="@color/colorTextTitle"
         android:textSize="@dimen/twenty_four_sp"
@@ -32,5 +43,5 @@
         android:id="@+id/rvMoreGames"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_below="@+id/handle" />
+        android:layout_below="@+id/title" />
 </RelativeLayout>

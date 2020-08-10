@@ -1,30 +1,111 @@
 package gg.turnip.streamer.ui.streamSetup.streamView
 
-import android.app.Activity
 import android.content.Context
 import android.content.res.Resources
 import android.graphics.*
-import android.util.DisplayMetrics
+import android.util.TypedValue
 import android.view.View
-import android.view.ViewGroup
+import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+import android.widget.LinearLayout
 import android.widget.TextView
-import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.updatePadding
 import gg.turnip.streamer.R
 import kotlinx.android.synthetic.main.infobar_widget_layout.view.*
+import kotlin.math.max
 
 
 object InfoBarBitmapPool {
+    @JvmField
     var bitmap: Bitmap? = null
 }
 
 data class InfoBarCreator(val infoBarList: List<InfoBar>)
 
-fun getBitmapFromView(context: Context, view: View, infoBar: InfoBar?): Bitmap? {
-    fun showView(view: View, textView: TextView, text: String?, infoBarType: InfoBarType) {
+data class InfoBarElementDimens(val textSize: Float, val logoSize: Float, val maxWidth: Float)
+enum class InfoBarResolutionCategory(val pixel: Float) {
+    RES_2560(2560f),
+    RES_1920(1920f)
+}
+
+fun getBitmapFromView(context: Context, view: View, infoBar: InfoBar?) {
+
+    fun getCurrentInfoBarResCategory(): InfoBarResolutionCategory {
+        var category = InfoBarResolutionCategory.RES_2560
+        val higherPixel = max(
+            context.resources.displayMetrics.widthPixels,
+            context.resources.displayMetrics.heightPixels
+        )
+        if (higherPixel < InfoBarResolutionCategory.RES_2560.pixel) {
+            category = InfoBarResolutionCategory.RES_1920
+        }
+        return category
+    }
+
+    val infoBarDimens = mapOf<InfoBarResolutionCategory, Map<UserInfoType, InfoBarElementDimens>>(
+        InfoBarResolutionCategory.RES_2560 to mapOf<UserInfoType, InfoBarElementDimens>(
+            UserInfoType.PAYMENT to InfoBarElementDimens(
+                context.resources.getDimension(R.dimen.text_size_2560),
+                context.resources.getDimension(R.dimen.logo_size_2560),
+                context.resources.getDimension(R.dimen.payment_max_width_2560)
+            ),
+            UserInfoType.INSTAGRAM to InfoBarElementDimens(
+                context.resources.getDimension(R.dimen.text_size_2560),
+                context.resources.getDimension(R.dimen.logo_size_2560),
+                context.resources.getDimension(R.dimen.instagram_max_width_2560)
+            ),
+            UserInfoType.FACEBOOK to InfoBarElementDimens(
+                context.resources.getDimension(R.dimen.text_size_2560),
+                context.resources.getDimension(R.dimen.logo_size_2560),
+                context.resources.getDimension(R.dimen.facebook_max_width_1920)
+            ),
+            UserInfoType.TWITTER to InfoBarElementDimens(
+                context.resources.getDimension(R.dimen.text_size_2560),
+                context.resources.getDimension(R.dimen.logo_size_2560),
+                context.resources.getDimension(R.dimen.twitter_max_width_1920)
+            ),
+            UserInfoType.UPI to InfoBarElementDimens(
+                context.resources.getDimension(R.dimen.text_size_2560),
+                context.resources.getDimension(R.dimen.logo_size_2560),
+                context.resources.getDimension(R.dimen.upi_max_width_1920)
+            )
+        ),
+
+        InfoBarResolutionCategory.RES_1920 to mapOf<UserInfoType, InfoBarElementDimens>(
+            UserInfoType.PAYMENT to InfoBarElementDimens(
+                context.resources.getDimension(R.dimen.text_size_1920),
+                context.resources.getDimension(R.dimen.logo_size_1920),
+                context.resources.getDimension(R.dimen.payment_max_width_1920)
+            ),
+            UserInfoType.INSTAGRAM to InfoBarElementDimens(
+                context.resources.getDimension(R.dimen.text_size_1920),
+                context.resources.getDimension(R.dimen.logo_size_1920),
+                context.resources.getDimension(R.dimen.instagram_max_width_1920)
+            ),
+            UserInfoType.FACEBOOK to InfoBarElementDimens(
+                context.resources.getDimension(R.dimen.text_size_1920),
+                context.resources.getDimension(R.dimen.logo_size_1920),
+                context.resources.getDimension(R.dimen.facebook_max_width_1920)
+            ),
+            UserInfoType.TWITTER to InfoBarElementDimens(
+                context.resources.getDimension(R.dimen.text_size_1920),
+                context.resources.getDimension(R.dimen.logo_size_1920),
+                context.resources.getDimension(R.dimen.twitter_max_width_1920)
+            ),
+            UserInfoType.UPI to InfoBarElementDimens(
+                context.resources.getDimension(R.dimen.text_size_1920),
+                context.resources.getDimension(R.dimen.logo_size_1920),
+                context.resources.getDimension(R.dimen.upi_max_width_1920)
+            )
+        )
+    )
+
+
+    fun showView(view: View, textView: TextView, text: String?, infoBarType: InfoBarType, dimen: InfoBarElementDimens) {
         view.visibility = View.GONE
         textView.text = ""
+        textView.setTextSize(TypedValue.COMPLEX_UNIT_PX, dimen.textSize)
+//        textView.maxWidth = dimen.maxWidth.toInt()
 
         text?.let {
             view.visibility = View.VISIBLE
@@ -36,12 +117,28 @@ fun getBitmapFromView(context: Context, view: View, infoBar: InfoBar?): Bitmap? 
             InfoBarType.TYPE3 -> textView.setTextColor(Color.BLACK)
         }
     }
+    fun View.setWidthAndHeight(width: Float, height: Float) {
+
+        val parms: LinearLayout.LayoutParams = LinearLayout.LayoutParams(width.toInt(), height.toInt())
+        this.layoutParams = parms
+    }
 
     fun padding(sizeInDp: Int): Int {
         val scale: Float = context.resources.displayMetrics.density
         return (sizeInDp*scale + 0.5f).toInt()
     }
+
+    fun setImageViewSize(dimenMap: Map<UserInfoType, InfoBarElementDimens>?) {
+        dimenMap?.get(UserInfoType.PAYMENT)?.let { view.rupee_icon.setWidthAndHeight(it.logoSize, it.logoSize) }
+        dimenMap?.get(UserInfoType.INSTAGRAM)?.let { view.instagram_icon.setWidthAndHeight(it.logoSize, it.logoSize) }
+        dimenMap?.get(UserInfoType.FACEBOOK)?.let { view.facebook_icon.setWidthAndHeight(it.logoSize, it.logoSize) }
+        dimenMap?.get(UserInfoType.TWITTER)?.let { view.twitter_icon.setWidthAndHeight(it.logoSize, it.logoSize) }
+        dimenMap?.get(UserInfoType.UPI)?.let { view.upi_icon.setWidthAndHeight(it.logoSize, it.logoSize) }
+    }
     infoBar?.let {
+        val dimenMap = infoBarDimens[getCurrentInfoBarResCategory()]
+        setImageViewSize(dimenMap)
+
         when (it.type) {
             InfoBarType.TYPE1 -> {
                 view.updatePadding(top = padding(12), bottom = padding(6))
@@ -74,43 +171,65 @@ fun getBitmapFromView(context: Context, view: View, infoBar: InfoBar?): Bitmap? 
         it.userInfoList.forEach { userInfo ->
             when (userInfo.type) {
                 UserInfoType.PAYMENT -> {
-                    showView(view.rupee, (view.rupee_text as TextView), userInfo.text.line1.text, it.type)
+                    dimenMap?.get(UserInfoType.PAYMENT)?.let { dimen ->
+                        showView(
+                            view.rupee,
+                            (view.rupee_text as TextView),
+                            userInfo.text.line1.text,
+                            it.type,
+                            dimen
+                        )
+                    }
                 }
                 UserInfoType.FACEBOOK -> {
-                    showView(
-                        view.instagram,
-                        (view.instagram_text as TextView),
-                        userInfo.text.line1.text,
-                        it.type
-                    )
+                    dimenMap?.get(UserInfoType.FACEBOOK)?.let { dimen ->
+                        showView(
+                            view.facebook,
+                            (view.facebook_text as TextView),
+                            userInfo.text.line1.text,
+                            it.type,
+                            dimen
+                        )
+                    }
                 }
                 UserInfoType.TWITTER -> {
-                    showView(
-                        view.facebook,
-                        (view.facebook_text as TextView),
-                        userInfo.text.line1.text,
-                        it.type
-                    )
+                    dimenMap?.get(UserInfoType.TWITTER)?.let { dimen ->
+                        showView(
+                            view.twitter,
+                            (view.twitter_text as TextView),
+                            userInfo.text.line1.text,
+                            it.type,
+                            dimen
+                        )
+                    }
                 }
                 UserInfoType.INSTAGRAM -> {
-                    showView(
-                        view.twitter,
-                        (view.twitter_text as TextView),
-                        userInfo.text.line1.text,
-                        it.type
-                    )
+                    dimenMap?.get(UserInfoType.INSTAGRAM)?.let { dimen ->
+                        showView(
+                            view.instagram,
+                            (view.instagram_text as TextView),
+                            userInfo.text.line1.text,
+                            it.type,
+                            dimen
+                        )
+                    }
                 }
                 UserInfoType.UPI -> {
-                    showView(
-                        view.upi,
-                        (view.upi_text as TextView),
-                        userInfo.text.line1.text,
-                        it.type
-                    )
+                    dimenMap?.get(UserInfoType.UPI)?.let { dimen ->
+                        showView(
+                            view.upi,
+                            (view.upi_text as TextView),
+                            userInfo.text.line1.text,
+                            it.type,
+                            dimen
+                        )
+                    }
                 }
             }
 
         }
+
+        view.requestLayout()
     }
 
     /*view.measure(
@@ -126,7 +245,6 @@ fun getBitmapFromView(context: Context, view: View, infoBar: InfoBar?): Bitmap? 
 
     val canvas = Canvas(bitmap)
     view.draw(canvas)*/
-    return null
 }
 
 fun viewToBitmap(context: Context,view: View): Bitmap {
@@ -275,5 +393,5 @@ data class Logo(
 data class Text(val line1: Line , val line2: Line? = null)
 data class Line(var text: String?, val size: Float, val x: Float, val y: Float, val font: Font)
 enum class Font(val type: String, val fontId: Int) {
-    EXO_BOLD("exo_bold", R.font.exo_bold)
+    EXO_BOLD("space_bold", R.font.space_bold)
 }

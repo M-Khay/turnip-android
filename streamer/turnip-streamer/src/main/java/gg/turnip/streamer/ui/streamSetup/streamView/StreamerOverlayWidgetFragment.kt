@@ -4,16 +4,13 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.ActivityInfo
-import android.graphics.drawable.BitmapDrawable
 import android.os.Bundle
 import android.os.Handler
 import android.text.TextUtils
-import android.util.Log
 import android.view.LayoutInflater
+import android.view.OrientationEventListener
 import android.view.View
 import android.view.ViewGroup
-import android.view.WindowManager
-import android.widget.Button
 import android.widget.TextView
 import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
@@ -36,22 +33,26 @@ import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_SCREEN_CAPTURE
 import gg.turnip.streamer.utils.Prefs
 import gg.turnip.streamer.utils.ui.InfoBarTooltipHelper
 import gg.turnip.streamer.utils.ui.InfoTooltip
-import kotlinx.android.synthetic.main.bottom_buttons_layout.*
 import kotlinx.android.synthetic.main.fragment_streamer_overlay_widget.*
-import kotlinx.android.synthetic.main.streamer_overlay_expanded_ui.view.*
 
 
 class StreamerOverlayWidgetFragment : Fragment() {
+
+    companion object {
+        val TAG = StreamerOverlayWidgetFragment::class.java.name
+    }
 
     private val viewModel: StreamerOverlayWidgetViewModel by navGraphViewModels(R.id.nav_graph)
     private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
     private var cameraManager: TurnipCameraManager? = null
     private var rootView: View? = null
+    private var firstLoad: Boolean = true
 
 
     @SuppressLint("SourceLockedOrientationActivity")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        firstLoad = savedInstanceState == null
         requireActivity().requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
     }
 
@@ -119,9 +120,45 @@ class StreamerOverlayWidgetFragment : Fragment() {
 
         cameraManager = TurnipCameraManager(requireContext(), camera_preview)
         //Called here in case ViewModel is created before View is created
-        showCameraPreview(true)
         enableMic(true)
     }
+
+    override fun onResume() {
+        super.onResume()
+        if (!firstLoad) {
+            cameraManager?.startCamera()
+        }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        if (!firstLoad) {
+            cameraManager?.stopCamera()
+        }
+    }
+
+    private fun setupOrientationListener() {
+        val mOrientationListener: OrientationEventListener = object : OrientationEventListener(
+            requireContext()
+        ) {
+            override fun onOrientationChanged(orientation: Int) {
+                cameraManager?.configurationChange()
+            }
+        }
+
+        if (mOrientationListener.canDetectOrientation()) {
+            mOrientationListener.enable()
+        }
+    }
+
+ /*   override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        Log.e("--", "---" + newConfig)
+        val newOrientation = newConfig.orientation
+        if (newOrientation == Configuration.ORIENTATION_LANDSCAPE) {
+
+        }
+    }*/
 
     private fun wireListener() {
         val infoBarTooltipHelper by balloon(InfoBarTooltipHelper::class)
@@ -205,6 +242,8 @@ class StreamerOverlayWidgetFragment : Fragment() {
             infoBarTooltipHelper?.getContentView()!!.findViewById(R.id.tvSettings)
         val infoBarRemove: TextView =
             infoBarTooltipHelper?.getContentView()!!.findViewById(R.id.tvRemove)
+        val infoBarChange: TextView =
+            infoBarTooltipHelper?.getContentView()!!.findViewById(R.id.tvChange)
 
         infoBarSettings.setOnClickListener {//remove info bar here
             infoBarTooltipHelper?.dismiss()
@@ -220,22 +259,30 @@ class StreamerOverlayWidgetFragment : Fragment() {
             removeInfoBar()
         }
 
-        showWidgetToolTip(requireContext(),widget)
+        infoBarChange.setOnClickListener {//remove info bar here
+            infoBarTooltipHelper?.dismiss()
+            widget.performClick()
+        }
+
+        showWidgetToolTip(requireContext(), widget)
+
+        setupOrientationListener()
+
     }
 
-    private fun showWidgetToolTip(context:Context,view: View) {
+    private fun showWidgetToolTip(context: Context, view: View) {
         if (TextUtils.isEmpty(Prefs.getString(Constants.TOOLTIP_TEXT))) Handler().postDelayed({
-                val infoTooltip =
-                    InfoTooltip(context.getString(R.string.add_overlay_tooltip_text)).create(
-                        context,
-                        this
-                    )
-                Prefs.putString(
-                    Constants.TOOLTIP_TEXT,
-                    context.getString(R.string.add_overlay_tooltip_text)
+            val infoTooltip =
+                InfoTooltip(context.getString(R.string.add_overlay_tooltip_text)).create(
+                    context,
+                    this
                 )
-                infoTooltip.showAlignRight(view)
-            }, 200)
+            Prefs.putString(
+                Constants.TOOLTIP_TEXT,
+                context.getString(R.string.add_overlay_tooltip_text)
+            )
+            infoTooltip.showAlignRight(view)
+        }, 200)
     }
 
     private fun startScreenCapture() {
@@ -254,15 +301,10 @@ class StreamerOverlayWidgetFragment : Fragment() {
         viewModel.drawInfoBarBitmap.observe(viewLifecycleOwner, Observer {
             if (it == true) {
                 rootView?.let { view ->
-                    val bitmap = getBitmapFromView(
+                    getBitmapFromView(
                         requireContext(),
                         info_bar, viewModel.infoBar
                     )
-                    val drawable = BitmapDrawable(
-                        requireContext().resources,
-                        bitmap
-                    )
-//                    info_bar.setImageDrawable(drawable)
                     info_bar.visibility = View.VISIBLE
                     InfoBarBitmapPool.bitmap = viewToBitmap(requireContext(), info_bar)
                 }
@@ -314,7 +356,6 @@ class StreamerOverlayWidgetFragment : Fragment() {
         if (show) {
             camera_view_container.visibility = View.VISIBLE
             camera.setImageResource(R.drawable.overlay_widget_screen_camera_on_icon)
-            cameraManager?.startCamera()
         } else {
             camera_view_container.visibility = View.INVISIBLE
             camera.setImageResource(R.drawable.overlay_widget_screen_camera_off_icon)

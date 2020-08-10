@@ -1,7 +1,6 @@
 package gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container
 
 import android.os.Bundle
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -43,7 +42,6 @@ class StreamOverlayWidgetContainerFragment : Fragment() {
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-
         wireObserver()
         var shouldOpenInfoBarSetting = false
         if (arguments != null) {
@@ -51,7 +49,6 @@ class StreamOverlayWidgetContainerFragment : Fragment() {
                 arguments?.getBoolean(Constants.SHOULD_OPEN_INFOBAR_SETTINGS, false)!!
         }
         if (shouldOpenInfoBarSetting) {
-
             //when user will click setting from the tooltip - infobar details should open
             if (sharedViewModel.tempInfoBar != null) viewModel.selectedInfoBarBanner =
                 InfoBarBanner(0, sharedViewModel.tempInfoBar!!)

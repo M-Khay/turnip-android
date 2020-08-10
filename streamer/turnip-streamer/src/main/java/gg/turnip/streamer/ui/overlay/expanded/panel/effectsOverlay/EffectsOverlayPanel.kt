@@ -1,6 +1,6 @@
 package gg.turnip.streamer.ui.overlay.expanded.panel.effectsOverlay
 
-import android.util.Log
+import gg.turnip.streamer.utils.Log
 import android.view.View
 import android.widget.FrameLayout
 import androidx.recyclerview.widget.GridLayoutManager

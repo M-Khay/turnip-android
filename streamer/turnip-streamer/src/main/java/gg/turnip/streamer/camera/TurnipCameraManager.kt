@@ -10,7 +10,7 @@ import android.hardware.camera2.*
 import android.media.MediaRecorder
 import android.os.Handler
 import android.os.HandlerThread
-import android.util.Log
+import gg.turnip.streamer.utils.Log
 import android.util.Size
 import android.view.Surface
 import android.view.TextureView
@@ -22,11 +22,16 @@ import java.util.concurrent.Semaphore
 import java.util.concurrent.TimeUnit
 
 
-class TurnipCameraManager(val context: Context, val textureView: AutoFitTextureView) {
+class TurnipCameraManager(val context: Context, val textureView: AutoFitTextureView, val bubbleView: Boolean = false) {
 
     private val TAG = TurnipCameraManager::class.java.name
 
     private lateinit var previewSurface: Surface
+
+    private var cameraRunning = false
+    private var cameraDisconnected = false
+    private var selectedCameraId: String? = null
+    private var streamSurface: Surface? = null
 
     /**
      * [TextureView.SurfaceTextureListener] handles several lifecycle events on a
@@ -35,6 +40,10 @@ class TurnipCameraManager(val context: Context, val textureView: AutoFitTextureV
     private val surfaceTextureListener = object : TextureView.SurfaceTextureListener {
 
         override fun onSurfaceTextureAvailable(texture: SurfaceTexture, width: Int, height: Int) {
+            (context.getSystemService(Context.CAMERA_SERVICE) as CameraManager).registerAvailabilityCallback(
+                availabilityCallback,
+                backgroundHandler
+            )
             openCamera(width, height)
         }
 
@@ -62,7 +71,7 @@ class TurnipCameraManager(val context: Context, val textureView: AutoFitTextureV
     /**
      * The [android.util.Size] of camera preview.
      */
-    private lateinit var previewSize: Size
+    private var previewSize: Size? = null
 
     /**
      * An additional thread for running tasks that shouldn't block the UI.
@@ -73,6 +82,8 @@ class TurnipCameraManager(val context: Context, val textureView: AutoFitTextureV
      * A [Handler] for running tasks in the background.
      */
     private var backgroundHandler: Handler? = null
+
+    private val mainHandler: Handler = Handler(context.mainLooper)
 
     /**
      * A [Semaphore] to prevent the app from exiting before closing the camera.
@@ -91,25 +102,70 @@ class TurnipCameraManager(val context: Context, val textureView: AutoFitTextureV
 
     private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
 
+    private val availabilityCallback = object : CameraManager.AvailabilityCallback() {
+        override fun onCameraUnavailable(cameraId: String) {
+            Log.d(TAG, "onCameraUnavailable cameraId: $cameraId")
+            super.onCameraUnavailable(cameraId)
+        }
+
+        override fun onCameraAccessPrioritiesChanged() {
+            Log.d(TAG, "onCameraAccessPrioritiesChanged")
+            super.onCameraAccessPrioritiesChanged()
+        }
+
+        @SuppressLint("MissingPermission")
+        override fun onCameraAvailable(cameraId: String) {
+            Log.d(TAG, "onCameraAvailable cameraId: $cameraId")
+            super.onCameraAvailable(cameraId)
+            selectedCameraId?.let {
+                // we are not checking for cameraId to be same of selected cameraId cause when camera
+                // app opens(showing back camera preview) then onCameraUnavailable for cameraId of front camera is not called
+                // but preview is blacked out, so the hack is if any camera gets available try to open previous selected camera (Front)
+                if (cameraDisconnected && bubbleView) {
+                    try {
+                        (context.getSystemService(Context.CAMERA_SERVICE) as CameraManager).openCamera(
+                            it,
+                            stateCallback,
+                            backgroundHandler
+                        )
+                        Log.d(TAG, "onCameraAvailable reopening camera")
+                    } catch (e: CameraAccessException) {
+                        Log.e(TAG, e.message)
+                    }
+
+//                stopCamera()
+//                startCamera()
+                }
+            }
+        }
+    }
+
     /**
      * [CameraDevice.StateCallback] is called when [CameraDevice] changes its status.
      */
     private val stateCallback = object : CameraDevice.StateCallback() {
 
         override fun onOpened(cameraDevice: CameraDevice) {
+            Log.d(TAG, "onOpened")
             cameraOpenCloseLock.release()
             this@TurnipCameraManager.cameraDevice = cameraDevice
-            startPreview()
+            cameraRunning = true
+            cameraDisconnected = false
+            streamSurface?.let { streamCamera(it) } ?: startPreview()
             configureTransform(textureView.width, textureView.height)
         }
 
         override fun onDisconnected(cameraDevice: CameraDevice) {
+            Log.d(TAG, "onDisconnected")
             cameraOpenCloseLock.release()
+            cameraDisconnected = true && cameraRunning
+            cameraRunning = false
             cameraDevice.close()
             this@TurnipCameraManager.cameraDevice = null
         }
 
         override fun onError(cameraDevice: CameraDevice, error: Int) {
+            Log.d(TAG, "onError $error")
             cameraOpenCloseLock.release()
             cameraDevice.close()
             this@TurnipCameraManager.cameraDevice = null
@@ -123,12 +179,18 @@ class TurnipCameraManager(val context: Context, val textureView: AutoFitTextureV
 
     fun startCamera() {
         startBackgroundThread()
-        attachTextureViewListener()
+        if (textureView.isAvailable) {
+            openCamera(textureView.width, textureView.height)
+        } else {
+            attachTextureViewListener()
+        }
     }
 
     fun stopCamera() {
-        closeCamera()
-        stopBackgroundThread()
+        backgroundHandler?.post {
+            closeCamera()
+            stopBackgroundThread()
+        }
     }
 
     fun closePreview() {
@@ -140,8 +202,11 @@ class TurnipCameraManager(val context: Context, val textureView: AutoFitTextureV
     }
 
     fun streamCamera(surface: Surface) {
+        streamSurface = surface
         closePreviewSession()
-        previewRequestBuilder = cameraDevice!!.createCaptureRequest(CameraDevice.TEMPLATE_RECORD)
+        cameraDevice?.let {
+            previewRequestBuilder = it.createCaptureRequest(CameraDevice.TEMPLATE_RECORD)
+        }
         bindSurfaceToCamera(listOf(previewSurface, surface))
     }
 
@@ -193,6 +258,8 @@ class TurnipCameraManager(val context: Context, val textureView: AutoFitTextureV
                 throw RuntimeException("Time out waiting to lock camera opening.")
             }
             getFrontCamera(manager)?.let { cameraId ->
+                Log.d(TAG, "camera id: $cameraId")
+                selectedCameraId = cameraId
                 // Choose the sizes for camera preview and video recording
                 val characteristics = manager.getCameraCharacteristics(cameraId)
                 val map = characteristics.get(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP) ?:
@@ -203,27 +270,40 @@ class TurnipCameraManager(val context: Context, val textureView: AutoFitTextureV
                     width, height, Size(textureView.width, textureView.height)
                 )
 
-                if (context.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) {
-                    textureView.setAspectRatio(previewSize.width, previewSize.height)
-                } else {
-                    textureView.setAspectRatio(previewSize.height, previewSize.width)
+                previewSize?.let {
+                    if (context.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) {
+                        Log.d(TAG, "Preview size: width: ${it.width}  height: ${it.height}")
+                        textureView.setAspectRatio(it.width, it.height)
+                    } else {
+                        Log.d(TAG, "Preview size: width: ${it.height}  height: ${it.width}")
+                        textureView.setAspectRatio(it.height, it.width)
+                    }
                 }
+
                 configureTransform(width, height)
-                manager.openCamera(cameraId, stateCallback, null)
+                manager.openCamera(cameraId, stateCallback, backgroundHandler)
             }
         } catch (e: CameraAccessException) {
             // TODO: add listener to update
+            Log.e(TAG, "CameraAccessException: "+e.stackTrace)
             /*showToast("Cannot access the camera.")
             cameraActivity.finish()*/
         } catch (e: NullPointerException) {
+            Log.e(TAG, "NullPointerException: "+e.stackTrace)
             // Currently an NPE is thrown when the Camera2API is used but not supported on the
             // device this code runs.
             //TODO: add listener to update
            /* ErrorDialog.newInstance(getString(R.string.camera_error))
                 .show(childFragmentManager, FRAGMENT_DIALOG)*/
         } catch (e: InterruptedException) {
+            Log.e(TAG, "InterruptedException: "+e.stackTrace)
             throw RuntimeException("Interrupted while trying to lock camera opening.")
         }
+    }
+
+    private fun unregisterCallback() {
+        val manager = context.getSystemService(Context.CAMERA_SERVICE) as CameraManager
+        manager.unregisterAvailabilityCallback(availabilityCallback)
     }
 
     /**
@@ -233,10 +313,14 @@ class TurnipCameraManager(val context: Context, val textureView: AutoFitTextureV
         try {
             cameraOpenCloseLock.acquire()
             closePreviewSession()
+            unregisterCallback()
             cameraDevice?.close()
             cameraDevice = null
+            streamSurface = null
         } catch (e: InterruptedException) {
             throw RuntimeException("Interrupted while trying to lock camera closing.", e)
+        } catch (e: CameraAccessException) {
+            Log.e(TAG, e.message)
         } finally {
             cameraOpenCloseLock.release()
         }
@@ -251,7 +335,7 @@ class TurnipCameraManager(val context: Context, val textureView: AutoFitTextureV
         try {
             closePreviewSession()
             val texture = textureView.surfaceTexture
-            texture.setDefaultBufferSize(previewSize.width, previewSize.height)
+            previewSize?.let { texture.setDefaultBufferSize(it.width, it.height) }
             previewRequestBuilder = cameraDevice!!.createCaptureRequest(CameraDevice.TEMPLATE_PREVIEW)
 
             previewSurface = Surface(texture)
@@ -275,6 +359,7 @@ class TurnipCameraManager(val context: Context, val textureView: AutoFitTextureV
                 }
 
                 override fun onConfigureFailed(session: CameraCaptureSession) {
+                    Log.e(TAG, "capturesession failed")
                     //TODO: add listener
 //                        if (activity != null) showToast("Failed")
                 }
@@ -290,7 +375,6 @@ class TurnipCameraManager(val context: Context, val textureView: AutoFitTextureV
 
         try {
             setUpCaptureRequestBuilder(previewRequestBuilder)
-            HandlerThread("CameraPreview").start()
             captureSession?.setRepeatingRequest(previewRequestBuilder.build(),
                 null, backgroundHandler)
         } catch (e: CameraAccessException) {
@@ -312,25 +396,27 @@ class TurnipCameraManager(val context: Context, val textureView: AutoFitTextureV
      * @param viewHeight The height of `textureView`
      */
     private fun configureTransform(viewWidth: Int, viewHeight: Int) {
-        val rotation = windowManager.defaultDisplay.rotation
-        val matrix = Matrix()
-        val viewRect = RectF(0f, 0f, viewWidth.toFloat(), viewHeight.toFloat())
-        val bufferRect = RectF(0f, 0f, previewSize.height.toFloat(), previewSize.width.toFloat())
-        val centerX = viewRect.centerX()
-        val centerY = viewRect.centerY()
+        previewSize?.let {
+            val rotation = windowManager.defaultDisplay.rotation
+            val matrix = Matrix()
+            val viewRect = RectF(0f, 0f, viewWidth.toFloat(), viewHeight.toFloat())
+            val bufferRect = RectF(0f, 0f, it.height.toFloat(), it.width.toFloat())
+            val centerX = viewRect.centerX()
+            val centerY = viewRect.centerY()
 
-        if (Surface.ROTATION_90 == rotation || Surface.ROTATION_270 == rotation) {
-            bufferRect.offset(centerX - bufferRect.centerX(), centerY - bufferRect.centerY())
-            matrix.setRectToRect(viewRect, bufferRect, Matrix.ScaleToFit.FILL)
-            val scale = Math.max(
-                viewHeight.toFloat() / previewSize.height,
-                viewWidth.toFloat() / previewSize.width)
-            with(matrix) {
-                postScale(scale, scale, centerX, centerY)
-                postRotate((90 * (rotation - 2)).toFloat(), centerX, centerY)
+            if (Surface.ROTATION_90 == rotation || Surface.ROTATION_270 == rotation) {
+                bufferRect.offset(centerX - bufferRect.centerX(), centerY - bufferRect.centerY())
+                matrix.setRectToRect(viewRect, bufferRect, Matrix.ScaleToFit.FILL)
+                val scale = Math.max(
+                    viewHeight.toFloat() / it.height,
+                    viewWidth.toFloat() / it.width)
+                with(matrix) {
+                    postScale(scale, scale, centerX, centerY)
+                    postRotate((90 * (rotation - 2)).toFloat(), centerX, centerY)
+                }
             }
+            textureView.setTransform(matrix)
         }
-        textureView.setTransform(matrix)
     }
 
     private fun closePreviewSession() {

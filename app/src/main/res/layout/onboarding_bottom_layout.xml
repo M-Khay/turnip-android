@@ -8,12 +8,13 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_centerHorizontal="true"
-        android:layout_marginBottom="@dimen/twelve_dp"
-        android:fontFamily="@font/exo_bold"
-        android:paddingLeft="@dimen/forty_eight_dp"
-        android:paddingRight="@dimen/forty_eight_dp" android:textColor="@color/colorWhite"
+        android:layout_marginBottom="@dimen/twelve_dp" android:lineSpacingExtra="@dimen/twelve_sp"
+        android:fontFamily="@font/space_bold"
+        android:paddingLeft="@dimen/thirty_two_dp"
+        android:paddingRight="@dimen/thirty_two_dp"
         android:text="@string/onboarding_first_lable"
         android:textAlignment="center"
+        android:textColor="@color/colorWhite"
         android:textSize="@dimen/twenty_two_sp" />
 
     <TextView
@@ -22,11 +23,9 @@
         android:layout_height="wrap_content"
         android:layout_below="@+id/onBoardingTitle"
         android:layout_centerHorizontal="true"
-        android:layout_marginBottom="@dimen/twenty_dp"
-        android:minLines="3"
-        android:paddingLeft="@dimen/thirty_seven_dp"
-        android:paddingRight="@dimen/thirty_seven_dp"
-        android:text="@string/onboarding_first_desc"
+        android:layout_marginBottom="@dimen/twelve_dp"
+        android:paddingLeft="@dimen/thirty_two_dp"
+        android:paddingRight="@dimen/thirty_two_dp"
         android:textAlignment="center"
         android:textColor="@color/colorTextTitle"
         android:textSize="@dimen/sixteen_sp" />

@@ -1,7 +1,7 @@
 package gg.turnip.streamer.encoder2.utils.gl;
 
 import android.graphics.Bitmap;
-import android.util.Log;
+import gg.turnip.streamer.utils.Log;
 import java.io.IOException;
 import java.io.InputStream;
 

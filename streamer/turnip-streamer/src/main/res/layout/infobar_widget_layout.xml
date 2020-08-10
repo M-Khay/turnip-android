@@ -2,12 +2,12 @@
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:layout_width="600dp"
+    android:layout_width="wrap_content"
     android:layout_height="32dp"
     tools:background="@drawable/infobar_type1_bg"
     android:gravity="center"
-    android:paddingStart="86dp"
-    android:paddingEnd="86dp">
+    android:paddingStart="32dp"
+    android:paddingEnd="32dp">
 
     <LinearLayout
         android:id="@+id/rupee"
@@ -16,6 +16,7 @@
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:visibility="gone"
+        android:layout_marginEnd="@dimen/twelve_dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toStartOf="@id/instagram"
         app:layout_constraintStart_toStartOf="parent"
@@ -24,20 +25,21 @@
 
         <ImageView
             android:id="@+id/rupee_icon"
-            android:layout_width="@dimen/fourteen_dp"
-            android:layout_height="@dimen/fourteen_dp"
+            android:layout_width="@dimen/eighteen_dp"
+            android:layout_height="@dimen/eighteen_dp"
             android:background="@drawable/infobar_type1_ruppee_logo" />
 
         <TextView
             android:id="@+id/rupee_text"
-            android:layout_width="64dp"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/four_dp"
-            android:fontFamily="@font/exo_bold"
+            android:fontFamily="@font/space_bold"
             android:maxLines="1"
+            android:maxLength="10"
             android:textColor="@color/colorWhite"
             tools:text="9789781234"
-            android:textSize="10sp" />
+            android:textSize="@dimen/info_bar_text_size" />
     </LinearLayout>
 
     <LinearLayout
@@ -47,6 +49,7 @@
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:visibility="gone"
+        android:layout_marginEnd="@dimen/twelve_dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toStartOf="@id/facebook"
         app:layout_constraintStart_toEndOf="@id/rupee"
@@ -61,14 +64,15 @@
 
         <TextView
             android:id="@+id/instagram_text"
-            android:layout_width="64dp"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/four_dp"
-            android:fontFamily="@font/exo_bold"
-            android:maxLines="1"
-            tools:text="9789781234"
+            android:fontFamily="@font/space_bold"
+            android:maxWidth="96dp"
+            android:maxLines="2"
+            tools:text="shivansh.singh_cincinnatirun67"
             android:textColor="@color/colorWhite"
-            android:textSize="10sp" />
+            android:textSize="@dimen/info_bar_text_size" />
     </LinearLayout>
 
     <LinearLayout
@@ -78,6 +82,7 @@
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:visibility="gone"
+        android:layout_marginEnd="@dimen/twelve_dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toStartOf="@id/twitter"
         app:layout_constraintStart_toEndOf="@id/instagram"
@@ -92,14 +97,15 @@
 
         <TextView
             android:id="@+id/facebook_text"
-            android:layout_width="64dp"
+            android:layout_width="wrap_content"
+            android:maxWidth="172dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/four_dp"
-            android:fontFamily="@font/exo_bold"
-            android:maxLines="1"
-            tools:text="9789781234"
+            android:fontFamily="@font/space_bold"
+            android:maxLines="2"
+            tools:text="12345678901234567890123456789012345678901234567890"
             android:textColor="@color/colorWhite"
-            android:textSize="10sp" />
+            android:textSize="@dimen/info_bar_text_size" />
     </LinearLayout>
 
     <LinearLayout
@@ -109,6 +115,7 @@
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:visibility="gone"
+        android:layout_marginEnd="@dimen/twelve_dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toStartOf="@id/upi"
         app:layout_constraintStart_toEndOf="@id/facebook"
@@ -123,14 +130,16 @@
 
         <TextView
             android:id="@+id/twitter_text"
-            android:layout_width="64dp"
+            android:layout_width="wrap_content"
+            android:maxWidth="98dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/four_dp"
-            android:fontFamily="@font/exo_bold"
-            android:maxLines="1"
-            tools:text="9789781234"
+            android:fontFamily="@font/space_bold"
+            android:maxLines="2"
+            android:maxLength="15"
+            tools:text="shivansh1103950"
             android:textColor="@color/colorWhite"
-            android:textSize="10sp" />
+            android:textSize="@dimen/info_bar_text_size" />
     </LinearLayout>
 
     <LinearLayout
@@ -154,13 +163,15 @@
 
         <TextView
             android:id="@+id/upi_text"
-            android:layout_width="64dp"
+            android:layout_width="wrap_content"
+            android:maxWidth="190dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/four_dp"
-            android:fontFamily="@font/exo_bold"
-            android:maxLines="1"
-            tools:text="9789781234"
+            android:fontFamily="@font/space_bold"
+            android:lineHeight="14sp"
+            android:maxLines="2"
+            tools:text="shivansh.singh@okaxis234567890123456789012345"
             android:textColor="@color/colorWhite"
-            android:textSize="10sp" />
+            android:textSize="@dimen/info_bar_text_size" />
     </LinearLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

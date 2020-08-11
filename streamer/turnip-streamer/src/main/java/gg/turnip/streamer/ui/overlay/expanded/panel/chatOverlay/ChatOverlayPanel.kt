@@ -13,6 +13,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayPanel
+import gg.turnip.streamer.utils.Config
 
 
 class ChatOverlayPanel(
@@ -37,10 +38,16 @@ class ChatOverlayPanel(
             when {
                 chatCount > 0 -> {
                     recyclerView!!.visibility = View.VISIBLE
+                    if (chatCount == 6) recyclerView?.apply {
+                        isVerticalFadingEdgeEnabled = true
+                        setFadingEdgeLength(Config.changeDPtoPixels(150F, this.context))
+                    }
+
                     emptyState!!.findViewById<RelativeLayout>(R.id.emptyState).visibility =
                         View.GONE
                 }
                 else -> {
+
                     recyclerView!!.visibility = View.GONE
                     emptyState!!.findViewById<RelativeLayout>(R.id.emptyState).visibility =
                         View.VISIBLE
@@ -73,7 +80,7 @@ class ChatOverlayPanel(
 
             recyclerView = RecyclerView(context)
             recyclerView?.run {
-                val recyclerViewParam= RecyclerView.LayoutParams(
+                val recyclerViewParam = RecyclerView.LayoutParams(
                     RecyclerView.LayoutParams.MATCH_PARENT,
                     RecyclerView.LayoutParams.MATCH_PARENT
                 )
@@ -103,6 +110,7 @@ class ChatOverlayPanel(
 
 
                 }
+
 
             }
 

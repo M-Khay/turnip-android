@@ -24,7 +24,6 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:paddingLeft="@dimen/sixteen_dp"
-
             android:paddingRight="@dimen/sixteen_dp">
 
             <TextView
@@ -68,7 +67,6 @@
                     android:gravity="center"
                     android:paddingLeft="@dimen/eight_dp"
                     android:paddingTop="@dimen/two_dp"
-                    android:paddingRight="@dimen/eight_dp"
                     android:paddingBottom="@dimen/two_dp"
                     android:text="@string/auto"
                     android:textColor="@color/colorWhite" />
@@ -85,10 +83,58 @@
 
             </RelativeLayout>
 
+            <RelativeLayout
+                android:id="@+id/llPrivateStreamLayout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_below="@id/llStreamLayout"
+                android:layout_marginBottom="@dimen/thirty_two_dp"
+                android:background="@drawable/background_rounded_corners_8dp"
+                android:padding="@dimen/twelve_dp">
+
+                <ImageView
+                    android:id="@+id/viewStreamPrivate"
+                    android:layout_width="@dimen/twenty_eight_dp"
+                    android:layout_height="@dimen/twenty_eight_dp"
+                    android:layout_marginEnd="@dimen/eight_dp"
+                    android:src="@drawable/ic_eye" />
+
+                <TextView
+                    android:id="@+id/tvStreamPrivate"
+                    style="@style/AppTextViewHeadlineStyle"
+                    android:layout_marginTop="@dimen/two_dp"
+                    android:layout_marginBottom="0dp"
+                    android:layout_toEndOf="@+id/viewStreamPrivate"
+                    android:text="@string/private_stream" />
+
+                <CheckBox
+                    android:id="@+id/checkBoxPrivateStream"
+                    android:layout_width="@dimen/twenty_eight_dp"
+                    android:layout_height="@dimen/twenty_four_dp"
+                    android:layout_alignParentEnd="true"
+                    android:layout_marginTop="@dimen/two_dp"
+                    android:layout_marginRight="@dimen/two_dp"
+                    android:layout_marginBottom="@dimen/two_dp"
+                    android:checked="false"
+                    android:paddingBottom="@dimen/two_dp" />
+
+                <TextView
+                    android:id="@+id/tvStreamPrivateDesc"
+                    style="@style/AppTextViewTitleStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_below="@+id/checkBoxPrivateStream"
+                    android:layout_marginBottom="@dimen/zero_dp"
+                    android:layout_toRightOf="@+id/viewStreamPrivate"
+                    android:text="@string/stream_will_only_be_visible_to_you" />
+
+
+            </RelativeLayout>
+
             <TextView
                 android:id="@+id/tvStreamPlatforms"
                 style="@style/AppTextViewTitleStyle"
-                android:layout_below="@+id/llStreamLayout"
+                android:layout_below="@+id/llPrivateStreamLayout"
                 android:layout_marginBottom="@dimen/ten_dp"
                 android:text="@string/stream_on_label" />
 

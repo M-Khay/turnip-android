@@ -76,6 +76,7 @@ class StreamerSetupGameDescriptionFragment : Fragment() {
             sharedViewModel.streamDescription = edStreamDesc.text.toString()
             sharedViewModel.isYtSelected.postValue(false)
             sharedViewModel.isFbSelected.postValue(false)
+            sharedViewModel.isStreamPrivate = false
             sharedViewModel.selectedStreamingPlatform.clear()
 
             findNavController().navigate(R.id.action_StreamGameDescFragment_to_StreamSetupFragment)

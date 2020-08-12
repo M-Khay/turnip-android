@@ -2,7 +2,6 @@ package gg.turnip.streamer
 
 import android.app.Application
 import android.content.Intent
-import gg.turnip.streamer.utils.Log
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
@@ -29,6 +28,7 @@ import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerGoogleAut
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerGoogleAuthResponseX
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.InstalledAppInfo
+import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.coroutines.*
 import kotlin.coroutines.CoroutineContext
@@ -61,6 +61,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     var channelId: String? = null
     val selectedStreamingPlatform = mutableListOf<StreamingPlatform>()
     var streamTitle: String? = null
+    var isStreamPrivate: Boolean = false
     var streamDescription: String? = null
 
     // var gamePackageName = MutableLiveData<String>()
@@ -254,6 +255,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                         2
                     ),
                     Audio("AAC", 2, 44100, 64 * 1024),
+                    if (isStreamPrivate) "public" else "private",
                     listOf<Widget>()
                 )
             )
@@ -309,7 +311,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     }
 
     override fun getAccountsForPlatform(platform: StreamingPlatform?): List<StreamingAccount>? {
-        Log.e(TAG,platform?.let { streamingAccounts[it] }.toString() +"--")
+        Log.e(TAG, platform?.let { streamingAccounts[it] }.toString() + "--")
         return platform?.let { streamingAccounts[it] }
     }
 
@@ -344,6 +346,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     fun clearStreamingAccounts() {
         this.streamingAccounts.clear()
     }
+
     fun getMaxQuality() = context.resources.displayMetrics.run {
         val resolution = Resolution.streamResolution(this.widthPixels, this.heightPixels)
         resolution.screenHeight

@@ -116,7 +116,11 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
                 StreamerSharedViewModel.StreamingPlatform.FACEBOOK
             )
 
-
+            R.id.llPrivateStreamLayout ->
+                checkBoxPrivateStream.apply {
+                    isPressed = true
+                    performClick()
+                }
         }
     }
 
@@ -146,6 +150,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
         llStreamLayout.setOnClickListener(this)
         rlYtChannel.setOnClickListener(this)
         rlFBChannel.setOnClickListener(this)
+        llPrivateStreamLayout.setOnClickListener(this)
 
 
         switchFb.setOnCheckedChangeListener { buttonView, isChecked ->
@@ -164,6 +169,14 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
         }
 
 
+        checkBoxPrivateStream.setOnCheckedChangeListener { buttonView, isChecked ->
+            if (!buttonView.isPressed) {
+                return@setOnCheckedChangeListener
+            }
+            enablePrivateStream(isChecked, requireActivity())
+        }
+
+
         if (sharedViewModel.isFbSelected.value!!) showFBChannel(
             sharedViewModel.getSelectedChannel(
                 StreamerSharedViewModel.StreamingPlatform.FACEBOOK
@@ -174,6 +187,9 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
                 StreamerSharedViewModel.StreamingPlatform.YOUTUBE
             )
         ) else enableYoutubeView(false)
+
+        enablePrivateStream(sharedViewModel.isStreamPrivate, requireActivity())
+
     }
 
 
@@ -258,7 +274,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
     private fun showYoutubeChannel(activity: FragmentActivity) {
         sharedViewModel.getAccountsForPlatform(StreamerSharedViewModel.StreamingPlatform.YOUTUBE)
             ?.let {
-              if(it.isNotEmpty())  if (it.size == 1) {
+                if (it.isNotEmpty()) if (it.size == 1) {
                     sharedViewModel.setSelectedAccount(
                         StreamerSharedViewModel.StreamingPlatform.YOUTUBE,
                         it[0]
@@ -276,7 +292,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
     private fun showFBChannel(activity: FragmentActivity) {
         sharedViewModel.getAccountsForPlatform(StreamerSharedViewModel.StreamingPlatform.FACEBOOK)
             ?.let {
-                if(it.isNotEmpty())     if (it.size == 1) {
+                if (it.isNotEmpty()) if (it.size == 1) {
                     sharedViewModel.setSelectedAccount(
                         StreamerSharedViewModel.StreamingPlatform.FACEBOOK,
                         it[0]
@@ -475,7 +491,6 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
         } ?: enableFBView(false)
     }
 
-
     private fun loginWithYoutube(boolean: Boolean?) {
         youtubeBrandSignInHelper = YoutubeBrandSignInHelper.instance!!
         youtubeBrandSignInHelper.initialize(
@@ -505,7 +520,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
         sharedViewModel.isFbSelected.postValue(false)
         switchFb.isChecked = false
         sharedViewModel.selectedStreamingPlatform.remove(StreamerSharedViewModel.StreamingPlatform.FACEBOOK)
-       Config.showErrorBottomSheet(
+        Config.showErrorBottomSheet(
             ErrorParam("Facebook Error", errorMessage.toString(), "OK"),
             requireActivity()
         )
@@ -558,4 +573,19 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
         }
     }
 
+    private fun enablePrivateStream(enablePrivateStream: Boolean, activity: FragmentActivity) {
+        sharedViewModel.isStreamPrivate = enablePrivateStream
+        checkBoxPrivateStream.isChecked = enablePrivateStream
+        if (enablePrivateStream) {
+            tvStreamPrivate.text =
+                activity.resources.getString(R.string.private_stream) + " ON"
+            Glide.with(requireContext()).load(R.drawable.ic_eye_off)
+                .into(viewStreamPrivate)
+        } else {
+            tvStreamPrivate.text =
+                activity.resources.getString(R.string.private_stream) + " OFF"
+            Glide.with(requireContext()).load(R.drawable.ic_eye)
+                .into(viewStreamPrivate)
+        }
+    }
 }

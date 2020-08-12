@@ -11,6 +11,7 @@ data class CreateStreamRequestData(
     val streamTargets: List<String>,
     val video: Video,
     val audio: Audio,
+    val privacy: String,
     val widgets: List<Widget>?
 )
 

@@ -14,6 +14,7 @@ import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayPanel
+import gg.turnip.streamer.utils.Config
 import java.lang.Exception
 
 class SubscribersOverlayPanel(
@@ -37,6 +38,10 @@ class SubscribersOverlayPanel(
         if (this.recyclerView != null) {
             when {
                 subscribersCount > 0 -> {
+                    if (subscribersCount == 6) recyclerView?.apply {
+                        isVerticalFadingEdgeEnabled = true
+                        setFadingEdgeLength(Config.changeDPtoPixels(150F, this.context))
+                    }
                     recyclerView!!.visibility = View.VISIBLE
                     emptyState!!.findViewById<RelativeLayout>(R.id.emptyState).visibility =
                         View.GONE

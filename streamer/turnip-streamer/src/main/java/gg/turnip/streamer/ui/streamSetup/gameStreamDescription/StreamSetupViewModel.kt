@@ -4,6 +4,8 @@ import android.Manifest
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.MutableLiveData
+import gg.turnip.streamer.BuildConfig
+import gg.turnip.streamer.utils.PermissionHelper
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlin.coroutines.CoroutineContext
@@ -16,11 +18,6 @@ class StreamSetupViewModel(private val context: Application) : AndroidViewModel(
 
 
     var fbAuthToken = MutableLiveData<String>()
-    val permissionsToAsk = listOf<String>(
-        Manifest.permission.CAMERA,
-        Manifest.permission.RECORD_AUDIO,
-        Manifest.permission.WRITE_EXTERNAL_STORAGE
-    )
-
-
+    val permissionsToAsk: List<String>
+        get() = PermissionHelper.PERMISSIONS
 }

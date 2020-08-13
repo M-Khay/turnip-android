@@ -36,10 +36,10 @@ class DonationOverlayPanel(
         if (this.recyclerView != null) {
             when {
                 donationCount > 0 -> {
-                    if (donationCount == 6) recyclerView?.apply {
+                  /*  if (donationCount == 6) recyclerView?.apply {
                         isVerticalFadingEdgeEnabled = true
                         setFadingEdgeLength(Config.changeDPtoPixels(150F, this.context))
-                    }
+                    }*/
                     recyclerView!!.visibility = View.VISIBLE
                     emptyState!!.findViewById<RelativeLayout>(R.id.emptyState).visibility =
                         View.GONE

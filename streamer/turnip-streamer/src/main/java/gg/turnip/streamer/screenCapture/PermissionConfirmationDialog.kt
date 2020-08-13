@@ -23,7 +23,7 @@ import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.DialogFragment
-import gg.turnip.streamer.StreamerActivity.Companion.PERMISSIONS
+import gg.turnip.streamer.utils.PermissionHelper
 import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_PERMISSION
 
 
@@ -43,7 +43,7 @@ class PermissionConfirmationDialog(val message: String) : DialogFragment() {
 
             .setPositiveButton(android.R.string.ok) { _, _ ->
                 activity?.requestPermissions(
-                    PERMISSIONS,
+                    PermissionHelper.PERMISSIONS.toTypedArray(),
                     REQUEST_CODE_PERMISSION
                 )
             }

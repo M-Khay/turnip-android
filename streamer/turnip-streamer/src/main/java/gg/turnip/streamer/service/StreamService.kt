@@ -345,6 +345,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
             overlayManager?.streamStopped()
 
         }
+        streamRunning = false
         val recordPath = streamManager.stopStreaming()
         if (streamRunning && recordPath?.isNotEmpty() == true) {
             mainHandler.post {
@@ -352,7 +353,6 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
             }
         }
         InfoBarBitmapPool.bitmap = null
-        streamRunning = false
         overlayManager?.removeView()
         cameraManager?.stopCamera()
         launchApp()
@@ -425,6 +425,12 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
     }
 
     override fun onDisconnectRtmp() {
+        if (streamRunning) {
+            if (!streamManager.reconnect()) {
+                Toast.makeText(this, "Unable to connect to stream", Toast.LENGTH_SHORT).show()
+                overlayManager?.endStream()
+            }
+        }
 //        sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STOPPED.action))
         /*if (streamRunning) {
             stopCapture()

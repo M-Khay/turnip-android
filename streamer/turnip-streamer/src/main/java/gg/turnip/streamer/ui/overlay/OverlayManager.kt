@@ -448,7 +448,7 @@ class OverlayManager(
         alertDialog!!.show()
     }
 
-    private fun endStream() {
+    fun endStream() {
         listener?.stopStream()
         expandedOverlay.removeView()
         expandedPortraitOverlay.removeView()

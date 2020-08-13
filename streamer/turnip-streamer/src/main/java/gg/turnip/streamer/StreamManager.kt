@@ -200,9 +200,13 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
             /*if (!muteMic) */microphoneManager.start()
             if (muteMic) microphoneManager.mute()
             recordStream()
-            rtmpPublisher.connect(rtmpUrl, videoEncoder2.width, videoEncoder2.height)
+            rtmpPublisher.connect(rtmpUrl, videoEncoder2.width, videoEncoder2.height, 5)
         }
         return streaming
+    }
+
+    override fun reconnect(): Boolean {
+       return rtmpPublisher.reconnect()
     }
 
     private fun recordStream() {
@@ -310,4 +314,5 @@ interface StreamAction {
     fun startMic()
     fun muteCamera()
     fun startCamera(cameraManager: TurnipCameraManager?)
+    fun reconnect(): Boolean
 }

@@ -218,7 +218,11 @@ public class SrsFlvMuxer {
     return validReason && reTries > 0;
   }
 
-  public void reConnect(final long delay) {
+  public boolean reConnect(final long delay) {
+    if(reTries == 0) {
+      return false;
+    }
+
     reTries--;
     stop(null);
     runnable = new Runnable() {
@@ -228,6 +232,7 @@ public class SrsFlvMuxer {
       }
     };
     handler.postDelayed(runnable, delay);
+    return true;
   }
 
   private boolean connect(String url) {

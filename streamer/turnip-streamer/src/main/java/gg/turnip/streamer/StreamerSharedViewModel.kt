@@ -255,7 +255,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                         2
                     ),
                     Audio("AAC", 2, 44100, 64 * 1024),
-                    if (isStreamPrivate) "public" else "private",
+                    if (isStreamPrivate) "private" else "public",
                     listOf<Widget>()
                 )
             )

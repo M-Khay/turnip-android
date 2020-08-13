@@ -1,6 +1,5 @@
 package gg.turnip.streamer.ui.streamSetup.streamView
 
-import android.graphics.Bitmap
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
@@ -29,6 +28,11 @@ class StreamerOverlayWidgetViewModel : ViewModel() {
 //        _showCamera.postValue(true)
         _createStream.postValue(true)
     }
+
+    fun shouldCreateStream(createStream:Boolean) {
+        _createStream.postValue(createStream)
+    }
+
 
     fun isCameraPermissionGranted(granted: Boolean) {
         _showCamera.value = granted

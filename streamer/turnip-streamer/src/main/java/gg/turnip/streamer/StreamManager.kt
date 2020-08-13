@@ -51,6 +51,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     private var muteCamera: Boolean = false
     private var muteMic: Boolean = false
     private var surfaceFilterRender: SurfaceFilterRender? = null
+    private var cameraManager: TurnipCameraManager? = null
 
     init {
         glInterface = OffScreenGlThread(context).apply {
@@ -244,10 +245,12 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     override fun muteCamera() {
         muteCamera = true
         glInterface?.setFilter(NoFilterRender())
+        cameraManager?.stopCamera()
     }
 
     override fun startCamera(cameraManager: TurnipCameraManager?) {
         muteCamera = false
+        this.cameraManager = cameraManager
         surfaceFilterRender = SurfaceFilterRender(SurfaceReadyCallback { sfr ->
             if (sfr != null) {
                 Log.e("--", "ready")

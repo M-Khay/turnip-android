@@ -13,15 +13,18 @@ import android.net.Uri
 import android.os.Build
 import android.os.Handler
 import android.provider.Settings
-import gg.turnip.streamer.utils.Log
 import android.view.*
+import android.widget.FrameLayout
+import androidx.cardview.widget.CardView
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.Observer
 import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.overlay.expanded.ExpandedOverlay
 import gg.turnip.streamer.ui.overlay.expanded.ExpandedPortraitOverlay
 import gg.turnip.streamer.ui.overlay.expanded.footer.OverlayFooterPanelViewModel
+import gg.turnip.streamer.utils.Config
 import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.Prefs
 import gg.turnip.streamer.utils.ui.InfoTooltip
 
@@ -74,6 +77,7 @@ class OverlayManager(
     private val viewModel = OverlaySharedViewModel()
     private var floatingView: View? = null
     private var progressBar: View? = null
+    private var camera_view_container: CardView? = null
     private var toolTipView: View? = null
     private var live: View? = null
     private var play: View? = null
@@ -135,15 +139,15 @@ class OverlayManager(
 
     fun configurationChange(orientation: Int) {
         shouldUpdateUI = true
-       /* if (orientation == Configuration.ORIENTATION_PORTRAIT) {
-            val (_micOn, _cameraOn) = expandedOverlay.removeView()
-            micOn = _micOn
-            cameraOn = _cameraOn
-        } else if (orientation == Configuration.ORIENTATION_LANDSCAPE) {
-            val (_micOn, _cameraOn) = expandedPortraitOverlay.removeView()
-            micOn = _micOn
-            cameraOn = _cameraOn
-        }*/
+        /* if (orientation == Configuration.ORIENTATION_PORTRAIT) {
+             val (_micOn, _cameraOn) = expandedOverlay.removeView()
+             micOn = _micOn
+             cameraOn = _cameraOn
+         } else if (orientation == Configuration.ORIENTATION_LANDSCAPE) {
+             val (_micOn, _cameraOn) = expandedPortraitOverlay.removeView()
+             micOn = _micOn
+             cameraOn = _cameraOn
+         }*/
     }
 
     private fun wireObserver() {
@@ -164,11 +168,13 @@ class OverlayManager(
                     listener?.startCamera()
                     cameraOn = true
                     logo?.visibility = View.GONE
+                    resizeBubbleWhenCameraChange(true)
                 }
                 OverlayFooterPanelViewModel.Controller.CAMERA_OFF -> {
                     listener?.muteCamera()
                     cameraOn = false
                     logo?.visibility = View.VISIBLE
+                    resizeBubbleWhenCameraChange(false)
                 }
 
                 OverlayFooterPanelViewModel.Controller.START_STREAM -> {
@@ -187,6 +193,7 @@ class OverlayManager(
     fun setUpBubbleView(layoutId: Int) {
         floatingView = LayoutInflater.from(context).inflate(layoutId, null)
         textureView = floatingView?.findViewById(R.id.camera_preview) as TextureView
+        camera_view_container = floatingView?.findViewById(R.id.camera_view_container) as CardView
         progressBar = floatingView?.findViewById(R.id.progress_bar)
         live = floatingView?.findViewById(R.id.live)
         toolTipView = floatingView?.findViewById(R.id.toolTipView)
@@ -286,8 +293,32 @@ class OverlayManager(
     }
 
     private fun initializeViewState() {
-        audio?.visibility = if(micOn) View.VISIBLE else View.GONE
-        logo?.visibility = if(cameraOn) View.GONE else View.VISIBLE
+        audio?.visibility = if (micOn) View.VISIBLE else View.GONE
+
+        logo?.visibility = if (cameraOn) View.GONE else View.VISIBLE
+        resizeBubbleWhenCameraChange(cameraOn)
+    }
+
+    private fun resizeBubbleWhenCameraChange(cameraOn: Boolean) {
+        var height = 48F
+        var width = 48F
+        if (cameraOn) {
+            height = 60F
+            width = 60F
+        }
+        camera_view_container.apply {
+            val params: ViewGroup.LayoutParams =
+                this!!.layoutParams as ViewGroup.LayoutParams
+            params.height = Config.changeDPtoPixels(
+                height,
+                context = this.context
+            )
+            params.width = Config.changeDPtoPixels(
+                width,
+                context = this.context
+            )
+            this.layoutParams = params
+        }
     }
 
     private fun showToolTipView(toShow: Boolean) {

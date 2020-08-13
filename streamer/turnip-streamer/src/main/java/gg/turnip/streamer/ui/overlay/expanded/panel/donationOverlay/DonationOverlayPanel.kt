@@ -13,6 +13,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayPanel
+import gg.turnip.streamer.utils.Config
 
 class DonationOverlayPanel(
     private val view: FrameLayout,
@@ -35,6 +36,10 @@ class DonationOverlayPanel(
         if (this.recyclerView != null) {
             when {
                 donationCount > 0 -> {
+                    if (donationCount == 6) recyclerView?.apply {
+                        isVerticalFadingEdgeEnabled = true
+                        setFadingEdgeLength(Config.changeDPtoPixels(150F, this.context))
+                    }
                     recyclerView!!.visibility = View.VISIBLE
                     emptyState!!.findViewById<RelativeLayout>(R.id.emptyState).visibility =
                         View.GONE

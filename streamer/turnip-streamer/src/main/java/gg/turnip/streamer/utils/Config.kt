@@ -62,6 +62,10 @@ object Config {
         }
     }
 
+    fun changeDPtoPixels(dp: Float, context: Context) = TypedValue.applyDimension(
+        TypedValue.COMPLEX_UNIT_DIP, dp, context.resources.displayMetrics
+    ).toInt()
+
     fun showCustomToastWhileStreaming(message: String, context: Context) {
         GlobalScope.launch(Dispatchers.Main) {
             val layoutInflater =

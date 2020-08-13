@@ -89,6 +89,7 @@ class StreamerOverlayWidgetFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         rootView = view
+        viewModel.shouldCreateStream(true)
 
         sharedViewModel.selectedGame.value?.gameplayImageUrl.let {
             Glide.with(this).load(it).fitCenter().diskCacheStrategy(DiskCacheStrategy.NONE)
@@ -132,6 +133,7 @@ class StreamerOverlayWidgetFragment : Fragment() {
 
     override fun onStop() {
         super.onStop()
+        viewModel.shouldCreateStream(false)
         if (!firstLoad) {
             cameraManager?.stopCamera()
         }
@@ -151,14 +153,14 @@ class StreamerOverlayWidgetFragment : Fragment() {
         }
     }
 
- /*   override fun onConfigurationChanged(newConfig: Configuration) {
-        super.onConfigurationChanged(newConfig)
-        Log.e("--", "---" + newConfig)
-        val newOrientation = newConfig.orientation
-        if (newOrientation == Configuration.ORIENTATION_LANDSCAPE) {
+    /*   override fun onConfigurationChanged(newConfig: Configuration) {
+           super.onConfigurationChanged(newConfig)
+           Log.e("--", "---" + newConfig)
+           val newOrientation = newConfig.orientation
+           if (newOrientation == Configuration.ORIENTATION_LANDSCAPE) {
 
-        }
-    }*/
+           }
+       }*/
 
     private fun wireListener() {
         val infoBarTooltipHelper by balloon(InfoBarTooltipHelper::class)
@@ -317,7 +319,10 @@ class StreamerOverlayWidgetFragment : Fragment() {
         })
 
         viewModel.createStream.observe(viewLifecycleOwner, Observer {
-            sharedViewModel.fetchStreamDetails()
+            it.run {
+                if (this) sharedViewModel.fetchStreamDetails()
+            }
+
         })
 
         viewModel.showMic.observe(viewLifecycleOwner, Observer {

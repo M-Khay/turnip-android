@@ -111,6 +111,8 @@
     <string name="are_you_sure_you_want_to_remove">Are you sure you want to remove</string>
     <string name="remove_account">Remove Account</string>
     <string name="all_chats">All Chats</string>
+    <string name="stream_will_only_be_visible_to">Stream will only be visible to </string>
+    <string name="private_stream">Private Stream:</string>
 
     <!-- TODO: Remove or change this placeholder text -->
 </resources>

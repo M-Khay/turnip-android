@@ -36,7 +36,7 @@ assembleDebug:
     - ./gradlew :app:assembleDebug
   artifacts:
     paths:
-      - app/build/outputs/debug/
+      - app/build/outputs/apk/debug/
 
 assembleRelase:
   stage: build
@@ -44,7 +44,7 @@ assembleRelase:
     - ./gradlew :app:assembleRelease
   artifacts:
     paths:
-      - app/build/outputs/release/
+      - app/build/outputs/apk/release/
            
 debugTests:
   stage: test

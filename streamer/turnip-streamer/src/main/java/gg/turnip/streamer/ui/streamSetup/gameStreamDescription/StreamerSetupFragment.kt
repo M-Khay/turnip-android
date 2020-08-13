@@ -573,17 +573,20 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
         }
     }
 
+    @SuppressLint("SetTextI18n")
     private fun enablePrivateStream(enablePrivateStream: Boolean, activity: FragmentActivity) {
         sharedViewModel.isStreamPrivate = enablePrivateStream
         checkBoxPrivateStream.isChecked = enablePrivateStream
         if (enablePrivateStream) {
             tvStreamPrivate.text =
                 activity.resources.getString(R.string.private_stream) + " ON"
+            tvStreamPrivateDesc.text =    activity.resources.getString(R.string.stream_will_only_be_visible_to) + " you"
             Glide.with(requireContext()).load(R.drawable.ic_eye_off)
                 .into(viewStreamPrivate)
         } else {
             tvStreamPrivate.text =
                 activity.resources.getString(R.string.private_stream) + " OFF"
+            tvStreamPrivateDesc.text =    activity.resources.getString(R.string.stream_will_only_be_visible_to) + " everyone"
             Glide.with(requireContext()).load(R.drawable.ic_eye)
                 .into(viewStreamPrivate)
         }

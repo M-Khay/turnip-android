@@ -37,7 +37,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_below="@id/tvStreamDetails"
-                android:layout_marginBottom="@dimen/thirty_two_dp"
+                android:layout_marginBottom="@dimen/twelve_dp"
                 android:background="@drawable/background_rounded_corners_8dp"
                 android:padding="@dimen/twelve_dp">
 
@@ -107,12 +107,12 @@
                     android:layout_toEndOf="@+id/viewStreamPrivate"
                     android:text="@string/private_stream" />
 
-                <CheckBox
+                <androidx.appcompat.widget.AppCompatCheckBox
                     android:id="@+id/checkBoxPrivateStream"
                     android:layout_width="@dimen/twenty_eight_dp"
                     android:layout_height="@dimen/twenty_four_dp"
                     android:layout_alignParentEnd="true"
-                    android:layout_marginTop="@dimen/two_dp"
+                    android:layout_marginTop="@dimen/two_dp" android:buttonTint="@drawable/checkbox_selector_normal"
                     android:layout_marginRight="@dimen/two_dp"
                     android:layout_marginBottom="@dimen/two_dp"
                     android:checked="false"
@@ -126,7 +126,7 @@
                     android:layout_below="@+id/checkBoxPrivateStream"
                     android:layout_marginBottom="@dimen/zero_dp"
                     android:layout_toRightOf="@+id/viewStreamPrivate"
-                    android:text="@string/stream_will_only_be_visible_to_you" />
+                    android:text="@string/stream_will_only_be_visible_to" />
 
 
             </RelativeLayout>

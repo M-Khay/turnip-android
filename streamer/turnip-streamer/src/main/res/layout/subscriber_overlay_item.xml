@@ -18,8 +18,7 @@
             android:layout_width="@dimen/forty_eight_dp"
             android:layout_height="@dimen/forty_eight_dp"
             android:layout_marginRight="@dimen/five_dp"
-            app:civ_border_color="@color/colorSelected"
-            app:civ_border_width="@dimen/one_dp" />
+           />
         <ImageView
             android:id="@+id/ivPlatformBadge"
             android:layout_width="@dimen/twenty_four_dp"

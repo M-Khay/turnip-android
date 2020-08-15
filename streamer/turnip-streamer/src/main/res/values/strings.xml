@@ -113,6 +113,7 @@
     <string name="all_chats">All Chats</string>
     <string name="stream_will_only_be_visible_to">Stream will only be visible to </string>
     <string name="private_stream">Private Stream:</string>
+    <string name="logout">Logout</string>
 
     <!-- TODO: Remove or change this placeholder text -->
 </resources>

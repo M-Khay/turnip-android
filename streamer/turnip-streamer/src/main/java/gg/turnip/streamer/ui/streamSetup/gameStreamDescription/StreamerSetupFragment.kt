@@ -555,7 +555,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
             val channelsCount =
                 sharedViewModel.getAccountsForPlatform(StreamerSharedViewModel.StreamingPlatform.YOUTUBE)?.size
                     ?: 0
-            ivYtMore.visibility = if (channelsCount > 1) View.VISIBLE else View.GONE
+            ivYtMore.visibility = /*if (channelsCount > 1)*/ View.VISIBLE /*else View.GONE*/
         } else {
             rlYtChannel.visibility = View.GONE
         }
@@ -567,7 +567,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
             val channelsCount =
                 sharedViewModel.getAccountsForPlatform(StreamerSharedViewModel.StreamingPlatform.FACEBOOK)?.size
                     ?: 0
-            ivFbMore.visibility = if (channelsCount > 1) View.VISIBLE else View.GONE
+            ivFbMore.visibility =/* if (channelsCount > 1)*/ View.VISIBLE /*else View.GONE*/
         } else {
             rlFBChannel.visibility = View.GONE
         }

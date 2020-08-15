@@ -14,7 +14,7 @@
             android:layout_width="@dimen/seventy_eight_dp"
             android:layout_height="@dimen/seventy_eight_dp"
             android:layout_centerHorizontal="true"
-            android:layout_marginTop="@dimen/sixty_dp"
+            android:layout_marginTop="@dimen/forty_eight_dp"
             android:layout_marginBottom="@dimen/forty_eight_dp"
             android:src="@drawable/ic_turnip_profile" />
 
@@ -22,8 +22,7 @@
             android:id="@+id/ivBack"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/twenty_dp"
-            android:paddingTop="@dimen/ten_dp"
+            android:paddingTop="@dimen/twelve_dp"
             android:paddingRight="@dimen/ten_dp"
             android:paddingBottom="@dimen/ten_dp"
             android:src="@drawable/ic_back_arrow" />

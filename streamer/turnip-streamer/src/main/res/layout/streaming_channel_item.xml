@@ -27,7 +27,10 @@
         android:layout_marginTop="@dimen/sixteen_dp"
         android:layout_marginBottom="@dimen/four_dp"
         android:layout_toRightOf="@+id/ivChannel"
+        android:ellipsize="end"
         android:fontFamily="@font/space_semibold"
+        android:maxWidth="180dp"
+        android:maxLines="1"
         android:textColor="@color/colorWhite"
         android:textSize="@dimen/eighteen_sp"
         tools:text="Channel 1" />

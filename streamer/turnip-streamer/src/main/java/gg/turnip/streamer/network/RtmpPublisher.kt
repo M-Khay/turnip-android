@@ -12,8 +12,12 @@ class RtmpPublisher(connectCheckerRtp: ConnectCheckerRtmp) {
 
     fun connect(url: String, width: Int, height: Int, retries: Int) {
         srsFlvMuxer.setVideoResolution(width, height)
-        srsFlvMuxer.setReTries(retries)
+        setRetries(retries)
         srsFlvMuxer.start(url)
+    }
+
+    fun setRetries(retries: Int) {
+        srsFlvMuxer.setReTries(retries)
     }
 
     fun close() {
@@ -21,7 +25,7 @@ class RtmpPublisher(connectCheckerRtp: ConnectCheckerRtmp) {
     }
 
     fun reconnect(): Boolean {
-        return srsFlvMuxer.reConnect(2000)
+        return srsFlvMuxer.reConnect(1000)
     }
 
     fun writeAudio(data: ByteBuffer, info: MediaCodec.BufferInfo) {

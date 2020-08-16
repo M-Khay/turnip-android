@@ -342,10 +342,12 @@ public class SrsFlvMuxer {
   }
 
   public void sendVideo(ByteBuffer byteBuffer, MediaCodec.BufferInfo bufferInfo) {
+    Log.d(TAG, "sending video Data");
     flv.writeVideoSample(byteBuffer, bufferInfo);
   }
 
   public void sendAudio(ByteBuffer byteBuffer, MediaCodec.BufferInfo bufferInfo) {
+    Log.d(TAG, "sending audio Data");
     flv.writeAudioSample(byteBuffer, bufferInfo);
   }
 

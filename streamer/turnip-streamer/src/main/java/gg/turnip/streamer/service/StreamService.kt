@@ -44,6 +44,7 @@ import net.ossrs.rtmp.ConnectCheckerRtmp
 class StreamService : LifecycleService(), ConnectCheckerRtmp {
     companion object {
         const val EXTRA_RESULT_CODE = "SCREEN_CAPTURE_RESULT_CODE"
+        val TAG = StreamService::class.java.name
     }
 
     enum class Action {
@@ -71,6 +72,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
     private var cameraManager: TurnipCameraManager? = null
     private var captureIntentData: Intent? = null
     private var alertDialog: AlertDialog? = null
+    private var retryDialog: AlertDialog? = null
     private var notificationBuilder: NotificationCompat.Builder? = null
 
     override fun onCreate() {
@@ -317,6 +319,24 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
 
     }
 
+    private fun showRetryDialog() {
+        if (retryDialog == null) retryDialog = AlertDialog.Builder(this)
+            .setMessage(this.getString(R.string.stream_retry_dialog_description))
+            .setPositiveButton(this.getString(R.string.stream_retry_dialog_retry_button),
+                DialogInterface.OnClickListener { dialog, which ->
+                    if (streamRunning)
+                        streamManager.reconnect(5)
+                })
+            .setNegativeButton(
+                this.getString(R.string.stream_retry_dialog_stop_button),
+                DialogInterface.OnClickListener { dialog, which ->
+                    overlayManager?.toggleStreamPlay()
+                })
+            .create()
+        retryDialog!!.window!!.setType(OverlayManager.getAlertWindowFlag())
+        if (!retryDialog!!.isShowing) retryDialog!!.show()
+    }
+
     private fun getPendingIntent() =
 
         PendingIntent.getService(this, 0, Intent(this, StreamService::class.java).apply {
@@ -402,6 +422,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
     }
 
     override fun onConnectionSuccessRtmp() {
+        Log.d(TAG, "onConnectionSuccessRtmp | Streaming: $streamRunning")
         sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STARTED.action))
         streamRunning = true
         updateNotificationToInformStreamLive()
@@ -412,11 +433,21 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
     }
 
     override fun onConnectionFailedRtmp(reason: String) {
-        sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STOPPED.action))
-        mainHandler.post {
-            Toast.makeText(this, "RTMP connection Failed", Toast.LENGTH_LONG).show()
-        }
-        stopCapture()
+        Log.d(TAG, "onConnectionFailedRtmp | Streaming: $streamRunning | reason: $reason")
+        mainHandler.postDelayed({
+            if (streamRunning) {
+                overlayManager?.streamOffline()
+                if (!streamManager.reconnect(null)) {
+                    showRetryDialog()
+                }
+            } else {
+//                sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STOPPED.action))
+//                mainHandler.post {
+//                    Toast.makeText(this, "RTMP connection Failed", Toast.LENGTH_LONG).show()
+//                }
+                stopCapture()
+            }
+        }, 2000)
         Log.e("Turnip Stream", "Streaming failed")
     }
 
@@ -425,16 +456,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
     }
 
     override fun onDisconnectRtmp() {
-        if (streamRunning) {
-            if (!streamManager.reconnect()) {
-                Toast.makeText(this, "Unable to connect to stream", Toast.LENGTH_SHORT).show()
-                overlayManager?.endStream()
-            }
-        }
-//        sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STOPPED.action))
-        /*if (streamRunning) {
-            stopCapture()
-        }*/
+        Log.d(TAG, "onDisconnectRtmp | Streaming: $streamRunning")
     }
 
     override fun onAuthErrorRtmp() {

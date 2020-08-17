@@ -1,3 +1,4 @@
+include ':core:turnip-analytics'
 rootProject.name='Turnip-Android'
 include ':app'
 include ':streamer:turnip-streamer'

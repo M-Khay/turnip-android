@@ -94,6 +94,7 @@ android {
 dependencies {
     implementation project(':streamer:turnip-streamer-api')
     implementation project(':streamer:turnip-streamer')
+    implementation project(':core:turnip-analytics')
 
     implementation fileTree(dir: 'libs', include: ['*.jar'])
     implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:$rootProject.kotlinVersion"

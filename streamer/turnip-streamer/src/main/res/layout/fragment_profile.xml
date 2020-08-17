@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/colorPrimaryDark">
+
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="@dimen/sixteen_dp">
+
+        <ImageView
+            android:id="@+id/ivTurnip"
+            android:layout_width="@dimen/seventy_eight_dp"
+            android:layout_height="@dimen/seventy_eight_dp"
+            android:layout_centerHorizontal="true"
+            android:layout_marginTop="@dimen/sixty_dp"
+            android:layout_marginBottom="@dimen/forty_eight_dp"
+            android:src="@drawable/ic_turnip_profile" />
+
+        <ImageView
+            android:id="@+id/ivBack"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/twenty_dp"
+            android:paddingTop="@dimen/ten_dp"
+            android:paddingRight="@dimen/ten_dp"
+            android:paddingBottom="@dimen/ten_dp"
+            android:src="@drawable/ic_back_arrow" />
+
+        <TextView
+            android:id="@+id/tvStreamAccounts"
+            style="@style/AppTextViewTitleStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_below="@+id/ivTurnip"
+            android:text="@string/your_streaming_accounts" />
+
+        <include
+            android:id="@+id/yt"
+            layout="@layout/input_streaming_accounts"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_below="@+id/tvStreamAccounts"
+            android:layout_marginBottom="@dimen/twelve_dp" />
+
+        <include
+            android:id="@+id/fb"
+            layout="@layout/input_streaming_accounts"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_below="@+id/yt"
+            android:layout_marginBottom="@dimen/thirty_two_dp" />
+
+        <TextView
+            android:id="@+id/tvLanguage"
+            style="@style/AppTextViewTitleStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_below="@+id/fb"
+            android:layout_marginBottom="@dimen/ten_dp"
+            android:text="@string/your_streaming_accounts"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/tvSelectedLanguage"
+            style="@style/AppTitleStyle"
+            android:layout_below="@+id/tvLanguage"
+            android:layout_marginBottom="@dimen/forty_eight_dp"
+            android:drawableRight="@drawable/ic_down"
+            android:gravity="center_vertical"
+            android:paddingRight="@dimen/sixteen_dp"
+            android:text="English"
+            android:textSize="@dimen/sixteen_sp"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/tvWriteToUs"
+            style="@style/AppTextViewStyle"
+            android:layout_below="@+id/tvSelectedLanguage"
+            android:layout_marginBottom="@dimen/twenty_four_dp"
+            android:drawableLeft="@drawable/ic_email"
+            android:drawablePadding="@dimen/eight_dp"
+            android:text="@string/write_to_us"
+            android:textSize="@dimen/sixteen_sp" />
+
+        <TextView
+            android:id="@+id/tvFeedback"
+            style="@style/AppTextViewStyle"
+            android:layout_below="@+id/tvWriteToUs"
+            android:drawableLeft="@drawable/ic_feedback"
+            android:drawablePadding="@dimen/eight_dp"
+            android:text="@string/give_feedback"
+            android:textSize="@dimen/sixteen_sp" />
+
+        <TextView
+            android:id="@+id/tvTermsConditions"
+            style="@style/AppTextViewStyle"
+            android:layout_below="@+id/tvFeedback"
+            android:layout_marginBottom="@dimen/twenty_four_dp"
+            android:text="@string/terms_amp_conditions"
+            android:textSize="@dimen/sixteen_sp" />
+
+        <TextView
+            android:id="@+id/tvPrivacy"
+            style="@style/AppTextViewStyle"
+            android:layout_below="@+id/tvTermsConditions"
+            android:layout_marginBottom="@dimen/forty_eight_dp"
+            android:text="@string/privacy"
+            android:textSize="@dimen/sixteen_sp" />
+
+        <TextView
+            android:id="@+id/tvVersion"
+            style="@style/AppTextViewTitleStyle"
+            android:layout_below="@+id/tvPrivacy"
+            android:layout_centerHorizontal="true"
+            android:layout_marginBottom="@dimen/twelve_dp"
+            android:text="v 1.1.14"
+            android:textSize="@dimen/twelve_sp" />
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btnLogout"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/forty_eight_dp"
+            android:layout_below="@+id/tvVersion"
+            android:layout_marginTop="@dimen/zero_dp"
+            android:background="@drawable/background_rounded_corners_8dp"
+            android:fontFamily="@font/rubik_regular"
+            android:gravity="center"
+            android:text="Logout"
+            android:textAllCaps="false"
+            android:textColor="@color/colorTextTitle"
+            android:textSize="@dimen/twelve_sp" />
+    </RelativeLayout>
+
+
+</androidx.core.widget.NestedScrollView>

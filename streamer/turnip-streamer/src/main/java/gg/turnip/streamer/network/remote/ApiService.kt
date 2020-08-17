@@ -1,0 +1,59 @@
+package gg.turnip.streamer.network.remote
+
+import gg.turnip.streamer.network.data.CreateStreamRequest
+import gg.turnip.streamer.network.data.CreateStreamResponse
+import gg.turnip.streamer.network.data.TurnipResponse
+import gg.turnip.streamer.ui.streamSetup.gameSelect.GameSetupStreamOptionsResponse
+import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamDescParam
+import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamMeDataResponse
+import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.*
+import retrofit2.Response
+import retrofit2.http.*
+
+
+interface ApiService {
+
+
+    @GET(ApiConstant.STREAM_OPTIONS)
+    suspend fun getStreamOptions(): Response<GameSetupStreamOptionsResponse>
+
+    @GET(ApiConstant.ME_DATA)
+    suspend fun getMeData(
+        @Header("Token") accessToken: String
+    ): Response<StreamMeDataResponse>
+
+    @POST(ApiConstant.GAME_DESCRIPTION)
+    suspend fun gameDescription(
+        @Body streamDescParam: StreamDescParam
+    ): Response<StreamerGameDescResponse>
+
+    @POST(ApiConstant.CREATE_STREAM)
+    suspend fun createStream(
+        @Body streamData: CreateStreamRequest
+    ): Response<CreateStreamResponse>
+
+    @POST(ApiConstant.LIVE_STREAM)
+    suspend fun liveStream(
+        @Path("streamId") streamId: String
+    ): Response<TurnipResponse>
+
+    @POST(ApiConstant.GOOGLE_AUTH)
+    suspend fun googleAuth(
+        @Body streamerGoogleAuthParam: StreamerGoogleAuthParam
+    ): Response<StreamerGoogleAuthResponseX>
+
+    @POST(ApiConstant.FACEBOOK_AUTH)
+    suspend fun facebookAuth(
+        @Body streamerFBAuthParam: StreamerFBAuthParam
+    ): Response<StreamerFBAuthResponseX>
+
+    @POST(ApiConstant.END_STREAM)
+    suspend fun endStream(
+        @Path("streamId") streamId: String
+    ): Response<TurnipResponse>
+
+    @DELETE(ApiConstant.REMOVE_STREAMING_ACCOUNT)
+    suspend fun removeStreamingAccount(
+        @Path("removeStreamingAccount") removeStreamingAccount: String
+    ): Response<StreamerFBAuthResponseX>
+}

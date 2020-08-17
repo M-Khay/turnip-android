@@ -1,0 +1,196 @@
+package gg.turnip.streamer.ui.overlay.expanded
+
+import android.content.Context
+import android.graphics.PixelFormat
+import android.os.Build
+import android.view.*
+import android.widget.FrameLayout
+import android.widget.TextView
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.Observer
+import gg.turnip.streamer.R
+import gg.turnip.streamer.ui.overlay.OverlaySharedViewModel
+import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayPanel
+import kotlinx.android.synthetic.main.streamer_overlay_expanded_ui.view.*
+
+
+class ExpandedPortraitOverlay(
+    val context: Context,
+    private val lifecycleOwner: LifecycleOwner,
+    private val listener: ExpandedPortraitOverlayListener,
+    private val sharedViewModel: OverlaySharedViewModel,
+    micOn: Boolean,
+    cameraOn: Boolean,
+    streamOn: () -> Boolean
+) :
+    OverlaySidePanel.OverlaySidePanelClickListener {
+
+    interface ExpandedPortraitOverlayListener {
+        fun repositionBubble()
+    }
+
+    private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
+    private val viewModel = ExpandedOverlayViewModel(micOn, cameraOn, streamOn)
+
+    private var TAG: String = ExpandedPortraitOverlay::class.java.simpleName
+    private var overlayVisible: Boolean = false
+    private var overlayView: View? = null
+    private val expandedUIScreenPercentage = 0.73
+
+    init {
+        wireObserver()
+    }
+
+    private fun wireObserver() {
+        viewModel.overlayFooterPanelViewModel.controllerEvent.observe(lifecycleOwner, Observer {
+            sharedViewModel.handleEvent(it)
+        })
+        sharedViewModel.streamStatus.observe(lifecycleOwner, Observer {
+            viewModel.overlayFooterPanelViewModel.streamStatusUpdated(it)
+        })
+    }
+
+    fun toggleOverlayView(
+        _micOn: Boolean,
+        _cameraOn: Boolean,
+        updateWithCarriedData: Boolean
+    ): Boolean {
+
+        if (!overlayVisible) {
+            if (updateWithCarriedData) {
+                viewModel.overlayFooterPanelViewModel.cameraOn = _cameraOn
+                viewModel.overlayFooterPanelViewModel.micOn = _micOn
+            }
+            drawExpandedUI()
+        } else
+            removeExpandedUI()
+
+        return false
+    }
+
+    fun removeView(): Pair<Boolean, Boolean> {
+        removeExpandedUI()
+        return Pair(
+            viewModel.overlayFooterPanelViewModel.micOn,
+            viewModel.overlayFooterPanelViewModel.cameraOn
+        )
+    }
+
+
+    fun setInitialCameraAndAudioState(streamCamera: Boolean, streamAudio: Boolean) {
+        viewModel.overlayFooterPanelViewModel.setInitialCameraAndAudioState(
+            streamCamera,
+            streamAudio
+        )
+        configureViews(overlayView)
+    }
+
+    override fun changePanelView(panel: OverlayPanel?) {
+        //  panel.hashCode()
+        panel?.let {
+            overlayView?.let { view ->
+                (view.content as FrameLayout).apply {
+                    removeAllViews()
+                    addView(it.getView())
+                    //   invalidate()
+                }
+            }
+        }
+    }
+
+
+    private fun configureViews(overlayView: View?) {
+
+        overlayView?.apply {
+            findViewById<TextView>(R.id.tvCamera)?.apply {
+                setCompoundDrawablesWithIntrinsicBounds(
+                    if (viewModel.overlayFooterPanelViewModel.cameraOn) R.drawable.videocam_on else R.drawable.videocam_off,
+                    0,
+                    0,
+                    0
+                )
+                setTextColor(ContextCompat.getColor(context,   if (viewModel.overlayFooterPanelViewModel.cameraOn) R.color.colorWhite else R.color.colorTextTitle))
+            }
+            findViewById<TextView>(R.id.tvMute)?.apply {
+                setCompoundDrawablesWithIntrinsicBounds(
+                    if (viewModel.overlayFooterPanelViewModel.micOn) R.drawable.mic_on else R.drawable.mic_off,
+                    0,
+                    0,
+                    0
+                )
+
+                setTextColor(ContextCompat.getColor(context,   if (viewModel.overlayFooterPanelViewModel.micOn) R.color.colorWhite else R.color.colorTextTitle))
+            }
+
+        }
+
+    }
+
+    private fun initializeViews(overlayView: View?) {
+        overlayView?.apply {
+            findViewById<TextView>(R.id.tvCamera)?.setOnClickListener {
+                viewModel.overlayFooterPanelViewModel.toggleCamera()
+                configureViews(this)
+            }
+            findViewById<TextView>(R.id.tvMute)?.setOnClickListener {
+                viewModel.overlayFooterPanelViewModel.toggleMic()
+                configureViews(this)
+            }
+            findViewById<TextView>(R.id.tvStop)?.setOnClickListener {
+                viewModel.overlayFooterPanelViewModel.toggleStream()
+            }
+        }
+    }
+
+    private fun drawExpandedUI() {
+        overlayVisible = true
+        listener.repositionBubble()
+        val displayMetrics = context.resources.displayMetrics
+        val overlayWidth = (displayMetrics.widthPixels * expandedUIScreenPercentage).toInt()
+        overlayView =
+            LayoutInflater.from(context).inflate(R.layout.overlay_portrait_expended_layout, null)
+        initializeViews(overlayView)
+
+        overlayView?.setOnTouchListener(object : View.OnTouchListener {
+            override fun onTouch(v: View?, event: MotionEvent?): Boolean {
+                event?.let {
+                    if (it.action == MotionEvent.ACTION_UP) {
+                        removeExpandedUI()
+                    }
+                }
+                return true
+            }
+        })
+
+        var flag: Int = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY;
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+            flag = WindowManager.LayoutParams.TYPE_PHONE;
+        }
+
+        val params = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.MATCH_PARENT,
+            flag,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH,
+            PixelFormat.TRANSLUCENT
+        )
+
+        //Specify the view position
+        params.gravity =
+            Gravity.TOP  //Initially view will be added to top-left corner
+
+        params.x = 0
+        params.y = 0
+        windowManager.addView(overlayView, params)
+        configureViews(overlayView)
+    }
+
+    private fun removeExpandedUI() {
+        overlayVisible = false
+        overlayView?.run {
+            windowManager.removeView(this)
+            overlayView = null
+        }
+    }
+}

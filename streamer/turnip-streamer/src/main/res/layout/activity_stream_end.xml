@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/start_stream_bg"
+    android:padding="@dimen/forty_eight_dp"
+    tools:context=".ui.streamEnd.StreamEndActivity">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_centerInParent="true"
+        android:gravity="center"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/sixteen_dp"
+            android:text="@string/excited_emoji"
+            android:textSize="@dimen/forty_eight_sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/twelve_dp"
+            android:fontFamily="@font/space_bold"
+            android:text="@string/live_stream_ended"
+            android:textColor="@color/colorWhite"
+            android:textSize="@dimen/twenty_two_sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/twenty_four_dp"
+            android:fontFamily="@font/rubik_regular"
+            android:text="@string/you_were_simply_amazing_there_it_s_time_to_take_a_break"
+            android:textAlignment="center"
+            android:textColor="@color/colorTextTitle"
+            android:textSize="@dimen/sixteen_sp" />
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btnSetupStream"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/forty_eight_dp"
+            android:background="@drawable/selected_color_bg"
+            android:drawableStart="@drawable/ic_play_arrow_24_px"
+            android:fontFamily="@font/space_semibold"
+            android:paddingLeft="@dimen/forty_eight_dp"
+            android:paddingRight="@dimen/forty_eight_dp"
+            android:text="@string/stream_again"
+            android:textAllCaps="false"
+            android:textSize="@dimen/sixteen_sp" />
+
+
+    </LinearLayout>
+</RelativeLayout>

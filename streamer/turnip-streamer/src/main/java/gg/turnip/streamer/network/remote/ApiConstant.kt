@@ -1,0 +1,25 @@
+package gg.turnip.streamer.network.remote
+
+import kotlinx.coroutines.CoroutineExceptionHandler
+import kotlinx.coroutines.Dispatchers
+
+
+object ApiConstant {
+
+    //endpoints
+    const val STREAM_OPTIONS = "api/v1/streams/options"
+    const val ME_DATA = "api/v1/users/me"
+    const val GAME_DESCRIPTION = "api/v1/streams/suggestions"
+    const val GOOGLE_AUTH = "api/v1/oauth/callback/google"
+    const val FACEBOOK_AUTH = "api/v1/oauth/callback/facebook"
+    const val CREATE_STREAM = "api/v1/streams"
+    const val LIVE_STREAM = "api/v1/streams/{streamId}/live"
+    const val END_STREAM = "api/v1/streams/{streamId}/end"
+    const val REMOVE_STREAMING_ACCOUNT = "/api/v1/streaming_accounts/{removeStreamingAccount}"
+
+
+    val context = Dispatchers.IO + CoroutineExceptionHandler { _, t ->
+        t.printStackTrace()
+    }
+
+}

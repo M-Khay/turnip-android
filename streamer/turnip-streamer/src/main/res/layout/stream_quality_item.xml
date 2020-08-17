@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <RadioButton
+        android:id="@+id/rbStreamQuality"
+        android:layout_width="wrap_content"
+        android:layout_height="@dimen/forty_eight_dp"
+        android:fontFamily="@font/space_semibold"
+        android:padding="@dimen/five_dp"
+        android:text="@string/_240p"
+        android:textSize="@dimen/sixteen_sp" />
+
+    <TextView
+        android:id="@+id/tvStreamQualityDetails"
+        android:layout_width="wrap_content"
+        android:layout_height="@dimen/forty_eight_dp"
+        android:layout_toRightOf="@+id/rbStreamQuality"
+        android:fontFamily="@font/space_semibold"
+        android:gravity="center"
+        android:padding="@dimen/five_dp"
+        android:text="@string/needs_1_mbps" />
+
+    <TextView
+        android:id="@+id/tvRecommendedText"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_centerVertical="true"
+        android:layout_marginStart="@dimen/thirty_two_dp"
+        android:layout_marginBottom="@dimen/eight_dp"
+        android:layout_toEndOf="@id/tvStreamQualityDetails"
+        android:background="@drawable/ed_bg_4dp_corner"
+        android:fontFamily="@font/space_semibold"
+        android:paddingLeft="@dimen/twelve_dp"
+        android:paddingTop="@dimen/four_dp"
+        android:paddingRight="@dimen/twelve_dp"
+        android:paddingBottom="@dimen/four_dp"
+        android:text="@string/recommended_for_current_connection_auto"
+        android:textSize="@dimen/twelve_sp" />
+
+</RelativeLayout>

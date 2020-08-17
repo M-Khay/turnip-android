@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="wrap_content"
+    android:layout_height="@dimen/sixty_eight_dp"
+    android:padding="@dimen/ten_dp">
+
+    <FrameLayout
+        android:id="@+id/flUser"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_centerVertical="true"
+        android:layout_marginEnd="@dimen/twelve_dp"
+        android:layout_marginBottom="@dimen/two_dp">
+
+        <gg.turnip.streamer.utils.ui.CircleImageView
+            android:id="@+id/ivUser"
+            android:layout_width="@dimen/forty_eight_dp"
+            android:layout_height="@dimen/forty_eight_dp"
+            android:layout_marginRight="@dimen/five_dp"
+            app:civ_border_color="@color/colorSelected"
+            app:civ_border_width="@dimen/one_dp" />
+        <ImageView
+            android:id="@+id/ivPlatformBadge"
+            android:layout_width="@dimen/twenty_four_dp"
+            android:layout_height="@dimen/twenty_four_dp"
+            android:layout_gravity="right|bottom" android:visibility="invisible"
+            android:src="@drawable/iv_yt_badge"
+            />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/tvUserName"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentTop="true"
+        android:layout_toRightOf="@+id/flUser"
+        android:ellipsize="marquee"
+        android:fontFamily="@font/space_semibold"
+        android:textColor="@color/colorWhite"
+        android:textSize="@dimen/sixteen_sp" />
+
+    <TextView
+        android:id="@+id/tvUserDetail"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentBottom="true"
+        android:layout_toRightOf="@+id/flUser"
+        android:ellipsize="marquee"
+        android:fontFamily="@font/rubik_regular"
+        android:textColor="@color/overlaySecondaryText"
+        android:textSize="@dimen/fourteen_sp" />
+</RelativeLayout>

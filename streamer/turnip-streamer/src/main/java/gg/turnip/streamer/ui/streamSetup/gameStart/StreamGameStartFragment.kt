@@ -1,0 +1,60 @@
+package gg.turnip.streamer.ui.streamSetup.gameStart
+
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import androidx.core.content.ContextCompat
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.activityViewModels
+import androidx.navigation.fragment.findNavController
+import com.bumptech.glide.Glide
+import gg.turnip.streamer.R
+import gg.turnip.streamer.StreamerSharedViewModel
+import gg.turnip.streamer.utils.AuthUtils
+import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.Prefs
+import kotlinx.android.synthetic.main.fragment_game_start_stream.*
+
+class StreamGameStartFragment : Fragment() {
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View? {
+        //Directly going to end stream Frag
+        if (requireActivity().intent.getBooleanExtra(
+                Constants.IS_STREAM_END,
+                false
+            )
+        ) findNavController().navigate(R.id.action_StreamGameStartFragment_to_StreamGameEndFragment)
+
+        return inflater.inflate(R.layout.fragment_game_start_stream, container, false)
+    }
+
+    private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        //changing status bar color
+        requireActivity().window.statusBarColor =
+            ContextCompat.getColor(requireContext(), R.color.color150)
+
+        Prefs.putBoolean(Constants.IS_FIRST_TIME_USER, false)
+        Glide.with(requireContext()).load(R.drawable.homepage_footer)
+            .into(ivBottom)
+        btnSetupStream.setOnClickListener {
+            findNavController().navigate(R.id.action_StreamGameStartFragment_to_StreamGameSelectFragment)
+        }
+        ivProfile.setOnClickListener {
+            findNavController().navigate(R.id.action_StreamGameStartFragment_to_ProfileFragment)
+        }
+
+        /**
+         * request for medata and save it to shared viewmodel
+         * */
+        if (AuthUtils.isUserTokenPresent()) {
+            sharedViewModel.meData(AuthUtils.getAccessToken())
+        }
+    }
+}

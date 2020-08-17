@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/color150"
+    tools:context=".ui.streamSetup.streamView.StreamerOverlayWidgetFragment">
+
+    <include
+        android:id="@+id/loading_view"
+        layout="@layout/progress_bar"
+        android:visibility="gone" />
+
+    <View
+        android:id="@+id/actionBar"
+        android:layout_width="match_parent"
+        android:layout_height="44dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <androidx.appcompat.widget.AppCompatImageButton
+        android:id="@+id/btn_back"
+        android:layout_width="44dp"
+        android:layout_height="44dp" android:layout_marginStart="@dimen/five_dp"
+        android:background="@android:color/transparent"
+        android:src="@drawable/ic_back_arrow"
+        app:layout_constraintBottom_toBottomOf="@+id/actionBar"
+        app:layout_constraintStart_toStartOf="@+id/actionBar"
+        app:layout_constraintTop_toTopOf="@+id/actionBar" />
+
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/btn_start_stream"
+        android:layout_width="wrap_content"
+        android:layout_height="@dimen/thirty_two_dp"
+        android:layout_marginEnd="@dimen/sixteen_dp"
+        android:background="@drawable/selected_color_bg"
+        android:fontFamily="@font/space_semibold"
+        android:gravity="center_vertical"
+        android:paddingLeft="@dimen/sixteen_dp"
+        android:paddingRight="@dimen/sixteen_dp"
+        android:text="@string/start_streaming"
+        android:textAllCaps="false"
+        android:textSize="@dimen/fourteen_sp"
+        app:layout_constraintBottom_toBottomOf="@+id/actionBar"
+        app:layout_constraintEnd_toEndOf="@+id/actionBar"
+        app:layout_constraintTop_toTopOf="@+id/actionBar" />
+
+    <TextView
+        android:id="@+id/title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/space_bold"
+        android:text="@string/stream_preview"
+        android:textColor="@color/colorWhite"
+        android:textSize="@dimen/sixteen_sp"
+        app:layout_constraintBottom_toBottomOf="@+id/actionBar"
+        app:layout_constraintEnd_toStartOf="@+id/actionBar"
+        app:layout_constraintStart_toEndOf="@+id/actionBar"
+        app:layout_constraintTop_toTopOf="@+id/actionBar" />
+
+    <ImageView
+        android:id="@+id/mic"
+        android:layout_width="@dimen/thirty_two_dp"
+        android:layout_height="@dimen/thirty_two_dp"
+        android:layout_marginStart="@dimen/eight_dp"
+        android:layout_marginEnd="@dimen/eight_dp"
+        android:layout_marginBottom="@dimen/sixteen_dp"
+        android:background="?selectableItemBackground"
+        android:scaleType="fitCenter"
+        android:src="@drawable/overlay_widget_screen_camera_on_icon"
+        app:layout_constraintBottom_toTopOf="@+id/camera"
+        app:layout_constraintEnd_toStartOf="@+id/game_image_container"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="@+id/widget" />
+
+    <ImageView
+        android:id="@+id/camera"
+        android:layout_width="@dimen/thirty_two_dp"
+        android:layout_height="@dimen/thirty_two_dp"
+        android:layout_marginStart="@dimen/eight_dp"
+        android:layout_marginEnd="@dimen/eight_dp"
+        android:layout_marginBottom="@dimen/sixteen_dp"
+        android:background="?selectableItemBackground"
+        android:scaleType="fitCenter"
+        android:src="@drawable/overlay_widget_screen_camera_on_icon"
+        app:layout_constraintBottom_toTopOf="@+id/widget"
+        app:layout_constraintEnd_toStartOf="@+id/game_image_container"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/mic" />
+
+    <ImageView
+        android:id="@+id/widget"
+        android:layout_width="@dimen/thirty_two_dp"
+        android:layout_height="@dimen/thirty_two_dp"
+        android:layout_marginStart="@dimen/eight_dp"
+        android:layout_marginEnd="@dimen/eight_dp"
+        android:layout_marginBottom="@dimen/sixteen_dp"
+        android:background="?selectableItemBackground"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_overlay_widget_screen_effect_icon"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toStartOf="@+id/game_image_container"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/camera" />
+
+    <androidx.cardview.widget.CardView
+        android:id="@+id/game_image_container"
+        android:layout_width="@dimen/zero_dp"
+        android:layout_height="@dimen/zero_dp"
+        android:layout_marginTop="@dimen/two_dp"
+        android:layout_marginEnd="@dimen/eight_dp"
+        android:layout_marginBottom="@dimen/eight_dp"
+        app:cardCornerRadius="@dimen/ten_dp"
+        app:cardPreventCornerOverlap="false"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@+id/camera"
+        app:layout_constraintTop_toBottomOf="@+id/actionBar">
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@color/overlayBackground">
+
+            <ImageView
+                android:id="@+id/game_image"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/zero_dp"
+                android:background="@color/overlayBackground"
+                android:scaleType="centerInside"
+                android:src="@drawable/game_preview_placeholder"
+                app:layout_constraintBottom_toTopOf="@+id/info_bar"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+
+            <androidx.cardview.widget.CardView
+                android:id="@+id/camera_view_container"
+                android:layout_width="@dimen/one_hundred_sixty_dp"
+                android:layout_height="@dimen/ninety_dp"
+                android:layout_marginStart="@dimen/four_dp"
+                android:layout_marginBottom="@dimen/four_dp"
+                app:cardCornerRadius="@dimen/ten_dp"
+                app:cardPreventCornerOverlap="false"
+                app:layout_constraintBottom_toBottomOf="@+id/game_image"
+                app:layout_constraintStart_toStartOf="@+id/game_image">
+
+                <gg.turnip.streamer.camera.ui.AutoFitTextureView
+                    android:id="@+id/camera_preview"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent" />
+
+            </androidx.cardview.widget.CardView>
+
+            <include
+                android:id="@+id/info_bar"
+                layout="@layout/infobar_widget_layout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:visibility="gone"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/game_image" />
+
+            <!--<ImageView
+                android:id="@+id/info_bar"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/thirty_two_dp"
+                android:visibility="gone"
+                android:adjustViewBounds="true"
+                android:scaleType="fitXY"
+                android:background="@color/overlayBackground"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/game_image" />-->
+        </androidx.constraintlayout.widget.ConstraintLayout>
+    </androidx.cardview.widget.CardView>
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -1,35 +1,68 @@
 package gg.turnip.streamer
 
+import gg.turnip.streamer.utils.Config
+import android.Manifest
 import android.app.Activity
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.PackageManager
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.Message
-import android.widget.Toast
+import gg.turnip.streamer.utils.Log
+import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.ActivityCompat
+import gg.turnip.auth.helper.GoogleSingleSignInHelper
+import gg.turnip.auth.helper.YoutubeBrandSignInHelper
 import gg.turnip.streamer.screenCapture.ScreenCaptureBroadcastReceiver
 import gg.turnip.streamer.screenCapture.ScreenCaptureManager
-import kotlinx.android.synthetic.main.activity_streamer.*
+import gg.turnip.streamer.ui.overlay.OverlayManager
+import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamerError.ErrorParam
+import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerGoogleAuthParam
+import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_PERMISSION
+import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_SCREEN_CAPTURE
 
-class StreamerActivity : AppCompatActivity() {
+class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResultCallback {
     private var isCapturing = false
+    private val viewModel: StreamerSharedViewModel by viewModels()
 
     private val handler = object : Handler(Looper.getMainLooper()) {
         override fun handleMessage(msg: Message) {
             super.handleMessage(msg)
             when (msg.what) {
                 ScreenCaptureBroadcastReceiver.UPDATES.STREAM_STARTED.value -> {
-                    isCapturing = true
-                    setButtonText()
+                    viewModel.isStreaming(true)
                 }
 
                 ScreenCaptureBroadcastReceiver.UPDATES.STREAM_STOPPED.value -> {
                     isCapturing = false
-                    setButtonText()
                 }
             }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent?) {
+        super.onNewIntent(intent)
+        val code = intent?.data?.getQueryParameter("code")
+        if (code != null) {
+            Log.e("Code", code)
+            viewModel.googleAuth(StreamerGoogleAuthParam(code), this)
+            viewModel.googleAuthToken.postValue(code)
+            viewModel.selectedStreamingPlatform.add(StreamerSharedViewModel.StreamingPlatform.YOUTUBE)
+            viewModel.isChromeCustomTabClosed.postValue(true)
+
+        } else {
+            val error = intent?.data?.getQueryParameter("error")
+            viewModel.isChromeCustomTabClosed.postValue(false)
+            if (error != null) Config.showErrorBottomSheet(
+                ErrorParam(
+                    "Youtube Error",
+                    error!!,
+                    "OK"
+                ), this
+            )
         }
     }
 
@@ -38,13 +71,7 @@ class StreamerActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_streamer)
-        stream.setOnClickListener {
-            if (isCapturing) {
-                ScreenCaptureManager.stopService(this)
-            } else {
-                ScreenCaptureManager.requestPermission(this, REQUEST_CODE_SCREEN_CAPTURE)
-            }
-        }
+        viewModel.speedCheck()
     }
 
     override fun onResume() {
@@ -53,33 +80,100 @@ class StreamerActivity : AppCompatActivity() {
             addAction(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STARTED.action)
             addAction(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STOPPED.action)
         })
-        setButtonText()
     }
 
-    override fun onPause() {
-        super.onPause()
+    override fun onDestroy() {
+        super.onDestroy()
         unregisterReceiver(broadcastReceiver)
-    }
-
-    private fun setButtonText() {
-        stream.text = when (isCapturing) {
-            true -> getString(R.string.stop_stream)
-            else -> getString(R.string.start_stream)
-        }
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == REQUEST_CODE_SCREEN_CAPTURE) {
-            when (resultCode) {
-                Activity.RESULT_OK -> ScreenCaptureManager.startService(this, resultCode, data)
-                else -> Toast.makeText(this, "Capture permission denied", Toast.LENGTH_LONG).show()
+        when (requestCode) {
+            REQUEST_CODE_SCREEN_CAPTURE -> {
+                when (resultCode) {
+                    Activity.RESULT_OK -> {
+                        data?.apply {
+                            putExtra(
+                                RTMP_URL,
+                                viewModel.rtmpUrl
+                            )
+                            putExtra(CHANNEL_ID, viewModel.channelId)
+                            putExtra(STREAM_QUALITY, viewModel.getQuality()?.quality ?: "1080")
+                            putExtra(STREAM_ID, viewModel.getStreamId())
+                            putExtra(STREAM_CAMERA, viewModel.streamCamera)
+                            putExtra(STREAM_AUDIO, viewModel.streamAudio)
+                        }
+
+
+                        ScreenCaptureManager.startService(this, resultCode, data)
+                        if (packageManager.getLaunchIntentForPackage(viewModel.selectedGamePackageName.value.toString()) != null) startActivity(
+                            packageManager.getLaunchIntentForPackage(viewModel.selectedGamePackageName.value.toString())
+                        )
+                        finishAndRemoveTask()
+                    }
+                    else -> Config.showErrorBottomSheet(
+                        ErrorParam("Error", "Capture permission denied", "OK")
+                        , this
+                    ) /*Toast.makeText(
+                        this,
+                       ,
+                        Toast.LENGTH_LONG
+                    ).show()*/
+                }
+            }
+            OverlayManager.CODE_DRAW_OVER_OTHER_APP_PERMISSION -> {
+                viewModel.overlayPermission(true)
+            }
+            GoogleSingleSignInHelper.RC_SIGN_IN -> {
+                GoogleSingleSignInHelper.instance?.onActivityResult(requestCode, resultCode, data)
+            }
+
+            YoutubeBrandSignInHelper.CHROME_CUSTOM_TAB_REQUEST_CODE -> {//check if chrome custom tab is closed without selecting any acc
+                Log.e("code", data.toString() + "----------------------")
+                viewModel.isChromeCustomTabClosed.postValue(false)
             }
         }
     }
 
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        var allPermissionsGranted = true
+
+        when (requestCode) {
+            REQUEST_CODE_PERMISSION -> {
+                if (grantResults.size == viewModel.permissionRequested.size) {
+                    for (result in grantResults) {
+                        if (result != PackageManager.PERMISSION_GRANTED) {
+                            allPermissionsGranted = false
+                            break
+                        }
+                    }
+
+                    viewModel.allPermissionsGranted(allPermissionsGranted)
+                } /*else {
+                    AlertDialog.Builder(this)
+                        .setTitle("Error")
+                        .setMessage("All Permissions are not requested. Please restart.")
+                        .setNeutralButton(android.R.string.ok, null)
+                        .show()
+                }*/
+            }
+            else -> super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        }
+    }
+
     companion object {
-        const val REQUEST_CODE_SCREEN_CAPTURE = 1
+        const val RTMP_URL = "rtmp_url"
+        const val CHANNEL_ID = "channel_id"
+        const val STREAM_ID = "stream_id"
+        const val STREAM_QUALITY = "stream_quality"
+        const val STREAM_CAMERA = "stream_camera"
+        const val STREAM_AUDIO = "stream_audio"
+
         const val STREAM_RUNNING = "gg.turnip.android.stream.running"
         fun launch(activity: Activity) {
             val intent = Intent(activity, StreamerActivity::class.java)

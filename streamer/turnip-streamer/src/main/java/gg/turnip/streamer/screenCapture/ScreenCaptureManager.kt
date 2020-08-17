@@ -9,8 +9,8 @@ import android.media.projection.MediaProjection
 import android.media.projection.MediaProjectionManager
 import android.os.Handler
 import android.view.Surface
-import gg.turnip.streamer.screenCapture.service.ScreenCaptureService
-import gg.turnip.streamer.screenCapture.service.ScreenCaptureService.Companion.EXTRA_RESULT_CODE
+import gg.turnip.streamer.service.StreamService
+import gg.turnip.streamer.service.StreamService.Companion.EXTRA_RESULT_CODE
 import kotlin.math.max
 
 /**
@@ -19,7 +19,7 @@ import kotlin.math.max
  * if surface is require from VirtualDisplay then user #prepareSurface method
  */
 class ScreenCaptureManager(
-    private val mediaProjection: MediaProjection,
+    val mediaProjection: MediaProjection,
     private val dimension: ProjectionDimensions,
     private val listener: ScreenCaptureListener? = null
 ) {
@@ -49,16 +49,19 @@ class ScreenCaptureManager(
      */
     fun capture(
         surface: Surface,
+        streamWidth: Int,
+        streamHeight: Int,
         handler: Handler? = null,
         callback: VirtualDisplay.Callback? = null
     ) {
-        mediaProjection.createVirtualDisplay(
+        val vDisplay = mediaProjection.createVirtualDisplay(
             "Capturing Display",
             width, height, density,
             DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
             surface, callback, handler
         )
 
+        vDisplay.resize(streamWidth,streamHeight, density)
         listener?.captureStarted()
     }
 
@@ -95,15 +98,15 @@ class ScreenCaptureManager(
         }
 
         fun startService(context: Context, resultCode: Int, data: Intent?) =
-            context.startService(Intent(context, ScreenCaptureService::class.java).apply {
-                action = ScreenCaptureService.Action.START_CAPTURE.name
+            context.startService(Intent(context, StreamService::class.java).apply {
+                action = StreamService.Action.START_CAPTURE.name
                 putExtra(EXTRA_RESULT_CODE, resultCode)
                 putExtras(data ?: Intent())
             })
 
         fun stopService(context: Context) =
-            context.startService(Intent(context, ScreenCaptureService::class.java).apply {
-                action = ScreenCaptureService.Action.STOP_CAPTURE.name
+            context.startService(Intent(context, StreamService::class.java).apply {
+                action = StreamService.Action.STOP_CAPTURE.name
             })
     }
 

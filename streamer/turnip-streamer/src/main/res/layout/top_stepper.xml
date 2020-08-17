@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="@dimen/sixty_eight_dp"
+    android:background="@color/color350"
+    android:gravity="center"
+    android:orientation="horizontal"
+    android:weightSum="4">
+
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_weight="1">
+
+        <ImageView
+            android:layout_width="@dimen/twenty_four_dp"
+            android:layout_height="@dimen/twenty_four_dp"
+            android:layout_centerInParent="true"
+            android:layout_margin="@dimen/twenty_four_dp"
+            android:layout_weight="1"
+            android:background="@drawable/ic_ellipse_blue_boundary"
+            android:padding="@dimen/four_dp"
+            android:src="@drawable/ic_tick" />
+    </RelativeLayout>
+
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_weight="1">
+
+        <ImageView
+            android:layout_width="@dimen/twenty_four_dp"
+            android:layout_height="@dimen/twenty_four_dp"
+            android:layout_centerInParent="true"
+            android:layout_margin="@dimen/twenty_four_dp"
+            android:layout_weight="1"
+            android:background="@drawable/ic_ellipse_grey_boundary"
+            android:padding="@dimen/four_dp"
+            android:src="@drawable/ic_tick" />
+    </RelativeLayout>
+
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_weight="1">
+
+        <ImageView
+            android:layout_width="@dimen/twenty_four_dp"
+            android:layout_height="@dimen/twenty_four_dp"
+            android:layout_centerInParent="true"
+            android:layout_margin="@dimen/twenty_four_dp"
+            android:layout_weight="1"
+            android:background="@drawable/ic_ellipse_grey_boundary"
+            android:padding="@dimen/four_dp"
+            android:src="@drawable/ic_tick" />
+    </RelativeLayout>
+
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_weight="1">
+
+        <ImageView
+            android:layout_width="@dimen/twenty_four_dp"
+            android:layout_height="@dimen/twenty_four_dp"
+            android:layout_centerInParent="true"
+            android:layout_margin="@dimen/twenty_four_dp"
+            android:layout_weight="1"
+            android:background="@drawable/ic_ellipse_grey_boundary"
+            android:padding="@dimen/four_dp"
+            android:src="@drawable/ic_tick" />
+    </RelativeLayout>
+
+
+</LinearLayout>

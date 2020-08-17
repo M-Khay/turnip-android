@@ -1,0 +1,441 @@
+package gg.turnip.streamer.service
+
+import android.app.AlertDialog
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.DialogInterface
+import android.content.Intent
+import android.content.res.Configuration
+import android.media.projection.MediaProjectionManager
+import android.os.*
+import gg.turnip.streamer.utils.Log
+import android.view.OrientationEventListener
+import android.widget.Toast
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.lifecycle.LifecycleService
+import gg.turnip.streamer.R
+import gg.turnip.streamer.StreamManager
+import gg.turnip.streamer.StreamerActivity
+import gg.turnip.streamer.StreamerActivity.Companion.CHANNEL_ID
+import gg.turnip.streamer.StreamerActivity.Companion.RTMP_URL
+import gg.turnip.streamer.StreamerActivity.Companion.STREAM_AUDIO
+import gg.turnip.streamer.StreamerActivity.Companion.STREAM_CAMERA
+import gg.turnip.streamer.StreamerActivity.Companion.STREAM_ID
+import gg.turnip.streamer.StreamerActivity.Companion.STREAM_QUALITY
+import gg.turnip.streamer.camera.TurnipCameraManager
+import gg.turnip.streamer.camera.ui.AutoFitTextureView
+import gg.turnip.streamer.encoder.video.Resolution
+import gg.turnip.streamer.network.remote.ApiClient
+import gg.turnip.streamer.network.remote.ApiConstant
+import gg.turnip.streamer.network.remote.ResponseHandler
+import gg.turnip.streamer.screenCapture.ScreenCaptureManager
+import gg.turnip.streamer.ui.overlay.OverlayManager
+import gg.turnip.streamer.ui.streamSetup.streamView.InfoBarBitmapPool
+import gg.turnip.streamer.utils.Constants
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import net.ossrs.rtmp.ConnectCheckerRtmp
+
+class StreamService : LifecycleService(), ConnectCheckerRtmp {
+    companion object {
+        const val EXTRA_RESULT_CODE = "SCREEN_CAPTURE_RESULT_CODE"
+    }
+
+    enum class Action {
+        START_CAPTURE,
+        STOP_CAPTURE,
+        STOP_SERVICE,
+        NOTIFICATION_ACTION
+    }
+
+    private val job = Job()
+    private val coroutineScope = CoroutineScope(job + Dispatchers.Main)
+    private val repository = ApiClient(this)
+
+    private var screenCaptureManager: ScreenCaptureManager? = null
+    private lateinit var mediaProjectionManager: MediaProjectionManager
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private val streamManager = StreamManager(this, this)
+    private val NOTIFICATION = SystemClock.uptimeMillis().toInt()
+    private val NOTIFICATION_CAHNNEL_ID =
+        "${NOTIFICATION}_${R.string.channel_name}"
+
+    private var streamRunning = false
+
+    private var overlayManager: OverlayManager? = null
+    private var cameraManager: TurnipCameraManager? = null
+    private var captureIntentData: Intent? = null
+    private var alertDialog: AlertDialog? = null
+    private var notificationBuilder: NotificationCompat.Builder? = null
+
+    override fun onCreate() {
+        super.onCreate()
+        overlayManager = OverlayManager(
+            this,
+            this,
+            object :
+                OverlayManager.OverlayListener {
+                override fun startStream() {
+                    startCapture(captureIntentData)
+                }
+
+                override fun stopStream() {
+                    stopCapture()
+                }
+
+                override fun isStreaming(): Boolean {
+                    return streamRunning
+                }
+
+                override fun muteMic() {
+                    streamManager.muteMic()
+                }
+
+                override fun startMic() {
+                    streamManager.startMic()
+                }
+
+                override fun muteCamera() {
+                    streamManager.muteCamera()
+                }
+
+                override fun startCamera() {
+                    streamManager.startCamera(cameraManager)
+                }
+
+                override fun stopService() {
+                    this@StreamService.stopService()
+                }
+            }).apply {
+            setUpBubbleView(R.layout.streamer_overlay_ui)
+            textureView?.let { view ->
+                cameraManager = TurnipCameraManager(this@StreamService, view as AutoFitTextureView, true)
+//                cameraManager?.startCamera()
+            }
+        }
+        mediaProjectionManager =
+            getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
+        prepareNotificationChannel()
+        showNotification()
+    }
+
+    override fun onBind(intent: Intent): IBinder? {
+        return super.onBind(intent)
+    }
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        super.onStartCommand(intent, flags, startId)
+        var result = START_STICKY
+        when (intent?.action) {
+            Action.START_CAPTURE.name -> {
+                captureIntentData = intent
+                captureIntentData?.getStringExtra(CHANNEL_ID)
+                    ?.let { overlayManager?.subscribeEvetns(it) }
+                overlayManager?.setInitialCameraAndAudioState(
+                    captureIntentData?.getBooleanExtra(STREAM_CAMERA, true) ?: true,
+                    captureIntentData?.getBooleanExtra(STREAM_AUDIO, true) ?: true
+                )
+
+                if (captureIntentData?.getBooleanExtra(STREAM_CAMERA, true) != false) {
+                    cameraManager?.startCamera()
+                }
+
+                setupOrientationListener()
+            }
+            Action.STOP_CAPTURE.name -> {
+                stopCapture()
+                result = START_NOT_STICKY
+            }
+            Action.NOTIFICATION_ACTION.name -> when (streamRunning) {
+                true -> stopStreamConfirmationDialog()
+                else -> if (overlayManager?.isBubbleVisible() == true) overlayManager?.toggleStreamPlay()
+                else {
+                    stopServiceNotification()
+                    launchApp()
+                }
+            }
+        }
+        return result
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        cameraManager?.configurationChange()
+        streamManager.configurationChanged()
+        overlayManager?.configurationChange(newConfig.orientation)
+    }
+
+    private fun setupOrientationListener() {
+        val mOrientationListener: OrientationEventListener = object : OrientationEventListener(
+            applicationContext
+        ) {
+            override fun onOrientationChanged(orientation: Int) {
+                cameraManager?.configurationChange()
+                streamManager.configurationChanged()
+                //overlayManager?.configurationChange(orientation)
+            }
+        }
+
+        if (mOrientationListener.canDetectOrientation()) {
+            mOrientationListener.enable()
+        }
+    }
+
+    private fun stopService() {
+        endStream()
+    }
+
+    private fun stopServiceNotification() {
+        stopForeground(true /*removeNotification*/)
+        with(NotificationManagerCompat.from(this)) {
+            cancel(NOTIFICATION)
+        }
+        stopSelf()
+    }
+
+    private fun launchApp() {
+        val i = Intent(this, StreamerActivity::class.java)
+        i.putExtra(Constants.IS_STREAM_END, true)
+        i.flags = Intent.FLAG_ACTIVITY_NEW_TASK
+        this.startActivity(i)
+    }
+
+    private fun getProjectionDimensions() = resources.displayMetrics.run {
+        val resolution = Resolution.streamResolution(
+            this.widthPixels, this.heightPixels, captureIntentData?.getStringExtra(
+                STREAM_QUALITY
+            )
+        )
+        Log.d(
+            "Dimension",
+            "Stream width: ${resolution.screenWidth} and height: ${resolution.screenHeight}"
+        )
+        ScreenCaptureManager.ProjectionDimensions(
+            resolution.screenWidth,
+            resolution.screenHeight,
+            this.densityDpi
+        )
+    }
+
+    private fun getScreenDimensions() = resources.displayMetrics.run {
+        Log.d("Dimension", "Screen width: ${this.widthPixels} and height: ${this.heightPixels}")
+        ScreenCaptureManager.ProjectionDimensions(
+            this.widthPixels,
+            this.heightPixels,
+            this.densityDpi
+        )
+    }
+
+    private fun startCapture(intent: Intent?) {
+        intent?.let {
+            val rtmpUrl = it.getStringExtra(RTMP_URL)
+            createScreenManager(it)
+            streamManager.setInitialState(
+                captureIntentData?.getBooleanExtra(STREAM_CAMERA, true) ?: true,
+                captureIntentData?.getBooleanExtra(STREAM_AUDIO, true) ?: true
+            )
+            overlayManager?.setInitialCameraAndAudioState(
+                captureIntentData?.getBooleanExtra(STREAM_CAMERA, true) ?: true,
+                captureIntentData?.getBooleanExtra(STREAM_AUDIO, true) ?: true
+            )
+
+            if (rtmpUrl != null) {
+                if (streamManager.startStreaming(
+                        rtmpUrl,
+                        getProjectionDimensions(),
+                        screenCaptureManager,
+                        cameraManager
+                    )
+                ) {
+                } else {
+                    stopCapture()
+                }
+            } else {
+                Log.e("Stream Service", "rtmpUrl is null")
+                stopCapture()
+            }
+        }
+    }
+
+    private fun createScreenManager(intent: Intent) {
+        screenCaptureManager = ScreenCaptureManager(
+            mediaProjectionManager.getMediaProjection(
+                intent.getIntExtra(
+                    EXTRA_RESULT_CODE,
+                    0
+                )
+                , intent
+            ), getScreenDimensions(), object : ScreenCaptureManager.ScreenCaptureListener {
+                override fun captureStarted() {
+//                    sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STARTED.action))
+                }
+
+                override fun captureStopped() {
+//                    sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STOPPED.action))
+                }
+            }
+        )
+    }
+
+    private fun showNotification() {
+        notificationBuilder = NotificationCompat.Builder(this, NOTIFICATION_CAHNNEL_ID)
+        notificationBuilder?.let {
+            val notification = it
+                .setSmallIcon(R.drawable.ic_avatar)
+                .setContentTitle("‘All set for an awesome live stream?")
+                .setContentText("Tap here to go live")
+                .setPriority(NotificationCompat.PRIORITY_LOW)
+                .setContentIntent(getPendingIntent())
+                .setAutoCancel(false)
+                .setOngoing(true)
+                .build()
+
+            with(NotificationManagerCompat.from(this)) {
+                startForeground(NOTIFICATION, notification)
+                notify(NOTIFICATION, notification)
+            }
+        }
+    }
+
+    private fun stopStreamConfirmationDialog() {
+        if (alertDialog == null) alertDialog = AlertDialog.Builder(this)
+            .setTitle(this.getString(R.string.stop_streaming))
+            .setMessage(this.getString(R.string.stop_streaming_desc))
+            .setPositiveButton(android.R.string.yes,
+                DialogInterface.OnClickListener { dialog, which ->
+                    overlayManager?.toggleStreamPlay()
+                }) // A null listener allows the button to dismiss the dialog and take no further action.
+            .setNegativeButton(android.R.string.no, null)
+            .create()
+        alertDialog!!.window!!.setType(OverlayManager.getAlertWindowFlag())
+        if (!alertDialog!!.isShowing) alertDialog!!.show()
+
+    }
+
+    private fun getPendingIntent() =
+
+        PendingIntent.getService(this, 0, Intent(this, StreamService::class.java).apply {
+            action = Action.NOTIFICATION_ACTION.name
+        }, PendingIntent.FLAG_UPDATE_CURRENT)
+
+    private fun prepareNotificationChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val name = getString(R.string.channel_name)
+            val descriptionText = getString(R.string.channel_description)
+            val importance = NotificationManager.IMPORTANCE_LOW
+            val channel = NotificationChannel(NOTIFICATION_CAHNNEL_ID, name, importance).apply {
+                description = descriptionText
+            }
+            // Register the channel with the system
+            val notificationManager: NotificationManager =
+                getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            notificationManager.createNotificationChannel(channel)
+        }
+    }
+
+    private fun stopCapture() {
+        sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STOPPED.action))
+        mainHandler.post {
+            Toast.makeText(this, "Turnip Streaming stopped", Toast.LENGTH_SHORT).show()
+            overlayManager?.streamStopped()
+
+        }
+        val recordPath = streamManager.stopStreaming()
+        if (streamRunning && recordPath?.isNotEmpty() == true) {
+            mainHandler.post {
+                Toast.makeText(this, "Stored @$recordPath", Toast.LENGTH_LONG).show()
+            }
+        }
+        InfoBarBitmapPool.bitmap = null
+        streamRunning = false
+        overlayManager?.removeView()
+        cameraManager?.stopCamera()
+        launchApp()
+        updateNotificationToInformCapturingStopped()
+    }
+
+    private fun updateNotificationToInformCapturingStopped() {
+        notificationBuilder?.let {
+            it.setContentTitle("Screen Sharing Stopped")
+                .setContentText("Please wait while we try ending the stream")
+
+            with(NotificationManagerCompat.from(this)) {
+                notify(NOTIFICATION, it.build())
+            }
+        }
+    }
+
+    private fun updateNotificationToInformStreamLive() {
+        notificationBuilder?.let {
+            it.setContentTitle("You are currently live")
+                .setContentText("Tap here to stop streaming")
+
+            with(NotificationManagerCompat.from(this)) {
+                notify(NOTIFICATION, it.build())
+            }
+        }
+    }
+
+    private fun endStream() {
+        coroutineScope.launch(ApiConstant.context) {
+            captureIntentData?.getStringExtra(STREAM_ID)?.let {
+                val data =
+                    ResponseHandler(repository.endStream(it)).handleResponse(this@StreamService)
+                if (data != null) {
+                    stopServiceNotification()
+                } else {
+                    mainHandler.post {
+                        Toast.makeText(
+                            this@StreamService,
+                            "Unable to stop the stream. Please try again.",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+                }
+            } ?: stopServiceNotification()
+        }
+    }
+
+    override fun onConnectionSuccessRtmp() {
+        sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STARTED.action))
+        streamRunning = true
+        updateNotificationToInformStreamLive()
+        mainHandler.post {
+            overlayManager?.streamStarted()
+            //Toast.makeText(this, "Turnip Streaming started", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    override fun onConnectionFailedRtmp(reason: String) {
+        sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STOPPED.action))
+        mainHandler.post {
+            Toast.makeText(this, "RTMP connection Failed", Toast.LENGTH_LONG).show()
+        }
+        stopCapture()
+        Log.e("Turnip Stream", "Streaming failed")
+    }
+
+    override fun onNewBitrateRtmp(bitrate: kotlin.Long) {
+        //TODO("not implemented") //To change body of created functions use File | Settings | File Templates.
+    }
+
+    override fun onDisconnectRtmp() {
+//        sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STOPPED.action))
+        /*if (streamRunning) {
+            stopCapture()
+        }*/
+    }
+
+    override fun onAuthErrorRtmp() {
+        //TODO("not implemented") //To change body of created functions use File | Settings | File Templates.
+    }
+
+    override fun onAuthSuccessRtmp() {
+        //TODO("not implemented") //To change body of created functions use File | Settings | File Templates.
+    }
+}

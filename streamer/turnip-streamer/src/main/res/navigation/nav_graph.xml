@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/StreamGameStartFragment">
+
+    <fragment
+        android:id="@+id/StreamGameStartFragment"
+        android:name="gg.turnip.streamer.ui.streamSetup.gameStart.StreamGameStartFragment"
+        android:label="@string/stream_start_fragment_label"
+        tools:layout="@layout/fragment_game_start_stream">
+
+        <action
+            android:id="@+id/action_StreamGameStartFragment_to_StreamGameSelectFragment"
+            app:destination="@id/StreamGameSelectFragment"
+         />
+        <action
+            android:id="@+id/action_StreamGameStartFragment_to_ProfileFragment"
+            app:destination="@id/ProfileFragment"
+         />
+
+        <action
+            android:id="@+id/action_StreamGameStartFragment_to_StreamGameEndFragment"
+            app:destination="@id/StreamGameEndFragment"
+            app:launchSingleTop="true"
+            app:popUpTo="@+id/nav_graph"
+            app:popUpToInclusive="true"
+         />
+    </fragment>
+    <fragment
+        android:id="@+id/StreamGameEndFragment"
+        android:name="gg.turnip.streamer.ui.streamEnd.StreamEndFragment"
+        android:label="@string/stream_start_fragment_label"
+        tools:layout="@layout/fragment_game_start_stream">
+
+        <action
+            android:id="@+id/action_StreamGameStartFragment_to_StreamGameSelectFragment"
+            app:destination="@id/StreamGameSelectFragment"
+         />
+        <action
+            android:id="@+id/action_StreamGameStartFragment_to_ProfileFragment"
+            app:destination="@id/ProfileFragment"
+         />
+
+    </fragment>
+
+    <fragment
+        android:id="@+id/ProfileFragment"
+        android:name="gg.turnip.streamer.ui.user.ProfileFragment"
+        android:label="@string/profile_fragment_label"
+        tools:layout="@layout/fragment_profile">
+
+    </fragment>
+
+    <fragment
+        android:id="@+id/StreamGameSelectFragment"
+        android:name="gg.turnip.streamer.ui.streamSetup.gameSelect.StreamerGameSelectFragment"
+        android:label="@string/stream_select_fragment_label"
+        tools:layout="@layout/fragment_stream_game_select">
+
+        <action
+            android:id="@+id/action_StreamGameSelectFragment_to_StreamDescFragment"
+            app:destination="@id/StreamGameDescFragment"
+         />
+    </fragment>
+    <fragment
+        android:id="@+id/StreamGameDescFragment"
+        android:name="gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerSetupGameDescriptionFragment"
+        android:label="@string/stream_game_fragment_label"
+        tools:layout="@layout/fragment_streamer_setup_game_description">
+
+        <action
+            android:id="@+id/action_StreamGameDescFragment_to_StreamSetupFragment"
+            app:destination="@id/StreamSetupFragment"
+            />
+  <!--      <action
+            android:id="@+id/action_StreamGameDescFragment_to_StreamSelectFragment"
+            app:destination="@id/StreamGameSelectFragment"
+            app:popUpTo="@id/StreamGameSelectFragment"
+            app:popUpToInclusive="true" />-->
+    </fragment>
+
+
+    <fragment
+        android:id="@+id/StreamSetupFragment"
+        android:name="gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerSetupFragment"
+        android:label="@string/stream_setup_fragment_label"
+        tools:layout="@layout/fragment_stream_setup">
+
+        <action
+            android:id="@+id/action_StreamSetupFragment_to_StreamGameDescFragment"
+            app:destination="@id/StreamGameDescFragment"
+      />
+        <action
+            android:id="@+id/action_StreamSetupFragment_to_StreamOverlayWidgetFragment"
+            app:destination="@id/StreamOverlayWidgetFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/StreamOverlayWidgetFragment"
+        android:name="gg.turnip.streamer.ui.streamSetup.streamView.StreamerOverlayWidgetFragment"
+        android:label="@string/stream_game_fragment_label"
+        tools:layout="@layout/fragment_streamer_overlay_widget">
+
+        <action
+            android:id="@+id/action_StreamerOverlayWidgetFragment_to_StreamerSetupFragment"
+            app:destination="@id/StreamSetupFragment" />
+
+        <action
+            android:id="@+id/action_StreamerOverlayWidgetFragment_to_StreamOverlayWidgetBottomSheetFragment"
+            app:destination="@id/StreamOverlayWidgetBottomSheetFragment" />
+    </fragment>
+
+    <include app:graph="@navigation/streamer_widget_setup_nav_graph" />
+
+    <dialog
+        android:id="@+id/StreamOverlayWidgetBottomSheetFragment"
+        android:name="gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.StreamOverlayWidgetBottomSheetFragment">
+        <action
+            android:id="@+id/action_StreamOverlayWidgetBottomSheetFragment_to_StreamOverlayWidgetFragment"
+            app:destination="@id/StreamOverlayWidgetFragment" />
+    </dialog>
+
+
+</navigation>

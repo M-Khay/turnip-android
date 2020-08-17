@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:padding="16dp">
+
+    <TextView
+        android:id="@+id/infoTitle"
+        style="@style/AppTextViewTitleStyle"
+        android:fontFamily="@font/rubik_regular"
+        android:textSize="@dimen/fourteen_sp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:text="PayTM Number" />
+
+    <com.google.android.material.textfield.TextInputEditText
+        android:id="@+id/infoValue"
+        style="@style/AppEditTextStyle"
+        android:layout_below="@+id/tvStreamTitle"
+        android:layout_marginTop="@dimen/eight_dp"
+        android:fontFamily="@font/space_regular"
+        android:imeOptions="actionNext"
+        android:padding="@dimen/eight_dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/infoTitle" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -1,0 +1,109 @@
+package gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container.infobar.details
+
+import android.content.Context
+import android.text.Editable
+import android.text.InputType
+import android.text.TextUtils
+import android.text.TextWatcher
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
+import androidx.recyclerview.widget.RecyclerView
+import gg.turnip.streamer.R
+import gg.turnip.streamer.utils.Prefs
+import kotlinx.android.synthetic.main.fragment_streamer_overlay_payment_details_item.view.*
+
+class StreamerOverlayPaymentDetailsListAdapter(
+    val context: Context,
+    val widgetList: List<WidgetInfoType>,
+    private val onDataChanged: (dataChanged: Boolean) -> Unit
+) :
+    RecyclerView.Adapter<InfoViewHolder>(){
+
+
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): InfoViewHolder {
+        return InfoViewHolder(
+            LayoutInflater.from(context).inflate(
+                R.layout.fragment_streamer_overlay_payment_details_item,
+                parent,
+                false
+            )
+        ) {
+            onDataChanged(it)
+        }
+    }
+
+    override fun getItemCount(): Int {
+        return widgetList.size
+    }
+
+    override fun onBindViewHolder(holder: InfoViewHolder, position: Int) {
+        holder.bind(widgetList[position], position, widgetList.size)
+
+    }
+}
+
+class InfoViewHolder(itemView: View, val onDataChanged: (dataChanged: Boolean) -> Unit) :
+    RecyclerView.ViewHolder(itemView) {
+    private fun getInputType(widgetInfo: WidgetInfoType) =
+        when (widgetInfo) {
+            WidgetInfoType.PAYTM -> InputType.TYPE_CLASS_PHONE
+            else -> InputType.TYPE_CLASS_TEXT
+        }
+
+    fun bind(widgetInfo: WidgetInfoType, position: Int, size: Int) {
+        itemView.infoTitle.text = widgetInfo.title
+        itemView.infoValue.apply {
+            isFocusable = true
+            inputType = getInputType(widgetInfo)
+            Prefs.getString(widgetInfo.name).let {
+                return@let when {
+                    TextUtils.isEmpty(it) -> hint = widgetInfo.hint
+                    else -> setText(it)
+                }
+            }
+            if (position == size - 1) imeOptions = EditorInfo.IME_ACTION_DONE
+
+
+            val textBeforeChange = text.toString()
+            addTextChangedListener(object : TextWatcher {
+                override fun afterTextChanged(s: Editable?) {
+                }
+
+                override fun beforeTextChanged(
+                    s: CharSequence?,
+                    start: Int,
+                    count: Int,
+                    after: Int
+                ) {
+                }
+
+                override fun onTextChanged(
+                    s: CharSequence?,
+                    start: Int,
+                    before: Int,
+                    count: Int
+                ) {
+                    //sharing this for the the SAVE button enable disable
+                    if (textBeforeChange == s.toString()) onDataChanged(false)
+                    else onDataChanged(
+                        true
+                    )
+                }
+
+            })
+        }
+
+
+    }
+}
+
+enum class WidgetInfoType(val title: String, val hint: String) {
+    PAYTM("PayTM/GPay/PhonePe Number", "Ex. 9897644629"),
+    UPI_HANDLE("UPI Handle", "Ex. xyz@upi"),
+    TWITTER_HANDLE("Twitter Handle", "Ex. ashok_kumar"),
+    FACEBOOK_HANDLE("Facebook Handle", "Ex. ashok_kumar"),
+    INSTAGRAM_HANDLER("Instagram Handle", " Ex. ashok_kumar")
+}

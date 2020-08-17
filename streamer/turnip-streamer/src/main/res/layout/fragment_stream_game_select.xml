@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/color150">
+
+    <ImageView
+        android:id="@+id/ivStepper"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/color150"
+        android:scaleType="centerInside"
+        android:src="@drawable/ic_game_select_stepper" />
+
+    <include
+        android:id="@+id/llProgressBar"
+        layout="@layout/progress_bar"
+        android:visibility="gone" />
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/nestedScrollView"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_below="@+id/ivStepper"
+        android:paddingLeft="@dimen/sixteen_dp"
+        android:paddingRight="@dimen/sixteen_dp">
+
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <TextView
+                android:id="@+id/tvMood"
+                style="@style/AppTextViewTitleStyle"
+                android:layout_below="@+id/tvMoreGames"
+                android:layout_margin="0dp"
+                android:text="@string/stream_mood_label" />
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chipsMood"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_below="@+id/tvMood"
+                android:layout_marginBottom="@dimen/thirty_two_dp"
+                app:chipSpacingHorizontal="@dimen/twelve_dp"
+                app:selectionRequired="true"
+                app:singleSelection="true">
+
+            </com.google.android.material.chip.ChipGroup>
+
+            <TextView
+                android:id="@+id/tvTeamOption"
+                style="@style/AppTextViewTitleStyle"
+                android:layout_below="@+id/chipsMood"
+                android:layout_margin="0dp"
+                android:text="@string/stream_team_option_label" />
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chipsTeamOptions"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_below="@+id/tvTeamOption"
+                android:layout_marginBottom="@dimen/thirty_two_dp"
+                app:chipSpacingHorizontal="@dimen/twelve_dp"
+                app:selectionRequired="true"
+                app:singleSelection="true">
+
+            </com.google.android.material.chip.ChipGroup>
+
+
+            <TextView
+                android:id="@+id/tvLanguages"
+                style="@style/AppTextViewTitleStyle"
+                android:layout_below="@+id/chipsTeamOptions"
+                android:layout_margin="0dp"
+                android:text="@string/stream_language_label" />
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chipsLanguages"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_below="@+id/tvLanguages"
+                android:layout_marginBottom="@dimen/seventy_eight_dp"
+                app:chipSpacingHorizontal="@dimen/twelve_dp"
+                app:selectionRequired="true"
+                app:singleSelection="true">
+
+            </com.google.android.material.chip.ChipGroup>
+
+            <TextView
+                android:id="@+id/tvGameTitle"
+                style="@style/AppTextViewTitleStyle"
+                android:layout_marginBottom="@dimen/zero_dp"
+                android:fontFamily="@font/rubik_regular"
+                android:text="@string/stream_game_label" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvGameList"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_below="@+id/tvGameTitle" />
+
+            <TextView
+                android:id="@+id/tvMoreGames"
+                style="@style/AppTitleStyle"
+                android:layout_below="@+id/rvGameList"
+                android:layout_marginTop="@dimen/twelve_dp"
+                android:drawableEnd="@drawable/ic_down"
+                android:gravity="center_vertical"
+                android:paddingEnd="@dimen/sixteen_dp"
+                android:text="@string/more_games"
+                android:textSize="@dimen/sixteen_sp" />
+
+        </RelativeLayout>
+
+    </androidx.core.widget.NestedScrollView>
+
+    <include
+        layout="@layout/bottom_buttons_layout"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentBottom="true" />
+</RelativeLayout>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/colorTitleBackground" />
+    <padding
+        android:bottom="2dp"
+        android:left="2dp"
+        android:right="2dp"
+        android:top="2dp" />
+    <corners
+        android:bottomLeftRadius="@dimen/eight_dp"
+        android:bottomRightRadius="@dimen/eight_dp"
+        android:topLeftRadius="@dimen/eight_dp"
+        android:topRightRadius="@dimen/eight_dp" />
+    <stroke
+        android:width="@dimen/two_dp"
+        android:color="@color/colorWhite" />
+</shape>

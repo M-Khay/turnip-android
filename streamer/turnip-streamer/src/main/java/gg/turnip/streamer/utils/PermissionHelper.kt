@@ -1,5 +1,6 @@
 package gg.turnip.streamer.utils
 
+import android.Manifest
 import android.app.Activity
 import android.content.Context
 import android.content.pm.PackageManager
@@ -8,11 +9,26 @@ import androidx.annotation.RequiresApi
 import androidx.core.app.ActivityCompat
 import androidx.core.app.ActivityCompat.requestPermissions
 import androidx.core.content.ContextCompat
+import gg.turnip.streamer.BuildConfig
 
 object PermissionHelper {
 
     const val REQUEST_CODE_SCREEN_CAPTURE = 1
     const val REQUEST_CODE_PERMISSION = 2
+
+    val PERMISSIONS: List<String>
+        get() = if (BuildConfig.DEBUG) {
+            listOf<String>(
+                Manifest.permission.CAMERA,
+                Manifest.permission.RECORD_AUDIO,
+                Manifest.permission.WRITE_EXTERNAL_STORAGE
+            )
+        } else {
+            listOf<String>(
+                Manifest.permission.CAMERA,
+                Manifest.permission.RECORD_AUDIO
+            )
+        }
 
     /**
      * Requests permissions needed for recording video.

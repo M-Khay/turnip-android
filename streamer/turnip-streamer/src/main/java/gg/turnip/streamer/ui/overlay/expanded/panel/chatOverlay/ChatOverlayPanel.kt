@@ -38,10 +38,10 @@ class ChatOverlayPanel(
             when {
                 chatCount > 0 -> {
                     recyclerView!!.visibility = View.VISIBLE
-                    if (chatCount == 6) recyclerView?.apply {
+                  /*  if (chatCount == 6) recyclerView?.apply {
                         isVerticalFadingEdgeEnabled = true
                         setFadingEdgeLength(Config.changeDPtoPixels(150F, this.context))
-                    }
+                    }*/
 
                     emptyState!!.findViewById<RelativeLayout>(R.id.emptyState).visibility =
                         View.GONE

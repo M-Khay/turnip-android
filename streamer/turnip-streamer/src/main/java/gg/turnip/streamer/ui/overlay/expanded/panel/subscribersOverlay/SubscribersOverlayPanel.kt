@@ -38,10 +38,10 @@ class SubscribersOverlayPanel(
         if (this.recyclerView != null) {
             when {
                 subscribersCount > 0 -> {
-                    if (subscribersCount == 6) recyclerView?.apply {
+              /*      if (subscribersCount == 6) recyclerView?.apply {
                         isVerticalFadingEdgeEnabled = true
                         setFadingEdgeLength(Config.changeDPtoPixels(150F, this.context))
-                    }
+                    }*/
                     recyclerView!!.visibility = View.VISIBLE
                     emptyState!!.findViewById<RelativeLayout>(R.id.emptyState).visibility =
                         View.GONE

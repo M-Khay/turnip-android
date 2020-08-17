@@ -22,11 +22,15 @@ import java.util.concurrent.Semaphore
 import java.util.concurrent.TimeUnit
 
 
-class TurnipCameraManager(val context: Context, val textureView: AutoFitTextureView, val bubbleView: Boolean = false) {
+class TurnipCameraManager(
+    val context: Context,
+    val textureView: AutoFitTextureView,
+    val bubbleView: Boolean = false
+) {
 
     private val TAG = TurnipCameraManager::class.java.name
 
-    private  var previewSurface: Surface? = null
+    private var previewSurface: Surface? = null
 
     private var cameraRunning = false
     private var cameraDisconnected = false
@@ -127,7 +131,7 @@ class TurnipCameraManager(val context: Context, val textureView: AutoFitTextureV
                         )
                         Log.d(TAG, "onCameraAvailable reopening camera")
                     } catch (e: CameraAccessException) {
-                        Log.e(TAG, "CameraAccessException: "+e.stackTrace)
+                        Log.e(TAG, "CameraAccessException: " + e.stackTrace)
                     }
 
 //                stopCamera()
@@ -205,14 +209,14 @@ class TurnipCameraManager(val context: Context, val textureView: AutoFitTextureV
     fun streamCamera(surface: Surface) {
         streamSurface = surface
 
-        if(showCameraPreview) {
+        if (showCameraPreview) {
             closePreviewSession()
             try {
                 cameraDevice?.let {
                     previewRequestBuilder = it.createCaptureRequest(CameraDevice.TEMPLATE_RECORD)
                 }
             } catch (e: CameraAccessException) {
-                Log.e(TAG, "CameraAccessException: "+e.stackTrace)
+                Log.e(TAG, "CameraAccessException: " + e.stackTrace)
             }
             if (previewSurface == null) {
                 val texture = textureView.surfaceTexture
@@ -284,11 +288,13 @@ class TurnipCameraManager(val context: Context, val textureView: AutoFitTextureV
                 selectedCameraId = cameraId
                 // Choose the sizes for camera preview and video recording
                 val characteristics = manager.getCameraCharacteristics(cameraId)
-                val map = characteristics.get(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP) ?:
-                throw RuntimeException("Cannot get available preview/video sizes")
-                sensorOrientation = characteristics.get(CameraCharacteristics.SENSOR_ORIENTATION) ?: 0
+                val map = characteristics.get(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP)
+                    ?: throw RuntimeException("Cannot get available preview/video sizes")
+                sensorOrientation =
+                    characteristics.get(CameraCharacteristics.SENSOR_ORIENTATION) ?: 0
                 val videoSize = chooseVideoSize(map.getOutputSizes(MediaRecorder::class.java))
-                previewSize = chooseOptimalSize(map.getOutputSizes(SurfaceTexture::class.java),
+                previewSize = chooseOptimalSize(
+                    map.getOutputSizes(SurfaceTexture::class.java),
                     width, height, Size(textureView.width, textureView.height)
                 )
 
@@ -307,18 +313,18 @@ class TurnipCameraManager(val context: Context, val textureView: AutoFitTextureV
             }
         } catch (e: CameraAccessException) {
             // TODO: add listener to update
-            Log.e(TAG, "CameraAccessException: "+e.stackTrace)
+            Log.e(TAG, "CameraAccessException: " + e.stackTrace)
             /*showToast("Cannot access the camera.")
             cameraActivity.finish()*/
         } catch (e: NullPointerException) {
-            Log.e(TAG, "NullPointerException: "+e.stackTrace)
+            Log.e(TAG, "NullPointerException: " + e.stackTrace)
             // Currently an NPE is thrown when the Camera2API is used but not supported on the
             // device this code runs.
             //TODO: add listener to update
-           /* ErrorDialog.newInstance(getString(R.string.camera_error))
-                .show(childFragmentManager, FRAGMENT_DIALOG)*/
+            /* ErrorDialog.newInstance(getString(R.string.camera_error))
+                 .show(childFragmentManager, FRAGMENT_DIALOG)*/
         } catch (e: InterruptedException) {
-            Log.e(TAG, "InterruptedException: "+e.stackTrace)
+            Log.e(TAG, "InterruptedException: " + e.stackTrace)
             throw RuntimeException("Interrupted while trying to lock camera opening.")
         }
     }
@@ -342,7 +348,7 @@ class TurnipCameraManager(val context: Context, val textureView: AutoFitTextureV
         } catch (e: InterruptedException) {
             throw RuntimeException("Interrupted while trying to lock camera closing.", e)
         } catch (e: CameraAccessException) {
-            Log.e(TAG, "CameraAccessException: "+e.stackTrace)
+            Log.e(TAG, "CameraAccessException: " + e.stackTrace)
         } finally {
             cameraOpenCloseLock.release()
         }
@@ -358,14 +364,15 @@ class TurnipCameraManager(val context: Context, val textureView: AutoFitTextureV
             closePreviewSession()
             val texture = textureView.surfaceTexture
             previewSize?.let { texture.setDefaultBufferSize(it.width, it.height) }
-            previewRequestBuilder = cameraDevice!!.createCaptureRequest(CameraDevice.TEMPLATE_PREVIEW)
+            previewRequestBuilder =
+                cameraDevice!!.createCaptureRequest(CameraDevice.TEMPLATE_PREVIEW)
 
             previewSurface = Surface(texture)
             previewSurface?.let {
                 bindSurfaceToCamera(listOf(it))
             }
         } catch (e: CameraAccessException) {
-            Log.e(TAG, "CameraAccessException: "+e.stackTrace)
+            Log.e(TAG, "CameraAccessException: " + e.stackTrace)
         }
 
     }
@@ -387,7 +394,8 @@ class TurnipCameraManager(val context: Context, val textureView: AutoFitTextureV
                     //TODO: add listener
 //                        if (activity != null) showToast("Failed")
                 }
-            }, backgroundHandler)
+            }, backgroundHandler
+        )
 
     }
 
@@ -399,10 +407,12 @@ class TurnipCameraManager(val context: Context, val textureView: AutoFitTextureV
 
         try {
             setUpCaptureRequestBuilder(previewRequestBuilder)
-            captureSession?.setRepeatingRequest(previewRequestBuilder.build(),
-                null, backgroundHandler)
+            captureSession?.setRepeatingRequest(
+                previewRequestBuilder.build(),
+                null, backgroundHandler
+            )
         } catch (e: CameraAccessException) {
-            Log.e(TAG, "CameraAccessException: "+e.stackTrace)
+            Log.e(TAG, "CameraAccessException: " + e.stackTrace)
         }
 
     }
@@ -433,13 +443,14 @@ class TurnipCameraManager(val context: Context, val textureView: AutoFitTextureV
                 matrix.setRectToRect(viewRect, bufferRect, Matrix.ScaleToFit.FILL)
                 val scale = Math.max(
                     viewHeight.toFloat() / it.height,
-                    viewWidth.toFloat() / it.width)
+                    viewWidth.toFloat() / it.width
+                )
                 with(matrix) {
                     postScale(scale, scale, centerX, centerY)
                     postRotate((90 * (rotation - 2)).toFloat(), centerX, centerY)
                 }
             }
-            textureView.setTransform(matrix)
+            mainHandler.post { textureView.setTransform(matrix) }
         }
     }
 
@@ -456,7 +467,8 @@ class TurnipCameraManager(val context: Context, val textureView: AutoFitTextureV
      * @return The video size
      */
     private fun chooseVideoSize(choices: Array<Size>) = choices.firstOrNull {
-        it.width == it.height * 4 / 3 && it.width <= 1080 } ?: choices[choices.size - 1]
+        it.width == it.height * 4 / 3 && it.width <= 1080
+    } ?: choices[choices.size - 1]
 
     /**
      * Given [choices] of [Size]s supported by a camera, chooses the smallest one whose
@@ -480,7 +492,8 @@ class TurnipCameraManager(val context: Context, val textureView: AutoFitTextureV
         val w = aspectRatio.width
         val h = aspectRatio.height
         val bigEnough = choices.filter {
-            it.height == it.width * h / w && it.width >= width && it.height >= height }
+            it.height == it.width * h / w && it.width >= width && it.height >= height
+        }
 
         // Pick the smallest of those, assuming we found any
         return if (bigEnough.isNotEmpty()) {

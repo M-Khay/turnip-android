@@ -18,6 +18,7 @@ import android.widget.FrameLayout
 import androidx.cardview.widget.CardView
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.Observer
+import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.overlay.expanded.ExpandedOverlay
 import gg.turnip.streamer.ui.overlay.expanded.ExpandedPortraitOverlay
@@ -290,6 +291,9 @@ class OverlayManager(
 
         initializeViewState()
         wireObserver()
+
+        val analyticsApiImpl = AnalyticsApiImpl()
+        analyticsApiImpl.setScreen(context,Constants.START_STREAMING, Constants.START_STREAMING)
     }
 
     private fun initializeViewState() {

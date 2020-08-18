@@ -17,4 +17,22 @@ class AnalyticsApiImpl : AnalyticsApi {
         // Set the initialized instance as a globally accessible instance.
         Analytics.setSingletonInstance(analytics)
     }
+
+    override fun setScreen(context: Context, category: String, name: String) {
+      Analytics.with(context).screen(category,name,null,null)
+    }
+
+    override fun setAlias(context: Context, newId: String) {
+        TODO("Not yet implemented")
+    }
+
+    override fun setIdentify(context: Context, newId: String) {
+        TODO("Not yet implemented")
+    }
+
+    override fun track(context: Context, name: String) {
+        TODO("Not yet implemented")
+    }
+
+
 }

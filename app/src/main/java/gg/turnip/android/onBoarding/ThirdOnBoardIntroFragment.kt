@@ -1,6 +1,5 @@
 package gg.turnip.android.onBoarding
 
-import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -8,7 +7,7 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import androidx.fragment.app.Fragment
 import com.bumptech.glide.Glide
-import gg.turnip.android.SplashScreenActivity
+import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.android.R
 import gg.turnip.android.util.App
 import gg.turnip.api.StreamerApi
@@ -43,7 +42,14 @@ class ThirdOnBoardIntroFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        //rlParent.setBackgroundResource(R.drawable.third_onboarding_screen_bg)
+
+        AnalyticsApiImpl().setScreen(
+            requireContext(),
+            gg.turnip.android.util.Constants.ON_BOARDING,
+            gg.turnip.android.util.Constants.ON_BOARDING_3
+        )
+
+
         Glide.with(requireContext()).load(R.drawable.onboarding_three).fitCenter()
             .into(ivOnboarding as ImageView)
         onBoardingTitle.text = requireContext().getString(R.string.onboarding_third_lable)

@@ -20,10 +20,12 @@ import com.bumptech.glide.Glide
 import com.bumptech.glide.request.target.CustomTarget
 import com.bumptech.glide.request.transition.Transition
 import com.google.android.material.chip.Chip
+import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.StreamGameInstallDialog
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.moreGames.StreamMoreGamesDialog
+import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.InstalledAppInfo
 import gg.turnip.streamer.utils.ui.MarginItemDecoration
 import kotlinx.android.synthetic.main.bottom_buttons_layout.*
@@ -54,6 +56,10 @@ class StreamerGameSelectFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        val analyticsApiImpl = AnalyticsApiImpl()
+        analyticsApiImpl.setScreen(requireContext(), Constants.STREAM_SETUP, Constants.GAME_SELECTION)
+
         configureUI()
         wireListeners()
     }

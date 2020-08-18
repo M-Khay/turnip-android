@@ -12,8 +12,10 @@ import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
+import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
+import gg.turnip.streamer.utils.Constants
 import kotlinx.android.synthetic.main.bottom_buttons_layout.*
 import kotlinx.android.synthetic.main.fragment_streamer_setup_game_description.*
 
@@ -39,6 +41,10 @@ class StreamerSetupGameDescriptionFragment : Fragment() {
     @SuppressLint("ClickableViewAccessibility")
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        val analyticsApiImpl = AnalyticsApiImpl()
+        analyticsApiImpl.setScreen(requireContext(), Constants.STREAM_SETUP, Constants.DISCOVERY_SETTING)
+
         showLoadingUI(true)//loader
 
         viewModel = ViewModelProvider(this).get(StreamerSetupGameDescriptionViewModel::class.java)

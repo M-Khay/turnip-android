@@ -19,6 +19,7 @@ import com.bumptech.glide.Glide
 import com.facebook.AccessToken
 import com.facebook.GraphResponse
 import com.google.android.gms.auth.api.signin.GoogleSignInAccount
+import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.auth.helper.FbConnectHelper
 import gg.turnip.auth.helper.GoogleSingleSignInHelper
 import gg.turnip.auth.helper.YoutubeBrandSignInHelper
@@ -127,6 +128,10 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
     @SuppressLint("SetTextI18n")
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        val analyticsApiImpl = AnalyticsApiImpl()
+        analyticsApiImpl.setScreen(requireContext(),Constants.STREAM_SETUP, Constants.SOCIAL_SIGNUP)
+
         viewModel = ViewModelProvider(requireActivity()).get(StreamSetupViewModel::class.java)
         val recommendedQuality = sharedViewModel.getRecommendedQuality()
         tvStreamQualityDesc.text = recommendedQuality?.let { "Recommended · ${it.network_req}" }

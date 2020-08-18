@@ -21,6 +21,7 @@ import androidx.navigation.navGraphViewModels
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.skydoves.balloon.balloon
+import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.camera.TurnipCameraManager
@@ -88,6 +89,10 @@ class StreamerOverlayWidgetFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        val analyticsApiImpl = AnalyticsApiImpl()
+        analyticsApiImpl.setScreen(requireContext(),Constants.STREAM_PREVIEW, Constants.STREAM_PREVIEW)
+
         rootView = view
         viewModel.shouldCreateStream(true)
 

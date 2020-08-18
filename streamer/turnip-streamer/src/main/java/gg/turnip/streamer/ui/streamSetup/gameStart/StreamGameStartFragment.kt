@@ -39,7 +39,7 @@ class StreamGameStartFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         val analyticsApiImpl = AnalyticsApiImpl()
-        analyticsApiImpl.setScreen(requireContext(),Constants.STREAM_SETUP, Constants.HOME_SCREEN)
+        analyticsApiImpl.setScreen(requireContext(),Constants.HOME, Constants.HOME_SCREEN)
 
         //changing status bar color
         requireActivity().window.statusBarColor =

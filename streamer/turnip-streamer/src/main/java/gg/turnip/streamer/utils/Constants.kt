@@ -23,13 +23,14 @@ object Constants {
 
 
     const val  STREAM_SETUP = "streamSetup"
-    const val  HOME_SCREEN = "homeScreen"
+    const val  HOME = "home"
+    const val  HOME_SCREEN = "streamerHome"
     const val  GAME_SELECTION = "gameSelection"
-    const val  DISCOVERY_SETTING = "discoverySetting"
-    const val  SOCIAL_SIGNUP = "socialSignup"
+    const val  STREAM_DESCRIPTION = "streamDescription"
+    const val  STREAM_SETTINGS = "streamSettings"
     const val  STREAM_PREVIEW = "streamPreview"
-    const val  START_STREAMING = "startStreaming"
-    const val  DURING_STREAM = "duringStream"
+    const val  START_STREAMING = "preStreaming"
+    const val  DURING_STREAM = "streaming"
     const val  PROFILE = "profile"
 
 

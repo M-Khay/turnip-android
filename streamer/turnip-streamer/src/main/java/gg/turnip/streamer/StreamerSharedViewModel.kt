@@ -10,6 +10,7 @@ import fr.bmartel.speedtest.SpeedTestReport
 import fr.bmartel.speedtest.SpeedTestSocket
 import fr.bmartel.speedtest.inter.ISpeedTestListener
 import fr.bmartel.speedtest.model.SpeedTestError
+import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.streamer.encoder.video.Resolution
 import gg.turnip.streamer.network.data.*
 import gg.turnip.streamer.network.remote.ApiClient
@@ -338,6 +339,8 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
             if (data != null) {
                 processStreamingAccounts(data.data.streamingAccounts)
                 meDataResponse.postValue(data)
+                //setting identifier in Analytics
+                AnalyticsApiImpl().setIdentify(context, data.data.email)
                 Log.e(TAG, data.toString())
             }
         }

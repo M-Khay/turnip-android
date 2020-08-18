@@ -23,11 +23,11 @@ class AnalyticsApiImpl : AnalyticsApi {
     }
 
     override fun setAlias(context: Context, newId: String) {
-        TODO("Not yet implemented")
+        Analytics.with(context).identify(newId)
     }
 
     override fun setIdentify(context: Context, newId: String) {
-        TODO("Not yet implemented")
+       Analytics.with(context).identify(newId)
     }
 
     override fun track(context: Context, name: String) {

@@ -189,6 +189,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
     }
 
     private fun stopService() {
+        Log.d(TAG, "Stop service")
         endStream()
     }
 
@@ -322,6 +323,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
     private fun showRetryDialog() {
         if (retryDialog == null) retryDialog = AlertDialog.Builder(this)
             .setMessage(this.getString(R.string.stream_retry_dialog_description))
+            .setCancelable(false)
             .setPositiveButton(this.getString(R.string.stream_retry_dialog_retry_button),
                 DialogInterface.OnClickListener { dialog, which ->
                     if (streamRunning)
@@ -359,6 +361,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
     }
 
     private fun stopCapture() {
+        Log.d(TAG, "Stop capture")
         sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STOPPED.action))
         mainHandler.post {
             Toast.makeText(this, "Turnip Streaming stopped", Toast.LENGTH_SHORT).show()

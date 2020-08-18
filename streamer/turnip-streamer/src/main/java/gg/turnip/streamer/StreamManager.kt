@@ -40,10 +40,10 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     private val rtmpPublisher = RtmpPublisher(connectCheckerRtmp)
     private var screenCaptureManager: ScreenCaptureManager? = null
     private var recorder: MediaMP4Recorder? = null
+    private val recorderThread = HandlerThread("Recording Thread")
 
     private val microphoneData = GetMicrophoneData { frame -> audioEncoder2.inputPCMData(frame) }
     private val microphoneManager: MicrophoneManager = MicrophoneManager(microphoneData)
-    private val recorderThread = HandlerThread("Recording Thread").apply { start() }
 
     private var glInterface: OffScreenGlThread?  = OffScreenGlThread(context)
     private var muteCamera: Boolean = false
@@ -224,11 +224,13 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     }
 
     private fun recordStream() {
-        if (PermissionHelper.hasPermissionsGranted(
+        if (BuildConfig.DEBUG && PermissionHelper.hasPermissionsGranted(
                 context,
                 listOf(Manifest.permission.WRITE_EXTERNAL_STORAGE)
             )
         ) {
+            recorderThread.start()
+
             recorder = MediaMP4Recorder(
                 connectCheckerRtmp as Context,
                 recorderThread.looper

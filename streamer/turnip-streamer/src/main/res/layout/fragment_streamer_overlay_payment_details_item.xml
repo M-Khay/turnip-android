@@ -21,7 +21,7 @@
         android:layout_below="@+id/tvStreamTitle"
         android:layout_marginTop="@dimen/eight_dp"
         android:fontFamily="@font/space_regular"
-        android:imeOptions="actionNext"
+        android:imeOptions="actionNext|flagNoExtractUi|flagNoFullscreen"
         android:padding="@dimen/eight_dp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/infoTitle" />

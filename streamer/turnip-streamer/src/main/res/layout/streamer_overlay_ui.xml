@@ -87,12 +87,21 @@
 
         </FrameLayout>
 
-        <ProgressBar
+        <FrameLayout
             android:id="@+id/progress_bar"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:visibility="gone" />
+            android:background="@color/overlayBubbleBackground"
+            android:visibility="gone">
 
+            <ProgressBar
+                android:layout_gravity="center"
+                android:id="@+id/progress_bar_loader"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:indeterminateTint="#ffffff"/>
+
+        </FrameLayout>
     </androidx.cardview.widget.CardView>
 
 

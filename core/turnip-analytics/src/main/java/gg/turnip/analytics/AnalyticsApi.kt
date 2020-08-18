@@ -5,11 +5,18 @@ import android.content.Context
 interface AnalyticsApi {
     fun register(context: Context)
 
-    fun setScreen(context: Context,category:String,name: String)
+    fun setScreen(context: Context, category: String, name: String)
 
-    fun setAlias(context: Context,newId: String)
+    fun setAlias(context: Context, newId: String)
 
-    fun setIdentify(context: Context,newId: String)
+    fun setIdentify(context: Context, newId: String)
 
-    fun track(context: Context,name: String)
+    fun setIdentify(context: Context, newId: String, traits: List<Trait>)
+
+    fun track(context: Context, name: String)
+
+    fun reset(context: Context)
+
 }
+
+data class Trait(val key: String, val value: String)

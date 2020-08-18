@@ -2,6 +2,7 @@ package gg.turnip.analytics
 
 import android.content.Context
 import com.segment.analytics.Analytics
+import com.segment.analytics.Traits
 
 class AnalyticsApiImpl : AnalyticsApi {
 
@@ -19,7 +20,7 @@ class AnalyticsApiImpl : AnalyticsApi {
     }
 
     override fun setScreen(context: Context, category: String, name: String) {
-      Analytics.with(context).screen(category,name,null,null)
+        Analytics.with(context).screen(category, name, null, null)
     }
 
     override fun setAlias(context: Context, newId: String) {
@@ -27,11 +28,24 @@ class AnalyticsApiImpl : AnalyticsApi {
     }
 
     override fun setIdentify(context: Context, newId: String) {
-       Analytics.with(context).identify(newId)
+        Analytics.with(context).identify(newId)
     }
+
+    override fun setIdentify(context: Context, newId: String, traits: List<Trait>) {
+        for (trait in traits) Analytics.with(context).identify(
+                newId,
+                Traits().putValue(trait.key,trait.value),
+                null
+            )
+    }
+
 
     override fun track(context: Context, name: String) {
         TODO("Not yet implemented")
+    }
+
+    override fun reset(context: Context) {
+        Analytics.with(context).reset()
     }
 
 

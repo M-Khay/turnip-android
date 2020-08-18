@@ -30,6 +30,7 @@ object Constants {
     const val  STREAM_PREVIEW = "streamPreview"
     const val  START_STREAMING = "startStreaming"
     const val  DURING_STREAM = "duringStream"
+    const val  PROFILE = "profile"
 
 
     val context = Dispatchers.IO + CoroutineExceptionHandler { _, t ->

@@ -390,6 +390,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
 
             if (data != null) {
                 Prefs.putString(Constants.ACCESS_TOKEN, data.data.accessToken)
+                AnalyticsApiImpl().setIdentify(context, data.data.email)
             }
         }
     }
@@ -404,7 +405,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
             fbAuthResponse.postValue(data)
             if (data != null) {
                 Prefs.putString(Constants.ACCESS_TOKEN, data.data.accessToken)
-                Log.e(TAG, data.toString())
+                AnalyticsApiImpl().setIdentify(context, data.data.email)
             }
         }
     }

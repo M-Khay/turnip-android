@@ -3,6 +3,7 @@ package gg.turnip.android.application
 import android.app.Application
 import android.content.ContextWrapper
 import com.facebook.stetho.Stetho
+import com.google.firebase.crashlytics.FirebaseCrashlytics
 import gg.turnip.android.BuildConfig
 import gg.turnip.android.util.App
 import gg.turnip.api.StreamerApi
@@ -15,7 +16,7 @@ class TurnipApplication : Application() {
         super.onCreate()
         App.setUpModuleAPI<StreamerApi>(StreamerApi::class.java, StreamerApiImpl())
 
-        Stetho.initializeWithDefaults(this);
+        if (BuildConfig.DEBUG) Stetho.initializeWithDefaults(this)
 
         //need to refractor it accordingly
         Prefs.Builder()

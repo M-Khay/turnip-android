@@ -413,25 +413,30 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     private fun setAnalyticsIdentifier(streamerGoogleAuthResponseX: StreamerGoogleAuthResponseX) {
         streamerGoogleAuthResponseX.run {
             val traits = mutableListOf<Trait>()
-            traits.add(Trait("name",  "${data.firstName} ${data.lastName}"))
+            traits.add(Trait("name", "${data.firstName} ${data.lastName}"))
             traits.add(Trait("emailId", data.email))
             AnalyticsApiImpl().setIdentify(context, data._id, traits)
+            if (data.newUser) AnalyticsApiImpl().setAlias(context, data._id)
         }
     }
+
     private fun setAnalyticsIdentifier(streamMeDataResponse: StreamMeDataResponse) {
         streamMeDataResponse.run {
             val traits = mutableListOf<Trait>()
-            traits.add(Trait("name",  "${data.firstName} ${data.lastName}"))
+            traits.add(Trait("name", "${data.firstName} ${data.lastName}"))
             traits.add(Trait("emailId", data.email))
             AnalyticsApiImpl().setIdentify(context, data._id, traits)
         }
     }
+
     private fun setAnalyticsIdentifier(streamerFBAuthResponseX: StreamerFBAuthResponseX) {
         streamerFBAuthResponseX.run {
             val traits = mutableListOf<Trait>()
-            traits.add(Trait("name",  "${data.firstName} ${data.lastName}"))
+            traits.add(Trait("name", "${data.firstName} ${data.lastName}"))
             traits.add(Trait("emailId", data.email))
             AnalyticsApiImpl().setIdentify(context, data._id, traits)
+            if (data.newUser) AnalyticsApiImpl().setAlias(context, data._id)
+
         }
 
     }

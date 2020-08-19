@@ -24,7 +24,7 @@ class AnalyticsApiImpl : AnalyticsApi {
     }
 
     override fun setAlias(context: Context, newId: String) {
-        Analytics.with(context).identify(newId)
+        Analytics.with(context).alias(newId)
     }
 
     override fun setIdentify(context: Context, newId: String) {

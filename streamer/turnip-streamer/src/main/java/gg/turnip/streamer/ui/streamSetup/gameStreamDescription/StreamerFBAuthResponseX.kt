@@ -19,7 +19,8 @@ data class StreamerFBAuthResponseXData(
     val streamingAccounts: List<StreamingAccount>,
     val streamkey: String,
     val type: String,
-    val updatedAt: String
+    val updatedAt: String,
+    val newUser: Boolean
 )
 
 /*

@@ -39,7 +39,7 @@ class ProfileFragment : Fragment(), FbConnectHelper.OnFbSignInListener, View.OnC
 
     private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
     private lateinit var fbConnectHelper: FbConnectHelper
-    private val analyticsApiImpl = AnalyticsApiImpl()
+
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -53,7 +53,7 @@ class ProfileFragment : Fragment(), FbConnectHelper.OnFbSignInListener, View.OnC
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        analyticsApiImpl.setScreen(requireContext(),Constants.PROFILE,Constants.PROFILE)
+        AnalyticsApiImpl.setScreen(requireContext(),Constants.PROFILE,Constants.PROFILE)
 
         configureYTLayout(requireActivity(), view)
         configureFBLayout(requireActivity(), view)
@@ -293,7 +293,7 @@ class ProfileFragment : Fragment(), FbConnectHelper.OnFbSignInListener, View.OnC
     override fun onClick(v: View?) {
         when (v!!.id) {
             R.id.btnLogout -> {
-                analyticsApiImpl.reset(requireContext())
+                AnalyticsApiImpl.reset(requireContext())
 
                 Prefs.clear()
                 // sharedViewModel.clearSelectedStreamAccount()

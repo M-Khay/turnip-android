@@ -73,7 +73,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
     private var captureIntentData: Intent? = null
     private var alertDialog: AlertDialog? = null
     private var notificationBuilder: NotificationCompat.Builder? = null
-    val analyticsApiImpl = AnalyticsApiImpl()
+
 
     override fun onCreate() {
         super.onCreate()
@@ -409,7 +409,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         updateNotificationToInformStreamLive()
         mainHandler.post {
             overlayManager?.streamStarted()
-            analyticsApiImpl.setScreen(this, Constants.DURING_STREAM, Constants.DURING_STREAM)
+            AnalyticsApiImpl.setScreen(this, Constants.DURING_STREAM, Constants.DURING_STREAM)
             //Toast.makeText(this, "Turnip Streaming started", Toast.LENGTH_LONG).show()
         }
     }

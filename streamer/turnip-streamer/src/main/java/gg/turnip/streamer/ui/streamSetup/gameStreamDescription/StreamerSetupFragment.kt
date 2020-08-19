@@ -129,8 +129,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        val analyticsApiImpl = AnalyticsApiImpl()
-        analyticsApiImpl.setScreen(requireContext(),Constants.STREAM_SETUP, Constants.STREAM_SETTINGS)
+        AnalyticsApiImpl.setScreen(requireContext(),Constants.STREAM_SETUP, Constants.STREAM_SETTINGS)
 
         viewModel = ViewModelProvider(requireActivity()).get(StreamSetupViewModel::class.java)
         val recommendedQuality = sharedViewModel.getRecommendedQuality()

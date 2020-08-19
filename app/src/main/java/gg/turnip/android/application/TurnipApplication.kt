@@ -31,6 +31,6 @@ class TurnipApplication : Application() {
     }
 
     private fun setUpAnalytics() {
-        AnalyticsApiImpl().register(this)
+        AnalyticsApiImpl.register(this)
     }
 }

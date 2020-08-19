@@ -42,8 +42,7 @@ class StreamerSetupGameDescriptionFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        val analyticsApiImpl = AnalyticsApiImpl()
-        analyticsApiImpl.setScreen(requireContext(), Constants.STREAM_SETUP, Constants.STREAM_DESCRIPTION)
+     AnalyticsApiImpl.setScreen(requireContext(), Constants.STREAM_SETUP, Constants.STREAM_DESCRIPTION)
 
         showLoadingUI(true)//loader
 

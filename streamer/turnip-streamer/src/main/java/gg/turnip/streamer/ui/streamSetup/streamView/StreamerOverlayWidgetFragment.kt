@@ -90,8 +90,7 @@ class StreamerOverlayWidgetFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        val analyticsApiImpl = AnalyticsApiImpl()
-        analyticsApiImpl.setScreen(requireContext(),Constants.STREAM_PREVIEW, Constants.STREAM_PREVIEW)
+      AnalyticsApiImpl.setScreen(requireContext(),Constants.STREAM_PREVIEW, Constants.STREAM_PREVIEW)
 
         rootView = view
         viewModel.shouldCreateStream(true)

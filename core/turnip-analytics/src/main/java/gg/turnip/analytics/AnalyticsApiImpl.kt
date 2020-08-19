@@ -4,7 +4,7 @@ import android.content.Context
 import com.segment.analytics.Analytics
 import com.segment.analytics.Traits
 
-class AnalyticsApiImpl : AnalyticsApi {
+object AnalyticsApiImpl : AnalyticsApi {
 
     override fun register(context: Context) {
         // Create an analytics client with the given context and Segment write key.
@@ -40,8 +40,9 @@ class AnalyticsApiImpl : AnalyticsApi {
     }
 
 
-    override fun track(context: Context, name: String) {
-        TODO("Not yet implemented")
+    override fun track(context: Context, name: String,properties: List<Property>) {
+        Analytics.with(context).track(name)
+
     }
 
     override fun reset(context: Context) {

@@ -13,10 +13,11 @@ interface AnalyticsApi {
 
     fun setIdentify(context: Context, newId: String, traits: List<Trait>)
 
-    fun track(context: Context, name: String)
+    fun track(context: Context, name: String, properties: List<Property>)
 
     fun reset(context: Context)
 
 }
 
 data class Trait(val key: String, val value: String)
+data class Property(val key: String, val value: String)

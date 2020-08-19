@@ -25,7 +25,7 @@ class SecondOnBoardIntroFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        AnalyticsApiImpl().setScreen(
+        AnalyticsApiImpl.setScreen(
             requireContext(),
             Constants.ON_BOARDING,
             Constants.ON_BOARDING_2

@@ -57,8 +57,7 @@ class StreamerGameSelectFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        val analyticsApiImpl = AnalyticsApiImpl()
-        analyticsApiImpl.setScreen(requireContext(), Constants.STREAM_SETUP, Constants.GAME_SELECTION)
+    AnalyticsApiImpl.setScreen(requireContext(), Constants.STREAM_SETUP, Constants.GAME_SELECTION)
 
         configureUI()
         wireListeners()

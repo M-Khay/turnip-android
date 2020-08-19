@@ -292,8 +292,7 @@ class OverlayManager(
         initializeViewState()
         wireObserver()
 
-        val analyticsApiImpl = AnalyticsApiImpl()
-        analyticsApiImpl.setScreen(context,Constants.START_STREAMING, Constants.START_STREAMING)
+     AnalyticsApiImpl.setScreen(context,Constants.START_STREAMING, Constants.START_STREAMING)
     }
 
     private fun initializeViewState() {

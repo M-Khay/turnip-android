@@ -96,7 +96,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
             for (game in featuredGames) {
                 val itr: MutableIterator<Games> = moreGames.iterator()
                 while (itr.hasNext()) {
-                    val x = itr.next() as Games
+                    val x = itr.next()
                     if (x.packageName == game.packageName) itr.remove()
                 }
                 continue
@@ -412,8 +412,9 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
             val traits = mutableListOf<Trait>()
             traits.add(Trait("name", "${data.firstName} ${data.lastName}"))
             traits.add(Trait("emailId", data.email))
-            AnalyticsApiImpl.setIdentify(context, data._id, traits)
             if (data.newUser) AnalyticsApiImpl.setAlias(context, data._id)
+            AnalyticsApiImpl.setIdentify(context, data._id, traits)
+
         }
     }
 
@@ -431,9 +432,8 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
             val traits = mutableListOf<Trait>()
             traits.add(Trait("name", "${data.firstName} ${data.lastName}"))
             traits.add(Trait("emailId", data.email))
-            AnalyticsApiImpl.setIdentify(context, data._id, traits)
             if (data.newUser) AnalyticsApiImpl.setAlias(context, data._id)
-
+            AnalyticsApiImpl.setIdentify(context, data._id, traits)
         }
 
     }

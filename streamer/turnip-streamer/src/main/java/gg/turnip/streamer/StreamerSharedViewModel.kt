@@ -10,8 +10,13 @@ import fr.bmartel.speedtest.SpeedTestReport
 import fr.bmartel.speedtest.SpeedTestSocket
 import fr.bmartel.speedtest.inter.ISpeedTestListener
 import fr.bmartel.speedtest.model.SpeedTestError
+import gg.turnip.api.StreamerApi
+import gg.turnip.crash_reporting.TurnipCrashReportingApi
+import gg.turnip.platform.TurnipPlatformApiImpl
+import gg.turnip.realtime.TurnipRealTimeApiImpl
 import gg.turnip.streamer.encoder.video.Resolution
 import gg.turnip.streamer.network.data.*
+import gg.turnip.streamer.network.enitity.UserInfo
 import gg.turnip.streamer.network.remote.ApiClient
 import gg.turnip.streamer.network.remote.ApiConstant
 import gg.turnip.streamer.network.remote.ResponseHandler
@@ -386,7 +391,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
             googleAuthResponse.postValue(data)
 
             if (data != null) {
-                Prefs.putString(Constants.ACCESS_TOKEN, data.data.accessToken)
+                storeUserDataToPreference(UserInfo.getUserInfo(data.data))
             }
         }
     }
@@ -400,7 +405,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
 
             fbAuthResponse.postValue(data)
             if (data != null) {
-                Prefs.putString(Constants.ACCESS_TOKEN, data.data.accessToken)
+                storeUserDataToPreference(UserInfo.getUserInfo(data.data))
                 Log.e(TAG, data.toString())
             }
         }
@@ -416,10 +421,29 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
             processStreamingAccounts(data!!.data.streamingAccounts)
             fbAuthResponse.postValue(data)
             if (data != null) {
-                Prefs.putString(Constants.ACCESS_TOKEN, data.data.accessToken)
+                storeUserDataToPreference(UserInfo.getUserInfo(data.data))
                 Log.e(TAG, data.toString())
             }
         }
+    }
+
+    private fun storeUserDataToPreference(userData: UserInfo) {
+        Prefs.putString(Constants.ACCESS_TOKEN, userData.accessToken)
+        Prefs.putString(Constants.USER_ID, userData.id)
+        Prefs.putString(Constants.FIRST_NAME, userData.name.firstName)
+        Prefs.putString(Constants.LAST_NAME, userData.name.lastName)
+        Prefs.putString(Constants.EMAIL, userData.email)
+
+        TurnipPlatformApiImpl.getApp().getAPI<TurnipCrashReportingApi>(TurnipCrashReportingApi::class.java)?.setUserId(userData.id)
+        TurnipPlatformApiImpl.getApp().getAPI<TurnipCrashReportingApi>(TurnipCrashReportingApi::class.java)?.setCustomKey(
+            Pair(Constants.FIRST_NAME, userData.name.firstName)
+        )
+        TurnipPlatformApiImpl.getApp().getAPI<TurnipCrashReportingApi>(TurnipCrashReportingApi::class.java)?.setCustomKey(
+            Pair(Constants.LAST_NAME, userData.name.lastName)
+        )
+        TurnipPlatformApiImpl.getApp().getAPI<TurnipCrashReportingApi>(TurnipCrashReportingApi::class.java)?.setCustomKey(
+            Pair(Constants.EMAIL, userData.email)
+        )
     }
 
     var loginWithFB = MutableLiveData<Boolean>()

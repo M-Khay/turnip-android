@@ -9,7 +9,7 @@ import androidx.appcompat.widget.AppCompatTextView
 
 
 class RectangleTextView(
-    context: Context?,
+    context: Context,
     attrs: AttributeSet?,
     defStyleAttr: Int
 ) :
@@ -17,8 +17,8 @@ class RectangleTextView(
     private var bgPaint: Paint? = null
     private val bgColor = DEFAULT_BG_COLOR
 
-    constructor(context: Context?) : this(context, null)
-    constructor(context: Context?, attrs: AttributeSet?) : this(context, attrs, 0)
+    constructor(context: Context) : this(context, null)
+    constructor(context: Context, attrs: AttributeSet?) : this(context, attrs, 0)
 
     private fun initAttrs(attrs: AttributeSet) {}
     private fun init() {

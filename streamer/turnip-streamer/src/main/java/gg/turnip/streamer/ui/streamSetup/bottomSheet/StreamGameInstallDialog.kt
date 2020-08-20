@@ -12,8 +12,10 @@ import android.widget.RelativeLayout
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
+import gg.turnip.streamer.utils.Constants
 import kotlinx.android.synthetic.main.bottomsheet_game_install.view.*
 
 
@@ -59,11 +61,18 @@ class StreamGameInstallDialog : BottomSheetDialogFragment() {
                         )
                     )
                 }
-
+                AnalyticsApiImpl.track(
+                    requireContext(),
+                    Constants.TRACK_INSTALL_GAME
+                )
                 dismiss()
             }
 
             btnContinueAnyway.setOnClickListener {
+                AnalyticsApiImpl.track(
+                    requireContext(),
+                    Constants.TRACK_CLICK_CONTINUE_ANYWAY
+                )
                 sharedViewModel.streamTitle = null
                 sharedViewModel.streamDescription = null
                 findNavController().navigate(R.id.action_StreamGameSelectFragment_to_StreamDescFragment)

@@ -36,13 +36,25 @@ object Constants {
     const val  GAME = "game"
     const val  MOOD = "mood"
     const val  LANGUAGE = "language"
+    const val  TEAM_OPTIONS = "team_options"
 
 
 
-    const val  TRACK_START_STREAM_SETUP = "startStreamSetup"
-    const val  TRACK_SELECT_GAME = "selectGame"
-    const val  TRACK_LANGUAGE = "selectLanguage"
-    const val  TRACK_MOOD = "selectMood"
+    const val  TRACK_START_STREAM_SETUP = "Start Stream Setup"
+    const val  TRACK_SELECT_GAME = "Select Game"
+    const val  TRACK_LANGUAGE = "Select Language"
+    const val  TRACK_MOOD = "Select Mood"
+    const val  TRACK_OPEN_MORE_GAMES= "Open More-games"
+    const val  TRACK_SELECT_GAME_MORE_GAMES= "Select Game (More-games)"
+    const val  TRACK_CLOSE_MORE_GAMES= "Close More-games"
+    const val  TRACK_SELECT_PLAYING_WITH= "Select Playing-with"
+    const val  TRACK_CLICK_BACK= "Click Back "
+    const val  TRACK_CLICK_NEXT= "Click Next "
+    const val  TRACK_CLICK_CONTINUE_ANYWAY= "Click Continue-anyway"
+    const val  TRACK_GAME_SELECTION= "(Game Selection)"
+    const val  TRACK_INSTALL_GAME= "Click Install-game"
+    const val  TRACK_EDIT_STREAM_TITLE= "Edit Stream Title"
+
 
 
 

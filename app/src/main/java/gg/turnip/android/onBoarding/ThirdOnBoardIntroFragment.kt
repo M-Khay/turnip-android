@@ -8,6 +8,7 @@ import android.widget.ImageView
 import androidx.fragment.app.Fragment
 import com.bumptech.glide.Glide
 import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.analytics.Property
 import gg.turnip.android.R
 import gg.turnip.android.util.App
 import gg.turnip.api.StreamerApi
@@ -67,8 +68,7 @@ class ThirdOnBoardIntroFragment : Fragment() {
             Prefs.putBoolean(Constants.IS_FIRST_TIME_USER, false)
             AnalyticsApiImpl.track(
                 requireContext(),
-                gg.turnip.android.util.Constants.TRACK_COMPLETE_ON_BOARDING
-            )
+                gg.turnip.android.util.Constants.TRACK_COMPLETE_ON_BOARDING)
             App.getAPI<StreamerApi>(StreamerApi::class.java)?.launch(requireActivity())
             requireActivity().finish()
         }

@@ -15,6 +15,6 @@ object Constants {
     const val TRACK_ON_BOARDING_2 = "openOnboardingScreen2"
     const val TRACK_ON_BOARDING_3 = "openOnboardingScreen3"
 
-    const val TRACK_COMPLETE_ON_BOARDING = "completeOnboarding"
+    const val TRACK_COMPLETE_ON_BOARDING = "Complete Onboarding"
 
 }

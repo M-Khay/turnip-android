@@ -13,7 +13,9 @@ interface AnalyticsApi {
 
     fun setIdentify(context: Context, newId: String, traits: List<Trait>)
 
-    fun track(context: Context, name: String, properties: List<Property>)
+    fun track(context: Context, name: String)
+
+    fun track(context: Context, name: String, property: Property?)
 
     fun reset(context: Context)
 

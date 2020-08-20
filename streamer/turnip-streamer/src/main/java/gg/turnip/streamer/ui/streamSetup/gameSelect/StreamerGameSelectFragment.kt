@@ -1,6 +1,5 @@
 package gg.turnip.streamer.ui.streamSetup.gameSelect
 
-import gg.turnip.streamer.utils.Config
 import android.graphics.Bitmap
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
@@ -21,10 +20,12 @@ import com.bumptech.glide.request.target.CustomTarget
 import com.bumptech.glide.request.transition.Transition
 import com.google.android.material.chip.Chip
 import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.analytics.Property
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.StreamGameInstallDialog
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.moreGames.StreamMoreGamesDialog
+import gg.turnip.streamer.utils.Config
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.InstalledAppInfo
 import gg.turnip.streamer.utils.ui.MarginItemDecoration
@@ -57,7 +58,11 @@ class StreamerGameSelectFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-    AnalyticsApiImpl.setScreen(requireContext(), Constants.STREAM_SETUP, Constants.GAME_SELECTION)
+        AnalyticsApiImpl.setScreen(
+            requireContext(),
+            Constants.STREAM_SETUP,
+            Constants.GAME_SELECTION
+        )
 
         configureUI()
         wireListeners()

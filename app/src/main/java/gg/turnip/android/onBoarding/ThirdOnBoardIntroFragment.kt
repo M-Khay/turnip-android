@@ -49,16 +49,30 @@ class ThirdOnBoardIntroFragment : Fragment() {
             gg.turnip.android.util.Constants.ON_BOARDING_3
         )
 
+        AnalyticsApiImpl.track(
+            requireContext(),
+            gg.turnip.android.util.Constants.TRACK_ON_BOARDING_3
+        )
+
+
         Glide.with(requireContext()).load(R.drawable.onboarding_three).fitCenter()
             .into(ivOnboarding as ImageView)
         onBoardingTitle.text = requireContext().getString(R.string.onboarding_third_lable)
         onBoardingDesc.text = requireContext().getString(R.string.onboarding_third_desc)
         btnGetStarted.visibility = View.VISIBLE
+
+
         btnGetStarted.setOnClickListener {
+
             Prefs.putBoolean(Constants.IS_FIRST_TIME_USER, false)
+            AnalyticsApiImpl.track(
+                requireContext(),
+                gg.turnip.android.util.Constants.TRACK_COMPLETE_ON_BOARDING
+            )
             App.getAPI<StreamerApi>(StreamerApi::class.java)?.launch(requireActivity())
             requireActivity().finish()
         }
+
     }
 
     companion object {

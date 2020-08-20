@@ -47,11 +47,16 @@ class StreamGameStartFragment : Fragment() {
         Prefs.putBoolean(Constants.IS_FIRST_TIME_USER, false)
         Glide.with(requireContext()).load(R.drawable.homepage_footer)
             .into(ivBottom)
+
         btnSetupStream.setOnClickListener {
             findNavController().navigate(R.id.action_StreamGameStartFragment_to_StreamGameSelectFragment)
+            AnalyticsApiImpl.track(requireContext(),Constants.TRACK_START_STREAM_SETUP)
+
         }
+
         ivProfile.setOnClickListener {
             findNavController().navigate(R.id.action_StreamGameStartFragment_to_ProfileFragment)
+            AnalyticsApiImpl.track(requireContext(),Constants.PROFILE)
         }
 
         /**

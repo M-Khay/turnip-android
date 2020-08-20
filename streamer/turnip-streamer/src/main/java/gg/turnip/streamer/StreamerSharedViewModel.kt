@@ -28,10 +28,7 @@ import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerFBAuthPar
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerFBAuthResponseX
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerGoogleAuthParam
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerGoogleAuthResponseX
-import gg.turnip.streamer.utils.Constants
-import gg.turnip.streamer.utils.InstalledAppInfo
-import gg.turnip.streamer.utils.Log
-import gg.turnip.streamer.utils.Prefs
+import gg.turnip.streamer.utils.*
 import kotlinx.coroutines.*
 import kotlin.coroutines.CoroutineContext
 
@@ -341,7 +338,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                 processStreamingAccounts(data.data.streamingAccounts)
                 meDataResponse.postValue(data)
                 //setting identifier in Analytics
-                setAnalyticsIdentifier(data)
+                //  setAnalyticsIdentifier(data)
             }
         }
     }
@@ -389,8 +386,8 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
             googleAuthResponse.postValue(data)
 
             if (data != null) {
-                Prefs.putString(Constants.ACCESS_TOKEN, data.data.accessToken)
                 setAnalyticsIdentifier(data)
+                Prefs.putString(Constants.ACCESS_TOKEN, data.data.accessToken)
             }
         }
     }
@@ -404,14 +401,14 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
 
             fbAuthResponse.postValue(data)
             if (data != null) {
-                Prefs.putString(Constants.ACCESS_TOKEN, data.data.accessToken)
                 setAnalyticsIdentifier(data)
+                Prefs.putString(Constants.ACCESS_TOKEN, data.data.accessToken)
             }
         }
     }
 
     private fun setAnalyticsIdentifier(streamerGoogleAuthResponseX: StreamerGoogleAuthResponseX) {
-        streamerGoogleAuthResponseX.run {
+        if (!AuthUtils.isUserTokenPresent()) streamerGoogleAuthResponseX.run {
             val traits = mutableListOf<Trait>()
             traits.add(Trait("name", "${data.firstName} ${data.lastName}"))
             traits.add(Trait("emailId", data.email))
@@ -421,7 +418,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     }
 
     private fun setAnalyticsIdentifier(streamMeDataResponse: StreamMeDataResponse) {
-        streamMeDataResponse.run {
+        if (!AuthUtils.isUserTokenPresent()) streamMeDataResponse.run {
             val traits = mutableListOf<Trait>()
             traits.add(Trait("name", "${data.firstName} ${data.lastName}"))
             traits.add(Trait("emailId", data.email))
@@ -430,7 +427,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     }
 
     private fun setAnalyticsIdentifier(streamerFBAuthResponseX: StreamerFBAuthResponseX) {
-        streamerFBAuthResponseX.run {
+        if (!AuthUtils.isUserTokenPresent()) streamerFBAuthResponseX.run {
             val traits = mutableListOf<Trait>()
             traits.add(Trait("name", "${data.firstName} ${data.lastName}"))
             traits.add(Trait("emailId", data.email))

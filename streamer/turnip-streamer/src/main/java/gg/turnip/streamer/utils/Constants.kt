@@ -33,6 +33,18 @@ object Constants {
     const val  DURING_STREAM = "streaming"
     const val  PROFILE = "profile"
 
+    const val  GAME = "game"
+    const val  MOOD = "mood"
+    const val  LANGUAGE = "language"
+
+
+
+    const val  TRACK_START_STREAM_SETUP = "startStreamSetup"
+    const val  TRACK_SELECT_GAME = "selectGame"
+    const val  TRACK_LANGUAGE = "selectLanguage"
+    const val  TRACK_MOOD = "selectMood"
+
+
 
     val context = Dispatchers.IO + CoroutineExceptionHandler { _, t ->
         t.printStackTrace()

@@ -30,6 +30,8 @@ class SecondOnBoardIntroFragment : Fragment() {
             Constants.ON_BOARDING,
             Constants.ON_BOARDING_2
         )
+        AnalyticsApiImpl.track(requireContext(), Constants.TRACK_ON_BOARDING_2)
+
 
         Glide.with(requireContext()).load(R.drawable.onboarding_second).fitCenter()
             .into(ivOnboarding as ImageView)

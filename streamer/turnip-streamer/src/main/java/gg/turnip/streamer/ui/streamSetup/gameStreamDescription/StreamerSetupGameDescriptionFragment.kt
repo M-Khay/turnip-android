@@ -13,6 +13,7 @@ import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
 import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.analytics.Property
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.utils.Constants
@@ -42,15 +43,22 @@ class StreamerSetupGameDescriptionFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-     AnalyticsApiImpl.setScreen(requireContext(), Constants.STREAM_SETUP, Constants.STREAM_DESCRIPTION)
+        AnalyticsApiImpl.setScreen(
+            requireContext(),
+            Constants.STREAM_SETUP,
+            Constants.STREAM_DESCRIPTION
+        )
+
+
 
         showLoadingUI(true)//loader
 
         viewModel = ViewModelProvider(this).get(StreamerSetupGameDescriptionViewModel::class.java)
 
         sharedViewModel.streamDescParam.observe(viewLifecycleOwner, Observer {
-            if (it != null)
+            if (it != null) {
                 viewModel.gameDescription(it)
+            }
         })
 
         viewModel.gameDesc.observe(viewLifecycleOwner, Observer {

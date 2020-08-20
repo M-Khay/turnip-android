@@ -26,6 +26,7 @@ class FirstOnBoardIntroFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         AnalyticsApiImpl.setScreen(requireContext(), Constants.ON_BOARDING, Constants.ON_BOARDING_1)
+        AnalyticsApiImpl.track(requireContext(), Constants.TRACK_ON_BOARDING_1)
 
         Glide.with(requireContext()).load(R.drawable.onboarding_first).fitCenter()
             .into(ivOnboarding as ImageView)

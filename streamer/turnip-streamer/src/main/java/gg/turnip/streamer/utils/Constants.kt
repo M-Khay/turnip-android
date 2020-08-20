@@ -38,6 +38,10 @@ object Constants {
     const val  LANGUAGE = "language"
     const val  TEAM_OPTIONS = "team_options"
 
+    const val  EXISTING_QUALITY = "existingQuality"
+    const val  RECOMMENDED_QUALITY = "recommendedQuality"
+    const val  NEW_QUALITY = "newQuality"
+
 
 
     const val  TRACK_START_STREAM_SETUP = "Start Stream Setup"
@@ -56,6 +60,9 @@ object Constants {
     const val  TRACK_INSTALL_GAME= "Click Install-game"
     const val  TRACK_EDIT_STREAM_TITLE= "Edit Stream Title"
     const val  TRACK_EDIT_STREAM_DESCRIPTION= "Edit Stream Description"
+    const val  TRACK_STREAM_QUALITY_BOTTOMSHEET= "Open Stream Quality Bottomsheet"
+    const val  TRACK_SELECT_STREAM_QUALITY= "Select Stream Quality"
+    const val  TRACK_CLOSE_STREAM_QUALITY_BOTTOMSHEET= "Close Stream Quality Bottomsheet"
 
 
 

@@ -52,8 +52,10 @@ object Constants {
     const val  TRACK_CLICK_NEXT= "Click Next "
     const val  TRACK_CLICK_CONTINUE_ANYWAY= "Click Continue-anyway"
     const val  TRACK_GAME_SELECTION= "(Game Selection)"
+    const val  TRACK_STREAM_DESCRIPTION= "(Stream Description)"
     const val  TRACK_INSTALL_GAME= "Click Install-game"
     const val  TRACK_EDIT_STREAM_TITLE= "Edit Stream Title"
+    const val  TRACK_EDIT_STREAM_DESCRIPTION= "Edit Stream Description"
 
 
 

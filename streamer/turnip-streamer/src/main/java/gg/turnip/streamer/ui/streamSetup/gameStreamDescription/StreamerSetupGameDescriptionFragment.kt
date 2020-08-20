@@ -13,7 +13,6 @@ import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
 import gg.turnip.analytics.AnalyticsApiImpl
-import gg.turnip.analytics.Property
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.utils.Constants
@@ -79,10 +78,28 @@ class StreamerSetupGameDescriptionFragment : Fragment() {
 
 
         btnBack.setOnClickListener {
+            AnalyticsApiImpl.track(
+                requireContext(),
+                Constants.TRACK_CLICK_BACK + Constants.TRACK_STREAM_DESCRIPTION
+            )
             requireActivity().onBackPressed()
         }
 
         btnNext.setOnClickListener {
+
+            AnalyticsApiImpl.track(
+                requireContext(),
+                Constants.TRACK_CLICK_NEXT + Constants.TRACK_STREAM_DESCRIPTION
+            )
+
+            if (viewModel.gameDesc.value!!.data.title != edStreamTitle.text.toString()) AnalyticsApiImpl.track(
+                requireContext(),
+                Constants.TRACK_EDIT_STREAM_TITLE
+            )
+            if (viewModel.gameDesc.value!!.data.description != edStreamDesc.text.toString()) AnalyticsApiImpl.track(
+                requireContext(),
+                Constants.TRACK_EDIT_STREAM_DESCRIPTION
+            )
 
             sharedViewModel.clearSelectedStreamAccount()
             sharedViewModel.streamTitle = edStreamTitle.text.toString()

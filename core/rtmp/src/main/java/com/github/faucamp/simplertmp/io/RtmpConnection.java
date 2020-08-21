@@ -479,6 +479,9 @@ public class RtmpConnection implements RtmpPublisher {
       }
       outputStream.flush();
     } catch (SocketException ignored) {
+      Log.e(TAG,"SocketException "+ignored.getMessage());
+      connectCheckerRtmp.onConnectionFailedRtmp("Error send packet: " + ignored.getMessage());
+      Thread.currentThread().interrupt();
     } catch (IOException ioe) {
       connectCheckerRtmp.onConnectionFailedRtmp("Error send packet: " + ioe.getMessage());
       Log.e(TAG, "Caught IOException during write loop, shutting down: " + ioe.getMessage());

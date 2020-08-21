@@ -303,7 +303,9 @@ class OverlayManager(
         initializeViewState()
         wireObserver()
 
-        AnalyticsApiImpl.setScreen(context, Constants.START_STREAMING, Constants.START_STREAMING)
+        AnalyticsApiImpl.setScreen(
+            context, Constants.STREAMING, Constants.PROP_START_STREAMING
+        )
     }
 
     private fun initializeViewState() {

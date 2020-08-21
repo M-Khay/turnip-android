@@ -7,6 +7,8 @@ interface AnalyticsApi {
 
     fun setScreen(context: Context, category: String, name: String)
 
+    fun setScreen(context: Context, category: String, name: String, property: Property?)
+
     fun setAlias(context: Context, newId: String)
 
     fun setIdentify(context: Context, newId: String)

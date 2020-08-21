@@ -88,18 +88,33 @@ class OverlaySidePanel(val view: View, private val listener: OverlaySidePanelCli
             when (v.id) {
                 R.id.chat -> {
                     listener.changePanelView(panelMap[R.id.chat])
+                    AnalyticsApiImpl.setScreen(
+                        v.context, Constants.STREAMING, Constants.PROP_CHAT_SCREEN
+                    )
                     AnalyticsApiImpl.track(v.context, Constants.TRACK_CLICK_CHATS_TILE)
                 }
+
                 R.id.subscribers -> {
                     listener.changePanelView(panelMap[R.id.subscribers])
+                    AnalyticsApiImpl.setScreen(
+                        v.context, Constants.STREAMING, Constants.PROP_SUBSCRIBERS_SCREEN
+                    )
                     AnalyticsApiImpl.track(v.context, Constants.TRACK_CLICK_SUBSCRIBERS_TILE)
                 }
+
                 R.id.donations -> {
                     listener.changePanelView(panelMap[R.id.donations])
+                    AnalyticsApiImpl.setScreen(
+                        v.context, Constants.STREAMING, Constants.PROP_DONATIONS_SCREEN
+                    )
                     AnalyticsApiImpl.track(v.context, Constants.TRACK_CLICK_DONATION_TILE)
                 }
+
                 R.id.effects -> {
                     listener.changePanelView(panelMap[R.id.effects])
+                    AnalyticsApiImpl.setScreen(
+                        v.context, Constants.STREAMING, Constants.PROP_EFFECTS_SCREEN
+                    )
                     AnalyticsApiImpl.track(v.context, Constants.TRACK_CLICK_EFFECTS_TILE)
                 }
             }

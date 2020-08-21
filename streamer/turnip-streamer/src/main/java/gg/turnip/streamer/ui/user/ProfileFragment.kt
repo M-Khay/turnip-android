@@ -19,6 +19,7 @@ import com.bumptech.glide.Glide
 import com.facebook.AccessToken
 import com.facebook.GraphResponse
 import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.analytics.Property
 import gg.turnip.auth.helper.FbConnectHelper
 import gg.turnip.auth.helper.YoutubeBrandSignInHelper
 import gg.turnip.streamer.R
@@ -53,7 +54,11 @@ class ProfileFragment : Fragment(), FbConnectHelper.OnFbSignInListener, View.OnC
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        AnalyticsApiImpl.setScreen(requireContext(),Constants.PROFILE,Constants.PROFILE)
+        AnalyticsApiImpl.setScreen(
+            requireContext(),
+            Constants.PROFILE,
+            Constants.PROP_PROFILE
+        )
 
         configureYTLayout(requireActivity(), view)
         configureFBLayout(requireActivity(), view)

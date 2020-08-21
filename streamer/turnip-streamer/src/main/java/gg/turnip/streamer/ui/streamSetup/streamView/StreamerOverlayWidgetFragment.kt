@@ -92,8 +92,8 @@ class StreamerOverlayWidgetFragment : Fragment() {
 
         AnalyticsApiImpl.setScreen(
             requireContext(),
-            Constants.STREAM_PREVIEW,
-            Constants.STREAM_PREVIEW
+            Constants.STREAM_SETUP,
+            Constants.PROP_STREAM_PREVIEW
         )
 
         rootView = view

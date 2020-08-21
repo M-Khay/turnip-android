@@ -6,9 +6,13 @@ import kotlinx.coroutines.Dispatchers
 object Constants {
 
     const val ON_BOARDING = "onboarding"
-    const val ON_BOARDING_1 = "onboarding1"
-    const val ON_BOARDING_2 = "onboarding2"
-    const val ON_BOARDING_3 = "onboarding3"
+    const val ON_BOARDING_1 = "onboarding_1"
+    const val ON_BOARDING_2 = "onboarding_2"
+    const val ON_BOARDING_3 = "onboarding_3"
+
+    const val PROP_ON_BOARDING_1 = "Onboarding-1"
+    const val PROP_ON_BOARDING_2 = "Onboarding-2"
+    const val PROP_ON_BOARDING_3 = "Onboarding-3"
 
     const val TRACK_ON_BOARDING = "onboarding"
     const val TRACK_ON_BOARDING_1 = "openOnboardingScreen1"

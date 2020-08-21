@@ -61,7 +61,7 @@ class StreamerGameSelectFragment : Fragment() {
         AnalyticsApiImpl.setScreen(
             requireContext(),
             Constants.STREAM_SETUP,
-            Constants.GAME_SELECTION
+            Constants.PROP_GAME_SELECTION
         )
 
         configureUI()

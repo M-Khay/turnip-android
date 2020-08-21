@@ -13,6 +13,7 @@ import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
 import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.analytics.Property
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.utils.Constants
@@ -45,7 +46,7 @@ class StreamerSetupGameDescriptionFragment : Fragment() {
         AnalyticsApiImpl.setScreen(
             requireContext(),
             Constants.STREAM_SETUP,
-            Constants.STREAM_DESCRIPTION
+            Constants.PROP_STREAM_DESCRIPTION
         )
 
 

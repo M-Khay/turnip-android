@@ -47,7 +47,7 @@ class ThirdOnBoardIntroFragment : Fragment() {
         AnalyticsApiImpl.setScreen(
             requireContext(),
             gg.turnip.android.util.Constants.ON_BOARDING,
-            gg.turnip.android.util.Constants.ON_BOARDING_3
+            gg.turnip.android.util.Constants.PROP_ON_BOARDING_1
         )
 
         AnalyticsApiImpl.track(
@@ -68,7 +68,8 @@ class ThirdOnBoardIntroFragment : Fragment() {
             Prefs.putBoolean(Constants.IS_FIRST_TIME_USER, false)
             AnalyticsApiImpl.track(
                 requireContext(),
-                gg.turnip.android.util.Constants.TRACK_COMPLETE_ON_BOARDING)
+                gg.turnip.android.util.Constants.TRACK_COMPLETE_ON_BOARDING
+            )
             App.getAPI<StreamerApi>(StreamerApi::class.java)?.launch(requireActivity())
             requireActivity().finish()
         }

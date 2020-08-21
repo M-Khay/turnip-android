@@ -24,6 +24,10 @@ object AnalyticsApiImpl : AnalyticsApi {
         Analytics.with(context).screen(category, name, null, null)
     }
 
+    override fun setScreen(context: Context, category: String, name: String,property: Property?) {
+        Analytics.with(context).screen(category, name,  Properties().putValue(property!!.key, property.value), null)
+    }
+
     override fun setAlias(context: Context, newId: String) {
         Analytics.with(context).alias(newId)
     }

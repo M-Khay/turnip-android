@@ -435,7 +435,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         updateNotificationToInformStreamLive()
         mainHandler.post {
             overlayManager?.streamStarted()
-            AnalyticsApiImpl.setScreen(this, Constants.DURING_STREAM, Constants.DURING_STREAM)
+            AnalyticsApiImpl.setScreen(applicationContext, Constants.STREAMING, Constants.PROP_STREAMING)
             //Toast.makeText(this, "Turnip Streaming started", Toast.LENGTH_LONG).show()
         }
     }

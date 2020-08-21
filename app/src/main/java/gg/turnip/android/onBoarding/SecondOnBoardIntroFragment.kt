@@ -26,9 +26,7 @@ class SecondOnBoardIntroFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         AnalyticsApiImpl.setScreen(
-            requireContext(),
-            Constants.ON_BOARDING,
-            Constants.ON_BOARDING_2
+            requireContext(), Constants.ON_BOARDING, Constants.PROP_ON_BOARDING_2
         )
         AnalyticsApiImpl.track(requireContext(), Constants.TRACK_ON_BOARDING_2)
 

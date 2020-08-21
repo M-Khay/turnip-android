@@ -269,7 +269,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                     ),
                     Os(
                         "Android",
-                        Build.VERSION.SDK_INT.toString()
+                        Build.VERSION.RELEASE
                     ),
                     Screen(
                         (Resources.getSystem().displayMetrics.density * 160f).toDouble(),

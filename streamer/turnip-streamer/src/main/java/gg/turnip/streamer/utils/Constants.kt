@@ -74,6 +74,8 @@ object Constants {
     const val TRACK_INFOBAR = "(Fill Infobar)"
     const val TRACK_SAVE = "SAVE "
     const val TRACK_REMOVE = "REMOVE "
+    const val TRACK_CLICK_START= "Click Start "
+    const val TRACK_START_STREAM= "Stream Start"
 
 
     val context = Dispatchers.IO + CoroutineExceptionHandler { _, t ->

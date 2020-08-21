@@ -235,6 +235,10 @@ class StreamerOverlayWidgetFragment : Fragment() {
         }
 
         btn_back.setOnClickListener {
+            AnalyticsApiImpl.track(
+                requireContext(),
+                Constants.TRACK_CLICK_BACK + Constants.TRACK_STREAM_PREVIEW
+            )
             requireActivity().onBackPressed()
         }
 
@@ -300,6 +304,10 @@ class StreamerOverlayWidgetFragment : Fragment() {
     }
 
     private fun startScreenCapture() {
+        AnalyticsApiImpl.track(
+            requireContext(),
+            Constants.TRACK_CLICK_START + Constants.TRACK_STREAM_PREVIEW
+        )
         ScreenCaptureManager.requestPermission(
             requireActivity(),
             REQUEST_CODE_SCREEN_CAPTURE

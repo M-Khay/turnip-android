@@ -12,9 +12,11 @@ import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.navGraphViewModels
 import androidx.recyclerview.widget.StaggeredGridLayoutManager
+import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.StreamOverlayWidgetBottomSheetViewModel
 import gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container.StreamOverlayWidgetContainerViewModel
+import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.fragment_streamer_overlay_payment_details.*
 import kotlinx.android.synthetic.main.fragment_streamer_overlay_payment_details_item.view.*
@@ -63,10 +65,12 @@ class StreamerOverlayPaymentDetailsFragment : Fragment() {
 
 
         btnBack.setOnClickListener {
+            AnalyticsApiImpl.track(requireContext(),Constants.TRACK_CLICK_BACK +Constants.TRACK_INFOBAR)
             findNavController().navigate(R.id.action_StreamerOverlayPaymentDetailsFragment_to_StreamOverlayWidgetContainerFragment)
         }
 
         btnSave.setOnClickListener {
+            AnalyticsApiImpl.track(requireContext(),Constants.TRACK_SAVE +Constants.TRACK_INFOBAR)
 
             viewModel.saveData(getDataList())
 

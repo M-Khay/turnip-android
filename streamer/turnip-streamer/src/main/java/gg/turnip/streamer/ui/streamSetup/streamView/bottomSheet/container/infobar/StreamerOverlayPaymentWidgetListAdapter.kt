@@ -6,8 +6,10 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import androidx.recyclerview.widget.RecyclerView
+import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.streamSetup.streamView.InfoBar
+import gg.turnip.streamer.utils.Constants
 import kotlinx.android.synthetic.main.fragment_streamer_overlay_donation_item.view.*
 
 class StreamerOverlayPaymentWidgetListAdapter(
@@ -16,6 +18,8 @@ class StreamerOverlayPaymentWidgetListAdapter(
     private val listener: PaymentWidgetSelectionListener
 ) :
     RecyclerView.Adapter<WidgetViewHolder>() {
+
+
     interface PaymentWidgetSelectionListener {
         fun paymentWidgetSelected(widget: InfoBarBanner)
     }
@@ -47,6 +51,7 @@ class WidgetViewHolder(itemView: View, val itemSelectedListener: (widget: InfoBa
         (itemView.widget_image as ImageView).setImageDrawable(itemView.resources.getDrawable(widget.image))
         itemView.setOnClickListener {
             itemSelectedListener(widget)
+            AnalyticsApiImpl.track(itemView.context, Constants.TRACK_Fill_INFOBAR)
         }
     }
 }

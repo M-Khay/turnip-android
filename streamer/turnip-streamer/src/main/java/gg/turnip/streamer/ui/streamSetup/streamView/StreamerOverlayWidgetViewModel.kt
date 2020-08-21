@@ -3,6 +3,7 @@ package gg.turnip.streamer.ui.streamSetup.streamView
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import gg.turnip.analytics.AnalyticsApiImpl
 
 class StreamerOverlayWidgetViewModel : ViewModel() {
 

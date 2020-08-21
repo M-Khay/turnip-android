@@ -90,7 +90,11 @@ class StreamerOverlayWidgetFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-      AnalyticsApiImpl.setScreen(requireContext(),Constants.STREAM_PREVIEW, Constants.STREAM_PREVIEW)
+        AnalyticsApiImpl.setScreen(
+            requireContext(),
+            Constants.STREAM_PREVIEW,
+            Constants.STREAM_PREVIEW
+        )
 
         rootView = view
         viewModel.shouldCreateStream(true)
@@ -170,6 +174,10 @@ class StreamerOverlayWidgetFragment : Fragment() {
         val infoBarTooltipHelper by balloon(InfoBarTooltipHelper::class)
 
         widget.setOnClickListener {
+            AnalyticsApiImpl.track(
+                requireContext(),
+                Constants.TRACK_CLICK_INFOBAR_BUTTON + Constants.TRACK_STREAM_PREVIEW
+            )
             findNavController().navigate(R.id.action_StreamerOverlayWidgetFragment_to_StreamOverlayWidgetBottomSheetFragment)
 //            StreamOverlayWidgetBottomSheetFragment.newInstance().show(childFragmentManager, "Wigets")
         }
@@ -365,9 +373,17 @@ class StreamerOverlayWidgetFragment : Fragment() {
         if (show) {
             camera_view_container.visibility = View.VISIBLE
             camera.setImageResource(R.drawable.overlay_widget_screen_camera_on_icon)
+            AnalyticsApiImpl.track(
+                requireContext(),
+                Constants.TRACK_CAMERA_ON + Constants.TRACK_STREAM_PREVIEW
+            )
         } else {
             camera_view_container.visibility = View.INVISIBLE
             camera.setImageResource(R.drawable.overlay_widget_screen_camera_off_icon)
+            AnalyticsApiImpl.track(
+                requireContext(),
+                Constants.TRACK_CAMERA_OFF + Constants.TRACK_STREAM_PREVIEW
+            )
         }
     }
 
@@ -375,8 +391,16 @@ class StreamerOverlayWidgetFragment : Fragment() {
         sharedViewModel.streamAudio = enable
         if (enable) {
             mic.setImageResource(R.drawable.overlay_widget_screen_mic_on_icon)
+            AnalyticsApiImpl.track(
+                requireContext(),
+                Constants.TRACK_MIC_ON + Constants.TRACK_STREAM_PREVIEW
+            )
         } else {
             mic.setImageResource(R.drawable.overlay_widget_screen_mic_off_icon)
+            AnalyticsApiImpl.track(
+                requireContext(),
+                Constants.TRACK_MIC_OFF + Constants.TRACK_STREAM_PREVIEW
+            )
         }
     }
 

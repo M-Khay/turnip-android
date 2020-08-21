@@ -411,8 +411,16 @@ class OverlayManager(
     fun streamStarted() {
         progressBar?.visibility = View.GONE
         play?.visibility = View.GONE
+        live?.background = context.getDrawable(R.drawable.overlay_live_background)
         live?.visibility = View.VISIBLE
         viewModel.setStreamStatus(true)
+    }
+
+    fun streamOffline() {
+        progressBar?.visibility = View.VISIBLE
+        play?.visibility = View.GONE
+        live?.background = context.getDrawable(R.drawable.overlay_offline_background)
+        live?.visibility = View.VISIBLE
     }
 
     fun streamStopped() {
@@ -448,7 +456,7 @@ class OverlayManager(
         alertDialog!!.show()
     }
 
-    private fun endStream() {
+    fun endStream() {
         listener?.stopStream()
         expandedOverlay.removeView()
         expandedPortraitOverlay.removeView()

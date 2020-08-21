@@ -6,12 +6,9 @@ import android.graphics.drawable.BitmapDrawable
 import android.media.MediaCodec
 import android.media.MediaFormat
 import android.os.Build
-import android.os.Handler
 import android.os.HandlerThread
-import gg.turnip.streamer.utils.Log
 import android.view.Surface
 import android.view.WindowManager
-import androidx.core.graphics.drawable.toBitmap
 import gg.turnip.streamer.camera.TurnipCameraManager
 import gg.turnip.streamer.encoder.video.Resolution
 import gg.turnip.streamer.encoder2.audio.AudioEncoder
@@ -31,6 +28,7 @@ import gg.turnip.streamer.network.RtmpPublisher
 import gg.turnip.streamer.recorder.MediaMP4Recorder
 import gg.turnip.streamer.screenCapture.ScreenCaptureManager
 import gg.turnip.streamer.ui.streamSetup.streamView.InfoBarBitmapPool
+import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.PermissionHelper
 import net.ossrs.rtmp.ConnectCheckerRtmp
 import java.nio.ByteBuffer
@@ -42,10 +40,10 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     private val rtmpPublisher = RtmpPublisher(connectCheckerRtmp)
     private var screenCaptureManager: ScreenCaptureManager? = null
     private var recorder: MediaMP4Recorder? = null
+    private val recorderThread = HandlerThread("Recording Thread")
 
     private val microphoneData = GetMicrophoneData { frame -> audioEncoder2.inputPCMData(frame) }
     private val microphoneManager: MicrophoneManager = MicrophoneManager(microphoneData)
-    private val recorderThread = HandlerThread("Recording Thread").apply { start() }
 
     private var glInterface: OffScreenGlThread?  = OffScreenGlThread(context)
     private var muteCamera: Boolean = false
@@ -199,18 +197,40 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
 
             /*if (!muteMic) */microphoneManager.start()
             if (muteMic) microphoneManager.mute()
-            recordStream()
-            rtmpPublisher.connect(rtmpUrl, videoEncoder2.width, videoEncoder2.height)
+//            recordStream()
+            rtmpPublisher.connect(rtmpUrl, videoEncoder2.width, videoEncoder2.height, 5)
         }
         return streaming
     }
 
+    override fun reconnect(retries: Int?): Boolean {
+        resetVideoEncoder()
+        retries?.let { rtmpPublisher.setRetries(it) }
+        return rtmpPublisher.reconnect()
+    }
+
+    override fun closeConnection() {
+        rtmpPublisher.close()
+    }
+
+    private fun resetVideoEncoder() {
+        if (glInterface != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR2) {
+            glInterface?.removeMediaCodecSurface()
+        }
+        videoEncoder2.reset()
+        if (glInterface != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR2) {
+            glInterface?.addMediaCodecSurface(videoEncoder2.getInputSurface())
+        }
+    }
+
     private fun recordStream() {
-        if (PermissionHelper.hasPermissionsGranted(
+        if (BuildConfig.DEBUG && PermissionHelper.hasPermissionsGranted(
                 context,
                 listOf(Manifest.permission.WRITE_EXTERNAL_STORAGE)
             )
         ) {
+            recorderThread.start()
+
             recorder = MediaMP4Recorder(
                 connectCheckerRtmp as Context,
                 recorderThread.looper
@@ -310,4 +330,6 @@ interface StreamAction {
     fun startMic()
     fun muteCamera()
     fun startCamera(cameraManager: TurnipCameraManager?)
+    fun reconnect(retries: Int?): Boolean
+    fun closeConnection()
 }

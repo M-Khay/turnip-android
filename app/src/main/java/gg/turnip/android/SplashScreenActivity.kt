@@ -10,6 +10,7 @@ import android.view.WindowManager
 import gg.turnip.android.onBoarding.OnBoardingActivity
 import gg.turnip.android.util.App
 import gg.turnip.api.StreamerApi
+import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Prefs
 
@@ -34,7 +35,7 @@ class SplashScreenActivity : AppCompatActivity() {
 
 
     private fun goToStartStreaming() {
-        App.getAPI<StreamerApi>(StreamerApi::class.java)?.launch(this)
+        TurnipPlatformApiImpl.getApp().getAPI<StreamerApi>(StreamerApi::class.java)?.launch(this)
         finish()
     }
 

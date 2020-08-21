@@ -25,6 +25,7 @@ import java.io.EOFException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.ConnectException;
 import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.net.SocketAddress;
@@ -144,7 +145,12 @@ public class RtmpConnection implements RtmpPublisher {
       Log.d(TAG, "connect(): socket connection established, doing handhake...");
       handshake(inputStream, outputStream);
       Log.d(TAG, "connect(): handshake done");
-    } catch (IOException e) {
+    } catch (ConnectException e) {
+      Log.e(TAG, "Error", e);
+      connectCheckerRtmp.onConnectionFailedRtmp("Connect error, " + e.getMessage());
+      return false;
+    }
+    catch (IOException e) {
       Log.e(TAG, "Error", e);
       connectCheckerRtmp.onConnectionFailedRtmp("Connect error, " + e.getMessage());
       return false;
@@ -473,6 +479,9 @@ public class RtmpConnection implements RtmpPublisher {
       }
       outputStream.flush();
     } catch (SocketException ignored) {
+      Log.e(TAG,"SocketException "+ignored.getMessage());
+      connectCheckerRtmp.onConnectionFailedRtmp("Error send packet: " + ignored.getMessage());
+      Thread.currentThread().interrupt();
     } catch (IOException ioe) {
       connectCheckerRtmp.onConnectionFailedRtmp("Error send packet: " + ioe.getMessage());
       Log.e(TAG, "Caught IOException during write loop, shutting down: " + ioe.getMessage());

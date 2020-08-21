@@ -4,8 +4,13 @@ import android.app.Application
 import android.content.ContextWrapper
 import com.facebook.stetho.Stetho
 import gg.turnip.android.BuildConfig
-import gg.turnip.android.util.App
 import gg.turnip.api.StreamerApi
+import gg.turnip.crash_reporting.TurnipCrashReportingApi
+import gg.turnip.crash_reporting.TurnipCrashReportingApiImpl
+import gg.turnip.platform.App
+import gg.turnip.platform.TurnipPlatformApiImpl
+import gg.turnip.realtime.TurnipRealTimeApi
+import gg.turnip.realtime.TurnipRealTimeApiImpl
 import gg.turnip.streamer.impl.StreamerApiImpl
 import gg.turnip.streamer.utils.Prefs
 
@@ -13,9 +18,12 @@ class TurnipApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        App.setUpModuleAPI<StreamerApi>(StreamerApi::class.java, StreamerApiImpl())
-
-        Stetho.initializeWithDefaults(this);
+        TurnipPlatformApiImpl.getApp().apply {
+                setUpModuleAPI<StreamerApi>(StreamerApi::class.java, StreamerApiImpl())
+                setUpModuleAPI<TurnipCrashReportingApi>(TurnipCrashReportingApi::class.java, TurnipCrashReportingApiImpl())
+                setUpModuleAPI<TurnipRealTimeApi>(TurnipRealTimeApi::class.java, TurnipRealTimeApiImpl())
+        }
+        if (BuildConfig.DEBUG) Stetho.initializeWithDefaults(this)
 
         //need to refractor it accordingly
         Prefs.Builder()

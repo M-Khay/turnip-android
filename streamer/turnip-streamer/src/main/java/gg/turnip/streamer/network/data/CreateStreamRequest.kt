@@ -16,7 +16,8 @@ data class CreateStreamRequestData(
     val device: Device,
     val os: Os,
     val screen: Screen,
-    val app: App
+    val app: App,
+    val game:String
 )
 
 data class Attributes(val title: String?, val description: String?)

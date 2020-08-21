@@ -281,7 +281,8 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                         "Turnip",
                         context.packageName,
                         versionDetails.first
-                    )
+                    ),
+                    selectedGame.value!!.title!!
                 )
             )
         }

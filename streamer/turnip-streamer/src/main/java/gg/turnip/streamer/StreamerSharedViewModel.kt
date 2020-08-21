@@ -366,7 +366,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     ): StreamQualityModel? {
         val maxStreamQualityModel = qualityList.find { it.value == maxQuality }
         val recommendedStreamQualityModel =
-            internetSpeed?.let { speed -> qualityList.last { it.speed < speed } }
+            internetSpeed?.let { speed -> qualityList.lastOrNull { it.speed < speed } ?: qualityList[0] }
                 ?: maxStreamQualityModel
 
         var finalRecommendedQuality = recommendedStreamQualityModel

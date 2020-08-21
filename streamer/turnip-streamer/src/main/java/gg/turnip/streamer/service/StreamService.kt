@@ -10,13 +10,13 @@ import android.content.Intent
 import android.content.res.Configuration
 import android.media.projection.MediaProjectionManager
 import android.os.*
-import gg.turnip.streamer.utils.Log
 import android.view.OrientationEventListener
 import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.LifecycleService
 import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.analytics.Property
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamManager
 import gg.turnip.streamer.StreamerActivity
@@ -36,6 +36,7 @@ import gg.turnip.streamer.screenCapture.ScreenCaptureManager
 import gg.turnip.streamer.ui.overlay.OverlayManager
 import gg.turnip.streamer.ui.streamSetup.streamView.InfoBarBitmapPool
 import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.Log
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -116,7 +117,8 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
             }).apply {
             setUpBubbleView(R.layout.streamer_overlay_ui)
             textureView?.let { view ->
-                cameraManager = TurnipCameraManager(this@StreamService, view as AutoFitTextureView, true)
+                cameraManager =
+                    TurnipCameraManager(this@StreamService, view as AutoFitTextureView, true)
 //                cameraManager?.startCamera()
             }
         }
@@ -150,13 +152,36 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                 setupOrientationListener()
             }
             Action.STOP_CAPTURE.name -> {
+                AnalyticsApiImpl.track(
+                    applicationContext,
+                    Constants.TRACK_CLICK_STOP,
+                    Property(Constants.initiatedFrom, "Stream Ongoing End Button")
+                )
                 stopCapture()
                 result = START_NOT_STICKY
             }
             Action.NOTIFICATION_ACTION.name -> when (streamRunning) {
-                true -> stopStreamConfirmationDialog()
-                else -> if (overlayManager?.isBubbleVisible() == true) overlayManager?.toggleStreamPlay()
-                else {
+                true -> {
+                    AnalyticsApiImpl.track(
+                        applicationContext,
+                        Constants.TRACK_CLICK_STOP,
+                        Property(Constants.initiatedFrom, Constants.notification)
+                    )
+                    stopStreamConfirmationDialog()
+                }
+                else -> if (overlayManager?.isBubbleVisible() == true) {
+                    overlayManager?.toggleStreamPlay()
+                    AnalyticsApiImpl.track(
+                        applicationContext,
+                        Constants.TRACK_START_STREAM,
+                        Property(Constants.initiatedFrom, Constants.notification)
+                    )
+                } else {
+                    AnalyticsApiImpl.track(
+                        applicationContext,
+                        Constants.TRACK_CLICK_STOP,
+                        Property(Constants.initiatedFrom, Constants.notification)
+                    )
                     stopServiceNotification()
                     launchApp()
                 }
@@ -204,6 +229,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         val i = Intent(this, StreamerActivity::class.java)
         i.putExtra(Constants.IS_STREAM_END, true)
         i.flags = Intent.FLAG_ACTIVITY_NEW_TASK
+        AnalyticsApiImpl.track(applicationContext, Constants.TRACK_END_STREAM)
         this.startActivity(i)
     }
 

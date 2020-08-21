@@ -43,6 +43,10 @@ object Constants {
     const val RECOMMENDED_QUALITY = "recommendedQuality"
     const val NEW_QUALITY = "newQuality"
 
+    const val initiatedFrom = "initiatedFrom"
+    const val bubble = "bubble"
+    const val notification = "notification"
+
 
     const val TRACK_START_STREAM_SETUP = "Start Stream Setup"
     const val TRACK_SELECT_GAME = "Select Game"
@@ -74,8 +78,20 @@ object Constants {
     const val TRACK_INFOBAR = "(Fill Infobar)"
     const val TRACK_SAVE = "SAVE "
     const val TRACK_REMOVE = "REMOVE "
-    const val TRACK_CLICK_START= "Click Start "
-    const val TRACK_START_STREAM= "Stream Start"
+    const val TRACK_CLICK_START = "Click Start Stream"
+    const val TRACK_CLICK_STOP = "Click Stop Stream"
+    const val TRACK_START_STREAM = "Stream Start"
+    const val TRACK_END_STREAM = "Stream End"
+    const val TRACK_OPEN_STREAM_OVERLAY = "Open Stream Overlay"
+    const val TRACK_CLOSE_STREAM_OVERLAY = "Close Stream Overlay"
+    const val TRACK_STREAM_CAMERA_OFF = "Stream Camera Off"
+    const val TRACK_STREAM_CAMERA_ON = "Stream Camera On"
+    const val TRACK_STREAM_MIC_OFF = "Stream Mic Off"
+    const val TRACK_STREAM_MIC_ON = "Stream Mic On"
+    const val TRACK_CLICK_CHATS_TILE = "Click Chats Tile"
+    const val TRACK_CLICK_DONATION_TILE = "Click Donation Tile"
+    const val TRACK_CLICK_SUBSCRIBERS_TILE = "Click Subscriber Tile"
+    const val TRACK_CLICK_EFFECTS_TILE = "Click Effects Tile"
 
 
     val context = Dispatchers.IO + CoroutineExceptionHandler { _, t ->

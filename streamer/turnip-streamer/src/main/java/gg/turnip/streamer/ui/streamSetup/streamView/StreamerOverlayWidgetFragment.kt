@@ -306,7 +306,7 @@ class StreamerOverlayWidgetFragment : Fragment() {
     private fun startScreenCapture() {
         AnalyticsApiImpl.track(
             requireContext(),
-            Constants.TRACK_CLICK_START + Constants.TRACK_STREAM_PREVIEW
+            Constants.TRACK_CLICK_START
         )
         ScreenCaptureManager.requestPermission(
             requireActivity(),

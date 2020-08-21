@@ -51,7 +51,7 @@ class WidgetViewHolder(itemView: View, val itemSelectedListener: (widget: InfoBa
         (itemView.widget_image as ImageView).setImageDrawable(itemView.resources.getDrawable(widget.image))
         itemView.setOnClickListener {
             itemSelectedListener(widget)
-            AnalyticsApiImpl.track(itemView.context, Constants.TRACK_Fill_INFOBAR)
+            AnalyticsApiImpl.track(itemView.context, Constants.TRACK_SELECT_INFOBAR)
         }
     }
 }

@@ -14,3 +14,7 @@
 .cxx
 app/release
 app/qa
+/core/turnip-crash-reporting/build
+/core/turnip-platform/build
+
+/.idea/encodings.xml

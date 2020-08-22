@@ -325,7 +325,7 @@ class StreamerOverlayWidgetFragment : Fragment() {
         })
 
         sharedViewModel.showLoader.observe(viewLifecycleOwner, Observer {
-            enableStartStreamingButton(!it)
+
             if (!it) {
                  if (OverlayManager.requireDrawOverlaysPermission(requireContext())) {
                      OverlayManager.requestOverlayPermission(requireActivity())
@@ -333,6 +333,7 @@ class StreamerOverlayWidgetFragment : Fragment() {
                      startScreenCapture()
                  }
             }
+            enableStartStreamingButton(!it)
         })
 
         sharedViewModel.permissionGranted.observe(viewLifecycleOwner, Observer {

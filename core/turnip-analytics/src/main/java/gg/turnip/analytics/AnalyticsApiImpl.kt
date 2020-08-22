@@ -14,7 +14,7 @@ object AnalyticsApiImpl : AnalyticsApi {
             "rXSpqJIX58Z43YFF8ITL7C9U9qMiuTsG"
         ) // Enable this to record certain application events automatically!
             .trackApplicationLifecycleEvents()
-            .recordScreenViews()
+          //  .recordScreenViews()
             .build()
         // Set the initialized instance as a globally accessible instance.
         Analytics.setSingletonInstance(analytics)

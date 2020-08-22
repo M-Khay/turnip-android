@@ -412,7 +412,10 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
             val traits = mutableListOf<Trait>()
             traits.add(Trait("name", "${data.firstName} ${data.lastName}"))
             traits.add(Trait("emailId", data.email))
-            if (data.newUser) AnalyticsApiImpl.setAlias(context, data._id)
+            if (data.newUser) {
+                AnalyticsApiImpl.setAlias(context, data._id)
+                AnalyticsApiImpl.track(context, Constants.SIGN_UP)
+            } else AnalyticsApiImpl.track(context, Constants.LOGIN)
             AnalyticsApiImpl.setIdentify(context, data._id, traits)
 
         }
@@ -432,7 +435,10 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
             val traits = mutableListOf<Trait>()
             traits.add(Trait("name", "${data.firstName} ${data.lastName}"))
             traits.add(Trait("emailId", data.email))
-            if (data.newUser) AnalyticsApiImpl.setAlias(context, data._id)
+            if (data.newUser) {
+                AnalyticsApiImpl.setAlias(context, data._id)
+                AnalyticsApiImpl.track(context, Constants.SIGN_UP)
+            } else AnalyticsApiImpl.track(context, Constants.LOGIN)
             AnalyticsApiImpl.setIdentify(context, data._id, traits)
         }
 

@@ -211,6 +211,7 @@ class ProfileFragment : Fragment(), FbConnectHelper.OnFbSignInListener, View.OnC
         }
 
         view.fb.findViewById<AppCompatButton>(R.id.btnAddAccount).setOnClickListener {
+
             loginWithFacebook()
         }
     }
@@ -259,6 +260,10 @@ class ProfileFragment : Fragment(), FbConnectHelper.OnFbSignInListener, View.OnC
     }
 
     private fun loginWithYoutube() {
+        AnalyticsApiImpl.track(
+            requireContext(), Constants.TRACK_CLICK_ADD_ACCOUNT,
+            Property(Constants.PROP_PLATFORM, "youtube")
+        )
         val youtubeBrandSignInHelper = YoutubeBrandSignInHelper.instance!!
         youtubeBrandSignInHelper.initialize(
             requireActivity(),
@@ -272,6 +277,10 @@ class ProfileFragment : Fragment(), FbConnectHelper.OnFbSignInListener, View.OnC
     }
 
     private fun loginWithFacebook() {
+        AnalyticsApiImpl.track(
+            requireContext(), Constants.TRACK_CLICK_ADD_ACCOUNT,
+            Property(Constants.PROP_PLATFORM, "facebook")
+        )
         fbConnectHelper = FbConnectHelper(this, this)
         fbConnectHelper.connect()
     }
@@ -298,6 +307,7 @@ class ProfileFragment : Fragment(), FbConnectHelper.OnFbSignInListener, View.OnC
     override fun onClick(v: View?) {
         when (v!!.id) {
             R.id.btnLogout -> {
+                AnalyticsApiImpl.track(requireContext(), Constants.LOGOUT)
                 AnalyticsApiImpl.reset(requireContext())
 
                 Prefs.clear()

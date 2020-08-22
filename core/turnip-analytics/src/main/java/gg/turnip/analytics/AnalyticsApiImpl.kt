@@ -24,8 +24,9 @@ object AnalyticsApiImpl : AnalyticsApi {
         Analytics.with(context).screen(category, name, null, null)
     }
 
-    override fun setScreen(context: Context, category: String, name: String,property: Property?) {
-        Analytics.with(context).screen(category, name,  Properties().putValue(property!!.key, property.value), null)
+    override fun setScreen(context: Context, category: String, name: String, property: Property?) {
+        Analytics.with(context)
+            .screen(category, name, Properties().putValue(property!!.key, property.value), null)
     }
 
     override fun setAlias(context: Context, newId: String) {
@@ -37,9 +38,11 @@ object AnalyticsApiImpl : AnalyticsApi {
     }
 
     override fun setIdentify(context: Context, newId: String, traits: List<Trait>) {
-        for (trait in traits) Analytics.with(context).identify(
+        val _traits = Traits()
+        for (trait in traits) _traits.putValue(trait.key, trait.value)
+        Analytics.with(context).identify(
             newId,
-            Traits().putValue(trait.key, trait.value),
+            _traits,
             null
         )
     }
@@ -52,6 +55,18 @@ object AnalyticsApiImpl : AnalyticsApi {
 
     override fun track(context: Context, name: String, property: Property?) {
         Analytics.with(context).track(name, Properties().putValue(property!!.key, property.value))
+    }
+
+    override fun track(context: Context, name: String, properties: List<Property>) {
+        val _properties = Properties()
+        for (property in properties)
+            _properties.putValue(property.key, property.value)
+
+        Analytics.with(context).track(
+            name,
+            _properties,
+            null
+        )
     }
 
     override fun reset(context: Context) {

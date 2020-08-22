@@ -20,6 +20,7 @@ import com.facebook.AccessToken
 import com.facebook.GraphResponse
 import com.google.android.gms.auth.api.signin.GoogleSignInAccount
 import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.analytics.Property
 import gg.turnip.auth.helper.FbConnectHelper
 import gg.turnip.auth.helper.GoogleSingleSignInHelper
 import gg.turnip.auth.helper.YoutubeBrandSignInHelper
@@ -164,6 +165,11 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
             if (!buttonView.isPressed) {
                 return@setOnCheckedChangeListener
             }
+            AnalyticsApiImpl.track(
+                requireContext(), Constants.TOGGLE + Constants.FB, Property(
+                    Constants.TOGGLE.toLowerCase(), isChecked.toString()
+                )
+            )
             onClickSwitchFb(isChecked)
         }
 
@@ -171,6 +177,11 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
             if (!buttonView.isPressed) {
                 return@setOnCheckedChangeListener
             }
+            AnalyticsApiImpl.track(
+                requireContext(), Constants.TOGGLE + Constants.YT, Property(
+                    Constants.TOGGLE.toLowerCase(), isChecked.toString()
+                )
+            )
             onClickSwitchYt(isChecked)
         }
 
@@ -179,6 +190,11 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
             if (!buttonView.isPressed) {
                 return@setOnCheckedChangeListener
             }
+            AnalyticsApiImpl.track(
+                requireContext(),
+                Constants.TOGGLE_PRIVATE_STREAM,
+                Property(Constants.PROP_PRIVATE_STREAM, isChecked.toString())
+            )
             enablePrivateStream(isChecked, requireActivity())
         }
 

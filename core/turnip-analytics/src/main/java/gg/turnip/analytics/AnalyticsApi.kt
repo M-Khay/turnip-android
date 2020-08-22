@@ -19,6 +19,8 @@ interface AnalyticsApi {
 
     fun track(context: Context, name: String, property: Property?)
 
+    fun track(context: Context, name: String, properties: List<Property>)
+
     fun reset(context: Context)
 
 }

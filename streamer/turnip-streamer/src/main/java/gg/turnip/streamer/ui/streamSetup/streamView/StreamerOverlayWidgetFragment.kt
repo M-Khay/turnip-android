@@ -89,7 +89,7 @@ class StreamerOverlayWidgetFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         rootView = view
-        viewModel.shouldCreateStream(true)
+       // viewModel.shouldCreateStream(true)
 
         sharedViewModel.selectedGame.value?.gameplayImageUrl.let {
             Glide.with(this).load(it).fitCenter().diskCacheStrategy(DiskCacheStrategy.NONE)
@@ -226,12 +226,8 @@ class StreamerOverlayWidgetFragment : Fragment() {
             requireActivity().onBackPressed()
         }
 
-        btn_start_stream.setOnClickListener {
-            if (OverlayManager.requireDrawOverlaysPermission(requireContext())) {
-                OverlayManager.requestOverlayPermission(requireActivity())
-            } else {
-                startScreenCapture()
-            }
+        rlStartStream.setOnClickListener {
+            viewModel.shouldCreateStream(true)
         }
 
         info_bar.setOnClickListener {
@@ -319,10 +315,9 @@ class StreamerOverlayWidgetFragment : Fragment() {
         })
 
         viewModel.createStream.observe(viewLifecycleOwner, Observer {
-            it.run {
+            it?.run {
                 if (this) sharedViewModel.fetchStreamDetails()
             }
-
         })
 
         viewModel.showMic.observe(viewLifecycleOwner, Observer {
@@ -331,8 +326,12 @@ class StreamerOverlayWidgetFragment : Fragment() {
 
         sharedViewModel.showLoader.observe(viewLifecycleOwner, Observer {
             enableStartStreamingButton(!it)
-            if (it) {
-
+            if (!it) {
+                 if (OverlayManager.requireDrawOverlaysPermission(requireContext())) {
+                     OverlayManager.requestOverlayPermission(requireActivity())
+                 } else {
+                     startScreenCapture()
+                 }
             }
         })
 
@@ -378,11 +377,15 @@ class StreamerOverlayWidgetFragment : Fragment() {
 
     private fun enableStartStreamingButton(isEnable: Boolean) {
         if (isEnable) {
-            btn_start_stream.alpha = 1f
-            btn_start_stream.isEnabled = true
+            //btn_start_stream.alpha = 1f
+            rlStartStream.isEnabled = true
+            tvStartStream.text = "Start Streaming"
+            pBar.visibility = View.GONE
         } else {
-            btn_start_stream.alpha = 0.5f
-            btn_start_stream.isEnabled = false
+            //btn_start_stream.alpha = 0.5f
+            rlStartStream.isEnabled = false
+            tvStartStream.text = "Starting..."
+            pBar.visibility = View.VISIBLE
         }
     }
 

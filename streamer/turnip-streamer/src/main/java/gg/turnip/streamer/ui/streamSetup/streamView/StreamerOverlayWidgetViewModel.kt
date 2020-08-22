@@ -26,7 +26,7 @@ class StreamerOverlayWidgetViewModel : ViewModel() {
 
     init {
 //        _showCamera.postValue(true)
-        _createStream.postValue(true)
+     //   _createStream.postValue(true)
     }
 
     fun shouldCreateStream(createStream:Boolean) {

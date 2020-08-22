@@ -316,7 +316,9 @@ class StreamerOverlayWidgetFragment : Fragment() {
         })
 
         viewModel.createStream.observe(viewLifecycleOwner, Observer {
-            it?.run {
+            if (viewLifecycleOwner.lifecycle
+                    .currentState == Lifecycle.State.RESUMED
+            ) it?.run {
                 if (this) sharedViewModel.fetchStreamDetails()
             }
         })
@@ -329,14 +331,19 @@ class StreamerOverlayWidgetFragment : Fragment() {
 
             if (viewLifecycleOwner.lifecycle
                     .currentState == Lifecycle.State.RESUMED
-            )  if (!it) {
-                if (OverlayManager.requireDrawOverlaysPermission(requireContext())) {
-                    OverlayManager.requestOverlayPermission(requireActivity())
-                } else {
-                    startScreenCapture()
+            ) {
+                if (!it) {
+                    if (sharedViewModel.rtmpUrl != null) if (OverlayManager.requireDrawOverlaysPermission(
+                            requireContext()
+                        )
+                    ) {
+                        OverlayManager.requestOverlayPermission(requireActivity())
+                    } else {
+                        startScreenCapture()
+                    }
                 }
+                enableStartStreamingButton(!it)
             }
-            enableStartStreamingButton(!it)
         })
 
         sharedViewModel.permissionGranted.observe(viewLifecycleOwner, Observer {

@@ -296,7 +296,10 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                 channelId = data.data.channelId
                 _showLoader.postValue(false)
             } else {
-                _showLoader.postValue(true)
+                rtmpUrl = null
+                streamId = null
+                channelId = null
+                _showLoader.postValue(false)
             }
         }
     }

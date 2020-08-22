@@ -9,6 +9,7 @@ import androidx.fragment.app.activityViewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.analytics.Property
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.utils.Constants
@@ -77,17 +78,26 @@ class StreamQualityDialog : BottomSheetDialogFragment() {
                     sharedViewModel.getQuality(),
                     positionToSelect
                 ) {
+                    AnalyticsApiImpl.track(
+                        requireContext(), Constants.TRACK_SELECT_STREAM_QUALITY,
+                        mutableListOf(
+                            Property(
+                                Constants.EXISTING_QUALITY,
+                                if (sharedViewModel.selectedStreamQuality.value != null) sharedViewModel.selectedStreamQuality.value!!.quality else recommendedQualityModel!!.quality
+                            ),
+                            Property(
+                                Constants.RECOMMENDED_QUALITY,
+                                recommendedQualityModel!!.quality
+                            ),
+                            Property(Constants.NEW_QUALITY, it.quality)
+                        )
+                    )
                     sharedViewModel.setSelectedQuality(it)
                     dismiss()
                 }
             rvStreamQuality.adapter =
                 streamQualityAdapter
 
-            streamQualityAdapter.setListener(object : StreamQualityAdapter.StreamQualityListener {
-                override fun onClick(streamQualityModel: StreamQualityModel) {
-                    sharedViewModel.setSelectedQuality(streamQualityModel)
-                }
-            })
             rvStreamQuality.isNestedScrollingEnabled = true
 
             if (list.isNotEmpty()) {

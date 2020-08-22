@@ -5,7 +5,7 @@ import kotlinx.coroutines.Dispatchers
 
 object Constants {
 
-    const val ON_BOARDING = "onboarding"
+    const val ON_BOARDING = "Onboarding"
     const val ON_BOARDING_1 = "onboarding_1"
     const val ON_BOARDING_2 = "onboarding_2"
     const val ON_BOARDING_3 = "onboarding_3"

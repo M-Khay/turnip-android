@@ -25,15 +25,11 @@ class SecondOnBoardIntroFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        AnalyticsApiImpl.setScreen(
-            requireContext(), Constants.ON_BOARDING, Constants.PROP_ON_BOARDING_2
-        )
-        AnalyticsApiImpl.track(requireContext(), Constants.TRACK_ON_BOARDING_2)
-
-
         Glide.with(requireContext()).load(R.drawable.onboarding_second).fitCenter()
             .into(ivOnboarding as ImageView)
         onBoardingTitle.text = requireContext().getString(R.string.onboarding_second_lable)
         onBoardingDesc.text = requireContext().getString(R.string.onboarding_second_desc)
     }
+
+
 }

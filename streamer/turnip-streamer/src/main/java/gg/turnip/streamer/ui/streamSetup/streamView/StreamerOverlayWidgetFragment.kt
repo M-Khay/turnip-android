@@ -83,18 +83,18 @@ class StreamerOverlayWidgetFragment : Fragment() {
                 decorView.systemUiVisibility = flags
             }
         }
-
+        AnalyticsApiImpl.setScreen(
+            requireContext(),
+            Constants.STREAM_SETUP,
+            Constants.PROP_STREAM_PREVIEW
+        )
         return inflater.inflate(R.layout.fragment_streamer_overlay_widget, container, false)
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        AnalyticsApiImpl.setScreen(
-            requireContext(),
-            Constants.STREAM_SETUP,
-            Constants.PROP_STREAM_PREVIEW
-        )
+
 
         rootView = view
         viewModel.shouldCreateStream(true)
@@ -184,7 +184,7 @@ class StreamerOverlayWidgetFragment : Fragment() {
 
         camera.setOnClickListener {
             when (viewModel.showCamera.value) {
-                true -> viewModel.toggleCamera()
+                true -> viewModel.toggleCamera(requireContext())
                 else -> {
                     //checkPermission
                     if (PermissionHelper.shouldAskPermission() && !PermissionHelper.hasPermissionsGranted(
@@ -202,7 +202,7 @@ class StreamerOverlayWidgetFragment : Fragment() {
                             )
                         }
                     } else {
-                        viewModel.toggleCamera()
+                        viewModel.toggleCamera(requireContext())
                     }
                 }
             }
@@ -210,7 +210,7 @@ class StreamerOverlayWidgetFragment : Fragment() {
 
         mic.setOnClickListener {
             when (viewModel.showMic.value) {
-                true -> viewModel.toggleMic()
+                true -> viewModel.toggleMic(requireContext())
                 else -> {
                     //checkPermission
                     if (PermissionHelper.shouldAskPermission() && !PermissionHelper.hasPermissionsGranted(
@@ -228,7 +228,7 @@ class StreamerOverlayWidgetFragment : Fragment() {
                             )
                         }
                     } else {
-                        viewModel.toggleMic()
+                        viewModel.toggleMic(requireContext())
                     }
                 }
             }
@@ -381,17 +381,10 @@ class StreamerOverlayWidgetFragment : Fragment() {
         if (show) {
             camera_view_container.visibility = View.VISIBLE
             camera.setImageResource(R.drawable.overlay_widget_screen_camera_on_icon)
-            AnalyticsApiImpl.track(
-                requireContext(),
-                Constants.TRACK_CAMERA_ON + Constants.TRACK_STREAM_PREVIEW
-            )
+
         } else {
             camera_view_container.visibility = View.INVISIBLE
             camera.setImageResource(R.drawable.overlay_widget_screen_camera_off_icon)
-            AnalyticsApiImpl.track(
-                requireContext(),
-                Constants.TRACK_CAMERA_OFF + Constants.TRACK_STREAM_PREVIEW
-            )
         }
     }
 
@@ -399,16 +392,8 @@ class StreamerOverlayWidgetFragment : Fragment() {
         sharedViewModel.streamAudio = enable
         if (enable) {
             mic.setImageResource(R.drawable.overlay_widget_screen_mic_on_icon)
-            AnalyticsApiImpl.track(
-                requireContext(),
-                Constants.TRACK_MIC_ON + Constants.TRACK_STREAM_PREVIEW
-            )
         } else {
             mic.setImageResource(R.drawable.overlay_widget_screen_mic_off_icon)
-            AnalyticsApiImpl.track(
-                requireContext(),
-                Constants.TRACK_MIC_OFF + Constants.TRACK_STREAM_PREVIEW
-            )
         }
     }
 

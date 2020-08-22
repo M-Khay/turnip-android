@@ -99,7 +99,6 @@ class OverlaySidePanel(val view: View, private val listener: OverlaySidePanelCli
                     AnalyticsApiImpl.setScreen(
                         v.context, Constants.STREAMING, Constants.PROP_SUBSCRIBERS_SCREEN
                     )
-                    AnalyticsApiImpl.track(v.context, Constants.TRACK_CLICK_SUBSCRIBERS_TILE)
                 }
 
                 R.id.donations -> {
@@ -107,7 +106,6 @@ class OverlaySidePanel(val view: View, private val listener: OverlaySidePanelCli
                     AnalyticsApiImpl.setScreen(
                         v.context, Constants.STREAMING, Constants.PROP_DONATIONS_SCREEN
                     )
-                    AnalyticsApiImpl.track(v.context, Constants.TRACK_CLICK_DONATION_TILE)
                 }
 
                 R.id.effects -> {
@@ -115,7 +113,6 @@ class OverlaySidePanel(val view: View, private val listener: OverlaySidePanelCli
                     AnalyticsApiImpl.setScreen(
                         v.context, Constants.STREAMING, Constants.PROP_EFFECTS_SCREEN
                     )
-                    AnalyticsApiImpl.track(v.context, Constants.TRACK_CLICK_EFFECTS_TILE)
                 }
             }
             updateSelectedPanelButton(v.id)

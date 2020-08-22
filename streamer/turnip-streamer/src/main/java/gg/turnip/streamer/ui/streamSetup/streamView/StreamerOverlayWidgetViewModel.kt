@@ -1,9 +1,11 @@
 package gg.turnip.streamer.ui.streamSetup.streamView
 
+import android.content.Context
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.streamer.utils.Constants
 
 class StreamerOverlayWidgetViewModel : ViewModel() {
 
@@ -30,7 +32,7 @@ class StreamerOverlayWidgetViewModel : ViewModel() {
         _createStream.postValue(true)
     }
 
-    fun shouldCreateStream(createStream:Boolean) {
+    fun shouldCreateStream(createStream: Boolean) {
         _createStream.postValue(createStream)
     }
 
@@ -50,11 +52,43 @@ class StreamerOverlayWidgetViewModel : ViewModel() {
         }
     }
 
-    fun toggleMic() {
+    fun toggleCamera(context: Context) {
+
+        _showCamera.value = when (_showCamera.value) {
+            true -> false
+            else -> true
+        }
+        when (_showCamera.value) {
+            true -> AnalyticsApiImpl.track(
+                context,
+                Constants.TRACK_CAMERA_ON + Constants.TRACK_STREAM_PREVIEW
+            )
+            else -> AnalyticsApiImpl.track(
+                context,
+                Constants.TRACK_CAMERA_OFF + Constants.TRACK_STREAM_PREVIEW
+            )
+        }
+
+
+    }
+
+    fun toggleMic(context: Context) {
         _showMic.value = when (_showMic.value) {
             true -> false
             else -> true
         }
+
+        when (_showMic.value) {
+            true -> AnalyticsApiImpl.track(
+                context,
+                Constants.TRACK_MIC_ON + Constants.TRACK_STREAM_PREVIEW
+            )
+            else -> AnalyticsApiImpl.track(
+                context,
+                Constants.TRACK_MIC_OFF + Constants.TRACK_STREAM_PREVIEW
+            )
+        }
+
     }
 
     fun drawInfoBar(infoBar: InfoBar) {

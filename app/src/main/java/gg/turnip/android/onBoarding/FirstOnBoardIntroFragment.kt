@@ -25,14 +25,13 @@ class FirstOnBoardIntroFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        AnalyticsApiImpl.setScreen(
-            requireContext(), Constants.ON_BOARDING, Constants.PROP_ON_BOARDING_1
-        )
-        AnalyticsApiImpl.track(requireContext(), Constants.TRACK_ON_BOARDING_1)
+
 
         Glide.with(requireContext()).load(R.drawable.onboarding_first).fitCenter()
             .into(ivOnboarding as ImageView)
         onBoardingTitle.text = requireContext().getString(R.string.onboarding_first_lable)
         onBoardingDesc.text = requireContext().getString(R.string.onboarding_first_desc)
     }
+
+
 }

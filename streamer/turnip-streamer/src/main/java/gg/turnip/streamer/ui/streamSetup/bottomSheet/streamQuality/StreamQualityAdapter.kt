@@ -21,15 +21,9 @@ class StreamQualityAdapter(
     private val qualitySelected: (quality: StreamQualityModel) -> Unit
 ) : RecyclerView.Adapter<StreamQualityAdapter.DataObjectHolder>() {
     private var checkedPosition = positionToSelect
-    private var mListener: StreamQualityListener? = null
 
-    interface StreamQualityListener {
-        fun onClick(streamQualityModel: StreamQualityModel)
-    }
 
-    fun setListener(listener: StreamQualityListener) {
-        mListener = listener
-    }
+
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): DataObjectHolder {
         return DataObjectHolder(
@@ -54,11 +48,6 @@ class StreamQualityAdapter(
             /**
              * Recommended auto select first time
              * */
-            AnalyticsApiImpl.track(
-                context,
-                Constants.TRACK_SELECT_STREAM_QUALITY,
-                Property(Constants.RECOMMENDED_QUALITY, streamQualityList[position].quality)
-            )
             streamQualityList[position].select = true
             checkedPosition = position
         }
@@ -74,21 +63,12 @@ class StreamQualityAdapter(
             holder.rbStreamQuality.isChecked = checkedPosition == position
             streamQualityList[position].select = checkedPosition == position
         }
-        if (holder.rbStreamQuality.isChecked) AnalyticsApiImpl.track(
-            context,
-            Constants.TRACK_SELECT_STREAM_QUALITY,
-            Property(Constants.EXISTING_QUALITY, streamQualityList[position].quality)
-        )
+
         holder.itemView.setOnClickListener {
             holder.rbStreamQuality.isChecked = true
             holder.rbStreamQuality.isActivated = true
             qualitySelected(streamQualityList[position])
-            mListener?.onClick(streamQualityList[position])
-            AnalyticsApiImpl.track(
-                context,
-                Constants.TRACK_SELECT_STREAM_QUALITY,
-                Property(Constants.NEW_QUALITY, streamQualityList[position].quality)
-            )
+
             if (checkedPosition != position) {
                 notifyItemChanged(checkedPosition)
                 checkedPosition = position
@@ -99,7 +79,7 @@ class StreamQualityAdapter(
             if (isChecked) {
                 holder.rbStreamQuality.isActivated = true
                 qualitySelected(streamQualityList[position])
-                mListener?.onClick(streamQualityList[position])
+              
                 if (checkedPosition != position) {
                     notifyItemChanged(checkedPosition)
                     checkedPosition = position

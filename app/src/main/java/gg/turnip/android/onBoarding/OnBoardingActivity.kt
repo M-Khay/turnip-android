@@ -4,7 +4,6 @@ import android.animation.ArgbEvaluator
 import android.graphics.PixelFormat
 import android.os.Build
 import android.os.Bundle
-import android.util.Log
 import android.view.View
 import android.view.Window
 import androidx.annotation.ColorRes
@@ -12,7 +11,9 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.viewpager.widget.ViewPager
 import com.rd.animation.type.AnimationType
+import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.android.R
+import gg.turnip.android.util.Constants
 import kotlinx.android.synthetic.main.activity_onboarding.*
 
 
@@ -32,7 +33,9 @@ class OnBoardingActivity : AppCompatActivity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) window.decorView.systemUiVisibility =
             View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
 
-
+        AnalyticsApiImpl.setScreen(
+            this@OnBoardingActivity, Constants.ON_BOARDING, Constants.PROP_ON_BOARDING_1
+        )
         updateStatusColor(R.color.colorFirstOnBoardingEnd)
         setContentView(R.layout.activity_onboarding)
         configureOnboardingViews()
@@ -66,9 +69,24 @@ class OnBoardingActivity : AppCompatActivity() {
             override fun onPageSelected(position: Int) {
                 pageindicator.selection = position
                 when (position + 1) {
-                    SCREEN_1 -> updateStatusColor(R.color.colorFirstOnBoardingEnd)
-                    SCREEN_2 -> updateStatusColor(R.color.colorSecondOnBoardingEnd)
-                    SCREEN_3 -> updateStatusColor(R.color.colorThirdOnBoardingEnd)
+                    SCREEN_1 -> {
+                        AnalyticsApiImpl.setScreen(
+                            this@OnBoardingActivity, Constants.ON_BOARDING, Constants.PROP_ON_BOARDING_1
+                        )
+                        updateStatusColor(R.color.colorFirstOnBoardingEnd)
+                    }
+                    SCREEN_2 -> {
+                        AnalyticsApiImpl.setScreen(
+                            this@OnBoardingActivity, Constants.ON_BOARDING, Constants.PROP_ON_BOARDING_2
+                        )
+                        updateStatusColor(R.color.colorSecondOnBoardingEnd)
+                    }
+                    SCREEN_3 -> {
+                        AnalyticsApiImpl.setScreen(
+                            this@OnBoardingActivity, Constants.ON_BOARDING, Constants.PROP_ON_BOARDING_3
+                        )
+                        updateStatusColor(R.color.colorThirdOnBoardingEnd)
+                    }
                 }
                 if ((pager.currentItem) < (PAGE_COUNT - 1)) {
                     pageindicator.visibility = View.VISIBLE

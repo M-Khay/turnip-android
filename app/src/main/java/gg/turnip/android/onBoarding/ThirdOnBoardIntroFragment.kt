@@ -44,16 +44,7 @@ class ThirdOnBoardIntroFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        AnalyticsApiImpl.setScreen(
-            requireContext(),
-            gg.turnip.android.util.Constants.ON_BOARDING,
-            gg.turnip.android.util.Constants.PROP_ON_BOARDING_1
-        )
 
-        AnalyticsApiImpl.track(
-            requireContext(),
-            gg.turnip.android.util.Constants.TRACK_ON_BOARDING_3
-        )
 
 
         Glide.with(requireContext()).load(R.drawable.onboarding_three).fitCenter()

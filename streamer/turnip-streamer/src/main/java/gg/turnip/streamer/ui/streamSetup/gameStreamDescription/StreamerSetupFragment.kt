@@ -167,7 +167,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
             }
             AnalyticsApiImpl.track(
                 requireContext(), Constants.TOGGLE + Constants.FB, Property(
-                    Constants.TOGGLE.toLowerCase(), isChecked.toString()
+                    Constants.TOGGLE.toLowerCase(), (!isChecked).toString()
                 )
             )
             onClickSwitchFb(isChecked)
@@ -179,7 +179,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
             }
             AnalyticsApiImpl.track(
                 requireContext(), Constants.TOGGLE + Constants.YT, Property(
-                    Constants.TOGGLE.toLowerCase(), isChecked.toString()
+                    Constants.TOGGLE.toLowerCase(), (!isChecked).toString()
                 )
             )
             onClickSwitchYt(isChecked)

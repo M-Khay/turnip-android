@@ -57,7 +57,7 @@ class StreamQualityAdapter(
             AnalyticsApiImpl.track(
                 context,
                 Constants.TRACK_SELECT_STREAM_QUALITY,
-                Property(Constants.EXISTING_QUALITY, streamQualityList[position].quality)
+                Property(Constants.RECOMMENDED_QUALITY, streamQualityList[position].quality)
             )
             streamQualityList[position].select = true
             checkedPosition = position
@@ -74,10 +74,12 @@ class StreamQualityAdapter(
             holder.rbStreamQuality.isChecked = checkedPosition == position
             streamQualityList[position].select = checkedPosition == position
         }
-
+        if (holder.rbStreamQuality.isChecked) AnalyticsApiImpl.track(
+            context,
+            Constants.TRACK_SELECT_STREAM_QUALITY,
+            Property(Constants.EXISTING_QUALITY, streamQualityList[position].quality)
+        )
         holder.itemView.setOnClickListener {
-
-
             holder.rbStreamQuality.isChecked = true
             holder.rbStreamQuality.isActivated = true
             qualitySelected(streamQualityList[position])

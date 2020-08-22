@@ -22,6 +22,7 @@ import com.bumptech.glide.Glide
 import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.skydoves.balloon.balloon
 import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.analytics.Property
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.camera.TurnipCameraManager
@@ -93,9 +94,6 @@ class StreamerOverlayWidgetFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-
-
-
         rootView = view
         viewModel.shouldCreateStream(true)
 
@@ -251,6 +249,11 @@ class StreamerOverlayWidgetFragment : Fragment() {
         }
 
         info_bar.setOnClickListener {
+            AnalyticsApiImpl.track(
+                requireContext(),
+                Constants.TRACK_STREAM_PREVIEW,
+                Property("Info Bar", "Click Infobar In Bottom")
+            )
             val displayMetrics = requireContext().resources.displayMetrics
             infoBarTooltipHelper?.show(it, (displayMetrics.widthPixels - 100), 0)
         }
@@ -264,6 +267,11 @@ class StreamerOverlayWidgetFragment : Fragment() {
             infoBarTooltipHelper?.getContentView()!!.findViewById(R.id.tvChange)
 
         infoBarSettings.setOnClickListener {//remove info bar here
+            AnalyticsApiImpl.track(
+                requireContext(),
+                Constants.TRACK_STREAM_PREVIEW,
+                Property("Info Bar", "Click Edit Details Infobar")
+            )
             infoBarTooltipHelper?.dismiss()
             val bundle = bundleOf(Constants.SHOULD_OPEN_INFOBAR_SETTINGS to true)
             findNavController().navigate(
@@ -273,13 +281,23 @@ class StreamerOverlayWidgetFragment : Fragment() {
         }
 
         infoBarRemove.setOnClickListener {//remove info bar here
+            AnalyticsApiImpl.track(
+                requireContext(),
+                Constants.TRACK_STREAM_PREVIEW,
+                Property("Info Bar", "Click Remove Infobar")
+            )
             infoBarTooltipHelper?.dismiss()
             removeInfoBar()
         }
 
         infoBarChange.setOnClickListener {//remove info bar here
+            AnalyticsApiImpl.track(
+                requireContext(),
+                Constants.TRACK_STREAM_PREVIEW,
+                Property("Info Bar", "Click Change Infobar")
+            )
             infoBarTooltipHelper?.dismiss()
-            widget.performClick()
+            findNavController().navigate(R.id.action_StreamerOverlayWidgetFragment_to_StreamOverlayWidgetBottomSheetFragment)
         }
 
         showWidgetToolTip(requireContext(), widget)

@@ -24,11 +24,6 @@ class StreamerOverlayWidgetViewModel : ViewModel() {
     val createStream: LiveData<Boolean>
         get() = _createStream
 
-    init {
-//        _showCamera.postValue(true)
-     //   _createStream.postValue(true)
-    }
-
     fun shouldCreateStream(createStream:Boolean) {
         _createStream.postValue(createStream)
     }

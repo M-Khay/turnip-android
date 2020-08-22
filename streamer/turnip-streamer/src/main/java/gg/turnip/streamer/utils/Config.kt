@@ -127,6 +127,26 @@ object Config {
         return ""
     }
 
+    fun getVersion(activity: Context): String {
+        try {
+            val pInfo: PackageInfo = activity.packageManager.getPackageInfo(activity.packageName, 0)
+            return "v ${pInfo.versionName}"
+        } catch (e: PackageManager.NameNotFoundException) {
+            e.printStackTrace()
+        }
+        return ""
+    }
+
+    fun getVersionAndBuildNumber(activity: Context): Pair<String, String> {
+        try {
+            val pInfo: PackageInfo = activity.packageManager.getPackageInfo(activity.packageName, 0)
+            return Pair(pInfo.versionName.toString(),pInfo.longVersionCode.toString())
+        } catch (e: PackageManager.NameNotFoundException) {
+            e.printStackTrace()
+        }
+        return Pair("", "")
+    }
+
     fun colorFromReference(context: Context, attr: Int): Int {
         val typedValue = TypedValue()
         val theme: Theme = context.theme

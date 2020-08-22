@@ -2,6 +2,8 @@ package gg.turnip.streamer
 
 import android.app.Application
 import android.content.Intent
+import android.content.res.Resources
+import android.os.Build
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
@@ -10,10 +12,8 @@ import fr.bmartel.speedtest.SpeedTestReport
 import fr.bmartel.speedtest.SpeedTestSocket
 import fr.bmartel.speedtest.inter.ISpeedTestListener
 import fr.bmartel.speedtest.model.SpeedTestError
-import gg.turnip.api.StreamerApi
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
-import gg.turnip.realtime.TurnipRealTimeApiImpl
 import gg.turnip.streamer.encoder.video.Resolution
 import gg.turnip.streamer.network.data.*
 import gg.turnip.streamer.network.enitity.UserInfo
@@ -31,10 +31,8 @@ import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerFBAuthPar
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerFBAuthResponseX
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerGoogleAuthParam
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerGoogleAuthResponseX
-import gg.turnip.streamer.utils.Constants
-import gg.turnip.streamer.utils.InstalledAppInfo
-import gg.turnip.streamer.utils.Log
-import gg.turnip.streamer.utils.Prefs
+import gg.turnip.streamer.utils.*
+import gg.turnip.streamer.utils.Config
 import kotlinx.coroutines.*
 import kotlin.coroutines.CoroutineContext
 
@@ -244,7 +242,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                     getQuality()?.quality
                 )
             }
-
+            val versionDetails = Config.getVersionAndBuildNumber(context)
             return CreateStreamRequest(
                 CreateStreamRequestData(
                     streamTitle ?: "Default Title",
@@ -261,7 +259,30 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                     ),
                     Audio("AAC", 2, 44100, 64 * 1024),
                     if (isStreamPrivate) "private" else "public",
-                    listOf<Widget>()
+                    listOf<Widget>(),
+                    Device(
+                        Build.ID,
+                        Build.MANUFACTURER,
+                        Build.MODEL,
+                        Build.PRODUCT,
+                        "Android"
+                    ),
+                    Os(
+                        "Android",
+                        Build.VERSION.RELEASE
+                    ),
+                    Screen(
+                        (Resources.getSystem().displayMetrics.density * 160f).toDouble(),
+                        Resources.getSystem().displayMetrics.heightPixels,
+                        Resources.getSystem().displayMetrics.widthPixels
+                    ),
+                    App(
+                        versionDetails.second,
+                        "Turnip",
+                        context.packageName,
+                        versionDetails.first
+                    ),
+                    selectedGame.value!!.title!!
                 )
             )
         }
@@ -366,7 +387,9 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     ): StreamQualityModel? {
         val maxStreamQualityModel = qualityList.find { it.value == maxQuality }
         val recommendedStreamQualityModel =
-            internetSpeed?.let { speed -> qualityList.lastOrNull { it.speed < speed } ?: qualityList[0] }
+            internetSpeed?.let { speed ->
+                qualityList.lastOrNull { it.speed < speed } ?: qualityList[0]
+            }
                 ?: maxStreamQualityModel
 
         var finalRecommendedQuality = recommendedStreamQualityModel
@@ -434,16 +457,21 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
         Prefs.putString(Constants.LAST_NAME, userData.name.lastName)
         Prefs.putString(Constants.EMAIL, userData.email)
 
-        TurnipPlatformApiImpl.getApp().getAPI<TurnipCrashReportingApi>(TurnipCrashReportingApi::class.java)?.setUserId(userData.id)
-        TurnipPlatformApiImpl.getApp().getAPI<TurnipCrashReportingApi>(TurnipCrashReportingApi::class.java)?.setCustomKey(
-            Pair(Constants.FIRST_NAME, userData.name.firstName)
-        )
-        TurnipPlatformApiImpl.getApp().getAPI<TurnipCrashReportingApi>(TurnipCrashReportingApi::class.java)?.setCustomKey(
-            Pair(Constants.LAST_NAME, userData.name.lastName)
-        )
-        TurnipPlatformApiImpl.getApp().getAPI<TurnipCrashReportingApi>(TurnipCrashReportingApi::class.java)?.setCustomKey(
-            Pair(Constants.EMAIL, userData.email)
-        )
+        TurnipPlatformApiImpl.getApp()
+            .getAPI<TurnipCrashReportingApi>(TurnipCrashReportingApi::class.java)
+            ?.setUserId(userData.id)
+        TurnipPlatformApiImpl.getApp()
+            .getAPI<TurnipCrashReportingApi>(TurnipCrashReportingApi::class.java)?.setCustomKey(
+                Pair(Constants.FIRST_NAME, userData.name.firstName)
+            )
+        TurnipPlatformApiImpl.getApp()
+            .getAPI<TurnipCrashReportingApi>(TurnipCrashReportingApi::class.java)?.setCustomKey(
+                Pair(Constants.LAST_NAME, userData.name.lastName)
+            )
+        TurnipPlatformApiImpl.getApp()
+            .getAPI<TurnipCrashReportingApi>(TurnipCrashReportingApi::class.java)?.setCustomKey(
+                Pair(Constants.EMAIL, userData.email)
+            )
     }
 
     var loginWithFB = MutableLiveData<Boolean>()

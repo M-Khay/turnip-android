@@ -15,6 +15,7 @@ import android.widget.TextView
 import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.navGraphViewModels
@@ -89,7 +90,7 @@ class StreamerOverlayWidgetFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         rootView = view
-       // viewModel.shouldCreateStream(true)
+        // viewModel.shouldCreateStream(true)
 
         sharedViewModel.selectedGame.value?.gameplayImageUrl.let {
             Glide.with(this).load(it).fitCenter().diskCacheStrategy(DiskCacheStrategy.NONE)
@@ -326,12 +327,14 @@ class StreamerOverlayWidgetFragment : Fragment() {
 
         sharedViewModel.showLoader.observe(viewLifecycleOwner, Observer {
 
-            if (!it) {
-                 if (OverlayManager.requireDrawOverlaysPermission(requireContext())) {
-                     OverlayManager.requestOverlayPermission(requireActivity())
-                 } else {
-                     startScreenCapture()
-                 }
+            if (viewLifecycleOwner.lifecycle
+                    .currentState == Lifecycle.State.RESUMED
+            )  if (!it) {
+                if (OverlayManager.requireDrawOverlaysPermission(requireContext())) {
+                    OverlayManager.requestOverlayPermission(requireActivity())
+                } else {
+                    startScreenCapture()
+                }
             }
             enableStartStreamingButton(!it)
         })

@@ -121,6 +121,7 @@ object Constants {
     const val REMOVE_ACCOUNT = "Remove Account"
     const val ID = "id"
     const val EMAIL = "email"
+    const val NAME = "name"
     const val TOGGLE = "Toggle "
     const val FB = "Facebook "
     const val YT = "Youtube "

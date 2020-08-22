@@ -115,6 +115,23 @@ class StreamChannelDialog : BottomSheetDialogFragment() {
                     requireContext(),
                     selectedChannel
                 ) { streamingAccount ->
+
+                    AnalyticsApiImpl.track(
+                        requireContext(),
+                        when (platform) {
+                            StreamerSharedViewModel.StreamingPlatform.FACEBOOK -> Constants.SELECT_FACEBOOK_ACCOUNT
+                            StreamerSharedViewModel.StreamingPlatform.YOUTUBE -> Constants.SELECT_YOUTUBE_ACCOUNT
+                            else -> "--"
+                        }
+                        ,
+                        mutableListOf(
+                            Property(Constants.ID, streamingAccount._id),
+                            Property(Constants.PROP_PLATFORM, streamingAccount.platform),
+                            Property(Constants.EMAIL, streamingAccount.userId),
+                            Property(Constants.NAME, streamingAccount.title),
+                            Property(Constants.TYPE, streamingAccount.type)
+                        )
+                    )
                     platform?.let { sharedViewModel.setSelectedAccount(it, streamingAccount) }
                     dismiss()
                 }

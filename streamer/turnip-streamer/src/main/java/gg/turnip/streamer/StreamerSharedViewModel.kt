@@ -69,6 +69,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
 
     // var gamePackageName = MutableLiveData<String>()
     var selectedGamePackageName = MutableLiveData<String>()
+    var dataIntentForScreenCapture = Intent()
     var selectedGameFromMoreGames = MutableLiveData<Games>()
     var featuredGames = ArrayList<Games>()
     var moreGames = ArrayList<Games>()
@@ -296,7 +297,10 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                 channelId = data.data.channelId
                 _showLoader.postValue(false)
             } else {
-                _showLoader.postValue(true)
+                rtmpUrl = null
+                streamId = null
+                channelId = null
+                _showLoader.postValue(false)
             }
         }
     }

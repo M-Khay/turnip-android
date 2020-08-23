@@ -69,6 +69,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
 
     // var gamePackageName = MutableLiveData<String>()
     var selectedGamePackageName = MutableLiveData<String>()
+    var dataIntentForScreenCapture = Intent()
     var selectedGameFromMoreGames = MutableLiveData<Games>()
     var featuredGames = ArrayList<Games>()
     var moreGames = ArrayList<Games>()

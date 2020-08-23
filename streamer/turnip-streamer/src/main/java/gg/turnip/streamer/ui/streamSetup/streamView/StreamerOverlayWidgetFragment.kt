@@ -319,7 +319,15 @@ class StreamerOverlayWidgetFragment : Fragment() {
             if (viewLifecycleOwner.lifecycle
                     .currentState == Lifecycle.State.RESUMED
             ) it?.run {
-                if (this) sharedViewModel.fetchStreamDetails()
+                if (this) if (OverlayManager.requireDrawOverlaysPermission(
+                        requireContext()
+                    )
+                ) {
+                    OverlayManager.requestOverlayPermission(requireActivity())
+                } else {
+                    startScreenCapture()
+                }
+                //sharedViewModel.fetchStreamDetails()
             }
         })
 
@@ -332,17 +340,7 @@ class StreamerOverlayWidgetFragment : Fragment() {
             if (viewLifecycleOwner.lifecycle
                     .currentState == Lifecycle.State.RESUMED
             ) {
-                if (!it) {
-                    if (sharedViewModel.rtmpUrl != null) if (OverlayManager.requireDrawOverlaysPermission(
-                            requireContext()
-                        )
-                    ) {
-                        OverlayManager.requestOverlayPermission(requireActivity())
-                    } else {
-                        startScreenCapture()
-                    }
-                }
-                enableStartStreamingButton(!it)
+                if (sharedViewModel.rtmpUrl == null) enableStartStreamingButton(!it)
             }
         })
 

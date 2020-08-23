@@ -3,6 +3,7 @@ package gg.turnip.android.application
 import android.app.Application
 import android.content.ContextWrapper
 import com.facebook.stetho.Stetho
+import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.android.BuildConfig
 import gg.turnip.api.StreamerApi
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
@@ -13,6 +14,7 @@ import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.realtime.TurnipRealTimeApiImpl
 import gg.turnip.streamer.impl.StreamerApiImpl
 import gg.turnip.streamer.utils.Prefs
+
 
 class TurnipApplication : Application() {
 
@@ -32,5 +34,11 @@ class TurnipApplication : Application() {
             .setPrefsName(BuildConfig.APPLICATION_ID)
             .setUseDefaultSharedPreference(true)
             .build()
+
+        setUpAnalytics()
+    }
+
+    private fun setUpAnalytics() {
+        AnalyticsApiImpl.register(this)
     }
 }

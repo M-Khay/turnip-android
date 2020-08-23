@@ -12,8 +12,11 @@ import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
+import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.analytics.Property
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
+import gg.turnip.streamer.utils.Constants
 import kotlinx.android.synthetic.main.bottom_buttons_layout.*
 import kotlinx.android.synthetic.main.fragment_streamer_setup_game_description.*
 
@@ -39,13 +42,23 @@ class StreamerSetupGameDescriptionFragment : Fragment() {
     @SuppressLint("ClickableViewAccessibility")
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        AnalyticsApiImpl.setScreen(
+            requireContext(),
+            Constants.STREAM_SETUP,
+            Constants.PROP_STREAM_DESCRIPTION
+        )
+
+
+
         showLoadingUI(true)//loader
 
         viewModel = ViewModelProvider(this).get(StreamerSetupGameDescriptionViewModel::class.java)
 
         sharedViewModel.streamDescParam.observe(viewLifecycleOwner, Observer {
-            if (it != null)
+            if (it != null) {
                 viewModel.gameDescription(it)
+            }
         })
 
         viewModel.gameDesc.observe(viewLifecycleOwner, Observer {
@@ -66,10 +79,28 @@ class StreamerSetupGameDescriptionFragment : Fragment() {
 
 
         btnBack.setOnClickListener {
+            AnalyticsApiImpl.track(
+                requireContext(),
+                Constants.TRACK_CLICK_BACK + Constants.TRACK_STREAM_DESCRIPTION
+            )
             requireActivity().onBackPressed()
         }
 
         btnNext.setOnClickListener {
+
+            AnalyticsApiImpl.track(
+                requireContext(),
+                Constants.TRACK_CLICK_NEXT + Constants.TRACK_STREAM_DESCRIPTION
+            )
+
+            if (viewModel.gameDesc.value!!.data.title != edStreamTitle.text.toString()) AnalyticsApiImpl.track(
+                requireContext(),
+                Constants.TRACK_EDIT_STREAM_TITLE
+            )
+            if (viewModel.gameDesc.value!!.data.description != edStreamDesc.text.toString()) AnalyticsApiImpl.track(
+                requireContext(),
+                Constants.TRACK_EDIT_STREAM_DESCRIPTION
+            )
 
             sharedViewModel.clearSelectedStreamAccount()
             sharedViewModel.streamTitle = edStreamTitle.text.toString()

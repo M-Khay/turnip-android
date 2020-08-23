@@ -88,7 +88,7 @@
         android:layout_marginBottom="@dimen/sixteen_dp"
         android:background="?selectableItemBackground"
         android:scaleType="fitCenter"
-        android:src="@drawable/overlay_widget_screen_camera_on_icon"
+        android:src="@drawable/overlay_widget_screen_mic_on_icon"
         app:layout_constraintBottom_toTopOf="@+id/camera"
         app:layout_constraintEnd_toStartOf="@+id/game_image_container"
         app:layout_constraintStart_toStartOf="parent"

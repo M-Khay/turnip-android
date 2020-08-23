@@ -6,8 +6,11 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
+import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.analytics.Property
 import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.streamSetup.gameSelect.Games
+import gg.turnip.streamer.utils.Constants
 import kotlinx.android.synthetic.main.more_games_item.view.*
 import java.util.*
 
@@ -42,6 +45,11 @@ class StreamMoreGamesAdapter(
         holder.tvGameName.text = games[position].title
         holder.channelGameSelect.setOnClickListener {
             gameSelected(games[position])
+            AnalyticsApiImpl.track(
+                context,
+                Constants.TRACK_SELECT_GAME_MORE_GAMES,
+                Property(Constants.GAME, games[position].title!!)
+            )
         }
         holder.channelGameSelect.isChecked = false
 

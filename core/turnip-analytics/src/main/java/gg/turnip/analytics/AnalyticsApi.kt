@@ -1,0 +1,29 @@
+package gg.turnip.analytics
+
+import android.content.Context
+
+interface AnalyticsApi {
+    fun register(context: Context)
+
+    fun setScreen(context: Context, category: String, name: String)
+
+    fun setScreen(context: Context, category: String, name: String, property: Property?)
+
+    fun setAlias(context: Context, newId: String)
+
+    fun setIdentify(context: Context, newId: String)
+
+    fun setIdentify(context: Context, newId: String, traits: List<Trait>)
+
+    fun track(context: Context, name: String)
+
+    fun track(context: Context, name: String, property: Property?)
+
+    fun track(context: Context, name: String, properties: List<Property>)
+
+    fun reset(context: Context)
+
+}
+
+data class Trait(val key: String, val value: String)
+data class Property(val key: String, val value: String)

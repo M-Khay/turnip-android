@@ -22,6 +22,8 @@ import androidx.navigation.navGraphViewModels
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.skydoves.balloon.balloon
+import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.analytics.Property
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.camera.TurnipCameraManager
@@ -83,7 +85,11 @@ class StreamerOverlayWidgetFragment : Fragment() {
                 decorView.systemUiVisibility = flags
             }
         }
-
+        AnalyticsApiImpl.setScreen(
+            requireContext(),
+            Constants.STREAM_SETUP,
+            Constants.PROP_STREAM_PREVIEW
+        )
         return inflater.inflate(R.layout.fragment_streamer_overlay_widget, container, false)
     }
 
@@ -167,13 +173,17 @@ class StreamerOverlayWidgetFragment : Fragment() {
         val infoBarTooltipHelper by balloon(InfoBarTooltipHelper::class)
 
         widget.setOnClickListener {
+            AnalyticsApiImpl.track(
+                requireContext(),
+                Constants.TRACK_CLICK_INFOBAR_BUTTON + Constants.TRACK_STREAM_PREVIEW
+            )
             findNavController().navigate(R.id.action_StreamerOverlayWidgetFragment_to_StreamOverlayWidgetBottomSheetFragment)
 //            StreamOverlayWidgetBottomSheetFragment.newInstance().show(childFragmentManager, "Wigets")
         }
 
         camera.setOnClickListener {
             when (viewModel.showCamera.value) {
-                true -> viewModel.toggleCamera()
+                true -> viewModel.toggleCamera(requireContext())
                 else -> {
                     //checkPermission
                     if (PermissionHelper.shouldAskPermission() && !PermissionHelper.hasPermissionsGranted(
@@ -191,7 +201,7 @@ class StreamerOverlayWidgetFragment : Fragment() {
                             )
                         }
                     } else {
-                        viewModel.toggleCamera()
+                        viewModel.toggleCamera(requireContext())
                     }
                 }
             }
@@ -199,7 +209,7 @@ class StreamerOverlayWidgetFragment : Fragment() {
 
         mic.setOnClickListener {
             when (viewModel.showMic.value) {
-                true -> viewModel.toggleMic()
+                true -> viewModel.toggleMic(requireContext())
                 else -> {
                     //checkPermission
                     if (PermissionHelper.shouldAskPermission() && !PermissionHelper.hasPermissionsGranted(
@@ -217,13 +227,17 @@ class StreamerOverlayWidgetFragment : Fragment() {
                             )
                         }
                     } else {
-                        viewModel.toggleMic()
+                        viewModel.toggleMic(requireContext())
                     }
                 }
             }
         }
 
         btn_back.setOnClickListener {
+            AnalyticsApiImpl.track(
+                requireContext(),
+                Constants.TRACK_CLICK_BACK + Constants.TRACK_STREAM_PREVIEW
+            )
             requireActivity().onBackPressed()
         }
 
@@ -232,6 +246,11 @@ class StreamerOverlayWidgetFragment : Fragment() {
         }
 
         info_bar.setOnClickListener {
+            AnalyticsApiImpl.track(
+                requireContext(),
+                Constants.TRACK_STREAM_PREVIEW,
+                Property("Info Bar", "Click Infobar In Bottom")
+            )
             val displayMetrics = requireContext().resources.displayMetrics
             infoBarTooltipHelper?.show(it, (displayMetrics.widthPixels - 100), 0)
         }
@@ -245,6 +264,11 @@ class StreamerOverlayWidgetFragment : Fragment() {
             infoBarTooltipHelper?.getContentView()!!.findViewById(R.id.tvChange)
 
         infoBarSettings.setOnClickListener {//remove info bar here
+            AnalyticsApiImpl.track(
+                requireContext(),
+                Constants.TRACK_STREAM_PREVIEW,
+                Property("Info Bar", "Click Edit Details Infobar")
+            )
             infoBarTooltipHelper?.dismiss()
             val bundle = bundleOf(Constants.SHOULD_OPEN_INFOBAR_SETTINGS to true)
             findNavController().navigate(
@@ -254,13 +278,23 @@ class StreamerOverlayWidgetFragment : Fragment() {
         }
 
         infoBarRemove.setOnClickListener {//remove info bar here
+            AnalyticsApiImpl.track(
+                requireContext(),
+                Constants.TRACK_STREAM_PREVIEW,
+                Property("Info Bar", "Click Remove Infobar")
+            )
             infoBarTooltipHelper?.dismiss()
             removeInfoBar()
         }
 
         infoBarChange.setOnClickListener {//remove info bar here
+            AnalyticsApiImpl.track(
+                requireContext(),
+                Constants.TRACK_STREAM_PREVIEW,
+                Property("Info Bar", "Click Change Infobar")
+            )
             infoBarTooltipHelper?.dismiss()
-            widget.performClick()
+            findNavController().navigate(R.id.action_StreamerOverlayWidgetFragment_to_StreamOverlayWidgetBottomSheetFragment)
         }
 
         showWidgetToolTip(requireContext(), widget)
@@ -285,6 +319,10 @@ class StreamerOverlayWidgetFragment : Fragment() {
     }
 
     private fun startScreenCapture() {
+        AnalyticsApiImpl.track(
+            requireContext(),
+            Constants.TRACK_CLICK_START
+        )
         ScreenCaptureManager.requestPermission(
             requireActivity(),
             REQUEST_CODE_SCREEN_CAPTURE
@@ -369,6 +407,7 @@ class StreamerOverlayWidgetFragment : Fragment() {
         if (show) {
             camera_view_container.visibility = View.VISIBLE
             camera.setImageResource(R.drawable.overlay_widget_screen_camera_on_icon)
+
         } else {
             camera_view_container.visibility = View.INVISIBLE
             camera.setImageResource(R.drawable.overlay_widget_screen_camera_off_icon)

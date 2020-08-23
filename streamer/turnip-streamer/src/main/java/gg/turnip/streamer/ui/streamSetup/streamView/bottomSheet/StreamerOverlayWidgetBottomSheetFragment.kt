@@ -7,19 +7,15 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.os.bundleOf
-import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
-import androidx.lifecycle.ViewModelProviders
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.navGraphViewModels
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-
+import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.streamer.R
-import gg.turnip.streamer.StreamerSharedViewModel
-import gg.turnip.streamer.ui.streamSetup.streamView.InfoBar
 import gg.turnip.streamer.ui.streamSetup.streamView.StreamerOverlayWidgetViewModel
 import gg.turnip.streamer.utils.Constants
 
@@ -99,5 +95,10 @@ class StreamOverlayWidgetBottomSheetFragment : BottomSheetDialogFragment() {
         val TAG = StreamOverlayWidgetBottomSheetFragment::class.java.name
         fun newInstance() =
             StreamOverlayWidgetBottomSheetFragment()
+    }
+
+    override fun onDismiss(dialog: DialogInterface) {
+        super.onDismiss(dialog)
+        AnalyticsApiImpl.track(requireContext(), Constants.TRACK_CLOSE + Constants.TRACK_INFOBAR +" Bottomsheet")
     }
 }

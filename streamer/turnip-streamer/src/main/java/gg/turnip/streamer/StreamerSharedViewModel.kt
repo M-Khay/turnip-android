@@ -12,6 +12,9 @@ import fr.bmartel.speedtest.SpeedTestReport
 import fr.bmartel.speedtest.SpeedTestSocket
 import fr.bmartel.speedtest.inter.ISpeedTestListener
 import fr.bmartel.speedtest.model.SpeedTestError
+
+import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.analytics.Trait
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.encoder.video.Resolution
@@ -101,7 +104,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
             for (game in featuredGames) {
                 val itr: MutableIterator<Games> = moreGames.iterator()
                 while (itr.hasNext()) {
-                    val x = itr.next() as Games
+                    val x = itr.next()
                     if (x.packageName == game.packageName) itr.remove()
                 }
                 continue
@@ -368,7 +371,8 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
             if (data != null) {
                 processStreamingAccounts(data.data.streamingAccounts)
                 meDataResponse.postValue(data)
-                Log.e(TAG, data.toString())
+                //setting identifier in Analytics
+                //  setAnalyticsIdentifier(data)
             }
         }
     }
@@ -418,6 +422,8 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
             googleAuthResponse.postValue(data)
 
             if (data != null) {
+                setAnalyticsIdentifier(data)
+                Prefs.putString(Constants.ACCESS_TOKEN, data.data.accessToken)
                 storeUserDataToPreference(UserInfo.getUserInfo(data.data))
             }
         }
@@ -432,12 +438,74 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
 
             fbAuthResponse.postValue(data)
             if (data != null) {
+                setAnalyticsIdentifier(data)
+                Prefs.putString(Constants.ACCESS_TOKEN, data.data.accessToken)
                 storeUserDataToPreference(UserInfo.getUserInfo(data.data))
                 Log.e(TAG, data.toString())
             }
         }
     }
 
+    private fun setAnalyticsIdentifier(streamerGoogleAuthResponseX: StreamerGoogleAuthResponseX) {
+        if (!AuthUtils.isUserTokenPresent()) streamerGoogleAuthResponseX.run {
+            val traits = mutableListOf<Trait>()
+            traits.add(Trait("name", "${data.firstName} ${data.lastName}"))
+            traits.add(Trait("email", data.email))
+            traits.add(Trait("avatar", data.profilePicUrl))
+            traits.add(Trait("createdAt", data.createdAt))
+            traits.add(Trait("firstName", data.firstName))
+            traits.add(Trait("lastName", data.lastName))
+
+            if (data.newUser) {
+                AnalyticsApiImpl.setAlias(context, data._id)
+                AnalyticsApiImpl.setIdentify(context, data._id, traits)
+                AnalyticsApiImpl.track(context, Constants.SIGN_UP)
+            } else {
+                AnalyticsApiImpl.setIdentify(
+                    context,
+                    data._id,
+                    traits
+                )
+                AnalyticsApiImpl.track(context, Constants.LOGIN)
+            }
+
+
+        }
+    }
+
+    private fun setAnalyticsIdentifier(streamMeDataResponse: StreamMeDataResponse) {
+        if (!AuthUtils.isUserTokenPresent()) streamMeDataResponse.run {
+            val traits = mutableListOf<Trait>()
+            traits.add(Trait("name", "${data.firstName} ${data.lastName}"))
+            traits.add(Trait("emailId", data.email))
+            AnalyticsApiImpl.setIdentify(context, data._id, traits)
+        }
+    }
+
+    private fun setAnalyticsIdentifier(streamerFBAuthResponseX: StreamerFBAuthResponseX) {
+        if (!AuthUtils.isUserTokenPresent()) streamerFBAuthResponseX.run {
+            val traits = mutableListOf<Trait>()
+            traits.add(Trait("name", "${data.firstName} ${data.lastName}"))
+            traits.add(Trait("email", data.email))
+            traits.add(Trait("avatar", data.profilePicUrl))
+            traits.add(Trait("createdAt", data.createdAt))
+            traits.add(Trait("firstName", data.firstName))
+            traits.add(Trait("lastName", data.lastName))
+
+            if (data.newUser) {
+                AnalyticsApiImpl.setAlias(context, data._id)
+                AnalyticsApiImpl.setIdentify(context, data._id, traits)
+                AnalyticsApiImpl.track(context, Constants.SIGN_UP)
+            } else {
+                AnalyticsApiImpl.setIdentify(
+                    context,
+                    data._id,
+                    traits
+                )
+                AnalyticsApiImpl.track(context, Constants.LOGIN)
+            }
+        }
+    }
 
     fun removeStreamingAccount(streamingAccountID: String, activity: FragmentActivity) {
         scope.launch(ApiConstant.context) {

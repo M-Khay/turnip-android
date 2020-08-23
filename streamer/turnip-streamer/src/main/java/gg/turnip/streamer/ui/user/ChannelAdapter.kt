@@ -6,8 +6,11 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
+import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.analytics.Property
 import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamingAccount
+import gg.turnip.streamer.utils.Constants
 import kotlinx.android.synthetic.main.streaming_channel_item.view.*
 
 class ChannelAdapter(
@@ -33,12 +36,22 @@ class ChannelAdapter(
         val streamingAccount = accountList[position]
         holder.tvChannelName.text = streamingAccount.title
         if (streamingAccount.statistics != null) holder.tvSubscribers.text =
-        "${streamingAccount.statistics.subscriberCount.toString()} subscribers · ${streamingAccount.statistics.viewCount.toString()} views"
+            "${streamingAccount.statistics.subscriberCount.toString()} subscribers · ${streamingAccount.statistics.viewCount.toString()} views"
         if (streamingAccount.thumbnailUrl != null) Glide.with(context)
             .load(streamingAccount.thumbnailUrl)
             .into(holder.ivChannel)
 
         holder.tvRemove.setOnClickListener {
+            AnalyticsApiImpl.track(
+                context,
+                Constants.REMOVE_ACCOUNT,
+                listOf(
+                    Property(Constants.PROP_PLATFORM, streamingAccount.platform),
+                    Property(Constants.ID, streamingAccount._id),
+                    Property(Constants.EMAIL, streamingAccount.userId),
+                    Property(Constants.TYPE, streamingAccount.type)
+                )
+            )
             streamingAccount(streamingAccount)
         }
     }

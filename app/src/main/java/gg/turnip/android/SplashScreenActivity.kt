@@ -3,10 +3,10 @@ package gg.turnip.android
 import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
-import androidx.appcompat.app.AppCompatActivity
 import android.view.Menu
 import android.view.MenuItem
 import android.view.WindowManager
+import androidx.appcompat.app.AppCompatActivity
 import gg.turnip.android.onBoarding.OnBoardingActivity
 import gg.turnip.android.util.App
 import gg.turnip.api.StreamerApi

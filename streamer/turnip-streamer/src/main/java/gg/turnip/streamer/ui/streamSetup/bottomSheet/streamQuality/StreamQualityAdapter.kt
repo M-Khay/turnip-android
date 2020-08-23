@@ -5,7 +5,10 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
+import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.analytics.Property
 import gg.turnip.streamer.R
+import gg.turnip.streamer.utils.Constants
 
 import kotlinx.android.synthetic.main.stream_quality_item.view.*
 
@@ -18,15 +21,9 @@ class StreamQualityAdapter(
     private val qualitySelected: (quality: StreamQualityModel) -> Unit
 ) : RecyclerView.Adapter<StreamQualityAdapter.DataObjectHolder>() {
     private var checkedPosition = positionToSelect
-    private var mListener: StreamQualityListener? = null
 
-    interface StreamQualityListener {
-        fun onClick(streamQualityModel: StreamQualityModel)
-    }
 
-    fun setListener(listener: StreamQualityListener) {
-        mListener = listener
-    }
+
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): DataObjectHolder {
         return DataObjectHolder(
@@ -39,7 +36,7 @@ class StreamQualityAdapter(
     }
 
     override fun onBindViewHolder(holder: DataObjectHolder, position: Int) {
-       // Log.e("--", checkedPosition.toString() + positionToSelect.toString())
+        // Log.e("--", checkedPosition.toString() + positionToSelect.toString())
         holder.rbStreamQuality.text = streamQualityList[position].quality
         holder.tvStreamQualityDetails.text = streamQualityList[position].network_req
         holder.itemView.isClickable = streamQualityList[position].enabled
@@ -71,7 +68,7 @@ class StreamQualityAdapter(
             holder.rbStreamQuality.isChecked = true
             holder.rbStreamQuality.isActivated = true
             qualitySelected(streamQualityList[position])
-            mListener?.onClick(streamQualityList[position])
+
             if (checkedPosition != position) {
                 notifyItemChanged(checkedPosition)
                 checkedPosition = position
@@ -82,7 +79,7 @@ class StreamQualityAdapter(
             if (isChecked) {
                 holder.rbStreamQuality.isActivated = true
                 qualitySelected(streamQualityList[position])
-                mListener?.onClick(streamQualityList[position])
+              
                 if (checkedPosition != position) {
                     notifyItemChanged(checkedPosition)
                     checkedPosition = position
@@ -99,6 +96,5 @@ class StreamQualityAdapter(
         val tvStreamQualityDetails = itemView.tvStreamQualityDetails!!
         val tvRecommendedText = itemView.tvRecommendedText!!
     }
-
 
 }

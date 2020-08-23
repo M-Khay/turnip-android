@@ -127,7 +127,6 @@ class StreamChannelDialog : BottomSheetDialogFragment() {
                         mutableListOf(
                             Property(Constants.ID, streamingAccount._id),
                             Property(Constants.PROP_PLATFORM, streamingAccount.platform),
-                            Property(Constants.EMAIL, streamingAccount.userId),
                             Property(Constants.NAME, streamingAccount.title),
                             Property(Constants.TYPE, streamingAccount.type)
                         )

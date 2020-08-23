@@ -444,10 +444,7 @@ class OverlayManager(
     }
 
     fun removeView() {
-        AnalyticsApiImpl.track(
-            context,
-            Constants.TRACK_CLOSE_STREAM_OVERLAY
-        )
+
         floatingView?.run {
             windowManager.removeView(this)
             floatingView = null

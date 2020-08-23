@@ -91,7 +91,6 @@ class OverlaySidePanel(val view: View, private val listener: OverlaySidePanelCli
                     AnalyticsApiImpl.setScreen(
                         v.context, Constants.STREAMING, Constants.PROP_CHAT_SCREEN
                     )
-                    AnalyticsApiImpl.track(v.context, Constants.TRACK_CLICK_CHATS_TILE)
                 }
 
                 R.id.subscribers -> {

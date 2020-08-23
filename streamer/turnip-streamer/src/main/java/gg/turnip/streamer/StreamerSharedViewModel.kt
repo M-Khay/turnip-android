@@ -411,12 +411,25 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
         if (!AuthUtils.isUserTokenPresent()) streamerGoogleAuthResponseX.run {
             val traits = mutableListOf<Trait>()
             traits.add(Trait("name", "${data.firstName} ${data.lastName}"))
-            traits.add(Trait("emailId", data.email))
+            traits.add(Trait("email", data.email))
+            traits.add(Trait("avatar", data.profilePicUrl))
+            traits.add(Trait("createdAt", data.createdAt))
+            traits.add(Trait("firstName", data.firstName))
+            traits.add(Trait("lastName", data.lastName))
+
             if (data.newUser) {
                 AnalyticsApiImpl.setAlias(context, data._id)
+                AnalyticsApiImpl.setIdentify(context, data._id, traits)
                 AnalyticsApiImpl.track(context, Constants.SIGN_UP)
-            } else AnalyticsApiImpl.track(context, Constants.LOGIN)
-            AnalyticsApiImpl.setIdentify(context, data._id, traits)
+            } else {
+                AnalyticsApiImpl.setIdentify(
+                    context,
+                    data._id,
+                    traits
+                )
+                AnalyticsApiImpl.track(context, Constants.LOGIN)
+            }
+
 
         }
     }
@@ -434,14 +447,25 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
         if (!AuthUtils.isUserTokenPresent()) streamerFBAuthResponseX.run {
             val traits = mutableListOf<Trait>()
             traits.add(Trait("name", "${data.firstName} ${data.lastName}"))
-            traits.add(Trait("emailId", data.email))
+            traits.add(Trait("email", data.email))
+            traits.add(Trait("avatar", data.profilePicUrl))
+            traits.add(Trait("createdAt", data.createdAt))
+            traits.add(Trait("firstName", data.firstName))
+            traits.add(Trait("lastName", data.lastName))
+
             if (data.newUser) {
                 AnalyticsApiImpl.setAlias(context, data._id)
+                AnalyticsApiImpl.setIdentify(context, data._id, traits)
                 AnalyticsApiImpl.track(context, Constants.SIGN_UP)
-            } else AnalyticsApiImpl.track(context, Constants.LOGIN)
-            AnalyticsApiImpl.setIdentify(context, data._id, traits)
+            } else {
+                AnalyticsApiImpl.setIdentify(
+                    context,
+                    data._id,
+                    traits
+                )
+                AnalyticsApiImpl.track(context, Constants.LOGIN)
+            }
         }
-
     }
 
     fun removeStreamingAccount(streamingAccountID: String, activity: FragmentActivity) {

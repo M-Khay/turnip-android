@@ -99,6 +99,6 @@ class StreamOverlayWidgetBottomSheetFragment : BottomSheetDialogFragment() {
 
     override fun onDismiss(dialog: DialogInterface) {
         super.onDismiss(dialog)
-        AnalyticsApiImpl.track(requireContext(), Constants.TRACK_CLOSE + Constants.TRACK_INFOBAR)
+        AnalyticsApiImpl.track(requireContext(), Constants.TRACK_CLOSE + Constants.TRACK_INFOBAR +" Bottomsheet")
     }
 }

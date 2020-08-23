@@ -44,6 +44,7 @@ object AnalyticsApiImpl : AnalyticsApi {
             newId
         )
         Analytics.with(context).alias(newId)
+        Analytics.with(context).flush()
     }
 
     override fun setIdentify(context: Context, newId: String) {

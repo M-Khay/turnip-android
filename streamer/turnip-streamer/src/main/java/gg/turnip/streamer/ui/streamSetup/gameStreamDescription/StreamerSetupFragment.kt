@@ -177,12 +177,12 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
         }
 
 
-        if (sharedViewModel.isFbSelected.value!!) showFBChannel(
+        if (sharedViewModel.isFbSelected.value == true) showFBChannel(
             sharedViewModel.getSelectedChannel(
                 StreamerSharedViewModel.StreamingPlatform.FACEBOOK
             )
         ) else enableFBView(false)
-        if (sharedViewModel.isYtSelected.value!!) showYouTubeChannel(
+        if (sharedViewModel.isYtSelected.value == true) showYouTubeChannel(
             sharedViewModel.getSelectedChannel(
                 StreamerSharedViewModel.StreamingPlatform.YOUTUBE
             )
@@ -405,7 +405,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
              * show/hide next button
              * */
             if (it != null && sharedViewModel.isFbSelected.value != null) {
-                if (it || sharedViewModel.isFbSelected.value!!) {
+                if (it || sharedViewModel.isFbSelected.value == true) {
                     enableNextButton(true)
                 } else {
                     enableNextButton(false)
@@ -418,7 +418,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
              * show/hide next button
              * */
             if (it != null && sharedViewModel.isYtSelected.value != null) {
-                if (it || sharedViewModel.isYtSelected.value!!) {
+                if (it || sharedViewModel.isYtSelected.value == true) {
                     enableNextButton(true)
                 } else {
                     enableNextButton(false)

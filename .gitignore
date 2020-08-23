@@ -14,3 +14,11 @@
 .cxx
 app/release
 app/qa
+/core/turnip-analytics/build/.transforms/47144d53af4fc4effec8620508d62fd0.bin
+/core/turnip-analytics/build/.transforms/47144d53af4fc4effec8620508d62fd0/classes/classes.dex
+/core/turnip-analytics/build/intermediates/aar_main_jar/debug/classes.jar
+/core/turnip-analytics/build/intermediates/incremental/debug-mergeJavaRes/merge-state
+/core/turnip-analytics/build/intermediates/merged_java_res/debug/out.jar
+/core/turnip-analytics/build/intermediates/merged_consumer_proguard_file/debug/proguard.txt
+/core/turnip-analytics/build/outputs/aar/turnip-analytics-debug.aar
+/core/turnip-analytics/build/intermediates/annotations_typedef_file/debug/typedefs.txt

@@ -10,7 +10,6 @@ import android.content.Intent
 import android.content.res.Configuration
 import android.media.projection.MediaProjectionManager
 import android.os.*
-import gg.turnip.streamer.utils.Log
 import android.view.OrientationEventListener
 import android.widget.Toast
 import androidx.core.app.NotificationCompat
@@ -35,6 +34,7 @@ import gg.turnip.streamer.screenCapture.ScreenCaptureManager
 import gg.turnip.streamer.ui.overlay.OverlayManager
 import gg.turnip.streamer.ui.streamSetup.streamView.InfoBarBitmapPool
 import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.Log
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -116,7 +116,8 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
             }).apply {
             setUpBubbleView(R.layout.streamer_overlay_ui)
             textureView?.let { view ->
-                cameraManager = TurnipCameraManager(this@StreamService, view as AutoFitTextureView, true)
+                cameraManager =
+                    TurnipCameraManager(this@StreamService, view as AutoFitTextureView, true)
 //                cameraManager?.startCamera()
             }
         }
@@ -409,9 +410,8 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
             captureIntentData?.getStringExtra(STREAM_ID)?.let {
                 val data =
                     ResponseHandler(repository.endStream(it)).handleResponse(this@StreamService)
-                if (data != null) {
-                    stopServiceNotification()
-                } else {
+                stopServiceNotification()
+                if (data == null)
                     mainHandler.post {
                         Toast.makeText(
                             this@StreamService,
@@ -419,7 +419,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                             Toast.LENGTH_LONG
                         ).show()
                     }
-                }
+
             } ?: stopServiceNotification()
         }
     }

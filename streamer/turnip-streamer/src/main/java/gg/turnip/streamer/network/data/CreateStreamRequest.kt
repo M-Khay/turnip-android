@@ -12,7 +12,12 @@ data class CreateStreamRequestData(
     val video: Video,
     val audio: Audio,
     val privacy: String,
-    val widgets: List<Widget>?
+    val widgets: List<Widget>?,
+    val device: Device,
+    val os: Os,
+    val screen: Screen,
+    val app: App,
+    val game:String
 )
 
 data class Attributes(val title: String?, val description: String?)
@@ -42,6 +47,32 @@ data class Widget(
     val w: Int,
     val h: Int,
     val config: Config
+)
+
+data class Device(
+    val id: String,
+    val manufacturer: String,
+    val model: String,
+    val name: String,
+    val type: String
+)
+
+data class Os(
+    val name: String,
+    val version: String
+)
+
+data class Screen(
+    val density: Double,
+    val height: Int,
+    val width: Int
+)
+
+data class App(
+    val build: String,
+    val name: String,
+    val namespace: String, //package
+    val version: String
 )
 
 data class Config(val imageUrl: String?)

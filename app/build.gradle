@@ -95,7 +95,9 @@ dependencies {
     implementation project(':streamer:turnip-streamer-api')
     implementation project(':streamer:turnip-streamer')
     implementation project(':core:turnip-analytics')
-
+    implementation project(':core:turnip-crash-reporting')
+    implementation project(':core:turnip-realtime')
+    implementation project(':core:turnip-platform')
     implementation fileTree(dir: 'libs', include: ['*.jar'])
     implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:$rootProject.kotlinVersion"
     implementation 'androidx.appcompat:appcompat:1.1.0'

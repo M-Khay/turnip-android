@@ -12,6 +12,7 @@ import gg.turnip.analytics.Property
 import gg.turnip.android.R
 import gg.turnip.android.util.App
 import gg.turnip.api.StreamerApi
+import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.fragment_first_introduction.*
@@ -62,6 +63,7 @@ class ThirdOnBoardIntroFragment : Fragment() {
                 gg.turnip.android.util.Constants.TRACK_COMPLETE_ON_BOARDING
             )
             App.getAPI<StreamerApi>(StreamerApi::class.java)?.launch(requireActivity())
+            TurnipPlatformApiImpl.getApp().getAPI<StreamerApi>(StreamerApi::class.java)?.launch(requireActivity())
             requireActivity().finish()
         }
 

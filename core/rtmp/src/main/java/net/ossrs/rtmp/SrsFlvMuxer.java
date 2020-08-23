@@ -218,7 +218,11 @@ public class SrsFlvMuxer {
     return validReason && reTries > 0;
   }
 
-  public void reConnect(final long delay) {
+  public boolean reConnect(final long delay) {
+    if(reTries == 0) {
+      return false;
+    }
+
     reTries--;
     stop(null);
     runnable = new Runnable() {
@@ -228,6 +232,7 @@ public class SrsFlvMuxer {
       }
     };
     handler.postDelayed(runnable, delay);
+    return true;
   }
 
   private boolean connect(String url) {
@@ -337,10 +342,12 @@ public class SrsFlvMuxer {
   }
 
   public void sendVideo(ByteBuffer byteBuffer, MediaCodec.BufferInfo bufferInfo) {
+    Log.d(TAG, "sending video Data");
     flv.writeVideoSample(byteBuffer, bufferInfo);
   }
 
   public void sendAudio(ByteBuffer byteBuffer, MediaCodec.BufferInfo bufferInfo) {
+    Log.d(TAG, "sending audio Data");
     flv.writeAudioSample(byteBuffer, bufferInfo);
   }
 

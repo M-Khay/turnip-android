@@ -1,6 +1,7 @@
 include ':core:turnip-analytics'
+include ':core:turnip-platform'
+include ':core:turnip-crash-reporting'
 rootProject.name='Turnip-Android'
-include ':app'
 include ':streamer:turnip-streamer'
 include ':core:rtmp'
 include ':streamer:turnip-streamer-api'

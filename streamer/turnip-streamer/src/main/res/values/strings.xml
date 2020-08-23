@@ -114,5 +114,9 @@
     <string name="stream_will_only_be_visible_to">Stream will only be visible to </string>
     <string name="private_stream">Private Stream:</string>
 
+    <string name="stream_retry_dialog_description">Live stream interrupted due to bad or no internet connection. Please try again.</string>
+    <string name="stream_retry_dialog_retry_button">Retry</string>
+    <string name="stream_retry_dialog_stop_button">End Stream</string>
+
     <!-- TODO: Remove or change this placeholder text -->
 </resources>

@@ -437,9 +437,8 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
             captureIntentData?.getStringExtra(STREAM_ID)?.let {
                 val data =
                     ResponseHandler(repository.endStream(it)).handleResponse(this@StreamService)
-                if (data != null) {
-                    stopServiceNotification()
-                } else {
+                stopServiceNotification()
+                if (data == null)
                     mainHandler.post {
                         Toast.makeText(
                             this@StreamService,
@@ -447,7 +446,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                             Toast.LENGTH_LONG
                         ).show()
                     }
-                }
+
             } ?: stopServiceNotification()
         }
     }

@@ -2,6 +2,8 @@ package gg.turnip.streamer
 
 import android.app.Application
 import android.content.Intent
+import android.content.res.Resources
+import android.os.Build
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
@@ -10,8 +12,14 @@ import fr.bmartel.speedtest.SpeedTestReport
 import fr.bmartel.speedtest.SpeedTestSocket
 import fr.bmartel.speedtest.inter.ISpeedTestListener
 import fr.bmartel.speedtest.model.SpeedTestError
+
+import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.analytics.Trait
+import gg.turnip.crash_reporting.TurnipCrashReportingApi
+import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.encoder.video.Resolution
 import gg.turnip.streamer.network.data.*
+import gg.turnip.streamer.network.enitity.UserInfo
 import gg.turnip.streamer.network.remote.ApiClient
 import gg.turnip.streamer.network.remote.ApiConstant
 import gg.turnip.streamer.network.remote.ResponseHandler
@@ -26,10 +34,8 @@ import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerFBAuthPar
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerFBAuthResponseX
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerGoogleAuthParam
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerGoogleAuthResponseX
-import gg.turnip.streamer.utils.Constants
-import gg.turnip.streamer.utils.InstalledAppInfo
-import gg.turnip.streamer.utils.Log
-import gg.turnip.streamer.utils.Prefs
+import gg.turnip.streamer.utils.*
+import gg.turnip.streamer.utils.Config
 import kotlinx.coroutines.*
 import kotlin.coroutines.CoroutineContext
 
@@ -66,6 +72,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
 
     // var gamePackageName = MutableLiveData<String>()
     var selectedGamePackageName = MutableLiveData<String>()
+    var dataIntentForScreenCapture = Intent()
     var selectedGameFromMoreGames = MutableLiveData<Games>()
     var featuredGames = ArrayList<Games>()
     var moreGames = ArrayList<Games>()
@@ -97,7 +104,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
             for (game in featuredGames) {
                 val itr: MutableIterator<Games> = moreGames.iterator()
                 while (itr.hasNext()) {
-                    val x = itr.next() as Games
+                    val x = itr.next()
                     if (x.packageName == game.packageName) itr.remove()
                 }
                 continue
@@ -239,7 +246,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                     getQuality()?.quality
                 )
             }
-
+            val versionDetails = Config.getVersionAndBuildNumber(context)
             return CreateStreamRequest(
                 CreateStreamRequestData(
                     streamTitle ?: "Default Title",
@@ -256,7 +263,30 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                     ),
                     Audio("AAC", 2, 44100, 64 * 1024),
                     if (isStreamPrivate) "private" else "public",
-                    listOf<Widget>()
+                    listOf<Widget>(),
+                    Device(
+                        Build.ID,
+                        Build.MANUFACTURER,
+                        Build.MODEL,
+                        Build.PRODUCT,
+                        "Android"
+                    ),
+                    Os(
+                        "Android",
+                        Build.VERSION.RELEASE
+                    ),
+                    Screen(
+                        (Resources.getSystem().displayMetrics.density * 160f).toDouble(),
+                        Resources.getSystem().displayMetrics.heightPixels,
+                        Resources.getSystem().displayMetrics.widthPixels
+                    ),
+                    App(
+                        versionDetails.second,
+                        "Turnip",
+                        context.packageName,
+                        versionDetails.first
+                    ),
+                    selectedGame.value!!.title!!
                 )
             )
         }
@@ -270,7 +300,10 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                 channelId = data.data.channelId
                 _showLoader.postValue(false)
             } else {
-                _showLoader.postValue(true)
+                rtmpUrl = null
+                streamId = null
+                channelId = null
+                _showLoader.postValue(false)
             }
         }
     }
@@ -338,7 +371,8 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
             if (data != null) {
                 processStreamingAccounts(data.data.streamingAccounts)
                 meDataResponse.postValue(data)
-                Log.e(TAG, data.toString())
+                //setting identifier in Analytics
+                //  setAnalyticsIdentifier(data)
             }
         }
     }
@@ -361,7 +395,9 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     ): StreamQualityModel? {
         val maxStreamQualityModel = qualityList.find { it.value == maxQuality }
         val recommendedStreamQualityModel =
-            internetSpeed?.let { speed -> qualityList.last { it.speed < speed } }
+            internetSpeed?.let { speed ->
+                qualityList.lastOrNull { it.speed < speed } ?: qualityList[0]
+            }
                 ?: maxStreamQualityModel
 
         var finalRecommendedQuality = recommendedStreamQualityModel
@@ -386,7 +422,9 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
             googleAuthResponse.postValue(data)
 
             if (data != null) {
+                setAnalyticsIdentifier(data)
                 Prefs.putString(Constants.ACCESS_TOKEN, data.data.accessToken)
+                storeUserDataToPreference(UserInfo.getUserInfo(data.data))
             }
         }
     }
@@ -400,12 +438,74 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
 
             fbAuthResponse.postValue(data)
             if (data != null) {
+                setAnalyticsIdentifier(data)
                 Prefs.putString(Constants.ACCESS_TOKEN, data.data.accessToken)
+                storeUserDataToPreference(UserInfo.getUserInfo(data.data))
                 Log.e(TAG, data.toString())
             }
         }
     }
 
+    private fun setAnalyticsIdentifier(streamerGoogleAuthResponseX: StreamerGoogleAuthResponseX) {
+        if (!AuthUtils.isUserTokenPresent()) streamerGoogleAuthResponseX.run {
+            val traits = mutableListOf<Trait>()
+            traits.add(Trait("name", "${data.firstName} ${data.lastName}"))
+            traits.add(Trait("email", data.email))
+            traits.add(Trait("avatar", data.profilePicUrl))
+            traits.add(Trait("createdAt", data.createdAt))
+            traits.add(Trait("firstName", data.firstName))
+            traits.add(Trait("lastName", data.lastName))
+
+            if (data.newUser) {
+                AnalyticsApiImpl.setAlias(context, data._id)
+                AnalyticsApiImpl.setIdentify(context, data._id, traits)
+                AnalyticsApiImpl.track(context, Constants.SIGN_UP)
+            } else {
+                AnalyticsApiImpl.setIdentify(
+                    context,
+                    data._id,
+                    traits
+                )
+                AnalyticsApiImpl.track(context, Constants.LOGIN)
+            }
+
+
+        }
+    }
+
+    private fun setAnalyticsIdentifier(streamMeDataResponse: StreamMeDataResponse) {
+        if (!AuthUtils.isUserTokenPresent()) streamMeDataResponse.run {
+            val traits = mutableListOf<Trait>()
+            traits.add(Trait("name", "${data.firstName} ${data.lastName}"))
+            traits.add(Trait("emailId", data.email))
+            AnalyticsApiImpl.setIdentify(context, data._id, traits)
+        }
+    }
+
+    private fun setAnalyticsIdentifier(streamerFBAuthResponseX: StreamerFBAuthResponseX) {
+        if (!AuthUtils.isUserTokenPresent()) streamerFBAuthResponseX.run {
+            val traits = mutableListOf<Trait>()
+            traits.add(Trait("name", "${data.firstName} ${data.lastName}"))
+            traits.add(Trait("email", data.email))
+            traits.add(Trait("avatar", data.profilePicUrl))
+            traits.add(Trait("createdAt", data.createdAt))
+            traits.add(Trait("firstName", data.firstName))
+            traits.add(Trait("lastName", data.lastName))
+
+            if (data.newUser) {
+                AnalyticsApiImpl.setAlias(context, data._id)
+                AnalyticsApiImpl.setIdentify(context, data._id, traits)
+                AnalyticsApiImpl.track(context, Constants.SIGN_UP)
+            } else {
+                AnalyticsApiImpl.setIdentify(
+                    context,
+                    data._id,
+                    traits
+                )
+                AnalyticsApiImpl.track(context, Constants.LOGIN)
+            }
+        }
+    }
 
     fun removeStreamingAccount(streamingAccountID: String, activity: FragmentActivity) {
         scope.launch(ApiConstant.context) {
@@ -416,10 +516,34 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
             processStreamingAccounts(data!!.data.streamingAccounts)
             fbAuthResponse.postValue(data)
             if (data != null) {
-                Prefs.putString(Constants.ACCESS_TOKEN, data.data.accessToken)
+                storeUserDataToPreference(UserInfo.getUserInfo(data.data))
                 Log.e(TAG, data.toString())
             }
         }
+    }
+
+    private fun storeUserDataToPreference(userData: UserInfo) {
+        Prefs.putString(Constants.ACCESS_TOKEN, userData.accessToken)
+        Prefs.putString(Constants.USER_ID, userData.id)
+        Prefs.putString(Constants.FIRST_NAME, userData.name.firstName)
+        Prefs.putString(Constants.LAST_NAME, userData.name.lastName)
+        Prefs.putString(Constants.EMAIL, userData.email)
+
+        TurnipPlatformApiImpl.getApp()
+            .getAPI<TurnipCrashReportingApi>(TurnipCrashReportingApi::class.java)
+            ?.setUserId(userData.id)
+        TurnipPlatformApiImpl.getApp()
+            .getAPI<TurnipCrashReportingApi>(TurnipCrashReportingApi::class.java)?.setCustomKey(
+                Pair(Constants.FIRST_NAME, userData.name.firstName)
+            )
+        TurnipPlatformApiImpl.getApp()
+            .getAPI<TurnipCrashReportingApi>(TurnipCrashReportingApi::class.java)?.setCustomKey(
+                Pair(Constants.LAST_NAME, userData.name.lastName)
+            )
+        TurnipPlatformApiImpl.getApp()
+            .getAPI<TurnipCrashReportingApi>(TurnipCrashReportingApi::class.java)?.setCustomKey(
+                Pair(Constants.EMAIL, userData.email)
+            )
     }
 
     var loginWithFB = MutableLiveData<Boolean>()

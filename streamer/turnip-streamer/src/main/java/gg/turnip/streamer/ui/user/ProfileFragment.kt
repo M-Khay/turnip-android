@@ -18,6 +18,8 @@ import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.facebook.AccessToken
 import com.facebook.GraphResponse
+import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.analytics.Property
 import gg.turnip.auth.helper.FbConnectHelper
 import gg.turnip.auth.helper.YoutubeBrandSignInHelper
 import gg.turnip.streamer.R
@@ -51,6 +53,12 @@ class ProfileFragment : Fragment(), FbConnectHelper.OnFbSignInListener, View.OnC
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        AnalyticsApiImpl.setScreen(
+            requireContext(),
+            Constants.PROFILE,
+            Constants.PROP_PROFILE
+        )
 
         configureYTLayout(requireActivity(), view)
         configureFBLayout(requireActivity(), view)
@@ -203,6 +211,7 @@ class ProfileFragment : Fragment(), FbConnectHelper.OnFbSignInListener, View.OnC
         }
 
         view.fb.findViewById<AppCompatButton>(R.id.btnAddAccount).setOnClickListener {
+
             loginWithFacebook()
         }
     }
@@ -214,18 +223,18 @@ class ProfileFragment : Fragment(), FbConnectHelper.OnFbSignInListener, View.OnC
         list: List<StreamingAccount>
     ) {
         val ytChannelList = view.yt.findViewById<RecyclerView>(R.id.recyclerViewForChannels)
-            ytChannelList!!.layoutManager = LinearLayoutManager(
-                requireContext()
-            )
-            ytChannelList.itemAnimator = null
-            val ytChannelAdapter = ChannelAdapter(view.context, list) {
-                StreamRemoveChannelBottomsheet.newInstance(
-                    it._id, it.title
-                ).run {
-                    show(activity.supportFragmentManager, tag)
-                }
+        ytChannelList!!.layoutManager = LinearLayoutManager(
+            requireContext()
+        )
+        ytChannelList.itemAnimator = null
+        val ytChannelAdapter = ChannelAdapter(view.context, list) {
+            StreamRemoveChannelBottomsheet.newInstance(
+                it._id, it.title
+            ).run {
+                show(activity.supportFragmentManager, tag)
             }
-            ytChannelList.adapter = ytChannelAdapter
+        }
+        ytChannelList.adapter = ytChannelAdapter
 
     }
 
@@ -251,6 +260,10 @@ class ProfileFragment : Fragment(), FbConnectHelper.OnFbSignInListener, View.OnC
     }
 
     private fun loginWithYoutube() {
+        AnalyticsApiImpl.track(
+            requireContext(), Constants.TRACK_CLICK_ADD_ACCOUNT,
+            Property(Constants.PROP_PLATFORM, "youtube")
+        )
         val youtubeBrandSignInHelper = YoutubeBrandSignInHelper.instance!!
         youtubeBrandSignInHelper.initialize(
             requireActivity(),
@@ -264,6 +277,10 @@ class ProfileFragment : Fragment(), FbConnectHelper.OnFbSignInListener, View.OnC
     }
 
     private fun loginWithFacebook() {
+        AnalyticsApiImpl.track(
+            requireContext(), Constants.TRACK_CLICK_ADD_ACCOUNT,
+            Property(Constants.PROP_PLATFORM, "facebook")
+        )
         fbConnectHelper = FbConnectHelper(this, this)
         fbConnectHelper.connect()
     }
@@ -290,6 +307,9 @@ class ProfileFragment : Fragment(), FbConnectHelper.OnFbSignInListener, View.OnC
     override fun onClick(v: View?) {
         when (v!!.id) {
             R.id.btnLogout -> {
+                AnalyticsApiImpl.track(requireContext(), Constants.LOGOUT)
+                AnalyticsApiImpl.reset(requireContext())
+
                 Prefs.clear()
                 // sharedViewModel.clearSelectedStreamAccount()
                 sharedViewModel.clearStreamingAccounts()

@@ -14,17 +14,17 @@ import android.os.Build
 import android.os.Handler
 import android.provider.Settings
 import android.view.*
-import android.widget.FrameLayout
 import androidx.cardview.widget.CardView
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.Observer
+import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.analytics.Property
 import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.overlay.expanded.ExpandedOverlay
 import gg.turnip.streamer.ui.overlay.expanded.ExpandedPortraitOverlay
 import gg.turnip.streamer.ui.overlay.expanded.footer.OverlayFooterPanelViewModel
 import gg.turnip.streamer.utils.Config
 import gg.turnip.streamer.utils.Constants
-import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.Prefs
 import gg.turnip.streamer.utils.ui.InfoTooltip
 
@@ -154,23 +154,27 @@ class OverlayManager(
         viewModel.controllerEvent.observe(lifecycleOwner, Observer {
             when (it) {
                 OverlayFooterPanelViewModel.Controller.MUTE_MICE -> {
+                    AnalyticsApiImpl.track(context, Constants.TRACK_STREAM_MIC_OFF)
                     listener?.muteMic()
                     micOn = false
                     audio?.visibility = View.GONE
                 }
                 OverlayFooterPanelViewModel.Controller.UNMUTE_MICE -> {
+                    AnalyticsApiImpl.track(context, Constants.TRACK_STREAM_MIC_ON)
                     listener?.startMic()
                     micOn = true
                     audio?.visibility = View.VISIBLE
                 }
 
                 OverlayFooterPanelViewModel.Controller.CAMERA_ON -> {
+                    AnalyticsApiImpl.track(context, Constants.TRACK_STREAM_CAMERA_ON)
                     listener?.startCamera()
                     cameraOn = true
                     logo?.visibility = View.GONE
                     resizeBubbleWhenCameraChange(true)
                 }
                 OverlayFooterPanelViewModel.Controller.CAMERA_OFF -> {
+                    AnalyticsApiImpl.track(context, Constants.TRACK_STREAM_CAMERA_OFF)
                     listener?.muteCamera()
                     cameraOn = false
                     logo?.visibility = View.VISIBLE
@@ -182,6 +186,11 @@ class OverlayManager(
                     connectingStream()
                 }
                 OverlayFooterPanelViewModel.Controller.STOP_STREAM -> {
+                    AnalyticsApiImpl.track(
+                        context,
+                        Constants.TRACK_CLICK_STOP,
+                        Property(Constants.initiatedFrom, Constants.bubble)
+                    )
                     stopStreamConfirmationDialog()
                 }
             }
@@ -253,7 +262,10 @@ class OverlayManager(
                                 if (isStreaming()) {
                                     val orientation: Int =
                                         context.resources.configuration.orientation
-                                    Log.e("******", cameraOn.toString() + "---" + micOn)
+                                    AnalyticsApiImpl.track(
+                                        context,
+                                        Constants.TRACK_OPEN_STREAM_OVERLAY
+                                    )
                                     if (orientation == Configuration.ORIENTATION_LANDSCAPE) { // In landscape
                                         shouldUpdateUI = expandedOverlay.toggleOverlayView(
                                             micOn,
@@ -290,6 +302,10 @@ class OverlayManager(
 
         initializeViewState()
         wireObserver()
+
+        AnalyticsApiImpl.setScreen(
+            context, Constants.STREAMING, Constants.PROP_START_STREAMING
+        )
     }
 
     private fun initializeViewState() {
@@ -388,6 +404,11 @@ class OverlayManager(
             endStream()
             context.getDrawable(R.drawable.start_stream)
         } else {
+            AnalyticsApiImpl.track(
+                context,
+                Constants.TRACK_START_STREAM,
+                Property(Constants.initiatedFrom, Constants.bubble)
+            )
             listener?.startStream()
             connectingStream()
             context.getDrawable(R.drawable.stop_stream)
@@ -411,8 +432,16 @@ class OverlayManager(
     fun streamStarted() {
         progressBar?.visibility = View.GONE
         play?.visibility = View.GONE
+        live?.background = context.getDrawable(R.drawable.overlay_live_background)
         live?.visibility = View.VISIBLE
         viewModel.setStreamStatus(true)
+    }
+
+    fun streamOffline() {
+        progressBar?.visibility = View.VISIBLE
+        play?.visibility = View.GONE
+        live?.background = context.getDrawable(R.drawable.overlay_offline_background)
+        live?.visibility = View.VISIBLE
     }
 
     fun streamStopped() {
@@ -423,6 +452,7 @@ class OverlayManager(
     }
 
     fun removeView() {
+
         floatingView?.run {
             windowManager.removeView(this)
             floatingView = null
@@ -448,7 +478,7 @@ class OverlayManager(
         alertDialog!!.show()
     }
 
-    private fun endStream() {
+    fun endStream() {
         listener?.stopStream()
         expandedOverlay.removeView()
         expandedPortraitOverlay.removeView()

@@ -1,6 +1,5 @@
 package gg.turnip.android.onBoarding
 
-import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -8,10 +7,12 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import androidx.fragment.app.Fragment
 import com.bumptech.glide.Glide
-import gg.turnip.android.SplashScreenActivity
+import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.analytics.Property
 import gg.turnip.android.R
 import gg.turnip.android.util.App
 import gg.turnip.api.StreamerApi
+import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.fragment_first_introduction.*
@@ -43,17 +44,29 @@ class ThirdOnBoardIntroFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        //rlParent.setBackgroundResource(R.drawable.third_onboarding_screen_bg)
+
+
+
+
         Glide.with(requireContext()).load(R.drawable.onboarding_three).fitCenter()
             .into(ivOnboarding as ImageView)
         onBoardingTitle.text = requireContext().getString(R.string.onboarding_third_lable)
         onBoardingDesc.text = requireContext().getString(R.string.onboarding_third_desc)
         btnGetStarted.visibility = View.VISIBLE
+
+
         btnGetStarted.setOnClickListener {
+
             Prefs.putBoolean(Constants.IS_FIRST_TIME_USER, false)
+            AnalyticsApiImpl.track(
+                requireContext(),
+                gg.turnip.android.util.Constants.TRACK_COMPLETE_ON_BOARDING
+            )
             App.getAPI<StreamerApi>(StreamerApi::class.java)?.launch(requireActivity())
+            TurnipPlatformApiImpl.getApp().getAPI<StreamerApi>(StreamerApi::class.java)?.launch(requireActivity())
             requireActivity().finish()
         }
+
     }
 
     companion object {

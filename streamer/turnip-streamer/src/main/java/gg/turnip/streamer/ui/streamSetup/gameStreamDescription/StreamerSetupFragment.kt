@@ -19,6 +19,8 @@ import com.bumptech.glide.Glide
 import com.facebook.AccessToken
 import com.facebook.GraphResponse
 import com.google.android.gms.auth.api.signin.GoogleSignInAccount
+import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.analytics.Property
 import gg.turnip.auth.helper.FbConnectHelper
 import gg.turnip.auth.helper.GoogleSingleSignInHelper
 import gg.turnip.auth.helper.YoutubeBrandSignInHelper
@@ -127,6 +129,11 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
     @SuppressLint("SetTextI18n")
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        AnalyticsApiImpl.setScreen(
+            requireContext(), Constants.STREAM_SETUP, Constants.PROP_STREAM_SETTINGS
+        )
+
         viewModel = ViewModelProvider(requireActivity()).get(StreamSetupViewModel::class.java)
         val recommendedQuality = sharedViewModel.getRecommendedQuality()
         tvStreamQualityDesc.text = recommendedQuality?.let { "Recommended · ${it.network_req}" }
@@ -158,6 +165,11 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
             if (!buttonView.isPressed) {
                 return@setOnCheckedChangeListener
             }
+            AnalyticsApiImpl.track(
+                requireContext(), Constants.TOGGLE + Constants.FB, Property(
+                    Constants.TOGGLE.toLowerCase(), isChecked.toString()
+                )
+            )
             onClickSwitchFb(isChecked)
         }
 
@@ -165,6 +177,11 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
             if (!buttonView.isPressed) {
                 return@setOnCheckedChangeListener
             }
+            AnalyticsApiImpl.track(
+                requireContext(), Constants.TOGGLE + Constants.YT, Property(
+                    Constants.TOGGLE.toLowerCase(), isChecked.toString()
+                )
+            )
             onClickSwitchYt(isChecked)
         }
 
@@ -173,16 +190,21 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
             if (!buttonView.isPressed) {
                 return@setOnCheckedChangeListener
             }
+            AnalyticsApiImpl.track(
+                requireContext(),
+                Constants.TOGGLE_PRIVATE_STREAM,
+                Property(Constants.PROP_PRIVATE_STREAM, isChecked.toString())
+            )
             enablePrivateStream(isChecked, requireActivity())
         }
 
 
-        if (sharedViewModel.isFbSelected.value!!) showFBChannel(
+        if (sharedViewModel.isFbSelected.value == true) showFBChannel(
             sharedViewModel.getSelectedChannel(
                 StreamerSharedViewModel.StreamingPlatform.FACEBOOK
             )
         ) else enableFBView(false)
-        if (sharedViewModel.isYtSelected.value!!) showYouTubeChannel(
+        if (sharedViewModel.isYtSelected.value == true) showYouTubeChannel(
             sharedViewModel.getSelectedChannel(
                 StreamerSharedViewModel.StreamingPlatform.YOUTUBE
             )
@@ -405,7 +427,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
              * show/hide next button
              * */
             if (it != null && sharedViewModel.isFbSelected.value != null) {
-                if (it || sharedViewModel.isFbSelected.value!!) {
+                if (it || sharedViewModel.isFbSelected.value == true) {
                     enableNextButton(true)
                 } else {
                     enableNextButton(false)
@@ -418,7 +440,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
              * show/hide next button
              * */
             if (it != null && sharedViewModel.isYtSelected.value != null) {
-                if (it || sharedViewModel.isYtSelected.value!!) {
+                if (it || sharedViewModel.isYtSelected.value == true) {
                     enableNextButton(true)
                 } else {
                     enableNextButton(false)
@@ -580,13 +602,15 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
         if (enablePrivateStream) {
             tvStreamPrivate.text =
                 activity.resources.getString(R.string.private_stream) + " ON"
-            tvStreamPrivateDesc.text =    activity.resources.getString(R.string.stream_will_only_be_visible_to) + " you"
+            tvStreamPrivateDesc.text =
+                activity.resources.getString(R.string.stream_will_only_be_visible_to) + " you"
             Glide.with(requireContext()).load(R.drawable.ic_eye_off)
                 .into(viewStreamPrivate)
         } else {
             tvStreamPrivate.text =
                 activity.resources.getString(R.string.private_stream) + " OFF"
-            tvStreamPrivateDesc.text =    activity.resources.getString(R.string.stream_will_only_be_visible_to) + " everyone"
+            tvStreamPrivateDesc.text =
+                activity.resources.getString(R.string.stream_will_only_be_visible_to) + " everyone"
             Glide.with(requireContext()).load(R.drawable.ic_eye)
                 .into(viewStreamPrivate)
         }

@@ -43,6 +43,9 @@ dependencies {
     implementation project(':core:rtmp')
     implementation project(':auth:turnip-auth')
     implementation project(':core:turnip-realtime')
+    implementation project(':core:turnip-analytics')
+    implementation project(':core:turnip-platform')
+    implementation project(':core:turnip-crash-reporting')
 
     implementation fileTree(dir: 'libs', include: ['*.jar'])
     implementation "androidx.activity:activity-ktx:1.1.0"

@@ -10,13 +10,22 @@ class RtmpPublisher(connectCheckerRtp: ConnectCheckerRtmp) {
     private val TAG = RtmpPublisher::class.java.name
     private val srsFlvMuxer = SrsFlvMuxer(connectCheckerRtp)
 
-    fun connect(url: String, width: Int, height: Int) {
+    fun connect(url: String, width: Int, height: Int, retries: Int) {
         srsFlvMuxer.setVideoResolution(width, height)
+        setRetries(retries)
         srsFlvMuxer.start(url)
+    }
+
+    fun setRetries(retries: Int) {
+        srsFlvMuxer.setReTries(retries)
     }
 
     fun close() {
         srsFlvMuxer.stop()
+    }
+
+    fun reconnect(): Boolean {
+        return srsFlvMuxer.reConnect(1000)
     }
 
     fun writeAudio(data: ByteBuffer, info: MediaCodec.BufferInfo) {

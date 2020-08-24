@@ -9,6 +9,7 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
 import com.bumptech.glide.Glide
+import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.utils.AuthUtils
@@ -27,7 +28,9 @@ class StreamGameStartFragment : Fragment() {
                 Constants.IS_STREAM_END,
                 false
             )
-        ) findNavController().navigate(R.id.action_StreamGameStartFragment_to_StreamGameEndFragment)
+        ) findNavController().navigate(R.id.action_StreamGameStartFragment_to_StreamGameEndFragment) else AnalyticsApiImpl.setScreen(
+            requireContext(), Constants.HOME, Constants.PROP_HOME_SCREEN
+        )
 
         return inflater.inflate(R.layout.fragment_game_start_stream, container, false)
     }
@@ -36,6 +39,8 @@ class StreamGameStartFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+
         //changing status bar color
         requireActivity().window.statusBarColor =
             ContextCompat.getColor(requireContext(), R.color.color150)
@@ -43,11 +48,16 @@ class StreamGameStartFragment : Fragment() {
         Prefs.putBoolean(Constants.IS_FIRST_TIME_USER, false)
         Glide.with(requireContext()).load(R.drawable.homepage_footer)
             .into(ivBottom)
+
         btnSetupStream.setOnClickListener {
             findNavController().navigate(R.id.action_StreamGameStartFragment_to_StreamGameSelectFragment)
+            AnalyticsApiImpl.track(requireContext(), Constants.TRACK_START_STREAM_SETUP)
+
         }
+
         ivProfile.setOnClickListener {
             findNavController().navigate(R.id.action_StreamGameStartFragment_to_ProfileFragment)
+            AnalyticsApiImpl.track(requireContext(), Constants.PROFILE)
         }
 
         /**

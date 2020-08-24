@@ -81,15 +81,17 @@ object Config {
     }
 
     fun showErrorBottomSheet(error: ErrorParam, activity: FragmentActivity) {
-        GlobalScope.launch(Dispatchers.Main) {
-            Handler().postDelayed(
-                {
-                    val dialog =
-                        StreamerErrorBottomSheet.newInstance(error)
-                    dialog.show(activity.supportFragmentManager, dialog.tag)
-                }, 500
-            )
+        if (!activity.isFinishing) {
+            GlobalScope.launch(Dispatchers.Main) {
+                Handler().postDelayed(
+                    {
+                        val dialog =
+                            StreamerErrorBottomSheet.newInstance(error)
+                        dialog.show(activity.supportFragmentManager, dialog.tag)
+                    }, 500
+                )
 
+            }
         }
     }
 

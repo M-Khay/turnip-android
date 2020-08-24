@@ -654,9 +654,9 @@ public class RtmpConnection implements RtmpPublisher {
           if (streamName != null && publishType != null) {
             fmlePublish();
           }
-        } else if ("releaseStream".contains(method)) {
+        } else if (method != null && "releaseStream".contains(method)) {
           Log.d(TAG, "handleRxInvoke(): 'releaseStream'");
-        } else if ("FCPublish".contains(method)) {
+        } else if (method != null && "FCPublish".contains(method)) {
           Log.d(TAG, "handleRxInvoke(): 'FCPublish'");
         } else {
           Log.w(TAG, "handleRxInvoke(): '_result' message received for unknown method: " + method);

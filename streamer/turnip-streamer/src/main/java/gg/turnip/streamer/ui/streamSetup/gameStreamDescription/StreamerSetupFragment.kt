@@ -493,7 +493,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
             enableYoutubeView(true)
             tvYouTubeChannelName.text = it.title
             tvYouTubeSubscribers.text =
-                it.statistics.subscriberCount.toString() + " subscribers" + " · " + it.statistics.viewCount.toString() + " views"
+                it.statistics?.subscriberCount.toString() + " subscribers" + " · " + it.statistics?.viewCount.toString() + " views"
             if (it.thumbnailUrl != null) Glide.with(requireContext()).load(it.thumbnailUrl)
                 .into(ivYTChannel)
         } ?: enableYoutubeView(false)

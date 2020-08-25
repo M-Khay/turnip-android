@@ -24,9 +24,9 @@ data class UserInfo(
         fun getUserInfo(data: MeData): UserInfo {
             return UserInfo(
                 data.accessToken,
-                data._id,
-                UserName(data.firstName, data.lastName),
-                data.email
+                data._id ?: "",
+                UserName(data.firstName ?: "", data.lastName ?: ""),
+                data.email ?: ""
             )
         }
 

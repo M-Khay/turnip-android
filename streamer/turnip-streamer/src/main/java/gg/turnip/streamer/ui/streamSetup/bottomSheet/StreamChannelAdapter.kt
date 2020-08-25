@@ -37,7 +37,7 @@ class StreamChannelAdapter(
 
 
         if (streamAccountsList[position].statistics != null) holder.channelDesc.text =
-            "${streamAccountsList[position].statistics.subscriberCount} subscribers · ${streamAccountsList[position].statistics.viewCount} viewers"
+            "${streamAccountsList[position].statistics?.subscriberCount} subscribers · ${streamAccountsList[position].statistics?.viewCount} viewers"
      /*   holder.radioBtn.isChecked = selected?.let {
             it._id == streamAccountsList[position]._id
         } ?: false*/

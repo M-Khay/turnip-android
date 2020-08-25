@@ -76,8 +76,8 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     var selectedGameFromMoreGames = MutableLiveData<Games>()
     var featuredGames = ArrayList<Games>()
     var moreGames = ArrayList<Games>()
-    var googleAuthResponse = MutableLiveData<StreamerGoogleAuthResponseX>()
-    var fbAuthResponse = MutableLiveData<StreamerFBAuthResponseX>()
+    var googleAuthResponse = MutableLiveData<StreamMeDataResponse?>()
+    var fbAuthResponse = MutableLiveData<StreamMeDataResponse?>()
 
     fun setMoreGamesIntersectionWithInstalledApps() {
         moreGames.clear()
@@ -203,7 +203,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
         }
     }
 
-    private fun getPlatform(platform: String): StreamingPlatform = when (platform) {
+    private fun getPlatform(platform: String?): StreamingPlatform = when (platform) {
         "youtube" -> StreamingPlatform.YOUTUBE
         "facebook" -> StreamingPlatform.FACEBOOK
         else -> StreamingPlatform.DEFAULT
@@ -335,16 +335,16 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
         accessToken.takeIf { it.isNotEmpty() }?.apply { getMeData(this) }
     }
 
-    fun processStreamingAccounts(streamingAccounts: List<StreamingAccount>) {
+    fun processStreamingAccounts(streamingAccounts: List<StreamingAccount?>) {
         this.streamingAccounts.clear()
-        val map = streamingAccounts.groupBy { it.platform }
+        val map = streamingAccounts.groupBy { it?.platform }
         map.keys.forEach {
             this.streamingAccounts[getPlatform(it)] = map[it] as List<StreamingAccount>
         }
     }
 
     override fun getAccountsForPlatform(platform: StreamingPlatform?): List<StreamingAccount>? {
-        Log.e(TAG, platform?.let { streamingAccounts[it] }.toString() + "--")
+    //    Log.e(TAG, platform?.let { streamingAccounts[it] }.toString() + "--")
         return platform?.let { streamingAccounts[it] }
     }
 
@@ -454,7 +454,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
             traits.add(Trait("avatar", data.profilePicUrl))
             traits.add(Trait("createdAt", data.createdAt))
             traits.add(Trait("firstName", data.firstName))
-            traits.add(Trait("lastName", data.lastName))
+            traits.add(Trait("lastName", data.lastName ?: ""))
 
             if (data.newUser) {
                 AnalyticsApiImpl.setAlias(context, data._id)
@@ -477,8 +477,8 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
         if (!AuthUtils.isUserTokenPresent()) streamMeDataResponse.run {
             val traits = mutableListOf<Trait>()
             traits.add(Trait("name", "${data.firstName} ${data.lastName}"))
-            traits.add(Trait("emailId", data.email))
-            AnalyticsApiImpl.setIdentify(context, data._id, traits)
+            data.email?.let { Trait("emailId", it) }?.let { traits.add(it) }
+            data._id?.let { AnalyticsApiImpl.setIdentify(context, it, traits) }
         }
     }
 

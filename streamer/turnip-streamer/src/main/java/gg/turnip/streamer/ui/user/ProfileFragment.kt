@@ -229,7 +229,7 @@ class ProfileFragment : Fragment(), FbConnectHelper.OnFbSignInListener, View.OnC
         ytChannelList.itemAnimator = null
         val ytChannelAdapter = ChannelAdapter(view.context, list) {
             StreamRemoveChannelBottomsheet.newInstance(
-                it._id, it.title
+                it._id, it.title.toString()
             ).run {
                 show(activity.supportFragmentManager, tag)
             }
@@ -250,7 +250,7 @@ class ProfileFragment : Fragment(), FbConnectHelper.OnFbSignInListener, View.OnC
         fbChannelList.itemAnimator = null
         val ytChannelAdapter = ChannelAdapter(view.context, list) {
             StreamRemoveChannelBottomsheet.newInstance(
-                it._id, it.title
+                it._id, it.title.toString()
             ).run {
                 show(activity.supportFragmentManager, tag)
             }

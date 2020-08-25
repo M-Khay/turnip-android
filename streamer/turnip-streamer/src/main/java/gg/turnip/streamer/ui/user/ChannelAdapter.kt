@@ -46,10 +46,10 @@ class ChannelAdapter(
                 context,
                 Constants.REMOVE_ACCOUNT,
                 listOf(
-                    Property(Constants.PROP_PLATFORM, streamingAccount.platform),
+                    Property(Constants.PROP_PLATFORM, streamingAccount.platform?:""),
                     Property(Constants.ID, streamingAccount._id),
-                    Property(Constants.EMAIL, streamingAccount.userId),
-                    Property(Constants.TYPE, streamingAccount.type)
+                    Property(Constants.EMAIL, streamingAccount.userId?:""),
+                    Property(Constants.TYPE, streamingAccount.type?:"")
                 )
             )
             streamingAccount(streamingAccount)

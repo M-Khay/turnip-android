@@ -145,7 +145,6 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
             }
 
             YoutubeBrandSignInHelper.CHROME_CUSTOM_TAB_REQUEST_CODE -> {//check if chrome custom tab is closed without selecting any acc
-                Log.e("code", data.toString() + "----------------------")
                 viewModel.isChromeCustomTabClosed.postValue(false)
             }
         }

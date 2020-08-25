@@ -12,7 +12,6 @@ import fr.bmartel.speedtest.SpeedTestReport
 import fr.bmartel.speedtest.SpeedTestSocket
 import fr.bmartel.speedtest.inter.ISpeedTestListener
 import fr.bmartel.speedtest.model.SpeedTestError
-
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Trait
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
@@ -31,7 +30,6 @@ import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamDescParam
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamMeDataResponse
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamingAccount
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerFBAuthParam
-import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerFBAuthResponseX
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerGoogleAuthParam
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerGoogleAuthResponseX
 import gg.turnip.streamer.utils.*
@@ -344,7 +342,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     }
 
     override fun getAccountsForPlatform(platform: StreamingPlatform?): List<StreamingAccount>? {
-    //    Log.e(TAG, platform?.let { streamingAccounts[it] }.toString() + "--")
+        //    Log.e(TAG, platform?.let { streamingAccounts[it] }.toString() + "--")
         return platform?.let { streamingAccounts[it] }
     }
 
@@ -446,62 +444,28 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
         }
     }
 
-    private fun setAnalyticsIdentifier(streamerGoogleAuthResponseX: StreamerGoogleAuthResponseX) {
-        if (!AuthUtils.isUserTokenPresent()) streamerGoogleAuthResponseX.run {
-            val traits = mutableListOf<Trait>()
-            traits.add(Trait("name", "${data.firstName} ${data.lastName}"))
-            traits.add(Trait("email", data.email))
-            traits.add(Trait("avatar", data.profilePicUrl))
-            traits.add(Trait("createdAt", data.createdAt))
-            traits.add(Trait("firstName", data.firstName))
-            traits.add(Trait("lastName", data.lastName ?: ""))
-
-            if (data.newUser) {
-                AnalyticsApiImpl.setAlias(context, data._id)
-                AnalyticsApiImpl.setIdentify(context, data._id, traits)
-                AnalyticsApiImpl.track(context, Constants.SIGN_UP)
-            } else {
-                AnalyticsApiImpl.setIdentify(
-                    context,
-                    data._id,
-                    traits
-                )
-                AnalyticsApiImpl.track(context, Constants.LOGIN)
-            }
-
-
-        }
-    }
-
     private fun setAnalyticsIdentifier(streamMeDataResponse: StreamMeDataResponse) {
         if (!AuthUtils.isUserTokenPresent()) streamMeDataResponse.run {
             val traits = mutableListOf<Trait>()
             traits.add(Trait("name", "${data.firstName} ${data.lastName}"))
-            data.email?.let { Trait("emailId", it) }?.let { traits.add(it) }
-            data._id?.let { AnalyticsApiImpl.setIdentify(context, it, traits) }
-        }
-    }
-
-    private fun setAnalyticsIdentifier(streamerFBAuthResponseX: StreamerFBAuthResponseX) {
-        if (!AuthUtils.isUserTokenPresent()) streamerFBAuthResponseX.run {
-            val traits = mutableListOf<Trait>()
-            traits.add(Trait("name", "${data.firstName} ${data.lastName}"))
-            traits.add(Trait("email", data.email))
-            traits.add(Trait("avatar", data.profilePicUrl))
-            traits.add(Trait("createdAt", data.createdAt))
-            traits.add(Trait("firstName", data.firstName))
-            traits.add(Trait("lastName", data.lastName))
+            data.email?.let { Trait("email", it) }?.let { traits.add(it) }
+            data.profilePicUrl?.let { Trait("avatar", it) }?.let { traits.add(it) }
+            data.createdAt?.let { Trait("createdAt", it) }?.let { traits.add(it) }
+            data.firstName?.let { Trait("firstName", it) }?.let { traits.add(it) }
+            data.lastName?.let { Trait("lastName", it) }?.let { traits.add(it) }
 
             if (data.newUser) {
-                AnalyticsApiImpl.setAlias(context, data._id)
-                AnalyticsApiImpl.setIdentify(context, data._id, traits)
+                data._id?.let { AnalyticsApiImpl.setAlias(context, it) }
+                data._id?.let { AnalyticsApiImpl.setIdentify(context, it, traits) }
                 AnalyticsApiImpl.track(context, Constants.SIGN_UP)
             } else {
-                AnalyticsApiImpl.setIdentify(
-                    context,
-                    data._id,
-                    traits
-                )
+                data._id?.let {
+                    AnalyticsApiImpl.setIdentify(
+                        context,
+                        it,
+                        traits
+                    )
+                }
                 AnalyticsApiImpl.track(context, Constants.LOGIN)
             }
         }

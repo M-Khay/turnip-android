@@ -18,7 +18,8 @@ data class MeData(
     val streamingAccounts: List<StreamingAccount?>,
     val streamkey: String?,
     val type: String?,
-    val updatedAt: String?
+    val updatedAt: String?,
+    val newUser: Boolean
 )
 
 data class StreamingAccount(
@@ -37,8 +38,8 @@ data class StreamingAccount(
 )
 
 data class Statistics(
-    val commentCount: Int?= null,
+    val commentCount: Int? = null,
     val subscriberCount: Int? = null,
     val videoCount: Int? = null,
-    val viewCount: Int?= null
+    val viewCount: Int? = null
 )

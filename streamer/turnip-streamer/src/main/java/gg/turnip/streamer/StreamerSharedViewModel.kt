@@ -447,7 +447,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     private fun setAnalyticsIdentifier(streamMeDataResponse: StreamMeDataResponse) {
         if (!AuthUtils.isUserTokenPresent()) streamMeDataResponse.run {
             val traits = mutableListOf<Trait>()
-            traits.add(Trait("name", "${data.firstName} ${data.lastName}"))
+            traits.add(Trait("name", "${data.firstName?:""} ${data.lastName?:""}"))
             data.email?.let { Trait("email", it) }?.let { traits.add(it) }
             data.profilePicUrl?.let { Trait("avatar", it) }?.let { traits.add(it) }
             data.createdAt?.let { Trait("createdAt", it) }?.let { traits.add(it) }

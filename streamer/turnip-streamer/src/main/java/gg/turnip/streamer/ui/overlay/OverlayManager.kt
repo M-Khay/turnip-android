@@ -279,7 +279,7 @@ class OverlayManager(
                                             shouldUpdateUI
                                         )
                                     }
-                                } else {
+                                } else if (!isStarting()) {
                                     startStream()
                                     connectingStream()
                                 }
@@ -427,6 +427,10 @@ class OverlayManager(
     private fun connectingStream() {
         play?.visibility = View.GONE
         progressBar?.visibility = View.VISIBLE
+    }
+
+    private fun isStarting(): Boolean {
+        return play?.visibility == View.GONE && progressBar?.visibility == View.VISIBLE
     }
 
     fun streamStarted() {

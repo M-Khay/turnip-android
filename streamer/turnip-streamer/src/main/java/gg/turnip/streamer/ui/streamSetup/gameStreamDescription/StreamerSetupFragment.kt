@@ -29,6 +29,7 @@ import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.StreamChannelDialog
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamQuality.StreamQualityDialog
+import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamQuality.StreamQualityModel
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamerError.ErrorParam
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamingAccount
 import gg.turnip.streamer.utils.AuthUtils
@@ -49,6 +50,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
     private lateinit var fbConnectHelper: FbConnectHelper
     private lateinit var youtubeBrandSignInHelper: YoutubeBrandSignInHelper
     private lateinit var viewModel: StreamSetupViewModel
+    private var recommendedQuality: StreamQualityModel? = null
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -103,7 +105,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
 
             R.id.streamQualitySelector, R.id.llStreamLayout -> {
                 val dialog =
-                    StreamQualityDialog()
+                    StreamQualityDialog.getInstance(recommendedQuality)
                 dialog.show(requireActivity().supportFragmentManager, dialog.tag)
             }
 
@@ -135,7 +137,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
         )
 
         viewModel = ViewModelProvider(requireActivity()).get(StreamSetupViewModel::class.java)
-        val recommendedQuality = sharedViewModel.getRecommendedQuality()
+        recommendedQuality = sharedViewModel.getRecommendedQuality()
         tvStreamQualityDesc.text = recommendedQuality?.let { "Recommended · ${it.network_req}" }
         streamQualitySelector.text = recommendedQuality?.quality
 

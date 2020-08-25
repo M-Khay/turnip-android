@@ -31,7 +31,6 @@ import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamMeDataResponse
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamingAccount
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerFBAuthParam
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerGoogleAuthParam
-import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerGoogleAuthResponseX
 import gg.turnip.streamer.utils.*
 import gg.turnip.streamer.utils.Config
 import kotlinx.coroutines.*
@@ -201,7 +200,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
         }
     }
 
-    private fun getPlatform(platform: String?): StreamingPlatform = when (platform) {
+    private fun getPlatform(platform: String): StreamingPlatform = when (platform) {
         "youtube" -> StreamingPlatform.YOUTUBE
         "facebook" -> StreamingPlatform.FACEBOOK
         else -> StreamingPlatform.DEFAULT
@@ -333,11 +332,11 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
         accessToken.takeIf { it.isNotEmpty() }?.apply { getMeData(this) }
     }
 
-    fun processStreamingAccounts(streamingAccounts: List<StreamingAccount?>) {
+    fun processStreamingAccounts(streamingAccounts: List<StreamingAccount>) {
         this.streamingAccounts.clear()
-        val map = streamingAccounts.groupBy { it?.platform }
+        val map = streamingAccounts.groupBy { it.platform }
         map.keys.forEach {
-            this.streamingAccounts[getPlatform(it)] = map[it] as List<StreamingAccount>
+            it?.let { this.streamingAccounts[getPlatform(it)] = map[it] as List<StreamingAccount> }
         }
     }
 
@@ -367,7 +366,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
             val data =
                 ResponseHandler(repository.getMeData(accessToken)).handleResponse(context)
             if (data != null) {
-                processStreamingAccounts(data.data.streamingAccounts)
+                data.data.streamingAccounts?.let { processStreamingAccounts(it) }
                 meDataResponse.postValue(data)
                 //setting identifier in Analytics
                 //  setAnalyticsIdentifier(data)
@@ -447,7 +446,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     private fun setAnalyticsIdentifier(streamMeDataResponse: StreamMeDataResponse) {
         if (!AuthUtils.isUserTokenPresent()) streamMeDataResponse.run {
             val traits = mutableListOf<Trait>()
-            traits.add(Trait("name", "${data.firstName?:""} ${data.lastName?:""}"))
+            traits.add(Trait("name", "${data.firstName ?: ""} ${data.lastName ?: ""}"))
             data.email?.let { Trait("email", it) }?.let { traits.add(it) }
             data.profilePicUrl?.let { Trait("avatar", it) }?.let { traits.add(it) }
             data.createdAt?.let { Trait("createdAt", it) }?.let { traits.add(it) }
@@ -477,7 +476,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                 ResponseHandler(repository.removeStreamingAccount(streamingAccountID)).handleResponse(
                     activity
                 )
-            processStreamingAccounts(data!!.data.streamingAccounts)
+            processStreamingAccounts(data!!.data.streamingAccounts as List<StreamingAccount>)
             fbAuthResponse.postValue(data)
             if (data != null) {
                 storeUserDataToPreference(UserInfo.getUserInfo(data.data))

@@ -15,7 +15,7 @@ data class MeData(
     val firstName: String?,
     val lastName: String?,
     val profilePicUrl: String?,
-    val streamingAccounts: List<StreamingAccount?>,
+    val streamingAccounts: List<StreamingAccount>?,
     val streamkey: String?,
     val type: String?,
     val updatedAt: String?,

@@ -101,9 +101,9 @@ class InfoViewHolder(itemView: View, val onDataChanged: (dataChanged: Boolean) -
 }
 
 enum class WidgetInfoType(val title: String, val hint: String) {
-    PAYTM("PayTM/GPay/PhonePe Number", "Ex. 9897644629"),
+    PAYTM("PayTM/GPay/PhonePe Number", "Ex. 9876543210"),
     UPI_HANDLE("UPI Handle", "Ex. xyz@upi"),
-    TWITTER_HANDLE("Twitter Handle", "Ex. ashok_kumar"),
-    FACEBOOK_HANDLE("Facebook Handle", "Ex. ashok_kumar"),
-    INSTAGRAM_HANDLER("Instagram Handle", " Ex. ashok_kumar")
+    TWITTER_HANDLE("Twitter Handle", "Ex. twitter_handle"),
+    FACEBOOK_HANDLE("Facebook Handle", "Ex. facebook_handle"),
+    INSTAGRAM_HANDLER("Instagram Handle", "Ex. instagram_handle")
 }

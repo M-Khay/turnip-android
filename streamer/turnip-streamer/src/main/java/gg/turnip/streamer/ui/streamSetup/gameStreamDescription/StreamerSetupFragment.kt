@@ -587,7 +587,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
             val channelsCount =
                 sharedViewModel.getAccountsForPlatform(StreamerSharedViewModel.StreamingPlatform.YOUTUBE)?.size
                     ?: 0
-            ivYtMore.visibility = if (channelsCount > 1) View.VISIBLE else View.GONE
+            ivYtMore.visibility = /*if (channelsCount > 1)*/ View.VISIBLE /*else View.GONE*/
         } else {
             rlYtChannel.visibility = View.GONE
         }
@@ -599,7 +599,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
             val channelsCount =
                 sharedViewModel.getAccountsForPlatform(StreamerSharedViewModel.StreamingPlatform.FACEBOOK)?.size
                     ?: 0
-            ivFbMore.visibility = if (channelsCount > 1) View.VISIBLE else View.GONE
+            ivFbMore.visibility =/* if (channelsCount > 1)*/ View.VISIBLE /*else View.GONE*/
         } else {
             rlFBChannel.visibility = View.GONE
         }
@@ -620,7 +620,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
             tvStreamPrivate.text =
                 activity.resources.getString(R.string.private_stream) + " OFF"
             tvStreamPrivateDesc.text =
-                activity.resources.getString(R.string.stream_will_only_be_visible_to) + " everyone"
+                activity.resources.getString(R.string.stream_will_be_visible_to) + " everyone"
             Glide.with(requireContext()).load(R.drawable.ic_eye)
                 .into(viewStreamPrivate)
         }

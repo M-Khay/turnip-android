@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:padding="@dimen/ten_dp">
@@ -15,9 +14,7 @@
             android:id="@+id/ivUser"
             android:layout_width="@dimen/thirty_two_dp"
             android:layout_height="@dimen/thirty_two_dp"
-            android:layout_marginEnd="@dimen/five_dp"
-            app:civ_border_color="@color/colorSelected"
-            app:civ_border_width="@dimen/one_dp" />
+            android:layout_marginEnd="@dimen/five_dp" />
 
         <ImageView
             android:id="@+id/ivPlatformBadge"
@@ -44,11 +41,12 @@
         android:id="@+id/tvChatText"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/five_dp"
+        android:layout_marginEnd="@dimen/ten_dp"
         android:layout_toEndOf="@+id/tvUserName"
-        android:layout_marginTop="@dimen/ten_dp"
         android:fontFamily="@font/rubik_regular"
         android:maxLines="10"
         android:textColor="@color/colorWhite"
-        android:textSize="@dimen/twelve_sp" />
+        android:textSize="@dimen/sixteen_sp" />
 
 </RelativeLayout>

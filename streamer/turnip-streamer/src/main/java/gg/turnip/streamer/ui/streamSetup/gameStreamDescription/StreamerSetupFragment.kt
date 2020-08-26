@@ -368,7 +368,11 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
                     .currentState == Lifecycle.State.RESUMED
             ) {
                 if (it != null) {
-                    sharedViewModel.processStreamingAccounts(it.data.streamingAccounts)
+                    it.data.streamingAccounts?.let { it1 ->
+                        sharedViewModel.processStreamingAccounts(
+                            it1
+                        )
+                    }
                     showYoutubeChannel(requireActivity())
                     sharedViewModel.isYtSelected.postValue(true)
 
@@ -401,7 +405,11 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
                      * FB Channel UI
                      * */
                     if (it != null) {
-                        sharedViewModel.processStreamingAccounts(it.data.streamingAccounts)
+                        it.data.streamingAccounts?.let { it1 ->
+                            sharedViewModel.processStreamingAccounts(
+                                it1
+                            )
+                        }
                         /***/
                         showFBChannel(requireActivity())
                         sharedViewModel.isFbSelected.postValue(true)
@@ -495,7 +503,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
             enableYoutubeView(true)
             tvYouTubeChannelName.text = it.title
             tvYouTubeSubscribers.text =
-                it.statistics.subscriberCount.toString() + " subscribers" + " · " + it.statistics.viewCount.toString() + " views"
+                it.statistics?.subscriberCount.toString() + " subscribers" + " · " + it.statistics?.viewCount.toString() + " views"
             if (it.thumbnailUrl != null) Glide.with(requireContext()).load(it.thumbnailUrl)
                 .into(ivYTChannel)
         } ?: enableYoutubeView(false)

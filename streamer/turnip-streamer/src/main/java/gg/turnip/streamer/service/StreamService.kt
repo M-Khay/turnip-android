@@ -435,8 +435,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
     private fun endStream() {
         coroutineScope.launch(ApiConstant.context) {
             captureIntentData?.getStringExtra(STREAM_ID)?.let {
-                val data =
-                    ResponseHandler(repository.endStream(it)).handleResponse(this@StreamService)
+                ResponseHandler(repository.endStream(it)).handleResponse(this@StreamService)
                 stopServiceNotification()
             } ?: stopServiceNotification()
         }

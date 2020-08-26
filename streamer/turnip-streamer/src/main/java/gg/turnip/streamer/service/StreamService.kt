@@ -435,18 +435,8 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
     private fun endStream() {
         coroutineScope.launch(ApiConstant.context) {
             captureIntentData?.getStringExtra(STREAM_ID)?.let {
-                val data =
-                    ResponseHandler(repository.endStream(it)).handleResponse(this@StreamService)
+                ResponseHandler(repository.endStream(it)).handleResponse(this@StreamService)
                 stopServiceNotification()
-                if (data == null)
-                    mainHandler.post {
-                        Toast.makeText(
-                            this@StreamService,
-                            "Unable to stop the stream. Please try again.",
-                            Toast.LENGTH_LONG
-                        ).show()
-                    }
-
             } ?: stopServiceNotification()
         }
     }
@@ -458,7 +448,11 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         updateNotificationToInformStreamLive()
         mainHandler.post {
             overlayManager?.streamStarted()
-            AnalyticsApiImpl.setScreen(applicationContext, Constants.STREAMING, Constants.PROP_STREAMING)
+            AnalyticsApiImpl.setScreen(
+                applicationContext,
+                Constants.STREAMING,
+                Constants.PROP_STREAMING
+            )
             //Toast.makeText(this, "Turnip Streaming started", Toast.LENGTH_LONG).show()
         }
     }

@@ -91,7 +91,7 @@ class ProfileFragment : Fragment(), FbConnectHelper.OnFbSignInListener, View.OnC
              * */
 
             if (it != null) {
-                sharedViewModel.processStreamingAccounts(it.data.streamingAccounts)
+                it.data.streamingAccounts?.let { it1 -> sharedViewModel.processStreamingAccounts(it1) }
                 configureYTLayout(activity, view)
                 configureFBLayout(activity, view)
 
@@ -110,7 +110,11 @@ class ProfileFragment : Fragment(), FbConnectHelper.OnFbSignInListener, View.OnC
                  * FB Channel UI
                  * */
                 if (it != null) {
-                    sharedViewModel.processStreamingAccounts(it.data.streamingAccounts)
+                    it.data.streamingAccounts?.let { it1 ->
+                        sharedViewModel.processStreamingAccounts(
+                            it1
+                        )
+                    }
                     configureYTLayout(activity, view)
                     configureFBLayout(activity, view)
                 } else {
@@ -228,10 +232,12 @@ class ProfileFragment : Fragment(), FbConnectHelper.OnFbSignInListener, View.OnC
         )
         ytChannelList.itemAnimator = null
         val ytChannelAdapter = ChannelAdapter(view.context, list) {
-            StreamRemoveChannelBottomsheet.newInstance(
-                it._id, it.title
-            ).run {
-                show(activity.supportFragmentManager, tag)
+            it.title?.let { it1 ->
+                StreamRemoveChannelBottomsheet.newInstance(
+                    it._id, it1
+                ).run {
+                    show(activity.supportFragmentManager, tag)
+                }
             }
         }
         ytChannelList.adapter = ytChannelAdapter
@@ -249,10 +255,12 @@ class ProfileFragment : Fragment(), FbConnectHelper.OnFbSignInListener, View.OnC
         )
         fbChannelList.itemAnimator = null
         val ytChannelAdapter = ChannelAdapter(view.context, list) {
-            StreamRemoveChannelBottomsheet.newInstance(
-                it._id, it.title
-            ).run {
-                show(activity.supportFragmentManager, tag)
+            it.title?.let { it1 ->
+                StreamRemoveChannelBottomsheet.newInstance(
+                    it._id, it1
+                ).run {
+                    show(activity.supportFragmentManager, tag)
+                }
             }
             //    sharedViewModel.removeStreamingAccount(it,requireActivity())
         }

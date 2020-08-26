@@ -17,16 +17,30 @@ import kotlinx.android.synthetic.main.bottomsheet_stream_quality.*
 
 class StreamQualityDialog : BottomSheetDialogFragment() {
 
+    companion object {
+        const val QUALITY = "quality"
+        fun getInstance(quality: StreamQualityModel?): StreamQualityDialog {
+            val dialog = StreamQualityDialog()
+            quality?.let {  dialog.arguments = Bundle().apply {
+                putParcelable(QUALITY, it)
+            }
+            }
+            return dialog
+        }
+    }
+
     interface StreamQualityViewModelContract {
         fun setSelectedQuality(quality: StreamQualityModel)
     }
 
 
     private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
+    private var recommendedQualityModel: StreamQualityModel? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setStyle(STYLE_NORMAL, R.style.BottomSheetDialog)
+        recommendedQualityModel = arguments?.getParcelable<StreamQualityModel>(QUALITY)
     }
 
     override fun onCreateView(
@@ -49,14 +63,7 @@ class StreamQualityDialog : BottomSheetDialogFragment() {
     private fun showStreamQualities(list: List<StreamQualityModel>) {
         AnalyticsApiImpl.track(requireContext(), Constants.TRACK_STREAM_QUALITY_BOTTOMSHEET)
 
-        val maxQuality = sharedViewModel.getMaxQuality()
-        val recommendedQualityModel = sharedViewModel.getSystemStreamQualityList().let { quality ->
-            sharedViewModel.getRecommendedQuality(
-                quality,
-                sharedViewModel.uploadSpeedInKbps,
-                maxQuality
-            )
-        }
+        val maxQuality = sharedViewModel.getDefaultQuality()
 
         if (rvStreamQuality.adapter == null) {
             this.rvStreamQuality.layoutManager = LinearLayoutManager(
@@ -83,11 +90,11 @@ class StreamQualityDialog : BottomSheetDialogFragment() {
                         mutableListOf(
                             Property(
                                 Constants.EXISTING_QUALITY,
-                                if (sharedViewModel.selectedStreamQuality.value != null) sharedViewModel.selectedStreamQuality.value!!.quality else recommendedQualityModel!!.quality
+                                sharedViewModel.selectedStreamQuality.value?.let { value ->  value.quality } ?: recommendedQualityModel?.quality ?: ""
                             ),
                             Property(
                                 Constants.RECOMMENDED_QUALITY,
-                                recommendedQualityModel!!.quality
+                                recommendedQualityModel?.quality ?: ""
                             ),
                             Property(Constants.NEW_QUALITY, it.quality)
                         )

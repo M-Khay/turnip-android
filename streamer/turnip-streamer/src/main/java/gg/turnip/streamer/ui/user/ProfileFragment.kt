@@ -232,10 +232,12 @@ class ProfileFragment : Fragment(), FbConnectHelper.OnFbSignInListener, View.OnC
         )
         ytChannelList.itemAnimator = null
         val ytChannelAdapter = ChannelAdapter(view.context, list) {
-            StreamRemoveChannelBottomsheet.newInstance(
-                it._id, it.title.toString()
-            ).run {
-                show(activity.supportFragmentManager, tag)
+            it.title?.let { it1 ->
+                StreamRemoveChannelBottomsheet.newInstance(
+                    it._id, it1
+                ).run {
+                    show(activity.supportFragmentManager, tag)
+                }
             }
         }
         ytChannelList.adapter = ytChannelAdapter
@@ -253,10 +255,12 @@ class ProfileFragment : Fragment(), FbConnectHelper.OnFbSignInListener, View.OnC
         )
         fbChannelList.itemAnimator = null
         val ytChannelAdapter = ChannelAdapter(view.context, list) {
-            StreamRemoveChannelBottomsheet.newInstance(
-                it._id, it.title.toString()
-            ).run {
-                show(activity.supportFragmentManager, tag)
+            it.title?.let { it1 ->
+                StreamRemoveChannelBottomsheet.newInstance(
+                    it._id, it1
+                ).run {
+                    show(activity.supportFragmentManager, tag)
+                }
             }
             //    sharedViewModel.removeStreamingAccount(it,requireActivity())
         }

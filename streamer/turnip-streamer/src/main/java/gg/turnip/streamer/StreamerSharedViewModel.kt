@@ -476,7 +476,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                 ResponseHandler(repository.removeStreamingAccount(streamingAccountID)).handleResponse(
                     activity
                 )
-            processStreamingAccounts(data!!.data.streamingAccounts as List<StreamingAccount>)
+            data!!.data.streamingAccounts?.let { processStreamingAccounts(it) }
             fbAuthResponse.postValue(data)
             if (data != null) {
                 storeUserDataToPreference(UserInfo.getUserInfo(data.data))

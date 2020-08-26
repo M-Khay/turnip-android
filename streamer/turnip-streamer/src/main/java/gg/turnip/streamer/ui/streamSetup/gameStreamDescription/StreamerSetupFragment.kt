@@ -610,7 +610,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
             tvStreamPrivate.text =
                 activity.resources.getString(R.string.private_stream) + " OFF"
             tvStreamPrivateDesc.text =
-                activity.resources.getString(R.string.stream_will_only_be_visible_to) + " everyone"
+                activity.resources.getString(R.string.stream_will_be_visible_to) + " everyone"
             Glide.with(requireContext()).load(R.drawable.ic_eye)
                 .into(viewStreamPrivate)
         }

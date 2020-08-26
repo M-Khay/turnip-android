@@ -376,7 +376,15 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
         this.streamingAccounts.clear()
     }
 
-    fun getMaxQuality() = Resolution.ResolutionValue.RESOLUTION_480P.screenHeight
+    private fun getMaxQuality() = context.resources.displayMetrics.run {
+        val resolution = Resolution.streamResolution(this.widthPixels, this.heightPixels)
+        resolution.screenHeight
+    }
+
+    fun getDefaultQuality() =
+        if (getMaxQuality() < Resolution.ResolutionValue.RESOLUTION_480P.screenHeight)
+            Resolution.ResolutionValue.RESOLUTION_360P.screenHeight
+        else Resolution.ResolutionValue.RESOLUTION_480P.screenHeight
 
     fun getSystemStreamQualityList(): List<StreamQualityModel> = streamQualityList
 
@@ -385,13 +393,14 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
         internetSpeed: Int? = uploadSpeedInKbps,
         maxQuality: Int = getMaxQuality()
     ): StreamQualityModel {
-        val maxStreamQualityModel = qualityList.find { it.value == maxQuality } ?: qualityList[2]
+        val defaultStreamQualityModel = qualityList.find { it.value == getDefaultQuality() } ?: qualityList[2]
         val recommendedStreamQualityModel =
             internetSpeed?.let { speed ->
                 qualityList.lastOrNull { it.speed < speed } ?: qualityList[0]
             }
-                ?: maxStreamQualityModel
+                ?: defaultStreamQualityModel
 
+        val maxStreamQualityModel = qualityList.find { it.value == maxQuality } ?: defaultStreamQualityModel
         var finalRecommendedQuality: StreamQualityModel = recommendedStreamQualityModel
         maxStreamQualityModel?.let { maxQuality ->
             recommendedStreamQualityModel?.let { recommendedQuality ->

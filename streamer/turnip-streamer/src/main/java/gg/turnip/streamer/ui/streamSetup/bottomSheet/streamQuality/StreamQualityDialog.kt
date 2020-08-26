@@ -63,7 +63,7 @@ class StreamQualityDialog : BottomSheetDialogFragment() {
     private fun showStreamQualities(list: List<StreamQualityModel>) {
         AnalyticsApiImpl.track(requireContext(), Constants.TRACK_STREAM_QUALITY_BOTTOMSHEET)
 
-        val maxQuality = sharedViewModel.getMaxQuality()
+        val maxQuality = sharedViewModel.getDefaultQuality()
 
         if (rvStreamQuality.adapter == null) {
             this.rvStreamQuality.layoutManager = LinearLayoutManager(

@@ -22,3 +22,5 @@ app/qa
 
 /core/turnip-analytics/build
 
+/hs_err_pid59608.log
+/replay_pid59608.log

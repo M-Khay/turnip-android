@@ -119,6 +119,8 @@
     <string name="stream_retry_dialog_description">Live stream interrupted due to bad or no internet connection. Please try again.</string>
     <string name="stream_retry_dialog_retry_button">Retry</string>
     <string name="stream_retry_dialog_stop_button">End Stream</string>
+    <string name="more">More</string>
+    <string name="less">Less</string>
 
     <!-- TODO: Remove or change this placeholder text -->
 </resources>

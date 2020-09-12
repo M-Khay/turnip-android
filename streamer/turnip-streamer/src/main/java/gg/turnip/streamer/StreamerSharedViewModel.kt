@@ -78,7 +78,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
 
     fun setMoreGamesIntersectionWithInstalledApps() {
         moreGames.clear()
-        for (installedApp in InstalledAppInfo.getInstalledApps(context)) {
+        for (installedApp in InstalledAppInfo.getInstalledGames(context)) {
             moreGames.add(
                 0,
                 Games(
@@ -94,6 +94,24 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
         }
         moreGamesList()
 
+    }
+
+    fun allInstalledApps(): ArrayList<Games> {
+        val apps = ArrayList<Games>()
+        for (installedApp in InstalledAppInfo.getAllInstalledApps(context)) {
+            apps.add(
+                Games(
+                    0,
+                    installedApp.name,
+                    null,
+                    null,
+                    installedApp.packageName,
+                    null,
+                    installedApp.icon
+                )
+            )
+        }
+        return apps
     }
 
     private fun moreGamesList() {
@@ -114,7 +132,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     }
 
     //Speed recommendation https://support.google.com/youtube/answer/2853702?hl=en
-    private
+  //  private
 
     val streamQualityList = mutableListOf<StreamQualityModel>().apply {
         add(StreamQualityModel("240p", "Needs 500 Kbps", false, false, false, 240, 500))

@@ -6,6 +6,7 @@ import androidx.fragment.app.FragmentActivity
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamerError.ErrorParam
+import gg.turnip.streamer.utils.AuthUtils
 import retrofit2.Response
 
 class ResponseHandler<out T>(private val response: Response<T>) {
@@ -20,6 +21,7 @@ class ResponseHandler<out T>(private val response: Response<T>) {
             }
             401 -> {
                 try {
+                    AuthUtils.clearAccessToken()
                     val errorResponse: ErrorResponse = Gson().fromJson(
                         response.errorBody()?.string(),
                         object : TypeToken<ErrorResponse>() {}.type
@@ -85,6 +87,8 @@ class ResponseHandler<out T>(private val response: Response<T>) {
             }
             401 -> {
                 try {
+                    AuthUtils.clearAccessToken()
+
                     val errorResponse: ErrorResponse = Gson().fromJson(
                         response.errorBody()?.string(),
                         object : TypeToken<ErrorResponse>() {}.type

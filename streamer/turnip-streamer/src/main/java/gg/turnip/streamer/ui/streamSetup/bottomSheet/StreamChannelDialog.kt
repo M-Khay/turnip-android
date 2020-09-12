@@ -8,9 +8,12 @@ import android.view.ViewGroup
 import androidx.fragment.app.activityViewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.analytics.Property
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamingAccount
+import gg.turnip.streamer.utils.Constants
 import kotlinx.android.synthetic.main.bottomsheet_stream_channels.*
 
 class StreamChannelDialog : BottomSheetDialogFragment() {
@@ -54,9 +57,15 @@ class StreamChannelDialog : BottomSheetDialogFragment() {
         showChannels()
 
         btnAddAccount.setOnClickListener {
-            when(platform){
+            AnalyticsApiImpl.track(
+                requireContext(),
+                Constants.TRACK_CLICK_ADD_ACCOUNT,
+                Property(Constants.PROP_PLATFORM, platform!!.name)
+            )
+
+            when (platform) {
                 StreamerSharedViewModel.StreamingPlatform.YOUTUBE -> {
-                   sharedViewModel.loginWithYt.postValue(true)
+                    sharedViewModel.loginWithYt.postValue(true)
                 }
 
                 StreamerSharedViewModel.StreamingPlatform.FACEBOOK -> {
@@ -73,11 +82,19 @@ class StreamChannelDialog : BottomSheetDialogFragment() {
             StreamerSharedViewModel.StreamingPlatform.YOUTUBE -> {
                 channelTitle.text = resources.getString(R.string.stream_channel_title_youtube)
                 channelInfo.text = resources.getString(R.string.stream_channel_info_youtube)
+                AnalyticsApiImpl.track(
+                    requireContext(),
+                    Constants.OPEN_YOUTUBE_BOTTOMSHEET
+                )
             }
 
             StreamerSharedViewModel.StreamingPlatform.FACEBOOK -> {
                 channelTitle.text = resources.getString(R.string.stream_channel_title_facebook)
                 channelInfo.text = resources.getString(R.string.stream_channel_info_facebook)
+                AnalyticsApiImpl.track(
+                    requireContext(),
+                    Constants.OPEN_FACEBOOK_BOTTOMSHEET
+                )
             }
         }
     }
@@ -93,13 +110,31 @@ class StreamChannelDialog : BottomSheetDialogFragment() {
             )
             channelsList.itemAnimator = null
             channelsList.adapter =
-                StreamChannelAdapter(
-                    streamingAccountList ?: listOf<StreamingAccount>(),
-                    requireContext(),
-                    selectedChannel
-                ) { streamingAccount ->
-                    platform?.let { sharedViewModel.setSelectedAccount(it, streamingAccount) }
-                    dismiss()
+                selectedChannel?.let {
+                    StreamChannelAdapter(
+                        streamingAccountList ?: listOf<StreamingAccount>(),
+                        requireContext(),
+                        it
+                    ) { streamingAccount ->
+
+                        AnalyticsApiImpl.track(
+                            requireContext(),
+                            when (platform) {
+                                StreamerSharedViewModel.StreamingPlatform.FACEBOOK -> Constants.SELECT_FACEBOOK_ACCOUNT
+                                StreamerSharedViewModel.StreamingPlatform.YOUTUBE -> Constants.SELECT_YOUTUBE_ACCOUNT
+                                else -> "--"
+                            }
+                            ,
+                            mutableListOf(
+                                Property(Constants.ID, streamingAccount._id),
+                                Property(Constants.PROP_PLATFORM, streamingAccount.platform?:""),
+                                Property(Constants.NAME, streamingAccount.title?:""),
+                                Property(Constants.TYPE, streamingAccount.type?:"")
+                            )
+                        )
+                        platform?.let { sharedViewModel.setSelectedAccount(it, streamingAccount) }
+                        dismiss()
+                    }
                 }
             channelsList.isNestedScrollingEnabled = true
         }
@@ -129,5 +164,26 @@ class StreamChannelDialog : BottomSheetDialogFragment() {
                 selectedChannel
             )
         }
+    }
+
+    override fun onDismiss(dialog: DialogInterface) {
+        super.onDismiss(dialog)
+        when (platform) {
+            StreamerSharedViewModel.StreamingPlatform.YOUTUBE -> {
+                AnalyticsApiImpl.track(
+                    requireContext(),
+                    Constants.CLOSE_YOUTUBE_BOTTOMSHEET
+                )
+            }
+
+            StreamerSharedViewModel.StreamingPlatform.FACEBOOK -> {
+                AnalyticsApiImpl.track(
+                    requireContext(),
+                    Constants.CLOSE_FACEBOOK_BOTTOMSHEET
+                )
+            }
+        }
+
+
     }
 }

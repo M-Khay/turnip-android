@@ -19,6 +19,8 @@ import com.bumptech.glide.Glide
 import com.facebook.AccessToken
 import com.facebook.GraphResponse
 import com.google.android.gms.auth.api.signin.GoogleSignInAccount
+import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.analytics.Property
 import gg.turnip.auth.helper.FbConnectHelper
 import gg.turnip.auth.helper.GoogleSingleSignInHelper
 import gg.turnip.auth.helper.YoutubeBrandSignInHelper
@@ -27,6 +29,7 @@ import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.StreamChannelDialog
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamQuality.StreamQualityDialog
+import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamQuality.StreamQualityModel
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamerError.ErrorParam
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamingAccount
 import gg.turnip.streamer.utils.AuthUtils
@@ -47,6 +50,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
     private lateinit var fbConnectHelper: FbConnectHelper
     private lateinit var youtubeBrandSignInHelper: YoutubeBrandSignInHelper
     private lateinit var viewModel: StreamSetupViewModel
+    private var recommendedQuality: StreamQualityModel? = null
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -101,7 +105,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
 
             R.id.streamQualitySelector, R.id.llStreamLayout -> {
                 val dialog =
-                    StreamQualityDialog()
+                    StreamQualityDialog.getInstance(recommendedQuality)
                 dialog.show(requireActivity().supportFragmentManager, dialog.tag)
             }
 
@@ -127,8 +131,13 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
     @SuppressLint("SetTextI18n")
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        AnalyticsApiImpl.setScreen(
+            requireContext(), Constants.STREAM_SETUP, Constants.PROP_STREAM_SETTINGS
+        )
+
         viewModel = ViewModelProvider(requireActivity()).get(StreamSetupViewModel::class.java)
-        val recommendedQuality = sharedViewModel.getRecommendedQuality()
+        recommendedQuality = sharedViewModel.getRecommendedQuality()
         tvStreamQualityDesc.text = recommendedQuality?.let { "Recommended · ${it.network_req}" }
         streamQualitySelector.text = recommendedQuality?.quality
 
@@ -158,6 +167,11 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
             if (!buttonView.isPressed) {
                 return@setOnCheckedChangeListener
             }
+            AnalyticsApiImpl.track(
+                requireContext(), Constants.TOGGLE + Constants.FB, Property(
+                    Constants.TOGGLE.toLowerCase(), isChecked.toString()
+                )
+            )
             onClickSwitchFb(isChecked)
         }
 
@@ -165,6 +179,11 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
             if (!buttonView.isPressed) {
                 return@setOnCheckedChangeListener
             }
+            AnalyticsApiImpl.track(
+                requireContext(), Constants.TOGGLE + Constants.YT, Property(
+                    Constants.TOGGLE.toLowerCase(), isChecked.toString()
+                )
+            )
             onClickSwitchYt(isChecked)
         }
 
@@ -173,16 +192,21 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
             if (!buttonView.isPressed) {
                 return@setOnCheckedChangeListener
             }
+            AnalyticsApiImpl.track(
+                requireContext(),
+                Constants.TOGGLE_PRIVATE_STREAM,
+                Property(Constants.PROP_PRIVATE_STREAM, isChecked.toString())
+            )
             enablePrivateStream(isChecked, requireActivity())
         }
 
 
-        if (sharedViewModel.isFbSelected.value!!) showFBChannel(
+        if (sharedViewModel.isFbSelected.value == true) showFBChannel(
             sharedViewModel.getSelectedChannel(
                 StreamerSharedViewModel.StreamingPlatform.FACEBOOK
             )
         ) else enableFBView(false)
-        if (sharedViewModel.isYtSelected.value!!) showYouTubeChannel(
+        if (sharedViewModel.isYtSelected.value == true) showYouTubeChannel(
             sharedViewModel.getSelectedChannel(
                 StreamerSharedViewModel.StreamingPlatform.YOUTUBE
             )
@@ -344,7 +368,11 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
                     .currentState == Lifecycle.State.RESUMED
             ) {
                 if (it != null) {
-                    sharedViewModel.processStreamingAccounts(it.data.streamingAccounts)
+                    it.data.streamingAccounts?.let { it1 ->
+                        sharedViewModel.processStreamingAccounts(
+                            it1
+                        )
+                    }
                     showYoutubeChannel(requireActivity())
                     sharedViewModel.isYtSelected.postValue(true)
 
@@ -377,7 +405,11 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
                      * FB Channel UI
                      * */
                     if (it != null) {
-                        sharedViewModel.processStreamingAccounts(it.data.streamingAccounts)
+                        it.data.streamingAccounts?.let { it1 ->
+                            sharedViewModel.processStreamingAccounts(
+                                it1
+                            )
+                        }
                         /***/
                         showFBChannel(requireActivity())
                         sharedViewModel.isFbSelected.postValue(true)
@@ -405,7 +437,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
              * show/hide next button
              * */
             if (it != null && sharedViewModel.isFbSelected.value != null) {
-                if (it || sharedViewModel.isFbSelected.value!!) {
+                if (it || sharedViewModel.isFbSelected.value == true) {
                     enableNextButton(true)
                 } else {
                     enableNextButton(false)
@@ -418,7 +450,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
              * show/hide next button
              * */
             if (it != null && sharedViewModel.isYtSelected.value != null) {
-                if (it || sharedViewModel.isYtSelected.value!!) {
+                if (it || sharedViewModel.isYtSelected.value == true) {
                     enableNextButton(true)
                 } else {
                     enableNextButton(false)
@@ -471,7 +503,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
             enableYoutubeView(true)
             tvYouTubeChannelName.text = it.title
             tvYouTubeSubscribers.text =
-                it.statistics.subscriberCount.toString() + " subscribers" + " · " + it.statistics.viewCount.toString() + " views"
+                it.statistics?.subscriberCount.toString() + " subscribers" + " · " + it.statistics?.viewCount.toString() + " views"
             if (it.thumbnailUrl != null) Glide.with(requireContext()).load(it.thumbnailUrl)
                 .into(ivYTChannel)
         } ?: enableYoutubeView(false)
@@ -555,7 +587,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
             val channelsCount =
                 sharedViewModel.getAccountsForPlatform(StreamerSharedViewModel.StreamingPlatform.YOUTUBE)?.size
                     ?: 0
-            ivYtMore.visibility = if (channelsCount > 1) View.VISIBLE else View.GONE
+            ivYtMore.visibility = /*if (channelsCount > 1)*/ View.VISIBLE /*else View.GONE*/
         } else {
             rlYtChannel.visibility = View.GONE
         }
@@ -567,7 +599,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
             val channelsCount =
                 sharedViewModel.getAccountsForPlatform(StreamerSharedViewModel.StreamingPlatform.FACEBOOK)?.size
                     ?: 0
-            ivFbMore.visibility = if (channelsCount > 1) View.VISIBLE else View.GONE
+            ivFbMore.visibility =/* if (channelsCount > 1)*/ View.VISIBLE /*else View.GONE*/
         } else {
             rlFBChannel.visibility = View.GONE
         }
@@ -580,13 +612,15 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
         if (enablePrivateStream) {
             tvStreamPrivate.text =
                 activity.resources.getString(R.string.private_stream) + " ON"
-            tvStreamPrivateDesc.text =    activity.resources.getString(R.string.stream_will_only_be_visible_to) + " you"
+            tvStreamPrivateDesc.text =
+                activity.resources.getString(R.string.stream_will_only_be_visible_to) + " you"
             Glide.with(requireContext()).load(R.drawable.ic_eye_off)
                 .into(viewStreamPrivate)
         } else {
             tvStreamPrivate.text =
                 activity.resources.getString(R.string.private_stream) + " OFF"
-            tvStreamPrivateDesc.text =    activity.resources.getString(R.string.stream_will_only_be_visible_to) + " everyone"
+            tvStreamPrivateDesc.text =
+                activity.resources.getString(R.string.stream_will_be_visible_to) + " everyone"
             Glide.with(requireContext()).load(R.drawable.ic_eye)
                 .into(viewStreamPrivate)
         }

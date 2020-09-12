@@ -1,6 +1,5 @@
 package gg.turnip.streamer.ui.streamSetup.gameSelect
 
-import gg.turnip.streamer.utils.Config
 import android.graphics.Bitmap
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
@@ -20,10 +19,14 @@ import com.bumptech.glide.Glide
 import com.bumptech.glide.request.target.CustomTarget
 import com.bumptech.glide.request.transition.Transition
 import com.google.android.material.chip.Chip
+import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.analytics.Property
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.StreamGameInstallDialog
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.moreGames.StreamMoreGamesDialog
+import gg.turnip.streamer.utils.Config
+import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.InstalledAppInfo
 import gg.turnip.streamer.utils.ui.MarginItemDecoration
 import kotlinx.android.synthetic.main.bottom_buttons_layout.*
@@ -54,6 +57,13 @@ class StreamerGameSelectFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        AnalyticsApiImpl.setScreen(
+            requireContext(),
+            Constants.STREAM_SETUP,
+            Constants.PROP_GAME_SELECTION
+        )
+
         configureUI()
         wireListeners()
     }
@@ -70,6 +80,10 @@ class StreamerGameSelectFragment : Fragment() {
                     sharedViewModel.selectedGamePackageName.value.toString()
                 )
             ) {// pass to next
+                AnalyticsApiImpl.track(
+                    requireContext(),
+                    Constants.TRACK_CLICK_NEXT + Constants.TRACK_GAME_SELECTION
+                )
                 sharedViewModel.streamDescParam.postValue(streamDescParam)
                 sharedViewModel.streamTitle = null
                 sharedViewModel.streamDescription = null
@@ -86,6 +100,8 @@ class StreamerGameSelectFragment : Fragment() {
         }
 
         tvMoreGames.setOnClickListener {
+            AnalyticsApiImpl.track(requireContext(), Constants.TRACK_OPEN_MORE_GAMES)
+
             if (!dialogStreamMoreGames.isVisible) dialogStreamMoreGames.show(
                 requireActivity().supportFragmentManager,
                 dialogStreamMoreGames.tag
@@ -94,6 +110,10 @@ class StreamerGameSelectFragment : Fragment() {
 
         btnBack.setOnClickListener {
             requireActivity().onBackPressed()
+            AnalyticsApiImpl.track(
+                requireContext(),
+                Constants.TRACK_CLICK_BACK + Constants.TRACK_GAME_SELECTION
+            )
         }
 
 
@@ -168,7 +188,13 @@ class StreamerGameSelectFragment : Fragment() {
             mChip.run {
                 setPadding(paddingDp, 0, paddingDp, 0)
                 setOnClickListener {
-                    streamDescParam.mood = mChip.text.toString()
+                    mChip.text.toString().run {
+                        streamDescParam.mood = this
+                        AnalyticsApiImpl.track(
+                            context, Constants.TRACK_MOOD,
+                            Property(Constants.MOOD, this)
+                        )
+                    }
                 }
             }
             chipsMood.addView(mChip)
@@ -207,7 +233,13 @@ class StreamerGameSelectFragment : Fragment() {
             mChip.run {
                 setPadding(paddingDp, 0, paddingDp, 0)
                 setOnClickListener {
-                    streamDescParam.team = mChip.text.toString()
+                    mChip.text.toString().run {
+                        streamDescParam.team = this
+                        AnalyticsApiImpl.track(
+                            context, Constants.TRACK_SELECT_PLAYING_WITH,
+                            Property(Constants.TEAM_OPTIONS, this)
+                        )
+                    }
                 }
             }
             chipsTeamOptions.addView(mChip)
@@ -247,7 +279,15 @@ class StreamerGameSelectFragment : Fragment() {
             mChip.run {
                 setPadding(paddingDp, 0, paddingDp, 0)
                 setOnClickListener {
-                    streamDescParam.language = mChip.text.toString()
+                    mChip.text.toString().run {
+                        streamDescParam.language = this
+                        AnalyticsApiImpl.track(
+                            context,
+                            Constants.TRACK_LANGUAGE,
+                            Property(Constants.LANGUAGE, this)
+                        )
+                    }
+
                 }
             }
             chipsLanguages.addView(mChip)

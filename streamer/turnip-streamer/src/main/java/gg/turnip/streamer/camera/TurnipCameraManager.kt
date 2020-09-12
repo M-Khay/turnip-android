@@ -359,22 +359,22 @@ class TurnipCameraManager(
      */
     private fun startPreview() {
         if (cameraDevice == null || !textureView.isAvailable) return
+        cameraDevice?.let {
+            try {
+                closePreviewSession()
+                val texture = textureView.surfaceTexture
+                previewSize?.let { texture.setDefaultBufferSize(it.width, it.height) }
+                previewRequestBuilder =
+                    it.createCaptureRequest(CameraDevice.TEMPLATE_PREVIEW)
 
-        try {
-            closePreviewSession()
-            val texture = textureView.surfaceTexture
-            previewSize?.let { texture.setDefaultBufferSize(it.width, it.height) }
-            previewRequestBuilder =
-                cameraDevice!!.createCaptureRequest(CameraDevice.TEMPLATE_PREVIEW)
-
-            previewSurface = Surface(texture)
-            previewSurface?.let {
-                bindSurfaceToCamera(listOf(it))
+                previewSurface = Surface(texture)
+                previewSurface?.let { surface ->
+                    bindSurfaceToCamera(listOf(surface))
+                }
+            } catch (e: CameraAccessException) {
+                Log.e(TAG, "CameraAccessException: " + e.stackTrace)
             }
-        } catch (e: CameraAccessException) {
-            Log.e(TAG, "CameraAccessException: " + e.stackTrace)
         }
-
     }
 
     private fun bindSurfaceToCamera(surfaceList: List<Surface>) {

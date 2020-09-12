@@ -22,29 +22,49 @@
     <androidx.appcompat.widget.AppCompatImageButton
         android:id="@+id/btn_back"
         android:layout_width="44dp"
-        android:layout_height="44dp" android:layout_marginStart="@dimen/five_dp"
+        android:layout_height="44dp"
+        android:layout_marginStart="@dimen/five_dp"
         android:background="@android:color/transparent"
         android:src="@drawable/ic_back_arrow"
         app:layout_constraintBottom_toBottomOf="@+id/actionBar"
         app:layout_constraintStart_toStartOf="@+id/actionBar"
         app:layout_constraintTop_toTopOf="@+id/actionBar" />
 
-    <androidx.appcompat.widget.AppCompatButton
-        android:id="@+id/btn_start_stream"
+
+    <RelativeLayout
+        android:id="@+id/rlStartStream"
         android:layout_width="wrap_content"
-        android:layout_height="@dimen/thirty_two_dp"
+        android:layout_height="wrap_content"
         android:layout_marginEnd="@dimen/sixteen_dp"
         android:background="@drawable/selected_color_bg"
-        android:fontFamily="@font/space_semibold"
-        android:gravity="center_vertical"
         android:paddingLeft="@dimen/sixteen_dp"
         android:paddingRight="@dimen/sixteen_dp"
-        android:text="@string/start_streaming"
-        android:textAllCaps="false"
-        android:textSize="@dimen/fourteen_sp"
         app:layout_constraintBottom_toBottomOf="@+id/actionBar"
         app:layout_constraintEnd_toEndOf="@+id/actionBar"
-        app:layout_constraintTop_toTopOf="@+id/actionBar" />
+        app:layout_constraintTop_toTopOf="@+id/actionBar">
+
+        <ProgressBar
+            android:id="@+id/pBar"
+            android:layout_width="@dimen/twenty_eight_dp"
+            android:layout_height="@dimen/thirty_two_dp"
+            android:paddingTop="@dimen/five_dp"
+            android:paddingBottom="@dimen/five_dp"
+            android:theme="@style/AppTheme.WhiteAccent"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/tvStartStream"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/thirty_two_dp"
+            android:layout_marginStart="@dimen/five_dp"
+            android:layout_toRightOf="@+id/pBar"
+            android:background="@drawable/selected_color_bg"
+            android:fontFamily="@font/space_semibold"
+            android:gravity="center_vertical"
+            android:text="@string/start_streaming"
+            android:textAllCaps="false"
+            android:textSize="@dimen/fourteen_sp" />
+    </RelativeLayout>
 
     <TextView
         android:id="@+id/title"
@@ -68,7 +88,7 @@
         android:layout_marginBottom="@dimen/sixteen_dp"
         android:background="?selectableItemBackground"
         android:scaleType="fitCenter"
-        android:src="@drawable/overlay_widget_screen_camera_on_icon"
+        android:src="@drawable/overlay_widget_screen_mic_on_icon"
         app:layout_constraintBottom_toTopOf="@+id/camera"
         app:layout_constraintEnd_toStartOf="@+id/game_image_container"
         app:layout_constraintStart_toStartOf="parent"

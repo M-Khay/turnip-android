@@ -7,7 +7,10 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
+import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.analytics.Property
 import gg.turnip.streamer.R
+import gg.turnip.streamer.utils.Constants
 import kotlinx.android.synthetic.main.games_item.view.*
 
 class StreamerGameListAdapter(
@@ -74,6 +77,7 @@ class StreamerGameListAdapter(
                 checkedPosition = position
                 notifyItemChanged(checkedPosition)
                 //mListener?.onClick(streamerGamesList[position])
+                AnalyticsApiImpl.track(context,Constants.TRACK_SELECT_GAME, Property(Constants.GAME, streamerGamesList[position].title!!))
             }
         }
     }

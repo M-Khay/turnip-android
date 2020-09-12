@@ -9,9 +9,11 @@ import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.Observer
+import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.overlay.OverlaySharedViewModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayPanel
+import gg.turnip.streamer.utils.Constants
 import kotlinx.android.synthetic.main.streamer_overlay_expanded_ui.view.*
 
 
@@ -70,6 +72,7 @@ class ExpandedPortraitOverlay(
     }
 
     fun removeView(): Pair<Boolean, Boolean> {
+
         removeExpandedUI()
         return Pair(
             viewModel.overlayFooterPanelViewModel.micOn,
@@ -187,6 +190,10 @@ class ExpandedPortraitOverlay(
     }
 
     private fun removeExpandedUI() {
+        AnalyticsApiImpl.track(
+            context,
+            Constants.TRACK_CLOSE_STREAM_OVERLAY
+        )
         overlayVisible = false
         overlayView?.run {
             windowManager.removeView(this)

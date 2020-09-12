@@ -195,6 +195,9 @@ public class RtmpConnection implements RtmpPublisher {
   }
 
   private void sendConnect(String user) {
+    if (rtmpSessionInfo == null) {
+      return;
+    }
     ChunkStreamInfo.markSessionTimestampTx();
     Log.d(TAG, "rtmpConnect(): Building 'connect' invoke packet");
     ChunkStreamInfo chunkStreamInfo =
@@ -644,16 +647,16 @@ public class RtmpConnection implements RtmpPublisher {
           synchronized (connectingLock) {
             connectingLock.notifyAll();
           }
-        } else if ("createStream".contains(method)) {
+        } else if (method != null && "createStream".contains(method)) {
           // Get stream id
           currentStreamId = (int) ((AmfNumber) invoke.getData().get(1)).getValue();
           Log.d(TAG, "handleRxInvoke(): Stream ID to publish: " + currentStreamId);
           if (streamName != null && publishType != null) {
             fmlePublish();
           }
-        } else if ("releaseStream".contains(method)) {
+        } else if (method != null && "releaseStream".contains(method)) {
           Log.d(TAG, "handleRxInvoke(): 'releaseStream'");
-        } else if ("FCPublish".contains(method)) {
+        } else if (method != null && "FCPublish".contains(method)) {
           Log.d(TAG, "handleRxInvoke(): 'FCPublish'");
         } else {
           Log.w(TAG, "handleRxInvoke(): '_result' message received for unknown method: " + method);

@@ -148,7 +148,7 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/five_dp"
         android:fontFamily="@font/space_light"
-        android:text="Total Viewers"
+        android:text="Total Views"
         android:textColor="@color/overlaySecondaryText"
         android:textSize="12sp"
         app:layout_constraintBottom_toBottomOf="parent"

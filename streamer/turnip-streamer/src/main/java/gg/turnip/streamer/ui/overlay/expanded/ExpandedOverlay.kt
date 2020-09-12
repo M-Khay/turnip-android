@@ -9,6 +9,7 @@ import android.view.WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
 import android.widget.FrameLayout
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.Observer
+import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.realtime.*
 import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.overlay.OverlaySharedViewModel
@@ -22,6 +23,7 @@ import gg.turnip.streamer.ui.overlay.expanded.panel.effectsOverlay.EffectsOverla
 import gg.turnip.streamer.ui.overlay.expanded.panel.effectsOverlay.EffectsOverlayPanel
 import gg.turnip.streamer.ui.overlay.expanded.panel.subscribersOverlay.SubscribersOverlayModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.subscribersOverlay.SubscribersOverlayPanel
+import gg.turnip.streamer.utils.Constants
 import kotlinx.android.synthetic.main.streamer_overlay_expanded_ui.view.*
 
 class ExpandedOverlay(
@@ -219,6 +221,10 @@ class ExpandedOverlay(
     }
 
     private fun removeExpandedUI() {
+        AnalyticsApiImpl.track(
+            context,
+            Constants.TRACK_CLOSE_STREAM_OVERLAY
+        )
         overlayVisible = false
         overlayView?.run {
             windowManager.removeView(this)

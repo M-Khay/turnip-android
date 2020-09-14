@@ -14,6 +14,7 @@ import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.realtime.TurnipRealTimeApiImpl
 import gg.turnip.streamer.impl.StreamerApiImpl
 import gg.turnip.streamer.utils.Prefs
+import io.branch.referral.Branch
 
 
 class TurnipApplication : Application() {
@@ -36,6 +37,9 @@ class TurnipApplication : Application() {
             .build()
 
         setUpAnalytics()
+
+        // Branch initialization
+        Branch.getAutoInstance(this);
     }
 
     private fun setUpAnalytics() {

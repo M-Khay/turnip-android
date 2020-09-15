@@ -51,11 +51,8 @@
 
         </activity>
 
-        <!-- Branch init -->
+        <!-- Branch -->
         <meta-data android:name="io.branch.sdk.BranchKey" android:value="key_live_peP7Lb26pIg99pSGHdtbrgdjzyeJpKDB" />
-        <!-- Enable test mode in TurnipApplication class, Branch.enableTestMode() -->
-        <meta-data android:name="io.branch.sdk.BranchKey.test" android:value="key_test_ihM9Sl68kHd69oSTVeBkrkohywjPlGAl" />
-
 
     </application>
 

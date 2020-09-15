@@ -3,24 +3,22 @@ package gg.turnip.android
 import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
-import android.util.Log
 import android.view.Menu
 import android.view.MenuItem
 import android.view.WindowManager
 import androidx.appcompat.app.AppCompatActivity
 import gg.turnip.android.onBoarding.OnBoardingActivity
-import gg.turnip.android.util.App
 import gg.turnip.api.StreamerApi
+import gg.turnip.android.branch.BranchApiImpl
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Prefs
-import io.branch.referral.Branch
-import io.branch.referral.BranchError
 import io.branch.referral.validators.IntegrationValidator
-import org.json.JSONObject
-import java.util.*
+
 
 class SplashScreenActivity : AppCompatActivity() {
+
+    val branchApiImpl = BranchApiImpl()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -37,12 +35,15 @@ class SplashScreenActivity : AppCompatActivity() {
             else goToOnBoarding()
 
         }, 2000)
+
+
     }
 
 
     override fun onStart() {
         super.onStart()
-        Branch.sessionBuilder(this).withCallback(branchListener).withData(this.intent?.data).init()
+        branchApiImpl.startSession(SplashScreenActivity@this)
+        branchApiImpl.pushInstallReferralEvents()
     }
 
 
@@ -74,17 +75,9 @@ class SplashScreenActivity : AppCompatActivity() {
 
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
-        // Branch reinit (in case Activity is already in foreground when Branch link is clicked)
-        Branch.sessionBuilder(this).withCallback(branchListener).reInit()
+        // Branch re-init (in case Activity is already in foreground when Branch link is clicked)
+        branchApiImpl.restartSession(this)
     }
 
-    object branchListener : Branch.BranchReferralInitListener {
-        override fun onInitFinished(referringParams: JSONObject?, error: BranchError?) {
-            if (error == null) {
-                Log.i("BRANCH SDK", referringParams.toString())
-            } else {
-                Log.e("BRANCH SDK", error.message)
-            }
-        }
-    }
+
 }

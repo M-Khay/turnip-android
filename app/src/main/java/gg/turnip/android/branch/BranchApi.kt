@@ -5,6 +5,7 @@ import android.content.Context
 import io.branch.referral.Branch
 
 interface BranchApi {
+
     fun initialize(context : Context)
 
     fun startSession(activity : Activity)
@@ -13,6 +14,6 @@ interface BranchApi {
 
     fun getInstance(context: Context): Branch
 
-    fun pushInstallReferralEvents()
+    fun pushInstallReferralEvents(context: Context)
 }
 

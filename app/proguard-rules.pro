@@ -110,3 +110,7 @@
 # Uncomment for DexGuard only
 #-keepresourcexmlelements manifest/application/meta-data@value=GlideModule
 ##---------------End: proguard configuration for Glide  ----------
+
+# recommened in Branch.io sdk documentation
+-keep class com.google.android.gms.** { *; }
+

@@ -1,5 +1,7 @@
 package gg.turnip.streamer.network.data
 
+import gg.turnip.streamer.ui.streamSetup.gameSelect.SocialInfo
+
 data class CreateStreamRequest(
     val data: CreateStreamRequestData
 )
@@ -17,10 +19,14 @@ data class CreateStreamRequestData(
     val os: Os,
     val screen: Screen,
     val app: App,
-    val game:String
+    val game: String,
+    val infobar:InfoBar
 )
 
+data class InfoBar(val infobarId: String?, val socialInfo: SocialInfo?)
+
 data class Attributes(val title: String?, val description: String?)
+
 data class Video(
     val codec: String?,
     val width: Int?,

@@ -1,6 +1,12 @@
 package gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container.infobar.details
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import gg.turnip.streamer.db.InfoBar
+import gg.turnip.streamer.db.StreamerDatabaseClient
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 class StreamerOverlayPaymentDetailsFragmentViewModel : ViewModel() {
     private val _infoWidgetDataList = mutableListOf<InfoWidgetData>()
@@ -16,11 +22,17 @@ class StreamerOverlayPaymentDetailsFragmentViewModel : ViewModel() {
     )
 
     fun saveData(dataList: List<InfoWidgetData>) {
+        val infoBarList = mutableListOf<InfoBar>()
         _infoWidgetDataList.clear()
         dataList.forEach { data ->
             data.takeIf { it.value.isNotEmpty() }?.let {
                 _infoWidgetDataList.add(it)
+                infoBarList.add(InfoBar(it.infoType, it.value))
             }
+        }
+        // save infoBar data to DB.
+        viewModelScope.launch(Dispatchers.IO) {
+            StreamerDatabaseClient.instance.infoBarDao().insertInfoBarContent(infoBarList)
         }
     }
 }

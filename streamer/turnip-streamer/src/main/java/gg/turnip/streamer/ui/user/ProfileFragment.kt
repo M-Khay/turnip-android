@@ -320,6 +320,7 @@ class ProfileFragment : Fragment(), FbConnectHelper.OnFbSignInListener, View.OnC
 
                 Prefs.clear()
                 // sharedViewModel.clearSelectedStreamAccount()
+                sharedViewModel.clearStreamerDatabase()
                 sharedViewModel.clearStreamingAccounts()
                 sharedViewModel.fbAuthResponse.postValue(null)
                 sharedViewModel.googleAuthResponse.postValue(null)

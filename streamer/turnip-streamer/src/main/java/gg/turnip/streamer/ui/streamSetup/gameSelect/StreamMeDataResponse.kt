@@ -1,5 +1,9 @@
 package gg.turnip.streamer.ui.streamSetup.gameSelect
 
+import gg.turnip.streamer.network.enitity.UserInfo
+import gg.turnip.streamer.network.enitity.UserName
+
+
 data class StreamMeDataResponse(
     val data: MeData
 )
@@ -19,8 +23,33 @@ data class MeData(
     val streamkey: String?,
     val type: String?,
     val updatedAt: String?,
-    val newUser: Boolean
+    val newUser: Boolean,
+    val socialInfo: SocialInfo?
 )
+
+data class SocialInfo(
+    val paytm: String?,
+    val upiHandle: String?,
+    val twitterHandle: String?,
+    val facebookHandle: String?,
+    val instagramHandle: String?
+){
+    companion object {
+        fun getSocialInfo(data: MeData): SocialInfo? {
+            data.socialInfo?.let {
+                return SocialInfo(
+                    data.socialInfo.paytm,
+                    data.socialInfo.upiHandle,
+                    data.socialInfo.twitterHandle,
+                    data.socialInfo.facebookHandle,
+                    data.socialInfo.instagramHandle
+                )
+            }
+            return null
+        }
+    }
+}
+
 
 data class StreamingAccount(
     val __v: Int?,

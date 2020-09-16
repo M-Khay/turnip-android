@@ -65,7 +65,7 @@ class BranchApiImpl : BranchApi {
                             ),
                             Property(
                                 Constants.SOURCE,
-                                if (it.has(CAMPAIGN)) it.getString(CAMPAIGN) else ""
+                                if (it.has(CHANNEL)) it.getString(CHANNEL) else ""
                             )
                         )
                     )

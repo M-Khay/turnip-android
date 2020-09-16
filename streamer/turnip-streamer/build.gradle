@@ -43,6 +43,7 @@ dependencies {
     implementation project(':core:rtmp')
     implementation project(':auth:turnip-auth')
     implementation project(':core:turnip-realtime')
+    implementation project(':core:turnip-analytics')
     implementation project(':core:turnip-platform')
     implementation project(':core:turnip-crash-reporting')
 
@@ -71,6 +72,10 @@ dependencies {
     implementation 'com.squareup.moshi:moshi:1.9.3'
     implementation 'com.facebook.stetho:stetho-okhttp3:1.5.1'
     implementation 'fr.bmartel:jspeedtest:1.32.1'
+    implementation 'androidx.room:room-runtime:2.2.5'
+    kapt 'androidx.room:room-compiler:2.2.5'
+    implementation "androidx.room:room-ktx:2.2.5"
+
 
 
     //for tooltips

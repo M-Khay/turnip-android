@@ -40,12 +40,12 @@ interface ApiService {
     @POST(ApiConstant.GOOGLE_AUTH)
     suspend fun googleAuth(
         @Body streamerGoogleAuthParam: StreamerGoogleAuthParam
-    ): Response<StreamerGoogleAuthResponseX>
+    ): Response<StreamMeDataResponse>
 
     @POST(ApiConstant.FACEBOOK_AUTH)
     suspend fun facebookAuth(
         @Body streamerFBAuthParam: StreamerFBAuthParam
-    ): Response<StreamerFBAuthResponseX>
+    ): Response<StreamMeDataResponse>
 
     @POST(ApiConstant.END_STREAM)
     suspend fun endStream(
@@ -55,5 +55,5 @@ interface ApiService {
     @DELETE(ApiConstant.REMOVE_STREAMING_ACCOUNT)
     suspend fun removeStreamingAccount(
         @Path("removeStreamingAccount") removeStreamingAccount: String
-    ): Response<StreamerFBAuthResponseX>
+    ): Response<StreamMeDataResponse>
 }

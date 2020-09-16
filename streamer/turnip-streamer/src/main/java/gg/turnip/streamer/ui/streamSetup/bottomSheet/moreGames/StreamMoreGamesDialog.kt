@@ -1,5 +1,6 @@
 package gg.turnip.streamer.ui.streamSetup.bottomSheet.moreGames
 
+import android.content.DialogInterface
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -7,9 +8,11 @@ import android.view.ViewGroup
 import androidx.fragment.app.activityViewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.ui.streamSetup.gameSelect.Games
+import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.InstalledAppInfo
 import kotlinx.android.synthetic.main.bottomsheet_more_games.*
 
@@ -66,6 +69,11 @@ class StreamMoreGamesDialog : BottomSheetDialogFragment() {
 
         }
 
+    }
+
+    override fun onDismiss(dialog: DialogInterface) {
+        super.onDismiss(dialog)
+        AnalyticsApiImpl.track(requireContext(),Constants.TRACK_CLOSE_MORE_GAMES)
     }
 
 }

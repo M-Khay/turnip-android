@@ -1,0 +1,116 @@
+package gg.turnip.analytics
+
+import android.content.Context
+import android.util.Log
+import com.segment.analytics.Analytics
+import com.segment.analytics.Properties
+import com.segment.analytics.Traits
+
+object AnalyticsApiImpl : AnalyticsApi {
+
+    override fun register(context: Context) {
+        // Create an analytics client with the given context and Segment write key.
+        val analytics: Analytics = Analytics.Builder(
+            context,
+            "rXSpqJIX58Z43YFF8ITL7C9U9qMiuTsG"
+        ) // Enable this to record certain application events automatically!
+            .trackApplicationLifecycleEvents()
+            //  .recordScreenViews()
+            .build()
+        // Set the initialized instance as a globally accessible instance.
+        Analytics.setSingletonInstance(analytics)
+        Log.e("AnalyticsApiImpl", "Initialize")
+
+    }
+
+    override fun setScreen(context: Context, category: String, name: String) {
+        Log.e("AnalyticsApiImpl screen", category + " " + name)
+        Analytics.with(context).screen(category, name, null, null)
+    }
+
+    override fun setScreen(context: Context, category: String, name: String, property: Property?) {
+        Log.e(
+            "AnalyticsApiImpl screen",
+            category + " " + name + " Prop- " + property!!.key + " " + property!!.value
+        )
+
+        Analytics.with(context)
+            .screen(category, name, Properties().putValue(property!!.key, property.value), null)
+    }
+
+    override fun setAlias(context: Context, newId: String) {
+        Log.e(
+            "AnalyticsApiImpl alias",
+            newId
+        )
+        Analytics.with(context).alias(newId)
+        Analytics.with(context).flush()
+    }
+
+    override fun setIdentify(context: Context, newId: String) {
+        Log.e(
+            "AnalyticsApiImpl", " identify " +
+                    newId
+        )
+        Analytics.with(context).identify(newId)
+    }
+
+    override fun setIdentify(context: Context, newId: String, traits: List<Trait>) {
+        Log.e(
+            "AnalyticsApiImpl ", "Identify - " +
+                    newId + " " + traits.toString()
+        )
+
+        val _traits = Traits()
+        for (trait in traits) _traits.putValue(trait.key, trait.value)
+        Analytics.with(context).identify(
+            newId,
+            _traits,
+            null
+        )
+    }
+
+
+    override fun track(context: Context, name: String) {
+        Log.e(
+            "AnalyticsApiImpl ", "track - " +
+                    name
+        )
+        Analytics.with(context).track(name)
+
+    }
+
+    override fun track(context: Context, name: String, property: Property?) {
+        Log.e(
+            "AnalyticsApiImpl ", "track - " +
+                    name + "  " + property.toString()
+        )
+        Analytics.with(context).track(name, Properties().putValue(property!!.key, property.value))
+    }
+
+    override fun track(context: Context, name: String, properties: List<Property>) {
+        Log.e(
+            "AnalyticsApiImpl ", "track - " +
+                    name + "  " + properties.toString()
+
+        )
+        val _properties = Properties()
+        for (property in properties)
+            _properties.putValue(property.key, property.value)
+
+        Analytics.with(context).track(
+            name,
+            _properties,
+            null
+        )
+    }
+
+    override fun reset(context: Context) {
+        Log.e(
+            "AnalyticsApiImpl ", "reset"
+        )
+        Analytics.with(context).reset()
+    }
+
+
+}

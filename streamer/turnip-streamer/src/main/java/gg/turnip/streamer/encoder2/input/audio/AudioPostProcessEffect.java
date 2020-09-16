@@ -25,7 +25,7 @@ public class AudioPostProcessEffect {
   public void enableAutoGainControl() {
     if (AutomaticGainControl.isAvailable() && automaticGainControl == null) {
       automaticGainControl = AutomaticGainControl.create(microphoneId);
-      automaticGainControl.setEnabled(true);
+      if (automaticGainControl != null) automaticGainControl.setEnabled(true);
       Log.i(TAG, "AutoGainControl enabled");
     } else {
       Log.e(TAG, "This device don't support AutoGainControl");
@@ -43,7 +43,7 @@ public class AudioPostProcessEffect {
   public void enableEchoCanceler() {
     if (AcousticEchoCanceler.isAvailable() && acousticEchoCanceler == null) {
       acousticEchoCanceler = AcousticEchoCanceler.create(microphoneId);
-      acousticEchoCanceler.setEnabled(true);
+      if (acousticEchoCanceler != null) acousticEchoCanceler.setEnabled(true);
       Log.i(TAG, "EchoCanceler enabled");
     } else {
       Log.e(TAG, "This device don't support EchoCanceler");
@@ -61,7 +61,7 @@ public class AudioPostProcessEffect {
   public void enableNoiseSuppressor() {
     if (NoiseSuppressor.isAvailable() && noiseSuppressor == null) {
       noiseSuppressor = NoiseSuppressor.create(microphoneId);
-      noiseSuppressor.setEnabled(true);
+      if (noiseSuppressor != null) noiseSuppressor.setEnabled(true);
       Log.i(TAG, "NoiseSuppressor enabled");
     } else {
       Log.e(TAG, "This device don't support NoiseSuppressor");

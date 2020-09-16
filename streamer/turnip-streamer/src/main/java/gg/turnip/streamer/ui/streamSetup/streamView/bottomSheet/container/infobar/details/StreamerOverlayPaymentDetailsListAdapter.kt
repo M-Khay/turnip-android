@@ -3,7 +3,6 @@ package gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container.infob
 import android.content.Context
 import android.text.Editable
 import android.text.InputType
-import android.text.TextUtils
 import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
@@ -11,16 +10,20 @@ import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import androidx.recyclerview.widget.RecyclerView
 import gg.turnip.streamer.R
-import gg.turnip.streamer.utils.Prefs
+import gg.turnip.streamer.db.StreamerDatabaseClient
 import kotlinx.android.synthetic.main.fragment_streamer_overlay_payment_details_item.view.*
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlin.coroutines.CoroutineContext
 
 class StreamerOverlayPaymentDetailsListAdapter(
     val context: Context,
     val widgetList: List<WidgetInfoType>,
     private val onDataChanged: (dataChanged: Boolean) -> Unit
 ) :
-    RecyclerView.Adapter<InfoViewHolder>(){
-
+    RecyclerView.Adapter<InfoViewHolder>() {
 
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): InfoViewHolder {
@@ -47,6 +50,10 @@ class StreamerOverlayPaymentDetailsListAdapter(
 
 class InfoViewHolder(itemView: View, val onDataChanged: (dataChanged: Boolean) -> Unit) :
     RecyclerView.ViewHolder(itemView) {
+    private val parentJob = Job()
+    private val coroutineContext: CoroutineContext get() = parentJob + Dispatchers.Default
+    private val scope = CoroutineScope(coroutineContext)
+
     private fun getInputType(widgetInfo: WidgetInfoType) =
         when (widgetInfo) {
             WidgetInfoType.PAYTM -> InputType.TYPE_CLASS_PHONE
@@ -58,15 +65,19 @@ class InfoViewHolder(itemView: View, val onDataChanged: (dataChanged: Boolean) -
         itemView.infoValue.apply {
             isFocusable = true
             inputType = getInputType(widgetInfo)
-            Prefs.getString(widgetInfo.name).let {
-                return@let when {
-                    TextUtils.isEmpty(it) -> hint = widgetInfo.hint
-                    else -> setText(it)
+            scope.launch {
+                val result = StreamerDatabaseClient.instance.infoBarDao()
+                    .getValueForInfoType(widgetInfo)
+                launch(Dispatchers.Main) {
+                    result.let {
+                        return@let when (it) {
+                            null -> hint = widgetInfo.hint
+                            else -> setText(it)
+                        }
+                    }
                 }
             }
             if (position == size - 1) imeOptions = EditorInfo.IME_ACTION_DONE
-
-
             val textBeforeChange = text.toString()
             addTextChangedListener(object : TextWatcher {
                 override fun afterTextChanged(s: Editable?) {
@@ -101,9 +112,9 @@ class InfoViewHolder(itemView: View, val onDataChanged: (dataChanged: Boolean) -
 }
 
 enum class WidgetInfoType(val title: String, val hint: String) {
-    PAYTM("PayTM/GPay/PhonePe Number", "Ex. 9897644629"),
+    PAYTM("PayTM/GPay/PhonePe Number", "Ex. 9876543210"),
     UPI_HANDLE("UPI Handle", "Ex. xyz@upi"),
-    TWITTER_HANDLE("Twitter Handle", "Ex. ashok_kumar"),
-    FACEBOOK_HANDLE("Facebook Handle", "Ex. ashok_kumar"),
-    INSTAGRAM_HANDLER("Instagram Handle", " Ex. ashok_kumar")
+    TWITTER_HANDLE("Twitter Handle", "Ex. twitter_handle"),
+    FACEBOOK_HANDLE("Facebook Handle", "Ex. facebook_handle"),
+    INSTAGRAM_HANDLER("Instagram Handle", "Ex. instagram_handle")
 }

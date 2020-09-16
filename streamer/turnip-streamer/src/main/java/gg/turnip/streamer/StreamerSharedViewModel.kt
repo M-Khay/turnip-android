@@ -8,12 +8,16 @@ import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.viewModelScope
 import fr.bmartel.speedtest.SpeedTestReport
 import fr.bmartel.speedtest.SpeedTestSocket
 import fr.bmartel.speedtest.inter.ISpeedTestListener
 import fr.bmartel.speedtest.model.SpeedTestError
+import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.analytics.Trait
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
+import gg.turnip.streamer.db.StreamerDatabaseClient
 import gg.turnip.streamer.encoder.video.Resolution
 import gg.turnip.streamer.network.data.*
 import gg.turnip.streamer.network.enitity.UserInfo
@@ -23,17 +27,17 @@ import gg.turnip.streamer.network.remote.ResponseHandler
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.StreamChannelDialog
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamQuality.StreamQualityDialog
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamQuality.StreamQualityModel
-import gg.turnip.streamer.ui.streamSetup.gameSelect.Games
-import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamDescParam
-import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamMeDataResponse
-import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamingAccount
+import gg.turnip.streamer.ui.streamSetup.gameSelect.*
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerFBAuthParam
-import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerFBAuthResponseX
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerGoogleAuthParam
-import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerGoogleAuthResponseX
+import gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container.infobar.details.WidgetInfoType
 import gg.turnip.streamer.utils.*
 import gg.turnip.streamer.utils.Config
-import kotlinx.coroutines.*
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import java.util.concurrent.Callable
 import kotlin.coroutines.CoroutineContext
 
 class StreamerSharedViewModel(private val context: Application) : AndroidViewModel(context),
@@ -66,14 +70,18 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     var streamTitle: String? = null
     var isStreamPrivate: Boolean = false
     var streamDescription: String? = null
+    var infoBarId: String? = null
+    var socialInfo: SocialInfo? = null
+
 
     // var gamePackageName = MutableLiveData<String>()
     var selectedGamePackageName = MutableLiveData<String>()
+    var dataIntentForScreenCapture = Intent()
     var selectedGameFromMoreGames = MutableLiveData<Games>()
     var featuredGames = ArrayList<Games>()
     var moreGames = ArrayList<Games>()
-    var googleAuthResponse = MutableLiveData<StreamerGoogleAuthResponseX>()
-    var fbAuthResponse = MutableLiveData<StreamerFBAuthResponseX>()
+    var googleAuthResponse = MutableLiveData<StreamMeDataResponse?>()
+    var fbAuthResponse = MutableLiveData<StreamMeDataResponse?>()
 
     fun setMoreGamesIntersectionWithInstalledApps() {
         moreGames.clear()
@@ -100,7 +108,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
             for (game in featuredGames) {
                 val itr: MutableIterator<Games> = moreGames.iterator()
                 while (itr.hasNext()) {
-                    val x = itr.next() as Games
+                    val x = itr.next()
                     if (x.packageName == game.packageName) itr.remove()
                 }
                 continue
@@ -188,15 +196,13 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     }
 
     fun speedCheck() {
-        scope.launch {
+        scope.launch(Dispatchers.IO) {
             speedTestNetwork()
         }
     }
 
-    private suspend fun speedTestNetwork() {
-        withContext(Dispatchers.IO) {
-            speedTestSocket.startUpload("http://ipv4.ikoula.testdebit.info/", 1000000)
-        }
+    private fun speedTestNetwork() {
+        speedTestSocket.startUpload("http://ipv4.ikoula.testdebit.info/", 1000000)
     }
 
     private fun getPlatform(platform: String): StreamingPlatform = when (platform) {
@@ -282,7 +288,8 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                         context.packageName,
                         versionDetails.first
                     ),
-                    selectedGame.value!!.title!!
+                    selectedGame.value!!.title!!,
+                    InfoBar(infoBarId, socialInfo)
                 )
             )
         }
@@ -296,7 +303,10 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                 channelId = data.data.channelId
                 _showLoader.postValue(false)
             } else {
-                _showLoader.postValue(true)
+                rtmpUrl = null
+                streamId = null
+                channelId = null
+                _showLoader.postValue(false)
             }
         }
     }
@@ -332,12 +342,12 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
         this.streamingAccounts.clear()
         val map = streamingAccounts.groupBy { it.platform }
         map.keys.forEach {
-            this.streamingAccounts[getPlatform(it)] = map[it] as List<StreamingAccount>
+            it?.let { this.streamingAccounts[getPlatform(it)] = map[it] as List<StreamingAccount> }
         }
     }
 
     override fun getAccountsForPlatform(platform: StreamingPlatform?): List<StreamingAccount>? {
-        Log.e(TAG, platform?.let { streamingAccounts[it] }.toString() + "--")
+        //    Log.e(TAG, platform?.let { streamingAccounts[it] }.toString() + "--")
         return platform?.let { streamingAccounts[it] }
     }
 
@@ -362,9 +372,12 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
             val data =
                 ResponseHandler(repository.getMeData(accessToken)).handleResponse(context)
             if (data != null) {
-                processStreamingAccounts(data.data.streamingAccounts)
+                data.data.streamingAccounts?.let { processStreamingAccounts(it) }
+
+                storeInfoBarDataToDB(SocialInfo.getSocialInfo(data.data))
                 meDataResponse.postValue(data)
-                Log.e(TAG, data.toString())
+                //setting identifier in Analytics
+                //  setAnalyticsIdentifier(data)
             }
         }
     }
@@ -373,10 +386,21 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
         this.streamingAccounts.clear()
     }
 
-    fun getMaxQuality() = context.resources.displayMetrics.run {
+    fun clearStreamerDatabase() {
+        scope.launch {
+            StreamerDatabaseClient.instance.clearDatabase()
+        }
+    }
+
+    private fun getMaxQuality() = context.resources.displayMetrics.run {
         val resolution = Resolution.streamResolution(this.widthPixels, this.heightPixels)
         resolution.screenHeight
     }
+
+    fun getDefaultQuality() =
+        if (getMaxQuality() < Resolution.ResolutionValue.RESOLUTION_480P.screenHeight)
+            Resolution.ResolutionValue.RESOLUTION_360P.screenHeight
+        else Resolution.ResolutionValue.RESOLUTION_480P.screenHeight
 
     fun getSystemStreamQualityList(): List<StreamQualityModel> = streamQualityList
 
@@ -384,15 +408,16 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
         qualityList: List<StreamQualityModel> = getSystemStreamQualityList(),
         internetSpeed: Int? = uploadSpeedInKbps,
         maxQuality: Int = getMaxQuality()
-    ): StreamQualityModel? {
-        val maxStreamQualityModel = qualityList.find { it.value == maxQuality }
+    ): StreamQualityModel {
+        val defaultStreamQualityModel = qualityList.find { it.value == getDefaultQuality() } ?: qualityList[2]
         val recommendedStreamQualityModel =
             internetSpeed?.let { speed ->
                 qualityList.lastOrNull { it.speed < speed } ?: qualityList[0]
             }
-                ?: maxStreamQualityModel
+                ?: defaultStreamQualityModel
 
-        var finalRecommendedQuality = recommendedStreamQualityModel
+        val maxStreamQualityModel = qualityList.find { it.value == maxQuality } ?: defaultStreamQualityModel
+        var finalRecommendedQuality: StreamQualityModel = recommendedStreamQualityModel
         maxStreamQualityModel?.let { maxQuality ->
             recommendedStreamQualityModel?.let { recommendedQuality ->
                 if (recommendedQuality.value > maxQuality.value) {
@@ -414,7 +439,19 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
             googleAuthResponse.postValue(data)
 
             if (data != null) {
+                setAnalyticsIdentifier(data)
+                Prefs.putString(Constants.ACCESS_TOKEN, data.data.accessToken)
+                storeInfoBarDataToDB(SocialInfo.getSocialInfo(data.data))
                 storeUserDataToPreference(UserInfo.getUserInfo(data.data))
+            }
+        }
+    }
+
+    private fun storeInfoBarDataToDB(socialInfo: SocialInfo?) {
+        socialInfo?.let {
+            viewModelScope.launch(Dispatchers.IO) {
+                StreamerDatabaseClient.instance.infoBarDao()
+                    .insertInfoBarContent(DBUtils.getInfoBarDataList(it))
             }
         }
     }
@@ -428,12 +465,41 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
 
             fbAuthResponse.postValue(data)
             if (data != null) {
+                setAnalyticsIdentifier(data)
+                Prefs.putString(Constants.ACCESS_TOKEN, data.data.accessToken)
                 storeUserDataToPreference(UserInfo.getUserInfo(data.data))
+                storeInfoBarDataToDB(SocialInfo.getSocialInfo(data.data))
                 Log.e(TAG, data.toString())
             }
         }
     }
 
+    private fun setAnalyticsIdentifier(streamMeDataResponse: StreamMeDataResponse) {
+        if (!AuthUtils.isUserTokenPresent()) streamMeDataResponse.run {
+            val traits = mutableListOf<Trait>()
+            traits.add(Trait("name", "${data.firstName ?: ""} ${data.lastName ?: ""}"))
+            data.email?.let { Trait("email", it) }?.let { traits.add(it) }
+            data.profilePicUrl?.let { Trait("avatar", it) }?.let { traits.add(it) }
+            data.createdAt?.let { Trait("createdAt", it) }?.let { traits.add(it) }
+            data.firstName?.let { Trait("firstName", it) }?.let { traits.add(it) }
+            data.lastName?.let { Trait("lastName", it) }?.let { traits.add(it) }
+
+            if (data.newUser) {
+                data._id?.let { AnalyticsApiImpl.setAlias(context, it) }
+                data._id?.let { AnalyticsApiImpl.setIdentify(context, it, traits) }
+                AnalyticsApiImpl.track(context, Constants.SIGN_UP)
+            } else {
+                data._id?.let {
+                    AnalyticsApiImpl.setIdentify(
+                        context,
+                        it,
+                        traits
+                    )
+                }
+                AnalyticsApiImpl.track(context, Constants.LOGIN)
+            }
+        }
+    }
 
     fun removeStreamingAccount(streamingAccountID: String, activity: FragmentActivity) {
         scope.launch(ApiConstant.context) {
@@ -441,7 +507,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                 ResponseHandler(repository.removeStreamingAccount(streamingAccountID)).handleResponse(
                     activity
                 )
-            processStreamingAccounts(data!!.data.streamingAccounts)
+            data!!.data.streamingAccounts?.let { processStreamingAccounts(it) }
             fbAuthResponse.postValue(data)
             if (data != null) {
                 storeUserDataToPreference(UserInfo.getUserInfo(data.data))

@@ -9,6 +9,7 @@ import android.graphics.*
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
+import android.os.Build
 import android.os.Handler
 import android.util.TypedValue
 import android.view.Gravity
@@ -81,15 +82,17 @@ object Config {
     }
 
     fun showErrorBottomSheet(error: ErrorParam, activity: FragmentActivity) {
-        GlobalScope.launch(Dispatchers.Main) {
-            Handler().postDelayed(
-                {
-                    val dialog =
-                        StreamerErrorBottomSheet.newInstance(error)
-                    dialog.show(activity.supportFragmentManager, dialog.tag)
-                }, 500
-            )
+        if (!activity.isFinishing) {
+            GlobalScope.launch(Dispatchers.Main) {
+                Handler().postDelayed(
+                    {
+                        val dialog =
+                            StreamerErrorBottomSheet.newInstance(error)
+                        dialog.show(activity.supportFragmentManager, dialog.tag)
+                    }, 500
+                )
 
+            }
         }
     }
 
@@ -140,7 +143,11 @@ object Config {
     fun getVersionAndBuildNumber(activity: Context): Pair<String, String> {
         try {
             val pInfo: PackageInfo = activity.packageManager.getPackageInfo(activity.packageName, 0)
-            return Pair(pInfo.versionName.toString(),pInfo.longVersionCode.toString())
+            return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                Pair(pInfo.versionName.toString(),pInfo.longVersionCode.toString())
+            } else {
+                Pair(pInfo.versionName.toString(),pInfo.versionCode.toString())
+            }
         } catch (e: PackageManager.NameNotFoundException) {
             e.printStackTrace()
         }

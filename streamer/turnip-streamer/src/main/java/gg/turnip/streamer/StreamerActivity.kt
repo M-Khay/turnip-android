@@ -1,7 +1,5 @@
 package gg.turnip.streamer
 
-import gg.turnip.streamer.utils.Config
-import android.Manifest
 import android.app.Activity
 import android.content.Intent
 import android.content.IntentFilter
@@ -10,17 +8,19 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.Message
-import gg.turnip.streamer.utils.Log
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
-import gg.turnip.auth.helper.GoogleSingleSignInHelper
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.Observer
 import gg.turnip.auth.helper.YoutubeBrandSignInHelper
 import gg.turnip.streamer.screenCapture.ScreenCaptureBroadcastReceiver
 import gg.turnip.streamer.screenCapture.ScreenCaptureManager
 import gg.turnip.streamer.ui.overlay.OverlayManager
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamerError.ErrorParam
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerGoogleAuthParam
+import gg.turnip.streamer.utils.Config
+import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_PERMISSION
 import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_SCREEN_CAPTURE
 
@@ -72,6 +72,36 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_streamer)
         viewModel.speedCheck()
+
+        viewModel.showLoader.observe(this, Observer {
+
+            if (this.lifecycle
+                    .currentState == Lifecycle.State.RESUMED
+            ) {
+                if (!it) if (viewModel.rtmpUrl != null) {
+                    val intent = viewModel.dataIntentForScreenCapture
+                    intent?.apply {
+                        putExtra(
+                            RTMP_URL,
+                            viewModel.rtmpUrl
+                        )
+                        putExtra(CHANNEL_ID, viewModel.channelId)
+                        putExtra(STREAM_QUALITY, viewModel.getQuality()?.quality ?: "1080")
+                        putExtra(STREAM_ID, viewModel.getStreamId())
+                        putExtra(STREAM_CAMERA, viewModel.streamCamera)
+                        putExtra(STREAM_AUDIO, viewModel.streamAudio)
+                    }
+
+
+                    ScreenCaptureManager.startService(this, Activity.RESULT_OK, intent)
+                    if (packageManager.getLaunchIntentForPackage(viewModel.selectedGamePackageName.value.toString()) != null) startActivity(
+                        packageManager.getLaunchIntentForPackage(viewModel.selectedGamePackageName.value.toString())
+                    )
+                    finishAndRemoveTask()
+                }
+
+            }
+        })
     }
 
     override fun onResume() {
@@ -93,24 +123,8 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
             REQUEST_CODE_SCREEN_CAPTURE -> {
                 when (resultCode) {
                     Activity.RESULT_OK -> {
-                        data?.apply {
-                            putExtra(
-                                RTMP_URL,
-                                viewModel.rtmpUrl
-                            )
-                            putExtra(CHANNEL_ID, viewModel.channelId)
-                            putExtra(STREAM_QUALITY, viewModel.getQuality()?.quality ?: "1080")
-                            putExtra(STREAM_ID, viewModel.getStreamId())
-                            putExtra(STREAM_CAMERA, viewModel.streamCamera)
-                            putExtra(STREAM_AUDIO, viewModel.streamAudio)
-                        }
-
-
-                        ScreenCaptureManager.startService(this, resultCode, data)
-                        if (packageManager.getLaunchIntentForPackage(viewModel.selectedGamePackageName.value.toString()) != null) startActivity(
-                            packageManager.getLaunchIntentForPackage(viewModel.selectedGamePackageName.value.toString())
-                        )
-                        finishAndRemoveTask()
+                        viewModel.fetchStreamDetails()
+                        viewModel.dataIntentForScreenCapture = data!!
                     }
                     else -> Config.showErrorBottomSheet(
                         ErrorParam("Error", "Capture permission denied", "OK")
@@ -125,12 +139,9 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
             OverlayManager.CODE_DRAW_OVER_OTHER_APP_PERMISSION -> {
                 viewModel.overlayPermission(true)
             }
-            GoogleSingleSignInHelper.RC_SIGN_IN -> {
-                GoogleSingleSignInHelper.instance?.onActivityResult(requestCode, resultCode, data)
-            }
+
 
             YoutubeBrandSignInHelper.CHROME_CUSTOM_TAB_REQUEST_CODE -> {//check if chrome custom tab is closed without selecting any acc
-                Log.e("code", data.toString() + "----------------------")
                 viewModel.isChromeCustomTabClosed.postValue(false)
             }
         }

@@ -126,7 +126,7 @@
                     android:layout_below="@+id/checkBoxPrivateStream"
                     android:layout_marginBottom="@dimen/zero_dp"
                     android:layout_toRightOf="@+id/viewStreamPrivate"
-                    android:text="@string/stream_will_only_be_visible_to" />
+                    android:text="@string/stream_will_be_visible_to" />
 
 
             </RelativeLayout>

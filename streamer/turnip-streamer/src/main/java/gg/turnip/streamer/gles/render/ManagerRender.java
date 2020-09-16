@@ -11,6 +11,8 @@ import androidx.annotation.RequiresApi;
 import java.util.ArrayList;
 import java.util.List;
 
+import gg.turnip.crash_reporting.TurnipCrashReportingApi;
+import gg.turnip.platform.TurnipPlatformApiImpl;
 import gg.turnip.streamer.gles.BaseFilterRender;
 
 /**
@@ -65,8 +67,14 @@ public class ManagerRender {
   }
 
   public void drawScreen(int width, int height, boolean keepAspectRatio, int mode, int rotation,
-      boolean isPreview) {
-    screenRender.draw(width, height, keepAspectRatio, mode, rotation, isPreview);
+                         boolean isPreview) {
+    try {
+      screenRender.draw(width, height, keepAspectRatio, mode, rotation, isPreview);
+    } catch (RuntimeException e) {
+      TurnipPlatformApiImpl.INSTANCE.getApp()
+              .INSTANCE.getAPI(TurnipCrashReportingApi.class)
+              .logException(e);
+    }
   }
 
   public void release() {

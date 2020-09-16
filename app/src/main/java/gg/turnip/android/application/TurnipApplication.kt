@@ -12,6 +12,8 @@ import gg.turnip.platform.App
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.realtime.TurnipRealTimeApiImpl
+import gg.turnip.streamer.db.StreamerDatabase
+import gg.turnip.streamer.db.StreamerDatabaseClient
 import gg.turnip.streamer.impl.StreamerApiImpl
 import gg.turnip.streamer.utils.Prefs
 
@@ -27,13 +29,16 @@ class TurnipApplication : Application() {
         }
         if (BuildConfig.DEBUG) Stetho.initializeWithDefaults(this)
 
-        //need to refractor it accordingly
+        //need to refactor it accordingly
         Prefs.Builder()
             .setContext(this)
             .setMode(ContextWrapper.MODE_PRIVATE)
             .setPrefsName(BuildConfig.APPLICATION_ID)
             .setUseDefaultSharedPreference(true)
             .build()
+
+        // Initialize DB
+        StreamerDatabaseClient.initStreamerDatabase(this)
 
         setUpAnalytics()
     }

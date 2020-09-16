@@ -22,7 +22,6 @@ import com.google.android.gms.auth.api.signin.GoogleSignInAccount
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.auth.helper.FbConnectHelper
-import gg.turnip.auth.helper.GoogleSingleSignInHelper
 import gg.turnip.auth.helper.YoutubeBrandSignInHelper
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
@@ -43,8 +42,8 @@ import kotlinx.android.synthetic.main.fragment_stream_setup.*
 /**
  * A simple [Fragment] subclass.
  */
-class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, View.OnClickListener,
-    GoogleSingleSignInHelper.OnGoogleSignInListener {
+class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, View.OnClickListener
+   {
     private val TAG = StreamerSetupFragment::class.java.simpleName
     private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
     private lateinit var fbConnectHelper: FbConnectHelper
@@ -563,15 +562,15 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
         fbConnectHelper.onActivityResult(requestCode, resultCode, data)
     }
 
-    override fun OnGSignSuccess(googleSignInAccount: GoogleSignInAccount?) {
+ /*   override fun OnGSignSuccess(googleSignInAccount: GoogleSignInAccount?) {
         googleSignInAccount?.serverAuthCode.toString().run {
             sharedViewModel.googleAuth(StreamerGoogleAuthParam(this), requireActivity())
             sharedViewModel.googleAuthToken.postValue(this)
             sharedViewModel.selectedStreamingPlatform.add(StreamerSharedViewModel.StreamingPlatform.YOUTUBE)
         }
-    }
+    }*/
 
-    override fun OnGSignError(errorMessage: Exception?) {
+   /* override fun OnGSignError(errorMessage: Exception?) {
         sharedViewModel.isYtSelected.postValue(false)
         switchYoutube.isChecked = false
         sharedViewModel.selectedStreamingPlatform.remove(StreamerSharedViewModel.StreamingPlatform.YOUTUBE)
@@ -579,7 +578,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
             ErrorParam("Youtube Error", errorMessage.toString(), "OK"),
             requireActivity()
         )
-    }
+    }*/
 
     private fun enableYoutubeView(visible: Boolean) {
         if (visible) {

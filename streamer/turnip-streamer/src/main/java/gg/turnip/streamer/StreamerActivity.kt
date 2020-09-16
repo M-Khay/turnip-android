@@ -13,7 +13,6 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.Observer
-import gg.turnip.auth.helper.GoogleSingleSignInHelper
 import gg.turnip.auth.helper.YoutubeBrandSignInHelper
 import gg.turnip.streamer.screenCapture.ScreenCaptureBroadcastReceiver
 import gg.turnip.streamer.screenCapture.ScreenCaptureManager
@@ -140,9 +139,7 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
             OverlayManager.CODE_DRAW_OVER_OTHER_APP_PERMISSION -> {
                 viewModel.overlayPermission(true)
             }
-            GoogleSingleSignInHelper.RC_SIGN_IN -> {
-                GoogleSingleSignInHelper.instance?.onActivityResult(requestCode, resultCode, data)
-            }
+
 
             YoutubeBrandSignInHelper.CHROME_CUSTOM_TAB_REQUEST_CODE -> {//check if chrome custom tab is closed without selecting any acc
                 viewModel.isChromeCustomTabClosed.postValue(false)

@@ -8,13 +8,17 @@ import android.view.MenuItem
 import android.view.WindowManager
 import androidx.appcompat.app.AppCompatActivity
 import gg.turnip.android.onBoarding.OnBoardingActivity
-import gg.turnip.android.util.App
 import gg.turnip.api.StreamerApi
+import gg.turnip.android.branch.BranchApiImpl
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Prefs
+import io.branch.referral.validators.IntegrationValidator
+
 
 class SplashScreenActivity : AppCompatActivity() {
+
+    val branchApiImpl = BranchApiImpl()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -31,6 +35,15 @@ class SplashScreenActivity : AppCompatActivity() {
             else goToOnBoarding()
 
         }, 2000)
+
+
+    }
+
+
+    override fun onStart() {
+        super.onStart()
+        branchApiImpl.startSession(SplashScreenActivity@this)
+        branchApiImpl.pushInstallReferralEvents(context = SplashScreenActivity@this)
     }
 
 
@@ -59,4 +72,12 @@ class SplashScreenActivity : AppCompatActivity() {
             else -> super.onOptionsItemSelected(item)
         }
     }
+
+    override fun onNewIntent(intent: Intent?) {
+        super.onNewIntent(intent)
+        // Branch re-init (in case Activity is already in foreground when Branch link is clicked)
+        branchApiImpl.restartSession(this)
+    }
+
+
 }

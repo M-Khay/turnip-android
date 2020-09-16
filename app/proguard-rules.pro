@@ -19,3 +19,6 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# recommened in Branch.io sdk documentation
+-keep class com.google.android.gms.** { *; }

@@ -43,7 +43,7 @@ class SplashScreenActivity : AppCompatActivity() {
     override fun onStart() {
         super.onStart()
         branchApiImpl.startSession(SplashScreenActivity@this)
-        branchApiImpl.pushInstallReferralEvents()
+        branchApiImpl.pushInstallReferralEvents(context = SplashScreenActivity@this)
     }
 
 

@@ -76,6 +76,32 @@
 -keep class gg.turnip.streamer.network.data.CreateStreamResponse { <fields>; }
 -keep class gg.turnip.streamer.network.data.TurnipResponse { <fields>; }
 -keep class gg.turnip.streamer.ui.streamSetup.gameSelect.StreamDescParam { <fields>; }
+-keep class gg.turnip.streamer.ui.streamSetup.gameSelect.StreamerGameSelectFragment { <fields>; }
+-keep class gg.turnip.streamer.ui.streamSetup.gameSelect.Data{ <fields>; }
+-keep class gg.turnip.streamer.ui.streamSetup.gameSelect.Moods{ <fields>; }
+-keep class gg.turnip.streamer.ui.streamSetup.gameSelect.Games{ <fields>; }
+-keep class gg.turnip.streamer.ui.streamSetup.gameStreamDescription.Data{ <fields>; }
+-keep class gg.turnip.streamer.ui.streamSetup.gameSelect.MeData{ <fields>; }
+-keep class gg.turnip.streamer.ui.streamSetup.gameSelect.SocialInfo{ <fields>; }
+-keep class gg.turnip.streamer.ui.streamSetup.gameSelect.StreamingAccount{ <fields>; }
+-keep class gg.turnip.streamer.ui.streamSetup.gameSelect.Statistics{ <fields>; }
+-keep class gg.turnip.streamer.db.InfoBar{ <fields>; }
+-keep class gg.turnip.streamer.network.data.CreateStreamResponse{ <fields>; }
+-keep class gg.turnip.streamer.network.data.Data{ <fields>; }
+-keep class gg.turnip.streamer.network.data.Rtmp{ <fields>; }
+-keep class gg.turnip.streamer.network.data.CreateStreamRequestData{ <fields>; }
+-keep class gg.turnip.streamer.network.data.InfoBar{ <fields>; }
+-keep class gg.turnip.streamer.network.data.Attributes{ <fields>; }
+-keep class gg.turnip.streamer.network.data.Video{ <fields>; }
+-keep class gg.turnip.streamer.network.data.Audio{ <fields>; }
+-keep class gg.turnip.streamer.network.data.Widget{ <fields>; }
+-keep class gg.turnip.streamer.network.data.Device{ <fields>; }
+-keep class gg.turnip.streamer.network.data.Os{ <fields>; }
+-keep class gg.turnip.streamer.network.data.Screen{ <fields>; }
+-keep class gg.turnip.streamer.network.data.App{ <fields>; }
+-keep class gg.turnip.streamer.network.data.Config{ <fields>; }
+
+
 
 
 # Prevent proguard from stripping interface information from TypeAdapter, TypeAdapterFactory,

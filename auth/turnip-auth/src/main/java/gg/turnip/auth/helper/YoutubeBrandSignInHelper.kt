@@ -1,12 +1,10 @@
 package gg.turnip.auth.helper
 
 import android.app.Activity
-import android.content.Context
 import android.content.pm.PackageManager
 import android.net.Uri
 import androidx.browser.customtabs.CustomTabsIntent
 import androidx.core.app.ActivityCompat
-import androidx.fragment.app.FragmentActivity
 
 class YoutubeBrandSignInHelper {
     private var activity: Activity? = null
@@ -23,20 +21,33 @@ class YoutubeBrandSignInHelper {
 
     private fun launchUrl(url: String) {
         customTabsIntent.intent.data = Uri.parse(url)
-        //need check here if chrome is present or not
-        val pm: PackageManager = activity!!.packageManager
+        //Open CustomTab with chrome if present.
         try {
-            pm.getPackageInfo("com.android.chrome", PackageManager.GET_ACTIVITIES)
             customTabsIntent.intent.setPackage("com.android.chrome")
-        } catch (e: PackageManager.NameNotFoundException) {
+            ActivityCompat.startActivityForResult(
+                activity!!,
+                customTabsIntent.intent,
+                CHROME_CUSTOM_TAB_REQUEST_CODE,
+                customTabsIntent.startAnimationBundle
+            )
+        } catch (e: Exception) {
+            val packageResolveInfo = Util.getInstalledAppPackageSupportingCustomTab(activity!!)
+            packageResolveInfo?.let {
+                customTabsIntent.intent.setPackage(it.activityInfo.packageName)
+                ActivityCompat.startActivityForResult(
+                    activity!!,
+                    customTabsIntent.intent,
+                    CHROME_CUSTOM_TAB_REQUEST_CODE,
+                    customTabsIntent.startAnimationBundle
+                )
+            }
+            // Show a Toast message.
+            Util.showToast(
+                "Please download a web browser application like Chrome, Firefox etc...",
+                activity!!
+            )
         }
 
-        ActivityCompat.startActivityForResult(
-            activity!!,
-            customTabsIntent.intent,
-            CHROME_CUSTOM_TAB_REQUEST_CODE,
-            customTabsIntent.startAnimationBundle
-        )
 
     }
 

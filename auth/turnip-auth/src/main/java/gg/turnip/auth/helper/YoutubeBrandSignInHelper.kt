@@ -1,7 +1,6 @@
 package gg.turnip.auth.helper
 
 import android.app.Activity
-import android.content.pm.PackageManager
 import android.net.Uri
 import androidx.browser.customtabs.CustomTabsIntent
 import androidx.core.app.ActivityCompat
@@ -21,32 +20,22 @@ class YoutubeBrandSignInHelper {
 
     private fun launchUrl(url: String) {
         customTabsIntent.intent.data = Uri.parse(url)
-        //Open CustomTab with chrome if present.
-        try {
-            customTabsIntent.intent.setPackage("com.android.chrome")
+        //Open CustomTab with chrome if present otherwise with any other supporting app.
+        val supportingAppPackage = Util.getInstalledAppPackageSupportingCustomTab(activity!!)
+
+        supportingAppPackage?.let {
+            customTabsIntent.intent.setPackage(it)
             ActivityCompat.startActivityForResult(
                 activity!!,
                 customTabsIntent.intent,
                 CHROME_CUSTOM_TAB_REQUEST_CODE,
                 customTabsIntent.startAnimationBundle
             )
-        } catch (e: Exception) {
-            val packageResolveInfo = Util.getInstalledAppPackageSupportingCustomTab(activity!!)
-            packageResolveInfo?.let {
-                customTabsIntent.intent.setPackage(it.activityInfo.packageName)
-                ActivityCompat.startActivityForResult(
-                    activity!!,
-                    customTabsIntent.intent,
-                    CHROME_CUSTOM_TAB_REQUEST_CODE,
-                    customTabsIntent.startAnimationBundle
-                )
-            }
-            // Show a Toast message.
-            Util.showToast(
-                "Please download a web browser application like Chrome, Firefox etc...",
-                activity!!
-            )
-        }
+        } ?: // If no package was found, show a Toast message.
+        Util.showToast(
+            "Please download Google Chrome web browser application.",
+            activity!!
+        )
 
 
     }

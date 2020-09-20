@@ -78,4 +78,11 @@ class StreamerErrorBottomSheet : BottomSheetDialogFragment() {
         super.onDismiss(dialog)
         sharedViewModel.loginWithFB
     }
+
+    override fun show(manager: FragmentManager, tag: String?) {
+        val ft = manager.beginTransaction()
+        ft.add(this, tag)
+        ft.commitAllowingStateLoss()
+    }
+
 }

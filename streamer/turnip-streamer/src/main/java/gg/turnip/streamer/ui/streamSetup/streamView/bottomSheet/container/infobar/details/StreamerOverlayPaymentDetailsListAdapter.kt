@@ -71,8 +71,14 @@ class InfoViewHolder(itemView: View, val onDataChanged: (dataChanged: Boolean) -
                 launch(Dispatchers.Main) {
                     result.let {
                         return@let when (it) {
-                            null -> hint = widgetInfo.hint
-                            else -> setText(it)
+                            null -> {
+                                hint = widgetInfo.hint
+                                onDataChanged(false)
+                            }
+                            else -> {
+                                setText(it)
+                                onDataChanged(true)
+                            }
                         }
                     }
                 }
@@ -106,7 +112,6 @@ class InfoViewHolder(itemView: View, val onDataChanged: (dataChanged: Boolean) -
 
             })
         }
-
 
     }
 }

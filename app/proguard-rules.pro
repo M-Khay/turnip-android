@@ -20,5 +20,123 @@
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
 
+##---------------Begin: proguard configuration for Retrofit  ----------
+# Retrofit does reflection on generic parameters. InnerClasses is required to use Signature and
+# EnclosingMethod is required to use InnerClasses.
+-keepattributes Signature, InnerClasses, EnclosingMethod
+
+# Retrofit does reflection on method and parameter annotations.
+-keepattributes RuntimeVisibleAnnotations, RuntimeVisibleParameterAnnotations
+
+# Retain service method parameters when optimizing.
+-keepclassmembers,allowshrinking,allowobfuscation interface * {
+    @retrofit2.http.* <methods>;
+}
+
+# Ignore annotation used for build tooling.
+-dontwarn org.codehaus.mojo.animal_sniffer.IgnoreJRERequirement
+
+# Ignore JSR 305 annotations for embedding nullability information.
+-dontwarn javax.annotation.**
+
+# Guarded by a NoClassDefFoundError try/catch and only used when on the classpath.
+-dontwarn kotlin.Unit
+
+# Top-level functions that can only be used by Kotlin.
+-dontwarn retrofit2.KotlinExtensions
+-dontwarn retrofit2.KotlinExtensions$*
+
+# With R8 full mode, it sees no subtypes of Retrofit interfaces since they are created with a Proxy
+# and replaces all potential values with null. Explicitly keeping the interfaces prevents this.
+-if interface * { @retrofit2.http.* <methods>; }
+-keep,allowobfuscation interface <1>
+##---------------End: proguard configuration for Retrofit  ----------
+
+
+##---------------Begin: proguard configuration for Gson  ----------
+# Gson uses generic type information stored in a class file when working with fields. Proguard
+# removes such information by default, so configure it to keep all of it.
+-keepattributes Signature
+
+# For using GSON @Expose annotation
+-keepattributes *Annotation*
+
+# Gson specific classes
+-dontwarn sun.misc.**
+#-keep class com.google.gson.stream.** { *; }
+
+# Application classes that will be serialized/deserialized over Gson
+-keep class gg.turnip.streamer.ui.streamSetup.gameSelect.GameSetupStreamOptionsResponse { <fields>; }
+-keep class gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerFBAuthParam { <fields>; }
+-keep class gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerGoogleAuthParam { <fields>; }
+-keep class gg.turnip.streamer.ui.streamSetup.gameSelect.StreamMeDataResponse { <fields>; }
+-keep class gg.turnip.streamer.network.data.CreateStreamRequest { <fields>; }
+-keep class gg.turnip.streamer.network.enitity.UserInfo { <fields>; }
+-keep class gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerGameDescResponse { <fields>; }
+-keep class gg.turnip.streamer.network.data.CreateStreamResponse { <fields>; }
+-keep class gg.turnip.streamer.network.data.TurnipResponse { <fields>; }
+-keep class gg.turnip.streamer.ui.streamSetup.gameSelect.StreamDescParam { <fields>; }
+-keep class gg.turnip.streamer.ui.streamSetup.gameSelect.StreamerGameSelectFragment { <fields>; }
+-keep class gg.turnip.streamer.ui.streamSetup.gameSelect.Data{ <fields>; }
+-keep class gg.turnip.streamer.ui.streamSetup.gameSelect.Moods{ <fields>; }
+-keep class gg.turnip.streamer.ui.streamSetup.gameSelect.Games{ <fields>; }
+-keep class gg.turnip.streamer.ui.streamSetup.gameStreamDescription.Data{ <fields>; }
+-keep class gg.turnip.streamer.ui.streamSetup.gameSelect.MeData{ <fields>; }
+-keep class gg.turnip.streamer.ui.streamSetup.gameSelect.SocialInfo{ <fields>; }
+-keep class gg.turnip.streamer.ui.streamSetup.gameSelect.StreamingAccount{ <fields>; }
+-keep class gg.turnip.streamer.ui.streamSetup.gameSelect.Statistics{ <fields>; }
+-keep class gg.turnip.streamer.db.InfoBar{ <fields>; }
+-keep class gg.turnip.streamer.network.data.CreateStreamResponse{ <fields>; }
+-keep class gg.turnip.streamer.network.data.Data{ <fields>; }
+-keep class gg.turnip.streamer.network.data.Rtmp{ <fields>; }
+-keep class gg.turnip.streamer.network.data.CreateStreamRequestData{ <fields>; }
+-keep class gg.turnip.streamer.network.data.InfoBar{ <fields>; }
+-keep class gg.turnip.streamer.network.data.Attributes{ <fields>; }
+-keep class gg.turnip.streamer.network.data.Video{ <fields>; }
+-keep class gg.turnip.streamer.network.data.Audio{ <fields>; }
+-keep class gg.turnip.streamer.network.data.Widget{ <fields>; }
+-keep class gg.turnip.streamer.network.data.Device{ <fields>; }
+-keep class gg.turnip.streamer.network.data.Os{ <fields>; }
+-keep class gg.turnip.streamer.network.data.Screen{ <fields>; }
+-keep class gg.turnip.streamer.network.data.App{ <fields>; }
+-keep class gg.turnip.streamer.network.data.Config{ <fields>; }
+
+
+
+
+# Prevent proguard from stripping interface information from TypeAdapter, TypeAdapterFactory,
+# JsonSerializer, JsonDeserializer instances (so they can be used in @JsonAdapter)
+-keep class * extends com.google.gson.TypeAdapter
+-keep class * implements com.google.gson.TypeAdapterFactory
+-keep class * implements com.google.gson.JsonSerializer
+-keep class * implements com.google.gson.JsonDeserializer
+
+# Prevent R8 from leaving Data object members always null
+-keepclassmembers,allowobfuscation class * {
+  @com.google.gson.annotations.SerializedName <fields>;
+}
+
+##---------------End: proguard configuration for Gson  ----------
+
+
+
+##---------------Start: proguard configuration for glide  ----------
+-keep public class * implements com.bumptech.glide.module.GlideModule
+-keep class * extends com.bumptech.glide.module.AppGlideModule {
+ <init>(...);
+}
+-keep public enum com.bumptech.glide.load.ImageHeaderParser$** {
+  **[] $VALUES;
+  public *;
+}
+-keep class com.bumptech.glide.load.data.ParcelFileDescriptorRewinder$InternalRewinder {
+  *** rewind();
+}
+
+# Uncomment for DexGuard only
+#-keepresourcexmlelements manifest/application/meta-data@value=GlideModule
+##---------------End: proguard configuration for Glide  ----------
+
 # recommened in Branch.io sdk documentation
 -keep class com.google.android.gms.** { *; }
+

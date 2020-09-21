@@ -43,7 +43,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     private val recorderThread = HandlerThread("Recording Thread")
 
     private val microphoneData = GetMicrophoneData { frame -> audioEncoder2.inputPCMData(frame) }
-    private val microphoneManager: MicrophoneManager = MicrophoneManager(microphoneData)
+    private val microphoneManager: MicrophoneManager = MicrophoneManager(microphoneData, context)
 
     private var glInterface: OffScreenGlThread?  = OffScreenGlThread(context)
     private var muteCamera: Boolean = false

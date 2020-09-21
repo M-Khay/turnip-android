@@ -140,4 +140,5 @@ class StreamerOverlayPaymentWidgetViewModel : ViewModel() {
             }
             return list
         }
+
 }

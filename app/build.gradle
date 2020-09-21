@@ -65,12 +65,19 @@ android {
 
         release {
             signingConfig signingConfigs.release
-            minifyEnabled false
+            shrinkResources true
+            minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
 
         qa {
             matchingFallbacks = ['debug', 'qa', 'release']
+        }
+        debug{
+            // enable proguard locally on debug, for Unit testing.
+            //shrinkResources true
+            //minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
 
@@ -118,6 +125,9 @@ dependencies {
     implementation 'com.romandanylyk:pageindicatorview:1.0.3@aar'
     implementation 'com.google.firebase:firebase-analytics-ktx:17.4.3'
     implementation 'com.google.firebase:firebase-crashlytics:17.1.0'
+    implementation 'io.branch.sdk.android:library:5.+'
+    implementation 'com.google.firebase:firebase-appindexing:19.0.0'
+    implementation 'com.google.android.gms:play-services-ads-identifier:16+'
 
     annotationProcessor 'com.github.bumptech.glide:compiler:4.11.0'
     testImplementation 'junit:junit:4.12'

@@ -258,14 +258,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     override fun startMic() {
         muteMic = false
         if (!microphoneManager.isRunning) {
-            microphoneManager.createMicrophone(
-                screenCaptureManager?.mediaProjection,
-                44100,
-                true,
-                true,
-                true
-            )
-            microphoneManager.start()
+            microphoneManager.restartRecorder()
         }
         microphoneManager.unMute()
     }

@@ -43,6 +43,11 @@ public class MicrophoneManager {
   private int sampleRate = 32000; //hz
   private int audioFormat = AudioFormat.ENCODING_PCM_16BIT;
   private int channel = AudioFormat.CHANNEL_IN_STEREO;
+  private int source = MediaRecorder.AudioSource.CAMCORDER;
+
+  private boolean echoCanceler = false;
+  private boolean noiseSuppressor = false;
+
   private boolean muted = false;
   private AudioPostProcessEffect audioPostProcessEffect;
   HandlerThread handlerThread;
@@ -71,6 +76,12 @@ public class MicrophoneManager {
    */
   public void createMicrophone(MediaProjection mediaProjection, int sampleRate, boolean isStereo, boolean echoCanceler,
                                boolean noiseSuppressor) {
+
+    this.sampleRate = sampleRate;
+    this.channel = isStereo ? AudioFormat.CHANNEL_IN_STEREO : AudioFormat.CHANNEL_IN_MONO;
+    this.echoCanceler = echoCanceler;
+    this.noiseSuppressor = noiseSuppressor;
+
     //TODO: Check user preference, if selected and Android 10+ then record internal audio
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
       createInternalMicrophone(new AudioPlaybackCaptureConfiguration.Builder(mediaProjection)
@@ -79,7 +90,7 @@ public class MicrophoneManager {
               .addMatchingUsage(AudioAttributes.USAGE_UNKNOWN)
               .build(), sampleRate, isStereo);
     }
-    createMicrophone(MediaRecorder.AudioSource.CAMCORDER, sampleRate, isStereo, echoCanceler, noiseSuppressor);
+    createMicrophone(source, this.sampleRate, this.echoCanceler, this.noiseSuppressor);
   }
 
   /**
@@ -87,17 +98,16 @@ public class MicrophoneManager {
    */
   public void createMicrophone(int sampleRate, boolean isStereo, boolean echoCanceler,
                                boolean noiseSuppressor) {
-    createMicrophone(MediaRecorder.AudioSource.DEFAULT, sampleRate, isStereo, echoCanceler, noiseSuppressor);
+    createMicrophone(MediaRecorder.AudioSource.DEFAULT, sampleRate, echoCanceler, noiseSuppressor);
   }
 
   /**
    * Create audio record with params and selected audio source
    * @param audioSource - the recording source. See {@link MediaRecorder.AudioSource} for the recording source definitions.
    */
-  public void createMicrophone(int audioSource, int sampleRate, boolean isStereo, boolean echoCanceler,
+  public void createMicrophone(int audioSource, int sampleRate, boolean echoCanceler,
                                boolean noiseSuppressor) {
     this.sampleRate = sampleRate;
-    if (!isStereo) channel = AudioFormat.CHANNEL_IN_MONO;
     audioRecord =
             new AudioRecord(audioSource, sampleRate, channel, audioFormat,
                     getPcmBufferSize());
@@ -105,7 +115,7 @@ public class MicrophoneManager {
     if (echoCanceler) audioPostProcessEffect.enableEchoCanceler();
     if (noiseSuppressor) audioPostProcessEffect.enableNoiseSuppressor();
     audioPostProcessEffect.enableAutoGainControl();
-    String chl = (isStereo) ? "Stereo" : "Mono";
+    String chl = (channel == AudioFormat.CHANNEL_IN_STEREO) ? "Stereo" : "Mono";
     Log.i(TAG, "Microphone created, " + sampleRate + "hz, " + chl);
     created = true;
   }
@@ -152,7 +162,8 @@ public class MicrophoneManager {
           ) {
             if (config.isClientSilenced()) {
               Log.e(TAG, "Silenced");
-              initInternal();
+              restartRecorder();
+//              initInternal();
 //              startInternal();
             } /*else {
               stopInternalRecording();
@@ -163,6 +174,13 @@ public class MicrophoneManager {
       };
       audioRecord.registerAudioRecordingCallback(context.getMainExecutor(), recordingCallback);
     }
+  }
+
+  public void restartRecorder() {
+    stop();
+    createMicrophone(source, sampleRate, echoCanceler, noiseSuppressor);
+    attachAudioRecordingCallback();
+    start();
   }
 
 
@@ -202,7 +220,7 @@ public class MicrophoneManager {
 
       if (audioRecord.getState() != AudioRecord.STATE_INITIALIZED) {
         Log.i(TAG, "Mic recording didn't started");
-        initInternal();
+//        initInternal();
 //        startInternal();
       }
 

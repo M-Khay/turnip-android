@@ -80,7 +80,7 @@ class DonationOverlayPanel(
                 )
                 layoutParams = param
                 setFadeEdges(true, false, false, false)
-                setFadeSizes(Config.changeDPtoPixels(150f,this.context), 0, 0, 0)
+                setFadeSizes(Config.changeDPtoPixels(180f,this.context), 0, 0, 0)
             }
 
 
@@ -91,7 +91,7 @@ class DonationOverlayPanel(
                     RecyclerView.LayoutParams.MATCH_PARENT,
                     RecyclerView.LayoutParams.MATCH_PARENT
                 )
-                recyclerViewParam.setMargins(0, 60, 0, 0)
+                recyclerViewParam.setMargins(0, 80, 0, 0)
                 this!!.layoutParams =recyclerViewParam
                 if (this!!.adapter == null) {
                     layoutManager = LinearLayoutManager(

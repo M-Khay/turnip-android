@@ -74,8 +74,9 @@ android {
             matchingFallbacks = ['debug', 'qa', 'release']
         }
         debug{
-            shrinkResources true
-            minifyEnabled true
+            // enable proguard locally on debug, for Unit testing.
+            //shrinkResources true
+            //minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }

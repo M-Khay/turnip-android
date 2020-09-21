@@ -11,6 +11,7 @@
         android:fontFamily="@font/space_semibold"
         android:padding="@dimen/five_dp"
         android:text="@string/_240p"
+        android:buttonTint="@color/colorWhite"
         android:textSize="@dimen/sixteen_sp" />
 
     <TextView

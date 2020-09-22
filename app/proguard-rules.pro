@@ -100,6 +100,9 @@
 -keep class gg.turnip.streamer.network.data.Screen{ <fields>; }
 -keep class gg.turnip.streamer.network.data.App{ <fields>; }
 -keep class gg.turnip.streamer.network.data.Config{ <fields>; }
+-keep class gg.turnip.streamer.network.remote.ErrorResponse{ <fields>; }
+-keep class gg.turnip.streamer.network.remote.Error{ <fields>; }
+-keep class gg.turnip.streamer.ui.user.EmailParam{ <fields>; }
 
 
 

@@ -43,7 +43,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     private val recorderThread = HandlerThread("Recording Thread")
 
     private val microphoneData = GetMicrophoneData { frame -> audioEncoder2.inputPCMData(frame) }
-    private val microphoneManager: MicrophoneManager = MicrophoneManager(microphoneData)
+    private val microphoneManager: MicrophoneManager = MicrophoneManager(microphoneData, context)
 
     private var glInterface: OffScreenGlThread?  = OffScreenGlThread(context)
     private var muteCamera: Boolean = false
@@ -195,7 +195,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
                 imageObjectFilterRender.setPosition(TranslateTo.BOTTOM)
             }
 
-            /*if (!muteMic) */microphoneManager.start()
+            /*if (!muteMic)*/ microphoneManager.start()
             if (muteMic) microphoneManager.mute()
 //            recordStream()
             rtmpPublisher.connect(rtmpUrl, videoEncoder2.width, videoEncoder2.height, 5)
@@ -241,7 +241,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     @Override
     override fun stopStreaming(): String? {
         streaming = false
-        /*if (!muteMic)*/ microphoneManager.stop()
+        if (microphoneManager.isRunning) microphoneManager.stop()
         videoEncoder2.stop()
         audioEncoder2.stop()
         screenCaptureManager?.stopCapture()
@@ -252,13 +252,14 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     override fun muteMic() {
         muteMic = true
         microphoneManager.mute()
+//        if (microphoneManager.isRunning) microphoneManager.stop()
     }
 
     override fun startMic() {
         muteMic = false
-        if (!microphoneManager.isRunning) {
-            microphoneManager.start()
-        }
+        /*if (!microphoneManager.isRunning) {
+            microphoneManager.restartRecorder()
+        }*/
         microphoneManager.unMute()
     }
 

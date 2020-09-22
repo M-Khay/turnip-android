@@ -14,7 +14,7 @@ public class MicrophoneManagerManual extends MicrophoneManager {
   private final String TAG = "MicMM";
 
   public MicrophoneManagerManual() {
-    super(null);
+    super(null, null);
   }
 
   /**

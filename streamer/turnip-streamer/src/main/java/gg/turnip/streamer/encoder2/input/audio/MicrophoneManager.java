@@ -40,7 +40,7 @@ public class MicrophoneManager {
   private AudioManager.AudioRecordingCallback recordingCallback = null;
 
   //default parameters for microphone
-  private int sampleRate = 32000; //hz
+  private int sampleRate = 44100; //hz
   private int audioFormat = AudioFormat.ENCODING_PCM_16BIT;
   private int channel = AudioFormat.CHANNEL_IN_STEREO;
   private int source = MediaRecorder.AudioSource.CAMCORDER;
@@ -179,7 +179,6 @@ public class MicrophoneManager {
   public void restartRecorder() {
     stop();
     createMicrophone(source, sampleRate, echoCanceler, noiseSuppressor);
-    attachAudioRecordingCallback();
     start();
   }
 

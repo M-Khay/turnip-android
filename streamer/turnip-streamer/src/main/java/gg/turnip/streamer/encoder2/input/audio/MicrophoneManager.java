@@ -163,8 +163,6 @@ public class MicrophoneManager {
             if (config.isClientSilenced()) {
               Log.e(TAG, "Silenced");
               restartRecorder();
-//              initInternal();
-//              startInternal();
             } /*else {
               stopInternalRecording();
             }*/
@@ -189,6 +187,8 @@ public class MicrophoneManager {
    */
   public synchronized void start() {
     init();
+    initInternal();
+//    startInternal();
     handlerThread = new HandlerThread(TAG);
     handlerThread.start();
     Handler handler = new Handler(handlerThread.getLooper());

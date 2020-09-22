@@ -83,7 +83,7 @@ public class MicrophoneManager {
     this.noiseSuppressor = noiseSuppressor;
 
     //TODO: Check user preference, if selected and Android 10+ then record internal audio
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+    if (false && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
       createInternalMicrophone(new AudioPlaybackCaptureConfiguration.Builder(mediaProjection)
               .addMatchingUsage(AudioAttributes.USAGE_GAME)
               .addMatchingUsage(AudioAttributes.USAGE_MEDIA)
@@ -197,12 +197,12 @@ public class MicrophoneManager {
       public void run() {
         while (running) {
           Frame frame = read();
-          if (internalRunning && !muted) {
+          /*if (internalRunning && !muted) {
             Frame internalFrame = readInternal();
             byte[] mixedBuff = PCMUtil.mixPCM(frame.getBuffer(), internalFrame.getBuffer());
             frame = new Frame(mixedBuff, 0, Math.max(frame.getSize(), internalFrame.getSize()));
             Log.d(TAG, "Frames mixed");
-          }
+          }*/
           if (frame != null) {
             getMicrophoneData.inputPCMData(frame);
           } else {
@@ -350,7 +350,7 @@ public class MicrophoneManager {
       audioRecord = null;
     }
 
-    stopInternalRecording();
+//    stopInternalRecording();
 
     if (audioPostProcessEffect != null) {
       audioPostProcessEffect.releaseEchoCanceler();

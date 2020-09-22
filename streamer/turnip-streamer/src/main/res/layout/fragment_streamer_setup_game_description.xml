@@ -59,6 +59,7 @@
                 android:maxLines="15"
                 android:minLines="5"
                 android:paddingTop="@dimen/twelve_dp"
+                android:paddingBottom="@dimen/twelve_dp"
                 android:scrollbars="vertical"
                 android:verticalScrollbarPosition="right" />
 

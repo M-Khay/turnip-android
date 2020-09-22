@@ -15,6 +15,7 @@ import androidx.recyclerview.widget.RecyclerView
 import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayPanel
 import gg.turnip.streamer.utils.Config
+import gg.turnip.streamer.utils.ui.FadingEdgeLayout
 import java.lang.Exception
 
 class SubscribersOverlayPanel(
@@ -26,6 +27,7 @@ class SubscribersOverlayPanel(
 
     private var recyclerView: RecyclerView? = null
     private var parentLayout: FrameLayout? = null
+    private var fadeEdgeLayout: FadingEdgeLayout? = null
     private var emptyState: View? = null
     private var subscribersCount = 0
 
@@ -42,12 +44,12 @@ class SubscribersOverlayPanel(
                         isVerticalFadingEdgeEnabled = true
                         setFadingEdgeLength(Config.changeDPtoPixels(150F, this.context))
                     }*/
-                    recyclerView!!.visibility = View.VISIBLE
+                    fadeEdgeLayout!!.visibility = View.VISIBLE
                     emptyState!!.findViewById<RelativeLayout>(R.id.emptyState).visibility =
                         View.GONE
                 }
                 else -> {
-                    recyclerView!!.visibility = View.GONE
+                    fadeEdgeLayout!!.visibility = View.GONE
                     emptyState!!.findViewById<RelativeLayout>(R.id.emptyState).visibility =
                         View.VISIBLE
                 }
@@ -76,13 +78,25 @@ class SubscribersOverlayPanel(
                 ViewGroup.LayoutParams.MATCH_PARENT
             ).also { params = it }
             parentLayout!!.layoutParams = params
+
+            fadeEdgeLayout = FadingEdgeLayout(context) // to create a fade effect for recyclerview
+            fadeEdgeLayout?.apply {
+                val param = ViewGroup.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.MATCH_PARENT
+                )
+                layoutParams = param
+                setFadeEdges(true, false, false, false)
+                setFadeSizes(Config.changeDPtoPixels(180f,this.context), 0, 0, 0)
+            }
+
             recyclerView = RecyclerView(context)
             recyclerView?.run {
                 val recyclerViewParam= RecyclerView.LayoutParams(
                     RecyclerView.LayoutParams.MATCH_PARENT,
                     RecyclerView.LayoutParams.MATCH_PARENT
                 )
-                recyclerViewParam.setMargins(0, 60, 0, 0)
+                recyclerViewParam.setMargins(0, 80, 0, 0)
                 layoutParams =recyclerViewParam
                 if (this.adapter == null) {
                     this.layoutManager = GridLayoutManager(
@@ -111,8 +125,9 @@ class SubscribersOverlayPanel(
                 findViewById<RelativeLayout>(R.id.emptyState).visibility = View.VISIBLE
                 findViewById<TextView>(R.id.tvTitle).text = resources.getString(R.string.subscribers)
             }
-            recyclerView!!.visibility = View.GONE
-            parentLayout!!.addView(recyclerView)
+            fadeEdgeLayout!!.visibility = View.GONE
+            fadeEdgeLayout!!.addView(recyclerView)
+            parentLayout!!.addView(fadeEdgeLayout)
             parentLayout!!.addView(emptyState)
 
         }

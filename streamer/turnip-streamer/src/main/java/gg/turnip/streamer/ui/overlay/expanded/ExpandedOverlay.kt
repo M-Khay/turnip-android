@@ -23,7 +23,9 @@ import gg.turnip.streamer.ui.overlay.expanded.panel.effectsOverlay.EffectsOverla
 import gg.turnip.streamer.ui.overlay.expanded.panel.effectsOverlay.EffectsOverlayPanel
 import gg.turnip.streamer.ui.overlay.expanded.panel.subscribersOverlay.SubscribersOverlayModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.subscribersOverlay.SubscribersOverlayPanel
+import gg.turnip.streamer.utils.Config
 import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.ui.FadingEdgeLayout
 import kotlinx.android.synthetic.main.streamer_overlay_expanded_ui.view.*
 
 class ExpandedOverlay(
@@ -157,6 +159,7 @@ class ExpandedOverlay(
             }
 
             findViewById<FrameLayout>(R.id.content)?.apply {
+
                 chatOverlayPanel = ChatOverlayPanel(this, lifecycleOwner, viewModel.chatViewModel)
                 subscribersOverlayPanel =
                     SubscribersOverlayPanel(this, lifecycleOwner, viewModel.subscriberViewModel)

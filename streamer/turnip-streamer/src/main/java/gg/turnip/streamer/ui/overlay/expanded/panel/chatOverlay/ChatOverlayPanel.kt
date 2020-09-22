@@ -14,6 +14,7 @@ import androidx.recyclerview.widget.RecyclerView
 import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayPanel
 import gg.turnip.streamer.utils.Config
+import gg.turnip.streamer.utils.ui.FadingEdgeLayout
 
 
 class ChatOverlayPanel(
@@ -24,6 +25,7 @@ class ChatOverlayPanel(
     OverlayPanel {
 
     private var parentLayout: FrameLayout? = null
+    private var fadeEdgeLayout: FadingEdgeLayout? = null
     private var recyclerView: RecyclerView? = null
     private var emptyState: View? = null
     private var chatCount = 0
@@ -37,7 +39,7 @@ class ChatOverlayPanel(
         if (this.recyclerView != null) {
             when {
                 chatCount > 0 -> {
-                    recyclerView!!.visibility = View.VISIBLE
+                    fadeEdgeLayout!!.visibility = View.VISIBLE
                   /*  if (chatCount == 6) recyclerView?.apply {
                         isVerticalFadingEdgeEnabled = true
                         setFadingEdgeLength(Config.changeDPtoPixels(150F, this.context))
@@ -48,7 +50,7 @@ class ChatOverlayPanel(
                 }
                 else -> {
 
-                    recyclerView!!.visibility = View.GONE
+                    fadeEdgeLayout!!.visibility = View.GONE
                     emptyState!!.findViewById<RelativeLayout>(R.id.emptyState).visibility =
                         View.VISIBLE
 
@@ -71,6 +73,17 @@ class ChatOverlayPanel(
     private fun fillContent(view: View): View {
         view.run {
             parentLayout = FrameLayout(context)
+            fadeEdgeLayout = FadingEdgeLayout(context) // to create a fade effect for recyclerview
+            fadeEdgeLayout?.apply {
+                 val param = ViewGroup.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.MATCH_PARENT
+                )
+                layoutParams = param
+                setFadeEdges(true, false, false, false)
+                setFadeSizes(Config.changeDPtoPixels(180f,this.context), 0, 0, 0)
+            }
+
             var params = parentLayout!!.layoutParams
             if (params == null) ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
@@ -84,7 +97,7 @@ class ChatOverlayPanel(
                     RecyclerView.LayoutParams.MATCH_PARENT,
                     RecyclerView.LayoutParams.MATCH_PARENT
                 )
-                recyclerViewParam.setMargins(0, 60, 0, 0)
+                recyclerViewParam.setMargins(0, 80, 0, 0)
                 layoutParams = recyclerViewParam
 
 
@@ -95,23 +108,13 @@ class ChatOverlayPanel(
                         stackFromEnd = false
                         reverseLayout = true
                     }
-
                     this.itemAnimator = null
-                    /*  this.addItemDecoration(
-                                      MarginItemDecoration(
-                                          resources.getDimension(R.dimen.twelve_dp).toInt()
-                                      )
-                                  )*/
                     adapter =
                         ChatOverlayAdapter(
                             context
                         )
                     isNestedScrollingEnabled = true
-
-
                 }
-
-
             }
 
             emptyState = LayoutInflater.from(context)
@@ -128,13 +131,13 @@ class ChatOverlayPanel(
                 findViewById<TextView>(R.id.tvTitle).text = resources.getString(R.string.all_chats)
             }
             // emptyState!!.findViewById<RelativeLayout>(R.id.emptyState).visibility=View.VISIBLE
-            recyclerView!!.visibility = View.GONE
-            parentLayout!!.addView(recyclerView)
+            fadeEdgeLayout!!.visibility = View.GONE
+            fadeEdgeLayout!!.addView(recyclerView)
+            parentLayout!!.addView(fadeEdgeLayout)
             parentLayout!!.addView(emptyState)
 
         }
         return parentLayout!!
-        //  }
     }
 
     override fun getView(): View {

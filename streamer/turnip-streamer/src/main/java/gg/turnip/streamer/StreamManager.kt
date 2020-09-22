@@ -195,8 +195,8 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
                 imageObjectFilterRender.setPosition(TranslateTo.BOTTOM)
             }
 
-            if (!muteMic) microphoneManager.start()
-//            if (muteMic) microphoneManager.mute()
+            /*if (!muteMic)*/ microphoneManager.start()
+            if (muteMic) microphoneManager.mute()
 //            recordStream()
             rtmpPublisher.connect(rtmpUrl, videoEncoder2.width, videoEncoder2.height, 5)
         }
@@ -251,15 +251,15 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
 
     override fun muteMic() {
         muteMic = true
-//        microphoneManager.mute()
-        if (microphoneManager.isRunning) microphoneManager.stop()
+        microphoneManager.mute()
+//        if (microphoneManager.isRunning) microphoneManager.stop()
     }
 
     override fun startMic() {
         muteMic = false
-        if (!microphoneManager.isRunning) {
+        /*if (!microphoneManager.isRunning) {
             microphoneManager.restartRecorder()
-        }
+        }*/
         microphoneManager.unMute()
     }
 

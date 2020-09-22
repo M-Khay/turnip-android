@@ -14,6 +14,7 @@ import fr.bmartel.speedtest.SpeedTestSocket
 import fr.bmartel.speedtest.inter.ISpeedTestListener
 import fr.bmartel.speedtest.model.SpeedTestError
 import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.analytics.Property
 import gg.turnip.analytics.Trait
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
@@ -234,6 +235,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     var sharedGames = MutableLiveData<ArrayList<Games>>()
 
     private fun fetchRtmpUrl() {
+
         fun getStreamTargets(): List<String> = selectedStreamingPlatform.flatMap {
             listOf(
                 selectedStreamingAccount[it]?._id ?: ""
@@ -294,6 +296,8 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
             )
         }
         scope.launch(ApiConstant.context) {
+            Log.e(TAG,"Create Stream Api Called")
+            AnalyticsApiImpl.track(context,"Create Stream Api Called", Property(Constants.STREAM_PREVIEW,preparePayload().toString()))
             _showLoader.postValue(true)
             val data =
                 ResponseHandler(repository.createStream(preparePayload())).handleResponse(context)

@@ -317,7 +317,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         notificationBuilder = NotificationCompat.Builder(this, NOTIFICATION_CAHNNEL_ID)
         notificationBuilder?.let {
             val notification = it
-                .setSmallIcon(R.drawable.ic_avatar)
+                .setSmallIcon(R.drawable.ic_turnip_small)
                 .setContentTitle("‘All set for an awesome live stream?")
                 .setContentText("Tap here to go live")
                 .setPriority(NotificationCompat.PRIORITY_LOW)

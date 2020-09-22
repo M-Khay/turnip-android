@@ -21,22 +21,23 @@ class YoutubeBrandSignInHelper {
     private fun launchUrl(url: String) {
         customTabsIntent.intent.data = Uri.parse(url)
         //Open CustomTab with chrome if present otherwise with any other supporting app.
-        val supportingAppPackage = Util.getInstalledAppPackageSupportingCustomTab(activity!!)
+        activity?.let { activity ->
+            val supportingAppPackage = Util.getInstalledAppPackageSupportingCustomTab(activity)
 
-        supportingAppPackage?.let {
-            customTabsIntent.intent.setPackage(it)
-            ActivityCompat.startActivityForResult(
-                activity!!,
-                customTabsIntent.intent,
-                CHROME_CUSTOM_TAB_REQUEST_CODE,
-                customTabsIntent.startAnimationBundle
+            supportingAppPackage?.let {
+                customTabsIntent.intent.setPackage(it)
+                ActivityCompat.startActivityForResult(
+                    this.activity!!,
+                    customTabsIntent.intent,
+                    CHROME_CUSTOM_TAB_REQUEST_CODE,
+                    customTabsIntent.startAnimationBundle
+                )
+            } ?: // If no package was found, show a Toast message.
+            Util.showToast(
+                "Please download Google Chrome web browser application.",
+                activity
             )
-        } ?: // If no package was found, show a Toast message.
-        Util.showToast(
-            "Please download Google Chrome web browser application.",
-            activity!!
-        )
-
+        }
 
     }
 

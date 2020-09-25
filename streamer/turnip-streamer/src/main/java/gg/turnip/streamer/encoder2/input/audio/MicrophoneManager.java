@@ -44,13 +44,14 @@ public class MicrophoneManager {
   private int sampleRate = 44100; //hz
   private int audioFormat = AudioFormat.ENCODING_PCM_16BIT;
   private int channel = AudioFormat.CHANNEL_IN_STEREO;
-  private int source = MediaRecorder.AudioSource.CAMCORDER;
+  private int source = MediaRecorder.AudioSource.MIC;
 
   private boolean echoCanceler = false;
   private boolean noiseSuppressor = false;
 
   private boolean muted = false;
   private AudioPostProcessEffect audioPostProcessEffect;
+  private AudioPostProcessEffect internalAudioPostProcessEffect;
   HandlerThread handlerThread;
   HandlerThread internalHandlerThread;
   private CustomAudioEffect customAudioEffect = new NoAudioEffect();
@@ -145,7 +146,10 @@ public class MicrophoneManager {
               .setBufferSizeInBytes(getPcmBufferSize())
               .build();
 
-//      audioPostProcessEffect = new AudioPostProcessEffect(internalAudioRecord.getAudioSessionId());
+      internalAudioPostProcessEffect = new AudioPostProcessEffect(internalAudioRecord.getAudioSessionId());
+      if (echoCanceler) internalAudioPostProcessEffect.enableEchoCanceler();
+      if (noiseSuppressor) internalAudioPostProcessEffect.enableNoiseSuppressor();
+      internalAudioPostProcessEffect.enableAutoGainControl();
       String chl = (isStereo) ? "Stereo" : "Mono";
       Log.i(TAG, "Internal microphone created, " + sampleRate + "hz, " + chl);
       created = true;
@@ -202,9 +206,11 @@ public class MicrophoneManager {
             /*if (internalFrame != null) {
               getMicrophoneData.inputPCMData(internalFrame);
             }*/
-            byte[] mixedBuff = PCMUtil.mixPCM(frame.getBuffer(), internalFrame.getBuffer());
-            frame = new Frame(mixedBuff, 0, Math.max(frame.getSize(), internalFrame.getSize()));
-            Log.d(TAG, "Frames mixed");
+            if (!isEmptyBuffer(internalFrame.getBuffer())) {
+              byte[] mixedBuff = PCMUtil.mixPCM(frame.getBuffer(), internalFrame.getBuffer());
+              frame = new Frame(mixedBuff, 0, Math.max(frame.getSize(), internalFrame.getSize()));
+              Log.d(TAG, "Frames mixed");
+            }
           }
           if (frame != null) {
             getMicrophoneData.inputPCMData(frame);
@@ -214,6 +220,17 @@ public class MicrophoneManager {
         }
       }
     });
+  }
+
+  private boolean isEmptyBuffer(byte[] buffer){
+    boolean empty = true;
+    for (int i = 0; i< buffer.length; i++) {
+      if (buffer[i] > 0) {
+        empty = false;
+        break;
+      }
+    }
+    return empty;
   }
 
   private void init() {

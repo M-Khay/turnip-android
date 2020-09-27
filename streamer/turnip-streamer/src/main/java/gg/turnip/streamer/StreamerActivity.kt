@@ -13,7 +13,9 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.Observer
+import gg.turnip.app.update.AppUpdateApi
 import gg.turnip.auth.helper.YoutubeBrandSignInHelper
+import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.screenCapture.ScreenCaptureBroadcastReceiver
 import gg.turnip.streamer.screenCapture.ScreenCaptureManager
 import gg.turnip.streamer.ui.overlay.OverlayManager
@@ -27,6 +29,7 @@ import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_SCREEN_CAPTURE
 class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResultCallback {
     private var isCapturing = false
     private val viewModel: StreamerSharedViewModel by viewModels()
+    private  val APP_UPDATE_REQUEST_CODE = 1
 
     private val handler = object : Handler(Looper.getMainLooper()) {
         override fun handleMessage(msg: Message) {
@@ -41,6 +44,11 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
                 }
             }
         }
+    }
+
+    private fun checkForUpdate() {
+        TurnipPlatformApiImpl.getApp()
+            .getAPI<AppUpdateApi>(AppUpdateApi::class.java)?.checkForImmediateUpdate(this, APP_UPDATE_REQUEST_CODE)
     }
 
     override fun onNewIntent(intent: Intent?) {
@@ -106,6 +114,7 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
 
     override fun onResume() {
         super.onResume()
+        checkForUpdate()
         registerReceiver(broadcastReceiver, IntentFilter().apply {
             addAction(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STARTED.action)
             addAction(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STOPPED.action)
@@ -140,10 +149,13 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
                 viewModel.overlayPermission(true)
             }
 
-
             YoutubeBrandSignInHelper.CHROME_CUSTOM_TAB_REQUEST_CODE -> {//check if chrome custom tab is closed without selecting any acc
                 viewModel.isChromeCustomTabClosed.postValue(false)
             }
+
+            APP_UPDATE_REQUEST_CODE -> TurnipPlatformApiImpl.getApp()
+                .getAPI<AppUpdateApi>(AppUpdateApi::class.java)
+                ?.handleUpdateResponse(this, APP_UPDATE_REQUEST_CODE, resultCode)
         }
     }
 

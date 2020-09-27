@@ -56,6 +56,9 @@ public class MicrophoneManager {
   HandlerThread internalHandlerThread;
   private CustomAudioEffect customAudioEffect = new NoAudioEffect();
 
+//  private PCMDataFileWriter micFileWriter = new PCMDataFileWriter("turnip_mic_record");
+//  private PCMDataFileWriter internalFileWriter = new PCMDataFileWriter("turnip_internal_record");
+
   public MicrophoneManager(GetMicrophoneData getMicrophoneData, Context context) {
     this.getMicrophoneData = getMicrophoneData;
     this.context = context;
@@ -201,14 +204,18 @@ public class MicrophoneManager {
       public void run() {
         while (running) {
           Frame frame = read();
-          if (internalRunning && !muted) {
+//          micFileWriter.write(frame.getBuffer());
+          if (internalRunning) {
             Frame internalFrame = readInternal();
             /*if (internalFrame != null) {
               getMicrophoneData.inputPCMData(internalFrame);
             }*/
+//            internalFileWriter.write(internalFrame.getBuffer());
+
             if (!isEmptyBuffer(internalFrame.getBuffer())) {
-              byte[] mixedBuff = PCMUtil.mixPCM(frame.getBuffer(), internalFrame.getBuffer());
+              byte[] mixedBuff = PCMUtil.mixPCMData(muted? internalFrame.getBuffer() : frame.getBuffer(), internalFrame.getBuffer());
               frame = new Frame(mixedBuff, 0, Math.max(frame.getSize(), internalFrame.getSize()));
+//              frame = new Frame(internalFrame.getBuffer(), 0, internalFrame.getSize());
               Log.d(TAG, "Frames mixed");
             }
           }
@@ -320,12 +327,13 @@ public class MicrophoneManager {
     if (size <= 0) {
       return null;
     }
-    return new Frame(muted ? pcmBufferMuted : customAudioEffect.process(internalPcmBuffer.array()),
+    return new Frame(muted && false ? pcmBufferMuted : customAudioEffect.process(internalPcmBuffer.array()),
             muted ? 0 : internalPcmBuffer.arrayOffset(), size);
   }
 
   private synchronized void stopInternalRecording() {
     Log.d(TAG, "stopping internal recording");
+//    internalFileWriter.close();
     if (internalHandlerThread != null) {
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR2) {
         internalHandlerThread.quitSafely();
@@ -351,6 +359,8 @@ public class MicrophoneManager {
     running = false;
     internalRunning = false;
     created = false;
+//    micFileWriter.close();
+
     if (handlerThread != null) {
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR2) {
         handlerThread.quitSafely();

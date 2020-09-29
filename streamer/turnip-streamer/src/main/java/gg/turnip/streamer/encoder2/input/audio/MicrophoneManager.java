@@ -20,6 +20,9 @@ import java.util.List;
 
 import gg.turnip.streamer.encoder2.Frame;
 
+import static android.media.MediaRecorder.AudioSource.CAMCORDER;
+import static android.media.MediaRecorder.AudioSource.VOICE_COMMUNICATION;
+
 /**
  * Created by pedro on 19/01/17.
  */
@@ -55,6 +58,8 @@ public class MicrophoneManager {
   HandlerThread handlerThread;
   HandlerThread internalHandlerThread;
   private CustomAudioEffect customAudioEffect = new NoAudioEffect();
+  private int retry = 10;
+  private boolean setToCamCorder = false;
 
 //  private PCMDataFileWriter micFileWriter = new PCMDataFileWriter("turnip_mic_record");
 //  private PCMDataFileWriter internalFileWriter = new PCMDataFileWriter("turnip_internal_record");
@@ -168,10 +173,16 @@ public class MicrophoneManager {
           super.onRecordingConfigChanged(configs);
           for (AudioRecordingConfiguration config : configs
           ) {
-            if (config.isClientSilenced()) {
+            if (config.isClientSilenced() && retry > 0) {
               Log.e(TAG, "Silenced");
-              restartRecorder();
-            } /*else {
+              retry --;
+              restartRecorder(source);
+            }
+            /*if (!config.isClientSilenced() && config.getAudioSource() == CAMCORDER && retry <= 0) {
+              Log.e(TAG, "resetting Source to MIC");
+              restartRecorder(source);
+            }*/
+            /*else {
               stopInternalRecording();
             }*/
 
@@ -182,9 +193,9 @@ public class MicrophoneManager {
     }
   }
 
-  public void restartRecorder() {
-    stop();
-    createMicrophone(source, sampleRate, echoCanceler, noiseSuppressor);
+  public void restartRecorder(int changedSource) {
+    stop(false);
+    createMicrophone(changedSource, sampleRate, echoCanceler, noiseSuppressor);
     start();
   }
 
@@ -203,14 +214,19 @@ public class MicrophoneManager {
       @Override
       public void run() {
         while (running) {
+
+          if (retry <= 0 && Build.VERSION.SDK_INT >= 29) {
+            AudioRecordingConfiguration config = audioRecord.getActiveRecordingConfiguration();
+            if (config!= null && config.isClientSilenced() && !setToCamCorder) {
+              Log.e(TAG, "Setting Source to CAMCORDER");
+              setToCamCorder = true;
+              restartRecorder(CAMCORDER);
+            }
+          }
           Frame frame = read();
 //          micFileWriter.write(frame.getBuffer());
           if (internalRunning) {
             Frame internalFrame = readInternal();
-            /*if (internalFrame != null) {
-              getMicrophoneData.inputPCMData(internalFrame);
-            }*/
-//            internalFileWriter.write(internalFrame.getBuffer());
 
             if (!isEmptyBuffer(internalFrame.getBuffer())) {
               byte[] mixedBuff = PCMUtil.mixPCMData(muted? internalFrame.getBuffer() : frame.getBuffer(), internalFrame.getBuffer());
@@ -355,7 +371,11 @@ public class MicrophoneManager {
   /**
    * Stop and release microphone
    */
-  public synchronized void stop() {
+  public synchronized void stop(boolean stopStream) {
+    if (stopStream) {
+      retry = 10;
+      setToCamCorder = false;
+    }
     running = false;
     internalRunning = false;
     created = false;

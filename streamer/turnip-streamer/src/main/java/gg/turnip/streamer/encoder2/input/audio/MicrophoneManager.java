@@ -173,10 +173,9 @@ public class MicrophoneManager {
           super.onRecordingConfigChanged(configs);
           for (AudioRecordingConfiguration config : configs
           ) {
-            if (config.isClientSilenced() && retry > 0) {
+            if (config.isClientSilenced()) {
               Log.e(TAG, "Silenced");
-              retry --;
-              restartRecorder(source);
+              restartRecorder(setToCamCorder ? CAMCORDER : source);
             }
             /*if (!config.isClientSilenced() && config.getAudioSource() == CAMCORDER && retry <= 0) {
               Log.e(TAG, "resetting Source to MIC");
@@ -210,21 +209,21 @@ public class MicrophoneManager {
     handlerThread = new HandlerThread(TAG);
     handlerThread.start();
     Handler handler = new Handler(handlerThread.getLooper());
+
+    if (Build.VERSION.SDK_INT >= 29) {
+      AudioRecordingConfiguration config = audioRecord.getActiveRecordingConfiguration();
+      if (config!= null && config.isClientSilenced()) {
+        Log.e(TAG, "Setting Source to CAMCORDER");
+        setToCamCorder = true;
+        restartRecorder(CAMCORDER);
+      }
+    }
+
     handler.post(new Runnable() {
       @Override
       public void run() {
         while (running) {
-
-          if (retry <= 0 && Build.VERSION.SDK_INT >= 29) {
-            AudioRecordingConfiguration config = audioRecord.getActiveRecordingConfiguration();
-            if (config!= null && config.isClientSilenced() && !setToCamCorder) {
-              Log.e(TAG, "Setting Source to CAMCORDER");
-              setToCamCorder = true;
-              restartRecorder(CAMCORDER);
-            }
-          }
           Frame frame = read();
-//          micFileWriter.write(frame.getBuffer());
           if (internalRunning) {
             Frame internalFrame = readInternal();
 

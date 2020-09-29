@@ -212,7 +212,7 @@ public class MicrophoneManager {
             }*/
 //            internalFileWriter.write(internalFrame.getBuffer());
 
-            if (!isEmptyBuffer(internalFrame.getBuffer())) {
+            if (!isEmptyBuffer(internalFrame.getBuffer()) && !muted) {
               byte[] mixedBuff = PCMUtil.mixPCMData(muted? internalFrame.getBuffer() : frame.getBuffer(), internalFrame.getBuffer());
               frame = new Frame(mixedBuff, 0, Math.max(frame.getSize(), internalFrame.getSize()));
 //              frame = new Frame(internalFrame.getBuffer(), 0, internalFrame.getSize());

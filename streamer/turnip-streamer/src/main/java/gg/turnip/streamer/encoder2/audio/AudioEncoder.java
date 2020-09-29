@@ -3,6 +3,9 @@ package gg.turnip.streamer.encoder2.audio;
 import android.media.MediaCodec;
 import android.media.MediaCodecInfo;
 import android.media.MediaFormat;
+
+import gg.turnip.crash_reporting.TurnipCrashReportingApi;
+import gg.turnip.platform.TurnipPlatformApiImpl;
 import gg.turnip.streamer.utils.Log;
 import androidx.annotation.NonNull;
 import java.io.IOException;
@@ -133,6 +136,10 @@ public class AudioEncoder extends BaseEncoder implements GetMicrophoneData {
         getDataFromEncoder(frame);
       } catch (IllegalStateException e) {
         Log.i(TAG, "Encoding error", e);
+        TurnipCrashReportingApi reportingApi = TurnipPlatformApiImpl.INSTANCE.getApp().getAPI(TurnipCrashReportingApi.class);
+        if (reportingApi != null) {
+          reportingApi.logException(e);
+        }
       }
     } else {
       Log.i(TAG, "frame discarded");

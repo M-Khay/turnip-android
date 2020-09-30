@@ -36,7 +36,12 @@ class StreamOngoingFragment : Fragment() {
         //changing status bar color
         requireActivity().window.statusBarColor =
             ContextCompat.getColor(requireContext(), R.color.color150)
-        if (!StreamService.streamRunning) btnEndStream.text = "Cancel Stream"
+        if (!StreamService.streamRunning) {
+            btnEndStream.text = "Cancel Stream"
+            tvTitle.text = "Upcoming Live Stream"
+            tvDesc.text = "Looks like you have an upcoming live stream. Cancel stream and try again."
+
+        }
         Prefs.putBoolean(Constants.IS_FIRST_TIME_USER, false)
 
         btnContinue.setOnClickListener {

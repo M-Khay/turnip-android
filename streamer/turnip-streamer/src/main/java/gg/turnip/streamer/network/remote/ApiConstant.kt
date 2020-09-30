@@ -15,6 +15,7 @@ object ApiConstant {
     const val CREATE_STREAM = "api/v1/streams"
     const val LIVE_STREAM = "api/v1/streams/{streamId}/live"
     const val END_STREAM = "api/v1/streams/{streamId}/end"
+    const val CANCEL_STREAM = "api/v1/streams/{streamId}/cancel"
     const val REMOVE_STREAMING_ACCOUNT = "/api/v1/streaming_accounts/{removeStreamingAccount}"
 
 

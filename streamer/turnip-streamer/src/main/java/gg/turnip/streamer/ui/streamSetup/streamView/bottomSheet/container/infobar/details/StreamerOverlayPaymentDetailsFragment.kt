@@ -63,11 +63,6 @@ class StreamerOverlayPaymentDetailsFragment : Fragment() {
                 }
         }
 
-        Handler().postDelayed(
-            { enableSave(checkFieldsEmpty()) }, 300
-        )
-
-
         btnBack.setOnClickListener {
             AnalyticsApiImpl.track(requireContext(),Constants.TRACK_CLICK_BACK +Constants.TRACK_INFOBAR)
             findNavController().navigate(R.id.action_StreamerOverlayPaymentDetailsFragment_to_StreamOverlayWidgetContainerFragment)
@@ -127,17 +122,6 @@ class StreamerOverlayPaymentDetailsFragment : Fragment() {
         return dataList
     }
 
-    private fun checkFieldsEmpty(): Boolean {
-        val _list =
-            (payment_and_social_detail_list.adapter as StreamerOverlayPaymentDetailsListAdapter).widgetList
 
-        for ((index, infoType) in _list.withIndex()) {
-            payment_and_social_detail_list.getChildAt(index).infoValue.text?.let {
-                //- Storing handles to shared prefs
-                if (!TextUtils.isEmpty(Prefs.getString(infoType.toString(), ""))) return true
-            }
-        }
-        return false
-    }
 
 }

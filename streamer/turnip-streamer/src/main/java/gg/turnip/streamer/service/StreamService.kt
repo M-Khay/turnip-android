@@ -118,6 +118,9 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                 }
             }).apply {
             setUpBubbleView(R.layout.streamer_overlay_ui)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                setUpDNDView() // DND view is only applicable to Android V > 6.0
+            }
             textureView?.let { view ->
                 cameraManager =
                     TurnipCameraManager(this@StreamService, view as AutoFitTextureView, true)

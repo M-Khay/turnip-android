@@ -66,4 +66,5 @@ object PermissionHelper {
     private fun shouldShowRequestPermissionRationale(activity: Activity, permissions: List<String>) =
         permissions.any { ActivityCompat.shouldShowRequestPermissionRationale(activity, it) }
 
+
 }

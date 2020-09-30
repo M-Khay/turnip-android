@@ -3,6 +3,7 @@ package gg.turnip.streamer.ui.overlay
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.AlertDialog
+import android.app.NotificationManager
 import android.content.Context
 import android.content.Context.WINDOW_SERVICE
 import android.content.DialogInterface
@@ -14,6 +15,7 @@ import android.os.Build
 import android.os.Handler
 import android.provider.Settings
 import android.view.*
+import androidx.annotation.RequiresApi
 import androidx.cardview.widget.CardView
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.Observer
@@ -112,6 +114,8 @@ class OverlayManager(
     }
     var textureView: TextureView? = null
 
+    private var dndView: View? = null
+
     private fun bubbleViewInitialParams(flag: Int) = WindowManager.LayoutParams(
         WindowManager.LayoutParams.WRAP_CONTENT,
         WindowManager.LayoutParams.WRAP_CONTENT,
@@ -123,6 +127,20 @@ class OverlayManager(
             Gravity.TOP or Gravity.LEFT //Initially view will be added to top-left corner
         x = 0
         y = 100
+    }
+
+    private fun dndViewParams(flag: Int) = WindowManager.LayoutParams(
+        WindowManager.LayoutParams.MATCH_PARENT,
+        WindowManager.LayoutParams.WRAP_CONTENT,
+        flag,
+        WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+        PixelFormat.TRANSLUCENT
+    ).apply {
+        gravity =
+            Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+        x = 0
+        y = 100
+
     }
 
     fun setInitialCameraAndAudioState(streamCamera: Boolean, streamAudio: Boolean) {
@@ -308,6 +326,41 @@ class OverlayManager(
         )
     }
 
+    @RequiresApi(Build.VERSION_CODES.M)
+    fun setUpDNDView() {
+
+        dndView = LayoutInflater.from(context).inflate(R.layout.dnd_overlay_view, null)
+
+        val LAYOUT_FLAG = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY;
+        } else {
+            WindowManager.LayoutParams.TYPE_PHONE;
+        }
+
+        val params = dndViewParams(LAYOUT_FLAG)
+
+        windowManager.addView(dndView, params)
+
+
+//        val dndSwitch = dndView?.findViewById<SwitchCompat>(R.id.dndSwitch)
+//        dndSwitch?.setOnCheckedChangeListener { dndSwitch, isChecked ->
+//            val notificationManager =
+//                context.getSystemService(NOTIFICATION_SERVICE) as NotificationManager
+//            if (checkNotificationPolicyAccess(notificationManager)) {
+//                if (isChecked)
+//                    notificationManager.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_NONE)
+//                else
+//                    notificationManager.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALL)
+//            }else{
+//                dndSwitch.isChecked = false
+//                // If notification policy access not granted for this package
+//                val intent = Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)
+//                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+//                context.startActivity(intent)
+//            }
+//        }
+    }
+
     private fun initializeViewState() {
         audio?.visibility = if (micOn) View.VISIBLE else View.GONE
 
@@ -338,7 +391,8 @@ class OverlayManager(
     }
 
     private fun showToolTipView(toShow: Boolean) {
-        if (toShow) toolTipView?.visibility = View.VISIBLE else toolTipView?.visibility = View.GONE
+        if (toShow) toolTipView?.visibility = View.VISIBLE else toolTipView?.visibility =
+            View.GONE
     }
 
     private fun showBubbleToolTip(view: View) {
@@ -487,5 +541,15 @@ class OverlayManager(
         expandedOverlay.removeView()
         expandedPortraitOverlay.removeView()
         listener?.stopService()
+    }
+
+    fun checkNotificationPolicyAccess(notificationManager: NotificationManager): Boolean {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            if (notificationManager.isNotificationPolicyAccessGranted) {
+                //toast("Notification policy access granted.")
+                return true
+            }
+        }
+        return false
     }
 }

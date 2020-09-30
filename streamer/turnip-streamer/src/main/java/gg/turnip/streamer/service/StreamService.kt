@@ -160,6 +160,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                     Property(Constants.initiatedFrom, "Stream Ongoing End Button")
                 )
                 stopCapture()
+              //  stopService()
                 result = START_NOT_STICKY
             }
             Action.NOTIFICATION_ACTION.name -> when (streamRunning) {
@@ -231,7 +232,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
     private fun launchApp() {
         val i = Intent(this, StreamerActivity::class.java)
         i.putExtra(Constants.IS_STREAM_END, true)
-        i.flags = Intent.FLAG_ACTIVITY_NEW_TASK
+        i.flags = Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NEW_TASK
         AnalyticsApiImpl.track(applicationContext, Constants.TRACK_END_STREAM)
         this.startActivity(i)
     }
@@ -285,10 +286,13 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                 ) {
                 } else {
                     stopCapture()
+                  //  stopService()
                 }
             } else {
                 Log.e("Stream Service", "rtmpUrl is null")
                 stopCapture()
+              //  stopService()
+
             }
         }
     }
@@ -408,6 +412,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         cameraManager?.stopCamera()
         launchApp()
         updateNotificationToInformCapturingStopped()
+        stopService()
     }
 
     private fun updateNotificationToInformCapturingStopped() {

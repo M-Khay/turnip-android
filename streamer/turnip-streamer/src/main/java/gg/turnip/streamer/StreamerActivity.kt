@@ -20,9 +20,11 @@ import gg.turnip.streamer.ui.overlay.OverlayManager
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamerError.ErrorParam
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerGoogleAuthParam
 import gg.turnip.streamer.utils.Config
+import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_PERMISSION
 import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_SCREEN_CAPTURE
+import gg.turnip.streamer.utils.Prefs
 
 class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResultCallback {
     private var isCapturing = false
@@ -72,6 +74,15 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_streamer)
         viewModel.speedCheck()
+        wireObserver()
+    }
+
+    private fun wireObserver() {
+        viewModel.stopStreamService.observe(this, Observer {
+            it?.apply {
+                if (this) ScreenCaptureManager.stopService(this@StreamerActivity)
+            }
+        })
 
         viewModel.showLoader.observe(this, Observer {
 
@@ -94,6 +105,11 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
 
 
                     ScreenCaptureManager.startService(this, Activity.RESULT_OK, intent)
+                    //adding selected game package nam in shared pref
+                    Prefs.putString(
+                        Constants.SELECTED_PACKAGE_NAME,
+                        viewModel.selectedGamePackageName.value.toString()
+                    )
                     if (packageManager.getLaunchIntentForPackage(viewModel.selectedGamePackageName.value.toString()) != null) startActivity(
                         packageManager.getLaunchIntentForPackage(viewModel.selectedGamePackageName.value.toString())
                     )
@@ -102,6 +118,7 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
 
             }
         })
+
     }
 
     override fun onResume() {
@@ -127,8 +144,7 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
                         viewModel.dataIntentForScreenCapture = data!!
                     }
                     else -> Config.showErrorBottomSheet(
-                        ErrorParam("Error", "Capture permission denied", "OK")
-                        , this
+                        ErrorParam("Error", "Capture permission denied", "OK"), this
                     ) /*Toast.makeText(
                         this,
                        ,

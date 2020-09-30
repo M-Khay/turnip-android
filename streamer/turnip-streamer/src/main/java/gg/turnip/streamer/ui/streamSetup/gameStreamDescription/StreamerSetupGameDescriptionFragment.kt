@@ -13,7 +13,6 @@ import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
 import gg.turnip.analytics.AnalyticsApiImpl
-import gg.turnip.analytics.Property
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.utils.Constants
@@ -109,8 +108,8 @@ class StreamerSetupGameDescriptionFragment : Fragment() {
             sharedViewModel.isFbSelected.postValue(false)
             sharedViewModel.isStreamPrivate = false
             sharedViewModel.selectedStreamingPlatform.clear()
-
-            findNavController().navigate(R.id.action_StreamGameDescFragment_to_StreamSetupFragment)
+            if (findNavController().currentDestination?.id == R.id.StreamGameDescFragment)
+                findNavController().navigate(R.id.action_StreamGameDescFragment_to_StreamSetupFragment)
         }
 
 

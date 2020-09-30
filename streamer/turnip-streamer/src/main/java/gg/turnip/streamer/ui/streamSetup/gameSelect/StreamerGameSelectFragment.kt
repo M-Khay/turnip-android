@@ -87,7 +87,8 @@ class StreamerGameSelectFragment : Fragment() {
                 sharedViewModel.streamDescParam.postValue(streamDescParam)
                 sharedViewModel.streamTitle = null
                 sharedViewModel.streamDescription = null
-                findNavController().navigate(R.id.action_StreamGameSelectFragment_to_StreamDescFragment)
+                if (findNavController().currentDestination?.id == R.id.StreamGameSelectFragment)
+                    findNavController().navigate(R.id.action_StreamGameSelectFragment_to_StreamDescFragment)
             } else {
                 //Game not installed
                 sharedViewModel.streamDescParam.postValue(streamDescParam)

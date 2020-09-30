@@ -50,7 +50,8 @@ class StreamGameStartFragment : Fragment() {
             .into(ivBottom)
 
         btnSetupStream.setOnClickListener {
-            findNavController().navigate(R.id.action_StreamGameStartFragment_to_StreamGameSelectFragment)
+            if (findNavController().currentDestination?.id == R.id.StreamGameStartFragment)
+                findNavController().navigate(R.id.action_StreamGameStartFragment_to_StreamGameSelectFragment)
             AnalyticsApiImpl.track(requireContext(), Constants.TRACK_START_STREAM_SETUP)
 
         }

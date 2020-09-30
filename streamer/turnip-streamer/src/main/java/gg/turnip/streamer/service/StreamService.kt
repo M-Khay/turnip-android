@@ -420,7 +420,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         Log.d(TAG, "Stop capture")
         sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STOPPED.action))
         mainHandler.post {
-            Toast.makeText(this, "Turnip Streaming stopped", Toast.LENGTH_SHORT).show()
+//            Toast.makeText(this, "Turnip Streaming stopped", Toast.LENGTH_SHORT).show()
             overlayManager?.streamStopped()
 
         }

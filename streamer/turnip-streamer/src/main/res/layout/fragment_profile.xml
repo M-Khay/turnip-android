@@ -127,6 +127,7 @@
             android:fontFamily="@font/space_bold"
             android:gravity="center"
             android:text="@string/logout"
+            android:visibility="gone"
             android:textAllCaps="false"
             android:textColor="@color/colorTextTitle"
             android:textSize="@dimen/sixteen_sp" />

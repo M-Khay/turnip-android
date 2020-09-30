@@ -12,6 +12,7 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
+import gg.turnip.streamer.service.StreamService
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.fragment_stream_already_live.*
@@ -35,17 +36,17 @@ class StreamOngoingFragment : Fragment() {
         //changing status bar color
         requireActivity().window.statusBarColor =
             ContextCompat.getColor(requireContext(), R.color.color150)
-
+        if (!StreamService.streamRunning) btnEndStream.text = "Cancel Stream"
         Prefs.putBoolean(Constants.IS_FIRST_TIME_USER, false)
 
         btnContinue.setOnClickListener {
-                if ( requireContext().packageManager.getLaunchIntentForPackage(Prefs.getString(Constants.SELECTED_PACKAGE_NAME)) != null) startActivity(
-                    requireContext().packageManager.getLaunchIntentForPackage(Prefs.getString(Constants.SELECTED_PACKAGE_NAME))
-                )
+            if (requireContext().packageManager.getLaunchIntentForPackage(Prefs.getString(Constants.SELECTED_PACKAGE_NAME)) != null) startActivity(
+                requireContext().packageManager.getLaunchIntentForPackage(Prefs.getString(Constants.SELECTED_PACKAGE_NAME))
+            )
 
             requireActivity().run {
                 finishAndRemoveTask()
-               // onBackPressed()
+                // onBackPressed()
             }
         }
 
@@ -65,6 +66,7 @@ class StreamOngoingFragment : Fragment() {
                 .setMessage(context.getString(R.string.stop_streaming_desc))
                 .setPositiveButton(android.R.string.yes,
                     DialogInterface.OnClickListener { dialog, which ->
+
                         sharedViewModel.stopStreamService.postValue(true)
                         requireActivity().onBackPressed()
                     }) // A null listener allows the button to dismiss the dialog and take no further action.
@@ -75,9 +77,19 @@ class StreamOngoingFragment : Fragment() {
         }
         alertDialog!!.setOnShowListener {
             alertDialog!!.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
-                .setBackgroundColor(ContextCompat.getColor(requireContext(), android.R.color.transparent))
+                .setBackgroundColor(
+                    ContextCompat.getColor(
+                        requireContext(),
+                        android.R.color.transparent
+                    )
+                )
             alertDialog!!.getButton(androidx.appcompat.app.AlertDialog.BUTTON_NEGATIVE)
-                .setBackgroundColor(ContextCompat.getColor(requireContext(), android.R.color.transparent))
+                .setBackgroundColor(
+                    ContextCompat.getColor(
+                        requireContext(),
+                        android.R.color.transparent
+                    )
+                )
         }
         alertDialog!!.show()
     }

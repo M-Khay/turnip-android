@@ -589,6 +589,6 @@ class OverlayManager(
         listener?.stopStreamBeforeGoingLive()
         expandedOverlay.removeView()
         expandedPortraitOverlay.removeView()
-        listener?.stopServiceBeforeGoingLive()
+      //  listener?.stopServiceBeforeGoingLive()
     }
 }

@@ -139,15 +139,11 @@ class OverlayManager(
 
     fun configurationChange(orientation: Int) {
         shouldUpdateUI = true
-        /* if (orientation == Configuration.ORIENTATION_PORTRAIT) {
-             val (_micOn, _cameraOn) = expandedOverlay.removeView()
-             micOn = _micOn
-             cameraOn = _cameraOn
-         } else if (orientation == Configuration.ORIENTATION_LANDSCAPE) {
-             val (_micOn, _cameraOn) = expandedPortraitOverlay.removeView()
-             micOn = _micOn
-             cameraOn = _cameraOn
-         }*/
+        if (orientation == Configuration.ORIENTATION_PORTRAIT) {
+            expandedOverlay.removeView()
+        } else if (orientation == Configuration.ORIENTATION_LANDSCAPE) {
+            expandedPortraitOverlay.removeView()
+        }
     }
 
     private fun wireObserver() {

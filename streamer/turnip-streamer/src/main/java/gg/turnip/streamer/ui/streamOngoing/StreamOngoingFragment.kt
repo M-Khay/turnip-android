@@ -39,7 +39,8 @@ class StreamOngoingFragment : Fragment() {
         if (!StreamService.streamRunning) {
             btnEndStream.text = "Cancel Stream"
             tvTitle.text = "Upcoming Live Stream"
-            tvDesc.text = "Looks like you have an upcoming live stream. Cancel stream and try again."
+            tvDesc.text =
+                "Looks like you have an upcoming live stream. Cancel stream and try again."
 
         }
         Prefs.putBoolean(Constants.IS_FIRST_TIME_USER, false)
@@ -56,22 +57,25 @@ class StreamOngoingFragment : Fragment() {
         }
 
         btnEndStream.setOnClickListener {
-            stopStreamConfirmationDialog(requireContext())
+            stopStreamConfirmationDialog(requireContext(), StreamService.streamRunning)
         }
 
     }
 
-    private fun stopStreamConfirmationDialog(context: Context) {
+    private fun stopStreamConfirmationDialog(context: Context, streamRunning: Boolean) {
+        val title =
+            context.getString(if (streamRunning) R.string.stop_streaming else R.string.cancel_streaming)
+        val desc =
+            context.getString( if (streamRunning) R.string.stop_streaming_desc else R.string.cancel_streaming_desc)
         if (alertDialog == null) {
             alertDialog = AlertDialog.Builder(
                 context,
                 android.R.style.Theme_DeviceDefault_Light_Dialog_Alert
             )
-                .setTitle(context.getString(R.string.stop_streaming))
-                .setMessage(context.getString(R.string.stop_streaming_desc))
+                .setTitle(title)
+                .setMessage(desc)
                 .setPositiveButton(android.R.string.yes,
                     DialogInterface.OnClickListener { dialog, which ->
-
                         sharedViewModel.stopStreamService.postValue(true)
                         requireActivity().onBackPressed()
                     }) // A null listener allows the button to dismiss the dialog and take no further action.

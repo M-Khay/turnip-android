@@ -36,7 +36,7 @@ class PermissionConfirmationDialog(val message: String) : DialogFragment() {
     override fun onCreateDialog(savedInstanceState: Bundle?): AlertDialog {
         //   return super.onCreateDialog(savedInstanceState)
         val dialog = AlertDialog.Builder(
-            requireContext(), R.style.Theme_DeviceDefault_Light_Dialog_NoActionBar
+            requireContext(), R.style.Theme_DeviceDefault_Light_Dialog_Alert
         )
             .setTitle("Permissions Required")
             .setMessage(message)

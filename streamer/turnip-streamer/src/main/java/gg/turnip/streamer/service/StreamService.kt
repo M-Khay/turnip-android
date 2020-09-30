@@ -48,6 +48,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         const val EXTRA_RESULT_CODE = "SCREEN_CAPTURE_RESULT_CODE"
         val TAG = StreamService::class.java.name
         var streamRunning = false
+        var endStreamDone = false
 
     }
 
@@ -162,6 +163,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                 }
 
                 setupOrientationListener()
+                endStreamDone =false
             }
             Action.STOP_CAPTURE.name -> {
                 AnalyticsApiImpl.track(
@@ -250,7 +252,8 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         with(NotificationManagerCompat.from(this)) {
             cancel(NOTIFICATION)
         }
-        launchApp(isStreamEnd)
+        endStreamDone = true
+
         stopSelf()
     }
 
@@ -431,6 +434,10 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         InfoBarBitmapPool.bitmap = null
         overlayManager?.removeView()
         cameraManager?.stopCamera()
+        endStreamDone = true
+
+        launchApp(isStreamEnd)
+
         if (isStreamEnd) {
             updateNotificationToInformCapturingStopped()
             stopService(true)

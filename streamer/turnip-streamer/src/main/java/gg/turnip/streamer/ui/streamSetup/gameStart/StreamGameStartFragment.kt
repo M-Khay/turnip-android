@@ -13,7 +13,10 @@ import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.service.StreamService
-import gg.turnip.streamer.utils.*
+import gg.turnip.streamer.utils.AuthUtils
+import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.Prefs
+import gg.turnip.streamer.utils.ServiceTools
 import kotlinx.android.synthetic.main.fragment_game_start_stream.*
 
 class StreamGameStartFragment : Fragment() {
@@ -33,7 +36,11 @@ class StreamGameStartFragment : Fragment() {
                     requireContext(),
                     StreamService::class.java
                 )
-            ) findNavController().navigate(R.id.action_StreamGameStartFragment_to_StreamOngoingFragment)
+            ) {
+                if (!StreamService.endStreamDone) findNavController().navigate(
+                    R.id.action_StreamGameStartFragment_to_StreamOngoingFragment
+                )
+            }
 
         AnalyticsApiImpl.setScreen(
             requireContext(), Constants.HOME, Constants.PROP_HOME_SCREEN

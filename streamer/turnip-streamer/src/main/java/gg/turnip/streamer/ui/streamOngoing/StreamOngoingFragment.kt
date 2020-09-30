@@ -12,6 +12,7 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
+import gg.turnip.streamer.service.StreamService
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.fragment_stream_already_live.*
@@ -35,34 +36,44 @@ class StreamOngoingFragment : Fragment() {
         //changing status bar color
         requireActivity().window.statusBarColor =
             ContextCompat.getColor(requireContext(), R.color.color150)
+        if (!StreamService.streamRunning) {
+            btnEndStream.text = "Cancel Stream"
+            tvTitle.text = "Upcoming Live Stream"
+            tvDesc.text =
+                "Looks like you have an upcoming live stream. Cancel stream and try again."
 
+        }
         Prefs.putBoolean(Constants.IS_FIRST_TIME_USER, false)
 
         btnContinue.setOnClickListener {
-                if ( requireContext().packageManager.getLaunchIntentForPackage(Prefs.getString(Constants.SELECTED_PACKAGE_NAME)) != null) startActivity(
-                    requireContext().packageManager.getLaunchIntentForPackage(Prefs.getString(Constants.SELECTED_PACKAGE_NAME))
-                )
+            if (requireContext().packageManager.getLaunchIntentForPackage(Prefs.getString(Constants.SELECTED_PACKAGE_NAME)) != null) startActivity(
+                requireContext().packageManager.getLaunchIntentForPackage(Prefs.getString(Constants.SELECTED_PACKAGE_NAME))
+            )
 
             requireActivity().run {
                 finishAndRemoveTask()
-               // onBackPressed()
+                // onBackPressed()
             }
         }
 
         btnEndStream.setOnClickListener {
-            stopStreamConfirmationDialog(requireContext())
+            stopStreamConfirmationDialog(requireContext(), StreamService.streamRunning)
         }
 
     }
 
-    private fun stopStreamConfirmationDialog(context: Context) {
+    private fun stopStreamConfirmationDialog(context: Context, streamRunning: Boolean) {
+        val title =
+            context.getString(if (streamRunning) R.string.stop_streaming else R.string.cancel_streaming)
+        val desc =
+            context.getString( if (streamRunning) R.string.stop_streaming_desc else R.string.cancel_streaming_desc)
         if (alertDialog == null) {
             alertDialog = AlertDialog.Builder(
                 context,
                 android.R.style.Theme_DeviceDefault_Light_Dialog_Alert
             )
-                .setTitle(context.getString(R.string.stop_streaming))
-                .setMessage(context.getString(R.string.stop_streaming_desc))
+                .setTitle(title)
+                .setMessage(desc)
                 .setPositiveButton(android.R.string.yes,
                     DialogInterface.OnClickListener { dialog, which ->
                         sharedViewModel.stopStreamService.postValue(true)
@@ -75,9 +86,19 @@ class StreamOngoingFragment : Fragment() {
         }
         alertDialog!!.setOnShowListener {
             alertDialog!!.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
-                .setBackgroundColor(ContextCompat.getColor(requireContext(), android.R.color.transparent))
+                .setBackgroundColor(
+                    ContextCompat.getColor(
+                        requireContext(),
+                        android.R.color.transparent
+                    )
+                )
             alertDialog!!.getButton(androidx.appcompat.app.AlertDialog.BUTTON_NEGATIVE)
-                .setBackgroundColor(ContextCompat.getColor(requireContext(), android.R.color.transparent))
+                .setBackgroundColor(
+                    ContextCompat.getColor(
+                        requireContext(),
+                        android.R.color.transparent
+                    )
+                )
         }
         alertDialog!!.show()
     }

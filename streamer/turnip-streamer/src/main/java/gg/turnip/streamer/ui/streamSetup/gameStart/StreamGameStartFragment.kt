@@ -25,6 +25,7 @@ class StreamGameStartFragment : Fragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
+
         //Directly going to end stream Frag
         if (requireActivity().intent.getBooleanExtra(
                 Constants.IS_STREAM_END,
@@ -35,7 +36,11 @@ class StreamGameStartFragment : Fragment() {
                     requireContext(),
                     StreamService::class.java
                 )
-            ) findNavController().navigate(R.id.action_StreamGameStartFragment_to_StreamOngoingFragment)
+            ) {
+                if (!StreamService.endStreamDone) findNavController().navigate(
+                    R.id.action_StreamGameStartFragment_to_StreamOngoingFragment
+                )
+            }
 
         AnalyticsApiImpl.setScreen(
             requireContext(), Constants.HOME, Constants.PROP_HOME_SCREEN

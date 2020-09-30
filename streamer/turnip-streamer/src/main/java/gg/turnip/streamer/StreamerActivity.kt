@@ -16,6 +16,7 @@ import androidx.lifecycle.Observer
 import gg.turnip.auth.helper.YoutubeBrandSignInHelper
 import gg.turnip.streamer.screenCapture.ScreenCaptureBroadcastReceiver
 import gg.turnip.streamer.screenCapture.ScreenCaptureManager
+import gg.turnip.streamer.service.StreamService
 import gg.turnip.streamer.ui.overlay.OverlayManager
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamerError.ErrorParam
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerGoogleAuthParam
@@ -80,7 +81,11 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
     private fun wireObserver() {
         viewModel.stopStreamService.observe(this, Observer {
             it?.apply {
-                if (this) ScreenCaptureManager.stopService(this@StreamerActivity)
+                if (this) {
+                    if (StreamService.streamRunning) ScreenCaptureManager.stopService(this@StreamerActivity) else ScreenCaptureManager.stopServiceBeforeLive(
+                        this@StreamerActivity
+                    )
+                }
             }
         })
 

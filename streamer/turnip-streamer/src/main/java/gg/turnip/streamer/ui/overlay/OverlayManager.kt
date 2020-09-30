@@ -319,8 +319,8 @@ class OverlayManager(
                                     v!!
                                 )
                             ) stopStreamConfirmationDialog(
-                                "Cancel Stream?",
-                                "Are you sure you want to cancel the Stream?"
+                                context.getString(R.string.cancel_streaming),
+                                context.getString(R.string.cancel_streaming_desc)
                             )
 
 
@@ -589,6 +589,6 @@ class OverlayManager(
         listener?.stopStreamBeforeGoingLive()
         expandedOverlay.removeView()
         expandedPortraitOverlay.removeView()
-        listener?.stopServiceBeforeGoingLive()
+      //  listener?.stopServiceBeforeGoingLive()
     }
 }

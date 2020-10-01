@@ -118,8 +118,8 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                 }
             }).apply {
             setUpBubbleView(R.layout.streamer_overlay_ui)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                setUpDNDView() // DND view is only applicable to Android V > 6.0
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                setUpDNDView() // Only support DND mode for Android API > 28
             }
             textureView?.let { view ->
                 cameraManager =

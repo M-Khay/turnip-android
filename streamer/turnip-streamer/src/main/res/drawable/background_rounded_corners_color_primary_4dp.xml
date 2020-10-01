@@ -2,8 +2,8 @@
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
-            <solid android:color="@color/color150"/>
-            <corners android:radius="@dimen/four_dp"/>
+            <solid android:color="#b328333f"/>
+            <corners android:radius="60dp"/>
         </shape>
     </item>
 </selector>

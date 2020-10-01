@@ -4,7 +4,9 @@ import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.AlertDialog
 import android.app.NotificationManager
+import android.app.NotificationManager.*
 import android.content.Context
+import android.content.Context.NOTIFICATION_SERVICE
 import android.content.Context.WINDOW_SERVICE
 import android.content.DialogInterface
 import android.content.Intent
@@ -16,6 +18,7 @@ import android.os.Handler
 import android.provider.Settings
 import android.view.*
 import androidx.annotation.RequiresApi
+import androidx.appcompat.widget.SwitchCompat
 import androidx.cardview.widget.CardView
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.Observer
@@ -27,6 +30,7 @@ import gg.turnip.streamer.ui.overlay.expanded.ExpandedPortraitOverlay
 import gg.turnip.streamer.ui.overlay.expanded.footer.OverlayFooterPanelViewModel
 import gg.turnip.streamer.utils.Config
 import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.Prefs
 import gg.turnip.streamer.utils.ui.InfoTooltip
 
@@ -114,7 +118,8 @@ class OverlayManager(
     }
     var textureView: TextureView? = null
 
-    private var dndView: View? = null
+    private var dndView: View =
+        LayoutInflater.from(context).inflate(R.layout.dnd_overlay_view, null)
 
     private fun bubbleViewInitialParams(flag: Int) = WindowManager.LayoutParams(
         WindowManager.LayoutParams.WRAP_CONTENT,
@@ -127,17 +132,18 @@ class OverlayManager(
             Gravity.TOP or Gravity.LEFT //Initially view will be added to top-left corner
         x = 0
         y = 100
+
     }
 
     private fun dndViewParams(flag: Int) = WindowManager.LayoutParams(
-        WindowManager.LayoutParams.MATCH_PARENT,
+        WindowManager.LayoutParams.WRAP_CONTENT,
         WindowManager.LayoutParams.WRAP_CONTENT,
         flag,
         WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
         PixelFormat.TRANSLUCENT
     ).apply {
         gravity =
-            Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+            Gravity.CENTER_HORIZONTAL or Gravity.BOTTOM
         x = 0
         y = 100
 
@@ -300,6 +306,7 @@ class OverlayManager(
                                 } else if (!isStarting()) {
                                     startStream()
                                     connectingStream()
+                                    hideDNDView()
                                 }
                             }
                         }
@@ -326,39 +333,49 @@ class OverlayManager(
         )
     }
 
-    @RequiresApi(Build.VERSION_CODES.M)
+    @RequiresApi(Build.VERSION_CODES.P)
     fun setUpDNDView() {
-
-        dndView = LayoutInflater.from(context).inflate(R.layout.dnd_overlay_view, null)
-
         val LAYOUT_FLAG = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY;
         } else {
             WindowManager.LayoutParams.TYPE_PHONE;
         }
-
         val params = dndViewParams(LAYOUT_FLAG)
-
         windowManager.addView(dndView, params)
 
-
-//        val dndSwitch = dndView?.findViewById<SwitchCompat>(R.id.dndSwitch)
+//        val notificationManager =
+//            context.getSystemService(NOTIFICATION_SERVICE) as NotificationManager
+//        val dndSwitch = dndView.findViewById<SwitchCompat>(R.id.dndSwitch)
+//        if (listOf<Int>(
+//                INTERRUPTION_FILTER_PRIORITY,
+//                INTERRUPTION_FILTER_NONE,
+//                INTERRUPTION_FILTER_ALARMS,
+//                INTERRUPTION_FILTER_UNKNOWN
+//            ).contains(
+//                notificationManager.currentInterruptionFilter
+//            )
+//        ) {
+//            dndSwitch.isEnabled = true
+//        }
 //        dndSwitch?.setOnCheckedChangeListener { dndSwitch, isChecked ->
-//            val notificationManager =
-//                context.getSystemService(NOTIFICATION_SERVICE) as NotificationManager
-//            if (checkNotificationPolicyAccess(notificationManager)) {
-//                if (isChecked)
-//                    notificationManager.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_NONE)
-//                else
-//                    notificationManager.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALL)
-//            }else{
+//
+//            if (checkDNDPermissionAccess(notificationManager)) {
+//                if (isChecked) {
+//                    notificationManager.setInterruptionFilter(INTERRUPTION_FILTER_PRIORITY)
+//                        val policy =
+//                            Policy(Policy.PRIORITY_CATEGORY_MEDIA, 0, 0)
+//                        notificationManager.notificationPolicy = policy
+//                } else
+//                    notificationManager.setInterruptionFilter(INTERRUPTION_FILTER_ALL)
+//            } else {
 //                dndSwitch.isChecked = false
-//                // If notification policy access not granted for this package
-//                val intent = Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)
-//                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-//                context.startActivity(intent)
+//                requestDNDPermission()
 //            }
 //        }
+    }
+
+    private fun hideDNDView() {
+        dndView.visibility = View.GONE
     }
 
     private fun initializeViewState() {
@@ -507,6 +524,7 @@ class OverlayManager(
         live?.visibility = View.GONE
         play?.visibility = View.VISIBLE
         viewModel.setStreamStatus(false)
+        // Disable DND mode her.
     }
 
     fun removeView() {
@@ -543,13 +561,32 @@ class OverlayManager(
         listener?.stopService()
     }
 
-    fun checkNotificationPolicyAccess(notificationManager: NotificationManager): Boolean {
+    private fun checkDNDPermissionAccess(notificationManager: NotificationManager): Boolean {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             if (notificationManager.isNotificationPolicyAccessGranted) {
-                //toast("Notification policy access granted.")
                 return true
             }
         }
         return false
+    }
+
+    @RequiresApi(Build.VERSION_CODES.M)
+    private fun requestDNDPermission() {
+        // Settings.ACTION_NOTIFICATION_POLICY_ACCESS_DETAIL_SETTINGS is annotated with @SystemApi.
+        // It is not safe to use for ever and may have also been changed by some OEM.
+        try {
+            val intent = Intent(
+                "android.settings.NOTIFICATION_POLICY_ACCESS_DETAIL_SETTINGS",
+                Uri.parse("package:" + context.packageName)
+            )
+            intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
+            context.startActivity(intent)
+        } catch (exception: Exception) {
+            Log.d("Error", exception.message)
+            // Should work for all devices with Android Version > 6.0
+            val intent = Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)
+            intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
+            context.startActivity(intent)
+        }
     }
 }

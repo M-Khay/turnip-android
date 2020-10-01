@@ -241,7 +241,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     @Override
     override fun stopStreaming(): String? {
         streaming = false
-        if (microphoneManager.isRunning) microphoneManager.stop()
+        if (microphoneManager.isRunning) microphoneManager.stop(true)
         videoEncoder2.stop()
         audioEncoder2.stop()
         screenCaptureManager?.stopCapture()

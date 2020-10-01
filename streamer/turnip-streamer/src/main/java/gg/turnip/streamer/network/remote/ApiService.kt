@@ -52,6 +52,11 @@ interface ApiService {
         @Path("streamId") streamId: String
     ): Response<TurnipResponse>
 
+    @POST(ApiConstant.CANCEL_STREAM)
+    suspend fun cancelStream(
+        @Path("streamId") streamId: String
+    ): Response<TurnipResponse>
+
     @DELETE(ApiConstant.REMOVE_STREAMING_ACCOUNT)
     suspend fun removeStreamingAccount(
         @Path("removeStreamingAccount") removeStreamingAccount: String

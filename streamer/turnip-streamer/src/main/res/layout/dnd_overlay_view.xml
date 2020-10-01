@@ -19,7 +19,7 @@
 />
 
     <TextView
-        android:id="@+id/tvStreamDetails"
+        android:id="@+id/tvDND"
         style="@style/AppTextViewTitleStyle"
         android:layout_width="0dp"
         android:minWidth="450dp"

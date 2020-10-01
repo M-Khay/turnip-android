@@ -120,7 +120,7 @@ class OverlayManager(
 
     private var dndView: View =
         LayoutInflater.from(context).inflate(R.layout.dnd_overlay_view, null)
-
+    private var dndEnabledByApp: Boolean = false
     private fun bubbleViewInitialParams(flag: Int) = WindowManager.LayoutParams(
         WindowManager.LayoutParams.WRAP_CONTENT,
         WindowManager.LayoutParams.WRAP_CONTENT,
@@ -343,35 +343,37 @@ class OverlayManager(
         val params = dndViewParams(LAYOUT_FLAG)
         windowManager.addView(dndView, params)
 
-//        val notificationManager =
-//            context.getSystemService(NOTIFICATION_SERVICE) as NotificationManager
-//        val dndSwitch = dndView.findViewById<SwitchCompat>(R.id.dndSwitch)
-//        if (listOf<Int>(
-//                INTERRUPTION_FILTER_PRIORITY,
-//                INTERRUPTION_FILTER_NONE,
-//                INTERRUPTION_FILTER_ALARMS,
-//                INTERRUPTION_FILTER_UNKNOWN
-//            ).contains(
-//                notificationManager.currentInterruptionFilter
-//            )
-//        ) {
-//            dndSwitch.isEnabled = true
-//        }
-//        dndSwitch?.setOnCheckedChangeListener { dndSwitch, isChecked ->
-//
-//            if (checkDNDPermissionAccess(notificationManager)) {
-//                if (isChecked) {
-//                    notificationManager.setInterruptionFilter(INTERRUPTION_FILTER_PRIORITY)
-//                        val policy =
-//                            Policy(Policy.PRIORITY_CATEGORY_MEDIA, 0, 0)
-//                        notificationManager.notificationPolicy = policy
-//                } else
-//                    notificationManager.setInterruptionFilter(INTERRUPTION_FILTER_ALL)
-//            } else {
-//                dndSwitch.isChecked = false
-//                requestDNDPermission()
-//            }
-//        }
+        val notificationManager =
+            context.getSystemService(NOTIFICATION_SERVICE) as NotificationManager
+
+        val dndSwitch = dndView.findViewById<SwitchCompat>(R.id.dndSwitch)
+        if (listOf<Int>(
+                INTERRUPTION_FILTER_PRIORITY,
+                INTERRUPTION_FILTER_NONE,
+                INTERRUPTION_FILTER_ALARMS,
+                INTERRUPTION_FILTER_UNKNOWN
+            ).contains(
+                notificationManager.currentInterruptionFilter
+            )
+        ) {
+            dndSwitch.isEnabled = true
+        }
+        dndSwitch?.setOnCheckedChangeListener { dndSwitch, isChecked ->
+
+            if (checkDNDPermissionAccess(notificationManager)) {
+                if (isChecked) {
+                    dndEnabledByApp = true
+                    notificationManager.setInterruptionFilter(INTERRUPTION_FILTER_PRIORITY)
+                    val policy =
+                        Policy(Policy.PRIORITY_CATEGORY_MEDIA, 0, 0)
+                    notificationManager.notificationPolicy = policy
+                } else
+                    notificationManager.setInterruptionFilter(INTERRUPTION_FILTER_ALL)
+            } else {
+                dndSwitch.isChecked = false
+                requestDNDPermission()
+            }
+        }
     }
 
     private fun hideDNDView() {
@@ -525,6 +527,7 @@ class OverlayManager(
         play?.visibility = View.VISIBLE
         viewModel.setStreamStatus(false)
         // Disable DND mode her.
+        disabledDND()
     }
 
     fun removeView() {
@@ -570,7 +573,7 @@ class OverlayManager(
         return false
     }
 
-    @RequiresApi(Build.VERSION_CODES.M)
+    @RequiresApi(Build.VERSION_CODES.P)
     private fun requestDNDPermission() {
         // Settings.ACTION_NOTIFICATION_POLICY_ACCESS_DETAIL_SETTINGS is annotated with @SystemApi.
         // It is not safe to use for ever and may have also been changed by some OEM.
@@ -587,6 +590,14 @@ class OverlayManager(
             val intent = Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)
             intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
             context.startActivity(intent)
+        }
+    }
+
+    private fun disabledDND() {
+        if (dndEnabledByApp && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            val notificationManager =
+                context.getSystemService(NOTIFICATION_SERVICE) as NotificationManager
+            notificationManager.setInterruptionFilter(INTERRUPTION_FILTER_ALL)
         }
     }
 }

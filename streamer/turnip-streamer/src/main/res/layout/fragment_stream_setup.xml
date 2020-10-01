@@ -27,7 +27,7 @@
             android:paddingRight="@dimen/sixteen_dp">
 
             <TextView
-                android:id="@+id/tvStreamDetails"
+                android:id="@+id/tvDND"
                 style="@style/AppTextViewTitleStyle"
                 android:layout_marginBottom="@dimen/ten_dp"
                 android:text="@string/stream_details_label" />
@@ -36,7 +36,7 @@
                 android:id="@+id/llStreamLayout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_below="@id/tvStreamDetails"
+                android:layout_below="@id/tvDND"
                 android:layout_marginBottom="@dimen/twelve_dp"
                 android:background="@drawable/background_rounded_corners_8dp"
                 android:padding="@dimen/twelve_dp">

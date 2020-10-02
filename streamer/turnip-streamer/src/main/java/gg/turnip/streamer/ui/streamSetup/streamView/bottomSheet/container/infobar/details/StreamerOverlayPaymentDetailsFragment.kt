@@ -99,7 +99,7 @@ class StreamerOverlayPaymentDetailsFragment : Fragment() {
 
         val dataList = mutableListOf<InfoWidgetData>()
         for ((index, infoType) in _list.withIndex()) {
-            payment_and_social_detail_list.getChildAt(index).infoValue.text?.let {
+            payment_and_social_detail_list.getChildAt(index)?.infoValue?.text?.let {
                 if (it.isNotEmpty()) {
                     when (_list[index]) {
                         WidgetInfoType.PAYTM -> paytmInfo = it.toString()

@@ -2,49 +2,48 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="wrap_content"
-    android:layout_height="wrap_content"
-    android:layout_centerInParent="true"
-    android:padding="@dimen/eight_dp"
-    android:layout_weight="15"
-    android:background="@drawable/background_rounded_corners_color_primary_4dp"
-    android:orientation="horizontal">
+    android:layout_height="wrap_content">
 
-    <ImageView
-        android:id="@+id/dndImage"
-        android:layout_width="16dp"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:layout_weight="1"
-        android:src="@drawable/ic_notifications_off"
-/>
-
-    <TextView
-        android:id="@+id/tvDND"
-        style="@style/AppTextViewTitleStyle"
+    <LinearLayout
         android:layout_width="0dp"
-        android:minWidth="450dp"
         android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:textColor="#ffffff"
-        android:layout_marginTop="10dp"
-        android:layout_weight="13"
-        android:textStyle="bold"
-        android:text="Turn on ‘Do Not Disturb’ Mode for uninterrupted stream" />
+        android:layout_marginLeft="@dimen/twenty_four_dp"
+        android:layout_marginRight="@dimen/twenty_four_dp"
+        android:layout_weight="15"
+        android:background="@drawable/background_rounded_corners_color_primary_4dp"
+        android:orientation="horizontal"
+        android:padding="@dimen/twelve_dp">
 
-    <androidx.appcompat.widget.SwitchCompat
-        android:id="@+id/dndSwitch"
-        android:layout_width="24dp"
-        android:checked="false"
-        android:theme="@style/Theme.AppCompat"
-        android:thumb="@drawable/switch_thumb"
-        android:textOff="d"
-        app:track="@drawable/switch_track"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:layout_marginRight="10dp"
-        android:layout_marginLeft="16dp"
-        android:layout_weight="1"
-        android:src="@drawable/ic_notifications_off"
-   />
+        <ImageView
+            android:id="@+id/dndImage"
+            android:layout_width="@dimen/twenty_four_dp"
+            android:layout_height="@dimen/twenty_four_dp"
+            android:layout_gravity="center"
+            android:layout_weight="1"
+            android:src="@drawable/ic_bell_off" />
 
+        <TextView
+            android:id="@+id/tvDND"
+            style="@style/AppTextViewStyleBold"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:layout_weight="13"
+            android:minWidth="450dp"
+            android:text="@string/dnd_mode_label" />
+
+        <androidx.appcompat.widget.SwitchCompat
+            android:id="@+id/dndSwitch"
+            android:layout_width="@dimen/twenty_four_dp"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:layout_marginLeft="@dimen/sixteen_dp"
+            android:layout_weight="1"
+            android:button="@drawable/toggle_switch_background_selector"
+            android:checked="false"
+            android:theme="@style/Theme.AppCompat"
+            android:thumb="@null"
+            app:track="@null" />
+
+    </LinearLayout>
 </LinearLayout>

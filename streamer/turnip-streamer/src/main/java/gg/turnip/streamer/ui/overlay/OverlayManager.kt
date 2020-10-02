@@ -17,6 +17,7 @@ import android.os.Build
 import android.os.Handler
 import android.provider.Settings
 import android.view.*
+import android.widget.LinearLayout
 import androidx.annotation.RequiresApi
 import androidx.appcompat.widget.SwitchCompat
 import androidx.cardview.widget.CardView
@@ -146,7 +147,6 @@ class OverlayManager(
             Gravity.CENTER_HORIZONTAL or Gravity.BOTTOM
         x = 0
         y = 100
-
     }
 
     fun setInitialCameraAndAudioState(streamCamera: Boolean, streamAudio: Boolean) {
@@ -352,11 +352,9 @@ class OverlayManager(
                 INTERRUPTION_FILTER_NONE,
                 INTERRUPTION_FILTER_ALARMS,
                 INTERRUPTION_FILTER_UNKNOWN
-            ).contains(
-                notificationManager.currentInterruptionFilter
-            )
+            ).contains(notificationManager.currentInterruptionFilter)
         ) {
-            dndSwitch.isEnabled = true
+            dndSwitch.isChecked = true
         }
         dndSwitch?.setOnCheckedChangeListener { dndSwitch, isChecked ->
 
@@ -370,6 +368,7 @@ class OverlayManager(
                 } else
                     notificationManager.setInterruptionFilter(INTERRUPTION_FILTER_ALL)
             } else {
+                dndEnabledByApp = false
                 dndSwitch.isChecked = false
                 requestDNDPermission()
             }
@@ -561,7 +560,9 @@ class OverlayManager(
         listener?.stopStream()
         expandedOverlay.removeView()
         expandedPortraitOverlay.removeView()
+        disabledDND()
         listener?.stopService()
+
     }
 
     private fun checkDNDPermissionAccess(notificationManager: NotificationManager): Boolean {
@@ -593,8 +594,9 @@ class OverlayManager(
         }
     }
 
+    // we only disable DND if it was enabled by our app.
     private fun disabledDND() {
-        if (dndEnabledByApp && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        if (dndEnabledByApp && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             val notificationManager =
                 context.getSystemService(NOTIFICATION_SERVICE) as NotificationManager
             notificationManager.setInterruptionFilter(INTERRUPTION_FILTER_ALL)

@@ -87,6 +87,15 @@
         <item name="android:fontFamily">@font/space_semibold</item>
     </style>
 
+    <style name="AppTextViewStyleBold" parent="@android:style/TextAppearance">
+        <item name="android:textColor">@color/colorText</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:textSize">@dimen/fourteen_sp</item>
+        <item name="android:fontFamily">@font/space_bold</item>
+    </style>
+
+
 
     <style name="AppTabLayout" parent="Widget.Design.TabLayout">
         <item name="tabMaxWidth">100dp</item>

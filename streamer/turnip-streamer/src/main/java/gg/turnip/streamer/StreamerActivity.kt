@@ -8,13 +8,16 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.Message
+import android.view.View
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.Observer
+import com.google.android.material.snackbar.Snackbar
 import gg.turnip.app.update.AppUpdateApi
 import gg.turnip.auth.helper.YoutubeBrandSignInHelper
+import gg.turnip.platform.App
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.screenCapture.ScreenCaptureBroadcastReceiver
 import gg.turnip.streamer.screenCapture.ScreenCaptureManager
@@ -28,13 +31,14 @@ import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_PERMISSION
 import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_SCREEN_CAPTURE
 import gg.turnip.streamer.utils.Prefs
+import kotlinx.android.synthetic.main.content_main.*
 
 class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResultCallback {
     private var isCapturing = false
     private val viewModel: StreamerSharedViewModel by viewModels()
-    private  val APP_UPDATE_REQUEST_CODE = 3
+    private val APP_UPDATE_REQUEST_CODE = 3
     private var appUpdatePriority = 0
-    private val getPriority = fun (priority: Int) {
+    private val getPriority = fun(priority: Int) {
         appUpdatePriority = priority
     }
     private var updateChecked = false
@@ -60,6 +64,34 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
             TurnipPlatformApiImpl.getApp()
                 .getAPI<AppUpdateApi>(AppUpdateApi::class.java)
                 ?.checkForImmediateUpdate(this, APP_UPDATE_REQUEST_CODE, getPriority)
+        }
+
+        //Flexible update check
+        TurnipPlatformApiImpl.getApp()
+            .getAPI<AppUpdateApi>(AppUpdateApi::class.java)
+            ?.checkForFlexibleUpdate(this, APP_UPDATE_REQUEST_CODE) { state ->
+                showSnackBar(
+                    "Turnip just downloaded an update",
+                    "Reload",
+                    View.OnClickListener {
+                        TurnipPlatformApiImpl.getApp()
+                            .getAPI<AppUpdateApi>(AppUpdateApi::class.java)?.run {
+                                restartApp()
+                                unRegisterFlexibleUpdateListener()
+                            }
+
+                    })
+            }
+    }
+
+    private fun showSnackBar(
+        message: String,
+        actionText: String,
+        clickListener: View.OnClickListener
+    ) {
+        root?.let {
+            Snackbar.make(it, message, Snackbar.LENGTH_INDEFINITE)
+                .setAction(actionText, clickListener).show()
         }
     }
 
@@ -155,6 +187,8 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
     override fun onDestroy() {
         super.onDestroy()
         unregisterReceiver(broadcastReceiver)
+        TurnipPlatformApiImpl.getApp()
+            .getAPI<AppUpdateApi>(AppUpdateApi::class.java)?.unRegisterFlexibleUpdateListener()
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {

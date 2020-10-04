@@ -32,7 +32,12 @@ import gg.turnip.streamer.utils.Prefs
 class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResultCallback {
     private var isCapturing = false
     private val viewModel: StreamerSharedViewModel by viewModels()
-    private  val APP_UPDATE_REQUEST_CODE = 1
+    private  val APP_UPDATE_REQUEST_CODE = 3
+    private var appUpdatePriority = 0
+    private val getPriority = fun (priority: Int) {
+        appUpdatePriority = priority
+    }
+    private var updateChecked = false
 
     private val handler = object : Handler(Looper.getMainLooper()) {
         override fun handleMessage(msg: Message) {
@@ -50,8 +55,12 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
     }
 
     private fun checkForUpdate() {
-        TurnipPlatformApiImpl.getApp()
-            .getAPI<AppUpdateApi>(AppUpdateApi::class.java)?.checkForImmediateUpdate(this, APP_UPDATE_REQUEST_CODE)
+        // 5 is highest priority
+        if (!updateChecked || appUpdatePriority >= 5) {
+            TurnipPlatformApiImpl.getApp()
+                .getAPI<AppUpdateApi>(AppUpdateApi::class.java)
+                ?.checkForImmediateUpdate(this, APP_UPDATE_REQUEST_CODE, getPriority)
+        }
     }
 
     override fun onNewIntent(intent: Intent?) {
@@ -176,7 +185,9 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
 
             APP_UPDATE_REQUEST_CODE -> TurnipPlatformApiImpl.getApp()
                 .getAPI<AppUpdateApi>(AppUpdateApi::class.java)
-                ?.handleUpdateResponse(this, APP_UPDATE_REQUEST_CODE, resultCode)
+                ?.handleUpdateResponse(this, APP_UPDATE_REQUEST_CODE, resultCode, getPriority) {
+                    updateChecked = true
+                }
         }
     }
 

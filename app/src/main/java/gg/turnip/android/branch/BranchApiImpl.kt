@@ -2,9 +2,15 @@ package gg.turnip.android.branch
 
 import android.app.Activity
 import android.content.Context
+import android.net.Uri
+import com.google.android.gms.tasks.OnSuccessListener
+import com.google.firebase.dynamiclinks.FirebaseDynamicLinks
+import com.google.firebase.dynamiclinks.PendingDynamicLinkData
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.Log
+import gg.turnip.streamer.utils.Prefs
 import io.branch.referral.Branch
 import io.branch.referral.BranchError
 import org.json.JSONObject
@@ -29,6 +35,17 @@ class BranchApiImpl : BranchApi {
     override fun startSession(activity: Activity) {
         Branch.sessionBuilder(activity).withCallback(branchReferrelListener)
             .withData(activity.intent?.data).init()
+        pushInstallReferralEvents(activity)
+
+        FirebaseDynamicLinks.getInstance()
+            .getDynamicLink(activity.intent)
+            .addOnSuccessListener(
+                activity,dynamicLinkSuccessListener
+            )
+            .addOnFailureListener(activity) { e ->
+                Log.w("Firebase", "getDynamicLink:onFailure", e)
+            }
+
     }
 
     // Branch re-init (in case Activity is already in foreground when Branch link is clicked)
@@ -74,6 +91,19 @@ class BranchApiImpl : BranchApi {
         }
 
     }
+
+    private val dynamicLinkSuccessListener =
+        OnSuccessListener<PendingDynamicLinkData> { pendingDynamicLinkData ->
+            var deepLink: Uri? = null
+            // Get deep link from result (may be null if no link is found)
+            if (pendingDynamicLinkData != null) {
+                deepLink = pendingDynamicLinkData.link
+                Log.d("Firebase pendingDynamicLinkData", pendingDynamicLinkData.toString())
+                Log.d("Firebase deepLink ", deepLink.toString())
+                Log.d("Is first time user ", Prefs.getBoolean(Constants.IS_FIRST_TIME_USER).toString()
+                )
+            }
+        }
 
 
     object branchReferrelListener : Branch.BranchReferralInitListener {

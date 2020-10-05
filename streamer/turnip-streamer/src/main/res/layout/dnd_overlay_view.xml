@@ -15,7 +15,7 @@
         android:padding="@dimen/twelve_dp">
 
         <ImageView
-            android:id="@+id/dndImage"
+            android:id="@+id/ivDND"
             android:layout_width="@dimen/twenty_four_dp"
             android:layout_height="@dimen/twenty_four_dp"
             android:layout_gravity="center"
@@ -30,10 +30,10 @@
             android:layout_gravity="center"
             android:layout_weight="13"
             android:minWidth="450dp"
-            android:text="@string/dnd_mode_label" />
+            android:text="@string/dnd_mode_label_on" />
 
         <androidx.appcompat.widget.SwitchCompat
-            android:id="@+id/dndSwitch"
+            android:id="@+id/switchDND"
             android:layout_width="@dimen/twenty_four_dp"
             android:layout_height="wrap_content"
             android:layout_gravity="center"

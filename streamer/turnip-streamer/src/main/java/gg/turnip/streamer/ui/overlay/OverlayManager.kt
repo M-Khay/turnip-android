@@ -17,7 +17,7 @@ import android.os.Build
 import android.os.Handler
 import android.provider.Settings
 import android.view.*
-import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.annotation.RequiresApi
 import androidx.appcompat.widget.SwitchCompat
 import androidx.cardview.widget.CardView
@@ -346,8 +346,11 @@ class OverlayManager(
         val notificationManager =
             context.getSystemService(NOTIFICATION_SERVICE) as NotificationManager
 
-        val dndSwitch = dndView.findViewById<SwitchCompat>(R.id.dndSwitch)
+        val dndSwitch = dndView.findViewById<SwitchCompat>(R.id.switchDND)
+        val dndText = dndView.findViewById<TextView>(R.id.tvDND)
+
         if (listOf<Int>(
+
                 INTERRUPTION_FILTER_PRIORITY,
                 INTERRUPTION_FILTER_NONE,
                 INTERRUPTION_FILTER_ALARMS,
@@ -355,9 +358,9 @@ class OverlayManager(
             ).contains(notificationManager.currentInterruptionFilter)
         ) {
             dndSwitch.isChecked = true
+            dndText.text = "‘Do Not Disturb’ Mode is turned on "
         }
         dndSwitch?.setOnCheckedChangeListener { dndSwitch, isChecked ->
-
             if (checkDNDPermissionAccess(notificationManager)) {
                 if (isChecked) {
                     dndEnabledByApp = true
@@ -365,8 +368,11 @@ class OverlayManager(
                     val policy =
                         Policy(Policy.PRIORITY_CATEGORY_MEDIA, 0, 0)
                     notificationManager.notificationPolicy = policy
-                } else
+                    dndText.text = "‘Do Not Disturb’ Mode is turned on "
+                } else {
                     notificationManager.setInterruptionFilter(INTERRUPTION_FILTER_ALL)
+                    dndText.text = "Turn on ‘Do Not Disturb’ Mode for an uninterrupted stream"
+                }
             } else {
                 dndEnabledByApp = false
                 dndSwitch.isChecked = false

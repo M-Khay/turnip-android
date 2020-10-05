@@ -11,6 +11,8 @@ import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Build
 import android.os.Handler
+import android.os.VibrationEffect
+import android.os.Vibrator
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.LayoutInflater
@@ -96,6 +98,17 @@ object Config {
         }
     }
 
+    fun doVibrate(context: Context) {
+        val v = context.getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) v.vibrate(
+            VibrationEffect.createOneShot(
+                100,
+                VibrationEffect.EFFECT_TICK
+            )
+        ) else v.vibrate(100)
+
+    }
+
     fun sendEmail(activity: FragmentActivity, emailParam: EmailParam) {
         val emailIntent = Intent(
             Intent.ACTION_SENDTO, Uri.fromParts(
@@ -143,11 +156,13 @@ object Config {
     fun getVersionAndBuildNumber(activity: Context): Pair<String, String> {
         try {
             val pInfo: PackageInfo = activity.packageManager.getPackageInfo(activity.packageName, 0)
+
             return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                Pair(pInfo.versionName.toString(),pInfo.longVersionCode.toString())
+                Pair(pInfo.versionName.toString(), pInfo.longVersionCode.toString())
             } else {
-                Pair(pInfo.versionName.toString(),pInfo.versionCode.toString())
+                Pair(pInfo.versionName.toString(), pInfo.versionCode.toString())
             }
+
         } catch (e: PackageManager.NameNotFoundException) {
             e.printStackTrace()
         }

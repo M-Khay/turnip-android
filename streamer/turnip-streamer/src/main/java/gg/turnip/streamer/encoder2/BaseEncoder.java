@@ -22,6 +22,7 @@ public abstract class BaseEncoder implements EncoderCallback {
   protected volatile boolean running = false;
   protected boolean isBufferMode = true;
   protected CodecUtil.Force force =  CodecUtil.Force.FIRST_COMPATIBLE_FOUND;
+  private long oldTimeStamp = 0L;
 
   public void start() {
     start(true);
@@ -41,6 +42,7 @@ public abstract class BaseEncoder implements EncoderCallback {
     } catch (IllegalStateException | NullPointerException e) {
       codec = null;
     }
+    oldTimeStamp = 0L;
   }
 
   protected abstract MediaCodecInfo chooseEncoder(String mime);
@@ -74,10 +76,17 @@ public abstract class BaseEncoder implements EncoderCallback {
       byteBuffer.clear();
       byteBuffer.put(frame.getBuffer(), frame.getOffset(), frame.getSize());
       long pts = System.nanoTime() / 1000 - presentTimeUs;
-      mediaCodec.queueInputBuffer(inBufferIndex, 0, frame.getSize(), pts, 0);
+      if (frame.getSize() > 0) {
+        mediaCodec.queueInputBuffer(inBufferIndex, 0, frame.getSize(), pts, 0);
+      }
     } catch (InterruptedException e) {
       Thread.currentThread().interrupt();
     }
+  }
+
+  protected void fixTimeStamp(MediaCodec.BufferInfo info) {
+    if (oldTimeStamp > info.presentationTimeUs) info.presentationTimeUs = oldTimeStamp;
+    else oldTimeStamp = info.presentationTimeUs;
   }
 
   protected abstract void checkBuffer(@NonNull ByteBuffer byteBuffer,

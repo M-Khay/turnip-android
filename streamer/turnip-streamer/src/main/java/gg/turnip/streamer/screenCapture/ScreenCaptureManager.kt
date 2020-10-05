@@ -108,6 +108,11 @@ class ScreenCaptureManager(
             context.startService(Intent(context, StreamService::class.java).apply {
                 action = StreamService.Action.STOP_CAPTURE.name
             })
+
+        fun stopServiceBeforeLive(context: Context) =
+            context.startService(Intent(context, StreamService::class.java).apply {
+                action = StreamService.Action.STOP_CAPTURE_BEFORE_LIVE.name
+            })
     }
 
     interface ScreenCaptureListener {

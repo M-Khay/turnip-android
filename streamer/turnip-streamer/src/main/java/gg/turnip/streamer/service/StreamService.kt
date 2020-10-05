@@ -47,11 +47,15 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
     companion object {
         const val EXTRA_RESULT_CODE = "SCREEN_CAPTURE_RESULT_CODE"
         val TAG = StreamService::class.java.name
+        var streamRunning = false
+        var endStreamDone = false
+
     }
 
     enum class Action {
         START_CAPTURE,
         STOP_CAPTURE,
+        STOP_CAPTURE_BEFORE_LIVE,
         STOP_SERVICE,
         NOTIFICATION_ACTION
     }
@@ -68,7 +72,6 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
     private val NOTIFICATION_CAHNNEL_ID =
         "${NOTIFICATION}_${R.string.channel_name}"
 
-    private var streamRunning = false
 
     private var overlayManager: OverlayManager? = null
     private var cameraManager: TurnipCameraManager? = null
@@ -90,7 +93,11 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                 }
 
                 override fun stopStream() {
-                    stopCapture()
+                    stopCapture(true)
+                }
+
+                override fun stopStreamBeforeGoingLive() {
+                    stopCapture(false)
                 }
 
                 override fun isStreaming(): Boolean {
@@ -114,7 +121,11 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                 }
 
                 override fun stopService() {
-                    this@StreamService.stopService()
+                    this@StreamService.stopService(true)
+                }
+
+                override fun stopServiceBeforeGoingLive() {
+                    this@StreamService.stopServiceBeforeLive(false)
                 }
             }).apply {
             setUpBubbleView(R.layout.streamer_overlay_ui)
@@ -155,6 +166,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                 }
 
                 setupOrientationListener()
+                endStreamDone =false
             }
             Action.STOP_CAPTURE.name -> {
                 AnalyticsApiImpl.track(
@@ -162,7 +174,17 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                     Constants.TRACK_CLICK_STOP,
                     Property(Constants.initiatedFrom, "Stream Ongoing End Button")
                 )
-                stopCapture()
+                stopCapture(true)
+                result = START_NOT_STICKY
+            }
+
+            Action.STOP_CAPTURE_BEFORE_LIVE.name -> {
+                AnalyticsApiImpl.track(
+                    applicationContext,
+                    Constants.TRACK_CLICK_STOP,
+                    Property(Constants.initiatedFrom, "Stream Ongoing End Button")
+                )
+                stopCapture(false)
                 result = START_NOT_STICKY
             }
             Action.NOTIFICATION_ACTION.name -> when (streamRunning) {
@@ -187,8 +209,8 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                         Constants.TRACK_CLICK_STOP,
                         Property(Constants.initiatedFrom, Constants.notification)
                     )
-                    stopServiceNotification()
-                    launchApp()
+                    stopServiceNotification(true)
+                    launchApp(true)
                 }
             }
         }
@@ -218,23 +240,30 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         }
     }
 
-    private fun stopService() {
+    private fun stopService(isStreamEnd: Boolean) {
         Log.d(TAG, "Stop service")
-        endStream()
+        endStream(isStreamEnd)
     }
 
-    private fun stopServiceNotification() {
+    private fun stopServiceBeforeLive(isStreamEnd: Boolean) {
+        Log.d(TAG, "Stop service before live")
+        cancelStream(isStreamEnd)
+    }
+
+    private fun stopServiceNotification(isStreamEnd: Boolean) {
         stopForeground(true /*removeNotification*/)
         with(NotificationManagerCompat.from(this)) {
             cancel(NOTIFICATION)
         }
+        endStreamDone = true
+
         stopSelf()
     }
 
-    private fun launchApp() {
+    private fun launchApp(isStreamEnd: Boolean) {
         val i = Intent(this, StreamerActivity::class.java)
-        i.putExtra(Constants.IS_STREAM_END, true)
-        i.flags = Intent.FLAG_ACTIVITY_NEW_TASK
+        i.putExtra(Constants.IS_STREAM_END, isStreamEnd)
+        i.flags = Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NEW_TASK
         AnalyticsApiImpl.track(applicationContext, Constants.TRACK_END_STREAM)
         this.startActivity(i)
     }
@@ -287,11 +316,11 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                     )
                 ) {
                 } else {
-                    stopCapture()
+                    stopCapture(true)
                 }
             } else {
                 Log.e("Stream Service", "rtmpUrl is null")
-                stopCapture()
+                stopCapture(true)
             }
         }
     }
@@ -302,15 +331,14 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                 intent.getIntExtra(
                     EXTRA_RESULT_CODE,
                     0
-                )
-                , intent
+                ), intent
             ), getScreenDimensions(), object : ScreenCaptureManager.ScreenCaptureListener {
                 override fun captureStarted() {
-//                    sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STARTED.action))
+                    //  sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STARTED.action))
                 }
 
                 override fun captureStopped() {
-//                    sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STOPPED.action))
+                    //    sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STOPPED.action))
                 }
             }
         )
@@ -321,7 +349,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         notificationBuilder?.let {
             val notification = it
                 .setSmallIcon(R.drawable.ic_turnip_small)
-                .setContentTitle("‘All set for an awesome live stream?")
+                .setContentTitle("All set for an awesome live stream?")
                 .setContentText("Tap here to go live")
                 .setPriority(NotificationCompat.PRIORITY_LOW)
                 .setContentIntent(getPendingIntent())
@@ -391,11 +419,11 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         }
     }
 
-    private fun stopCapture() {
+    private fun stopCapture(isStreamEnd: Boolean) {
         Log.d(TAG, "Stop capture")
         sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STOPPED.action))
         mainHandler.post {
-            Toast.makeText(this, "Turnip Streaming stopped", Toast.LENGTH_SHORT).show()
+//            Toast.makeText(this, "Turnip Streaming stopped", Toast.LENGTH_SHORT).show()
             overlayManager?.streamStopped()
 
         }
@@ -409,14 +437,35 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         InfoBarBitmapPool.bitmap = null
         overlayManager?.removeView()
         cameraManager?.stopCamera()
-        launchApp()
-        updateNotificationToInformCapturingStopped()
+        endStreamDone = true
+
+        launchApp(isStreamEnd)
+
+        if (isStreamEnd) {
+            updateNotificationToInformCapturingStopped()
+            stopService(true)
+        } else {
+            updateNotificationToInformCapturingCancel()
+            stopServiceBeforeLive(false)
+        }
+
     }
 
     private fun updateNotificationToInformCapturingStopped() {
         notificationBuilder?.let {
             it.setContentTitle("Screen Sharing Stopped")
                 .setContentText("Please wait while we try ending the stream")
+
+            with(NotificationManagerCompat.from(this)) {
+                notify(NOTIFICATION, it.build())
+            }
+        }
+    }
+
+    private fun updateNotificationToInformCapturingCancel() {
+        notificationBuilder?.let {
+            it.setContentTitle("Screen Sharing Stopped")
+                .setContentText("Please wait while we try cancelling the stream")
 
             with(NotificationManagerCompat.from(this)) {
                 notify(NOTIFICATION, it.build())
@@ -435,12 +484,21 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         }
     }
 
-    private fun endStream() {
+    private fun endStream(isStreamEnd: Boolean) {
         coroutineScope.launch(ApiConstant.context) {
             captureIntentData?.getStringExtra(STREAM_ID)?.let {
                 ResponseHandler(repository.endStream(it)).handleResponse(this@StreamService)
-                stopServiceNotification()
-            } ?: stopServiceNotification()
+                stopServiceNotification(isStreamEnd)
+            } ?: stopServiceNotification(isStreamEnd)
+        }
+    }
+
+    private fun cancelStream(isStreamEnd: Boolean) {
+        coroutineScope.launch(ApiConstant.context) {
+            captureIntentData?.getStringExtra(STREAM_ID)?.let {
+                ResponseHandler(repository.cancelStream(it)).handleResponse(this@StreamService)
+                stopServiceNotification(isStreamEnd)
+            } ?: stopServiceNotification(isStreamEnd)
         }
     }
 
@@ -473,7 +531,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
 //                mainHandler.post {
 //                    Toast.makeText(this, "RTMP connection Failed", Toast.LENGTH_LONG).show()
 //                }
-                stopCapture()
+                stopCapture(true)
             }
         }, 2000)
         Log.e("Turnip Stream", "Streaming failed")

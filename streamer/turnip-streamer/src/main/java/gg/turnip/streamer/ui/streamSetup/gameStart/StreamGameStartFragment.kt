@@ -13,9 +13,11 @@ import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
+import gg.turnip.streamer.service.StreamService
 import gg.turnip.streamer.utils.AuthUtils
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Prefs
+import gg.turnip.streamer.utils.ServiceTools
 import kotlinx.android.synthetic.main.fragment_game_start_stream.*
 
 class StreamGameStartFragment : Fragment() {
@@ -24,15 +26,26 @@ class StreamGameStartFragment : Fragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
+
         //Directly going to end stream Frag
         if (requireActivity().intent.getBooleanExtra(
                 Constants.IS_STREAM_END,
                 false
             )
-        ) findNavController().navigate(R.id.action_StreamGameStartFragment_to_StreamGameEndFragment) else AnalyticsApiImpl.setScreen(
+        ) findNavController().navigate(R.id.action_StreamGameStartFragment_to_StreamGameEndFragment) else   //IF Stream Service is Already running show Stream is already running frag
+            if (ServiceTools.isServiceRunning(
+                    requireContext(),
+                    StreamService::class.java
+                )
+            ) {
+                if (!StreamService.endStreamDone) findNavController().navigate(
+                    R.id.action_StreamGameStartFragment_to_StreamOngoingFragment
+                )
+            }
+
+        AnalyticsApiImpl.setScreen(
             requireContext(), Constants.HOME, Constants.PROP_HOME_SCREEN
         )
-
         return inflater.inflate(R.layout.fragment_game_start_stream, container, false)
     }
 

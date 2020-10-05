@@ -20,6 +20,9 @@ import java.util.List;
 
 import gg.turnip.streamer.encoder2.Frame;
 
+import static android.media.MediaRecorder.AudioSource.CAMCORDER;
+import static android.media.MediaRecorder.AudioSource.VOICE_COMMUNICATION;
+
 /**
  * Created by pedro on 19/01/17.
  */
@@ -32,6 +35,7 @@ public class MicrophoneManager {
   protected AudioRecord internalAudioRecord;
   private GetMicrophoneData getMicrophoneData;
   private ByteBuffer pcmBuffer = ByteBuffer.allocateDirect(BUFFER_SIZE);
+  private ByteBuffer internalPcmBuffer = ByteBuffer.allocateDirect(BUFFER_SIZE);
   private byte[] pcmBufferMuted = new byte[BUFFER_SIZE];
   protected boolean running = false;
   protected boolean internalRunning = false;
@@ -43,16 +47,22 @@ public class MicrophoneManager {
   private int sampleRate = 44100; //hz
   private int audioFormat = AudioFormat.ENCODING_PCM_16BIT;
   private int channel = AudioFormat.CHANNEL_IN_STEREO;
-  private int source = MediaRecorder.AudioSource.CAMCORDER;
+  private int source = MediaRecorder.AudioSource.MIC;
 
   private boolean echoCanceler = false;
   private boolean noiseSuppressor = false;
 
   private boolean muted = false;
   private AudioPostProcessEffect audioPostProcessEffect;
+  private AudioPostProcessEffect internalAudioPostProcessEffect;
   HandlerThread handlerThread;
   HandlerThread internalHandlerThread;
   private CustomAudioEffect customAudioEffect = new NoAudioEffect();
+  private int retry = 10;
+  private boolean setToCamCorder = false;
+
+//  private PCMDataFileWriter micFileWriter = new PCMDataFileWriter("turnip_mic_record");
+//  private PCMDataFileWriter internalFileWriter = new PCMDataFileWriter("turnip_internal_record");
 
   public MicrophoneManager(GetMicrophoneData getMicrophoneData, Context context) {
     this.getMicrophoneData = getMicrophoneData;
@@ -83,7 +93,7 @@ public class MicrophoneManager {
     this.noiseSuppressor = noiseSuppressor;
 
     //TODO: Check user preference, if selected and Android 10+ then record internal audio
-    if (false && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
       createInternalMicrophone(new AudioPlaybackCaptureConfiguration.Builder(mediaProjection)
               .addMatchingUsage(AudioAttributes.USAGE_GAME)
               .addMatchingUsage(AudioAttributes.USAGE_MEDIA)
@@ -144,7 +154,10 @@ public class MicrophoneManager {
               .setBufferSizeInBytes(getPcmBufferSize())
               .build();
 
-//      audioPostProcessEffect = new AudioPostProcessEffect(internalAudioRecord.getAudioSessionId());
+      internalAudioPostProcessEffect = new AudioPostProcessEffect(internalAudioRecord.getAudioSessionId());
+      if (echoCanceler) internalAudioPostProcessEffect.enableEchoCanceler();
+      if (noiseSuppressor) internalAudioPostProcessEffect.enableNoiseSuppressor();
+      internalAudioPostProcessEffect.enableAutoGainControl();
       String chl = (isStereo) ? "Stereo" : "Mono";
       Log.i(TAG, "Internal microphone created, " + sampleRate + "hz, " + chl);
       created = true;
@@ -162,10 +175,13 @@ public class MicrophoneManager {
           ) {
             if (config.isClientSilenced()) {
               Log.e(TAG, "Silenced");
-              restartRecorder();
-//              initInternal();
-//              startInternal();
-            } /*else {
+              restartRecorder(setToCamCorder ? CAMCORDER : source);
+            }
+            /*if (!config.isClientSilenced() && config.getAudioSource() == CAMCORDER && retry <= 0) {
+              Log.e(TAG, "resetting Source to MIC");
+              restartRecorder(source);
+            }*/
+            /*else {
               stopInternalRecording();
             }*/
 
@@ -176,9 +192,9 @@ public class MicrophoneManager {
     }
   }
 
-  public void restartRecorder() {
-    stop();
-    createMicrophone(source, sampleRate, echoCanceler, noiseSuppressor);
+  public void restartRecorder(int changedSource) {
+    stop(false);
+    createMicrophone(changedSource, sampleRate, echoCanceler, noiseSuppressor);
     start();
   }
 
@@ -188,20 +204,36 @@ public class MicrophoneManager {
    */
   public synchronized void start() {
     init();
+    initInternal();
+//    startInternal();
     handlerThread = new HandlerThread(TAG);
     handlerThread.start();
     Handler handler = new Handler(handlerThread.getLooper());
+
+    if (Build.VERSION.SDK_INT >= 29) {
+      AudioRecordingConfiguration config = audioRecord.getActiveRecordingConfiguration();
+      if (config!= null && config.isClientSilenced()) {
+        Log.e(TAG, "Setting Source to CAMCORDER");
+        setToCamCorder = true;
+        restartRecorder(CAMCORDER);
+      }
+    }
+
     handler.post(new Runnable() {
       @Override
       public void run() {
         while (running) {
           Frame frame = read();
-          /*if (internalRunning && !muted) {
+          if (internalRunning) {
             Frame internalFrame = readInternal();
-            byte[] mixedBuff = PCMUtil.mixPCM(frame.getBuffer(), internalFrame.getBuffer());
-            frame = new Frame(mixedBuff, 0, Math.max(frame.getSize(), internalFrame.getSize()));
-            Log.d(TAG, "Frames mixed");
-          }*/
+
+            if (!isEmptyBuffer(internalFrame.getBuffer()) && !muted) {
+              byte[] mixedBuff = PCMUtil.mixPCMData(muted? internalFrame.getBuffer() : frame.getBuffer(), internalFrame.getBuffer());
+              frame = new Frame(mixedBuff, 0, Math.max(frame.getSize(), internalFrame.getSize()));
+//              frame = new Frame(internalFrame.getBuffer(), 0, internalFrame.getSize());
+              Log.d(TAG, "Frames mixed");
+            }
+          }
           if (frame != null) {
             getMicrophoneData.inputPCMData(frame);
           } else {
@@ -212,6 +244,17 @@ public class MicrophoneManager {
     });
   }
 
+  private boolean isEmptyBuffer(byte[] buffer){
+    boolean empty = true;
+    for (int i = 0; i< buffer.length; i++) {
+      if (buffer[i] > 0) {
+        empty = false;
+        break;
+      }
+    }
+    return empty;
+  }
+
   private void init() {
     if (audioRecord != null) {
       attachAudioRecordingCallback();
@@ -219,7 +262,7 @@ public class MicrophoneManager {
 
       if (audioRecord.getState() != AudioRecord.STATE_INITIALIZED) {
         Log.i(TAG, "Mic recording didn't started");
-//        initInternal();
+        initInternal();
 //        startInternal();
       }
 
@@ -294,17 +337,18 @@ public class MicrophoneManager {
    * @return Object with size and PCM buffer data
    */
   private Frame readInternal() {
-    pcmBuffer.rewind();
-    int size = internalAudioRecord.read(pcmBuffer, pcmBuffer.remaining());
+    internalPcmBuffer.rewind();
+    int size = internalAudioRecord.read(internalPcmBuffer, internalPcmBuffer.remaining());
     if (size <= 0) {
       return null;
     }
-    return new Frame(muted ? pcmBufferMuted : customAudioEffect.process(pcmBuffer.array()),
-            muted ? 0 : pcmBuffer.arrayOffset(), size);
+    return new Frame(muted && false ? pcmBufferMuted : customAudioEffect.process(internalPcmBuffer.array()),
+            muted ? 0 : internalPcmBuffer.arrayOffset(), size);
   }
 
   private synchronized void stopInternalRecording() {
     Log.d(TAG, "stopping internal recording");
+//    internalFileWriter.close();
     if (internalHandlerThread != null) {
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR2) {
         internalHandlerThread.quitSafely();
@@ -326,10 +370,16 @@ public class MicrophoneManager {
   /**
    * Stop and release microphone
    */
-  public synchronized void stop() {
+  public synchronized void stop(boolean stopStream) {
+    if (stopStream) {
+      retry = 10;
+      setToCamCorder = false;
+    }
     running = false;
     internalRunning = false;
     created = false;
+//    micFileWriter.close();
+
     if (handlerThread != null) {
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR2) {
         handlerThread.quitSafely();
@@ -349,7 +399,7 @@ public class MicrophoneManager {
       audioRecord = null;
     }
 
-//    stopInternalRecording();
+    stopInternalRecording();
 
     if (audioPostProcessEffect != null) {
       audioPostProcessEffect.releaseEchoCanceler();

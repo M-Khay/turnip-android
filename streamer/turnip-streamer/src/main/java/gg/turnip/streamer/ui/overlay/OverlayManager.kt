@@ -12,6 +12,7 @@ import android.content.DialogInterface
 import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.PixelFormat
+import android.graphics.Rect
 import android.net.Uri
 import android.os.Build
 import android.os.Handler
@@ -64,25 +65,29 @@ class OverlayManager(
 
         fun getAlertWindowFlag(): Int =
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY;
+                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
             } else {
-                WindowManager.LayoutParams.TYPE_PHONE;
+                WindowManager.LayoutParams.TYPE_PHONE
             }
     }
 
     interface OverlayListener {
         fun startStream()
         fun stopStream()
+        fun stopStreamBeforeGoingLive()
         fun isStreaming(): Boolean
         fun muteMic()
         fun startMic()
         fun muteCamera()
         fun startCamera()
         fun stopService()
+        fun stopServiceBeforeGoingLive()
     }
 
     private val viewModel = OverlaySharedViewModel()
     private var floatingView: View? = null
+    private var dismissBubbleView: View? = null
+    private var vibrateOn: Boolean = false
     private var progressBar: View? = null
     private var camera_view_container: CardView? = null
     private var toolTipView: View? = null
@@ -149,6 +154,19 @@ class OverlayManager(
         y = 100
     }
 
+    private fun dismissViewInitialParams(flag: Int) = WindowManager.LayoutParams(
+        WindowManager.LayoutParams.WRAP_CONTENT,
+        WindowManager.LayoutParams.WRAP_CONTENT,
+        flag,
+        WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+        PixelFormat.TRANSLUCENT
+    ).apply {
+        gravity =
+            Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL //Initially view will be added to bottom - center corner
+        x = 0
+        y = 100
+    }
+
     fun setInitialCameraAndAudioState(streamCamera: Boolean, streamAudio: Boolean) {
         micOn = streamAudio
         cameraOn = streamCamera
@@ -163,15 +181,11 @@ class OverlayManager(
 
     fun configurationChange(orientation: Int) {
         shouldUpdateUI = true
-        /* if (orientation == Configuration.ORIENTATION_PORTRAIT) {
-             val (_micOn, _cameraOn) = expandedOverlay.removeView()
-             micOn = _micOn
-             cameraOn = _cameraOn
-         } else if (orientation == Configuration.ORIENTATION_LANDSCAPE) {
-             val (_micOn, _cameraOn) = expandedPortraitOverlay.removeView()
-             micOn = _micOn
-             cameraOn = _cameraOn
-         }*/
+        if (orientation == Configuration.ORIENTATION_PORTRAIT) {
+            expandedOverlay.removeView()
+        } else if (orientation == Configuration.ORIENTATION_LANDSCAPE) {
+            expandedPortraitOverlay.removeView()
+        }
     }
 
     private fun wireObserver() {
@@ -237,9 +251,9 @@ class OverlayManager(
 
         var LAYOUT_FLAG: Int? = null
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            LAYOUT_FLAG = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY;
+            LAYOUT_FLAG = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
         } else {
-            LAYOUT_FLAG = WindowManager.LayoutParams.TYPE_PHONE;
+            LAYOUT_FLAG = WindowManager.LayoutParams.TYPE_PHONE
         }
         val params = bubbleViewInitialParams(LAYOUT_FLAG)
         streamControl = floatingView?.findViewById<View>(R.id.stream_control)
@@ -250,10 +264,22 @@ class OverlayManager(
             ?.apply { setOnClickListener(this@OverlayManager) }
 
         windowManager.addView(floatingView, params)
+
+        //setting up dismiss bubble UI
+        dismissBubbleView =
+            LayoutInflater.from(context).inflate(R.layout.bubble_dismiss_layout, null)
+        val dismissBubbleParams = dismissViewInitialParams(LAYOUT_FLAG)
+        windowManager.addView(dismissBubbleView, dismissBubbleParams)
+        dismissBubbleView?.visibility = View.GONE
+
+
         /*  val cameraViewParams = cameraViewContainer?.layoutParams as ViewGroup.MarginLayoutParams
           cameraViewParams.setMargins(10,10 , 100, 10)
           cameraViewContainer?.layoutParams = cameraViewParams*/
+
+
         showBubbleToolTip(textureView!!)
+
         textureView?.setOnTouchListener(object : View.OnTouchListener {
             private var initialX = 0
             private var initialY = 0
@@ -270,17 +296,16 @@ class OverlayManager(
                         //get the touch location
                         initialTouchX = event.rawX
                         initialTouchY = event.rawY
+                        dismissBubbleView?.visibility = View.GONE
+
                         return true
                     }
                     MotionEvent.ACTION_UP -> {
                         val Xdiff = (event.rawX - initialTouchX).toInt()
                         val Ydiff = (event.rawY - initialTouchY).toInt()
 
-
                         //The check for Xdiff <10 && YDiff< 10 because sometime elements moves a little while clicking.
                         //So that is click event.
-                        //The check for Xdiff <10 && YDiff< 10 because sometime elements moves a little while clicking.
-//So that is click event.
                         if (Xdiff < 10 && Ydiff < 10) {
                             listener?.run {
                                 if (isStreaming()) {
@@ -290,40 +315,71 @@ class OverlayManager(
                                         context,
                                         Constants.TRACK_OPEN_STREAM_OVERLAY
                                     )
-                                    if (orientation == Configuration.ORIENTATION_LANDSCAPE) { // In landscape
-                                        shouldUpdateUI = expandedOverlay.toggleOverlayView(
-                                            micOn,
-                                            cameraOn,
-                                            shouldUpdateUI
-                                        )
-                                    } else {
-                                        shouldUpdateUI = expandedPortraitOverlay.toggleOverlayView(
-                                            micOn,
-                                            cameraOn,
-                                            shouldUpdateUI
-                                        )
-                                    }
+                                    shouldUpdateUI =
+                                        if (orientation == Configuration.ORIENTATION_LANDSCAPE) { // In landscape
+                                            expandedOverlay.toggleOverlayView(
+                                                micOn,
+                                                cameraOn,
+                                                shouldUpdateUI
+                                            )
+                                        } else {
+                                            expandedPortraitOverlay.toggleOverlayView(
+                                                micOn,
+                                                cameraOn,
+                                                shouldUpdateUI
+                                            )
+                                        }
                                 } else if (!isStarting()) {
                                     startStream()
                                     connectingStream()
                                     hideDNDView()
                                 }
                             }
+
+                        } else {
+                            //stop everything
+
+                            if (!listener!!.isStreaming() && isViewOverlapping(
+                                    dismissBubbleView!!,
+                                    v!!
+                                )
+                            ) stopStreamConfirmationDialog(
+                                context.getString(R.string.cancel_streaming),
+                                context.getString(R.string.cancel_streaming_desc)
+                            )
+
+
                         }
-                        return true
+                        dismissBubbleView?.visibility = View.GONE
                     }
                     MotionEvent.ACTION_MOVE -> {
                         //Calculate the X and Y coordinates of the view.
                         params.x = initialX + (event.rawX - initialTouchX).toInt()
                         params.y = initialY + (event.rawY - initialTouchY).toInt()
                         //Update the layout with new X & Y coordinate
+                        if (!listener!!.isStreaming()) dismissBubbleView?.visibility = View.VISIBLE
+
+                        if (!listener!!.isStreaming() && isViewOverlapping(
+                                dismissBubbleView!!,
+                                v!!
+                            )
+                        ) {
+                            if (!vibrateOn) {
+                                vibrateOn = true
+                                Config.doVibrate(context)
+                            }
+                        } else vibrateOn = false
+
+
                         windowManager.updateViewLayout(floatingView, params)
                         return true
                     }
+
                 }
                 return false
             }
         })
+
 
         initializeViewState()
         wireObserver()
@@ -382,6 +438,28 @@ class OverlayManager(
 
     private fun hideDNDView() {
         dndView.visibility = View.GONE
+    }
+
+    private fun isViewOverlapping(firstView: View, secondView: View): Boolean {
+        val firstPosition = IntArray(2)
+        val secondPosition = IntArray(2)
+
+        firstView.getLocationOnScreen(firstPosition)
+        secondView.getLocationOnScreen(secondPosition)
+
+        val rectFirstView = Rect(
+            firstPosition[0],
+            firstPosition[1],
+            firstPosition[0] + firstView.measuredWidth,
+            firstPosition[1] + firstView.measuredHeight
+        )
+        val rectSecondView = Rect(
+            secondPosition[0],
+            secondPosition[1],
+            secondPosition[0] + secondView.measuredWidth,
+            secondPosition[1] + secondView.measuredHeight
+        )
+        return rectFirstView.intersect(rectSecondView)
     }
 
     private fun initializeViewState() {
@@ -560,6 +638,23 @@ class OverlayManager(
         alertDialog!!.show()
     }
 
+    private fun stopStreamConfirmationDialog(title: String, desc: String) {
+
+        //before going ive we are using it
+        alertDialog = AlertDialog.Builder(context)
+            .setTitle(title)
+            .setMessage(desc)
+            .setPositiveButton(android.R.string.yes,
+                DialogInterface.OnClickListener { dialog, which ->
+                    endStreamBeforeGoingLive()
+                }) // A null listener allows the button to dismiss the dialog and take no further action.
+            .setNegativeButton(android.R.string.no, null)
+            .create()
+
+        alertDialog!!.window!!.setType(getAlertWindowFlag())
+        alertDialog!!.show()
+    }
+
     fun endStream() {
         listener?.stopStream()
         expandedOverlay.removeView()
@@ -599,5 +694,12 @@ class OverlayManager(
                 context.getSystemService(NOTIFICATION_SERVICE) as NotificationManager
             notificationManager.setInterruptionFilter(INTERRUPTION_FILTER_ALL)
         }
+    }
+
+    fun endStreamBeforeGoingLive() {
+        listener?.stopStreamBeforeGoingLive()
+        expandedOverlay.removeView()
+        expandedPortraitOverlay.removeView()
+      //  listener?.stopServiceBeforeGoingLive()
     }
 }

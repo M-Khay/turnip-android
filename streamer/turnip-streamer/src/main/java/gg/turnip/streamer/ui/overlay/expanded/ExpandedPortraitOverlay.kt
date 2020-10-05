@@ -190,14 +190,16 @@ class ExpandedPortraitOverlay(
     }
 
     private fun removeExpandedUI() {
-        AnalyticsApiImpl.track(
-            context,
-            Constants.TRACK_CLOSE_STREAM_OVERLAY
-        )
-        overlayVisible = false
-        overlayView?.run {
-            windowManager.removeView(this)
-            overlayView = null
+        if (overlayVisible) {
+            AnalyticsApiImpl.track(
+                context,
+                Constants.TRACK_CLOSE_STREAM_OVERLAY
+            )
+            overlayVisible = false
+            overlayView?.run {
+                windowManager.removeView(this)
+                overlayView = null
+            }
         }
     }
 }

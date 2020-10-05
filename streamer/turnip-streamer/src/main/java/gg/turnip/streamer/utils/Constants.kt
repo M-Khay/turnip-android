@@ -7,7 +7,7 @@ object Constants {
 
     const val TOOLTIP_TEXT = "tooltip_text"
 
-
+    const val UPDATE_VERSION_CODE = "update_versionCode"
     const val ACCESS_TOKEN = "access_token"
     const val SELECTED_PACKAGE_NAME= "selectedGamePackageName"
     const val USER_ID = "user_id"

@@ -16,6 +16,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.Observer
 import com.google.android.material.snackbar.Snackbar
 import gg.turnip.app.update.AppUpdateApi
+import gg.turnip.app.update.DownloadState
+import gg.turnip.app.update.UpdateType
 import gg.turnip.auth.helper.YoutubeBrandSignInHelper
 import gg.turnip.platform.App
 import gg.turnip.platform.TurnipPlatformApiImpl
@@ -37,9 +39,23 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
     private var isCapturing = false
     private val viewModel: StreamerSharedViewModel by viewModels()
     private val APP_UPDATE_REQUEST_CODE = 3
-    private var appUpdatePriority = 0
-    private val getPriority = fun(priority: Int) {
-        appUpdatePriority = priority
+    private var appUpdateType: UpdateType = UpdateType.APP_STORE
+    private val inAppUpdateCallback = fun( state: DownloadState, updateType: UpdateType) {
+        appUpdateType = updateType
+
+        if (appUpdateType == UpdateType.NON_BLOCKING && state == DownloadState.DOWNLOADED) {
+            showSnackBar(
+                "Turnip just downloaded an update",
+                "Reload",
+                View.OnClickListener {
+                    TurnipPlatformApiImpl.getApp()
+                        .getAPI<AppUpdateApi>(AppUpdateApi::class.java)?.run {
+                            restartApp()
+                            unRegisterFlexibleUpdateListener()
+                        }
+
+                })
+        }
     }
     private var updateChecked = false
 
@@ -59,29 +75,16 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
     }
 
     private fun checkForUpdate() {
-        // 5 is highest priority
-        if (!updateChecked || appUpdatePriority >= 5) {
+        if (!updateChecked || appUpdateType == UpdateType.BLOCKING) {
             TurnipPlatformApiImpl.getApp()
                 .getAPI<AppUpdateApi>(AppUpdateApi::class.java)
-                ?.checkForImmediateUpdate(this, APP_UPDATE_REQUEST_CODE, getPriority)
+                ?.checkForUpdate(
+                    this,
+                    APP_UPDATE_REQUEST_CODE,
+                    Prefs.getInt(Constants.UPDATE_VERSION_CODE),
+                    inAppUpdateCallback
+                )
         }
-
-        //Flexible update check
-        TurnipPlatformApiImpl.getApp()
-            .getAPI<AppUpdateApi>(AppUpdateApi::class.java)
-            ?.checkForFlexibleUpdate(this, APP_UPDATE_REQUEST_CODE) { state ->
-                showSnackBar(
-                    "Turnip just downloaded an update",
-                    "Reload",
-                    View.OnClickListener {
-                        TurnipPlatformApiImpl.getApp()
-                            .getAPI<AppUpdateApi>(AppUpdateApi::class.java)?.run {
-                                restartApp()
-                                unRegisterFlexibleUpdateListener()
-                            }
-
-                    })
-            }
     }
 
     private fun showSnackBar(
@@ -219,8 +222,9 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
 
             APP_UPDATE_REQUEST_CODE -> TurnipPlatformApiImpl.getApp()
                 .getAPI<AppUpdateApi>(AppUpdateApi::class.java)
-                ?.handleUpdateResponse(this, APP_UPDATE_REQUEST_CODE, resultCode, getPriority) {
+                ?.handleUpdateResponse(this, APP_UPDATE_REQUEST_CODE, resultCode, inAppUpdateCallback) { versionCode ->
                     updateChecked = true
+                    Prefs.putInt(Constants.UPDATE_VERSION_CODE, versionCode)
                 }
         }
     }

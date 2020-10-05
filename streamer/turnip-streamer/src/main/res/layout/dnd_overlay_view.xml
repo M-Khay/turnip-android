@@ -30,7 +30,7 @@
             android:layout_gravity="center"
             android:layout_weight="13"
             android:minWidth="450dp"
-            android:text="@string/dnd_mode_label_on" />
+            android:text="@string/dnd_mode_label_off" />
 
         <androidx.appcompat.widget.SwitchCompat
             android:id="@+id/switchDND"

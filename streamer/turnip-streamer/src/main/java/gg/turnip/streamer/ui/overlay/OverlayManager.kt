@@ -350,7 +350,6 @@ class OverlayManager(
         val dndText = dndView.findViewById<TextView>(R.id.tvDND)
 
         if (listOf<Int>(
-
                 INTERRUPTION_FILTER_PRIORITY,
                 INTERRUPTION_FILTER_NONE,
                 INTERRUPTION_FILTER_ALARMS,
@@ -374,7 +373,7 @@ class OverlayManager(
                     dndText.text = "Turn on ‘Do Not Disturb’ Mode for an uninterrupted stream"
                 }
             } else {
-                dndEnabledByApp = false
+                dndText.text = "Turn on ‘Do Not Disturb’ Mode for an uninterrupted stream"
                 dndSwitch.isChecked = false
                 requestDNDPermission()
             }
@@ -531,7 +530,6 @@ class OverlayManager(
         live?.visibility = View.GONE
         play?.visibility = View.VISIBLE
         viewModel.setStreamStatus(false)
-        // Disable DND mode her.
         disabledDND()
     }
 
@@ -566,24 +564,19 @@ class OverlayManager(
         listener?.stopStream()
         expandedOverlay.removeView()
         expandedPortraitOverlay.removeView()
-        disabledDND()
         listener?.stopService()
 
     }
 
+    @RequiresApi(Build.VERSION_CODES.M)
     private fun checkDNDPermissionAccess(notificationManager: NotificationManager): Boolean {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            if (notificationManager.isNotificationPolicyAccessGranted) {
-                return true
-            }
-        }
-        return false
+        return  notificationManager.isNotificationPolicyAccessGranted
     }
 
     @RequiresApi(Build.VERSION_CODES.P)
     private fun requestDNDPermission() {
         // Settings.ACTION_NOTIFICATION_POLICY_ACCESS_DETAIL_SETTINGS is annotated with @SystemApi.
-        // It is not safe to use for ever and may have also been changed by some OEM.
+        // It is not safe to use forever and may have also been changed by some OEM.
         try {
             val intent = Intent(
                 "android.settings.NOTIFICATION_POLICY_ACCESS_DETAIL_SETTINGS",
@@ -600,7 +593,6 @@ class OverlayManager(
         }
     }
 
-    // we only disable DND if it was enabled by our app.
     private fun disabledDND() {
         if (dndEnabledByApp && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             val notificationManager =

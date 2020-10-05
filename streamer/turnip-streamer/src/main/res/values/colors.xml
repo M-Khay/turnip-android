@@ -29,6 +29,6 @@
     <color name="colorSetupStreamCentre">#0007172c</color>
     <color name="colorSetupStreamStart">#bd04142a</color>
     <color name="colorPlaceholder">#a59ef0</color>
-    <color name="dndOverlayBackground">#b328333f</color>
+    <color name="colorTransparentPrimaryTextBackground">#b328333f</color>
 
 </resources>

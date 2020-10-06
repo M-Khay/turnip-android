@@ -1,6 +1,8 @@
 package gg.turnip.streamer
 
 import android.app.Activity
+import android.app.AlertDialog
+import android.content.DialogInterface
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
@@ -19,7 +21,6 @@ import gg.turnip.app.update.AppUpdateApi
 import gg.turnip.app.update.DownloadState
 import gg.turnip.app.update.UpdateType
 import gg.turnip.auth.helper.YoutubeBrandSignInHelper
-import gg.turnip.platform.App
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.screenCapture.ScreenCaptureBroadcastReceiver
 import gg.turnip.streamer.screenCapture.ScreenCaptureManager
@@ -44,17 +45,21 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
         appUpdateType = updateType
 
         if (appUpdateType == UpdateType.NON_BLOCKING && state == DownloadState.DOWNLOADED) {
-            showSnackBar(
-                "Turnip just downloaded an update",
-                "Reload",
-                View.OnClickListener {
-                    TurnipPlatformApiImpl.getApp()
-                        .getAPI<AppUpdateApi>(AppUpdateApi::class.java)?.run {
-                            restartApp()
-                            unRegisterFlexibleUpdateListener()
-                        }
 
-                })
+            AlertDialog.Builder(this, R.style.AlertDialogTheme)
+//                .setTitle(this.getString(R.string.stop_streaming))
+                .setMessage("Turnip just downloaded an update.")
+                .setPositiveButton("Reload",
+                    DialogInterface.OnClickListener { dialog, which ->
+                        TurnipPlatformApiImpl.getApp()
+                            .getAPI<AppUpdateApi>(AppUpdateApi::class.java)?.run {
+                                restartApp()
+                                unRegisterFlexibleUpdateListener()
+                            }
+                    }) // A null listener allows the button to dismiss the dialog and take no further action.
+                .setNegativeButton(android.R.string.no, null)
+                .create()
+                .show()
         }
     }
     private var updateChecked = false

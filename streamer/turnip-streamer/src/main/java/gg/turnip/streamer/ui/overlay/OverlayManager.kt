@@ -169,7 +169,7 @@ class OverlayManager(
         gravity =
             Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL //Initially view will be added to bottom - center corner
         x = 0
-        y = 100
+        y = 250
     }
 
     fun setActionViewsInitState(streamCamera: Boolean, streamAudio: Boolean, screenShare: Boolean) {
@@ -687,23 +687,6 @@ class OverlayManager(
         alertDialog!!.show()
     }
 
-//    private fun stopStreamConfirmationDialog(title: String, desc: String) {
-//
-//        //before going ive we are using it
-//        alertDialog = AlertDialog.Builder(context)
-//            .setTitle(title)
-//            .setMessage(desc)
-//            .setPositiveButton(android.R.string.yes,
-//                DialogInterface.OnClickListener { dialog, which ->
-//                    endStreamBeforeGoingLive()
-//                }) // A null listener allows the button to dismiss the dialog and take no further action.
-//            .setNegativeButton(android.R.string.no, null)
-//            .create()
-//
-//        alertDialog!!.window!!.setType(getAlertWindowFlag())
-//        alertDialog!!.show()
-//    }
-
     fun endStream() {
         listener?.stopStream()
         expandedOverlay.removeView()
@@ -744,11 +727,4 @@ class OverlayManager(
             notificationManager.setInterruptionFilter(INTERRUPTION_FILTER_ALL)
         }
     }
-
-//    fun endStreamBeforeGoingLive() {
-//        listener?.stopStreamBeforeGoingLive()
-//        expandedOverlay.removeView()
-//        expandedPortraitOverlay.removeView()
-//        //  listener?.stopServiceBeforeGoingLive()
-//    }
 }

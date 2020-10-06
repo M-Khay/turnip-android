@@ -10,7 +10,7 @@
         android:layout_marginLeft="@dimen/twenty_four_dp"
         android:layout_marginRight="@dimen/twenty_four_dp"
         android:layout_weight="15"
-        android:background="@drawable/background_rounded_corners_color_primary_4dp"
+        android:background="@drawable/background_rounded_corners_color_primary_transparent_30_10dp"
         android:orientation="horizontal"
         android:padding="@dimen/twelve_dp">
 
@@ -28,8 +28,8 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:layout_weight="13"
-            android:minWidth="450dp"
+            android:layout_weight="12"
+            android:minWidth="420dp"
             android:text="@string/dnd_mode_label_off" />
 
         <androidx.appcompat.widget.SwitchCompat
@@ -38,8 +38,7 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center"
             android:layout_marginLeft="@dimen/sixteen_dp"
-            android:layout_weight="1"
-            android:button="@drawable/toggle_switch_background_selector"
+            android:background="@drawable/toggle_switch_background_selector"
             android:checked="false"
             android:theme="@style/Theme.AppCompat"
             android:thumb="@null"

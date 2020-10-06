@@ -193,7 +193,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
             InfoBarBitmapPool.bitmap?.let {
                 val bitmap = android.graphics.Bitmap.createScaledBitmap(it, videoEncoder2.width, it.height, true)
                 val imageObjectFilterRender = ImageObjectFilterRender()
-                glInterface?.setFilter(1,imageObjectFilterRender)
+                glInterface?.setFilter(2,imageObjectFilterRender)
                 imageObjectFilterRender.setImage(BitmapDrawable(context.resources, bitmap).bitmap)
                 imageObjectFilterRender.setDefaultScale(videoEncoder2.width, bitmap.height*12)
                 imageObjectFilterRender.setPosition(TranslateTo.BOTTOM)
@@ -212,7 +212,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
             setImage(BitmapFactory.decodeResource(context.resources, R.drawable.shield_mode_static_image))
             setPosition(TranslateTo.TOP_LEFT)
         }
-        glInterface?.setFilter(2, if (enable) shieldModeFilter else blankFilter)
+        glInterface?.setFilter(0, if (enable) shieldModeFilter else blankFilter)
     }
 
     override fun reconnect(retries: Int?): Boolean {
@@ -277,7 +277,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
 
     override fun muteCamera() {
         muteCamera = true
-        glInterface?.setFilter(NoFilterRender())
+        glInterface?.setFilter(1,NoFilterRender())
         cameraManager?.stopCamera()
     }
 
@@ -295,7 +295,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
                   mediaPlayer.start()*/
             }
         })
-        glInterface?.setFilter(surfaceFilterRender)
+        glInterface?.setFilter(1,surfaceFilterRender)
         val scale = context.resources.displayMetrics.density
 
         /*val screenWidthAtFullScale = videoEncoder2.width / 0.8

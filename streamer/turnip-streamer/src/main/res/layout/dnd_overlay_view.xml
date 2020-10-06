@@ -10,7 +10,7 @@
         android:layout_marginLeft="@dimen/twenty_four_dp"
         android:layout_marginRight="@dimen/twenty_four_dp"
         android:layout_weight="15"
-        android:background="@drawable/background_rounded_corners_color_primary_4dp"
+        android:background="@drawable/background_rounded_corners_color_primary_transparent_30_10dp"
         android:orientation="horizontal"
         android:padding="@dimen/twelve_dp">
 

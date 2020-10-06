@@ -164,7 +164,7 @@ class OverlayManager(
         gravity =
             Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL //Initially view will be added to bottom - center corner
         x = 0
-        y = 100
+        y = 250
     }
 
     fun setInitialCameraAndAudioState(streamCamera: Boolean, streamAudio: Boolean) {

@@ -42,7 +42,8 @@ class OverlayManager(
     val lifecycleOwner: LifecycleOwner,
     val listener: OverlayListener? = null,
     private var cameraOn: Boolean = true,
-    private var micOn: Boolean = true
+    private var micOn: Boolean = true,
+    private var screenShareOn: Boolean = true
 ) : View.OnClickListener, ExpandedOverlay.ExpandedOverlayListener,
     ExpandedPortraitOverlay.ExpandedPortraitOverlayListener {
     companion object {
@@ -80,6 +81,8 @@ class OverlayManager(
         fun startMic()
         fun muteCamera()
         fun startCamera()
+        fun startScreenShare()
+        fun stopScreenShare()
         fun stopService()
         fun stopServiceBeforeGoingLive()
     }
@@ -105,7 +108,8 @@ class OverlayManager(
         this,
         viewModel,
         micOn,
-        cameraOn
+        cameraOn,
+        screenShareOn
     ) {
         listener?.isStreaming() ?: false
     }
@@ -118,14 +122,15 @@ class OverlayManager(
         this,
         viewModel,
         micOn,
-        cameraOn
+        cameraOn,
+        screenShareOn
     ) {
         listener?.isStreaming() ?: false
     }
     var textureView: TextureView? = null
 
-    private var dndView: View =
-        LayoutInflater.from(context).inflate(R.layout.dnd_overlay_view, null)
+    private var turnipToastInfoView: View? = null
+
     private var dndEnabledByApp: Boolean = false
     private fun bubbleViewInitialParams(flag: Int) = WindowManager.LayoutParams(
         WindowManager.LayoutParams.WRAP_CONTENT,
@@ -141,7 +146,7 @@ class OverlayManager(
 
     }
 
-    private fun dndViewParams(flag: Int) = WindowManager.LayoutParams(
+    private fun turnipToastInfoViewParams(flag: Int) = WindowManager.LayoutParams(
         WindowManager.LayoutParams.WRAP_CONTENT,
         WindowManager.LayoutParams.WRAP_CONTENT,
         flag,
@@ -167,12 +172,13 @@ class OverlayManager(
         y = 100
     }
 
-    fun setInitialCameraAndAudioState(streamCamera: Boolean, streamAudio: Boolean) {
+    fun setActionViewsInitState(streamCamera: Boolean, streamAudio: Boolean, screenShare: Boolean) {
         micOn = streamAudio
         cameraOn = streamCamera
+        screenShareOn = screenShare
         initializeViewState()
-        expandedOverlay.setInitialCameraAndAudioState(streamCamera, streamAudio)
-        expandedPortraitOverlay.setInitialCameraAndAudioState(streamCamera, streamAudio)
+        expandedOverlay.setActionViewsInitState(streamCamera, streamAudio, screenShare)
+        expandedPortraitOverlay.setActionViewsInitState(streamCamera, streamAudio, screenShare)
     }
 
     fun subscribeEvetns(channelId: String) {
@@ -188,6 +194,7 @@ class OverlayManager(
         }
     }
 
+    //4.
     private fun wireObserver() {
         viewModel.controllerEvent.observe(lifecycleOwner, Observer {
             when (it) {
@@ -217,6 +224,20 @@ class OverlayManager(
                     cameraOn = false
                     logo?.visibility = View.VISIBLE
                     resizeBubbleWhenCameraChange(false)
+                }
+                OverlayFooterPanelViewModel.Controller.SCREENSHARE_ON -> {
+                    AnalyticsApiImpl.track(context, Constants.TRACK_STREAM_SCREENSHARE_ON)
+                    screenShareOn = true
+                    listener?.startScreenShare()
+                    hideTurnipToastInfoView()
+                    // resume the last state of camera and mic.
+                }
+                OverlayFooterPanelViewModel.Controller.SCREENSHARE_OFF -> {
+                    AnalyticsApiImpl.track(context, Constants.TRACK_STREAM_SCREENSHARE_OFF)
+                    listener?.stopScreenShare()
+                    screenShareOn = false
+                    setupTurnipToastInfoView(ToastInfoViewType.SHIELD_MODE)
+                    // stop camera and mic as well.
                 }
 
                 OverlayFooterPanelViewModel.Controller.START_STREAM -> {
@@ -315,24 +336,25 @@ class OverlayManager(
                                         context,
                                         Constants.TRACK_OPEN_STREAM_OVERLAY
                                     )
-                                    shouldUpdateUI =
-                                        if (orientation == Configuration.ORIENTATION_LANDSCAPE) { // In landscape
-                                            expandedOverlay.toggleOverlayView(
-                                                micOn,
-                                                cameraOn,
-                                                shouldUpdateUI
-                                            )
-                                        } else {
-                                            expandedPortraitOverlay.toggleOverlayView(
-                                                micOn,
-                                                cameraOn,
-                                                shouldUpdateUI
-                                            )
-                                        }
+                                    if (orientation == Configuration.ORIENTATION_LANDSCAPE) { // In landscape
+                                        shouldUpdateUI = expandedOverlay.toggleOverlayView(
+                                            micOn,
+                                            cameraOn,
+                                            screenShareOn,
+                                            shouldUpdateUI
+                                        )
+                                    } else {
+                                        shouldUpdateUI = expandedPortraitOverlay.toggleOverlayView(
+                                            micOn,
+                                            cameraOn,
+                                            screenShareOn,
+                                            shouldUpdateUI
+                                        )
+                                    }
                                 } else if (!isStarting()) {
                                     startStream()
                                     connectingStream()
-                                    hideDNDView()
+                                    hideTurnipToastInfoView()
                                 }
                             }
 
@@ -380,7 +402,6 @@ class OverlayManager(
             }
         })
 
-
         initializeViewState()
         wireObserver()
 
@@ -389,55 +410,80 @@ class OverlayManager(
         )
     }
 
-    @RequiresApi(Build.VERSION_CODES.P)
-    fun setUpDNDView() {
+    enum class ToastInfoViewType{
+        DND,
+        SHIELD_MODE
+    }
+    fun setupTurnipToastInfoView(toastInfoViewType : ToastInfoViewType) {
+        when(toastInfoViewType){
+            ToastInfoViewType.DND -> {
+                turnipToastInfoView =  LayoutInflater.from(context).inflate(R.layout.dnd_overlay_view, null)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    setupDNDView()// Only support DND mode for Android API >= 28
+                }
+            }
+            ToastInfoViewType.SHIELD_MODE ->{
+                turnipToastInfoView = LayoutInflater.from(context).inflate(R.layout.shield_mode_overlay_view, null)
+            }
+
+        }
         val LAYOUT_FLAG = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY;
         } else {
             WindowManager.LayoutParams.TYPE_PHONE;
         }
-        val params = dndViewParams(LAYOUT_FLAG)
-        windowManager.addView(dndView, params)
+        val params = turnipToastInfoViewParams(LAYOUT_FLAG)
+        windowManager.addView(turnipToastInfoView, params)
+        showTurnipToastInfoView()
+    }
 
-        val notificationManager =
-            context.getSystemService(NOTIFICATION_SERVICE) as NotificationManager
-
-        val dndSwitch = dndView.findViewById<SwitchCompat>(R.id.switchDND)
-        val dndText = dndView.findViewById<TextView>(R.id.tvDND)
-
-        if (listOf<Int>(
-                INTERRUPTION_FILTER_PRIORITY,
-                INTERRUPTION_FILTER_NONE,
-                INTERRUPTION_FILTER_ALARMS,
-                INTERRUPTION_FILTER_UNKNOWN
-            ).contains(notificationManager.currentInterruptionFilter)
-        ) {
-            dndSwitch.isChecked = true
-            dndText.text = "‘Do Not Disturb’ Mode is turned on "
-        }
-        dndSwitch?.setOnCheckedChangeListener { dndSwitch, isChecked ->
-            if (checkDNDPermissionAccess(notificationManager)) {
-                if (isChecked) {
-                    dndEnabledByApp = true
-                    notificationManager.setInterruptionFilter(INTERRUPTION_FILTER_PRIORITY)
-                    val policy =
-                        Policy(Policy.PRIORITY_CATEGORY_MEDIA, 0, 0)
-                    notificationManager.notificationPolicy = policy
-                    dndText.text = "‘Do Not Disturb’ Mode is turned on "
+    @RequiresApi(Build.VERSION_CODES.P)
+    fun setupDNDView() {
+        turnipToastInfoView?.let {
+            val actionSwitch = turnipToastInfoView!!.findViewById<SwitchCompat>(R.id.actionSwitch)
+            val actionText = turnipToastInfoView!!.findViewById<TextView>(R.id.actionText)
+            val notificationManager =
+                context.getSystemService(NOTIFICATION_SERVICE) as NotificationManager
+            if (listOf<Int>(
+                    INTERRUPTION_FILTER_PRIORITY,
+                    INTERRUPTION_FILTER_NONE,
+                    INTERRUPTION_FILTER_ALARMS,
+                    INTERRUPTION_FILTER_UNKNOWN
+                ).contains(notificationManager.currentInterruptionFilter)
+            ) {
+                actionSwitch.isChecked = true
+                actionText.text = "‘Do Not Disturb’ Mode is turned on "
+            }
+            actionSwitch?.setOnCheckedChangeListener { dndSwitch, isChecked ->
+                if (checkDNDPermissionAccess(notificationManager)) {
+                    if (isChecked) {
+                        dndEnabledByApp = true
+                        notificationManager.setInterruptionFilter(INTERRUPTION_FILTER_PRIORITY)
+                        val policy =
+                            Policy(Policy.PRIORITY_CATEGORY_MEDIA, 0, 0)
+                        notificationManager.notificationPolicy = policy
+                        actionText.text = "‘Do Not Disturb’ Mode is turned on "
+                    } else {
+                        notificationManager.setInterruptionFilter(INTERRUPTION_FILTER_ALL)
+                        actionText.text =
+                            "Turn on ‘Do Not Disturb’ Mode for an uninterrupted stream"
+                    }
                 } else {
-                    notificationManager.setInterruptionFilter(INTERRUPTION_FILTER_ALL)
-                    dndText.text = "Turn on ‘Do Not Disturb’ Mode for an uninterrupted stream"
+                    actionText.text = "Turn on ‘Do Not Disturb’ Mode for an uninterrupted stream"
+                    dndSwitch.isChecked = false
+                    requestDNDPermission()
                 }
-            } else {
-                dndText.text = "Turn on ‘Do Not Disturb’ Mode for an uninterrupted stream"
-                dndSwitch.isChecked = false
-                requestDNDPermission()
             }
         }
     }
 
-    private fun hideDNDView() {
-        dndView.visibility = View.GONE
+
+    private fun hideTurnipToastInfoView() {
+        turnipToastInfoView?.visibility = View.GONE
+    }
+
+    private fun showTurnipToastInfoView() {
+        turnipToastInfoView?.visibility = View.VISIBLE
     }
 
     private fun isViewOverlapping(firstView: View, secondView: View): Boolean {
@@ -665,7 +711,7 @@ class OverlayManager(
 
     @RequiresApi(Build.VERSION_CODES.M)
     private fun checkDNDPermissionAccess(notificationManager: NotificationManager): Boolean {
-        return  notificationManager.isNotificationPolicyAccessGranted
+        return notificationManager.isNotificationPolicyAccessGranted
     }
 
     @RequiresApi(Build.VERSION_CODES.P)
@@ -700,6 +746,6 @@ class OverlayManager(
         listener?.stopStreamBeforeGoingLive()
         expandedOverlay.removeView()
         expandedPortraitOverlay.removeView()
-      //  listener?.stopServiceBeforeGoingLive()
+        //  listener?.stopServiceBeforeGoingLive()
     }
 }

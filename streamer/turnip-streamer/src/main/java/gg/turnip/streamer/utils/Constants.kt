@@ -112,6 +112,8 @@ object Constants {
     const val TRACK_CLOSE_STREAM_OVERLAY = "Close Stream Overlay"
     const val TRACK_STREAM_CAMERA_OFF = "Stream Camera Off"
     const val TRACK_STREAM_CAMERA_ON = "Stream Camera On"
+    const val TRACK_STREAM_SCREENSHARE_OFF = "Stream ScreenShare Off"
+    const val TRACK_STREAM_SCREENSHARE_ON = "Stream ScreenShare On"
     const val TRACK_STREAM_MIC_OFF = "Stream Mic Off"
     const val TRACK_STREAM_MIC_ON = "Stream Mic On"
     const val TRACK_CLICK_CHATS_TILE = "Click Chats Tile"

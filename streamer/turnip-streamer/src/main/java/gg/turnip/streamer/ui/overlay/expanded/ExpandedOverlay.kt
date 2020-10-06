@@ -23,9 +23,7 @@ import gg.turnip.streamer.ui.overlay.expanded.panel.effectsOverlay.EffectsOverla
 import gg.turnip.streamer.ui.overlay.expanded.panel.effectsOverlay.EffectsOverlayPanel
 import gg.turnip.streamer.ui.overlay.expanded.panel.subscribersOverlay.SubscribersOverlayModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.subscribersOverlay.SubscribersOverlayPanel
-import gg.turnip.streamer.utils.Config
 import gg.turnip.streamer.utils.Constants
-import gg.turnip.streamer.utils.ui.FadingEdgeLayout
 import kotlinx.android.synthetic.main.streamer_overlay_expanded_ui.view.*
 
 class ExpandedOverlay(
@@ -35,6 +33,7 @@ class ExpandedOverlay(
     private val sharedViewModel: OverlaySharedViewModel,
     micOn: Boolean,
     cameraOn: Boolean,
+    screenShareOn: Boolean,
     streamOn: () -> Boolean
 ) :
     OverlaySidePanel.OverlaySidePanelClickListener {
@@ -44,7 +43,7 @@ class ExpandedOverlay(
     }
 
     private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
-    private val viewModel = ExpandedOverlayViewModel(micOn, cameraOn, streamOn)
+    private val viewModel = ExpandedOverlayViewModel(micOn, cameraOn,screenShareOn, streamOn)
     private val realTimeApi = TurnipRealTimeApiImpl()
 
     private var TAG: String = ExpandedOverlay::class.java.simpleName
@@ -80,6 +79,7 @@ class ExpandedOverlay(
     fun toggleOverlayView(
         _micOn: Boolean,
         _cameraOn: Boolean,
+        _screenShareOn : Boolean,
         updateWithCarriedData: Boolean
     ): Boolean {
 
@@ -87,6 +87,8 @@ class ExpandedOverlay(
             if (updateWithCarriedData) {
                 viewModel.overlayFooterPanelViewModel.cameraOn = _cameraOn
                 viewModel.overlayFooterPanelViewModel.micOn = _micOn
+                viewModel.overlayFooterPanelViewModel.screenShareOn = _screenShareOn
+
             }
             drawExpandedUI()
         } else
@@ -127,10 +129,11 @@ class ExpandedOverlay(
         })
     }
 
-    fun setInitialCameraAndAudioState(streamCamera: Boolean, streamAudio: Boolean) {
-        viewModel.overlayFooterPanelViewModel.setInitialCameraAndAudioState(
+    fun setActionViewsInitState(streamCamera: Boolean, streamAudio: Boolean, screenShare: Boolean) {
+        viewModel.overlayFooterPanelViewModel.setActionViewsInitState(
             streamCamera,
-            streamAudio
+            streamAudio,
+            screenShare
         )
     }
 

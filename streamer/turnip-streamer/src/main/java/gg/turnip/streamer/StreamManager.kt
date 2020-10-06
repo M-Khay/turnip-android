@@ -299,6 +299,14 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
         surfaceFilterRender?.setPosition(if (InfoBarBitmapPool.bitmap != null) TranslateTo.BOTTOM_LEFT_WITH_INFO_BAR else TranslateTo.BOTTOM_LEFT)
     }
 
+    override fun stopScreenShare() {
+        Log.d("ScreenShare", " Stopped")
+    }
+
+    override fun startScreenShare() {
+        Log.d("ScreenShare", " Started")
+    }
+
     fun setInitialState(streamCamera: Boolean, streamAudio: Boolean) {
         muteCamera = !streamCamera
         muteMic = !streamAudio
@@ -331,6 +339,8 @@ interface StreamAction {
     fun startMic()
     fun muteCamera()
     fun startCamera(cameraManager: TurnipCameraManager?)
+    fun stopScreenShare()
+    fun startScreenShare()
     fun reconnect(retries: Int?): Boolean
     fun closeConnection()
 }

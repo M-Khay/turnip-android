@@ -6,102 +6,56 @@
     android:layout_height="wrap_content"
     android:paddingStart="@dimen/sixteen_dp"
     android:paddingBottom="@dimen/eight_dp"
+    android:paddingTop="@dimen/eight_dp"
     app:layout_constraintBottom_toBottomOf="parent"
     app:layout_constraintEnd_toEndOf="parent"
     app:layout_constraintStart_toStartOf="parent">
 
-    <LinearLayout
-        android:id="@+id/mic_control"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:background="@drawable/ed_bg_4dp_corner"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:padding="@dimen/eight_dp"
+
+    <ImageView
+        android:id="@+id/mic_icon"
+        android:layout_width="@dimen/thirty_two_dp"
+        android:layout_height="@dimen/thirty_two_dp"
+        android:src="@drawable/mic_on"
+        android:layout_marginStart="@dimen/eight_dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
-
-        <ImageView
-            android:id="@+id/mic_icon"
-            android:layout_width="15dp"
-            android:layout_height="15dp"
-            android:layout_gravity="center"
-            android:src="@drawable/mic_on" />
-
-        <TextView
-            android:id="@+id/tv_mic"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="5dp"
-            android:fontFamily="@font/space_semibold"
-            android:text="Mute"
-            android:textColor="@color/colorWhite"
-            android:textSize="@dimen/twelve_sp" />
-    </LinearLayout>
+        app:layout_constraintTop_toTopOf="parent" />
 
 
-    <LinearLayout
-        android:id="@+id/pause_control"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/twelve_dp"
-        android:background="@drawable/ed_bg_4dp_corner"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:padding="@dimen/eight_dp"
+    <ImageView
+        android:id="@+id/camera_icon"
+        android:layout_width="@dimen/thirty_two_dp"
+        android:layout_height="@dimen/thirty_two_dp"
+        android:layout_gravity="center"
+        android:layout_marginStart="@dimen/eight_dp"
+        android:src="@drawable/videocam_on"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toEndOf="@+id/mic_control"
-        app:layout_constraintTop_toTopOf="parent">
+        app:layout_constraintStart_toEndOf="@+id/mic_icon"
+        app:layout_constraintTop_toTopOf="parent" />
 
-        <ImageView
-            android:id="@+id/camera_icon"
-            android:layout_width="15dp"
-            android:layout_height="15dp"
-            android:layout_gravity="center"
-            android:src="@drawable/videocam_on" />
-
-        <TextView
-            android:id="@+id/tv_camera"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="5dp"
-            android:fontFamily="@font/space_semibold"
-            android:text="Camera"
-            android:textColor="@color/colorWhite"
-            android:textSize="12sp" />
-    </LinearLayout>
-
-    <LinearLayout
-        android:id="@+id/stop_control"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/twelve_dp"
-        android:background="@drawable/ed_bg_4dp_corner"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:padding="@dimen/eight_dp"
+    <ImageView
+        android:id="@+id/screenshare_icon"
+        android:layout_marginStart="@dimen/eight_dp"
+        android:layout_width="@dimen/thirty_two_dp"
+        android:layout_height="@dimen/thirty_two_dp"
+        android:layout_gravity="center"
+        android:src="@drawable/screenshare_on"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toEndOf="@+id/pause_control"
-        app:layout_constraintTop_toTopOf="parent">
+        app:layout_constraintStart_toEndOf="@+id/camera_icon"
+        app:layout_constraintTop_toTopOf="parent" />
 
-        <ImageView
-            android:id="@+id/stream_icon"
-            android:layout_width="15dp"
-            android:layout_height="15dp"
-            android:layout_gravity="center"
-            android:src="@drawable/stop_stream" />
 
-        <TextView
-            android:id="@+id/stream_text"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="5dp"
-            android:fontFamily="@font/space_semibold"
-            android:text="Stop"
-            android:textColor="@color/colorWhite"
-            android:textSize="12sp" />
-    </LinearLayout>
+    <ImageView
+        android:id="@+id/stream_icon"
+        android:layout_marginStart="@dimen/eight_dp"
+        android:layout_width="@dimen/thirty_two_dp"
+        android:layout_height="@dimen/thirty_two_dp"
+        android:src="@drawable/stop_stream"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toEndOf="@+id/screenshare_icon"
+        app:layout_constraintTop_toTopOf="parent" />
+
 
     <TextView
         android:id="@+id/live_count"
@@ -112,7 +66,7 @@
         android:textColor="@color/colorWhite"
         android:textSize="20sp"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toEndOf="@+id/stop_control"
+        app:layout_constraintStart_toEndOf="@+id/stream_icon"
         app:layout_constraintTop_toTopOf="parent"
         tools:text="499" />
 

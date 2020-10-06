@@ -80,7 +80,6 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
     private var retryDialog: AlertDialog? = null
     private var notificationBuilder: NotificationCompat.Builder? = null
 
-
     override fun onCreate() {
         super.onCreate()
         overlayManager = OverlayManager(
@@ -120,6 +119,14 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                     streamManager.startCamera(cameraManager)
                 }
 
+                override fun startScreenShare() {
+                    streamManager.startScreenShare()
+                }
+
+                override fun stopScreenShare() {
+                    streamManager.stopScreenShare()
+                }
+
                 override fun stopService() {
                     this@StreamService.stopService(true)
                 }
@@ -129,9 +136,8 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                 }
             }).apply {
             setUpBubbleView(R.layout.streamer_overlay_ui)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                setUpDNDView() // Only support DND mode for Android API >= 28
-            }
+            setupTurnipToastInfoView(OverlayManager.ToastInfoViewType.DND)
+
             textureView?.let { view ->
                 cameraManager =
                     TurnipCameraManager(this@StreamService, view as AutoFitTextureView, true)
@@ -156,9 +162,10 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                 captureIntentData = intent
                 captureIntentData?.getStringExtra(CHANNEL_ID)
                     ?.let { overlayManager?.subscribeEvetns(it) }
-                overlayManager?.setInitialCameraAndAudioState(
+                overlayManager?.setActionViewsInitState(
                     captureIntentData?.getBooleanExtra(STREAM_CAMERA, true) ?: true,
-                    captureIntentData?.getBooleanExtra(STREAM_AUDIO, true) ?: true
+                    captureIntentData?.getBooleanExtra(STREAM_AUDIO, true) ?: true,
+                    true //  initially ScreenShare view should be only enabled if stream is running.
                 )
 
                 if (captureIntentData?.getBooleanExtra(STREAM_CAMERA, true) != false) {
@@ -302,9 +309,10 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                 captureIntentData?.getBooleanExtra(STREAM_CAMERA, true) ?: true,
                 captureIntentData?.getBooleanExtra(STREAM_AUDIO, true) ?: true
             )
-            overlayManager?.setInitialCameraAndAudioState(
+            overlayManager?.setActionViewsInitState(
                 captureIntentData?.getBooleanExtra(STREAM_CAMERA, true) ?: true,
-                captureIntentData?.getBooleanExtra(STREAM_AUDIO, true) ?: true
+                captureIntentData?.getBooleanExtra(STREAM_AUDIO, true) ?: true,
+                true // initially screen share should be started with enabled state.
             )
 
             if (rtmpUrl != null) {

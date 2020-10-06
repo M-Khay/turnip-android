@@ -132,5 +132,8 @@
     <string name="dnd_mode_label_off">Turn on ‘Do Not Disturb’ Mode for uninterrupted stream</string>
     <string name="dnd_mode_label_on">‘Do Not Disturb’ Mode is turned on </string>
 
+    <!-- Shield Mode -->
+    <string name="shield_model_label_on">Screen sharing is OFF</string>
+
     <!-- TODO: Remove or change this placeholder text -->
 </resources>

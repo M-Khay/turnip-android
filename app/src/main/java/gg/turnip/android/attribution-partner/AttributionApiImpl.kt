@@ -1,4 +1,4 @@
-package gg.turnip.android.branch
+package gg.turnip.android.`attribution-partner`
 
 import android.app.Activity
 import android.content.Context
@@ -9,6 +9,8 @@ import com.google.firebase.dynamiclinks.PendingDynamicLinkData
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.Constants.MEDIUM
+import gg.turnip.streamer.utils.Constants.SOURCE
 import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.Prefs
 import io.branch.referral.Branch
@@ -16,7 +18,7 @@ import io.branch.referral.BranchError
 import org.json.JSONObject
 
 
-class BranchApiImpl : BranchApi {
+class AttributionApiImpl : AttributionApi {
     val IS_FIRST_SESSION = "is_first_session"
     val CLICKED_BRANCH_LINK = "clicked_branch_link"
     val CAMPAIGN = "campaign"
@@ -28,8 +30,9 @@ class BranchApiImpl : BranchApi {
 
     override fun initialize(appContext: Context) {
         // only pass application context here.
-        BranchApiImpl.appContext = appContext
+        AttributionApiImpl.appContext = appContext
         Branch.getAutoInstance(appContext);
+        //Firebase doesn't need any initialization
     }
 
     override fun startSession(activity: Activity) {
@@ -77,12 +80,12 @@ class BranchApiImpl : BranchApi {
                         ,
                         mutableListOf(
                             Property(
-                                Constants.NAME,
+                                Constants.SOURCE,
                                 if (it.has(CAMPAIGN)) it.getString(CAMPAIGN) else ""
                             ),
                             Property(
-                                Constants.SOURCE,
-                                if (it.has(CHANNEL)) it.getString(CHANNEL) else ""
+                                MEDIUM,
+                                if (it.has(MEDIUM)) it.getString(MEDIUM) else ""
                             )
                         )
                     )
@@ -94,14 +97,32 @@ class BranchApiImpl : BranchApi {
 
     private val dynamicLinkSuccessListener =
         OnSuccessListener<PendingDynamicLinkData> { pendingDynamicLinkData ->
+            if (appContext == null) {
+                throw RuntimeException(
+                    "You must initialize AttributionApiImpl first before calling startSession()," +
+                            " Please call AttributionApiImpl().initialize() in the Application class onCreate."
+                )
+            }
             var deepLink: Uri? = null
-            // Get deep link from result (may be null if no link is found)
+            // Get deep link from result (may be null if no link is found), such as in case of organic install.
             if (pendingDynamicLinkData != null) {
                 deepLink = pendingDynamicLinkData.link
-                Log.d("Firebase pendingDynamicLinkData", pendingDynamicLinkData.toString())
-                Log.d("Firebase deepLink ", deepLink.toString())
-                Log.d("Is first time user ", Prefs.getBoolean(Constants.IS_FIRST_TIME_USER).toString()
-                )
+                if(Prefs.getBoolean(Constants.IS_FIRST_TIME_USER)){
+                    AnalyticsApiImpl.track(
+                        appContext!!,
+                        "firebase_Install",
+                        mutableListOf(
+                            Property(
+                                SOURCE,
+                                deepLink?.getQueryParameter(SOURCE)?:  ""
+                            ),
+                            Property(
+                                MEDIUM,
+                                deepLink?.getQueryParameter(MEDIUM)?:  ""
+                            )
+                        )
+                    )
+                }
             }
         }
 

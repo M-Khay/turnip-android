@@ -6,13 +6,12 @@ import com.facebook.stetho.Stetho
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.android.BuildConfig
 import gg.turnip.api.StreamerApi
-import gg.turnip.android.branch.BranchApiImpl
+import gg.turnip.android.`attribution-partner`.AttributionApiImpl
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.crash_reporting.TurnipCrashReportingApiImpl
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.realtime.TurnipRealTimeApiImpl
-import gg.turnip.streamer.db.StreamerDatabase
 import gg.turnip.streamer.db.StreamerDatabaseClient
 import gg.turnip.streamer.impl.StreamerApiImpl
 import gg.turnip.streamer.utils.Prefs
@@ -51,6 +50,6 @@ class TurnipApplication : Application() {
     }
 
     private fun initBranch(){
-        BranchApiImpl().initialize(this)
+        AttributionApiImpl().initialize(this)
     }
 }

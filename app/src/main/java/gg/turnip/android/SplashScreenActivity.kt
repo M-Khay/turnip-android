@@ -9,16 +9,15 @@ import android.view.WindowManager
 import androidx.appcompat.app.AppCompatActivity
 import gg.turnip.android.onBoarding.OnBoardingActivity
 import gg.turnip.api.StreamerApi
-import gg.turnip.android.branch.BranchApiImpl
+import gg.turnip.android.`attribution-partner`.AttributionApiImpl
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Prefs
-import io.branch.referral.validators.IntegrationValidator
 
 
 class SplashScreenActivity : AppCompatActivity() {
 
-    val branchApiImpl = BranchApiImpl()
+    val branchApiImpl = AttributionApiImpl()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

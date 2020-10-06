@@ -2,6 +2,7 @@ package gg.turnip.streamer
 
 import android.Manifest
 import android.content.Context
+import android.graphics.BitmapFactory
 import android.graphics.drawable.BitmapDrawable
 import android.media.MediaCodec
 import android.media.MediaFormat
@@ -50,6 +51,9 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     private var muteMic: Boolean = false
     private var surfaceFilterRender: SurfaceFilterRender? = null
     private var cameraManager: TurnipCameraManager? = null
+
+    private val blankFilter = NoFilterRender()
+    private val shieldModeFilter = ImageObjectFilterRender()
 
     init {
         glInterface = OffScreenGlThread(context).apply {
@@ -203,6 +207,14 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
         return streaming
     }
 
+    override fun shieldMode(enable: Boolean) {
+        shieldModeFilter.apply {
+            setImage(BitmapFactory.decodeResource(context.resources, R.drawable.shield_mode_static_image))
+            setPosition(TranslateTo.TOP_LEFT)
+        }
+        glInterface?.setFilter(2, if (enable) shieldModeFilter else blankFilter)
+    }
+
     override fun reconnect(retries: Int?): Boolean {
         resetVideoEncoder()
         retries?.let { rtmpPublisher.setRetries(it) }
@@ -299,13 +311,6 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
         surfaceFilterRender?.setPosition(if (InfoBarBitmapPool.bitmap != null) TranslateTo.BOTTOM_LEFT_WITH_INFO_BAR else TranslateTo.BOTTOM_LEFT)
     }
 
-    override fun stopScreenShare() {
-        Log.d("ScreenShare", " Stopped")
-    }
-
-    override fun startScreenShare() {
-        Log.d("ScreenShare", " Started")
-    }
 
     fun setInitialState(streamCamera: Boolean, streamAudio: Boolean) {
         muteCamera = !streamCamera
@@ -337,10 +342,9 @@ interface StreamAction {
     fun stopStreaming(): String?
     fun muteMic()
     fun startMic()
+    fun shieldMode(enabled : Boolean)
     fun muteCamera()
     fun startCamera(cameraManager: TurnipCameraManager?)
-    fun stopScreenShare()
-    fun startScreenShare()
     fun reconnect(retries: Int?): Boolean
     fun closeConnection()
 }

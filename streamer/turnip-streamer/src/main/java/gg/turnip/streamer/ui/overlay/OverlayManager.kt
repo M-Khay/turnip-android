@@ -365,10 +365,7 @@ class OverlayManager(
                                     dismissBubbleView!!,
                                     v!!
                                 )
-                            ) stopStreamConfirmationDialog(
-                                context.getString(R.string.cancel_streaming),
-                                context.getString(R.string.cancel_streaming_desc)
-                            )
+                            ) stopStreamConfirmationDialog()
 
 
                         }
@@ -484,6 +481,10 @@ class OverlayManager(
 
     private fun showTurnipToastInfoView() {
         turnipToastInfoView?.visibility = View.VISIBLE
+    }
+
+    private fun removeTurnipToastInfoView() {
+
     }
 
     private fun isViewOverlapping(firstView: View, secondView: View): Boolean {
@@ -658,14 +659,16 @@ class OverlayManager(
     }
 
     fun removeView() {
-
         floatingView?.run {
             windowManager.removeView(this)
             floatingView = null
         }
         expandedOverlay.removeView()
         expandedPortraitOverlay.removeView()
-    }
+        turnipToastInfoView?.run{
+            windowManager.removeView(this)
+            turnipToastInfoView = null
+        }    }
 
     private fun stopStreamConfirmationDialog() {
         if (alertDialog == null) {
@@ -684,29 +687,29 @@ class OverlayManager(
         alertDialog!!.show()
     }
 
-    private fun stopStreamConfirmationDialog(title: String, desc: String) {
-
-        //before going ive we are using it
-        alertDialog = AlertDialog.Builder(context)
-            .setTitle(title)
-            .setMessage(desc)
-            .setPositiveButton(android.R.string.yes,
-                DialogInterface.OnClickListener { dialog, which ->
-                    endStreamBeforeGoingLive()
-                }) // A null listener allows the button to dismiss the dialog and take no further action.
-            .setNegativeButton(android.R.string.no, null)
-            .create()
-
-        alertDialog!!.window!!.setType(getAlertWindowFlag())
-        alertDialog!!.show()
-    }
+//    private fun stopStreamConfirmationDialog(title: String, desc: String) {
+//
+//        //before going ive we are using it
+//        alertDialog = AlertDialog.Builder(context)
+//            .setTitle(title)
+//            .setMessage(desc)
+//            .setPositiveButton(android.R.string.yes,
+//                DialogInterface.OnClickListener { dialog, which ->
+//                    endStreamBeforeGoingLive()
+//                }) // A null listener allows the button to dismiss the dialog and take no further action.
+//            .setNegativeButton(android.R.string.no, null)
+//            .create()
+//
+//        alertDialog!!.window!!.setType(getAlertWindowFlag())
+//        alertDialog!!.show()
+//    }
 
     fun endStream() {
         listener?.stopStream()
         expandedOverlay.removeView()
         expandedPortraitOverlay.removeView()
+        hideTurnipToastInfoView()
         listener?.stopService()
-
     }
 
     @RequiresApi(Build.VERSION_CODES.M)
@@ -742,10 +745,10 @@ class OverlayManager(
         }
     }
 
-    fun endStreamBeforeGoingLive() {
-        listener?.stopStreamBeforeGoingLive()
-        expandedOverlay.removeView()
-        expandedPortraitOverlay.removeView()
-        //  listener?.stopServiceBeforeGoingLive()
-    }
+//    fun endStreamBeforeGoingLive() {
+//        listener?.stopStreamBeforeGoingLive()
+//        expandedOverlay.removeView()
+//        expandedPortraitOverlay.removeView()
+//        //  listener?.stopServiceBeforeGoingLive()
+//    }
 }

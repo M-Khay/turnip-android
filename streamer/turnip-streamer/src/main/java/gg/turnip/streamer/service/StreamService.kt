@@ -120,11 +120,11 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                 }
 
                 override fun startScreenShare() {
-                    streamManager.startScreenShare()
+                    streamManager.shieldMode(false)
                 }
 
                 override fun stopScreenShare() {
-                    streamManager.stopScreenShare()
+                    streamManager.shieldMode(true)
                 }
 
                 override fun stopService() {

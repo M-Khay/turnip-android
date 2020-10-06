@@ -647,6 +647,7 @@ class OverlayManager(
             .setPositiveButton(android.R.string.yes,
                 DialogInterface.OnClickListener { dialog, which ->
                     endStreamBeforeGoingLive()
+                    hideDNDView()
                 }) // A null listener allows the button to dismiss the dialog and take no further action.
             .setNegativeButton(android.R.string.no, null)
             .create()

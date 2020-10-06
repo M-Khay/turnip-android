@@ -171,15 +171,14 @@
 
                     <androidx.appcompat.widget.SwitchCompat
                         android:id="@+id/switchYoutube"
-                        android:layout_width="wrap_content"
-                        android:layout_height="@dimen/twenty_eight_dp"
+                        android:layout_width="@dimen/forty_two_dp"
+                        android:layout_height="@dimen/twenty_four_dp"
                         android:layout_alignParentEnd="true"
                         android:layout_centerVertical="true"
                         android:layout_marginEnd="@dimen/twelve_dp"
-                        android:button="@drawable/toggle_switch_background_selector"
+                        android:background="@drawable/toggle_switch_background_selector"
                         android:checked="false"
                         android:gravity="center"
-                        android:paddingTop="@dimen/two_dp"
                         android:theme="@style/Theme.AppCompat"
                         android:thumb="@null"
                         app:track="@null" />
@@ -287,15 +286,14 @@
 
                     <androidx.appcompat.widget.SwitchCompat
                         android:id="@+id/switchFb"
-                        android:layout_width="wrap_content"
-                        android:layout_height="@dimen/twenty_eight_dp"
+                        android:layout_width="@dimen/forty_two_dp"
+                        android:layout_height="@dimen/twenty_four_dp"
                         android:layout_alignParentEnd="true"
                         android:layout_centerVertical="true"
                         android:layout_marginEnd="@dimen/twelve_dp"
-                        android:button="@drawable/toggle_switch_background_selector"
+                        android:background="@drawable/toggle_switch_background_selector"
                         android:checked="false"
                         android:gravity="center"
-                        android:paddingTop="@dimen/two_dp"
                         android:theme="@style/Theme.AppCompat"
                         android:thumb="@null"
                         app:track="@null" />

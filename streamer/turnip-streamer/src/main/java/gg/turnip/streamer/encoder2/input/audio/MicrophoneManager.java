@@ -327,7 +327,7 @@ public class MicrophoneManager {
     pcmBuffer.rewind();
     int size = audioRecord.read(pcmBuffer, pcmBuffer.remaining());
     if (size <= 0) {
-      return null;
+      return new Frame(pcmBufferMuted, 0, size);
     }
     return new Frame(muted ? pcmBufferMuted : customAudioEffect.process(pcmBuffer.array()),
         muted ? 0 : pcmBuffer.arrayOffset(), size);
@@ -340,9 +340,9 @@ public class MicrophoneManager {
     internalPcmBuffer.rewind();
     int size = internalAudioRecord.read(internalPcmBuffer, internalPcmBuffer.remaining());
     if (size <= 0) {
-      return null;
+      return new Frame(pcmBufferMuted, 0, size);
     }
-    return new Frame(muted && false ? pcmBufferMuted : customAudioEffect.process(internalPcmBuffer.array()),
+    return new Frame(muted ? pcmBufferMuted : customAudioEffect.process(internalPcmBuffer.array()),
             muted ? 0 : internalPcmBuffer.arrayOffset(), size);
   }
 

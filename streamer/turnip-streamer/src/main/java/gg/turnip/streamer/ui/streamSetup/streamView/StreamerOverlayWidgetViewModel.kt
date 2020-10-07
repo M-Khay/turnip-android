@@ -4,8 +4,12 @@ import android.content.Context
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import com.google.gson.Gson
 import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.streamer.ui.streamSetup.streamView.model.StreamSelections
 import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.Constants.STREAM_PREVIEW_SETTINGS
+import gg.turnip.streamer.utils.Prefs
 
 class StreamerOverlayWidgetViewModel : ViewModel() {
 
@@ -34,11 +38,15 @@ class StreamerOverlayWidgetViewModel : ViewModel() {
 
 
     fun isCameraPermissionGranted(granted: Boolean) {
-        _showCamera.value = granted
+        if (!granted) {
+            _showCamera.value = granted
+        }
     }
 
     fun isAudioPermissionGranted(granted: Boolean) {
-        _showMic.value = granted
+        if (!granted) {
+            _showMic.value = granted
+        }
     }
 
     fun toggleCamera() {
@@ -90,5 +98,22 @@ class StreamerOverlayWidgetViewModel : ViewModel() {
     fun drawInfoBar(infoBar: InfoBar) {
         this@StreamerOverlayWidgetViewModel.infoBar = infoBar
         _drawInfoBarBitmap.value = true
+    }
+
+    fun saveSelections() {
+        Prefs.putString(STREAM_PREVIEW_SETTINGS, Gson().toJson(StreamSelections(_showMic.value,_showCamera.value, infoBar)))
+    }
+
+    fun initPreset() {
+        val previousSettings = Prefs.getString(STREAM_PREVIEW_SETTINGS)
+        if (previousSettings.isNotEmpty()) {
+            val selections = Gson().fromJson<StreamSelections>(previousSettings,StreamSelections::class.java)
+            _showMic.value = selections.micEnabled
+            _showCamera.value = selections.camEnabled
+            selections.infoBar?.let {
+                infoBar = selections.infoBar
+                _drawInfoBarBitmap.value = true
+            }
+        }
     }
 }

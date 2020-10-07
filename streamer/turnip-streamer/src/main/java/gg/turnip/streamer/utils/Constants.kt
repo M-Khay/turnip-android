@@ -140,7 +140,7 @@ object Constants {
     const val SELECT_FACEBOOK_ACCOUNT = "Select Facebook account"
     const val LOGOUT = "Logout"
     const val SOURCE = "source"
-
+    const val STREAM_PREVIEW_SETTINGS = "previewSettings"
 
 
 

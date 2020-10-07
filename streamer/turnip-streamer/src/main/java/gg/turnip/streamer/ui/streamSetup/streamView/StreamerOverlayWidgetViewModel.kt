@@ -108,8 +108,12 @@ class StreamerOverlayWidgetViewModel : ViewModel() {
         val previousSettings = Prefs.getString(STREAM_PREVIEW_SETTINGS)
         if (previousSettings.isNotEmpty()) {
             val selections = Gson().fromJson<StreamSelections>(previousSettings,StreamSelections::class.java)
-            _showMic.value = selections.micEnabled
-            _showCamera.value = selections.camEnabled
+            selections.camEnabled?.let {
+                _showCamera.value = selections.camEnabled
+            }
+            selections.micEnabled?.let {
+                _showMic.value = selections.micEnabled
+            }
             selections.infoBar?.let {
                 infoBar = selections.infoBar
                 _drawInfoBarBitmap.value = true

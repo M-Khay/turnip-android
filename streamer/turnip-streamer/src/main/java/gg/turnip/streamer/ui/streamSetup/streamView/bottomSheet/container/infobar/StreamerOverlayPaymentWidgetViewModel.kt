@@ -7,6 +7,9 @@ import gg.turnip.streamer.ui.streamSetup.streamView.*
 class StreamerOverlayPaymentWidgetViewModel : ViewModel() {
     private val listOfInfoBar: List<InfoBar>
         get() = listOf(
+            InfoBar("",637.49f,26.5f,infoList,InfoBarType.TYPE4),
+            InfoBar("",637.49f,26.5f,infoList,InfoBarType.TYPE5),
+            InfoBar("",637.49f,26.5f,infoList,InfoBarType.TYPE6),
             InfoBar(
                 "",
                 637.49f,
@@ -123,10 +126,7 @@ class StreamerOverlayPaymentWidgetViewModel : ViewModel() {
                     )
                 ),
                 InfoBarType.TYPE3
-            ),
-            InfoBar("",637.49f,26.5f,infoList,InfoBarType.TYPE4),
-            InfoBar("",637.49f,26.5f,infoList,InfoBarType.TYPE5),
-            InfoBar("",637.49f,26.5f,infoList,InfoBarType.TYPE6)
+            )
         )
 
     val listOfInfoBarBanner: List<InfoBarBanner>

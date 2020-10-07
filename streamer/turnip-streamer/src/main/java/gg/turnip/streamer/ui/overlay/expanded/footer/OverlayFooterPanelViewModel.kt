@@ -7,7 +7,7 @@ import com.squareup.moshi.Moshi
 import gg.turnip.streamer.ui.overlay.OverlaySharedViewModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayViewModel
 
-class OverlayFooterPanelViewModel(moshi: Moshi, micOn: Boolean, cameraOn: Boolean,val streamOn: () -> Boolean) : OverlayViewModel {
+class OverlayFooterPanelViewModel(moshi: Moshi, micOn: Boolean, cameraOn: Boolean,screenShareOn: Boolean,val streamOn: () -> Boolean) : OverlayViewModel {
 
     val totalViewers: LiveData<Int>
         get() = _totalViewers
@@ -32,6 +32,7 @@ class OverlayFooterPanelViewModel(moshi: Moshi, micOn: Boolean, cameraOn: Boolea
 
     var micOn = micOn
     var cameraOn = cameraOn
+    var screenShareOn = screenShareOn
 //    var streamOn = streamOn()
 
     enum class Controller {
@@ -39,13 +40,16 @@ class OverlayFooterPanelViewModel(moshi: Moshi, micOn: Boolean, cameraOn: Boolea
         UNMUTE_MICE,
         CAMERA_ON,
         CAMERA_OFF,
+        SCREENSHARE_ON,
+        SCREENSHARE_OFF,
         STOP_STREAM,
         START_STREAM
     }
 
-    fun setInitialCameraAndAudioState(streamCamera: Boolean, streamAudio: Boolean) {
+    fun setActionViewsInitState(streamCamera: Boolean, streamAudio: Boolean, screenShare: Boolean) {
         cameraOn = streamCamera
         micOn = streamAudio
+        screenShareOn = screenShare
     }
 
     fun toggleMic() {
@@ -57,6 +61,13 @@ class OverlayFooterPanelViewModel(moshi: Moshi, micOn: Boolean, cameraOn: Boolea
         _controllerEvent.postValue(if (cameraOn) Controller.CAMERA_OFF else Controller.CAMERA_ON)
         cameraOn = !cameraOn
     }
+
+
+    fun toggleScreenShare() {
+        _controllerEvent.postValue(if (screenShareOn) Controller.SCREENSHARE_OFF else Controller.SCREENSHARE_ON)
+        screenShareOn = !screenShareOn
+    }
+
 
     fun toggleStream() {
         _controllerEvent.postValue(if (streamOn()) Controller.STOP_STREAM else Controller.START_STREAM)

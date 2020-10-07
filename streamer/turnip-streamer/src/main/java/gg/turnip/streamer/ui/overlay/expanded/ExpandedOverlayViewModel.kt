@@ -9,7 +9,7 @@ import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatOverlayViewM
 import gg.turnip.streamer.ui.overlay.expanded.panel.donationOverlay.DonationOverlayViewModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.subscribersOverlay.SubscribersOverlayViewModel
 
-class ExpandedOverlayViewModel(micOn: Boolean, cameraOn: Boolean, streamOn: () -> Boolean) {
+class ExpandedOverlayViewModel(micOn: Boolean, cameraOn: Boolean, screenShareOn: Boolean,streamOn: () -> Boolean) {
     private val moshi = Moshi.Builder().build()
     val chatViewModel: ChatOverlayViewModel = ChatOverlayViewModel(moshi)
     val donationViewModel: DonationOverlayViewModel = DonationOverlayViewModel(moshi)
@@ -19,6 +19,7 @@ class ExpandedOverlayViewModel(micOn: Boolean, cameraOn: Boolean, streamOn: () -
             moshi,
             micOn,
             cameraOn,
+            screenShareOn,
             streamOn
         )
 

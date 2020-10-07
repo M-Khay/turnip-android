@@ -10,6 +10,7 @@ import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
 import com.bumptech.glide.Glide
 import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.service.StreamService
@@ -70,7 +71,9 @@ class StreamGameStartFragment : Fragment() {
         }
 
         ivProfile.setOnClickListener {
-            findNavController().navigate(R.id.action_StreamGameStartFragment_to_ProfileFragment)
+        TurnipPlatformApiImpl
+            if (findNavController().currentDestination?.id == R.id.StreamGameStartFragment)
+                findNavController().navigate(R.id.action_StreamGameStartFragment_to_ProfileFragment)
             AnalyticsApiImpl.track(requireContext(), Constants.PROFILE)
         }
 

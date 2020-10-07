@@ -14,10 +14,9 @@
 
     <ImageView
         android:id="@+id/mic_icon"
-        android:layout_width="@dimen/thirty_two_dp"
-        android:layout_height="@dimen/thirty_two_dp"
+        android:layout_width="@dimen/forty_two_dp"
+        android:layout_height="@dimen/forty_two_dp"
         android:src="@drawable/mic_on"
-        android:layout_marginStart="@dimen/eight_dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
@@ -25,10 +24,10 @@
 
     <ImageView
         android:id="@+id/camera_icon"
-        android:layout_width="@dimen/thirty_two_dp"
-        android:layout_height="@dimen/thirty_two_dp"
+        android:layout_width="@dimen/forty_two_dp"
+        android:layout_height="@dimen/forty_two_dp"
         android:layout_gravity="center"
-        android:layout_marginStart="@dimen/eight_dp"
+        android:layout_marginStart="@dimen/ten_dp"
         android:src="@drawable/videocam_on"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toEndOf="@+id/mic_icon"
@@ -36,11 +35,12 @@
 
     <ImageView
         android:id="@+id/screenshare_icon"
-        android:layout_marginStart="@dimen/eight_dp"
-        android:layout_width="@dimen/thirty_two_dp"
-        android:layout_height="@dimen/thirty_two_dp"
+        android:layout_marginStart="@dimen/ten_dp"
+        android:layout_width="@dimen/forty_two_dp"
+        android:layout_height="@dimen/forty_two_dp"
         android:layout_gravity="center"
         android:src="@drawable/screenshare_on"
+        app:layout_goneMarginStart="@dimen/ten_dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toEndOf="@+id/camera_icon"
         app:layout_constraintTop_toTopOf="parent" />
@@ -48,9 +48,9 @@
 
     <ImageView
         android:id="@+id/stream_icon"
-        android:layout_marginStart="@dimen/eight_dp"
-        android:layout_width="@dimen/thirty_two_dp"
-        android:layout_height="@dimen/thirty_two_dp"
+        android:layout_marginStart="@dimen/ten_dp"
+        android:layout_width="@dimen/forty_two_dp"
+        android:layout_height="@dimen/forty_two_dp"
         android:src="@drawable/stop_stream"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toEndOf="@+id/screenshare_icon"

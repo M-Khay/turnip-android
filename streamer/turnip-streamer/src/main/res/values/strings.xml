@@ -129,7 +129,7 @@
     <string name="stream_retry_dialog_stop_button">End Stream</string>
 
     <!-- DND Mode -->
-    <string name="dnd_mode_label_off">Turn on ‘Do Not Disturb’ Mode for uninterrupted stream</string>
+    <string name="dnd_mode_label_off">Turn on ‘Do Not Disturb’ Mode for an uninterrupted stream</string>
     <string name="dnd_mode_label_on">‘Do Not Disturb’ Mode is turned on </string>
 
     <!-- Shield Mode -->

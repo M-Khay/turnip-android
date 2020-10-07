@@ -31,8 +31,8 @@
 
             <ImageView
                 android:id="@+id/ivMute"
-                android:layout_width="@dimen/thirty_two_dp"
-                android:layout_height="@dimen/thirty_two_dp"
+                android:layout_width="@dimen/forty_two_dp"
+                android:layout_height="@dimen/forty_two_dp"
                 android:layout_marginRight="@dimen/twelve_dp"
                 android:layout_marginLeft="@dimen/twelve_dp"
                 android:src="@drawable/mic_on"
@@ -45,8 +45,8 @@
 
             <ImageView
                 android:id="@+id/ivCamera"
-                android:layout_width="@dimen/thirty_two_dp"
-                android:layout_height="@dimen/thirty_two_dp"
+                android:layout_width="@dimen/forty_two_dp"
+                android:layout_height="@dimen/forty_two_dp"
                 android:layout_marginRight="@dimen/twelve_dp"
                 android:layout_marginLeft="@dimen/twelve_dp"
                 android:src="@drawable/videocam_on"
@@ -59,8 +59,8 @@
 
             <ImageView
                 android:id="@+id/ivScreenShare"
-                android:layout_width="@dimen/thirty_two_dp"
-                android:layout_height="@dimen/thirty_two_dp"
+                android:layout_width="@dimen/forty_two_dp"
+                android:layout_height="@dimen/forty_two_dp"
                 android:layout_gravity="center"
                 android:layout_marginRight="@dimen/twelve_dp"
                 android:layout_marginLeft="@dimen/twelve_dp"
@@ -73,8 +73,8 @@
 
             <ImageView
                 android:id="@+id/ivStop"
-                android:layout_width="@dimen/thirty_two_dp"
-                android:layout_height="@dimen/thirty_two_dp"
+                android:layout_width="@dimen/forty_two_dp"
+                android:layout_height="@dimen/forty_two_dp"
                 android:src="@drawable/stop_stream"
                 android:layout_marginLeft="@dimen/twelve_dp"
                 android:layout_marginRight="@dimen/twelve_dp"

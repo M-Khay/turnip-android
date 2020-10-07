@@ -449,7 +449,7 @@ class OverlayManager(
                 ).contains(notificationManager.currentInterruptionFilter)
             ) {
                 actionSwitch.isChecked = true
-                actionText.text = "‘Do Not Disturb’ Mode is turned on "
+                actionText.text =  context.resources.getString(R.string.dnd_mode_label_on)
             }
             actionSwitch?.setOnCheckedChangeListener { dndSwitch, isChecked ->
                 if (checkDNDPermissionAccess(notificationManager)) {
@@ -459,14 +459,14 @@ class OverlayManager(
                         val policy =
                             Policy(Policy.PRIORITY_CATEGORY_MEDIA, 0, 0)
                         notificationManager.notificationPolicy = policy
-                        actionText.text = "‘Do Not Disturb’ Mode is turned on "
+                        actionText.text = context.resources.getString(R.string.dnd_mode_label_on)
                     } else {
                         notificationManager.setInterruptionFilter(INTERRUPTION_FILTER_ALL)
                         actionText.text =
-                            "Turn on ‘Do Not Disturb’ Mode for an uninterrupted stream"
+                            context.resources.getString(R.string.dnd_mode_label_off)
                     }
                 } else {
-                    actionText.text = "Turn on ‘Do Not Disturb’ Mode for an uninterrupted stream"
+                    actionText.text =  context.resources.getString(R.string.dnd_mode_label_off)
                     dndSwitch.isChecked = false
                     requestDNDPermission()
                 }
@@ -668,7 +668,8 @@ class OverlayManager(
         turnipToastInfoView?.run{
             windowManager.removeView(this)
             turnipToastInfoView = null
-        }    }
+        }
+    }
 
     private fun stopStreamConfirmationDialog() {
         if (alertDialog == null) {

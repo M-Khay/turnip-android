@@ -105,6 +105,12 @@ class StreamerOverlayWidgetFragment : Fragment() {
         }
         wireListener()
         wireObserver()
+        // setting up previously selected options for streaming like infoBar,micEnabled,cam
+        setUpPreviousSelections()
+    }
+
+    private fun setUpPreviousSelections() {
+        viewModel.initPreset()
     }
 
     override fun onActivityCreated(savedInstanceState: Bundle?) {
@@ -324,6 +330,9 @@ class StreamerOverlayWidgetFragment : Fragment() {
             requireContext(),
             Constants.TRACK_CLICK_START
         )
+        //saving preview options
+        viewModel.saveSelections()
+
         ScreenCaptureManager.requestPermission(
             requireActivity(),
             REQUEST_CODE_SCREEN_CAPTURE

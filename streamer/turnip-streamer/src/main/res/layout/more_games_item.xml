@@ -15,8 +15,7 @@
         android:id="@+id/ivGame"
         android:layout_width="@dimen/twenty_four_dp"
         android:layout_height="@dimen/twenty_four_dp"
-        android:layout_alignParentEnd="true"
-         />
+        android:layout_alignParentEnd="true" />
 
     <TextView
         android:id="@+id/tvGameName"
@@ -25,5 +24,6 @@
         android:layout_toEndOf="@+id/channelGameSelect"
         android:fontFamily="@font/space_semibold"
         android:padding="@dimen/five_dp"
+        android:textColor="@color/colorWhite"
         android:textSize="@dimen/sixteen_sp" />
 </RelativeLayout>

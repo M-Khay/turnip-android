@@ -12,8 +12,12 @@ import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.ui.streamSetup.gameSelect.Games
+
 import gg.turnip.streamer.utils.Constants
-import gg.turnip.streamer.utils.InstalledAppInfo
+
+import gg.turnip.streamer.utils.Log
+import gg.turnip.streamer.utils.Prefs
+
 import kotlinx.android.synthetic.main.bottomsheet_more_games.*
 
 class StreamMoreGamesDialog : BottomSheetDialogFragment() {
@@ -40,6 +44,21 @@ class StreamMoreGamesDialog : BottomSheetDialogFragment() {
                 View.VISIBLE
         }
 
+        rlMore.setOnClickListener {
+            Log.e("-----", tvAppName.text.toString())
+            tvAppName.text.apply {
+                if (this.toString() == context?.resources?.getString(R.string.more)) {
+                    tvAppName.text = context?.resources?.getString(R.string.less)
+                    showAllApps(sharedViewModel.allInstalledApps())
+                    rvAllApps.visibility= View.VISIBLE
+                } else {
+                    tvAppName.text = context?.resources?.getString(R.string.more)
+                    rvAllApps.visibility= View.GONE
+                }
+            }
+
+        }
+
     }
 
     private fun showMoreGames(list: ArrayList<Games>) {
@@ -61,20 +80,36 @@ class StreamMoreGamesDialog : BottomSheetDialogFragment() {
                 }
             rvMoreGames.isNestedScrollingEnabled = true
 
-            if (list.isNotEmpty()) {
-                /**
-                 * show network Recommendations
-                 * */
-            } //else /** empty state*/
-
         }
 
     }
 
+
     override fun onDismiss(dialog: DialogInterface) {
         super.onDismiss(dialog)
-        AnalyticsApiImpl.track(requireContext(),Constants.TRACK_CLOSE_MORE_GAMES)
+        AnalyticsApiImpl.track(requireContext(), Constants.TRACK_CLOSE_MORE_GAMES)
     }
 
+    private fun showAllApps(list: ArrayList<Games>) {
+        if (rvAllApps.adapter == null) {
+            rvAllApps.layoutManager = LinearLayoutManager(
+                requireContext()
+            )
+            rvAllApps.itemAnimator = null
+
+            rvAllApps.adapter =
+                StreamMoreGamesAdapter(
+                    list,
+                    requireContext(),
+                    sharedViewModel.selectedGameFromMoreGames.value
+                ) {
+                    sharedViewModel.selectedGamePackageName.postValue(it.packageName)
+                    sharedViewModel.selectedGameFromMoreGames.postValue(it)
+                    dismiss()
+                }
+            rvAllApps.isNestedScrollingEnabled = true
+
+        }
+}
 }
 

@@ -330,6 +330,9 @@ class StreamerOverlayWidgetFragment : Fragment() {
             requireContext(),
             Constants.TRACK_CLICK_START
         )
+        //saving preview options
+        viewModel.saveSelections()
+
         ScreenCaptureManager.requestPermission(
             requireActivity(),
             REQUEST_CODE_SCREEN_CAPTURE
@@ -371,8 +374,6 @@ class StreamerOverlayWidgetFragment : Fragment() {
                     OverlayManager.requestOverlayPermission(requireActivity())
                 } else {
                     startScreenCapture()
-                    //saving preview options
-                    viewModel.saveSelections()
                 }
                 //sharedViewModel.fetchStreamDetails()
             }

@@ -10,7 +10,7 @@
         android:layout_width="@dimen/eighty_eight_dp"
         android:layout_height="@dimen/seventy_eight_dp"
         android:layout_centerHorizontal="true"
-        android:layout_marginTop="@dimen/forty_eight_dp"
+        android:layout_marginTop="@dimen/one_hundred_dp"
         android:src="@drawable/ic_avatar" />
 
     <ImageView
@@ -34,7 +34,7 @@
         android:layout_height="wrap_content"
         android:layout_above="@+id/ivBottom"
         android:layout_centerInParent="true"
-        android:layout_marginBottom="@dimen/fourteen_dp"
+        android:layout_marginBottom="@dimen/thirty_two_dp"
         android:gravity="center"
         android:orientation="vertical"
         android:paddingLeft="@dimen/forty_eight_dp"

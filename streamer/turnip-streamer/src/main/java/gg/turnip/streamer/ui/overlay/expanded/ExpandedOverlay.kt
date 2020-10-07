@@ -33,6 +33,7 @@ class ExpandedOverlay(
     private val sharedViewModel: OverlaySharedViewModel,
     micOn: Boolean,
     cameraOn: Boolean,
+    screenShareOn: Boolean,
     streamOn: () -> Boolean
 ) :
     OverlaySidePanel.OverlaySidePanelClickListener {
@@ -42,7 +43,7 @@ class ExpandedOverlay(
     }
 
     private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
-    private val viewModel = ExpandedOverlayViewModel(micOn, cameraOn, streamOn)
+    private val viewModel = ExpandedOverlayViewModel(micOn, cameraOn,screenShareOn, streamOn)
     private val realTimeApi = TurnipRealTimeApiImpl()
 
     private var TAG: String = ExpandedOverlay::class.java.simpleName
@@ -78,6 +79,7 @@ class ExpandedOverlay(
     fun toggleOverlayView(
         _micOn: Boolean,
         _cameraOn: Boolean,
+        _screenShareOn : Boolean,
         updateWithCarriedData: Boolean
     ): Boolean {
 
@@ -85,6 +87,8 @@ class ExpandedOverlay(
             if (updateWithCarriedData) {
                 viewModel.overlayFooterPanelViewModel.cameraOn = _cameraOn
                 viewModel.overlayFooterPanelViewModel.micOn = _micOn
+                viewModel.overlayFooterPanelViewModel.screenShareOn = _screenShareOn
+
             }
             drawExpandedUI()
         } else
@@ -125,10 +129,11 @@ class ExpandedOverlay(
         })
     }
 
-    fun setInitialCameraAndAudioState(streamCamera: Boolean, streamAudio: Boolean) {
-        viewModel.overlayFooterPanelViewModel.setInitialCameraAndAudioState(
+    fun setActionViewsInitState(streamCamera: Boolean, streamAudio: Boolean, screenShare: Boolean) {
+        viewModel.overlayFooterPanelViewModel.setActionViewsInitState(
             streamCamera,
-            streamAudio
+            streamAudio,
+            screenShare
         )
     }
 
@@ -157,6 +162,7 @@ class ExpandedOverlay(
             }
 
             findViewById<FrameLayout>(R.id.content)?.apply {
+
                 chatOverlayPanel = ChatOverlayPanel(this, lifecycleOwner, viewModel.chatViewModel)
                 subscribersOverlayPanel =
                     SubscribersOverlayPanel(this, lifecycleOwner, viewModel.subscriberViewModel)
@@ -221,14 +227,16 @@ class ExpandedOverlay(
     }
 
     private fun removeExpandedUI() {
-        AnalyticsApiImpl.track(
-            context,
-            Constants.TRACK_CLOSE_STREAM_OVERLAY
-        )
-        overlayVisible = false
-        overlayView?.run {
-            windowManager.removeView(this)
-            overlayView = null
+        if (overlayVisible) {
+            AnalyticsApiImpl.track(
+                context,
+                Constants.TRACK_CLOSE_STREAM_OVERLAY
+            )
+            overlayVisible = false
+            overlayView?.run {
+                windowManager.removeView(this)
+                overlayView = null
+            }
         }
     }
 }

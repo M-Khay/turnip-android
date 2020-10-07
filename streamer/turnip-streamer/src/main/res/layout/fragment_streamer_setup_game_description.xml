@@ -50,14 +50,16 @@
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/edStreamDesc"
                 style="@style/AppEditTextStyle"
-                android:layout_height="@dimen/one_hundred_seventy_dp"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/one_hundred_seventy_dp"
                 android:layout_below="@+id/tvStreamDesc"
                 android:layout_marginBottom="@dimen/sixteen_dp"
                 android:gravity="top|left"
                 android:inputType="textMultiLine"
-                android:maxLines="10"
+                android:maxLines="15"
                 android:minLines="5"
                 android:paddingTop="@dimen/twelve_dp"
+                android:paddingBottom="@dimen/twelve_dp"
                 android:scrollbars="vertical"
                 android:verticalScrollbarPosition="right" />
 

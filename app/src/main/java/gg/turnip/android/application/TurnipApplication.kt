@@ -6,12 +6,16 @@ import com.facebook.stetho.Stetho
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.android.BuildConfig
 import gg.turnip.api.StreamerApi
+import gg.turnip.android.branch.BranchApiImpl
+import gg.turnip.app.update.AppUpdateApi
+import gg.turnip.app.update.AppUpdateApiImpl
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.crash_reporting.TurnipCrashReportingApiImpl
-import gg.turnip.platform.App
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.realtime.TurnipRealTimeApiImpl
+import gg.turnip.streamer.db.StreamerDatabase
+import gg.turnip.streamer.db.StreamerDatabaseClient
 import gg.turnip.streamer.impl.StreamerApiImpl
 import gg.turnip.streamer.utils.Prefs
 
@@ -24,10 +28,11 @@ class TurnipApplication : Application() {
                 setUpModuleAPI<StreamerApi>(StreamerApi::class.java, StreamerApiImpl())
                 setUpModuleAPI<TurnipCrashReportingApi>(TurnipCrashReportingApi::class.java, TurnipCrashReportingApiImpl())
                 setUpModuleAPI<TurnipRealTimeApi>(TurnipRealTimeApi::class.java, TurnipRealTimeApiImpl())
+                setUpModuleAPI<AppUpdateApi>(AppUpdateApi::class.java, AppUpdateApiImpl(this@TurnipApplication))
         }
         if (BuildConfig.DEBUG) Stetho.initializeWithDefaults(this)
 
-        //need to refractor it accordingly
+        //need to refactor it accordingly
         Prefs.Builder()
             .setContext(this)
             .setMode(ContextWrapper.MODE_PRIVATE)
@@ -35,10 +40,20 @@ class TurnipApplication : Application() {
             .setUseDefaultSharedPreference(true)
             .build()
 
+        // Initialize DB
+        StreamerDatabaseClient.initStreamerDatabase(this)
+
         setUpAnalytics()
+
+        // Branch initialization
+        initBranch()
     }
 
     private fun setUpAnalytics() {
         AnalyticsApiImpl.register(this)
+    }
+
+    private fun initBranch(){
+        BranchApiImpl().initialize(this)
     }
 }

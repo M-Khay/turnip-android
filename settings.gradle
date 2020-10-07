@@ -1,3 +1,4 @@
+include ':core:turnip-app-update'
 include ':core:turnip-analytics'
 include ':core:turnip-platform'
 include ':core:turnip-crash-reporting'

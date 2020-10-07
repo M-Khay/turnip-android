@@ -14,6 +14,7 @@ import androidx.recyclerview.widget.RecyclerView
 import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayPanel
 import gg.turnip.streamer.utils.Config
+import gg.turnip.streamer.utils.ui.FadingEdgeLayout
 
 class DonationOverlayPanel(
     private val view: FrameLayout,
@@ -25,6 +26,7 @@ class DonationOverlayPanel(
     private var emptyState: View? = null
     private var donationCount = 0
     private var parentLayout: FrameLayout? = null
+    private var fadeEdgeLayout: FadingEdgeLayout? = null
 
 
     init {
@@ -36,16 +38,12 @@ class DonationOverlayPanel(
         if (this.recyclerView != null) {
             when {
                 donationCount > 0 -> {
-                  /*  if (donationCount == 6) recyclerView?.apply {
-                        isVerticalFadingEdgeEnabled = true
-                        setFadingEdgeLength(Config.changeDPtoPixels(150F, this.context))
-                    }*/
-                    recyclerView!!.visibility = View.VISIBLE
+                    fadeEdgeLayout!!.visibility = View.VISIBLE
                     emptyState!!.findViewById<RelativeLayout>(R.id.emptyState).visibility =
                         View.GONE
                 }
                 else -> {
-                    recyclerView!!.visibility = View.GONE
+                    fadeEdgeLayout!!.visibility = View.GONE
                     emptyState!!.findViewById<RelativeLayout>(R.id.emptyState).visibility =
                         View.VISIBLE
                 }
@@ -74,6 +72,18 @@ class DonationOverlayPanel(
             ).also { params = it }
             parentLayout!!.layoutParams = params
 
+            fadeEdgeLayout = FadingEdgeLayout(context) // to create a fade effect for recyclerview
+            fadeEdgeLayout?.apply {
+                val param = ViewGroup.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.MATCH_PARENT
+                )
+                layoutParams = param
+                setFadeEdges(true, false, false, false)
+                setFadeSizes(Config.changeDPtoPixels(180f,this.context), 0, 0, 0)
+            }
+
+
             recyclerView = RecyclerView(context)
             recyclerView.run {
 
@@ -81,7 +91,7 @@ class DonationOverlayPanel(
                     RecyclerView.LayoutParams.MATCH_PARENT,
                     RecyclerView.LayoutParams.MATCH_PARENT
                 )
-                recyclerViewParam.setMargins(0, 60, 0, 0)
+                recyclerViewParam.setMargins(0, 80, 0, 0)
                 this!!.layoutParams =recyclerViewParam
                 if (this!!.adapter == null) {
                     layoutManager = LinearLayoutManager(
@@ -112,8 +122,9 @@ class DonationOverlayPanel(
                 findViewById<RelativeLayout>(R.id.emptyState).visibility = View.VISIBLE
                 findViewById<TextView>(R.id.tvTitle).text = resources.getString(R.string.donations)
             }
-            recyclerView!!.visibility = View.GONE
-            parentLayout!!.addView(recyclerView)
+            fadeEdgeLayout!!.visibility = View.GONE
+            fadeEdgeLayout!!.addView(recyclerView)
+            parentLayout!!.addView(fadeEdgeLayout)
             parentLayout!!.addView(emptyState)
         }
 

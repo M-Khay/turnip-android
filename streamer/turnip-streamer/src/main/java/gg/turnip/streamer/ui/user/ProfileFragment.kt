@@ -69,6 +69,7 @@ class ProfileFragment : Fragment(), FbConnectHelper.OnFbSignInListener, View.OnC
          * */
         if (AuthUtils.isUserTokenPresent()) {
             sharedViewModel.meData(AuthUtils.getAccessToken())
+            showLogoutButton()
         }
 
         btnLogout.setOnClickListener(this)
@@ -94,7 +95,7 @@ class ProfileFragment : Fragment(), FbConnectHelper.OnFbSignInListener, View.OnC
                 it.data.streamingAccounts?.let { it1 -> sharedViewModel.processStreamingAccounts(it1) }
                 configureYTLayout(activity, view)
                 configureFBLayout(activity, view)
-
+                showLogoutButton()
             } else {
                 sharedViewModel.selectedStreamingPlatform.remove(StreamerSharedViewModel.StreamingPlatform.YOUTUBE)
             }
@@ -117,6 +118,7 @@ class ProfileFragment : Fragment(), FbConnectHelper.OnFbSignInListener, View.OnC
                     }
                     configureYTLayout(activity, view)
                     configureFBLayout(activity, view)
+                    showLogoutButton()
                 } else {
                     sharedViewModel.selectedStreamingPlatform.remove(StreamerSharedViewModel.StreamingPlatform.FACEBOOK)
                 }
@@ -155,20 +157,21 @@ class ProfileFragment : Fragment(), FbConnectHelper.OnFbSignInListener, View.OnC
                     findViewById<AppCompatButton>(R.id.btnAddAccount).text =
                         "Add Account"
                     findViewById<View>(R.id.viewSeparator).visibility = View.VISIBLE
+                    if (AuthUtils.isUserTokenPresent()) {
+                        this?.let {
+                            findViewById<RecyclerView>(R.id.recyclerViewForChannels).visibility =
+                                View.VISIBLE
+                            findViewById<TextView>(R.id.tvEmptyState).visibility = View.GONE
+                            findViewById<AppCompatButton>(R.id.btnAddAccount).text =
+                                "Add Another Account"
+                            findViewById<View>(R.id.viewSeparator).visibility = View.GONE
 
-                    this?.let {
-                        findViewById<RecyclerView>(R.id.recyclerViewForChannels).visibility =
-                            View.VISIBLE
-                        findViewById<TextView>(R.id.tvEmptyState).visibility = View.GONE
-                        findViewById<AppCompatButton>(R.id.btnAddAccount).text =
-                            "Add Another Account"
-                        findViewById<View>(R.id.viewSeparator).visibility = View.GONE
-
-                        setYTChannelsList(
-                            activity,
-                            view,
-                            it
-                        )
+                            setYTChannelsList(
+                                activity,
+                                view,
+                                it
+                            )
+                        }
                     }
                 }
         }
@@ -195,21 +198,21 @@ class ProfileFragment : Fragment(), FbConnectHelper.OnFbSignInListener, View.OnC
                     findViewById<AppCompatButton>(R.id.btnAddAccount).text =
                         "Add Account"
                     findViewById<View>(R.id.viewSeparator).visibility = View.VISIBLE
-
-                    this?.let {
-                        findViewById<RecyclerView>(R.id.recyclerViewForChannels).visibility =
-                            View.VISIBLE
-                        findViewById<TextView>(R.id.tvEmptyState).visibility = View.GONE
-                        findViewById<AppCompatButton>(R.id.btnAddAccount).text =
-                            "Add Another Account"
-                        findViewById<View>(R.id.viewSeparator).visibility = View.GONE
-                        setFBChannelsList(
-                            activity,
-                            view,
-                            it
-                        )
+                    if (AuthUtils.isUserTokenPresent()) {
+                        this?.let {
+                            findViewById<RecyclerView>(R.id.recyclerViewForChannels).visibility =
+                                View.VISIBLE
+                            findViewById<TextView>(R.id.tvEmptyState).visibility = View.GONE
+                            findViewById<AppCompatButton>(R.id.btnAddAccount).text =
+                                "Add Another Account"
+                            findViewById<View>(R.id.viewSeparator).visibility = View.GONE
+                            setFBChannelsList(
+                                activity,
+                                view,
+                                it
+                            )
+                        }
                     }
-
                 }
 
         }
@@ -320,6 +323,7 @@ class ProfileFragment : Fragment(), FbConnectHelper.OnFbSignInListener, View.OnC
 
                 Prefs.clear()
                 // sharedViewModel.clearSelectedStreamAccount()
+                sharedViewModel.clearStreamerDatabase()
                 sharedViewModel.clearStreamingAccounts()
                 sharedViewModel.fbAuthResponse.postValue(null)
                 sharedViewModel.googleAuthResponse.postValue(null)
@@ -350,4 +354,7 @@ class ProfileFragment : Fragment(), FbConnectHelper.OnFbSignInListener, View.OnC
         }
     }
 
+    private fun showLogoutButton(){
+        btnLogout.visibility = View.VISIBLE
+    }
 }

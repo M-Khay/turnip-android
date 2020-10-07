@@ -112,9 +112,10 @@
                     android:layout_width="@dimen/twenty_eight_dp"
                     android:layout_height="@dimen/twenty_four_dp"
                     android:layout_alignParentEnd="true"
-                    android:layout_marginTop="@dimen/two_dp" android:buttonTint="@drawable/checkbox_selector_normal"
+                    android:layout_marginTop="@dimen/two_dp"
                     android:layout_marginRight="@dimen/two_dp"
                     android:layout_marginBottom="@dimen/two_dp"
+                    android:buttonTint="@drawable/checkbox_selector_normal"
                     android:checked="false"
                     android:paddingBottom="@dimen/two_dp" />
 
@@ -170,16 +171,17 @@
 
                     <androidx.appcompat.widget.SwitchCompat
                         android:id="@+id/switchYoutube"
-                        android:layout_width="wrap_content"
-                        android:layout_height="@dimen/twenty_eight_dp"
+                        android:layout_width="@dimen/forty_two_dp"
+                        android:layout_height="@dimen/twenty_four_dp"
                         android:layout_alignParentEnd="true"
                         android:layout_centerVertical="true"
                         android:layout_marginEnd="@dimen/twelve_dp"
+                        android:background="@drawable/toggle_switch_background_selector"
                         android:checked="false"
-                        android:gravity="top"
-                        android:paddingTop="@dimen/two_dp"
-                        android:thumb="@drawable/switch_thumb"
-                        app:track="@drawable/switch_track" />
+                        android:gravity="center"
+                        android:theme="@style/Theme.AppCompat"
+                        android:thumb="@null"
+                        app:track="@null" />
 
                 </RelativeLayout>
 
@@ -284,17 +286,17 @@
 
                     <androidx.appcompat.widget.SwitchCompat
                         android:id="@+id/switchFb"
-                        android:layout_width="wrap_content"
-                        android:layout_height="@dimen/twenty_eight_dp"
+                        android:layout_width="@dimen/forty_two_dp"
+                        android:layout_height="@dimen/twenty_four_dp"
                         android:layout_alignParentEnd="true"
                         android:layout_centerVertical="true"
                         android:layout_marginEnd="@dimen/twelve_dp"
+                        android:background="@drawable/toggle_switch_background_selector"
                         android:checked="false"
-                        android:gravity="top"
-                        android:paddingTop="@dimen/two_dp"
-                        android:thumb="@drawable/switch_thumb"
-                        app:track="@drawable/switch_track" />
-
+                        android:gravity="center"
+                        android:theme="@style/Theme.AppCompat"
+                        android:thumb="@null"
+                        app:track="@null" />
                 </RelativeLayout>
 
 

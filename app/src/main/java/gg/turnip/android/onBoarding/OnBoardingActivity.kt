@@ -30,13 +30,11 @@ class OnBoardingActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) window.decorView.systemUiVisibility =
-            View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
 
         AnalyticsApiImpl.setScreen(
             this@OnBoardingActivity, Constants.ON_BOARDING, Constants.PROP_ON_BOARDING_1
         )
-        updateStatusColor(R.color.colorFirstOnBoardingEnd)
+        updateStatusColor(R.color.colorFirstOnBoarding)
         setContentView(R.layout.activity_onboarding)
         configureOnboardingViews()
         configurePagerAdapter()
@@ -73,7 +71,7 @@ class OnBoardingActivity : AppCompatActivity() {
                         AnalyticsApiImpl.setScreen(
                             this@OnBoardingActivity, Constants.ON_BOARDING, Constants.PROP_ON_BOARDING_1
                         )
-                        updateStatusColor(R.color.colorFirstOnBoardingEnd)
+                        updateStatusColor(R.color.colorFirstOnBoarding)
                     }
                     SCREEN_2 -> {
                         AnalyticsApiImpl.setScreen(
@@ -115,11 +113,6 @@ class OnBoardingActivity : AppCompatActivity() {
         }
     }
 
-    override fun onAttachedToWindow() {
-        super.onAttachedToWindow()
-        val window: Window = window
-        window.setFormat(PixelFormat.RGBA_8888)
-    }
 }
 
 

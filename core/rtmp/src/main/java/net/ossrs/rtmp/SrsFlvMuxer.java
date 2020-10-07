@@ -202,7 +202,7 @@ public class SrsFlvMuxer {
     resetDroppedVideoFrames();
 
     if (connectChecker != null) {
-      reTries = 0;
+      reTries = numRetry;
       connectChecker.onDisconnectRtmp();
     }
     Log.i(TAG, "worker: disconnect ok.");

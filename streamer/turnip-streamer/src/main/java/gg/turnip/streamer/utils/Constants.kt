@@ -7,7 +7,7 @@ object Constants {
 
     const val TOOLTIP_TEXT = "tooltip_text"
 
-
+    const val UPDATE_VERSION_CODE = "update_versionCode"
     const val ACCESS_TOKEN = "access_token"
     const val SELECTED_PACKAGE_NAME= "selectedGamePackageName"
     const val USER_ID = "user_id"
@@ -142,12 +142,11 @@ object Constants {
     const val SELECT_FACEBOOK_ACCOUNT = "Select Facebook account"
     const val LOGOUT = "Logout"
     const val SOURCE = "source"
+    const val STREAM_PREVIEW_SETTINGS = "previewSettings"
 
     object Analytics {
-        val FAQ: String = "faq"
+        const val FAQ: String = "faq"
     }
-
-
 
     val context = Dispatchers.IO + CoroutineExceptionHandler { _, t ->
         t.printStackTrace()

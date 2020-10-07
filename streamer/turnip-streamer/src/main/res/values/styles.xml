@@ -134,4 +134,13 @@
         <item name="android:background">@drawable/top_left_right_corners_round_color150</item>
     </style>
 
+    <style name="AlertButtonStyle" parent="Widget.MaterialComponents.Button.TextButton.Dialog">
+        <item name="android:textColor">#1A7973</item>
+    </style>
+
+    <style name="AlertDialogTheme" parent="Theme.AppCompat.Light.Dialog.Alert">
+        <item name="android:buttonBarPositiveButtonStyle">@style/AlertButtonStyle</item>
+        <item name="android:buttonBarNegativeButtonStyle">@style/AlertButtonStyle</item>
+    </style>
+
 </resources>

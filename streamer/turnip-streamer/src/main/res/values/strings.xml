@@ -128,6 +128,8 @@
     <string name="stream_retry_dialog_description">Live stream interrupted due to bad or no internet connection. Please try again.</string>
     <string name="stream_retry_dialog_retry_button">Retry</string>
     <string name="stream_retry_dialog_stop_button">End Stream</string>
+    <string name="more">More</string>
+    <string name="less">Less</string>
 
     <!-- DND Mode -->
     <string name="dnd_mode_label_off">Turn on ‘Do Not Disturb’ Mode for an uninterrupted stream</string>

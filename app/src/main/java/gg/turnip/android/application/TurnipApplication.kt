@@ -7,6 +7,8 @@ import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.android.BuildConfig
 import gg.turnip.api.StreamerApi
 import gg.turnip.android.branch.BranchApiImpl
+import gg.turnip.app.update.AppUpdateApi
+import gg.turnip.app.update.AppUpdateApiImpl
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.crash_reporting.TurnipCrashReportingApiImpl
 import gg.turnip.platform.TurnipPlatformApiImpl
@@ -26,6 +28,7 @@ class TurnipApplication : Application() {
                 setUpModuleAPI<StreamerApi>(StreamerApi::class.java, StreamerApiImpl())
                 setUpModuleAPI<TurnipCrashReportingApi>(TurnipCrashReportingApi::class.java, TurnipCrashReportingApiImpl())
                 setUpModuleAPI<TurnipRealTimeApi>(TurnipRealTimeApi::class.java, TurnipRealTimeApiImpl())
+                setUpModuleAPI<AppUpdateApi>(AppUpdateApi::class.java, AppUpdateApiImpl(this@TurnipApplication))
         }
         if (BuildConfig.DEBUG) Stetho.initializeWithDefaults(this)
 

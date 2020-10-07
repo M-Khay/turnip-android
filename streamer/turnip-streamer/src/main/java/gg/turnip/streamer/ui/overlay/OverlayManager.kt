@@ -230,14 +230,12 @@ class OverlayManager(
                     screenShareOn = true
                     listener?.startScreenShare()
                     hideTurnipToastInfoView()
-                    // resume the last state of camera and mic.
                 }
                 OverlayFooterPanelViewModel.Controller.SCREENSHARE_OFF -> {
                     AnalyticsApiImpl.track(context, Constants.TRACK_STREAM_SCREENSHARE_OFF)
                     listener?.stopScreenShare()
                     screenShareOn = false
                     setupTurnipToastInfoView(ToastInfoViewType.SHIELD_MODE)
-                    // stop camera and mic as well.
                 }
 
                 OverlayFooterPanelViewModel.Controller.START_STREAM -> {
@@ -250,7 +248,7 @@ class OverlayManager(
                         Constants.TRACK_CLICK_STOP,
                         Property(Constants.initiatedFrom, Constants.bubble)
                     )
-                    stopStreamConfirmationDialog()
+                    stopStreamConfirmationDialog(null, null)
                 }
             }
         })
@@ -365,7 +363,9 @@ class OverlayManager(
                                     dismissBubbleView!!,
                                     v!!
                                 )
-                            ) stopStreamConfirmationDialog()
+                            ) stopStreamConfirmationDialog(
+                                context.getString(R.string.cancel_streaming),context.getString(R.string.cancel_streaming_desc)
+                            )
 
 
                         }
@@ -481,10 +481,6 @@ class OverlayManager(
 
     private fun showTurnipToastInfoView() {
         turnipToastInfoView?.visibility = View.VISIBLE
-    }
-
-    private fun removeTurnipToastInfoView() {
-
     }
 
     private fun isViewOverlapping(firstView: View, secondView: View): Boolean {
@@ -671,11 +667,11 @@ class OverlayManager(
         }
     }
 
-    private fun stopStreamConfirmationDialog() {
+    private fun stopStreamConfirmationDialog(title :String? , message : String?) {
         if (alertDialog == null) {
             alertDialog = AlertDialog.Builder(context)
-                .setTitle(context.getString(R.string.stop_streaming))
-                .setMessage(context.getString(R.string.stop_streaming_desc))
+                .setTitle(title?:context.getString(R.string.stop_streaming))
+                .setMessage(message?:context.getString(R.string.stop_streaming_desc))
                 .setPositiveButton(android.R.string.yes,
                     DialogInterface.OnClickListener { dialog, which ->
                         endStream()

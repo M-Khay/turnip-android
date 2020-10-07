@@ -21,6 +21,12 @@
          />
 
         <action
+            android:id="@+id/action_StreamGameStartFragment_to_FAQFragment"
+            app:destination="@id/FAQFragment"
+            app:enterAnim="@anim/nav_default_enter_anim"
+            app:exitAnim="@anim/nav_default_exit_anim" />
+
+        <action
             android:id="@+id/action_StreamGameStartFragment_to_StreamGameEndFragment"
             app:destination="@id/StreamGameEndFragment"
             app:launchSingleTop="true"
@@ -66,6 +72,11 @@
         android:label="@string/profile_fragment_label"
         tools:layout="@layout/fragment_profile">
 
+        <action
+            android:id="@+id/action_ProfileFragment_to_FAQFragment"
+            app:destination="@id/FAQFragment"
+            app:enterAnim="@anim/nav_default_enter_anim"
+            app:exitAnim="@anim/nav_default_exit_anim" />
     </fragment>
 
     <fragment
@@ -136,6 +147,11 @@
             android:id="@+id/action_StreamOverlayWidgetBottomSheetFragment_to_StreamOverlayWidgetFragment"
             app:destination="@id/StreamOverlayWidgetFragment" />
     </dialog>
+    <fragment
+        android:id="@+id/FAQFragment"
+        android:name="gg.turnip.streamer.FAQFragment"
+        android:label="fragment_faq"
+        tools:layout="@layout/fragment_faq" />
 
 
 </navigation>

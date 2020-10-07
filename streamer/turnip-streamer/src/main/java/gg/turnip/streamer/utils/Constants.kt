@@ -144,7 +144,9 @@ object Constants {
     const val SOURCE = "source"
     const val STREAM_PREVIEW_SETTINGS = "previewSettings"
 
-
+    object Analytics {
+        const val FAQ: String = "faq"
+    }
 
     val context = Dispatchers.IO + CoroutineExceptionHandler { _, t ->
         t.printStackTrace()

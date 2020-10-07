@@ -74,9 +74,29 @@
             android:visibility="gone" />
 
         <TextView
-            android:id="@+id/tvWriteToUs"
+            android:id="@+id/tvFAQ"
             style="@style/AppTextViewStyle"
             android:layout_below="@+id/tvSelectedLanguage"
+            android:layout_marginBottom="@dimen/twenty_four_dp"
+            android:drawableLeft="@drawable/ic_faq"
+            android:drawablePadding="@dimen/eight_dp"
+            android:text="@string/faqs"
+            android:textSize="@dimen/sixteen_sp" />
+
+        <TextView
+            android:id="@+id/tvConnectToDiscord"
+            style="@style/AppTextViewStyle"
+            android:layout_below="@+id/tvFAQ"
+            android:layout_marginBottom="@dimen/twenty_four_dp"
+            android:drawableLeft="@drawable/ic_discord"
+            android:drawablePadding="@dimen/eight_dp"
+            android:text="@string/discord_support"
+            android:textSize="@dimen/sixteen_sp" />
+
+        <TextView
+            android:id="@+id/tvWriteToUs"
+            style="@style/AppTextViewStyle"
+            android:layout_below="@+id/tvConnectToDiscord"
             android:layout_marginBottom="@dimen/twenty_four_dp"
             android:drawableLeft="@drawable/ic_email"
             android:drawablePadding="@dimen/eight_dp"
@@ -108,18 +128,11 @@
             android:text="@string/privacy"
             android:textSize="@dimen/sixteen_sp" />
 
-        <TextView
-            android:id="@+id/tvFAQ"
-            style="@style/AppTextViewStyle"
-            android:layout_below="@+id/tvPrivacy"
-            android:layout_marginBottom="@dimen/forty_eight_dp"
-            android:text="@string/faq"
-            android:textSize="@dimen/sixteen_sp" />
 
         <TextView
             android:id="@+id/tvVersion"
             style="@style/AppTextViewTitleStyle"
-            android:layout_below="@+id/tvFAQ"
+            android:layout_below="@+id/tvPrivacy"
             android:layout_centerHorizontal="true"
             android:layout_marginBottom="@dimen/twelve_dp"
             android:text="v 1.1.14"

@@ -77,6 +77,12 @@ class StreamGameStartFragment : Fragment() {
             AnalyticsApiImpl.track(requireContext(), Constants.PROFILE)
         }
 
+        tvFAQ.setOnClickListener {
+            if (findNavController().currentDestination?.id == R.id.StreamGameStartFragment)
+                findNavController().navigate(R.id.action_StreamGameStartFragment_to_FAQFragment)
+            AnalyticsApiImpl.track(requireContext(), Constants.Analytics.FAQ)
+        }
+
         /**
          * request for medata and save it to shared viewmodel
          * */

@@ -143,6 +143,9 @@ object Constants {
     const val LOGOUT = "Logout"
     const val SOURCE = "source"
 
+    object Analytics {
+        val FAQ: String = "faq"
+    }
 
 
 

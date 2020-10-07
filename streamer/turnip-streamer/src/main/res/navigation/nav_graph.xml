@@ -21,6 +21,12 @@
          />
 
         <action
+            android:id="@+id/action_StreamGameStartFragment_to_FAQFragment"
+            app:destination="@id/FAQFragment"
+            app:enterAnim="@anim/nav_default_enter_anim"
+            app:exitAnim="@anim/nav_default_exit_anim" />
+
+        <action
             android:id="@+id/action_StreamGameStartFragment_to_StreamGameEndFragment"
             app:destination="@id/StreamGameEndFragment"
             app:launchSingleTop="true"

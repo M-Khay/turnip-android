@@ -141,6 +141,8 @@
     <string name="faq_answer_one">- Make sure when you start the stream (i.e. click on the play button) no other app is using your mic, be it Discord or any other app. \n\n\n- Make sure you start the stream first and then connect to your discord voice channel.\n\n\n- If you are already on a discord call, disconnect from voice channel before starting the stream, start the stream and then join the discord voice channel again.</string>
     <string name="faq_question_two">Facing issues with internal audio not audible in your stream?</string>
     <string name="faq_answer_two">- Internal Audio works only for Android 10 phones and other specific phone models (exceptions).\n\n\n- We have enabled internal audio but games have to specifically allow Internal audio access.\n\n\n- PubG, Free Fire, Among Us you should get internal audio when streaming with Turnip.\n\n\n- COD hasn\'t enabled it. Hence no streaming app will be able to get internal audio.\n\n\n- Workaround: Use your phone speaker instead of using earphones/headphones.</string>
+    <string name="faqs">FAQs</string>
+    <string name="discord_support">Chat With Us on Discord</string>
 
     <!-- TODO: Remove or change this placeholder text -->
 </resources>

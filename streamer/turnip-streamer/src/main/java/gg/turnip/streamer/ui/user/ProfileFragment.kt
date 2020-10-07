@@ -81,11 +81,11 @@ class ProfileFragment : Fragment(), FbConnectHelper.OnFbSignInListener, View.OnC
         ivBack.setOnClickListener(this)
         ivBack.setOnClickListener(this)
         tvFAQ.setOnClickListener(this)
+        tvConnectToDiscord.setOnClickListener(this)
 
         tvVersion.text = Config.getVersion(requireActivity())
 
     }
-
 
     private fun wireObserver(activity: FragmentActivity, view: View) {
         sharedViewModel.googleAuthResponse.observe(viewLifecycleOwner, Observer {
@@ -353,6 +353,8 @@ class ProfileFragment : Fragment(), FbConnectHelper.OnFbSignInListener, View.OnC
             )
 
             R.id.tvFAQ -> findNavController().navigate(R.id.action_ProfileFragment_to_FAQFragment)
+
+            R.id.tvConnectToDiscord -> Config.openLink(requireActivity(), "https://discord.gg/fCcTzE")
 
             R.id.ivBack -> requireActivity().onBackPressed()
         }

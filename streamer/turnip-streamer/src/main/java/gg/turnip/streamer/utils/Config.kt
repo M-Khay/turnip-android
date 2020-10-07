@@ -122,6 +122,13 @@ object Config {
         }
     }
 
+    fun openLink(activity: FragmentActivity, link: String) {
+        val linkIntent = Intent(Intent.ACTION_VIEW).apply {
+            data = Uri.parse(link)
+        }
+        activity.startActivity(linkIntent)
+    }
+
 
     fun openChromeCustomTab(activity: FragmentActivity, uri: Uri) {
         val builder = CustomTabsIntent.Builder()

@@ -1,6 +1,8 @@
 package gg.turnip.streamer
 
 import android.app.Activity
+import android.app.AlertDialog
+import android.content.DialogInterface
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
@@ -8,12 +10,18 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.Message
+import android.view.View
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.Observer
+import com.google.android.material.snackbar.Snackbar
+import gg.turnip.app.update.AppUpdateApi
+import gg.turnip.app.update.DownloadState
+import gg.turnip.app.update.UpdateType
 import gg.turnip.auth.helper.YoutubeBrandSignInHelper
+import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.screenCapture.ScreenCaptureBroadcastReceiver
 import gg.turnip.streamer.screenCapture.ScreenCaptureManager
 import gg.turnip.streamer.service.StreamService
@@ -26,10 +34,35 @@ import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_PERMISSION
 import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_SCREEN_CAPTURE
 import gg.turnip.streamer.utils.Prefs
+import kotlinx.android.synthetic.main.content_main.*
 
 class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResultCallback {
     private var isCapturing = false
     private val viewModel: StreamerSharedViewModel by viewModels()
+    private val APP_UPDATE_REQUEST_CODE = 3
+    private var appUpdateType: UpdateType = UpdateType.APP_STORE
+    private val inAppUpdateCallback = fun( state: DownloadState, updateType: UpdateType) {
+        appUpdateType = updateType
+
+        if (appUpdateType == UpdateType.NON_BLOCKING && state == DownloadState.DOWNLOADED) {
+
+            AlertDialog.Builder(this, R.style.AlertDialogTheme)
+//                .setTitle(this.getString(R.string.stop_streaming))
+                .setMessage("Turnip just downloaded an update.")
+                .setPositiveButton("Reload",
+                    DialogInterface.OnClickListener { dialog, which ->
+                        TurnipPlatformApiImpl.getApp()
+                            .getAPI<AppUpdateApi>(AppUpdateApi::class.java)?.run {
+                                restartApp()
+                                unRegisterFlexibleUpdateListener()
+                            }
+                    }) // A null listener allows the button to dismiss the dialog and take no further action.
+                .setNegativeButton(android.R.string.no, null)
+                .create()
+                .show()
+        }
+    }
+    private var updateChecked = false
 
     private val handler = object : Handler(Looper.getMainLooper()) {
         override fun handleMessage(msg: Message) {
@@ -43,6 +76,30 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
                     isCapturing = false
                 }
             }
+        }
+    }
+
+    private fun checkForUpdate() {
+        if (!updateChecked || appUpdateType == UpdateType.BLOCKING) {
+            TurnipPlatformApiImpl.getApp()
+                .getAPI<AppUpdateApi>(AppUpdateApi::class.java)
+                ?.checkForUpdate(
+                    this,
+                    APP_UPDATE_REQUEST_CODE,
+                    Prefs.getInt(Constants.UPDATE_VERSION_CODE),
+                    inAppUpdateCallback
+                )
+        }
+    }
+
+    private fun showSnackBar(
+        message: String,
+        actionText: String,
+        clickListener: View.OnClickListener
+    ) {
+        root?.let {
+            Snackbar.make(it, message, Snackbar.LENGTH_INDEFINITE)
+                .setAction(actionText, clickListener).show()
         }
     }
 
@@ -128,6 +185,7 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
 
     override fun onResume() {
         super.onResume()
+        checkForUpdate()
         registerReceiver(broadcastReceiver, IntentFilter().apply {
             addAction(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STARTED.action)
             addAction(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STOPPED.action)
@@ -137,6 +195,8 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
     override fun onDestroy() {
         super.onDestroy()
         unregisterReceiver(broadcastReceiver)
+        TurnipPlatformApiImpl.getApp()
+            .getAPI<AppUpdateApi>(AppUpdateApi::class.java)?.unRegisterFlexibleUpdateListener()
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
@@ -161,10 +221,16 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
                 viewModel.overlayPermission(true)
             }
 
-
             YoutubeBrandSignInHelper.CHROME_CUSTOM_TAB_REQUEST_CODE -> {//check if chrome custom tab is closed without selecting any acc
                 viewModel.isChromeCustomTabClosed.postValue(false)
             }
+
+            APP_UPDATE_REQUEST_CODE -> TurnipPlatformApiImpl.getApp()
+                .getAPI<AppUpdateApi>(AppUpdateApi::class.java)
+                ?.handleUpdateResponse(this, APP_UPDATE_REQUEST_CODE, resultCode, inAppUpdateCallback) { versionCode ->
+                    updateChecked = true
+                    Prefs.putInt(Constants.UPDATE_VERSION_CODE, versionCode)
+                }
         }
     }
 

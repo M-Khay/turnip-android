@@ -142,7 +142,8 @@ object Constants {
     const val SOURCE = "source" // FB, Google
     const val MEDIUM = "Medium" // Ad's, Influencer Promotion
     const val CAMPAIGN = "campaign"
-    const val DEEP_LINK = "Deep link"
+    const val DEEP_LINK = "deep_link"
+    const val PROVIDER = "provider"
     const val UTM_CAMPAIGN = "utm_campaign" // FB, Google
     const val UTM_SOURCE = "utm_source" // FB, Google
     const val UTM_MEDIUM = "utm_medium" // Ad's, Influencer Promotion

@@ -13,6 +13,7 @@ import gg.turnip.streamer.utils.Constants.CAMPAIGN
 import gg.turnip.streamer.utils.Constants.DEEP_LINK
 import gg.turnip.streamer.utils.Constants.INSALL_ATTRIBUTE
 import gg.turnip.streamer.utils.Constants.MEDIUM
+import gg.turnip.streamer.utils.Constants.PROVIDER
 import gg.turnip.streamer.utils.Constants.UTM_CAMPAIGN
 import gg.turnip.streamer.utils.Constants.UTM_MEDIUM
 import gg.turnip.streamer.utils.Constants.UTM_SOURCE
@@ -118,7 +119,8 @@ class AttributionApiImpl : AttributionApi {
                         deepLink?.getQueryParameter(UTM_SOURCE) ?: "",
                         deepLink?.getQueryParameter(UTM_MEDIUM) ?: "",
                         mutableListOf(
-                            Property(DEEP_LINK, deepLink.toString())
+                            Property(DEEP_LINK, deepLink.toString()),
+                            Property(PROVIDER, "firebase")
                         )
                     )
                 }

@@ -145,6 +145,8 @@
     <string name="faq_answer_two">- Internal Audio works only for Android 10 phones and other specific phone models (exceptions).\n\n\n- We have enabled internal audio but games have to specifically allow Internal audio access.\n\n\n- PubG, Free Fire, Among Us you should get internal audio when streaming with Turnip.\n\n\n- COD hasn\'t enabled it. Hence no streaming app will be able to get internal audio.\n\n\n- Workaround: Use your phone speaker instead of using earphones/headphones.</string>
     <string name="faqs">FAQs</string>
     <string name="discord_support">Chat With Us on Discord</string>
+    <string name="audio_issues">Audio related issues?</string>
+    <string name="view_faqs">View FAQs</string>
 
     <!-- TODO: Remove or change this placeholder text -->
 </resources>

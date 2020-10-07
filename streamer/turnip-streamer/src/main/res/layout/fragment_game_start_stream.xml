@@ -87,7 +87,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/rubik_regular"
-                android:text="Audio related issues?"
+                android:text="@string/audio_issues"
                 android:drawableLeft="@drawable/ic_faq"
                 android:drawablePadding="@dimen/eight_dp"
                 android:textAlignment="center"
@@ -100,7 +100,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/space_bold"
                 android:layout_marginStart="@dimen/sixteen_dp"
-                android:text="View FAQs"
+                android:text="@string/view_faqs"
                 android:textAlignment="center"
                 android:textColor="@color/colorSelected"
                 android:textSize="@dimen/fourteen_sp" />

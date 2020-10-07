@@ -13,6 +13,7 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentActivity
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Observer
+import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
@@ -79,11 +80,12 @@ class ProfileFragment : Fragment(), FbConnectHelper.OnFbSignInListener, View.OnC
         tvPrivacy.setOnClickListener(this)
         ivBack.setOnClickListener(this)
         ivBack.setOnClickListener(this)
+        tvFAQ.setOnClickListener(this)
+        tvConnectToDiscord.setOnClickListener(this)
 
         tvVersion.text = Config.getVersion(requireActivity())
 
     }
-
 
     private fun wireObserver(activity: FragmentActivity, view: View) {
         sharedViewModel.googleAuthResponse.observe(viewLifecycleOwner, Observer {
@@ -349,6 +351,10 @@ class ProfileFragment : Fragment(), FbConnectHelper.OnFbSignInListener, View.OnC
                 requireActivity(),
                 Uri.parse(Constants.TURNIP_PRIVACY_URL)
             )
+
+            R.id.tvFAQ -> findNavController().navigate(R.id.action_ProfileFragment_to_FAQFragment)
+
+            R.id.tvConnectToDiscord -> Config.openLink(requireActivity(), "https://discord.gg/fCcTzE")
 
             R.id.ivBack -> requireActivity().onBackPressed()
         }

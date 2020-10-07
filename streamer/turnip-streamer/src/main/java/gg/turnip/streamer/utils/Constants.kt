@@ -150,10 +150,11 @@ object Constants {
     const val UTM_CAMPAIGN = "utm_campaign" // FB, Google
     const val UTM_SOURCE = "utm_source" // FB, Google
     const val UTM_MEDIUM = "utm_medium" // Ad's, Influencer Promotion
+    const val STREAM_PREVIEW_SETTINGS = "previewSettings"
 
-
-
-
+    object Analytics {
+        const val FAQ: String = "faq"
+    }
 
     val context = Dispatchers.IO + CoroutineExceptionHandler { _, t ->
         t.printStackTrace()

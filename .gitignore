@@ -1,5 +1,8 @@
 *.iml
 .gradle
+build/
+.idea
+progaurd/
 /local.properties
 /.idea/caches
 /.idea/libraries

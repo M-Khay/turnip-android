@@ -1,10 +1,10 @@
-package gg.turnip.android.branch
+package gg.turnip.android.`attribution-partner`
 
 import android.app.Activity
 import android.content.Context
 import io.branch.referral.Branch
 
-interface BranchApi {
+interface AttributionApi {
 
     fun initialize(context : Context)
 

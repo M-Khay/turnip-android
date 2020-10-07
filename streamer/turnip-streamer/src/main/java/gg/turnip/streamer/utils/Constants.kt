@@ -141,7 +141,15 @@ object Constants {
     const val OPEN_FACEBOOK_BOTTOMSHEET = "Open Facebook bottonsheet"
     const val SELECT_FACEBOOK_ACCOUNT = "Select Facebook account"
     const val LOGOUT = "Logout"
-    const val SOURCE = "source"
+    const val INSALL_ATTRIBUTE = "Install Attributed"
+    const val SOURCE = "source" // FB, Google
+    const val MEDIUM = "Medium" // Ad's, Influencer Promotion
+    const val CAMPAIGN = "campaign"
+    const val DEEP_LINK = "deep_link"
+    const val PROVIDER = "provider"
+    const val UTM_CAMPAIGN = "utm_campaign" // FB, Google
+    const val UTM_SOURCE = "utm_source" // FB, Google
+    const val UTM_MEDIUM = "utm_medium" // Ad's, Influencer Promotion
     const val STREAM_PREVIEW_SETTINGS = "previewSettings"
 
     object Analytics {

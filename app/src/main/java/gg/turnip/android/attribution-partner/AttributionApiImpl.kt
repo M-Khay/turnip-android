@@ -9,8 +9,12 @@ import com.google.firebase.dynamiclinks.PendingDynamicLinkData
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.Constants.CAMPAIGN
+import gg.turnip.streamer.utils.Constants.DEEP_LINK
+import gg.turnip.streamer.utils.Constants.INSALL_ATTRIBUTE
 import gg.turnip.streamer.utils.Constants.MEDIUM
-import gg.turnip.streamer.utils.Constants.SOURCE
+import gg.turnip.streamer.utils.Constants.UTM_CAMPAIGN
+import gg.turnip.streamer.utils.Constants.UTM_MEDIUM
 import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.Prefs
 import io.branch.referral.Branch
@@ -21,8 +25,6 @@ import org.json.JSONObject
 class AttributionApiImpl : AttributionApi {
     val IS_FIRST_SESSION = "is_first_session"
     val CLICKED_BRANCH_LINK = "clicked_branch_link"
-    val CAMPAIGN = "campaign"
-    val CHANNEL = "channel"
 
     companion object {
         var appContext: Context? = null
@@ -107,25 +109,19 @@ class AttributionApiImpl : AttributionApi {
             // Get deep link from result (may be null if no link is found), such as in case of organic install.
             if (pendingDynamicLinkData != null) {
                 deepLink = pendingDynamicLinkData.link
-                if(Prefs.getBoolean(Constants.IS_FIRST_TIME_USER)){
-                    AnalyticsApiImpl.track(
+                if (Prefs.getBoolean(Constants.IS_FIRST_TIME_USER)) {
+                    AnalyticsApiImpl.trackInstallAttribute(
                         appContext!!,
-                        "firebase_Install",
+                        INSALL_ATTRIBUTE,
+                        deepLink?.getQueryParameter(UTM_CAMPAIGN) ?: "",
+                        deepLink?.getQueryParameter(UTM_MEDIUM) ?: "",
                         mutableListOf(
-                            Property(
-                                SOURCE,
-                                deepLink?.getQueryParameter(SOURCE)?:  ""
-                            ),
-                            Property(
-                                MEDIUM,
-                                deepLink?.getQueryParameter(MEDIUM)?:  ""
-                            )
+                            Property(DEEP_LINK, deepLink.toString())
                         )
                     )
                 }
             }
         }
-
 
     object branchReferrelListener : Branch.BranchReferralInitListener {
         override fun onInitFinished(referringParams: JSONObject?, error: BranchError?) {

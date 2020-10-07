@@ -3,6 +3,7 @@ package gg.turnip.analytics
 import android.content.Context
 import android.util.Log
 import com.segment.analytics.Analytics
+import com.segment.analytics.AnalyticsContext
 import com.segment.analytics.Properties
 import com.segment.analytics.Traits
 
@@ -104,6 +105,29 @@ object AnalyticsApiImpl : AnalyticsApi {
             null
         )
     }
+
+    override fun trackInstallAttribute(context: Context, name :String, utm_campaign : String, utm_source : String, properties: List<Property>) {
+
+        Log.e("AnalyticsApiImpl ", "track - $name")
+
+        val _properties = Properties()
+        val CAMPAIGN = "campaign"
+        val campaign = AnalyticsContext.Campaign()
+        campaign.putName(utm_campaign)
+        campaign.putSource(utm_source)
+
+        _properties[CAMPAIGN] = campaign
+
+        for (property in properties)
+            _properties.putValue(property.key, property.value)
+
+        Analytics.with(context).track(
+            name,
+            _properties,
+            null
+        )
+    }
+
 
     override fun reset(context: Context) {
         Log.e(

@@ -17,6 +17,8 @@ interface AnalyticsApi {
 
     fun track(context: Context, name: String)
 
+    fun trackInstallAttribute(context: Context, name: String, utm_campaign: String, utm_source : String, properties: List<Property>)
+
     fun track(context: Context, name: String, property: Property?)
 
     fun track(context: Context, name: String, properties: List<Property>)

@@ -5,15 +5,18 @@ import android.graphics.PixelFormat
 import android.os.Build
 import android.view.*
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.Observer
+import com.bumptech.glide.Glide
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.overlay.OverlaySharedViewModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayPanel
 import gg.turnip.streamer.utils.Constants
+import kotlinx.android.synthetic.main.streamer_overlay_expanded_footer_ui.view.*
 import kotlinx.android.synthetic.main.streamer_overlay_expanded_ui.view.*
 
 
@@ -24,6 +27,7 @@ class ExpandedPortraitOverlay(
     private val sharedViewModel: OverlaySharedViewModel,
     micOn: Boolean,
     cameraOn: Boolean,
+    screenShareOn : Boolean,
     streamOn: () -> Boolean
 ) :
     OverlaySidePanel.OverlaySidePanelClickListener {
@@ -33,7 +37,7 @@ class ExpandedPortraitOverlay(
     }
 
     private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
-    private val viewModel = ExpandedOverlayViewModel(micOn, cameraOn, streamOn)
+    private val viewModel = ExpandedOverlayViewModel(micOn, cameraOn, screenShareOn, streamOn)
 
     private var TAG: String = ExpandedPortraitOverlay::class.java.simpleName
     private var overlayVisible: Boolean = false
@@ -56,6 +60,7 @@ class ExpandedPortraitOverlay(
     fun toggleOverlayView(
         _micOn: Boolean,
         _cameraOn: Boolean,
+        _screenShareOn : Boolean,
         updateWithCarriedData: Boolean
     ): Boolean {
 
@@ -63,6 +68,7 @@ class ExpandedPortraitOverlay(
             if (updateWithCarriedData) {
                 viewModel.overlayFooterPanelViewModel.cameraOn = _cameraOn
                 viewModel.overlayFooterPanelViewModel.micOn = _micOn
+                viewModel.overlayFooterPanelViewModel.screenShareOn = _screenShareOn
             }
             drawExpandedUI()
         } else
@@ -81,10 +87,11 @@ class ExpandedPortraitOverlay(
     }
 
 
-    fun setInitialCameraAndAudioState(streamCamera: Boolean, streamAudio: Boolean) {
-        viewModel.overlayFooterPanelViewModel.setInitialCameraAndAudioState(
+    fun setActionViewsInitState(streamCamera: Boolean, streamAudio: Boolean,screenShare : Boolean) {
+        viewModel.overlayFooterPanelViewModel.setActionViewsInitState(
             streamCamera,
-            streamAudio
+            streamAudio,
+            screenShare
         )
         configureViews(overlayView)
     }
@@ -102,45 +109,41 @@ class ExpandedPortraitOverlay(
         }
     }
 
-
     private fun configureViews(overlayView: View?) {
 
         overlayView?.apply {
-            findViewById<TextView>(R.id.tvCamera)?.apply {
-                setCompoundDrawablesWithIntrinsicBounds(
-                    if (viewModel.overlayFooterPanelViewModel.cameraOn) R.drawable.videocam_on else R.drawable.videocam_off,
-                    0,
-                    0,
-                    0
-                )
-                setTextColor(ContextCompat.getColor(context,   if (viewModel.overlayFooterPanelViewModel.cameraOn) R.color.colorWhite else R.color.colorTextTitle))
+            findViewById<ImageView>(R.id.ivCamera)?.apply {
+                Glide.with(overlayView.context)
+                    .load(if (viewModel.overlayFooterPanelViewModel.cameraOn) R.drawable.videocam_on else R.drawable.videocam_off)
+                    .into(this)
             }
-            findViewById<TextView>(R.id.tvMute)?.apply {
-                setCompoundDrawablesWithIntrinsicBounds(
-                    if (viewModel.overlayFooterPanelViewModel.micOn) R.drawable.mic_on else R.drawable.mic_off,
-                    0,
-                    0,
-                    0
-                )
-
-                setTextColor(ContextCompat.getColor(context,   if (viewModel.overlayFooterPanelViewModel.micOn) R.color.colorWhite else R.color.colorTextTitle))
-            }
+            findViewById<ImageView>(R.id.ivMute)?.apply {
+                Glide.with(overlayView.context)
+                    .load(if (viewModel.overlayFooterPanelViewModel.micOn) R.drawable.mic_on else R.drawable.mic_off)
+                    .into(this)            }
+            findViewById<ImageView>(R.id.ivScreenShare)?.apply {
+                Glide.with(overlayView.context)
+                    .load(if (viewModel.overlayFooterPanelViewModel.screenShareOn) R.drawable.screenshare_on else R.drawable.screenshare_off)
+                    .into(this)            }
 
         }
 
     }
-
     private fun initializeViews(overlayView: View?) {
         overlayView?.apply {
-            findViewById<TextView>(R.id.tvCamera)?.setOnClickListener {
+            findViewById<ImageView>(R.id.ivCamera)?.setOnClickListener {
                 viewModel.overlayFooterPanelViewModel.toggleCamera()
                 configureViews(this)
             }
-            findViewById<TextView>(R.id.tvMute)?.setOnClickListener {
+            findViewById<ImageView>(R.id.ivMute)?.setOnClickListener {
                 viewModel.overlayFooterPanelViewModel.toggleMic()
                 configureViews(this)
             }
-            findViewById<TextView>(R.id.tvStop)?.setOnClickListener {
+            findViewById<ImageView>(R.id.ivScreenShare)?.setOnClickListener {
+                viewModel.overlayFooterPanelViewModel.toggleScreenShare()
+                configureViews(this)
+            }
+            findViewById<ImageView>(R.id.ivStop)?.setOnClickListener {
                 viewModel.overlayFooterPanelViewModel.toggleStream()
             }
         }
@@ -190,14 +193,16 @@ class ExpandedPortraitOverlay(
     }
 
     private fun removeExpandedUI() {
-        AnalyticsApiImpl.track(
-            context,
-            Constants.TRACK_CLOSE_STREAM_OVERLAY
-        )
-        overlayVisible = false
-        overlayView?.run {
-            windowManager.removeView(this)
-            overlayView = null
+        if (overlayVisible) {
+            AnalyticsApiImpl.track(
+                context,
+                Constants.TRACK_CLOSE_STREAM_OVERLAY
+            )
+            overlayVisible = false
+            overlayView?.run {
+                windowManager.removeView(this)
+                overlayView = null
+            }
         }
     }
 }

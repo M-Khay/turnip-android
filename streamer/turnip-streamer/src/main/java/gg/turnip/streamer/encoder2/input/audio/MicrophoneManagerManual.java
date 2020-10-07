@@ -52,6 +52,6 @@ public class MicrophoneManagerManual extends MicrophoneManager {
   public synchronized void stop() {
     // handlerThread must not be null, else the stop impl will throw
     handlerThread = new HandlerThread("nothing");
-    super.stop();
+    super.stop(true);
   }
 }

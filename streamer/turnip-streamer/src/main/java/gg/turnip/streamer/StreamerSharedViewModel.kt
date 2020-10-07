@@ -83,6 +83,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     var moreGames = ArrayList<Games>()
     var googleAuthResponse = MutableLiveData<StreamMeDataResponse?>()
     var fbAuthResponse = MutableLiveData<StreamMeDataResponse?>()
+    var stopStreamService = MutableLiveData<Boolean>()
 
     fun setMoreGamesIntersectionWithInstalledApps() {
         moreGames.clear()

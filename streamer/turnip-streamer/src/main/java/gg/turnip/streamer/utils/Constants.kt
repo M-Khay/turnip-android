@@ -7,8 +7,9 @@ object Constants {
 
     const val TOOLTIP_TEXT = "tooltip_text"
 
-
+    const val UPDATE_VERSION_CODE = "update_versionCode"
     const val ACCESS_TOKEN = "access_token"
+    const val SELECTED_PACKAGE_NAME= "selectedGamePackageName"
     const val USER_ID = "user_id"
     const val FIRST_NAME = "first_name"
     const val LAST_NAME = "last_name"
@@ -111,6 +112,8 @@ object Constants {
     const val TRACK_CLOSE_STREAM_OVERLAY = "Close Stream Overlay"
     const val TRACK_STREAM_CAMERA_OFF = "Stream Camera Off"
     const val TRACK_STREAM_CAMERA_ON = "Stream Camera On"
+    const val TRACK_STREAM_SCREENSHARE_OFF = "Stream ScreenShare Off"
+    const val TRACK_STREAM_SCREENSHARE_ON = "Stream ScreenShare On"
     const val TRACK_STREAM_MIC_OFF = "Stream Mic Off"
     const val TRACK_STREAM_MIC_ON = "Stream Mic On"
     const val TRACK_CLICK_CHATS_TILE = "Click Chats Tile"

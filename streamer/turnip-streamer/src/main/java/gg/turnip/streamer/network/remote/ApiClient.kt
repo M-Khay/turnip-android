@@ -87,4 +87,5 @@ class ApiClient(context: Context) {
         apiService.removeStreamingAccount(streamingAccountID)
 
     suspend fun endStream(streamId: String) = apiService.endStream(streamId)
+    suspend fun cancelStream(streamId: String) = apiService.cancelStream(streamId)
 }

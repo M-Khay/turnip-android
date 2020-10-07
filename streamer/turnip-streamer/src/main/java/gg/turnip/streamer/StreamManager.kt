@@ -2,6 +2,7 @@ package gg.turnip.streamer
 
 import android.Manifest
 import android.content.Context
+import android.graphics.BitmapFactory
 import android.graphics.drawable.BitmapDrawable
 import android.media.MediaCodec
 import android.media.MediaFormat
@@ -50,6 +51,9 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     private var muteMic: Boolean = false
     private var surfaceFilterRender: SurfaceFilterRender? = null
     private var cameraManager: TurnipCameraManager? = null
+
+    private val blankFilter = NoFilterRender()
+    private val shieldModeFilter = ImageObjectFilterRender()
 
     init {
         glInterface = OffScreenGlThread(context).apply {
@@ -189,7 +193,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
             InfoBarBitmapPool.bitmap?.let {
                 val bitmap = android.graphics.Bitmap.createScaledBitmap(it, videoEncoder2.width, it.height, true)
                 val imageObjectFilterRender = ImageObjectFilterRender()
-                glInterface?.setFilter(1,imageObjectFilterRender)
+                glInterface?.setFilter(2,imageObjectFilterRender)
                 imageObjectFilterRender.setImage(BitmapDrawable(context.resources, bitmap).bitmap)
                 imageObjectFilterRender.setDefaultScale(videoEncoder2.width, bitmap.height*12)
                 imageObjectFilterRender.setPosition(TranslateTo.BOTTOM)
@@ -201,6 +205,14 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
             rtmpPublisher.connect(rtmpUrl, videoEncoder2.width, videoEncoder2.height, 5)
         }
         return streaming
+    }
+
+    override fun shieldMode(enable: Boolean) {
+        shieldModeFilter.apply {
+            setImage(BitmapFactory.decodeResource(context.resources, R.drawable.shield_mode_static_image))
+            setPosition(TranslateTo.TOP_LEFT)
+        }
+        glInterface?.setFilter(0, if (enable) shieldModeFilter else blankFilter)
     }
 
     override fun reconnect(retries: Int?): Boolean {
@@ -241,7 +253,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     @Override
     override fun stopStreaming(): String? {
         streaming = false
-        if (microphoneManager.isRunning) microphoneManager.stop()
+        if (microphoneManager.isRunning) microphoneManager.stop(true)
         videoEncoder2.stop()
         audioEncoder2.stop()
         screenCaptureManager?.stopCapture()
@@ -265,7 +277,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
 
     override fun muteCamera() {
         muteCamera = true
-        glInterface?.setFilter(NoFilterRender())
+        glInterface?.setFilter(1,NoFilterRender())
         cameraManager?.stopCamera()
     }
 
@@ -283,7 +295,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
                   mediaPlayer.start()*/
             }
         })
-        glInterface?.setFilter(surfaceFilterRender)
+        glInterface?.setFilter(1,surfaceFilterRender)
         val scale = context.resources.displayMetrics.density
 
         /*val screenWidthAtFullScale = videoEncoder2.width / 0.8
@@ -298,6 +310,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
         surfaceFilterRender?.setScale(29.41f, 28.5f)
         surfaceFilterRender?.setPosition(if (InfoBarBitmapPool.bitmap != null) TranslateTo.BOTTOM_LEFT_WITH_INFO_BAR else TranslateTo.BOTTOM_LEFT)
     }
+
 
     fun setInitialState(streamCamera: Boolean, streamAudio: Boolean) {
         muteCamera = !streamCamera
@@ -329,6 +342,7 @@ interface StreamAction {
     fun stopStreaming(): String?
     fun muteMic()
     fun startMic()
+    fun shieldMode(enabled : Boolean)
     fun muteCamera()
     fun startCamera(cameraManager: TurnipCameraManager?)
     fun reconnect(retries: Int?): Boolean

@@ -18,7 +18,6 @@ import androidx.navigation.fragment.findNavController
 import com.bumptech.glide.Glide
 import com.facebook.AccessToken
 import com.facebook.GraphResponse
-import com.google.android.gms.auth.api.signin.GoogleSignInAccount
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.auth.helper.FbConnectHelper
@@ -493,7 +492,8 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
     }
 
     private fun goToNext() {
-        findNavController().navigate(R.id.action_StreamSetupFragment_to_StreamOverlayWidgetFragment)
+        if (findNavController().currentDestination?.id == R.id.StreamSetupFragment)
+            findNavController().navigate(R.id.action_StreamSetupFragment_to_StreamOverlayWidgetFragment)
     }
 
     @SuppressLint("SetTextI18n")

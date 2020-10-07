@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
-  <component name="GradleMigrationSettings" migrationVersion="1" />
   <component name="GradleSettings">
     <option name="linkedExternalProjectsSettings">
       <GradleProjectSettings>
         <option name="testRunner" value="PLATFORM" />
         <option name="distributionType" value="DEFAULT_WRAPPED" />
         <option name="externalProjectPath" value="$PROJECT_DIR$" />
+        <option name="gradleJvm" value="1.8" />
         <option name="modules">
           <set>
             <option value="$PROJECT_DIR$" />
@@ -16,6 +16,7 @@
             <option value="$PROJECT_DIR$/core" />
             <option value="$PROJECT_DIR$/core/rtmp" />
             <option value="$PROJECT_DIR$/core/turnip-analytics" />
+            <option value="$PROJECT_DIR$/core/turnip-app-update" />
             <option value="$PROJECT_DIR$/core/turnip-core-encoder" />
             <option value="$PROJECT_DIR$/core/turnip-crash-reporting" />
             <option value="$PROJECT_DIR$/core/turnip-platform" />

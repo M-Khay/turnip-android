@@ -106,7 +106,14 @@ object AnalyticsApiImpl : AnalyticsApi {
         )
     }
 
-    override fun trackInstallAttribute(context: Context, name :String, utm_campaign : String, utm_source : String, properties: List<Property>) {
+    override fun trackInstallAttribute(
+        context: Context,
+        name: String,
+        utm_campaign: String,
+        utm_source: String,
+        utm_medium: String,
+        properties: List<Property>
+    ) {
 
         Log.e("AnalyticsApiImpl ", "track - $name")
 
@@ -115,6 +122,7 @@ object AnalyticsApiImpl : AnalyticsApi {
         val campaign = AnalyticsContext.Campaign()
         campaign.putName(utm_campaign)
         campaign.putSource(utm_source)
+        campaign.putMedium(utm_medium)
 
         _properties[CAMPAIGN] = campaign
 

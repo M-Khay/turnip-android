@@ -15,6 +15,7 @@ import gg.turnip.streamer.utils.Constants.INSALL_ATTRIBUTE
 import gg.turnip.streamer.utils.Constants.MEDIUM
 import gg.turnip.streamer.utils.Constants.UTM_CAMPAIGN
 import gg.turnip.streamer.utils.Constants.UTM_MEDIUM
+import gg.turnip.streamer.utils.Constants.UTM_SOURCE
 import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.Prefs
 import io.branch.referral.Branch
@@ -45,7 +46,7 @@ class AttributionApiImpl : AttributionApi {
         FirebaseDynamicLinks.getInstance()
             .getDynamicLink(activity.intent)
             .addOnSuccessListener(
-                activity,dynamicLinkSuccessListener
+                activity, dynamicLinkSuccessListener
             )
             .addOnFailureListener(activity) { e ->
                 Log.w("Firebase", "getDynamicLink:onFailure", e)
@@ -114,6 +115,7 @@ class AttributionApiImpl : AttributionApi {
                         appContext!!,
                         INSALL_ATTRIBUTE,
                         deepLink?.getQueryParameter(UTM_CAMPAIGN) ?: "",
+                        deepLink?.getQueryParameter(UTM_SOURCE) ?: "",
                         deepLink?.getQueryParameter(UTM_MEDIUM) ?: "",
                         mutableListOf(
                             Property(DEEP_LINK, deepLink.toString())

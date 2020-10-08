@@ -32,8 +32,8 @@
 
         <FrameLayout
             android:id="@+id/chat_background"
-            android:layout_width="@dimen/thirty_two_dp"
-            android:layout_height="@dimen/thirty_two_dp"
+            android:layout_width="@dimen/forty_two_dp"
+            android:layout_height="@dimen/forty_two_dp"
             android:background="@drawable/overlay_section_selected_background">
 
             <ImageView
@@ -69,8 +69,8 @@
 
         <FrameLayout
             android:id="@+id/subscribers_background"
-            android:layout_width="@dimen/thirty_two_dp"
-            android:layout_height="@dimen/thirty_two_dp"
+            android:layout_width="@dimen/forty_two_dp"
+            android:layout_height="@dimen/forty_two_dp"
             android:background="@drawable/overlay_section_background">
 
             <ImageView
@@ -106,8 +106,8 @@
 
         <FrameLayout
             android:id="@+id/donations_background"
-            android:layout_width="@dimen/thirty_two_dp"
-            android:layout_height="@dimen/thirty_two_dp"
+            android:layout_width="@dimen/forty_two_dp"
+            android:layout_height="@dimen/forty_two_dp"
             android:background="@drawable/overlay_section_background">
 
             <ImageView
@@ -143,8 +143,8 @@
 
         <FrameLayout
             android:id="@+id/effects_background"
-            android:layout_width="@dimen/thirty_two_dp"
-            android:layout_height="@dimen/thirty_two_dp"
+            android:layout_width="@dimen/forty_two_dp"
+            android:layout_height="@dimen/forty_two_dp"
             android:background="@drawable/overlay_section_background">
 
             <ImageView

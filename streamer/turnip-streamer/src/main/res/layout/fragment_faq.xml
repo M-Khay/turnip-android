@@ -34,7 +34,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/forty_eight_dp"
-            android:layout_below="@+id/ivBack"
+            android:layout_below="@id/ivBack"
             android:text="@string/faq_question_one" />
 
         <TextView
@@ -43,7 +43,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/twelve_dp"
-            android:layout_below="@+id/firstQuestion"
+            android:layout_below="@id/firstQuestion"
             android:text="@string/faq_answer_one" />
         <TextView
             android:id="@+id/secondQuestion"
@@ -51,17 +51,34 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/thirty_seven_dp"
-            android:layout_below="@+id/firstAnswer"
+            android:layout_below="@id/firstAnswer"
             android:text="@string/faq_question_two" />
 
         <TextView
-            android:id="@+id/secondAns"
+            android:id="@+id/secondAnswer"
             style="@style/AppTextViewStyleRegular"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/twelve_dp"
-            android:layout_below="@+id/secondQuestion"
+            android:layout_below="@id/secondQuestion"
             android:text="@string/faq_answer_two" />
+  <TextView
+            android:id="@+id/thirdQuestion"
+            style="@style/AppTextViewTitleStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/thirty_seven_dp"
+            android:layout_below="@id/secondAnswer"
+            android:text="@string/faq_question_three" />
+
+        <TextView
+            android:id="@+id/thridAnswer"
+            style="@style/AppTextViewStyleRegular"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/twelve_dp"
+            android:layout_below="@id/thirdQuestion"
+            android:text="@string/faq_answer_three" />
 
     </RelativeLayout>
 

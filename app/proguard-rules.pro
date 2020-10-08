@@ -67,6 +67,11 @@
 
 # Application classes that will be serialized/deserialized over Gson
 -keep class gg.turnip.streamer.ui.streamSetup.gameSelect.GameSetupStreamOptionsResponse { <fields>; }
+-keep class gg.turnip.streamer.ui.streamSetup.streamView.model.StreamSelections { <fields>; }
+-keep class gg.turnip.streamer.ui.streamSetup.streamView.InfoBar { <fields>; }
+-keep class gg.turnip.streamer.ui.streamSetup.streamView.InfoBarType { <fields>; }
+-keep class gg.turnip.streamer.ui.streamSetup.streamView.UserInfoType { <fields>; }
+-keep class gg.turnip.streamer.ui.streamSetup.streamView.UserInfo { <fields>; }
 -keep class gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerFBAuthParam { <fields>; }
 -keep class gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerGoogleAuthParam { <fields>; }
 -keep class gg.turnip.streamer.ui.streamSetup.gameSelect.StreamMeDataResponse { <fields>; }
@@ -113,12 +118,12 @@
 -keep class * implements com.google.gson.TypeAdapterFactory
 -keep class * implements com.google.gson.JsonSerializer
 -keep class * implements com.google.gson.JsonDeserializer
-
 # Prevent R8 from leaving Data object members always null
 -keepclassmembers,allowobfuscation class * {
   @com.google.gson.annotations.SerializedName <fields>;
 }
 
+-keepclassmembers enum * { *; }
 ##---------------End: proguard configuration for Gson  ----------
 
 

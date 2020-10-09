@@ -29,20 +29,22 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center"
             android:layout_weight="12"
-            android:minWidth="420dp"
+            android:minWidth="180dp"
             android:text="@string/dnd_mode_label_off" />
 
-        <androidx.appcompat.widget.SwitchCompat
+        <TextView
             android:id="@+id/actionSwitch"
-            android:layout_width="42dp"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:fontFamily="@font/space_bold"
+            android:layout_marginStart="@dimen/sixteen_dp"
+            android:padding="5dp"
+            android:text="@string/dnd_enable"
+            android:textAlignment="center"
+            android:textColor="@color/colorSelected"
+            android:textSize="@dimen/fourteen_sp"
             android:layout_gravity="center"
-            android:layout_marginLeft="@dimen/sixteen_dp"
-            android:background="@drawable/toggle_switch_background_selector"
-            android:checked="false"
-            android:theme="@style/Theme.AppCompat"
-            android:thumb="@null"
-            app:track="@null" />
+             />
 
     </LinearLayout>
 </LinearLayout>

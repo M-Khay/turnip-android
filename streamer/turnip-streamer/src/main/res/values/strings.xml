@@ -132,8 +132,10 @@
     <string name="less">Less</string>
 
     <!-- DND Mode -->
-    <string name="dnd_mode_label_off">Turn on ‘Do Not Disturb’ Mode for an uninterrupted stream</string>
+    <string name="dnd_mode_label_off">Turn on ‘Do Not Disturb’ </string>
     <string name="dnd_mode_label_on">‘Do Not Disturb’ Mode is turned on </string>
+    <string name="dnd_enable">Enable</string>
+
 
     <!-- Shield Mode -->
     <string name="shield_model_label_on">Screen sharing is OFF</string>

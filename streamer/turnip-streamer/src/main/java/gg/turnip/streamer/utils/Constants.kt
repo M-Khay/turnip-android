@@ -151,6 +151,8 @@ object Constants {
     const val UTM_SOURCE = "utm_source" // FB, Google
     const val UTM_MEDIUM = "utm_medium" // Ad's, Influencer Promotion
     const val STREAM_PREVIEW_SETTINGS = "previewSettings"
+    const val TRACK_DND_ENABLE = "DND Enable"
+    const val DID_APP_ENABLE_DND = "did_app_enable_dnd"
 
     object Analytics {
         const val FAQ: String = "faq"

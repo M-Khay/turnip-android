@@ -19,8 +19,8 @@ import android.os.Handler
 import android.provider.Settings
 import android.view.*
 import android.widget.TextView
+import android.widget.Toast
 import androidx.annotation.RequiresApi
-import androidx.appcompat.widget.SwitchCompat
 import androidx.cardview.widget.CardView
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.Observer
@@ -248,7 +248,7 @@ class OverlayManager(
                         Constants.TRACK_CLICK_STOP,
                         Property(Constants.initiatedFrom, Constants.bubble)
                     )
-                    stopStreamConfirmationDialog(null, null)
+                    stopStreamConfirmationDialog()
                 }
             }
         })
@@ -407,20 +407,23 @@ class OverlayManager(
         )
     }
 
-    enum class ToastInfoViewType{
+    enum class ToastInfoViewType {
         DND,
         SHIELD_MODE
     }
-    fun setupTurnipToastInfoView(toastInfoViewType : ToastInfoViewType) {
-        when(toastInfoViewType){
+
+    fun setupTurnipToastInfoView(toastInfoViewType: ToastInfoViewType) {
+        when (toastInfoViewType) {
             ToastInfoViewType.DND -> {
-                turnipToastInfoView =  LayoutInflater.from(context).inflate(R.layout.dnd_overlay_view, null)
+                turnipToastInfoView =
+                    LayoutInflater.from(context).inflate(R.layout.dnd_overlay_view, null)
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                     setupDNDView()// Only support DND mode for Android API >= 28
                 }
             }
-            ToastInfoViewType.SHIELD_MODE ->{
-                turnipToastInfoView = LayoutInflater.from(context).inflate(R.layout.shield_mode_overlay_view, null)
+            ToastInfoViewType.SHIELD_MODE -> {
+                turnipToastInfoView =
+                    LayoutInflater.from(context).inflate(R.layout.shield_mode_overlay_view, null)
             }
 
         }
@@ -431,16 +434,16 @@ class OverlayManager(
         }
         val params = turnipToastInfoViewParams(LAYOUT_FLAG)
         windowManager.addView(turnipToastInfoView, params)
-        showTurnipToastInfoView()
     }
 
     @RequiresApi(Build.VERSION_CODES.P)
     fun setupDNDView() {
         turnipToastInfoView?.let {
-            val actionSwitch = turnipToastInfoView!!.findViewById<SwitchCompat>(R.id.actionSwitch)
-            val actionText = turnipToastInfoView!!.findViewById<TextView>(R.id.actionText)
+            val actionSwitch = turnipToastInfoView!!.findViewById<TextView>(R.id.actionSwitch)
+            var dndPermissionRequested = false
             val notificationManager =
                 context.getSystemService(NOTIFICATION_SERVICE) as NotificationManager
+
             if (listOf<Int>(
                     INTERRUPTION_FILTER_PRIORITY,
                     INTERRUPTION_FILTER_NONE,
@@ -448,29 +451,45 @@ class OverlayManager(
                     INTERRUPTION_FILTER_UNKNOWN
                 ).contains(notificationManager.currentInterruptionFilter)
             ) {
-                actionSwitch.isChecked = true
-                actionText.text =  context.resources.getString(R.string.dnd_mode_label_on)
+                AnalyticsApiImpl.track(
+                    context,
+                    Constants.TRACK_DND_ENABLE,
+                    Property(Constants.DID_APP_ENABLE_DND, "false")
+                )
+                hideTurnipToastInfoView()
             }
-            actionSwitch?.setOnCheckedChangeListener { dndSwitch, isChecked ->
+            actionSwitch?.setOnClickListener {
+                AnalyticsApiImpl.track(
+                    context,
+                    Constants.TRACK_DND_ENABLE,
+                    Property(Constants.DID_APP_ENABLE_DND, "true")
+                )
+
                 if (checkDNDPermissionAccess(notificationManager)) {
-                    if (isChecked) {
-                        dndEnabledByApp = true
-                        notificationManager.setInterruptionFilter(INTERRUPTION_FILTER_PRIORITY)
-                        val policy =
-                            Policy(Policy.PRIORITY_CATEGORY_MEDIA, 0, 0)
-                        notificationManager.notificationPolicy = policy
-                        actionText.text = context.resources.getString(R.string.dnd_mode_label_on)
-                    } else {
-                        notificationManager.setInterruptionFilter(INTERRUPTION_FILTER_ALL)
-                        actionText.text =
-                            context.resources.getString(R.string.dnd_mode_label_off)
-                    }
+                    dndEnabledByApp = true
+                    notificationManager.setInterruptionFilter(INTERRUPTION_FILTER_PRIORITY)
+                    val policy =
+                        Policy(Policy.PRIORITY_CATEGORY_MEDIA, 0, 0)
+                    notificationManager.notificationPolicy = policy
+                    hideTurnipToastInfoView()
+                    Toast.makeText(
+                        context,
+                        context.resources.getString(R.string.dnd_mode_label_on),
+                        Toast.LENGTH_SHORT
+                    ).show()
                 } else {
-                    actionText.text =  context.resources.getString(R.string.dnd_mode_label_off)
-                    dndSwitch.isChecked = false
+                    dndPermissionRequested = true
                     requestDNDPermission()
+                    Handler().postDelayed({
+                        hideTurnipToastInfoView()
+                    }, 15000)
                 }
             }
+            Handler().postDelayed({
+                if (!dndPermissionRequested)
+                    hideTurnipToastInfoView()
+            }, 5000)
+
         }
     }
 
@@ -661,17 +680,17 @@ class OverlayManager(
         }
         expandedOverlay.removeView()
         expandedPortraitOverlay.removeView()
-        turnipToastInfoView?.run{
+        turnipToastInfoView?.run {
             windowManager.removeView(this)
             turnipToastInfoView = null
         }
     }
 
-    private fun stopStreamConfirmationDialog(title :String? , message : String?) {
+    private fun stopStreamConfirmationDialog() {
         if (alertDialog == null) {
             alertDialog = AlertDialog.Builder(context)
-                .setTitle(title?:context.getString(R.string.stop_streaming))
-                .setMessage(message?:context.getString(R.string.stop_streaming_desc))
+                .setTitle(context.getString(R.string.stop_streaming))
+                .setMessage(context.getString(R.string.stop_streaming_desc))
                 .setPositiveButton(android.R.string.yes,
                     DialogInterface.OnClickListener { dialog, which ->
                         endStream()
@@ -679,6 +698,23 @@ class OverlayManager(
                 .setNegativeButton(android.R.string.no, null)
                 .create()
         }
+
+        alertDialog!!.window!!.setType(getAlertWindowFlag())
+        alertDialog!!.show()
+    }
+
+    private fun stopStreamConfirmationDialog(title: String, desc: String) {
+
+        //before going ive we are using it
+        alertDialog = AlertDialog.Builder(context)
+            .setTitle(title)
+            .setMessage(desc)
+            .setPositiveButton(android.R.string.yes,
+                DialogInterface.OnClickListener { dialog, which ->
+                    endStreamBeforeGoingLive()
+                }) // A null listener allows the button to dismiss the dialog and take no further action.
+            .setNegativeButton(android.R.string.no, null)
+            .create()
 
         alertDialog!!.window!!.setType(getAlertWindowFlag())
         alertDialog!!.show()
@@ -723,5 +759,12 @@ class OverlayManager(
                 context.getSystemService(NOTIFICATION_SERVICE) as NotificationManager
             notificationManager.setInterruptionFilter(INTERRUPTION_FILTER_ALL)
         }
+    }
+
+    fun endStreamBeforeGoingLive() {
+        listener?.stopStreamBeforeGoingLive()
+        expandedOverlay.removeView()
+        expandedPortraitOverlay.removeView()
+        //  listener?.stopServiceBeforeGoingLive()
     }
 }

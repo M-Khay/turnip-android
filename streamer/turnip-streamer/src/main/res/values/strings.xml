@@ -151,8 +151,8 @@
     <string name="discord_support">Chat With Us on Discord</string>
     <string name="audio_issues">Audio related issues?</string>
     <string name="view_faqs">View FAQs</string>
-    <string name="stream_time_min">"●  00:%s</string>
-    <string name="stream_time_hour">"●  0%s</string>
+    <string name="stream_time_min">00:%s</string>
+    <string name="stream_time_hour">0%s</string>
 
     <!-- TODO: Remove or change this placeholder text -->
 </resources>

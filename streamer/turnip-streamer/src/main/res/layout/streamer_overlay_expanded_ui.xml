@@ -15,6 +15,8 @@
         android:paddingEnd="@dimen/five_dp"
         android:paddingBottom="@dimen/one_dp"
         android:paddingTop="@dimen/one_dp"
+        android:drawableStart="@drawable/white_bullet_dot"
+        android:drawablePadding="@dimen/six_dp"
         android:layout_marginStart="@dimen/sixteen_dp"
         android:layout_marginTop="@dimen/sixteen_dp"
         android:textSize="@dimen/twelve_sp"

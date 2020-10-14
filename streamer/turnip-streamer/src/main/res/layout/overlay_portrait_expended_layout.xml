@@ -13,6 +13,8 @@
         android:layout_marginStart="@dimen/sixteen_dp"
         android:layout_marginTop="@dimen/sixteen_dp"
         android:paddingStart="@dimen/four_dp"
+        android:drawableStart="@drawable/white_bullet_dot"
+        android:drawablePadding="@dimen/six_dp"
         android:textSize="@dimen/twelve_sp"
         style="@style/AppTextViewStyleBold"
         android:paddingEnd="@dimen/five_dp"

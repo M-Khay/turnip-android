@@ -3,7 +3,6 @@ package gg.turnip.streamer.ui.overlay.expanded
 import android.content.Context
 import android.graphics.PixelFormat
 import android.os.Build
-import android.os.SystemClock
 import android.view.*
 import android.widget.Chronometer
 import android.widget.FrameLayout
@@ -17,8 +16,6 @@ import gg.turnip.streamer.ui.overlay.OverlaySharedViewModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayPanel
 import gg.turnip.streamer.utils.Constants
 import kotlinx.android.synthetic.main.streamer_overlay_expanded_ui.view.*
-import java.text.SimpleDateFormat
-import java.util.*
 
 
 class ExpandedPortraitOverlay(

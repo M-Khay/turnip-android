@@ -3,11 +3,11 @@ package gg.turnip.streamer.ui.overlay.expanded
 import android.content.Context
 import android.graphics.PixelFormat
 import android.os.Build
+import android.os.SystemClock
 import android.view.*
+import android.widget.Chronometer
 import android.widget.FrameLayout
 import android.widget.ImageView
-import android.widget.TextView
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.Observer
 import com.bumptech.glide.Glide
@@ -16,8 +16,9 @@ import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.overlay.OverlaySharedViewModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayPanel
 import gg.turnip.streamer.utils.Constants
-import kotlinx.android.synthetic.main.streamer_overlay_expanded_footer_ui.view.*
 import kotlinx.android.synthetic.main.streamer_overlay_expanded_ui.view.*
+import java.text.SimpleDateFormat
+import java.util.*
 
 
 class ExpandedPortraitOverlay(
@@ -145,6 +146,9 @@ class ExpandedPortraitOverlay(
             }
             findViewById<ImageView>(R.id.ivStop)?.setOnClickListener {
                 viewModel.overlayFooterPanelViewModel.toggleStream()
+            }
+            findViewById<Chronometer>(R.id.streamTime).apply {
+                sharedViewModel.showElapsedTime(this)
             }
         }
     }

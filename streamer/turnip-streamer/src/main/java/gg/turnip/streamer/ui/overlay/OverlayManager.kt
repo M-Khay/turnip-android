@@ -16,6 +16,7 @@ import android.graphics.Rect
 import android.net.Uri
 import android.os.Build
 import android.os.Handler
+import android.os.SystemClock
 import android.provider.Settings
 import android.view.*
 import android.widget.TextView
@@ -35,6 +36,8 @@ import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.Prefs
 import gg.turnip.streamer.utils.ui.InfoTooltip
+import java.text.SimpleDateFormat
+import java.util.*
 
 
 class OverlayManager(
@@ -142,7 +145,7 @@ class OverlayManager(
         gravity =
             Gravity.TOP or Gravity.LEFT //Initially view will be added to top-left corner
         x = 0
-        y = 100
+        y = 200
 
     }
 
@@ -353,6 +356,7 @@ class OverlayManager(
                                     startStream()
                                     connectingStream()
                                     hideTurnipToastInfoView()
+                                    initStreamTime()
                                 }
                             }
 
@@ -766,5 +770,12 @@ class OverlayManager(
         expandedOverlay.removeView()
         expandedPortraitOverlay.removeView()
         //  listener?.stopServiceBeforeGoingLive()
+    }
+
+
+    fun initStreamTime() {
+        val format = SimpleDateFormat("hh:mm:ss aa")
+        val currentTime = format.format(Date())
+        viewModel.streamStartTime = currentTime
     }
 }

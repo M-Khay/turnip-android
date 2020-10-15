@@ -76,7 +76,7 @@ public abstract class BaseEncoder implements EncoderCallback {
       byteBuffer.clear();
       byteBuffer.put(frame.getBuffer(), frame.getOffset(), frame.getSize());
       long pts = System.nanoTime() / 1000 - presentTimeUs;
-      if (frame.getSize() > 0) {
+      if (frame.getSize() > 0 && inBufferIndex > -1) {
         mediaCodec.queueInputBuffer(inBufferIndex, 0, frame.getSize(), pts, 0);
       }
     } catch (InterruptedException e) {

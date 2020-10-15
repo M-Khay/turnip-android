@@ -354,7 +354,7 @@ class ProfileFragment : Fragment(), FbConnectHelper.OnFbSignInListener, View.OnC
 
             R.id.tvFAQ -> findNavController().navigate(R.id.action_ProfileFragment_to_FAQFragment)
 
-            R.id.tvConnectToDiscord -> Config.openLink(requireActivity(), "https://discord.gg/fCcTzE")
+            R.id.tvConnectToDiscord -> Config.openLink(requireActivity(), Constants.Links.DISCORD)
 
             R.id.ivBack -> requireActivity().onBackPressed()
         }

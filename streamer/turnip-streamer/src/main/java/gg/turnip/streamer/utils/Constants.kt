@@ -158,6 +158,10 @@ object Constants {
         const val FAQ: String = "faq"
     }
 
+    object Links {
+        const val DISCORD = "https://discord.gg/YpJQ37E"
+    }
+
     val context = Dispatchers.IO + CoroutineExceptionHandler { _, t ->
         t.printStackTrace()
     }

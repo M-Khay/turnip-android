@@ -226,9 +226,10 @@ public class MicrophoneManager {
       public void run() {
         while (running) {
           Frame frame = read();
+          Frame internalFrame = readInternal();
           if (internalRunning) {
-            byte[] mixedBuff = PCMUtil.mixBuffers( frame.getBuffer(), readInternal().getBuffer());
-            getMicrophoneData.inputPCMData(new Frame(mixedBuff, 0,frame.getSize()));
+            byte[] mixedBuff = PCMUtil.mixBuffers( frame.getBuffer(), internalFrame.getBuffer());
+            getMicrophoneData.inputPCMData(new Frame(mixedBuff, frame.getOffset(),frame.getSize()));
               Log.d(TAG, "Frames mixed");
           } else {
             getMicrophoneData.inputPCMData(frame);

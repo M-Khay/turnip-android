@@ -16,6 +16,7 @@ import android.os.HandlerThread;
 import gg.turnip.streamer.gles.util.PCMUtil;
 import gg.turnip.streamer.utils.Log;
 import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
 import java.util.List;
 
 import gg.turnip.streamer.encoder2.Frame;
@@ -225,19 +226,17 @@ public class MicrophoneManager {
       public void run() {
         while (running) {
           Frame frame = read();
+          Frame internalFrame = readInternal();
           if (internalRunning) {
-            Frame internalFrame = readInternal();
-            if (!isEmptyBuffer(internalFrame.getBuffer()) && !muted) {
-              byte[] mixedBuff = PCMUtil.mixBuffers( frame.getBuffer(), internalFrame.getBuffer());
-              frame = new Frame(mixedBuff, 0, Math.max(frame.getSize(), internalFrame.getSize()));
-//              frame = new Frame(internalFrame.getBuffer(), 0, internalFrame.getSize());
+
+            byte[] mixedBuff = frame.getBuffer();   // change between frame and internal frame
+            // byte[] mixedBuff = PCMUtil.getMultiplexedData( frame.getBuffer(), internalFrame.getBuffer());
+
+            getMicrophoneData.inputPCMData(new Frame(mixedBuff, 0, Math.max(frame.getSize(), internalFrame.getSize())));
+             //getMicrophoneData.inputPCMData(frame);
               Log.d(TAG, "Frames mixed");
-            }
-          }
-          if (frame != null) {
-            getMicrophoneData.inputPCMData(frame);
           } else {
-            running = false;
+            getMicrophoneData.inputPCMData(frame);
           }
         }
       }

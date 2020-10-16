@@ -3,6 +3,7 @@ package gg.turnip.streamer.gles.util;
 import android.util.Log;
 
 import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
 import java.nio.ShortBuffer;
 
 /**
@@ -126,6 +127,55 @@ public class PCMUtil {
     return array;
   }
 
+  public static byte[] getMultiplexedData(byte[] pcm1, byte[] pcm2) {
+
+    short[] shorts1 = new short[pcm1.length/2];
+    ByteBuffer.wrap(pcm1).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer().get(shorts1);
+
+    byte[] convertBack1 = new byte[shorts1.length * 2];
+    ByteBuffer.wrap(convertBack1).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer().put(shorts1);
+
+    short[] shorts2 = new short[pcm2.length/2];
+    ByteBuffer.wrap(pcm2).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer().get(shorts2);
+
+    byte[] convertBack2 = new byte[shorts2.length * 2];
+    ByteBuffer.wrap(convertBack2).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer().put(shorts2);
+
+    // short[] result = mergePCM(shorts1,shorts2,0);
+
+/*    byte[] resultBytes = new byte[shorts1.length * 2];
+    ByteBuffer.wrap(resultBytes).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer().put(shorts1);*/
+    return pcm2;
+  }
+
+  public static short[] mergePCM(short[] longPCM, short[] shortPCM, int offset) {
+  return  shortPCM;
+  }
+
+
+    public static short[] mergePCM1(short[] longPCM, short[] shortPCM, int offset){
+    //bigData and littleData are each short arrays, populated elsewhere
+    int intBucket = 0;
+    short[] result = new short[longPCM.length];
+    for(int i=offset;i<longPCM.length;i++){
+      if(i < shortPCM.length){
+        intBucket = longPCM[i] /*+ shortPCM[i]*/;
+        Log.d(TAG, "mergePCM: "+ " longPCM " + longPCM[i] + " shortPCM " + shortPCM[i] + " final " + intBucket);
+        if(intBucket > Short.MAX_VALUE){
+          intBucket =  Short.MAX_VALUE;
+        }
+        else if (intBucket < Short.MIN_VALUE){
+          intBucket = Short.MIN_VALUE;
+        }
+        result[i] = (short) intBucket;
+      }
+      else{
+        //leave bigData alone
+      }
+    }
+    return result;
+  }
+
   public static byte[] mixPCMDATA2(byte[] pcm1, byte[] pcm2) {
 
     byte[] longerPcm;
@@ -148,39 +198,12 @@ public class PCMUtil {
     short[] audioShorts2 = new short[sbuf2.capacity()];
     sbuf2.get(audioShorts2);
 
-    float[] audioFloats1 = new float[audioShorts1.length];
-    float[] audioFloats2 = new float[audioShorts2.length];
-    float[] finalOutput = new float[audioShorts1.length];
+    short[] finalOutput = mergePCM1(audioShorts1,audioShorts2,0);
 
-    for (int i = 0; i < audioShorts1.length; i++) {
-      audioFloats1[i] = ((float)Short.reverseBytes(audioShorts1[i])/0x8000);
-    }
-    for (int i = 0; i < audioShorts2.length; i++) {
-      audioFloats2[i] = ((float)Short.reverseBytes(audioShorts2[i])/0x8000);
-    }
-
-    for (int i = 0 ; i < audioFloats1.length ; i++) {
-      if (i < audioFloats2.length) {
-        finalOutput[i] = (audioFloats1[i] + audioFloats2[i])/2;
-        if(finalOutput[i] > 1) {
-          Log.d(TAG, "mixPCMDATA2: " + " 1: " + audioFloats1[i] + " 2: " + audioFloats2[i] + " 3: " + finalOutput[i]);
-        }
-      } else {
-        finalOutput[i] = audioFloats1[i];
-      }
-
-    }
-
-    // Convert float[] to short[] to byte[] (End result: Little Endian)
-    short[] audioShorts = new short[finalOutput.length];
-    for (int i = 0; i < finalOutput.length; i++) {
-      audioShorts[i] = Short.reverseBytes((short) ((finalOutput[i])*0x8000));
-    }
-
-    byte[] byteArray = new byte[audioShorts.length * 2];
+    byte[] byteArray = new byte[finalOutput.length * 2];
     ByteBuffer buffer = ByteBuffer.wrap(byteArray);
     ShortBuffer sbuf = buffer.asShortBuffer();
-    sbuf.put(audioShorts);
+    sbuf.put(finalOutput);
 
     return buffer.array();
   }

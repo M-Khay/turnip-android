@@ -77,6 +77,7 @@ public class MicrophoneManager {
    * Create audio record
    */
   public void createMicrophone() {
+
     createMicrophone(sampleRate, true, false, false);
     Log.i(TAG, "Microphone created, " + sampleRate + "hz, Stereo");
   }
@@ -226,9 +227,8 @@ public class MicrophoneManager {
           Frame frame = read();
           if (internalRunning) {
             Frame internalFrame = readInternal();
-
             if (!isEmptyBuffer(internalFrame.getBuffer()) && !muted) {
-              byte[] mixedBuff = PCMUtil.mixPCMData(muted? internalFrame.getBuffer() : frame.getBuffer(), internalFrame.getBuffer());
+              byte[] mixedBuff = PCMUtil.mixPCMData( frame.getBuffer(), internalFrame.getBuffer());
               frame = new Frame(mixedBuff, 0, Math.max(frame.getSize(), internalFrame.getSize()));
 //              frame = new Frame(internalFrame.getBuffer(), 0, internalFrame.getSize());
               Log.d(TAG, "Frames mixed");

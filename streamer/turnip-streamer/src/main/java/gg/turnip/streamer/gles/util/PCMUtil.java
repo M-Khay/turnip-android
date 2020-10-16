@@ -141,19 +141,14 @@ public class PCMUtil {
     byte[] convertBack2 = new byte[shorts2.length * 2];
     ByteBuffer.wrap(convertBack2).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer().put(shorts2);
 
-    // short[] result = mergePCM(shorts1,shorts2,0);
+    short[] result = mergePCM(shorts1,shorts2,0);
 
-/*    byte[] resultBytes = new byte[shorts1.length * 2];
-    ByteBuffer.wrap(resultBytes).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer().put(shorts1);*/
+    byte[] resultBytes = new byte[result.length * 2];
+    ByteBuffer.wrap(resultBytes).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer().put(result);
     return pcm2;
   }
 
-  public static short[] mergePCM(short[] longPCM, short[] shortPCM, int offset) {
-  return  shortPCM;
-  }
-
-
-    public static short[] mergePCM1(short[] longPCM, short[] shortPCM, int offset){
+    public static short[] mergePCM(short[] longPCM, short[] shortPCM, int offset){
     //bigData and littleData are each short arrays, populated elsewhere
     int intBucket = 0;
     short[] result = new short[longPCM.length];
@@ -161,12 +156,6 @@ public class PCMUtil {
       if(i < shortPCM.length){
         intBucket = longPCM[i] /*+ shortPCM[i]*/;
         Log.d(TAG, "mergePCM: "+ " longPCM " + longPCM[i] + " shortPCM " + shortPCM[i] + " final " + intBucket);
-        if(intBucket > Short.MAX_VALUE){
-          intBucket =  Short.MAX_VALUE;
-        }
-        else if (intBucket < Short.MIN_VALUE){
-          intBucket = Short.MIN_VALUE;
-        }
         result[i] = (short) intBucket;
       }
       else{
@@ -198,7 +187,7 @@ public class PCMUtil {
     short[] audioShorts2 = new short[sbuf2.capacity()];
     sbuf2.get(audioShorts2);
 
-    short[] finalOutput = mergePCM1(audioShorts1,audioShorts2,0);
+    short[] finalOutput = mergePCM(audioShorts1,audioShorts2,0);
 
     byte[] byteArray = new byte[finalOutput.length * 2];
     ByteBuffer buffer = ByteBuffer.wrap(byteArray);

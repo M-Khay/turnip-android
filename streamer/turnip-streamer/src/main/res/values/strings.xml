@@ -116,6 +116,7 @@
     <string name="give_feedback">Give Feedback</string>
     <string name="terms_amp_conditions"><![CDATA[Terms & Conditions]]></string>
     <string name="privacy">Privacy</string>
+    <string name="faq">FAQ</string>
     <string name="stream_end">🤩 \n\nLive Stream Ended</string>
     <string name="are_you_sure_you_want_to_remove">Are you sure you want to remove</string>
     <string name="remove_account">Remove Account</string>
@@ -127,13 +128,29 @@
     <string name="stream_retry_dialog_description">Live stream interrupted due to bad or no internet connection. Please try again.</string>
     <string name="stream_retry_dialog_retry_button">Retry</string>
     <string name="stream_retry_dialog_stop_button">End Stream</string>
+    <string name="more">More</string>
+    <string name="less">Less</string>
 
     <!-- DND Mode -->
-    <string name="dnd_mode_label_off">Turn on ‘Do Not Disturb’ Mode for an uninterrupted stream</string>
+    <string name="dnd_mode_label_off">Turn on ‘Do Not Disturb’ </string>
     <string name="dnd_mode_label_on">‘Do Not Disturb’ Mode is turned on </string>
+    <string name="dnd_enable">Enable</string>
+
 
     <!-- Shield Mode -->
     <string name="shield_model_label_on">Screen sharing is OFF</string>
+    <!-- FAQ Mode -->
+    <string name="faq_heading">Frequently Asked Questions</string>
+    <string name="faq_question_three">Facing issues when using Turnip with Discord?</string>
+    <string name="faq_answer_three">● Make sure when you start the stream (i.e. click on the play button) no other app is using your mic, be it Discord or any other app. \n\n\n● Make sure you start the stream first and then connect to your discord voice channel.\n\n\n● If you are already on a discord call, disconnect from voice channel before starting the stream, start the stream and then join the discord voice channel again.</string>
+    <string name="faq_question_one">Facing issues with internal audio not audible in your stream?</string>
+    <string name="faq_answer_one">● Internal Audio works only for Android 10 phones and other specific phone models (exceptions).\n\n\n● We have enabled internal audio but games have to specifically allow Internal audio access.\n\n\n● PubG, Free Fire, Among Us you should get internal audio when streaming with Turnip.\n\n\n● COD hasn\'t enabled it. Hence no streaming app will be able to get internal audio.\n\n\n● Workaround: Use your phone speaker instead of using earphones/headphones.</string>
+    <string name="faq_question_two">Facing issues when using Turnip with Game Mic on?</string>
+    <string name="faq_answer_two">● Make sure when you start the stream (i.e. click on the play button) no other app is using your mic, be it the game mic or other apps like Discord\n\n\n● Make sure you start the stream first and only then switch on game mic.\n\n\n● If you are already have game mic on, switch mic off before starting the stream, start the stream and then join the mic on again.</string>
+    <string name="faqs">FAQs</string>
+    <string name="discord_support">Chat With Us on Discord</string>
+    <string name="audio_issues">Audio related issues?</string>
+    <string name="view_faqs">View FAQs</string>
 
     <!-- TODO: Remove or change this placeholder text -->
 </resources>

@@ -1,5 +1,8 @@
 *.iml
 .gradle
+build/
+.idea
+progaurd/
 /local.properties
 /.idea/caches
 /.idea/libraries
@@ -15,6 +18,7 @@
 app/release
 app/qa
 
+
 /core/turnip-crash-reporting/build
 /core/turnip-platform/build
 
@@ -24,3 +28,5 @@ app/qa
 
 /hs_err_pid59608.log
 /replay_pid59608.log
+/core/turnip-analytics/build
+

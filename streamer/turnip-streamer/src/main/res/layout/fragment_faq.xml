@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/colorPrimaryDark">
+
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="@dimen/sixteen_dp">
+
+        <ImageView
+            android:id="@+id/ivBack"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingTop="@dimen/twelve_dp"
+            android:paddingRight="@dimen/ten_dp"
+            android:paddingBottom="@dimen/ten_dp"
+            android:src="@drawable/ic_back_arrow" />
+
+        <TextView
+            android:id="@+id/tvStreamAccounts"
+            style="@style/AppTextViewStyleBold"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/twelve_dp"
+            android:layout_toRightOf="@+id/ivBack"
+            android:textSize="@dimen/sixteen_dp"
+            android:text="@string/faq_heading" />
+
+        <TextView
+            android:id="@+id/firstQuestion"
+            style="@style/AppTextViewTitleStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/forty_eight_dp"
+            android:layout_below="@id/ivBack"
+            android:text="@string/faq_question_one" />
+
+        <TextView
+            android:id="@+id/firstAnswer"
+            style="@style/AppTextViewStyleRegular"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/twelve_dp"
+            android:layout_below="@id/firstQuestion"
+            android:text="@string/faq_answer_one" />
+        <TextView
+            android:id="@+id/secondQuestion"
+            style="@style/AppTextViewTitleStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/thirty_seven_dp"
+            android:layout_below="@id/firstAnswer"
+            android:text="@string/faq_question_two" />
+
+        <TextView
+            android:id="@+id/secondAnswer"
+            style="@style/AppTextViewStyleRegular"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/twelve_dp"
+            android:layout_below="@id/secondQuestion"
+            android:text="@string/faq_answer_two" />
+  <TextView
+            android:id="@+id/thirdQuestion"
+            style="@style/AppTextViewTitleStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/thirty_seven_dp"
+            android:layout_below="@id/secondAnswer"
+            android:text="@string/faq_question_three" />
+
+        <TextView
+            android:id="@+id/thridAnswer"
+            style="@style/AppTextViewStyleRegular"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/twelve_dp"
+            android:layout_below="@id/thirdQuestion"
+            android:text="@string/faq_answer_three" />
+
+    </RelativeLayout>
+
+</androidx.core.widget.NestedScrollView>

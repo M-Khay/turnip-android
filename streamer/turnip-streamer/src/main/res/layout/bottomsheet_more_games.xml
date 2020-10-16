@@ -1,47 +1,90 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.core.widget.NestedScrollView  xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@drawable/top_left_right_corners_round_color150"
-    android:paddingLeft="@dimen/sixteen_dp"
-    android:paddingTop="@dimen/eight_dp"
-    android:paddingRight="@dimen/sixteen_dp"
-    android:paddingBottom="@dimen/sixteen_dp">
-
-    <include
-        android:id="@+id/handle"
-        layout="@layout/bottomsheet_handle"
-        android:layout_width="@dimen/twenty_four_dp"
-        android:layout_height="@dimen/four_dp"
-        android:layout_centerHorizontal="true"
-        android:layout_marginBottom="@dimen/twenty_four_dp" />
-
-    <TextView
-        android:id="@+id/title"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_below="@+id/handle"
-        android:layout_marginBottom="@dimen/twenty_four_dp"
-        android:fontFamily="@font/space_semibold"
-        android:text="@string/more_games"
-        android:textColor="@color/colorWhite"
-        android:textSize="@dimen/twenty_sp" />
-
-    <TextView
-        android:id="@+id/emptyState"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_below="@id/title"
-        android:layout_centerInParent="true"
-        android:fontFamily="@font/space_bold"
-        android:text="@string/no_more_games"
-        android:textColor="@color/colorTextTitle"
-        android:textSize="@dimen/twenty_four_sp"
-        android:visibility="gone" />
-
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rvMoreGames"
+    android:layout_height="match_parent">
+    <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_below="@+id/title" />
-</RelativeLayout>
+        android:layout_height="match_parent"
+        android:background="@drawable/top_left_right_corners_round_color150"
+        android:paddingLeft="@dimen/sixteen_dp"
+        android:paddingTop="@dimen/eight_dp"
+        android:paddingRight="@dimen/sixteen_dp"
+        android:paddingBottom="@dimen/sixteen_dp">
+
+        <include
+            android:id="@+id/handle"
+            layout="@layout/bottomsheet_handle"
+            android:layout_width="@dimen/twenty_four_dp"
+            android:layout_height="@dimen/four_dp"
+            android:layout_centerHorizontal="true"
+            android:layout_marginBottom="@dimen/twenty_four_dp" />
+
+        <TextView
+            android:id="@+id/title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_below="@+id/handle"
+            android:layout_marginBottom="@dimen/twenty_four_dp"
+            android:fontFamily="@font/space_semibold"
+            android:text="@string/more_games"
+            android:textColor="@color/colorWhite"
+            android:textSize="@dimen/twenty_sp" />
+
+        <TextView
+            android:id="@+id/emptyState"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_below="@id/title"
+            android:layout_centerInParent="true"
+            android:fontFamily="@font/space_bold"
+            android:text="@string/no_more_games"
+            android:textColor="@color/colorTextTitle"
+            android:textSize="@dimen/twenty_four_sp"
+            android:visibility="gone" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvMoreGames"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_below="@+id/title" />
+
+        <RelativeLayout
+            android:id="@+id/rlMore"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_below="@+id/rvMoreGames"
+            android:layout_marginBottom="@dimen/five_dp"
+            android:background="?attr/selectableItemBackground">
+
+            <ImageView
+                android:id="@+id/ivMoreGames"
+                android:layout_width="@dimen/forty_eight_dp"
+                android:layout_height="@dimen/forty_dp"
+                android:gravity="start" />
+
+            <gg.turnip.streamer.utils.ui.CircleImageView
+                android:id="@+id/ivGame"
+                android:layout_width="@dimen/twenty_four_dp"
+                android:layout_height="@dimen/twenty_four_dp"
+                android:layout_alignParentEnd="true" />
+
+            <TextView
+                android:id="@+id/tvAppName"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_toEndOf="@+id/ivMoreGames"
+                android:fontFamily="@font/space_semibold"
+                android:padding="@dimen/five_dp"
+                android:text="@string/more"
+                android:textColor="@color/colorWhite"
+                android:textSize="@dimen/sixteen_sp" />
+        </RelativeLayout>
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvAllApps"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_below="@+id/rlMore" />
+
+    </RelativeLayout>
+</androidx.core.widget.NestedScrollView>

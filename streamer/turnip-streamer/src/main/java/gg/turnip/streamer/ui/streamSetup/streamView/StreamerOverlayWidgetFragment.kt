@@ -31,6 +31,7 @@ import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
 import gg.turnip.streamer.screenCapture.ScreenCaptureManager
 import gg.turnip.streamer.ui.overlay.OverlayManager
 import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.PermissionHelper
 import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_SCREEN_CAPTURE
 import gg.turnip.streamer.utils.Prefs
@@ -97,14 +98,23 @@ class StreamerOverlayWidgetFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         rootView = view
         // viewModel.shouldCreateStream(true)
-
-        sharedViewModel.selectedGame.value?.gameplayImageUrl.let {
-            Glide.with(this).load(it).fitCenter().diskCacheStrategy(DiskCacheStrategy.NONE)
-                .skipMemoryCache(true)
-                .placeholder(R.drawable.game_preview_placeholder).into(game_image)
+        try {
+            sharedViewModel.selectedGame.value?.gameplayImageUrl.let {
+                Glide.with(this).load(it).fitCenter().diskCacheStrategy(DiskCacheStrategy.NONE)
+                    .skipMemoryCache(true)
+                    .placeholder(R.drawable.game_preview_placeholder).into(game_image)
+            }
+        }catch (ome: OutOfMemoryError){
+           // do nothing.
         }
         wireListener()
         wireObserver()
+        // setting up previously selected options for streaming like infoBar,micEnabled,cam
+        setUpPreviousSelections()
+    }
+
+    private fun setUpPreviousSelections() {
+        viewModel.initPreset()
     }
 
     override fun onActivityCreated(savedInstanceState: Bundle?) {
@@ -324,6 +334,9 @@ class StreamerOverlayWidgetFragment : Fragment() {
             requireContext(),
             Constants.TRACK_CLICK_START
         )
+        //saving preview options
+        viewModel.saveSelections()
+
         ScreenCaptureManager.requestPermission(
             requireActivity(),
             REQUEST_CODE_SCREEN_CAPTURE

@@ -7,6 +7,8 @@ import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.android.BuildConfig
 import gg.turnip.api.StreamerApi
 import gg.turnip.android.`attribution-partner`.AttributionApiImpl
+import gg.turnip.app.update.AppUpdateApi
+import gg.turnip.app.update.AppUpdateApiImpl
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.crash_reporting.TurnipCrashReportingApiImpl
 import gg.turnip.platform.TurnipPlatformApiImpl

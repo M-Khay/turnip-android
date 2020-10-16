@@ -86,21 +86,6 @@ public class PCMUtil {
     return output;
   }
 
-  public float[] convertToShort(byte[] data) {
-    // Convert byte[] to short[] (16 bit) to float[] (32 bit) (End result: Big Endian)
-    ShortBuffer sbuf = ByteBuffer.wrap(data).asShortBuffer();
-    short[] audioShorts = new short[sbuf.capacity()];
-    sbuf.get(audioShorts);
-
-    float[] audioFloats = new float[audioShorts.length];
-
-    for (int i = 0; i < audioShorts.length; i++) {
-      audioFloats[i] = ((float)Short.reverseBytes(audioShorts[i])/0x8000);
-    }
-
-    return audioFloats;
-  }
-
   public static byte[] mixBuffers(byte[] bufferA, byte[] bufferB) {
     byte[] array = new byte[bufferA.length];
 
@@ -127,75 +112,6 @@ public class PCMUtil {
     return array;
   }
 
-  public static byte[] getMultiplexedData(byte[] pcm1, byte[] pcm2) {
-
-    short[] shorts1 = new short[pcm1.length/2];
-    ByteBuffer.wrap(pcm1).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer().get(shorts1);
-
-    byte[] convertBack1 = new byte[shorts1.length * 2];
-    ByteBuffer.wrap(convertBack1).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer().put(shorts1);
-
-    short[] shorts2 = new short[pcm2.length/2];
-    ByteBuffer.wrap(pcm2).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer().get(shorts2);
-
-    byte[] convertBack2 = new byte[shorts2.length * 2];
-    ByteBuffer.wrap(convertBack2).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer().put(shorts2);
-
-    short[] result = mergePCM(shorts1,shorts2,0);
-
-    byte[] resultBytes = new byte[result.length * 2];
-    ByteBuffer.wrap(resultBytes).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer().put(result);
-    return pcm2;
-  }
-
-    public static short[] mergePCM(short[] longPCM, short[] shortPCM, int offset){
-    //bigData and littleData are each short arrays, populated elsewhere
-    int intBucket = 0;
-    short[] result = new short[longPCM.length];
-    for(int i=offset;i<longPCM.length;i++){
-      if(i < shortPCM.length){
-        intBucket = longPCM[i] /*+ shortPCM[i]*/;
-        Log.d(TAG, "mergePCM: "+ " longPCM " + longPCM[i] + " shortPCM " + shortPCM[i] + " final " + intBucket);
-        result[i] = (short) intBucket;
-      }
-      else{
-        //leave bigData alone
-      }
-    }
-    return result;
-  }
-
-  public static byte[] mixPCMDATA2(byte[] pcm1, byte[] pcm2) {
-
-    byte[] longerPcm;
-    byte[] shorterPcm;
-
-    if (pcm1.length > pcm2.length) {
-      longerPcm = pcm1;
-      shorterPcm = pcm2;
-    } else {
-      longerPcm = pcm2;
-      shorterPcm = pcm1;
-    }
-
-     // Convert byte[] to short[] (16 bit) to float[] (32 bit) (End result: Big Endian)
-    ShortBuffer sbuf1 = ByteBuffer.wrap(longerPcm).asShortBuffer();
-    short[] audioShorts1 = new short[sbuf1.capacity()];
-    sbuf1.get(audioShorts1);
-
-    ShortBuffer sbuf2 = ByteBuffer.wrap(shorterPcm).asShortBuffer();
-    short[] audioShorts2 = new short[sbuf2.capacity()];
-    sbuf2.get(audioShorts2);
-
-    short[] finalOutput = mergePCM(audioShorts1,audioShorts2,0);
-
-    byte[] byteArray = new byte[finalOutput.length * 2];
-    ByteBuffer buffer = ByteBuffer.wrap(byteArray);
-    ShortBuffer sbuf = buffer.asShortBuffer();
-    sbuf.put(finalOutput);
-
-    return buffer.array();
-  }
 
   private static final byte[] pcmBufferStereo = new byte[4096];
 

@@ -30,8 +30,8 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:host="get.turnip.gg" />
-                <data android:scheme="http" android:host="get.turnip.gg" />
+                <data android:scheme="https" android:host="turnip.gg" />
+                <data android:scheme="http" android:host="turnip.gg" />
             </intent-filter>
         </activity>
         <activity

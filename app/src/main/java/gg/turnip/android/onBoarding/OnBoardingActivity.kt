@@ -13,6 +13,7 @@ import androidx.viewpager.widget.ViewPager
 import com.rd.animation.type.AnimationType
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.android.R
+import gg.turnip.android.`attribution-partner`.AttributionApiImpl
 import gg.turnip.android.util.Constants
 import kotlinx.android.synthetic.main.activity_onboarding.*
 
@@ -28,6 +29,8 @@ class OnBoardingActivity : AppCompatActivity() {
 
     val colorList = ArrayList<Int>()
 
+    val attributionApiImpl = AttributionApiImpl()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -38,6 +41,9 @@ class OnBoardingActivity : AppCompatActivity() {
         setContentView(R.layout.activity_onboarding)
         configureOnboardingViews()
         configurePagerAdapter()
+        attributionApiImpl.startSession(this)
+
+
     }
 
 

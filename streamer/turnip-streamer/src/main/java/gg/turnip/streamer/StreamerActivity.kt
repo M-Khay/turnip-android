@@ -80,7 +80,7 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
     }
 
     private fun checkForUpdate() {
-        if (!updateChecked || appUpdateType == UpdateType.BLOCKING) {
+        if ( !BuildConfig.DEBUG && (!updateChecked || appUpdateType == UpdateType.BLOCKING)) {
             TurnipPlatformApiImpl.getApp()
                 .getAPI<AppUpdateApi>(AppUpdateApi::class.java)
                 ?.checkForUpdate(

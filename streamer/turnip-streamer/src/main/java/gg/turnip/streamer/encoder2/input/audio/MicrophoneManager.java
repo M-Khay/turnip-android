@@ -16,7 +16,6 @@ import android.os.HandlerThread;
 import gg.turnip.streamer.gles.util.PCMUtil;
 import gg.turnip.streamer.utils.Log;
 import java.nio.ByteBuffer;
-import java.nio.ByteOrder;
 import java.util.List;
 
 import gg.turnip.streamer.encoder2.Frame;
@@ -78,7 +77,6 @@ public class MicrophoneManager {
    * Create audio record
    */
   public void createMicrophone() {
-
     createMicrophone(sampleRate, true, false, false);
     Log.i(TAG, "Microphone created, " + sampleRate + "hz, Stereo");
   }
@@ -226,8 +224,8 @@ public class MicrophoneManager {
       public void run() {
         while (running) {
           Frame frame = read();
-          Frame internalFrame = readInternal();
           if (internalRunning) {
+            Frame internalFrame = readInternal();
             byte[] mixedBuff = PCMUtil.mixBuffers( frame.getBuffer(), internalFrame.getBuffer());
             getMicrophoneData.inputPCMData(new Frame(mixedBuff, frame.getOffset(),frame.getSize()));
               Log.d(TAG, "Frames mixed");

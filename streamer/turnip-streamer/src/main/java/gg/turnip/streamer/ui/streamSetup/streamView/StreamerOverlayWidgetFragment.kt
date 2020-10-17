@@ -151,7 +151,6 @@ class StreamerOverlayWidgetFragment : Fragment() {
     override fun onStop() {
         super.onStop()
         viewModel.shouldCreateStream(false)
-       enableStartStreamingButton(true)
         if (!firstLoad) {
             cameraManager?.stopCamera()
         }
@@ -389,7 +388,12 @@ class StreamerOverlayWidgetFragment : Fragment() {
         })
 
         sharedViewModel.showLoader.observe(viewLifecycleOwner, Observer {
-                 enableStartStreamingButton(!it)
+
+            if (viewLifecycleOwner.lifecycle
+                    .currentState == Lifecycle.State.RESUMED
+            ) {
+                if (sharedViewModel.rtmpUrl == null) enableStartStreamingButton(!it)
+            }
         })
 
         sharedViewModel.permissionGranted.observe(viewLifecycleOwner, Observer {

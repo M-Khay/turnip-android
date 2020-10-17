@@ -3,9 +3,9 @@ package gg.turnip.streamer.ui.overlay.expanded
 import android.content.Context
 import android.graphics.PixelFormat
 import android.os.Build
-import gg.turnip.streamer.utils.Log
 import android.view.*
 import android.view.WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
+import android.widget.Chronometer
 import android.widget.FrameLayout
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.Observer
@@ -24,7 +24,9 @@ import gg.turnip.streamer.ui.overlay.expanded.panel.effectsOverlay.EffectsOverla
 import gg.turnip.streamer.ui.overlay.expanded.panel.subscribersOverlay.SubscribersOverlayModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.subscribersOverlay.SubscribersOverlayPanel
 import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.Log
 import kotlinx.android.synthetic.main.streamer_overlay_expanded_ui.view.*
+import kotlin.collections.ArrayList
 
 class ExpandedOverlay(
     val context: Context,
@@ -171,6 +173,12 @@ class ExpandedOverlay(
                 effectsOverlayPanel = EffectsOverlayPanel(this, effects)
                 //  removeView(this)
                 addView(chatOverlayPanel!!.getView())
+            }
+
+        }
+        overlayView?.apply {
+            findViewById<Chronometer>(R.id.streamTime).apply {
+               sharedViewModel.showElapsedTime(this)
             }
         }
     }

@@ -1,8 +1,14 @@
 package gg.turnip.streamer.ui.overlay
 
+import android.os.SystemClock
+import android.widget.Chronometer
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.overlay.expanded.footer.OverlayFooterPanelViewModel
+import gg.turnip.streamer.utils.Log
+import java.text.SimpleDateFormat
+import java.util.*
 
 class OverlaySharedViewModel {
 
@@ -13,6 +19,8 @@ class OverlaySharedViewModel {
     val streamStatus: LiveData<StreamStatus>
         get() = _streamStatus
     private val _streamStatus = MutableLiveData<StreamStatus>()
+
+    var streamStartTime: String = ""
 
     enum class StreamStatus {
         LIVE,
@@ -29,6 +37,27 @@ class OverlaySharedViewModel {
         } else {
             _streamStatus.postValue(StreamStatus.OFFLINE)
         }
+    }
+
+    fun showElapsedTime(chronometer: Chronometer) {
+        try {
+            val format = SimpleDateFormat("hh:mm:ss aa")
+            val currentTime = format.format(Date())
+            val date1 = format.parse(streamStartTime)
+            val date2 = format.parse(currentTime)
+            val mils = date2.time - date1.time
+            val elapsedTime = SystemClock.elapsedRealtime() - mils
+            if (mils > 3600000L)
+                chronometer.format =chronometer.context.resources.getString(R.string.stream_time_hour)
+            else
+                chronometer.format =chronometer.context.resources.getString(R.string.stream_time_min)
+
+            chronometer.base = (elapsedTime)
+        } catch (e: Exception) {
+            Log.e("Exception while showing stream elapsed time inside showElapsedTime()", e.message)
+        }
+
+        chronometer.start()
     }
 
 

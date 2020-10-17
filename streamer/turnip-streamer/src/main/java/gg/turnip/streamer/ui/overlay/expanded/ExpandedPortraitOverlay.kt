@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.PixelFormat
 import android.os.Build
 import android.view.*
+import android.widget.Chronometer
 import android.widget.FrameLayout
 import android.widget.ImageView
 import androidx.lifecycle.LifecycleOwner
@@ -142,6 +143,9 @@ class ExpandedPortraitOverlay(
             }
             findViewById<ImageView>(R.id.ivStop)?.setOnClickListener {
                 viewModel.overlayFooterPanelViewModel.toggleStream()
+            }
+            findViewById<Chronometer>(R.id.streamTime).apply {
+                sharedViewModel.showElapsedTime(this)
             }
         }
     }

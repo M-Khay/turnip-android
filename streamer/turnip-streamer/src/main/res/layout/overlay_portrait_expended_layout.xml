@@ -5,6 +5,25 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
+    <Chronometer
+        android:id="@+id/streamTime"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textColor="@color/colorWhite"
+        android:layout_marginStart="@dimen/sixteen_dp"
+        android:layout_marginTop="@dimen/sixteen_dp"
+        android:paddingStart="@dimen/four_dp"
+        android:drawableStart="@drawable/white_bullet_dot"
+        android:drawablePadding="@dimen/six_dp"
+        android:textSize="@dimen/twelve_sp"
+        style="@style/AppTextViewStyleBold"
+        android:paddingEnd="@dimen/five_dp"
+        android:paddingBottom="@dimen/one_dp"
+        android:paddingTop="@dimen/one_dp"
+        android:background="@drawable/timer_red_background"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
     <RelativeLayout
         android:id="@+id/ui_view"
         android:layout_width="0dp"

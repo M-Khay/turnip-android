@@ -117,7 +117,7 @@
         android:paddingLeft="4dp"
         android:paddingRight="4dp"
         android:text="@string/live" android:visibility="gone"
-        android:textColor="#FBE4E4"
+        android:textColor="@color/colorTimerText"
         android:textSize="12sp"
         android:translationY="@dimen/four_dp"
         android:translationZ="10dp"

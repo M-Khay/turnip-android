@@ -134,6 +134,15 @@ public class AudioEncoder extends BaseEncoder implements GetMicrophoneData {
     if (running) {
       try {
         getDataFromEncoder(frame);
+      } catch (MediaCodec.CodecException e) {
+        // more details about exception https://developer.android.com/reference/android/media/MediaCodec#error-handling
+        Log.i(TAG, "Encoding error", e);
+        TurnipCrashReportingApi reportingApi = TurnipPlatformApiImpl.INSTANCE.getApp().getAPI(TurnipCrashReportingApi.class);
+        if (reportingApi != null) {
+          reportingApi.logException(e);
+          Log.e(TAG, "MediaCodec.CodecException Error isRecoverable"+ e.isRecoverable());
+          Log.e(TAG, "MediaCodec.CodecException Error isTransient"+ e.isTransient());
+        }
       } catch (IllegalStateException e) {
         Log.i(TAG, "Encoding error", e);
         TurnipCrashReportingApi reportingApi = TurnipPlatformApiImpl.INSTANCE.getApp().getAPI(TurnipCrashReportingApi.class);
@@ -141,6 +150,7 @@ public class AudioEncoder extends BaseEncoder implements GetMicrophoneData {
           reportingApi.logException(e);
         }
       }
+
     } else {
       Log.i(TAG, "frame discarded");
     }

@@ -138,7 +138,7 @@
 
 
     <!-- Shield Mode -->
-    <string name="shield_model_label_on">Screen sharing is OFF</string>
+    <string name="shield_model_label_on">Shield Mode is ON</string>
     <!-- FAQ Mode -->
     <string name="faq_heading">Frequently Asked Questions</string>
     <string name="faq_question_three">Facing issues when using Turnip with Discord?</string>

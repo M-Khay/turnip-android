@@ -151,6 +151,7 @@ class StreamerOverlayWidgetFragment : Fragment() {
     override fun onStop() {
         super.onStop()
         viewModel.shouldCreateStream(false)
+       enableStartStreamingButton(true)
         if (!firstLoad) {
             cameraManager?.stopCamera()
         }

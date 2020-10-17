@@ -6,8 +6,6 @@ import android.os.Build
 import android.view.*
 import android.widget.FrameLayout
 import android.widget.ImageView
-import android.widget.TextView
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.Observer
 import com.bumptech.glide.Glide
@@ -16,7 +14,6 @@ import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.overlay.OverlaySharedViewModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayPanel
 import gg.turnip.streamer.utils.Constants
-import kotlinx.android.synthetic.main.streamer_overlay_expanded_footer_ui.view.*
 import kotlinx.android.synthetic.main.streamer_overlay_expanded_ui.view.*
 
 
@@ -123,7 +120,7 @@ class ExpandedPortraitOverlay(
                     .into(this)            }
             findViewById<ImageView>(R.id.ivScreenShare)?.apply {
                 Glide.with(overlayView.context)
-                    .load(if (viewModel.overlayFooterPanelViewModel.screenShareOn) R.drawable.screenshare_on else R.drawable.screenshare_off)
+                    .load(if (viewModel.overlayFooterPanelViewModel.screenShareOn) R.drawable.ic_shield_mode_off else R.drawable.ic_shield_mode_on)
                     .into(this)            }
 
         }

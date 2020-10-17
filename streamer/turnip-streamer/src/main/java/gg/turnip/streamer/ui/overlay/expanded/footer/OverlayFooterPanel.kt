@@ -31,7 +31,7 @@ class OverlayFooterPanel(
             .into(view.camera_icon)
 
         Glide.with(view.context)
-            .load(if (viewModel.screenShareOn) R.drawable.screenshare_on else R.drawable.screenshare_off)
+            .load(if (viewModel.screenShareOn) R.drawable.ic_shield_mode_off else R.drawable.ic_shield_mode_on)
             .fitCenter()
             .into(view.screenshare_icon)
 

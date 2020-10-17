@@ -64,7 +64,7 @@
                 android:layout_gravity="center"
                 android:layout_marginRight="@dimen/twelve_dp"
                 android:layout_marginLeft="@dimen/twelve_dp"
-                android:src="@drawable/screenshare_on"
+                android:src="@drawable/ic_shield_mode_off"
                 app:layout_constraintEnd_toStartOf="@id/ivStop"
                 app:layout_constraintHorizontal_bias="0.5"
                 app:layout_constraintHorizontal_chainStyle="packed"

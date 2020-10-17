@@ -39,7 +39,7 @@
         android:layout_width="@dimen/forty_two_dp"
         android:layout_height="@dimen/forty_two_dp"
         android:layout_gravity="center"
-        android:src="@drawable/screenshare_on"
+        android:src="@drawable/ic_shield_mode_off"
         app:layout_goneMarginStart="@dimen/ten_dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toEndOf="@+id/camera_icon"

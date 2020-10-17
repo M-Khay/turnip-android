@@ -1,6 +1,7 @@
 package gg.turnip.streamer.ui.streamSetup.streamView
 
 import android.content.Context
+import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
@@ -10,6 +11,8 @@ import gg.turnip.streamer.ui.streamSetup.streamView.model.StreamSelections
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Constants.STREAM_PREVIEW_SETTINGS
 import gg.turnip.streamer.utils.Prefs
+import gg.turnip.streamer.utils.ui.SelectableRoundedImageView.TAG
+import java.lang.Exception
 
 class StreamerOverlayWidgetViewModel : ViewModel() {
 
@@ -101,13 +104,19 @@ class StreamerOverlayWidgetViewModel : ViewModel() {
     }
 
     fun saveSelections() {
-        Prefs.putString(STREAM_PREVIEW_SETTINGS, Gson().toJson(StreamSelections(_showMic.value,_showCamera.value, infoBar)))
+        try {
+            Prefs.putString(STREAM_PREVIEW_SETTINGS, Gson().toJson(StreamSelections(_showMic.value,_showCamera.value, infoBar)))
+        } catch (e :Exception) {
+            Log.e("StreamerOverlayVM", "saveSelections: ${e.localizedMessage}")
+        }
     }
 
     fun initPreset() {
         val previousSettings = Prefs.getString(STREAM_PREVIEW_SETTINGS)
-        if (previousSettings.isNotEmpty()) {
-            val selections = Gson().fromJson<StreamSelections>(previousSettings,StreamSelections::class.java)
+        try {
+
+            val selections =
+                Gson().fromJson<StreamSelections>(previousSettings, StreamSelections::class.java)
             selections.camEnabled?.let {
                 _showCamera.value = selections.camEnabled
             }
@@ -118,6 +127,8 @@ class StreamerOverlayWidgetViewModel : ViewModel() {
                 infoBar = selections.infoBar
                 _drawInfoBarBitmap.value = true
             }
+        } catch (e : Exception) {
+            Log.e("StreamerOverlayVM", "initPreset: ${e.localizedMessage}" )
         }
-    }
+}
 }

@@ -17,7 +17,6 @@ import gg.turnip.streamer.utils.Prefs
 
 class SplashScreenActivity : AppCompatActivity() {
 
-    val branchApiImpl = AttributionApiImpl()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -40,7 +39,6 @@ class SplashScreenActivity : AppCompatActivity() {
 
     override fun onStart() {
         super.onStart()
-        branchApiImpl.startSession(SplashScreenActivity@this)
     }
 
 
@@ -70,11 +68,7 @@ class SplashScreenActivity : AppCompatActivity() {
         }
     }
 
-    override fun onNewIntent(intent: Intent?) {
-        super.onNewIntent(intent)
-        // Branch re-init (in case Activity is already in foreground when Branch link is clicked)
-        branchApiImpl.restartSession(this)
-    }
+
 
 
 }

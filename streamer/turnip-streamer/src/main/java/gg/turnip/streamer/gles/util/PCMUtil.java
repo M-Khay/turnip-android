@@ -1,9 +1,19 @@
 package gg.turnip.streamer.gles.util;
 
+import android.util.Log;
+
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.nio.ShortBuffer;
+
 /**
  * Created by pedro on 3/07/17.
  */
 public class PCMUtil {
+
+  public static final float RANGE_PCM = 128.0f;
+
+  private static final String  TAG = "PCMUtil";
 
   //no tested
   //see https://stackoverflow.com/questions/15652432/how-to-mix-overlay-two-mp3-audio-file-into-one-mp3-file-not-concatenate/33255658#33255658
@@ -48,7 +58,7 @@ public class PCMUtil {
     int len2 = pcm2.length;
     int lenL; // length of the longest
     int lenS; // length of the shortest
-    if (len2 > len1) {
+    if (len1 > len2) {
       lenL = len1;
       lenS = len2;
     } else {
@@ -56,24 +66,56 @@ public class PCMUtil {
       lenS = len1;
     }
 
-    byte[] output = new byte[len2];
+    byte[] output = new byte[lenL];
 
     for (int i = 0; i < lenL; i++) {
       float mixed = 0.0f;
       if (i >= lenS) {
-        mixed = (lenS == pcm1.length) ? (pcm2[i] / 128.0f) : (pcm1[i] / 128.0f);
+        mixed = (lenS == pcm1.length) ? pcm2[i]  : pcm1[i];
       } else {
-        mixed = (pcm1[i] / 128.0f) + (pcm2[i] / 128.0f);
+        mixed = pcm1[i]  + pcm2[i] ;
       }
+      mixed *= 0.8;
 
-      if (mixed > 1.0f) mixed = 1.0f;
-      if (mixed < -1.0f) mixed = -1.0f;
+      if (mixed > 127.0f) mixed = 127.0f;
+      if (mixed < -128.0f) mixed = -128.0f;
 
-      output[i] = (byte) (mixed * 128.0f);
+      output[i] = (byte) (mixed );
     }
 
     return output;
   }
+
+  public static byte[] mixBuffers(byte[] bufferA, byte[] bufferB) {
+    try {
+      byte[] array = new byte[bufferA.length + 1];
+
+      for (int i = 0; i < bufferA.length - 1; i += 2) {
+        short buf1A = bufferA[i + 1];
+        short buf2A = bufferA[i];
+        buf1A = (short) ((buf1A & 0xff) << 8);
+        buf2A = (short) (buf2A & 0xff);
+
+        short buf1B = bufferB[i + 1];
+        short buf2B = bufferB[i];
+        buf1B = (short) ((buf1B & 0xff) << 8);
+        buf2B = (short) (buf2B & 0xff);
+
+        short buf1C = (short) (buf1A + buf1B);
+        short buf2C = (short) (buf2A + buf2B);
+
+        short res = (short) (buf1C + buf2C);
+
+        array[i] = (byte) res;
+        array[i + 1] = (byte) (res >> 8);
+      }
+      return array;
+    } catch (Exception e) {
+      Log.e(TAG,e.getLocalizedMessage(),e);
+    }
+    return bufferA;
+  }
+
 
   private static final byte[] pcmBufferStereo = new byte[4096];
 

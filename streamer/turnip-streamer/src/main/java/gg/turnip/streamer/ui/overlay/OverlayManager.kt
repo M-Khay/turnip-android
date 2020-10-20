@@ -129,7 +129,8 @@ class OverlayManager(
         viewModel,
         micOn,
         cameraOn,
-        screenShareOn
+        screenShareOn,
+        internalAudioPercentage
     ) {
         listener?.isStreaming() ?: false
     }

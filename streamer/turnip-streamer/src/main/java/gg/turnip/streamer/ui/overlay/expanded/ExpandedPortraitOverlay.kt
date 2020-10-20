@@ -13,8 +13,10 @@ import com.bumptech.glide.Glide
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.overlay.OverlaySharedViewModel
+import gg.turnip.streamer.ui.overlay.expanded.audioSlider.AudioSliderDialog
 import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayPanel
 import gg.turnip.streamer.utils.Constants
+import kotlinx.android.synthetic.main.streamer_overlay_expanded_footer_ui.view.*
 import kotlinx.android.synthetic.main.streamer_overlay_expanded_ui.view.*
 
 
@@ -26,6 +28,7 @@ class ExpandedPortraitOverlay(
     micOn: Boolean,
     cameraOn: Boolean,
     screenShareOn : Boolean,
+    internalAudioFactor : Int,
     streamOn: () -> Boolean
 ) :
     OverlaySidePanel.OverlaySidePanelClickListener {
@@ -35,14 +38,18 @@ class ExpandedPortraitOverlay(
     }
 
     private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
-    private val viewModel = ExpandedOverlayViewModel(micOn, cameraOn, screenShareOn, streamOn,internalAudioFactor = 100)
+    private val viewModel = ExpandedOverlayViewModel(micOn, cameraOn, screenShareOn, streamOn,internalAudioFactor)
 
     private var TAG: String = ExpandedPortraitOverlay::class.java.simpleName
     private var overlayVisible: Boolean = false
     private var overlayView: View? = null
     private val expandedUIScreenPercentage = 0.73
 
+    private var audioSlider : AudioSliderDialog? = null
+    private var showAudioControls = false
+
     init {
+
         wireObserver()
     }
 
@@ -52,6 +59,15 @@ class ExpandedPortraitOverlay(
         })
         sharedViewModel.streamStatus.observe(lifecycleOwner, Observer {
             viewModel.overlayFooterPanelViewModel.streamStatusUpdated(it)
+        })
+
+        viewModel.overlayFooterPanelViewModel.getInternalAudioPercentage().observe(lifecycleOwner,
+            Observer {
+                sharedViewModel.setInternalAudioPercentage(it)
+            })
+
+        viewModel.overlayFooterPanelViewModel.controllerEvent.observe(lifecycleOwner, Observer {
+            configureViews(overlayView)
         })
     }
 
@@ -108,7 +124,6 @@ class ExpandedPortraitOverlay(
     }
 
     private fun configureViews(overlayView: View?) {
-
         overlayView?.apply {
             findViewById<ImageView>(R.id.ivCamera)?.apply {
                 Glide.with(overlayView.context)
@@ -129,13 +144,15 @@ class ExpandedPortraitOverlay(
     }
     private fun initializeViews(overlayView: View?) {
         overlayView?.apply {
+
+            audioSlider = AudioSliderDialog(overlayView,lifecycleOwner,viewModel.overlayFooterPanelViewModel)
+
             findViewById<ImageView>(R.id.ivCamera)?.setOnClickListener {
                 viewModel.overlayFooterPanelViewModel.toggleCamera()
                 configureViews(this)
             }
             findViewById<ImageView>(R.id.ivMute)?.setOnClickListener {
-                viewModel.overlayFooterPanelViewModel.toggleMic()
-                configureViews(this)
+                onMicClicked()
             }
             findViewById<ImageView>(R.id.ivScreenShare)?.setOnClickListener {
                 viewModel.overlayFooterPanelViewModel.toggleScreenShare()
@@ -148,6 +165,15 @@ class ExpandedPortraitOverlay(
                 sharedViewModel.showElapsedTime(this)
             }
         }
+    }
+
+    private fun onMicClicked() {
+        showAudioControls = !showAudioControls
+        setAudioControlBarVisibility()
+    }
+
+    private fun setAudioControlBarVisibility() {
+        overlayView?.audio_slider?.visibility = if (showAudioControls) View.VISIBLE else View.GONE
     }
 
     private fun drawExpandedUI() {

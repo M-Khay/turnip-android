@@ -5,6 +5,7 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.Observer
 import com.bumptech.glide.Glide
 import gg.turnip.streamer.R
+import gg.turnip.streamer.ui.overlay.expanded.audioSlider.AudioSliderDialog
 import kotlinx.android.synthetic.main.streamer_overlay_expanded_footer_ui.view.*
 
 class OverlayFooterPanel(
@@ -12,10 +13,15 @@ class OverlayFooterPanel(
     private val lifecycleOwner: LifecycleOwner,
     val viewModel: OverlayFooterPanelViewModel
 ) {
+
+    private var audioSlider : AudioSliderDialog? = null
+    private var showAudioControls = false
+
     init {
         wireObserver()
         wireListener()
         viewModel.setupInitialValue()
+        audioSlider = AudioSliderDialog(view,lifecycleOwner,viewModel)
         setupView()
     }
 
@@ -46,8 +52,7 @@ class OverlayFooterPanel(
 
     private fun wireListener() {
         view.mic_icon.setOnClickListener {
-            viewModel.toggleMic()
-            setupView()
+            onMicClicked()
         }
         view.camera_icon.setOnClickListener {
             viewModel.toggleCamera()
@@ -64,6 +69,16 @@ class OverlayFooterPanel(
         }
     }
 
+    private fun onMicClicked() {
+        showAudioControls = !showAudioControls
+        setAudioControlBarVisibility()
+    }
+
+    private fun setAudioControlBarVisibility() {
+        view.audio_slider.visibility = if (showAudioControls) View.VISIBLE else View.GONE
+
+    }
+
     private fun wireObserver() {
         viewModel.totalViewers.observe(lifecycleOwner, Observer {
             view.total_viewer_count.text = it.toString()
@@ -75,6 +90,10 @@ class OverlayFooterPanel(
 
         viewModel.streaming.observe(lifecycleOwner, Observer {
             streamButtonView(it)
+        })
+
+        viewModel.controllerEvent.observe(lifecycleOwner, Observer {
+            setupView()
         })
     }
 }

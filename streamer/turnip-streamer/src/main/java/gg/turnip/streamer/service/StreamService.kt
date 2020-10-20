@@ -43,6 +43,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import net.ossrs.rtmp.ConnectCheckerRtmp
 
+const val DEFAULT_INTERNAL_AUDIO_PERCENTAGE = 100
+
 class StreamService : LifecycleService(), ConnectCheckerRtmp {
     companion object {
         const val EXTRA_RESULT_CODE = "SCREEN_CAPTURE_RESULT_CODE"
@@ -134,7 +136,12 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                 override fun stopServiceBeforeGoingLive() {
                     this@StreamService.stopServiceBeforeLive(false)
                 }
-            }).apply {
+
+                override fun onInternalAudioPercentageChange(percentage: Int) {
+                    streamManager.changeInternalAudioPercentage(percentage)
+                }
+            },internalAudioPercentage = DEFAULT_INTERNAL_AUDIO_PERCENTAGE
+        ).apply {
             setUpBubbleView(R.layout.streamer_overlay_ui)
             setupTurnipToastInfoView(OverlayManager.ToastInfoViewType.DND)
 

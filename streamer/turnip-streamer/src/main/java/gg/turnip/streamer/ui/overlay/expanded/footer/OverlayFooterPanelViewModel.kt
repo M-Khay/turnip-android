@@ -7,7 +7,7 @@ import com.squareup.moshi.Moshi
 import gg.turnip.streamer.ui.overlay.OverlaySharedViewModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayViewModel
 
-class OverlayFooterPanelViewModel(moshi: Moshi, micOn: Boolean, cameraOn: Boolean,screenShareOn: Boolean,val streamOn: () -> Boolean) : OverlayViewModel {
+class OverlayFooterPanelViewModel(moshi: Moshi, micOn: Boolean, cameraOn: Boolean,screenShareOn: Boolean,val streamOn: () -> Boolean, internalAudioFactor : Int) : OverlayViewModel {
 
     val totalViewers: LiveData<Int>
         get() = _totalViewers
@@ -26,6 +26,7 @@ class OverlayFooterPanelViewModel(moshi: Moshi, micOn: Boolean, cameraOn: Boolea
     private val _controllerEvent = MutableLiveData<Controller>()
 
     private val adapter = moshi.adapter(StatsEntity::class.java)
+    private val internalAudioPercentage = MutableLiveData(internalAudioFactor)
 
     private var totalViewersCount = 0
     private var currentViewersCount = 0
@@ -45,6 +46,8 @@ class OverlayFooterPanelViewModel(moshi: Moshi, micOn: Boolean, cameraOn: Boolea
         STOP_STREAM,
         START_STREAM
     }
+
+    fun getInternalAudioPercentage() = internalAudioPercentage
 
     fun setActionViewsInitState(streamCamera: Boolean, streamAudio: Boolean, screenShare: Boolean) {
         cameraOn = streamCamera
@@ -75,6 +78,10 @@ class OverlayFooterPanelViewModel(moshi: Moshi, micOn: Boolean, cameraOn: Boolea
 
     fun streamStatusUpdated(status: OverlaySharedViewModel.StreamStatus) {
         _streaming.postValue(status == OverlaySharedViewModel.StreamStatus.LIVE)
+    }
+
+    fun setInternalSoundFactor(percentage: Int?) {
+        internalAudioPercentage.postValue(percentage)
     }
 
     override fun setupInitialValue() {

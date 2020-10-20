@@ -49,6 +49,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     private var glInterface: OffScreenGlThread?  = OffScreenGlThread(context)
     private var muteCamera: Boolean = false
     private var muteMic: Boolean = false
+    private var internalAudioPercentage : Int = 100
     private var surfaceFilterRender: SurfaceFilterRender? = null
     private var cameraManager: TurnipCameraManager? = null
 
@@ -225,6 +226,10 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
         rtmpPublisher.close()
     }
 
+    override fun changeInternalAudioPercentage(percentage: Int) {
+        microphoneManager.setInternalAudioFactor(percentage)
+    }
+
     private fun resetVideoEncoder() {
         if (glInterface != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR2) {
             glInterface?.removeMediaCodecSurface()
@@ -347,4 +352,5 @@ interface StreamAction {
     fun startCamera(cameraManager: TurnipCameraManager?)
     fun reconnect(retries: Int?): Boolean
     fun closeConnection()
+    fun changeInternalAudioPercentage(percentage : Int)
 }

@@ -86,7 +86,7 @@ public class PCMUtil {
     return output;
   }
 
-  public static byte[] mixBuffers(byte[] bufferA, byte[] bufferB) {
+  public static byte[] mixBuffers(byte[] bufferA, byte[] bufferB, double bufferBMultiplier) {
     try {
       byte[] array = new byte[bufferA.length + 1];
 
@@ -101,10 +101,10 @@ public class PCMUtil {
         buf1B = (short) ((buf1B & 0xff) << 8);
         buf2B = (short) (buf2B & 0xff);
 
-        short buf1C = (short) (buf1A + buf1B);
-        short buf2C = (short) (buf2A + buf2B);
+        short buf1C = (short) (buf1A + buf1B*bufferBMultiplier );
+        short buf2C = (short) (buf2A + buf2B*bufferBMultiplier );
 
-        short res = (short) (buf1C + buf2C);
+        short res = (short) ((buf1C + buf2C)/2);
 
         array[i] = (byte) res;
         array[i + 1] = (byte) (res >> 8);

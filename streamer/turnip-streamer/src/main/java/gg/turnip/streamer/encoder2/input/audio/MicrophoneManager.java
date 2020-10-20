@@ -60,6 +60,7 @@ public class MicrophoneManager {
   private CustomAudioEffect customAudioEffect = new NoAudioEffect();
   private int retry = 10;
   private boolean setToCamCorder = false;
+  private double internalAudioFactor = 1.0;
 
 //  private PCMDataFileWriter micFileWriter = new PCMDataFileWriter("turnip_mic_record");
 //  private PCMDataFileWriter internalFileWriter = new PCMDataFileWriter("turnip_internal_record");
@@ -226,9 +227,9 @@ public class MicrophoneManager {
           Frame frame = read();
           if (internalRunning) {
             Frame internalFrame = readInternal();
-            byte[] mixedBuff = PCMUtil.mixBuffers( frame.getBuffer(), internalFrame.getBuffer());
+            byte[] mixedBuff = PCMUtil.mixBuffers( frame.getBuffer(), internalFrame.getBuffer(), internalAudioFactor);
             getMicrophoneData.inputPCMData(new Frame(mixedBuff, frame.getOffset(),frame.getSize()));
-              Log.d(TAG, "Frames mixed");
+            Log.d(TAG, "Frames mixed");
           } else {
             getMicrophoneData.inputPCMData(frame);
           }
@@ -437,5 +438,9 @@ public class MicrophoneManager {
 
   public boolean isCreated() {
     return created;
+  }
+
+  public void setInternalAudioFactor(int percentage) {
+    internalAudioFactor = percentage;
   }
 }

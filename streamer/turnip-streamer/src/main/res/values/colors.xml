@@ -32,6 +32,7 @@
     <color name="colorTransparentPrimaryTextBackground">#b328333f</color>
     <color name="colorTimerRedBackground">#e03e3e</color>
     <color name="colorTimerText">#FBE4E4</color>
+    <color name="grey_med">#8b98a4</color>
 
 
 </resources>

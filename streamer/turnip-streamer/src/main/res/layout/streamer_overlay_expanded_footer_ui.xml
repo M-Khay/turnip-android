@@ -12,6 +12,14 @@
     app:layout_constraintStart_toStartOf="parent">
 
 
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/controls_custom"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
+
     <ImageView
         android:id="@+id/mic_icon"
         android:layout_width="@dimen/forty_two_dp"
@@ -109,5 +117,16 @@
         app:layout_constraintStart_toEndOf="@+id/total_viewer_count"
         app:layout_constraintTop_toTopOf="parent" />
 
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
+    <include
+        android:id="@+id/audio_slider"
+        layout="@layout/streamer_overlay_expanded_slider"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_centerHorizontal="true"
+        android:layout_marginBottom="8dp"
+        app:layout_constraintBottom_toTopOf="@+id/controls_custom"
+        app:layout_constraintStart_toStartOf="@+id/controls_custom"
+        android:visibility="gone"/>
 </androidx.constraintlayout.widget.ConstraintLayout>

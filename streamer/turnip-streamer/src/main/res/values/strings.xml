@@ -153,6 +153,8 @@
     <string name="view_faqs">View FAQs</string>
     <string name="stream_time_min">00:%s</string>
     <string name="stream_time_hour">0%s</string>
+    <string name="use_slider_to_adjust_the_volume">Use slider to adjust the volume</string>
+    <string name="internal_audio">Internal Audio</string>
 
     <!-- TODO: Remove or change this placeholder text -->
 </resources>

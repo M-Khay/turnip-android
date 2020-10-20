@@ -227,7 +227,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     }
 
     override fun changeInternalAudioPercentage(percentage: Int) {
-        microphoneManager.setInternalAudioFactor(percentage)
+        microphoneManager.setInternalAudioPercentage(percentage)
     }
 
     private fun resetVideoEncoder() {

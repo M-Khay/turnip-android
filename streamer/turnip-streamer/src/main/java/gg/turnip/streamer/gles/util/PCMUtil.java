@@ -104,7 +104,7 @@ public class PCMUtil {
         short buf1C = (short) (buf1A + buf1B*bufferBMultiplier );
         short buf2C = (short) (buf2A + buf2B*bufferBMultiplier );
 
-        short res = (short) ((buf1C + buf2C)/2);
+        short res = (short) (buf1C + buf2C);
 
         array[i] = (byte) res;
         array[i + 1] = (byte) (res >> 8);

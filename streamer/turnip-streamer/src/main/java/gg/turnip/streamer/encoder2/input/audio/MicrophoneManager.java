@@ -440,7 +440,7 @@ public class MicrophoneManager {
     return created;
   }
 
-  public void setInternalAudioFactor(int percentage) {
-    internalAudioFactor = percentage;
+  public void setInternalAudioPercentage(int percentage) {
+    internalAudioFactor = ((double)percentage)/100;
   }
 }

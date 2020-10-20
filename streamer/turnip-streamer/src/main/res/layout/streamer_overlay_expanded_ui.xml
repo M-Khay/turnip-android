@@ -35,27 +35,32 @@
         app:layout_constraintWidth_percent="0.73">
 
         <include
-            android:id="@+id/content"
-            layout="@layout/streamer_overlay_expanded_content_ui"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:layout_above="@+id/footer"
-            android:layout_toLeftOf="@+id/side_panel" />
-
-        <include
             android:id="@+id/side_panel"
             layout="@layout/streamer_overlay_expanded_side_panel_ui"
             android:layout_width="wrap_content"
             android:layout_height="match_parent"
-            android:layout_above="@+id/footer"
             android:layout_alignParentRight="true" />
 
-        <include
-            android:id="@+id/footer"
-            layout="@layout/streamer_overlay_expanded_footer_ui"
+        <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_alignParentBottom="true" />
+            android:layout_height="match_parent"
+            android:layout_toLeftOf="@+id/side_panel" >
+
+            <include
+                android:id="@+id/content"
+                layout="@layout/streamer_overlay_expanded_content_ui"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom|left"
+                android:layout_marginBottom="60dp"/>
+
+            <include
+                android:id="@+id/footer"
+                layout="@layout/streamer_overlay_expanded_footer_ui"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom"/>
+        </FrameLayout>
 
     </RelativeLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

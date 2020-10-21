@@ -227,7 +227,7 @@ public class MicrophoneManager {
           Frame frame = read();
           Frame internal = readInternal();
           if (muted && internalAudioFactor > 0) {
-            getMicrophoneData.inputPCMData(internal);
+            getMicrophoneData.inputPCMData(new Frame(PCMUtil.downscalePCM(internal.getBuffer(),internalAudioFactor),internal.getOffset(),internal.getSize()));
           } else  if (internalRunning && internalAudioFactor > 0) {
             byte[] mixedBuff = PCMUtil.mixBuffers( frame.getBuffer(), internal.getBuffer(), internalAudioFactor);
             getMicrophoneData.inputPCMData(new Frame(mixedBuff, Math.max(frame.getOffset(),internal.getOffset()),Math.max(frame.getSize(),internal.getSize())));

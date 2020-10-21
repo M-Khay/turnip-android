@@ -336,8 +336,7 @@ public class MicrophoneManager {
     if (size <= 0) {
       return new Frame(pcmBufferMuted, 0, size);
     }
-    return new Frame(muted ? pcmBufferMuted : customAudioEffect.process(internalPcmBuffer.array()),
-            muted ? 0 : internalPcmBuffer.arrayOffset(), size);
+    return new Frame(customAudioEffect.process(internalPcmBuffer.array()),internalPcmBuffer.arrayOffset(), size);
   }
 
   private synchronized void stopInternalRecording() {

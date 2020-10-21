@@ -19,6 +19,7 @@ class OverlaySharedViewModel {
     val streamStatus: LiveData<StreamStatus>
         get() = _streamStatus
     private val _streamStatus = MutableLiveData<StreamStatus>()
+    private val internalAudioPercentage = MutableLiveData<Int>()
 
     var streamStartTime: String = ""
 
@@ -39,6 +40,8 @@ class OverlaySharedViewModel {
         }
     }
 
+    fun getInernalAudioObservable() = internalAudioPercentage
+
     fun showElapsedTime(chronometer: Chronometer) {
         try {
             val format = SimpleDateFormat("hh:mm:ss aa")
@@ -58,6 +61,10 @@ class OverlaySharedViewModel {
         }
 
         chronometer.start()
+    }
+
+    fun setInternalAudioPercentage(it: Int?) {
+        internalAudioPercentage.postValue(it)
     }
 
 

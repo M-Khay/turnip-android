@@ -46,7 +46,8 @@ class OverlayManager(
     val listener: OverlayListener? = null,
     private var cameraOn: Boolean = true,
     private var micOn: Boolean = true,
-    private var screenShareOn: Boolean = true
+    private var screenShareOn: Boolean = true,
+    private var internalAudioPercentage : Int
 ) : View.OnClickListener, ExpandedOverlay.ExpandedOverlayListener,
     ExpandedPortraitOverlay.ExpandedPortraitOverlayListener {
     companion object {
@@ -88,6 +89,7 @@ class OverlayManager(
         fun stopScreenShare()
         fun stopService()
         fun stopServiceBeforeGoingLive()
+        fun onInternalAudioPercentageChange(percentage : Int);
     }
 
     private val viewModel = OverlaySharedViewModel()
@@ -112,7 +114,8 @@ class OverlayManager(
         viewModel,
         micOn,
         cameraOn,
-        screenShareOn
+        screenShareOn,
+        internalAudioPercentage
     ) {
         listener?.isStreaming() ?: false
     }
@@ -126,7 +129,8 @@ class OverlayManager(
         viewModel,
         micOn,
         cameraOn,
-        screenShareOn
+        screenShareOn,
+        internalAudioPercentage
     ) {
         listener?.isStreaming() ?: false
     }
@@ -147,6 +151,10 @@ class OverlayManager(
         x = 0
         y = 200
 
+    }
+
+    init {
+        viewModel.setInternalAudioPercentage(internalAudioPercentage)
     }
 
     private fun turnipToastInfoViewParams(flag: Int) = WindowManager.LayoutParams(
@@ -254,6 +262,10 @@ class OverlayManager(
                     stopStreamConfirmationDialog()
                 }
             }
+        })
+        viewModel.getInernalAudioObservable().observe(lifecycleOwner, Observer {
+            internalAudioPercentage = it
+            listener?.onInternalAudioPercentageChange(it)
         })
     }
 

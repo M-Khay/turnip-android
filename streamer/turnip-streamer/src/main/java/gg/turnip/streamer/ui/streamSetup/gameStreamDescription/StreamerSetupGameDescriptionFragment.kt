@@ -1,7 +1,13 @@
 package gg.turnip.streamer.ui.streamSetup.gameStreamDescription
 
+import android.Manifest
 import android.annotation.SuppressLint
+import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.ImageDecoder
+import android.os.Build
 import android.os.Bundle
+import android.provider.MediaStore
 import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
@@ -15,7 +21,9 @@ import androidx.navigation.fragment.findNavController
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
+import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
 import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.PermissionHelper
 import kotlinx.android.synthetic.main.bottom_buttons_layout.*
 import kotlinx.android.synthetic.main.fragment_streamer_setup_game_description.*
 
@@ -48,12 +56,91 @@ class StreamerSetupGameDescriptionFragment : Fragment() {
             Constants.PROP_STREAM_DESCRIPTION
         )
 
-
-
         showLoadingUI(true)//loader
 
         viewModel = ViewModelProvider(this).get(StreamerSetupGameDescriptionViewModel::class.java)
 
+        wireListeners()
+        wireObservers()
+
+
+
+    }
+
+    private fun wireListeners() {
+
+        btnBack.setOnClickListener {
+            AnalyticsApiImpl.track(
+                    requireContext(),
+                    Constants.TRACK_CLICK_BACK + Constants.TRACK_STREAM_DESCRIPTION
+            )
+            requireActivity().onBackPressed()
+        }
+
+        btnNext.setOnClickListener {
+
+            AnalyticsApiImpl.track(
+                    requireContext(),
+                    Constants.TRACK_CLICK_NEXT + Constants.TRACK_STREAM_DESCRIPTION
+            )
+
+            if (viewModel.gameDesc.value!!.data.title != edStreamTitle.text.toString()) AnalyticsApiImpl.track(
+                    requireContext(),
+                    Constants.TRACK_EDIT_STREAM_TITLE
+            )
+            if (viewModel.gameDesc.value!!.data.description != edStreamDesc.text.toString()) AnalyticsApiImpl.track(
+                    requireContext(),
+                    Constants.TRACK_EDIT_STREAM_DESCRIPTION
+            )
+
+            sharedViewModel.clearSelectedStreamAccount()
+            sharedViewModel.streamTitle = edStreamTitle.text.toString()
+            sharedViewModel.streamDescription = edStreamDesc.text.toString()
+            sharedViewModel.isYtSelected.postValue(false)
+            sharedViewModel.isFbSelected.postValue(false)
+            sharedViewModel.isStreamPrivate = false
+            sharedViewModel.selectedStreamingPlatform.clear()
+            if (findNavController().currentDestination?.id == R.id.StreamGameDescFragment)
+                findNavController().navigate(R.id.action_StreamGameDescFragment_to_StreamSetupFragment)
+        }
+
+
+        //scrollable editext
+        edStreamDesc.setOnTouchListener(OnTouchListener { v, event ->
+            if (v.id == R.id.edStreamDesc) {
+                v.parent.requestDisallowInterceptTouchEvent(true)
+                when (event.action and MotionEvent.ACTION_MASK) {
+                    MotionEvent.ACTION_UP -> v.parent
+                            .requestDisallowInterceptTouchEvent(false)
+                }
+            }
+            false
+        })
+
+        addThumbnailLayout.setOnClickListener {
+            if (PermissionHelper.shouldAskPermission() && !PermissionHelper.hasPermissionsGranted(
+                            requireContext(),
+                            listOf(Manifest.permission.READ_EXTERNAL_STORAGE)
+                    )
+            ) {
+                PermissionHelper.requestPermissions(
+                        requireActivity(),
+                        listOf(Manifest.permission.READ_EXTERNAL_STORAGE), PermissionHelper.REQUEST_CODE_PERMISSION_READ_EXTERNAL_STORAGE
+                ) {
+                    PermissionConfirmationDialog("Require Read External Storage permission to let you select thumbnail image from your phone").show(
+                            childFragmentManager,
+                            "Permission Dialog"
+                    )
+                }
+            }else{
+                openGalleryView()
+            }
+        }
+
+
+    }
+
+    private fun wireObservers() {
         sharedViewModel.streamDescParam.observe(viewLifecycleOwner, Observer {
             if (it != null) {
                 viewModel.gameDescription(it)
@@ -76,55 +163,34 @@ class StreamerSetupGameDescriptionFragment : Fragment() {
             }
         })
 
+        viewModel.selectedImageURI.observe(viewLifecycleOwner, Observer {
 
-        btnBack.setOnClickListener {
-            AnalyticsApiImpl.track(
-                requireContext(),
-                Constants.TRACK_CLICK_BACK + Constants.TRACK_STREAM_DESCRIPTION
-            )
-            requireActivity().onBackPressed()
-        }
+           val bitmap = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+               ImageDecoder.decodeBitmap(ImageDecoder.createSource(requireContext().contentResolver, it))
+           } else {
+               MediaStore.Images.Media.getBitmap(requireContext().contentResolver, it)
+           }
 
-        btnNext.setOnClickListener {
-
-            AnalyticsApiImpl.track(
-                requireContext(),
-                Constants.TRACK_CLICK_NEXT + Constants.TRACK_STREAM_DESCRIPTION
-            )
-
-            if (viewModel.gameDesc.value!!.data.title != edStreamTitle.text.toString()) AnalyticsApiImpl.track(
-                requireContext(),
-                Constants.TRACK_EDIT_STREAM_TITLE
-            )
-            if (viewModel.gameDesc.value!!.data.description != edStreamDesc.text.toString()) AnalyticsApiImpl.track(
-                requireContext(),
-                Constants.TRACK_EDIT_STREAM_DESCRIPTION
-            )
-
-            sharedViewModel.clearSelectedStreamAccount()
-            sharedViewModel.streamTitle = edStreamTitle.text.toString()
-            sharedViewModel.streamDescription = edStreamDesc.text.toString()
-            sharedViewModel.isYtSelected.postValue(false)
-            sharedViewModel.isFbSelected.postValue(false)
-            sharedViewModel.isStreamPrivate = false
-            sharedViewModel.selectedStreamingPlatform.clear()
-            if (findNavController().currentDestination?.id == R.id.StreamGameDescFragment)
-                findNavController().navigate(R.id.action_StreamGameDescFragment_to_StreamSetupFragment)
-        }
-
-
-        //scrollable editext
-        edStreamDesc.setOnTouchListener(OnTouchListener { v, event ->
-            if (v.id == R.id.edStreamDesc) {
-                v.parent.requestDisallowInterceptTouchEvent(true)
-                when (event.action and MotionEvent.ACTION_MASK) {
-                    MotionEvent.ACTION_UP -> v.parent
-                        .requestDisallowInterceptTouchEvent(false)
-                }
+            if(isValidBitmap(bitmap)){
+                // 1. show spinner
+                // 2. upload on S3
             }
-            false
+
         })
 
+        viewModel.readInternalStorageGranted.observe(viewLifecycleOwner, Observer {
+            openGalleryView()
+        })
+
+    }
+
+    private fun openGalleryView() {
+        val pickPhoto = Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI)
+        startActivityForResult(pickPhoto, PermissionHelper.REQUEST_CODE_SELECT_IMAGE)
+    }
+
+    private fun isValidBitmap(bitmapImage: Bitmap): Boolean{
+        return true
     }
 
     private fun showLoadingUI(isLoading: Boolean) {

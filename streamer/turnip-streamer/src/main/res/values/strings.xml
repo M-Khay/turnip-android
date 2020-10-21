@@ -14,6 +14,7 @@
     <string name="profile_fragment_label">Profile Fragment</string>
     <string name="stream_title_label">Stream Title</string>
     <string name="stream_desc_label">Stream Description</string>
+
     <string name="stream_mood_label">How are you feeling?</string>
     <string name="stream_team_option_label">Who are you playing with?</string>
     <string name="stream_language_label">What language will you be speaking in?</string>
@@ -153,6 +154,18 @@
     <string name="view_faqs">View FAQs</string>
     <string name="stream_time_min">00:%s</string>
     <string name="stream_time_hour">0%s</string>
+
+    <!-- Thumbnail Strings -->
+
+    <string name="thumbnail_label">Add Thumbnail</string>
+    <string name="guideline_label">Guidelines</string>
+    <string name="upload_thumbnail_label">Upload Thumbnail \n\n  .jpg, and .png files supported</string>
+    <string name="thumbnail_supported_format_label">.jpg, and .png files supported</string>
+    <string name="change_thumbnail_label">Tap to change</string>
+    <string name="thumbnail_preview">Thumbnail Preview</string>
+    <string name="thumbnail_full_guidelines">● The image should have a minmum resolution of 1280x720 px.\n\n\n● Try to use a 16:9 aspect ratio as it\'s the most used in YouTube &amp; Facebook.\n\n\n● Supported image formats are .jpg, and .png.\n\n\n● The image size should remain under 2MB.</string>
+    <string name="thumbnail_guideline_label">Thumbnail Guidelines</string>
+    <string name="thumbnail_uploading_label">Uploading...</string>
 
     <!-- TODO: Remove or change this placeholder text -->
 </resources>

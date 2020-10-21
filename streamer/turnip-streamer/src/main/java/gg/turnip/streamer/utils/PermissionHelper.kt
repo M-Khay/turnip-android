@@ -15,6 +15,8 @@ object PermissionHelper {
 
     const val REQUEST_CODE_SCREEN_CAPTURE = 1
     const val REQUEST_CODE_PERMISSION = 2
+    const val REQUEST_CODE_PERMISSION_READ_EXTERNAL_STORAGE = 4
+    const val REQUEST_CODE_SELECT_IMAGE = 8
 
     val PERMISSIONS: List<String>
         get() = if (BuildConfig.DEBUG) {
@@ -36,6 +38,7 @@ object PermissionHelper {
     @RequiresApi(Build.VERSION_CODES.M)
     fun requestPermissions(
         activity: Activity, permissions: List<String>,
+        REQUEST_CODE_PERMISSION : Int,
         rationaleDialog: (permissions: List<String>) -> Unit
     ) {
         if (shouldShowRequestPermissionRationale(activity, permissions)) {

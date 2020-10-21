@@ -2,6 +2,7 @@
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:background="@color/color150">
 
     <ImageView
@@ -24,7 +25,7 @@
         android:layout_below="@+id/ivStepper"
         android:background="@color/color150"
         android:paddingLeft="@dimen/sixteen_dp"
-        android:paddingRight="16dp">
+        android:paddingRight="@dimen/sixteen_dp">
 
         <RelativeLayout
             android:layout_width="match_parent"
@@ -51,12 +52,12 @@
                 android:id="@+id/edStreamDesc"
                 style="@style/AppEditTextStyle"
                 android:layout_height="wrap_content"
-                android:minHeight="@dimen/one_hundred_seventy_dp"
                 android:layout_below="@+id/tvStreamDesc"
                 android:layout_marginBottom="@dimen/sixteen_dp"
                 android:gravity="top|left"
                 android:inputType="textMultiLine"
                 android:maxLines="15"
+                android:minHeight="@dimen/one_hundred_seventy_dp"
                 android:minLines="5"
                 android:paddingTop="@dimen/twelve_dp"
                 android:paddingBottom="@dimen/twelve_dp"
@@ -64,6 +65,7 @@
                 android:verticalScrollbarPosition="right" />
 
             <TextView
+                android:id="@+id/tvStreamDescInfo"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_below="@+id/edStreamDesc"
@@ -71,6 +73,77 @@
                 android:text="@string/stream_desc_note"
                 android:textColor="@color/colorTextTitle"
                 android:textSize="@dimen/fourteen_sp" />
+
+            <TextView
+                android:id="@+id/tvAddThumbnail"
+                style="@style/AppTextViewTitleStyle"
+                android:layout_below="@id/tvStreamDescInfo"
+                android:layout_alignParentStart="true"
+                android:layout_marginTop="@dimen/thirty_two_dp"
+                android:text="@string/thumbnail_label" />
+
+            <TextView
+                android:id="@+id/tvGuidelinesLabel"
+                style="@style/AppTextViewStyleBoldHighlighted"
+                android:layout_below="@id/tvStreamDescInfo"
+                android:layout_alignParentEnd="true"
+                android:layout_marginTop="@dimen/thirty_two_dp"
+                android:text="@string/guideline_label" />
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/addThumbnailLayout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_below="@id/tvGuidelinesLabel"
+                android:layout_marginTop="@dimen/ten_dp"
+                android:padding="@dimen/twelve_dp"
+                android:background="@drawable/background_rounded_corners_8dp">
+
+                <TextView
+                    android:id="@+id/addThumbnailHeading"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/fourteen_dp"
+                    android:layout_marginBottom="@dimen/fourteen_dp"
+                    android:text="@string/upload_thumbnail_label"
+                    app:layout_constraintEnd_toStartOf="@+id/thumbnailImage"
+                    app:layout_constraintHorizontal_bias="0.5"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+                <RelativeLayout
+                    android:id="@+id/thumbnailImage"
+                    android:layout_width="@dimen/ninety_six_dp"
+                    android:layout_height="@dimen/fifty_four_dp"
+                    android:gravity="center"
+                    android:layout_marginTop="@dimen/ten_dp"
+                    android:layout_marginBottom="@dimen/ten_dp"
+                    android:background="@drawable/background_rounded_corners_gray_fill_8dp"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toEndOf="@+id/addThumbnailHeading"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintBottom_toBottomOf="parent">
+
+                    <ImageView
+                        android:id="@+id/ivThumbnail"
+                        android:layout_width="@dimen/ninety_six_dp"
+                        android:layout_height="@dimen/fifty_four_dp"
+                        android:gravity="center"
+                        android:src="@drawable/ic_avatar"
+                        android:layout_centerInParent="true" />
+
+                    <ProgressBar
+                        android:layout_gravity="center"
+                        android:id="@+id/thumbnailImageProgressBar"
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:layout_centerInParent="true"
+                        android:indeterminateTint="#ffffff"/>
+
+                </RelativeLayout>
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+
         </RelativeLayout>
 
 

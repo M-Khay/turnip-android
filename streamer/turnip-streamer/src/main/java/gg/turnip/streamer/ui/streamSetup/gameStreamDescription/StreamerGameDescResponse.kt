@@ -6,6 +6,7 @@ data class StreamerGameDescResponse(
 
 data class Data(
     val title: String,
-    val description: String
+    val description: String,
+    val thumbnailImageUrl : String
 )
 

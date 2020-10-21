@@ -168,8 +168,13 @@ class ExpandedPortraitOverlay(
     }
 
     private fun onMicClicked() {
-        showAudioControls = !showAudioControls
-        setAudioControlBarVisibility()
+        if (Build.VERSION.SDK_INT > Build.VERSION_CODES.P ) {
+            showAudioControls = !showAudioControls
+            setAudioControlBarVisibility()
+        } else {
+            viewModel.overlayFooterPanelViewModel.toggleMic()
+            configureViews(overlayView)
+        }
     }
 
     private fun setAudioControlBarVisibility() {

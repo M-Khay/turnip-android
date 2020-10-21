@@ -1,5 +1,6 @@
 package gg.turnip.streamer.ui.overlay.expanded.footer
 
+import android.os.Build
 import android.view.View
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.Observer
@@ -70,8 +71,13 @@ class OverlayFooterPanel(
     }
 
     private fun onMicClicked() {
-        showAudioControls = !showAudioControls
-        setAudioControlBarVisibility()
+        if (Build.VERSION.SDK_INT > Build.VERSION_CODES.P ) {
+            showAudioControls = !showAudioControls
+            setAudioControlBarVisibility()
+        } else {
+            viewModel.toggleMic()
+            setupView()
+        }
     }
 
     private fun setAudioControlBarVisibility() {

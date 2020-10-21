@@ -111,11 +111,9 @@ public class PCMUtil {
     return bufferA;
   }
 
-
-
   public static byte[] mixBuffers(byte[] bufferA, byte[] bufferB, double bufferBMultiplier) {
     try {
-      byte[] array = new byte[bufferA.length + 1];
+      byte[] array = new byte[bufferA.length];
 
       for (int i = 0; i < bufferA.length - 1; i += 2) {
         short buf1A = bufferA[i + 1];

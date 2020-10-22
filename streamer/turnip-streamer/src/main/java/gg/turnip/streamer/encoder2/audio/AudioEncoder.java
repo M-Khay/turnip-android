@@ -4,6 +4,7 @@ import android.media.MediaCodec;
 import android.media.MediaCodecInfo;
 import android.media.MediaFormat;
 
+import gg.turnip.analytics.AnalyticsApi;
 import gg.turnip.crash_reporting.TurnipCrashReportingApi;
 import gg.turnip.platform.TurnipPlatformApiImpl;
 import gg.turnip.streamer.utils.Log;
@@ -24,7 +25,7 @@ import gg.turnip.streamer.encoder2.utils.CodecUtil;
  * Encode PCM audio data to ACC and return in a callback
  */
 
-public class AudioEncoder extends BaseEncoder implements GetMicrophoneData {
+public class AudioEncoder extends BaseEncoder implements GetMicrophoneData, BaseEncoder.InputBufferNotAvailableListener {
 
   private static final String TAG = "AudioEncoder";
 
@@ -32,6 +33,7 @@ public class AudioEncoder extends BaseEncoder implements GetMicrophoneData {
   private int bitRate = 64 * 1024;  //in kbps
   private int sampleRate = 32000; //in hz
   private boolean isStereo = true;
+  private long unAvailableInputBufferReportingTime = 0;
 
   public AudioEncoder(GetAacData getAacData) {
     this.getAacData = getAacData;
@@ -103,6 +105,7 @@ public class AudioEncoder extends BaseEncoder implements GetMicrophoneData {
 
   @Override
   protected void stopImp() {
+    unAvailableInputBufferReportingTime = 0;
     Log.i(TAG, "stopped");
   }
 
@@ -123,6 +126,20 @@ public class AudioEncoder extends BaseEncoder implements GetMicrophoneData {
     getAacData.getAacData(byteBuffer, bufferInfo);
   }
 
+  @Override
+  public void inputBufferNotAvailable(int bufferIndex) {
+    long fiveMinutes = 5 * 60 * 1000;
+    TurnipCrashReportingApi reportingApi = TurnipPlatformApiImpl.INSTANCE.getApp().getAPI(TurnipCrashReportingApi.class);
+    long currentTime = System.currentTimeMillis();
+    if (reportingApi != null
+            && (unAvailableInputBufferReportingTime == 0
+            || currentTime - unAvailableInputBufferReportingTime > fiveMinutes)
+    ) {
+      unAvailableInputBufferReportingTime = currentTime;
+      reportingApi.logException(new RuntimeException("Audio Input buffer not available. BufferIndex: " + bufferIndex));
+    }
+  }
+
   /**
    * Set custom PCM data.
    * Use it after prepareAudioEncoder(int sampleRate, int channel).
@@ -133,7 +150,7 @@ public class AudioEncoder extends BaseEncoder implements GetMicrophoneData {
   public void inputPCMData(Frame frame) {
     if (running) {
       try {
-        getDataFromEncoder(frame);
+        getDataFromEncoder(frame, this);
       } catch (MediaCodec.CodecException e) {
         // more details about exception https://developer.android.com/reference/android/media/MediaCodec#error-handling
         Log.i(TAG, "Encoding error", e);

@@ -784,6 +784,11 @@ class OverlayManager(
         //  listener?.stopServiceBeforeGoingLive()
     }
 
+    fun restartStream() {
+        listener?.startStream()
+        connectingStream()
+    }
+
 
     fun initStreamTime() {
         val format = SimpleDateFormat("hh:mm:ss aa")

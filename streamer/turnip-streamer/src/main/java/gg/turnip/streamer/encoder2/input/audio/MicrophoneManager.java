@@ -189,6 +189,8 @@ public class MicrophoneManager {
             }
 
             if (!retryMicAccess && config.isClientSilenced()) {
+              retryMicAccess = true;
+              retryLimiterRunning = false;
               Log.e(TAG, "Silenced but not retrying");
             }
             /*if (!config.isClientSilenced() && config.getAudioSource() == CAMCORDER && retry <= 0) {

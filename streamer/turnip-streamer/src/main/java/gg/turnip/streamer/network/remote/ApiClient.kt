@@ -1,6 +1,7 @@
 package gg.turnip.streamer.network.remote
 
 import android.content.Context
+import android.net.Uri
 import com.facebook.stetho.okhttp3.StethoInterceptor
 import gg.turnip.streamer.BuildConfig
 import gg.turnip.streamer.network.data.CreateStreamRequest
@@ -88,4 +89,7 @@ class ApiClient(context: Context) {
 
     suspend fun endStream(streamId: String) = apiService.endStream(streamId)
     suspend fun cancelStream(streamId: String) = apiService.cancelStream(streamId)
+
+
+    suspend fun uploadThumbnail() = apiService.uploadThumbnail()
 }

@@ -9,7 +9,7 @@ import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamerError.ErrorParam
 import gg.turnip.streamer.utils.AuthUtils
 import retrofit2.Response
 
-class ResponseHandler<out T>(private val response: Response<T>) {
+open class ResponseHandler<out T>(private val response: Response<T>) {
 
     fun handleResponse(context: Context): T? {
         when (response.code()) {

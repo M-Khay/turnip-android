@@ -20,7 +20,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModel
 import com.google.android.material.snackbar.Snackbar
-import com.pusher.client.crypto.nacl.Salsa.core
 import gg.turnip.app.update.AppUpdateApi
 import gg.turnip.app.update.DownloadState
 import gg.turnip.app.update.UpdateType

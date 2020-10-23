@@ -72,3 +72,10 @@ data class Statistics(
     val videoCount: Int? = null,
     val viewCount: Int? = null
 )
+
+
+data class ToBeDeleted(
+    val name : String,
+    val job : String,
+    val updatedAt : String
+)

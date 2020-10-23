@@ -1,15 +1,18 @@
 package gg.turnip.streamer.ui.streamSetup.gameStreamDescription
 
 import android.app.Application
+import android.graphics.ImageDecoder
 import android.net.Uri
+import android.os.Build
+import android.provider.MediaStore
 import gg.turnip.streamer.utils.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
-import gg.turnip.streamer.network.remote.ApiClient
-import gg.turnip.streamer.network.remote.ApiConstant
-import gg.turnip.streamer.network.remote.ResponseHandler
+import gg.turnip.streamer.network.remote.*
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamDescParam
+import gg.turnip.streamer.ui.streamSetup.gameSelect.ToBeDeleted
+import gg.turnip.streamer.utils.ImageValidator
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -27,9 +30,9 @@ class StreamerSetupGameDescriptionViewModel(private val context: Application) :
     private val repository = ApiClient(context)
     val gameDesc = MutableLiveData<StreamerGameDescResponse>()
 
-    val showLoader: LiveData<Boolean>
-        get() = _showLoader
-    private val _showLoader = MutableLiveData<Boolean>()
+    val uploadThumbnail: LiveData<StatefulResult<ToBeDeleted>>
+        get() = _uploadThumbnail
+    private val _uploadThumbnail = MutableLiveData<StatefulResult<ToBeDeleted>>()
 
     val selectedImageURI: LiveData<Uri>
         get() = _selectedImageURI
@@ -52,5 +55,28 @@ class StreamerSetupGameDescriptionViewModel(private val context: Application) :
         }
     }
 
+    fun uploadThumbnail(uri : Uri) {
+        uri.let {
 
+        }
+        if (ImageValidator.validateThumbnailImageProperties(uri)) {
+            val bitmap = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                ImageDecoder.decodeBitmap(
+                        ImageDecoder.createSource(
+                                context.contentResolver,
+                                uri
+                        )
+                )
+            } else {
+                MediaStore.Images.Media.getBitmap(context.contentResolver,
+                        uri)
+            }
+            scope.launch(ApiConstant.context) {
+                StatefulResponseHandler(_uploadThumbnail) { repository.uploadThumbnail() }.handleResponse(context)
+            }
+        } else {
+            _uploadThumbnail.value = Failed(null, "",false)
+
+        }
+    }
 }

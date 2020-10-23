@@ -6,6 +6,7 @@ import gg.turnip.streamer.network.data.TurnipResponse
 import gg.turnip.streamer.ui.streamSetup.gameSelect.GameSetupStreamOptionsResponse
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamDescParam
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamMeDataResponse
+import gg.turnip.streamer.ui.streamSetup.gameSelect.ToBeDeleted
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.*
 import retrofit2.Response
 import retrofit2.http.*
@@ -61,4 +62,7 @@ interface ApiService {
     suspend fun removeStreamingAccount(
         @Path("removeStreamingAccount") removeStreamingAccount: String
     ): Response<StreamMeDataResponse>
+
+    @PUT(ApiConstant.UPLOAD_THUMBNAIL)
+    suspend fun uploadThumbnail(): Response<ToBeDeleted>
 }

@@ -3,6 +3,7 @@ package gg.turnip.android.application
 import android.app.Application
 import android.content.ContextWrapper
 import com.facebook.stetho.Stetho
+import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.android.BuildConfig
 import gg.turnip.api.StreamerApi
@@ -28,6 +29,7 @@ class TurnipApplication : Application() {
                 setUpModuleAPI<TurnipCrashReportingApi>(TurnipCrashReportingApi::class.java, TurnipCrashReportingApiImpl())
                 setUpModuleAPI<TurnipRealTimeApi>(TurnipRealTimeApi::class.java, TurnipRealTimeApiImpl())
                 setUpModuleAPI<AppUpdateApi>(AppUpdateApi::class.java, AppUpdateApiImpl(this@TurnipApplication))
+                setUpModuleAPI<AnalyticsApi>(AnalyticsApi::class.java, AnalyticsApiImpl)
         }
         if (BuildConfig.DEBUG) Stetho.initializeWithDefaults(this)
 

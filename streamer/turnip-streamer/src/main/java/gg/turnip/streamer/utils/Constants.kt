@@ -156,6 +156,8 @@ object Constants {
 
     object Analytics {
         const val FAQ: String = "faq"
+        const val MIC_RETRY_LIMITER_INITIATED = "MIC retry limiter initiated"
+        const val MIC_RETRY_LIMITER_LIMIT_REACHED = "MIC retry limiter limit reached"
     }
 
     object Links {

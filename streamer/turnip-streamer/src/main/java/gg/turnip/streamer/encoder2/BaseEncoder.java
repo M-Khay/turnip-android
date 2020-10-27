@@ -7,6 +7,7 @@ import android.os.Build;
 
 import androidx.annotation.NonNull;
 import gg.turnip.streamer.encoder2.utils.CodecUtil;
+import gg.turnip.streamer.utils.Log;
 
 import java.nio.ByteBuffer;
 
@@ -23,6 +24,10 @@ public abstract class BaseEncoder implements EncoderCallback {
   protected boolean isBufferMode = true;
   protected CodecUtil.Force force =  CodecUtil.Force.FIRST_COMPATIBLE_FOUND;
   private long oldTimeStamp = 0L;
+
+  public interface InputBufferNotAvailableListener {
+    void inputBufferNotAvailable(int bufferIndex);
+  }
 
   public void start() {
     start(true);
@@ -47,11 +52,16 @@ public abstract class BaseEncoder implements EncoderCallback {
 
   protected abstract MediaCodecInfo chooseEncoder(String mime);
 
-  protected void getDataFromEncoder(Frame frame) throws IllegalStateException {
+  protected void getDataFromEncoder(Frame frame, InputBufferNotAvailableListener inputBufferListener) throws IllegalStateException {
     if (isBufferMode) {
       int inBufferIndex = codec.dequeueInputBuffer(0);
       if (inBufferIndex >= 0) {
         inputAvailable(codec, inBufferIndex, frame);
+      } else {
+        if (inputBufferListener != null) {
+          inputBufferListener.inputBufferNotAvailable(inBufferIndex);
+        }
+        Log.i(TAG, "bufferIndex is less than zero: "+ inBufferIndex+" audio won't be available");
       }
     }
     for (; running; ) {

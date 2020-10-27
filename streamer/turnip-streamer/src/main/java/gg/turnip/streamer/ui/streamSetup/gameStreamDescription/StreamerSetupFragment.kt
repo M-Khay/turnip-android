@@ -41,12 +41,12 @@ import kotlinx.android.synthetic.main.fragment_stream_setup.*
 /**
  * A simple [Fragment] subclass.
  */
-class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, View.OnClickListener
-   {
+class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, View.OnClickListener {
     private val TAG = StreamerSetupFragment::class.java.simpleName
     private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
-    private lateinit var fbConnectHelper: FbConnectHelper
-    private lateinit var youtubeBrandSignInHelper: YoutubeBrandSignInHelper
+    private val fbConnectHelper = FbConnectHelper(this, this)
+    private val youtubeBrandSignInHelper = YoutubeBrandSignInHelper.instance
+
     private lateinit var viewModel: StreamSetupViewModel
     private var recommendedQuality: StreamQualityModel? = null
 
@@ -138,9 +138,6 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
         recommendedQuality = sharedViewModel.getRecommendedQuality()
         tvStreamQualityDesc.text = recommendedQuality?.let { "Recommended · ${it.network_req}" }
         streamQualitySelector.text = recommendedQuality?.quality
-
-
-        fbConnectHelper = FbConnectHelper(this, this)
 
         wireListeners()
         wireObserver(requireActivity())
@@ -523,7 +520,6 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
     }
 
     private fun loginWithYoutube(boolean: Boolean?) {
-        youtubeBrandSignInHelper = YoutubeBrandSignInHelper.instance!!
         youtubeBrandSignInHelper.initialize(
             requireActivity(),
             Constants.YT_LOGIN_API
@@ -562,23 +558,23 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
         fbConnectHelper.onActivityResult(requestCode, resultCode, data)
     }
 
- /*   override fun OnGSignSuccess(googleSignInAccount: GoogleSignInAccount?) {
-        googleSignInAccount?.serverAuthCode.toString().run {
-            sharedViewModel.googleAuth(StreamerGoogleAuthParam(this), requireActivity())
-            sharedViewModel.googleAuthToken.postValue(this)
-            sharedViewModel.selectedStreamingPlatform.add(StreamerSharedViewModel.StreamingPlatform.YOUTUBE)
-        }
-    }*/
+    /*   override fun OnGSignSuccess(googleSignInAccount: GoogleSignInAccount?) {
+           googleSignInAccount?.serverAuthCode.toString().run {
+               sharedViewModel.googleAuth(StreamerGoogleAuthParam(this), requireActivity())
+               sharedViewModel.googleAuthToken.postValue(this)
+               sharedViewModel.selectedStreamingPlatform.add(StreamerSharedViewModel.StreamingPlatform.YOUTUBE)
+           }
+       }*/
 
-   /* override fun OnGSignError(errorMessage: Exception?) {
-        sharedViewModel.isYtSelected.postValue(false)
-        switchYoutube.isChecked = false
-        sharedViewModel.selectedStreamingPlatform.remove(StreamerSharedViewModel.StreamingPlatform.YOUTUBE)
-        Config.showErrorBottomSheet(
-            ErrorParam("Youtube Error", errorMessage.toString(), "OK"),
-            requireActivity()
-        )
-    }*/
+    /* override fun OnGSignError(errorMessage: Exception?) {
+         sharedViewModel.isYtSelected.postValue(false)
+         switchYoutube.isChecked = false
+         sharedViewModel.selectedStreamingPlatform.remove(StreamerSharedViewModel.StreamingPlatform.YOUTUBE)
+         Config.showErrorBottomSheet(
+             ErrorParam("Youtube Error", errorMessage.toString(), "OK"),
+             requireActivity()
+         )
+     }*/
 
     private fun enableYoutubeView(visible: Boolean) {
         if (visible) {

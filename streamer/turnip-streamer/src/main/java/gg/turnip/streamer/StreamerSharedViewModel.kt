@@ -398,6 +398,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                 data.data.streamingAccounts?.let { processStreamingAccounts(it) }
 
                 storeInfoBarDataToDB(SocialInfo.getSocialInfo(data.data))
+                storeUserDataToPreference(UserInfo.getUserInfo(data.data))
                 meDataResponse.postValue(data)
                 //setting identifier in Analytics
                 //  setAnalyticsIdentifier(data)

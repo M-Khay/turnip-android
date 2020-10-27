@@ -48,12 +48,12 @@ class YoutubeBrandSignInHelper {
         val CHROME_CUSTOM_TAB_REQUEST_CODE = 1111
 
 
-        val instance: YoutubeBrandSignInHelper?
+        val instance: YoutubeBrandSignInHelper
             get() {
                 if (sInstance == null) {
                     sInstance = YoutubeBrandSignInHelper()
                 }
-                return sInstance
+                return sInstance!!
             }
 
     }

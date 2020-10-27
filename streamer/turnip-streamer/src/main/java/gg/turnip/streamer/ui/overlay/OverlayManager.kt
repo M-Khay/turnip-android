@@ -314,7 +314,7 @@ class OverlayManager(
 
         showBubbleToolTip(textureView!!)
 
-        textureView?.setOnTouchListener(object : View.OnTouchListener {
+        floatingView?.setOnTouchListener(object : View.OnTouchListener {
             private var initialX = 0
             private var initialY = 0
             private var initialTouchX = 0f

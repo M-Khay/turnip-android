@@ -7,6 +7,10 @@
             android:name="firebase_crashlytics_collection_enabled"
             android:value="no" />
 
+        <meta-data
+            android:name="firebase_performance_logcat_enabled"
+            android:value="true" />
+
         <!-- Enable test mode in TurnipApplication class, Branch.enableTestMode() -->
         <meta-data android:name="io.branch.sdk.BranchKey.test" android:value="key_test_ihM9Sl68kHd69oSTVeBkrkohywjPlGAl" />
     </application>

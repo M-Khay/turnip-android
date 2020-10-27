@@ -15,6 +15,10 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.LifecycleService
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
+import gg.turnip.api.StreamerApi
+import gg.turnip.crash_reporting.TurnipCrashReportingApi
+import gg.turnip.performance.monitoring.TurnipPerformanceMonitoringApi
+import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamManager
 import gg.turnip.streamer.StreamerActivity
@@ -37,6 +41,7 @@ import gg.turnip.streamer.ui.streamSetup.streamView.InfoBarBitmapPool
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.TurnipUncaughtExceptionHandler
+import gg.turnip.streamer.utils.Prefs
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -317,6 +322,36 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         )
     }
 
+    private fun startLoggingStreamPerformance() {
+        try {
+            TurnipPlatformApiImpl.getApp()
+                .getAPI<TurnipPerformanceMonitoringApi>(TurnipPerformanceMonitoringApi::class.java)
+                ?.run {
+                    createTrace(TurnipPerformanceMonitoringApi.STREAM_TRACE)
+                    addAttribute(
+                        TurnipPerformanceMonitoringApi.STREAM_TRACE,
+                        "User_Id",
+                        Prefs.getString(Constants.USER_ID)
+                    )
+                    startTrace(TurnipPerformanceMonitoringApi.STREAM_TRACE)
+                }
+        } catch (e: Exception) {
+            TurnipPlatformApiImpl.getApp()
+                .getAPI<TurnipCrashReportingApi>(TurnipCrashReportingApi::class.java)?.logException(e)
+        }
+    }
+
+    private fun stopLoggingStreamPerformance() {
+        try {
+            TurnipPlatformApiImpl.getApp()
+                .getAPI<TurnipPerformanceMonitoringApi>(TurnipPerformanceMonitoringApi::class.java)
+                ?.stopTrace(TurnipPerformanceMonitoringApi.STREAM_TRACE)
+        } catch (e: Exception) {
+            TurnipPlatformApiImpl.getApp()
+                .getAPI<TurnipCrashReportingApi>(TurnipCrashReportingApi::class.java)?.logException(e)
+        }
+    }
+
     private fun startCapture(intent: Intent?) {
         intent?.let {
             val rtmpUrl = it.getStringExtra(RTMP_URL)
@@ -332,6 +367,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
             )
 
             if (rtmpUrl != null) {
+                startLoggingStreamPerformance()
                 if (streamManager.startStreaming(
                         rtmpUrl,
                         getProjectionDimensions(),
@@ -444,6 +480,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
     }
 
     private fun stopCapturingAndProcessing() {
+        stopLoggingStreamPerformance()
         sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STOPPED.action))
         mainHandler.post {
 //            Toast.makeText(this, "Turnip Streaming stopped", Toast.LENGTH_SHORT).show()

@@ -31,7 +31,7 @@ class StreamerRestartActivity : AppCompatActivity() {
         )
             .setTitle(title)
             .setMessage(getString(R.string.restart_stream_msg))
-            .setPositiveButton(android.R.string.yes,
+            .setPositiveButton(R.string.restart_stream_reconnect_btn,
                 DialogInterface.OnClickListener { dialog, which ->
                     AnalyticsApiImpl.track(this, Constants.Analytics.STREAM_CRASH_RECONNECT)
                     startStream()

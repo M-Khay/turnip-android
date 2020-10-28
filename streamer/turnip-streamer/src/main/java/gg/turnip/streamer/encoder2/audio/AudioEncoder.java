@@ -1,10 +1,12 @@
 package gg.turnip.streamer.encoder2.audio;
 
+import android.content.Context;
 import android.media.MediaCodec;
 import android.media.MediaCodecInfo;
 import android.media.MediaFormat;
 
 import gg.turnip.analytics.AnalyticsApi;
+import gg.turnip.analytics.AnalyticsApiImpl;
 import gg.turnip.crash_reporting.TurnipCrashReportingApi;
 import gg.turnip.platform.TurnipPlatformApiImpl;
 import gg.turnip.streamer.utils.Log;
@@ -18,6 +20,10 @@ import gg.turnip.streamer.encoder2.BaseEncoder;
 import gg.turnip.streamer.encoder2.Frame;
 import gg.turnip.streamer.encoder2.input.audio.GetMicrophoneData;
 import gg.turnip.streamer.encoder2.utils.CodecUtil;
+
+import static gg.turnip.streamer.utils.Constants.Analytics.AUDIO_INPUT_BUFFER_AVAILABLE_AGAIN;
+import static gg.turnip.streamer.utils.Constants.Analytics.AUDIO_INPUT_BUFFER_NOT_AVAILABLE;
+import static gg.turnip.streamer.utils.Constants.Analytics.MIC_RETRY_LIMITER_INITIATED;
 
 /**
  * Created by pedro on 19/01/17.
@@ -34,9 +40,12 @@ public class AudioEncoder extends BaseEncoder implements GetMicrophoneData, Base
   private int sampleRate = 32000; //in hz
   private boolean isStereo = true;
   private long unAvailableInputBufferReportingTime = 0;
+  private boolean inputBufferUnavailable = false;
+  private Context context;
 
-  public AudioEncoder(GetAacData getAacData) {
+  public AudioEncoder(GetAacData getAacData, Context context) {
     this.getAacData = getAacData;
+    this.context = context;
   }
 
   /**
@@ -127,16 +136,32 @@ public class AudioEncoder extends BaseEncoder implements GetMicrophoneData, Base
   }
 
   @Override
+  public void inputBufferAvailable(int bufferIndex) {
+    if (inputBufferUnavailable) {
+      inputBufferUnavailable = false;
+      AnalyticsApiImpl.INSTANCE.track(context, AUDIO_INPUT_BUFFER_AVAILABLE_AGAIN);
+    }
+
+  }
+
+  @Override
   public void inputBufferNotAvailable(int bufferIndex) {
     long fiveMinutes = 5 * 60 * 1000;
     TurnipCrashReportingApi reportingApi = TurnipPlatformApiImpl.INSTANCE.getApp().getAPI(TurnipCrashReportingApi.class);
     long currentTime = System.currentTimeMillis();
-    if (reportingApi != null
-            && (unAvailableInputBufferReportingTime == 0
-            || currentTime - unAvailableInputBufferReportingTime > fiveMinutes)
-    ) {
+
+    if (!inputBufferUnavailable) { // once input buffer was available again then don't wait for 5 mins diff, treat it as fresh case
+      unAvailableInputBufferReportingTime = 0;
+    }
+
+    if ((unAvailableInputBufferReportingTime == 0 || currentTime - unAvailableInputBufferReportingTime > fiveMinutes)) {
+      inputBufferUnavailable = true;
+      AnalyticsApiImpl.INSTANCE.track(context, AUDIO_INPUT_BUFFER_NOT_AVAILABLE);
       unAvailableInputBufferReportingTime = currentTime;
-      reportingApi.logException(new RuntimeException("Audio Input buffer not available. BufferIndex: " + bufferIndex));
+
+      if (reportingApi != null) {
+        reportingApi.logException(new RuntimeException("Audio Input buffer not available. BufferIndex: " + bufferIndex));
+      }
     }
   }
 

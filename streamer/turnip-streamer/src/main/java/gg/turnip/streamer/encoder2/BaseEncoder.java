@@ -27,6 +27,7 @@ public abstract class BaseEncoder implements EncoderCallback {
 
   public interface InputBufferNotAvailableListener {
     void inputBufferNotAvailable(int bufferIndex);
+    void inputBufferAvailable(int bufferIndex);
   }
 
   public void start() {

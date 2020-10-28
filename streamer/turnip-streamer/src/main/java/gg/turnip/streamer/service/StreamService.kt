@@ -192,9 +192,9 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                 if (captureIntentData?.getBooleanExtra(STREAM_CRASHED, false) == true) {
                     AnalyticsApiImpl.track(this, Constants.Analytics.STREAM_CRASH_RECONNECTING)
                     overlayManager?.restartStream()
+                } else {
+                    overlayManager?.setupTurnipToastInfoView(OverlayManager.ToastInfoViewType.DND)
                 }
-                overlayManager?.setupTurnipToastInfoView(OverlayManager.ToastInfoViewType.DND)
-
             }
             Action.STOP_CAPTURE.name -> {
                 AnalyticsApiImpl.track(

@@ -151,7 +151,6 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
             },internalAudioPercentage = DEFAULT_INTERNAL_AUDIO_PERCENTAGE
         ).apply {
             setUpBubbleView(R.layout.streamer_overlay_ui)
-            setupTurnipToastInfoView(OverlayManager.ToastInfoViewType.DND)
 
             textureView?.let { view ->
                 cameraManager =
@@ -194,6 +193,8 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                     AnalyticsApiImpl.track(this, Constants.Analytics.STREAM_CRASH_RECONNECTING)
                     overlayManager?.restartStream()
                 }
+                overlayManager?.setupTurnipToastInfoView(OverlayManager.ToastInfoViewType.DND)
+
             }
             Action.STOP_CAPTURE.name -> {
                 AnalyticsApiImpl.track(

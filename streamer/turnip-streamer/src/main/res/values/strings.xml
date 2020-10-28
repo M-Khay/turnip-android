@@ -155,6 +155,8 @@
     <string name="stream_time_hour">0%s</string>
     <string name="use_slider_to_adjust_the_volume">\u00b7 Use slider to adjust the volume</string>
     <string name="internal_audio">Internal Audio</string>
+    <string name="restart_stream_msg">The stream crashed unexpectedly. Should we try to reconnect to the stream?</string>
+    <string name="restart_stream_reconnect_btn">Reconnect</string>
 
     <!-- TODO: Remove or change this placeholder text -->
 </resources>

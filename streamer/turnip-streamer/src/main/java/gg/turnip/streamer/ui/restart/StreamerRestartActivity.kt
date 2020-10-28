@@ -1,0 +1,52 @@
+package gg.turnip.streamer.ui.restart
+
+import android.app.Activity
+import android.content.DialogInterface
+import android.content.Intent
+import androidx.appcompat.app.AppCompatActivity
+import android.os.Bundle
+import androidx.appcompat.app.AlertDialog
+import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.streamer.R
+import gg.turnip.streamer.StreamerActivity
+import gg.turnip.streamer.screenCapture.ScreenCaptureManager
+import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.Log
+import gg.turnip.streamer.utils.PermissionHelper
+
+class StreamerRestartActivity : AppCompatActivity() {
+    companion object {
+        val TAG = StreamerRestartActivity::class.java.canonicalName
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_streamer_restart)
+        Log.d(TAG, "Inside StreamerRestartActivity")
+
+        AnalyticsApiImpl.track(this, Constants.Analytics.SHOW_STREAM_CRASH_RETRY_DIALOG)
+        android.app.AlertDialog.Builder(
+            this,
+            android.R.style.Theme_DeviceDefault_Light_Dialog_Alert
+        )
+            .setTitle(title)
+            .setMessage(getString(R.string.restart_stream_msg))
+            .setPositiveButton(R.string.restart_stream_reconnect_btn,
+                DialogInterface.OnClickListener { dialog, which ->
+                    AnalyticsApiImpl.track(this, Constants.Analytics.STREAM_CRASH_RECONNECT)
+                    startStream()
+                })
+            .setNegativeButton(
+                android.R.string.no,
+                DialogInterface.OnClickListener { dialog, which ->
+                    AnalyticsApiImpl.track(this, Constants.Analytics.STREAM_CRASH_CANCEL)
+                    finish()
+                })
+            .create().show()
+    }
+
+    private fun startStream() {
+        ScreenCaptureManager.startService(this, Activity.RESULT_OK, intent)
+        finishAndRemoveTask()
+    }
+}

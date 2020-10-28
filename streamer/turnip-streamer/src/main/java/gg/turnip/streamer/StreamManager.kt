@@ -114,7 +114,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
             )
         }
     }
-    private val audioEncoder2: AudioEncoder = AudioEncoder(audioData)
+    private val audioEncoder2: AudioEncoder = AudioEncoder(audioData, context)
 
     private fun prepareAudio(
         bitrate: Int, sampleRate: Int, isStereo: Boolean, echoCanceler: Boolean,

@@ -166,6 +166,9 @@ object Constants {
 
         const val MIC_RETRY_LIMITER_INITIATED = "MIC retry limiter initiated"
         const val MIC_RETRY_LIMITER_LIMIT_REACHED = "MIC retry limiter limit reached"
+
+        const val AUDIO_INPUT_BUFFER_AVAILABLE_AGAIN = "Audio Input Buffer Available Again"
+        const val AUDIO_INPUT_BUFFER_NOT_AVAILABLE = "Audio Input Buffer Not Available"
     }
 
     object Links {

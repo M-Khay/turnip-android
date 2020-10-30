@@ -77,7 +77,11 @@ object AnalyticsApiImpl : AnalyticsApi {
             "AnalyticsApiImpl ", "track - " +
                     name
         )
-        Analytics.with(context).track(name)
+        try {
+            Analytics.with(context).track(name)
+        } catch (e: Exception) {
+            Log.e("AnalyticsApiImpl", "Analytics track exception "+e.printStackTrace())
+        }
 
     }
 

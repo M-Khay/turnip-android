@@ -169,6 +169,7 @@ object Constants {
 
         const val AUDIO_INPUT_BUFFER_AVAILABLE_AGAIN = "Audio Input Buffer Available Again"
         const val AUDIO_INPUT_BUFFER_NOT_AVAILABLE = "Audio Input Buffer Not Available"
+        const val AUDIO_INPUT_BUFFER_NOT_AVAILABLE_FLUSH = "Audio Input Buffer Not Available Flush"
     }
 
     object Links {

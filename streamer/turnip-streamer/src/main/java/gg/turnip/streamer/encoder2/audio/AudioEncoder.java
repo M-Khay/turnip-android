@@ -23,6 +23,7 @@ import gg.turnip.streamer.encoder2.utils.CodecUtil;
 
 import static gg.turnip.streamer.utils.Constants.Analytics.AUDIO_INPUT_BUFFER_AVAILABLE_AGAIN;
 import static gg.turnip.streamer.utils.Constants.Analytics.AUDIO_INPUT_BUFFER_NOT_AVAILABLE;
+import static gg.turnip.streamer.utils.Constants.Analytics.AUDIO_INPUT_BUFFER_NOT_AVAILABLE_FLUSH;
 import static gg.turnip.streamer.utils.Constants.Analytics.MIC_RETRY_LIMITER_INITIATED;
 
 /**
@@ -141,7 +142,11 @@ public class AudioEncoder extends BaseEncoder implements GetMicrophoneData, Base
       inputBufferUnavailable = false;
       AnalyticsApiImpl.INSTANCE.track(context, AUDIO_INPUT_BUFFER_AVAILABLE_AGAIN);
     }
+  }
 
+  @Override
+  public void codecFlushed(int bufferIndex) {
+    AnalyticsApiImpl.INSTANCE.track(context, AUDIO_INPUT_BUFFER_NOT_AVAILABLE_FLUSH);
   }
 
   @Override

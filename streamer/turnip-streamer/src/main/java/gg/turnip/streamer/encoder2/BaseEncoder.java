@@ -28,6 +28,7 @@ public abstract class BaseEncoder implements EncoderCallback {
   public interface InputBufferNotAvailableListener {
     void inputBufferNotAvailable(int bufferIndex);
     void inputBufferAvailable(int bufferIndex);
+    void codecFlushed(int bufferIndex);
   }
 
   public void start() {
@@ -56,7 +57,23 @@ public abstract class BaseEncoder implements EncoderCallback {
   protected void getDataFromEncoder(Frame frame, InputBufferNotAvailableListener inputBufferListener) throws IllegalStateException {
     if (isBufferMode) {
       int inBufferIndex = codec.dequeueInputBuffer(0);
+
+      int retryCount = 500;
+
+      while (inBufferIndex < 0 && retryCount >= 0) {
+        codec.flush();
+        inBufferIndex = codec.dequeueInputBuffer(0);
+        if (inputBufferListener != null && (retryCount == 500 || retryCount == 250 || retryCount == 0)) {
+          inputBufferListener.codecFlushed(inBufferIndex);
+        }
+        retryCount --;
+        Log.e(TAG, "Flushing encoder");
+      }
+
       if (inBufferIndex >= 0) {
+        if (inputBufferListener != null) {
+          inputBufferListener.inputBufferAvailable(inBufferIndex);
+        }
         inputAvailable(codec, inBufferIndex, frame);
       } else {
         if (inputBufferListener != null) {

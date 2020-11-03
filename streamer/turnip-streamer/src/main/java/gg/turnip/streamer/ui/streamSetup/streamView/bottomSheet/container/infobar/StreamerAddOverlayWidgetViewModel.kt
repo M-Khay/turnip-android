@@ -1,0 +1,228 @@
+package gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container.infobar
+
+import android.net.Uri
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import gg.turnip.streamer.R
+import gg.turnip.streamer.db.CustomBanner
+import gg.turnip.streamer.db.StreamerDatabaseClient
+import gg.turnip.streamer.ui.streamSetup.streamView.*
+import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.Prefs
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+
+class StreamerAddOverlayWidgetViewModel : ViewModel() {
+
+    val selectedImageURI: LiveData<Uri>
+        get() = _selectedImageURI
+    val _selectedImageURI = MutableLiveData<Uri>()
+
+
+    private val listOfInfoBar: List<InfoBar>
+        get() = listOf(
+                InfoBar("", 637.49f, 26.5f, infoList, InfoBarType.TYPE4),
+                InfoBar("", 637.49f, 26.5f, infoList, InfoBarType.TYPE5),
+                InfoBar("", 637.49f, 26.5f, infoList, InfoBarType.TYPE6),
+                InfoBar(
+                        "",
+                        637.49f,
+                        26.5f,
+                        listOf(
+                                UserInfo(
+                                        Logo("", 12f, 12f, 25f, 8f),
+                                        Text(
+                                                Line(null, 8f, 41f, 7f, Font.EXO_BOLD),
+                                                Line("PAYTM/GPAY", 5f, 41f, 16f, Font.EXO_BOLD)
+                                        ),
+                                        UserInfoType.PAYMENT
+                                ),
+                                UserInfo(
+                                        Logo("", 12f, 12f, 118f, 4f),
+                                        Text(Line(null, 8f, 132f, 5f, Font.EXO_BOLD)),
+                                        UserInfoType.FACEBOOK
+                                ),
+                                UserInfo(
+                                        Logo("", 12f, 12f, 269f, 5f),
+                                        Text(Line(null, 8f, 283f, 5f, Font.EXO_BOLD)),
+                                        UserInfoType.TWITTER
+                                ),
+                                UserInfo(
+                                        Logo("", 12f, 12f, 386f, 5f),
+                                        Text(Line(null, 8f, 400f, 5f, Font.EXO_BOLD)),
+                                        UserInfoType.INSTAGRAM
+                                ),
+                                UserInfo(
+                                        Logo("", 12f, 12f, 534f, 7f),
+                                        Text(
+                                                Line(null, 8f, 548f, 7f, Font.EXO_BOLD),
+                                                Line("UPI ID", 5f, 547f, 16f, Font.EXO_BOLD)
+                                        ),
+                                        UserInfoType.UPI
+                                )
+                        ),
+                        InfoBarType.TYPE1
+                ),
+                InfoBar(
+                        "",
+                        637.49f,
+                        26.5f,
+                        listOf(
+                                UserInfo(
+                                        Logo("", 12f, 12f, 25f, 8f),
+                                        Text(
+                                                Line(null, 8f, 41f, 7f, Font.EXO_BOLD),
+                                                Line("PAYTM/GPAY", 5f, 41f, 16f, Font.EXO_BOLD)
+                                        ),
+                                        UserInfoType.PAYMENT
+                                ),
+                                UserInfo(
+                                        Logo("", 12f, 12f, 118f, 4f),
+                                        Text(Line(null, 8f, 132f, 5f, Font.EXO_BOLD)),
+                                        UserInfoType.FACEBOOK
+                                ),
+                                UserInfo(
+                                        Logo("", 12f, 12f, 269f, 5f),
+                                        Text(Line(null, 8f, 283f, 5f, Font.EXO_BOLD)),
+                                        UserInfoType.TWITTER
+                                ),
+                                UserInfo(
+                                        Logo("", 12f, 12f, 386f, 5f),
+                                        Text(Line(null, 8f, 400f, 5f, Font.EXO_BOLD)),
+                                        UserInfoType.INSTAGRAM
+                                ),
+                                UserInfo(
+                                        Logo("", 12f, 12f, 534f, 7f),
+                                        Text(
+                                                Line(null, 8f, 548f, 7f, Font.EXO_BOLD),
+                                                Line("UPI ID", 5f, 547f, 16f, Font.EXO_BOLD)
+                                        ),
+                                        UserInfoType.UPI
+                                )
+                        ),
+                        InfoBarType.TYPE2
+                ),
+                InfoBar(
+                        "",
+                        637.49f,
+                        26.5f,
+                        listOf(
+                                UserInfo(
+                                        Logo("", 12f, 12f, 25f, 8f),
+                                        Text(
+                                                Line(null, 8f, 41f, 7f, Font.EXO_BOLD),
+                                                Line("PAYTM/GPAY", 5f, 41f, 16f, Font.EXO_BOLD)
+                                        ),
+                                        UserInfoType.PAYMENT
+                                ),
+                                UserInfo(
+                                        Logo("", 12f, 12f, 118f, 4f),
+                                        Text(Line(null, 8f, 132f, 5f, Font.EXO_BOLD)),
+                                        UserInfoType.FACEBOOK
+                                ),
+                                UserInfo(
+                                        Logo("", 12f, 12f, 269f, 5f),
+                                        Text(Line(null, 8f, 283f, 5f, Font.EXO_BOLD)),
+                                        UserInfoType.TWITTER
+                                ),
+                                UserInfo(
+                                        Logo("", 12f, 12f, 386f, 5f),
+                                        Text(Line(null, 8f, 400f, 5f, Font.EXO_BOLD)),
+                                        UserInfoType.INSTAGRAM
+                                ),
+                                UserInfo(
+                                        Logo("", 12f, 12f, 534f, 7f),
+                                        Text(
+                                                Line(null, 8f, 548f, 7f, Font.EXO_BOLD),
+                                                Line("UPI ID", 5f, 547f, 16f, Font.EXO_BOLD)
+                                        ),
+                                        UserInfoType.UPI
+                                )
+                        ),
+                        InfoBarType.TYPE3
+                )
+        )
+
+    val listOfOverlay: List<OverlayType>
+        get() {
+            val list = mutableListOf<OverlayType>()
+            // To save/retrieve multiple custom banner, use Database.
+            // val savedCustomBanner = StreamerDatabaseClient.instance.customBannerDao().getCustomBannerList()
+            val savedCustomBanner = Prefs.getString(Constants.CUSTOM_BANNER_URI)
+            if (savedCustomBanner == "")
+                list.add(OverlayType(OverlayBannerType.ADD_NEW_OVERLAY, null))
+            else list.add(OverlayType(OverlayBannerType.CUSTOM_BANNER, CustomBanner(savedCustomBanner)))
+            listOfInfoBarBanner.forEach {
+                list.add(OverlayType(OverlayBannerType.INFO_BAR_BANNER, it))
+            }
+            return list
+        }
+
+    private val listOfInfoBarBanner: List<InfoBarBanner>
+        get() {
+            fun getImage(type: InfoBarType) = when (type) {
+                InfoBarType.TYPE1 -> R.drawable.infobar_widget_1
+                InfoBarType.TYPE2 -> R.drawable.infobar_widget_2
+                InfoBarType.TYPE3 -> R.drawable.infobar_widget_3
+                InfoBarType.TYPE4 -> R.drawable.infobar_widget_4
+                InfoBarType.TYPE5 -> R.drawable.infobar_widget_5
+                InfoBarType.TYPE6 -> R.drawable.infobar_widget_6
+            }
+
+            val list = mutableListOf<InfoBarBanner>()
+            // 1. if user already have selected any custom overlay, add it to the list.
+
+            listOfInfoBar.forEach {
+                list.add(InfoBarBanner(getImage(it.type), it))
+            }
+            return list
+        }
+
+    val infoList = listOf(
+            UserInfo(
+                    Logo("", 12f, 12f, 25f, 8f),
+                    Text(
+                            Line(null, 8f, 41f, 7f, Font.EXO_BOLD),
+                            Line("PAYTM/GPAY", 5f, 41f, 16f, Font.EXO_BOLD)
+                    ),
+                    UserInfoType.PAYMENT
+            ),
+            UserInfo(
+                    Logo("", 12f, 12f, 118f, 4f),
+                    Text(Line(null, 8f, 132f, 5f, Font.EXO_BOLD)),
+                    UserInfoType.FACEBOOK
+            ),
+            UserInfo(
+                    Logo("", 12f, 12f, 269f, 5f),
+                    Text(Line(null, 8f, 283f, 5f, Font.EXO_BOLD)),
+                    UserInfoType.TWITTER
+            ),
+            UserInfo(
+                    Logo("", 12f, 12f, 386f, 5f),
+                    Text(Line(null, 8f, 400f, 5f, Font.EXO_BOLD)),
+                    UserInfoType.INSTAGRAM
+            ),
+            UserInfo(
+                    Logo("", 12f, 12f, 534f, 7f),
+                    Text(
+                            Line(null, 8f, 548f, 7f, Font.EXO_BOLD),
+                            Line("UPI ID", 5f, 547f, 16f, Font.EXO_BOLD)
+                    ),
+                    UserInfoType.UPI
+            )
+    )
+
+    fun saveCustomBanner(uri: Uri) {
+        Prefs.putString(Constants.CUSTOM_BANNER_URI, uri.toString())
+        // To  Store multiple custom banner, use Database.
+        /*
+        viewModelScope.launch(Dispatchers.IO) {
+            StreamerDatabaseClient.instance.customBannerDao()
+                    .insertCustomBanner(CustomBanner(uri.toString()))
+        }
+        */
+    }
+
+}

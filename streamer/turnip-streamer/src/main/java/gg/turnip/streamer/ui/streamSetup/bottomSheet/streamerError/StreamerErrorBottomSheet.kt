@@ -17,6 +17,7 @@ import gg.turnip.streamer.ui.streamSetup.bottomSheet.StreamChannelDialog
 import kotlinx.android.synthetic.main.bottomsheet_error.*
 
 class StreamerErrorBottomSheet : BottomSheetDialogFragment() {
+    var actionButtonClickListener: (() -> Unit)? = null
 
     //private val viewModel: StreamQualityViewModel by viewModels()
     private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
@@ -26,8 +27,8 @@ class StreamerErrorBottomSheet : BottomSheetDialogFragment() {
     }
 
     override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
+            inflater: LayoutInflater, container: ViewGroup?,
+            savedInstanceState: Bundle?
     ): View? {
         return inflater.inflate(R.layout.bottomsheet_error, container, false)
     }
@@ -37,7 +38,13 @@ class StreamerErrorBottomSheet : BottomSheetDialogFragment() {
         tvErrorTitle.text = arguments?.getString(TITLE)
         tvErrorDesc.text = arguments?.getString(DESC)
         btnAction.text = arguments?.getString(ACTION_TEXT)
-        btnAction.setOnClickListener { dismiss() }
+
+        btnAction.setOnClickListener {
+            actionButtonClickListener?.let {
+                it.invoke()
+                dismiss()
+            } ?: dismiss()
+        }
 //show content
     }
 
@@ -65,14 +72,25 @@ class StreamerErrorBottomSheet : BottomSheetDialogFragment() {
         private const val TITLE = "title"
         private const val DESC = "desc"
         private const val ACTION_TEXT = "actionText"
+
         fun newInstance(error: ErrorParam): StreamerErrorBottomSheet =
-            StreamerErrorBottomSheet().apply {
-                arguments = Bundle().apply {
-                    putString(TITLE, error.title)
-                    putString(DESC, error.desc)
-                    putString(ACTION_TEXT, error.actionText)
+                StreamerErrorBottomSheet().apply {
+                    arguments = Bundle().apply {
+                        putString(TITLE, error.title)
+                        putString(DESC, error.desc)
+                        putString(ACTION_TEXT, error.actionText)
+                    }
                 }
-            }
+
+        fun newInstanceWithCallback(error: ErrorParam, actionButtonClickListener: () -> Unit): StreamerErrorBottomSheet =
+                StreamerErrorBottomSheet().apply {
+                    arguments = Bundle().apply {
+                        putString(TITLE, error.title)
+                        putString(DESC, error.desc)
+                        putString(ACTION_TEXT, error.actionText)
+                    }
+                    this.actionButtonClickListener = actionButtonClickListener
+                }
     }
 
     override fun onDismiss(dialog: DialogInterface) {

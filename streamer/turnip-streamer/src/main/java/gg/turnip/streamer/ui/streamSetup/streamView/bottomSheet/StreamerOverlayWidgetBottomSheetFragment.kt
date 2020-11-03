@@ -7,7 +7,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.os.bundleOf
-import androidx.fragment.app.viewModels
+import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.navGraphViewModels
@@ -21,7 +21,7 @@ import gg.turnip.streamer.utils.Constants
 
 class StreamOverlayWidgetBottomSheetFragment : BottomSheetDialogFragment() {
 
-    private val viewModel: StreamOverlayWidgetBottomSheetViewModel by viewModels()
+    private val viewModel: StreamOverlayWidgetBottomSheetViewModel by activityViewModels()
     private val sharedViewModel: StreamerOverlayWidgetViewModel by navGraphViewModels(R.id.nav_graph)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -63,8 +63,19 @@ class StreamOverlayWidgetBottomSheetFragment : BottomSheetDialogFragment() {
 
     private fun wireObserver() {
         viewModel.drawInfoBar.observe(viewLifecycleOwner, Observer {
-            sharedViewModel.drawInfoBar(it)
+            it?.let {
+                sharedViewModel.drawInfoBarBanner(it)
+                this@StreamOverlayWidgetBottomSheetFragment.dismiss()
+                viewModel._drawInfoBar.value = null
+            }
+        })
+        viewModel.drawCustomBanner.observe(viewLifecycleOwner, Observer {
+            it?.let {
+
+            sharedViewModel.drawCustomBanner(it)
             this@StreamOverlayWidgetBottomSheetFragment.dismiss()
+                viewModel._drawCustomBanner.value = null
+            }
         })
     }
 

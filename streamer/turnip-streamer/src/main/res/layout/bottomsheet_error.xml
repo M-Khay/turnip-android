@@ -18,20 +18,22 @@
 
     <TextView
         android:id="@+id/tvErrorTitle"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_below="@+id/handle"
         android:layout_marginBottom="@dimen/eight_dp"
         android:fontFamily="@font/space_bold"
         android:text="Error"
+        android:gravity="center"
         android:textColor="@color/colorText"
         android:textSize="@dimen/twenty_four_sp" />
 
     <TextView
         android:id="@+id/tvErrorDesc"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_below="@+id/tvErrorTitle"
+        android:gravity="center"
         android:layout_marginBottom="@dimen/thirty_two_dp"
         android:fontFamily="@font/rubik_regular"
         android:textColor="@color/colorTextTitle"

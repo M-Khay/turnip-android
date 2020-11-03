@@ -16,7 +16,7 @@
         android:drawableStart="@drawable/white_bullet_dot"
         android:drawablePadding="@dimen/six_dp"
         android:textSize="@dimen/twelve_sp"
-        style="@style/AppTextViewStyleBold"
+        style="@style/AppTextViewStyleBoldFont"
         android:paddingEnd="@dimen/five_dp"
         android:paddingBottom="@dimen/one_dp"
         android:paddingTop="@dimen/one_dp"

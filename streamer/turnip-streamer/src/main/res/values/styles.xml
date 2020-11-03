@@ -51,6 +51,16 @@
 
     </style>
 
+    <style name="AppTextViewSubTitleStyle" parent="@android:style/TextAppearance">
+        <item name="android:textColor">@color/colorTextTitle</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:padding">@dimen/two_dp</item>
+        <item name="android:textSize">@dimen/twelve_sp</item>
+        <item name="android:fontFamily">@font/rubik_regular</item>
+
+    </style>
+
 
     <style name="AppTitleStyle" parent="@android:style/TextAppearance">
         <item name="android:background">@drawable/background_rounded_corners_8dp</item>
@@ -87,7 +97,7 @@
         <item name="android:fontFamily">@font/space_semibold</item>
     </style>
 
-    <style name="AppTextViewStyleBold" parent="@android:style/TextAppearance">
+    <style name="AppTextViewStyleBoldFont" parent="@android:style/TextAppearance">
         <item name="android:textColor">@color/colorText</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_width">wrap_content</item>
@@ -95,13 +105,21 @@
         <item name="android:fontFamily">@font/space_bold</item>
     </style>
 
-  <style name="AppTextViewStyleBoldHighlighted" parent="@android:style/TextAppearance">
+    <style name="AppTextViewStyleBold" parent="@android:style/TextAppearance">
+        <item name="android:textColor">@color/colorText</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:textSize">@dimen/fourteen_sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="AppTextViewStyleBoldHighlighted" parent="@android:style/TextAppearance">
         <item name="android:textColor">@color/colorSelected</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_width">wrap_content</item>
         <item name="android:textSize">@dimen/fourteen_sp</item>
         <item name="android:fontFamily">@font/space_bold</item>
-      <item name="android:textStyle">bold</item>
+        <item name="android:textStyle">bold</item>
     </style>
 
     <style name="AppTextViewStyleRegular" parent="@android:style/TextAppearance">

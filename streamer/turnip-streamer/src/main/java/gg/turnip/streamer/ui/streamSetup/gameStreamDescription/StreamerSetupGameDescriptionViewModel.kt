@@ -12,7 +12,7 @@ import androidx.lifecycle.MutableLiveData
 import gg.turnip.streamer.network.remote.*
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamDescParam
 import gg.turnip.streamer.ui.streamSetup.gameSelect.ToBeDeleted
-import gg.turnip.streamer.utils.ImageValidator
+import gg.turnip.streamer.utils.ImageUtil
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -59,7 +59,7 @@ class StreamerSetupGameDescriptionViewModel(private val context: Application) :
         uri.let {
 
         }
-        if (ImageValidator.validateThumbnailImageProperties(uri)) {
+        if (ImageUtil.validateThumbnailImageProperties(uri)) {
             val bitmap = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                 ImageDecoder.decodeBitmap(
                         ImageDecoder.createSource(

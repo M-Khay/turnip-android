@@ -150,7 +150,6 @@
                 android:background="@color/overlayBackground"
                 android:scaleType="centerInside"
                 android:src="@drawable/game_preview_placeholder"
-                app:layout_constraintBottom_toTopOf="@+id/info_bar"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent" />
@@ -160,8 +159,9 @@
                 android:layout_width="@dimen/one_hundred_sixty_dp"
                 android:layout_height="@dimen/ninety_dp"
                 android:layout_marginStart="@dimen/four_dp"
-                android:layout_marginBottom="@dimen/four_dp"
+                android:layout_marginBottom="@dimen/thirty_two_dp"
                 app:cardCornerRadius="@dimen/ten_dp"
+                app:cardElevation="0dp"
                 app:cardPreventCornerOverlap="false"
                 app:layout_constraintBottom_toBottomOf="@+id/game_image"
                 app:layout_constraintStart_toStartOf="@+id/game_image">
@@ -178,11 +178,9 @@
                 layout="@layout/infobar_widget_layout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:visibility="gone"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/game_image" />
+                app:layout_constraintStart_toStartOf="parent" />
 
             <!--<ImageView
                 android:id="@+id/info_bar"

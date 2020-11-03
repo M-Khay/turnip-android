@@ -2,8 +2,8 @@ package gg.turnip.streamer
 
 import android.Manifest
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.graphics.drawable.BitmapDrawable
 import android.media.MediaCodec
 import android.media.MediaFormat
 import android.os.Build
@@ -30,12 +30,15 @@ import gg.turnip.streamer.recorder.MediaMP4Recorder
 import gg.turnip.streamer.screenCapture.ScreenCaptureManager
 import gg.turnip.streamer.ui.streamSetup.streamView.InfoBarBitmapPool
 import gg.turnip.streamer.utils.Log
+import gg.turnip.streamer.utils.Log.Companion.d
 import gg.turnip.streamer.utils.PermissionHelper
 import net.ossrs.rtmp.ConnectCheckerRtmp
 import java.nio.ByteBuffer
+import kotlin.math.ceil
 
 
-class StreamManager(context: Context, private val connectCheckerRtmp: ConnectCheckerRtmp): StreamAction {
+class StreamManager(context: Context, private val connectCheckerRtmp: ConnectCheckerRtmp) :
+    StreamAction {
     private var streaming = false
     private var context = context
     private val rtmpPublisher = RtmpPublisher(connectCheckerRtmp)
@@ -46,7 +49,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     private val microphoneData = GetMicrophoneData { frame -> audioEncoder2.inputPCMData(frame) }
     private val microphoneManager: MicrophoneManager = MicrophoneManager(microphoneData, context)
 
-    private var glInterface: OffScreenGlThread?  = OffScreenGlThread(context)
+    private var glInterface: OffScreenGlThread? = OffScreenGlThread(context)
     private var muteCamera: Boolean = false
     private var muteMic: Boolean = false
     private var surfaceFilterRender: SurfaceFilterRender? = null
@@ -188,16 +191,49 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
             }
             val surface = glInterface?.surface ?: videoEncoder2.inputSurface
             screenCaptureManager?.capture(surface, videoEncoder2.width, videoEncoder2.height)
-            if (!muteCamera) { startCamera(cameraManager) }
+            if (!muteCamera) {
+                startCamera(cameraManager)
+            }
 
             InfoBarBitmapPool.bitmap?.let {
-                val bitmap = android.graphics.Bitmap.createScaledBitmap(it, videoEncoder2.width, it.height, true)
+                Log.d("CustomBanner", "Original Bitmap Width: ${it.width}, Height: ${it.height}")
+                Log.d(
+                    "CustomBanner : OnGlInterface",
+                    "VideoEncoder Width: ${videoEncoder2.width}, Height: ${videoEncoder2.height}"
+                )
+                Log.d(
+                    "CustomBanner : OnGlInterface",
+                    "Original Bitnap: ${it.width}, Height: ${it.height}"
+                )
+
+                val scaledBitmap = scaleKeepingAspect(it, videoEncoder2.width, it.height)
+                Log.d(
+                    "CustomBanner : OnGlInterface",
+                    "Bitmap Scaled Width: ${scaledBitmap.width}, Height: ${scaledBitmap.height}"
+                )
                 val imageObjectFilterRender = ImageObjectFilterRender()
-                glInterface?.setFilter(2,imageObjectFilterRender)
-                imageObjectFilterRender.setImage(BitmapDrawable(context.resources, bitmap).bitmap)
-                imageObjectFilterRender.setDefaultScale(videoEncoder2.width, bitmap.height*12)
+                glInterface?.setFilter(2, imageObjectFilterRender)
+                imageObjectFilterRender.setImage(it)
+                val scale = ceil((1080.toDouble() / it.height.toDouble())).toInt()
+                val scale2 = ceil( videoEncoder2.height / ceil(it.height * ceil(videoEncoder2.width.toDouble() / it.width.toDouble()))).toInt()
+                val scale3 = it.width / it.height
+
+                Log.d("CustomBanner","Bitmap Width: ${it.width}, Bitmap Height: ${it.height}")
+                Log.d("CustomBanner","VideoEncoder Width: ${videoEncoder2.width}, Bitmap Height: ${videoEncoder2.height}")
+
+               val scaleX =  (videoEncoder2.width.toFloat()/ it.width.toFloat())
+                imageObjectFilterRender.setDefaultScale(
+                    videoEncoder2.width,
+                    it.height * (scale2)
+                )
+                d("Scale Factor","scalex : $scaleX")
+//                imageObjectFilterRender.setScale(
+//                    scaleX,
+//                    scaleX
+//                )
                 imageObjectFilterRender.setPosition(TranslateTo.BOTTOM)
             }
+
 
             /*if (!muteMic)*/ microphoneManager.start()
             if (muteMic) microphoneManager.mute()
@@ -207,9 +243,39 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
         return streaming
     }
 
+    private fun scaleKeepingAspect(
+        bitmap: Bitmap,
+        dstWidth: Int,
+        dstHeight: Int
+    ): Bitmap {
+        var originalBitmap = bitmap
+        val scaleX = dstWidth.toFloat() / originalBitmap.width
+//    val scaleY = dstHeight.toFloat() / originalBitmap.height
+        android.util.Log.d(
+            "ImageResolution",
+            "bitmap -> width ${originalBitmap.width}, height ${originalBitmap.height} :: screen ->  width $dstWidth, height $dstHeight"
+        )
+//    val scale = if (scaleX < scaleY) scaleX else scaleY
+        val scale = scaleX
+        val sclWidth = Math.round(scale * originalBitmap.width)
+        val sclHeight = Math.round(scale * originalBitmap.height)
+//    var b = originalBitmap.copy(Bitmap.Config.RGB_565, false)
+        var b = Bitmap.createScaledBitmap(originalBitmap, sclWidth, sclHeight, false)
+        android.util.Log.d(
+            "ImageResolution",
+            "Scaled Bitmap -> width ${b.width}, height ${b.height} :: screen ->  width $dstWidth, height $dstHeight"
+        )
+        return b
+    }
+
     override fun shieldMode(enable: Boolean) {
         shieldModeFilter.apply {
-            setImage(BitmapFactory.decodeResource(context.resources, R.drawable.shield_mode_static_image))
+            setImage(
+                BitmapFactory.decodeResource(
+                    context.resources,
+                    R.drawable.shield_mode_static_image
+                )
+            )
             setPosition(TranslateTo.TOP_LEFT)
         }
         glInterface?.setFilter(0, if (enable) shieldModeFilter else blankFilter)
@@ -277,7 +343,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
 
     override fun muteCamera() {
         muteCamera = true
-        glInterface?.setFilter(1,NoFilterRender())
+        glInterface?.setFilter(1, NoFilterRender())
         cameraManager?.stopCamera()
     }
 
@@ -295,7 +361,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
                   mediaPlayer.start()*/
             }
         })
-        glInterface?.setFilter(1,surfaceFilterRender)
+        glInterface?.setFilter(1, surfaceFilterRender)
         val scale = context.resources.displayMetrics.density
 
         /*val screenWidthAtFullScale = videoEncoder2.width / 0.8
@@ -303,8 +369,8 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
         val scaleX = 800 / screenWidthAtFullScale
         val scaleY = 600 / screenHeightAtFullScale
         val scale = scaleX.coerceAtMost(scaleY)*/
-        val cameraHeight = (90 * scale +0.5f).toInt()
-        val cameraWidth = (160 * scale +0.5f).toInt()
+        val cameraHeight = (90 * scale + 0.5f).toInt()
+        val cameraWidth = (160 * scale + 0.5f).toInt()
 
         //Video is 360x240 so select a percent to keep aspect ratio (50% x 33.3% screen)
         surfaceFilterRender?.setScale(29.41f, 28.5f)
@@ -342,7 +408,7 @@ interface StreamAction {
     fun stopStreaming(): String?
     fun muteMic()
     fun startMic()
-    fun shieldMode(enabled : Boolean)
+    fun shieldMode(enabled: Boolean)
     fun muteCamera()
     fun startCamera(cameraManager: TurnipCameraManager?)
     fun reconnect(retries: Int?): Boolean

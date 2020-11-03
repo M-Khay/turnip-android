@@ -7,16 +7,17 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import com.google.gson.Gson
 import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.streamer.db.CustomBanner
 import gg.turnip.streamer.ui.streamSetup.streamView.model.StreamSelections
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Constants.STREAM_PREVIEW_SETTINGS
 import gg.turnip.streamer.utils.Prefs
-import gg.turnip.streamer.utils.ui.SelectableRoundedImageView.TAG
 import java.lang.Exception
 
 class StreamerOverlayWidgetViewModel : ViewModel() {
 
     var infoBar: InfoBar? = null
+    var customBanner: CustomBanner? = null
 
     private val _showCamera = MutableLiveData<Boolean>(true)
     val showCamera: LiveData<Boolean>
@@ -26,9 +27,10 @@ class StreamerOverlayWidgetViewModel : ViewModel() {
     val showMic: LiveData<Boolean>
         get() = _showMic
 
-    private val _drawInfoBarBitmap = MutableLiveData<Boolean>()
-    val drawInfoBarBitmap: LiveData<Boolean>
-        get() = _drawInfoBarBitmap
+    private val _drawOverlayBannerBitmap = MutableLiveData<OverlayBannerType>()
+    val drawOverlayBannerBitmap: LiveData<OverlayBannerType>
+        get() = _drawOverlayBannerBitmap
+
 
     private val _createStream = MutableLiveData<Boolean>()
     val createStream: LiveData<Boolean>
@@ -97,15 +99,22 @@ class StreamerOverlayWidgetViewModel : ViewModel() {
         }
 
     }
-
-    fun drawInfoBar(infoBar: InfoBar) {
+    fun drawInfoBarBanner(infoBar: InfoBar) {
         this@StreamerOverlayWidgetViewModel.infoBar = infoBar
-        _drawInfoBarBitmap.value = true
+        _drawOverlayBannerBitmap.value = OverlayBannerType.INFO_BAR_BANNER
+    }
+
+    fun drawCustomBanner(customBanner: CustomBanner) {
+        this@StreamerOverlayWidgetViewModel.customBanner = customBanner
+        _drawOverlayBannerBitmap.value = OverlayBannerType.CUSTOM_BANNER
     }
 
     fun saveSelections() {
         try {
-            Prefs.putString(STREAM_PREVIEW_SETTINGS, Gson().toJson(StreamSelections(_showMic.value,_showCamera.value, infoBar)))
+            when(drawOverlayBannerBitmap.value){
+                OverlayBannerType.INFO_BAR_BANNER-> Prefs.putString(STREAM_PREVIEW_SETTINGS, Gson().toJson(StreamSelections(_showMic.value,_showCamera.value, OverlayBannerType.INFO_BAR_BANNER, infoBar,null)))
+                OverlayBannerType.CUSTOM_BANNER-> Prefs.putString(STREAM_PREVIEW_SETTINGS, Gson().toJson(StreamSelections(_showMic.value,_showCamera.value,OverlayBannerType.CUSTOM_BANNER, null,customBanner)))
+            }
         } catch (e :Exception) {
             Log.e("StreamerOverlayVM", "saveSelections: ${e.localizedMessage}")
         }
@@ -114,7 +123,6 @@ class StreamerOverlayWidgetViewModel : ViewModel() {
     fun initPreset() {
         val previousSettings = Prefs.getString(STREAM_PREVIEW_SETTINGS)
         try {
-
             val selections =
                 Gson().fromJson<StreamSelections>(previousSettings, StreamSelections::class.java)
             selections.camEnabled?.let {
@@ -123,9 +131,18 @@ class StreamerOverlayWidgetViewModel : ViewModel() {
             selections.micEnabled?.let {
                 _showMic.value = selections.micEnabled
             }
-            selections.infoBar?.let {
-                infoBar = selections.infoBar
-                _drawInfoBarBitmap.value = true
+            selections.overlayBannerType.let {
+                when(it){
+                    OverlayBannerType.INFO_BAR_BANNER->{
+                        infoBar = selections.infoBar
+                        _drawOverlayBannerBitmap.value = OverlayBannerType.INFO_BAR_BANNER
+                    }
+                    OverlayBannerType.CUSTOM_BANNER->{
+                        customBanner = selections.customBanner
+                        _drawOverlayBannerBitmap.value = OverlayBannerType.CUSTOM_BANNER
+                    }
+                }
+
             }
         } catch (e : Exception) {
             Log.e("StreamerOverlayVM", "initPreset: ${e.localizedMessage}" )

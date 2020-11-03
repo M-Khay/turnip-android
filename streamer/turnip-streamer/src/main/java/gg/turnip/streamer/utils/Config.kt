@@ -16,6 +16,7 @@ import android.os.Vibrator
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.LayoutInflater
+import android.view.View
 import android.widget.RelativeLayout
 import android.widget.TextView
 import android.widget.Toast
@@ -92,6 +93,21 @@ object Config {
                             StreamerErrorBottomSheet.newInstance(error)
                         dialog.show(activity.supportFragmentManager, dialog.tag)
                     }, 500
+                )
+
+            }
+        }
+    }
+
+    fun showErrorBottomSheetWithCallback(error: ErrorParam, activity: FragmentActivity, actionButtonOnClickListener:() -> Unit) {
+        if (!activity.isFinishing) {
+            GlobalScope.launch(Dispatchers.Main) {
+                Handler().postDelayed(
+                        {
+                            val dialog =
+                                    StreamerErrorBottomSheet.newInstanceWithCallback(error,actionButtonOnClickListener)
+                            dialog.show(activity.supportFragmentManager, dialog.tag)
+                        }, 500
                 )
 
             }

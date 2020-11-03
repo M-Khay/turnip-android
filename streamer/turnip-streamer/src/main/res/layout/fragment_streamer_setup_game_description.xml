@@ -80,6 +80,8 @@
                 style="@style/AppTextViewTitleStyle"
                 android:layout_below="@id/tvStreamDescInfo"
                 android:layout_alignParentStart="true"
+                android:visibility="gone"
+
                 android:layout_marginTop="@dimen/thirty_two_dp"
                 android:text="@string/thumbnail_label" />
 
@@ -88,12 +90,15 @@
                 style="@style/AppTextViewStyleBoldHighlighted"
                 android:layout_below="@id/tvStreamDescInfo"
                 android:layout_alignParentEnd="true"
+                android:visibility="gone"
+
                 android:layout_marginTop="@dimen/thirty_two_dp"
                 android:text="@string/guideline_label" />
 
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:id="@+id/addThumbnailLayout"
                 android:layout_width="match_parent"
+                android:visibility="gone"
                 android:layout_height="wrap_content"
                 android:layout_below="@id/tvGuidelinesLabel"
                 android:layout_marginTop="@dimen/ten_dp"

@@ -3,9 +3,7 @@ package gg.turnip.streamer.ui.streamSetup.gameStreamDescription
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Intent
-import android.graphics.Bitmap
 import android.graphics.ImageDecoder
-import android.opengl.Visibility
 import android.os.Build
 import android.os.Bundle
 import android.provider.MediaStore
@@ -28,9 +26,7 @@ import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
 import gg.turnip.streamer.ui.streamSetup.gameSelect.ToBeDeleted
-import gg.turnip.streamer.ui.streamSetup.streamView.InfoBarBitmapPool.bitmap
 import gg.turnip.streamer.utils.Constants
-import gg.turnip.streamer.utils.ImageValidator
 import gg.turnip.streamer.utils.PermissionHelper
 import kotlinx.android.synthetic.main.bottom_buttons_layout.*
 import kotlinx.android.synthetic.main.fragment_streamer_setup_game_description.*
@@ -216,9 +212,9 @@ class StreamerSetupGameDescriptionFragment : Fragment() {
 
     private fun openGalleryView() {
         val mimeTypes = arrayOf("image/jpeg", "image/png")
-        val pickPhoto = Intent(Intent.ACTION_GET_CONTENT, MediaStore.Images.Media.EXTERNAL_CONTENT_URI)
+        val pickPhoto = Intent(Intent.ACTION_OPEN_DOCUMENT, MediaStore.Images.Media.EXTERNAL_CONTENT_URI)
             .putExtra(Intent.EXTRA_MIME_TYPES,mimeTypes)
-        activity?.startActivityForResult(pickPhoto, PermissionHelper.REQUEST_CODE_SELECT_IMAGE)
+        activity?.startActivityForResult(pickPhoto, PermissionHelper.REQUEST_CODE_SELECT_THUMBNAIL_IMAGE)
     }
 
 

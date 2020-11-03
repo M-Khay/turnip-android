@@ -1,6 +1,5 @@
 package gg.turnip.streamer
 
-import android.R.attr.data
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.DialogInterface
@@ -18,7 +17,6 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.Observer
-import androidx.lifecycle.ViewModel
 import com.google.android.material.snackbar.Snackbar
 import gg.turnip.app.update.AppUpdateApi
 import gg.turnip.app.update.DownloadState
@@ -32,13 +30,15 @@ import gg.turnip.streamer.ui.overlay.OverlayManager
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamerError.ErrorParam
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerGoogleAuthParam
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerSetupGameDescriptionViewModel
+import gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container.infobar.StreamerAddOverlayWidgetViewModel
 import gg.turnip.streamer.utils.Config
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_PERMISSION
 import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_PERMISSION_READ_EXTERNAL_STORAGE
 import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_SCREEN_CAPTURE
-import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_SELECT_IMAGE
+import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_SELECT_OVERLAY_IMAGE
+import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_SELECT_THUMBNAIL_IMAGE
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.content_main.*
 
@@ -238,10 +238,16 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
                     updateChecked = true
                     Prefs.putInt(Constants.UPDATE_VERSION_CODE, versionCode)
                 }
-            REQUEST_CODE_SELECT_IMAGE -> {
+            REQUEST_CODE_SELECT_THUMBNAIL_IMAGE -> {
                 val selectedImage: Uri? = data?.data
                 val gameDescriptionViewModel : StreamerSetupGameDescriptionViewModel by viewModels()
                 gameDescriptionViewModel._selectedImageURI.value = selectedImage
+            }
+            REQUEST_CODE_SELECT_OVERLAY_IMAGE -> {
+                val selectedImage: Uri? = data?.data
+                val streamerAddOverlayWidgetViewModel : StreamerAddOverlayWidgetViewModel by viewModels()
+                streamerAddOverlayWidgetViewModel._selectedImageURI.value = selectedImage
+
             }
         }
     }

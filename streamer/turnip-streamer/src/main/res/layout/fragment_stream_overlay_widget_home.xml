@@ -16,7 +16,7 @@
         android:layout_height="@dimen/four_dp"
         android:layout_centerHorizontal="true"
         android:layout_marginBottom="@dimen/twenty_four_dp" />
-
+<!--    <android.support.design.widget.TabLayout-->
     <com.google.android.material.tabs.TabLayout
         android:id="@+id/tab_layout"
         style="@style/AppTabLayout"
@@ -25,6 +25,7 @@
         android:layout_below="@+id/handle"
         app:tabGravity="fill"
         app:tabIndicatorHeight="0dp"
+        app:tabMaxWidth="0dp"
         app:tabMode="scrollable"
         app:tabTextAppearance="@style/AppTabTextAppearance"
         app:tabTextColor="@color/colorWhite" />
@@ -33,5 +34,7 @@
         android:id="@+id/view_pager"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginLeft="@dimen/forty_dp"
+        android:layout_marginRight="@dimen/forty_dp"
         android:layout_below="@+id/tab_layout" />
 </RelativeLayout>

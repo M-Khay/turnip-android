@@ -3,7 +3,7 @@ package gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container
 import androidx.fragment.app.Fragment
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container.donation.StreamerOverlayDonationWidgetFragment
-import gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container.infobar.StreamerOverlayPaymentWidgetFragment
+import gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container.infobar.StreamerAddOverlayWidgetFragment
 
 class StreamOverlayWidgetContainerFragmentPagerAdapter(fragment: Fragment) : FragmentStateAdapter(fragment) {
     private val pageCount = 1
@@ -11,7 +11,7 @@ class StreamOverlayWidgetContainerFragmentPagerAdapter(fragment: Fragment) : Fra
 
     override fun createFragment(position: Int): Fragment {
         return when(position) {
-            0 -> StreamerOverlayPaymentWidgetFragment.newInstance()
+            0 -> StreamerAddOverlayWidgetFragment.newInstance()
             else -> StreamerOverlayDonationWidgetFragment.newInstance()
         }
     }

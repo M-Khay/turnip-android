@@ -31,10 +31,10 @@ import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
 import gg.turnip.streamer.screenCapture.ScreenCaptureManager
 import gg.turnip.streamer.ui.overlay.OverlayManager
 import gg.turnip.streamer.utils.Constants
-import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.PermissionHelper
 import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_SCREEN_CAPTURE
 import gg.turnip.streamer.utils.Prefs
+import gg.turnip.streamer.utils.ui.CustomBannerTooltipHelper
 import gg.turnip.streamer.utils.ui.InfoBarTooltipHelper
 import gg.turnip.streamer.utils.ui.InfoTooltip
 import kotlinx.android.synthetic.main.fragment_streamer_overlay_widget.*
@@ -104,8 +104,8 @@ class StreamerOverlayWidgetFragment : Fragment() {
                     .skipMemoryCache(true)
                     .placeholder(R.drawable.game_preview_placeholder).into(game_image)
             }
-        }catch (ome: OutOfMemoryError){
-           // do nothing.
+        } catch (ome: OutOfMemoryError) {
+            // do nothing.
         }
         wireListener()
         wireObserver()
@@ -151,7 +151,7 @@ class StreamerOverlayWidgetFragment : Fragment() {
     override fun onStop() {
         super.onStop()
         viewModel.shouldCreateStream(false)
-       enableStartStreamingButton(true)
+        enableStartStreamingButton(true)
         if (!firstLoad) {
             cameraManager?.stopCamera()
         }
@@ -182,6 +182,7 @@ class StreamerOverlayWidgetFragment : Fragment() {
 
     private fun wireListener() {
         val infoBarTooltipHelper by balloon(InfoBarTooltipHelper::class)
+        val customBannerTooltipHelper by balloon(CustomBannerTooltipHelper::class)
 
         widget.setOnClickListener {
             AnalyticsApiImpl.track(
@@ -206,7 +207,7 @@ class StreamerOverlayWidgetFragment : Fragment() {
                         PermissionHelper.requestPermissions(
                             requireActivity(),
                             listOf(Manifest.permission.CAMERA),
-                                PermissionHelper.REQUEST_CODE_PERMISSION
+                            PermissionHelper.REQUEST_CODE_PERMISSION
                         ) {
                             PermissionConfirmationDialog("Require Camera permission to show you while streaming").show(
                                 childFragmentManager,
@@ -233,7 +234,7 @@ class StreamerOverlayWidgetFragment : Fragment() {
                         PermissionHelper.requestPermissions(
                             requireActivity(),
                             listOf(Manifest.permission.RECORD_AUDIO),
-                                PermissionHelper.REQUEST_CODE_PERMISSION
+                            PermissionHelper.REQUEST_CODE_PERMISSION
                         ) {
                             PermissionConfirmationDialog("Require Audio permission to stream your game audio while streaming").show(
                                 childFragmentManager,
@@ -260,13 +261,25 @@ class StreamerOverlayWidgetFragment : Fragment() {
         }
 
         info_bar.setOnClickListener {
+
             AnalyticsApiImpl.track(
                 requireContext(),
                 Constants.TRACK_STREAM_PREVIEW,
                 Property("Info Bar", "Click Infobar In Bottom")
             )
             val displayMetrics = requireContext().resources.displayMetrics
-            infoBarTooltipHelper?.show(it, (displayMetrics.widthPixels - 100), 0)
+            when (info_bar.tag) {
+                OverlayBannerType.CUSTOM_BANNER -> customBannerTooltipHelper?.show(
+                    it,
+                    (displayMetrics.widthPixels - 100),
+                    0
+                )
+                OverlayBannerType.INFO_BAR_BANNER -> infoBarTooltipHelper?.show(
+                    it,
+                    (displayMetrics.widthPixels - 100),
+                    0
+                )
+            }
         }
 
 
@@ -276,6 +289,11 @@ class StreamerOverlayWidgetFragment : Fragment() {
             infoBarTooltipHelper?.getContentView()!!.findViewById(R.id.tvRemove)
         val infoBarChange: TextView =
             infoBarTooltipHelper?.getContentView()!!.findViewById(R.id.tvChange)
+
+        val customBannerRemove: TextView =
+            customBannerTooltipHelper?.getContentView()!!.findViewById(R.id.tvRemove)
+        val customBannerChange: TextView =
+            customBannerTooltipHelper?.getContentView()!!.findViewById(R.id.tvChange)
 
         infoBarSettings.setOnClickListener {//remove info bar here
             AnalyticsApiImpl.track(
@@ -291,7 +309,7 @@ class StreamerOverlayWidgetFragment : Fragment() {
             )
         }
 
-        infoBarRemove.setOnClickListener {//remove info bar here
+        infoBarRemove.setOnClickListener {
             AnalyticsApiImpl.track(
                 requireContext(),
                 Constants.TRACK_STREAM_PREVIEW,
@@ -301,13 +319,33 @@ class StreamerOverlayWidgetFragment : Fragment() {
             removeInfoBar()
         }
 
-        infoBarChange.setOnClickListener {//remove info bar here
+
+        customBannerRemove.setOnClickListener {
+            AnalyticsApiImpl.track(
+                requireContext(),
+                Constants.TRACK_STREAM_PREVIEW,
+                Property("Custom Banner", "Click Remove CustomBanner")
+            )
+            customBannerTooltipHelper?.dismiss()
+            removeInfoBar()
+        }
+
+        infoBarChange.setOnClickListener {
             AnalyticsApiImpl.track(
                 requireContext(),
                 Constants.TRACK_STREAM_PREVIEW,
                 Property("Info Bar", "Click Change Infobar")
             )
             infoBarTooltipHelper?.dismiss()
+            findNavController().navigate(R.id.action_StreamerOverlayWidgetFragment_to_StreamOverlayWidgetBottomSheetFragment)
+        }
+        customBannerChange.setOnClickListener {
+            AnalyticsApiImpl.track(
+                requireContext(),
+                Constants.TRACK_STREAM_PREVIEW,
+                Property("Info Bar", "Click Change Infobar")
+            )
+            customBannerTooltipHelper?.dismiss()
             findNavController().navigate(R.id.action_StreamerOverlayWidgetFragment_to_StreamOverlayWidgetBottomSheetFragment)
         }
 
@@ -352,18 +390,32 @@ class StreamerOverlayWidgetFragment : Fragment() {
     }
 
     private fun wireObserver() {
-        viewModel.drawInfoBarBitmap.observe(viewLifecycleOwner, Observer {
-            if (it == true) {
-                rootView?.let { view ->
-                    getBitmapFromView(
-                        requireContext(),
-                        info_bar, viewModel.infoBar
-                    )
-                    info_bar.visibility = View.VISIBLE
-                    InfoBarBitmapPool.bitmap = viewToBitmap(requireContext(), info_bar)
+        viewModel.drawOverlayBannerBitmap.observe(viewLifecycleOwner, Observer {
+            when (it) {
+                OverlayBannerType.CUSTOM_BANNER -> {
+                    rootView?.let {
+                        val generatedBitmap = setBitmapToViewFromURI(
+                            requireContext(),
+                            info_bar, viewModel.customBanner?.imageUri!!
+                        )
+                        info_bar.visibility = View.VISIBLE
+                        info_bar.tag = OverlayBannerType.CUSTOM_BANNER
+                        InfoBarBitmapPool.bitmap = generatedBitmap
+                    }
+                }
+                OverlayBannerType.INFO_BAR_BANNER -> {
+                    rootView?.let {
+                        setBitmapToView(
+                            requireContext(),
+                            info_bar, viewModel.infoBar
+                        )
+                        info_bar.visibility = View.VISIBLE
+                        info_bar.tag = OverlayBannerType.INFO_BAR_BANNER
+                        InfoBarBitmapPool.bitmap = viewToBitmap(requireContext(), info_bar)
+                    }
+
                 }
             }
-
         })
 
         viewModel.showCamera.observe(viewLifecycleOwner, Observer {

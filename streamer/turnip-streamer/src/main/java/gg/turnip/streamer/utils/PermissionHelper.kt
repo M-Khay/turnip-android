@@ -16,7 +16,8 @@ object PermissionHelper {
     const val REQUEST_CODE_SCREEN_CAPTURE = 1
     const val REQUEST_CODE_PERMISSION = 2
     const val REQUEST_CODE_PERMISSION_READ_EXTERNAL_STORAGE = 4
-    const val REQUEST_CODE_SELECT_IMAGE = 8
+    const val REQUEST_CODE_SELECT_THUMBNAIL_IMAGE = 8
+    const val REQUEST_CODE_SELECT_OVERLAY_IMAGE = 16
 
     val PERMISSIONS: List<String>
         get() = if (BuildConfig.DEBUG) {

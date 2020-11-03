@@ -7,10 +7,12 @@ import androidx.room.TypeConverters
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 
-@Database(entities = [InfoBar::class], version = 1)
+@Database(entities = [InfoBar::class, CustomBanner::class], version = 2)
 @TypeConverters(Converters::class)
 abstract class StreamerDatabase : RoomDatabase() {
+
     abstract fun infoBarDao(): InfoBarDao
+    abstract fun customBannerDao(): CustomBannerDao
 
     suspend fun clearDatabase() {
             this@StreamerDatabase.clearAllTables()

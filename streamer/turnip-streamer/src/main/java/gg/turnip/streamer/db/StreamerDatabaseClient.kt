@@ -24,7 +24,9 @@ object StreamerDatabaseClient {
                 context.applicationContext,
                 StreamerDatabase::class.java,
                 "streamer-database"
-            ).build()
+            )
+                .fallbackToDestructiveMigration()
+                .build()
         }
     }
 

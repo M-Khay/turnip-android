@@ -2,7 +2,7 @@
 <ImageView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/widget_image"
-    android:layout_marginTop="@dimen/thirty_two_dp"
+    android:layout_marginTop="@dimen/twenty_four_dp"
     android:layout_width="match_parent"
     android:adjustViewBounds="true"
     android:scaleType="centerInside"

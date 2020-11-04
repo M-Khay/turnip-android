@@ -198,7 +198,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
 
             InfoBarBitmapPool.bitmap?.let {
                 val imageObjectFilterRender = ImageObjectFilterRender()
-                glInterface?.setFilter(2, imageObjectFilterRender)
+                glInterface?.setFilter(1, imageObjectFilterRender)
                 when (InfoBarBitmapPool.overlayType) {
                     OverlayBannerType.CUSTOM_BANNER -> {
                         val scaledBitmap = scaleKeepingAspect(it, videoEncoder2.width)
@@ -322,7 +322,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
 
     override fun muteCamera() {
         muteCamera = true
-        glInterface?.setFilter(1, NoFilterRender())
+        glInterface?.setFilter(2, NoFilterRender())
         cameraManager?.stopCamera()
     }
 
@@ -340,7 +340,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
                   mediaPlayer.start()*/
             }
         })
-        glInterface?.setFilter(1, surfaceFilterRender)
+        glInterface?.setFilter(2, surfaceFilterRender)
         val scale = context.resources.displayMetrics.density
 
         /*val screenWidthAtFullScale = videoEncoder2.width / 0.8

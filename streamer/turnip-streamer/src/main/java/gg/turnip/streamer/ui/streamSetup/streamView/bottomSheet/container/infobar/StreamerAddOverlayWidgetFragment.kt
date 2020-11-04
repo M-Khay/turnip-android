@@ -96,15 +96,15 @@ class StreamerAddOverlayWidgetFragment : Fragment(),
         Log.d("AddNewOverlaySelected", "AddNewOverlaySelected")
         if (PermissionHelper.shouldAskPermission() && !PermissionHelper.hasPermissionsGranted(
                         requireContext(),
-                        listOf(Manifest.permission.READ_EXTERNAL_STORAGE)
+                        listOf(Manifest.permission.WRITE_EXTERNAL_STORAGE)
                 )
         ) {
             PermissionHelper.requestPermissions(
                     requireActivity(),
-                    listOf(Manifest.permission.READ_EXTERNAL_STORAGE),
+                    listOf(Manifest.permission.WRITE_EXTERNAL_STORAGE),
                     PermissionHelper.REQUEST_CODE_PERMISSION_READ_EXTERNAL_STORAGE
             ) {
-                PermissionConfirmationDialog("Require Read External Storage permission to let you select thumbnail image from your phone").show(
+                PermissionConfirmationDialog("Please allow Turnip to access photos and media on yor device, to let you select any photo for custom overlay over your stream. ",it).show(
                         childFragmentManager,
                         "Permission Dialog"
                 )

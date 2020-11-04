@@ -132,7 +132,7 @@ class StreamerSetupGameDescriptionFragment : Fragment() {
                     listOf(Manifest.permission.READ_EXTERNAL_STORAGE),
                     PermissionHelper.REQUEST_CODE_PERMISSION_READ_EXTERNAL_STORAGE
                 ) {
-                    PermissionConfirmationDialog("Require Read External Storage permission to let you select thumbnail image from your phone").show(
+                    PermissionConfirmationDialog("Require Read External Storage permission to let you select thumbnail image from your phone",it).show(
                         childFragmentManager,
                         "Permission Dialog"
                     )

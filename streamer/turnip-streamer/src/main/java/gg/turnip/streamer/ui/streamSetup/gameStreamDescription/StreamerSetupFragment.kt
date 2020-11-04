@@ -77,7 +77,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
                         viewModel.permissionsToAsk, PermissionHelper.REQUEST_CODE_PERMISSION
                     ) {
                         //TODO: need to handle it properly
-                        PermissionConfirmationDialog("Require these permission to stream").show(
+                        PermissionConfirmationDialog("Require these permission to stream",it).show(
                             childFragmentManager,
                             "Permission Dialog"
                         )

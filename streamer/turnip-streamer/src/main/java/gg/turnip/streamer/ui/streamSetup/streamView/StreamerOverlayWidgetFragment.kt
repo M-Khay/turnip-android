@@ -209,7 +209,7 @@ class StreamerOverlayWidgetFragment : Fragment() {
                             listOf(Manifest.permission.CAMERA),
                             PermissionHelper.REQUEST_CODE_PERMISSION
                         ) {
-                            PermissionConfirmationDialog("Require Camera permission to show you while streaming").show(
+                            PermissionConfirmationDialog("Require Camera permission to show you while streaming", it).show(
                                 childFragmentManager,
                                 "Permission Dialog"
                             )
@@ -236,7 +236,7 @@ class StreamerOverlayWidgetFragment : Fragment() {
                             listOf(Manifest.permission.RECORD_AUDIO),
                             PermissionHelper.REQUEST_CODE_PERMISSION
                         ) {
-                            PermissionConfirmationDialog("Require Audio permission to stream your game audio while streaming").show(
+                            PermissionConfirmationDialog("Require Audio permission to stream your game audio while streaming",it).show(
                                 childFragmentManager,
                                 "Permission Dialog"
                             )

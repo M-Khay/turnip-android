@@ -32,6 +32,8 @@ enum class OverlayBannerType(val value: Int) {
 object InfoBarBitmapPool {
     @JvmField
     var bitmap: Bitmap? = null
+    @JvmField
+    var overlayType: OverlayBannerType? = null
 }
 
 data class InfoBarElementDimens(val textSize: Float, val logoSize: Float, val maxWidth: Float)

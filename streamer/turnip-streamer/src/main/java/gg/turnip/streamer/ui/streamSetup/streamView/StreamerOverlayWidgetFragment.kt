@@ -401,6 +401,7 @@ class StreamerOverlayWidgetFragment : Fragment() {
                         info_bar.visibility = View.VISIBLE
                         info_bar.tag = OverlayBannerType.CUSTOM_BANNER
                         InfoBarBitmapPool.bitmap = generatedBitmap
+                        InfoBarBitmapPool.overlayType = OverlayBannerType.CUSTOM_BANNER
                     }
                 }
                 OverlayBannerType.INFO_BAR_BANNER -> {
@@ -412,6 +413,7 @@ class StreamerOverlayWidgetFragment : Fragment() {
                         info_bar.visibility = View.VISIBLE
                         info_bar.tag = OverlayBannerType.INFO_BAR_BANNER
                         InfoBarBitmapPool.bitmap = viewToBitmap(requireContext(), info_bar)
+                        InfoBarBitmapPool.overlayType = OverlayBannerType.INFO_BAR_BANNER
                     }
 
                 }

@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.drawable.BitmapDrawable
 import android.media.MediaCodec
 import android.media.MediaFormat
 import android.os.Build
@@ -29,12 +30,12 @@ import gg.turnip.streamer.network.RtmpPublisher
 import gg.turnip.streamer.recorder.MediaMP4Recorder
 import gg.turnip.streamer.screenCapture.ScreenCaptureManager
 import gg.turnip.streamer.ui.streamSetup.streamView.InfoBarBitmapPool
+import gg.turnip.streamer.ui.streamSetup.streamView.OverlayBannerType
 import gg.turnip.streamer.utils.Log
-import gg.turnip.streamer.utils.Log.Companion.d
 import gg.turnip.streamer.utils.PermissionHelper
 import net.ossrs.rtmp.ConnectCheckerRtmp
 import java.nio.ByteBuffer
-import kotlin.math.ceil
+import kotlin.math.roundToInt
 
 
 class StreamManager(context: Context, private val connectCheckerRtmp: ConnectCheckerRtmp) :
@@ -196,44 +197,36 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
             }
 
             InfoBarBitmapPool.bitmap?.let {
-                Log.d("CustomBanner", "Original Bitmap Width: ${it.width}, Height: ${it.height}")
-                Log.d(
-                    "CustomBanner : OnGlInterface",
-                    "VideoEncoder Width: ${videoEncoder2.width}, Height: ${videoEncoder2.height}"
-                )
-                Log.d(
-                    "CustomBanner : OnGlInterface",
-                    "Original Bitnap: ${it.width}, Height: ${it.height}"
-                )
-
-                val scaledBitmap = scaleKeepingAspect(it, videoEncoder2.width, it.height)
-                Log.d(
-                    "CustomBanner : OnGlInterface",
-                    "Bitmap Scaled Width: ${scaledBitmap.width}, Height: ${scaledBitmap.height}"
-                )
                 val imageObjectFilterRender = ImageObjectFilterRender()
                 glInterface?.setFilter(2, imageObjectFilterRender)
-                imageObjectFilterRender.setImage(it)
-                val scale = ceil((1080.toDouble() / it.height.toDouble())).toInt()
-                val scale2 = ceil( videoEncoder2.height / ceil(it.height * ceil(videoEncoder2.width.toDouble() / it.width.toDouble()))).toInt()
-                val scale3 = it.width / it.height
+                when (InfoBarBitmapPool.overlayType) {
+                    OverlayBannerType.CUSTOM_BANNER -> {
+                        val scaledBitmap = scaleKeepingAspect(it, videoEncoder2.width)
+                  imageObjectFilterRender.setImage(scaledBitmap)
+                        val scaleY =
+                            (scaledBitmap.height.toFloat() / videoEncoder2.height.toFloat()).toFloat() * 100
+                        imageObjectFilterRender.setScale(
+                            100.toFloat(),
+                            scaleY
+                        )
+                    }
+                    OverlayBannerType.INFO_BAR_BANNER -> {
+                        val bitmap = Bitmap.createScaledBitmap(
+                            it,
+                            videoEncoder2.width,
+                            it.height,
+                            true
+                        )
+                        imageObjectFilterRender.setImage(BitmapDrawable(context.resources, bitmap).bitmap)
 
-                Log.d("CustomBanner","Bitmap Width: ${it.width}, Bitmap Height: ${it.height}")
-                Log.d("CustomBanner","VideoEncoder Width: ${videoEncoder2.width}, Bitmap Height: ${videoEncoder2.height}")
-
-               val scaleX =  (videoEncoder2.width.toFloat()/ it.width.toFloat())
-                imageObjectFilterRender.setDefaultScale(
-                    videoEncoder2.width,
-                    it.height * (scale2)
-                )
-                d("Scale Factor","scalex : $scaleX")
-//                imageObjectFilterRender.setScale(
-//                    scaleX,
-//                    scaleX
-//                )
+                        imageObjectFilterRender.setDefaultScale(
+                            videoEncoder2.width,
+                            bitmap.height * 12
+                        )
+                    }
+                }
                 imageObjectFilterRender.setPosition(TranslateTo.BOTTOM)
             }
-
 
             /*if (!muteMic)*/ microphoneManager.start()
             if (muteMic) microphoneManager.mute()
@@ -245,27 +238,13 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
 
     private fun scaleKeepingAspect(
         bitmap: Bitmap,
-        dstWidth: Int,
-        dstHeight: Int
+        dstWidth: Int
     ): Bitmap {
-        var originalBitmap = bitmap
-        val scaleX = dstWidth.toFloat() / originalBitmap.width
-//    val scaleY = dstHeight.toFloat() / originalBitmap.height
-        android.util.Log.d(
-            "ImageResolution",
-            "bitmap -> width ${originalBitmap.width}, height ${originalBitmap.height} :: screen ->  width $dstWidth, height $dstHeight"
-        )
-//    val scale = if (scaleX < scaleY) scaleX else scaleY
+        val scaleX = dstWidth.toFloat() / bitmap.width
         val scale = scaleX
-        val sclWidth = Math.round(scale * originalBitmap.width)
-        val sclHeight = Math.round(scale * originalBitmap.height)
-//    var b = originalBitmap.copy(Bitmap.Config.RGB_565, false)
-        var b = Bitmap.createScaledBitmap(originalBitmap, sclWidth, sclHeight, false)
-        android.util.Log.d(
-            "ImageResolution",
-            "Scaled Bitmap -> width ${b.width}, height ${b.height} :: screen ->  width $dstWidth, height $dstHeight"
-        )
-        return b
+        val sclWidth = (scale * bitmap.width).roundToInt()
+        val sclHeight = (scale * bitmap.height).roundToInt()
+        return Bitmap.createScaledBitmap(bitmap, sclWidth, sclHeight, false)
     }
 
     override fun shieldMode(enable: Boolean) {

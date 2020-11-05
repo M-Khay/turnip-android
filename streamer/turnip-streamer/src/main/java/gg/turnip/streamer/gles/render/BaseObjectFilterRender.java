@@ -187,11 +187,8 @@ abstract public class BaseObjectFilterRender extends BaseFilterRender {
     }
 
     public void setDefaultScale(int streamWidth, int streamHeight) {
-        Log.d("CustomBanner","StreamObject -> Width: "+streamObject.getWidth()+" Height:"+streamObject.getHeight());
-        Log.d("CustomBanner","Scaling  -> Width: "+streamWidth+" Height:"+ streamHeight);
         sprite.scale(streamObject.getWidth() * 100 / streamWidth,
                 streamObject.getHeight() * 100 / streamHeight);
-        Log.d("CustomBanner","Scaling  -> Width: "+streamWidth+" Height:"+ streamHeight);
         squareVertexObject.put(sprite.getTransformedVertices()).position(0);
     }
 }

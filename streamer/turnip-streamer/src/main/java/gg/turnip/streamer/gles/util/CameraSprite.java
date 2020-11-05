@@ -82,11 +82,11 @@ public class CameraSprite {
         this.position.y = 0f;
         break;
       case BOTTOM_LEFT:
-        this.position.x = 2f;
+        this.position.x = 0f;
         this.position.y = 100f - scale.y;
         break;
       case BOTTOM_LEFT_WITH_INFO_BAR:
-        this.position.x = 2f;
+        this.position.x = 0f;
         this.position.y = 92f - scale.y;
         break;
       case BOTTOM_RIGHT:

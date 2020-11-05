@@ -205,7 +205,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
                         val scaledBitmap = scaleKeepingAspect(it, videoEncoder2.width)
                   imageObjectFilterRender.setImage(scaledBitmap)
                         val scaleY =
-                            (scaledBitmap.height.toFloat() / videoEncoder2.height.toFloat()).toFloat() * 100
+                            (scaledBitmap.height.toFloat() / videoEncoder2.height.toFloat()) * 100
                         imageObjectFilterRender.setScale(
                             100.toFloat(),
                             scaleY

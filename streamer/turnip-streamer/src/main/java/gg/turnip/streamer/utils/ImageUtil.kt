@@ -12,14 +12,7 @@ import android.provider.MediaStore
 object ImageUtil {
 
     fun validateThumbnailImageProperties( imageUri: Uri): Boolean {
-//        val bitmap = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-//            ImageDecoder.decodeBitmap(ImageDecoder.createSource(context.contentResolver, imageUri))
-//        } else {
-//            MediaStore.Images.Media.getBitmap(context.contentResolver, imageUri)
-//        }
-//        if (bitmap.width <= 1920 && bitmap.height <= 120) return true
-
-        return false
+        return true
 
     }
 

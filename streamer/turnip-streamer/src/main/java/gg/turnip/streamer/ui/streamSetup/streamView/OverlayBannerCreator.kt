@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.ImageDecoder
+import android.graphics.drawable.BitmapDrawable
 import android.net.Uri
 import android.os.Build
 import android.provider.MediaStore
@@ -32,6 +33,7 @@ enum class OverlayBannerType(val value: Int) {
 object InfoBarBitmapPool {
     @JvmField
     var bitmap: Bitmap? = null
+
     @JvmField
     var overlayType: OverlayBannerType? = null
 }
@@ -42,49 +44,37 @@ enum class InfoBarResolutionCategory(val pixel: Float) {
     RES_1920(1920f)
 }
 
-fun setBitmapToViewFromURI(context: Context, view: View, imageUri: String):Bitmap {
+fun setBitmapToViewFromURI(context: Context, view: View, imageUri: String): Bitmap? {
 
     val imageUri: Uri = Uri.parse(imageUri)
-    val bitmap = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-        ImageDecoder.decodeBitmap(ImageDecoder.createSource(context.contentResolver, imageUri))
-    } else {
-        MediaStore.Images.Media.getBitmap(context.contentResolver, imageUri)
+    var resultingBitmap : BitmapDrawable? = null
+    try {
+        val bitmap = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            ImageDecoder.decodeBitmap(ImageDecoder.createSource(context.contentResolver, imageUri))
+        } else {
+            MediaStore.Images.Media.getBitmap(context.contentResolver, imageUri)
+        }
+        val screenWidth = context.resources.displayMetrics.widthPixels
+
+        resultingBitmap = ImageUtil.scaleKeepingAspect(
+            view.resources,
+            bitmap,
+            screenWidth
+        )
+        view.overlay_banner_background.setImageDrawable(
+            resultingBitmap
+        )
+
+        view.background = null
+        view.rupee.visibility = View.GONE
+        view.instagram.visibility = View.GONE
+        view.twitter.visibility = View.GONE
+        view.facebook.visibility = View.GONE
+        view.upi.visibility = View.GONE
+    } catch (e: Exception) {
+        gg.turnip.streamer.utils.Log.d("Exception while reading image", e.message)
     }
-    val screenWidth = context.resources.displayMetrics.widthPixels
-    val screenHeight = context.resources.displayMetrics.heightPixels
-    d(
-        "CustomBanner : OverlayWidgetFragment",
-        "Original Image From URI -> Width: ${bitmap.width}  , Height: ${bitmap.height}"
-    )
-
-    val resultingBitmap =   ImageUtil.scaleKeepingAspect(
-        view.resources,
-        bitmap,
-        screenWidth
-    )
-
-    d(
-        "CustomBanner : OverlayWidgetFragment",
-        "Scaled Bitmap From URI -> Width: ${resultingBitmap?.bitmap?.width}  , Height: ${resultingBitmap?.bitmap?.height}"
-    )
-
-    view.overlay_banner_background.setImageDrawable(
-        resultingBitmap
-    )
-
-    d(
-        "CustomBanner : OverlayWidgetFragment",
-        "View Size -> Width: ${view.width}  , Height: ${view.height}"
-    )
-
-    view.background = null
-    view.rupee.visibility = View.GONE
-    view.instagram.visibility = View.GONE
-    view.twitter.visibility = View.GONE
-    view.facebook.visibility = View.GONE
-    view.upi.visibility = View.GONE
-    return resultingBitmap?.bitmap!!
-
+        return resultingBitmap?.bitmap
 }
 
 fun setBitmapToView(context: Context, view: View, infoBar: InfoBar?) {
@@ -201,26 +191,36 @@ fun setBitmapToView(context: Context, view: View, infoBar: InfoBar?) {
     }
 
     fun setImageViewSize(dimenMap: Map<UserInfoType, InfoBarElementDimens>?) {
-        dimenMap?.get(UserInfoType.PAYMENT)?.let { view.rupee_icon.setWidthAndHeight(
-            it.logoSize,
-            it.logoSize
-        ) }
-        dimenMap?.get(UserInfoType.INSTAGRAM)?.let { view.instagram_icon.setWidthAndHeight(
-            it.logoSize,
-            it.logoSize
-        ) }
-        dimenMap?.get(UserInfoType.FACEBOOK)?.let { view.facebook_icon.setWidthAndHeight(
-            it.logoSize,
-            it.logoSize
-        ) }
-        dimenMap?.get(UserInfoType.TWITTER)?.let { view.twitter_icon.setWidthAndHeight(
-            it.logoSize,
-            it.logoSize
-        ) }
-        dimenMap?.get(UserInfoType.UPI)?.let { view.upi_icon.setWidthAndHeight(
-            it.logoSize,
-            it.logoSize
-        ) }
+        dimenMap?.get(UserInfoType.PAYMENT)?.let {
+            view.rupee_icon.setWidthAndHeight(
+                it.logoSize,
+                it.logoSize
+            )
+        }
+        dimenMap?.get(UserInfoType.INSTAGRAM)?.let {
+            view.instagram_icon.setWidthAndHeight(
+                it.logoSize,
+                it.logoSize
+            )
+        }
+        dimenMap?.get(UserInfoType.FACEBOOK)?.let {
+            view.facebook_icon.setWidthAndHeight(
+                it.logoSize,
+                it.logoSize
+            )
+        }
+        dimenMap?.get(UserInfoType.TWITTER)?.let {
+            view.twitter_icon.setWidthAndHeight(
+                it.logoSize,
+                it.logoSize
+            )
+        }
+        dimenMap?.get(UserInfoType.UPI)?.let {
+            view.upi_icon.setWidthAndHeight(
+                it.logoSize,
+                it.logoSize
+            )
+        }
     }
     infoBar?.let {
         val dimenMap = infoBarDimens[getCurrentInfoBarResCategory()]

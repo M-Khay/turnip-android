@@ -25,7 +25,6 @@ import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
-import gg.turnip.streamer.ui.streamSetup.gameSelect.ToBeDeleted
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.PermissionHelper
 import kotlinx.android.synthetic.main.bottom_buttons_layout.*
@@ -178,9 +177,9 @@ class StreamerSetupGameDescriptionFragment : Fragment() {
             openGalleryView()
         })
 
-        viewModel.uploadThumbnail.observe(viewLifecycleOwner, Observer<StatefulResult<ToBeDeleted>> {state ->
+        viewModel.uploadThumbnail.observe(viewLifecycleOwner, Observer<StatefulResult<Any>> {state ->
             when(state){
-                is Success<ToBeDeleted> ->{
+                is Success<Any> ->{
                     viewModel.selectedImageURI.value?.let {
                         val bitmap = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                             ImageDecoder.decodeBitmap(

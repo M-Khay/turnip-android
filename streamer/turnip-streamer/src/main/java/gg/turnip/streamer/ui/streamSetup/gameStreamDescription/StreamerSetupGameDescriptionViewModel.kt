@@ -11,7 +11,6 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import gg.turnip.streamer.network.remote.*
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamDescParam
-import gg.turnip.streamer.ui.streamSetup.gameSelect.ToBeDeleted
 import gg.turnip.streamer.utils.ImageUtil
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -30,9 +29,9 @@ class StreamerSetupGameDescriptionViewModel(private val context: Application) :
     private val repository = ApiClient(context)
     val gameDesc = MutableLiveData<StreamerGameDescResponse>()
 
-    val uploadThumbnail: LiveData<StatefulResult<ToBeDeleted>>
+    val uploadThumbnail: LiveData<StatefulResult<Any>>
         get() = _uploadThumbnail
-    private val _uploadThumbnail = MutableLiveData<StatefulResult<ToBeDeleted>>()
+    private val _uploadThumbnail = MutableLiveData<StatefulResult<Any>>()
 
     val selectedImageURI: LiveData<Uri>
         get() = _selectedImageURI

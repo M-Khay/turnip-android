@@ -2,19 +2,21 @@ package gg.turnip.streamer
 
 import android.app.Activity
 import android.app.AlertDialog
+import android.content.ContextWrapper
 import android.content.DialogInterface
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.ImageDecoder
 import android.net.Uri
-import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
-import android.os.Message
+import android.os.*
+import android.provider.MediaStore
 import android.view.View
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
+import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.Observer
 import com.google.android.material.snackbar.Snackbar
@@ -31,16 +33,16 @@ import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamerError.ErrorParam
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerGoogleAuthParam
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerSetupGameDescriptionViewModel
 import gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container.infobar.StreamerAddOverlayWidgetViewModel
-import gg.turnip.streamer.utils.Config
-import gg.turnip.streamer.utils.Constants
-import gg.turnip.streamer.utils.Log
+import gg.turnip.streamer.utils.*
 import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_PERMISSION
 import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_PERMISSION_READ_EXTERNAL_STORAGE
 import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_SCREEN_CAPTURE
 import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_SELECT_OVERLAY_IMAGE
 import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_SELECT_THUMBNAIL_IMAGE
-import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.content_main.*
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.io.FileOutputStream
 
 
 class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResultCallback {
@@ -48,7 +50,7 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
     private val viewModel: StreamerSharedViewModel by viewModels()
     private val APP_UPDATE_REQUEST_CODE = 3
     private var appUpdateType: UpdateType = UpdateType.APP_STORE
-    private val inAppUpdateCallback = fun( state: DownloadState, updateType: UpdateType) {
+    private val inAppUpdateCallback = fun(state: DownloadState, updateType: UpdateType) {
         appUpdateType = updateType
 
         if (appUpdateType == UpdateType.NON_BLOCKING && state == DownloadState.DOWNLOADED) {
@@ -87,7 +89,7 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
     }
 
     private fun checkForUpdate() {
-        if ( !BuildConfig.DEBUG && (!updateChecked || appUpdateType == UpdateType.BLOCKING)) {
+        if (!BuildConfig.DEBUG && (!updateChecked || appUpdateType == UpdateType.BLOCKING)) {
             TurnipPlatformApiImpl.getApp()
                 .getAPI<AppUpdateApi>(AppUpdateApi::class.java)
                 ?.checkForUpdate(
@@ -234,19 +236,29 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
 
             APP_UPDATE_REQUEST_CODE -> TurnipPlatformApiImpl.getApp()
                 .getAPI<AppUpdateApi>(AppUpdateApi::class.java)
-                ?.handleUpdateResponse(this, APP_UPDATE_REQUEST_CODE, resultCode, inAppUpdateCallback) { versionCode ->
+                ?.handleUpdateResponse(
+                    this,
+                    APP_UPDATE_REQUEST_CODE,
+                    resultCode,
+                    inAppUpdateCallback
+                ) { versionCode ->
                     updateChecked = true
                     Prefs.putInt(Constants.UPDATE_VERSION_CODE, versionCode)
                 }
             REQUEST_CODE_SELECT_THUMBNAIL_IMAGE -> {
                 val selectedImage: Uri? = data?.data
-                val gameDescriptionViewModel : StreamerSetupGameDescriptionViewModel by viewModels()
+                val gameDescriptionViewModel: StreamerSetupGameDescriptionViewModel by viewModels()
                 gameDescriptionViewModel._selectedImageURI.value = selectedImage
             }
             REQUEST_CODE_SELECT_OVERLAY_IMAGE -> {
                 val selectedImage: Uri? = data?.data
-                val streamerAddOverlayWidgetViewModel : StreamerAddOverlayWidgetViewModel by viewModels()
-                streamerAddOverlayWidgetViewModel._selectedImageURI.value = selectedImage
+                selectedImage?.let {
+                    val customOverlayFile = ImageUtil.saveCustomOverlayBitmapFromUri(this,it)
+
+                    val streamerAddOverlayWidgetViewModel: StreamerAddOverlayWidgetViewModel by viewModels()
+                    streamerAddOverlayWidgetViewModel._selectedImageURI.value =
+                        customOverlayFile.toUri()
+                }
 
             }
         }
@@ -278,8 +290,8 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
                         .show()
                 }*/
             }
-            REQUEST_CODE_PERMISSION_READ_EXTERNAL_STORAGE->{
-                val gameDescriptionViewModel : StreamerSetupGameDescriptionViewModel by viewModels()
+            REQUEST_CODE_PERMISSION_READ_EXTERNAL_STORAGE -> {
+                val gameDescriptionViewModel: StreamerSetupGameDescriptionViewModel by viewModels()
                 gameDescriptionViewModel._readInternalStorageGranted.value = true
             }
             else -> super.onRequestPermissionsResult(requestCode, permissions, grantResults)
@@ -300,4 +312,5 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
             activity.startActivity(intent)
         }
     }
+
 }

@@ -1,5 +1,6 @@
 package gg.turnip.streamer.utils
 
+import com.github.faucamp.simplertmp.packets.Video
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.Dispatchers
 
@@ -171,6 +172,10 @@ object Constants {
         const val AUDIO_INPUT_BUFFER_AVAILABLE_AGAIN = "Audio Input Buffer Available Again"
         const val AUDIO_INPUT_BUFFER_NOT_AVAILABLE = "Audio Input Buffer Not Available"
         const val AUDIO_INPUT_BUFFER_NOT_AVAILABLE_FLUSH = "Audio Input Buffer Not Available Flush"
+
+        const val VIDEO_INPUT_BUFFER_AVAILABLE_AGAIN = "Video Input Buffer Available Again"
+        const val VIDEO_INPUT_BUFFER_NOT_AVAILABLE = "Video Input Buffer Not Available"
+        const val VIDEO_INPUT_BUFFER_NOT_AVAILABLE_FLUSH = "Video Input Buffer Not Available Flush"
     }
 
     object Links {

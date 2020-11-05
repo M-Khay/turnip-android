@@ -157,6 +157,20 @@ object Constants {
 
     object Analytics {
         const val FAQ: String = "faq"
+
+        const val STREAM_EXCEPTION_CAUGHT = "stream exception caught"
+        const val SHOW_STREAM_CRASH_RETRY_DIALOG = "show stream crash retry dialog"
+        const val STREAM_CRASH_RECONNECT = "stream crash reconnect"
+        const val STREAM_CRASH_RECONNECTING = "stream crash reconnecting"
+        const val STREAM_CRASH_RECONNECTED = "stream crash reconnected"
+        const val STREAM_CRASH_CANCEL = "stream crash cancel"
+
+        const val MIC_RETRY_LIMITER_INITIATED = "MIC retry limiter initiated"
+        const val MIC_RETRY_LIMITER_LIMIT_REACHED = "MIC retry limiter limit reached"
+
+        const val AUDIO_INPUT_BUFFER_AVAILABLE_AGAIN = "Audio Input Buffer Available Again"
+        const val AUDIO_INPUT_BUFFER_NOT_AVAILABLE = "Audio Input Buffer Not Available"
+        const val AUDIO_INPUT_BUFFER_NOT_AVAILABLE_FLUSH = "Audio Input Buffer Not Available Flush"
     }
 
     object Links {

@@ -31,7 +31,6 @@ import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamQuality.StreamQuality
 import gg.turnip.streamer.ui.streamSetup.gameSelect.*
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerFBAuthParam
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerGoogleAuthParam
-import gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container.infobar.details.WidgetInfoType
 import gg.turnip.streamer.utils.*
 import gg.turnip.streamer.utils.Config
 import kotlinx.coroutines.CoroutineScope
@@ -314,7 +313,8 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                 )
             )
         }
-        scope.launch(ApiConstant.context) {
+
+         scope.launch(ApiConstant.context) {
             Log.e(TAG,"Create Stream Api Called")
             AnalyticsApiImpl.track(context,"Create Stream Api Called", Property(Constants.STREAM_PREVIEW,preparePayload().toString()))
             _showLoader.postValue(true)
@@ -398,6 +398,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                 data.data.streamingAccounts?.let { processStreamingAccounts(it) }
 
                 storeInfoBarDataToDB(SocialInfo.getSocialInfo(data.data))
+                storeUserDataToPreference(UserInfo.getUserInfo(data.data))
                 meDataResponse.postValue(data)
                 //setting identifier in Analytics
                 //  setAnalyticsIdentifier(data)

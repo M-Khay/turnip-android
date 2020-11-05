@@ -165,7 +165,7 @@ public class VideoEncoder extends BaseEncoder implements GetCameraData {
         public void run() {
           while (running) {
             try {
-              getDataFromEncoder(null);
+              getDataFromEncoder(null, null);
             } catch (IllegalStateException e) {
               Log.i(TAG, "Encoding error", e);
             }

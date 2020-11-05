@@ -13,6 +13,9 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.HandlerThread;
 
+import gg.turnip.analytics.AnalyticsApi;
+import gg.turnip.analytics.AnalyticsApiImpl;
+import gg.turnip.platform.TurnipPlatformApiImpl;
 import gg.turnip.streamer.gles.util.PCMUtil;
 import gg.turnip.streamer.utils.Log;
 import java.nio.ByteBuffer;
@@ -22,6 +25,8 @@ import gg.turnip.streamer.encoder2.Frame;
 
 import static android.media.MediaRecorder.AudioSource.CAMCORDER;
 import static android.media.MediaRecorder.AudioSource.VOICE_COMMUNICATION;
+import static gg.turnip.streamer.utils.Constants.Analytics.MIC_RETRY_LIMITER_INITIATED;
+import static gg.turnip.streamer.utils.Constants.Analytics.MIC_RETRY_LIMITER_LIMIT_REACHED;
 
 /**
  * Created by pedro on 19/01/17.
@@ -60,6 +65,10 @@ public class MicrophoneManager {
   private CustomAudioEffect customAudioEffect = new NoAudioEffect();
   private int retry = 10;
   private boolean setToCamCorder = false;
+  private double internalAudioFactor = 1.0;
+
+  private boolean retryMicAccess = true;
+  private boolean retryLimiterRunning = false;
 
 //  private PCMDataFileWriter micFileWriter = new PCMDataFileWriter("turnip_mic_record");
 //  private PCMDataFileWriter internalFileWriter = new PCMDataFileWriter("turnip_internal_record");
@@ -173,9 +182,16 @@ public class MicrophoneManager {
           super.onRecordingConfigChanged(configs);
           for (AudioRecordingConfiguration config : configs
           ) {
-            if (config.isClientSilenced()) {
+            if (config.isClientSilenced() && retryMicAccess) {
+              retryLimiter();
               Log.e(TAG, "Silenced");
               restartRecorder(setToCamCorder ? CAMCORDER : source);
+            }
+
+            if (!retryMicAccess && config.isClientSilenced()) {
+              retryMicAccess = true;
+              retryLimiterRunning = false;
+              Log.e(TAG, "Silenced but not retrying");
             }
             /*if (!config.isClientSilenced() && config.getAudioSource() == CAMCORDER && retry <= 0) {
               Log.e(TAG, "resetting Source to MIC");
@@ -189,6 +205,23 @@ public class MicrophoneManager {
         }
       };
       audioRecord.registerAudioRecordingCallback(context.getMainExecutor(), recordingCallback);
+    }
+  }
+
+  private void retryLimiter() {
+    if (!retryLimiterRunning) {
+      Log.d(TAG, "Setting up retry mic limiting");
+      AnalyticsApiImpl.INSTANCE.track(context, MIC_RETRY_LIMITER_INITIATED);
+      new Handler(context.getMainLooper()).postDelayed(new Runnable() {
+        @Override
+        public void run() {
+          Log.d(TAG, "stopping up retry Mic");
+          retryMicAccess = false;
+          retryLimiterRunning = false;
+          AnalyticsApiImpl.INSTANCE.track(context, MIC_RETRY_LIMITER_LIMIT_REACHED);
+        }
+      }, 40000);
+      retryLimiterRunning = true;
     }
   }
 
@@ -224,13 +257,19 @@ public class MicrophoneManager {
       public void run() {
         while (running) {
           Frame frame = read();
-          if (internalRunning) {
-            Frame internalFrame = readInternal();
-            byte[] mixedBuff = PCMUtil.mixBuffers( frame.getBuffer(), internalFrame.getBuffer());
-            getMicrophoneData.inputPCMData(new Frame(mixedBuff, frame.getOffset(),frame.getSize()));
-              Log.d(TAG, "Frames mixed");
+
+          if (internalRunning && internalAudioFactor > 0 && !muted) {
+            Frame internal = readInternal();
+            byte[] mixedBuff = PCMUtil.mixBuffers( frame.getBuffer(), internal.getBuffer(), internalAudioFactor);
+            getMicrophoneData.inputPCMData(new Frame(mixedBuff, Math.max(frame.getOffset(),internal.getOffset()),Math.max(frame.getSize(),internal.getSize())));
+            Log.d(TAG, "Frames mixed mic: " + frame.getSize() + " " + frame.getOffset() + " 2 " + internal.getSize() + "  " + internal.getOffset() );
+          } else if (internalRunning && muted && internalAudioFactor > 0) {
+            Frame internal = readInternal();
+            getMicrophoneData.inputPCMData(new Frame(PCMUtil.downscalePCM(internal.getBuffer(),internalAudioFactor),internal.getOffset(),internal.getSize()));
+            Log.d(TAG, "Frames internal mic: "  + internal.getSize() + "  " + internal.getOffset() );
           } else {
             getMicrophoneData.inputPCMData(frame);
+            Log.d(TAG, "ˆ: " + frame.getSize() + " " + frame.getOffset());
           }
         }
       }
@@ -335,8 +374,7 @@ public class MicrophoneManager {
     if (size <= 0) {
       return new Frame(pcmBufferMuted, 0, size);
     }
-    return new Frame(muted ? pcmBufferMuted : customAudioEffect.process(internalPcmBuffer.array()),
-            muted ? 0 : internalPcmBuffer.arrayOffset(), size);
+    return new Frame(customAudioEffect.process(internalPcmBuffer.array()),internalPcmBuffer.arrayOffset(), size);
   }
 
   private synchronized void stopInternalRecording() {
@@ -437,5 +475,9 @@ public class MicrophoneManager {
 
   public boolean isCreated() {
     return created;
+  }
+
+  public void setInternalAudioPercentage(int percentage) {
+    internalAudioFactor = ((double)percentage)/100;
   }
 }

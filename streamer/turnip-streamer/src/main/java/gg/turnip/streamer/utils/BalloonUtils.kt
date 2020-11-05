@@ -16,15 +16,12 @@
 
 package gg.turnip.streamer.utils
 
+import android.app.Activity
 import android.content.Context
+import android.content.res.Configuration
 import android.widget.Toast
 import androidx.core.text.TextUtilsCompat
 import androidx.core.view.ViewCompat
-import androidx.lifecycle.LifecycleOwner
-import com.skydoves.balloon.ArrowConstraints
-import com.skydoves.balloon.Balloon
-import com.skydoves.balloon.BalloonAnimation
-import com.skydoves.balloon.OnBalloonClickListener
 import java.util.Locale
 
 object BalloonUtils {
@@ -32,5 +29,9 @@ object BalloonUtils {
   fun isRtlLayout(): Boolean {
     return TextUtilsCompat.getLayoutDirectionFromLocale(
       Locale.getDefault()) == ViewCompat.LAYOUT_DIRECTION_RTL
+  }
+
+  fun isLandscapeMode(activity : Activity?) : Boolean {
+    return activity?.resources?.configuration?.orientation == Configuration.ORIENTATION_LANDSCAPE
   }
 }

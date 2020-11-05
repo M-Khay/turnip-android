@@ -35,6 +35,7 @@ import gg.turnip.streamer.utils.PermissionHelper
 import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_SCREEN_CAPTURE
 import gg.turnip.streamer.utils.Prefs
 import gg.turnip.streamer.utils.ui.CustomBannerTooltipHelper
+import gg.turnip.streamer.utils.*
 import gg.turnip.streamer.utils.ui.InfoBarTooltipHelper
 import gg.turnip.streamer.utils.ui.InfoTooltip
 import kotlinx.android.synthetic.main.fragment_streamer_overlay_widget.*
@@ -57,17 +58,22 @@ class StreamerOverlayWidgetFragment : Fragment() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         firstLoad = savedInstanceState == null
-        requireActivity().requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+        if (!BalloonUtils.isLandscapeMode(activity)) {
+            requireActivity().requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+        }
     }
 
     @SuppressLint("SourceLockedOrientationActivity")
     override fun onDestroyView() {
         super.onDestroyView()
-        requireActivity().requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
         //show status bar
         val decorView = requireActivity().window.decorView
         val uiOptions = View.SYSTEM_UI_FLAG_LAYOUT_STABLE
         decorView.systemUiVisibility = uiOptions
+        if (!firstLoad) {
+            requireActivity().requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        }
+
     }
 
     override fun onCreateView(
@@ -107,10 +113,12 @@ class StreamerOverlayWidgetFragment : Fragment() {
         } catch (ome: OutOfMemoryError) {
             // do nothing.
         }
-        wireListener()
-        wireObserver()
-        // setting up previously selected options for streaming like infoBar,micEnabled,cam
-        setUpPreviousSelections()
+        if (BalloonUtils.isLandscapeMode(activity)) {
+            wireListener()
+            wireObserver()
+            // setting up previously selected options for streaming like infoBar,micEnabled,cam
+            setUpPreviousSelections()
+        }
     }
 
     private fun setUpPreviousSelections() {

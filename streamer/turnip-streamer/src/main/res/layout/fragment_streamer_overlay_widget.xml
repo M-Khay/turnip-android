@@ -161,7 +161,6 @@
                 android:layout_marginStart="@dimen/four_dp"
                 android:layout_marginBottom="@dimen/thirty_two_dp"
                 app:cardCornerRadius="@dimen/ten_dp"
-                app:cardElevation="0dp"
                 app:cardPreventCornerOverlap="false"
                 app:layout_constraintBottom_toBottomOf="@+id/game_image"
                 app:layout_constraintStart_toStartOf="@+id/game_image">

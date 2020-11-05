@@ -43,7 +43,8 @@ class StreamEndFragment : Fragment() {
             .into(ivBottom)
 
         btnSetupStream.setOnClickListener {
-            findNavController().navigate(R.id.action_StreamGameStartFragment_to_StreamGameSelectFragment)
+            if (findNavController().currentDestination?.id == R.id.StreamGameEndFragment)
+                findNavController().navigate(R.id.action_StreamGameStartFragment_to_StreamGameSelectFragment)
         }
         ivProfile.setOnClickListener {
             findNavController().navigate(R.id.action_StreamGameStartFragment_to_ProfileFragment)

@@ -56,7 +56,7 @@ data class Resolution(var screenWidth: Int, var screenHeight: Int) {
         RESOLUTION_720P(1280, 720, "720p"),
         RESOLUTION_480P(740, 480, "480p"),
         RESOLUTION_360P(640, 360, "360p"),
-        RESOLUTION_QVGA(320, 240, "240p"),
+        RESOLUTION_QVGA(426, 240, "240p"),
         RESOLUTION_QCIF(176, 144, "144p")
     }
 }

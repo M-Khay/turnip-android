@@ -1,21 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:gravity="center_horizontal">
 
     <TextView
         android:id="@+id/tvTitle"
         style="@style/AppTextViewStyle"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:fontFamily="@font/space_bold" />
+        android:layout_centerHorizontal="true"
+        android:gravity="center"
+        android:fontFamily="@font/space_bold"/>
 
     <RelativeLayout
         android:id="@+id/emptyState"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_centerInParent="true"
-        android:padding="@dimen/sixteen_dp">
+        android:padding="@dimen/sixteen_dp"
+        android:layout_centerHorizontal="true"
+        android:gravity="center_horizontal">
 
         <ImageView
             android:id="@+id/ivEmptyState"
@@ -29,10 +33,9 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_below="@+id/ivEmptyState"
-            android:layout_centerHorizontal="true"
             android:fontFamily="@font/space_bold"
             android:textColor="@color/colorWhite"
-            android:textSize="@dimen/fourteen_sp" />
+            android:textSize="@dimen/fourteen_sp"/>
     </RelativeLayout>
 
 </RelativeLayout>

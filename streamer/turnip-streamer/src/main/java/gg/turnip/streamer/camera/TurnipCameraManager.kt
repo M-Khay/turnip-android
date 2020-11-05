@@ -1,5 +1,6 @@
 package gg.turnip.streamer.camera
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.Configuration
@@ -15,8 +16,10 @@ import android.util.Size
 import android.view.Surface
 import android.view.TextureView
 import android.view.WindowManager
+import androidx.annotation.RequiresPermission
 import gg.turnip.streamer.camera.ui.AutoFitTextureView
 import gg.turnip.streamer.camera.ui.CompareSizesByArea
+import gg.turnip.streamer.utils.PermissionHelper
 import java.util.*
 import java.util.concurrent.Semaphore
 import java.util.concurrent.TimeUnit
@@ -44,8 +47,13 @@ class TurnipCameraManager(
      */
     private val surfaceTextureListener = object : TextureView.SurfaceTextureListener {
 
+        @SuppressLint("MissingPermission")
         override fun onSurfaceTextureAvailable(texture: SurfaceTexture, width: Int, height: Int) {
-            openCamera(width, height)
+            if (PermissionHelper.hasPermissionsGranted(context, listOf(Manifest.permission.CAMERA))) {
+                openCamera(width, height)
+            } else {
+                Log.d(TAG,"Camera Permission not granted")
+            }
         }
 
         override fun onSurfaceTextureSizeChanged(texture: SurfaceTexture, width: Int, height: Int) {
@@ -178,15 +186,20 @@ class TurnipCameraManager(
         textureView.surfaceTextureListener = surfaceTextureListener
     }
 
+    @SuppressLint("MissingPermission")
     fun startCamera() {
-        mainHandler.post {
-            showCameraPreview = true
-            startBackgroundThread()
-            if (textureView.isAvailable) {
-                openCamera(textureView.width, textureView.height)
-            } else {
-                attachTextureViewListener()
+        if (PermissionHelper.hasPermissionsGranted(context, listOf(Manifest.permission.CAMERA))) {
+            mainHandler.post {
+                showCameraPreview = true
+                startBackgroundThread()
+                if (textureView.isAvailable) {
+                    openCamera(textureView.width, textureView.height)
+                } else {
+                    attachTextureViewListener()
+                }
             }
+        } else {
+            Log.d(TAG,"camera permission not granted")
         }
     }
 
@@ -271,7 +284,7 @@ class TurnipCameraManager(
      *
      * Lint suppression - permission is checked in [hasPermissionsGranted]
      */
-    @SuppressLint("MissingPermission")
+    @RequiresPermission(Manifest.permission.CAMERA)
     private fun openCamera(width: Int, height: Int) {
         val manager = context.getSystemService(Context.CAMERA_SERVICE) as CameraManager
         Log.d(TAG, "registering AvailabilityCallback")

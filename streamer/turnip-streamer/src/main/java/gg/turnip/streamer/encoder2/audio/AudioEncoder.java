@@ -1,9 +1,12 @@
 package gg.turnip.streamer.encoder2.audio;
 
+import android.content.Context;
 import android.media.MediaCodec;
 import android.media.MediaCodecInfo;
 import android.media.MediaFormat;
 
+import gg.turnip.analytics.AnalyticsApi;
+import gg.turnip.analytics.AnalyticsApiImpl;
 import gg.turnip.crash_reporting.TurnipCrashReportingApi;
 import gg.turnip.platform.TurnipPlatformApiImpl;
 import gg.turnip.streamer.utils.Log;
@@ -18,13 +21,18 @@ import gg.turnip.streamer.encoder2.Frame;
 import gg.turnip.streamer.encoder2.input.audio.GetMicrophoneData;
 import gg.turnip.streamer.encoder2.utils.CodecUtil;
 
+import static gg.turnip.streamer.utils.Constants.Analytics.AUDIO_INPUT_BUFFER_AVAILABLE_AGAIN;
+import static gg.turnip.streamer.utils.Constants.Analytics.AUDIO_INPUT_BUFFER_NOT_AVAILABLE;
+import static gg.turnip.streamer.utils.Constants.Analytics.AUDIO_INPUT_BUFFER_NOT_AVAILABLE_FLUSH;
+import static gg.turnip.streamer.utils.Constants.Analytics.MIC_RETRY_LIMITER_INITIATED;
+
 /**
  * Created by pedro on 19/01/17.
  *
  * Encode PCM audio data to ACC and return in a callback
  */
 
-public class AudioEncoder extends BaseEncoder implements GetMicrophoneData {
+public class AudioEncoder extends BaseEncoder implements GetMicrophoneData, BaseEncoder.InputBufferNotAvailableListener {
 
   private static final String TAG = "AudioEncoder";
 
@@ -32,9 +40,13 @@ public class AudioEncoder extends BaseEncoder implements GetMicrophoneData {
   private int bitRate = 64 * 1024;  //in kbps
   private int sampleRate = 32000; //in hz
   private boolean isStereo = true;
+  private long unAvailableInputBufferReportingTime = 0;
+  private boolean inputBufferUnavailable = false;
+  private Context context;
 
-  public AudioEncoder(GetAacData getAacData) {
+  public AudioEncoder(GetAacData getAacData, Context context) {
     this.getAacData = getAacData;
+    this.context = context;
   }
 
   /**
@@ -103,6 +115,7 @@ public class AudioEncoder extends BaseEncoder implements GetMicrophoneData {
 
   @Override
   protected void stopImp() {
+    unAvailableInputBufferReportingTime = 0;
     Log.i(TAG, "stopped");
   }
 
@@ -123,6 +136,40 @@ public class AudioEncoder extends BaseEncoder implements GetMicrophoneData {
     getAacData.getAacData(byteBuffer, bufferInfo);
   }
 
+  @Override
+  public void inputBufferAvailable(int bufferIndex) {
+    if (inputBufferUnavailable) {
+      inputBufferUnavailable = false;
+      AnalyticsApiImpl.INSTANCE.track(context, AUDIO_INPUT_BUFFER_AVAILABLE_AGAIN);
+    }
+  }
+
+  @Override
+  public void codecFlushed(int bufferIndex) {
+    AnalyticsApiImpl.INSTANCE.track(context, AUDIO_INPUT_BUFFER_NOT_AVAILABLE_FLUSH);
+  }
+
+  @Override
+  public void inputBufferNotAvailable(int bufferIndex) {
+    long fiveMinutes = 5 * 60 * 1000;
+    TurnipCrashReportingApi reportingApi = TurnipPlatformApiImpl.INSTANCE.getApp().getAPI(TurnipCrashReportingApi.class);
+    long currentTime = System.currentTimeMillis();
+
+    if (!inputBufferUnavailable) { // once input buffer was available again then don't wait for 5 mins diff, treat it as fresh case
+      unAvailableInputBufferReportingTime = 0;
+    }
+
+    if ((unAvailableInputBufferReportingTime == 0 || currentTime - unAvailableInputBufferReportingTime > fiveMinutes)) {
+      inputBufferUnavailable = true;
+      AnalyticsApiImpl.INSTANCE.track(context, AUDIO_INPUT_BUFFER_NOT_AVAILABLE);
+      unAvailableInputBufferReportingTime = currentTime;
+
+      if (reportingApi != null) {
+        reportingApi.logException(new RuntimeException("Audio Input buffer not available. BufferIndex: " + bufferIndex));
+      }
+    }
+  }
+
   /**
    * Set custom PCM data.
    * Use it after prepareAudioEncoder(int sampleRate, int channel).
@@ -133,7 +180,7 @@ public class AudioEncoder extends BaseEncoder implements GetMicrophoneData {
   public void inputPCMData(Frame frame) {
     if (running) {
       try {
-        getDataFromEncoder(frame);
+        getDataFromEncoder(frame, this);
       } catch (MediaCodec.CodecException e) {
         // more details about exception https://developer.android.com/reference/android/media/MediaCodec#error-handling
         Log.i(TAG, "Encoding error", e);

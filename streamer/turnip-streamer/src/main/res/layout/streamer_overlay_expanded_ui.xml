@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
@@ -10,15 +9,15 @@
         android:id="@+id/streamTime"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:textColor="@color/colorTimerText"
-        android:paddingStart="@dimen/four_dp"
-        android:paddingEnd="@dimen/five_dp"
-        android:paddingBottom="@dimen/one_dp"
-        android:paddingTop="@dimen/one_dp"
-        android:drawableStart="@drawable/white_bullet_dot"
-        android:drawablePadding="@dimen/six_dp"
         android:layout_marginStart="@dimen/sixteen_dp"
         android:layout_marginTop="@dimen/sixteen_dp"
+        android:drawableStart="@drawable/white_bullet_dot"
+        android:drawablePadding="@dimen/six_dp"
+        android:paddingStart="@dimen/four_dp"
+        android:paddingTop="@dimen/one_dp"
+        android:paddingEnd="@dimen/five_dp"
+        android:paddingBottom="@dimen/one_dp"
+        android:textColor="@color/colorTimerText"
         android:textSize="@dimen/twelve_sp"
         style="@style/AppTextViewStyleBoldFont"
         android:background="@drawable/timer_red_background"
@@ -26,36 +25,42 @@
         app:layout_constraintTop_toTopOf="parent" />
 
     <RelativeLayout
-    android:id="@+id/ui_view"
-    android:layout_width="0dp"
-    android:layout_height="match_parent"
-    app:layout_constraintEnd_toEndOf="parent"
-    app:layout_constraintTop_toTopOf="parent"
-    app:layout_constraintWidth_percent="0.73"
-    android:clickable="false"
-    android:background="@color/overlayBackground">
-
-    <include
-        android:id="@+id/content"
-        layout="@layout/streamer_overlay_expanded_content_ui"
-        android:layout_width="match_parent"
+        android:id="@+id/ui_view"
+        android:layout_width="0dp"
         android:layout_height="match_parent"
-        android:layout_above="@+id/footer"
-        android:layout_toLeftOf="@+id/side_panel" />
+        android:background="@color/overlayBackground"
+        android:clickable="false"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintWidth_percent="0.73">
 
-    <include
-        android:id="@+id/side_panel"
-        layout="@layout/streamer_overlay_expanded_side_panel_ui"
-        android:layout_width="wrap_content"
-        android:layout_height="match_parent" android:layout_above="@+id/footer"
-        android:layout_alignParentRight="true" />
+        <include
+            android:id="@+id/side_panel"
+            layout="@layout/streamer_overlay_expanded_side_panel_ui"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:layout_alignParentRight="true" />
 
-    <include
-        android:id="@+id/footer"
-        layout="@layout/streamer_overlay_expanded_footer_ui"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_alignParentBottom="true" />
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_toLeftOf="@+id/side_panel" >
 
-</RelativeLayout>
+            <include
+                android:id="@+id/content"
+                layout="@layout/streamer_overlay_expanded_content_ui"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom|center_horizontal"
+                android:layout_marginBottom="60dp"/>
+
+            <include
+                android:id="@+id/footer"
+                layout="@layout/streamer_overlay_expanded_footer_ui"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom"/>
+        </FrameLayout>
+
+    </RelativeLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

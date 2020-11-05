@@ -36,6 +36,7 @@ class ExpandedOverlay(
     micOn: Boolean,
     cameraOn: Boolean,
     screenShareOn: Boolean,
+    internalAudioFactor : Int,
     streamOn: () -> Boolean
 ) :
     OverlaySidePanel.OverlaySidePanelClickListener {
@@ -45,7 +46,7 @@ class ExpandedOverlay(
     }
 
     private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
-    private val viewModel = ExpandedOverlayViewModel(micOn, cameraOn,screenShareOn, streamOn)
+    private val viewModel = ExpandedOverlayViewModel(micOn, cameraOn,screenShareOn, streamOn,internalAudioFactor)
     private val realTimeApi = TurnipRealTimeApiImpl()
 
     private var TAG: String = ExpandedOverlay::class.java.simpleName
@@ -76,6 +77,11 @@ class ExpandedOverlay(
         sharedViewModel.streamStatus.observe(lifecycleOwner, Observer {
             viewModel.overlayFooterPanelViewModel.streamStatusUpdated(it)
         })
+
+        viewModel.overlayFooterPanelViewModel.getInternalAudioPercentage().observe(lifecycleOwner,
+            Observer {
+                sharedViewModel.setInternalAudioPercentage(it)
+            })
     }
 
     fun toggleOverlayView(

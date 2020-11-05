@@ -1,12 +1,10 @@
 package gg.turnip.streamer.service
 
-import android.app.AlertDialog
-import android.app.NotificationChannel
-import android.app.NotificationManager
-import android.app.PendingIntent
+import android.app.*
 import android.content.Context
 import android.content.DialogInterface
 import android.content.Intent
+import android.content.Intent.FILL_IN_DATA
 import android.content.res.Configuration
 import android.media.projection.MediaProjectionManager
 import android.os.*
@@ -17,6 +15,10 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.LifecycleService
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
+import gg.turnip.api.StreamerApi
+import gg.turnip.crash_reporting.TurnipCrashReportingApi
+import gg.turnip.performance.monitoring.TurnipPerformanceMonitoringApi
+import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamManager
 import gg.turnip.streamer.StreamerActivity
@@ -34,18 +36,24 @@ import gg.turnip.streamer.network.remote.ApiConstant
 import gg.turnip.streamer.network.remote.ResponseHandler
 import gg.turnip.streamer.screenCapture.ScreenCaptureManager
 import gg.turnip.streamer.ui.overlay.OverlayManager
+import gg.turnip.streamer.ui.restart.StreamerRestartActivity
 import gg.turnip.streamer.ui.streamSetup.streamView.InfoBarBitmapPool
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Log
+import gg.turnip.streamer.utils.TurnipUncaughtExceptionHandler
+import gg.turnip.streamer.utils.Prefs
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import net.ossrs.rtmp.ConnectCheckerRtmp
 
+const val DEFAULT_INTERNAL_AUDIO_PERCENTAGE = 100
+
 class StreamService : LifecycleService(), ConnectCheckerRtmp {
     companion object {
         const val EXTRA_RESULT_CODE = "SCREEN_CAPTURE_RESULT_CODE"
+        const val STREAM_CRASHED = "STREAM_CRASHED"
         val TAG = StreamService::class.java.name
         var streamRunning = false
         var endStreamDone = false
@@ -81,7 +89,9 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
     private var notificationBuilder: NotificationCompat.Builder? = null
 
     override fun onCreate() {
+        Thread.setDefaultUncaughtExceptionHandler(TurnipUncaughtExceptionHandler(application,this))
         super.onCreate()
+        Log.d(TAG, "in service onCreate")
         overlayManager = OverlayManager(
             this,
             this,
@@ -134,9 +144,13 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                 override fun stopServiceBeforeGoingLive() {
                     this@StreamService.stopServiceBeforeLive(false)
                 }
-            }).apply {
+
+                override fun onInternalAudioPercentageChange(percentage: Int) {
+                    streamManager.changeInternalAudioPercentage(percentage)
+                }
+            },internalAudioPercentage = DEFAULT_INTERNAL_AUDIO_PERCENTAGE
+        ).apply {
             setUpBubbleView(R.layout.streamer_overlay_ui)
-            setupTurnipToastInfoView(OverlayManager.ToastInfoViewType.DND)
 
             textureView?.let { view ->
                 cameraManager =
@@ -156,7 +170,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         super.onStartCommand(intent, flags, startId)
-        var result = START_STICKY
+        var result = Service.START_STICKY
         when (intent?.action) {
             Action.START_CAPTURE.name -> {
                 captureIntentData = intent
@@ -174,6 +188,13 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
 
                 setupOrientationListener()
                 endStreamDone =false
+
+                if (captureIntentData?.getBooleanExtra(STREAM_CRASHED, false) == true) {
+                    AnalyticsApiImpl.track(this, Constants.Analytics.STREAM_CRASH_RECONNECTING)
+                    overlayManager?.restartStream()
+                } else {
+                    overlayManager?.setupTurnipToastInfoView(OverlayManager.ToastInfoViewType.DND)
+                }
             }
             Action.STOP_CAPTURE.name -> {
                 AnalyticsApiImpl.track(
@@ -221,6 +242,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                 }
             }
         }
+        Log.d(TAG, "in service onStartCommand")
         return result
     }
 
@@ -247,7 +269,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         }
     }
 
-    private fun stopService(isStreamEnd: Boolean) {
+    fun stopService(isStreamEnd: Boolean) {
         Log.d(TAG, "Stop service")
         endStream(isStreamEnd)
     }
@@ -301,6 +323,36 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         )
     }
 
+    private fun startLoggingStreamPerformance() {
+        try {
+            TurnipPlatformApiImpl.getApp()
+                .getAPI<TurnipPerformanceMonitoringApi>(TurnipPerformanceMonitoringApi::class.java)
+                ?.run {
+                    createTrace(TurnipPerformanceMonitoringApi.STREAM_TRACE)
+                    addAttribute(
+                        TurnipPerformanceMonitoringApi.STREAM_TRACE,
+                        "User_Id",
+                        Prefs.getString(Constants.USER_ID)
+                    )
+                    startTrace(TurnipPerformanceMonitoringApi.STREAM_TRACE)
+                }
+        } catch (e: Exception) {
+            TurnipPlatformApiImpl.getApp()
+                .getAPI<TurnipCrashReportingApi>(TurnipCrashReportingApi::class.java)?.logException(e)
+        }
+    }
+
+    private fun stopLoggingStreamPerformance() {
+        try {
+            TurnipPlatformApiImpl.getApp()
+                .getAPI<TurnipPerformanceMonitoringApi>(TurnipPerformanceMonitoringApi::class.java)
+                ?.stopTrace(TurnipPerformanceMonitoringApi.STREAM_TRACE)
+        } catch (e: Exception) {
+            TurnipPlatformApiImpl.getApp()
+                .getAPI<TurnipCrashReportingApi>(TurnipCrashReportingApi::class.java)?.logException(e)
+        }
+    }
+
     private fun startCapture(intent: Intent?) {
         intent?.let {
             val rtmpUrl = it.getStringExtra(RTMP_URL)
@@ -316,6 +368,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
             )
 
             if (rtmpUrl != null) {
+                startLoggingStreamPerformance()
                 if (streamManager.startStreaming(
                         rtmpUrl,
                         getProjectionDimensions(),
@@ -427,8 +480,8 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         }
     }
 
-    private fun stopCapture(isStreamEnd: Boolean) {
-        Log.d(TAG, "Stop capture")
+    private fun stopCapturingAndProcessing() {
+        stopLoggingStreamPerformance()
         sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STOPPED.action))
         mainHandler.post {
 //            Toast.makeText(this, "Turnip Streaming stopped", Toast.LENGTH_SHORT).show()
@@ -436,7 +489,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
 
         }
         streamRunning = false
-        val recordPath = streamManager.stopStreaming()
+        val recordPath = stopStreaming()
         if (streamRunning && recordPath?.isNotEmpty() == true) {
             mainHandler.post {
                 Toast.makeText(this, "Stored @$recordPath", Toast.LENGTH_LONG).show()
@@ -447,6 +500,23 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         cameraManager?.stopCamera()
         endStreamDone = true
 
+    }
+
+    fun streamCrashed() {
+        stopCapturingAndProcessing()
+
+        val i = Intent(this, StreamerRestartActivity::class.java)
+        captureIntentData?.let { i.fillIn(it, FILL_IN_DATA) }
+        i.putExtra(STREAM_CRASHED, true)
+        i.flags = Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NEW_TASK
+        this.startActivity(i)
+
+        stopServiceNotification(true)
+    }
+
+    private fun stopCapture(isStreamEnd: Boolean) {
+        Log.d(TAG, "Stop capture")
+        stopCapturingAndProcessing()
         launchApp(isStreamEnd)
 
         if (isStreamEnd) {
@@ -458,6 +528,8 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         }
 
     }
+
+    private fun stopStreaming() : String? = streamManager.stopStreaming()
 
     private fun updateNotificationToInformCapturingStopped() {
         notificationBuilder?.let {
@@ -523,6 +595,10 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                 Constants.PROP_STREAMING
             )
             //Toast.makeText(this, "Turnip Streaming started", Toast.LENGTH_LONG).show()
+        }
+
+        if (captureIntentData?.getBooleanExtra(STREAM_CRASHED, false) == true) {
+            AnalyticsApiImpl.track(this, Constants.Analytics.STREAM_CRASH_RECONNECTED)
         }
     }
 

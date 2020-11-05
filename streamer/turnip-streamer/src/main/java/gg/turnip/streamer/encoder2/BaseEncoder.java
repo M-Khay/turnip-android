@@ -1,5 +1,6 @@
 package gg.turnip.streamer.encoder2;
 
+import android.content.Context;
 import android.media.MediaCodec;
 import android.media.MediaCodecInfo;
 import android.media.MediaFormat;
@@ -23,6 +24,10 @@ public abstract class BaseEncoder implements EncoderCallback {
   protected volatile boolean running = false;
   protected boolean isBufferMode = true;
   protected CodecUtil.Force force =  CodecUtil.Force.FIRST_COMPATIBLE_FOUND;
+  protected long unAvailableInputBufferReportingTime = 0;
+  protected boolean inputBufferUnavailable = false;
+  protected Context context;
+
   private long oldTimeStamp = 0L;
 
   public interface InputBufferNotAvailableListener {

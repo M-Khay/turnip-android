@@ -40,9 +40,6 @@ public class AudioEncoder extends BaseEncoder implements GetMicrophoneData, Base
   private int bitRate = 64 * 1024;  //in kbps
   private int sampleRate = 32000; //in hz
   private boolean isStereo = true;
-  private long unAvailableInputBufferReportingTime = 0;
-  private boolean inputBufferUnavailable = false;
-  private Context context;
 
   public AudioEncoder(GetAacData getAacData, Context context) {
     this.getAacData = getAacData;

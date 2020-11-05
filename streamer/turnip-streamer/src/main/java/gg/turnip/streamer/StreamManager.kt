@@ -91,7 +91,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
             )
         }
     }
-    private val videoEncoder2: VideoEncoder = VideoEncoder(videoData)
+    private val videoEncoder2: VideoEncoder = VideoEncoder(videoData, context)
 
     private val audioData = object : GetAacData {
         override fun getAacData(aacBuffer: ByteBuffer, info: MediaCodec.BufferInfo) {

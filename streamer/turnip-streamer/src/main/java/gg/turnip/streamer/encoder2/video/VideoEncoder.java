@@ -1,5 +1,6 @@
 package gg.turnip.streamer.encoder2.video;
 
+import android.content.Context;
 import android.graphics.ImageFormat;
 import android.media.MediaCodec;
 import android.media.MediaCodecInfo;
@@ -8,6 +9,10 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.HandlerThread;
+
+import gg.turnip.analytics.AnalyticsApiImpl;
+import gg.turnip.crash_reporting.TurnipCrashReportingApi;
+import gg.turnip.platform.TurnipPlatformApiImpl;
 import gg.turnip.streamer.utils.Log;
 import android.util.Pair;
 import android.view.Surface;
@@ -27,12 +32,16 @@ import gg.turnip.streamer.encoder2.input.video.GetCameraData;
 import gg.turnip.streamer.encoder2.utils.CodecUtil;
 import gg.turnip.streamer.encoder2.utils.yuv.*;
 
+import static gg.turnip.streamer.utils.Constants.Analytics.VIDEO_INPUT_BUFFER_AVAILABLE_AGAIN;
+import static gg.turnip.streamer.utils.Constants.Analytics.VIDEO_INPUT_BUFFER_NOT_AVAILABLE;
+import static gg.turnip.streamer.utils.Constants.Analytics.VIDEO_INPUT_BUFFER_NOT_AVAILABLE_FLUSH;
+
 /**
  * Created by pedro on 19/01/17.
  * This class need use same resolution, fps and imageFormat that Camera1ApiManagerGl
  */
 
-public class VideoEncoder extends BaseEncoder implements GetCameraData {
+public class VideoEncoder extends BaseEncoder implements GetCameraData, BaseEncoder.InputBufferNotAvailableListener {
 
   private static final String TAG = "VideoEncoder";
   private GetVideoData getVideoData;
@@ -57,8 +66,9 @@ public class VideoEncoder extends BaseEncoder implements GetCameraData {
   private HandlerThread handlerThread;
   private BlockingQueue<Frame> queue = new ArrayBlockingQueue<>(80);
 
-  public VideoEncoder(GetVideoData getVideoData) {
+  public VideoEncoder(GetVideoData getVideoData, Context context) {
     this.getVideoData = getVideoData;
+    this.context = context;
   }
 
   public boolean prepareVideoEncoder(int width, int height, int fps, int bitRate, int rotation,
@@ -165,7 +175,7 @@ public class VideoEncoder extends BaseEncoder implements GetCameraData {
         public void run() {
           while (running) {
             try {
-              getDataFromEncoder(null, null);
+              getDataFromEncoder(null, VideoEncoder.this);
             } catch (IllegalStateException e) {
               Log.i(TAG, "Encoding error", e);
             }
@@ -175,6 +185,40 @@ public class VideoEncoder extends BaseEncoder implements GetCameraData {
     }
     running = true;
     Log.i(TAG, "started");
+  }
+
+  @Override
+  public void inputBufferAvailable(int bufferIndex) {
+    if (inputBufferUnavailable) {
+      inputBufferUnavailable = false;
+      AnalyticsApiImpl.INSTANCE.track(context, VIDEO_INPUT_BUFFER_AVAILABLE_AGAIN);
+    }
+  }
+
+  @Override
+  public void codecFlushed(int bufferIndex) {
+    AnalyticsApiImpl.INSTANCE.track(context, VIDEO_INPUT_BUFFER_NOT_AVAILABLE_FLUSH);
+  }
+
+  @Override
+  public void inputBufferNotAvailable(int bufferIndex) {
+    long fiveMinutes = 5 * 60 * 1000;
+    TurnipCrashReportingApi reportingApi = TurnipPlatformApiImpl.INSTANCE.getApp().getAPI(TurnipCrashReportingApi.class);
+    long currentTime = System.currentTimeMillis();
+
+    if (!inputBufferUnavailable) { // once input buffer was available again then don't wait for 5 mins diff, treat it as fresh case
+      unAvailableInputBufferReportingTime = 0;
+    }
+
+    if ((unAvailableInputBufferReportingTime == 0 || currentTime - unAvailableInputBufferReportingTime > fiveMinutes)) {
+      inputBufferUnavailable = true;
+      AnalyticsApiImpl.INSTANCE.track(context, VIDEO_INPUT_BUFFER_NOT_AVAILABLE);
+      unAvailableInputBufferReportingTime = currentTime;
+
+      if (reportingApi != null) {
+        reportingApi.logException(new RuntimeException("Video Input buffer not available. BufferIndex: " + bufferIndex));
+      }
+    }
   }
 
   @Override

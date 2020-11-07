@@ -19,6 +19,7 @@ import android.os.Handler
 import android.os.SystemClock
 import android.provider.Settings
 import android.view.*
+import android.view.animation.AnimationUtils
 import android.widget.TextView
 import android.widget.Toast
 import androidx.annotation.RequiresApi
@@ -282,6 +283,8 @@ class OverlayManager(
         logo = floatingView?.findViewById(R.id.turnip_logo)
         play = floatingView?.findViewById(R.id.play_button)
         //Add the view to the window.
+
+        live?.startAnimation(AnimationUtils.loadAnimation(context,R.anim.overlay_live_background_anim))
 
         var LAYOUT_FLAG: Int? = null
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {

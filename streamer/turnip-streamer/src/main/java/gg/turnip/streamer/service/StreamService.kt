@@ -47,6 +47,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import net.ossrs.rtmp.ConnectCheckerRtmp
+import java.text.DateFormat
+import java.text.SimpleDateFormat
+import java.util.*
 
 const val DEFAULT_INTERNAL_AUDIO_PERCENTAGE = 100
 
@@ -369,6 +372,9 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
 
             if (rtmpUrl != null) {
                 startLoggingStreamPerformance()
+                val dateFormat: DateFormat = SimpleDateFormat("dd_MM_yyyy_hh_mm_ss", Locale.getDefault())
+                val logDate: String = dateFormat.format(Date())
+                Debug.startMethodTracing("stream_performace_$logDate")
                 if (streamManager.startStreaming(
                         rtmpUrl,
                         getProjectionDimensions(),
@@ -482,6 +488,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
 
     private fun stopCapturingAndProcessing() {
         stopLoggingStreamPerformance()
+        Debug.stopMethodTracing()
         sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STOPPED.action))
         mainHandler.post {
 //            Toast.makeText(this, "Turnip Streaming stopped", Toast.LENGTH_SHORT).show()

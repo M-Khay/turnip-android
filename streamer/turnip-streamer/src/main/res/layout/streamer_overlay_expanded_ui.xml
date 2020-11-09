@@ -49,9 +49,8 @@
             <include
                 android:id="@+id/content"
                 layout="@layout/streamer_overlay_expanded_content_ui"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="bottom|center_horizontal"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
                 android:layout_marginBottom="60dp"/>
 
             <include

@@ -369,14 +369,13 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
 
             if (rtmpUrl != null) {
                 startLoggingStreamPerformance()
-                if (streamManager.startStreaming(
+                if (!streamManager.startStreaming(
                         rtmpUrl,
                         getProjectionDimensions(),
                         screenCaptureManager,
                         cameraManager
                     )
                 ) {
-                } else {
                     stopCapture(streamRunning)
                 }
             } else {

@@ -104,11 +104,11 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                     startCapture(captureIntentData)
                 }
 
-                override fun stopStream() {
+                override fun stopStreamAndService() {
                     stopCapture(true)
                 }
 
-                override fun stopStreamBeforeGoingLive() {
+                override fun stopInactiveStreamAndService() {
                     stopCapture(false)
                 }
 
@@ -374,20 +374,19 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                 startLoggingStreamPerformance()
                 val dateFormat: DateFormat = SimpleDateFormat("dd_MM_yyyy_hh_mm_ss", Locale.getDefault())
                 val logDate: String = dateFormat.format(Date())
-                Debug.startMethodTracing("stream_performace_$logDate")
-                if (streamManager.startStreaming(
+                Debug.startMethodTracing("turnip_stream_performance_$logDate")
+                if (!streamManager.startStreaming(
                         rtmpUrl,
                         getProjectionDimensions(),
                         screenCaptureManager,
                         cameraManager
                     )
                 ) {
-                } else {
-                    stopCapture(true)
+                    stopCapture(streamRunning)
                 }
             } else {
                 Log.e("Stream Service", "rtmpUrl is null")
-                stopCapture(true)
+                stopCapture(streamRunning)
             }
         }
     }
@@ -622,7 +621,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
 //                mainHandler.post {
 //                    Toast.makeText(this, "RTMP connection Failed", Toast.LENGTH_LONG).show()
 //                }
-                stopCapture(true)
+                stopCapture(streamRunning)
             }
         }, 2000)
         Log.e("Turnip Stream", "Streaming failed")

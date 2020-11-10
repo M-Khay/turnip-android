@@ -1,7 +1,0 @@
-package com.turnip.rooms_api;
-
-import android.content.Context
-
-interface TurnipRoomAPI {
-    fun launchService(context: Context)
-}

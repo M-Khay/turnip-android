@@ -3,8 +3,8 @@ package gg.turnip.android.application
 import android.app.Application
 import android.content.ContextWrapper
 import com.facebook.stetho.Stetho
-import com.turnip.rooms_api.TurnipRoomAPI
-import com.turnip.rooms_api.TurnipRoomAPIImpl
+import com.rooms_ui.impl.TurnipRoomAPI
+import com.rooms_ui.impl.TurnipRoomAPIImpl
 import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.android.BuildConfig

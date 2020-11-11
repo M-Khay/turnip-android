@@ -7,6 +7,7 @@ import android.view.Menu
 import android.view.MenuItem
 import android.view.WindowManager
 import androidx.appcompat.app.AppCompatActivity
+import com.rooms_ui.impl.TurnipRoomAPI
 import gg.turnip.android.onBoarding.OnBoardingActivity
 import gg.turnip.api.StreamerApi
 import gg.turnip.android.`attribution-partner`.AttributionApiImpl
@@ -43,6 +44,7 @@ class SplashScreenActivity : AppCompatActivity() {
 
 
     private fun goToStartStreaming() {
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRoomAPI::class.java)?.launchService(this)
         TurnipPlatformApiImpl.getApp().getAPI<StreamerApi>(StreamerApi::class.java)?.launch(this)
         finish()
     }

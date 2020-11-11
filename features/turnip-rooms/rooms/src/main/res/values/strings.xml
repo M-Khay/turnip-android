@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_name">turnip_rooms</string>
+    <string name="channel_description">Turnip Room</string>
+    <string name="pause">Pause</string>
+    <string name="start">START</string>
+    <string name="mute">MUTE</string>
+    <string name="leave">LEAVE</string>
+    <string name="join">JOIN</string>
+    <string name="kill">KILL</string>
+</resources>

@@ -1,6 +1,8 @@
 package gg.turnip.android
 
+import android.Manifest
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.view.Menu
@@ -10,9 +12,9 @@ import androidx.appcompat.app.AppCompatActivity
 import com.rooms_ui.impl.TurnipRoomAPI
 import gg.turnip.android.onBoarding.OnBoardingActivity
 import gg.turnip.api.StreamerApi
-import gg.turnip.android.`attribution-partner`.AttributionApiImpl
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.PermissionHelper
 import gg.turnip.streamer.utils.Prefs
 
 
@@ -40,6 +42,10 @@ class SplashScreenActivity : AppCompatActivity() {
 
     override fun onStart() {
         super.onStart()
+        // TODO : remove post testing
+        if (BuildConfig.DEBUG && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
+            requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO),2121)
+        }
     }
 
 

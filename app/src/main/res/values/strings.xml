@@ -11,4 +11,6 @@
     <string name="onboarding_third_lable">Turnip Loves Streamers ♥</string>
     <string name="onboarding_third_desc">Start streaming and come get your love!</string>
     <string name="get_started">Get Started</string>
+    <string name="my_room">my room</string>
+    <string name="stream_now">stream now</string>
 </resources>

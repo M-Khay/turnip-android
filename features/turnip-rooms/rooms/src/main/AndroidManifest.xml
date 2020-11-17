@@ -3,6 +3,6 @@
 
     /
     <application>
-        <service android:name="com.rooms_ui.service.RoomService" android:exported="false" />
+        <service android:name="com.rooms.service.RoomService" android:exported="false" />
     </application>
 </manifest>

@@ -1,4 +1,4 @@
-package gg.turnip.android.onBoarding
+package gg.turnip.android.ui.onBoarding
 
 import android.os.Bundle
 import android.view.LayoutInflater

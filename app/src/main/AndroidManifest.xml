@@ -14,8 +14,9 @@
         android:supportsRtl="true"
         android:theme="@style/AppThemeTurnip"
         android:usesCleartextTraffic="true">
+        <activity android:name=".ui.home.HomeActivity" />
         <activity
-            android:name=".SplashScreenActivity"
+            android:name=".ui.SplashScreenActivity"
             android:label="@string/app_name"
             android:screenOrientation="portrait"
             android:theme="@style/AppThemeTurnip">
@@ -34,14 +35,11 @@
             </intent-filter>
         </activity>
         <activity
-            android:name=".onBoarding.OnBoardingActivity"
+            android:name=".ui.onBoarding.OnBoardingActivity"
             android:label="@string/app_name"
             android:screenOrientation="portrait"
             android:theme="@style/AppThemeTurnipOnBoarding">
         </activity>
-
-        <!-- Branch -->
-        <meta-data android:name="io.branch.sdk.BranchKey" android:value="key_live_peP7Lb26pIg99pSGHdtbrgdjzyeJpKDB" />
 
     </application>
 

@@ -1,10 +1,10 @@
-package com.rooms_ui.impl
+package com.rooms.impl
 
 import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.util.Log
-import com.rooms_ui.service.RoomService
+import com.rooms.service.RoomService
 
 class TurnipRoomAPIImpl : TurnipRoomAPI {
 

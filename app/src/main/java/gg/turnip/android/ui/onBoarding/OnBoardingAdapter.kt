@@ -1,4 +1,4 @@
-package gg.turnip.android.onBoarding
+package gg.turnip.android.ui.onBoarding
 
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager

@@ -6,6 +6,7 @@
     <TextView
         android:id="@+id/onBoardingTitle"
         android:layout_width="wrap_content"
+        android:layout_marginTop="@dimen/eighty_eight_dp"
         android:layout_height="wrap_content"
         android:layout_centerHorizontal="true"
         android:layout_marginBottom="@dimen/twelve_dp" android:lineSpacingExtra="@dimen/twelve_sp"
@@ -27,6 +28,22 @@
         android:paddingLeft="@dimen/thirty_two_dp"
         android:paddingRight="@dimen/thirty_two_dp"
         android:textAlignment="center"
+        android:visibility="gone"
         android:textColor="@color/colorTextTitle"
         android:textSize="@dimen/sixteen_sp" />
+
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/btnGetStarted"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/forty_eight_dp"
+        android:layout_marginLeft="@dimen/sixty_dp"
+        android:layout_marginRight="@dimen/sixty_dp"
+        android:layout_marginTop="@dimen/twenty_four_dp"
+        android:layout_marginBottom="@dimen/ninety_six_dp"
+        android:layout_below="@id/onBoardingTitle"
+        android:background="@drawable/getstarted_bg"
+        android:text="@string/get_started"
+        android:textAllCaps="false"
+        android:textColor="@color/color150"
+        android:textSize="@dimen/sixteen_dp" />
 </RelativeLayout>

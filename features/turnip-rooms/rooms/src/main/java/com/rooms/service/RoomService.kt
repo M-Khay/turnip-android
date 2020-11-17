@@ -1,4 +1,4 @@
-package com.rooms_ui.service
+package com.rooms.service
 
 import android.app.NotificationChannel
 import android.app.NotificationManager

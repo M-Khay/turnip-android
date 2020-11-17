@@ -9,38 +9,36 @@
     <ImageView
         android:id="@+id/ivOnboarding"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="0dp"
         android:layout_marginTop="@dimen/twelve_dp"
-        android:layout_weight="1.8"
+        android:layout_weight="1.7"
         android:scaleType="fitCenter" />
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="0dp"
         android:layout_gravity="center"
-        android:layout_weight="1.2"
+        android:layout_weight="1.3"
         android:gravity="bottom"
         android:orientation="vertical">
 
         <include
             layout="@layout/onboarding_bottom_layout"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_below="@+id/ivOnboarding"
-            android:layout_marginBottom="@dimen/thirty_seven_dp" />
+            android:layout_height="match_parent"
+            android:layout_below="@+id/ivOnboarding" />
 
-        <androidx.appcompat.widget.AppCompatButton
-            android:id="@+id/btnGetStarted"
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/forty_eight_dp"
-            android:layout_marginLeft="@dimen/sixty_dp"
-            android:layout_marginRight="@dimen/sixty_dp"
-            android:layout_marginBottom="@dimen/twenty_eight_dp"
-            android:background="@drawable/getstarted_bg"
-            android:text="@string/get_started"
-            android:textAllCaps="false"
-            android:textColor="@color/color150"
-            android:textSize="@dimen/sixteen_dp"
-            android:visibility="invisible" />
+<!--        <androidx.appcompat.widget.AppCompatButton-->
+<!--            android:id="@+id/btnGetStarted"-->
+<!--            android:layout_width="match_parent"-->
+<!--            android:layout_height="@dimen/forty_eight_dp"-->
+<!--            android:layout_marginLeft="@dimen/sixty_dp"-->
+<!--            android:layout_marginRight="@dimen/sixty_dp"-->
+<!--            android:layout_marginBottom="@dimen/twenty_eight_dp"-->
+<!--            android:background="@drawable/getstarted_bg"-->
+<!--            android:text="@string/get_started"-->
+<!--            android:textAllCaps="false"-->
+<!--            android:textColor="@color/color150"-->
+<!--            android:textSize="@dimen/sixteen_dp" />-->
     </LinearLayout>
 
 

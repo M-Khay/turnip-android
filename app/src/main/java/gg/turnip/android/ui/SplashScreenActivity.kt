@@ -1,21 +1,20 @@
-package gg.turnip.android
+package gg.turnip.android.ui
 
 import android.Manifest
 import android.content.Intent
-import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.view.Menu
 import android.view.MenuItem
 import android.view.WindowManager
 import androidx.appcompat.app.AppCompatActivity
-import com.rooms_ui.impl.TurnipRoomAPI
-import gg.turnip.android.onBoarding.OnBoardingActivity
+import com.rooms.impl.TurnipRoomAPI
+import gg.turnip.android.BuildConfig
+import gg.turnip.android.R
+import gg.turnip.android.ui.home.HomeActivity
+import gg.turnip.android.ui.onBoarding.OnBoardingActivity
 import gg.turnip.api.StreamerApi
 import gg.turnip.platform.TurnipPlatformApiImpl
-import gg.turnip.streamer.utils.Constants
-import gg.turnip.streamer.utils.PermissionHelper
-import gg.turnip.streamer.utils.Prefs
 
 
 class SplashScreenActivity : AppCompatActivity() {
@@ -28,13 +27,13 @@ class SplashScreenActivity : AppCompatActivity() {
             WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
             WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS
         )
-        setContentView(R.layout.activity_main)
+        setContentView(R.layout.activity_splash_screen)
 
         Handler().postDelayed({
-
-            if (!Prefs.getBoolean(Constants.IS_FIRST_TIME_USER)) goToStartStreaming()
-            else goToOnBoarding()
-
+//
+//            if (!Prefs.getBoolean(Constants.IS_FIRST_TIME_USER)) goToStartStreaming()
+//            else goToOnBoarding()
+            gotoMain()
         }, 2000)
 
     }
@@ -57,6 +56,11 @@ class SplashScreenActivity : AppCompatActivity() {
 
     private fun goToOnBoarding() {
         startActivity(Intent(this, OnBoardingActivity::class.java))
+        finish()
+    }
+
+    private fun gotoMain() {
+        startActivity(Intent(this, HomeActivity::class.java))
         finish()
     }
 

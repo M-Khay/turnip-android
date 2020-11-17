@@ -1,4 +1,4 @@
-package com.rooms_ui.impl
+package com.rooms.impl
 
 import android.content.Context
 

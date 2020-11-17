@@ -1,0 +1,24 @@
+package gg.turnip.android.ui.home
+
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.FragmentActivity
+import androidx.viewpager2.adapter.FragmentStateAdapter
+import com.rooms.ui.RoomsLandingPageFragment
+import gg.turnip.streamer.ui.streamSetup.gameStart.StreamGameStartFragment
+
+class HomeActivityAdapter(fragmentActivity: FragmentActivity) : FragmentStateAdapter(fragmentActivity) {
+
+    private val CARD_ITEM_SIZE = 2
+
+    override fun getItemCount(): Int {
+        return CARD_ITEM_SIZE
+    }
+
+    override fun createFragment(position: Int): Fragment {
+        when (position) {
+            0 -> return RoomsLandingPageFragment()
+            1 -> return StreamGameStartFragment()
+        }
+        return StreamGameStartFragment()
+    }
+}

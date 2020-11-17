@@ -1,4 +1,4 @@
-package gg.turnip.android.onBoarding
+package gg.turnip.android.ui.onBoarding
 
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -8,7 +8,6 @@ import android.widget.ImageView
 import androidx.fragment.app.Fragment
 import com.bumptech.glide.Glide
 import gg.turnip.analytics.AnalyticsApiImpl
-import gg.turnip.analytics.Property
 import gg.turnip.android.R
 import gg.turnip.android.util.App
 import gg.turnip.api.StreamerApi

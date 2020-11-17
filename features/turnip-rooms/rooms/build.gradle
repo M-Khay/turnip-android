@@ -25,9 +25,14 @@ android {
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
+
+    kotlinOptions {
+        jvmTarget = "1.8"
+    }
 }
 
 dependencies {
+    implementation project(path: ':streamer:turnip-streamer')
     kapt("com.squareup.moshi:moshi-kotlin-codegen:1.9.3")
 
     implementation fileTree(dir: "libs", include: ["*.jar"])

@@ -64,26 +64,48 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener {
                         )
 
                         val roomsWithAccessList = state.data.data.roomsWithAccess
-                        roomListWithType.add(
-                            RoomsListWithType(
-                                RoomType.HEADER,
-                                "Rooms you have access to"
-                            )
-                        )
-                        roomListWithType.add(
-                            RoomsListWithType(
-                                RoomType.OTHER_ROOMS,
-                                roomsWithAccessList?.get(0)
-                            )
-                        )
-                        roomListWithType.add(
-                            RoomsListWithType(
-                                RoomType.OTHER_ROOMS,
-                                roomsWithAccessList?.get(0)
-                            )
-                        )
 
-//                        val turnipRoomsList = state.data.data.turnipRooms
+                        roomsWithAccessList?.let {
+                            if (it.isNotEmpty())
+                                roomListWithType.add(
+                                    RoomsListWithType(
+                                        RoomType.HEADER,
+                                        "Rooms you have access to"
+                                    )
+                                )
+                            repeat(it.size) {
+                                roomListWithType.add(
+                                    RoomsListWithType(
+                                        RoomType.OTHER_ROOMS,
+                                        roomsWithAccessList[0]
+                                    )
+                                )
+                            }
+
+                        }
+
+val turnipRoomsList = state.data.data.turnipRooms
+
+                        turnipRoomsList?.let {
+                            if (it.isNotEmpty())
+                                roomListWithType.add(
+                                    RoomsListWithType(
+                                        RoomType.HEADER,
+                                        "Rooms you have access to"
+                                    )
+                                )
+                            repeat(it.size) {
+                                roomListWithType.add(
+                                    RoomsListWithType(
+                                        RoomType.OTHER_ROOMS,
+                                        turnipRoomsList[0]
+                                    )
+                                )
+                            }
+
+                        }
+
+//                       val turnipRoomsList = state.data.data.turnipRooms
                         roomList.adapter = RoomListAdapter(
                             requireContext(),
                             roomListWithType,

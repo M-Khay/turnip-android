@@ -15,6 +15,8 @@ import gg.turnip.android.ui.home.HomeActivity
 import gg.turnip.android.ui.onBoarding.OnBoardingActivity
 import gg.turnip.api.StreamerApi
 import gg.turnip.platform.TurnipPlatformApiImpl
+import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.Prefs
 
 
 class SplashScreenActivity : AppCompatActivity() {
@@ -30,7 +32,6 @@ class SplashScreenActivity : AppCompatActivity() {
         setContentView(R.layout.activity_splash_screen)
 
         Handler().postDelayed({
-//
 //            if (!Prefs.getBoolean(Constants.IS_FIRST_TIME_USER)) goToStartStreaming()
 //            else goToOnBoarding()
             gotoMain()

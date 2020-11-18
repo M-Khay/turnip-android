@@ -66,4 +66,6 @@ class ApiClient(context: Context) {
 
     suspend fun getRoomsList() = apiService.getRoomsList()
 
+    suspend fun getRoomDetails(roomId : String) = apiService.getRoomDetails(roomId)
+
 }

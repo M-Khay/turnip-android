@@ -30,6 +30,7 @@ object Constants {
 
 
     const val STREAM_SETUP = "Stream Setup"
+    const val AUDIO_ROOMS = "Audio Rooms"
     const val HOME = "Home"
     const val HOME_SCREEN = "streamer_home"
     const val PROP_HOME_SCREEN = "Streamer Home"
@@ -37,6 +38,7 @@ object Constants {
     const val PROP_GAME_SELECTION = "Game Selection"
     const val STREAM_DESCRIPTION = "stream_description"
     const val PROP_STREAM_DESCRIPTION = "Stream Description"
+    const val PROP_AUDIO_ROOMS_LIST = "Rooms List"
     const val STREAM_SETTINGS = "stream_settings"
     const val PROP_STREAM_SETTINGS = "Stream Settings"
     const val STREAM_PREVIEW = "stream_preview"

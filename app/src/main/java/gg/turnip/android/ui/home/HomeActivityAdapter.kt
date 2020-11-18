@@ -3,7 +3,7 @@ package gg.turnip.android.ui.home
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentActivity
 import androidx.viewpager2.adapter.FragmentStateAdapter
-import com.rooms.ui.RoomsLandingPageFragment
+import com.rooms.ui.main.RoomsListFragment
 import gg.turnip.streamer.ui.streamSetup.gameStart.StreamGameStartFragment
 
 class HomeActivityAdapter(fragmentActivity: FragmentActivity) : FragmentStateAdapter(fragmentActivity) {
@@ -16,7 +16,7 @@ class HomeActivityAdapter(fragmentActivity: FragmentActivity) : FragmentStateAda
 
     override fun createFragment(position: Int): Fragment {
         when (position) {
-            0 -> return RoomsLandingPageFragment()
+            0 -> return RoomsListFragment()
             1 -> return StreamGameStartFragment()
         }
         return StreamGameStartFragment()

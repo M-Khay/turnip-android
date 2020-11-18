@@ -2,5 +2,10 @@
 <resources>
     <color name="colorPrimary">#1b1d28</color>
     <color name="colorPrimaryDark">#17202a</color>
+    <color name="roomsBackground">#27323d</color>
+    <color name="colorTextSubTitle">#8b98a4</color>
+
     <color name="colorAccent">#7d72fa</color>
+    <color name="colorTitleTextAudioRooms">#e0e4e9</color>
+
 </resources>

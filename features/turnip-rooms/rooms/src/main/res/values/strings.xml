@@ -8,4 +8,11 @@
     <string name="leave">LEAVE</string>
     <string name="join">JOIN</string>
     <string name="kill">KILL</string>
+
+    <!--  Audio rooms list page  -->
+    <string name="your_audio_room_title">Your audio room</string>
+    <string name="turnip_audio_room_title">Have fun with turnip rooms</string>
+    <string name="others_audio_room_title">Rooms you have access to</string>
+    <string name="enter_button_text">Enter  👉</string>
+
 </resources>

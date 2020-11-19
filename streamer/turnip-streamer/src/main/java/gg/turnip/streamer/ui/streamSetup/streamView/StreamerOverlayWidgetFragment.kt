@@ -15,6 +15,7 @@ import android.widget.TextView
 import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
+import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
@@ -24,6 +25,7 @@ import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.skydoves.balloon.balloon
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
+import gg.turnip.streamer.BaseNavFragment
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.camera.TurnipCameraManager
@@ -41,14 +43,14 @@ import gg.turnip.streamer.utils.ui.InfoTooltip
 import kotlinx.android.synthetic.main.fragment_streamer_overlay_widget.*
 
 
-class StreamerOverlayWidgetFragment : Fragment() {
+class StreamerOverlayWidgetFragment : BaseNavFragment() {
 
     companion object {
         val TAG = StreamerOverlayWidgetFragment::class.java.name
     }
 
-    private val viewModel: StreamerOverlayWidgetViewModel by navGraphViewModels(R.id.nav_graph)
-    private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
+    private val viewModel: StreamerOverlayWidgetViewModel by viewModels(ownerProducer = { requireParentFragment().requireParentFragment() })
+    private val sharedViewModel: StreamerSharedViewModel by viewModels(ownerProducer = { requireParentFragment().requireParentFragment() })
     private var cameraManager: TurnipCameraManager? = null
     private var rootView: View? = null
     private var firstLoad: Boolean = true

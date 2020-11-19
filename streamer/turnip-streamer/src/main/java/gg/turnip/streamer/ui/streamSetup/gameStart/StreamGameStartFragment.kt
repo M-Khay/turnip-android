@@ -7,10 +7,13 @@ import android.view.ViewGroup
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
+import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
+import androidx.navigation.navGraphViewModels
 import com.bumptech.glide.Glide
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.platform.TurnipPlatformApiImpl
+import gg.turnip.streamer.BaseNavFragment
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.service.StreamService
@@ -20,7 +23,7 @@ import gg.turnip.streamer.utils.Prefs
 import gg.turnip.streamer.utils.ServiceTools
 import kotlinx.android.synthetic.main.fragment_game_start_stream.*
 
-class StreamGameStartFragment : Fragment() {
+class StreamGameStartFragment : BaseNavFragment() {
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -49,7 +52,7 @@ class StreamGameStartFragment : Fragment() {
         return inflater.inflate(R.layout.fragment_game_start_stream, container, false)
     }
 
-    private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
+    private val sharedViewModel: StreamerSharedViewModel by viewModels(ownerProducer = { requireParentFragment().requireParentFragment() })
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)

@@ -14,10 +14,13 @@ import android.view.View.*
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
+import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
+import androidx.navigation.navGraphViewModels
 import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.streamer.BaseNavFragment
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.network.remote.Failed
@@ -34,11 +37,11 @@ import kotlinx.android.synthetic.main.fragment_streamer_setup_game_description.*
 /**
  * A simple [Fragment] subclass.
  */
-class StreamerSetupGameDescriptionFragment : Fragment() {
+class StreamerSetupGameDescriptionFragment : BaseNavFragment() {
 
     private lateinit var viewModel: StreamerSetupGameDescriptionViewModel
 
-    private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
+    private val sharedViewModel: StreamerSharedViewModel by viewModels(ownerProducer = { requireParentFragment().requireParentFragment() })
 
 
     override fun onCreateView(

@@ -6,6 +6,8 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.activityViewModels
+import androidx.fragment.app.viewModels
+import androidx.navigation.navGraphViewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import gg.turnip.analytics.AnalyticsApiImpl
@@ -21,7 +23,7 @@ import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.bottomsheet_more_games.*
 
 class StreamMoreGamesDialog : BottomSheetDialogFragment() {
-    private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
+    private val sharedViewModel: StreamerSharedViewModel by viewModels(ownerProducer = { requireParentFragment().requireParentFragment() })
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

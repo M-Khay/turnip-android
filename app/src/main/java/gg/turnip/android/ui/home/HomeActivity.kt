@@ -1,5 +1,6 @@
 package gg.turnip.android.ui.home
 
+import android.content.Intent
 import kotlinx.android.synthetic.main.activity_main.*
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
@@ -28,5 +29,9 @@ class HomeActivity : AppCompatActivity() {
             false
         }
 
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
     }
 }

@@ -11,9 +11,11 @@ import android.view.ViewGroup
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
+import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
+import androidx.navigation.navGraphViewModels
 import androidx.recyclerview.widget.GridLayoutManager
 import com.bumptech.glide.Glide
 import com.bumptech.glide.request.target.CustomTarget
@@ -21,6 +23,7 @@ import com.bumptech.glide.request.transition.Transition
 import com.google.android.material.chip.Chip
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
+import gg.turnip.streamer.BaseNavFragment
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.StreamGameInstallDialog
@@ -36,10 +39,10 @@ import kotlinx.android.synthetic.main.fragment_stream_game_select.*
 /**
  * A simple [Fragment] subclass as the default destination in the navigation.
  */
-class StreamerGameSelectFragment : Fragment() {
+class StreamerGameSelectFragment : BaseNavFragment() {
 
     private lateinit var viewModel: StreamerGameSelectViewModel
-    private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
+    private val sharedViewModel: StreamerSharedViewModel by viewModels(ownerProducer = { requireParentFragment().requireParentFragment() })
     private var streamDescParam = StreamDescParam()
 
     private val dialogStreamMoreGames =
@@ -92,10 +95,12 @@ class StreamerGameSelectFragment : Fragment() {
             } else {
                 //Game not installed
                 sharedViewModel.streamDescParam.postValue(streamDescParam)
-                if (!dialogGameNotInstalled.isVisible) dialogGameNotInstalled.show(
-                    requireActivity().supportFragmentManager,
+                if (!dialogGameNotInstalled.isVisible)
+                    findNavController().navigate(R.id.action_StreamGameSelectFragment_to_StreamGameInstallDialog)
+                /* dialogGameNotInstalled.show(
+                    requireParentFragment().requireParentFragment().childFragmentManager,
                     dialogGameNotInstalled.tag
-                )
+                )*/
             }
 
         }
@@ -103,10 +108,12 @@ class StreamerGameSelectFragment : Fragment() {
         tvMoreGames.setOnClickListener {
             AnalyticsApiImpl.track(requireContext(), Constants.TRACK_OPEN_MORE_GAMES)
 
-            if (!dialogStreamMoreGames.isVisible) dialogStreamMoreGames.show(
-                requireActivity().supportFragmentManager,
-                dialogStreamMoreGames.tag
-            )
+            if (!dialogStreamMoreGames.isVisible)
+                findNavController().navigate(R.id.action_StreamGameSelectFragment_to_StreamMoreGamesDialog)
+//                dialogStreamMoreGames.show(
+//                requireParentFragment().requireParentFragment().childFragmentManager,
+//                dialogStreamMoreGames.tag
+//            )
         }
 
         btnBack.setOnClickListener {

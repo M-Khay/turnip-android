@@ -7,8 +7,12 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
+import androidx.navigation.fragment.findNavController
+import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rooms_ui.R
+import com.facebook.stetho.dumpapp.ArgsHelper
+import com.rooms.ui.roomdetails.RoomDetailsFragmentArgs
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
@@ -132,5 +136,7 @@ val turnipRoomsList = state.data.data.turnipRooms
 
     override fun onRoomSelected(roomSelected: RoomSelected) {
         Log.d(TAG, roomSelected._id)
+        val action = RoomsListFragmentDirections.actionRoomsListFragmentToRoomDetailsFragment(roomSelected._id)
+        findNavController().navigate(action)
     }
 }

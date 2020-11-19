@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/room_container_nav_graph"
+    app:startDestination="@id/roomsListFragment">
+
+    <fragment
+        android:id="@+id/roomsListFragment"
+        android:name="com.rooms.ui.main.RoomsListFragment"
+        android:label="RoomsListFragment">
+        <action
+            android:id="@+id/action_roomsListFragment_to_roomDetailsFragment"
+            app:destination="@id/roomDetailsFragment" />
+    </fragment>
+    <fragment
+        android:id="@+id/roomDetailsFragment"
+        android:name="com.rooms.ui.roomdetails.RoomDetailsFragment"
+        android:label="RoomDetailsFragment">
+
+        <argument
+            android:name="roomID"
+            app:argType="string" />
+
+    </fragment>
+</navigation>

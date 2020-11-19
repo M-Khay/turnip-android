@@ -18,7 +18,7 @@ class MyRoomsViewHolder(
 //        (itemView.widget_image as ImageView).background =
 //            itemView.resources.getDrawable(widget.image)
         itemView.setOnClickListener {
-//            itemSelectedListener(RoomSelected(data._id))
+            itemSelectedListener(RoomSelected((data as MyRooms)._id))
         }
     }
 }
@@ -28,9 +28,8 @@ class OtherRoomsViewHolder(
     val itemSelectedListener: (roomSelected: RoomSelected) -> Unit
 ) : BaseViewHolder(itemView) {
     override fun bind(data: Any?) {
-//        val data = data as OtherRooms
         itemView.setOnClickListener {
-//            itemSelectedListener(RoomSelected(data._id))
+            itemSelectedListener(RoomSelected((data as OtherRooms)._id))
         }
     }
 }

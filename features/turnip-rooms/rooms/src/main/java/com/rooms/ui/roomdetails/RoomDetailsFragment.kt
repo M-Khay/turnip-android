@@ -137,7 +137,7 @@ class RoomDetailsFragment : Fragment() {
         val channelData = Bundle()
         channelData.putString(RoomService.AUTH_TOKEN,args.token)
         channelData.putString(RoomService.CHANNEL_NAME,args.channelName)
-        channelData.putString(RoomService.UID,args.uid)
+        channelData.putInt(RoomService.UID,args.uid)
         requireActivity().startService(Intent(context, RoomService::class.java).apply {
             action = RoomService.Action.JOIN_ROOM.name
         }.putExtras(channelData))

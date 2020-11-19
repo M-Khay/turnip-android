@@ -12,6 +12,7 @@ import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rooms_ui.R
 import com.facebook.stetho.dumpapp.ArgsHelper
+import com.rooms.service.RoomService
 import com.rooms.ui.roomdetails.RoomDetailsFragmentArgs
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.streamer.network.remote.Failed
@@ -20,13 +21,13 @@ import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Log
+import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.fragment_rooms_list.*
 
 class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener {
 
     private val viewModel: RoomsListViewModel by viewModels()
     private val TAG = RoomsListFragment::javaClass.name
-    private var userId = ""
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -117,9 +118,6 @@ val turnipRoomsList = state.data.data.turnipRooms
                             roomListWithType,
                             this
                         )
-
-                        userId = state.data.data.myRooms?.get(0)?.userId ?: ""
-
                     }
                     is Loading -> {
 
@@ -139,7 +137,7 @@ val turnipRoomsList = state.data.data.turnipRooms
 
     override fun onRoomSelected(roomSelected: RoomSelected) {
         Log.d(TAG, roomSelected._id)
-        val action = RoomsListFragmentDirections.actionRoomsListFragmentToRoomDetailsFragment(roomSelected._id, roomSelected.channel_name,roomSelected.token, userId)
+        val action = RoomsListFragmentDirections.actionRoomsListFragmentToRoomDetailsFragment(roomSelected._id, roomSelected.channel_name,roomSelected.token, Prefs.getInt(RoomService.UID,0))
         findNavController().navigate(action)
     }
 }

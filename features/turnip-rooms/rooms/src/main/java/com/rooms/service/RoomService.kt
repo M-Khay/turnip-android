@@ -68,7 +68,7 @@ class RoomService : LifecycleService(), RoomAPIListener {
                 val data = intent.extras
                 if (data != null) {
                     mRoomManager?.joinChannel(data.getString(CHANNEL_NAME,""),data.getString(
-                        AUTH_TOKEN,""), data.getString(UID,""))
+                        AUTH_TOKEN,""), data.getInt(UID,0))
                 }
             }
             Action.LEAVE_ROOM.name -> {

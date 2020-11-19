@@ -19,8 +19,6 @@ import com.example.rooms_ui.R
 import com.turnip.rooms_api.RoomManager
 import com.turnip.rooms_api.listener.RoomAPIListener
 
-const val TOKEN = "0060192de18ed5449848a2e407a38749122IAC9zjSDN5eovreY4xPdGLZQuxy9Ngeog08+2Bg4vK4o8iSuBncAAAAAEACyhIJV5amsXwEAAQDkqaxf"
-
 class RoomService : LifecycleService(), RoomAPIListener {
 
     private var notificationBuilder: NotificationCompat.Builder? = null
@@ -31,12 +29,19 @@ class RoomService : LifecycleService(), RoomAPIListener {
         const val TAG = "RoomService"
         private val NOTIFICATION = SystemClock.uptimeMillis().toInt()
         private val NOTIFICATION_CHANNEL_ID = "${NOTIFICATION}_${R.string.channel_name}"
+
+        const val AUTH_TOKEN = "AUTH"
+        const val CHANNEL_NAME = "CHANNEL_NAME"
+        const val UID = "UID"
     }
 
     enum class Action {
-        START_SERVICE,
         JOIN_ROOM,
         LEAVE_ROOM,
+        ENABLE_MIC,
+        MUTE_MIC,
+        SPEAKER_ON,
+        SPEAKER_OFF,
         STOP_SERVICE,
         NOTIFICATION_ACTION
     }
@@ -58,11 +63,13 @@ class RoomService : LifecycleService(), RoomAPIListener {
 
         var result = Service.START_STICKY
         when (intent?.action) {
-            Action.START_SERVICE.name -> {
 
-            }
             Action.JOIN_ROOM.name -> {
-                mRoomManager?.joinChannel("turnip",TOKEN)
+                val data = intent.extras
+                if (data != null) {
+                    mRoomManager?.joinChannel(data.getString(CHANNEL_NAME,""),data.getString(
+                        AUTH_TOKEN,""), data.getString(UID,""))
+                }
             }
             Action.LEAVE_ROOM.name -> {
                 mRoomManager?.leaveChannel()
@@ -70,6 +77,18 @@ class RoomService : LifecycleService(), RoomAPIListener {
             Action.STOP_SERVICE.name -> {
                 result = Service.START_NOT_STICKY
                 stopSelf()
+            }
+            Action.SPEAKER_ON.name -> {
+
+            }
+            Action.SPEAKER_OFF.name -> {
+
+            }
+            Action.MUTE_MIC.name -> {
+
+            }
+            Action.ENABLE_MIC.name -> {
+
             }
         }
         return result

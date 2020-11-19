@@ -40,7 +40,7 @@ class RoomManager(private val context: Context, private  val roomAPIListener: Ro
         }
     }
 
-    fun joinChannel(channelName: String, token: String) {
+    fun joinChannel(channelName: String, token: String, uid : String) {
         mRtcEngine?.setClientRole(Constants.CLIENT_ROLE_BROADCASTER)
 
         // Notify the Rtc Engine that we want to use external

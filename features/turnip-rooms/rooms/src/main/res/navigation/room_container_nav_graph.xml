@@ -21,5 +21,16 @@
             android:name="roomID"
             app:argType="string" />
 
+        <argument
+            android:name="channelName"
+            app:argType="string"  />
+        <argument
+            android:name="token"
+            app:argType="string"/>
+
+        <argument
+            android:name="uid"
+            app:argType="string"/>
+
     </fragment>
 </navigation>

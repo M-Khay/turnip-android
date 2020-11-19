@@ -1,5 +1,6 @@
 package com.rooms.ui.roomdetails
 
+import android.content.Intent
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
@@ -13,12 +14,12 @@ import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.GridLayoutManager
-import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.FragmentRoomDetailsBinding
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RoomInfo
+import com.rooms.service.RoomService
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
@@ -31,7 +32,8 @@ class RoomDetailsFragment : Fragment() {
     private val args: RoomDetailsFragmentArgs by navArgs()
     private var roomInfo : RoomInfo? = null
     private lateinit var binding : FragmentRoomDetailsBinding
-
+    private var micEnabled = true
+    private var speakerEnabled = true
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -76,7 +78,7 @@ class RoomDetailsFragment : Fragment() {
                     Log.d(TAG, "room details Loading ")
                 }
                 is Failed -> {
-                    Log.d(TAG, "room details API Failed ")
+                    Log.e(TAG, "room details API Failed ")
                 }
             }
         })
@@ -84,10 +86,10 @@ class RoomDetailsFragment : Fragment() {
 
     private fun populateView() {
         roomInfo?.let {
+            joinChannel()
             binding.channelName.text = roomInfo?.name
             Glide.with(this).load(roomInfo?.thumbnailUrl).into(binding.profileIcon)
             binding.memberCount.text = getString(R.string.member_count,roomInfo?.memberCount.toString())
-
             if (roomInfo?.memberCount!! > 0) {
                 //member's list
                 binding.membersView.layoutManager =  GridLayoutManager(requireContext(),3)
@@ -108,7 +110,9 @@ class RoomDetailsFragment : Fragment() {
     }
 
     private fun onLeaveChannelClick() {
-
+        requireActivity().startService(Intent(context, RoomService::class.java).apply {
+            action = RoomService.Action.STOP_SERVICE.name
+        })
     }
 
     private fun onInviteClicked() {
@@ -116,11 +120,27 @@ class RoomDetailsFragment : Fragment() {
     }
 
     private fun toggleSpeaker() {
-
+        requireActivity().startService(Intent(context, RoomService::class.java).apply {
+            action = if (speakerEnabled) RoomService.Action.SPEAKER_OFF.name else RoomService.Action.SPEAKER_ON.name
+        })
+        speakerEnabled = false
     }
 
     private fun toggleMic() {
+        requireActivity().startService(Intent(context, RoomService::class.java).apply {
+            action = if (micEnabled) RoomService.Action.MUTE_MIC.name else RoomService.Action.ENABLE_MIC.name
+        })
+        micEnabled = false
+    }
 
+    private fun joinChannel() {
+        val channelData = Bundle()
+        channelData.putString(RoomService.AUTH_TOKEN,args.token)
+        channelData.putString(RoomService.CHANNEL_NAME,args.channelName)
+        channelData.putString(RoomService.UID,args.uid)
+        requireActivity().startService(Intent(context, RoomService::class.java).apply {
+            action = RoomService.Action.JOIN_ROOM.name
+        }.putExtras(channelData))
     }
 
     companion object {

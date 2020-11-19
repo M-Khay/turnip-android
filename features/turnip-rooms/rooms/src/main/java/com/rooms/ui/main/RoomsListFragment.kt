@@ -136,7 +136,7 @@ val turnipRoomsList = state.data.data.turnipRooms
 
     override fun onRoomSelected(roomSelected: RoomSelected) {
         Log.d(TAG, roomSelected._id)
-        val action = RoomsListFragmentDirections.actionRoomsListFragmentToRoomDetailsFragment(roomSelected._id)
+        val action = RoomsListFragmentDirections.actionRoomsListFragmentToRoomDetailsFragment(roomSelected._id, roomSelected.channel_name,roomSelected.token, roomSelected.uid)
         findNavController().navigate(action)
     }
 }

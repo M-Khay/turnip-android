@@ -157,7 +157,7 @@ object Constants {
     const val TRACK_DND_ENABLE = "DND Enable"
     const val DID_APP_ENABLE_DND = "did_app_enable_dnd"
     const val CUSTOM_BANNER_URI = "custom_banner_uri"
-    const val ROOM_UID = "room_uid"
+    const val ROOM_UID = "agoraUid"
 
     object Analytics {
         const val FAQ: String = "faq"

@@ -10,7 +10,7 @@ data class UserInfo(
     val id: String,
     val name: UserName,
     val email: String,
-    val roomId : Int
+    val agoraUid : Int
 ) {
     companion object {
 
@@ -20,7 +20,7 @@ data class UserInfo(
                 data._id ?: "",
                 UserName(data.firstName ?: "", data.lastName ?: ""),
                 data.email ?: "",
-                data.roomId ?: 600
+                data.agoraUid ?: 0
             )
         }
     }

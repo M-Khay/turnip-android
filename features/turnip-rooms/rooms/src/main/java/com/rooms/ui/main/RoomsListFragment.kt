@@ -26,6 +26,8 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener {
 
     private val viewModel: RoomsListViewModel by viewModels()
     private val TAG = RoomsListFragment::javaClass.name
+    private var userId = ""
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -116,6 +118,7 @@ val turnipRoomsList = state.data.data.turnipRooms
                             this
                         )
 
+                        userId = state.data.data.myRooms?.get(0)?.userId ?: ""
 
                     }
                     is Loading -> {
@@ -136,7 +139,7 @@ val turnipRoomsList = state.data.data.turnipRooms
 
     override fun onRoomSelected(roomSelected: RoomSelected) {
         Log.d(TAG, roomSelected._id)
-        val action = RoomsListFragmentDirections.actionRoomsListFragmentToRoomDetailsFragment(roomSelected._id, roomSelected.channel_name,roomSelected.token, roomSelected.uid)
+        val action = RoomsListFragmentDirections.actionRoomsListFragmentToRoomDetailsFragment(roomSelected._id, roomSelected.channel_name,roomSelected.token, userId)
         findNavController().navigate(action)
     }
 }

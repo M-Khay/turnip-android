@@ -7,7 +7,7 @@ abstract class BaseViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView
     abstract fun bind(data: Any?)
 }
 
-data class RoomSelected(val _id: String, val channel_name : String, val token : String, val uid : String)
+data class RoomSelected(val _id: String, val channel_name : String, val token : String)
 
 class MyRoomsViewHolder(
     itemView: View,
@@ -20,7 +20,7 @@ class MyRoomsViewHolder(
         itemView.setOnClickListener {
             data?.let {
                 val roomData = data as MyRooms
-                itemSelectedListener(RoomSelected(roomData._id,roomData.agoraChannel,roomData.token, roomData.userId))
+                itemSelectedListener(RoomSelected(roomData._id,roomData.agoraChannel,roomData.token ?: ""))
             }
         }
     }
@@ -33,13 +33,12 @@ class OtherRoomsViewHolder(
     override fun bind(data: Any?) {
         itemView.setOnClickListener {
             data?.let {
-                val roomData = data as MyRooms
+                val roomData = data as OtherRooms
                 itemSelectedListener(
                     RoomSelected(
                         roomData._id,
                         roomData.agoraChannel,
-                        roomData.token,
-                        roomData.userId
+                        roomData.token ?: ""
                     )
                 )
             }

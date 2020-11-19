@@ -26,7 +26,7 @@ data class MyRooms(
     val memberCount: Int,
     val audienceCount: Int,
     val publisherCount: Int,
-    val token: String
+    val token: String?
 )
 
 data class OtherRooms(
@@ -37,5 +37,5 @@ data class OtherRooms(
     val memberCount: Int,
     val audienceCount: Int,
     val publisherCount: Int,
-    val token: String
+    val token: String?
 )

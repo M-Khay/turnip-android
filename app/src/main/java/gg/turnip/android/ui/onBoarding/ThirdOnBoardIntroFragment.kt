@@ -47,7 +47,7 @@ class ThirdOnBoardIntroFragment : Fragment() {
 
 
 
-        Glide.with(requireContext()).load(R.drawable.onboarding_three).fitCenter()
+        Glide.with(requireContext()).load(R.drawable.onboarding_3_image).fitCenter()
             .into(ivOnboarding as ImageView)
         onBoardingTitle.text = requireContext().getString(R.string.onboarding_third_lable)
         onBoardingDesc.text = requireContext().getString(R.string.onboarding_third_desc)

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content">
+    android:layout_height="0dp">
 
     <TextView
         android:id="@+id/onBoardingTitle"
@@ -39,7 +39,6 @@
         android:layout_marginLeft="@dimen/sixty_dp"
         android:layout_marginRight="@dimen/sixty_dp"
         android:layout_marginTop="@dimen/twenty_four_dp"
-        android:layout_marginBottom="@dimen/ninety_six_dp"
         android:layout_below="@id/onBoardingTitle"
         android:background="@drawable/getstarted_bg"
         android:text="@string/get_started"

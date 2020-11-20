@@ -26,9 +26,19 @@ data class MyRooms(
     val memberCount: Int,
     val audienceCount: Int,
     val publisherCount: Int,
+    val members : List<Members>,
     val token: String?
 )
 
+data class Members(
+        val _id : String,
+        val firstName: String,
+        val lastName :String,
+        val profilePicUrl : String,
+        val agoraUid :String,
+        val publisher : Boolean,
+        val host: Boolean
+)
 data class OtherRooms(
     val _id: String,
     val name: String,

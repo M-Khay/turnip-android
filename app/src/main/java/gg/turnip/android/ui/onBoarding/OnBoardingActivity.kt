@@ -37,7 +37,7 @@ class OnBoardingActivity : AppCompatActivity() {
         AnalyticsApiImpl.setScreen(
             this@OnBoardingActivity, Constants.ON_BOARDING, Constants.PROP_ON_BOARDING_1
         )
-        updateStatusColor(R.color.colorFirstOnBoarding)
+        updateStatusColor(R.color.colorSelected)
         setContentView(R.layout.activity_onboarding)
         configureOnboardingViews()
         configurePagerAdapter()
@@ -77,35 +77,35 @@ class OnBoardingActivity : AppCompatActivity() {
                         AnalyticsApiImpl.setScreen(
                             this@OnBoardingActivity, Constants.ON_BOARDING, Constants.PROP_ON_BOARDING_1
                         )
-                        updateStatusColor(R.color.colorFirstOnBoarding)
+                        updateStatusColor(R.color.colorSelected)
                     }
                     SCREEN_2 -> {
                         AnalyticsApiImpl.setScreen(
                             this@OnBoardingActivity, Constants.ON_BOARDING, Constants.PROP_ON_BOARDING_2
                         )
-                        updateStatusColor(R.color.colorSecondOnBoardingEnd)
+                        updateStatusColor(R.color.colorSelected)
                     }
                     SCREEN_3 -> {
                         AnalyticsApiImpl.setScreen(
                             this@OnBoardingActivity, Constants.ON_BOARDING, Constants.PROP_ON_BOARDING_3
                         )
-                        updateStatusColor(R.color.colorThirdOnBoardingEnd)
+                        updateStatusColor(R.color.colorSelected)
                     }
                 }
-                if ((pager.currentItem) < (PAGE_COUNT - 1)) {
-                    pageindicator.visibility = View.VISIBLE
-                } else {
-                    pageindicator.visibility = View.GONE
-                    //  show get started--
-                }
+//                if ((pager.currentItem) < (PAGE_COUNT - 1)) {
+//                    pageindicator.visibility = View.VISIBLE
+//                } else {
+//                    pageindicator.visibility = View.GONE
+//                    //  show get started--
+//                }
             }
         })
     }
 
     private fun configureOnboardingViews() {
-        colorList.add(ContextCompat.getColor(this, R.color.colorFirstOnBoarding))
-        colorList.add(ContextCompat.getColor(this, R.color.colorSecondOnBoardingEnd))
-        colorList.add(ContextCompat.getColor(this, R.color.colorThirdOnBoardingEnd))
+        colorList.add(ContextCompat.getColor(this, R.color.colorSelected))
+        colorList.add(ContextCompat.getColor(this, R.color.colorSelected))
+        colorList.add(ContextCompat.getColor(this, R.color.colorSelected))
 
         pageindicator.count = 3
         pageindicator.setAnimationType(AnimationType.WORM)

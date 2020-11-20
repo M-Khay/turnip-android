@@ -12,7 +12,6 @@ import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rooms_ui.R
 import com.facebook.stetho.dumpapp.ArgsHelper
-import com.rooms.ui.roomdetails.RoomDetailsFragmentArgs
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
@@ -28,6 +27,10 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener {
     private val TAG = RoomsListFragment::javaClass.name
     private var userId = ""
 
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        viewModel.getRoomsList(requireActivity())
+    }
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -47,17 +50,26 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener {
         roomList.layoutManager =
             LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
 
-        viewModel.getRoomsList(requireActivity())
         wireObservers()
     }
 
+    override fun onActivityCreated(savedInstanceState: Bundle?) {
+        super.onActivityCreated(savedInstanceState)
+    }
+    override fun onStart() {
+        super.onStart()
+    }
+
+    override fun onResume() {
+        super.onResume()
+    }
     private fun wireObservers() {
         viewModel.roomsList.observe(
             viewLifecycleOwner,
             Observer<StatefulResult<RoomsList>> { state ->
                 when (state) {
                     is Success<RoomsList> -> {
-                        Log.d(TAG, "Observer callback ${state.data}")
+                        loading_view.visibility  = View.GONE
 
                         val roomListWithType = mutableListOf<RoomsListWithType>()
                         val myRoomsList = state.data.data.myRooms
@@ -90,14 +102,14 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener {
 
                         }
 
-val turnipRoomsList = state.data.data.turnipRooms
+                        val turnipRoomsList = state.data.data.turnipRooms
 
                         turnipRoomsList?.let {
                             if (it.isNotEmpty())
                                 roomListWithType.add(
                                     RoomsListWithType(
                                         RoomType.HEADER,
-                                        "Rooms you have access to"
+                                        "Have fun with turnip rooms"
                                     )
                                 )
                             repeat(it.size) {
@@ -111,7 +123,6 @@ val turnipRoomsList = state.data.data.turnipRooms
 
                         }
 
-//                       val turnipRoomsList = state.data.data.turnipRooms
                         roomList.adapter = RoomListAdapter(
                             requireContext(),
                             roomListWithType,
@@ -122,24 +133,40 @@ val turnipRoomsList = state.data.data.turnipRooms
 
                     }
                     is Loading -> {
+                        loading_view.visibility  = View.VISIBLE
 
                     }
                     is Failed -> {
+                        loading_view.visibility  = View.VISIBLE
                         Log.d(TAG, state.apiErrorMessage)
                     }
                 }
             })
     }
 
-    companion object {
-        @JvmStatic
-        fun newInstance() =
-            RoomsListFragment()
+    override fun onPause() {
+        super.onPause()
+    }
+
+    override fun onStop() {
+        super.onStop()
+    }
+    override fun onDestroy() {
+        super.onDestroy()
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
     }
 
     override fun onRoomSelected(roomSelected: RoomSelected) {
         Log.d(TAG, roomSelected._id)
-        val action = RoomsListFragmentDirections.actionRoomsListFragmentToRoomDetailsFragment(roomSelected._id, roomSelected.channel_name,roomSelected.token, userId)
+        val action = RoomsListFragmentDirections.actionRoomsListFragmentToRoomDetailsFragment(
+            roomSelected._id,
+            roomSelected.channel_name,
+            roomSelected.token,
+            userId
+        )
         findNavController().navigate(action)
     }
 }

@@ -25,7 +25,7 @@ class SecondOnBoardIntroFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        Glide.with(requireContext()).load(R.drawable.onboarding_second).fitCenter()
+        Glide.with(requireContext()).load(R.drawable.onboarding_2_image).fitCenter()
             .into(ivOnboarding as ImageView)
         onBoardingTitle.text = requireContext().getString(R.string.onboarding_second_lable)
         onBoardingDesc.text = requireContext().getString(R.string.onboarding_second_desc)

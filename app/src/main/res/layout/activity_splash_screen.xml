@@ -4,13 +4,13 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/color150"
+    android:background="@drawable/bg"
     tools:context=".ui.SplashScreenActivity">
 
     <ImageView
         android:layout_width="@dimen/one_hundred_dp"
         android:layout_height="@dimen/one_hundred_dp"
         android:layout_centerInParent="true"
-        android:src="@drawable/ic_avatar" />
+        android:src="@drawable/ic_turnip_logo" />
 
 </RelativeLayout>

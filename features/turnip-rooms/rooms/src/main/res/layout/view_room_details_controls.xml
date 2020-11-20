@@ -5,7 +5,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="80dp"
-    android:background="@drawable/gray_black_background_rounded_corner_10dp">
+    android:background="@drawable/gray_black_background_rounded_corner_20dp">
 
     <ImageView
         android:id="@+id/mic_control"

@@ -15,8 +15,7 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        android:background="@drawable/accent_background_round_corner_10_dp"
-        app:srcCompat="@drawable/room_mic_enabled" />
+        app:srcCompat="@drawable/room_mic_contols_bg" />
 
     <ImageView
         android:id="@+id/speaker_control"
@@ -26,8 +25,7 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toEndOf="@+id/mic_control"
         app:layout_constraintTop_toTopOf="parent"
-        android:background="@drawable/accent_background_round_corner_10_dp"
-        app:srcCompat="@drawable/room_control_speaker" />
+        app:srcCompat="@drawable/room_speaker_controls_bg" />
 
     <ImageView
         android:id="@+id/invite"
@@ -61,6 +59,6 @@
         app:layout_constraintEnd_toEndOf="parent"
         android:textStyle="bold"
         android:gravity="center"
-        android:background="@drawable/accent_background_round_corner_10_dp"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toTopOf="parent"
+        android:background="@drawable/accent_background_round_corner_10_dp" />
 </androidx.constraintlayout.widget.ConstraintLayout>

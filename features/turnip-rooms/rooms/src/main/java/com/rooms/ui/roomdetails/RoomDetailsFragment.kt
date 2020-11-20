@@ -1,5 +1,6 @@
 package com.rooms.ui.roomdetails
 
+import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
 import android.util.Log
@@ -101,18 +102,29 @@ class RoomDetailsFragment : Fragment() {
     }
 
     private fun initControlsView() {
+        binding.controlsView.visibility = View.VISIBLE
+        binding.controlsView.mic_control.isActivated = true
         binding.controlsView.mic_control.setOnClickListener { toggleMic() }
         binding.controlsView.speaker_control.setOnClickListener { toggleSpeaker() }
         if (roomInfo?.host == true) {
             binding.controlsView.invite.setOnClickListener { onInviteClicked() }
-            binding.controlsView.leave.setOnClickListener{onLeaveChannelClick()}
+            binding.controlsView.options.setOnClickListener { onOptionsClicked() }
+        } else {
+            binding.controlsView.options.visibility = View.GONE
+            binding.controlsView.invite.visibility = View.GONE
         }
+        binding.controlsView.leave.setOnClickListener{onLeaveChannelClick()}
+    }
+
+    private fun onOptionsClicked() {
+
     }
 
     private fun onLeaveChannelClick() {
         requireActivity().startService(Intent(context, RoomService::class.java).apply {
-            action = RoomService.Action.STOP_SERVICE.name
+            action = RoomService.Action.LEAVE_ROOM.name
         })
+        onBackPressed()
     }
 
     private fun onInviteClicked() {
@@ -123,14 +135,16 @@ class RoomDetailsFragment : Fragment() {
         requireActivity().startService(Intent(context, RoomService::class.java).apply {
             action = if (speakerEnabled) RoomService.Action.SPEAKER_OFF.name else RoomService.Action.SPEAKER_ON.name
         })
-        speakerEnabled = false
+        speakerEnabled = !speakerEnabled
+        binding.controlsView.speaker_control.isActivated = speakerEnabled
     }
 
     private fun toggleMic() {
         requireActivity().startService(Intent(context, RoomService::class.java).apply {
             action = if (micEnabled) RoomService.Action.MUTE_MIC.name else RoomService.Action.ENABLE_MIC.name
         })
-        micEnabled = false
+        micEnabled = !micEnabled
+        binding.controlsView.mic_control.isActivated = micEnabled
     }
 
     private fun joinChannel() {

@@ -72,11 +72,19 @@ class RoomManager(private val context: Context, private  val roomAPIListener: Ro
         mRtcEngine?.muteAllRemoteAudioStreams(false)
     }
 
-    fun registerEventHandler(handler: EventHandler?) {
+    fun muteMic() {
+        mRtcEngine?.muteLocalAudioStream(true)
+    }
+
+    fun unmuteMic() {
+        mRtcEngine?.muteLocalAudioStream(false)
+    }
+
+    private fun registerEventHandler(handler: EventHandler?) {
         mHandler.addHandler(handler)
     }
 
-    fun removeEventHandler(handler: EventHandler?) {
+    private fun removeEventHandler(handler: EventHandler?) {
         mHandler.removeHandler(handler)
     }
 

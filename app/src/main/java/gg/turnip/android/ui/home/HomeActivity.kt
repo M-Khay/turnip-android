@@ -12,6 +12,7 @@ class HomeActivity : AppCompatActivity() {
 
         val adapter = HomeActivityAdapter(this)
         viewPager!!.adapter = adapter
+        bottomNavigationMenu.itemIconTintList = null
         bottomNavigationMenu.setOnNavigationItemSelectedListener {
 
             when (it.itemId) {

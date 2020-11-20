@@ -54,7 +54,6 @@ class RoomService : LifecycleService(), RoomAPIListener {
             prepareNotificationChannel()
         }
         showNotification()
-
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -68,27 +67,29 @@ class RoomService : LifecycleService(), RoomAPIListener {
                 val data = intent.extras
                 if (data != null) {
                     mRoomManager?.joinChannel(data.getString(CHANNEL_NAME,""),data.getString(
-                        AUTH_TOKEN,""), data.getString(UID,""))
+                        AUTH_TOKEN,""), data.getInt(UID,0))
                 }
             }
             Action.LEAVE_ROOM.name -> {
                 mRoomManager?.leaveChannel()
+                result = Service.START_NOT_STICKY
+                stopSelf()
             }
             Action.STOP_SERVICE.name -> {
                 result = Service.START_NOT_STICKY
                 stopSelf()
             }
             Action.SPEAKER_ON.name -> {
-
+                mRoomManager?.unMuteAudio()
             }
             Action.SPEAKER_OFF.name -> {
-
+                mRoomManager?.muteAudio()
             }
             Action.MUTE_MIC.name -> {
-
+                mRoomManager?.muteMic()
             }
             Action.ENABLE_MIC.name -> {
-
+                mRoomManager?.unmuteMic()
             }
         }
         return result

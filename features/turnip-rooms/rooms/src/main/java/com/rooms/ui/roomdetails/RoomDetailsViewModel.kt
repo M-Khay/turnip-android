@@ -45,7 +45,7 @@ class RoomDetailsViewModel(context: Application) : AndroidViewModel(context) {
     }
 
     private fun onNewRoomEvent(it: RoomEvent) {
-        roomStatusEvent.value = it
+        roomStatusEvent.postValue(it)
     }
 
     fun getRoomDetails(roomId : String,activity : Activity) {

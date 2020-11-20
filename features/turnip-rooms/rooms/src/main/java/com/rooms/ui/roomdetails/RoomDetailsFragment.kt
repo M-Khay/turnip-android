@@ -72,10 +72,8 @@ class RoomDetailsFragment : Fragment() {
         }
     }
 
-    private fun getMembersList() : List<RoomMemberInfo> {
-        if (roomInfo?.members?.size == 0) {
-            return listOf(RoomMemberInfo("s","self","last","",800,true,true))
-        } else return roomInfo?.members!!
+    private fun getMembersList(): List<RoomMemberInfo> {
+        return roomInfo?.members!!
     }
 
     private fun onBackPressed() {
@@ -87,6 +85,7 @@ class RoomDetailsFragment : Fragment() {
             when (state) {
                 is Success<RoomDetailsResponse> -> {
                     roomInfo = state.data.data
+                    Log.d(TAG, "wireObservers: Response ${roomInfo?.members} " )
                     if (roomInfo != null) {
                         initControlsView()
                         joinUpdateChannel(viewModel.roomStatusEvent.value)
@@ -115,7 +114,7 @@ class RoomDetailsFragment : Fragment() {
     private fun updateView(info: RoomEvent?) {
         Log.d(TAG, "updateView: ${info?.channelName}  member : ${info?.memberCount}")
         if (info != null ) {
-            viewModel.getRoomDetails(roomInfo?.id!!, requireActivity())
+            viewModel.getRoomDetails(args.roomID, requireActivity())
         }
     }
 

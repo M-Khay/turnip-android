@@ -1,6 +1,5 @@
 package com.rooms.ui.roomdetails
 
-import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
 import android.util.Log
@@ -20,7 +19,9 @@ import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.FragmentRoomDetailsBinding
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RoomInfo
+import com.rooms.network.data.roomdetails.RoomMemberInfo
 import com.rooms.service.RoomService
+import com.rooms.service.event.RoomEvent
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
@@ -55,13 +56,26 @@ class RoomDetailsFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         Log.d(TAG, "onViewCreated: ${args.roomID}")
-        initView()
         wireObservers()
+        viewModel.onCreate()
         viewModel.getRoomDetails(args.roomID,requireActivity())
+        binding.backIcon.setOnClickListener { onBackPressed() }
+
     }
 
-    private fun initView() {
-        binding.backIcon.setOnClickListener { onBackPressed() }
+    private fun updateMembersView(event: RoomEvent?) {
+        binding.memberCount.text = getString(R.string.member_count,roomInfo?.memberCount.toString())
+        if (roomInfo?.memberCount!! > 0 || (event != null && event.isJoined && event.channelName == roomInfo?.agoraChannel )) {
+            //member's list
+            binding.membersView.layoutManager =  GridLayoutManager(requireContext(),3)
+            binding.membersView.adapter = RoomMembersViewAdapter(requireContext(), getMembersList())
+        }
+    }
+
+    private fun getMembersList() : List<RoomMemberInfo> {
+        if (roomInfo?.members?.size == 0) {
+            return listOf(RoomMemberInfo("s","self","last","",800,true,true))
+        } else return roomInfo?.members!!
     }
 
     private fun onBackPressed() {
@@ -73,7 +87,11 @@ class RoomDetailsFragment : Fragment() {
             when (state) {
                 is Success<RoomDetailsResponse> -> {
                     roomInfo = state.data.data
-                    populateView()
+                    if (roomInfo != null) {
+                        initControlsView()
+                        joinUpdateChannel(viewModel.roomStatusEvent.value)
+                        updateMembersView(viewModel.roomStatusEvent.value)
+                    }
                 }
                 is Loading -> {
                     Log.d(TAG, "room details Loading ")
@@ -83,37 +101,40 @@ class RoomDetailsFragment : Fragment() {
                 }
             }
         })
+
+        viewModel.roomStatusEvent.observe(viewLifecycleOwner, Observer {
+            updateView(it)
+        })
     }
 
-    private fun populateView() {
-        roomInfo?.let {
+    private fun joinUpdateChannel(event : RoomEvent?) {
+        if (event == null || !event.isJoined || event.channelName != roomInfo?.agoraChannel) {
             joinChannel()
-            binding.channelName.text = roomInfo?.name
-            Glide.with(this).load(roomInfo?.thumbnailUrl).into(binding.profileIcon)
-            binding.memberCount.text = getString(R.string.member_count,roomInfo?.memberCount.toString())
-            if (roomInfo?.memberCount!! > 0) {
-                //member's list
-                binding.membersView.layoutManager =  GridLayoutManager(requireContext(),3)
-                binding.membersView.adapter = RoomMembersViewAdapter(requireContext(),roomInfo?.members!!)
-            }
-
-            initControlsView()
+        }
+    }
+    private fun updateView(info: RoomEvent?) {
+        Log.d(TAG, "updateView: ${info?.channelName}  member : ${info?.memberCount}")
+        if (info != null ) {
+            viewModel.getRoomDetails(roomInfo?.id!!, requireActivity())
         }
     }
 
     private fun initControlsView() {
-        binding.controlsView.visibility = View.VISIBLE
-        binding.controlsView.mic_control.isActivated = true
-        binding.controlsView.mic_control.setOnClickListener { toggleMic() }
-        binding.controlsView.speaker_control.setOnClickListener { toggleSpeaker() }
-        if (roomInfo?.host == true) {
-            binding.controlsView.invite.setOnClickListener { onInviteClicked() }
-            binding.controlsView.options.setOnClickListener { onOptionsClicked() }
-        } else {
-            binding.controlsView.options.visibility = View.GONE
-            binding.controlsView.invite.visibility = View.GONE
-        }
-        binding.controlsView.leave.setOnClickListener{onLeaveChannelClick()}
+            binding.controlsView.visibility = View.VISIBLE
+            binding.controlsView.mic_control.isActivated = true
+            binding.controlsView.mic_control.setOnClickListener { toggleMic() }
+            binding.controlsView.speaker_control.setOnClickListener { toggleSpeaker() }
+            if (roomInfo?.host == true) {
+                binding.controlsView.invite.setOnClickListener { onInviteClicked() }
+                binding.controlsView.options.setOnClickListener { onOptionsClicked() }
+            } else {
+                binding.controlsView.options.visibility = View.GONE
+                binding.controlsView.invite.visibility = View.GONE
+            }
+            binding.controlsView.leave.setOnClickListener { onLeaveChannelClick() }
+
+            binding.channelName.text = roomInfo?.name
+            Glide.with(this).load(roomInfo?.thumbnailUrl).into(binding.profileIcon)
     }
 
     private fun onOptionsClicked() {
@@ -155,6 +176,11 @@ class RoomDetailsFragment : Fragment() {
         requireActivity().startService(Intent(context, RoomService::class.java).apply {
             action = RoomService.Action.JOIN_ROOM.name
         }.putExtras(channelData))
+    }
+
+    override fun onDestroy() {
+        viewModel.onDestroy()
+        super.onDestroy()
     }
 
     companion object {

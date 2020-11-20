@@ -16,6 +16,8 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleService
 import com.example.rooms_ui.R
+import com.rooms.service.event.RoomEvent
+import com.rooms.service.event.RoomRxBus
 import com.turnip.rooms_api.RoomManager
 import com.turnip.rooms_api.listener.RoomAPIListener
 
@@ -24,6 +26,7 @@ class RoomService : LifecycleService(), RoomAPIListener {
     private var notificationBuilder: NotificationCompat.Builder? = null
     private var mRoomManager: RoomManager? = null
     private var mIsChannelJoined  = false
+    private lateinit var mChannelName : String;
 
     companion object {
         const val TAG = "RoomService"
@@ -66,7 +69,8 @@ class RoomService : LifecycleService(), RoomAPIListener {
             Action.JOIN_ROOM.name -> {
                 val data = intent.extras
                 if (data != null) {
-                    mRoomManager?.joinChannel(data.getString(CHANNEL_NAME,""),data.getString(
+                    mChannelName = data.getString(CHANNEL_NAME,"")
+                    mRoomManager?.joinChannel(mChannelName,data.getString(
                         AUTH_TOKEN,""), data.getInt(UID,0))
                 }
             }
@@ -173,12 +177,14 @@ class RoomService : LifecycleService(), RoomAPIListener {
         Log.d(TAG, "onChannelJoinSuccess: ")
         mIsChannelJoined = true
         showNotification()
+        RoomRxBus.publish(RoomEvent(mChannelName,0,true))
     }
 
     override fun onLeaveChannel( elapsed: Int) {
         Log.d(TAG, "onLeaveChannel: ")
         mIsChannelJoined = false
         showNotification()
+        RoomRxBus.publish(RoomEvent(mChannelName,0,false))
     }
 
     override fun onUserOffline(uId: Int, reason: String) {

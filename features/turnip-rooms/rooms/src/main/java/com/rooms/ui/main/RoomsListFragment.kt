@@ -160,7 +160,7 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener {
 
     override fun onRoomSelected(roomSelected: RoomSelected) {
         Log.d(TAG, roomSelected._id)
-        val action = RoomsListFragmentDirections.actionRoomsListFragmentToRoomDetailsFragment(roomSelected._id, roomSelected.channel_name,roomSelected.token, Prefs.getInt(Constants.ROOM_UID,0).toString())
+        val action = RoomsListFragmentDirections.actionRoomsListFragmentToRoomDetailsFragment(roomSelected._id, roomSelected.channel_name,roomSelected.token, Prefs.getInt(Constants.ROOM_UID,0))
         findNavController().navigate(action)
     }
 }

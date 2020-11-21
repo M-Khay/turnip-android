@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="@dimen/eight_dp"
+    android:elevation="@dimen/ten_dp"
+    android:layout_marginTop="@dimen/twelve_dp"
+    android:background="@drawable/gray_black_background_rounded_corner_20dp"
+    android:paddingTop="@dimen/sixteen_dp"
+    android:paddingBottom="@dimen/twenty_dp">
+
+    <ImageView
+        android:id="@+id/room_image"
+        android:layout_width="@dimen/thirty_seven_dp"
+        android:layout_height="@dimen/thirty_seven_dp"
+        android:layout_marginLeft="@dimen/sixteen_dp"
+        android:layout_marginTop="@dimen/twenty_dp"
+        android:src="@drawable/ic_room_thumbnail_placeholder"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <TextView
+        android:id="@+id/room_name"
+        style="@style/AppTextViewHeader"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="@dimen/ten_dp"
+        android:text="@string/your_audio_room_title"
+        android:layout_marginTop="@dimen/sixteen_dp"
+        app:layout_constraintStart_toEndOf="@id/room_image"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <TextView
+        android:id="@+id/room_member_count"
+        style="@style/AppTextViewHeader"
+        android:layout_width="wrap_content"
+        android:text="@string/your_audio_room_sub_title"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="@dimen/ten_dp"
+        android:layout_marginTop="@dimen/four_dp"
+        app:layout_constraintStart_toEndOf="@id/room_image"
+        app:layout_constraintTop_toBottomOf="@id/room_name" />
+
+
+    <TextView
+        android:id="@+id/enter_button"
+        style="@style/AppTextViewStyleBold2"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/sixteen_dp"
+        android:layout_marginTop="@dimen/thirty_seven_dp"
+        android:layout_marginBottom="@dimen/thirty_seven_dp"
+        android:background="@drawable/accent_background_round_corner_10_dp"
+        android:paddingLeft="@dimen/eighteen_dp"
+        android:paddingTop="@dimen/eight_dp"
+        android:paddingRight="@dimen/eighteen_dp"
+        android:paddingBottom="@dimen/eight_dp"
+        android:text="@string/claim_audio_room"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/room_member_count" />
+
+    <ImageView
+        android:id="@+id/room_members_placeholder"
+        android:layout_width="120dp"
+        android:layout_height="80dp"
+        android:layout_marginEnd="@dimen/sixteen_dp"
+        android:src="@drawable/ic_claim_room"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+
+    <include
+        android:id="@+id/room_members_thumbnail"
+        android:layout_height="wrap_content"
+        android:layout_width="wrap_content"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintRight_toRightOf="parent"
+        android:layout_marginEnd="@dimen/sixteen_dp"
+        android:visibility="gone"
+        layout="@layout/room_members_thumbnail_aggregated_view"/>
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -1,0 +1,145 @@
+package com.turnip.rooms_api
+
+import android.content.Context
+import android.util.Log
+import com.turnip.rooms_api.handler.AgoraEventHandler
+import com.turnip.rooms_api.handler.EventHandler
+import com.turnip.rooms_api.listener.RoomAPIListener
+import io.agora.rtc.Constants
+import io.agora.rtc.Constants.USER_OFFLINE_QUIT
+import io.agora.rtc.IRtcEngineEventHandler
+import io.agora.rtc.RtcEngine
+
+const val SAMPLE_RATE = 16000
+const val CHANNEL_COUNT = 1
+const val APP_ID = "0192de18ed5449848a2e407a38749122"
+
+class RoomManager(private val context: Context, private  val roomAPIListener: RoomAPIListener?) : EventHandler {
+
+    private var mRtcEngine: RtcEngine? = null
+    private val mHandler = AgoraEventHandler()
+
+    init {
+        try {
+            mRtcEngine = RtcEngine.create(context, APP_ID, mHandler)
+            mRtcEngine?.setChannelProfile(Constants.CHANNEL_PROFILE_LIVE_BROADCASTING)
+
+            /*
+              Enables the onAudioVolumeIndication callback at a set time interval to report on which
+              users are speaking and the speakers' volume.
+              Once this method is enabled, the SDK returns the volume indication in the
+              onAudioVolumeIndication callback at the set time interval, regardless of whether any user
+              is speaking in the channel.
+            */
+            // TODO optional
+            mRtcEngine?.enableAudioVolumeIndication(200, 3, false) // 200 ms
+            registerEventHandler(this)
+            // mRtcEngine?.setLogFile(FileUtil.initializeLogFile(this))
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+    }
+
+    fun joinChannel(channelName: String, token: String, uid : Int) {
+        mRtcEngine?.setClientRole(Constants.CLIENT_ROLE_BROADCASTER)
+
+        // Notify the Rtc Engine that we want to use external
+        // audio sources, instead of creating a recorder inside
+        // the engine.
+        // This must be called before joining a channel. So
+        // there must be a way to obtain the recording
+        // parameters globally.
+        // Here we take the default recording configuration
+        // as an example. Developers should implement the
+        // mechanism of their own.
+/*        mRtcEngine?.setExternalAudioSource(
+            true,
+            SAMPLE_RATE,
+            CHANNEL_COUNT
+        )*/
+        mRtcEngine?.joinChannel(token, channelName, null, uid)
+    }
+
+    fun leaveChannel() {
+        mRtcEngine?.leaveChannel()
+    }
+
+    fun muteAudio() {
+        mRtcEngine?.muteAllRemoteAudioStreams(true)
+    }
+
+    fun unMuteAudio() {
+        mRtcEngine?.muteAllRemoteAudioStreams(false)
+    }
+
+    fun muteMic() {
+        mRtcEngine?.muteLocalAudioStream(true)
+    }
+
+    fun unmuteMic() {
+        mRtcEngine?.muteLocalAudioStream(false)
+    }
+
+    private fun registerEventHandler(handler: EventHandler?) {
+        mHandler.addHandler(handler)
+    }
+
+    private fun removeEventHandler(handler: EventHandler?) {
+        mHandler.removeHandler(handler)
+    }
+
+     fun onTerminate() {
+         removeEventHandler(this)
+         RtcEngine.destroy()
+    }
+
+    override fun onLeaveChannel(stats: IRtcEngineEventHandler.RtcStats?) {
+        Log.d(TAG, "onLeaveChannel: ")
+        roomAPIListener?.onLeaveChannel(stats?.totalDuration ?: -1)
+    }
+
+    override fun onJoinChannelSuccess(channel: String?, uid: Int, elapsed: Int) {
+        Log.d(TAG, "onJoinChannelSuccess: ")
+        roomAPIListener?.onChannelJoinSuccess("channel: $channel elapsed Time: $elapsed:")
+    }
+
+    override fun onUserOffline(uid: Int, reason: Int) {
+        Log.d(TAG, "onUserOffline: ")
+        val reasonForOffline = when (reason) {
+            0 -> "USER_OFFLINE_QUIT"
+            1 -> "USER_OFFLINE_DROPPED"
+            2 -> "USER_OFFLINE_BECOME_AUDIENCE"
+            else -> "UNKNOWN_REASON"
+        }
+        roomAPIListener?.onUserOffline(uid,reasonForOffline)
+    }
+
+    override fun onUserJoined(uid: Int, elapsed: Int) {
+        Log.d(TAG, "onUserJoined: ")
+        roomAPIListener?.onUserJoined(uid,elapsed)
+    }
+
+    override fun onLastmileQuality(quality: Int) {
+        Log.d(TAG, "onLastmileQuality: ")
+    }
+
+    override fun onLastmileProbeResult(result: IRtcEngineEventHandler.LastmileProbeResult?) {
+        Log.d(TAG, "onLastmileProbeResult: ")
+    }
+
+    override fun onRtcStats(stats: IRtcEngineEventHandler.RtcStats?) {
+        Log.d(TAG, "onRtcStats: ")
+    }
+
+    override fun onNetworkQuality(uid: Int, txQuality: Int, rxQuality: Int) {
+        Log.d(TAG, "onNetworkQuality: ")
+    }
+
+    override fun onRemoteAudioStats(stats: IRtcEngineEventHandler.RemoteAudioStats?) {
+        Log.d(TAG, "onRemoteAudioStats: ")
+    }
+
+    companion object {
+        const val TAG = "RoomManager"
+    }
+}

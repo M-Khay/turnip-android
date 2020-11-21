@@ -19,7 +19,7 @@ class StatefulResponseHandler<out T >(private val taskStatefulResult : MutableLi
         when (response.code()) {
             200 -> {
                response.body()?.let {
-                taskStatefulResult.postValue(  Success(it,false))
+                taskStatefulResult.postValue( Success(it,false))
                }
 
             }

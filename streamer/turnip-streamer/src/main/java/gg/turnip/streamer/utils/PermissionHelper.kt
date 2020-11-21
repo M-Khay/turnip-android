@@ -1,14 +1,12 @@
 package gg.turnip.streamer.utils
 
 import android.Manifest
-import android.app.Activity
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.annotation.RequiresApi
-import androidx.core.app.ActivityCompat
-import androidx.core.app.ActivityCompat.requestPermissions
 import androidx.core.content.ContextCompat
+import androidx.fragment.app.Fragment
 import gg.turnip.streamer.BuildConfig
 
 object PermissionHelper {
@@ -38,14 +36,14 @@ object PermissionHelper {
      */
     @RequiresApi(Build.VERSION_CODES.M)
     fun requestPermissions(
-        activity: Activity, permissions: List<String>,
+        fragment: Fragment, permissions: List<String>,
         REQUEST_CODE_PERMISSION : Int,
         rationaleDialog: (permissions: List<String>) -> Unit
     ) {
-        if (shouldShowRequestPermissionRationale(activity, permissions)) {
+        if (shouldShowRequestPermissionRationale(fragment, permissions)) {
             rationaleDialog(permissions)//PermissionConfirmationDialog().show(supportFragmentManager, "Permission Dialog")
         } else {
-            activity.requestPermissions(permissions.toTypedArray(), REQUEST_CODE_PERMISSION)
+            fragment.requestPermissions(permissions.toTypedArray(), REQUEST_CODE_PERMISSION)
         }
     }
 
@@ -67,8 +65,8 @@ object PermissionHelper {
      * @param permissions The permissions your app wants to request.
      * @return Whether you can show permission rationale UI.
      */
-    private fun shouldShowRequestPermissionRationale(activity: Activity, permissions: List<String>) =
-        permissions.any { ActivityCompat.shouldShowRequestPermissionRationale(activity, it) }
+    private fun shouldShowRequestPermissionRationale(fragment: Fragment, permissions: List<String>) =
+        permissions.any { fragment.shouldShowRequestPermissionRationale(it) }
 
 
 }

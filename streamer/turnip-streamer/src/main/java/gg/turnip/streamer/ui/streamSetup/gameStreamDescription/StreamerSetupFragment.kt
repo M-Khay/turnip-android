@@ -8,13 +8,12 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.widget.SwitchCompat
-import androidx.fragment.app.Fragment
-import androidx.fragment.app.FragmentActivity
-import androidx.fragment.app.activityViewModels
+import androidx.fragment.app.*
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
+import androidx.navigation.navGraphViewModels
 import com.bumptech.glide.Glide
 import com.facebook.AccessToken
 import com.facebook.GraphResponse
@@ -22,6 +21,7 @@ import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.auth.helper.FbConnectHelper
 import gg.turnip.auth.helper.YoutubeBrandSignInHelper
+import gg.turnip.streamer.BaseNavFragment
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
@@ -41,13 +41,13 @@ import kotlinx.android.synthetic.main.fragment_stream_setup.*
 /**
  * A simple [Fragment] subclass.
  */
-class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, View.OnClickListener {
+class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, View.OnClickListener {
     private val TAG = StreamerSetupFragment::class.java.simpleName
-    private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
+    private val sharedViewModel: StreamerSharedViewModel by viewModels(ownerProducer = { requireParentFragment().requireParentFragment() })
     private val fbConnectHelper = FbConnectHelper(this, this)
     private val youtubeBrandSignInHelper = YoutubeBrandSignInHelper.instance
 
-    private lateinit var viewModel: StreamSetupViewModel
+    private val viewModel: StreamSetupViewModel by viewModels(ownerProducer = { requireParentFragment().requireParentFragment() })
     private var recommendedQuality: StreamQualityModel? = null
 
     override fun onCreateView(
@@ -73,12 +73,12 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
                     sharedViewModel.permissionRequested.addAll(viewModel.permissionsToAsk)
 
                     PermissionHelper.requestPermissions(
-                        requireActivity(),
+                        requireParentFragment().requireParentFragment(),
                         viewModel.permissionsToAsk, PermissionHelper.REQUEST_CODE_PERMISSION
                     ) {
                         //TODO: need to handle it properly
-                        PermissionConfirmationDialog("Require these permission to stream",it).show(
-                            childFragmentManager,
+                        PermissionConfirmationDialog.getInstance("Require these permission to stream",it).show(
+                            requireParentFragment().requireParentFragment().childFragmentManager,
                             "Permission Dialog"
                         )
                     }
@@ -104,17 +104,15 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
             R.id.streamQualitySelector, R.id.llStreamLayout -> {
                 val dialog =
                     StreamQualityDialog.getInstance(recommendedQuality)
-                dialog.show(requireActivity().supportFragmentManager, dialog.tag)
+                dialog.show(requireParentFragment().requireParentFragment().childFragmentManager, dialog.tag)
             }
 
             R.id.rlYtChannel ->
                 showChannelSelectionDialog(
-                    requireActivity(),
                     StreamerSharedViewModel.StreamingPlatform.YOUTUBE
                 )
 
             R.id.rlFBChannel -> showChannelSelectionDialog(
-                requireActivity(),
                 StreamerSharedViewModel.StreamingPlatform.FACEBOOK
             )
 
@@ -134,7 +132,6 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
             requireContext(), Constants.STREAM_SETUP, Constants.PROP_STREAM_SETTINGS
         )
 
-        viewModel = ViewModelProvider(requireActivity()).get(StreamSetupViewModel::class.java)
         recommendedQuality = sharedViewModel.getRecommendedQuality()
         tvStreamQualityDesc.text = recommendedQuality?.let { "Recommended · ${it.network_req}" }
         streamQualitySelector.text = recommendedQuality?.quality
@@ -280,13 +277,12 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
     }
 
     private fun showChannelSelectionDialog(
-        activity: FragmentActivity,
         platform: StreamerSharedViewModel.StreamingPlatform
     ) {
         if (!StreamChannelDialog.newInstance(platform).isVisible) StreamChannelDialog.newInstance(
             platform
         ).run {
-            show(activity.supportFragmentManager, tag)
+            show(this@StreamerSetupFragment.requireParentFragment().requireParentFragment().childFragmentManager, tag)
         }
     }
 
@@ -301,7 +297,6 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
                     showYouTubeChannel(it[0])
                 } else {
                     if (switchYoutube.isChecked) showChannelSelectionDialog(
-                        activity,
                         StreamerSharedViewModel.StreamingPlatform.YOUTUBE
                     )
                 }
@@ -319,7 +314,6 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
                     showFBChannel(it[0])
                 } else {
                     if (switchFb.isChecked) showChannelSelectionDialog(
-                        activity,
                         StreamerSharedViewModel.StreamingPlatform.FACEBOOK
                     )
                 }
@@ -381,7 +375,6 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
                         sharedViewModel.isYtSelected.postValue(false)
                     } else {
                         showChannelSelectionDialog(
-                            activity,
                             StreamerSharedViewModel.StreamingPlatform.YOUTUBE
                         )
                     }
@@ -419,7 +412,6 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
                             sharedViewModel.isFbSelected.postValue(false)
                         } else {
                             showChannelSelectionDialog(
-                                activity,
                                 StreamerSharedViewModel.StreamingPlatform.FACEBOOK
                             )
                         }
@@ -521,7 +513,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
 
     private fun loginWithYoutube(boolean: Boolean?) {
         youtubeBrandSignInHelper.initialize(
-            requireActivity(),
+            requireParentFragment().requireParentFragment(),
             Constants.YT_LOGIN_API
         )
 

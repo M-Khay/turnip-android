@@ -8,6 +8,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.core.os.bundleOf
 import androidx.fragment.app.activityViewModels
+import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.navGraphViewModels
@@ -21,8 +22,8 @@ import gg.turnip.streamer.utils.Constants
 
 class StreamOverlayWidgetBottomSheetFragment : BottomSheetDialogFragment() {
 
-    private val viewModel: StreamOverlayWidgetBottomSheetViewModel by activityViewModels()
-    private val sharedViewModel: StreamerOverlayWidgetViewModel by navGraphViewModels(R.id.nav_graph)
+    private val viewModel: StreamOverlayWidgetBottomSheetViewModel by viewModels(ownerProducer = { requireParentFragment().requireParentFragment() })
+    private val sharedViewModel: StreamerOverlayWidgetViewModel by viewModels(ownerProducer = { requireParentFragment().requireParentFragment() })
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setStyle(STYLE_NORMAL, R.style.BottomSheetDialog)

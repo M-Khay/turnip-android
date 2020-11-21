@@ -251,7 +251,7 @@ class StreamerNavHostFragment: Fragment(), ActivityCompat.OnRequestPermissionsRe
                 }
             PermissionHelper.REQUEST_CODE_SELECT_THUMBNAIL_IMAGE -> {
                 val selectedImage: Uri? = data?.data
-                val gameDescriptionViewModel: StreamerSetupGameDescriptionViewModel by viewModels(ownerProducer = { requireParentFragment().requireParentFragment() })
+                val gameDescriptionViewModel: StreamerSetupGameDescriptionViewModel by viewModels()
                 gameDescriptionViewModel._selectedImageURI.value = selectedImage
             }
             PermissionHelper.REQUEST_CODE_SELECT_OVERLAY_IMAGE -> {
@@ -260,7 +260,7 @@ class StreamerNavHostFragment: Fragment(), ActivityCompat.OnRequestPermissionsRe
                     val customOverlayFile =
                         ImageUtil.saveCustomOverlayBitmapFromUri(requireContext(), it)
 
-                    val streamerAddOverlayWidgetViewModel: StreamerAddOverlayWidgetViewModel by viewModels(ownerProducer = { requireParentFragment().requireParentFragment() })
+                    val streamerAddOverlayWidgetViewModel: StreamerAddOverlayWidgetViewModel by viewModels()
                     streamerAddOverlayWidgetViewModel._selectedImageURI.value =
                         customOverlayFile.toUri()
                 }
@@ -296,7 +296,7 @@ class StreamerNavHostFragment: Fragment(), ActivityCompat.OnRequestPermissionsRe
                 }*/
             }
             PermissionHelper.REQUEST_CODE_PERMISSION_READ_EXTERNAL_STORAGE -> {
-                val gameDescriptionViewModel: StreamerSetupGameDescriptionViewModel by viewModels(ownerProducer = { requireParentFragment().requireParentFragment() })
+                val gameDescriptionViewModel: StreamerSetupGameDescriptionViewModel by viewModels()
                 gameDescriptionViewModel._readInternalStorageGranted.value = true
             }
             else -> super.onRequestPermissionsResult(requestCode, permissions, grantResults)

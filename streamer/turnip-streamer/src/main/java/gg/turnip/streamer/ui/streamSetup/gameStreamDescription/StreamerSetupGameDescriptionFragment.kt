@@ -39,7 +39,7 @@ import kotlinx.android.synthetic.main.fragment_streamer_setup_game_description.*
  */
 class StreamerSetupGameDescriptionFragment : BaseNavFragment() {
 
-    private lateinit var viewModel: StreamerSetupGameDescriptionViewModel
+    private val viewModel: StreamerSetupGameDescriptionViewModel by viewModels(ownerProducer = { requireParentFragment().requireParentFragment() })
 
     private val sharedViewModel: StreamerSharedViewModel by viewModels(ownerProducer = { requireParentFragment().requireParentFragment() })
 
@@ -63,8 +63,6 @@ class StreamerSetupGameDescriptionFragment : BaseNavFragment() {
         )
 
         showLoadingUI(true)//loader
-
-        viewModel = ViewModelProvider(requireActivity()).get(StreamerSetupGameDescriptionViewModel::class.java)
 
         wireListeners()
         wireObservers()
@@ -130,12 +128,12 @@ class StreamerSetupGameDescriptionFragment : BaseNavFragment() {
                 )
             ) {
                 PermissionHelper.requestPermissions(
-                    requireActivity(),
+                    requireParentFragment().requireParentFragment(),
                     listOf(Manifest.permission.READ_EXTERNAL_STORAGE),
                     PermissionHelper.REQUEST_CODE_PERMISSION_READ_EXTERNAL_STORAGE
                 ) {
-                    PermissionConfirmationDialog("Require Read External Storage permission to let you select thumbnail image from your phone",it).show(
-                        childFragmentManager,
+                    PermissionConfirmationDialog.getInstance("Require Read External Storage permission to let you select thumbnail image from your phone",it).show(
+                        requireParentFragment().requireParentFragment().childFragmentManager,
                         "Permission Dialog"
                     )
                 }
@@ -216,7 +214,7 @@ class StreamerSetupGameDescriptionFragment : BaseNavFragment() {
         val mimeTypes = arrayOf("image/jpeg", "image/png")
         val pickPhoto = Intent(Intent.ACTION_OPEN_DOCUMENT, MediaStore.Images.Media.EXTERNAL_CONTENT_URI)
             .putExtra(Intent.EXTRA_MIME_TYPES,mimeTypes)
-        activity?.startActivityForResult(pickPhoto, PermissionHelper.REQUEST_CODE_SELECT_THUMBNAIL_IMAGE)
+        requireParentFragment().requireParentFragment().requireParentFragment().requireParentFragment()?.startActivityForResult(pickPhoto, PermissionHelper.REQUEST_CODE_SELECT_THUMBNAIL_IMAGE)
     }
 
 

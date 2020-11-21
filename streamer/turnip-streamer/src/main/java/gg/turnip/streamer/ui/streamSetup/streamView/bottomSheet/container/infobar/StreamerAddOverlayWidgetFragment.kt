@@ -101,12 +101,12 @@ class StreamerAddOverlayWidgetFragment : Fragment(),
                 )
         ) {
             PermissionHelper.requestPermissions(
-                    requireActivity(),
+                    requireParentFragment().requireParentFragment(),
                     listOf(Manifest.permission.WRITE_EXTERNAL_STORAGE),
                     PermissionHelper.REQUEST_CODE_PERMISSION_READ_EXTERNAL_STORAGE
             ) {
-                PermissionConfirmationDialog("Please allow Turnip to access photos and media on yor device, to let you select any photo for custom overlay over your stream. ",it).show(
-                        childFragmentManager,
+                PermissionConfirmationDialog.getInstance("Please allow Turnip to access photos and media on yor device, to let you select any photo for custom overlay over your stream.", it).show(
+                        requireParentFragment().requireParentFragment().childFragmentManager,
                         "Permission Dialog"
                 )
             }
@@ -139,9 +139,12 @@ class StreamerAddOverlayWidgetFragment : Fragment(),
 
     private fun openGalleryView() {
         val mimeTypes = arrayOf("image/jpeg", "image/png")
-        val pickPhoto = Intent(Intent.ACTION_OPEN_DOCUMENT, MediaStore.Images.Media.EXTERNAL_CONTENT_URI)
+        val pickPhoto =
+            Intent(Intent.ACTION_OPEN_DOCUMENT, MediaStore.Images.Media.EXTERNAL_CONTENT_URI)
                 .putExtra(Intent.EXTRA_MIME_TYPES, mimeTypes)
-        activity?.startActivityForResult(pickPhoto, PermissionHelper.REQUEST_CODE_SELECT_OVERLAY_IMAGE)
+        requireParentFragment().requireParentFragment().requireParentFragment()
+            .requireParentFragment().requireParentFragment()
+            .startActivityForResult(pickPhoto, PermissionHelper.REQUEST_CODE_SELECT_OVERLAY_IMAGE)
     }
 
 

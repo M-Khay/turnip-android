@@ -215,12 +215,12 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
                         )
                     ) {
                         PermissionHelper.requestPermissions(
-                            requireActivity(),
+                            requireParentFragment().requireParentFragment(),
                             listOf(Manifest.permission.CAMERA),
                             PermissionHelper.REQUEST_CODE_PERMISSION
                         ) {
-                            PermissionConfirmationDialog("Require Camera permission to show you while streaming", it).show(
-                                childFragmentManager,
+                            PermissionConfirmationDialog.getInstance("Require Camera permission to show you while streaming", it).show(
+                                requireParentFragment().requireParentFragment().childFragmentManager,
                                 "Permission Dialog"
                             )
                         }
@@ -242,12 +242,12 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
                         )
                     ) {
                         PermissionHelper.requestPermissions(
-                            requireActivity(),
+                            requireParentFragment().requireParentFragment(),
                             listOf(Manifest.permission.RECORD_AUDIO),
                             PermissionHelper.REQUEST_CODE_PERMISSION
                         ) {
-                            PermissionConfirmationDialog("Require Audio permission to stream your game audio while streaming",it).show(
-                                childFragmentManager,
+                            PermissionConfirmationDialog.getInstance("Require Audio permission to stream your game audio while streaming",it).show(
+                                requireParentFragment().requireParentFragment().childFragmentManager,
                                 "Permission Dialog"
                             )
                         }
@@ -389,7 +389,7 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
         viewModel.saveSelections()
 
         ScreenCaptureManager.requestPermission(
-            requireActivity(),
+            requireParentFragment().requireParentFragment(),
             REQUEST_CODE_SCREEN_CAPTURE
         )
     }
@@ -442,7 +442,7 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
                         requireContext()
                     )
                 ) {
-                    OverlayManager.requestOverlayPermission(requireActivity())
+                    OverlayManager.requestOverlayPermission(requireParentFragment().requireParentFragment())
                 } else {
                     startScreenCapture()
                 }

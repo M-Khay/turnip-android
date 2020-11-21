@@ -7,7 +7,6 @@ import androidx.core.app.ActivityCompat
 import androidx.fragment.app.Fragment
 
 class YoutubeBrandSignInHelper {
-    private var activity: Activity? = null
     private var fragment: Fragment? = null
 
 
@@ -24,7 +23,8 @@ class YoutubeBrandSignInHelper {
         customTabsIntent.intent.data = Uri.parse(url)
         //Open CustomTab with chrome if present otherwise with any other supporting app.
         fragment?.let { fragment ->
-            val supportingAppPackage = Util.getInstalledAppPackageSupportingCustomTab(fragment.requireContext())
+            val supportingAppPackage =
+                Util.getInstalledAppPackageSupportingCustomTab(fragment.requireContext())
 
             supportingAppPackage?.let {
                 customTabsIntent.intent.setPackage(it)

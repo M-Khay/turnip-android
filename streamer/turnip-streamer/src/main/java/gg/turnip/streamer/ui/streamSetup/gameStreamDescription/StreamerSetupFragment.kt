@@ -47,7 +47,7 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
     private val fbConnectHelper = FbConnectHelper(this, this)
     private val youtubeBrandSignInHelper = YoutubeBrandSignInHelper.instance
 
-    private lateinit var viewModel: StreamSetupViewModel
+    private val viewModel: StreamSetupViewModel by viewModels(ownerProducer = { requireParentFragment().requireParentFragment() })
     private var recommendedQuality: StreamQualityModel? = null
 
     override fun onCreateView(
@@ -73,12 +73,12 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
                     sharedViewModel.permissionRequested.addAll(viewModel.permissionsToAsk)
 
                     PermissionHelper.requestPermissions(
-                        requireActivity(),
+                        requireParentFragment().requireParentFragment(),
                         viewModel.permissionsToAsk, PermissionHelper.REQUEST_CODE_PERMISSION
                     ) {
                         //TODO: need to handle it properly
-                        PermissionConfirmationDialog("Require these permission to stream",it).show(
-                            childFragmentManager,
+                        PermissionConfirmationDialog.getInstance("Require these permission to stream",it).show(
+                            requireParentFragment().requireParentFragment().childFragmentManager,
                             "Permission Dialog"
                         )
                     }
@@ -132,7 +132,6 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
             requireContext(), Constants.STREAM_SETUP, Constants.PROP_STREAM_SETTINGS
         )
 
-        viewModel = ViewModelProvider(requireActivity()).get(StreamSetupViewModel::class.java)
         recommendedQuality = sharedViewModel.getRecommendedQuality()
         tvStreamQualityDesc.text = recommendedQuality?.let { "Recommended · ${it.network_req}" }
         streamQualitySelector.text = recommendedQuality?.quality
@@ -283,7 +282,7 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
         if (!StreamChannelDialog.newInstance(platform).isVisible) StreamChannelDialog.newInstance(
             platform
         ).run {
-            show(requireParentFragment().requireParentFragment().childFragmentManager, tag)
+            show(this@StreamerSetupFragment.requireParentFragment().requireParentFragment().childFragmentManager, tag)
         }
     }
 

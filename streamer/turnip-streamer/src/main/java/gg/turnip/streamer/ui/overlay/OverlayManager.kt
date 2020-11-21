@@ -24,6 +24,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.annotation.RequiresApi
 import androidx.cardview.widget.CardView
+import androidx.fragment.app.Fragment
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.Observer
 import gg.turnip.analytics.AnalyticsApiImpl
@@ -56,14 +57,14 @@ class OverlayManager(
         fun requireDrawOverlaysPermission(context: Context): Boolean =
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(context)
 
-        fun requestOverlayPermission(activity: Activity) {
+        fun requestOverlayPermission(fragment: Fragment) {
             //If the draw over permission is not available open the settings screen
             //to grant the permission.
             val intent = Intent(
                 Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                Uri.parse("package:" + activity.packageName)
+                Uri.parse("package:" + fragment.requireActivity().packageName)
             )
-            activity.startActivityForResult(
+            fragment.startActivityForResult(
                 intent,
                 CODE_DRAW_OVER_OTHER_APP_PERMISSION
             )

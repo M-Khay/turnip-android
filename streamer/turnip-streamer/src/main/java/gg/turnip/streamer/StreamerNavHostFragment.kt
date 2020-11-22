@@ -20,9 +20,7 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.Observer
-import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
-import androidx.navigation.navGraphViewModels
 import gg.turnip.app.update.AppUpdateApi
 import gg.turnip.app.update.DownloadState
 import gg.turnip.app.update.UpdateType
@@ -115,7 +113,8 @@ class StreamerNavHostFragment: Fragment(), ActivityCompat.OnRequestPermissionsRe
             it?.apply {
                 if (this) {
                     if (StreamService.streamRunning) ScreenCaptureManager.stopService(requireContext()) else ScreenCaptureManager.stopServiceBeforeLive(
-                        requireContext()
+                        requireContext(),
+                        requireActivity().javaClass
                     )
                 }
             }
@@ -141,6 +140,7 @@ class StreamerNavHostFragment: Fragment(), ActivityCompat.OnRequestPermissionsRe
                         putExtra(STREAM_ID, viewModel.getStreamId())
                         putExtra(STREAM_CAMERA, viewModel.streamCamera)
                         putExtra(STREAM_AUDIO, viewModel.streamAudio)
+                        putExtra(STARTING_ACTIVITY, requireActivity().javaClass)
                     }
 
 
@@ -310,6 +310,7 @@ class StreamerNavHostFragment: Fragment(), ActivityCompat.OnRequestPermissionsRe
         const val STREAM_QUALITY = "stream_quality"
         const val STREAM_CAMERA = "stream_camera"
         const val STREAM_AUDIO = "stream_audio"
+        const val STARTING_ACTIVITY = "starting_activity"
 
         const val STREAM_RUNNING = "gg.turnip.android.stream.running"
     }

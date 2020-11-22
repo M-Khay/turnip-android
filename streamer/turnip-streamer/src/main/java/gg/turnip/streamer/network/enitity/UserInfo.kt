@@ -9,7 +9,8 @@ data class UserInfo(
     val accessToken: String,
     val id: String,
     val name: UserName,
-    val email: String
+    val email: String,
+    val agoraUid : Long
 ) {
     companion object {
         fun getUserInfo(data: StreamerGoogleAuthResponseXData): UserInfo {

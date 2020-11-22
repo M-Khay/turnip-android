@@ -16,7 +16,6 @@ import android.graphics.Rect
 import android.net.Uri
 import android.os.Build
 import android.os.Handler
-import android.os.SystemClock
 import android.provider.Settings
 import android.view.*
 import android.view.animation.AnimationUtils
@@ -80,8 +79,8 @@ class OverlayManager(
 
     interface OverlayListener {
         fun startStream()
-        fun stopStream()
-        fun stopStreamBeforeGoingLive()
+        fun stopStreamAndService()
+        fun stopInactiveStreamAndService()
         fun isStreaming(): Boolean
         fun muteMic()
         fun startMic()
@@ -741,11 +740,11 @@ class OverlayManager(
     }
 
     fun endStream() {
-        listener?.stopStream()
+        listener?.stopStreamAndService()
         expandedOverlay.removeView()
         expandedPortraitOverlay.removeView()
         hideTurnipToastInfoView()
-        listener?.stopService()
+//        listener?.stopService()
     }
 
     @RequiresApi(Build.VERSION_CODES.M)
@@ -782,7 +781,7 @@ class OverlayManager(
     }
 
     fun endStreamBeforeGoingLive() {
-        listener?.stopStreamBeforeGoingLive()
+        listener?.stopInactiveStreamAndService()
         expandedOverlay.removeView()
         expandedPortraitOverlay.removeView()
         //  listener?.stopServiceBeforeGoingLive()

@@ -1,0 +1,41 @@
+package com.rooms.ui.roomdetails
+
+import android.app.Activity
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
+import com.rooms.network.data.roomdetails.RoomDetailsResponse
+import com.rooms.network.data.roomdetails.RoomInfo
+import com.rooms.network.remote.ApiClient
+import gg.turnip.streamer.network.remote.ApiConstant
+import gg.turnip.streamer.network.remote.StatefulResponseHandler
+import gg.turnip.streamer.network.remote.StatefulResult
+import gg.turnip.streamer.utils.Log
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlin.coroutines.CoroutineContext
+
+class RoomDetailsViewModel(context: Application) : AndroidViewModel(context) {
+
+    private val repository = ApiClient(context)
+    private val coroutineContext: CoroutineContext get() = Job() + Dispatchers.Default
+    private val scope = CoroutineScope(coroutineContext)
+
+    private val _roomDetails : MutableLiveData<StatefulResult<RoomDetailsResponse>> = MutableLiveData()
+    val roomDetails : LiveData<StatefulResult<RoomDetailsResponse>> get() = _roomDetails
+
+    fun getRoomDetails(roomId : String,activity : Activity) {
+        scope.launch(ApiConstant.context) {
+            val data =
+                StatefulResponseHandler(_roomDetails){
+                    repository.getRoomDetails(roomId)
+                }.handleResponse(
+                    activity
+                )
+            Log.d("RoomsDetailsResponse", data.toString())
+        }
+    }
+}

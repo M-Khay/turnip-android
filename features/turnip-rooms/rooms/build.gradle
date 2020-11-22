@@ -5,6 +5,7 @@ apply plugin: 'kotlin-kapt'
 apply plugin: 'kotlin-android-extensions'
 apply plugin: "androidx.navigation.safeargs"
 
+
 android {
     compileSdkVersion 30
     buildToolsVersion "30.0.2"
@@ -29,6 +30,19 @@ android {
     kotlinOptions {
         jvmTarget = "1.8"
     }
+
+    sourceSets {
+        main {
+            java {
+                srcDirs += 'build/generated/source/navigation-args'
+            }
+        }
+    }
+
+    dataBinding {
+        enabled = true
+    }
+
 }
 
 dependencies {

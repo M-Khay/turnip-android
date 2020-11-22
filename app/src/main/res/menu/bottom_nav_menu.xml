@@ -3,12 +3,12 @@
 
     <item
         android:id="@+id/navigation_room"
-        android:icon="@drawable/ic_stream_now_selected"
-        android:title="Rooms" />
+        android:icon="@drawable/bottom_navigation_room_icon_selector"
+        android:title="@string/my_room" />
 
     <item
         android:id="@+id/navigation_streamer"
-        android:icon="@drawable/ic_rooms_selected"
-        android:title="Stream" />
+        android:icon="@drawable/bottom_navigation_stream_icon_selector"
+        android:title="@string/stream_now" />
 
 </menu>

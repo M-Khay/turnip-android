@@ -27,7 +27,7 @@ class FirstOnBoardIntroFragment : Fragment() {
 
 
 
-        Glide.with(requireContext()).load(R.drawable.onboarding_first).fitCenter()
+        Glide.with(requireContext()).load(R.drawable.onboarding_1_image)
             .into(ivOnboarding as ImageView)
         onBoardingTitle.text = requireContext().getString(R.string.onboarding_first_lable)
         onBoardingDesc.text = requireContext().getString(R.string.onboarding_first_desc)

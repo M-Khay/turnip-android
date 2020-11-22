@@ -3,9 +3,9 @@
 
     <gradient
         android:angle="90"
-        android:centerColor="@color/colorFirstOnBoardingCentre"
-        android:endColor="@color/colorFirstOnBoardingEnd"
-        android:startColor="@color/colorFirstOnBoardingStart"
+        android:centerColor="@color/colorSelected"
+        android:endColor="@color/colorSelected"
+        android:startColor="@color/colorSelected"
         android:type="linear" />
 
 </shape>

@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="80dp"
+    android:background="@drawable/gray_black_background_rounded_corner_20dp">
+
+    <ImageView
+        android:id="@+id/mic_control"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_marginStart="20dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:srcCompat="@drawable/room_mic_contols_bg" />
+
+    <ImageView
+        android:id="@+id/speaker_control"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_marginStart="16dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toEndOf="@+id/mic_control"
+        app:layout_constraintTop_toTopOf="parent"
+        app:srcCompat="@drawable/room_speaker_controls_bg" />
+
+    <ImageView
+        android:id="@+id/invite"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_marginStart="16dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toEndOf="@+id/options"
+        app:layout_constraintTop_toTopOf="parent"
+        android:background="@drawable/accent_background_round_corner_10_dp"
+        app:srcCompat="@drawable/room_invite" />
+
+    <ImageView
+        android:id="@+id/options"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_marginStart="16dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toEndOf="@+id/speaker_control"
+        app:layout_constraintTop_toTopOf="parent"
+        android:background="@drawable/accent_background_round_corner_10_dp"
+        app:srcCompat="@drawable/room_options" />
+
+    <TextView
+        android:id="@+id/leave"
+        android:layout_width="72dp"
+        android:layout_height="40dp"
+        android:layout_marginEnd="20dp"
+        android:text="@string/leave_room"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:textStyle="bold"
+        android:gravity="center"
+        app:layout_constraintTop_toTopOf="parent"
+        android:background="@drawable/accent_background_round_corner_10_dp" />
+</androidx.constraintlayout.widget.ConstraintLayout>

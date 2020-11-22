@@ -67,7 +67,7 @@ object ImageUtil {
         }
         val myCustomOverlayFile = File(directory, "custom_overlay.png")
 
-        var fos: FileOutputStream
+        val fos: FileOutputStream
         try {
             fos = FileOutputStream(myCustomOverlayFile)
             bitmap.compress(Bitmap.CompressFormat.PNG, 100, fos)

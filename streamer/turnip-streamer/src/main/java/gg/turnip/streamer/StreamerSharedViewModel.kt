@@ -455,7 +455,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
 
 
     fun googleAuth(streamerGoogleAuthParam: StreamerGoogleAuthParam, activity: FragmentActivity) {
-        scope.launch(ApiConstant.context) {
+        viewModelScope.launch(ApiConstant.context) {
             val data =
                 ResponseHandler(repository.googleAuth(streamerGoogleAuthParam)).handleResponse(
                     activity
@@ -546,7 +546,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
         Prefs.putString(Constants.FIRST_NAME, userData.name.firstName)
         Prefs.putString(Constants.LAST_NAME, userData.name.lastName)
         Prefs.putString(Constants.EMAIL, userData.email)
-        Prefs.putInt(Constants.ROOM_UID, userData.agoraUid)
+        Prefs.putLong(Constants.ROOM_UID, userData.agoraUid)
         TurnipPlatformApiImpl.getApp()
             .getAPI<TurnipCrashReportingApi>(TurnipCrashReportingApi::class.java)
             ?.setUserId(userData.id)

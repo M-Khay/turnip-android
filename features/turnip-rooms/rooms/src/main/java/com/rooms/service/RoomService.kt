@@ -92,7 +92,7 @@ class RoomService : LifecycleService(), RoomAPIListener {
                 mRoomManager?.muteMic()
             }
             Action.ENABLE_MIC.name -> {
-                mRoomManager?.unmuteMic()
+                mRoomManager?.unMuteMic()
             }
         }
         return result
@@ -176,25 +176,49 @@ class RoomService : LifecycleService(), RoomAPIListener {
         Log.d(TAG, "onChannelJoinSuccess: ")
         mIsChannelJoined = true
         showNotification()
-        RoomRxBus.publish(RoomEvent(mChannelName,0,true))
+        RoomRxBus.publish(RoomEvent(mChannelName,true,
+            userCountUpdate = true,
+            speakerOn = mRoomManager!!.isSpeakerEnabled(),
+            micOn = mRoomManager!!.isMicEnabled()
+        ))
     }
 
     override fun onLeaveChannel( elapsed: Int) {
         Log.d(TAG, "onLeaveChannel: ")
         mIsChannelJoined = false
         showNotification()
-        RoomRxBus.publish(RoomEvent(mChannelName,0,false))
+        RoomRxBus.publish(RoomEvent(mChannelName,false,
+            userCountUpdate = true,
+            speakerOn = mRoomManager!!.isSpeakerEnabled(),
+            micOn = mRoomManager!!.isMicEnabled()
+        ))
     }
 
     override fun onUserOffline(uId: Int, reason: String) {
         Log.d(TAG, "onUserOffline: ")
-        RoomRxBus.publish(RoomEvent(mChannelName,1,true))
+        RoomRxBus.publish(RoomEvent(mChannelName,true,
+            userCountUpdate = true,
+            speakerOn = mRoomManager!!.isSpeakerEnabled(),
+            micOn = mRoomManager!!.isMicEnabled()
+        ))
     }
 
     override fun onUserJoined(uId: Int, elapsed: Int) {
         Log.d(TAG, "onUserJoined: ")
-        RoomRxBus.publish(RoomEvent(mChannelName,1,true))
+        RoomRxBus.publish(RoomEvent(mChannelName,true,
+            userCountUpdate = true,
+            speakerOn = mRoomManager!!.isSpeakerEnabled(),
+            micOn = mRoomManager!!.isMicEnabled()
+        ))
     }
+
+    override fun onAudioSpeakerStateChanged() {
+        Log.d(TAG, "onAudioSpeakerStateChanged: ")
+        RoomRxBus.publish(RoomEvent(mChannelName,true,
+            userCountUpdate = false,
+            speakerOn = mRoomManager!!.isSpeakerEnabled(),
+            micOn = mRoomManager!!.isMicEnabled()
+        ))    }
 
 
 }

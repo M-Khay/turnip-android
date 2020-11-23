@@ -6,7 +6,6 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
-import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.network.remote.ApiClient
 import com.rooms.service.event.RoomEvent
 import com.rooms.service.event.RoomRxBus

@@ -19,6 +19,9 @@ class RoomManager(private val context: Context, private  val roomAPIListener: Ro
     private var mRtcEngine: RtcEngine? = null
     private val mHandler = AgoraEventHandler()
 
+    private var mSpeakerOn : Boolean = true
+    private var mMicOn : Boolean = true
+
     init {
         try {
             mRtcEngine = RtcEngine.create(context, APP_ID, mHandler)
@@ -64,20 +67,32 @@ class RoomManager(private val context: Context, private  val roomAPIListener: Ro
         mRtcEngine?.leaveChannel()
     }
 
+    fun isSpeakerEnabled() : Boolean = mSpeakerOn
+
+    fun isMicEnabled() : Boolean= mMicOn
+
     fun muteAudio() {
+        mSpeakerOn = false
         mRtcEngine?.muteAllRemoteAudioStreams(true)
+        roomAPIListener?.onAudioSpeakerStateChanged()
     }
 
     fun unMuteAudio() {
+        mSpeakerOn = true
         mRtcEngine?.muteAllRemoteAudioStreams(false)
+        roomAPIListener?.onAudioSpeakerStateChanged()
     }
 
     fun muteMic() {
+        mMicOn = false
         mRtcEngine?.muteLocalAudioStream(true)
+        roomAPIListener?.onAudioSpeakerStateChanged()
     }
 
-    fun unmuteMic() {
+    fun unMuteMic() {
+        mMicOn = true
         mRtcEngine?.muteLocalAudioStream(false)
+        roomAPIListener?.onAudioSpeakerStateChanged()
     }
 
     private fun registerEventHandler(handler: EventHandler?) {

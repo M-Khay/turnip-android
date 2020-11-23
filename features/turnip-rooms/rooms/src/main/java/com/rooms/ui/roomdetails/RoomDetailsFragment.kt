@@ -57,6 +57,7 @@ class RoomDetailsFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         Log.d(TAG, "onViewCreated: ${args.roomID}")
         wireObservers()
+        initControlsView()
         viewModel.onCreate()
         viewModel.getRoomDetails(args.roomID,requireActivity())
         binding.backIcon.setOnClickListener { onBackPressed() }
@@ -65,6 +66,8 @@ class RoomDetailsFragment : Fragment() {
 
     private fun updateMembersView(event: RoomEvent?) {
         binding.memberCount.text = getString(R.string.member_count,roomInfo?.memberCount.toString())
+        binding.channelName.text = roomInfo?.name
+        Glide.with(this).load(roomInfo?.thumbnailUrl).into(binding.profileIcon)
         if (roomInfo?.memberCount!! > 0 || (event != null && event.isJoined && event.channelName == roomInfo?.agoraChannel )) {
             //member's list
             binding.membersView.layoutManager =  GridLayoutManager(requireContext(),3)
@@ -87,7 +90,6 @@ class RoomDetailsFragment : Fragment() {
                     roomInfo = state.data.data
                     Log.d(TAG, "wireObservers: Response ${roomInfo?.members} " )
                     if (roomInfo != null) {
-                        initControlsView()
                         joinUpdateChannel(viewModel.roomStatusEvent.value)
                         updateMembersView(viewModel.roomStatusEvent.value)
                     }
@@ -112,9 +114,12 @@ class RoomDetailsFragment : Fragment() {
         }
     }
     private fun updateView(info: RoomEvent?) {
-        Log.d(TAG, "updateView: ${info?.channelName}  member : ${info?.memberCount}")
         if (info != null ) {
-            viewModel.getRoomDetails(args.roomID, requireActivity())
+            binding.controlsView.mic_control.isActivated = info.micOn
+            binding.controlsView.speaker_control.isActivated = info.speakerOn
+            if (info.userCountUpdate) {
+                viewModel.getRoomDetails(args.roomID, requireActivity())
+            }
         }
     }
 
@@ -133,8 +138,6 @@ class RoomDetailsFragment : Fragment() {
             }
             binding.controlsView.leave.setOnClickListener { onLeaveChannelClick() }
 
-            binding.channelName.text = roomInfo?.name
-            Glide.with(this).load(roomInfo?.thumbnailUrl).into(binding.profileIcon)
     }
 
     private fun onOptionsClicked() {

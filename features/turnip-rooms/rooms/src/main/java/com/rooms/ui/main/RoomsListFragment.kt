@@ -13,6 +13,8 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rooms_ui.R
 import com.facebook.stetho.dumpapp.ArgsHelper
 import com.rooms.service.RoomService
+import com.rooms.service.event.RoomEvent
+import com.rooms.service.event.RoomRxBus
 import com.rooms.ui.roomdetails.RoomDetailsFragmentArgs
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.streamer.network.remote.Failed
@@ -162,5 +164,13 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener {
         Log.d(TAG, roomSelected._id)
         val action = RoomsListFragmentDirections.actionRoomsListFragmentToRoomDetailsFragment(roomSelected._id, roomSelected.channel_name,roomSelected.token, Prefs.getInt(Constants.ROOM_UID,0))
         findNavController().navigate(action)
+    }
+
+    fun isChannelJoined(channel : String) : Boolean{
+        val roomEvent = RoomRxBus.getLatestValue()
+        if (roomEvent is RoomEvent) {
+            return roomEvent.channelName == channel && roomEvent.isJoined
+        }
+        return false
     }
 }

@@ -14,4 +14,8 @@ object RoomRxBus {
 
     // Using ofType we filter only events that match that class type
     fun <T> listen(eventType: Class<T>): Observable<T> = publisher.ofType(eventType)
+
+    fun getLatestValue() : Any {
+        return publisher.value
+    }
 }

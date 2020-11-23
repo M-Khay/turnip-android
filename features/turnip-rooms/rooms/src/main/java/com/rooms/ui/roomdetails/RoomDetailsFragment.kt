@@ -121,6 +121,7 @@ class RoomDetailsFragment : Fragment() {
     private fun initControlsView() {
             binding.controlsView.visibility = View.VISIBLE
             binding.controlsView.mic_control.isActivated = true
+            binding.controlsView.speaker_control.isActivated = true
             binding.controlsView.mic_control.setOnClickListener { toggleMic() }
             binding.controlsView.speaker_control.setOnClickListener { toggleSpeaker() }
             if (roomInfo?.host == true) {

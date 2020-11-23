@@ -77,7 +77,6 @@ class RoomService : LifecycleService(), RoomAPIListener {
             Action.LEAVE_ROOM.name -> {
                 mRoomManager?.leaveChannel()
                 result = Service.START_NOT_STICKY
-                stopSelf()
             }
             Action.STOP_SERVICE.name -> {
                 result = Service.START_NOT_STICKY
@@ -189,6 +188,7 @@ class RoomService : LifecycleService(), RoomAPIListener {
 
     override fun onUserOffline(uId: Int, reason: String) {
         Log.d(TAG, "onUserOffline: ")
+        RoomRxBus.publish(RoomEvent(mChannelName,1,true))
     }
 
     override fun onUserJoined(uId: Int, elapsed: Int) {

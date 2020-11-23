@@ -193,6 +193,7 @@ class RoomService : LifecycleService(), RoomAPIListener {
 
     override fun onUserJoined(uId: Int, elapsed: Int) {
         Log.d(TAG, "onUserJoined: ")
+        RoomRxBus.publish(RoomEvent(mChannelName,1,true))
     }
 
 

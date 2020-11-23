@@ -57,7 +57,7 @@ class RoomManager(private val context: Context, private  val roomAPIListener: Ro
             SAMPLE_RATE,
             CHANNEL_COUNT
         )*/
-        mRtcEngine?.joinChannel(token, channelName, null, 3680031243.toInt())
+        mRtcEngine?.joinChannel(token, channelName, null, uid)
     }
 
     fun leaveChannel() {

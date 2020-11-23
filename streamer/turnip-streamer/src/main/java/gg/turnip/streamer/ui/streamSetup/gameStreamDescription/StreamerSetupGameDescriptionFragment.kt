@@ -14,10 +14,13 @@ import android.view.View.*
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
+import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
+import androidx.navigation.navGraphViewModels
 import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.streamer.BaseNavFragment
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.network.remote.Failed
@@ -34,11 +37,11 @@ import kotlinx.android.synthetic.main.fragment_streamer_setup_game_description.*
 /**
  * A simple [Fragment] subclass.
  */
-class StreamerSetupGameDescriptionFragment : Fragment() {
+class StreamerSetupGameDescriptionFragment : BaseNavFragment() {
 
-    private lateinit var viewModel: StreamerSetupGameDescriptionViewModel
+    private val viewModel: StreamerSetupGameDescriptionViewModel by viewModels(ownerProducer = { requireParentFragment().requireParentFragment() })
 
-    private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
+    private val sharedViewModel: StreamerSharedViewModel by viewModels(ownerProducer = { requireParentFragment().requireParentFragment() })
 
 
     override fun onCreateView(
@@ -60,8 +63,6 @@ class StreamerSetupGameDescriptionFragment : Fragment() {
         )
 
         showLoadingUI(true)//loader
-
-        viewModel = ViewModelProvider(requireActivity()).get(StreamerSetupGameDescriptionViewModel::class.java)
 
         wireListeners()
         wireObservers()
@@ -127,12 +128,12 @@ class StreamerSetupGameDescriptionFragment : Fragment() {
                 )
             ) {
                 PermissionHelper.requestPermissions(
-                    requireActivity(),
+                    requireParentFragment().requireParentFragment(),
                     listOf(Manifest.permission.READ_EXTERNAL_STORAGE),
                     PermissionHelper.REQUEST_CODE_PERMISSION_READ_EXTERNAL_STORAGE
                 ) {
-                    PermissionConfirmationDialog("Require Read External Storage permission to let you select thumbnail image from your phone",it).show(
-                        childFragmentManager,
+                    PermissionConfirmationDialog.getInstance("Require Read External Storage permission to let you select thumbnail image from your phone",it).show(
+                        requireParentFragment().requireParentFragment().childFragmentManager,
                         "Permission Dialog"
                     )
                 }
@@ -213,7 +214,7 @@ class StreamerSetupGameDescriptionFragment : Fragment() {
         val mimeTypes = arrayOf("image/jpeg", "image/png")
         val pickPhoto = Intent(Intent.ACTION_OPEN_DOCUMENT, MediaStore.Images.Media.EXTERNAL_CONTENT_URI)
             .putExtra(Intent.EXTRA_MIME_TYPES,mimeTypes)
-        activity?.startActivityForResult(pickPhoto, PermissionHelper.REQUEST_CODE_SELECT_THUMBNAIL_IMAGE)
+        requireParentFragment().requireParentFragment().requireParentFragment().requireParentFragment()?.startActivityForResult(pickPhoto, PermissionHelper.REQUEST_CODE_SELECT_THUMBNAIL_IMAGE)
     }
 
 

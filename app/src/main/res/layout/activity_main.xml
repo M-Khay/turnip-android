@@ -16,9 +16,10 @@
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/bottomNavigationMenu"
         android:layout_width="match_parent"
-        android:background="@color/transparent"
+        android:background="@color/colorPrimaryDark"
         android:layout_height="wrap_content"
         app:itemTextColor="@drawable/bottom_navigation_view_text_selector"
         app:layout_constraintBottom_toBottomOf="parent"
+        app:itemIconSize="44dp"
         app:menu="@menu/bottom_nav_menu" />
 </LinearLayout>

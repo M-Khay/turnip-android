@@ -22,12 +22,13 @@ import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamManager
 import gg.turnip.streamer.StreamerActivity
-import gg.turnip.streamer.StreamerActivity.Companion.CHANNEL_ID
-import gg.turnip.streamer.StreamerActivity.Companion.RTMP_URL
-import gg.turnip.streamer.StreamerActivity.Companion.STREAM_AUDIO
-import gg.turnip.streamer.StreamerActivity.Companion.STREAM_CAMERA
-import gg.turnip.streamer.StreamerActivity.Companion.STREAM_ID
-import gg.turnip.streamer.StreamerActivity.Companion.STREAM_QUALITY
+import gg.turnip.streamer.StreamerNavHostFragment.Companion.CHANNEL_ID
+import gg.turnip.streamer.StreamerNavHostFragment.Companion.RTMP_URL
+import gg.turnip.streamer.StreamerNavHostFragment.Companion.STARTING_ACTIVITY
+import gg.turnip.streamer.StreamerNavHostFragment.Companion.STREAM_AUDIO
+import gg.turnip.streamer.StreamerNavHostFragment.Companion.STREAM_CAMERA
+import gg.turnip.streamer.StreamerNavHostFragment.Companion.STREAM_ID
+import gg.turnip.streamer.StreamerNavHostFragment.Companion.STREAM_QUALITY
 import gg.turnip.streamer.camera.TurnipCameraManager
 import gg.turnip.streamer.camera.ui.AutoFitTextureView
 import gg.turnip.streamer.encoder.video.Resolution
@@ -290,7 +291,8 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
     }
 
     private fun launchApp(isStreamEnd: Boolean) {
-        val i = Intent(this, StreamerActivity::class.java)
+        val className = captureIntentData?.getSerializableExtra(STARTING_ACTIVITY) as Class<Activity>
+        val i = Intent(this, className)
         i.putExtra(Constants.IS_STREAM_END, isStreamEnd)
         i.flags = Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NEW_TASK
         AnalyticsApiImpl.track(applicationContext, Constants.TRACK_END_STREAM)

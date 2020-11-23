@@ -10,7 +10,9 @@ import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.RelativeLayout
 import androidx.fragment.app.activityViewModels
+import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
+import androidx.navigation.navGraphViewModels
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.streamer.R
@@ -20,7 +22,7 @@ import kotlinx.android.synthetic.main.bottomsheet_game_install.view.*
 
 
 class StreamGameInstallDialog : BottomSheetDialogFragment() {
-    private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
+    private val sharedViewModel: StreamerSharedViewModel by viewModels(ownerProducer = { requireParentFragment().requireParentFragment() })
     private lateinit var packageName: String
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -75,7 +77,7 @@ class StreamGameInstallDialog : BottomSheetDialogFragment() {
                 )
                 sharedViewModel.streamTitle = null
                 sharedViewModel.streamDescription = null
-                findNavController().navigate(R.id.action_StreamGameSelectFragment_to_StreamDescFragment)
+                findNavController().navigate(R.id.action_StreamGameInstallDialog_to_StreamDescFragment)
                 dismiss()
             }
         }

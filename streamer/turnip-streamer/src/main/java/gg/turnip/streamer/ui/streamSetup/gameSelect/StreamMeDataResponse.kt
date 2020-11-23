@@ -25,7 +25,7 @@ data class MeData(
     val updatedAt: String?,
     val newUser: Boolean,
     val socialInfo: SocialInfo?,
-    val agoraUid : Long?
+    val agoraUid : Int?
 )
 
 data class SocialInfo(

@@ -298,7 +298,7 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, V
             Property(Constants.PROP_PLATFORM, "facebook")
         )
         fbConnectHelper = FbConnectHelper(this, this)
-        fbConnectHelper.connect()
+        fbConnectHelper.connect(false)
     }
 
 

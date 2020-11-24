@@ -24,7 +24,7 @@
                 <data android:scheme="@string/fb_login_protocol_scheme" />
             </intent-filter>
         </activity>
-        <activity android:name=".helper.activity.SignInActivity" />
+        <activity android:name=".helper.activity.SignInActivity" android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
     </application>
 </manifest>

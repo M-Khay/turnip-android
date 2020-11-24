@@ -6,14 +6,18 @@ import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
 import androidx.activity.viewModels
 import androidx.lifecycle.Observer
+import com.rooms.network.remote.data.MeData
 import com.rooms.network.remote.data.MeResponse
 import gg.turnip.android.R
 import gg.turnip.api.StreamerApi
 import gg.turnip.auth.helper.activity.SignInActivity
+import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.StreamerNavHostFragment
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
+import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.Prefs
 
 class HomeActivity : AppCompatActivity() {
     private val viewModel : HomeViewModel by viewModels()
@@ -60,13 +64,42 @@ class HomeActivity : AppCompatActivity() {
     private fun onMeDataReceived(it: StatefulResult<MeResponse>) {
         when(it) {
             is Success<MeResponse> -> {
-                refreshView()
+                saveMeResponse(it.data)
             }
         }
     }
 
-    private fun refreshView() {
+    private fun saveMeResponse( meResponse : MeResponse) {
+            storeUserDataToPreference(meResponse.data)
+            refreshView()
+    }
 
+    //TODO move to central Prefs Util
+    private fun storeUserDataToPreference(userData: MeData) {
+        val userId = userData._id ?: ""
+        Prefs.putString(Constants.ACCESS_TOKEN, userData.accessToken)
+        Prefs.putString(Constants.USER_ID, userId)
+        Prefs.putString(Constants.FIRST_NAME, userData.firstName ?: "")
+        Prefs.putString(Constants.LAST_NAME, userData.lastName ?: "")
+        Prefs.putString(Constants.EMAIL, userData.email ?: "")
+        Prefs.putInt(Constants.ROOM_UID, userData.agoraUid ?: 0)
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)?.setUserId(userId)
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)?.setCustomKey(
+            Pair(Constants.FIRST_NAME, userData.firstName ?: "")
+        )
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)?.setCustomKey(
+            Pair(Constants.LAST_NAME, userData.lastName ?: "")
+        )
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)?.setCustomKey(
+            Pair(Constants.EMAIL, userData.email ?: "")
+        )
+    }
+
+
+    private fun refreshView() {
+        val adapter = HomeActivityAdapter(this)
+        viewPager.adapter = adapter
+        //adapter.notifyDataSetChanged()
     }
 
     override fun onNewIntent(intent: Intent?) {

@@ -40,7 +40,7 @@ class SignInActivity : Activity(), FbConnectHelper.OnFbSignInListener {
 
     private fun beginGoogleAuth() {
         // Configure sign-in to request the user's ID, email address, and basic profile. ID and basic profile are included in DEFAULT_SIGN_IN.
-        val gso: GoogleSignInOptions = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
+        val gso: GoogleSignInOptions = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN).requestEmail().requestProfile()
             .requestServerAuthCode(getString(R.string.google_client_id)).build()
         mGoogleSignInClient = GoogleSignIn.getClient(this, gso)
 

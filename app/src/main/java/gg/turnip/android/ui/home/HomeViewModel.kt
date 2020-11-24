@@ -2,7 +2,6 @@ package gg.turnip.android.ui.home
 
 import android.app.Activity
 import android.app.Application
-import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
@@ -10,9 +9,15 @@ import com.rooms.network.remote.ApiClient
 import com.rooms.network.remote.ApiConstant
 import com.rooms.network.remote.data.FacebookAuthParam
 import com.rooms.network.remote.data.GoogleAuthParam
+import com.rooms.network.remote.data.MeData
 import com.rooms.network.remote.data.MeResponse
+import gg.turnip.crash_reporting.TurnipCrashReportingApi
+import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.StatefulResponseHandler
 import gg.turnip.streamer.network.remote.StatefulResult
+import gg.turnip.streamer.network.remote.Success
+import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.Prefs
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -29,20 +34,15 @@ class HomeViewModel(val app: Application) : AndroidViewModel(app) {
 
     fun syncGoogleAccessToken(token : String, activity: Activity) {
         scope.launch(ApiConstant.context) {
-            val data = StatefulResponseHandler(_meResponse){
+            StatefulResponseHandler(_meResponse){
                 repository.googleAuth(GoogleAuthParam(token))
             }.handleResponse(activity)
-            Log.d("Mukesh", "syncGoogleAccessToken: ")
         }
-    }
-
-    private fun saveMeData(data: MeResponse) {
-
     }
 
     fun syncFBAccessToken(token : String, activity: Activity) {
         scope.launch(ApiConstant.context) {
-            val data = StatefulResponseHandler(_meResponse){
+            StatefulResponseHandler(_meResponse){
                 repository.facebookAuth(FacebookAuthParam(token))
             }.handleResponse(activity)
         }

@@ -137,7 +137,6 @@ class RoomDetailsFragment : Fragment() {
                 binding.controlsView.invite.visibility = View.GONE
             }
             binding.controlsView.leave.setOnClickListener { onLeaveChannelClick() }
-
     }
 
     private fun onOptionsClicked() {

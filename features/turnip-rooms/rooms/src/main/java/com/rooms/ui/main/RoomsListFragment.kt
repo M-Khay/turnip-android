@@ -1,11 +1,15 @@
 package com.rooms.ui.main
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.text.TextUtils
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
@@ -165,7 +169,7 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener {
     override fun onRoomSelected(roomSelected: RoomSelected?) {
         if (roomSelected == null || TextUtils.isEmpty(roomSelected.token)) {
             initiateLogin()
-        } else {
+        } else if (checkAudioPermission()){
             val action = RoomsListFragmentDirections.actionRoomsListFragmentToRoomDetailsFragment(roomSelected._id, roomSelected.channel_name,roomSelected.token, Prefs.getInt(Constants.ROOM_UID,0))
             findNavController().navigate(action)
         }
@@ -174,6 +178,17 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener {
     private fun initiateLogin() {
         val loginDialog = SignInDialogFragment.newInstance()
         loginDialog.show(childFragmentManager,"login_fragment")
+    }
+
+
+    private fun checkAudioPermission() : Boolean{
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M &&
+            ContextCompat.checkSelfPermission(requireContext(),
+                Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO),2121)
+            return false
+        }
+        return true
     }
 
     fun isChannelJoined(channel : String) : Boolean{

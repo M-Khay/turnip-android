@@ -39,16 +39,6 @@ class SplashScreenActivity : AppCompatActivity() {
 
     }
 
-
-    override fun onStart() {
-        super.onStart()
-        // TODO : remove post testing
-        if (BuildConfig.DEBUG && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
-            requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO),2121)
-        }
-    }
-
-
     private fun goToStartStreaming() {
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRoomAPI::class.java)?.launchService(this)
         TurnipPlatformApiImpl.getApp().getAPI<StreamerApi>(StreamerApi::class.java)?.launch(this)

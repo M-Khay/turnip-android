@@ -101,7 +101,7 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener {
                                 roomListWithType.add(
                                     RoomsListWithType(
                                         RoomType.OTHER_ROOMS,
-                                        roomsWithAccessList[0]
+                                        roomsWithAccessList[it]
                                     )
                                 )
                             }
@@ -122,7 +122,7 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener {
                                 roomListWithType.add(
                                     RoomsListWithType(
                                         RoomType.OTHER_ROOMS,
-                                        turnipRoomsList[0]
+                                        turnipRoomsList[it]
                                     )
                                 )
                             }

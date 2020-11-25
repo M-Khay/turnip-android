@@ -8,8 +8,8 @@ import android.view.View
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.Observer
-import androidx.viewpager.widget.ViewPager.OnPageChangeListener
 import androidx.viewpager2.widget.ViewPager2
+import com.google.android.gms.tasks.OnFailureListener
 import com.google.android.gms.tasks.OnSuccessListener
 import com.google.firebase.dynamiclinks.PendingDynamicLinkData
 import com.rooms.impl.TurnipRoomAPI
@@ -35,12 +35,12 @@ import kotlinx.android.synthetic.main.activity_main.*
 
 
 class HomeActivity : AppCompatActivity(), TurnipActivity {
-    private val viewModel : HomeViewModel by viewModels()
+    private val viewModel: HomeViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
-        AttributionApiImpl().getFirebaseDynamicLink(this, dynamicLinkCallback)
+        AttributionApiImpl().getFirebaseDynamicLink(this, dynamicLinkSuccessCallback,dynamicLinkFailureCallback)
 
         wireObserver()
         bottomNavigationMenu.itemIconTintList = null
@@ -70,17 +70,17 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
             }
 
             override fun onPageSelected(position: Int) {
-                var prevMenuItem : MenuItem? = null
-                if (prevMenuItem != null) prevMenuItem.isChecked = false else bottomNavigationMenu.menu
+                var prevMenuItem: MenuItem? = null
+                if (prevMenuItem != null) prevMenuItem.isChecked =
+                    false else bottomNavigationMenu.menu
                     .getItem(0).isChecked = false
                 bottomNavigationMenu.menu.getItem(position).isChecked = true
-                prevMenuItem = bottomNavigationMenu.getMenu().getItem(position)
+                prevMenuItem = bottomNavigationMenu.menu.getItem(position)
             }
 
             override fun onPageScrollStateChanged(state: Int) {}
         })
 
-        //Open streamer page
         if (TurnipPlatformApiImpl.getApp()
                 .getAPI(StreamerApi::class.java)?.isStreamerFlow(intent) == true
         ) {
@@ -90,11 +90,11 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
     }
 
 
-
     override fun toggleBottomNavigationViewVisibility(visibility: Boolean) {
         bottomNavigationMenu.visibility = if (visibility) View.VISIBLE else View.GONE
 
     }
+
     private fun wireObserver() {
         viewModel.meResponse.observe(this, Observer {
             onMeDataReceived(it)
@@ -102,7 +102,7 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
     }
 
     private fun onMeDataReceived(it: StatefulResult<MeResponse>) {
-        when(it) {
+        when (it) {
             is Success<MeResponse> -> {
                 saveMeResponse(it.data)
             }
@@ -110,8 +110,8 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
     }
 
     private fun saveMeResponse(meResponse: MeResponse) {
-            storeUserDataToPreference(meResponse.data)
-            refreshView()
+        storeUserDataToPreference(meResponse.data)
+        refreshView()
     }
 
     //TODO move to central Prefs Util
@@ -123,7 +123,8 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         Prefs.putString(Constants.LAST_NAME, userData.lastName ?: "")
         Prefs.putString(Constants.EMAIL, userData.email ?: "")
         Prefs.putInt(Constants.ROOM_UID, userData.agoraUid ?: 0)
-        TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)?.setUserId(userId)
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+            ?.setUserId(userId)
         TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)?.setCustomKey(
             Pair(Constants.FIRST_NAME, userData.firstName ?: "")
         )
@@ -145,7 +146,7 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
 
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
-        val streamerFragment = when(viewPager.currentItem) {
+        val streamerFragment = when (viewPager.currentItem) {
             1 -> supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem) as StreamerNavHostFragment
             else -> null
         }
@@ -211,24 +212,33 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         }
 
 
-    private val dynamicLinkCallback =
+    private val dynamicLinkSuccessCallback =
         OnSuccessListener<PendingDynamicLinkData> { pendingDynamicLinkData ->
-
             if (pendingDynamicLinkData != null) {
                 val deepLink = pendingDynamicLinkData.link
-                if (deepLink.toString().contains(gg.turnip.android.util.Constants.ROOM_DEEP_LINK_HOST)) {
+                if (deepLink.toString()
+                        .contains(gg.turnip.android.util.Constants.ROOM_DEEP_LINK_HOST)
+                ) {
 
-                    val roomInviteDynamicLinkListener = App.getAPI(TurnipRoomAPI::class.java)
-                    roomInviteDynamicLinkListener?.getFirebaseDynamicLickSuccessListener()?.onSuccess(
+                    val getRoomAPI = App.getAPI(TurnipRoomAPI::class.java)
+                    getRoomAPI?.getFirebaseDynamicLickSuccessListener()?.onSuccess(
                         pendingDynamicLinkData
                     )
-                } else if (deepLink.toString().contains(gg.turnip.android.util.Constants.ATTRIBUTION_DEEP_LINK_HOST)) {
+                } else if (deepLink.toString()
+                        .contains(gg.turnip.android.util.Constants.ATTRIBUTION_DEEP_LINK_HOST)
+                ) {
 
                     attributionFirebaseDynamicLinkListener.onSuccess(pendingDynamicLinkData)
                 }
             }
-
             val adapter = HomeActivityAdapter(this)
             viewPager!!.adapter = adapter
         }
+
+    private val dynamicLinkFailureCallback =
+        OnFailureListener {
+            val adapter = HomeActivityAdapter(this)
+            viewPager!!.adapter = adapter
+        }
+}
 }

@@ -60,6 +60,7 @@ dependencies {
     implementation project(':core:turnip-realtime')
     implementation project(':core:turnip-analytics')
     implementation project(':auth:turnip-auth')
+    implementation project(':core:turnip-platform')
 
     implementation "androidx.activity:activity-ktx:1.1.0"
     implementation 'androidx.appcompat:appcompat:1.1.0'

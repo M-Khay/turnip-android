@@ -22,6 +22,7 @@ import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.network.data.roomdetails.RoomMemberInfo
 import com.rooms.service.RoomService
 import com.rooms.service.event.RoomEvent
+import gg.turnip.platform.TurnipActivity
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
@@ -38,6 +39,8 @@ class RoomDetailsFragment : Fragment() {
     private lateinit var binding : FragmentRoomDetailsBinding
     private var micEnabled = true
     private var speakerEnabled = true
+
+
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -63,7 +66,11 @@ class RoomDetailsFragment : Fragment() {
         viewModel.onCreate()
         viewModel.getRoomDetails(args.roomID,requireActivity())
         binding.backIcon.setOnClickListener { onBackPressed() }
+    }
 
+    override fun onStart() {
+        super.onStart()
+        (requireActivity() as TurnipActivity).toggleBottomNavigationViewVisibility(false)
     }
 
     private fun updateMembersView(event: RoomEvent?) {

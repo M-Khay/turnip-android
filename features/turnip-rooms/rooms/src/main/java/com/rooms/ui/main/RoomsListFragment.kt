@@ -24,6 +24,7 @@ import com.rooms.service.event.RoomRxBus
 import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationDialog
 import com.rooms.ui.signInDialog.SignInDialogFragment
 import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.platform.TurnipActivity
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
@@ -43,6 +44,7 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener {
         super.onCreate(savedInstanceState)
         viewModel.getRoomsList(requireActivity())
     }
+
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -71,6 +73,7 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener {
     }
     override fun onStart() {
         super.onStart()
+        (requireActivity() as TurnipActivity).toggleBottomNavigationViewVisibility(true)
     }
 
     override fun onResume() {

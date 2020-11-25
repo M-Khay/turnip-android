@@ -114,6 +114,8 @@ class RoomManager(private val context: Context, private  val roomAPIListener: Ro
     }
 
     override fun onJoinChannelSuccess(channel: String?, uid: Int, elapsed: Int) {
+        mMicOn = true
+        mSpeakerOn = true
         Log.d(TAG, "onJoinChannelSuccess: ")
         roomAPIListener?.onChannelJoinSuccess("channel: $channel elapsed Time: $elapsed:")
     }

@@ -2,6 +2,8 @@ package com.rooms.ui.main
 
 import android.Manifest
 import android.content.pm.PackageManager
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.os.Build
 import android.os.Bundle
 import android.text.TextUtils
@@ -13,13 +15,13 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
-import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.bumptech.glide.Glide
 import com.example.rooms_ui.R
-import com.facebook.stetho.dumpapp.ArgsHelper
+import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.rooms.service.event.RoomEvent
 import com.rooms.service.event.RoomRxBus
-import com.rooms.ui.roomdetails.RoomDetailsFragmentArgs
+import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationDialog
 import com.rooms.ui.signInDialog.SignInDialogFragment
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.streamer.network.remote.Failed
@@ -29,6 +31,7 @@ import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.Prefs
+import kotlinx.android.synthetic.main.dialog_bottom_room_switch.view.*
 import kotlinx.android.synthetic.main.fragment_rooms_list.*
 
 class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener {
@@ -40,6 +43,7 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener {
         super.onCreate(savedInstanceState)
         viewModel.getRoomsList(requireActivity())
     }
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -169,10 +173,26 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener {
     override fun onRoomSelected(roomSelected: RoomSelected?) {
         if (roomSelected == null || TextUtils.isEmpty(roomSelected.token)) {
             initiateLogin()
+        } else if (isInAnotherRoom(roomSelected.channel_key)) {
+           showSwitchChannelDialog(roomSelected)
         } else if (checkAudioPermission()){
-            val action = RoomsListFragmentDirections.actionRoomsListFragmentToRoomDetailsFragment(roomSelected._id, roomSelected.channel_name,roomSelected.token, Prefs.getInt(Constants.ROOM_UID,0))
-            findNavController().navigate(action)
+            launchRoomDetails(roomSelected)
         }
+    }
+
+    fun launchRoomDetails(roomSelected: RoomSelected) {
+        val action = RoomsListFragmentDirections.actionRoomsListFragmentToRoomDetailsFragment(
+            roomSelected._id,
+            roomSelected.channel_key,
+            roomSelected.token,
+            Prefs.getInt(Constants.ROOM_UID, 0)
+        )
+        findNavController().navigate(action)
+    }
+
+    private fun showSwitchChannelDialog(roomSelected: RoomSelected) {
+        val dialog = RoomSwitchConfirmationDialog.newInstance(roomSelected)
+        dialog.show(childFragmentManager,"room_switch_confirmation")
     }
 
     private fun initiateLogin() {
@@ -191,10 +211,20 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener {
         return true
     }
 
+    // check if a user is currently in given channel
     fun isChannelJoined(channel : String) : Boolean{
         val roomEvent = RoomRxBus.getLatestValue()
-        if (roomEvent is RoomEvent) {
+        if (roomEvent != null && roomEvent is RoomEvent) {
             return roomEvent.channelName == channel && roomEvent.isJoined
+        }
+        return false
+    }
+
+    // check if user has already joined any other channel currently
+    private fun isInAnotherRoom(channel : String) : Boolean{
+        val roomEvent = RoomRxBus.getLatestValue()
+        if ( roomEvent != null && roomEvent is RoomEvent) {
+            return roomEvent.channelName != channel && roomEvent.isJoined
         }
         return false
     }

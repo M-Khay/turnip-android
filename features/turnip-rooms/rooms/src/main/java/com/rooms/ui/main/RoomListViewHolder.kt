@@ -13,7 +13,7 @@ abstract class BaseViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView
     abstract fun bind(data: Any?)
 }
 
-data class RoomSelected(val _id: String, val channel_name: String, val token: String)
+data class RoomSelected(val _id: String, val channel_key: String, val token: String, val channel_name: String, val thumbnail_url : String)
 
 class MyRoomsViewHolder(
     itemView: View,
@@ -71,7 +71,9 @@ class MyRoomsViewHolder(
                     RoomSelected(
                         roomData._id,
                         roomData.agoraChannel,
-                        roomData.token ?: ""
+                        roomData.token ?: "",
+                        roomData.name,
+                        roomData.thumbnailUrl
                     )
                 )
             }
@@ -105,7 +107,9 @@ class OtherRoomsViewHolder(
                     RoomSelected(
                         roomData._id,
                         roomData.agoraChannel,
-                        roomData.token ?: ""
+                        roomData.token ?: "",
+                        roomData.name,
+                        roomData.thumbnailUrl
                     )
                 )
             }

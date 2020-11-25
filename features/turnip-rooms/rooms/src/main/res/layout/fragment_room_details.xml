@@ -12,10 +12,9 @@
         android:layout_height="40dp"
         android:layout_marginStart="16dp"
         android:layout_marginTop="16dp"
-        android:background="@drawable/gray_bg_rounded_icon_10dp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        android:src="@drawable/back_icon"
+        android:src="@drawable/back_grey"
         android:padding="4dp"/>
 
     <ImageView

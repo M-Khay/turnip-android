@@ -67,8 +67,8 @@ class RoomDetailsFragment : Fragment() {
     private fun updateMembersView(event: RoomEvent?) {
         binding.memberCount.text = getString(R.string.member_count,roomInfo?.memberCount.toString())
         binding.channelName.text = roomInfo?.name
-        Glide.with(this).load(roomInfo?.thumbnailUrl).into(binding.profileIcon)
-        if (roomInfo?.memberCount!! > 0 || (event != null && event.isJoined && event.channelName == roomInfo?.agoraChannel )) {
+        Glide.with(this).load(roomInfo?.thumbnailUrl).centerCrop().into(binding.profileIcon)
+        if (roomInfo?.memberCount!! > 0 || (event != null && event.isJoined && event.channelKey == roomInfo?.agoraChannel )) {
             //member's list
             binding.membersView.layoutManager =  GridLayoutManager(requireContext(),3)
             binding.membersView.adapter = RoomMembersViewAdapter(requireContext(), getMembersList())
@@ -109,7 +109,7 @@ class RoomDetailsFragment : Fragment() {
     }
 
     private fun joinUpdateChannel(event : RoomEvent?) {
-        if (event == null || !event.isJoined || event.channelName != roomInfo?.agoraChannel) {
+        if (event == null || !event.isJoined || event.channelKey != roomInfo?.agoraChannel) {
             joinChannel()
         }
     }
@@ -173,8 +173,10 @@ class RoomDetailsFragment : Fragment() {
     private fun joinChannel() {
         val channelData = Bundle()
         channelData.putString(RoomService.AUTH_TOKEN,args.token)
-        channelData.putString(RoomService.CHANNEL_NAME,args.channelName)
+        channelData.putString(RoomService.CHANNEL_KEY,args.channelKey)
         channelData.putInt(RoomService.UID,args.uid)
+        channelData.putString(RoomService.CHANNEL_NAME, args.channelName)
+        channelData.putString(RoomService.THUMBNAIL,args.thumbnail)
         requireActivity().startService(Intent(context, RoomService::class.java).apply {
             action = RoomService.Action.JOIN_ROOM.name
         }.putExtras(channelData))

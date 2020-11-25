@@ -183,9 +183,11 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener {
     fun launchRoomDetails(roomSelected: RoomSelected) {
         val action = RoomsListFragmentDirections.actionRoomsListFragmentToRoomDetailsFragment(
             roomSelected._id,
-            roomSelected.channel_key,
+            roomSelected.channel_name,
             roomSelected.token,
-            Prefs.getInt(Constants.ROOM_UID, 0)
+            Prefs.getInt(Constants.ROOM_UID, 0),
+            roomSelected.channel_key,
+            roomSelected.thumbnail_url
         )
         findNavController().navigate(action)
     }
@@ -211,21 +213,22 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener {
         return true
     }
 
-    // check if a user is currently in given channel
-    fun isChannelJoined(channel : String) : Boolean{
+    // check if a user is currently in given channel key
+    fun getCurrentlyJoinedChannel() : String {
         val roomEvent = RoomRxBus.getLatestValue()
         if (roomEvent != null && roomEvent is RoomEvent) {
-            return roomEvent.channelName == channel && roomEvent.isJoined
+            return roomEvent.channelKey ?: ""
         }
-        return false
+        return ""
     }
 
     // check if user has already joined any other channel currently
     private fun isInAnotherRoom(channel : String) : Boolean{
         val roomEvent = RoomRxBus.getLatestValue()
         if ( roomEvent != null && roomEvent is RoomEvent) {
-            return roomEvent.channelName != channel && roomEvent.isJoined
+            return roomEvent.channelKey != channel && roomEvent.isJoined
         }
         return false
     }
+
 }

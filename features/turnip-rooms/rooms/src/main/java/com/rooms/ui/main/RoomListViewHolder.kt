@@ -30,7 +30,7 @@ class MyRoomsViewHolder(
             itemView.room_name.text = data.name
 
             if (data.memberCount > 0) {
-                itemView.room_member_count.text = " ${data.memberCount} People Inside"
+                itemView.room_member_count.text = "${data.memberCount} People Inside"
                 itemView.room_members_placeholder.visibility = View.GONE
                 itemView.room_members_thumbnail.visibility = View.VISIBLE
                 data.members?.let {
@@ -104,7 +104,7 @@ class OtherRoomsViewHolder(
         itemView.room_name.text = data.name
 
         if (data.memberCount > 0) {
-            itemView.room_member_count.text = " ${data.memberCount} People Inside"
+            itemView.room_member_count.text = "${data.memberCount} People Inside"
         } else {
             itemView.room_member_count.text = "No one inside"
         }
@@ -131,8 +131,5 @@ class RoomsHeadViewHolder(
     override fun bind(data: Any?) {
         val data = data as String
         itemView.title.text = data
-        itemView.setOnClickListener {
-//            itemSelectedListener(RoomSelected(data._id))
-        }
     }
 }

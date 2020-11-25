@@ -14,9 +14,11 @@ import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.rooms.network.data.roomInvite.InvitedRoomDetails
 import com.rooms.network.data.roomInvite.RoomInviteResponse
+import com.rooms.ui.signInDialog.SignInDialogFragment
+import kotlinx.android.synthetic.main.bottomsheet_signup_to_join_invited_room.*
 import kotlinx.android.synthetic.main.fragment_room_list_other_room_item.*
 
-class SignupToJoinRoomDialog : BottomSheetDialogFragment(){
+class SignupToJoinRoomDialog : SignInDialogFragment(){
 
     companion object {
         fun newInstance(data: InvitedRoomDetails): SignupToJoinRoomDialog =
@@ -65,12 +67,15 @@ class SignupToJoinRoomDialog : BottomSheetDialogFragment(){
         super.onViewCreated(view, savedInstanceState)
         val invitedRoomDetails = arguments?.getParcelable<InvitedRoomDetails>(ROOM_DETAILS)
 
-        Glide.with(requireContext()).load(invitedRoomDetails?.thumbnailUrl)
+        Glide.with(requireContext()).load(invitedRoomDetails?.thumbnailUrl).circleCrop()
             .into(room_image as ImageView)
 
         room_name.text = invitedRoomDetails?.name
         room_member_count.text = "${invitedRoomDetails?.memberCount} people Inside"
 
+        close_icon.setOnClickListener {
+            dismiss()
+        }
 
     }
 }

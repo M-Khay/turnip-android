@@ -241,4 +241,3 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
             viewPager!!.adapter = adapter
         }
 }
-}

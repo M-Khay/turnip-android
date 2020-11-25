@@ -18,7 +18,7 @@ data class RoomSelected(val _id: String, val channel_name: String, val token: St
 
 class MyRoomsViewHolder(
     itemView: View,
-    val itemSelectedListener: (roomSelected: RoomSelected) -> Unit
+    val itemSelectedListener: (roomSelected: RoomSelected?) -> Unit
 ) : BaseViewHolder(itemView) {
     override fun bind(data: Any?) {
         data?.let { data ->
@@ -75,7 +75,9 @@ class MyRoomsViewHolder(
                 itemView.context.resources.getString(R.string.enter_button_text)
         }
         itemView.enter_button.setOnClickListener {
-            data?.let {
+            if (data == null) {
+                itemSelectedListener(null)
+            } else {
                 val roomData = data as Room
                 itemSelectedListener(
                     RoomSelected(
@@ -85,6 +87,7 @@ class MyRoomsViewHolder(
                     )
                 )
             }
+
         }
     }
 }

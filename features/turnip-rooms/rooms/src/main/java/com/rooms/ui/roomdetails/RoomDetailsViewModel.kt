@@ -6,8 +6,9 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
-import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.network.remote.ApiClient
+import com.rooms.service.event.RoomEvent
+import com.rooms.service.event.RoomRxBus
 import gg.turnip.streamer.network.remote.ApiConstant
 import gg.turnip.streamer.network.remote.StatefulResponseHandler
 import gg.turnip.streamer.network.remote.StatefulResult
@@ -26,6 +27,25 @@ class RoomDetailsViewModel(context: Application) : AndroidViewModel(context) {
 
     private val _roomDetails : MutableLiveData<StatefulResult<RoomDetailsResponse>> = MutableLiveData()
     val roomDetails : LiveData<StatefulResult<RoomDetailsResponse>> get() = _roomDetails
+    val roomStatusEvent : MutableLiveData<RoomEvent> = MutableLiveData()
+
+    fun onCreate() {
+        listenForRoomEvents()
+    }
+
+    fun onDestroy() {
+
+    }
+
+    private fun listenForRoomEvents() {
+        RoomRxBus.listen(RoomEvent::class.java).subscribe {
+            onNewRoomEvent(it)
+        }
+    }
+
+    private fun onNewRoomEvent(it: RoomEvent) {
+        roomStatusEvent.postValue(it)
+    }
 
     fun getRoomDetails(roomId : String,activity : Activity) {
         scope.launch(ApiConstant.context) {

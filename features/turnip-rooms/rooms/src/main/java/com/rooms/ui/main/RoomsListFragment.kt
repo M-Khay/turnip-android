@@ -1,6 +1,7 @@
 package com.rooms.ui.main
 
 import android.os.Bundle
+import android.text.TextUtils
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
@@ -16,6 +17,11 @@ import com.rooms.network.data.roomInvite.JoinRoomResponse
 import com.rooms.network.data.roomInvite.RoomInviteResponse
 import com.rooms.network.data.roomList.RoomsListResponse
 import com.rooms.ui.joinroom.SignupToJoinRoomDialog
+import com.facebook.stetho.dumpapp.ArgsHelper
+import com.rooms.service.event.RoomEvent
+import com.rooms.service.event.RoomRxBus
+import com.rooms.ui.roomdetails.RoomDetailsFragmentArgs
+import com.rooms.ui.signInDialog.SignInDialogFragment
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
@@ -66,6 +72,7 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener {
         }
         wireObservers()
     }
+
 
     private fun wireObservers() {
         viewModel.joinRoomDetails.observe(
@@ -125,7 +132,7 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener {
                                 roomListWithType.add(
                                     RoomsListWithType(
                                         RoomType.OTHER_ROOMS,
-                                        roomsWithAccessList[0]
+                                        roomsWithAccessList[it]
                                     )
                                 )
                             }
@@ -146,7 +153,7 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener {
                                 roomListWithType.add(
                                     RoomsListWithType(
                                         RoomType.OTHER_ROOMS,
-                                        turnipRoomsList[0]
+                                        turnipRoomsList[it]
                                     )
                                 )
                             }
@@ -173,16 +180,6 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener {
 
     }
 
-    override fun onRoomSelected(roomSelected: RoomSelected) {
-        Log.d(TAG, roomSelected._id)
-        val action = RoomsListFragmentDirections.actionRoomsListFragmentToRoomDetailsFragment(
-            roomSelected._id,
-            roomSelected.channel_name,
-            roomSelected.token,
-            Prefs.getInt(Constants.ROOM_UID, 0)
-        )
-        findNavController().navigate(action)
-    }
 
     companion object {
 
@@ -215,7 +212,28 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener {
             Prefs.getInt(Constants.ROOM_UID, 0)
         )
         findNavController().navigate(action)
+    }
 
+    override fun onRoomSelected(roomSelected: RoomSelected?) {
+        if (roomSelected == null || TextUtils.isEmpty(roomSelected.token)) {
+            initiateLogin()
+        } else {
+            val action = RoomsListFragmentDirections.actionRoomsListFragmentToRoomDetailsFragment(roomSelected._id, roomSelected.channel_name,roomSelected.token, Prefs.getInt(Constants.ROOM_UID,0))
+            findNavController().navigate(action)
+        }
+    }
+
+    private fun initiateLogin() {
+        val loginDialog = SignInDialogFragment.newInstance()
+        loginDialog.show(childFragmentManager,"login_fragment")
+    }
+
+    fun isChannelJoined(channel : String) : Boolean{
+        val roomEvent = RoomRxBus.getLatestValue()
+        if (roomEvent is RoomEvent) {
+            return roomEvent.channelName == channel && roomEvent.isJoined
+        }
+        return false
     }
 
 

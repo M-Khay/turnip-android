@@ -140,11 +140,11 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
     private fun wireObserver() {
         viewModel.stopStreamService.observe(this, Observer {
             it?.apply {
-                if (this) {
+               /* if (this) {
                     if (StreamService.streamRunning) ScreenCaptureManager.stopService(this@StreamerActivity) else ScreenCaptureManager.stopServiceBeforeLive(
-                        this@StreamerActivity
+                        this@StreamerActivity,
                     )
-                }
+                }*/
             }
         })
 

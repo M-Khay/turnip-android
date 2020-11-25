@@ -8,6 +8,9 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
+import com.bumptech.glide.load.resource.bitmap.CenterCrop
+import com.bumptech.glide.load.resource.bitmap.RoundedCorners
+import com.bumptech.glide.request.RequestOptions
 import com.example.rooms_ui.R
 import com.rooms.network.data.roomdetails.RoomMemberInfo
 
@@ -32,7 +35,9 @@ class RoomMembersViewAdapter(val context: Context, private val members : List<Ro
 
         fun setData(member : RoomMemberInfo, context: Context) {
             view.findViewById<TextView>(R.id.name).text = member.firstName
-            Glide.with(context).load(member.profilePicUrl).into( view.findViewById(R.id.profile_icon))
+            Glide.with(context).load(member.profilePicUrl)
+                .transform( CenterCrop(), RoundedCorners(96))
+                .into( view.findViewById(R.id.profile_icon))
 
         }
     }

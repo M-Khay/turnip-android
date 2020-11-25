@@ -114,6 +114,7 @@ dependencies {
     implementation project(':core:turnip-platform')
     implementation project(':core:turnip-app-update')
     implementation project(':core:turnip-performance-monitoring')
+    implementation project(':auth:turnip-auth')
     implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:$rootProject.kotlinVersion"
     implementation 'androidx.appcompat:appcompat:1.1.0'
     implementation 'androidx.core:core-ktx:1.2.0'
@@ -145,6 +146,7 @@ dependencies {
 
     implementation "androidx.viewpager2:viewpager2:1.0.0"
     implementation 'com.google.android.material:material:1.2.0-alpha01'
+    implementation project(path: ':auth:turnip-auth')
     annotationProcessor 'com.github.bumptech.glide:compiler:4.11.0'
     testImplementation 'junit:junit:4.12'
     androidTestImplementation 'androidx.test.ext:junit:1.1.1'

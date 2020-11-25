@@ -3,6 +3,8 @@ package com.rooms.network.remote
 import android.content.Context
 import com.example.rooms_ui.BuildConfig
 import com.facebook.stetho.okhttp3.StethoInterceptor
+import com.rooms.network.remote.data.FacebookAuthParam
+import com.rooms.network.remote.data.GoogleAuthParam
 import gg.turnip.streamer.network.remote.ConnectivityAwareClient
 import gg.turnip.streamer.utils.AuthUtils
 import okhttp3.Interceptor
@@ -72,5 +74,8 @@ class ApiClient(context: Context) {
 
     suspend fun joinInvitedRoom(roomId : String) = apiService.joinInvitedRoom(roomId)
 
+    suspend fun googleAuth(auth : GoogleAuthParam) = apiService.googleAuth(auth)
+
+    suspend fun facebookAuth(auth: FacebookAuthParam) = apiService.facebookAuth(auth)
 
 }

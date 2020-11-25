@@ -5,4 +5,5 @@ interface RoomAPIListener  {
     fun onLeaveChannel( elapsed : Int)
     fun onUserOffline(uId : Int,reason : String)
     fun onUserJoined(uId : Int, elapsed: Int)
+    fun onAudioSpeakerStateChanged()
 }

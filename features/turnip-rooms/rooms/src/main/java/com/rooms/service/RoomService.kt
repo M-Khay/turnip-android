@@ -16,6 +16,8 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleService
 import com.example.rooms_ui.R
+import com.rooms.service.event.RoomEvent
+import com.rooms.service.event.RoomRxBus
 import com.turnip.rooms_api.RoomManager
 import com.turnip.rooms_api.listener.RoomAPIListener
 
@@ -24,6 +26,7 @@ class RoomService : LifecycleService(), RoomAPIListener {
     private var notificationBuilder: NotificationCompat.Builder? = null
     private var mRoomManager: RoomManager? = null
     private var mIsChannelJoined  = false
+    private lateinit var mChannelName : String;
 
     companion object {
         const val TAG = "RoomService"
@@ -66,14 +69,14 @@ class RoomService : LifecycleService(), RoomAPIListener {
             Action.JOIN_ROOM.name -> {
                 val data = intent.extras
                 if (data != null) {
-                    mRoomManager?.joinChannel(data.getString(CHANNEL_NAME,""),data.getString(
+                    mChannelName = data.getString(CHANNEL_NAME,"")
+                    mRoomManager?.joinChannel(mChannelName,data.getString(
                         AUTH_TOKEN,""), data.getInt(UID,0))
                 }
             }
             Action.LEAVE_ROOM.name -> {
                 mRoomManager?.leaveChannel()
                 result = Service.START_NOT_STICKY
-                stopSelf()
             }
             Action.STOP_SERVICE.name -> {
                 result = Service.START_NOT_STICKY
@@ -89,7 +92,7 @@ class RoomService : LifecycleService(), RoomAPIListener {
                 mRoomManager?.muteMic()
             }
             Action.ENABLE_MIC.name -> {
-                mRoomManager?.unmuteMic()
+                mRoomManager?.unMuteMic()
             }
         }
         return result
@@ -173,21 +176,49 @@ class RoomService : LifecycleService(), RoomAPIListener {
         Log.d(TAG, "onChannelJoinSuccess: ")
         mIsChannelJoined = true
         showNotification()
+        RoomRxBus.publish(RoomEvent(mChannelName,true,
+            userCountUpdate = true,
+            speakerOn = mRoomManager!!.isSpeakerEnabled(),
+            micOn = mRoomManager!!.isMicEnabled()
+        ))
     }
 
     override fun onLeaveChannel( elapsed: Int) {
         Log.d(TAG, "onLeaveChannel: ")
         mIsChannelJoined = false
         showNotification()
+        RoomRxBus.publish(RoomEvent(mChannelName,false,
+            userCountUpdate = true,
+            speakerOn = mRoomManager!!.isSpeakerEnabled(),
+            micOn = mRoomManager!!.isMicEnabled()
+        ))
     }
 
     override fun onUserOffline(uId: Int, reason: String) {
         Log.d(TAG, "onUserOffline: ")
+        RoomRxBus.publish(RoomEvent(mChannelName,true,
+            userCountUpdate = true,
+            speakerOn = mRoomManager!!.isSpeakerEnabled(),
+            micOn = mRoomManager!!.isMicEnabled()
+        ))
     }
 
     override fun onUserJoined(uId: Int, elapsed: Int) {
         Log.d(TAG, "onUserJoined: ")
+        RoomRxBus.publish(RoomEvent(mChannelName,true,
+            userCountUpdate = true,
+            speakerOn = mRoomManager!!.isSpeakerEnabled(),
+            micOn = mRoomManager!!.isMicEnabled()
+        ))
     }
+
+    override fun onAudioSpeakerStateChanged() {
+        Log.d(TAG, "onAudioSpeakerStateChanged: ")
+        RoomRxBus.publish(RoomEvent(mChannelName,true,
+            userCountUpdate = false,
+            speakerOn = mRoomManager!!.isSpeakerEnabled(),
+            micOn = mRoomManager!!.isMicEnabled()
+        ))    }
 
 
 }

@@ -18,7 +18,7 @@ class RoomListAdapter (
 ) :
     RecyclerView.Adapter<BaseViewHolder>() {
     interface RoomSelectionListener {
-        fun onRoomSelected(roomSelected: RoomSelected)
+        fun onRoomSelected(roomSelected: RoomSelected?)
     }
 
     override fun getItemCount(): Int {

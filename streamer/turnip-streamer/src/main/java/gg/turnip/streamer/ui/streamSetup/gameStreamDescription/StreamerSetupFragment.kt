@@ -521,7 +521,7 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
     }
 
     private fun loginWithFacebook(boolean: Boolean?) {
-        fbConnectHelper.connect()
+        fbConnectHelper.connect(true)
         sharedViewModel.loginWithFB.postValue(boolean)
     }
 

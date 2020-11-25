@@ -455,7 +455,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
 
 
     fun googleAuth(streamerGoogleAuthParam: StreamerGoogleAuthParam, activity: FragmentActivity) {
-        scope.launch(ApiConstant.context) {
+        viewModelScope.launch(ApiConstant.context) {
             val data =
                 ResponseHandler(repository.googleAuth(streamerGoogleAuthParam)).handleResponse(
                     activity

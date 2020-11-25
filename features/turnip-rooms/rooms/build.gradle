@@ -59,6 +59,7 @@ dependencies {
     implementation project(':core:turnip-crash-reporting')
     implementation project(':core:turnip-realtime')
     implementation project(':core:turnip-analytics')
+    implementation project(':auth:turnip-auth')
 
     implementation "androidx.activity:activity-ktx:1.1.0"
     implementation 'androidx.appcompat:appcompat:1.1.0'
@@ -81,6 +82,11 @@ dependencies {
     implementation 'com.facebook.stetho:stetho-okhttp3:1.5.1'
     implementation 'fr.bmartel:jspeedtest:1.32.1'
     implementation 'com.google.firebase:firebase-dynamic-links-ktx'
+
+    // rx
+    implementation 'io.reactivex.rxjava3:rxandroid:3.0.0'
+    implementation 'io.reactivex.rxjava3:rxjava:3.0.0'
+
 
     testImplementation 'junit:junit:4.12'
     androidTestImplementation 'androidx.test.ext:junit:1.1.2'

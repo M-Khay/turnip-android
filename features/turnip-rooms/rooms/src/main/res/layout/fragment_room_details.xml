@@ -12,10 +12,10 @@
         android:layout_height="40dp"
         android:layout_marginStart="16dp"
         android:layout_marginTop="16dp"
-        android:background="@drawable/accent_background_round_corner_10_dp"
+        android:background="@drawable/gray_bg_rounded_icon_10dp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:srcCompat="@drawable/back_icon"
+        android:src="@drawable/back_icon"
         android:padding="4dp"/>
 
     <ImageView
@@ -36,13 +36,14 @@
         android:layout_marginEnd="8dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/profile_icon" />
+        app:layout_constraintTop_toBottomOf="@+id/profile_icon"
+        android:fontFamily="@font/space_bold" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/members_view"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:layout_marginTop="16dp"
+        android:layout_marginTop="32dp"
         android:layout_marginBottom="80dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"

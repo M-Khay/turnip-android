@@ -4,10 +4,12 @@ import android.graphics.Paint
 import com.rooms.network.data.roomInvite.JoinRoomResponse
 import com.rooms.network.data.roomInvite.RoomInviteResponse
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
-import com.rooms.network.data.roomList.RoomsList
 import com.rooms.network.data.roomList.RoomsListResponse
-import gg.turnip.streamer.network.data.TurnipResponse
+import com.rooms.network.remote.data.FacebookAuthParam
+import com.rooms.network.remote.data.GoogleAuthParam
+import com.rooms.network.remote.data.MeResponse
 import retrofit2.Response
+import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.Path
@@ -32,5 +34,15 @@ interface ApiService {
     suspend fun getRoomDetails(
         @Path("roomId") roomId: String
     ): Response<RoomDetailsResponse>
+
+    @POST(ApiConstant.GOOGLE_AUTH)
+    suspend fun googleAuth(
+        @Body streamerGoogleAuthParam: GoogleAuthParam
+    ): Response<MeResponse>
+
+    @POST(ApiConstant.FACEBOOK_AUTH)
+    suspend fun facebookAuth(
+        @Body streamerFBAuthParam: FacebookAuthParam
+    ): Response<MeResponse>
 
 }

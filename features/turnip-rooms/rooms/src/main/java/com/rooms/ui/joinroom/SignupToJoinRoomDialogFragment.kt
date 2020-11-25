@@ -11,18 +11,16 @@ import com.bumptech.glide.Glide
 import com.example.rooms_ui.R
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
-import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.rooms.network.data.roomInvite.InvitedRoomDetails
-import com.rooms.network.data.roomInvite.RoomInviteResponse
 import com.rooms.ui.signInDialog.SignInDialogFragment
 import kotlinx.android.synthetic.main.bottomsheet_signup_to_join_invited_room.*
 import kotlinx.android.synthetic.main.fragment_room_list_other_room_item.*
 
-class SignupToJoinRoomDialog : SignInDialogFragment(){
+class SignupToJoinRoomDialogFragment : SignInDialogFragment(){
 
     companion object {
-        fun newInstance(data: InvitedRoomDetails): SignupToJoinRoomDialog =
-            SignupToJoinRoomDialog().apply {
+        fun newInstance(data: InvitedRoomDetails): SignupToJoinRoomDialogFragment =
+            SignupToJoinRoomDialogFragment().apply {
                 arguments = Bundle().apply {
                     putParcelable(ROOM_DETAILS, data)
                 }

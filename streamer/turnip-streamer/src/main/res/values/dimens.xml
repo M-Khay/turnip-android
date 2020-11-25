@@ -26,6 +26,7 @@
     <dimen name="one_hundred_twenty_dp">120dp</dimen>
     <dimen name="twenty_four_dp">24dp</dimen>
     <dimen name="twenty_dp">20dp</dimen>
+    <dimen name="twenty_two_dp">22dp</dimen>
 
     <dimen name="twelve_sp">12sp</dimen>
     <dimen name="fourteen_sp">14sp</dimen>

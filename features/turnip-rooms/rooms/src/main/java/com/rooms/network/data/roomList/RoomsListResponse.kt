@@ -27,7 +27,8 @@ data class Room(
     val audienceCount: Int,
     val publisherCount: Int,
     val members : List<Members>?,
-    val token: String?
+    val token: String?,
+    var joined: Boolean
 )
 
 data class Members(
@@ -48,5 +49,6 @@ data class OtherRooms(
     val memberCount: Int,
     val audienceCount: Int,
     val publisherCount: Int,
-    val token: String?
+    val token: String?,
+    var joined: Boolean
 )

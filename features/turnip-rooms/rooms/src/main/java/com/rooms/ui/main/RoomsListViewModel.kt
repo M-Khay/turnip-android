@@ -56,7 +56,6 @@ class RoomsListViewModel(private val context: Application) : AndroidViewModel(co
             data?.let {
                 _invitedRoomDetails.postValue(Success(data, false))
             }
-            Log.d("Invited Room Details Response", data.toString())
         }
     }
 
@@ -67,7 +66,6 @@ class RoomsListViewModel(private val context: Application) : AndroidViewModel(co
             data?.let {
                 _joinRoomDetails.postValue(Success(data, false))
             }
-            Log.d("Join Invited Room Response", data?.data?.toString())
         }
     }
 }

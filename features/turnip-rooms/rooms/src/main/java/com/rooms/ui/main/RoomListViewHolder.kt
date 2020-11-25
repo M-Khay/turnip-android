@@ -73,7 +73,11 @@ class MyRoomsViewHolder(
             }
             itemView.enter_button.text =
                 itemView.context.resources.getString(R.string.enter_button_text)
+
+            if (data.joined) itemView.room_joined_indicator.visibility =
+                View.VISIBLE else itemView.room_joined_indicator.visibility = View.GONE
         }
+
         itemView.enter_button.setOnClickListener {
             if (data == null) {
                 itemSelectedListener(null)
@@ -109,6 +113,8 @@ class OtherRoomsViewHolder(
             itemView.room_member_count.text = "No one inside"
         }
 
+        if (data.joined) itemView.room_joined_indicator.visibility =
+            View.VISIBLE else itemView.room_joined_indicator.visibility = View.GONE
 
         itemView.setOnClickListener {
             data?.let {

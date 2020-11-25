@@ -2,33 +2,37 @@ package gg.turnip.android.ui.home
 
 import android.content.Intent
 import android.net.Uri
-import kotlinx.android.synthetic.main.activity_main.*
-import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
+import android.view.MenuItem
+import android.view.View
+import androidx.activity.viewModels
+import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.Observer
+import androidx.viewpager.widget.ViewPager.OnPageChangeListener
+import androidx.viewpager2.widget.ViewPager2
 import com.google.android.gms.tasks.OnSuccessListener
 import com.google.firebase.dynamiclinks.PendingDynamicLinkData
 import com.rooms.impl.TurnipRoomAPI
-import gg.turnip.analytics.AnalyticsApiImpl
-import gg.turnip.analytics.Property
-import gg.turnip.android.`attribution-partner`.AttributionApiImpl
-import gg.turnip.platform.App
-import gg.turnip.streamer.utils.Log
-import android.view.View
-import gg.turnip.platform.TurnipActivity
-import androidx.activity.viewModels
-import androidx.lifecycle.Observer
 import com.rooms.network.remote.data.MeData
 import com.rooms.network.remote.data.MeResponse
+import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.analytics.Property
 import gg.turnip.android.R
+import gg.turnip.android.`attribution-partner`.AttributionApiImpl
 import gg.turnip.api.StreamerApi
 import gg.turnip.auth.helper.activity.SignInActivity
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
+import gg.turnip.platform.App
+import gg.turnip.platform.TurnipActivity
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.StreamerNavHostFragment
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.Prefs
+import kotlinx.android.synthetic.main.activity_main.*
+
 
 class HomeActivity : AppCompatActivity(), TurnipActivity {
     private val viewModel : HomeViewModel by viewModels()
@@ -39,8 +43,6 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         AttributionApiImpl().getFirebaseDynamicLink(this, dynamicLinkCallback)
 
         wireObserver()
-        val adapter = HomeActivityAdapter(this)
-        viewPager!!.adapter = adapter
         bottomNavigationMenu.itemIconTintList = null
         bottomNavigationMenu.setOnNavigationItemSelectedListener {
 
@@ -58,6 +60,26 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
             false
         }
 
+
+        viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
+            override fun onPageScrolled(
+                position: Int,
+                positionOffset: Float,
+                positionOffsetPixels: Int
+            ) {
+            }
+
+            override fun onPageSelected(position: Int) {
+                var prevMenuItem : MenuItem? = null
+                if (prevMenuItem != null) prevMenuItem.isChecked = false else bottomNavigationMenu.menu
+                    .getItem(0).isChecked = false
+                bottomNavigationMenu.menu.getItem(position).isChecked = true
+                prevMenuItem = bottomNavigationMenu.getMenu().getItem(position)
+            }
+
+            override fun onPageScrollStateChanged(state: Int) {}
+        })
+
         //Open streamer page
         if (TurnipPlatformApiImpl.getApp()
                 .getAPI(StreamerApi::class.java)?.isStreamerFlow(intent) == true
@@ -66,6 +88,8 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         }
 
     }
+
+
 
     override fun toggleBottomNavigationViewVisibility(visibility: Boolean) {
         bottomNavigationMenu.visibility = if (visibility) View.VISIBLE else View.GONE
@@ -85,7 +109,7 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         }
     }
 
-    private fun saveMeResponse( meResponse : MeResponse) {
+    private fun saveMeResponse(meResponse: MeResponse) {
             storeUserDataToPreference(meResponse.data)
             refreshView()
     }
@@ -144,11 +168,11 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
     }
 
     private fun onFBAccessToken(token: String) {
-        viewModel.syncFBAccessToken(token,this)
+        viewModel.syncFBAccessToken(token, this)
     }
 
     private fun onGoogleAccessToken(token: String) {
-        viewModel.syncGoogleAccessToken(token,this)
+        viewModel.syncGoogleAccessToken(token, this)
     }
 
     companion object {
@@ -195,7 +219,9 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
                 if (deepLink.toString().contains(gg.turnip.android.util.Constants.ROOM_DEEP_LINK_HOST)) {
 
                     val roomInviteDynamicLinkListener = App.getAPI(TurnipRoomAPI::class.java)
-                    roomInviteDynamicLinkListener?.getFirebaseDynamicLickSuccessListener()?.onSuccess(pendingDynamicLinkData)
+                    roomInviteDynamicLinkListener?.getFirebaseDynamicLickSuccessListener()?.onSuccess(
+                        pendingDynamicLinkData
+                    )
                 } else if (deepLink.toString().contains(gg.turnip.android.util.Constants.ATTRIBUTION_DEEP_LINK_HOST)) {
 
                     attributionFirebaseDynamicLinkListener.onSuccess(pendingDynamicLinkData)

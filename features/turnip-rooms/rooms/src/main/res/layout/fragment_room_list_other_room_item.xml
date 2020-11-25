@@ -29,6 +29,15 @@
         android:layout_marginTop="@dimen/fourteen_dp"
         style="@style/AppTextViewHeader"/>
 
+    <ImageView
+        android:id="@+id/room_joined_indicator"
+        android:layout_width="@dimen/eight_dp"
+        android:layout_height="@dimen/eight_dp"
+        android:layout_marginLeft="@dimen/eight_dp"
+        android:background="@drawable/green_round_indicator_icon_8dp"
+        android:layout_marginTop="@dimen/twenty_dp"
+        app:layout_constraintStart_toEndOf="@id/room_name"
+        app:layout_constraintTop_toTopOf="parent" />
     <TextView
         android:id="@+id/room_member_count"
         android:layout_width="wrap_content"
@@ -44,7 +53,7 @@
         android:id="@+id/enter_button"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:background="@drawable/accent_background_round_corner_10_dp"
+        android:background="@drawable/grey_medium_background_round_corder_10dp"
         android:text="@string/enter_others_rooms_text"
         android:paddingLeft="@dimen/eighteen_dp"
         android:paddingRight="@dimen/eighteen_dp"

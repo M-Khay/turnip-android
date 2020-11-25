@@ -16,6 +16,6 @@ object RoomRxBus {
     fun <T> listen(eventType: Class<T>): Observable<T> = publisher.ofType(eventType)
 
     fun getLatestValue() : Any {
-        return publisher.value
+        return publisher.value?: ""
     }
 }

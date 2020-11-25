@@ -16,11 +16,9 @@ import com.google.firebase.dynamiclinks.PendingDynamicLinkData
 import com.rooms.network.data.roomInvite.JoinRoomResponse
 import com.rooms.network.data.roomInvite.RoomInviteResponse
 import com.rooms.network.data.roomList.RoomsListResponse
-import com.rooms.ui.joinroom.SignupToJoinRoomDialog
-import com.facebook.stetho.dumpapp.ArgsHelper
+import com.rooms.ui.joinroom.SignupToJoinRoomDialogFragment
 import com.rooms.service.event.RoomEvent
 import com.rooms.service.event.RoomRxBus
-import com.rooms.ui.roomdetails.RoomDetailsFragmentArgs
 import com.rooms.ui.signInDialog.SignInDialogFragment
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.streamer.network.remote.Failed
@@ -37,10 +35,6 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener {
 
     private val viewModel: RoomsListViewModel by viewModels()
     private val TAG = RoomsListFragment::javaClass.name
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -67,8 +61,8 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener {
                 viewModel.joinInvitedRoom(it)
             } else {
                 viewModel.getInvitedRoomDetails(it)
+                inviteCode = null
             }
-            inviteCode = null
         }
         wireObservers()
     }
@@ -110,6 +104,8 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener {
 
                         val roomListWithType = mutableListOf<RoomsListWithType>()
                         val myRoomsList = state.data.data.myRooms
+
+                        myRoomsList?.get(0)?.joined =  isChannelJoined(myRoomsList?.get(0)?.agoraChannel)
                         roomListWithType.add(RoomsListWithType(RoomType.HEADER, "Your audio room"))
                         roomListWithType.add(
                             RoomsListWithType(
@@ -128,11 +124,13 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener {
                                         "Rooms you have access to"
                                     )
                                 )
-                            repeat(it.size) {
+                            repeat(it.size) {count->
+                                roomsWithAccessList[count]?.joined =  isChannelJoined(roomsWithAccessList[count]?.agoraChannel)
+
                                 roomListWithType.add(
                                     RoomsListWithType(
                                         RoomType.OTHER_ROOMS,
-                                        roomsWithAccessList[it]
+                                        roomsWithAccessList[count]
                                     )
                                 )
                             }
@@ -149,11 +147,12 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener {
                                         "Have fun with turnip rooms"
                                     )
                                 )
-                            repeat(it.size) {
+                            repeat(it.size) {count->
+                                turnipRoomsList[count]?.joined =  isChannelJoined(turnipRoomsList[count]?.agoraChannel)
                                 roomListWithType.add(
                                     RoomsListWithType(
                                         RoomType.OTHER_ROOMS,
-                                        turnipRoomsList[it]
+                                        turnipRoomsList[count]
                                     )
                                 )
                             }
@@ -176,13 +175,9 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener {
                     }
                 }
             })
-
-
     }
 
-
     companion object {
-
         val dynamicLinkSuccessListener =
             OnSuccessListener<PendingDynamicLinkData> { pendingDynamicLinkData ->
                 val deepLink = pendingDynamicLinkData.link
@@ -193,8 +188,8 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener {
 
     private fun showSignUpToJoinRoomDialog(roomInviteResponse: RoomInviteResponse) {
         Log.d("Signup Data", roomInviteResponse.data.toString())
-        if (!SignupToJoinRoomDialog.newInstance(roomInviteResponse.data.room).isVisible)
-            SignupToJoinRoomDialog.newInstance(roomInviteResponse.data.room)
+        if (!SignupToJoinRoomDialogFragment.newInstance(roomInviteResponse.data.room).isVisible)
+            SignupToJoinRoomDialogFragment.newInstance(roomInviteResponse.data.room)
                 .run {
                     show(
                         this@RoomsListFragment.requireParentFragment()
@@ -218,20 +213,27 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener {
         if (roomSelected == null || TextUtils.isEmpty(roomSelected.token)) {
             initiateLogin()
         } else {
-            val action = RoomsListFragmentDirections.actionRoomsListFragmentToRoomDetailsFragment(roomSelected._id, roomSelected.channel_name,roomSelected.token, Prefs.getInt(Constants.ROOM_UID,0))
+            val action = RoomsListFragmentDirections.actionRoomsListFragmentToRoomDetailsFragment(
+                roomSelected._id,
+                roomSelected.channel_name,
+                roomSelected.token,
+                Prefs.getInt(Constants.ROOM_UID, 0)
+            )
             findNavController().navigate(action)
         }
     }
 
     private fun initiateLogin() {
         val loginDialog = SignInDialogFragment.newInstance()
-        loginDialog.show(childFragmentManager,"login_fragment")
+        loginDialog.show(childFragmentManager, "login_fragment")
     }
 
-    fun isChannelJoined(channel : String) : Boolean{
-        val roomEvent = RoomRxBus.getLatestValue()
-        if (roomEvent is RoomEvent) {
-            return roomEvent.channelName == channel && roomEvent.isJoined
+    fun isChannelJoined(channel: String?): Boolean {
+        channel?.let {
+            val roomEvent = RoomRxBus.getLatestValue()
+            if (roomEvent is RoomEvent) {
+                return roomEvent.channelName == channel && roomEvent.isJoined
+            }
         }
         return false
     }

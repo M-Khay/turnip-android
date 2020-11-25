@@ -3,7 +3,10 @@ package com.rooms.impl
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import com.google.android.gms.tasks.OnSuccessListener
+import com.google.firebase.dynamiclinks.PendingDynamicLinkData
 import com.rooms.service.RoomService
+import com.rooms.ui.main.RoomsListFragment
 
 
 class TurnipRoomAPIImpl : TurnipRoomAPI {
@@ -21,4 +24,10 @@ class TurnipRoomAPIImpl : TurnipRoomAPI {
     override fun stopService(context: Context) {
         TODO("Not yet implemented")
     }
+
+    override fun getFirebaseDynamicLickSuccessListener(): OnSuccessListener<PendingDynamicLinkData> {
+        return RoomsListFragment.dynamicLinkSuccessListener
+    }
+
+
 }

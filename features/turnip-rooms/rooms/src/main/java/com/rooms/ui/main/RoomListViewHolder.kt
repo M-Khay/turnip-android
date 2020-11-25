@@ -5,7 +5,8 @@ import android.widget.ImageView
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.example.rooms_ui.R
-import kotlinx.android.synthetic.main.fragment_room_details.view.*
+import com.rooms.network.data.roomList.Room
+import com.rooms.network.data.roomList.OtherRooms
 import kotlinx.android.synthetic.main.fragment_room_list_header_item.view.*
 import kotlinx.android.synthetic.main.fragment_room_list_my_room_item.view.*
 
@@ -22,7 +23,7 @@ class MyRoomsViewHolder(
     override fun bind(data: Any?) {
         data?.let { data ->
 
-            val data = data as MyRooms
+            val data = data as Room
 
             Glide.with(itemView.context).load(data.thumbnailUrl).circleCrop()
                 .into(itemView.room_image)
@@ -30,29 +31,39 @@ class MyRoomsViewHolder(
 
             if (data.memberCount > 0) {
                 itemView.room_member_count.text = " ${data.memberCount} People Inside"
-                itemView.room_members_placeholder.visibility  = View.GONE
-                itemView.room_members_thumbnail.visibility  = View.VISIBLE
-                repeat(if(data.members.size<4) data.members.size else 4){
-                    when(it){
-                        0->{
-                            itemView.room_members_thumbnail.findViewById<ImageView>(R.id.group_member_thumbnail_1).visibility = View.VISIBLE
-                            Glide.with(itemView.context).load(data.members[it].profilePicUrl).circleCrop()
-                                .into(itemView.room_members_thumbnail.findViewById(R.id.group_member_thumbnail_1))
-                        }
-                        1->{
-                            itemView.room_members_thumbnail.findViewById<ImageView>(R.id.group_member_thumbnail_2).visibility = View.VISIBLE
-                            Glide.with(itemView.context).load(data.members[it].profilePicUrl).circleCrop()
-                                .into(itemView.room_members_thumbnail.findViewById(R.id.group_member_thumbnail_2))
-                        }
-                        2->{
-                            itemView.room_members_thumbnail.findViewById<ImageView>(R.id.group_member_thumbnail_3).visibility = View.VISIBLE
-                            Glide.with(itemView.context).load(data.members[it].profilePicUrl).circleCrop()
-                                .into(itemView.room_members_thumbnail.findViewById(R.id.group_member_thumbnail_3))
-                        }
-                        3 -> {
-                            itemView.room_members_thumbnail.findViewById<ImageView>(R.id.group_member_thumbnail_4).visibility = View.VISIBLE
-                            Glide.with(itemView.context).load(data.members[it].profilePicUrl).circleCrop()
-                                .into(itemView.room_members_thumbnail.findViewById(R.id.group_member_thumbnail_4))
+                itemView.room_members_placeholder.visibility = View.GONE
+                itemView.room_members_thumbnail.visibility = View.VISIBLE
+                data.members?.let {
+                    repeat(if (data.members.size < 4) data.members.size else 4) {
+                        when (it) {
+                            0 -> {
+                                itemView.room_members_thumbnail.findViewById<ImageView>(R.id.group_member_thumbnail_1).visibility =
+                                    View.VISIBLE
+                                Glide.with(itemView.context).load(data.members[it].profilePicUrl)
+                                    .circleCrop()
+                                    .into(itemView.room_members_thumbnail.findViewById(R.id.group_member_thumbnail_1))
+                            }
+                            1 -> {
+                                itemView.room_members_thumbnail.findViewById<ImageView>(R.id.group_member_thumbnail_2).visibility =
+                                    View.VISIBLE
+                                Glide.with(itemView.context).load(data.members[it].profilePicUrl)
+                                    .circleCrop()
+                                    .into(itemView.room_members_thumbnail.findViewById(R.id.group_member_thumbnail_2))
+                            }
+                            2 -> {
+                                itemView.room_members_thumbnail.findViewById<ImageView>(R.id.group_member_thumbnail_3).visibility =
+                                    View.VISIBLE
+                                Glide.with(itemView.context).load(data.members[it].profilePicUrl)
+                                    .circleCrop()
+                                    .into(itemView.room_members_thumbnail.findViewById(R.id.group_member_thumbnail_3))
+                            }
+                            3 -> {
+                                itemView.room_members_thumbnail.findViewById<ImageView>(R.id.group_member_thumbnail_4).visibility =
+                                    View.VISIBLE
+                                Glide.with(itemView.context).load(data.members[it].profilePicUrl)
+                                    .circleCrop()
+                                    .into(itemView.room_members_thumbnail.findViewById(R.id.group_member_thumbnail_4))
+                            }
                         }
                     }
                 }
@@ -60,11 +71,12 @@ class MyRoomsViewHolder(
                 itemView.room_members_placeholder.setImageResource(R.drawable.ic_empty_room)
                 itemView.room_member_count.text = "No one inside"
             }
-            itemView.enter_button.text = itemView.context.resources.getString(R.string.enter_button_text)
+            itemView.enter_button.text =
+                itemView.context.resources.getString(R.string.enter_button_text)
         }
         itemView.enter_button.setOnClickListener {
             data?.let {
-                val roomData = data as MyRooms
+                val roomData = data as Room
                 itemSelectedListener(
                     RoomSelected(
                         roomData._id,

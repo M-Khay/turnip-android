@@ -32,9 +32,8 @@ class SplashScreenActivity : AppCompatActivity() {
         setContentView(R.layout.activity_splash_screen)
 
         Handler().postDelayed({
-//            if (!Prefs.getBoolean(Constants.IS_FIRST_TIME_USER)) goToStartStreaming()
-//            else goToOnBoarding()
-            gotoMain()
+            if (!Prefs.getBoolean(Constants.IS_FIRST_TIME_USER)) goToHome()
+            else goToOnBoarding()
         }, 2000)
 
     }
@@ -49,9 +48,9 @@ class SplashScreenActivity : AppCompatActivity() {
     }
 
 
-    private fun goToStartStreaming() {
+    private fun goToHome() {
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRoomAPI::class.java)?.launchService(this)
-        TurnipPlatformApiImpl.getApp().getAPI<StreamerApi>(StreamerApi::class.java)?.launch(this)
+        startActivity(Intent(this, HomeActivity::class.java))
         finish()
     }
 
@@ -80,8 +79,5 @@ class SplashScreenActivity : AppCompatActivity() {
             else -> super.onOptionsItemSelected(item)
         }
     }
-
-
-
 
 }

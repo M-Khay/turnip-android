@@ -8,17 +8,20 @@ import android.view.ViewGroup
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
-import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rooms_ui.R
-import com.facebook.stetho.dumpapp.ArgsHelper
-import com.rooms.service.RoomService
-import com.rooms.ui.roomdetails.RoomDetailsFragmentArgs
+import com.google.android.gms.tasks.OnSuccessListener
+import com.google.firebase.dynamiclinks.PendingDynamicLinkData
+import com.rooms.network.data.roomInvite.JoinRoomResponse
+import com.rooms.network.data.roomInvite.RoomInviteResponse
+import com.rooms.network.data.roomList.RoomsListResponse
+import com.rooms.ui.joinroom.SignupToJoinRoomDialog
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
+import gg.turnip.streamer.utils.AuthUtils
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.Prefs
@@ -31,8 +34,8 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        viewModel.getRoomsList(requireActivity())
     }
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -43,6 +46,8 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        viewModel.getRoomsList(requireActivity())
+
         AnalyticsApiImpl.setScreen(
             requireContext(),
             Constants.AUDIO_ROOMS,
@@ -51,27 +56,50 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener {
 
         roomList.layoutManager =
             LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
-
+        inviteCode?.let {
+            if (AuthUtils.isUserTokenPresent()) {
+                viewModel.joinInvitedRoom(it)
+            } else {
+                viewModel.getInvitedRoomDetails(it)
+            }
+            inviteCode = null
+        }
         wireObservers()
     }
 
-    override fun onActivityCreated(savedInstanceState: Bundle?) {
-        super.onActivityCreated(savedInstanceState)
-    }
-    override fun onStart() {
-        super.onStart()
-    }
-
-    override fun onResume() {
-        super.onResume()
-    }
     private fun wireObservers() {
+        viewModel.joinRoomDetails.observe(
+            viewLifecycleOwner,
+            Observer<StatefulResult<JoinRoomResponse>> { state ->
+                when (state) {
+                    is Success<JoinRoomResponse> -> {
+                        gotoInvitedRoom(state.data)
+                        viewModel._joinRoomDetails.value = null
+                    }
+                    is Loading -> {
+                        loading_view.visibility = View.VISIBLE
+                    }
+                }
+            })
+        viewModel.invitedRoomDetails.observe(
+            viewLifecycleOwner,
+            Observer<StatefulResult<RoomInviteResponse>> { state ->
+                when (state) {
+                    is Success<RoomInviteResponse> -> {
+                        showSignUpToJoinRoomDialog(state.data)
+                        viewModel._invitedRoomDetails.value = null
+                    }
+                    is Loading -> {
+                        loading_view.visibility = View.VISIBLE
+                    }
+                }
+            })
         viewModel.roomsList.observe(
             viewLifecycleOwner,
-            Observer<StatefulResult<RoomsList>> { state ->
+            Observer<StatefulResult<RoomsListResponse>> { state ->
                 when (state) {
-                    is Success<RoomsList> -> {
-                        loading_view.visibility  = View.GONE
+                    is Success<RoomsListResponse> -> {
+                        loading_view.visibility = View.GONE
 
                         val roomListWithType = mutableListOf<RoomsListWithType>()
                         val myRoomsList = state.data.data.myRooms
@@ -132,35 +160,63 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener {
                         )
                     }
                     is Loading -> {
-                        loading_view.visibility  = View.VISIBLE
+                        loading_view.visibility = View.VISIBLE
 
                     }
                     is Failed -> {
-                        loading_view.visibility  = View.VISIBLE
+                        loading_view.visibility = View.VISIBLE
                         Log.d(TAG, state.apiErrorMessage)
                     }
                 }
             })
-    }
 
-    override fun onPause() {
-        super.onPause()
-    }
 
-    override fun onStop() {
-        super.onStop()
-    }
-    override fun onDestroy() {
-        super.onDestroy()
-    }
-
-    override fun onDestroyView() {
-        super.onDestroyView()
     }
 
     override fun onRoomSelected(roomSelected: RoomSelected) {
         Log.d(TAG, roomSelected._id)
-        val action = RoomsListFragmentDirections.actionRoomsListFragmentToRoomDetailsFragment(roomSelected._id, roomSelected.channel_name,roomSelected.token, Prefs.getInt(Constants.ROOM_UID,0))
+        val action = RoomsListFragmentDirections.actionRoomsListFragmentToRoomDetailsFragment(
+            roomSelected._id,
+            roomSelected.channel_name,
+            roomSelected.token,
+            Prefs.getInt(Constants.ROOM_UID, 0)
+        )
         findNavController().navigate(action)
     }
+
+    companion object {
+
+        val dynamicLinkSuccessListener =
+            OnSuccessListener<PendingDynamicLinkData> { pendingDynamicLinkData ->
+                val deepLink = pendingDynamicLinkData.link
+                inviteCode = deepLink.toString().replace("https://rooms.turnip.gg/", "")
+            }
+        var inviteCode: String? = null
+    }
+
+    private fun showSignUpToJoinRoomDialog(roomInviteResponse: RoomInviteResponse) {
+        Log.d("Signup Data", roomInviteResponse.data.toString())
+        if (!SignupToJoinRoomDialog.newInstance(roomInviteResponse.data.room).isVisible)
+            SignupToJoinRoomDialog.newInstance(roomInviteResponse.data.room)
+                .run {
+                    show(
+                        this@RoomsListFragment.requireParentFragment()
+                            .requireParentFragment().childFragmentManager, tag
+                    )
+                }
+    }
+
+    private fun gotoInvitedRoom(data: JoinRoomResponse) {
+
+        val action = RoomsListFragmentDirections.actionRoomsListFragmentToRoomDetailsFragment(
+            data.data._id,
+            data.data.token!!,
+            data.data.agoraChannel,
+            Prefs.getInt(Constants.ROOM_UID, 0)
+        )
+        findNavController().navigate(action)
+
+    }
+
+
 }

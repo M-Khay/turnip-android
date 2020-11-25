@@ -80,6 +80,7 @@ dependencies {
     implementation 'com.squareup.moshi:moshi:1.9.3'
     implementation 'com.facebook.stetho:stetho-okhttp3:1.5.1'
     implementation 'fr.bmartel:jspeedtest:1.32.1'
+    implementation 'com.google.firebase:firebase-dynamic-links-ktx'
 
     testImplementation 'junit:junit:4.12'
     androidTestImplementation 'androidx.test.ext:junit:1.1.2'

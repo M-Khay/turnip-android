@@ -15,6 +15,7 @@
         android:theme="@style/AppThemeTurnip"
         android:usesCleartextTraffic="true">
         <activity android:name=".ui.home.HomeActivity"
+            android:screenOrientation="portrait">
             android:launchMode="singleTop">
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />

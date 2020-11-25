@@ -26,6 +26,8 @@ import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
+import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.view_room_details_controls.view.*
 
 class RoomDetailsFragment : Fragment() {
@@ -174,13 +176,15 @@ class RoomDetailsFragment : Fragment() {
         val channelData = Bundle()
         channelData.putString(RoomService.AUTH_TOKEN,args.token)
         channelData.putString(RoomService.CHANNEL_KEY,args.channelKey)
-        channelData.putInt(RoomService.UID,args.uid)
+        channelData.putInt(RoomService.UID,getUID())
         channelData.putString(RoomService.CHANNEL_NAME, args.channelName)
         channelData.putString(RoomService.THUMBNAIL,args.thumbnail)
         requireActivity().startService(Intent(context, RoomService::class.java).apply {
             action = RoomService.Action.JOIN_ROOM.name
         }.putExtras(channelData))
     }
+
+    private fun getUID() =  Prefs.getInt(Constants.ROOM_UID,0)
 
     override fun onDestroy() {
         viewModel.onDestroy()

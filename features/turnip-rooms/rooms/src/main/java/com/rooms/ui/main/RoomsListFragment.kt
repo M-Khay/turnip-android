@@ -185,7 +185,6 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener {
             roomSelected._id,
             roomSelected.channel_name,
             roomSelected.token,
-            Prefs.getInt(Constants.ROOM_UID, 0),
             roomSelected.channel_key,
             roomSelected.thumbnail_url
         )

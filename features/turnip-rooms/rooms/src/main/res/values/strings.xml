@@ -5,9 +5,9 @@
     <string name="pause">Pause</string>
     <string name="start">START</string>
     <string name="mute">MUTE</string>
-    <string name="leave">LEAVE</string>
+    <string name="leave">LEAVE ROOM</string>
     <string name="join">JOIN</string>
-    <string name="kill">KILL</string>
+    <string name="kill">EXIT TURNIP-ROOMS</string>
 
     <!--  Audio rooms list page  -->
     <string name="your_audio_room_header">Your audio room</string>

@@ -130,7 +130,6 @@ class RoomService : LifecycleService(), RoomAPIListener {
 
     private fun showNotification() {
         notificationBuilder = NotificationCompat.Builder(this, NOTIFICATION_CHANNEL_ID)
-        val iconBitMap = Glide.with(this).asBitmap().load(mThumnailUrl).into(24,24).get()
         notificationBuilder?.let {
             val notification = it
                 .setSmallIcon(R.drawable.ic_turnip_small)
@@ -141,7 +140,6 @@ class RoomService : LifecycleService(), RoomAPIListener {
                 .setAutoCancel(false)
                 .setOngoing(true)
                 .setColor(ContextCompat.getColor(this, R.color.colorPrimary))
-                .setLargeIcon(iconBitMap)
                 .apply {
                     if (mRoomManager?.isChannelJoined() == true) {
                         addAction(

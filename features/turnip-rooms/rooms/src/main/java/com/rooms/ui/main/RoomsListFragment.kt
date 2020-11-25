@@ -61,8 +61,8 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener {
                 viewModel.joinInvitedRoom(it)
             } else {
                 viewModel.getInvitedRoomDetails(it)
-                inviteCode = null
             }
+                inviteCode = null
         }
         wireObservers()
     }

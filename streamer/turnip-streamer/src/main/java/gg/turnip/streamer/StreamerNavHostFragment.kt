@@ -20,11 +20,13 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.Observer
+import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
 import gg.turnip.app.update.AppUpdateApi
 import gg.turnip.app.update.DownloadState
 import gg.turnip.app.update.UpdateType
 import gg.turnip.auth.helper.YoutubeBrandSignInHelper
+import gg.turnip.platform.TurnipActivity
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.screenCapture.ScreenCaptureBroadcastReceiver
 import gg.turnip.streamer.screenCapture.ScreenCaptureManager
@@ -106,6 +108,20 @@ class StreamerNavHostFragment: Fragment(), ActivityCompat.OnRequestPermissionsRe
 
         viewModel.speedCheck()
         wireObserver()
+        wireNavControllerListener(navController)
+    }
+
+    private fun wireNavControllerListener(navController: NavController) {
+        navController.addOnDestinationChangedListener { _, destination, _ ->
+            when (destination.id) {
+                R.id.StreamOverlayWidgetFragment -> (requireActivity() as TurnipActivity).toggleBottomNavigationViewVisibility(
+                    false
+                )
+                else -> (requireActivity() as TurnipActivity).toggleBottomNavigationViewVisibility(
+                    true
+                )
+            }
+        }
     }
 
     private fun wireObserver() {

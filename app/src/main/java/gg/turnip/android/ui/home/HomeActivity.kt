@@ -4,6 +4,8 @@ import android.content.Intent
 import kotlinx.android.synthetic.main.activity_main.*
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
+import android.view.View
+import gg.turnip.platform.TurnipActivity
 import androidx.activity.viewModels
 import androidx.lifecycle.Observer
 import com.rooms.network.remote.data.MeData
@@ -19,7 +21,7 @@ import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Prefs
 
-class HomeActivity : AppCompatActivity() {
+class HomeActivity : AppCompatActivity(), TurnipActivity {
     private val viewModel : HomeViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -55,6 +57,10 @@ class HomeActivity : AppCompatActivity() {
 
     }
 
+    override fun toggleBottomNavigationViewVisibility(visibility: Boolean) {
+        bottomNavigationMenu.visibility = if (visibility) View.VISIBLE else View.GONE
+
+    }
     private fun wireObserver() {
         viewModel.meResponse.observe(this, Observer {
             onMeDataReceived(it)

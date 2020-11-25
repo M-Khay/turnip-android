@@ -4,12 +4,14 @@ import android.content.Intent
 import kotlinx.android.synthetic.main.activity_main.*
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
+import android.view.View
 import gg.turnip.android.R
 import gg.turnip.api.StreamerApi
+import gg.turnip.platform.TurnipActivity
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.StreamerNavHostFragment
 
-class HomeActivity : AppCompatActivity() {
+class HomeActivity : AppCompatActivity(), TurnipActivity {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
@@ -40,6 +42,10 @@ class HomeActivity : AppCompatActivity() {
             viewPager.currentItem = 2
         }
 
+    }
+
+    override fun toggleBottomNavigationViewVisibility(visibility: Boolean) {
+        bottomNavigationMenu.visibility = if (visibility) View.VISIBLE else View.GONE
     }
 
     override fun onNewIntent(intent: Intent?) {

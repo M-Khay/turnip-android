@@ -82,7 +82,6 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, V
         tvTermsConditions.setOnClickListener(this)
         tvPrivacy.setOnClickListener(this)
         ivBack.setOnClickListener(this)
-        ivBack.setOnClickListener(this)
         tvFAQ.setOnClickListener(this)
         tvConnectToDiscord.setOnClickListener(this)
 

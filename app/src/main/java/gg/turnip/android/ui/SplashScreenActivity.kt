@@ -9,7 +9,6 @@ import android.view.MenuItem
 import android.view.WindowManager
 import androidx.appcompat.app.AppCompatActivity
 import com.rooms.impl.TurnipRoomAPI
-import gg.turnip.android.BuildConfig
 import gg.turnip.android.R
 import gg.turnip.android.ui.home.HomeActivity
 import gg.turnip.android.ui.onBoarding.OnBoardingActivity
@@ -39,17 +38,7 @@ class SplashScreenActivity : AppCompatActivity() {
     }
 
 
-    override fun onStart() {
-        super.onStart()
-        // TODO : remove post testing
-        if (BuildConfig.DEBUG && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
-            requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO),2121)
-        }
-    }
-
-
     private fun goToHome() {
-        TurnipPlatformApiImpl.getApp().getAPI(TurnipRoomAPI::class.java)?.launchService(this)
         startActivity(Intent(this, HomeActivity::class.java))
         finish()
     }

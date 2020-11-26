@@ -1,11 +1,15 @@
 package com.rooms.ui.main
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.text.TextUtils
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
@@ -16,9 +20,10 @@ import com.google.firebase.dynamiclinks.PendingDynamicLinkData
 import com.rooms.network.data.roomInvite.JoinRoomResponse
 import com.rooms.network.data.roomInvite.RoomInviteResponse
 import com.rooms.network.data.roomList.RoomsListResponse
-import com.rooms.ui.joinroom.SignupToJoinRoomDialogFragment
 import com.rooms.service.event.RoomEvent
 import com.rooms.service.event.RoomRxBus
+import com.rooms.ui.joinroom.SignupToJoinRoomDialogFragment
+import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationDialog
 import com.rooms.ui.signInDialog.SignInDialogFragment
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.streamer.network.remote.Failed
@@ -28,7 +33,6 @@ import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.AuthUtils
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Log
-import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.fragment_rooms_list.*
 
 class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener {
@@ -46,7 +50,6 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        viewModel.getRoomsList(requireActivity())
 
         AnalyticsApiImpl.setScreen(
             requireContext(),
@@ -102,10 +105,11 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener {
                     is Success<RoomsListResponse> -> {
                         loading_view.visibility = View.GONE
 
+                        val currentJoinedChannel = getCurrentlyJoinedChannel()
                         val roomListWithType = mutableListOf<RoomsListWithType>()
                         val myRoomsList = state.data.data.myRooms
 
-                        myRoomsList?.get(0)?.joined =  isChannelJoined(myRoomsList?.get(0)?.agoraChannel)
+                        myRoomsList?.get(0)?.joined = currentJoinedChannel == myRoomsList?.get(0)?.agoraChannel
                         roomListWithType.add(RoomsListWithType(RoomType.HEADER, "Your audio room"))
                         roomListWithType.add(
                             RoomsListWithType(
@@ -125,7 +129,7 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener {
                                     )
                                 )
                             repeat(it.size) {count->
-                                roomsWithAccessList[count]?.joined =  isChannelJoined(roomsWithAccessList[count]?.agoraChannel)
+                                roomsWithAccessList[count]?.joined =  currentJoinedChannel == roomsWithAccessList[count]?.agoraChannel
 
                                 roomListWithType.add(
                                     RoomsListWithType(
@@ -148,7 +152,7 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener {
                                     )
                                 )
                             repeat(it.size) {count->
-                                turnipRoomsList[count]?.joined =  isChannelJoined(turnipRoomsList[count]?.agoraChannel)
+                                turnipRoomsList[count]?.joined =  currentJoinedChannel ==  turnipRoomsList[count]?.agoraChannel
                                 roomListWithType.add(
                                     RoomsListWithType(
                                         RoomType.OTHER_ROOMS,
@@ -186,6 +190,10 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener {
         var inviteCode: String? = null
     }
 
+    override fun onStart() {
+        super.onStart()
+        viewModel.getRoomsList(requireActivity())
+    }
     private fun showSignUpToJoinRoomDialog(roomInviteResponse: RoomInviteResponse) {
         Log.d("Signup Data", roomInviteResponse.data.toString())
         if (!SignupToJoinRoomDialogFragment.newInstance(roomInviteResponse.data.room).isVisible)
@@ -204,7 +212,8 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener {
             data.data._id,
             data.data.token!!,
             data.data.agoraChannel,
-            Prefs.getInt(Constants.ROOM_UID, 0)
+            data.data.name,
+            data.data.thumbnailUrl
         )
         findNavController().navigate(action)
     }
@@ -212,15 +221,27 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener {
     override fun onRoomSelected(roomSelected: RoomSelected?) {
         if (roomSelected == null || TextUtils.isEmpty(roomSelected.token)) {
             initiateLogin()
-        } else {
-            val action = RoomsListFragmentDirections.actionRoomsListFragmentToRoomDetailsFragment(
-                roomSelected._id,
-                roomSelected.channel_name,
-                roomSelected.token,
-                Prefs.getInt(Constants.ROOM_UID, 0)
-            )
-            findNavController().navigate(action)
+        } else if (isInAnotherRoom(roomSelected.agoraChannel)) {
+           showSwitchChannelDialog(roomSelected)
+        } else if (checkAudioPermission()){
+            launchRoomDetails(roomSelected)
         }
+    }
+
+    fun launchRoomDetails(roomSelected: RoomSelected) {
+        val action = RoomsListFragmentDirections.actionRoomsListFragmentToRoomDetailsFragment(
+            roomSelected._id,
+            roomSelected.name,
+            roomSelected.token,
+            roomSelected.agoraChannel,
+            roomSelected.thumbnail_url
+        )
+        findNavController().navigate(action)
+    }
+
+    private fun showSwitchChannelDialog(roomSelected: RoomSelected) {
+        val dialog = RoomSwitchConfirmationDialog.newInstance(roomSelected)
+        dialog.show(childFragmentManager,"room_switch_confirmation")
     }
 
     private fun initiateLogin() {
@@ -228,15 +249,33 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener {
         loginDialog.show(childFragmentManager, "login_fragment")
     }
 
-    fun isChannelJoined(channel: String?): Boolean {
-        channel?.let {
-            val roomEvent = RoomRxBus.getLatestValue()
-            if (roomEvent is RoomEvent) {
-                return roomEvent.channelName == channel && roomEvent.isJoined
-            }
+
+    private fun checkAudioPermission() : Boolean{
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M &&
+            ContextCompat.checkSelfPermission(requireContext(),
+                Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO),2121)
+            return false
+        }
+        return true
+    }
+
+    // check if a user is currently in given channel key
+    fun getCurrentlyJoinedChannel() : String {
+        val roomEvent = RoomRxBus.getLatestValue()
+        if (roomEvent != null && roomEvent is RoomEvent) {
+            return roomEvent.channelKey ?: ""
+        }
+        return ""
+    }
+
+    // check if user has already joined any other channel currently
+    private fun isInAnotherRoom(channel : String) : Boolean{
+        val roomEvent = RoomRxBus.getLatestValue()
+        if ( roomEvent != null && roomEvent is RoomEvent) {
+            return roomEvent.channelKey != channel && roomEvent.isJoined
         }
         return false
     }
-
 
 }

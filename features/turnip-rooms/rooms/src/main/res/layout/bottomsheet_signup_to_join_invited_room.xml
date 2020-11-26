@@ -29,7 +29,7 @@
         app:layout_constraintTop_toBottomOf="@id/close_icon" />
 
     <include
-        layout="@layout/fragment_bottom_sheet_dialog"
+        layout="@layout/dialog_bottom_sheet_sign_in"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@color/turnip_grey_darkest"

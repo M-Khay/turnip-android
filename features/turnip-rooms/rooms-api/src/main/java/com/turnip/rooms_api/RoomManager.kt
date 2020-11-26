@@ -21,6 +21,7 @@ class RoomManager(private val context: Context, private  val roomAPIListener: Ro
 
     private var mSpeakerOn : Boolean = true
     private var mMicOn : Boolean = true
+    private var mIsChannelJoined = false
 
     init {
         try {
@@ -44,6 +45,7 @@ class RoomManager(private val context: Context, private  val roomAPIListener: Ro
     }
 
     fun joinChannel(channelName: String, token: String, uid : Int) {
+
         mRtcEngine?.setClientRole(Constants.CLIENT_ROLE_BROADCASTER)
 
         // Notify the Rtc Engine that we want to use external
@@ -60,6 +62,9 @@ class RoomManager(private val context: Context, private  val roomAPIListener: Ro
             SAMPLE_RATE,
             CHANNEL_COUNT
         )*/
+        if (mIsChannelJoined) {
+            mRtcEngine?.leaveChannel()
+        }
         mRtcEngine?.joinChannel(token, channelName, null, uid)
     }
 
@@ -110,12 +115,17 @@ class RoomManager(private val context: Context, private  val roomAPIListener: Ro
 
     override fun onLeaveChannel(stats: IRtcEngineEventHandler.RtcStats?) {
         Log.d(TAG, "onLeaveChannel: ")
+        mIsChannelJoined = false
         roomAPIListener?.onLeaveChannel(stats?.totalDuration ?: -1)
     }
 
     override fun onJoinChannelSuccess(channel: String?, uid: Int, elapsed: Int) {
+        mMicOn = true
+        mSpeakerOn = true
         Log.d(TAG, "onJoinChannelSuccess: ")
+        mIsChannelJoined = true
         roomAPIListener?.onChannelJoinSuccess("channel: $channel elapsed Time: $elapsed:")
+
     }
 
     override fun onUserOffline(uid: Int, reason: Int) {
@@ -153,6 +163,8 @@ class RoomManager(private val context: Context, private  val roomAPIListener: Ro
     override fun onRemoteAudioStats(stats: IRtcEngineEventHandler.RemoteAudioStats?) {
         Log.d(TAG, "onRemoteAudioStats: ")
     }
+
+    fun isChannelJoined() = mIsChannelJoined
 
     companion object {
         const val TAG = "RoomManager"

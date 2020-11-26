@@ -29,8 +29,12 @@
             app:argType="string"/>
 
         <argument
-            android:name="uid"
-            app:argType="integer"/>
+            android:name="channelKey"
+            app:argType="string"/>
+
+        <argument
+            android:name="thumbnail"
+            app:argType="string"/>
 
     </fragment>
 </navigation>

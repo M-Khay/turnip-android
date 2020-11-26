@@ -6,9 +6,11 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Toolbar
 import androidx.fragment.app.Fragment
+import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.AppBarConfiguration
 import com.example.rooms_ui.R
+import gg.turnip.platform.TurnipActivity
 
 class RoomContainerFragment : Fragment() {
 
@@ -34,5 +36,19 @@ class RoomContainerFragment : Fragment() {
 
 
         //toolbar.setupWithNavController(navController, appBarConfig)
+        wireNavControllerListener(navController)
+    }
+
+    private fun wireNavControllerListener(navController: NavController) {
+        navController.addOnDestinationChangedListener { _, destination, _ ->
+            when (destination.id) {
+                R.id.roomsListFragment -> (requireActivity() as TurnipActivity).toggleBottomNavigationViewVisibility(
+                    true
+                )
+                else -> (requireActivity() as TurnipActivity).toggleBottomNavigationViewVisibility(
+                    false
+                )
+            }
+        }
     }
 }

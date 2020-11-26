@@ -68,7 +68,7 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener {
             } else {
                 viewModel.getInvitedRoomDetails(it)
             }
-                inviteCode = null
+            inviteCode = null
         }
         wireObservers()
     }
@@ -112,7 +112,8 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener {
                         val roomListWithType = mutableListOf<RoomsListWithType>()
                         val myRoomsList = state.data.data.myRooms
 
-                        myRoomsList?.get(0)?.joined = currentJoinedChannel == myRoomsList?.get(0)?.agoraChannel
+                        myRoomsList?.get(0)?.joined =
+                            currentJoinedChannel == myRoomsList?.get(0)?.agoraChannel
                         roomListWithType.add(RoomsListWithType(RoomType.HEADER, "Your audio room"))
                         roomListWithType.add(
                             RoomsListWithType(
@@ -131,8 +132,9 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener {
                                         "Rooms you have access to"
                                     )
                                 )
-                            repeat(it.size) {count->
-                                roomsWithAccessList[count]?.joined =  currentJoinedChannel == roomsWithAccessList[count]?.agoraChannel
+                            repeat(it.size) { count ->
+                                roomsWithAccessList[count]?.joined =
+                                    currentJoinedChannel == roomsWithAccessList[count]?.agoraChannel
 
                                 roomListWithType.add(
                                     RoomsListWithType(
@@ -154,8 +156,9 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener {
                                         "Have fun with turnip rooms"
                                     )
                                 )
-                            repeat(it.size) {count->
-                                turnipRoomsList[count]?.joined =  currentJoinedChannel ==  turnipRoomsList[count]?.agoraChannel
+                            repeat(it.size) { count ->
+                                turnipRoomsList[count]?.joined =
+                                    currentJoinedChannel == turnipRoomsList[count]?.agoraChannel
                                 roomListWithType.add(
                                     RoomsListWithType(
                                         RoomType.OTHER_ROOMS,
@@ -173,7 +176,9 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener {
                         )
                     }
                     is Loading -> {
-                        loading_view.visibility = View.VISIBLE
+
+                        if (roomList.adapter == null)
+                            loading_view.visibility = View.VISIBLE
 
                     }
                     is Failed -> {
@@ -193,10 +198,12 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener {
         var inviteCode: String? = null
     }
 
-    override fun onStart() {
-        super.onStart()
+
+    override fun onResume() {
+        super.onResume()
         viewModel.getRoomsList(requireActivity())
     }
+
     private fun showSignUpToJoinRoomDialog(roomInviteResponse: RoomInviteResponse) {
         Log.d("Signup Data", roomInviteResponse.data.toString())
         if (!SignupToJoinRoomDialogFragment.newInstance(roomInviteResponse.data.room).isVisible)
@@ -225,8 +232,8 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener {
         if (roomSelected == null || TextUtils.isEmpty(roomSelected.token)) {
             initiateLogin()
         } else if (isInAnotherRoom(roomSelected.agoraChannel)) {
-           showSwitchChannelDialog(roomSelected)
-        } else if (checkAudioPermission()){
+            showSwitchChannelDialog(roomSelected)
+        } else if (checkAudioPermission()) {
             launchRoomDetails(roomSelected)
         }
     }
@@ -244,7 +251,7 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener {
 
     private fun showSwitchChannelDialog(roomSelected: RoomSelected) {
         val dialog = RoomSwitchConfirmationDialog.newInstance(roomSelected)
-        dialog.show(childFragmentManager,"room_switch_confirmation")
+        dialog.show(childFragmentManager, "room_switch_confirmation")
     }
 
     private fun initiateLogin() {
@@ -253,18 +260,21 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener {
     }
 
 
-    private fun checkAudioPermission() : Boolean{
+    private fun checkAudioPermission(): Boolean {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M &&
-            ContextCompat.checkSelfPermission(requireContext(),
-                Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO),2121)
+            ContextCompat.checkSelfPermission(
+                requireContext(),
+                Manifest.permission.RECORD_AUDIO
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 2121)
             return false
         }
         return true
     }
 
     // check if a user is currently in given channel key
-    fun getCurrentlyJoinedChannel() : String {
+    fun getCurrentlyJoinedChannel(): String {
         val roomEvent = RoomRxBus.getLatestValue()
         if (roomEvent != null && roomEvent is RoomEvent) {
             return roomEvent.channelKey ?: ""
@@ -273,9 +283,9 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener {
     }
 
     // check if user has already joined any other channel currently
-    private fun isInAnotherRoom(channel : String) : Boolean{
+    private fun isInAnotherRoom(channel: String): Boolean {
         val roomEvent = RoomRxBus.getLatestValue()
-        if ( roomEvent != null && roomEvent is RoomEvent) {
+        if (roomEvent != null && roomEvent is RoomEvent) {
             return roomEvent.channelKey != channel && roomEvent.isJoined
         }
         return false

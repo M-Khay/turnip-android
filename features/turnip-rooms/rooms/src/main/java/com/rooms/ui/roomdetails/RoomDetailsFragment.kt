@@ -2,6 +2,8 @@ package com.rooms.ui.roomdetails
 
 import android.content.Intent
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
@@ -134,7 +136,10 @@ class RoomDetailsFragment : Fragment() {
             binding.controlsView.mic_control.isActivated = info.micOn
             binding.controlsView.speaker_control.isActivated = info.speakerOn
             if (info.userCountUpdate) {
-                viewModel.getRoomDetails(args.roomID, requireActivity())
+                Handler(Looper.getMainLooper()).postDelayed({
+                    viewModel.getRoomDetails(args.roomID, requireActivity())
+                },1000);
+
             }
         }
     }

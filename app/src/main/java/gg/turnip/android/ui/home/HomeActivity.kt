@@ -61,6 +61,7 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         }
 
 
+        viewPager.isUserInputEnabled = false
         viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
             override fun onPageScrolled(
                 position: Int,

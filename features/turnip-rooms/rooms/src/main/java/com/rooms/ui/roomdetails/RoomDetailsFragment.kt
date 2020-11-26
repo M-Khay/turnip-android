@@ -70,11 +70,6 @@ class RoomDetailsFragment : Fragment() {
         binding.backIcon.setOnClickListener { onBackPressed() }
     }
 
-    override fun onStart() {
-        super.onStart()
-        (requireActivity() as TurnipActivity).toggleBottomNavigationViewVisibility(false)
-    }
-
     private fun updateMembersView(event: RoomEvent?) {
         binding.memberCount.text = getString(R.string.member_count,roomInfo?.memberCount.toString())
         binding.channelName.text = roomInfo?.name
@@ -94,7 +89,7 @@ class RoomDetailsFragment : Fragment() {
     }
 
     private fun getMembersList(): List<RoomMemberInfo> {
-        return roomInfo?.members!!
+        return roomInfo?.members ?: listOf()
     }
 
     private fun onBackPressed() {

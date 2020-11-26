@@ -83,11 +83,13 @@ class RoomService : LifecycleService(), RoomAPIListener {
                 }
             }
             Action.LEAVE_ROOM.name -> {
+                result = Service.START_NOT_STICKY
                 mRoomManager?.leaveChannel()
             }
             Action.STOP_SERVICE.name -> {
                 result = Service.START_NOT_STICKY
-                stopSelf()
+                mRoomManager?.leaveChannel()
+                killService()
             }
             Action.SPEAKER_ON.name -> {
                 mRoomManager?.unMuteAudio()
@@ -103,6 +105,11 @@ class RoomService : LifecycleService(), RoomAPIListener {
             }
         }
         return result
+    }
+
+    private fun killService() {
+        stopForeground(true)
+        stopSelf()
     }
 
     override fun onDestroy() {
@@ -140,25 +147,6 @@ class RoomService : LifecycleService(), RoomAPIListener {
                 .setAutoCancel(false)
                 .setOngoing(true)
                 .setColor(ContextCompat.getColor(this, R.color.colorPrimary))
-                .apply {
-                    if (mRoomManager?.isChannelJoined() == true) {
-                        addAction(
-                            NotificationCompat.Action(
-                                R.drawable.pause,
-                                getString(R.string.leave),
-                                getPendingIntentForAction(Action.LEAVE_ROOM)
-                            )
-                        )
-                    } else {
-                        addAction(
-                            NotificationCompat.Action(
-                                R.drawable.play,
-                                getString(R.string.join),
-                                getPendingIntentForAction(Action.JOIN_ROOM)
-                            )
-                        )
-                    }
-                }
                 .addAction(
                     NotificationCompat.Action(
                         R.drawable.pause,
@@ -189,7 +177,7 @@ class RoomService : LifecycleService(), RoomAPIListener {
     override fun onLeaveChannel(elapsed: Int) {
         Log.d(TAG, "onLeaveChannel: ")
         fireRoomEvent(false, userCountUpdate = true)
-        showNotification()
+        killService()
     }
 
     override fun onUserOffline(uId: Int, reason: String) {

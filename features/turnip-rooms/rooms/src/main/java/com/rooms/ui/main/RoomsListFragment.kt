@@ -65,10 +65,10 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener {
         inviteCode?.let {
             if (AuthUtils.isUserTokenPresent()) {
                 viewModel.joinInvitedRoom(it)
+                inviteCode = null
             } else {
                 viewModel.getInvitedRoomDetails(it)
             }
-            inviteCode = null
         }
         wireObservers()
     }

@@ -40,6 +40,8 @@ class RoomDetailsFragment : Fragment() {
     private var micEnabled = true
     private var speakerEnabled = true
 
+
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -64,14 +66,18 @@ class RoomDetailsFragment : Fragment() {
         viewModel.onCreate()
         viewModel.getRoomDetails(args.roomID,requireActivity())
         binding.backIcon.setOnClickListener { onBackPressed() }
+    }
 
+    override fun onStart() {
+        super.onStart()
+        (requireActivity() as TurnipActivity).toggleBottomNavigationViewVisibility(false)
     }
 
     private fun updateMembersView(event: RoomEvent?) {
         binding.memberCount.text = getString(R.string.member_count,roomInfo?.memberCount.toString())
         binding.channelName.text = roomInfo?.name
-        Glide.with(this).load(roomInfo?.thumbnailUrl).into(binding.profileIcon)
-        if (roomInfo?.memberCount!! > 0 || (event != null && event.isJoined && event.channelName == roomInfo?.agoraChannel )) {
+        Glide.with(this).load(roomInfo?.thumbnailUrl).centerCrop().into(binding.profileIcon)
+        if (roomInfo?.memberCount?: 0 > 0 || (event != null && event.isJoined && event.channelKey == roomInfo?.agoraChannel )) {
             //member's list
             binding.membersView.layoutManager =  GridLayoutManager(requireContext(),3)
             binding.membersView.adapter = RoomMembersViewAdapter(requireContext(), getMembersList())

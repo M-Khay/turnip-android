@@ -37,7 +37,6 @@ class SplashScreenActivity : AppCompatActivity() {
 
     }
 
-
     private fun goToHome() {
         startActivity(Intent(this, HomeActivity::class.java))
         finish()

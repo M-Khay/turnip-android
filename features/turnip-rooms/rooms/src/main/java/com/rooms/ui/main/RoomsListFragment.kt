@@ -22,10 +22,11 @@ import com.rooms.network.data.roomInvite.RoomInviteResponse
 import com.rooms.network.data.roomList.RoomsListResponse
 import com.rooms.service.event.RoomEvent
 import com.rooms.service.event.RoomRxBus
-import com.rooms.ui.joinroom.SignupToJoinRoomDialogFragment
 import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationDialog
+import com.rooms.ui.joinroom.SignupToJoinRoomDialogFragment
 import com.rooms.ui.signInDialog.SignInDialogFragment
 import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.platform.TurnipActivity
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
@@ -33,6 +34,8 @@ import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.AuthUtils
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Log
+import gg.turnip.streamer.utils.Prefs
+import kotlinx.android.synthetic.main.dialog_bottom_room_switch.view.*
 import kotlinx.android.synthetic.main.fragment_rooms_list.*
 
 class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener {

@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.text.TextUtils
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
@@ -24,7 +25,6 @@ import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.network.data.roomdetails.RoomMemberInfo
 import com.rooms.service.RoomService
 import com.rooms.service.event.RoomEvent
-import gg.turnip.platform.TurnipActivity
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
@@ -33,15 +33,15 @@ import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.view_room_details_controls.view.*
 
+
 class RoomDetailsFragment : Fragment() {
 
     private val viewModel: RoomDetailsViewModel by viewModels()
     private val args: RoomDetailsFragmentArgs by navArgs()
-    private var roomInfo : RoomInfo? = null
-    private lateinit var binding : FragmentRoomDetailsBinding
+    private var roomInfo: RoomInfo? = null
+    private lateinit var binding: FragmentRoomDetailsBinding
     private var micEnabled = true
     private var speakerEnabled = true
-
 
 
     override fun onCreateView(
@@ -56,7 +56,12 @@ class RoomDetailsFragment : Fragment() {
                 }
             }
         requireActivity().onBackPressedDispatcher.addCallback(this.viewLifecycleOwner, callback)
-        binding = DataBindingUtil.inflate(inflater,R.layout.fragment_room_details,container,false)
+        binding = DataBindingUtil.inflate(
+            inflater,
+            R.layout.fragment_room_details,
+            container,
+            false
+        )
         return binding.root
     }
 
@@ -66,21 +71,25 @@ class RoomDetailsFragment : Fragment() {
         wireObservers()
         initControlsView()
         viewModel.onCreate()
-        viewModel.getRoomDetails(args.roomID,requireActivity())
+        viewModel.getRoomDetails(args.roomID, requireActivity())
         binding.backIcon.setOnClickListener { onBackPressed() }
     }
 
     private fun updateMembersView(event: RoomEvent?) {
-        binding.memberCount.text = getString(R.string.member_count,roomInfo?.memberCount.toString())
+        binding.memberCount.text = getString(
+            R.string.member_count,
+            roomInfo?.memberCount.toString()
+        )
         binding.channelName.text = roomInfo?.name
         Glide.with(this).load(roomInfo?.thumbnailUrl).circleCrop().into(binding.profileIcon)
-        if (roomInfo?.memberCount?: 0 > 0 || (event != null && event.isJoined && event.channelKey == roomInfo?.agoraChannel )) {
+        if (roomInfo?.memberCount ?: 0 > 0 || (event != null && event.isJoined && event.channelKey == roomInfo?.agoraChannel)) {
             //member's list
-            binding.membersView.layoutManager =  GridLayoutManager(requireContext(),3)
+            binding.membersView.layoutManager = GridLayoutManager(requireContext(), 3)
             binding.membersView.adapter = RoomMembersViewAdapter(requireContext(), getMembersList())
         }
         if (roomInfo?.host == true) {
-            binding.controlsView.invite.setOnClickListener { onInviteClicked() }
+            binding.controlsView.invite.setOnClickListener {
+                onInviteClicked() }
             binding.controlsView.options.setOnClickListener { onOptionsClicked() }
         } else {
             binding.controlsView.options.visibility = View.GONE
@@ -97,55 +106,58 @@ class RoomDetailsFragment : Fragment() {
     }
 
     private fun wireObservers() {
-        viewModel.roomDetails.observe(viewLifecycleOwner, Observer<StatefulResult<RoomDetailsResponse>> { state ->
-            when (state) {
-                is Success<RoomDetailsResponse> -> {
-                    roomInfo = state.data.data
-                    Log.d(TAG, "wireObservers: Response ${roomInfo?.members} " )
-                    if (roomInfo != null) {
-                        joinUpdateChannel(viewModel.roomStatusEvent.value)
-                        updateMembersView(viewModel.roomStatusEvent.value)
+        viewModel.roomDetails.observe(
+            viewLifecycleOwner,
+            Observer<StatefulResult<RoomDetailsResponse>> { state ->
+                when (state) {
+                    is Success<RoomDetailsResponse> -> {
+                        roomInfo = state.data.data
+                        Log.d(TAG, "wireObservers: Response ${roomInfo?.members} ")
+                        if (roomInfo != null) {
+                            joinUpdateChannel(viewModel.roomStatusEvent.value)
+                            updateMembersView(viewModel.roomStatusEvent.value)
+                        }
+                    }
+                    is Loading -> {
+                        Log.d(TAG, "room details Loading ")
+                    }
+                    is Failed -> {
+                        Log.e(TAG, "room details API Failed ")
                     }
                 }
-                is Loading -> {
-                    Log.d(TAG, "room details Loading ")
-                }
-                is Failed -> {
-                    Log.e(TAG, "room details API Failed ")
-                }
-            }
-        })
+            })
 
         viewModel.roomStatusEvent.observe(viewLifecycleOwner, Observer {
             updateView(it)
         })
     }
 
-    private fun joinUpdateChannel(event : RoomEvent?) {
+    private fun joinUpdateChannel(event: RoomEvent?) {
         if (event == null || !event.isJoined || event.channelKey != roomInfo?.agoraChannel) {
             joinChannel()
         }
     }
+
     private fun updateView(info: RoomEvent?) {
-        if (info != null ) {
+        if (info != null) {
             binding.controlsView.mic_control.isActivated = info.micOn
             binding.controlsView.speaker_control.isActivated = info.speakerOn
             if (info.userCountUpdate) {
                 Handler(Looper.getMainLooper()).postDelayed({
                     viewModel.getRoomDetails(args.roomID, requireActivity())
-                },1000);
+                }, 1000);
 
             }
         }
     }
 
     private fun initControlsView() {
-            binding.controlsView.visibility = View.VISIBLE
-            binding.controlsView.mic_control.isActivated = true
-            binding.controlsView.speaker_control.isActivated = true
-            binding.controlsView.mic_control.setOnClickListener { toggleMic() }
-            binding.controlsView.speaker_control.setOnClickListener { toggleSpeaker() }
-            binding.controlsView.leave.setOnClickListener { onLeaveChannelClick() }
+        binding.controlsView.visibility = View.VISIBLE
+        binding.controlsView.mic_control.isActivated = true
+        binding.controlsView.speaker_control.isActivated = true
+        binding.controlsView.mic_control.setOnClickListener { toggleMic() }
+        binding.controlsView.speaker_control.setOnClickListener { toggleSpeaker() }
+        binding.controlsView.leave.setOnClickListener { onLeaveChannelClick() }
     }
 
     private fun onOptionsClicked() {
@@ -160,12 +172,23 @@ class RoomDetailsFragment : Fragment() {
     }
 
     private fun onInviteClicked() {
+        inviteUsingLink()
+    }
 
+    fun inviteUsingLink(): Intent? {
+        if (TextUtils.isEmpty(roomInfo?.inviteDynamicLink))
+            return null
+
+        val shareRoomInviteLink = Intent(Intent.ACTION_SEND)
+        shareRoomInviteLink.type = "text/*"
+        shareRoomInviteLink.putExtra(Intent.EXTRA_TEXT, roomInfo?.inviteDynamicLink)
+        return Intent.createChooser(shareRoomInviteLink, "Invite Friends to your room")
     }
 
     private fun toggleSpeaker() {
         requireActivity().startService(Intent(context, RoomService::class.java).apply {
-            action = if (speakerEnabled) RoomService.Action.SPEAKER_OFF.name else RoomService.Action.SPEAKER_ON.name
+            action =
+                if (speakerEnabled) RoomService.Action.SPEAKER_OFF.name else RoomService.Action.SPEAKER_ON.name
         })
         speakerEnabled = !speakerEnabled
         binding.controlsView.speaker_control.isActivated = speakerEnabled
@@ -173,7 +196,8 @@ class RoomDetailsFragment : Fragment() {
 
     private fun toggleMic() {
         requireActivity().startService(Intent(context, RoomService::class.java).apply {
-            action = if (micEnabled) RoomService.Action.MUTE_MIC.name else RoomService.Action.ENABLE_MIC.name
+            action =
+                if (micEnabled) RoomService.Action.MUTE_MIC.name else RoomService.Action.ENABLE_MIC.name
         })
         micEnabled = !micEnabled
         binding.controlsView.mic_control.isActivated = micEnabled
@@ -181,17 +205,17 @@ class RoomDetailsFragment : Fragment() {
 
     private fun joinChannel() {
         val channelData = Bundle()
-        channelData.putString(RoomService.AUTH_TOKEN,args.token)
-        channelData.putString(RoomService.CHANNEL_KEY,args.channelKey)
-        channelData.putInt(RoomService.UID,getUID())
+        channelData.putString(RoomService.AUTH_TOKEN, args.token)
+        channelData.putString(RoomService.CHANNEL_KEY, args.channelKey)
+        channelData.putInt(RoomService.UID, getUID())
         channelData.putString(RoomService.CHANNEL_NAME, args.channelName)
-        channelData.putString(RoomService.THUMBNAIL,args.thumbnail)
+        channelData.putString(RoomService.THUMBNAIL, args.thumbnail)
         requireActivity().startService(Intent(context, RoomService::class.java).apply {
             action = RoomService.Action.JOIN_ROOM.name
         }.putExtras(channelData))
     }
 
-    private fun getUID() =  Prefs.getInt(Constants.ROOM_UID,0)
+    private fun getUID() = Prefs.getInt(Constants.ROOM_UID, 0)
 
     override fun onDestroy() {
         viewModel.onDestroy()

@@ -15,6 +15,7 @@ import com.google.firebase.dynamiclinks.PendingDynamicLinkData
 import com.rooms.impl.TurnipRoomAPI
 import com.rooms.network.remote.data.MeData
 import com.rooms.network.remote.data.MeResponse
+import com.rooms.ui.navcontainer.RoomContainerFragment
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.android.R
@@ -40,7 +41,11 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
-        AttributionApiImpl().getFirebaseDynamicLink(this, dynamicLinkSuccessCallback,dynamicLinkFailureCallback)
+        AttributionApiImpl().getFirebaseDynamicLink(
+            this,
+            dynamicLinkSuccessCallback,
+            dynamicLinkFailureCallback
+        )
 
         wireObserver()
         bottomNavigationMenu.itemIconTintList = null
@@ -147,11 +152,18 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
 
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
-        val streamerFragment = when (viewPager.currentItem) {
-            1 -> supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem) as StreamerNavHostFragment
-            else -> null
+        when (viewPager.currentItem) {
+            0 -> {
+                val streamerFragment =
+                    supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem) as RoomContainerFragment
+                streamerFragment?.onNewIntent(intent)
+            }
+            1 -> {
+                val streamerFragment =
+                    supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem) as StreamerNavHostFragment
+                streamerFragment.onNewIntent(intent)
+            }
         }
-        streamerFragment?.onNewIntent(intent)
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {

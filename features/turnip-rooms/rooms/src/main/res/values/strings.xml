@@ -29,6 +29,7 @@
     <string name="room_switch_warning">You can only join one room at a time. On \n entering the new room, you will be removed \n from this room.</string>
     <string name="room_continue">Continue</string>
     <string name="leave_room_of">Leave %s?</string>
+    <string name="room_details_host_name">%s 📌</string>
 
 
 </resources>

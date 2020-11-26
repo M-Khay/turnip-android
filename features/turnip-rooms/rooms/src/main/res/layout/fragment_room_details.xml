@@ -5,7 +5,8 @@
 
 <androidx.constraintlayout.widget.ConstraintLayout
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="@color/turnip_grey_darkest">
 
     <ImageView
         android:id="@+id/back_icon"
@@ -24,8 +25,7 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="@+id/back_icon"
-        app:srcCompat="@drawable/accent_background_round_corner_10_dp"
-        app:layout_constraintCircleRadius="@dimen/sixteen_dp"/>
+        app:srcCompat="@drawable/accent_background_round_corner_10_dp"/>
 
     <TextView
         android:id="@+id/channel_name"

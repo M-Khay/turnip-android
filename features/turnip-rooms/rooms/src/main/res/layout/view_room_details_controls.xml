@@ -33,9 +33,8 @@
         android:layout_height="40dp"
         android:layout_marginStart="16dp"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toEndOf="@+id/options"
+        app:layout_constraintStart_toEndOf="@+id/speaker_control"
         app:layout_constraintTop_toTopOf="parent"
-        android:background="@drawable/accent_background_round_corner_10_dp"
         app:srcCompat="@drawable/room_invite" />
 
     <ImageView
@@ -44,9 +43,8 @@
         android:layout_height="40dp"
         android:layout_marginStart="16dp"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toEndOf="@+id/speaker_control"
+        app:layout_constraintStart_toEndOf="@+id/invite"
         app:layout_constraintTop_toTopOf="parent"
-        android:background="@drawable/accent_background_round_corner_10_dp"
         app:srcCompat="@drawable/room_options" />
 
     <TextView

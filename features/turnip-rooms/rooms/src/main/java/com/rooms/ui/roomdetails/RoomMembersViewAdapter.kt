@@ -4,15 +4,13 @@ import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ImageView
-import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
-import com.bumptech.glide.request.RequestOptions
 import com.example.rooms_ui.R
 import com.rooms.network.data.roomdetails.RoomMemberInfo
+import kotlinx.android.synthetic.main.item_room_details_member.view.*
 
 class RoomMembersViewAdapter(val context: Context, private val members : List<RoomMemberInfo>
 ) : RecyclerView.Adapter<RoomMembersViewAdapter.BaseViewHolder>() {
@@ -34,10 +32,10 @@ class RoomMembersViewAdapter(val context: Context, private val members : List<Ro
     class BaseViewHolder(val view : View) : RecyclerView.ViewHolder(view) {
 
         fun setData(member : RoomMemberInfo, context: Context) {
-            view.findViewById<TextView>(R.id.name).text = member.firstName
+            view.name.text = if (member.host) context.resources.getString(R.string.room_details_host_name,member.firstName) else member.firstName
             Glide.with(context).load(member.profilePicUrl)
                 .transform( CenterCrop(), RoundedCorners(96))
-                .into( view.findViewById(R.id.profile_icon))
+                .into( view.profile_icon)
 
         }
     }

@@ -182,37 +182,38 @@ class RoomService : LifecycleService(), RoomAPIListener {
 
     override fun onChannelJoinSuccess(metadata: String) {
         Log.d(TAG, "onChannelJoinSuccess: ")
-        fireRoomEvent(true)
+        fireRoomEvent(true, userCountUpdate = true)
         showNotification()
     }
 
     override fun onLeaveChannel(elapsed: Int) {
         Log.d(TAG, "onLeaveChannel: ")
-        fireRoomEvent(false)
+        fireRoomEvent(false, userCountUpdate = true)
         showNotification()
     }
 
     override fun onUserOffline(uId: Int, reason: String) {
         Log.d(TAG, "onUserOffline: ")
-        fireRoomEvent(true)
+        fireRoomEvent(true,  userCountUpdate = true)
     }
 
     override fun onUserJoined(uId: Int, elapsed: Int) {
         Log.d(TAG, "onUserJoined: ")
-        fireRoomEvent(true)
+        fireRoomEvent(true, userCountUpdate = true)
     }
 
     override fun onAudioSpeakerStateChanged() {
         Log.d(TAG, "onAudioSpeakerStateChanged: ")
-        fireRoomEvent(true)
+        fireRoomEvent(true, userCountUpdate = false)
     }
 
-    private fun fireRoomEvent(isJoined : Boolean) {
+    private fun fireRoomEvent(isJoined : Boolean, userCountUpdate : Boolean) {
+        Log.d(TAG, "fireRoomEvent: isJoined $isJoined userCountUpdate $userCountUpdate channelName $mChannelName")
         RoomRxBus.publish(
             RoomEvent(
                 mChannelKey,
                 isJoined = isJoined,
-                userCountUpdate = false,
+                userCountUpdate = userCountUpdate,
                 speakerOn = mRoomManager?.isSpeakerEnabled() ?: true,
                 micOn = mRoomManager?.isMicEnabled() ?: true,
                 channelName = mChannelName,

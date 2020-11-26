@@ -76,11 +76,18 @@ class RoomDetailsFragment : Fragment() {
     private fun updateMembersView(event: RoomEvent?) {
         binding.memberCount.text = getString(R.string.member_count,roomInfo?.memberCount.toString())
         binding.channelName.text = roomInfo?.name
-        Glide.with(this).load(roomInfo?.thumbnailUrl).centerCrop().into(binding.profileIcon)
+        Glide.with(this).load(roomInfo?.thumbnailUrl).circleCrop().into(binding.profileIcon)
         if (roomInfo?.memberCount?: 0 > 0 || (event != null && event.isJoined && event.channelKey == roomInfo?.agoraChannel )) {
             //member's list
             binding.membersView.layoutManager =  GridLayoutManager(requireContext(),3)
             binding.membersView.adapter = RoomMembersViewAdapter(requireContext(), getMembersList())
+        }
+        if (roomInfo?.host == true) {
+            binding.controlsView.invite.setOnClickListener { onInviteClicked() }
+            binding.controlsView.options.setOnClickListener { onOptionsClicked() }
+        } else {
+            binding.controlsView.options.visibility = View.GONE
+            binding.controlsView.invite.visibility = View.GONE
         }
     }
 
@@ -138,13 +145,6 @@ class RoomDetailsFragment : Fragment() {
             binding.controlsView.speaker_control.isActivated = true
             binding.controlsView.mic_control.setOnClickListener { toggleMic() }
             binding.controlsView.speaker_control.setOnClickListener { toggleSpeaker() }
-            if (roomInfo?.host == true) {
-                binding.controlsView.invite.setOnClickListener { onInviteClicked() }
-                binding.controlsView.options.setOnClickListener { onOptionsClicked() }
-            } else {
-                binding.controlsView.options.visibility = View.GONE
-                binding.controlsView.invite.visibility = View.GONE
-            }
             binding.controlsView.leave.setOnClickListener { onLeaveChannelClick() }
     }
 

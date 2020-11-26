@@ -182,70 +182,39 @@ class RoomService : LifecycleService(), RoomAPIListener {
 
     override fun onChannelJoinSuccess(metadata: String) {
         Log.d(TAG, "onChannelJoinSuccess: ")
+        fireRoomEvent(true)
         showNotification()
-        RoomRxBus.publish(
-            RoomEvent(
-                mChannelKey, true,
-                userCountUpdate = true,
-                speakerOn = mRoomManager!!.isSpeakerEnabled(),
-                micOn = mRoomManager!!.isMicEnabled(),
-                channelName = mChannelName,
-                channelThumbnail = mThumnailUrl
-            )
-        )
     }
 
     override fun onLeaveChannel(elapsed: Int) {
         Log.d(TAG, "onLeaveChannel: ")
+        fireRoomEvent(false)
         showNotification()
-        RoomRxBus.publish(
-            RoomEvent(
-                mChannelKey, false,
-                userCountUpdate = true,
-                speakerOn = mRoomManager!!.isSpeakerEnabled(),
-                micOn = mRoomManager!!.isMicEnabled(),
-                channelName = mChannelName,
-                channelThumbnail = mThumnailUrl
-            )
-        )
     }
 
     override fun onUserOffline(uId: Int, reason: String) {
         Log.d(TAG, "onUserOffline: ")
-        RoomRxBus.publish(
-            RoomEvent(
-                mChannelKey, true,
-                userCountUpdate = true,
-                speakerOn = mRoomManager!!.isSpeakerEnabled(),
-                micOn = mRoomManager!!.isMicEnabled(),
-                channelName = mChannelName,
-                channelThumbnail = mThumnailUrl
-            )
-        )
+        fireRoomEvent(true)
     }
 
     override fun onUserJoined(uId: Int, elapsed: Int) {
         Log.d(TAG, "onUserJoined: ")
-        RoomRxBus.publish(
-            RoomEvent(
-                mChannelKey, true,
-                userCountUpdate = true,
-                speakerOn = mRoomManager!!.isSpeakerEnabled(),
-                micOn = mRoomManager!!.isMicEnabled(),
-                channelName = mChannelName,
-                channelThumbnail = mThumnailUrl
-            )
-        )
+        fireRoomEvent(true)
     }
 
     override fun onAudioSpeakerStateChanged() {
         Log.d(TAG, "onAudioSpeakerStateChanged: ")
+        fireRoomEvent(true)
+    }
+
+    private fun fireRoomEvent(isJoined : Boolean) {
         RoomRxBus.publish(
             RoomEvent(
-                mChannelKey, true,
+                mChannelKey,
+                isJoined = isJoined,
                 userCountUpdate = false,
-                speakerOn = mRoomManager!!.isSpeakerEnabled(),
-                micOn = mRoomManager!!.isMicEnabled(),
+                speakerOn = mRoomManager?.isSpeakerEnabled() ?: true,
+                micOn = mRoomManager?.isMicEnabled() ?: true,
                 channelName = mChannelName,
                 channelThumbnail = mThumnailUrl
             )

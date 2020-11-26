@@ -77,7 +77,7 @@ class RoomDetailsFragment : Fragment() {
         binding.memberCount.text = getString(R.string.member_count,roomInfo?.memberCount.toString())
         binding.channelName.text = roomInfo?.name
         Glide.with(this).load(roomInfo?.thumbnailUrl).centerCrop().into(binding.profileIcon)
-        if (roomInfo?.memberCount!! > 0 || (event != null && event.isJoined && event.channelKey == roomInfo?.agoraChannel )) {
+        if (roomInfo?.memberCount?: 0 > 0 || (event != null && event.isJoined && event.channelKey == roomInfo?.agoraChannel )) {
             //member's list
             binding.membersView.layoutManager =  GridLayoutManager(requireContext(),3)
             binding.membersView.adapter = RoomMembersViewAdapter(requireContext(), getMembersList())

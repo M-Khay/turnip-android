@@ -6,11 +6,13 @@ import android.content.Intent
 import android.os.Build
 import android.os.SystemClock
 import android.util.Log
+import android.widget.RemoteViews
 import androidx.annotation.RequiresApi
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleService
+import com.bumptech.glide.Glide
 import com.example.rooms_ui.R
 import com.rooms.service.event.RoomEvent
 import com.rooms.service.event.RoomRxBus
@@ -20,10 +22,13 @@ import com.turnip.rooms_api.listener.RoomAPIListener
 class RoomService : LifecycleService(), RoomAPIListener {
 
     private var notificationBuilder: NotificationCompat.Builder? = null
+    private lateinit var notificationManager: NotificationManager
     private var mRoomManager: RoomManager? = null
     private lateinit var mChannelKey: String
     private lateinit var mChannelName: String
     private lateinit var mThumnailUrl: String
+    private lateinit var mNotificationView: RemoteViews
+    private lateinit var mNotification : Notification
 
     companion object {
         const val TAG = "RoomService"
@@ -130,6 +135,15 @@ class RoomService : LifecycleService(), RoomAPIListener {
         }
     }
 
+    private fun showNotification4() {
+        if (!this::mNotificationView.isInitialized) {
+            setUpNotification()
+        } else {
+            updateNotification()
+        }
+    }
+
+
     private fun showNotification() {
         notificationBuilder = NotificationCompat.Builder(this, NOTIFICATION_CHANNEL_ID)
         notificationBuilder?.let {
@@ -151,6 +165,52 @@ class RoomService : LifecycleService(), RoomAPIListener {
         }
     }
 
+    private fun setUpNotification() {
+        notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        mNotificationView = RemoteViews(packageName, R.layout.room_notification)
+
+        notificationBuilder = NotificationCompat.Builder(this,NOTIFICATION_CHANNEL_ID)
+        setUpNotificationView()
+
+        notificationBuilder?.let {
+            val notification = it.setSmallIcon(R.drawable.ic_turnip_small)
+                .setAutoCancel(false)
+                .setOngoing(true)
+                .setPriority(NotificationCompat.PRIORITY_MAX)
+                .setContentIntent(pendingIntentAppForeground())
+                .setContent(mNotificationView)
+                .setStyle(NotificationCompat.DecoratedCustomViewStyle())
+                .setColor(ContextCompat.getColor(this, R.color.turnip_grey_darkest))
+                .build()
+            startForeground(NOTIFICATION, notification)
+        }
+    }
+
+    // use this method to update the Notification's UI
+    private fun updateNotification() {
+        setUpNotificationView()
+        notificationManager.notify(NOTIFICATION, notificationBuilder?.build())
+
+    }
+
+
+    private fun setUpNotificationView() {
+        try {
+            mNotificationView.setTextViewText(R.id.room_channel_name, mChannelName)
+/*            val bitmap = Glide.with(applicationContext)
+                .asBitmap()
+                .load(mThumnailUrl)
+                .error(R.drawable.turnip_bubble_logo)
+                .submit(36, 36)
+                .get()
+            mNotificationView.setImageViewBitmap(R.id.thumbnailImage,bitmap)*/
+        } catch (e : Exception) {
+            Log.e(TAG, "setUpNotificationView: ${e.localizedMessage}", e)
+        }
+
+    }
+
+
     private fun getPendingIntentForAction(actionType: Action) =
         PendingIntent.getService(this, 0, Intent(this, RoomService::class.java).apply {
             action = actionType.name
@@ -164,7 +224,7 @@ class RoomService : LifecycleService(), RoomAPIListener {
     override fun onChannelJoinSuccess(metadata: String) {
         Log.d(TAG, "onChannelJoinSuccess: ")
         fireRoomEvent(true, userCountUpdate = true)
-        showNotification()
+        showNotification4()
     }
 
     override fun onLeaveChannel(elapsed: Int) {

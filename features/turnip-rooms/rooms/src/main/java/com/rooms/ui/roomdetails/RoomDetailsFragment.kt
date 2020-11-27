@@ -81,9 +81,7 @@ class RoomDetailsFragment : Fragment() {
         }
         if (roomInfo?.host == true) {
             binding.controlsView.invite.setOnClickListener { onInviteClicked() }
-            binding.controlsView.options.setOnClickListener { onOptionsClicked() }
         } else {
-            binding.controlsView.options.visibility = View.GONE
             binding.controlsView.invite.visibility = View.GONE
         }
     }
@@ -132,8 +130,10 @@ class RoomDetailsFragment : Fragment() {
             binding.controlsView.speaker_control.isActivated = info.speakerOn
             if (info.userCountUpdate) {
                 Handler(Looper.getMainLooper()).postDelayed({
-                    viewModel.getRoomDetails(args.roomID, requireActivity())
-                },1000);
+                    if (isAdded) {
+                        viewModel.getRoomDetails(args.roomID, requireActivity())
+                    }
+                },1000)
 
             }
         }
@@ -146,10 +146,6 @@ class RoomDetailsFragment : Fragment() {
             binding.controlsView.mic_control.setOnClickListener { toggleMic() }
             binding.controlsView.speaker_control.setOnClickListener { toggleSpeaker() }
             binding.controlsView.leave.setOnClickListener { onLeaveChannelClick() }
-    }
-
-    private fun onOptionsClicked() {
-
     }
 
     private fun onLeaveChannelClick() {

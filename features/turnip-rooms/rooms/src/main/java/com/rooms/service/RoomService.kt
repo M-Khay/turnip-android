@@ -1,12 +1,8 @@
 package com.rooms.service
 
-import android.app.NotificationChannel
-import android.app.NotificationManager
-import android.app.PendingIntent
-import android.app.Service
+import android.app.*
 import android.content.Context
 import android.content.Intent
-import android.graphics.BitmapFactory
 import android.os.Build
 import android.os.SystemClock
 import android.util.Log
@@ -15,7 +11,6 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleService
-import com.bumptech.glide.Glide
 import com.example.rooms_ui.R
 import com.rooms.service.event.RoomEvent
 import com.rooms.service.event.RoomRxBus
@@ -143,17 +138,10 @@ class RoomService : LifecycleService(), RoomAPIListener {
                 .setContentTitle(mChannelName)
                 .setContentText("Tap to return to your room")
                 .setPriority(NotificationCompat.PRIORITY_MAX)
-                .setContentIntent(getPendingIntentForAction(Action.NOTIFICATION_ACTION))
+                .setContentIntent(pendingIntentAppForeground())
                 .setAutoCancel(false)
                 .setOngoing(true)
                 .setColor(ContextCompat.getColor(this, R.color.colorPrimary))
-                .addAction(
-                    NotificationCompat.Action(
-                        R.drawable.pause,
-                        getString(R.string.kill),
-                        getPendingIntentForAction(Action.STOP_SERVICE)
-                    )
-                )
                 .build()
 
             with(NotificationManagerCompat.from(this)) {
@@ -167,6 +155,11 @@ class RoomService : LifecycleService(), RoomAPIListener {
         PendingIntent.getService(this, 0, Intent(this, RoomService::class.java).apply {
             action = actionType.name
         }, PendingIntent.FLAG_UPDATE_CURRENT)
+
+
+    private fun pendingIntentAppForeground() : PendingIntent? {
+        return PendingIntent.getActivity(baseContext,0, Intent(applicationContext, Class.forName("gg.turnip.android.ui.home.HomeActivity")),PendingIntent.FLAG_UPDATE_CURRENT)
+    }
 
     override fun onChannelJoinSuccess(metadata: String) {
         Log.d(TAG, "onChannelJoinSuccess: ")

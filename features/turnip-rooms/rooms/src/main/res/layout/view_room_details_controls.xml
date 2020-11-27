@@ -37,16 +37,6 @@
         app:layout_constraintTop_toTopOf="parent"
         app:srcCompat="@drawable/room_invite" />
 
-    <ImageView
-        android:id="@+id/options"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
-        android:layout_marginStart="16dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toEndOf="@+id/invite"
-        app:layout_constraintTop_toTopOf="parent"
-        app:srcCompat="@drawable/room_options" />
-
     <TextView
         android:id="@+id/leave"
         android:layout_width="72dp"

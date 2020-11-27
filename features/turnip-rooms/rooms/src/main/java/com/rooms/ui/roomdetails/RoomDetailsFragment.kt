@@ -137,7 +137,6 @@ class RoomDetailsFragment : Fragment() {
                         viewModel.getRoomDetails(args.roomID, requireActivity())
                     }
                 },1000)
-
             }
         }
     }
@@ -166,7 +165,7 @@ class RoomDetailsFragment : Fragment() {
         if (!TextUtils.isEmpty(roomInfo?.inviteDynamicLink)) {
             val shareRoomInviteLink = Intent(Intent.ACTION_SEND)
             shareRoomInviteLink.type = "text/*"
-            shareRoomInviteLink.putExtra(Intent.EXTRA_TEXT, roomInfo?.inviteDynamicLink)
+            shareRoomInviteLink.putExtra(Intent.EXTRA_TEXT, "Join ${roomInfo?.name} @ ${roomInfo?.inviteDynamicLink}")
             val intent = Intent.createChooser(shareRoomInviteLink, "Invite Friends to your room")
             startActivity(intent)
         }

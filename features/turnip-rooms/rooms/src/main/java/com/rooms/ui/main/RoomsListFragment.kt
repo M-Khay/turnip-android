@@ -227,9 +227,9 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener {
 
         val action = RoomsListFragmentDirections.actionRoomsListFragmentToRoomDetailsFragment(
             data.data._id,
+            data.data.name,
             data.data.token!!,
             data.data.agoraChannel,
-            data.data.name,
             data.data.thumbnailUrl
         )
         findNavController().navigate(action)

@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.text.TextUtils
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
@@ -24,7 +25,6 @@ import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.network.data.roomdetails.RoomMemberInfo
 import com.rooms.service.RoomService
 import com.rooms.service.event.RoomEvent
-import gg.turnip.platform.TurnipActivity
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
@@ -32,6 +32,7 @@ import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.view_room_details_controls.view.*
+
 
 class RoomDetailsFragment : Fragment() {
 
@@ -41,7 +42,6 @@ class RoomDetailsFragment : Fragment() {
     private lateinit var binding : FragmentRoomDetailsBinding
     private var micEnabled = true
     private var speakerEnabled = true
-
 
 
     override fun onCreateView(
@@ -66,7 +66,7 @@ class RoomDetailsFragment : Fragment() {
         wireObservers()
         initControlsView()
         viewModel.onCreate()
-        viewModel.getRoomDetails(args.roomID,requireActivity())
+        viewModel.getRoomDetails(args.roomID, requireActivity())
         binding.backIcon.setOnClickListener { onBackPressed() }
     }
 
@@ -95,35 +95,38 @@ class RoomDetailsFragment : Fragment() {
     }
 
     private fun wireObservers() {
-        viewModel.roomDetails.observe(viewLifecycleOwner, Observer<StatefulResult<RoomDetailsResponse>> { state ->
-            when (state) {
-                is Success<RoomDetailsResponse> -> {
-                    roomInfo = state.data.data
-                    Log.d(TAG, "wireObservers: Response ${roomInfo?.members} " )
-                    if (roomInfo != null) {
-                        joinUpdateChannel(viewModel.roomStatusEvent.value)
-                        updateMembersView(viewModel.roomStatusEvent.value)
+        viewModel.roomDetails.observe(
+            viewLifecycleOwner,
+            Observer<StatefulResult<RoomDetailsResponse>> { state ->
+                when (state) {
+                    is Success<RoomDetailsResponse> -> {
+                        roomInfo = state.data.data
+                        Log.d(TAG, "wireObservers: Response ${roomInfo?.members} ")
+                        if (roomInfo != null) {
+                            joinUpdateChannel(viewModel.roomStatusEvent.value)
+                            updateMembersView(viewModel.roomStatusEvent.value)
+                        }
+                    }
+                    is Loading -> {
+                        Log.d(TAG, "room details Loading ")
+                    }
+                    is Failed -> {
+                        Log.e(TAG, "room details API Failed ")
                     }
                 }
-                is Loading -> {
-                    Log.d(TAG, "room details Loading ")
-                }
-                is Failed -> {
-                    Log.e(TAG, "room details API Failed ")
-                }
-            }
-        })
+            })
 
         viewModel.roomStatusEvent.observe(viewLifecycleOwner, Observer {
             updateView(it)
         })
     }
 
-    private fun joinUpdateChannel(event : RoomEvent?) {
+    private fun joinUpdateChannel(event: RoomEvent?) {
         if (event == null || !event.isJoined || event.channelKey != roomInfo?.agoraChannel) {
             joinChannel()
         }
     }
+
     private fun updateView(info: RoomEvent?) {
         if (info != null ) {
             binding.controlsView.mic_control.isActivated = info.micOn
@@ -156,7 +159,17 @@ class RoomDetailsFragment : Fragment() {
     }
 
     private fun onInviteClicked() {
+        inviteUsingLink()
+    }
 
+    private fun inviteUsingLink() {
+        if (!TextUtils.isEmpty(roomInfo?.inviteDynamicLink)) {
+            val shareRoomInviteLink = Intent(Intent.ACTION_SEND)
+            shareRoomInviteLink.type = "text/*"
+            shareRoomInviteLink.putExtra(Intent.EXTRA_TEXT, roomInfo?.inviteDynamicLink)
+            val intent = Intent.createChooser(shareRoomInviteLink, "Invite Friends to your room")
+            startActivity(intent)
+        }
     }
 
     private fun toggleSpeaker() {

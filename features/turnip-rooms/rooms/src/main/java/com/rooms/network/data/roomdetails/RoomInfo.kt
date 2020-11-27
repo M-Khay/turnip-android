@@ -10,6 +10,7 @@ data class RoomInfo(
     val audienceCount: Int,
     val publisherCount: Int,
     val host: Boolean,
+    val inviteDynamicLink: String,
     val members: List<RoomMemberInfo>
 )
 

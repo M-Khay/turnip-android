@@ -5,12 +5,13 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toolbar
+import androidx.core.app.ActivityCompat
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.AppBarConfiguration
 import com.example.rooms_ui.R
 
-class RoomContainerFragment : Fragment() {
+class RoomContainerFragment : Fragment(), ActivityCompat.OnRequestPermissionsResultCallback {
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -24,7 +25,9 @@ class RoomContainerFragment : Fragment() {
 
         // val toolbar = view.findViewById<Toolbar>(R.id.room_toolbar)
 
-        val navHostFragment = childFragmentManager.findFragmentById(R.id.room_nav_host_container) as NavHostFragment? ?: return
+        val navHostFragment =
+            childFragmentManager.findFragmentById(R.id.room_nav_host_container) as NavHostFragment?
+                ?: return
 
         val navController = navHostFragment.navController
 
@@ -32,7 +35,14 @@ class RoomContainerFragment : Fragment() {
         //val appBarConfig = AppBarConfiguration(navController.graph)
 
 
-
         //toolbar.setupWithNavController(navController, appBarConfig)
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        //TODO: Handle Permission result based on requestCode
     }
 }

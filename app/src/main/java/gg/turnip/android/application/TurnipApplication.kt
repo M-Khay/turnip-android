@@ -16,6 +16,8 @@ import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.crash_reporting.TurnipCrashReportingApiImpl
 import gg.turnip.performance.monitoring.TurnipPerformanceMonitoringApi
 import gg.turnip.performance.monitoring.TurnipPerformanceMonitoringApiImpl
+import gg.turnip.permission.handler.TurnipPermissionApi
+import gg.turnip.permission.handler.TurnipPermissionApiImpl
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.realtime.TurnipRealTimeApiImpl
@@ -36,6 +38,7 @@ class TurnipApplication : Application() {
                 setUpModuleAPI<AnalyticsApi>(AnalyticsApi::class.java, AnalyticsApiImpl)
                 setUpModuleAPI<TurnipPerformanceMonitoringApi>(TurnipPerformanceMonitoringApi::class.java, TurnipPerformanceMonitoringApiImpl())
                 setUpModuleAPI(TurnipRoomAPI::class.java,TurnipRoomAPIImpl())
+                setUpModuleAPI(TurnipPermissionApi::class.java, TurnipPermissionApiImpl())
         }
         if (BuildConfig.DEBUG) Stetho.initializeWithDefaults(this)
 

@@ -135,33 +135,11 @@ class RoomService : LifecycleService(), RoomAPIListener {
         }
     }
 
-    private fun showNotification4() {
+    private fun showNotification() {
         if (!this::mNotificationView.isInitialized) {
             setUpNotification()
         } else {
             updateNotification()
-        }
-    }
-
-
-    private fun showNotification() {
-        notificationBuilder = NotificationCompat.Builder(this, NOTIFICATION_CHANNEL_ID)
-        notificationBuilder?.let {
-            val notification = it
-                .setSmallIcon(R.drawable.ic_turnip_small)
-                .setContentTitle(mChannelName)
-                .setContentText("Tap to return to your room")
-                .setPriority(NotificationCompat.PRIORITY_MAX)
-                .setContentIntent(pendingIntentAppForeground())
-                .setAutoCancel(false)
-                .setOngoing(true)
-                .setColor(ContextCompat.getColor(this, R.color.colorPrimary))
-                .build()
-
-            with(NotificationManagerCompat.from(this)) {
-                startForeground(NOTIFICATION, notification)
-                notify(NOTIFICATION, notification)
-            }
         }
     }
 
@@ -179,7 +157,6 @@ class RoomService : LifecycleService(), RoomAPIListener {
                 .setPriority(NotificationCompat.PRIORITY_MAX)
                 .setContentIntent(pendingIntentAppForeground())
                 .setContent(mNotificationView)
-                .setStyle(NotificationCompat.DecoratedCustomViewStyle())
                 .setColor(ContextCompat.getColor(this, R.color.turnip_grey_darkest))
                 .build()
             startForeground(NOTIFICATION, notification)
@@ -197,25 +174,18 @@ class RoomService : LifecycleService(), RoomAPIListener {
     private fun setUpNotificationView() {
         try {
             mNotificationView.setTextViewText(R.id.room_channel_name, mChannelName)
-/*            val bitmap = Glide.with(applicationContext)
+            val bitmap = Glide.with(applicationContext)
                 .asBitmap()
                 .load(mThumnailUrl)
                 .error(R.drawable.turnip_bubble_logo)
                 .submit(36, 36)
                 .get()
-            mNotificationView.setImageViewBitmap(R.id.thumbnailImage,bitmap)*/
+            mNotificationView.setImageViewBitmap(R.id.thumbnailImage,bitmap)
         } catch (e : Exception) {
             Log.e(TAG, "setUpNotificationView: ${e.localizedMessage}", e)
         }
 
     }
-
-
-    private fun getPendingIntentForAction(actionType: Action) =
-        PendingIntent.getService(this, 0, Intent(this, RoomService::class.java).apply {
-            action = actionType.name
-        }, PendingIntent.FLAG_UPDATE_CURRENT)
-
 
     private fun pendingIntentAppForeground() : PendingIntent? {
         return PendingIntent.getActivity(baseContext,0, Intent(applicationContext, Class.forName("gg.turnip.android.ui.home.HomeActivity")),PendingIntent.FLAG_UPDATE_CURRENT)
@@ -224,7 +194,7 @@ class RoomService : LifecycleService(), RoomAPIListener {
     override fun onChannelJoinSuccess(metadata: String) {
         Log.d(TAG, "onChannelJoinSuccess: ")
         fireRoomEvent(true, userCountUpdate = true)
-        showNotification4()
+        showNotification()
     }
 
     override fun onLeaveChannel(elapsed: Int) {

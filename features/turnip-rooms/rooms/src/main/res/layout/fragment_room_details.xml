@@ -77,5 +77,9 @@
         app:layout_constraintStart_toEndOf="@+id/channel_name"
         app:layout_constraintTop_toTopOf="@+id/channel_name" />
 
+    <include
+        android:id="@+id/loading_view"
+        layout="@layout/progress_bar"
+        android:visibility="gone" />
 </androidx.constraintlayout.widget.ConstraintLayout>
 </layout>

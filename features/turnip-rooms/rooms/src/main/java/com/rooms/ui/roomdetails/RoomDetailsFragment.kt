@@ -31,6 +31,7 @@ import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Prefs
+import kotlinx.android.synthetic.main.fragment_room_details.*
 import kotlinx.android.synthetic.main.view_room_details_controls.view.*
 
 
@@ -91,7 +92,8 @@ class RoomDetailsFragment : Fragment() {
     }
 
     private fun onBackPressed() {
-        findNavController().navigateUp()
+        if (loading_view.visibility == View.GONE)
+            findNavController().navigateUp()
     }
 
     private fun wireObservers() {
@@ -102,6 +104,7 @@ class RoomDetailsFragment : Fragment() {
                     is Success<RoomDetailsResponse> -> {
                         roomInfo = state.data.data
                         Log.d(TAG, "wireObservers: Response ${roomInfo?.members} ")
+                        loading_view.visibility = View.GONE
                         if (roomInfo != null) {
                             joinUpdateChannel(viewModel.roomStatusEvent.value)
                             updateMembersView(viewModel.roomStatusEvent.value)
@@ -109,8 +112,10 @@ class RoomDetailsFragment : Fragment() {
                     }
                     is Loading -> {
                         Log.d(TAG, "room details Loading ")
+                        loading_view.visibility = View.VISIBLE
                     }
                     is Failed -> {
+                        loading_view.visibility = View.GONE
                         Log.e(TAG, "room details API Failed ")
                     }
                 }
@@ -123,6 +128,7 @@ class RoomDetailsFragment : Fragment() {
 
     private fun joinUpdateChannel(event: RoomEvent?) {
         if (event == null || !event.isJoined || event.channelKey != roomInfo?.agoraChannel) {
+            loading_view.visibility = View.VISIBLE
             joinChannel()
         }
     }
@@ -138,6 +144,7 @@ class RoomDetailsFragment : Fragment() {
                     }
                 },1000)
             }
+            loading_view.visibility = View.GONE
         }
     }
 

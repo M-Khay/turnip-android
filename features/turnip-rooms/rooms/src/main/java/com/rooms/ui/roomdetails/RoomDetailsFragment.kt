@@ -1,6 +1,9 @@
 package com.rooms.ui.roomdetails
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -10,6 +13,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.activity.OnBackPressedCallback
+import androidx.core.content.ContextCompat
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -33,6 +37,8 @@ import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.view_room_details_controls.view.*
 
+
+private val PERMISSIONS_REQUEST_CODE = 2121
 
 class RoomDetailsFragment : Fragment() {
 
@@ -122,7 +128,7 @@ class RoomDetailsFragment : Fragment() {
     }
 
     private fun joinUpdateChannel(event: RoomEvent?) {
-        if (event == null || !event.isJoined || event.channelKey != roomInfo?.agoraChannel) {
+        if (checkAudioPermission() && (event == null || !event.isJoined || event.channelKey != roomInfo?.agoraChannel)) {
             joinChannel()
         }
     }
@@ -200,6 +206,34 @@ class RoomDetailsFragment : Fragment() {
     }
 
     private fun getUID() =  Prefs.getInt(Constants.ROOM_UID,0)
+
+    private fun checkAudioPermission() : Boolean{
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M &&
+            ContextCompat.checkSelfPermission(
+                requireContext(),
+                Manifest.permission.RECORD_AUDIO
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            micEnabled = false
+            binding.controlsView.visibility = View.GONE
+            requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), PERMISSIONS_REQUEST_CODE)
+            return false
+        }
+        return true
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == PERMISSIONS_REQUEST_CODE && grantResults.isNotEmpty()
+            && grantResults[0] == PackageManager.PERMISSION_GRANTED && !micEnabled) {
+            joinChannel()
+            binding.controlsView.visibility = View.VISIBLE
+        }
+    }
 
     override fun onDestroy() {
         viewModel.onDestroy()

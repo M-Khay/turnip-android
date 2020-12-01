@@ -197,6 +197,7 @@ class RoomDetailsFragment : Fragment() {
         val channelData = Bundle()
         channelData.putString(RoomService.AUTH_TOKEN,args.token)
         channelData.putString(RoomService.CHANNEL_KEY,args.channelKey)
+        channelData.putString(RoomService.ROOM_ID,args.roomID)
         channelData.putInt(RoomService.UID,getUID())
         channelData.putString(RoomService.CHANNEL_NAME, args.channelName)
         channelData.putString(RoomService.THUMBNAIL,args.thumbnail)

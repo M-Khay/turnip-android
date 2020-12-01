@@ -27,14 +27,14 @@ class RoomService : LifecycleService(), RoomAPIListener {
     private lateinit var mChannelKey: String
     private lateinit var mChannelName: String
     private lateinit var mThumnailUrl: String
+    private lateinit var mRoomId: String
     private lateinit var mNotificationView: RemoteViews
-    private lateinit var mNotification : Notification
 
     companion object {
         const val TAG = "RoomService"
         private val NOTIFICATION = SystemClock.uptimeMillis().toInt()
         private val NOTIFICATION_CHANNEL_ID = "${NOTIFICATION}_${R.string.channel_name}"
-
+        const val ROOM_ID = "ROOM_ID"
         const val AUTH_TOKEN = "AUTH"
         const val CHANNEL_KEY = "CHANNEL_KEY"
         const val CHANNEL_NAME = "CHANNEL_NAME"
@@ -75,6 +75,7 @@ class RoomService : LifecycleService(), RoomAPIListener {
                     mChannelKey = data.getString(CHANNEL_KEY, "")
                     mChannelName = data.getString(CHANNEL_NAME, "")
                     mThumnailUrl = data.getString(THUMBNAIL, "")
+                    mRoomId = data.getString(ROOM_ID,"")
                     mRoomManager?.joinChannel(
                         mChannelKey, data.getString(
                             AUTH_TOKEN, ""
@@ -188,7 +189,9 @@ class RoomService : LifecycleService(), RoomAPIListener {
     }
 
     private fun pendingIntentAppForeground() : PendingIntent? {
-        return PendingIntent.getActivity(baseContext,0, Intent(applicationContext, Class.forName("gg.turnip.android.ui.home.HomeActivity")),PendingIntent.FLAG_UPDATE_CURRENT)
+        val intent = Intent(applicationContext, Class.forName("gg.turnip.android.ui.home.HomeActivity"))
+        intent.putExtra(ROOM_ID,mRoomId)
+        return PendingIntent.getActivity(baseContext,0, intent,PendingIntent.FLAG_UPDATE_CURRENT)
     }
 
     override fun onChannelJoinSuccess(metadata: String) {

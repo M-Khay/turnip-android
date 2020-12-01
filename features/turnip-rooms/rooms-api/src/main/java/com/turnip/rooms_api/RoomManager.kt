@@ -23,6 +23,7 @@ class RoomManager(private val context: Context, private  val roomAPIListener: Ro
     private var mMicOn : Boolean = true
     private var mIsChannelJoined = false
     private val userAudioState = hashMapOf<Int,Boolean>()
+    private var mUID = 0;
 
     init {
         try {
@@ -66,7 +67,8 @@ class RoomManager(private val context: Context, private  val roomAPIListener: Ro
         if (mIsChannelJoined) {
             mRtcEngine?.leaveChannel()
         }
-        mRtcEngine?.joinChannel(token, channelName, null, uid)
+        mUID = uid
+        mRtcEngine?.joinChannel(token, channelName, null, mUID)
     }
 
     fun leaveChannel() {
@@ -95,12 +97,14 @@ class RoomManager(private val context: Context, private  val roomAPIListener: Ro
         Log.d(TAG, "muteMic: ")
         mMicOn = false
         mRtcEngine?.muteLocalAudioStream(true)
+        userAudioState.put(mUID,true)
         roomAPIListener?.onAudioSpeakerStateChanged()
     }
 
     fun unMuteMic() {
         Log.d(TAG, "unMuteMic: ")
         mMicOn = true
+        userAudioState.put(mUID,false)
         mRtcEngine?.muteLocalAudioStream(false)
         roomAPIListener?.onAudioSpeakerStateChanged()
     }
@@ -167,6 +171,10 @@ class RoomManager(private val context: Context, private  val roomAPIListener: Ro
         Log.d(TAG, "onNetworkQuality: ")
     }
 
+    override fun onLocalAudioStateChanged(state: Int, error: Int) {
+        Log.d(TAG, "onLocalAudioStateChanged: state: $state reason $error ")
+    }
+
     override fun onRemoteAudioStats(stats: IRtcEngineEventHandler.RemoteAudioStats?) {
         Log.d(TAG, "onRemoteAudioStats: ")
     }
@@ -179,6 +187,8 @@ class RoomManager(private val context: Context, private  val roomAPIListener: Ro
             roomAPIListener?.onUserMuteStateChanged(uid,state)
         }
     }
+
+
 
     fun getAudioState() = userAudioState
 

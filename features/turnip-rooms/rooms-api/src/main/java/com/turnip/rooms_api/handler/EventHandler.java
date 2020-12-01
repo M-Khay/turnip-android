@@ -22,4 +22,6 @@ public interface EventHandler {
     void onRemoteAudioStats(IRtcEngineEventHandler.RemoteAudioStats stats);
 
     void onRemoteAudioStateChanged(int uid, int state, int reason, int elapsed);
+
+    void onLocalAudioStateChanged(int state, int error);
 }

@@ -30,9 +30,16 @@ class MyRoomsViewHolder(
             itemView.room_name.text = data.name
 
             if (data.memberCount > 0) {
-                itemView.room_member_count.text = "${data.memberCount} People Inside"
-                itemView.room_members_placeholder.visibility = View.GONE
-                itemView.room_members_thumbnail.visibility = View.VISIBLE
+                itemView.room_member_count.text =
+                    when (data.memberCount) {
+                        1 -> if (data.joined) "You are inside " else "1 Person Inside"
+                        2 -> if (data.joined) "You and ${data.memberCount - 1} Person Inside" else "${data.memberCount} People Inside"
+                        else -> if (data.joined) "You and ${data.memberCount - 1} People Inside" else "${data.memberCount} People Inside"
+                    }
+                itemView.run {
+                    room_members_placeholder.visibility = View.GONE
+                    room_members_thumbnail.visibility = View.VISIBLE
+                }
                 data.members?.let {
                     repeat(if (data.members.size < 4) data.members.size else 4) {
                         when (it) {
@@ -74,8 +81,8 @@ class MyRoomsViewHolder(
             itemView.enter_button.text =
                 itemView.context.resources.getString(R.string.enter_button_text)
 
-            if (data.joined) itemView.room_joined_indicator.visibility =
-                View.VISIBLE else itemView.room_joined_indicator.visibility = View.GONE
+             itemView.room_joined_indicator.visibility =
+                 if (data.joined) View.VISIBLE else View.GONE
         }
 
         itemView.enter_button.setOnClickListener {
@@ -108,7 +115,12 @@ class OtherRoomsViewHolder(
         itemView.room_name.text = data.name
 
         if (data.memberCount > 0) {
-            itemView.room_member_count.text = "${data.memberCount} People Inside"
+            itemView.room_member_count.text =
+                when (data.memberCount) {
+                    1 -> if (data.joined) "You are inside " else "1 Person Inside"
+                    2 -> if (data.joined) "You and ${data.memberCount - 1} Person Inside" else "${data.memberCount} People Inside"
+                    else -> if (data.joined) "You and ${data.memberCount - 1} People Inside" else "${data.memberCount} People Inside"
+                }
         } else {
             itemView.room_member_count.text = "No one inside"
         }

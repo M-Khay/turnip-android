@@ -87,10 +87,16 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
             override fun onPageScrollStateChanged(state: Int) {}
         })
 
+    }
+
+    override fun onResume() {
+        super.onResume()
         if (TurnipPlatformApiImpl.getApp()
                 .getAPI(StreamerApi::class.java)?.isStreamerFlow(intent) == true
         ) {
-            viewPager.currentItem = 2
+            // ToDo
+            // change post delayed implementation with the new updated refreshView() method
+            viewPager.postDelayed({ viewPager.currentItem = 1 }, 100)
         }
 
     }
@@ -117,7 +123,7 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
 
     private fun saveMeResponse(meResponse: MeResponse) {
         storeUserDataToPreference(meResponse.data)
-        refreshView()
+//        refreshView()
     }
 
     //TODO move to central Prefs Util
@@ -142,12 +148,12 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         )
     }
 
-
-    private fun refreshView() {
-        val adapter = HomeActivityAdapter(this)
-        viewPager.adapter = adapter
-        //adapter.notifyDataSetChanged()
-    }
+//
+//    private fun refreshView() {
+//        val adapter = HomeActivityAdapter(this)
+//        viewPager.adapter = adapter
+//        //adapter.notifyDataSetChanged()
+//    }
 
 
     override fun onNewIntent(intent: Intent?) {

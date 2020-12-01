@@ -46,6 +46,7 @@ class StreamerNavHostFragment: Fragment(), ActivityCompat.OnRequestPermissionsRe
     private var isCapturing = false
     private val APP_UPDATE_REQUEST_CODE = 3
     private var appUpdateType: UpdateType = UpdateType.APP_STORE
+
     private val inAppUpdateCallback = fun(state: DownloadState, updateType: UpdateType) {
         appUpdateType = updateType
 
@@ -114,7 +115,7 @@ class StreamerNavHostFragment: Fragment(), ActivityCompat.OnRequestPermissionsRe
     private fun wireNavControllerListener(navController: NavController) {
         navController.addOnDestinationChangedListener { _, destination, _ ->
             when (destination.id) {
-                R.id.StreamGameStartFragment, R.id.StreamOngoingFragment -> (requireActivity() as TurnipActivity).toggleBottomNavigationViewVisibility(
+                R.id.StreamGameStartFragment, R.id.StreamOngoingFragment, R.id.StreamGameEndFragment -> (requireActivity() as TurnipActivity).toggleBottomNavigationViewVisibility(
                     true
                 )
                 else -> (requireActivity() as TurnipActivity).toggleBottomNavigationViewVisibility(

@@ -22,7 +22,6 @@ class StreamerErrorBottomSheet : BottomSheetDialogFragment() {
     var actionButtonClickListener: (() -> Unit)? = null
 
     //private val viewModel: StreamQualityViewModel by viewModels()
-    private val sharedViewModel: StreamerSharedViewModel by viewModels(ownerProducer = { requireParentFragment().requireParentFragment() })
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setStyle(STYLE_NORMAL, R.style.BottomSheetDialog)
@@ -95,10 +94,6 @@ class StreamerErrorBottomSheet : BottomSheetDialogFragment() {
                 }
     }
 
-    override fun onDismiss(dialog: DialogInterface) {
-        super.onDismiss(dialog)
-        sharedViewModel.loginWithFB
-    }
 
     override fun show(manager: FragmentManager, tag: String?) {
         val ft = manager.beginTransaction()

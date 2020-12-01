@@ -30,7 +30,15 @@ class MyRoomsViewHolder(
             itemView.room_name.text = data.name
 
             if (data.memberCount > 0) {
-                itemView.room_member_count.text = "${data.memberCount} People Inside"
+                itemView.room_member_count.text.apply {
+                    if (data.joined) {
+                        when (data.memberCount) {
+                            1 -> if (data.joined) "You are inside " else "1 Person Inside"
+                            2 -> if (data.joined) "You and ${data.memberCount - 1} Person Inside" else "${data.memberCount} People Inside"
+                            else -> if (data.joined) "You and ${data.memberCount - 1} People Inside" else "${data.memberCount} People Inside"
+                        }
+                    }
+                }
                 itemView.room_members_placeholder.visibility = View.GONE
                 itemView.room_members_thumbnail.visibility = View.VISIBLE
                 data.members?.let {
@@ -78,7 +86,7 @@ class MyRoomsViewHolder(
                 View.VISIBLE else itemView.room_joined_indicator.visibility = View.GONE
         }
 
-        itemView.enter_button.setOnClickListener {
+        itemView.setOnClickListener {
             if (data == null) {
                 itemSelectedListener(null)
             } else {

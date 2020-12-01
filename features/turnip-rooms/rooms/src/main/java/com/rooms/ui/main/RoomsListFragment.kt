@@ -282,7 +282,4 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener {
         return false
     }
 
-            val roomEvent = RoomRxBus.getLatestValue()
-            if (roomEvent is RoomEvent) {
-                return roomEvent.channelName == channel && roomEvent.isJoined
 }

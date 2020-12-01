@@ -138,6 +138,8 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         intent.let {
             if (isFromRoomNotification(intent)) {
                 viewPager.currentItem = 0
+                bottomNavigationMenu.selectedItemId = R.id.navigation_room
+
                 val roomFragment =
                     supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem) as RoomContainerFragment
                 roomFragment.onNewIntent(intent)

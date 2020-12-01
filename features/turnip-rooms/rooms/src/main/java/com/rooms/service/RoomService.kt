@@ -219,7 +219,7 @@ class RoomService : LifecycleService(), RoomAPIListener {
     }
 
     private fun fireRoomEvent(isJoined : Boolean, userCountUpdate : Boolean) {
-        Log.d(TAG, "fireRoomEvent: isJoined $isJoined userCountUpdate $userCountUpdate channelName $mChannelName")
+        Log.d(TAG, "fireRoomEvent: isJoined $isJoined userCountUpdate $userCountUpdate channelName $mChannelName micOn ${mRoomManager?.isMicEnabled()}" )
         RoomRxBus.publish(
             RoomEvent(
                 mChannelKey,

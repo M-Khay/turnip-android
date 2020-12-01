@@ -77,24 +77,28 @@ class RoomManager(private val context: Context, private  val roomAPIListener: Ro
     fun isMicEnabled() : Boolean= mMicOn
 
     fun muteAudio() {
+        Log.d(TAG, "muteAudio: ")
         mSpeakerOn = false
         mRtcEngine?.muteAllRemoteAudioStreams(true)
         roomAPIListener?.onAudioSpeakerStateChanged()
     }
 
     fun unMuteAudio() {
+        Log.d(TAG, "unMuteAudio: ")
         mSpeakerOn = true
         mRtcEngine?.muteAllRemoteAudioStreams(false)
         roomAPIListener?.onAudioSpeakerStateChanged()
     }
 
     fun muteMic() {
+        Log.d(TAG, "muteMic: ")
         mMicOn = false
         mRtcEngine?.muteLocalAudioStream(true)
         roomAPIListener?.onAudioSpeakerStateChanged()
     }
 
     fun unMuteMic() {
+        Log.d(TAG, "unMuteMic: ")
         mMicOn = true
         mRtcEngine?.muteLocalAudioStream(false)
         roomAPIListener?.onAudioSpeakerStateChanged()

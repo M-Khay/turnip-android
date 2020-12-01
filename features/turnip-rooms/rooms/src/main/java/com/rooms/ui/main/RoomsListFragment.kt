@@ -240,9 +240,8 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener {
             initiateLogin()
         } else if (isInAnotherRoom(roomSelected.agoraChannel)) {
             showSwitchChannelDialog(roomSelected)
-        } else if (checkAudioPermission()) {
+        } else
             launchRoomDetails(roomSelected)
-        }
     }
 
     fun launchRoomDetails(roomSelected: RoomSelected) {
@@ -266,22 +265,8 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener {
         loginDialog.show(childFragmentManager, "login_fragment")
     }
 
-
-    private fun checkAudioPermission(): Boolean {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M &&
-            ContextCompat.checkSelfPermission(
-                requireContext(),
-                Manifest.permission.RECORD_AUDIO
-            ) != PackageManager.PERMISSION_GRANTED
-        ) {
-            requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 2121)
-            return false
-        }
-        return true
-    }
-
     // check if a user is currently in given channel key
-    fun getCurrentlyJoinedChannel(): String {
+    private fun getCurrentlyJoinedChannel(): String {
         val roomEvent = RoomRxBus.getLatestValue()
         if (roomEvent != null && roomEvent is RoomEvent && roomEvent.isJoined) {
             return roomEvent.channelKey ?: ""

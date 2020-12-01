@@ -9,6 +9,8 @@
     android:layout_marginRight="@dimen/sixteen_dp"
     android:paddingBottom="@dimen/sixteen_dp">
 
+
+
     <ImageView
         android:id="@+id/profile_icon"
         android:layout_width="80dp"
@@ -31,4 +33,14 @@
         app:layout_constraintEnd_toEndOf="@+id/profile_icon"
         app:layout_constraintStart_toStartOf="@+id/profile_icon"
         app:layout_constraintTop_toBottomOf="@+id/profile_icon" />
+
+    <ImageView
+        android:id="@+id/user_mute_state"
+        android:layout_width="@dimen/twenty_four_dp"
+        android:layout_height="@dimen/twenty_four_dp"
+        app:layout_constraintBottom_toBottomOf="@+id/profile_icon"
+        app:layout_constraintStart_toStartOf="@+id/profile_icon"
+        android:src="@drawable/room_mic_contols_bg"
+        android:visibility="gone"/>
+
 </androidx.constraintlayout.widget.ConstraintLayout>

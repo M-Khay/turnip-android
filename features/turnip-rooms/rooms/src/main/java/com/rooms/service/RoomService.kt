@@ -221,6 +221,11 @@ class RoomService : LifecycleService(), RoomAPIListener {
         fireRoomEvent(true, userCountUpdate = false)
     }
 
+    override fun onUserMuteStateChanged(uid: Int, state: Int) {
+        Log.d(TAG, "onUserMuteStateChanged: uid $uid state $state")
+        fireRoomEvent(true,userCountUpdate = false)
+    }
+
     private fun fireRoomEvent(isJoined : Boolean, userCountUpdate : Boolean) {
         Log.d(TAG, "fireRoomEvent: isJoined $isJoined userCountUpdate $userCountUpdate channelName $mChannelName micOn ${mRoomManager?.isMicEnabled()}" )
         RoomRxBus.publish(
@@ -231,7 +236,8 @@ class RoomService : LifecycleService(), RoomAPIListener {
                 speakerOn = mRoomManager?.isSpeakerEnabled() ?: true,
                 micOn = mRoomManager?.isMicEnabled() ?: true,
                 channelName = mChannelName,
-                channelThumbnail = mThumnailUrl
+                channelThumbnail = mThumnailUrl,
+                userAudioState = mRoomManager?.getAudioState() ?: mapOf()
             )
         )
     }

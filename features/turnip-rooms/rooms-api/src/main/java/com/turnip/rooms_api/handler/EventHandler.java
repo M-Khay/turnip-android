@@ -20,4 +20,6 @@ public interface EventHandler {
     void onNetworkQuality(int uid, int txQuality, int rxQuality);
 
     void onRemoteAudioStats(IRtcEngineEventHandler.RemoteAudioStats stats);
+
+    void onRemoteAudioStateChanged(int uid, int state, int reason, int elapsed);
 }

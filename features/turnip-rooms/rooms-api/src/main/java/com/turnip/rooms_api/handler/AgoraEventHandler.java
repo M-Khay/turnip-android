@@ -78,5 +78,12 @@ public class AgoraEventHandler extends IRtcEngineEventHandler {
             handler.onLastmileProbeResult(result);
         }
     }
+
+    @Override
+    public void onRemoteAudioStateChanged(int i, int i1, int i2, int i3) {
+        for (EventHandler handler : mHandler) {
+            handler.onRemoteAudioStateChanged(i,i1,i2,i3);
+        }
+    }
 }
 

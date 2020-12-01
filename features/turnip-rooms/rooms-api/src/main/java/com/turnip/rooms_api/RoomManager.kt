@@ -22,6 +22,7 @@ class RoomManager(private val context: Context, private  val roomAPIListener: Ro
     private var mSpeakerOn : Boolean = true
     private var mMicOn : Boolean = true
     private var mIsChannelJoined = false
+    private val userAudioState = hashMapOf<Int,Boolean>()
 
     init {
         try {
@@ -123,6 +124,8 @@ class RoomManager(private val context: Context, private  val roomAPIListener: Ro
         roomAPIListener?.onLeaveChannel(stats?.totalDuration ?: -1)
     }
 
+
+
     override fun onJoinChannelSuccess(channel: String?, uid: Int, elapsed: Int) {
         mMicOn = true
         mSpeakerOn = true
@@ -168,7 +171,16 @@ class RoomManager(private val context: Context, private  val roomAPIListener: Ro
         Log.d(TAG, "onRemoteAudioStats: ")
     }
 
-    fun isChannelJoined() = mIsChannelJoined
+    override fun onRemoteAudioStateChanged(uid: Int, state: Int, reason: Int, elapsed: Int) {
+        //reason 5 : remote user audio muted, 6 : remote user audio unMuted
+        if (reason == 5 || reason == 6) {
+            Log.d(TAG, "onRemoteAudioStateChanged: uid: $uid state: $state reason $reason elapsed $elapsed")
+            userAudioState[uid] = state == 0
+            roomAPIListener?.onUserMuteStateChanged(uid,state)
+        }
+    }
+
+    fun getAudioState() = userAudioState
 
     companion object {
         const val TAG = "RoomManager"

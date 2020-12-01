@@ -22,10 +22,13 @@ import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.network.data.roomdetails.RoomMemberInfo
 import com.rooms.service.RoomService
 import com.rooms.service.event.RoomEvent
+import gg.turnip.platform.TurnipActivity
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
+import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.view_room_details_controls.view.*
 
 class RoomDetailsFragment : Fragment() {
@@ -36,6 +39,8 @@ class RoomDetailsFragment : Fragment() {
     private lateinit var binding : FragmentRoomDetailsBinding
     private var micEnabled = true
     private var speakerEnabled = true
+
+
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -61,14 +66,18 @@ class RoomDetailsFragment : Fragment() {
         viewModel.onCreate()
         viewModel.getRoomDetails(args.roomID,requireActivity())
         binding.backIcon.setOnClickListener { onBackPressed() }
+    }
 
+    override fun onStart() {
+        super.onStart()
+        (requireActivity() as TurnipActivity).toggleBottomNavigationViewVisibility(false)
     }
 
     private fun updateMembersView(event: RoomEvent?) {
         binding.memberCount.text = getString(R.string.member_count,roomInfo?.memberCount.toString())
         binding.channelName.text = roomInfo?.name
-        Glide.with(this).load(roomInfo?.thumbnailUrl).into(binding.profileIcon)
-        if (roomInfo?.memberCount!! > 0 || (event != null && event.isJoined && event.channelName == roomInfo?.agoraChannel )) {
+        Glide.with(this).load(roomInfo?.thumbnailUrl).centerCrop().into(binding.profileIcon)
+        if (roomInfo?.memberCount?: 0 > 0 || (event != null && event.isJoined && event.channelKey == roomInfo?.agoraChannel )) {
             //member's list
             binding.membersView.layoutManager =  GridLayoutManager(requireContext(),3)
             binding.membersView.adapter = RoomMembersViewAdapter(requireContext(), getMembersList())
@@ -109,7 +118,7 @@ class RoomDetailsFragment : Fragment() {
     }
 
     private fun joinUpdateChannel(event : RoomEvent?) {
-        if (event == null || !event.isJoined || event.channelName != roomInfo?.agoraChannel) {
+        if (event == null || !event.isJoined || event.channelKey != roomInfo?.agoraChannel) {
             joinChannel()
         }
     }
@@ -137,7 +146,6 @@ class RoomDetailsFragment : Fragment() {
                 binding.controlsView.invite.visibility = View.GONE
             }
             binding.controlsView.leave.setOnClickListener { onLeaveChannelClick() }
-
     }
 
     private fun onOptionsClicked() {
@@ -174,12 +182,16 @@ class RoomDetailsFragment : Fragment() {
     private fun joinChannel() {
         val channelData = Bundle()
         channelData.putString(RoomService.AUTH_TOKEN,args.token)
-        channelData.putString(RoomService.CHANNEL_NAME,args.channelName)
-        channelData.putInt(RoomService.UID,args.uid)
+        channelData.putString(RoomService.CHANNEL_KEY,args.channelKey)
+        channelData.putInt(RoomService.UID,getUID())
+        channelData.putString(RoomService.CHANNEL_NAME, args.channelName)
+        channelData.putString(RoomService.THUMBNAIL,args.thumbnail)
         requireActivity().startService(Intent(context, RoomService::class.java).apply {
             action = RoomService.Action.JOIN_ROOM.name
         }.putExtras(channelData))
     }
+
+    private fun getUID() =  Prefs.getInt(Constants.ROOM_UID,0)
 
     override fun onDestroy() {
         viewModel.onDestroy()

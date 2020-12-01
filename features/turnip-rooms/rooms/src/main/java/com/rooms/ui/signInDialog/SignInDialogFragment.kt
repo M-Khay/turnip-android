@@ -7,19 +7,13 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.view.WindowManager
 import android.widget.ImageView
 import android.widget.RelativeLayout
-import android.widget.TextView
 import com.example.rooms_ui.R
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import gg.turnip.auth.helper.activity.SignInActivity
 
 open class SignInDialogFragment : BottomSheetDialogFragment() {
-
-    fun newInstance(): SignInDialogFragment {
-        return SignInDialogFragment()
-    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -27,7 +21,7 @@ open class SignInDialogFragment : BottomSheetDialogFragment() {
         savedInstanceState: Bundle?
     ): View? {
         dialog?.window?.setBackgroundDrawable( ColorDrawable(Color.TRANSPARENT))
-        return inflater.inflate(R.layout.fragment_bottom_sheet_dialog,container,false)
+        return inflater.inflate(R.layout.dialog_bottom_sheet_sign_in,container,false)
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {

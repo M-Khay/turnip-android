@@ -5,9 +5,9 @@
     <string name="pause">Pause</string>
     <string name="start">START</string>
     <string name="mute">MUTE</string>
-    <string name="leave">LEAVE</string>
+    <string name="leave">LEAVE ROOM</string>
     <string name="join">JOIN</string>
-    <string name="kill">KILL</string>
+    <string name="kill">EXIT TURNIP-ROOMS</string>
 
     <!--  Audio rooms list page  -->
     <string name="your_audio_room_header">Your audio room</string>
@@ -26,6 +26,9 @@
     <string name="signup_now">Signup now</string>
     <string name="signup_with_gmail">Signup with Gmail</string>
     <string name="signup_with_facebook">Signup with Facebook</string>
+    <string name="room_switch_warning">You can only join one room at a time. On \n entering the new room, you will be removed \n from this room.</string>
+    <string name="room_continue">Continue</string>
+    <string name="leave_room_of">Leave %s?</string>
 
 
 </resources>

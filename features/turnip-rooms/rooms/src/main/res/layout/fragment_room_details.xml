@@ -12,11 +12,9 @@
         android:layout_height="40dp"
         android:layout_marginStart="16dp"
         android:layout_marginTop="16dp"
-        android:background="@drawable/gray_bg_rounded_icon_10dp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        android:src="@drawable/back_icon"
-        android:padding="4dp"/>
+        android:src="@drawable/back_grey"/>
 
     <ImageView
         android:id="@+id/profile_icon"
@@ -25,16 +23,22 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="@+id/back_icon"
-        app:srcCompat="@drawable/accent_background_round_corner_10_dp" />
+        app:srcCompat="@drawable/accent_background_round_corner_10_dp"
+        app:layout_constraintCircleRadius="@dimen/sixteen_dp"/>
 
     <TextView
         android:id="@+id/channel_name"
         android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        android:layout_height="20dp"
         android:text="@string/getting_room_info"
         android:layout_marginTop="8dp"
         android:layout_marginEnd="8dp"
+        android:textColor="@color/turnip_white"
         app:layout_constraintEnd_toEndOf="parent"
+        android:gravity="center"
+        android:letterSpacing="0.02"
+        android:lineSpacingExtra="5.6sp"
+        android:textSize="@dimen/fourteen_sp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/profile_icon"
         android:fontFamily="@font/space_bold" />
@@ -62,8 +66,13 @@
     <TextView
         android:id="@+id/member_count"
         android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        android:layout_height="20dp"
+        android:textSize="@dimen/fourteen_sp"
         android:layout_marginStart="4dp"
+        android:fontFamily="@font/space_bold"
+        android:textColor="@color/turnip_grey_med"
+        android:gravity="center"
+        android:lineSpacingExtra="4.8sp"
         app:layout_constraintStart_toEndOf="@+id/channel_name"
         app:layout_constraintTop_toTopOf="@+id/channel_name" />
 

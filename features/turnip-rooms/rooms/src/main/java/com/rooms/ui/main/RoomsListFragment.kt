@@ -77,7 +77,6 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener {
                 findNavController().navigate(R.id.action_roomsListFragment_to_profileFragment)
             AnalyticsApiImpl.track(requireContext(), Constants.PROFILE)
         }
-
     }
 
 
@@ -227,9 +226,9 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener {
 
         val action = RoomsListFragmentDirections.actionRoomsListFragmentToRoomDetailsFragment(
             data.data._id,
-            data.data.name,
-            data.data.token!!,
             data.data.agoraChannel,
+            data.data.token,
+            data.data.name,
             data.data.thumbnailUrl
         )
         findNavController().navigate(action)
@@ -283,4 +282,7 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener {
         return false
     }
 
+            val roomEvent = RoomRxBus.getLatestValue()
+            if (roomEvent is RoomEvent) {
+                return roomEvent.channelName == channel && roomEvent.isJoined
 }

@@ -19,6 +19,7 @@ import com.rooms.ui.navcontainer.RoomContainerFragment
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.android.R
+import gg.turnip.android.`attribution-partner`.AttributionApi
 import gg.turnip.android.`attribution-partner`.AttributionApiImpl
 import gg.turnip.api.StreamerApi
 import gg.turnip.auth.helper.activity.SignInActivity
@@ -41,7 +42,7 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
-        AttributionApiImpl().getFirebaseDynamicLink(
+        TurnipPlatformApiImpl.getApp().getAPI(AttributionApi::class.java)?.getFirebaseDynamicLink(
             this,
             dynamicLinkSuccessCallback,
             dynamicLinkFailureCallback
@@ -67,30 +68,6 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
 
 
         viewPager.isUserInputEnabled = false
-        viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
-            override fun onPageScrolled(
-                position: Int,
-                positionOffset: Float,
-                positionOffsetPixels: Int
-            ) {
-            }
-
-            override fun onPageSelected(position: Int) {
-                var prevMenuItem: MenuItem? = null
-                if (prevMenuItem != null) prevMenuItem.isChecked =
-                    false else bottomNavigationMenu.menu
-                    .getItem(0).isChecked = false
-                bottomNavigationMenu.menu.getItem(position).isChecked = true
-                prevMenuItem = bottomNavigationMenu.menu.getItem(position)
-            }
-
-            override fun onPageScrollStateChanged(state: Int) {}
-        })
-
-    }
-
-    override fun onResume() {
-        super.onResume()
         if (TurnipPlatformApiImpl.getApp()
                 .getAPI(StreamerApi::class.java)?.isStreamerFlow(intent) == true
         ) {
@@ -148,7 +125,6 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         )
     }
 
-//
 //    private fun refreshView() {
 //        val adapter = HomeActivityAdapter(this)
 //        viewPager.adapter = adapter
@@ -199,64 +175,15 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         const val TAG = "HomeActivity"
     }
 
-    private val attributionFirebaseDynamicLinkListener =
-        OnSuccessListener<PendingDynamicLinkData> { pendingDynamicLinkData ->
-            if (AttributionApiImpl.appContext == null) {
-                throw RuntimeException(
-                    "You must initialize AttributionApiImpl first before calling startSession()," +
-                            " Please call AttributionApiImpl().initialize() in the Application class onCreate."
-                )
-            }
-            var deepLink: Uri? = null
-            // Get deep link from result (may be null if no link is found), such as in case of organic install.
-            if (pendingDynamicLinkData != null) {
-
-                deepLink = pendingDynamicLinkData.link
-                Log.d("DeepLink HOME ACTIVITY", deepLink.toString())
-
-                if (Prefs.getBoolean(Constants.IS_FIRST_TIME_USER)) {
-                    AnalyticsApiImpl.trackInstallAttribute(
-                        AttributionApiImpl.appContext!!,
-                        Constants.INSALL_ATTRIBUTE,
-                        deepLink?.getQueryParameter(Constants.UTM_CAMPAIGN) ?: "",
-                        deepLink?.getQueryParameter(Constants.UTM_SOURCE) ?: "",
-                        deepLink?.getQueryParameter(Constants.UTM_MEDIUM) ?: "",
-                        mutableListOf(
-                            Property(Constants.DEEP_LINK, deepLink.toString()),
-                            Property(Constants.PROVIDER, "firebase")
-                        )
-                    )
-                }
-            }
-        }
-
-
     private val dynamicLinkSuccessCallback =
-        OnSuccessListener<PendingDynamicLinkData> { pendingDynamicLinkData ->
-            if (pendingDynamicLinkData != null) {
-                val deepLink = pendingDynamicLinkData.link
-                if (deepLink.toString()
-                        .contains(gg.turnip.android.util.Constants.ROOM_DEEP_LINK_HOST)
-                ) {
-
-                    val getRoomAPI = App.getAPI(TurnipRoomAPI::class.java)
-                    getRoomAPI?.getFirebaseDynamicLickSuccessListener()?.onSuccess(
-                        pendingDynamicLinkData
-                    )
-                } else if (deepLink.toString()
-                        .contains(gg.turnip.android.util.Constants.ATTRIBUTION_DEEP_LINK_HOST)
-                ) {
-
-                    attributionFirebaseDynamicLinkListener.onSuccess(pendingDynamicLinkData)
-                }
-            }
+        OnSuccessListener<PendingDynamicLinkData> {
             val adapter = HomeActivityAdapter(this)
-            viewPager!!.adapter = adapter
+            viewPager.adapter = adapter
         }
 
     private val dynamicLinkFailureCallback =
         OnFailureListener {
             val adapter = HomeActivityAdapter(this)
-            viewPager!!.adapter = adapter
+            viewPager.adapter = adapter
         }
 }

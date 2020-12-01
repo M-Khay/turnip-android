@@ -8,8 +8,6 @@ import com.google.firebase.dynamiclinks.PendingDynamicLinkData
 
 interface AttributionApi {
 
-    fun initialize(context: Context)
-
     fun getFirebaseDynamicLink(
         activity: Activity,
         dynamicLinkSuccessListener: OnSuccessListener<PendingDynamicLinkData>,

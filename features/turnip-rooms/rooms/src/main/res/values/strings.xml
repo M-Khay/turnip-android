@@ -21,6 +21,7 @@
     <string name="leave_room">Leave</string>
     <string name="member_count">\u00b7 %s</string>
     <string name="getting_room_info">fetching room info…</string>
+
     <string name="signup_to_claim_your_audio_room">Signup to claim your audio room</string>
     <string name="signup_now">Signup now</string>
     <string name="signup_with_gmail">Signup with Gmail</string>

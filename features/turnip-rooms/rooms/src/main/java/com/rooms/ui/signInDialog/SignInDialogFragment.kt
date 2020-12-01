@@ -13,7 +13,7 @@ import com.example.rooms_ui.R
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import gg.turnip.auth.helper.activity.SignInActivity
 
-class SignInDialogFragment : BottomSheetDialogFragment() {
+open class SignInDialogFragment : BottomSheetDialogFragment() {
 
     override fun onCreateView(
         inflater: LayoutInflater,

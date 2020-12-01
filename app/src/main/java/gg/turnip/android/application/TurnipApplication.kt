@@ -8,6 +8,7 @@ import com.rooms.impl.TurnipRoomAPIImpl
 import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.android.BuildConfig
+import gg.turnip.android.`attribution-partner`.AttributionApi
 import gg.turnip.api.StreamerApi
 import gg.turnip.android.`attribution-partner`.AttributionApiImpl
 import gg.turnip.app.update.AppUpdateApi
@@ -35,6 +36,7 @@ class TurnipApplication : Application() {
                 setUpModuleAPI<AppUpdateApi>(AppUpdateApi::class.java, AppUpdateApiImpl(this@TurnipApplication))
                 setUpModuleAPI<AnalyticsApi>(AnalyticsApi::class.java, AnalyticsApiImpl)
                 setUpModuleAPI<TurnipPerformanceMonitoringApi>(TurnipPerformanceMonitoringApi::class.java, TurnipPerformanceMonitoringApiImpl())
+                setUpModuleAPI(AttributionApi::class.java, AttributionApiImpl(applicationContext))
                 setUpModuleAPI(TurnipRoomAPI::class.java,TurnipRoomAPIImpl())
         }
         if (BuildConfig.DEBUG) Stetho.initializeWithDefaults(this)
@@ -52,15 +54,11 @@ class TurnipApplication : Application() {
 
         setUpAnalytics()
 
-        // Branch initialization
-        initBranch()
     }
 
     private fun setUpAnalytics() {
         AnalyticsApiImpl.register(this)
     }
 
-    private fun initBranch(){
-        AttributionApiImpl().initialize(this)
-    }
+
 }

@@ -32,16 +32,25 @@ class SplashScreenActivity : AppCompatActivity() {
         setContentView(R.layout.activity_splash_screen)
 
         Handler().postDelayed({
-//            if (!Prefs.getBoolean(Constants.IS_FIRST_TIME_USER)) goToStartStreaming()
-//            else goToOnBoarding()
-            gotoMain()
+            if (!Prefs.getBoolean(Constants.IS_FIRST_TIME_USER)) goToHome()
+            else goToOnBoarding()
         }, 2000)
 
     }
 
-    private fun goToStartStreaming() {
+
+    override fun onStart() {
+        super.onStart()
+        // TODO : remove post testing
+        if (BuildConfig.DEBUG && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
+            requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO),2121)
+        }
+    }
+
+
+    private fun goToHome() {
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRoomAPI::class.java)?.launchService(this)
-        TurnipPlatformApiImpl.getApp().getAPI<StreamerApi>(StreamerApi::class.java)?.launch(this)
+        startActivity(Intent(this, HomeActivity::class.java))
         finish()
     }
 
@@ -70,8 +79,5 @@ class SplashScreenActivity : AppCompatActivity() {
             else -> super.onOptionsItemSelected(item)
         }
     }
-
-
-
 
 }

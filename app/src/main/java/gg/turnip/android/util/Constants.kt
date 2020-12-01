@@ -21,4 +21,6 @@ object Constants {
 
     const val TRACK_COMPLETE_ON_BOARDING = "Complete Onboarding"
 
+    const val ROOM_DEEP_LINK_HOST = "rooms.turnip.gg"
+    const val ATTRIBUTION_DEEP_LINK_HOST = "turnip.gg"
 }

@@ -1,20 +1,21 @@
 package gg.turnip.android.ui.onBoarding
 
 import android.animation.ArgbEvaluator
-import android.graphics.PixelFormat
-import android.os.Build
+import android.net.Uri
 import android.os.Bundle
-import android.view.View
-import android.view.Window
 import androidx.annotation.ColorRes
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.viewpager.widget.ViewPager
+import com.google.android.gms.tasks.OnSuccessListener
+import com.google.firebase.dynamiclinks.PendingDynamicLinkData
 import com.rd.animation.type.AnimationType
 import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.analytics.Property
 import gg.turnip.android.R
 import gg.turnip.android.`attribution-partner`.AttributionApiImpl
 import gg.turnip.android.util.Constants
+import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.activity_onboarding.*
 
 
@@ -29,7 +30,6 @@ class OnBoardingActivity : AppCompatActivity() {
 
     val colorList = ArrayList<Int>()
 
-    val attributionApiImpl = AttributionApiImpl()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -41,9 +41,6 @@ class OnBoardingActivity : AppCompatActivity() {
         setContentView(R.layout.activity_onboarding)
         configureOnboardingViews()
         configurePagerAdapter()
-        attributionApiImpl.startSession(this)
-
-
     }
 
 
@@ -118,6 +115,7 @@ class OnBoardingActivity : AppCompatActivity() {
         } catch (e: Exception) {
         }
     }
+
 
 }
 

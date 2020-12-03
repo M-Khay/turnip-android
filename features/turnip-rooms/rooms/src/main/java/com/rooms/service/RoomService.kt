@@ -226,6 +226,11 @@ class RoomService : LifecycleService(), RoomAPIListener {
         fireRoomEvent(true,userCountUpdate = false)
     }
 
+    override fun onSpeakerInfoChanged() {
+        Log.d(TAG, "onSpeakerInfoChanged: ")
+        fireRoomEvent(true,userCountUpdate = false)
+    }
+
     private fun fireRoomEvent(isJoined : Boolean, userCountUpdate : Boolean) {
         Log.d(TAG, "fireRoomEvent: isJoined $isJoined userCountUpdate $userCountUpdate channelName $mChannelName micOn ${mRoomManager?.isMicEnabled()}" )
         RoomRxBus.publish(
@@ -237,7 +242,8 @@ class RoomService : LifecycleService(), RoomAPIListener {
                 micOn = mRoomManager?.isMicEnabled() ?: true,
                 channelName = mChannelName,
                 channelThumbnail = mThumnailUrl,
-                userAudioState = mRoomManager?.getAudioState() ?: mapOf()
+                userAudioState = mRoomManager?.getAudioState() ?: mapOf(),
+                userAudioVolume = mRoomManager?.getAudioVolume() ?: mapOf()
             )
         )
     }

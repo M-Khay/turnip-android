@@ -93,6 +93,11 @@ public class AgoraEventHandler extends IRtcEngineEventHandler {
         }
     }
 
-
+    @Override
+    public void onAudioVolumeIndication(AudioVolumeInfo[] audioVolumeInfos, int i) {
+        for (EventHandler handler : mHandler) {
+            handler.onAudioVolumeIndication(audioVolumeInfos,i);
+        }
+    }
 }
 

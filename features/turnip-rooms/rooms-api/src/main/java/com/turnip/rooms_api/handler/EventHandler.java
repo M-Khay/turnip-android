@@ -24,4 +24,6 @@ public interface EventHandler {
     void onRemoteAudioStateChanged(int uid, int state, int reason, int elapsed);
 
     void onLocalAudioStateChanged(int state, int error);
+
+    void onAudioVolumeIndication(IRtcEngineEventHandler.AudioVolumeInfo[] audioVolumeInfos, int totalSound);
 }

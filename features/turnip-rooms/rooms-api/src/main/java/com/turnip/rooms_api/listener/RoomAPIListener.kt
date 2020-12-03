@@ -7,4 +7,5 @@ interface RoomAPIListener  {
     fun onUserJoined(uId : Int, elapsed: Int)
     fun onAudioSpeakerStateChanged()
     fun onUserMuteStateChanged(uid: Int, state: Int)
+    fun onSpeakerInfoChanged()
 }

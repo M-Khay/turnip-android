@@ -85,7 +85,8 @@ class RoomDetailsFragment : Fragment() {
             //member's list
             binding.membersView.layoutManager =  GridLayoutManager(requireContext(),3)
             if (mRooMembersViewAdapter == null) {
-                mRooMembersViewAdapter = RoomMembersViewAdapter(requireContext(), getMembersList(), mutableMapOf())
+                mRooMembersViewAdapter = RoomMembersViewAdapter(requireContext(), getMembersList(), mutableMapOf(),
+                    mutableMapOf())
                 binding.membersView.adapter = mRooMembersViewAdapter
             } else {
                 mRooMembersViewAdapter?.updateMembersView(getMembersList())
@@ -143,7 +144,7 @@ class RoomDetailsFragment : Fragment() {
         if (info != null ) {
             binding.controlsView.mic_control.isActivated = info.micOn
             binding.controlsView.speaker_control.isActivated = info.speakerOn
-            mRooMembersViewAdapter?.updateMuteStatusInfo(info.userAudioState)
+            mRooMembersViewAdapter?.updateAudioInfo(info.userAudioState,info.userAudioVolume)
             if (info.userCountUpdate) {
                 Handler(Looper.getMainLooper()).postDelayed({
                     if (isAdded) {

@@ -1,10 +1,12 @@
 package gg.turnip.android.ui.onBoarding
 
 import android.animation.ArgbEvaluator
+import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import androidx.annotation.ColorRes
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContentProviderCompat.requireContext
 import androidx.core.content.ContextCompat
 import androidx.viewpager.widget.ViewPager
 import com.google.android.gms.tasks.OnSuccessListener
@@ -14,9 +16,11 @@ import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.android.R
 import gg.turnip.android.`attribution-partner`.AttributionApiImpl
+import gg.turnip.android.ui.home.HomeActivity
 import gg.turnip.android.util.Constants
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.activity_onboarding.*
+import kotlinx.android.synthetic.main.onboarding_bottom_layout.*
 
 
 class OnBoardingActivity : AppCompatActivity() {
@@ -41,6 +45,17 @@ class OnBoardingActivity : AppCompatActivity() {
         setContentView(R.layout.activity_onboarding)
         configureOnboardingViews()
         configurePagerAdapter()
+
+        btnGetStarted.setOnClickListener {
+
+            Prefs.putBoolean(gg.turnip.streamer.utils.Constants.IS_FIRST_TIME_USER, false)
+            AnalyticsApiImpl.track(
+                this,
+                gg.turnip.android.util.Constants.TRACK_COMPLETE_ON_BOARDING
+            )
+            startActivity(Intent(this, HomeActivity::class.java))
+            finish()
+        }
     }
 
 

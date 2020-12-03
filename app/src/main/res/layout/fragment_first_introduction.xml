@@ -1,45 +1,51 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/rlParent"
+    app:layout_constrainedHeight="true"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:weightSum="3">
+    android:layout_height="wrap_content">
 
     <ImageView
         android:id="@+id/ivOnboarding"
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_marginTop="@dimen/twelve_dp"
-        android:layout_weight="1.7"
-        android:scaleType="fitXY" />
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_gravity="center"
-        android:layout_weight="1.3"
-        android:gravity="bottom"
-        android:orientation="vertical">
+        android:layout_height="wrap_content"
+        android:src="@drawable/onboarding_1_image"
+        android:layout_centerHorizontal="true"
+        android:adjustViewBounds="true" />
 
-        <include
-            layout="@layout/onboarding_bottom_layout"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:layout_below="@+id/ivOnboarding" />
+    <TextView
+        android:id="@+id/onBoardingTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/ivOnboarding"
+        android:layout_centerHorizontal="true"
+        android:layout_marginLeft="@dimen/thirty_two_dp"
+        android:layout_marginTop="@dimen/eighty_eight_dp"
+        android:layout_marginRight="@dimen/thirty_two_dp"
+        android:fontFamily="@font/space_bold"
+        android:singleLine="true"
+        android:lineSpacingExtra="@dimen/twelve_sp"
+        android:text="@string/onboarding_first_lable"
+        android:textColor="@color/colorWhite"
+        android:textSize="@dimen/sixteen_sp" />
 
-<!--        <androidx.appcompat.widget.AppCompatButton-->
-<!--            android:id="@+id/btnGetStarted"-->
-<!--            android:layout_width="match_parent"-->
-<!--            android:layout_height="@dimen/forty_eight_dp"-->
-<!--            android:layout_marginLeft="@dimen/sixty_dp"-->
-<!--            android:layout_marginRight="@dimen/sixty_dp"-->
-<!--            android:layout_marginBottom="@dimen/twenty_eight_dp"-->
-<!--            android:background="@drawable/getstarted_bg"-->
-<!--            android:text="@string/get_started"-->
-<!--            android:textAllCaps="false"-->
-<!--            android:textColor="@color/color150"-->
-<!--            android:textSize="@dimen/sixteen_dp" />-->
-    </LinearLayout>
+    <TextView
+        android:id="@+id/onBoardingDesc"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/onBoardingTitle"
+        android:layout_centerHorizontal="true"
+        android:layout_marginLeft="@dimen/thirty_two_dp"
+        android:layout_marginRight="@dimen/thirty_two_dp"
+        android:fontFamily="@font/space_bold"
+        android:lineSpacingExtra="@dimen/twelve_sp"
+        android:singleLine="true"
+        android:text="@string/onboarding_first_lable"
+        android:textColor="@color/colorWhite"
+        android:textSize="@dimen/sixteen_sp"
+        app:layout_constraintTop_toBottomOf="@id/ivOnboarding" />
 
 
-</LinearLayout>
+
+</RelativeLayout>

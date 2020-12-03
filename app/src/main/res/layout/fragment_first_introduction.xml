@@ -21,7 +21,7 @@
         android:layout_below="@id/ivOnboarding"
         android:layout_centerHorizontal="true"
         android:layout_marginLeft="@dimen/thirty_two_dp"
-        android:layout_marginTop="@dimen/eighty_eight_dp"
+        android:layout_marginTop="@dimen/fifty_six_dp"
         android:layout_marginRight="@dimen/thirty_two_dp"
         android:fontFamily="@font/space_bold"
         android:singleLine="true"

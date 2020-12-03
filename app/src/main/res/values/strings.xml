@@ -11,8 +11,10 @@
     <string name="onboarding_third_lable">Jump into audio rooms with friends to</string>
     <string name="onboarding_third_desc">play or stream games</string>
     <string name="get_started">Get Started</string>
+    <string name="try_it">Try It</string>
     <string name="my_room">my room</string>
     <string name="stream_now">stream now</string>
-    <!-- TODO: Remove or change this placeholder text -->
-    <string name="hello_blank_fragment">Hello blank fragment</string>
+    <string name="audio_rooms_introducing_text">INTRODUCING</string>
+    <string name="audio_room_title_text">Audio Rooms</string>
+
 </resources>

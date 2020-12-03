@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/parentLayout"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".ui.onBoarding.OnBoardingActivity">
+
+    <RelativeLayout
+        android:id="@+id/rlParent"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <ImageView
+            android:id="@+id/ivOnboarding"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_centerHorizontal="true"
+            android:adjustViewBounds="true"
+            android:src="@drawable/onboarding_3_image" />
+
+        <TextView
+            android:id="@+id/introducing_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_below="@id/ivOnboarding"
+            android:layout_centerHorizontal="true"
+            android:layout_marginLeft="@dimen/thirty_two_dp"
+            android:layout_marginRight="@dimen/thirty_two_dp"
+            android:fontFamily="@font/space_bold"
+            android:lineSpacingExtra="@dimen/twelve_sp"
+            android:singleLine="true"
+            android:text="@string/audio_rooms_introducing_text"
+            android:textColor="@color/colorWhite"
+            android:textSize="@dimen/sixteen_sp" />
+
+        <TextView
+            android:id="@+id/audio_room_title"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:layout_below="@id/introducing_title"
+            android:layout_centerHorizontal="true"
+            android:layout_marginLeft="@dimen/thirty_two_dp"
+            android:layout_marginRight="@dimen/thirty_two_dp"
+            android:fontFamily="@font/space_bold"
+            android:lineSpacingExtra="@dimen/twelve_sp"
+            android:singleLine="true"
+            android:text="@string/audio_room_title_text"
+            android:textColor="@color/colorWhite"
+            android:textSize="36sp" />
+
+        <ImageView
+            android:id="@+id/underline"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_below="@id/audio_room_title"
+            android:layout_centerHorizontal="true"
+            android:adjustViewBounds="true"
+            android:src="@drawable/underline_image" />
+
+
+        <TextView
+            android:id="@+id/onBoardingTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_below="@id/underline"
+            android:layout_centerHorizontal="true"
+            android:layout_marginLeft="@dimen/thirty_two_dp"
+            android:layout_marginTop="@dimen/twenty_four_dp"
+            android:layout_marginRight="@dimen/thirty_two_dp"
+            android:fontFamily="@font/space_bold"
+            android:lineSpacingExtra="@dimen/twelve_sp"
+            android:singleLine="true"
+            android:text="@string/onboarding_third_lable"
+            android:textColor="@color/colorWhite"
+            android:textSize="@dimen/sixteen_sp" />
+
+        <TextView
+            android:id="@+id/onBoardingDesc"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_below="@id/onBoardingTitle"
+            android:layout_centerHorizontal="true"
+            android:layout_marginLeft="@dimen/thirty_two_dp"
+            android:layout_marginRight="@dimen/thirty_two_dp"
+            android:fontFamily="@font/space_bold"
+            android:lineSpacingExtra="@dimen/twelve_sp"
+            android:singleLine="true"
+            android:text="@string/onboarding_third_desc"
+            android:textColor="@color/colorWhite"
+            android:textSize="@dimen/sixteen_sp"
+            app:layout_constraintTop_toBottomOf="@id/ivOnboarding" />
+
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btnGetStarted"
+            android:layout_width="240dp"
+            android:layout_height="@dimen/forty_eight_dp"
+            android:layout_below="@id/onBoardingDesc"
+            android:layout_marginTop="@dimen/twenty_four_dp"
+            android:background="@drawable/getstarted_bg"
+            android:text="@string/try_it"
+            android:textAllCaps="false"
+            android:layout_centerHorizontal="true"
+            android:textColor="@color/color150"
+            android:textSize="@dimen/sixteen_dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <ImageView
+            android:layout_width="@dimen/sixty_eight_dp"
+            android:layout_height="@dimen/forty_eight_dp"
+            android:layout_below="@id/btnGetStarted"
+            android:layout_marginTop="@dimen/thirty_six_dp"
+            android:layout_centerHorizontal="true"
+            android:scaleType="fitXY"
+            android:src="@drawable/ic_turnip_half_cropped"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent" />
+    </RelativeLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

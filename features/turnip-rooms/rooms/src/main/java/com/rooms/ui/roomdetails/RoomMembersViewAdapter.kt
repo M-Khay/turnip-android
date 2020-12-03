@@ -20,9 +20,9 @@ class RoomMembersViewAdapter(val context: Context, private val members : Mutable
                              private val audioVolumeInfo : MutableMap<Int,Int>
 ) : RecyclerView.Adapter<RoomMembersViewAdapter.BaseViewHolder>() {
 
-    private var mItemSpeakingAnimation : Animation = ScaleAnimation(0.9f, 1.2f, 0.9f, 1.2f,
+    private var mItemSpeakingAnimation : Animation = ScaleAnimation(0.9f, 1f, 0.9f, 1f,
         Animation.RELATIVE_TO_SELF, 0.5f, Animation.RELATIVE_TO_SELF, 0.5f).apply {
-        duration = 400
+        duration = 200
         repeatMode = Animation.INFINITE
     }
 
@@ -86,6 +86,7 @@ class RoomMembersViewAdapter(val context: Context, private val members : Mutable
                 .into( view.profile_icon)
             view.user_mute_state.visibility = if (isMuted) View.VISIBLE else View.GONE
             if (isSpeaking) {
+                view.speech_indicator.visibility = View.VISIBLE
                 view.speech_indicator.startAnimation(animation)
             } else {
                 view.speech_indicator.visibility = View.GONE

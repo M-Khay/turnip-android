@@ -6,7 +6,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import gg.turnip.android.R
-class RoomsOnboardingFragment : Fragment() {
+class NewFeatureOnboardingFragment : Fragment() {
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -16,8 +16,5 @@ class RoomsOnboardingFragment : Fragment() {
         return inflater.inflate(R.layout.fragment_rooms_onboarding, container, false)
     }
 
-    companion object {
-        @JvmStatic
-        fun newInstance() = RoomsOnboardingFragment()
-    }
+
 }

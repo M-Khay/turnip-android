@@ -31,17 +31,8 @@ class SecondOnBoardIntroFragment : Fragment() {
         Glide.with(requireContext()).load(R.drawable.onboarding_2_image).fitCenter()
             .into(ivOnboarding as ImageView)
         onBoardingTitle.text = requireContext().getString(R.string.onboarding_second_lable)
-        onBoardingDesc.text = requireContext().getString(R.string.onboarding_second_desc)
-        btnGetStarted.setOnClickListener {
+        onBoardingDesc.text  = requireContext().getString(R.string.onboarding_second_desc)
 
-            Prefs.putBoolean(gg.turnip.streamer.utils.Constants.IS_FIRST_TIME_USER, false)
-            AnalyticsApiImpl.track(
-                requireContext(),
-                Constants.TRACK_COMPLETE_ON_BOARDING
-            )
-            requireActivity().startActivity(Intent(requireActivity(), HomeActivity::class.java))
-            requireActivity().finish()
-        }
 
     }
 

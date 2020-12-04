@@ -46,27 +46,10 @@ class ThirdOnBoardIntroFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-
-
-
         Glide.with(requireContext()).load(R.drawable.onboarding_3_image).fitCenter()
             .into(ivOnboarding as ImageView)
         onBoardingTitle.text = requireContext().getString(R.string.onboarding_third_lable)
         onBoardingDesc.text = requireContext().getString(R.string.onboarding_third_desc)
-        btnGetStarted.visibility = View.VISIBLE
-
-
-        btnGetStarted.setOnClickListener {
-
-            Prefs.putBoolean(Constants.IS_FIRST_TIME_USER, false)
-            AnalyticsApiImpl.track(
-                requireContext(),
-                gg.turnip.android.util.Constants.TRACK_COMPLETE_ON_BOARDING
-            )
-            requireActivity().startActivity(Intent(requireActivity(),HomeActivity::class.java))
-            requireActivity().finish()
-        }
-
     }
 
     companion object {

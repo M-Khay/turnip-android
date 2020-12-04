@@ -72,7 +72,6 @@ class RoomContainerFragment : Fragment() ,  ActivityCompat.OnRequestPermissionsR
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         when (requestCode) {
-
             YoutubeBrandSignInHelper.CHROME_CUSTOM_TAB_REQUEST_CODE -> {//check if chrome custom tab is closed without selecting any acc
                 viewModel.isChromeCustomTabClosed.postValue(false)
             }

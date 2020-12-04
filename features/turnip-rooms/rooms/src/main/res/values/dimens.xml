@@ -41,6 +41,9 @@
     <dimen name="one_dp">1dp</dimen>
     <dimen name="one_hundred_seventy_dp">170dp</dimen>
     <dimen name="one_hundred_sixty_dp">160dp</dimen>
+    <dimen name="three_hundred_sixty_dp">360dp</dimen>
+    <dimen name="four_hundred_twenty_dp">420dp</dimen>
+    <dimen name="four_hundred_eighty_dp">480dp</dimen>
 
     <dimen name="sixty_eight_dp">68dp</dimen>
     <dimen name="four_dp">4dp</dimen>

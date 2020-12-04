@@ -30,7 +30,7 @@ class RoomManager(private val context: Context, private  val roomAPIListener: Ro
             mRtcEngine = RtcEngine.create(context, APP_ID, mHandler)
             mRtcEngine?.setChannelProfile(Constants.CHANNEL_PROFILE_LIVE_BROADCASTING)
             mRtcEngine?.adjustPlaybackSignalVolume(SOUND_OUTPUT_LEVEL)
-
+            mRtcEngine?.setDefaultAudioRoutetoSpeakerphone(true)
             /*
               Enables the onAudioVolumeIndication callback at a set time interval to report on which
               users are speaking and the speakers' volume.
@@ -84,14 +84,16 @@ class RoomManager(private val context: Context, private  val roomAPIListener: Ro
     fun muteAudio() {
         Log.d(TAG, "muteAudio: ")
         mSpeakerOn = false
-        mRtcEngine?.muteAllRemoteAudioStreams(true)
+        //mRtcEngine?.muteAllRemoteAudioStreams(true)
+        mRtcEngine?.setEnableSpeakerphone(false)
         roomAPIListener?.onAudioSpeakerStateChanged()
     }
 
     fun unMuteAudio() {
         Log.d(TAG, "unMuteAudio: ")
         mSpeakerOn = true
-        mRtcEngine?.muteAllRemoteAudioStreams(false)
+        //mRtcEngine?.muteAllRemoteAudioStreams(false)
+        mRtcEngine?.setEnableSpeakerphone(true)
         roomAPIListener?.onAudioSpeakerStateChanged()
     }
 

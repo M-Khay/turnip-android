@@ -35,6 +35,7 @@ import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Prefs
+import kotlinx.android.synthetic.main.fragment_room_details.*
 import kotlinx.android.synthetic.main.view_room_details_controls.view.*
 
 
@@ -82,6 +83,11 @@ class RoomDetailsFragment : Fragment() {
         Glide.with(this).load(roomInfo?.thumbnailUrl).circleCrop().into(binding.profileIcon)
         if (roomInfo?.memberCount?: 0 > 0 || (event != null && event.isJoined && event.channelKey == roomInfo?.agoraChannel )) {
             //member's list
+            roomInfo?.let {
+             if(it.memberCount > 1){
+                 empty_room_invite_view.visibility = View.GONE
+             }
+            }
             binding.membersView.layoutManager =  GridLayoutManager(requireContext(),3)
             binding.membersView.adapter = RoomMembersViewAdapter(requireContext(), getMembersList())
         }

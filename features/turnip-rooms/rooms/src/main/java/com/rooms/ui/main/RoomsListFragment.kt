@@ -189,6 +189,7 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener {
                     }
                     is Failed -> {
                         loading_view.visibility = View.VISIBLE
+
                         Log.d(TAG, state.apiErrorMessage)
                     }
                 }

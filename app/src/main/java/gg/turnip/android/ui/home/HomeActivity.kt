@@ -95,13 +95,13 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         when (it) {
             is Success<MeResponse> -> {
                 saveMeResponse(it.data)
+                App.getAPI(TurnipRoomAPI::class.java)?.onLoginStateChanged()
             }
         }
     }
 
     private fun saveMeResponse(meResponse: MeResponse) {
         storeUserDataToPreference(meResponse.data)
-//        refreshView()
     }
 
     //TODO move to central Prefs Util
@@ -125,13 +125,6 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
             Pair(Constants.EMAIL, userData.email ?: "")
         )
     }
-
-//    private fun refreshView() {
-//        val adapter = HomeActivityAdapter(this)
-//        viewPager.adapter = adapter
-//        //adapter.notifyDataSetChanged()
-//    }
-
 
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)

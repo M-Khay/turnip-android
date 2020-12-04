@@ -26,4 +26,6 @@ public interface EventHandler {
     void onLocalAudioStateChanged(int state, int error);
 
     void onAudioVolumeIndication(IRtcEngineEventHandler.AudioVolumeInfo[] audioVolumeInfos, int totalSound);
+
+    void onAudioRouteChanged(int route);
 }

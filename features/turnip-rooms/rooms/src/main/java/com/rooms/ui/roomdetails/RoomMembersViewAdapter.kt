@@ -15,7 +15,7 @@ import com.example.rooms_ui.R
 import com.rooms.network.data.roomdetails.RoomMemberInfo
 import kotlinx.android.synthetic.main.item_room_details_member.view.*
 
-private const val SOUND_THRESHOLD_FOR_SPEECH_INDICATOR = 10
+private const val SOUND_THRESHOLD_FOR_SPEECH_INDICATOR = 20
 
 class RoomMembersViewAdapter(val context: Context, private val members : MutableList<RoomMemberInfo>,
                              private val muteStatusInfo : MutableMap<Int,Boolean>,
@@ -25,7 +25,7 @@ class RoomMembersViewAdapter(val context: Context, private val members : Mutable
 
     private var mItemSpeakingAnimation : Animation = ScaleAnimation(0.9f, 1f, 0.9f, 1f,
         Animation.RELATIVE_TO_SELF, 0.5f, Animation.RELATIVE_TO_SELF, 0.5f).apply {
-        duration = 2000
+        duration = 200
         repeatMode = Animation.INFINITE
     }
 

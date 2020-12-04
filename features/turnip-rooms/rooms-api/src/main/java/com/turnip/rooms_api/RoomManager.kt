@@ -6,6 +6,7 @@ import com.turnip.rooms_api.handler.AgoraEventHandler
 import com.turnip.rooms_api.handler.EventHandler
 import com.turnip.rooms_api.listener.RoomAPIListener
 import io.agora.rtc.Constants
+import io.agora.rtc.Constants.*
 import io.agora.rtc.IRtcEngineEventHandler
 import io.agora.rtc.RtcEngine
 
@@ -38,6 +39,7 @@ class RoomManager(private val context: Context, private  val roomAPIListener: Ro
               is speaking in the channel.
             */
             mRtcEngine?.enableAudioVolumeIndication(200, 3, true) // 200 ms
+            //mRtcEngine?.setAudioProfile(AudioProfile.DEFAULT.ordinal,AudioScenario.CHATROOM_GAMING.ordinal)
 
             registerEventHandler(this)
             // mRtcEngine?.setLogFile(FileUtil.initializeLogFile(this))
@@ -153,6 +155,20 @@ class RoomManager(private val context: Context, private  val roomAPIListener: Ro
     override fun onUserJoined(uid: Int, elapsed: Int) {
         Log.d(TAG, "onUserJoined: ")
         roomAPIListener?.onUserJoined(uid,elapsed)
+    }
+
+    override fun onAudioRouteChanged(route: Int) {
+        val audioRoute = when(route) {
+            AUDIO_ROUTE_EARPIECE ->
+                "AUDIO_ROUTE_EARPIECE"
+            AUDIO_ROUTE_HEADSET ->
+                "AUDIO_ROUTE_HEADSET"
+            AUDIO_ROUTE_SPEAKERPHONE ->
+                "AUDIO_ROUTE_SPEAKERPHONE"
+            AUDIO_ROUTE_LOUDSPEAKER ->
+                "AUDIO_ROUTE_LOUDSPEAKER"
+            else -> "UNKNOWN_ROUTE"
+        }
     }
 
     override fun onLastmileQuality(quality: Int) {

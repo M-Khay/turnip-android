@@ -8,4 +8,5 @@ interface TurnipRoomAPI {
     fun launchService(context: Context?)
     fun stopService(context: Context)
     fun getFirebaseDynamicLickSuccessListener(): OnSuccessListener<PendingDynamicLinkData>
+    fun onLoginStateChanged()
 }

@@ -8,6 +8,7 @@ import android.view.Menu
 import android.view.MenuItem
 import android.view.WindowManager
 import androidx.appcompat.app.AppCompatActivity
+import com.google.firebase.crashlytics.internal.Onboarding
 import com.rooms.impl.TurnipRoomAPI
 import gg.turnip.android.R
 import gg.turnip.android.ui.home.HomeActivity
@@ -31,7 +32,7 @@ class SplashScreenActivity : AppCompatActivity() {
         setContentView(R.layout.activity_splash_screen)
 
         Handler().postDelayed({
-            if (!Prefs.getBoolean(Constants.IS_FIRST_TIME_USER)) goToHome()
+            if (!OnBoardingActivity.isNewFeatureOnboardingRequired()) goToHome()
             else goToOnBoarding()
         }, 2000)
 

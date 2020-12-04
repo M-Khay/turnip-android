@@ -34,16 +34,7 @@ class FirstOnBoardIntroFragment : Fragment() {
             .into(ivOnboarding as ImageView)
         onBoardingTitle.text = requireContext().getString(R.string.onboarding_first_lable)
         onBoardingDesc.text = requireContext().getString(R.string.onboarding_first_desc)
-        btnGetStarted.setOnClickListener {
 
-            Prefs.putBoolean(gg.turnip.streamer.utils.Constants.IS_FIRST_TIME_USER, false)
-            AnalyticsApiImpl.track(
-                requireContext(),
-                Constants.TRACK_COMPLETE_ON_BOARDING
-            )
-            requireActivity().startActivity(Intent(requireActivity(), HomeActivity::class.java))
-            requireActivity().finish()
-        }
     }
 
 

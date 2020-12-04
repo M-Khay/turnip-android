@@ -31,6 +31,5 @@
     <string name="leave_room_of">Leave %s?</string>
     <string name="room_details_host_name">%s 📌</string>
     <string name="tap_to_return_to_room">Tap to return to your room</string>
-
-
+    <string name="empty_audio_room_invite_text">There is no one else here. Come back later or invite people from the link.</string>
 </resources>

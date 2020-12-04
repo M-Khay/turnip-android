@@ -38,7 +38,7 @@ import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.view_room_details_controls.view.*
 
 
-private val PERMISSIONS_REQUEST_CODE = 2121
+private const val PERMISSIONS_REQUEST_CODE = 2121
 
 class RoomDetailsFragment : Fragment() {
 
@@ -86,7 +86,7 @@ class RoomDetailsFragment : Fragment() {
             binding.membersView.layoutManager =  GridLayoutManager(requireContext(),3)
             if (mRooMembersViewAdapter == null) {
                 mRooMembersViewAdapter = RoomMembersViewAdapter(requireContext(), getMembersList(), mutableMapOf(),
-                    mutableMapOf())
+                    mutableMapOf(), getUID())
                 binding.membersView.adapter = mRooMembersViewAdapter
             } else {
                 mRooMembersViewAdapter?.updateMembersView(getMembersList())

@@ -15,14 +15,17 @@ import com.example.rooms_ui.R
 import com.rooms.network.data.roomdetails.RoomMemberInfo
 import kotlinx.android.synthetic.main.item_room_details_member.view.*
 
+private const val SOUND_THRESHOLD_FOR_SPEECH_INDICATOR = 10
+
 class RoomMembersViewAdapter(val context: Context, private val members : MutableList<RoomMemberInfo>,
                              private val muteStatusInfo : MutableMap<Int,Boolean>,
-                             private val audioVolumeInfo : MutableMap<Int,Int>
+                             private val audioVolumeInfo : MutableMap<Int,Int>,
+                             private val hostUid : Int
 ) : RecyclerView.Adapter<RoomMembersViewAdapter.BaseViewHolder>() {
 
     private var mItemSpeakingAnimation : Animation = ScaleAnimation(0.9f, 1f, 0.9f, 1f,
         Animation.RELATIVE_TO_SELF, 0.5f, Animation.RELATIVE_TO_SELF, 0.5f).apply {
-        duration = 200
+        duration = 2000
         repeatMode = Animation.INFINITE
     }
 
@@ -71,8 +74,9 @@ class RoomMembersViewAdapter(val context: Context, private val members : Mutable
     }
 
     private fun isSpeaking(agoraUid: Int): Boolean {
-        val isSpeaking = audioVolumeInfo.containsKey(agoraUid) && (audioVolumeInfo[agoraUid]!! > 0)
-        Log.d(TAG, "isSpeaking: $isSpeaking")
+        val isSpeaking = (audioVolumeInfo.containsKey(agoraUid) && (audioVolumeInfo[agoraUid]!! > SOUND_THRESHOLD_FOR_SPEECH_INDICATOR))
+                || (agoraUid == hostUid && audioVolumeInfo.containsKey(0) && audioVolumeInfo[0]!! > SOUND_THRESHOLD_FOR_SPEECH_INDICATOR)
+        Log.d(TAG, "isSpeaking: $isSpeaking user: $agoraUid")
         return isSpeaking
     }
 

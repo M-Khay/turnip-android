@@ -10,6 +10,7 @@ import io.agora.rtc.IRtcEngineEventHandler
 import io.agora.rtc.RtcEngine
 
 const val APP_ID = "0192de18ed5449848a2e407a38749122"
+const val SOUND_OUTPUT_LEVEL = 125
 
 class RoomManager(private val context: Context, private  val roomAPIListener: RoomAPIListener?) : EventHandler {
 
@@ -27,6 +28,7 @@ class RoomManager(private val context: Context, private  val roomAPIListener: Ro
         try {
             mRtcEngine = RtcEngine.create(context, APP_ID, mHandler)
             mRtcEngine?.setChannelProfile(Constants.CHANNEL_PROFILE_LIVE_BROADCASTING)
+            mRtcEngine?.adjustPlaybackSignalVolume(SOUND_OUTPUT_LEVEL)
 
             /*
               Enables the onAudioVolumeIndication callback at a set time interval to report on which
@@ -35,7 +37,7 @@ class RoomManager(private val context: Context, private  val roomAPIListener: Ro
               onAudioVolumeIndication callback at the set time interval, regardless of whether any user
               is speaking in the channel.
             */
-            mRtcEngine?.enableAudioVolumeIndication(200, 3, false) // 200 ms
+            mRtcEngine?.enableAudioVolumeIndication(200, 3, true) // 200 ms
 
             registerEventHandler(this)
             // mRtcEngine?.setLogFile(FileUtil.initializeLogFile(this))

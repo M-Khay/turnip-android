@@ -7,15 +7,15 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
-import androidx.navigation.navGraphViewModels
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import gg.turnip.streamer.R
+import gg.turnip.streamer.StreamerNavHostFragment
 import gg.turnip.streamer.StreamerSharedViewModel
 import kotlinx.android.synthetic.main.bottomsheet_channel_remove.*
 
 class StreamRemoveChannelBottomsheet : BottomSheetDialogFragment() {
 
-    private val sharedViewModel: StreamerSharedViewModel by viewModels(ownerProducer = { requireParentFragment().requireParentFragment() })
+    private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setStyle(STYLE_NORMAL, R.style.BottomSheetDialog)

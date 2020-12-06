@@ -5,10 +5,12 @@ import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import com.rooms.network.data.roomInvite.JoinRoomResponse
+import com.rooms.network.data.roomInvite.RoomInviteResponse
+import com.rooms.network.data.roomList.RoomsList
+import com.rooms.network.data.roomList.RoomsListResponse
 import com.rooms.network.remote.ApiClient
-import gg.turnip.streamer.network.remote.ApiConstant
-import gg.turnip.streamer.network.remote.StatefulResponseHandler
-import gg.turnip.streamer.network.remote.StatefulResult
+import gg.turnip.streamer.network.remote.*
 import gg.turnip.streamer.utils.Log
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -16,7 +18,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlin.coroutines.CoroutineContext
 
-class RoomsListViewModel(private val context : Application ) : AndroidViewModel(context){
+class RoomsListViewModel(private val context: Application) : AndroidViewModel(context) {
 
     private val repository = ApiClient(context)
     private val parentJob = Job()
@@ -24,18 +26,46 @@ class RoomsListViewModel(private val context : Application ) : AndroidViewModel(
     private val scope = CoroutineScope(coroutineContext)
 
 
-    val _roomsList  = MutableLiveData<StatefulResult<RoomsList>>()
-    val roomsList  : LiveData<StatefulResult<RoomsList>>
+    val _roomsList = MutableLiveData<StatefulResult<RoomsListResponse>>()
+    val roomsList: LiveData<StatefulResult<RoomsListResponse>>
         get() = _roomsList
+
+    val _invitedRoomDetails = MutableLiveData<StatefulResult<RoomInviteResponse>>()
+    val invitedRoomDetails: LiveData<StatefulResult<RoomInviteResponse>>
+        get() = _invitedRoomDetails
+
+    val _joinRoomDetails = MutableLiveData<StatefulResult<JoinRoomResponse>>()
+    val joinRoomDetails: LiveData<StatefulResult<JoinRoomResponse>>
+        get() = _joinRoomDetails
 
     fun getRoomsList(activity: FragmentActivity) {
         scope.launch(ApiConstant.context) {
             val data =
-                StatefulResponseHandler(_roomsList){repository.getRoomsList()}.handleResponse(
+                StatefulResponseHandler(_roomsList) { repository.getRoomsList() }.handleResponse(
                     activity
                 )
 
             Log.d("RoomsListResponse", data.toString())
+        }
+    }
+
+    fun getInvitedRoomDetails(inviteCode: String) {
+        scope.launch(ApiConstant.context) {
+            val data =
+                ResponseHandler(repository.getInvitedRoomDetails(inviteCode)).handleResponse(context)
+            data?.let {
+                _invitedRoomDetails.postValue(Success(data, false))
+            }
+        }
+    }
+
+    fun joinInvitedRoom(inviteCode: String) {
+        scope.launch(ApiConstant.context) {
+            val data =
+                ResponseHandler(repository.joinInvitedRoom(inviteCode)).handleResponse(context)
+            data?.let {
+                _joinRoomDetails.postValue(Success(data, false))
+            }
         }
     }
 }

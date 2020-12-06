@@ -1,14 +1,14 @@
-package com.rooms.ui.main
+package com.rooms.network.data.roomList
 
-data class RoomsList(val data : RoomsListResponse)
+data class RoomsListResponse(val data : RoomsList)
 
-data class RoomsListResponse(
-    val type: String, val myRooms: List<MyRooms>?,
+data class RoomsList(
+    val type: String, val myRooms: List<Room>?,
     val roomsWithAccess: List<OtherRooms?>?,
     val turnipRooms: List<OtherRooms?>?
 )
 
-data class MyRooms(
+data class Room(
     val default: Boolean,
     val turnipRoom: Boolean,
     val active: Boolean,
@@ -26,8 +26,9 @@ data class MyRooms(
     val memberCount: Int,
     val audienceCount: Int,
     val publisherCount: Int,
-    val members : List<Members>,
-    val token: String?
+    val members : List<Members>?,
+    val token: String,
+    var joined: Boolean
 )
 
 data class Members(
@@ -39,6 +40,7 @@ data class Members(
         val publisher : Boolean,
         val host: Boolean
 )
+
 data class OtherRooms(
     val _id: String,
     val name: String,
@@ -47,5 +49,6 @@ data class OtherRooms(
     val memberCount: Int,
     val audienceCount: Int,
     val publisherCount: Int,
-    val token: String?
+    val token: String?,
+    var joined: Boolean
 )

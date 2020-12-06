@@ -37,7 +37,10 @@
                 android:layout_centerInParent="true"
                 android:gravity="center"
                 android:text="@string/signup_with_facebook"
+                android:fontFamily="@font/space_bold"
                 android:textColor="@color/turnip_white"
+                android:lineSpacingExtra="2.8sp"
+                android:letterSpacing="0.02"
                 android:textSize="@dimen/fourteen_sp" />
         </RelativeLayout>
 
@@ -61,6 +64,9 @@
             android:textColor="@color/turnip_white"
             android:textSize="@dimen/twenty_sp"
             android:textStyle="bold"
+            android:fontFamily="@font/space_bold"
+            android:letterSpacing="0.02"
+            android:lineSpacingExtra="8sp"
             app:layout_constraintBottom_toTopOf="@+id/textView5"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent" />
@@ -73,6 +79,8 @@
             android:text="@string/signup_to_claim_your_audio_room"
             android:textColor="@color/turnip_grey_med"
             android:textSize="@dimen/fourteen_sp"
+            android:fontFamily="@font/space_regular"
+            android:lineSpacingExtra="5.6sp"
             app:layout_constraintBottom_toTopOf="@+id/google_sign_in"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent" />
@@ -102,6 +110,9 @@
                 android:gravity="center"
                 android:text="@string/signup_with_gmail"
                 android:textColor="@color/turnip_white"
+                android:fontFamily="@font/space_bold"
+                android:lineSpacingExtra="2.8sp"
+                android:letterSpacing="0.02"
                 android:textSize="@dimen/fourteen_sp" />
         </RelativeLayout>
 
@@ -116,7 +127,8 @@
             app:layout_constraintBottom_toTopOf="@+id/imageView"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            app:srcCompat="@drawable/close_icon" />
+            android:padding="@dimen/four_dp"
+            app:srcCompat="@drawable/ic_close" />
     </androidx.constraintlayout.widget.ConstraintLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

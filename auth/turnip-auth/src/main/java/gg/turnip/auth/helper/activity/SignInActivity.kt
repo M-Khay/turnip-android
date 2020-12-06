@@ -43,7 +43,6 @@ class SignInActivity : Activity(), FbConnectHelper.OnFbSignInListener {
         val gso: GoogleSignInOptions = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN).requestEmail().requestProfile()
             .requestServerAuthCode(getString(R.string.google_client_id)).build()
         mGoogleSignInClient = GoogleSignIn.getClient(this, gso)
-
         val signInIntent: Intent = mGoogleSignInClient.signInIntent
         startActivityForResult(signInIntent, RC_SIGN_IN)
     }
@@ -82,6 +81,7 @@ class SignInActivity : Activity(), FbConnectHelper.OnFbSignInListener {
 
     private fun onGoogleSignInSuccess(account: GoogleSignInAccount) {
         Log.d(TAG, "google sign in success $account")
+        mGoogleSignInClient.signOut()
         setResult(RESULT_OK,getIntentData(account.serverAuthCode, GOOGLE_SIGN_IN))
         finish()
     }

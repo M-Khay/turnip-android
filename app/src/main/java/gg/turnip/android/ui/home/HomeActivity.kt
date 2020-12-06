@@ -1,36 +1,54 @@
 package gg.turnip.android.ui.home
 
 import android.content.Intent
-import kotlinx.android.synthetic.main.activity_main.*
-import androidx.appcompat.app.AppCompatActivity
+import android.net.Uri
 import android.os.Bundle
+import android.view.MenuItem
 import android.view.View
-import gg.turnip.platform.TurnipActivity
 import androidx.activity.viewModels
+import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.Observer
+import androidx.viewpager2.widget.ViewPager2
+import com.google.android.gms.tasks.OnFailureListener
+import com.google.android.gms.tasks.OnSuccessListener
+import com.google.firebase.dynamiclinks.PendingDynamicLinkData
+import com.rooms.impl.TurnipRoomAPI
 import com.rooms.network.remote.data.MeData
 import com.rooms.network.remote.data.MeResponse
+import com.rooms.ui.navcontainer.RoomContainerFragment
+import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.analytics.Property
 import gg.turnip.android.R
+import gg.turnip.android.`attribution-partner`.AttributionApi
+import gg.turnip.android.`attribution-partner`.AttributionApiImpl
 import gg.turnip.api.StreamerApi
 import gg.turnip.auth.helper.activity.SignInActivity
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
+import gg.turnip.platform.App
+import gg.turnip.platform.TurnipActivity
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.StreamerNavHostFragment
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.Prefs
+import kotlinx.android.synthetic.main.activity_main.*
+
 
 class HomeActivity : AppCompatActivity(), TurnipActivity {
-    private val viewModel : HomeViewModel by viewModels()
+    private val viewModel: HomeViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+        TurnipPlatformApiImpl.getApp().getAPI(AttributionApi::class.java)?.getFirebaseDynamicLink(
+            this,
+            dynamicLinkSuccessCallback,
+            dynamicLinkFailureCallback
+        )
 
         wireObserver()
-        val adapter = HomeActivityAdapter(this)
-        viewPager!!.adapter = adapter
         bottomNavigationMenu.itemIconTintList = null
         bottomNavigationMenu.setOnNavigationItemSelectedListener {
 
@@ -48,19 +66,25 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
             false
         }
 
-        //Open streamer page
+
+        viewPager.isUserInputEnabled = false
         if (TurnipPlatformApiImpl.getApp()
                 .getAPI(StreamerApi::class.java)?.isStreamerFlow(intent) == true
         ) {
-            viewPager.currentItem = 2
+            // ToDo
+            // change post delayed implementation with the new updated refreshView() method
+            viewPager.postDelayed({ viewPager.currentItem = 1 }, 100)
+            bottomNavigationMenu.selectedItemId = R.id.navigation_streamer
         }
 
     }
+
 
     override fun toggleBottomNavigationViewVisibility(visibility: Boolean) {
         bottomNavigationMenu.visibility = if (visibility) View.VISIBLE else View.GONE
 
     }
+
     private fun wireObserver() {
         viewModel.meResponse.observe(this, Observer {
             onMeDataReceived(it)
@@ -68,16 +92,16 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
     }
 
     private fun onMeDataReceived(it: StatefulResult<MeResponse>) {
-        when(it) {
+        when (it) {
             is Success<MeResponse> -> {
                 saveMeResponse(it.data)
             }
         }
     }
 
-    private fun saveMeResponse( meResponse : MeResponse) {
-            storeUserDataToPreference(meResponse.data)
-            refreshView()
+    private fun saveMeResponse(meResponse: MeResponse) {
+        storeUserDataToPreference(meResponse.data)
+//        refreshView()
     }
 
     //TODO move to central Prefs Util
@@ -89,7 +113,8 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         Prefs.putString(Constants.LAST_NAME, userData.lastName ?: "")
         Prefs.putString(Constants.EMAIL, userData.email ?: "")
         Prefs.putInt(Constants.ROOM_UID, userData.agoraUid ?: 0)
-        TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)?.setUserId(userId)
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+            ?.setUserId(userId)
         TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)?.setCustomKey(
             Pair(Constants.FIRST_NAME, userData.firstName ?: "")
         )
@@ -101,20 +126,27 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         )
     }
 
+//    private fun refreshView() {
+//        val adapter = HomeActivityAdapter(this)
+//        viewPager.adapter = adapter
+//        //adapter.notifyDataSetChanged()
+//    }
 
-    private fun refreshView() {
-        val adapter = HomeActivityAdapter(this)
-        viewPager.adapter = adapter
-        //adapter.notifyDataSetChanged()
-    }
 
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
-        val streamerFragment = when(viewPager.currentItem) {
-            1 -> supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem) as StreamerNavHostFragment
-            else -> null
+        when (viewPager.currentItem) {
+            0 -> {
+                val streamerFragment =
+                    supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem) as RoomContainerFragment
+                streamerFragment?.onNewIntent(intent)
+            }
+            1 -> {
+                val streamerFragment =
+                    supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem) as StreamerNavHostFragment
+                streamerFragment.onNewIntent(intent)
+            }
         }
-        streamerFragment?.onNewIntent(intent)
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
@@ -133,14 +165,26 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
     }
 
     private fun onFBAccessToken(token: String) {
-        viewModel.syncFBAccessToken(token,this)
+        viewModel.syncFBAccessToken(token, this)
     }
 
     private fun onGoogleAccessToken(token: String) {
-        viewModel.syncGoogleAccessToken(token,this)
+        viewModel.syncGoogleAccessToken(token, this)
     }
 
     companion object {
         const val TAG = "HomeActivity"
     }
+
+    private val dynamicLinkSuccessCallback =
+        OnSuccessListener<PendingDynamicLinkData> {
+            val adapter = HomeActivityAdapter(this)
+            viewPager.adapter = adapter
+        }
+
+    private val dynamicLinkFailureCallback =
+        OnFailureListener {
+            val adapter = HomeActivityAdapter(this)
+            viewPager.adapter = adapter
+        }
 }

@@ -43,7 +43,7 @@ import kotlinx.android.synthetic.main.fragment_profile.view.*
 
 class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, View.OnClickListener {
 
-    private val sharedViewModel: StreamerSharedViewModel by viewModels(ownerProducer = { requireParentFragment().requireParentFragment() })
+    private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
     private lateinit var fbConnectHelper: FbConnectHelper
 
     override fun onCreateView(
@@ -81,7 +81,6 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, V
         tvFeedback.setOnClickListener(this)
         tvTermsConditions.setOnClickListener(this)
         tvPrivacy.setOnClickListener(this)
-        ivBack.setOnClickListener(this)
         ivBack.setOnClickListener(this)
         tvFAQ.setOnClickListener(this)
         tvConnectToDiscord.setOnClickListener(this)
@@ -326,7 +325,9 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, V
                 AnalyticsApiImpl.track(requireContext(), Constants.LOGOUT)
                 AnalyticsApiImpl.reset(requireContext())
 
+                // clear everything from prefs except. IS_FIRST_TIME_USER
                 Prefs.clear()
+                Prefs.putBoolean(Constants.NEW_FEATURE_NUMBER, false)
                 // sharedViewModel.clearSelectedStreamAccount()
                 sharedViewModel.clearStreamerDatabase()
                 sharedViewModel.clearStreamingAccounts()

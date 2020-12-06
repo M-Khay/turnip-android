@@ -1,20 +1,18 @@
 package com.rooms.service
 
-import android.app.NotificationChannel
-import android.app.NotificationManager
-import android.app.PendingIntent
-import android.app.Service
+import android.app.*
 import android.content.Context
 import android.content.Intent
-import android.graphics.BitmapFactory
 import android.os.Build
 import android.os.SystemClock
 import android.util.Log
+import android.widget.RemoteViews
 import androidx.annotation.RequiresApi
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleService
+import com.bumptech.glide.Glide
 import com.example.rooms_ui.R
 import com.rooms.service.event.RoomEvent
 import com.rooms.service.event.RoomRxBus
@@ -24,9 +22,13 @@ import com.turnip.rooms_api.listener.RoomAPIListener
 class RoomService : LifecycleService(), RoomAPIListener {
 
     private var notificationBuilder: NotificationCompat.Builder? = null
+    private lateinit var notificationManager: NotificationManager
     private var mRoomManager: RoomManager? = null
-    private var mIsChannelJoined  = false
-    private lateinit var mChannelName : String;
+    private lateinit var mChannelKey: String
+    private lateinit var mChannelName: String
+    private lateinit var mThumnailUrl: String
+    private lateinit var mNotificationView: RemoteViews
+    private lateinit var mNotification : Notification
 
     companion object {
         const val TAG = "RoomService"
@@ -34,7 +36,9 @@ class RoomService : LifecycleService(), RoomAPIListener {
         private val NOTIFICATION_CHANNEL_ID = "${NOTIFICATION}_${R.string.channel_name}"
 
         const val AUTH_TOKEN = "AUTH"
+        const val CHANNEL_KEY = "CHANNEL_KEY"
         const val CHANNEL_NAME = "CHANNEL_NAME"
+        const val THUMBNAIL = "THUMBNAIL_URL"
         const val UID = "UID"
     }
 
@@ -56,7 +60,6 @@ class RoomService : LifecycleService(), RoomAPIListener {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             prepareNotificationChannel()
         }
-        showNotification()
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -69,18 +72,24 @@ class RoomService : LifecycleService(), RoomAPIListener {
             Action.JOIN_ROOM.name -> {
                 val data = intent.extras
                 if (data != null) {
-                    mChannelName = data.getString(CHANNEL_NAME,"")
-                    mRoomManager?.joinChannel(mChannelName,data.getString(
-                        AUTH_TOKEN,""), data.getInt(UID,0))
+                    mChannelKey = data.getString(CHANNEL_KEY, "")
+                    mChannelName = data.getString(CHANNEL_NAME, "")
+                    mThumnailUrl = data.getString(THUMBNAIL, "")
+                    mRoomManager?.joinChannel(
+                        mChannelKey, data.getString(
+                            AUTH_TOKEN, ""
+                        ), data.getInt(UID, 0)
+                    )
                 }
             }
             Action.LEAVE_ROOM.name -> {
-                mRoomManager?.leaveChannel()
                 result = Service.START_NOT_STICKY
+                mRoomManager?.leaveChannel()
             }
             Action.STOP_SERVICE.name -> {
                 result = Service.START_NOT_STICKY
-                stopSelf()
+                mRoomManager?.leaveChannel()
+                killService()
             }
             Action.SPEAKER_ON.name -> {
                 mRoomManager?.unMuteAudio()
@@ -96,6 +105,11 @@ class RoomService : LifecycleService(), RoomAPIListener {
             }
         }
         return result
+    }
+
+    private fun killService() {
+        stopForeground(true)
+        stopSelf()
     }
 
     override fun onDestroy() {
@@ -122,103 +136,102 @@ class RoomService : LifecycleService(), RoomAPIListener {
     }
 
     private fun showNotification() {
-        notificationBuilder = NotificationCompat.Builder(this, NOTIFICATION_CHANNEL_ID)
-        notificationBuilder?.let {
-            val notification = it
-                .setSmallIcon(R.drawable.ic_turnip_small)
-                .setContentTitle("Welcome to Turnip Rooms")
-                .setContentText("Room: Turnip Custom")
-                .setPriority(NotificationCompat.PRIORITY_MAX)
-                .setContentIntent(getPendingIntentForAction(Action.NOTIFICATION_ACTION))
-                .setAutoCancel(false)
-                .setOngoing(true)
-                .setColor(ContextCompat.getColor(this, R.color.colorPrimary))
-                .setLargeIcon(BitmapFactory.decodeResource(resources, R.drawable.room_icon))
-                .apply { if (mIsChannelJoined) {
-                    addAction(
-                        NotificationCompat.Action(
-                            R.drawable.pause,
-                            getString(R.string.leave),
-                            getPendingIntentForAction(Action.LEAVE_ROOM)
-                        )
-                    )
-                } else {
-                    addAction(
-                        NotificationCompat.Action(
-                            R.drawable.play,
-                            getString(R.string.join), getPendingIntentForAction(Action.JOIN_ROOM)
-                        )
-                    )
-                }
-                }
-                .addAction(
-                    NotificationCompat.Action(
-                        R.drawable.pause,
-                        getString(R.string.kill),
-                        getPendingIntentForAction(Action.STOP_SERVICE)
-                    )
-                )
-                .build()
-
-            with(NotificationManagerCompat.from(this)) {
-                startForeground(NOTIFICATION, notification)
-                notify(NOTIFICATION, notification)
-            }
+        if (!this::mNotificationView.isInitialized) {
+            setUpNotification()
+        } else {
+            updateNotification()
         }
     }
 
-    private fun getPendingIntentForAction(actionType: Action) =
-        PendingIntent.getService(this, 0, Intent(this, RoomService::class.java).apply {
-            action = actionType.name
-        }, PendingIntent.FLAG_UPDATE_CURRENT)
+    private fun setUpNotification() {
+        notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        mNotificationView = RemoteViews(packageName, R.layout.room_notification)
+
+        notificationBuilder = NotificationCompat.Builder(this,NOTIFICATION_CHANNEL_ID)
+        setUpNotificationView()
+
+        notificationBuilder?.let {
+            val notification = it.setSmallIcon(R.drawable.ic_turnip_small)
+                .setAutoCancel(false)
+                .setOngoing(true)
+                .setPriority(NotificationCompat.PRIORITY_MAX)
+                .setContentIntent(pendingIntentAppForeground())
+                .setContent(mNotificationView)
+                .setColor(ContextCompat.getColor(this, R.color.turnip_grey_darkest))
+                .build()
+            startForeground(NOTIFICATION, notification)
+        }
+    }
+
+    // use this method to update the Notification's UI
+    private fun updateNotification() {
+        setUpNotificationView()
+        notificationManager.notify(NOTIFICATION, notificationBuilder?.build())
+
+    }
+
+
+    private fun setUpNotificationView() {
+        try {
+            mNotificationView.setTextViewText(R.id.room_channel_name, mChannelName)
+            val bitmap = Glide.with(applicationContext)
+                .asBitmap()
+                .load(mThumnailUrl)
+                .error(R.drawable.turnip_bubble_logo)
+                .submit(36, 36)
+                .get()
+            mNotificationView.setImageViewBitmap(R.id.thumbnailImage,bitmap)
+        } catch (e : Exception) {
+            Log.e(TAG, "setUpNotificationView: ${e.localizedMessage}", e)
+        }
+
+    }
+
+    private fun pendingIntentAppForeground() : PendingIntent? {
+        return PendingIntent.getActivity(baseContext,0, Intent(applicationContext, Class.forName("gg.turnip.android.ui.home.HomeActivity")),PendingIntent.FLAG_UPDATE_CURRENT)
+    }
 
     override fun onChannelJoinSuccess(metadata: String) {
         Log.d(TAG, "onChannelJoinSuccess: ")
-        mIsChannelJoined = true
+        fireRoomEvent(true, userCountUpdate = true)
         showNotification()
-        RoomRxBus.publish(RoomEvent(mChannelName,true,
-            userCountUpdate = true,
-            speakerOn = mRoomManager!!.isSpeakerEnabled(),
-            micOn = mRoomManager!!.isMicEnabled()
-        ))
     }
 
-    override fun onLeaveChannel( elapsed: Int) {
+    override fun onLeaveChannel(elapsed: Int) {
         Log.d(TAG, "onLeaveChannel: ")
-        mIsChannelJoined = false
-        showNotification()
-        RoomRxBus.publish(RoomEvent(mChannelName,false,
-            userCountUpdate = true,
-            speakerOn = mRoomManager!!.isSpeakerEnabled(),
-            micOn = mRoomManager!!.isMicEnabled()
-        ))
+        fireRoomEvent(false, userCountUpdate = true)
+        killService()
     }
 
     override fun onUserOffline(uId: Int, reason: String) {
         Log.d(TAG, "onUserOffline: ")
-        RoomRxBus.publish(RoomEvent(mChannelName,true,
-            userCountUpdate = true,
-            speakerOn = mRoomManager!!.isSpeakerEnabled(),
-            micOn = mRoomManager!!.isMicEnabled()
-        ))
+        fireRoomEvent(true,  userCountUpdate = true)
     }
 
     override fun onUserJoined(uId: Int, elapsed: Int) {
         Log.d(TAG, "onUserJoined: ")
-        RoomRxBus.publish(RoomEvent(mChannelName,true,
-            userCountUpdate = true,
-            speakerOn = mRoomManager!!.isSpeakerEnabled(),
-            micOn = mRoomManager!!.isMicEnabled()
-        ))
+        fireRoomEvent(true, userCountUpdate = true)
     }
 
     override fun onAudioSpeakerStateChanged() {
         Log.d(TAG, "onAudioSpeakerStateChanged: ")
-        RoomRxBus.publish(RoomEvent(mChannelName,true,
-            userCountUpdate = false,
-            speakerOn = mRoomManager!!.isSpeakerEnabled(),
-            micOn = mRoomManager!!.isMicEnabled()
-        ))    }
+        fireRoomEvent(true, userCountUpdate = false)
+    }
+
+    private fun fireRoomEvent(isJoined : Boolean, userCountUpdate : Boolean) {
+        Log.d(TAG, "fireRoomEvent: isJoined $isJoined userCountUpdate $userCountUpdate channelName $mChannelName micOn ${mRoomManager?.isMicEnabled()}" )
+        RoomRxBus.publish(
+            RoomEvent(
+                mChannelKey,
+                isJoined = isJoined,
+                userCountUpdate = userCountUpdate,
+                speakerOn = mRoomManager?.isSpeakerEnabled() ?: true,
+                micOn = mRoomManager?.isMicEnabled() ?: true,
+                channelName = mChannelName,
+                channelThumbnail = mThumnailUrl
+            )
+        )
+    }
 
 
 }

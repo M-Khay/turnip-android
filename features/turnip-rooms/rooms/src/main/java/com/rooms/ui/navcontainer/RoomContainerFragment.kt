@@ -1,5 +1,8 @@
 package com.rooms.ui.navcontainer
 
+import android.app.Activity
+import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -7,11 +10,25 @@ import android.view.ViewGroup
 import android.widget.Toolbar
 import androidx.core.app.ActivityCompat
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
+import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.AppBarConfiguration
 import com.example.rooms_ui.R
+import gg.turnip.auth.helper.YoutubeBrandSignInHelper
+import gg.turnip.platform.TurnipActivity
+import gg.turnip.streamer.StreamerSharedViewModel
+import gg.turnip.streamer.ui.overlay.OverlayManager
+import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamerError.ErrorParam
+import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerGoogleAuthParam
+import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerSetupGameDescriptionViewModel
+import gg.turnip.streamer.utils.Config
+import gg.turnip.streamer.utils.Log
+import gg.turnip.streamer.utils.PermissionHelper
 
-class RoomContainerFragment : Fragment(), ActivityCompat.OnRequestPermissionsResultCallback {
+class RoomContainerFragment : Fragment() ,  ActivityCompat.OnRequestPermissionsResultCallback{
+
+    private val viewModel: StreamerSharedViewModel by viewModels();
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -36,6 +53,51 @@ class RoomContainerFragment : Fragment(), ActivityCompat.OnRequestPermissionsRes
 
 
         //toolbar.setupWithNavController(navController, appBarConfig)
+        wireNavControllerListener(navController)
+    }
+
+    private fun wireNavControllerListener(navController: NavController) {
+        navController.addOnDestinationChangedListener { _, destination, _ ->
+            when (destination.id) {
+                R.id.roomsListFragment -> (requireActivity() as TurnipActivity).toggleBottomNavigationViewVisibility(
+                    true
+                )
+                else -> (requireActivity() as TurnipActivity).toggleBottomNavigationViewVisibility(
+                    false
+                )
+            }
+        }
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        when (requestCode) {
+            YoutubeBrandSignInHelper.CHROME_CUSTOM_TAB_REQUEST_CODE -> {//check if chrome custom tab is closed without selecting any acc
+                viewModel.isChromeCustomTabClosed.postValue(false)
+            }
+        }
+    }
+
+    fun onNewIntent(intent: Intent?) {
+        val code = intent?.data?.getQueryParameter("code")
+        if (code != null) {
+            Log.e("Code", code)
+            viewModel.googleAuth(StreamerGoogleAuthParam(code), requireActivity())
+            viewModel.googleAuthToken.postValue(code)
+            viewModel.selectedStreamingPlatform.add(StreamerSharedViewModel.StreamingPlatform.YOUTUBE)
+            viewModel.isChromeCustomTabClosed.postValue(true)
+
+        } else {
+            val error = intent?.data?.getQueryParameter("error")
+            viewModel.isChromeCustomTabClosed.postValue(false)
+            if (error != null) Config.showErrorBottomSheet(
+                ErrorParam(
+                    "Youtube Error",
+                    error!!,
+                    "OK"
+                ), requireActivity()
+            )
+        }
     }
 
     override fun onRequestPermissionsResult(
@@ -43,6 +105,32 @@ class RoomContainerFragment : Fragment(), ActivityCompat.OnRequestPermissionsRes
         permissions: Array<out String>,
         grantResults: IntArray
     ) {
-        //TODO: Handle Permission result based on requestCode
+        var allPermissionsGranted = true
+
+        when (requestCode) {
+            PermissionHelper.REQUEST_CODE_PERMISSION -> {
+                if (grantResults.size == viewModel.permissionRequested.size) {
+                    for (result in grantResults) {
+                        if (result != PackageManager.PERMISSION_GRANTED) {
+                            allPermissionsGranted = false
+                            break
+                        }
+                    }
+
+                    viewModel.allPermissionsGranted(allPermissionsGranted)
+                } /*else {
+                    AlertDialog.Builder(this)
+                        .setTitle("Error")
+                        .setMessage("All Permissions are not requested. Please restart.")
+                        .setNeutralButton(android.R.string.ok, null)
+                        .show()
+                }*/
+            }
+            PermissionHelper.REQUEST_CODE_PERMISSION_READ_EXTERNAL_STORAGE -> {
+                val gameDescriptionViewModel: StreamerSetupGameDescriptionViewModel by viewModels()
+                gameDescriptionViewModel._readInternalStorageGranted.value = true
+            }
+            else -> super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        }
     }
 }

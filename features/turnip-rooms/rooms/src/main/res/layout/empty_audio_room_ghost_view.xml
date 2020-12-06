@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+
+    android:background="@drawable/gray_black_background_rounded_corner_20dp"
+    android:orientation="horizontal"
+    android:weightSum="10">
+
+    <TextView
+        style="@style/GroksetMedium14spGreyMediumNormal"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/sixteen_dp"
+        android:layout_marginBottom="@dimen/sixteen_dp"
+        android:layout_marginLeft="@dimen/sixteen_dp"
+        android:layout_weight="7.5"
+        android:text="@string/empty_audio_room_invite_text" />
+
+    <ImageView
+        android:layout_width="0dp"
+        android:layout_height="48dp"
+        android:layout_marginTop="@dimen/sixteen_dp"
+        android:layout_marginRight="@dimen/sixteen_dp"
+        android:layout_marginBottom="@dimen/sixteen_dp"
+        android:layout_weight="2.5"
+        android:src="@drawable/audio_room_ghost" />
+
+</LinearLayout>

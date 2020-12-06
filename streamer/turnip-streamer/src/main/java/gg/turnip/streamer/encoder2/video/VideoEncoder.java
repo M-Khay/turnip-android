@@ -357,12 +357,15 @@ public class VideoEncoder extends BaseEncoder implements GetCameraData, BaseEnco
    */
   @Override
   protected MediaCodecInfo chooseEncoder(String mime) {
-    List<MediaCodecInfo> mediaCodecInfoList;
+    List<MediaCodecInfo> mediaCodecInfoList = null;
+    if (mime.equals(CodecUtil.H264_MIME)) {
+      mediaCodecInfoList =  CodecUtil.getAllHardwareEncoders(mime);
+    }
     if (force == CodecUtil.Force.HARDWARE) {
       mediaCodecInfoList = CodecUtil.getAllHardwareEncoders(mime);
     } else if (force == CodecUtil.Force.SOFTWARE) {
       mediaCodecInfoList = CodecUtil.getAllSoftwareEncoders(mime);
-    } else {
+    } else if (mediaCodecInfoList == null || mediaCodecInfoList.isEmpty()) {
       mediaCodecInfoList = CodecUtil.getAllEncoders(mime);
     }
     for (MediaCodecInfo mci : mediaCodecInfoList) {

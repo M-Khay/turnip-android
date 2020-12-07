@@ -19,6 +19,7 @@ import gg.turnip.android.R
 import gg.turnip.android.`attribution-partner`.AttributionApiImpl
 import gg.turnip.android.ui.home.HomeActivity
 import gg.turnip.android.util.Constants
+import gg.turnip.streamer.utils.Constants.NEW_FEATURE_NUMBER
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.activity_main.*
 import kotlinx.android.synthetic.main.activity_onboarding.*
@@ -33,21 +34,17 @@ class OnBoardingActivity : AppCompatActivity() {
         const val SCREEN_2 = 2
         const val SCREEN_3 = 3
 
-        // increment this number everytime you want to show onboarding screen/screen's for a new feature.
-        const val NEW_FEATURE_NUMBER = "4"
 
         fun isNewFeatureOnboardingRequired(): Boolean = Prefs.getBoolean(NEW_FEATURE_NUMBER)
     }
 
 
-    val colorList = ArrayList<Int>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         AnalyticsApiImpl.setScreen(
-            this@OnBoardingActivity, Constants.ON_BOARDING, Constants.PROP_ON_BOARDING_1
-        )
+            this@OnBoardingActivity, Constants.ON_BOARDING, Constants.PROP_ON_BOARDING_1)
         updateStatusColor(R.color.colorSelected)
         setContentView(R.layout.activity_onboarding)
         initialise()
@@ -93,7 +90,6 @@ class OnBoardingActivity : AppCompatActivity() {
 
 
     private fun configurePagerAdapter() {
-        val evaluator = ArgbEvaluator()
         pager.adapter = OnBoardingAdapter(supportFragmentManager, true)
         pageindicator.setViewPager(pager)
         pager.addOnPageChangeListener(object : ViewPager.OnPageChangeListener {
@@ -105,13 +101,6 @@ class OnBoardingActivity : AppCompatActivity() {
                 positionOffset: Float,
                 positionOffsetPixels: Int
             ) {
-                parentLayout.setBackgroundColor(
-                    evaluator.evaluate(
-                        positionOffset,
-                        colorList[position],
-                        colorList[if (position == 2) position else position + 1]
-                    ) as Int
-                )
 
             }
 
@@ -150,9 +139,6 @@ class OnBoardingActivity : AppCompatActivity() {
     private fun configureGeneralOnboardingViews() {
         feature_fragment_container.visibility = View.GONE
         configurePagerAdapter()
-        colorList.add(ContextCompat.getColor(this, R.color.colorSelected))
-        colorList.add(ContextCompat.getColor(this, R.color.colorSelected))
-        colorList.add(ContextCompat.getColor(this, R.color.colorSelected))
 
         pageindicator.count = 3
         pageindicator.setAnimationType(AnimationType.WORM)

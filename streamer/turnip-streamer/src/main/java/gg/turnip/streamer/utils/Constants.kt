@@ -158,6 +158,8 @@ object Constants {
     const val DID_APP_ENABLE_DND = "did_app_enable_dnd"
     const val CUSTOM_BANNER_URI = "custom_banner_uri"
     const val ROOM_UID = "agoraUid"
+    // increment this number everytime you want to show onboarding screen/screen's for a new feature.
+    const val NEW_FEATURE_NUMBER = "1"
 
     object Analytics {
         const val FAQ: String = "faq"

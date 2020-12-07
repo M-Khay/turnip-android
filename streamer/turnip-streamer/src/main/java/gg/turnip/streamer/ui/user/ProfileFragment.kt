@@ -327,7 +327,7 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, V
 
                 // clear everything from prefs except. IS_FIRST_TIME_USER
                 Prefs.clear()
-                Prefs.putBoolean(Constants.IS_FIRST_TIME_USER, false)
+                Prefs.putBoolean(Constants.NEW_FEATURE_NUMBER, false)
                 // sharedViewModel.clearSelectedStreamAccount()
                 sharedViewModel.clearStreamerDatabase()
                 sharedViewModel.clearStreamingAccounts()

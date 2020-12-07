@@ -149,5 +149,4 @@ class RoomContainerFragment : Fragment() ,  ActivityCompat.OnRequestPermissionsR
             else -> super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         }
     }
-
 }

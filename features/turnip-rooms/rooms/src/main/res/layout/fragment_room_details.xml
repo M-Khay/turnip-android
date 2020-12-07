@@ -25,7 +25,7 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="@+id/back_icon"
-        app:srcCompat="@drawable/accent_background_round_corner_10_dp"/>
+        app:srcCompat="@drawable/accent_background_round_corner_12_dp"/>
 
     <TextView
         android:id="@+id/channel_name"
@@ -34,12 +34,11 @@
         android:text="@string/getting_room_info"
         android:layout_marginTop="8dp"
         android:layout_marginEnd="8dp"
-        android:textColor="@color/turnip_white"
+        style="@style/Space14spWhiteBold"
         app:layout_constraintEnd_toEndOf="parent"
         android:gravity="center"
         android:letterSpacing="0.02"
         android:lineSpacingExtra="5.6sp"
-        android:textSize="@dimen/fourteen_sp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/profile_icon"
         android:fontFamily="@font/space_bold" />

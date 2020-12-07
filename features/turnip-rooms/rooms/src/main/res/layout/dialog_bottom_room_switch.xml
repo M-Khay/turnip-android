@@ -93,7 +93,7 @@
             app:layout_constraintBottom_toTopOf="@+id/image_self"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            app:srcCompat="@drawable/ic_close"
+            android:src="@drawable/ic_close_icon"
             android:padding="@dimen/four_dp"/>
 
     </androidx.constraintlayout.widget.ConstraintLayout>

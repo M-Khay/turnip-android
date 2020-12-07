@@ -76,7 +76,7 @@ class MyRoomsViewHolder(
                 }
             } else {
                 itemView.room_members_placeholder.setImageResource(R.drawable.ic_empty_room)
-                itemView.room_member_count.text = "No one inside"
+                itemView.room_member_count.text = "No one's inside"
             }
             itemView.enter_button.text =
                 itemView.context.resources.getString(R.string.enter_button_text)
@@ -124,7 +124,7 @@ class OtherRoomsViewHolder(
                     else -> if (data.joined) "You and ${data.memberCount - 1} People Inside" else "${data.memberCount} People Inside"
                 }
         } else {
-            itemView.room_member_count.text = "No one inside"
+            itemView.room_member_count.text = "No one's inside"
         }
 
         if (data.joined) itemView.room_joined_indicator.visibility =

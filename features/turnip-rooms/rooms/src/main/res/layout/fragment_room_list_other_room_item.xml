@@ -22,6 +22,8 @@
     <TextView
         android:id="@+id/room_name"
         android:layout_width="wrap_content"
+        android:letterSpacing="0.02"
+        android:lineSpacingExtra="5.6sp"
         android:layout_height="wrap_content"
         app:layout_constraintStart_toEndOf="@id/room_image"
         app:layout_constraintTop_toTopOf="parent"
@@ -42,18 +44,19 @@
         android:id="@+id/room_member_count"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:lineSpacingExtra="4.8sp"
         app:layout_constraintStart_toEndOf="@id/room_image"
         app:layout_constraintTop_toBottomOf="@id/room_name"
         android:layout_marginLeft="@dimen/twelve_dp"
         android:layout_marginTop="@dimen/two_dp"
-        style="@style/AppTextViewHeader"/>
+        style="@style/SpaceMedium12spGreyMediumNormal"/>
 
 
     <TextView
         android:id="@+id/enter_button"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:background="@drawable/grey_medium_background_round_corder_10dp"
+        android:background="@drawable/grey_medium_background_round_corder_14dp"
         android:text="@string/enter_others_rooms_text"
         android:paddingLeft="@dimen/eighteen_dp"
         android:paddingRight="@dimen/eighteen_dp"

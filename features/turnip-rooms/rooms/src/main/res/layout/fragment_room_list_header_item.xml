@@ -15,6 +15,7 @@
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toBottomOf="parent"
         android:text="@string/your_audio_room_title"
-       style="@style/AppTextViewHeader"/>
+        android:lineSpacingExtra="6.4sp"
+        style="@style/Space16spGreyLightBold"/>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

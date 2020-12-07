@@ -19,7 +19,7 @@
         android:layout_height="wrap_content"
         android:layout_alignParentRight="true"
         android:layout_margin="@dimen/sixteen_dp"
-        android:src="@drawable/ic_profile_setting"
+        android:src="@drawable/ic_setting"
          />
 
     <androidx.appcompat.widget.AppCompatImageView
@@ -63,7 +63,7 @@
             android:id="@+id/btnSetupStream"
             android:layout_width="wrap_content"
             android:layout_height="@dimen/forty_eight_dp"
-            android:background="@drawable/selected_color_bg"
+            android:background="@drawable/accent_background_round_corner_20_dp"
             android:drawableStart="@drawable/ic_play_arrow_24_px"
             android:fontFamily="@font/space_semibold"
             android:maxLines="1"

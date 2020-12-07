@@ -265,7 +265,6 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener {
         loginDialog.show(childFragmentManager, "login_fragment")
     }
 
-    // check if a user is currently in given channel key
     private fun getCurrentlyJoinedChannel(): String {
         val roomEvent = RoomRxBus.getLatestValue()
         if (roomEvent != null && roomEvent is RoomEvent && roomEvent.isJoined) {

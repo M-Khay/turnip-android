@@ -8,10 +8,11 @@
     android:weightSum="10">
 
     <TextView
-        style="@style/GroksetMedium14spGreyMediumNormal"
+        style="@style/SpaceMedium14spGreyMediumNormal"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/sixteen_dp"
+        android:lineSpacingExtra="5.6sp"
         android:layout_marginBottom="@dimen/sixteen_dp"
         android:layout_marginLeft="@dimen/sixteen_dp"
         android:layout_weight="7.5"

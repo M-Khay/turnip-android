@@ -17,6 +17,9 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rooms_ui.R
 import com.google.android.gms.tasks.OnSuccessListener
 import com.google.firebase.dynamiclinks.PendingDynamicLinkData
+import com.rooms.appState.AppEventListener
+import com.rooms.appState.UserStateManager
+import com.rooms.impl.TurnipRoomAPI
 import com.rooms.network.data.roomInvite.JoinRoomResponse
 import com.rooms.network.data.roomInvite.RoomInviteResponse
 import com.rooms.network.data.roomList.RoomsListResponse
@@ -26,6 +29,7 @@ import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationDialog
 import com.rooms.ui.joinroom.SignupToJoinRoomDialogFragment
 import com.rooms.ui.signInDialog.SignInDialogFragment
 import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.platform.App
 import gg.turnip.platform.TurnipActivity
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.Failed
@@ -38,7 +42,7 @@ import gg.turnip.streamer.utils.Log
 import kotlinx.android.synthetic.main.fragment_rooms_list.*
 import kotlinx.android.synthetic.main.fragment_rooms_list.ivProfile
 
-class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener {
+class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener,AppEventListener {
 
     private val viewModel: RoomsListViewModel by viewModels()
     private val TAG = RoomsListFragment::javaClass.name
@@ -208,7 +212,13 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener {
 
     override fun onResume() {
         super.onResume()
+        UserStateManager.registerAppStateListener(this)
         viewModel.getRoomsList(requireActivity())
+    }
+
+    override fun onPause() {
+        super.onPause()
+        UserStateManager.removeAppStateListener(this)
     }
 
     private fun showSignUpToJoinRoomDialog(roomInviteResponse: RoomInviteResponse) {
@@ -280,6 +290,11 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener {
             return roomEvent.channelKey != channel && roomEvent.isJoined
         }
         return false
+    }
+
+    override fun onLoginStateChanged() {
+        //refresh logic
+        viewModel.getRoomsList(requireActivity())
     }
 
 }

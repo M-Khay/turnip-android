@@ -1,4 +1,5 @@
 include ':core:turnip-app-style'
+include ':core:turnip-permission-handler'
 include ':core:turnip-performance-monitoring'
 include ':core:turnip-app-update'
 include ':core:turnip-analytics'

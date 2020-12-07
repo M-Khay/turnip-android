@@ -15,6 +15,7 @@ import com.google.firebase.dynamiclinks.PendingDynamicLinkData
 import com.rooms.impl.TurnipRoomAPI
 import com.rooms.network.remote.data.MeData
 import com.rooms.network.remote.data.MeResponse
+import com.rooms.service.RoomService
 import com.rooms.ui.navcontainer.RoomContainerFragment
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
@@ -95,13 +96,13 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         when (it) {
             is Success<MeResponse> -> {
                 saveMeResponse(it.data)
+                App.getAPI(TurnipRoomAPI::class.java)?.onLoginStateChanged()
             }
         }
     }
 
     private fun saveMeResponse(meResponse: MeResponse) {
         storeUserDataToPreference(meResponse.data)
-//        refreshView()
     }
 
     //TODO move to central Prefs Util
@@ -126,28 +127,34 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         )
     }
 
-//    private fun refreshView() {
-//        val adapter = HomeActivityAdapter(this)
-//        viewPager.adapter = adapter
-//        //adapter.notifyDataSetChanged()
-//    }
-
-
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
-        when (viewPager.currentItem) {
-            0 -> {
-                val streamerFragment =
+        intent.let {
+            if (isFromRoomNotification(intent)) {
+                viewPager.currentItem = 0
+                bottomNavigationMenu.selectedItemId = R.id.navigation_room
+
+                val roomFragment =
                     supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem) as RoomContainerFragment
-                streamerFragment?.onNewIntent(intent)
-            }
-            1 -> {
-                val streamerFragment =
-                    supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem) as StreamerNavHostFragment
-                streamerFragment.onNewIntent(intent)
+                roomFragment.onNewIntent(intent)
+            } else {
+                when (viewPager.currentItem) {
+                    0 -> {
+                        val roomFragment =
+                            supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem) as RoomContainerFragment
+                        roomFragment.onNewIntent(intent)
+                    }
+                    1 -> {
+                        val streamerFragment =
+                            supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem) as StreamerNavHostFragment
+                        streamerFragment.onNewIntent(intent)
+                    }
+                }
             }
         }
     }
+
+    private fun isFromRoomNotification(intent: Intent?)  = intent?.getStringExtra(RoomService.ROOM_ID)?.isEmpty() == false
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)

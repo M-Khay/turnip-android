@@ -1,24 +1,24 @@
 package com.rooms.ui.navcontainer
 
-import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Toolbar
 import androidx.core.app.ActivityCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
-import androidx.navigation.ui.AppBarConfiguration
+import androidx.navigation.fragment.findNavController
 import com.example.rooms_ui.R
+import com.rooms.service.RoomService
+import com.rooms.ui.main.RoomsListFragmentDirections
+import com.rooms.ui.roomdetails.RoomDetailsFragment
 import gg.turnip.auth.helper.YoutubeBrandSignInHelper
 import gg.turnip.platform.TurnipActivity
 import gg.turnip.streamer.StreamerSharedViewModel
-import gg.turnip.streamer.ui.overlay.OverlayManager
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamerError.ErrorParam
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerGoogleAuthParam
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerSetupGameDescriptionViewModel
@@ -28,7 +28,8 @@ import gg.turnip.streamer.utils.PermissionHelper
 
 class RoomContainerFragment : Fragment() ,  ActivityCompat.OnRequestPermissionsResultCallback{
 
-    private val viewModel: StreamerSharedViewModel by viewModels();
+    private val viewModel: StreamerSharedViewModel by viewModels()
+    private lateinit var mNavController: NavController
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -46,14 +47,14 @@ class RoomContainerFragment : Fragment() ,  ActivityCompat.OnRequestPermissionsR
             childFragmentManager.findFragmentById(R.id.room_nav_host_container) as NavHostFragment?
                 ?: return
 
-        val navController = navHostFragment.navController
+        mNavController = navHostFragment.navController
 
 
         //val appBarConfig = AppBarConfiguration(navController.graph)
 
 
         //toolbar.setupWithNavController(navController, appBarConfig)
-        wireNavControllerListener(navController)
+        wireNavControllerListener(mNavController)
     }
 
     private fun wireNavControllerListener(navController: NavController) {
@@ -79,6 +80,9 @@ class RoomContainerFragment : Fragment() ,  ActivityCompat.OnRequestPermissionsR
     }
 
     fun onNewIntent(intent: Intent?) {
+        if (isFromRoomNotification(intent)) {
+            return
+        }
         val code = intent?.data?.getQueryParameter("code")
         if (code != null) {
             Log.e("Code", code)
@@ -98,6 +102,18 @@ class RoomContainerFragment : Fragment() ,  ActivityCompat.OnRequestPermissionsR
                 ), requireActivity()
             )
         }
+    }
+
+    private fun isFromRoomNotification(intent: Intent?): Boolean {
+        if (intent?.getStringExtra(RoomService.ROOM_ID)?.isBlank() == false) {
+            if (mNavController.currentDestination?.label != RoomDetailsFragment::class.java.simpleName) {
+                val action = RoomsListFragmentDirections.actionRoomsListFragmentToRoomDetailsFragment(
+                    intent.getStringExtra(RoomService.ROOM_ID) ?: "","","","","");
+                mNavController.navigate(action)
+                return true
+            }
+        }
+        return false
     }
 
     override fun onRequestPermissionsResult(
@@ -133,5 +149,4 @@ class RoomContainerFragment : Fragment() ,  ActivityCompat.OnRequestPermissionsR
             else -> super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         }
     }
-
 }

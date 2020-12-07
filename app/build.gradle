@@ -114,6 +114,7 @@ dependencies {
     implementation project(':core:turnip-platform')
     implementation project(':core:turnip-app-update')
     implementation project(':core:turnip-performance-monitoring')
+    implementation project(':core:turnip-permission-handler')
     implementation project(':auth:turnip-auth')
     implementation project(':core:turnip-app-style')
     implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:$rootProject.kotlinVersion"

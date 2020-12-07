@@ -6,4 +6,6 @@ interface RoomAPIListener  {
     fun onUserOffline(uId : Int,reason : String)
     fun onUserJoined(uId : Int, elapsed: Int)
     fun onAudioSpeakerStateChanged()
+    fun onUserMuteStateChanged(uid: Int, state: Int)
+    fun onSpeakerInfoChanged()
 }

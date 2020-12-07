@@ -6,13 +6,12 @@ import com.turnip.rooms_api.handler.AgoraEventHandler
 import com.turnip.rooms_api.handler.EventHandler
 import com.turnip.rooms_api.listener.RoomAPIListener
 import io.agora.rtc.Constants
-import io.agora.rtc.Constants.USER_OFFLINE_QUIT
+import io.agora.rtc.Constants.*
 import io.agora.rtc.IRtcEngineEventHandler
 import io.agora.rtc.RtcEngine
 
-const val SAMPLE_RATE = 16000
-const val CHANNEL_COUNT = 1
 const val APP_ID = "0192de18ed5449848a2e407a38749122"
+const val SOUND_OUTPUT_LEVEL = 125
 
 class RoomManager(private val context: Context, private  val roomAPIListener: RoomAPIListener?) : EventHandler {
 
@@ -22,12 +21,16 @@ class RoomManager(private val context: Context, private  val roomAPIListener: Ro
     private var mSpeakerOn : Boolean = true
     private var mMicOn : Boolean = true
     private var mIsChannelJoined = false
+    private val userAudioState = hashMapOf<Int,Boolean>()
+    private val userAudioVolume = hashMapOf<Int,Int>()
+    private var mUID = 0
 
     init {
         try {
             mRtcEngine = RtcEngine.create(context, APP_ID, mHandler)
             mRtcEngine?.setChannelProfile(Constants.CHANNEL_PROFILE_LIVE_BROADCASTING)
-
+            mRtcEngine?.adjustPlaybackSignalVolume(SOUND_OUTPUT_LEVEL)
+            mRtcEngine?.setDefaultAudioRoutetoSpeakerphone(true)
             /*
               Enables the onAudioVolumeIndication callback at a set time interval to report on which
               users are speaking and the speakers' volume.
@@ -35,8 +38,9 @@ class RoomManager(private val context: Context, private  val roomAPIListener: Ro
               onAudioVolumeIndication callback at the set time interval, regardless of whether any user
               is speaking in the channel.
             */
-            // TODO optional
-            mRtcEngine?.enableAudioVolumeIndication(200, 3, false) // 200 ms
+            mRtcEngine?.enableAudioVolumeIndication(200, 3, true) // 200 ms
+            //mRtcEngine?.setAudioProfile(AudioProfile.DEFAULT.ordinal,AudioScenario.CHATROOM_GAMING.ordinal)
+
             registerEventHandler(this)
             // mRtcEngine?.setLogFile(FileUtil.initializeLogFile(this))
         } catch (e: Exception) {
@@ -65,7 +69,8 @@ class RoomManager(private val context: Context, private  val roomAPIListener: Ro
         if (mIsChannelJoined) {
             mRtcEngine?.leaveChannel()
         }
-        mRtcEngine?.joinChannel(token, channelName, null, uid)
+        mUID = uid
+        mRtcEngine?.joinChannel(token, channelName, null, mUID)
     }
 
     fun leaveChannel() {
@@ -79,14 +84,16 @@ class RoomManager(private val context: Context, private  val roomAPIListener: Ro
     fun muteAudio() {
         Log.d(TAG, "muteAudio: ")
         mSpeakerOn = false
-        mRtcEngine?.muteAllRemoteAudioStreams(true)
+        //mRtcEngine?.muteAllRemoteAudioStreams(true)
+        mRtcEngine?.setEnableSpeakerphone(false)
         roomAPIListener?.onAudioSpeakerStateChanged()
     }
 
     fun unMuteAudio() {
         Log.d(TAG, "unMuteAudio: ")
         mSpeakerOn = true
-        mRtcEngine?.muteAllRemoteAudioStreams(false)
+        //mRtcEngine?.muteAllRemoteAudioStreams(false)
+        mRtcEngine?.setEnableSpeakerphone(true)
         roomAPIListener?.onAudioSpeakerStateChanged()
     }
 
@@ -94,12 +101,14 @@ class RoomManager(private val context: Context, private  val roomAPIListener: Ro
         Log.d(TAG, "muteMic: ")
         mMicOn = false
         mRtcEngine?.muteLocalAudioStream(true)
+        userAudioState[mUID] = true
         roomAPIListener?.onAudioSpeakerStateChanged()
     }
 
     fun unMuteMic() {
         Log.d(TAG, "unMuteMic: ")
         mMicOn = true
+        userAudioState[mUID] = false
         mRtcEngine?.muteLocalAudioStream(false)
         roomAPIListener?.onAudioSpeakerStateChanged()
     }
@@ -122,6 +131,8 @@ class RoomManager(private val context: Context, private  val roomAPIListener: Ro
         mIsChannelJoined = false
         roomAPIListener?.onLeaveChannel(stats?.totalDuration ?: -1)
     }
+
+
 
     override fun onJoinChannelSuccess(channel: String?, uid: Int, elapsed: Int) {
         mMicOn = true
@@ -148,6 +159,20 @@ class RoomManager(private val context: Context, private  val roomAPIListener: Ro
         roomAPIListener?.onUserJoined(uid,elapsed)
     }
 
+    override fun onAudioRouteChanged(route: Int) {
+        val audioRoute = when(route) {
+            AUDIO_ROUTE_EARPIECE ->
+                "AUDIO_ROUTE_EARPIECE"
+            AUDIO_ROUTE_HEADSET ->
+                "AUDIO_ROUTE_HEADSET"
+            AUDIO_ROUTE_SPEAKERPHONE ->
+                "AUDIO_ROUTE_SPEAKERPHONE"
+            AUDIO_ROUTE_LOUDSPEAKER ->
+                "AUDIO_ROUTE_LOUDSPEAKER"
+            else -> "UNKNOWN_ROUTE"
+        }
+    }
+
     override fun onLastmileQuality(quality: Int) {
         Log.d(TAG, "onLastmileQuality: ")
     }
@@ -164,11 +189,47 @@ class RoomManager(private val context: Context, private  val roomAPIListener: Ro
         Log.d(TAG, "onNetworkQuality: ")
     }
 
+    override fun onLocalAudioStateChanged(state: Int, error: Int) {
+        Log.d(TAG, "onLocalAudioStateChanged: state: $state reason $error ")
+    }
+
     override fun onRemoteAudioStats(stats: IRtcEngineEventHandler.RemoteAudioStats?) {
         Log.d(TAG, "onRemoteAudioStats: ")
     }
 
-    fun isChannelJoined() = mIsChannelJoined
+    override fun onAudioVolumeIndication(
+        audioVolumeInfos: Array<out IRtcEngineEventHandler.AudioVolumeInfo>?,
+        totalSound: Int
+    ) {
+        val oldData = userAudioVolume.clone()
+        if (!audioVolumeInfos.isNullOrEmpty()) {
+            audioVolumeInfos.forEach {
+                userAudioVolume[it.uid] = it.volume
+                Log.d(TAG, "onAudioVolumeIndicationUser: uid : ${it.uid} user sound : ${it.volume} total sound $totalSound")
+            }
+        } else {
+            userAudioVolume.clear()
+        }
+        if (oldData != userAudioVolume) {
+            roomAPIListener?.onSpeakerInfoChanged()
+        }
+
+    }
+
+    override fun onRemoteAudioStateChanged(uid: Int, state: Int, reason: Int, elapsed: Int) {
+        //reason 5 : remote user audio muted, 6 : remote user audio unMuted
+        if (reason == 5 || reason == 6) {
+            Log.d(TAG, "onRemoteAudioStateChanged: uid: $uid state: $state reason $reason elapsed $elapsed")
+            userAudioState[uid] = state == 0
+            roomAPIListener?.onUserMuteStateChanged(uid,state)
+        }
+    }
+
+
+
+    fun getAudioState() = userAudioState
+
+    fun getAudioVolume() = userAudioVolume
 
     companion object {
         const val TAG = "RoomManager"

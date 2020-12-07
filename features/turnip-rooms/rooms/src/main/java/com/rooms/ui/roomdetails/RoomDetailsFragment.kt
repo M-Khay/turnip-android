@@ -39,7 +39,7 @@ import kotlinx.android.synthetic.main.fragment_room_details.*
 import kotlinx.android.synthetic.main.view_room_details_controls.view.*
 
 
-private val PERMISSIONS_REQUEST_CODE = 2121
+private const val PERMISSIONS_REQUEST_CODE = 2121
 
 class RoomDetailsFragment : Fragment() {
 
@@ -49,6 +49,7 @@ class RoomDetailsFragment : Fragment() {
     private lateinit var binding : FragmentRoomDetailsBinding
     private var micEnabled = true
     private var speakerEnabled = true
+    private var mRooMembersViewAdapter: RoomMembersViewAdapter? = null
 
 
     override fun onCreateView(
@@ -89,7 +90,13 @@ class RoomDetailsFragment : Fragment() {
              }
             }
             binding.membersView.layoutManager =  GridLayoutManager(requireContext(),3)
-            binding.membersView.adapter = RoomMembersViewAdapter(requireContext(), getMembersList())
+            if (mRooMembersViewAdapter == null) {
+                mRooMembersViewAdapter = RoomMembersViewAdapter(requireContext(), getMembersList(), mutableMapOf(),
+                    mutableMapOf(), getUID())
+                binding.membersView.adapter = mRooMembersViewAdapter
+            } else {
+                mRooMembersViewAdapter?.updateMembersView(getMembersList())
+            }
         }
         if (roomInfo?.host == true) {
             binding.controlsView.invite.setOnClickListener { onInviteClicked() }
@@ -98,8 +105,8 @@ class RoomDetailsFragment : Fragment() {
         }
     }
 
-    private fun getMembersList(): List<RoomMemberInfo> {
-        return roomInfo?.members ?: listOf()
+    private fun getMembersList(): MutableList<RoomMemberInfo> {
+        return roomInfo?.members as MutableList<RoomMemberInfo>? ?: mutableListOf()
     }
 
     private fun onBackPressed() {
@@ -143,6 +150,7 @@ class RoomDetailsFragment : Fragment() {
         if (info != null ) {
             binding.controlsView.mic_control.isActivated = info.micOn
             binding.controlsView.speaker_control.isActivated = info.speakerOn
+            mRooMembersViewAdapter?.updateAudioInfo(info.userAudioState,info.userAudioVolume)
             if (info.userCountUpdate) {
                 Handler(Looper.getMainLooper()).postDelayed({
                     if (isAdded) {
@@ -203,6 +211,7 @@ class RoomDetailsFragment : Fragment() {
         val channelData = Bundle()
         channelData.putString(RoomService.AUTH_TOKEN,args.token)
         channelData.putString(RoomService.CHANNEL_KEY,args.channelKey)
+        channelData.putString(RoomService.ROOM_ID,args.roomID)
         channelData.putInt(RoomService.UID,getUID())
         channelData.putString(RoomService.CHANNEL_NAME, args.channelName)
         channelData.putString(RoomService.THUMBNAIL,args.thumbnail)

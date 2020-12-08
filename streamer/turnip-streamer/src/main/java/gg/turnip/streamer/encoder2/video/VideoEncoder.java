@@ -358,15 +358,19 @@ public class VideoEncoder extends BaseEncoder implements GetCameraData, BaseEnco
   @Override
   protected MediaCodecInfo chooseEncoder(String mime) {
     List<MediaCodecInfo> mediaCodecInfoList = null;
+    boolean isHardWareCodec = true;
+    MediaCodecInfo codecInfo = null;
     if (mime.equals(CodecUtil.H264_MIME)) {
-      mediaCodecInfoList =  CodecUtil.getAllHardwareEncoders(mime);
+      mediaCodecInfoList = CodecUtil.getAllHardwareEncoders(mime);
     }
     if (force == CodecUtil.Force.HARDWARE) {
       mediaCodecInfoList = CodecUtil.getAllHardwareEncoders(mime);
     } else if (force == CodecUtil.Force.SOFTWARE) {
       mediaCodecInfoList = CodecUtil.getAllSoftwareEncoders(mime);
+      isHardWareCodec = false;
     } else if (mediaCodecInfoList == null || mediaCodecInfoList.isEmpty()) {
       mediaCodecInfoList = CodecUtil.getAllEncoders(mime);
+      isHardWareCodec = false;
     }
     for (MediaCodecInfo mci : mediaCodecInfoList) {
       Log.i(TAG, String.format("VideoEncoder %s", mci.getName()));
@@ -374,17 +378,27 @@ public class VideoEncoder extends BaseEncoder implements GetCameraData, BaseEnco
       for (int color : codecCapabilities.colorFormats) {
         Log.i(TAG, "Color supported: " + color);
         if (formatVideoEncoder == FormatVideoEncoder.SURFACE) {
-          if (color == FormatVideoEncoder.SURFACE.getFormatCodec()) return mci;
+          if (color == FormatVideoEncoder.SURFACE.getFormatCodec()) {
+            codecInfo = mci;
+            break;
+          }
         } else {
           //check if encoder support any yuv420 color
           if (color == FormatVideoEncoder.YUV420PLANAR.getFormatCodec()
-              || color == FormatVideoEncoder.YUV420SEMIPLANAR.getFormatCodec()) {
-            return mci;
+                  || color == FormatVideoEncoder.YUV420SEMIPLANAR.getFormatCodec()) {
+            codecInfo = mci;
+            break;
           }
         }
       }
     }
-    return null;
+    logEncoderType(codecInfo, isHardWareCodec);
+    return codecInfo;
+  }
+
+  private void logEncoderType(MediaCodecInfo codec, boolean isHardwareAccelerated) {
+    Log.d(TAG, "Selected encoder is "+codec.getName()+" ["+ (isHardwareAccelerated? "H/W encoder" : "S/W encoder") +"]");
+    AnalyticsApiImpl.INSTANCE.track(context, "Video encoder:"+codec.getName()+" ["+ (isHardwareAccelerated? "H/W" : "S/W") +"]");
   }
 
   /**

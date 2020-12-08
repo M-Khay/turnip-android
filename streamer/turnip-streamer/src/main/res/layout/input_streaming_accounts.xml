@@ -5,7 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="@dimen/thirty_two_dp"
-    android:background="@drawable/background_rounded_corners_8dp">
+    android:background="@drawable/background_rounded_corners_gray_black_12dp">
 
     <RelativeLayout
         android:id="@+id/rlLayout"
@@ -78,7 +78,7 @@
         android:layout_marginLeft="@dimen/twelve_dp"
         android:layout_marginRight="@dimen/twelve_dp"
         android:layout_marginBottom="@dimen/twelve_dp"
-        android:background="@drawable/background_4dp_white_border"
+        android:background="@drawable/border_rounded_corner_white_4dp"
         android:fontFamily="@font/space_bold"
         android:gravity="center"
         android:text="@string/add_account"

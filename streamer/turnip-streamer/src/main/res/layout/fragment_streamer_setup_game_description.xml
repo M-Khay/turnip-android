@@ -5,13 +5,14 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:background="@color/color150">
 
-    <ImageView
-        android:id="@+id/ivStepper"
+
+
+    <include
+        layout="@layout/stream_setup_header_layout"
+        android:id="@+id/btnBack"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/color150"
-        android:scaleType="centerInside"
-        android:src="@drawable/ic_game_desc_stepper" />
+        android:layout_alignParentTop="true" />
 
     <include
         android:id="@+id/llProgressBar"
@@ -23,8 +24,9 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_above="@id/btnNextLayout"
-        android:layout_below="@+id/ivStepper"
+        android:layout_below="@+id/btnBack"
         android:background="@color/color150"
+        android:layout_marginTop="@dimen/sixteen_dp"
         android:paddingLeft="@dimen/sixteen_dp"
         android:paddingRight="@dimen/sixteen_dp">
 
@@ -34,24 +36,28 @@
 
             <TextView
                 android:id="@+id/tvStreamTitle"
-                style="@style/AppTextViewTitleStyle"
+                style="@style/Space16spGreyLightBold"
+                android:padding="@dimen/two_dp"
+            android:layout_marginBottom="@dimen/eight_dp"
                 android:text="@string/stream_title_label" />
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/edStreamTitle"
-                style="@style/AppEditTextStyle"
+                style="@style/EditTextBackgroundGrayBlack12SpaceMedium16sp"
                 android:layout_below="@+id/tvStreamTitle"
                 android:text="@string/afternoon_fun" />
 
             <TextView
                 android:id="@+id/tvStreamDesc"
-                style="@style/AppTextViewTitleStyle"
+                style="@style/Space16spGreyLightBold"
+                android:padding="@dimen/two_dp"
+                android:layout_marginBottom="@dimen/eight_dp"
                 android:layout_below="@+id/edStreamTitle"
                 android:text="@string/stream_desc_label" />
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/edStreamDesc"
-                style="@style/AppEditTextStyle"
+                style="@style/EditTextBackgroundGrayBlack12SpaceMedium16sp"
                 android:layout_height="wrap_content"
                 android:layout_below="@+id/tvStreamDesc"
                 android:layout_marginBottom="@dimen/sixteen_dp"
@@ -70,10 +76,10 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_below="@+id/edStreamDesc"
-                android:fontFamily="@font/rubik_regular"
+                android:lineSpacingExtra="4.8sp"
                 android:text="@string/stream_desc_note"
-                android:textColor="@color/colorTextTitle"
-                android:textSize="@dimen/fourteen_sp" />
+                style="@style/Rubik14spGreyMediumNormal"
+              />
 
             <TextView
                 android:id="@+id/tvAddThumbnail"
@@ -81,7 +87,7 @@
                 android:layout_below="@id/tvStreamDescInfo"
                 android:layout_alignParentStart="true"
                 android:visibility="gone"
-
+                android:lineSpacingExtra="4.8sp"
                 android:layout_marginTop="@dimen/thirty_two_dp"
                 android:text="@string/thumbnail_label" />
 
@@ -103,7 +109,7 @@
                 android:layout_below="@id/tvGuidelinesLabel"
                 android:layout_marginTop="@dimen/ten_dp"
                 android:padding="@dimen/twelve_dp"
-                android:background="@drawable/background_rounded_corners_8dp">
+                android:background="@drawable/background_rounded_corners_gray_black_12dp">
 
                 <TextView
                     android:id="@+id/addThumbnailHeading"
@@ -158,7 +164,7 @@
     </androidx.core.widget.NestedScrollView>
 
     <include
-        layout="@layout/bottom_buttons_layout"
+        layout="@layout/stream_setup_footer_layout"
         android:id="@+id/btnNextLayout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

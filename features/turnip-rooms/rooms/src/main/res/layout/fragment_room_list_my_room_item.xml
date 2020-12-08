@@ -6,7 +6,7 @@
     android:layout_marginBottom="@dimen/eight_dp"
     android:elevation="@dimen/ten_dp"
     android:layout_marginTop="@dimen/twelve_dp"
-    android:background="@drawable/gray_black_background_rounded_corner_20dp"
+    android:background="@drawable/background_rounded_corner_gray_black_20dp"
     android:paddingTop="@dimen/sixteen_dp"
     android:paddingBottom="@dimen/twenty_dp">
 
@@ -64,7 +64,7 @@
         android:layout_marginStart="@dimen/sixteen_dp"
         android:layout_marginTop="@dimen/thirty_seven_dp"
         android:layout_marginBottom="@dimen/thirty_seven_dp"
-        android:background="@drawable/accent_background_round_corner_12_dp"
+        android:background="@drawable/background_round_corner_accent_12dp"
         android:paddingLeft="@dimen/eighteen_dp"
         android:paddingTop="@dimen/eight_dp"
         android:paddingRight="@dimen/eighteen_dp"

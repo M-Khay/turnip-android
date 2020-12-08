@@ -41,6 +41,8 @@
         <item name="android:layout_marginBottom">@dimen/thirty_two_dp</item>
         <item name="android:inputType">textCapWords</item>
         <item name="android:maxLines">2</item>
+        <item name="android:lineSpacingExtra">6.4sp</item>
+        <item name="android:letterSpacing">.02</item>
         <item name="android:fontFamily">@font/space_semibold</item>
         <item name="android:textSize">@dimen/sixteen_sp</item>
     </style>
@@ -254,11 +256,11 @@
         <item name="android:fontFamily">@font/space_semibold</item>
     </style>
 
-    <style name="Rubik12spGreyMediumNormal" parent="@android:style/TextAppearance">
+    <style name="Rubik14spGreyMediumNormal" parent="@android:style/TextAppearance">
         <item name="android:textColor">@color/turnipGreyMedium</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_width">wrap_content</item>
-        <item name="android:textSize">@dimen/twelve_sp</item>
+        <item name="android:textSize">@dimen/fourteen_sp</item>
         <item name="android:fontFamily">@font/rubik_regular</item>
     </style>
 

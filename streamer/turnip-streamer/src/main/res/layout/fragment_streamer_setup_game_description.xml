@@ -26,7 +26,7 @@
         android:layout_above="@id/btnNextLayout"
         android:layout_below="@+id/btnBack"
         android:background="@color/color150"
-        android:layout_marginTop="@dimen/twenty_four_dp"
+        android:layout_marginTop="@dimen/sixteen_dp"
         android:paddingLeft="@dimen/sixteen_dp"
         android:paddingRight="@dimen/sixteen_dp">
 
@@ -76,8 +76,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_below="@+id/edStreamDesc"
+                android:lineSpacingExtra="4.8sp"
                 android:text="@string/stream_desc_note"
-                style="@style/Rubik12spGreyMediumNormal"
+                style="@style/Rubik14spGreyMediumNormal"
               />
 
             <TextView

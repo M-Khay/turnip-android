@@ -7,7 +7,14 @@ import com.squareup.moshi.Moshi
 import gg.turnip.streamer.ui.overlay.OverlaySharedViewModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayViewModel
 
-class OverlayFooterPanelViewModel(moshi: Moshi, micOn: Boolean, cameraOn: Boolean,screenShareOn: Boolean,val streamOn: () -> Boolean, internalAudioFactor : Int) : OverlayViewModel {
+class OverlayFooterPanelViewModel(
+    moshi: Moshi,
+    micOn: Boolean,
+    cameraOn: Boolean,
+    screenShareOn: Boolean,
+    val streamOn: () -> Boolean,
+    internalAudioFactor: Int
+) : OverlayViewModel {
 
     val totalViewers: LiveData<Int>
         get() = _totalViewers
@@ -91,11 +98,11 @@ class OverlayFooterPanelViewModel(moshi: Moshi, micOn: Boolean, cameraOn: Boolea
 
     override fun parseJSON(data: String) {
         adapter.fromJson(data)?.let {
-            totalViewersCount = it.payload.totalViewers
-            _totalViewers.postValue(it.payload.totalViewers)
+            totalViewersCount = it.payload?.totalViewers ?: 0
+            _totalViewers.postValue(it.payload?.totalViewers ?: 0)
 
-            currentViewersCount = it.payload.currentViewers
-            _currentViewers.postValue(it.payload.currentViewers)
+            currentViewersCount = it.payload?.currentViewers ?: 0
+            _currentViewers.postValue(it.payload?.currentViewers ?: 0)
         }
     }
 

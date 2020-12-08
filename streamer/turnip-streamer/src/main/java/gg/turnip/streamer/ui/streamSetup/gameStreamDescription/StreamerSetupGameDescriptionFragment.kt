@@ -64,6 +64,7 @@ class StreamerSetupGameDescriptionFragment : BaseNavFragment() {
 
         showLoadingUI(true)//loader
 
+        btnNext.text = resources.getString(R.string.next_stream_setting_text)
         wireListeners()
         wireObservers()
 

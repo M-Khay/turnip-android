@@ -67,6 +67,8 @@ class StreamerGameSelectFragment : BaseNavFragment() {
             Constants.PROP_GAME_SELECTION
         )
 
+        btnNext.text = resources.getString(R.string.next_stream_info_text)
+
         configureUI()
         wireListeners()
     }

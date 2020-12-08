@@ -136,6 +136,8 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
         tvStreamQualityDesc.text = recommendedQuality?.let { "Recommended · ${it.network_req}" }
         streamQualitySelector.text = recommendedQuality?.quality
 
+        btnNext.text = resources.getString(R.string.next_stream_preview_text)
+
         wireListeners()
         wireObserver(requireActivity())
 

@@ -7,13 +7,13 @@
     android:background="@color/color150"
     tools:context="gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerSetupFragment">
 
-    <ImageView
+
+    <include
+        layout="@layout/stream_setup_header_layout"
         android:id="@+id/btnBack"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/color150"
-        android:scaleType="centerInside"
-        android:src="@drawable/ic_stream_setup_stepper" />
+        android:layout_alignParentTop="true" />
 
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
@@ -24,12 +24,14 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:paddingLeft="@dimen/sixteen_dp"
+            android:layout_marginTop="@dimen/sixteen_dp"
             android:paddingRight="@dimen/sixteen_dp">
 
             <TextView
                 android:id="@+id/tvStreamDetails"
-                style="@style/AppTextViewTitleStyle"
-                android:layout_marginBottom="@dimen/ten_dp"
+                style="@style/Space16spGreyLightBold"
+                android:padding="@dimen/two_dp"
+                android:layout_marginBottom="@dimen/eight_dp"
                 android:text="@string/stream_details_label" />
 
             <RelativeLayout
@@ -134,9 +136,10 @@
 
             <TextView
                 android:id="@+id/tvStreamPlatforms"
-                style="@style/AppTextViewTitleStyle"
+                style="@style/Space16spGreyLightBold"
+                android:padding="@dimen/two_dp"
+                android:layout_marginBottom="@dimen/eight_dp"
                 android:layout_below="@+id/llPrivateStreamLayout"
-                android:layout_marginBottom="@dimen/ten_dp"
                 android:text="@string/stream_on_label" />
 
             <RelativeLayout
@@ -371,10 +374,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_below="@+id/rlFbDetails"
-                android:fontFamily="@font/rubik_regular"
-                android:text="@string/stream_setup_note"
-                android:textColor="@color/colorTextTitle"
-                android:textSize="@dimen/fourteen_sp" />
+                android:lineSpacingExtra="4.8sp"
+                style="@style/Rubik14spGreyMediumNormal"
+                android:text="@string/stream_setup_note" />
 
         </RelativeLayout>
     </androidx.core.widget.NestedScrollView>

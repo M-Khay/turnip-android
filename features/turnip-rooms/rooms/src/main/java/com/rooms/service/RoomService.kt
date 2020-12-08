@@ -159,10 +159,17 @@ class RoomService : LifecycleService(), RoomAPIListener {
                 .setContentIntent(pendingIntentAppForeground())
                 .setContent(mNotificationView)
                 .setColor(ContextCompat.getColor(this, R.color.turnip_grey_darkest))
+                .addAction(0,"LEAVE THE ROOM",pendingIntentLeaveRoom())
+                .setStyle(NotificationCompat.DecoratedCustomViewStyle())
                 .build()
             startForeground(NOTIFICATION, notification)
         }
     }
+
+    private fun pendingIntentLeaveRoom() = PendingIntent.getService(this, 0, Intent(this, RoomService::class.java).apply {
+            action = Action.LEAVE_ROOM.name
+        }, PendingIntent.FLAG_UPDATE_CURRENT)
+
 
     // use this method to update the Notification's UI
     private fun updateNotification() {

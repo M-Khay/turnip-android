@@ -50,6 +50,7 @@ class RoomDetailsFragment : Fragment() {
     private var micEnabled = true
     private var speakerEnabled = true
     private var mRooMembersViewAdapter: RoomMembersViewAdapter? = null
+    private var isJoined = false
 
 
     override fun onCreateView(
@@ -148,6 +149,12 @@ class RoomDetailsFragment : Fragment() {
 
     private fun updateView(info: RoomEvent?) {
         if (info != null ) {
+            if (!info.isJoined && isJoined) {
+                onBackPressed()
+                return
+            } else {
+                isJoined = true
+            }
             binding.controlsView.mic_control.isActivated = info.micOn
             binding.controlsView.speaker_control.isActivated = info.speakerOn
             mRooMembersViewAdapter?.updateAudioInfo(info.userAudioState,info.userAudioVolume)
@@ -174,7 +181,6 @@ class RoomDetailsFragment : Fragment() {
         requireActivity().startService(Intent(context, RoomService::class.java).apply {
             action = RoomService.Action.LEAVE_ROOM.name
         })
-        onBackPressed()
     }
 
     private fun onInviteClicked() {

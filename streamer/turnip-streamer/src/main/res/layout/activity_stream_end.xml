@@ -45,7 +45,7 @@
             android:id="@+id/btnSetupStream"
             android:layout_width="wrap_content"
             android:layout_height="@dimen/forty_eight_dp"
-            android:background="@drawable/accent_background_round_corner_20_dp"
+            android:background="@drawable/background_round_corner_accent_20_dp"
             android:drawableStart="@drawable/ic_play_arrow_24_px"
             android:fontFamily="@font/space_semibold"
             android:paddingLeft="@dimen/forty_eight_dp"

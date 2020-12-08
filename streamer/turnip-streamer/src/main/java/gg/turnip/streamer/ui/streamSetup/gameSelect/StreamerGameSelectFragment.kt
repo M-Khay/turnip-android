@@ -32,8 +32,8 @@ import gg.turnip.streamer.utils.Config
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.InstalledAppInfo
 import gg.turnip.streamer.utils.ui.MarginItemDecoration
-import kotlinx.android.synthetic.main.bottom_buttons_layout.*
 import kotlinx.android.synthetic.main.fragment_stream_game_select.*
+import kotlinx.android.synthetic.main.stream_setup_footer_layout.*
 
 
 /**

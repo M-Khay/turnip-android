@@ -63,7 +63,7 @@
 
         <TextView
             android:id="@+id/tvSelectedLanguage"
-            style="@style/AppTitleStyle"
+            style="@style/TVBackgroundGrayBlack12dpSpaceMedium16sp"
             android:layout_below="@+id/tvLanguage"
             android:layout_marginBottom="@dimen/forty_eight_dp"
             android:drawableRight="@drawable/ic_down"
@@ -144,7 +144,7 @@
             android:layout_height="@dimen/forty_eight_dp"
             android:layout_below="@+id/tvVersion"
             android:layout_marginTop="@dimen/zero_dp"
-            android:background="@drawable/background_rounded_corners_8dp"
+            android:background="@drawable/background_rounded_corners_gray_black_12dp"
             android:fontFamily="@font/space_bold"
             android:gravity="center"
             android:text="@string/logout"

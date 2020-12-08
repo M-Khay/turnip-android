@@ -8,7 +8,7 @@
     tools:context="gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerSetupFragment">
 
     <ImageView
-        android:id="@+id/ivStepper"
+        android:id="@+id/btnBack"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@color/color150"
@@ -18,7 +18,7 @@
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_below="@+id/ivStepper">
+        android:layout_below="@+id/btnBack">
 
         <RelativeLayout
             android:layout_width="match_parent"
@@ -38,7 +38,7 @@
                 android:layout_height="wrap_content"
                 android:layout_below="@id/tvStreamDetails"
                 android:layout_marginBottom="@dimen/twelve_dp"
-                android:background="@drawable/background_rounded_corners_8dp"
+                android:background="@drawable/background_rounded_corners_gray_black_12dp"
                 android:padding="@dimen/twelve_dp">
 
                 <ImageView
@@ -89,7 +89,7 @@
                 android:layout_height="wrap_content"
                 android:layout_below="@id/llStreamLayout"
                 android:layout_marginBottom="@dimen/thirty_two_dp"
-                android:background="@drawable/background_rounded_corners_8dp"
+                android:background="@drawable/background_rounded_corners_gray_black_12dp"
                 android:padding="@dimen/twelve_dp">
 
                 <ImageView
@@ -145,7 +145,7 @@
                 android:layout_height="wrap_content"
                 android:layout_below="@+id/tvStreamPlatforms"
                 android:layout_marginBottom="@dimen/twelve_dp"
-                android:background="@drawable/background_rounded_corners_8dp">
+                android:background="@drawable/background_rounded_corners_gray_black_12dp">
 
                 <RelativeLayout
                     android:id="@+id/rlYtLaout"
@@ -261,7 +261,7 @@
                 android:layout_height="wrap_content"
                 android:layout_below="@+id/rlYoutubeDetails"
                 android:layout_marginBottom="@dimen/sixteen_dp"
-                android:background="@drawable/background_rounded_corners_8dp">
+                android:background="@drawable/background_rounded_corners_gray_black_12dp">
 
                 <RelativeLayout
                     android:id="@+id/rlFbLayout"
@@ -380,7 +380,7 @@
     </androidx.core.widget.NestedScrollView>
 
     <include
-        layout="@layout/bottom_buttons_layout"
+        layout="@layout/stream_setup_footer_layout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_alignParentBottom="true" />

@@ -26,8 +26,12 @@
 
     <style name="AppTheme.PopupOverlay" parent="ThemeOverlay.AppCompat.Light" />
 
-    <style name="AppEditTextStyle" parent="@android:style/Widget.EditText">
-        <item name="android:background">@drawable/background_rounded_corners_8dp</item>
+    <!--    nomeculature -->
+    <!-- View(TV)_Background_Color_CornersDP_FontFamily_FontSize-->
+
+
+    <style name="EditTextBackgroundGrayBlack12SpaceMedium16sp" parent="@android:style/Widget.EditText">
+        <item name="android:background">@drawable/background_rounded_corners_gray_black_12dp</item>
         <item name="android:textColor">@color/colorTitleText</item>
         <item name="android:layout_height">@dimen/forty_eight_dp</item>
         <item name="android:layout_width">match_parent</item>
@@ -45,8 +49,8 @@
         <item name="android:textColor">@color/colorTextTitle</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_width">wrap_content</item>
-        <item name="android:padding">@dimen/two_dp</item>
         <item name="android:textSize">@dimen/fourteen_sp</item>
+        <item name="android:padding">@dimen/two_dp</item>
         <item name="android:layout_marginBottom">@dimen/eight_dp</item>
         <item name="android:fontFamily">@font/rubik_regular</item>
 
@@ -62,16 +66,15 @@
 
     </style>
 
+    <!--    nomeculature -->
+    <!-- View(TV)_Background_Color_CornersDP_FontFamily_FontSize-->
 
-    <style name="AppTitleStyle" parent="@android:style/TextAppearance">
-        <item name="android:background">@drawable/background_rounded_corners_8dp</item>
+    <style name="TVBackgroundGrayBlack12dpSpaceMedium16sp" parent="@android:style/TextAppearance">
+        <item name="android:background">@drawable/background_rounded_corners_gray_black_12dp</item>
         <item name="android:textColor">@color/colorTitleText</item>
         <item name="android:layout_height">@dimen/forty_eight_dp</item>
         <item name="android:layout_width">match_parent</item>
-        <item name="android:paddingLeft">@dimen/twelve_dp</item>
-        <item name="android:layout_marginTop">@dimen/two_dp</item>
-        <item name="android:layout_marginBottom">@dimen/thirty_two_dp</item>
-        <item name="android:textSize">@dimen/fourteen_sp</item>
+        <item name="android:textSize">@dimen/sixteen_sp</item>
         <item name="android:fontFamily">@font/space_semibold</item>
     </style>
 
@@ -251,6 +254,23 @@
         <item name="android:fontFamily">@font/space_semibold</item>
     </style>
 
+    <style name="Rubik12spGreyMediumNormal" parent="@android:style/TextAppearance">
+        <item name="android:textColor">@color/turnipGreyMedium</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:textSize">@dimen/twelve_sp</item>
+        <item name="android:fontFamily">@font/rubik_regular</item>
+    </style>
+
+    <style name="Space12spWhiteBold" parent="@android:style/TextAppearance">
+        <item name="android:textColor">@color/turnipWhite</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">@dimen/twelve_sp</item>
+        <item name="android:fontFamily">@font/space_regular</item>
+    </style>
+
     <style name="Space14spWhiteBold" parent="@android:style/TextAppearance">
         <item name="android:textColor">@color/turnip_white</item>
         <item name="android:layout_height">wrap_content</item>
@@ -275,8 +295,7 @@
     </style>
 
 
-    <style name="Widget.BottomNavigationView"
-        parent="Widget.Design.BottomNavigationView">
+    <style name="Widget.BottomNavigationView" parent="Widget.Design.BottomNavigationView">
         <item name="fontFamily">@font/space_bold</item>
         <item name="android:textColor">@color/turnip_white</item>
         <item name="android:layout_height">wrap_content</item>

@@ -5,13 +5,12 @@
     android:layout_height="match_parent"
     android:background="@color/color150">
 
-    <ImageView
-        android:id="@+id/ivStepper"
+    <include
+        layout="@layout/stream_setup_header_layout"
+        android:id="@+id/btnBack"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/color150"
-        android:scaleType="centerInside"
-        android:src="@drawable/ic_game_select_stepper" />
+        android:layout_alignParentTop="true" />
 
     <include
         android:id="@+id/llProgressBar"
@@ -22,19 +21,21 @@
         android:id="@+id/nestedScrollView"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_below="@+id/ivStepper"
+        android:layout_below="@+id/btnBack"
         android:paddingLeft="@dimen/sixteen_dp"
         android:paddingRight="@dimen/sixteen_dp">
 
         <RelativeLayout
             android:layout_width="match_parent"
+            android:layout_marginTop="@dimen/sixteen_dp"
             android:layout_height="match_parent">
 
             <TextView
                 android:id="@+id/tvMood"
-                style="@style/AppTextViewTitleStyle"
                 android:layout_below="@+id/tvMoreGames"
-                android:layout_margin="0dp"
+                style="@style/Space16spGreyLightBold"
+                android:layout_marginBottom="@dimen/eight_dp"
+                android:padding="@dimen/two_dp"
                 android:text="@string/stream_mood_label" />
 
             <com.google.android.material.chip.ChipGroup
@@ -51,9 +52,10 @@
 
             <TextView
                 android:id="@+id/tvTeamOption"
-                style="@style/AppTextViewTitleStyle"
+                style="@style/Space16spGreyLightBold"
+                android:layout_marginBottom="@dimen/eight_dp"
+                android:padding="@dimen/two_dp"
                 android:layout_below="@+id/chipsMood"
-                android:layout_margin="0dp"
                 android:text="@string/stream_team_option_label" />
 
             <com.google.android.material.chip.ChipGroup
@@ -71,9 +73,10 @@
 
             <TextView
                 android:id="@+id/tvLanguages"
-                style="@style/AppTextViewTitleStyle"
+                style="@style/Space16spGreyLightBold"
+                android:layout_marginBottom="@dimen/eight_dp"
+                android:padding="@dimen/two_dp"
                 android:layout_below="@+id/chipsTeamOptions"
-                android:layout_margin="0dp"
                 android:text="@string/stream_language_label" />
 
             <com.google.android.material.chip.ChipGroup
@@ -90,9 +93,8 @@
 
             <TextView
                 android:id="@+id/tvGameTitle"
-                style="@style/AppTextViewTitleStyle"
+                style="@style/Space16spGreyLightBold"
                 android:layout_marginBottom="@dimen/zero_dp"
-                android:fontFamily="@font/rubik_regular"
                 android:text="@string/stream_game_label" />
 
             <androidx.recyclerview.widget.RecyclerView
@@ -103,21 +105,22 @@
 
             <TextView
                 android:id="@+id/tvMoreGames"
-                style="@style/AppTitleStyle"
+                style="@style/TVBackgroundGrayBlack12dpSpaceMedium16sp"
                 android:layout_below="@+id/rvGameList"
-                android:layout_marginTop="@dimen/twelve_dp"
+                android:layout_marginTop="@dimen/sixteen_dp"
+                android:layout_marginBottom="@dimen/thirty_two_dp"
                 android:drawableEnd="@drawable/ic_down"
                 android:gravity="center_vertical"
+                android:paddingLeft="@dimen/sixteen_dp"
                 android:paddingEnd="@dimen/sixteen_dp"
-                android:text="@string/more_games"
-                android:textSize="@dimen/sixteen_sp" />
+                android:text="@string/more_games" />
 
         </RelativeLayout>
 
     </androidx.core.widget.NestedScrollView>
 
     <include
-        layout="@layout/bottom_buttons_layout"
+        layout="@layout/stream_setup_footer_layout"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_alignParentBottom="true" />

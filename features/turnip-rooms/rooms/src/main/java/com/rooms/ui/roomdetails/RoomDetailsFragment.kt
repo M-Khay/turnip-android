@@ -35,6 +35,7 @@ import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Prefs
+import kotlinx.android.synthetic.main.empty_audio_room_ghost_view.*
 import kotlinx.android.synthetic.main.fragment_room_details.*
 import kotlinx.android.synthetic.main.view_room_details_controls.view.*
 
@@ -45,8 +46,8 @@ class RoomDetailsFragment : Fragment() {
 
     private val viewModel: RoomDetailsViewModel by viewModels()
     private val args: RoomDetailsFragmentArgs by navArgs()
-    private var roomInfo : RoomInfo? = null
-    private lateinit var binding : FragmentRoomDetailsBinding
+    private var roomInfo: RoomInfo? = null
+    private lateinit var binding: FragmentRoomDetailsBinding
     private var micEnabled = true
     private var speakerEnabled = true
     private var mRooMembersViewAdapter: RoomMembersViewAdapter? = null
@@ -64,7 +65,8 @@ class RoomDetailsFragment : Fragment() {
                 }
             }
         requireActivity().onBackPressedDispatcher.addCallback(this.viewLifecycleOwner, callback)
-        binding = DataBindingUtil.inflate(inflater,R.layout.fragment_room_details,container,false)
+        binding =
+            DataBindingUtil.inflate(inflater, R.layout.fragment_room_details, container, false)
         return binding.root
     }
 
@@ -79,20 +81,30 @@ class RoomDetailsFragment : Fragment() {
     }
 
     private fun updateMembersView(event: RoomEvent?) {
-        binding.memberCount.text = getString(R.string.member_count,roomInfo?.memberCount.toString())
+        binding.memberCount.text =
+            getString(R.string.member_count, roomInfo?.memberCount.toString())
         binding.channelName.text = roomInfo?.name
         Glide.with(this).load(roomInfo?.thumbnailUrl).circleCrop().into(binding.profileIcon)
-        if (roomInfo?.memberCount?: 0 > 0 || (event != null && event.isJoined && event.channelKey == roomInfo?.agoraChannel )) {
+        if (roomInfo?.memberCount ?: 0 > 0 || (event != null && event.isJoined && event.channelKey == roomInfo?.agoraChannel)) {
             //member's list
             roomInfo?.let {
-             if(it.memberCount > 1){
-                 empty_room_invite_view.visibility = View.GONE
-             }
+                if (it.memberCount > 1) {
+                    empty_room_invite_view.visibility = View.GONE
+                } else {
+                    empty_room_invite_view.visibility = View.VISIBLE
+                    if (it.host) {
+                        empty_room_invite_button.visibility = View.VISIBLE
+                        empty_room_invite_image.setImageResource(R.drawable.owner_invite_icon)
+                        empty_room_invite_text.text = resources.getString(R.string.empty_audio_room_owner_invite_text)
+                    }
+                }
             }
-            binding.membersView.layoutManager =  GridLayoutManager(requireContext(),3)
+            binding.membersView.layoutManager = GridLayoutManager(requireContext(), 3)
             if (mRooMembersViewAdapter == null) {
-                mRooMembersViewAdapter = RoomMembersViewAdapter(requireContext(), getMembersList(), mutableMapOf(),
-                    mutableMapOf(), getUID())
+                mRooMembersViewAdapter = RoomMembersViewAdapter(
+                    requireContext(), getMembersList(), mutableMapOf(),
+                    mutableMapOf(), getUID()
+                )
                 binding.membersView.adapter = mRooMembersViewAdapter
             } else {
                 mRooMembersViewAdapter?.updateMembersView(getMembersList())
@@ -147,27 +159,27 @@ class RoomDetailsFragment : Fragment() {
     }
 
     private fun updateView(info: RoomEvent?) {
-        if (info != null ) {
+        if (info != null) {
             binding.controlsView.mic_control.isActivated = info.micOn
             binding.controlsView.speaker_control.isActivated = info.speakerOn
-            mRooMembersViewAdapter?.updateAudioInfo(info.userAudioState,info.userAudioVolume)
+            mRooMembersViewAdapter?.updateAudioInfo(info.userAudioState, info.userAudioVolume)
             if (info.userCountUpdate) {
                 Handler(Looper.getMainLooper()).postDelayed({
                     if (isAdded) {
                         viewModel.getRoomDetails(args.roomID, requireActivity())
                     }
-                },1000)
+                }, 1000)
             }
         }
     }
 
     private fun initControlsView() {
-            binding.controlsView.visibility = View.VISIBLE
-            binding.controlsView.mic_control.isActivated = true
-            binding.controlsView.speaker_control.isActivated = true
-            binding.controlsView.mic_control.setOnClickListener { toggleMic() }
-            binding.controlsView.speaker_control.setOnClickListener { toggleSpeaker() }
-            binding.controlsView.leave.setOnClickListener { onLeaveChannelClick() }
+        binding.controlsView.visibility = View.VISIBLE
+        binding.controlsView.mic_control.isActivated = true
+        binding.controlsView.speaker_control.isActivated = true
+        binding.controlsView.mic_control.setOnClickListener { toggleMic() }
+        binding.controlsView.speaker_control.setOnClickListener { toggleSpeaker() }
+        binding.controlsView.leave.setOnClickListener { onLeaveChannelClick() }
     }
 
     private fun onLeaveChannelClick() {
@@ -185,7 +197,10 @@ class RoomDetailsFragment : Fragment() {
         if (!TextUtils.isEmpty(roomInfo?.inviteDynamicLink)) {
             val shareRoomInviteLink = Intent(Intent.ACTION_SEND)
             shareRoomInviteLink.type = "text/*"
-            shareRoomInviteLink.putExtra(Intent.EXTRA_TEXT, "Join ${roomInfo?.name} @ ${roomInfo?.inviteDynamicLink}")
+            shareRoomInviteLink.putExtra(
+                Intent.EXTRA_TEXT,
+                "Join ${roomInfo?.name} @ ${roomInfo?.inviteDynamicLink}"
+            )
             val intent = Intent.createChooser(shareRoomInviteLink, "Invite Friends to your room")
             startActivity(intent)
         }
@@ -193,7 +208,8 @@ class RoomDetailsFragment : Fragment() {
 
     private fun toggleSpeaker() {
         requireActivity().startService(Intent(context, RoomService::class.java).apply {
-            action = if (speakerEnabled) RoomService.Action.SPEAKER_OFF.name else RoomService.Action.SPEAKER_ON.name
+            action =
+                if (speakerEnabled) RoomService.Action.SPEAKER_OFF.name else RoomService.Action.SPEAKER_ON.name
         })
         speakerEnabled = !speakerEnabled
         binding.controlsView.speaker_control.isActivated = speakerEnabled
@@ -201,7 +217,8 @@ class RoomDetailsFragment : Fragment() {
 
     private fun toggleMic() {
         requireActivity().startService(Intent(context, RoomService::class.java).apply {
-            action = if (micEnabled) RoomService.Action.MUTE_MIC.name else RoomService.Action.ENABLE_MIC.name
+            action =
+                if (micEnabled) RoomService.Action.MUTE_MIC.name else RoomService.Action.ENABLE_MIC.name
         })
         micEnabled = !micEnabled
         binding.controlsView.mic_control.isActivated = micEnabled
@@ -209,20 +226,20 @@ class RoomDetailsFragment : Fragment() {
 
     private fun joinChannel() {
         val channelData = Bundle()
-        channelData.putString(RoomService.AUTH_TOKEN,args.token)
-        channelData.putString(RoomService.CHANNEL_KEY,args.channelKey)
-        channelData.putString(RoomService.ROOM_ID,args.roomID)
-        channelData.putInt(RoomService.UID,getUID())
+        channelData.putString(RoomService.AUTH_TOKEN, args.token)
+        channelData.putString(RoomService.CHANNEL_KEY, args.channelKey)
+        channelData.putString(RoomService.ROOM_ID, args.roomID)
+        channelData.putInt(RoomService.UID, getUID())
         channelData.putString(RoomService.CHANNEL_NAME, args.channelName)
-        channelData.putString(RoomService.THUMBNAIL,args.thumbnail)
+        channelData.putString(RoomService.THUMBNAIL, args.thumbnail)
         requireActivity().startService(Intent(context, RoomService::class.java).apply {
             action = RoomService.Action.JOIN_ROOM.name
         }.putExtras(channelData))
     }
 
-    private fun getUID() =  Prefs.getInt(Constants.ROOM_UID,0)
+    private fun getUID() = Prefs.getInt(Constants.ROOM_UID, 0)
 
-    private fun checkAudioPermission() : Boolean{
+    private fun checkAudioPermission(): Boolean {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M &&
             ContextCompat.checkSelfPermission(
                 requireContext(),
@@ -244,7 +261,8 @@ class RoomDetailsFragment : Fragment() {
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == PERMISSIONS_REQUEST_CODE && grantResults.isNotEmpty()
-            && grantResults[0] == PackageManager.PERMISSION_GRANTED && !micEnabled) {
+            && grantResults[0] == PackageManager.PERMISSION_GRANTED && !micEnabled
+        ) {
             joinChannel()
             binding.controlsView.visibility = View.VISIBLE
         }

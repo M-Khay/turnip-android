@@ -13,7 +13,7 @@
         android:layout_height="wrap_content"
         android:layout_centerHorizontal="true"
         android:layout_gravity="center_horizontal"
-        android:background="@drawable/backgound_4dp_custom_toast"
+        android:background="@drawable/backgound_rounded_corner_4dp"
         android:ellipsize="end"
         android:fontFamily="@font/rubik_regular"
         android:maxLines="1"

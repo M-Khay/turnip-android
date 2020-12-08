@@ -19,13 +19,23 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <androidx.appcompat.widget.AppCompatImageButton
+   <!-- <ImageView
+        android:id="@+id/back_icon"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="16dp"
+        android:layout_centerVertical="true"
+        android:src="@drawable/back_grey"/>
+-->
+    <ImageView
         android:id="@+id/btn_back"
-        android:layout_width="44dp"
-        android:layout_height="44dp"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
         android:layout_marginStart="@dimen/five_dp"
         android:background="@android:color/transparent"
-        android:src="@drawable/ic_back_arrow"
+        android:src="@drawable/back_grey"
+        android:gravity="center_vertical"
         app:layout_constraintBottom_toBottomOf="@+id/actionBar"
         app:layout_constraintStart_toStartOf="@+id/actionBar"
         app:layout_constraintTop_toTopOf="@+id/actionBar" />
@@ -36,7 +46,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginEnd="@dimen/sixteen_dp"
-        android:background="@drawable/accent_background_round_corner_20_dp"
+        android:background="@drawable/background_round_corner_accent_20_dp"
         android:paddingLeft="@dimen/sixteen_dp"
         android:paddingRight="@dimen/sixteen_dp"
         app:layout_constraintBottom_toBottomOf="@+id/actionBar"
@@ -58,7 +68,7 @@
             android:layout_height="@dimen/thirty_two_dp"
             android:layout_marginStart="@dimen/five_dp"
             android:layout_toRightOf="@+id/pBar"
-            android:background="@drawable/accent_background_round_corner_20_dp"
+            android:background="@drawable/background_round_corner_accent_20_dp"
             android:fontFamily="@font/space_semibold"
             android:gravity="center_vertical"
             android:text="@string/start_streaming"

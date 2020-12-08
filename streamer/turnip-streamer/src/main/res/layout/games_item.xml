@@ -22,7 +22,7 @@
                 android:layout_height="match_parent"
                 app:sriv_border_color="@color/colorWhite"
                 app:sriv_border_width="2dp" android:scaleType="centerCrop"
-                android:src="@drawable/background_rounded_corners_8dp"
+                android:src="@drawable/background_rounded_corners_gray_black_12dp"
                 app:sriv_left_bottom_corner_radius="@dimen/eight_dp"
                 app:sriv_left_top_corner_radius="@dimen/eight_dp"
                 app:sriv_right_bottom_corner_radius="@dimen/eight_dp"
@@ -41,8 +41,10 @@
 
     <TextView
         android:id="@+id/tvGameName"
-        style="@style/AppTextViewStyle"
+        style="@style/Space12spWhiteBold"
         android:layout_margin="@dimen/zero_dp"
+        android:letterSpacing="0.04"
+        android:lineSpacingExtra="2.4sp"
         android:padding="@dimen/two_dp" />
 </LinearLayout>
 

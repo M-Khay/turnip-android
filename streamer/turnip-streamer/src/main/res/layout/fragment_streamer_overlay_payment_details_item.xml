@@ -17,7 +17,7 @@
 
     <com.google.android.material.textfield.TextInputEditText
         android:id="@+id/infoValue"
-        style="@style/AppEditTextStyle"
+        style="@style/EditTextBackgroundGrayBlack12SpaceMedium16sp"
         android:layout_below="@+id/tvStreamTitle"
         android:layout_marginTop="@dimen/eight_dp"
         android:fontFamily="@font/space_regular"

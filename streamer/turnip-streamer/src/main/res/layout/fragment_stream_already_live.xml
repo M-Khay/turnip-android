@@ -54,7 +54,7 @@
                 android:layout_height="@dimen/forty_eight_dp"
                 android:layout_marginRight="@dimen/ten_dp"
                 android:layout_weight="1"
-                android:background="@drawable/background_rounded_corners_8dp"
+                android:background="@drawable/background_rounded_corners_gray_black_12dp"
                 android:fontFamily="@font/space_bold"
                 android:text="@string/end_stream"
                 android:textAllCaps="false"

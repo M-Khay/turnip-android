@@ -49,7 +49,7 @@ class StreamerGameListAdapter(
         holder.tvGameName.text = streamerGamesList[position].title
         Glide.with(context).load(streamerGamesList[position].showcaseImageUrl)
             .centerCrop()
-            .placeholder(R.drawable.background_rounded_corners_8dp)
+            .placeholder(R.drawable.background_rounded_corners_gray_black_12dp)
             .into(holder.ivGameImage)
 
         if (checkedPosition == -1) {

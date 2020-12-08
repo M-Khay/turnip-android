@@ -34,8 +34,8 @@ import gg.turnip.streamer.utils.AuthUtils
 import gg.turnip.streamer.utils.Config
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.PermissionHelper
-import kotlinx.android.synthetic.main.bottom_buttons_layout.*
 import kotlinx.android.synthetic.main.fragment_stream_setup.*
+import kotlinx.android.synthetic.main.stream_setup_footer_layout.*
 
 
 /**
@@ -135,6 +135,8 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
         recommendedQuality = sharedViewModel.getRecommendedQuality()
         tvStreamQualityDesc.text = recommendedQuality?.let { "Recommended · ${it.network_req}" }
         streamQualitySelector.text = recommendedQuality?.quality
+
+        btnNext.text = resources.getString(R.string.next_stream_preview_text)
 
         wireListeners()
         wireObserver(requireActivity())

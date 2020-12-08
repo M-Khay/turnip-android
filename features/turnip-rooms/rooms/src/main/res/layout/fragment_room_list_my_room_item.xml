@@ -22,11 +22,13 @@
 
     <TextView
         android:id="@+id/room_name"
-        style="@style/AppTextViewHeader"
+        style="@style/Space16spWhiteBold"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginLeft="@dimen/ten_dp"
+        android:layout_marginStart="@dimen/ten_dp"
         android:text="@string/your_audio_room_title"
+        android:letterSpacing="0.02"
+        android:lineSpacingExtra="6.4sp"
         android:layout_marginTop="@dimen/sixteen_dp"
         app:layout_constraintStart_toEndOf="@id/room_image"
         app:layout_constraintTop_toTopOf="parent" />
@@ -44,7 +46,7 @@
 
     <TextView
         android:id="@+id/room_member_count"
-        style="@style/AppTextViewHeader"
+        style="@style/SpaceMedium14spGreyMediumNormal"
         android:layout_width="wrap_content"
         android:text="@string/your_audio_room_sub_title"
         android:layout_height="wrap_content"
@@ -56,13 +58,13 @@
 
     <TextView
         android:id="@+id/enter_button"
-        style="@style/AppTextViewStyleBold2"
+        style="@style/Space14spWhiteBold"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/sixteen_dp"
         android:layout_marginTop="@dimen/thirty_seven_dp"
         android:layout_marginBottom="@dimen/thirty_seven_dp"
-        android:background="@drawable/accent_background_round_corner_10_dp"
+        android:background="@drawable/accent_background_round_corner_12_dp"
         android:paddingLeft="@dimen/eighteen_dp"
         android:paddingTop="@dimen/eight_dp"
         android:paddingRight="@dimen/eighteen_dp"

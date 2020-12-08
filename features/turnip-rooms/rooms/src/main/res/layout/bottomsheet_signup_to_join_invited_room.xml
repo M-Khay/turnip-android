@@ -11,11 +11,10 @@
         android:layout_height="@dimen/forty_dp"
         android:layout_marginTop="@dimen/sixteen_dp"
         android:layout_marginEnd="@dimen/sixteen_dp"
-        android:background="@drawable/grey_medium_background_round_corder_10dp"
         android:padding="4dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:srcCompat="@drawable/ic_close_icon" />
+        android:src="@drawable/ic_close_icon" />
 
 
     <include

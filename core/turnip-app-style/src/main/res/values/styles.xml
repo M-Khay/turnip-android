@@ -245,7 +245,7 @@
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_width">wrap_content</item>
         <item name="android:textSize">@dimen/fourteen_sp</item>
-        <item name="android:fontFamily">@font/space_semibold</item>
+        <item name="android:fontFamily">@font/space_medium</item>
     </style>
 
     <style name="SpaceMedium12spGreyMediumNormal" parent="@android:style/TextAppearance">
@@ -279,6 +279,16 @@
         <item name="android:layout_width">wrap_content</item>
         <item name="android:textStyle">bold</item>
         <item name="android:textSize">@dimen/fourteen_sp</item>
+        <item name="android:fontFamily">@font/space_regular</item>
+    </style>
+
+
+  <style name="Space20spWhiteBold" parent="@android:style/TextAppearance">
+        <item name="android:textColor">@color/turnip_white</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">@dimen/twenty_sp</item>
         <item name="android:fontFamily">@font/space_regular</item>
     </style>
 

@@ -12,6 +12,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@color/turnip_grey_darkest"
+        android:paddingTop="@dimen/thirty_two_dp"
         app:layout_constraintBottom_toBottomOf="parent"
         tools:layout_editor_absoluteX="1dp">
 
@@ -20,12 +21,10 @@
             android:layout_width="96dp"
             android:layout_height="40dp"
             android:layout_marginBottom="20dp"
-            android:background="@drawable/sign_in_bg_round_10_dp"
-            android:fontFamily="@font/space_bold"
+            android:background="@drawable/background_rounded_corner_grey_medium_opacity70_16dp"
             android:gravity="center"
+            style="@style/Space14spWhiteBold"
             android:text="@string/room_continue"
-            android:textColor="@color/turnip_white"
-            android:textSize="@dimen/fourteen_sp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent" />
@@ -38,9 +37,8 @@
             android:layout_marginEnd="32dp"
             android:layout_marginBottom="28dp"
             android:gravity="center"
+            style="@style/SpaceMedium14spGreyMediumNormal"
             android:text="@string/room_switch_warning"
-            android:textColor="@color/turnip_grey_med"
-            android:textSize="@dimen/fourteen_sp"
             app:layout_constraintBottom_toTopOf="@+id/continue_action"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent" />
@@ -51,11 +49,9 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="24dp"
             android:layout_marginEnd="24dp"
+            style="@style/Space20spWhiteBold"
             android:layout_marginBottom="16dp"
-            android:fontFamily="@font/space_bold"
             android:gravity="center"
-            android:textColor="@color/turnip_white"
-            android:textSize="@dimen/twenty_sp"
             app:layout_constraintBottom_toTopOf="@+id/textView8"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent" />

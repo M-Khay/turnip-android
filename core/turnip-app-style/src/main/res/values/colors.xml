@@ -5,6 +5,7 @@
     <color name="turnipGreyBlack">#27323d</color>
     <color name="colorTextSubTitle">#8b98a4</color>
     <color name="turnipGreyMedium">#8b98a4</color>
+    <color name="turnipGreyMediumOpacity70">#b38b98a4</color>
     <color name="colorAccent">#7d72fa</color>
     <color name="turnipGreyLight">#e0e4e9</color>
     <color name="textRed">#EB5757</color>

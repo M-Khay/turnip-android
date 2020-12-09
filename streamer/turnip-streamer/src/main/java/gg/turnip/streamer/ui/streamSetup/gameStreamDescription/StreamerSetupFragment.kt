@@ -499,6 +499,13 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
         } ?: enableYoutubeView(false)
     }
 
+    override fun onStart() {
+        super.onStart()
+        if (AuthUtils.isUserTokenPresent()) {
+            sharedViewModel.meData(AuthUtils.getAccessToken())
+        }
+    }
+
     @SuppressLint("SetTextI18n")
     private fun showFBChannel(data: StreamingAccount?) {
         data?.let {

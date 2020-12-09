@@ -4,6 +4,8 @@ import android.view.View
 import android.widget.ImageView
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
+import com.bumptech.glide.load.resource.bitmap.CenterCrop
+import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
 import com.rooms.network.data.roomList.Room
 import com.rooms.network.data.roomList.OtherRooms
@@ -14,7 +16,13 @@ abstract class BaseViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView
     abstract fun bind(data: Any?)
 }
 
-data class RoomSelected(val _id: String, val agoraChannel: String, val token: String, val name: String, val thumbnail_url : String)
+data class RoomSelected(
+    val _id: String,
+    val agoraChannel: String,
+    val token: String,
+    val name: String,
+    val thumbnail_url: String
+)
 
 class MyRoomsViewHolder(
     itemView: View,
@@ -25,7 +33,8 @@ class MyRoomsViewHolder(
 
             val data = data as Room
 
-            Glide.with(itemView.context).load(data.thumbnailUrl).circleCrop()
+            Glide.with(itemView.context).load(data.thumbnailUrl)
+                .transform(CenterCrop(), RoundedCorners(42))
                 .into(itemView.room_image)
             itemView.room_name.text = data.name
 
@@ -47,28 +56,28 @@ class MyRoomsViewHolder(
                                 itemView.room_members_thumbnail.findViewById<ImageView>(R.id.group_member_thumbnail_1).visibility =
                                     View.VISIBLE
                                 Glide.with(itemView.context).load(data.members[it].profilePicUrl)
-                                    .circleCrop()
+                                    .transform(CenterCrop(), RoundedCorners(42))
                                     .into(itemView.room_members_thumbnail.findViewById(R.id.group_member_thumbnail_1))
                             }
                             1 -> {
                                 itemView.room_members_thumbnail.findViewById<ImageView>(R.id.group_member_thumbnail_2).visibility =
                                     View.VISIBLE
                                 Glide.with(itemView.context).load(data.members[it].profilePicUrl)
-                                    .circleCrop()
+                                    .transform(CenterCrop(), RoundedCorners(42))
                                     .into(itemView.room_members_thumbnail.findViewById(R.id.group_member_thumbnail_2))
                             }
                             2 -> {
                                 itemView.room_members_thumbnail.findViewById<ImageView>(R.id.group_member_thumbnail_3).visibility =
                                     View.VISIBLE
                                 Glide.with(itemView.context).load(data.members[it].profilePicUrl)
-                                    .circleCrop()
+                                    .transform(CenterCrop(), RoundedCorners(42))
                                     .into(itemView.room_members_thumbnail.findViewById(R.id.group_member_thumbnail_3))
                             }
                             3 -> {
                                 itemView.room_members_thumbnail.findViewById<ImageView>(R.id.group_member_thumbnail_4).visibility =
                                     View.VISIBLE
                                 Glide.with(itemView.context).load(data.members[it].profilePicUrl)
-                                    .circleCrop()
+                                    .transform(CenterCrop(), RoundedCorners(42))
                                     .into(itemView.room_members_thumbnail.findViewById(R.id.group_member_thumbnail_4))
                             }
                         }
@@ -81,8 +90,8 @@ class MyRoomsViewHolder(
             itemView.enter_button.text =
                 itemView.context.resources.getString(R.string.enter_button_text)
 
-             itemView.room_joined_indicator.visibility =
-                 if (data.joined) View.VISIBLE else View.GONE
+            itemView.room_joined_indicator.visibility =
+                if (data.joined) View.VISIBLE else View.GONE
         }
 
         itemView.setOnClickListener {
@@ -112,7 +121,8 @@ class OtherRoomsViewHolder(
     override fun bind(data: Any?) {
         val data = data as OtherRooms
 
-        Glide.with(itemView.context).load(data.thumbnailUrl).circleCrop()
+        Glide.with(itemView.context).load(data.thumbnailUrl)
+            .transform(CenterCrop(), RoundedCorners(42))
             .into(itemView.room_image)
         itemView.room_name.text = data.name
 

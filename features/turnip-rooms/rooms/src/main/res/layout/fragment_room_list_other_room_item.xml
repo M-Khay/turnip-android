@@ -3,7 +3,6 @@
     android:layout_width="match_parent"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_marginTop="@dimen/twelve_dp"
-    android:elevation="@dimen/ten_dp"
     android:background="@drawable/background_rounded_corner_gray_black_20dp"
     android:layout_height="wrap_content">
 
@@ -29,7 +28,7 @@
         app:layout_constraintTop_toTopOf="parent"
         android:layout_marginLeft="@dimen/twelve_dp"
         android:layout_marginTop="@dimen/fourteen_dp"
-        style="@style/AppTextViewHeader"/>
+        style="@style/Space16spWhiteBold"/>
 
     <ImageView
         android:id="@+id/room_joined_indicator"
@@ -49,20 +48,19 @@
         app:layout_constraintTop_toBottomOf="@id/room_name"
         android:layout_marginLeft="@dimen/twelve_dp"
         android:layout_marginTop="@dimen/two_dp"
-        style="@style/SpaceMedium12spGreyMediumNormal"/>
+        style="@style/SpaceMedium14spGreyMediumNormal"/>
 
 
-    <TextView
+    <ImageView
         android:id="@+id/enter_button"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        android:layout_width="@dimen/forty_eight_dp"
+        android:layout_height="@dimen/thirty_two_dp"
         android:background="@drawable/background_round_corder_grey_medium_14dp"
-        android:text="@string/enter_others_rooms_text"
+        android:src="@drawable/ic_enter_room"
         android:paddingLeft="@dimen/eighteen_dp"
         android:paddingRight="@dimen/eighteen_dp"
         android:layout_marginLeft="@dimen/sixteen_dp"
         android:paddingTop="@dimen/eight_dp"
-        style="@style/AppTextViewStyleBold2"
         android:layout_marginTop="@dimen/twenty_dp"
         android:layout_marginBottom="@dimen/twenty_dp"
         android:layout_marginRight="@dimen/twenty_dp"

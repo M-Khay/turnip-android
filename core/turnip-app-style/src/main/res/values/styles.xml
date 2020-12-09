@@ -222,22 +222,30 @@
     <!--Nomeculatrue-->
     <!--View, FontFamily, Size, Color, Style-->
 
-    <style name="Space16spGreyLightBold" parent="@android:style/TextAppearance">
+    <style name="Space18spGreyLightBold" parent="@android:style/TextAppearance">
         <item name="android:textColor">@color/turnipGreyLight</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_width">wrap_content</item>
         <item name="android:textStyle">bold</item>
-        <item name="android:textSize">@dimen/sixteen_sp</item>
+        <item name="android:textSize">@dimen/eighteen_dp</item>
         <item name="android:fontFamily">@font/space_regular</item>
     </style>
 
-    <style name="Space16spWhiteBold" parent="@android:style/TextAppearance">
+    <style name="Space18spWhiteBold" parent="@android:style/TextAppearance">
         <item name="android:textColor">@color/turnipWhite</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_width">wrap_content</item>
-        <item name="android:textSize">@dimen/sixteen_sp</item>
+        <item name="android:textSize">@dimen/eighteen_dp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:fontFamily">@font/space_regular</item>
+    </style>
+
+    <style name="SpaceMedium16spGreyMediumNormal" parent="@android:style/TextAppearance">
+        <item name="android:textColor">@color/turnipGreyMedium</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:textSize">@dimen/sixteen_sp</item>
+        <item name="android:fontFamily">@font/space_medium</item>
     </style>
 
     <style name="SpaceMedium14spGreyMediumNormal" parent="@android:style/TextAppearance">
@@ -245,40 +253,32 @@
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_width">wrap_content</item>
         <item name="android:textSize">@dimen/fourteen_sp</item>
-        <item name="android:fontFamily">@font/space_medium</item>
-    </style>
-
-    <style name="SpaceMedium12spGreyMediumNormal" parent="@android:style/TextAppearance">
-        <item name="android:textColor">@color/turnipGreyMedium</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_width">wrap_content</item>
-        <item name="android:textSize">@dimen/twelve_sp</item>
         <item name="android:fontFamily">@font/space_semibold</item>
     </style>
 
-    <style name="Rubik14spGreyMediumNormal" parent="@android:style/TextAppearance">
+    <style name="Rubik16spGreyMediumNormal" parent="@android:style/TextAppearance">
         <item name="android:textColor">@color/turnipGreyMedium</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_width">wrap_content</item>
-        <item name="android:textSize">@dimen/fourteen_sp</item>
+        <item name="android:textSize">@dimen/sixteen_sp</item>
         <item name="android:fontFamily">@font/rubik_regular</item>
     </style>
 
-    <style name="Space12spWhiteBold" parent="@android:style/TextAppearance">
+    <style name="Space14spWhiteBold" parent="@android:style/TextAppearance">
         <item name="android:textColor">@color/turnipWhite</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_width">wrap_content</item>
         <item name="android:textStyle">bold</item>
-        <item name="android:textSize">@dimen/twelve_sp</item>
+        <item name="android:textSize">@dimen/fourteen_sp</item>
         <item name="android:fontFamily">@font/space_regular</item>
     </style>
 
-    <style name="Space14spWhiteBold" parent="@android:style/TextAppearance">
+    <style name="Space16spWhiteBold" parent="@android:style/TextAppearance">
         <item name="android:textColor">@color/turnip_white</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_width">wrap_content</item>
         <item name="android:textStyle">bold</item>
-        <item name="android:textSize">@dimen/fourteen_sp</item>
+        <item name="android:textSize">@dimen/sixteen_sp</item>
         <item name="android:fontFamily">@font/space_regular</item>
     </style>
 

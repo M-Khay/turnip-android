@@ -51,17 +51,16 @@
         style="@style/SpaceMedium14spGreyMediumNormal"/>
 
 
-    <TextView
+    <ImageView
         android:id="@+id/enter_button"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        android:layout_width="@dimen/forty_eight_dp"
+        android:layout_height="@dimen/thirty_two_dp"
         android:background="@drawable/background_round_corder_grey_medium_14dp"
-        android:text="@string/enter_others_rooms_text"
+        android:src="@drawable/ic_enter_room"
         android:paddingLeft="@dimen/eighteen_dp"
         android:paddingRight="@dimen/eighteen_dp"
         android:layout_marginLeft="@dimen/sixteen_dp"
         android:paddingTop="@dimen/eight_dp"
-        style="@style/AppTextViewStyleBold2"
         android:layout_marginTop="@dimen/twenty_dp"
         android:layout_marginBottom="@dimen/twenty_dp"
         android:layout_marginRight="@dimen/twenty_dp"

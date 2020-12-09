@@ -36,7 +36,7 @@
 
             <TextView
                 android:id="@+id/tvStreamTitle"
-                style="@style/Space16spGreyLightBold"
+                style="@style/Space18spGreyLightBold"
                 android:padding="@dimen/two_dp"
             android:layout_marginBottom="@dimen/eight_dp"
                 android:text="@string/stream_title_label" />
@@ -49,7 +49,7 @@
 
             <TextView
                 android:id="@+id/tvStreamDesc"
-                style="@style/Space16spGreyLightBold"
+                style="@style/Space18spGreyLightBold"
                 android:padding="@dimen/two_dp"
                 android:layout_marginBottom="@dimen/eight_dp"
                 android:layout_below="@+id/edStreamTitle"
@@ -78,7 +78,7 @@
                 android:layout_below="@+id/edStreamDesc"
                 android:lineSpacingExtra="4.8sp"
                 android:text="@string/stream_desc_note"
-                style="@style/Rubik14spGreyMediumNormal"
+                style="@style/Rubik16spGreyMediumNormal"
               />
 
             <TextView

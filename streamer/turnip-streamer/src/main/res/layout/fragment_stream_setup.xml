@@ -29,7 +29,7 @@
 
             <TextView
                 android:id="@+id/tvStreamDetails"
-                style="@style/Space16spGreyLightBold"
+                style="@style/Space18spGreyLightBold"
                 android:padding="@dimen/two_dp"
                 android:layout_marginBottom="@dimen/eight_dp"
                 android:text="@string/stream_details_label" />
@@ -136,7 +136,7 @@
 
             <TextView
                 android:id="@+id/tvStreamPlatforms"
-                style="@style/Space16spGreyLightBold"
+                style="@style/Space18spGreyLightBold"
                 android:padding="@dimen/two_dp"
                 android:layout_marginBottom="@dimen/eight_dp"
                 android:layout_below="@+id/llPrivateStreamLayout"
@@ -375,7 +375,7 @@
                 android:layout_height="wrap_content"
                 android:layout_below="@+id/rlFbDetails"
                 android:lineSpacingExtra="4.8sp"
-                style="@style/Rubik14spGreyMediumNormal"
+                style="@style/Rubik16spGreyMediumNormal"
                 android:text="@string/stream_setup_note" />
 
         </RelativeLayout>

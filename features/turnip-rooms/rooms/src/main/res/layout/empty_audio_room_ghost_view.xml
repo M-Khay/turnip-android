@@ -14,7 +14,7 @@
 
         <TextView
             android:id="@+id/empty_room_invite_text"
-            style="@style/SpaceMedium14spGreyMediumNormal"
+            style="@style/SpaceMedium16spGreyMediumNormal"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginLeft="@dimen/sixteen_dp"
@@ -41,7 +41,7 @@
         android:layout_height="wrap_content"
         android:background="@drawable/background_rounded_corner_grey_medium_opacity70_16dp"
         android:layout_below="@id/message"
-        style="@style/Space14spWhiteBold"
+        style="@style/Space16spWhiteBold"
         android:visibility="gone"
         android:letterSpacing="0.02"
         android:lineSpacingExtra="2.8sp"

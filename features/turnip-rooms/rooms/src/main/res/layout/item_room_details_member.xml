@@ -2,7 +2,7 @@
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:layout_width="92dp"
+    android:layout_width="100dp"
     android:layout_height="wrap_content"
     android:layout_marginTop="@dimen/eight_dp"
     android:layout_marginLeft="@dimen/sixteen_dp"
@@ -11,8 +11,8 @@
 
     <ImageView
         android:id="@+id/profile_icon"
-        android:layout_width="80dp"
-        android:layout_height="80dp"
+        android:layout_width="88dp"
+        android:layout_height="88dp"
         android:layout_marginStart="16dp"
         android:layout_marginTop="4dp"
         android:layout_marginEnd="16dp"
@@ -28,7 +28,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        style="@style/Space14spWhiteBold"
+        style="@style/Space16spWhiteBold"
         app:layout_constraintEnd_toEndOf="@+id/profile_icon"
         app:layout_constraintStart_toStartOf="@+id/profile_icon"
         app:layout_constraintTop_toBottomOf="@+id/profile_icon" />
@@ -46,8 +46,8 @@
 
     <ImageView
         android:id="@+id/speech_indicator"
-        android:layout_width="88dp"
-        android:layout_height="88dp"
+        android:layout_width="96dp"
+        android:layout_height="96dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"

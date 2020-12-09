@@ -41,7 +41,7 @@
 
     <TextView
         android:id="@+id/tvGameName"
-        style="@style/Space12spWhiteBold"
+        style="@style/Space14spWhiteBold"
         android:layout_margin="@dimen/zero_dp"
         android:letterSpacing="0.04"
         android:lineSpacingExtra="2.4sp"

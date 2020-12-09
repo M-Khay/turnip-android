@@ -22,7 +22,7 @@
         app:itemTextColor="@drawable/bottom_navigation_view_text_selector"
         app:layout_constraintBottom_toBottomOf="parent"
         app:itemIconSize="44dp"
-        app:itemTextAppearanceActive="@style/Space14spWhiteBold"
-        app:itemTextAppearanceInactive="@style/Space14spWhiteBold"
+        app:itemTextAppearanceActive="@style/Space16spWhiteBold"
+        app:itemTextAppearanceInactive="@style/Space16spWhiteBold"
         app:menu="@menu/bottom_nav_menu" />
 </LinearLayout>

@@ -34,7 +34,7 @@
         android:text="@string/getting_room_info"
         android:layout_marginTop="8dp"
         android:layout_marginEnd="8dp"
-        style="@style/Space14spWhiteBold"
+        style="@style/Space16spWhiteBold"
         app:layout_constraintEnd_toEndOf="parent"
         android:gravity="center"
         android:letterSpacing="0.02"

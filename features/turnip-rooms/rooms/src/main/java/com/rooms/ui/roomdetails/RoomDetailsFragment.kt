@@ -22,6 +22,8 @@ import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.GridLayoutManager
 import com.bumptech.glide.Glide
+import com.bumptech.glide.load.resource.bitmap.CenterCrop
+import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.FragmentRoomDetailsBinding
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
@@ -78,13 +80,18 @@ class RoomDetailsFragment : Fragment() {
         viewModel.onCreate()
         viewModel.getRoomDetails(args.roomID, requireActivity())
         binding.backIcon.setOnClickListener { onBackPressed() }
+        empty_room_invite_button.setOnClickListener {
+            inviteUsingLink()
+        }
     }
 
     private fun updateMembersView(event: RoomEvent?) {
         binding.memberCount.text =
             getString(R.string.member_count, roomInfo?.memberCount.toString())
         binding.channelName.text = roomInfo?.name
-        Glide.with(this).load(roomInfo?.thumbnailUrl).circleCrop().into(binding.profileIcon)
+        Glide.with(this).load(roomInfo?.thumbnailUrl)
+            .transform(CenterCrop(), RoundedCorners(32))
+            .into(binding.profileIcon)
         if (roomInfo?.memberCount ?: 0 > 0 || (event != null && event.isJoined && event.channelKey == roomInfo?.agoraChannel)) {
             //member's list
             roomInfo?.let {
@@ -95,7 +102,8 @@ class RoomDetailsFragment : Fragment() {
                     if (it.host) {
                         empty_room_invite_button.visibility = View.VISIBLE
                         empty_room_invite_image.setImageResource(R.drawable.owner_invite_icon)
-                        empty_room_invite_text.text = resources.getString(R.string.empty_audio_room_owner_invite_text)
+                        empty_room_invite_text.text =
+                            resources.getString(R.string.empty_audio_room_owner_invite_text)
                     }
                 }
             }

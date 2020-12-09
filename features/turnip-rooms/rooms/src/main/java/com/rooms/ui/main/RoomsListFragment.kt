@@ -39,7 +39,7 @@ import kotlinx.android.synthetic.main.fragment_rooms_list.ivProfile
 class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener,AppEventListener {
 
     private val viewModel: RoomsListViewModel by viewModels()
-    private val sharedViewModel : RoomSharedViewModel by viewModels()
+    private val sharedViewModel : RoomSharedViewModel by viewModels(ownerProducer = {requireParentFragment()})
     private val TAG = RoomsListFragment::javaClass.name
 
     override fun onCreateView(

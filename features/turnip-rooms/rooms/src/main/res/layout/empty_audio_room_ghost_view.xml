@@ -2,57 +2,47 @@
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/background_rounded_corner_gray_black_20dp">
+    android:background="@drawable/background_rounded_corner_gray_black_20dp"
+    android:padding="@dimen/sixteen_dp">
 
-    <LinearLayout
-        android:id="@+id/message"
+    <RelativeLayout
+        android:id="@+id/empty_room_message_container"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@drawable/background_rounded_corner_gray_black_20dp"
-        android:orientation="horizontal"
-        android:weightSum="10">
+        android:layout_height="wrap_content">
 
         <TextView
             android:id="@+id/empty_room_invite_text"
             style="@style/SpaceMedium16spGreyMediumNormal"
-            android:layout_width="0dp"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginLeft="@dimen/sixteen_dp"
-            android:layout_marginTop="@dimen/sixteen_dp"
-            android:layout_marginBottom="@dimen/sixteen_dp"
-            android:layout_weight="7.5"
+            android:layout_toStartOf="@id/empty_room_invite_image"
             android:lineSpacingExtra="5.6sp"
+            android:layout_marginEnd="@dimen/twenty_four_dp"
             android:text="@string/empty_audio_room_invite_text" />
 
         <ImageView
             android:id="@+id/empty_room_invite_image"
-            android:layout_width="0dp"
-            android:layout_height="48dp"
-            android:layout_marginTop="@dimen/sixteen_dp"
-            android:layout_marginRight="@dimen/sixteen_dp"
-            android:layout_weight="2.5"
+            android:layout_width="@dimen/forty_eight_dp"
+            android:layout_height="@dimen/forty_eight_dp"
+            android:layout_alignParentEnd="true"
+            android:layout_centerVertical="true"
             android:src="@drawable/audio_room_ghost" />
 
-    </LinearLayout>
+    </RelativeLayout>
 
     <TextView
         android:id="@+id/empty_room_invite_button"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:background="@drawable/background_rounded_corner_grey_medium_opacity70_16dp"
-        android:layout_below="@id/message"
         style="@style/Space16spWhiteBold"
-        android:visibility="gone"
+        android:layout_width="@dimen/one_hundred_twenty_dp"
+        android:layout_height="@dimen/forty_dp"
+        android:layout_below="@id/empty_room_message_container"
+        android:layout_centerHorizontal="true"
+        android:layout_marginTop="@dimen/thirty_two_dp"
+        android:background="@drawable/background_rounded_corner_grey_medium_opacity70_16dp"
         android:letterSpacing="0.02"
         android:lineSpacingExtra="2.8sp"
-        android:layout_marginTop="@dimen/twenty_four_dp"
-        android:layout_marginBottom="@dimen/sixteen_dp"
-        android:paddingLeft="@dimen/twenty_four_dp"
-        android:paddingRight="@dimen/twenty_four_dp"
-        android:paddingTop="@dimen/eight_dp"
-        android:paddingBottom="@dimen/eight_dp"
-        android:layout_centerHorizontal="true"
+        android:gravity="center"
         android:text="@string/share_invite_text"
-        />
+    />
 
 </RelativeLayout>

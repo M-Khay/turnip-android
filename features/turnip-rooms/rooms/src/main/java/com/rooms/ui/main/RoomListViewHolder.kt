@@ -87,7 +87,7 @@ class MyRoomsViewHolder(
                 itemView.room_members_placeholder.setImageResource(R.drawable.ic_empty_room)
                 itemView.room_member_count.text = "No one's inside"
             }
-            itemView.enter_button.text =
+            itemView.enter_button_text.text =
                 itemView.context.resources.getString(R.string.enter_button_text)
 
             itemView.room_joined_indicator.visibility =

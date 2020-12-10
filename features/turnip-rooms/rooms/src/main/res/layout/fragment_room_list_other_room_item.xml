@@ -57,8 +57,6 @@
         android:layout_height="@dimen/thirty_two_dp"
         android:background="@drawable/background_round_corder_grey_medium_14dp"
         android:src="@drawable/ic_enter_room"
-        android:paddingLeft="@dimen/eighteen_dp"
-        android:paddingRight="@dimen/eighteen_dp"
         android:layout_marginLeft="@dimen/sixteen_dp"
         android:paddingTop="@dimen/eight_dp"
         android:layout_marginTop="@dimen/twenty_dp"

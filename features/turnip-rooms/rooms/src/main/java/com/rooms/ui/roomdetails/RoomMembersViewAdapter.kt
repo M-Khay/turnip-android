@@ -99,14 +99,11 @@ class RoomMembersViewAdapter(val context: Context, private val members : Mutable
 
         fun setData(member : RoomMemberInfo, isMuted : Boolean,isSpeaking : Boolean, context: Context, animation: Animation) {
             //check view previously loaded
-            if (view.name.text.isNullOrEmpty()) {
             view.name.text = if (member.host) context.resources.getString(R.string.room_details_host_name,member.firstName) else member.firstName
             Glide.with(context).load(member.profilePicUrl)
                 .error(Glide.with(context).load(R.drawable.room_member_placeholder).transform(CenterCrop(), RoundedCorners(104)))
                 .transform( CenterCrop(), RoundedCorners(104))
                 .into( view.profile_icon)
-                view.user_mute_state.visibility = if (isMuted) View.VISIBLE else View.GONE
-            }
             if (isSpeaking) {
                 if (view.speech_indicator.visibility == View.GONE) {
                     view.speech_indicator.visibility = View.VISIBLE

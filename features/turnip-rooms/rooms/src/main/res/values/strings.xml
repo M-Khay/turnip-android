@@ -34,4 +34,9 @@
     <string name="empty_audio_room_invite_text">There is no one else here. Come back later or invite people from the link.</string>
     <string name="empty_audio_room_owner_invite_text">It’s just us here. Go ahead and invite your other friends :(.</string>
     <string name="share_invite_text">Share Invite</string>
+    <string name="error_accessing_room">An unexpected error occured while accessing audio rooms. Please give it another try.</string>
+    <string name="try_again">Try Again</string>
+    <string name="oopsie_something_s_wrong">Oopsie! Something’s wrong</string>
+    <string name="shhh_the_cat_s_awake">Shhh! The cat’s awake</string>
+    <string name="error_desc_room_details">An unexpected error occured while entering the room. Please give it another try.</string>
 </resources>

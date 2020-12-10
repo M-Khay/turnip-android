@@ -108,7 +108,8 @@ class RoomContainerFragment : Fragment() ,  ActivityCompat.OnRequestPermissionsR
         if (intent?.getStringExtra(RoomService.ROOM_ID)?.isBlank() == false) {
             if (mNavController.currentDestination?.label != RoomDetailsFragment::class.java.simpleName) {
                 val action = RoomsListFragmentDirections.actionRoomsListFragmentToRoomDetailsFragment(
-                    intent.getStringExtra(RoomService.ROOM_ID) ?: "","","","","");
+                    intent.getStringExtra(RoomService.ROOM_ID) ?: "",intent.getStringExtra(RoomService.CHANNEL_NAME) ?: "",
+                    "","",intent.getStringExtra(RoomService.THUMBNAIL) ?: "")
                 mNavController.navigate(action)
                 return true
             }

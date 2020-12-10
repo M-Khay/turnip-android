@@ -38,6 +38,7 @@ import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.empty_audio_room_ghost_view.*
+import kotlinx.android.synthetic.main.error_tryagain_state_rooms.*
 import kotlinx.android.synthetic.main.fragment_room_details.*
 import kotlinx.android.synthetic.main.view_room_details_controls.view.*
 
@@ -77,22 +78,26 @@ class RoomDetailsFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         Log.d(TAG, "onViewCreated: ${args.roomID}")
         wireObservers()
-        initControlsView()
+        initView()
         viewModel.onCreate()
-        viewModel.getRoomDetails(args.roomID, requireActivity())
+        fetchRoomDetails()
         binding.backIcon.setOnClickListener { onBackPressed() }
         empty_room_invite_button.setOnClickListener {
             inviteUsingLink()
         }
     }
 
-    private fun updateMembersView(event: RoomEvent?) {
-        binding.memberCount.text =
-            getString(R.string.member_count, roomInfo?.memberCount.toString())
-        binding.channelName.text = roomInfo?.name
-        Glide.with(this).load(roomInfo?.thumbnailUrl)
+    private fun initView() {
+        binding.memberCount.text = getString(R.string.member_count, "1")
+        binding.channelName.text = args.channelName
+        Glide.with(this).load(args.thumbnail)
             .transform(CenterCrop(), RoundedCorners(32))
             .into(binding.profileIcon)
+        initControlsView()
+    }
+
+    private fun updateMembersView(event: RoomEvent?) {
+        binding.memberCount.text = getString(R.string.member_count, roomInfo?.memberCount.toString())
         if (roomInfo?.memberCount ?: 0 > 0 || (event != null && event.isJoined && event.channelKey == roomInfo?.agoraChannel)) {
             //member's list
             roomInfo?.let {
@@ -121,8 +126,7 @@ class RoomDetailsFragment : Fragment() {
         }
         if (roomInfo?.host == true) {
             binding.controlsView.invite.setOnClickListener { onInviteClicked() }
-        } else {
-            binding.controlsView.invite.visibility = View.GONE
+            binding.controlsView.invite.visibility = View.VISIBLE
         }
     }
 
@@ -142,6 +146,8 @@ class RoomDetailsFragment : Fragment() {
                     is Success<RoomDetailsResponse> -> {
                         roomInfo = state.data.data
                         Log.d(TAG, "wireObservers: Response ${roomInfo?.members} ")
+                        binding.errorView.visibility = View.GONE
+                        binding.roomDetailsContainer.visibility = View.VISIBLE
                         if (roomInfo != null) {
                             joinUpdateChannel(viewModel.roomStatusEvent.value)
                             updateMembersView(viewModel.roomStatusEvent.value)
@@ -151,7 +157,7 @@ class RoomDetailsFragment : Fragment() {
                         Log.d(TAG, "room details Loading ")
                     }
                     is Failed -> {
-                        Log.e(TAG, "room details API Failed ")
+                        onApiError()
                     }
                 }
             })
@@ -159,6 +165,12 @@ class RoomDetailsFragment : Fragment() {
         viewModel.roomStatusEvent.observe(viewLifecycleOwner, Observer {
             updateView(it)
         })
+    }
+
+    private fun onApiError() {
+        binding.errorView.visibility = View.VISIBLE
+        binding.roomDetailsContainer.visibility = View.GONE
+        try_again_btn.setOnClickListener { fetchRoomDetails() }
     }
 
     private fun joinUpdateChannel(event: RoomEvent?) {
@@ -181,11 +193,15 @@ class RoomDetailsFragment : Fragment() {
             if (info.userCountUpdate) {
                 Handler(Looper.getMainLooper()).postDelayed({
                     if (isAdded) {
-                        viewModel.getRoomDetails(args.roomID, requireActivity())
+                        fetchRoomDetails()
                     }
                 },1000)
             }
         }
+    }
+
+    private fun fetchRoomDetails() {
+        viewModel.getRoomDetails(args.roomID, requireActivity())
     }
 
     private fun initControlsView() {

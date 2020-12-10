@@ -26,15 +26,14 @@ import com.rooms.ui.joinroom.SignupToJoinRoomDialogFragment
 import com.rooms.ui.signInDialog.SignInDialogFragment
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.platform.TurnipPlatformApiImpl
-import gg.turnip.streamer.network.remote.Failed
-import gg.turnip.streamer.network.remote.Loading
-import gg.turnip.streamer.network.remote.StatefulResult
-import gg.turnip.streamer.network.remote.Success
+import gg.turnip.streamer.network.remote.*
 import gg.turnip.streamer.utils.AuthUtils
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Log
+import kotlinx.android.synthetic.main.error_tryagain_state_rooms.*
 import kotlinx.android.synthetic.main.fragment_rooms_list.*
 import kotlinx.android.synthetic.main.fragment_rooms_list.ivProfile
+import java.lang.Error
 
 class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener,AppEventListener {
 
@@ -76,6 +75,7 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener,AppE
                 findNavController().navigate(R.id.action_roomsListFragment_to_profileFragment)
             AnalyticsApiImpl.track(requireContext(), Constants.PROFILE)
         }
+        try_again_btn.setOnClickListener { viewModel.getRoomsList(requireActivity()) }
     }
 
 
@@ -112,6 +112,8 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener,AppE
                 when (state) {
                     is Success<RoomsListResponse> -> {
                         loading_view.visibility = View.GONE
+                        error_view.visibility = View.GONE
+                        roomList.visibility = View.VISIBLE
                         val currentJoinedChannel = getCurrentlyJoinedChannel()
                         val roomListWithType = mutableListOf<RoomsListWithType>()
                         val myRoomsList = state.data.data.myRooms
@@ -183,11 +185,13 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener,AppE
 
                         if (roomList.adapter == null)
                             loading_view.visibility = View.VISIBLE
+                            error_view.visibility = View.GONE
 
                     }
                     is Failed -> {
-                        loading_view.visibility = View.VISIBLE
-
+                        loading_view.visibility = View.GONE
+                        error_view.visibility = View.VISIBLE
+                        roomList.visibility = View.GONE
                         Log.d(TAG, state.apiErrorMessage)
                     }
                 }

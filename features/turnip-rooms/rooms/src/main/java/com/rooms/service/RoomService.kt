@@ -13,6 +13,8 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleService
 import com.bumptech.glide.Glide
+import com.bumptech.glide.load.resource.bitmap.CenterCrop
+import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
 import com.rooms.service.event.RoomEvent
 import com.rooms.service.event.RoomRxBus
@@ -29,6 +31,7 @@ class RoomService : LifecycleService(), RoomAPIListener {
     private lateinit var mThumnailUrl: String
     private lateinit var mRoomId: String
     private lateinit var mNotificationView: RemoteViews
+    private lateinit var mExpandedNotificationView: RemoteViews
 
     companion object {
         const val TAG = "RoomService"
@@ -147,6 +150,7 @@ class RoomService : LifecycleService(), RoomAPIListener {
     private fun setUpNotification() {
         notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         mNotificationView = RemoteViews(packageName, R.layout.room_notification)
+        mExpandedNotificationView = RemoteViews(packageName,R.layout.room_notification_expanded)
 
         notificationBuilder = NotificationCompat.Builder(this,NOTIFICATION_CHANNEL_ID)
         setUpNotificationView()
@@ -157,7 +161,8 @@ class RoomService : LifecycleService(), RoomAPIListener {
                 .setOngoing(true)
                 .setPriority(NotificationCompat.PRIORITY_MAX)
                 .setContentIntent(pendingIntentAppForeground())
-                .setContent(mNotificationView)
+                .setCustomContentView(mNotificationView)
+                .setCustomBigContentView(mExpandedNotificationView)
                 .setColor(ContextCompat.getColor(this, R.color.turnip_grey_darkest))
                 .addAction(0,"LEAVE THE ROOM",pendingIntentLeaveRoom())
                 .setStyle(NotificationCompat.DecoratedCustomViewStyle())
@@ -182,13 +187,17 @@ class RoomService : LifecycleService(), RoomAPIListener {
     private fun setUpNotificationView() {
         try {
             mNotificationView.setTextViewText(R.id.room_channel_name, mChannelName)
+            mExpandedNotificationView.setTextViewText(R.id.room_channel_name, mChannelName)
             val bitmap = Glide.with(applicationContext)
                 .asBitmap()
                 .load(mThumnailUrl)
+                .transform(RoundedCorners(16))
                 .error(R.drawable.turnip_bubble_logo)
+                .placeholder(R.drawable.turnip_bubble_logo)
                 .submit(36, 36)
                 .get()
-            mNotificationView.setImageViewBitmap(R.id.thumbnailImage,bitmap)
+            mNotificationView.setImageViewBitmap(R.id.notification_icon,bitmap)
+            mExpandedNotificationView.setImageViewBitmap(R.id.notification_icon,bitmap)
         } catch (e : Exception) {
             Log.e(TAG, "setUpNotificationView: ${e.localizedMessage}", e)
         }
@@ -198,6 +207,8 @@ class RoomService : LifecycleService(), RoomAPIListener {
     private fun pendingIntentAppForeground() : PendingIntent? {
         val intent = Intent(applicationContext, Class.forName("gg.turnip.android.ui.home.HomeActivity"))
         intent.putExtra(ROOM_ID,mRoomId)
+        intent.putExtra(THUMBNAIL,mThumnailUrl)
+        intent.putExtra(CHANNEL_NAME,mChannelName)
         return PendingIntent.getActivity(baseContext,0, intent,PendingIntent.FLAG_UPDATE_CURRENT)
     }
 

@@ -25,6 +25,8 @@
     <dimen name="eighty_eight_dp">88dp</dimen>
     <dimen name="one_hundred_dp">100dp</dimen>
     <dimen name="one_hundred_twenty_dp">120dp</dimen>
+    <dimen name="one_hundred_thirty_six">136dp</dimen>
+    <dimen name="two_hundred_sixteen_dp">216dp</dimen>
     <dimen name="twenty_four_dp">24dp</dimen>
     <dimen name="twenty_dp">20dp</dimen>
     <dimen name="twenty_two_dp">22dp</dimen>

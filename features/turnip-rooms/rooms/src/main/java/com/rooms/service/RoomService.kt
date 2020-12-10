@@ -172,6 +172,7 @@ class RoomService : LifecycleService(), RoomAPIListener {
                 .setPriority(NotificationCompat.PRIORITY_MAX)
                 .setContentIntent(pendingIntentAppForeground())
                 .setCustomBigContentView(mNotificationView)
+                .setContent(mNotificationView)
                 .setColor(ContextCompat.getColor(this, R.color.turnip_grey_darkest))
                 .build()
             startForeground(NOTIFICATION, notification)

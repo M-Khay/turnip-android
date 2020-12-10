@@ -88,7 +88,7 @@ class RoomDetailsFragment : Fragment() {
     }
 
     private fun initView() {
-        binding.memberCount.text = getString(R.string.member_count, "1")
+        binding.memberCount.text = "1"
         binding.channelName.text = args.channelName
         Glide.with(this).load(args.thumbnail)
             .transform(CenterCrop(), RoundedCorners(32))
@@ -97,7 +97,7 @@ class RoomDetailsFragment : Fragment() {
     }
 
     private fun updateMembersView(event: RoomEvent?) {
-        binding.memberCount.text = getString(R.string.member_count, roomInfo?.memberCount.toString())
+        binding.memberCount.text = roomInfo?.memberCount.toString()
         if (roomInfo?.memberCount ?: 0 > 0 || (event != null && event.isJoined && event.channelKey == roomInfo?.agoraChannel)) {
             //member's list
             roomInfo?.let {

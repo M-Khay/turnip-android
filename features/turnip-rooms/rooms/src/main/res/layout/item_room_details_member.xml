@@ -5,8 +5,6 @@
     android:layout_width="100dp"
     android:layout_height="wrap_content"
     android:layout_marginTop="@dimen/eight_dp"
-    android:layout_marginLeft="@dimen/sixteen_dp"
-    android:layout_marginRight="@dimen/sixteen_dp"
     android:paddingBottom="@dimen/sixteen_dp">
 
     <ImageView
@@ -25,9 +23,10 @@
 
     <TextView
         android:id="@+id/name"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
+        android:gravity="center"
         style="@style/Space16spWhiteBold"
         app:layout_constraintEnd_toEndOf="@+id/profile_icon"
         app:layout_constraintStart_toStartOf="@+id/profile_icon"

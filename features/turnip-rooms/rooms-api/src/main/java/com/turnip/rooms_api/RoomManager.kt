@@ -202,14 +202,15 @@ class RoomManager(private val context: Context, private  val roomAPIListener: Ro
         totalSound: Int
     ) {
         val oldData = userAudioVolume.clone()
-        if (!audioVolumeInfos.isNullOrEmpty()) {
-            audioVolumeInfos.forEach {
-                userAudioVolume[it.uid] = it.volume
-                Log.d(TAG, "onAudioVolumeIndicationUser: uid : ${it.uid} user sound : ${it.volume} total sound $totalSound")
-            }
-        } else {
+        if (audioVolumeInfos.isNullOrEmpty()) {
             userAudioVolume.clear()
+            return
         }
+        audioVolumeInfos.forEach {
+            userAudioVolume[it.uid] = it.volume
+            Log.d(TAG, "onAudioVolumeIndicationUser: uid : ${it.uid} user sound : ${it.volume} total sound $totalSound")
+        }
+
         if (oldData != userAudioVolume) {
             roomAPIListener?.onSpeakerInfoChanged()
         }

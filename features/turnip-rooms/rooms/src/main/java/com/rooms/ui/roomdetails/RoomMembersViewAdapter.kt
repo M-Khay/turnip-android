@@ -104,6 +104,7 @@ class RoomMembersViewAdapter(val context: Context, private val members : Mutable
                 .error(Glide.with(context).load(R.drawable.room_member_placeholder).transform(CenterCrop(), RoundedCorners(104)))
                 .transform( CenterCrop(), RoundedCorners(104))
                 .into( view.profile_icon)
+            view.user_mute_state.visibility = if (isMuted) View.VISIBLE else View.GONE
             if (isSpeaking) {
                 if (view.speech_indicator.visibility == View.GONE) {
                     view.speech_indicator.visibility = View.VISIBLE

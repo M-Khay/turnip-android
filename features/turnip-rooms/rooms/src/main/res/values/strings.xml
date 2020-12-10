@@ -39,4 +39,5 @@
     <string name="oopsie_something_s_wrong">Oopsie! Something’s wrong</string>
     <string name="shhh_the_cat_s_awake">Shhh! The cat’s awake</string>
     <string name="error_desc_room_details">An unexpected error occured while entering the room. Please give it another try.</string>
+    <string name="audio_off">AUDIO OFF</string>
 </resources>

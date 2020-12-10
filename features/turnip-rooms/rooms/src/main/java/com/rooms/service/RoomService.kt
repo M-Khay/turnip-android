@@ -6,6 +6,7 @@ import android.content.Intent
 import android.os.Build
 import android.os.SystemClock
 import android.util.Log
+import android.view.View
 import android.widget.RemoteViews
 import androidx.annotation.RequiresApi
 import androidx.core.app.NotificationCompat
@@ -31,7 +32,7 @@ class RoomService : LifecycleService(), RoomAPIListener {
     private lateinit var mThumnailUrl: String
     private lateinit var mRoomId: String
     private lateinit var mNotificationView: RemoteViews
-    private lateinit var mExpandedNotificationView: RemoteViews
+    private var expandedNotification = false
 
     companion object {
         const val TAG = "RoomService"
@@ -53,7 +54,8 @@ class RoomService : LifecycleService(), RoomAPIListener {
         SPEAKER_ON,
         SPEAKER_OFF,
         STOP_SERVICE,
-        NOTIFICATION_ACTION
+        NOTIFICATION_ACTION,
+        NOTIFICATION_EXPAND
     }
 
     override fun onCreate() {
@@ -97,15 +99,23 @@ class RoomService : LifecycleService(), RoomAPIListener {
             }
             Action.SPEAKER_ON.name -> {
                 mRoomManager?.unMuteAudio()
+                updateNotification(expandedNotification)
             }
             Action.SPEAKER_OFF.name -> {
                 mRoomManager?.muteAudio()
+                updateNotification(expandedNotification)
             }
             Action.MUTE_MIC.name -> {
                 mRoomManager?.muteMic()
+                updateNotification(expandedNotification)
             }
             Action.ENABLE_MIC.name -> {
                 mRoomManager?.unMuteMic()
+                updateNotification(expandedNotification)
+            }
+            Action.NOTIFICATION_EXPAND.name -> {
+                expandedNotification = !expandedNotification
+                showNotification(expandedNotification)
             }
         }
         return result
@@ -139,55 +149,51 @@ class RoomService : LifecycleService(), RoomAPIListener {
         }
     }
 
-    private fun showNotification() {
+    private fun showNotification(expandedNotification: Boolean) {
         if (!this::mNotificationView.isInitialized) {
             setUpNotification()
         } else {
-            updateNotification()
+            updateNotification(expandedNotification)
         }
     }
 
     private fun setUpNotification() {
         notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        mNotificationView = RemoteViews(packageName, R.layout.room_notification)
-        mExpandedNotificationView = RemoteViews(packageName,R.layout.room_notification_expanded)
+        mNotificationView = RemoteViews(packageName, R.layout.room_notification_expanded)
 
         notificationBuilder = NotificationCompat.Builder(this,NOTIFICATION_CHANNEL_ID)
-        setUpNotificationView()
+        setUpNotificationView(false)
 
         notificationBuilder?.let {
-            val notification = it.setSmallIcon(R.drawable.ic_turnip_small)
+            val notification = it
+                .setSmallIcon(R.drawable.ic_turnip_small)
                 .setAutoCancel(false)
                 .setOngoing(true)
                 .setPriority(NotificationCompat.PRIORITY_MAX)
                 .setContentIntent(pendingIntentAppForeground())
-                .setCustomContentView(mNotificationView)
-                .setCustomBigContentView(mExpandedNotificationView)
+                .setCustomBigContentView(mNotificationView)
                 .setColor(ContextCompat.getColor(this, R.color.turnip_grey_darkest))
-                .addAction(0,"LEAVE THE ROOM",pendingIntentLeaveRoom())
-                .setStyle(NotificationCompat.DecoratedCustomViewStyle())
                 .build()
             startForeground(NOTIFICATION, notification)
         }
     }
 
-    private fun pendingIntentLeaveRoom() = PendingIntent.getService(this, 0, Intent(this, RoomService::class.java).apply {
-            action = Action.LEAVE_ROOM.name
-        }, PendingIntent.FLAG_UPDATE_CURRENT)
+    private fun getPendingIntentForAction(actionType : String) = PendingIntent.getService(this, 0, Intent(this, RoomService::class.java).apply {
+        action = actionType
+    }, PendingIntent.FLAG_UPDATE_CURRENT)
 
 
     // use this method to update the Notification's UI
-    private fun updateNotification() {
-        setUpNotificationView()
+    private fun updateNotification(expandedNotification : Boolean) {
+        setUpNotificationView(expandedNotification)
         notificationManager.notify(NOTIFICATION, notificationBuilder?.build())
 
     }
 
 
-    private fun setUpNotificationView() {
+    private fun setUpNotificationView(expanded : Boolean) {
         try {
             mNotificationView.setTextViewText(R.id.room_channel_name, mChannelName)
-            mExpandedNotificationView.setTextViewText(R.id.room_channel_name, mChannelName)
             val bitmap = Glide.with(applicationContext)
                 .asBitmap()
                 .load(mThumnailUrl)
@@ -197,7 +203,15 @@ class RoomService : LifecycleService(), RoomAPIListener {
                 .submit(36, 36)
                 .get()
             mNotificationView.setImageViewBitmap(R.id.notification_icon,bitmap)
-            mExpandedNotificationView.setImageViewBitmap(R.id.notification_icon,bitmap)
+            mNotificationView.setOnClickPendingIntent(R.id.leave_room,getPendingIntentForAction(Action.LEAVE_ROOM.name))
+            mNotificationView.setOnClickPendingIntent(R.id.expand_notification,getPendingIntentForAction(Action.NOTIFICATION_EXPAND.name))
+            mNotificationView.setViewVisibility(R.id.notification_actions, if (expanded) View.VISIBLE else View.GONE)
+            mNotificationView.setImageViewResource(R.id.expand_notification, if (expanded) R.drawable.ic_chevron_up else R.drawable.chevron_down)
+            mNotificationView.setTextViewText(R.id.toggle_mic, if (mRoomManager!!.isMicEnabled()) "MUTE" else "UNMUTE")
+            mNotificationView.setOnClickPendingIntent(R.id.toggle_mic,getPendingIntentForAction( if(mRoomManager!!.isMicEnabled()) Action.MUTE_MIC.name else Action.ENABLE_MIC.name))
+            mNotificationView.setTextViewText(R.id.toggle_speaker, if (mRoomManager!!.isSpeakerEnabled()) "AUDIO OFF" else "AUDIO ON")
+            mNotificationView.setOnClickPendingIntent(R.id.toggle_speaker,getPendingIntentForAction( if(mRoomManager!!.isSpeakerEnabled()) Action.SPEAKER_OFF.name else Action.SPEAKER_ON.name))
+
         } catch (e : Exception) {
             Log.e(TAG, "setUpNotificationView: ${e.localizedMessage}", e)
         }
@@ -215,7 +229,7 @@ class RoomService : LifecycleService(), RoomAPIListener {
     override fun onChannelJoinSuccess(metadata: String) {
         Log.d(TAG, "onChannelJoinSuccess: ")
         fireRoomEvent(true, userCountUpdate = true)
-        showNotification()
+        showNotification(false)
     }
 
     override fun onLeaveChannel(elapsed: Int) {

@@ -7,6 +7,8 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.animation.AlphaAnimation
 import android.view.animation.Animation
+import android.view.animation.AnimationSet
+import android.view.animation.ScaleAnimation
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
@@ -23,11 +25,7 @@ class RoomMembersViewAdapter(val context: Context, private val members : Mutable
                              private val hostUid : Int
 ) : RecyclerView.Adapter<RoomMembersViewAdapter.BaseViewHolder>() {
 
-    private var mItemSpeakingAnimation : Animation = AlphaAnimation(0.0f,1f).apply {
-        duration = 100
-        fillAfter = true
-    }
-
+    private val mItemSpeakingAnimation = getItemAnimation()
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): BaseViewHolder {
         val itemView = LayoutInflater.from(parent.context).inflate(R.layout.item_room_details_member,parent,false)
@@ -87,6 +85,14 @@ class RoomMembersViewAdapter(val context: Context, private val members : Mutable
         return isSpeaking
     }
 
+    private fun getItemAnimation() : Animation {
+        val set = AnimationSet(true).apply {
+            duration = 50
+        }
+        set.addAnimation(AlphaAnimation(0.2f,1f))
+        set.addAnimation(ScaleAnimation(0.8f, 1f, 0.8f, 1f, Animation.RELATIVE_TO_SELF, 0.5f, Animation.RELATIVE_TO_SELF, 0.5f))
+        return set
+    }
 
 
     class BaseViewHolder(val view : View) : RecyclerView.ViewHolder(view) {

@@ -6,6 +6,38 @@
     android:layout_height="wrap_content"
     android:background="@color/turnip_grey_darkest">
 
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginTop="@dimen/twelve_dp"
+        android:gravity="center_vertical"
+        android:paddingStart="@dimen/twenty_dp">
+
+        <ImageView
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:src="@drawable/ic_turnip_profile"/>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Turnip"
+            android:textSize="@dimen/twelve_sp"
+            android:textColor="@color/turnip_white"
+            android:layout_marginStart="@dimen/eight_dp"/>
+
+        <ImageView
+            android:id="@+id/expand_notification"
+            android:layout_width="40dp"
+            android:layout_height="24dp"
+            android:paddingStart="8dp"
+            android:paddingTop="@dimen/two_dp"
+            android:paddingEnd="8dp"
+            android:src="@drawable/chevron_down"/>
+
+    </LinearLayout>
+
     <include
         android:id="@+id/include"
         layout="@layout/room_notification" />
@@ -15,15 +47,17 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:layout_marginStart="24dp"
-        android:layout_marginBottom="16dp">
+        android:layout_marginStart="24dp">
 
         <TextView
             android:id="@+id/leave_room"
             style="@style/Space14spWhiteBold"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/leave"/>
+            android:gravity="center"
+            android:text="@string/leave"
+            android:paddingTop="@dimen/four_dp"
+            android:paddingBottom="@dimen/twelve_dp"/>
 
         <TextView
             android:id="@+id/toggle_mic"
@@ -31,16 +65,18 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/sixteen_dp"
-            android:text="@string/mute"/>
-
+            android:text="@string/mute"
+            android:paddingTop="@dimen/four_dp"
+            android:paddingBottom="@dimen/twelve_dp"/>
         <TextView
             android:id="@+id/toggle_speaker"
             style="@style/Space14spWhiteBold"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/sixteen_dp"
-            android:text="@string/audio_off"/>
-
+            android:text="@string/audio_off"
+            android:paddingTop="@dimen/four_dp"
+            android:paddingBottom="@dimen/twelve_dp"/>
     </LinearLayout>
 
 </LinearLayout>

@@ -1,18 +1,32 @@
 package com.rooms.network.data.roomdetails
 
+import com.rooms.network.data.pusher.RoomEventMetadata
+
 data class RoomInfo(
-    val id: String,
+    val _id: String,
     val name: String,
     val thumbnailUrl: String,
     val userId: String,
     val agoraChannel: String,
-    val memberCount: Int,
-    val audienceCount: Int,
-    val publisherCount: Int,
+    var memberCount: Int,
+    var audienceCount: Int,
+    var publisherCount: Int,
     val host: Boolean,
     val inviteDynamicLink: String,
-    val members: List<RoomMemberInfo>
-)
+    var members: MutableList<RoomMemberInfo>
+) {
+    fun updateData(payload: RoomEventMetadata?) {
+        payload?.let {
+            memberCount = it.memberCount
+            members.clear()
+            it.members?.let {
+                members.addAll(it)
+            }
+            audienceCount = it.audienceCount
+            publisherCount = it.publisherCount
+        }
+    }
+}
 
 data class RoomMemberInfo(
     val id: String,

@@ -33,7 +33,6 @@ class RoomMembersViewAdapter(val context: Context, private val members : Mutable
     }
 
     fun updateAudioInfo(muteInfo : Map<Int,Boolean>, volumeInfo : Map<Int,Int>) {
-        //val currentMuteInfo = muteStatusInfo.toMap()
         val currentAudioStatus : MutableMap<Int,Int> = mutableMapOf()
         currentAudioStatus.putAll(audioVolumeInfo)
         with(muteStatusInfo) {
@@ -45,23 +44,11 @@ class RoomMembersViewAdapter(val context: Context, private val members : Mutable
             putAll(volumeInfo)
         }
 
-/*        members.forEachIndexed { index, roomMemberInfo ->
-            val uid = roomMemberInfo.agoraUid
-            if (currentMuteInfo[uid] != muteStatusInfo[uid] ||
-                    isSpeaking(uid,currentAudioStatus) == isSpeaking(uid,audioVolumeInfo)) {
-                notifyItemChanged(index)
-            }
-        }*/
-
         notifyDataSetChanged()
     }
 
     fun updateMembersView(memberList: List<RoomMemberInfo>) {
-        Log.d(TAG, "updateMembersView: notify")
-        with(members) {
-            clear()
-            addAll(memberList)
-        }
+        Log.d(TAG, "updateMembersView: notify members count ${memberList.size}")
         notifyDataSetChanged()
     }
 
@@ -79,17 +66,17 @@ class RoomMembersViewAdapter(val context: Context, private val members : Mutable
     }
 
     private fun isSpeaking(agoraUid: Int, volumeInfo: MutableMap<Int, Int>): Boolean {
-        val isSpeaking = (volumeInfo.containsKey(agoraUid) && (volumeInfo[agoraUid]!! > SOUND_THRESHOLD_FOR_SPEECH_INDICATOR))
-                || (agoraUid == hostUid && volumeInfo.containsKey(0) && volumeInfo[0]!! > SOUND_THRESHOLD_FOR_SPEECH_INDICATOR)
+        val isSpeaking = !isMuted(agoraUid) && ((volumeInfo.containsKey(agoraUid) && (volumeInfo[agoraUid]!! > SOUND_THRESHOLD_FOR_SPEECH_INDICATOR))
+                || (agoraUid == hostUid && volumeInfo.containsKey(0) && volumeInfo[0]!! > SOUND_THRESHOLD_FOR_SPEECH_INDICATOR))
         Log.d(TAG, "isSpeaking: $isSpeaking user: $agoraUid")
         return isSpeaking
     }
 
     private fun getItemAnimation() : Animation {
         val set = AnimationSet(true).apply {
-            duration = 50
+            duration = 200
         }
-        set.addAnimation(AlphaAnimation(0.2f,1f))
+        set.addAnimation(AlphaAnimation(0f,1f))
         set.addAnimation(ScaleAnimation(0.8f, 1f, 0.8f, 1f, Animation.RELATIVE_TO_SELF, 0.5f, Animation.RELATIVE_TO_SELF, 0.5f))
         return set
     }
@@ -98,12 +85,16 @@ class RoomMembersViewAdapter(val context: Context, private val members : Mutable
     class BaseViewHolder(val view : View) : RecyclerView.ViewHolder(view) {
 
         fun setData(member : RoomMemberInfo, isMuted : Boolean,isSpeaking : Boolean, context: Context, animation: Animation) {
-            //check view previously loaded
-            view.name.text = if (member.host) context.resources.getString(R.string.room_details_host_name,member.firstName) else member.firstName
-            Glide.with(context).load(member.profilePicUrl)
-                .error(Glide.with(context).load(R.drawable.room_member_placeholder).transform(CenterCrop(), RoundedCorners(104)))
-                .transform( CenterCrop(), RoundedCorners(104))
-                .into( view.profile_icon)
+            if (view.tag != member.agoraUid) {
+                view.tag = member.agoraUid
+                view.name.text = if (member.host) context.resources.getString(R.string.room_details_host_name,member.firstName) else member.firstName
+
+                Glide.with(context).load(member.profilePicUrl)
+                    .error(Glide.with(context).load(R.drawable.room_member_placeholder).transform(CenterCrop(), RoundedCorners(104)))
+                    .transform( CenterCrop(), RoundedCorners(104))
+                    .into( view.profile_icon)
+            }
+
             view.user_mute_state.visibility = if (isMuted) View.VISIBLE else View.GONE
             if (isSpeaking) {
                 if (view.speech_indicator.visibility == View.GONE) {

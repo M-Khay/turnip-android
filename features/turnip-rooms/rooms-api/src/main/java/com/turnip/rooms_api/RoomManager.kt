@@ -38,7 +38,7 @@ class RoomManager(private val context: Context, private  val roomAPIListener: Ro
               onAudioVolumeIndication callback at the set time interval, regardless of whether any user
               is speaking in the channel.
             */
-            mRtcEngine?.enableAudioVolumeIndication(400, 3, true) // 200 ms
+            mRtcEngine?.enableAudioVolumeIndication(300, 3, true) // 200 ms
             //mRtcEngine?.setAudioProfile(AudioProfile.DEFAULT.ordinal,AudioScenario.CHATROOM_GAMING.ordinal)
 
             registerEventHandler(this)

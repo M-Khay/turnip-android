@@ -12,7 +12,7 @@ import java.lang.Exception
 class RoomSharedViewModel(val context: Application) : AndroidViewModel(context) {
 
     private var realTimeApi = TurnipRealTimeApiImpl()
-    private var isSubscribedToEvents = false
+    private var subscribedChannels = mutableListOf<String>()
     var pusherRoomEvent :MutableLiveData<RoomPusherEvent?> = MutableLiveData(null)
     private val gson = Gson()
 
@@ -21,10 +21,11 @@ class RoomSharedViewModel(val context: Application) : AndroidViewModel(context) 
     }
 
     fun subscribeToRoomEvents(channelList: List<String>?) {
-        if (channelList != null &&!isSubscribedToEvents) {
-            isSubscribedToEvents = true
+        val channelToSubscribe = channelsToSubscribe(channelList)
+        if (channelToSubscribe.isNotEmpty()) {
+            subscribedChannels.addAll(channelToSubscribe)
             val eventsList = listOf(EventType.JOIN_ROOM, EventType.LEAVE_ROOM, EventType.EMPTY_ROOM)
-            channelList.forEach {
+            channelToSubscribe.forEach {
                 val subscribe = Subscribe(it, eventsList)
                 realTimeApi.subscribe(subscribe, object : TurnipRealTimeEventListener {
                     override fun onEvent(
@@ -37,6 +38,23 @@ class RoomSharedViewModel(val context: Application) : AndroidViewModel(context) 
                 })
             }
         }
+    }
+
+    private fun channelsToSubscribe(channelList: List<String>?): List<String> {
+        if (channelList.isNullOrEmpty()) {
+            return emptyList()
+        }
+        if (subscribedChannels.isNullOrEmpty()) {
+            return channelList
+        }
+        val channelsToSubscribe = mutableListOf<String>()
+        channelList.forEach {
+            if(!subscribedChannels.contains(it)) {
+                channelsToSubscribe.add(it)
+            }
+        }
+        return channelsToSubscribe
+
     }
 
     private fun onPusherEvent(channelType: ChannelType, eventType: EventType, data: String) {

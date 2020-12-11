@@ -26,11 +26,13 @@ import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.FragmentRoomDetailsBinding
+import com.rooms.network.data.pusher.RoomPusherEvent
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.network.data.roomdetails.RoomMemberInfo
 import com.rooms.service.RoomService
 import com.rooms.service.event.RoomEvent
+import com.rooms.ui.main.RoomSharedViewModel
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
@@ -48,6 +50,7 @@ private const val PERMISSIONS_REQUEST_CODE = 2121
 class RoomDetailsFragment : Fragment() {
 
     private val viewModel: RoomDetailsViewModel by viewModels()
+    private val sharedViewModel : RoomSharedViewModel by viewModels(ownerProducer = {requireActivity()})
     private val args: RoomDetailsFragmentArgs by navArgs()
     private var roomInfo: RoomInfo? = null
     private lateinit var binding: FragmentRoomDetailsBinding
@@ -94,11 +97,12 @@ class RoomDetailsFragment : Fragment() {
             .transform(CenterCrop(), RoundedCorners(32))
             .into(binding.profileIcon)
         initControlsView()
+        binding.membersView.layoutManager = GridLayoutManager(requireContext(), 3)
     }
 
-    private fun updateMembersView(event: RoomEvent?) {
+    private fun updateMembersView() {
         binding.memberCount.text = roomInfo?.memberCount.toString()
-        if (roomInfo?.memberCount ?: 0 > 0 || (event != null && event.isJoined && event.channelKey == roomInfo?.agoraChannel)) {
+        if (roomInfo?.memberCount ?: 0 > 0) {
             //member's list
             roomInfo?.let {
                 if (it.memberCount > 1) {
@@ -113,25 +117,24 @@ class RoomDetailsFragment : Fragment() {
                     }
                 }
             }
-            binding.membersView.layoutManager = GridLayoutManager(requireContext(), 3)
-            if (mRooMembersViewAdapter == null) {
-                mRooMembersViewAdapter = RoomMembersViewAdapter(
-                    requireContext(), getMembersList(), mutableMapOf(),
-                    mutableMapOf(), getUID()
-                )
-                binding.membersView.adapter = mRooMembersViewAdapter
-            } else {
-                mRooMembersViewAdapter?.updateMembersView(getMembersList())
-            }
+            populateMembers()
         }
-        if (roomInfo?.host == true) {
-            binding.controlsView.invite.setOnClickListener { onInviteClicked() }
-            binding.controlsView.invite.visibility = View.VISIBLE
+    }
+
+    private fun populateMembers() {
+        if (mRooMembersViewAdapter == null) {
+            mRooMembersViewAdapter = RoomMembersViewAdapter(
+                requireContext(), getMembersList(), mutableMapOf(),
+                mutableMapOf(), getUID()
+            )
+            binding.membersView.adapter = mRooMembersViewAdapter
+        } else {
+            mRooMembersViewAdapter?.updateMembersView(getMembersList())
         }
     }
 
     private fun getMembersList(): MutableList<RoomMemberInfo> {
-        return roomInfo?.members as MutableList<RoomMemberInfo>? ?: mutableListOf()
+        return roomInfo?.members ?: mutableListOf()
     }
 
     private fun onBackPressed() {
@@ -150,7 +153,11 @@ class RoomDetailsFragment : Fragment() {
                         binding.roomDetailsContainer.visibility = View.VISIBLE
                         if (roomInfo != null) {
                             joinUpdateChannel(viewModel.roomStatusEvent.value)
-                            updateMembersView(viewModel.roomStatusEvent.value)
+                            updateMembersView()
+                            if (roomInfo?.host == true) {
+                                binding.controlsView.invite.setOnClickListener { onInviteClicked() }
+                                binding.controlsView.invite.visibility = View.VISIBLE
+                            }
                         }
                     }
                     is Loading -> {
@@ -165,6 +172,18 @@ class RoomDetailsFragment : Fragment() {
         viewModel.roomStatusEvent.observe(viewLifecycleOwner, Observer {
             updateView(it)
         })
+        sharedViewModel.pusherRoomEvent.observe(viewLifecycleOwner, Observer {
+            onPusherRoomEvent(it)
+        })
+    }
+
+    private fun onPusherRoomEvent(event: RoomPusherEvent?) {
+        event?.let {
+            if (it.payload?._id == roomInfo?._id) {
+                roomInfo?.updateData(it.payload)
+                updateMembersView()
+            }
+        }
     }
 
     private fun onApiError() {
@@ -190,13 +209,13 @@ class RoomDetailsFragment : Fragment() {
             binding.controlsView.mic_control.isActivated = info.micOn
             binding.controlsView.speaker_control.isActivated = info.speakerOn
             mRooMembersViewAdapter?.updateAudioInfo(info.userAudioState,info.userAudioVolume)
-            if (info.userCountUpdate) {
+/*            if (info.userCountUpdate) {
                 Handler(Looper.getMainLooper()).postDelayed({
                     if (isAdded) {
                         fetchRoomDetails()
                     }
                 },1000)
-            }
+            }*/
         }
     }
 

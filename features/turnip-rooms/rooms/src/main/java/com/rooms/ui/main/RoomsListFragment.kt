@@ -38,7 +38,7 @@ import java.lang.Error
 class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener,AppEventListener {
 
     private val viewModel: RoomsListViewModel by viewModels()
-    private val sharedViewModel : RoomSharedViewModel by viewModels(ownerProducer = {requireParentFragment()})
+    private val sharedViewModel : RoomSharedViewModel by viewModels(ownerProducer = {requireActivity()})
     private val TAG = RoomsListFragment::javaClass.name
 
     override fun onCreateView(

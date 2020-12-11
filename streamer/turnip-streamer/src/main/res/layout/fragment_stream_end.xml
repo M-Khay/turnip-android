@@ -5,46 +5,31 @@
     android:layout_height="match_parent"
     android:background="@color/color150">
 
-    <ImageView
-        android:id="@+id/ic_avatar"
-        android:layout_width="@dimen/eighty_eight_dp"
-        android:layout_height="@dimen/seventy_eight_dp"
-        android:layout_centerHorizontal="true"
-        android:layout_marginTop="@dimen/one_hundred_dp"
-        android:src="@drawable/ic_avatar" />
-
     <ImageView android:id="@+id/ivProfile"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_alignParentRight="true"
         android:layout_margin="@dimen/sixteen_dp"
-        android:src="@drawable/ic_profile_setting" />
+        android:src="@drawable/ic_setting" />
 
-    <androidx.appcompat.widget.AppCompatImageView
-        android:id="@+id/ivBottom"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_alignParentBottom="true"
-        android:scaleType="fitXY" />
 
-    <LinearLayout
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_above="@+id/ivBottom"
-        android:layout_centerInParent="true"
-        android:layout_marginBottom="@dimen/thirty_two_dp"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:paddingLeft="@dimen/forty_eight_dp"
-        android:paddingRight="@dimen/forty_eight_dp">
+        <ImageView
+            android:layout_width="@dimen/one_hundred_seventy_dp"
+            android:layout_height="@dimen/one_hundred_twenty_dp"
+            android:layout_centerHorizontal="true"
+            android:layout_above="@id/stream_end"
+            android:layout_marginBottom="@dimen/forty_dp"
+            android:layout_marginTop="@dimen/sixteen_dp"
+            android:src="@drawable/ic_end_stream" />
 
         <TextView
+            android:id="@+id/stream_end"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="@dimen/eight_dp"
             android:fontFamily="@font/space_bold"
             android:gravity="center"
             android:text="@string/stream_end"
+            android:layout_centerInParent="true"
             android:textColor="@color/colorWhite"
             android:textSize="@dimen/twenty_two_sp" />
 
@@ -55,6 +40,10 @@
             android:fontFamily="@font/rubik_regular"
             android:text="@string/you_were_simply_amazing_there_it_s_time_to_take_a_break"
             android:textAlignment="center"
+            android:letterSpacing="0.02"
+            android:lineSpacingExtra="8sp"
+            android:layout_marginTop="@dimen/eight_dp"
+            android:layout_below="@id/stream_end"
             android:textColor="@color/colorTextTitle"
             android:textSize="@dimen/sixteen_sp" />
 
@@ -71,11 +60,13 @@
             android:text="@string/stream_again"
             android:textAllCaps="false"
             android:textSize="@dimen/sixteen_sp"
+            android:layout_alignParentBottom="true"
+            android:layout_marginBottom="@dimen/one_hundred_twenty_dp"
+            android:layout_centerHorizontal="true"
             app:autoSizeMaxTextSize="16sp"
             app:autoSizeMinTextSize="10sp"
             app:autoSizeStepGranularity="2sp"
             app:autoSizeTextType="uniform" />
-    </LinearLayout>
-
-
 </RelativeLayout>
+
+

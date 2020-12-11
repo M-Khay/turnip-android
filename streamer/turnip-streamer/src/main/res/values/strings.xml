@@ -114,13 +114,13 @@
 
     <string name="your_streaming_accounts">Your Streaming Accounts</string>
     <string name="no_account_added_yet">No account added yet.</string>
-    <string name="add_account">Add Account</string>
+    <string name="add_account">Add Another Account</string>
     <string name="write_to_us">Write to Us</string>
     <string name="give_feedback">Give Feedback</string>
     <string name="terms_amp_conditions"><![CDATA[Terms & Conditions]]></string>
     <string name="privacy">Privacy</string>
     <string name="faq">FAQ</string>
-    <string name="stream_end">🤩 \n\nLive Stream Ended</string>
+    <string name="stream_end">Live Stream Ended</string>
     <string name="are_you_sure_you_want_to_remove">Are you sure you want to remove</string>
     <string name="remove_account">Remove Account</string>
     <string name="all_chats">All Chats</string>

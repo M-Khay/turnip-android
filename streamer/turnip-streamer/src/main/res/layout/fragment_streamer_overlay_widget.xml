@@ -32,7 +32,8 @@
         android:id="@+id/btn_back"
         android:layout_width="32dp"
         android:layout_height="32dp"
-        android:layout_marginStart="@dimen/five_dp"
+        android:layout_marginStart="@dimen/eight_dp"
+        android:layout_marginTop="@dimen/eight_dp"
         android:background="@android:color/transparent"
         android:src="@drawable/back_grey"
         android:gravity="center_vertical"
@@ -161,6 +162,7 @@
                 android:scaleType="centerInside"
                 android:src="@drawable/game_preview_placeholder"
                 app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintHorizontal_bias="0.0"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent" />
 

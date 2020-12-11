@@ -178,11 +178,7 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
     }
 
     private fun hideShowLoader(show : Boolean) {
-        if (show) {
-            homeProgressBar.visibility = View.VISIBLE
-        } else {
-            homeProgressBar.visibility = View.GONE
-        }
+        homeProgressBar.visibility = if (show) View.VISIBLE else View.GONE
     }
 
     private fun onFBAccessToken(token: String) {

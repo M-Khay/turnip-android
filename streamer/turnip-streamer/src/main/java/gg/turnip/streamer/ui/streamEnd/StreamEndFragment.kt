@@ -40,9 +40,6 @@ class StreamEndFragment : BaseNavFragment() {
 
         Prefs.putBoolean(Constants.IS_FIRST_TIME_USER, false)
 
-        Glide.with(requireContext()).load(R.drawable.homepage_footer)
-            .into(ivBottom)
-
         btnSetupStream.setOnClickListener {
             if (findNavController().currentDestination?.id == R.id.StreamGameEndFragment)
                 findNavController().navigate(R.id.action_StreamGameStartFragment_to_StreamGameSelectFragment)

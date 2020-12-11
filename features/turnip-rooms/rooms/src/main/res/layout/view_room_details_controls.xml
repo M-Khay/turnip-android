@@ -39,11 +39,11 @@
 
     <TextView
         android:id="@+id/leave"
-        android:layout_width="72dp"
+        android:layout_width="@dimen/eighty_eight_dp"
         android:layout_height="@dimen/forty_eight_dp"
         android:layout_marginEnd="20dp"
         android:text="@string/leave_room"
-        android:textSize="@dimen/fourteen_sp"
+        android:textSize="@dimen/sixteen_dp"
         android:textColor="@color/textRed"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"

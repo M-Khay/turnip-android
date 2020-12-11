@@ -31,7 +31,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:scaleType="fitXY"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toBottomOf="@id/ivProfile" />
 
     <LinearLayout
         android:id="@+id/startStreamContainer"
@@ -93,7 +93,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         app:layout_constraintTop_toBottomOf="@id/startStreamContainer"
-        android:layout_marginTop="@dimen/one_hundred_twenty_dp"
+        android:layout_marginTop="@dimen/thirty_two_dp"
         android:gravity="center_horizontal"
         android:orientation="horizontal">
 

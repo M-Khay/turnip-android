@@ -51,7 +51,7 @@
         android:layout_marginLeft="@dimen/twelve_dp"
         android:layout_marginRight="@dimen/twelve_dp"
         android:layout_marginBottom="@dimen/twelve_dp"
-        android:background="@drawable/border_rounded_corner_white_4dp"
+        android:background="@drawable/border_rounded_corner_white_12dp"
         android:fontFamily="@font/space_bold"
         android:gravity="center"
         android:text="@string/add_account"

@@ -3,7 +3,7 @@
     <item>
         <shape android:shape="rectangle">
             <stroke android:width="@dimen/one_dp" android:color="@color/colorWhite" />
-            <corners android:radius="@dimen/four_dp" />
+            <corners android:radius="@dimen/twelve_dp" />
         </shape>
     </item>
 </selector>

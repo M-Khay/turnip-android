@@ -21,7 +21,7 @@
 
         <TextView
             android:id="@+id/tvStreamingPlatform"
-            style="@style/AppTextViewStyle"
+            style="@style/Space16spWhiteBold"
             android:layout_centerVertical="true"
             android:layout_marginLeft="@dimen/eight_dp"
             android:layout_toRightOf="@+id/ivStreamingPlatform"
@@ -78,7 +78,7 @@
         android:layout_marginLeft="@dimen/twelve_dp"
         android:layout_marginRight="@dimen/twelve_dp"
         android:layout_marginBottom="@dimen/twelve_dp"
-        android:background="@drawable/border_rounded_corner_white_4dp"
+        android:background="@drawable/border_rounded_corner_white_12dp"
         android:fontFamily="@font/space_bold"
         android:gravity="center"
         android:text="@string/add_account"

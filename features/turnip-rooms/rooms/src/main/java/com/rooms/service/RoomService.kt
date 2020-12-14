@@ -1,23 +1,30 @@
 package com.rooms.service
 
-import android.app.*
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
 import android.os.Build
 import android.os.SystemClock
 import android.util.Log
+import android.view.View
 import android.widget.RemoteViews
 import androidx.annotation.RequiresApi
 import androidx.core.app.NotificationCompat
-import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleService
 import com.bumptech.glide.Glide
+import com.bumptech.glide.load.resource.bitmap.RoundedCorners
+import com.bumptech.glide.request.target.BitmapImageViewTarget
 import com.example.rooms_ui.R
 import com.rooms.service.event.RoomEvent
 import com.rooms.service.event.RoomRxBus
 import com.turnip.rooms_api.RoomManager
 import com.turnip.rooms_api.listener.RoomAPIListener
+
 
 class RoomService : LifecycleService(), RoomAPIListener {
 
@@ -28,7 +35,13 @@ class RoomService : LifecycleService(), RoomAPIListener {
     private lateinit var mChannelName: String
     private lateinit var mThumnailUrl: String
     private lateinit var mRoomId: String
-    private lateinit var mNotificationView: RemoteViews
+    private lateinit var mBigNotificationView: RemoteViews
+    private lateinit var mCustomNotificationView: RemoteViews
+    private var imageBitmap : Bitmap? = null
+
+    private var expandedNotification = true
+
+
 
     companion object {
         const val TAG = "RoomService"
@@ -50,7 +63,8 @@ class RoomService : LifecycleService(), RoomAPIListener {
         SPEAKER_ON,
         SPEAKER_OFF,
         STOP_SERVICE,
-        NOTIFICATION_ACTION
+        NOTIFICATION_ACTION,
+        NOTIFICATION_EXPAND
     }
 
     override fun onCreate() {
@@ -94,19 +108,43 @@ class RoomService : LifecycleService(), RoomAPIListener {
             }
             Action.SPEAKER_ON.name -> {
                 mRoomManager?.unMuteAudio()
+                updateNotification()
             }
             Action.SPEAKER_OFF.name -> {
                 mRoomManager?.muteAudio()
+                updateNotification()
             }
             Action.MUTE_MIC.name -> {
                 mRoomManager?.muteMic()
+                updateNotification()
             }
             Action.ENABLE_MIC.name -> {
                 mRoomManager?.unMuteMic()
+                updateNotification()
+            }
+            Action.NOTIFICATION_EXPAND.name -> {
+                expandedNotification = !expandedNotification
+                showNotification()
             }
         }
         return result
     }
+
+    private fun setUpImageBitmap() {
+        try {
+            imageBitmap = Glide.with(applicationContext)
+                .asBitmap()
+                .load(mThumnailUrl)
+                .transform(RoundedCorners(16))
+                .error(R.drawable.turnip_bubble_logo)
+                .placeholder(R.drawable.turnip_bubble_logo)
+                .submit(36, 36)
+                .get()
+        } catch (e : java.lang.Exception) {
+            Log.e(TAG, "setUpImageBitmap: ${e.localizedMessage}",e )
+        }
+    }
+
 
     private fun killService() {
         stopForeground(true)
@@ -137,7 +175,7 @@ class RoomService : LifecycleService(), RoomAPIListener {
     }
 
     private fun showNotification() {
-        if (!this::mNotificationView.isInitialized) {
+        if (!this::mBigNotificationView.isInitialized) {
             setUpNotification()
         } else {
             updateNotification()
@@ -146,42 +184,96 @@ class RoomService : LifecycleService(), RoomAPIListener {
 
     private fun setUpNotification() {
         notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        mNotificationView = RemoteViews(packageName, R.layout.room_notification)
+        mBigNotificationView = RemoteViews(packageName, R.layout.room_notification_expanded)
+        mCustomNotificationView = RemoteViews(packageName, R.layout.room_notification)
 
         notificationBuilder = NotificationCompat.Builder(this,NOTIFICATION_CHANNEL_ID)
-        setUpNotificationView()
+        setUpImageBitmap()
+        setUpNotificationView(true)
 
         notificationBuilder?.let {
-            val notification = it.setSmallIcon(R.drawable.ic_turnip_small)
+            val notification = it
+                .setSmallIcon(R.drawable.ic_turnip_small)
                 .setAutoCancel(false)
                 .setOngoing(true)
                 .setPriority(NotificationCompat.PRIORITY_MAX)
                 .setContentIntent(pendingIntentAppForeground())
-                .setContent(mNotificationView)
+                .setCustomContentView(mCustomNotificationView)
                 .setColor(ContextCompat.getColor(this, R.color.turnip_grey_darkest))
+                .also {
+                    if (isAboveAndroid9()) {
+                        it.setCustomBigContentView(mBigNotificationView)
+                    }
+                }
                 .build()
             startForeground(NOTIFICATION, notification)
         }
     }
 
+    private fun isAboveAndroid9(): Boolean {
+        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
+    }
+
+    private fun getPendingIntentForAction(actionType : String) = PendingIntent.getService(this, 0, Intent(this, RoomService::class.java).apply {
+        action = actionType
+    }, PendingIntent.FLAG_UPDATE_CURRENT)
+
+
     // use this method to update the Notification's UI
     private fun updateNotification() {
-        setUpNotificationView()
+        setUpNotificationView(false)
         notificationManager.notify(NOTIFICATION, notificationBuilder?.build())
 
     }
 
 
-    private fun setUpNotificationView() {
+    private fun setUpNotificationView(updateSmallView : Boolean) {
         try {
-            mNotificationView.setTextViewText(R.id.room_channel_name, mChannelName)
-            val bitmap = Glide.with(applicationContext)
-                .asBitmap()
-                .load(mThumnailUrl)
-                .error(R.drawable.turnip_bubble_logo)
-                .submit(36, 36)
-                .get()
-            mNotificationView.setImageViewBitmap(R.id.thumbnailImage,bitmap)
+            if (updateSmallView) {
+                mCustomNotificationView.setTextViewText(R.id.room_channel_name, mChannelName)
+                if (imageBitmap != null) {
+                    mCustomNotificationView.setImageViewBitmap(R.id.notification_icon,imageBitmap)
+
+                }
+            }
+            if (isAboveAndroid9()) {
+                mBigNotificationView.setTextViewText(R.id.room_channel_name, mChannelName)
+                if (imageBitmap != null) {
+                    mBigNotificationView.setImageViewBitmap(R.id.notification_icon, imageBitmap)
+                }
+                mBigNotificationView.setOnClickPendingIntent(
+                    R.id.leave_room,
+                    getPendingIntentForAction(Action.LEAVE_ROOM.name)
+                )
+                mBigNotificationView.setOnClickPendingIntent(
+                    R.id.expand_notification,
+                    getPendingIntentForAction(Action.NOTIFICATION_EXPAND.name)
+                )
+                mBigNotificationView.setViewVisibility(
+                    R.id.notification_actions,
+                    if (expandedNotification) View.VISIBLE else View.GONE
+                )
+                mBigNotificationView.setImageViewResource(
+                    R.id.expand_notification,
+                    if (expandedNotification) R.drawable.ic_chevron_up else R.drawable.chevron_down
+                )
+                mBigNotificationView.setTextViewText(
+                    R.id.toggle_mic,
+                    if (mRoomManager!!.isMicEnabled()) "MUTE" else "UNMUTE"
+                )
+                mBigNotificationView.setOnClickPendingIntent(
+                    R.id.toggle_mic,
+                    getPendingIntentForAction(if (mRoomManager!!.isMicEnabled()) Action.MUTE_MIC.name else Action.ENABLE_MIC.name)
+                )
+                mBigNotificationView.setTextViewText(
+                    R.id.toggle_speaker,
+                    if (mRoomManager!!.isSpeakerEnabled()) "AUDIO OFF" else "AUDIO ON"
+                )
+                mBigNotificationView.setOnClickPendingIntent(
+                    R.id.toggle_speaker,
+                    getPendingIntentForAction(if (mRoomManager!!.isSpeakerEnabled()) Action.SPEAKER_OFF.name else Action.SPEAKER_ON.name)
+                )
+            }
         } catch (e : Exception) {
             Log.e(TAG, "setUpNotificationView: ${e.localizedMessage}", e)
         }
@@ -191,6 +283,8 @@ class RoomService : LifecycleService(), RoomAPIListener {
     private fun pendingIntentAppForeground() : PendingIntent? {
         val intent = Intent(applicationContext, Class.forName("gg.turnip.android.ui.home.HomeActivity"))
         intent.putExtra(ROOM_ID,mRoomId)
+        intent.putExtra(THUMBNAIL,mThumnailUrl)
+        intent.putExtra(CHANNEL_NAME,mChannelName)
         return PendingIntent.getActivity(baseContext,0, intent,PendingIntent.FLAG_UPDATE_CURRENT)
     }
 

@@ -1,16 +1,11 @@
 package com.rooms.ui.main
 
-import android.Manifest
-import android.content.pm.PackageManager
-import android.os.Build
 import android.os.Bundle
 import android.text.TextUtils
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.activity.OnBackPressedCallback
-import androidx.core.content.ContextCompat
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
@@ -20,7 +15,7 @@ import com.google.android.gms.tasks.OnSuccessListener
 import com.google.firebase.dynamiclinks.PendingDynamicLinkData
 import com.rooms.appState.AppEventListener
 import com.rooms.appState.UserStateManager
-import com.rooms.impl.TurnipRoomAPI
+import com.rooms.network.data.pusher.RoomPusherEvent
 import com.rooms.network.data.roomInvite.JoinRoomResponse
 import com.rooms.network.data.roomInvite.RoomInviteResponse
 import com.rooms.network.data.roomList.RoomsListResponse
@@ -31,22 +26,20 @@ import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationDialog
 import com.rooms.ui.joinroom.SignupToJoinRoomDialogFragment
 import com.rooms.ui.signInDialog.SignInDialogFragment
 import gg.turnip.analytics.AnalyticsApiImpl
-import gg.turnip.platform.App
-import gg.turnip.platform.TurnipActivity
 import gg.turnip.platform.TurnipPlatformApiImpl
-import gg.turnip.streamer.network.remote.Failed
-import gg.turnip.streamer.network.remote.Loading
-import gg.turnip.streamer.network.remote.StatefulResult
-import gg.turnip.streamer.network.remote.Success
+import gg.turnip.streamer.network.remote.*
 import gg.turnip.streamer.utils.AuthUtils
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Log
+import kotlinx.android.synthetic.main.error_tryagain_state_rooms.*
 import kotlinx.android.synthetic.main.fragment_rooms_list.*
 import kotlinx.android.synthetic.main.fragment_rooms_list.ivProfile
+import java.lang.Error
 
 class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomSelectionListener,AppEventListener {
 
     private val viewModel: RoomsListViewModel by viewModels()
+    private val sharedViewModel : RoomSharedViewModel by viewModels(ownerProducer = {requireActivity()})
     private val TAG = RoomsListFragment::javaClass.name
 
     override fun onCreateView(
@@ -84,6 +77,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomSelectionListen
                 findNavController().navigate(R.id.action_roomsListFragment_to_profileFragment)
             AnalyticsApiImpl.track(requireContext(), Constants.PROFILE)
         }
+        try_again_btn.setOnClickListener { viewModel.getRoomsList(requireActivity()) }
     }
 
 
@@ -120,11 +114,12 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomSelectionListen
                 when (state) {
                     is Success<RoomsListResponse> -> {
                         loading_view.visibility = View.GONE
-
+                        error_view.visibility = View.GONE
+                        roomList.visibility = View.VISIBLE
                         val currentJoinedChannel = getCurrentlyJoinedChannel()
                         val roomListWithType = mutableListOf<RoomsListWithType>()
                         val myRoomsList = state.data.data.myRooms
-
+                        sharedViewModel.subscribeToRoomEvents(state.data.data.pusherChannels)
                         myRoomsList?.get(0)?.joined =
                             currentJoinedChannel == myRoomsList?.get(0)?.agoraChannel
                         roomListWithType.add(RoomsListWithType(RoomType.HEADER, "Your audio room"))
@@ -192,15 +187,26 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomSelectionListen
 
                         if (roomList.adapter == null)
                             loading_view.visibility = View.VISIBLE
+                            error_view.visibility = View.GONE
 
                     }
                     is Failed -> {
-                        loading_view.visibility = View.VISIBLE
-
+                        loading_view.visibility = View.GONE
+                        error_view.visibility = View.VISIBLE
+                        roomList.visibility = View.GONE
                         Log.d(TAG, state.apiErrorMessage)
                     }
                 }
             })
+        sharedViewModel.pusherRoomEvent.observe(viewLifecycleOwner, Observer {
+            onPusherRoomEvent(it)
+        })
+    }
+
+    private fun onPusherRoomEvent(event: RoomPusherEvent?) {
+        event?.let {
+            viewModel.getRoomsList(requireActivity())
+        }
     }
 
     companion object {

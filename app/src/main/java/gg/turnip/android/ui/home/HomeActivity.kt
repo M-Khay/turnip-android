@@ -29,6 +29,8 @@ import gg.turnip.platform.App
 import gg.turnip.platform.TurnipActivity
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.StreamerNavHostFragment
+import gg.turnip.streamer.network.remote.Failed
+import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Constants
@@ -95,8 +97,12 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
     private fun onMeDataReceived(it: StatefulResult<MeResponse>) {
         when (it) {
             is Success<MeResponse> -> {
+                hideShowLoader(false)
                 saveMeResponse(it.data)
                 App.getAPI(TurnipRoomAPI::class.java)?.onLoginStateChanged()
+            }
+            is Failed -> {
+                hideShowLoader(false)
             }
         }
     }
@@ -171,11 +177,17 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         }
     }
 
+    private fun hideShowLoader(show : Boolean) {
+        homeProgressBar.visibility = if (show) View.VISIBLE else View.GONE
+    }
+
     private fun onFBAccessToken(token: String) {
+        hideShowLoader(true)
         viewModel.syncFBAccessToken(token, this)
     }
 
     private fun onGoogleAccessToken(token: String) {
+        hideShowLoader(true)
         viewModel.syncGoogleAccessToken(token, this)
     }
 

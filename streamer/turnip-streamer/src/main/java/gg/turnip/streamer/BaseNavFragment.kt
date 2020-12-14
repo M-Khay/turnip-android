@@ -9,6 +9,8 @@ import androidx.navigation.fragment.findNavController
 open class BaseNavFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        // TODO
+        // @yashodhan, why are we calling super.onCreate() here inside onViewCreated().
         super.onCreate(savedInstanceState)
         val callback: OnBackPressedCallback =
             object : OnBackPressedCallback(true /* enabled by default */) {
@@ -20,6 +22,11 @@ open class BaseNavFragment : Fragment() {
     }
 
     protected fun onBackPressed() {
-        findNavController().navigateUp()
+        if (!findNavController().popBackStack()) {
+            // Call finish() on your Activity
+            requireActivity().finish()
+        }else {
+            findNavController().navigateUp()
+        }
     }
 }

@@ -15,6 +15,7 @@
             style="@style/SpaceMedium16spGreyMediumNormal"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginRight="@dimen/sixteen_dp"
             android:layout_toStartOf="@id/empty_room_invite_image"
             android:lineSpacingExtra="5.6sp"
             android:text="@string/empty_audio_room_invite_text" />

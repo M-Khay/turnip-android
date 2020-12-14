@@ -9,6 +9,7 @@ import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.activity.OnBackPressedCallback
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
@@ -25,6 +26,7 @@ import com.rooms.network.data.roomInvite.RoomInviteResponse
 import com.rooms.network.data.roomList.RoomsListResponse
 import com.rooms.service.event.RoomEvent
 import com.rooms.service.event.RoomRxBus
+import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationDialog
 import com.rooms.ui.joinroom.SignupToJoinRoomDialogFragment
 import com.rooms.ui.signInDialog.SignInDialogFragment
@@ -42,7 +44,7 @@ import gg.turnip.streamer.utils.Log
 import kotlinx.android.synthetic.main.fragment_rooms_list.*
 import kotlinx.android.synthetic.main.fragment_rooms_list.ivProfile
 
-class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener,AppEventListener {
+class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomSelectionListener,AppEventListener {
 
     private val viewModel: RoomsListViewModel by viewModels()
     private val TAG = RoomsListFragment::javaClass.name
@@ -51,6 +53,7 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener,AppE
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
+
         // Inflate the layout for this fragment
         return inflater.inflate(R.layout.fragment_rooms_list, container, false)
     }
@@ -296,5 +299,6 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomSelectionListener,AppE
         //refresh logic
         viewModel.getRoomsList(requireActivity())
     }
+
 
 }

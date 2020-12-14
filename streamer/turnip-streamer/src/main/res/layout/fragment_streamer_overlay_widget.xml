@@ -30,8 +30,8 @@
 -->
     <ImageView
         android:id="@+id/btn_back"
-        android:layout_width="32dp"
-        android:layout_height="32dp"
+        android:layout_width="@dimen/forty_dp"
+        android:layout_height="@dimen/forty_dp"
         android:layout_marginStart="@dimen/eight_dp"
         android:layout_marginTop="@dimen/eight_dp"
         android:background="@android:color/transparent"

@@ -2,8 +2,8 @@
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
-            <solid android:color="@color/toolTipBackgroundGrayBlack"/>
-            <corners android:radius="@dimen/ten_dp"/>
+            <solid android:color="@color/turnipGreyDarkest" />
+            <corners android:radius="@dimen/twenty_dp" />
         </shape>
     </item>
 </selector>

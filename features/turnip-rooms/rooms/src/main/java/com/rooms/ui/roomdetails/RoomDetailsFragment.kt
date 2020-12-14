@@ -31,6 +31,7 @@ import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.network.data.roomdetails.RoomMemberInfo
 import com.rooms.service.RoomService
 import com.rooms.service.event.RoomEvent
+import com.rooms.ui.BaseNavFragment
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
@@ -44,7 +45,7 @@ import kotlinx.android.synthetic.main.view_room_details_controls.view.*
 
 private const val PERMISSIONS_REQUEST_CODE = 2121
 
-class RoomDetailsFragment : Fragment() {
+class RoomDetailsFragment : BaseNavFragment() {
 
     private val viewModel: RoomDetailsViewModel by viewModels()
     private val args: RoomDetailsFragmentArgs by navArgs()
@@ -59,14 +60,6 @@ class RoomDetailsFragment : Fragment() {
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        // This callback will only be called when MyFragment is at least Started.
-        val callback: OnBackPressedCallback =
-            object : OnBackPressedCallback(true /* enabled by default */) {
-                override fun handleOnBackPressed() {
-                    onBackPressed()
-                }
-            }
-        requireActivity().onBackPressedDispatcher.addCallback(this.viewLifecycleOwner, callback)
         binding =
             DataBindingUtil.inflate(inflater, R.layout.fragment_room_details, container, false)
         return binding.root
@@ -129,9 +122,6 @@ class RoomDetailsFragment : Fragment() {
         return roomInfo?.members as MutableList<RoomMemberInfo>? ?: mutableListOf()
     }
 
-    private fun onBackPressed() {
-        findNavController().navigateUp()
-    }
 
     private fun wireObservers() {
         viewModel.roomDetails.observe(

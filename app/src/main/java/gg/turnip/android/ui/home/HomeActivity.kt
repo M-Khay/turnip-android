@@ -194,4 +194,6 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
             val adapter = HomeActivityAdapter(this)
             viewPager.adapter = adapter
         }
+
+
 }

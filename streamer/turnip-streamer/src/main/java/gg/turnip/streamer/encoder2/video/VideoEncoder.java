@@ -530,6 +530,14 @@ public class VideoEncoder extends BaseEncoder implements GetCameraData, BaseEnco
     getVideoData.getVideoData(byteBuffer, bufferInfo);
   }
 
+  public void changeBiteRate(int bitrate) {
+    if (codec != null) {
+      Bundle bundle = new Bundle();
+      bundle.putInt(MediaCodec.PARAMETER_KEY_VIDEO_BITRATE, bitrate);
+      codec.setParameters(bundle);
+    }
+  }
+
   private MediaCodec.Callback callback;
 
   @RequiresApi(api = Build.VERSION_CODES.M)

@@ -25,7 +25,7 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toEndOf="@+id/mic_control"
         app:layout_constraintTop_toTopOf="parent"
-        app:srcCompat="@drawable/room_speaker_controls_bg" />
+        app:srcCompat="@drawable/ic_audio_speaker_enabled" />
 
     <ImageView
         android:id="@+id/invite"

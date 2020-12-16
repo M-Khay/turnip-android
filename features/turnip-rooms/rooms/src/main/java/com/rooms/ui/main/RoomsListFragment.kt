@@ -2,7 +2,6 @@ package com.rooms.ui.main
 
 import android.os.Bundle
 import android.text.TextUtils
-import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -22,8 +21,8 @@ import com.rooms.network.data.roomList.RoomsListResponse
 import com.rooms.service.event.RoomEvent
 import com.rooms.service.event.RoomRxBus
 import com.rooms.ui.BaseNavFragment
-import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationDialog
-import com.rooms.ui.joinroom.SignupToJoinRoomDialogFragment
+import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationDialogFragment
+import com.rooms.ui.bottomSheetDialog.SignupToJoinRoomDialogFragment
 import com.rooms.ui.signInDialog.SignInDialogFragment
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.platform.TurnipPlatformApiImpl
@@ -34,7 +33,6 @@ import gg.turnip.streamer.utils.Log
 import kotlinx.android.synthetic.main.error_tryagain_state_rooms.*
 import kotlinx.android.synthetic.main.fragment_rooms_list.*
 import kotlinx.android.synthetic.main.fragment_rooms_list.ivProfile
-import java.lang.Error
 
 class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomSelectionListener,AppEventListener {
 
@@ -275,7 +273,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomSelectionListen
     }
 
     private fun showSwitchChannelDialog(roomSelected: RoomSelected) {
-        val dialog = RoomSwitchConfirmationDialog.newInstance(roomSelected)
+        val dialog = RoomSwitchConfirmationDialogFragment.newInstance(roomSelected)
         dialog.show(childFragmentManager, "room_switch_confirmation")
     }
 

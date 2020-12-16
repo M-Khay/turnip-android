@@ -34,7 +34,7 @@
             android:id="@+id/chat_background"
             android:layout_width="@dimen/forty_two_dp"
             android:layout_height="@dimen/forty_two_dp"
-            android:background="@drawable/background_round_corner_accent_12dp">
+            android:background="@drawable/background_round_corner_accent_18dp">
 
             <ImageView
                 android:layout_width="18dp"
@@ -71,7 +71,7 @@
             android:id="@+id/subscribers_background"
             android:layout_width="@dimen/forty_two_dp"
             android:layout_height="@dimen/forty_two_dp"
-            android:background="@drawable/background_rounded_corner_gray_12dp">
+            android:background="@drawable/background_rounded_corner_gray_18dp">
 
             <ImageView
                 android:layout_width="18dp"
@@ -108,7 +108,7 @@
             android:id="@+id/donations_background"
             android:layout_width="@dimen/forty_two_dp"
             android:layout_height="@dimen/forty_two_dp"
-            android:background="@drawable/background_rounded_corner_gray_12dp">
+            android:background="@drawable/background_rounded_corner_gray_18dp">
 
             <ImageView
                 android:layout_width="18dp"

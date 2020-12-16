@@ -172,7 +172,11 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
             0,
             dimensions.density
         ) &&
-                prepareAudio(128 * 1024, 44100, true, true, true)
+                prepareAudio(128 * 1024, 44100,
+                    isStereo = true,
+                    echoCanceler = true,
+                    noiseSuppressor = true
+                )
 
     override fun startStreaming(
         rtmpUrl: String,

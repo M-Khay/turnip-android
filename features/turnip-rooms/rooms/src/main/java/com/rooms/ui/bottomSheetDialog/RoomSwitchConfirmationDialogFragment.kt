@@ -15,9 +15,9 @@ import com.rooms.service.event.RoomEvent
 import com.rooms.service.event.RoomRxBus
 import com.rooms.ui.main.RoomSelected
 import com.rooms.ui.main.RoomsListFragment
-import kotlinx.android.synthetic.main.dialog_bottom_room_switch.view.*
+import kotlinx.android.synthetic.main.bottomsheet_room_switch.view.*
 
-class RoomSwitchConfirmationDialog(private val roomSelected: RoomSelected) : BottomSheetDialogFragment() {
+class RoomSwitchConfirmationDialogFragment(private val roomSelected: RoomSelected) : BottomSheetDialogFragment() {
 
 
     override fun onCreateView(
@@ -26,7 +26,7 @@ class RoomSwitchConfirmationDialog(private val roomSelected: RoomSelected) : Bot
         savedInstanceState: Bundle?
     ): View? {
         dialog?.window?.setBackgroundDrawable( ColorDrawable(Color.TRANSPARENT))
-        return inflater.inflate(R.layout.dialog_bottom_room_switch,container,false)
+        return inflater.inflate(R.layout.bottomsheet_room_switch,container,false)
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -57,8 +57,8 @@ class RoomSwitchConfirmationDialog(private val roomSelected: RoomSelected) : Bot
 
     companion object {
         const val TAG = "RoomSwitchConfirmation"
-        fun newInstance(roomSelected: RoomSelected): RoomSwitchConfirmationDialog {
-            return RoomSwitchConfirmationDialog(roomSelected)
+        fun newInstance(roomSelected: RoomSelected): RoomSwitchConfirmationDialogFragment {
+            return RoomSwitchConfirmationDialogFragment(roomSelected)
         }
     }
 }

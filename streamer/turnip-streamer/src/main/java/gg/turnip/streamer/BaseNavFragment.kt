@@ -25,8 +25,6 @@ open class BaseNavFragment : Fragment() {
         if (!findNavController().popBackStack()) {
             // Call finish() on your Activity
             requireActivity().finish()
-        }else {
-            findNavController().navigateUp()
         }
     }
 }

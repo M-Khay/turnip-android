@@ -17,7 +17,7 @@
         android:layout_alignParentRight="true"
         android:layout_marginRight="@dimen/sixteen_dp"
         android:layout_marginTop="@dimen/sixteen_dp"
-        android:src="@drawable/ic_setting"
+        android:src="@drawable/ic_setting_with_gray_backgound"
         />
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/roomList"

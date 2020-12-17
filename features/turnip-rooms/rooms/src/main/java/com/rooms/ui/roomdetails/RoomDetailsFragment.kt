@@ -54,7 +54,6 @@ class RoomDetailsFragment : BaseNavFragment() {
     private lateinit var binding: FragmentRoomDetailsBinding
     private var micEnabled = true
 
-    private var audioSource = AudioSource.SPEAKER
 
     private var mRooMembersViewAdapter: RoomMembersViewAdapter? = null
     private var isJoined = false
@@ -188,7 +187,7 @@ class RoomDetailsFragment : BaseNavFragment() {
     }
 
     private fun updateView(info: RoomEvent?) {
-        if (info != null ) {
+        if (info != null) {
             if (!info.isJoined && isJoined) {
                 onBackPressed()
                 return
@@ -197,7 +196,7 @@ class RoomDetailsFragment : BaseNavFragment() {
             }
             binding.controlsView.mic_control.isActivated = info.micOn
             binding.controlsView.speaker_control.isActivated = info.speakerOn
-            mRooMembersViewAdapter?.updateAudioInfo(info.userAudioState,info.userAudioVolume)
+            mRooMembersViewAdapter?.updateAudioInfo(info.userAudioState, info.userAudioVolume)
 /*            if (info.userCountUpdate) {
                 Handler(Looper.getMainLooper()).postDelayed({
                     if (isAdded) {
@@ -219,10 +218,11 @@ class RoomDetailsFragment : BaseNavFragment() {
         binding.controlsView.mic_control.setOnClickListener { toggleMic() }
         binding.controlsView.leave.setOnClickListener { onLeaveChannelClick() }
         binding.controlsView.speaker_control.setOnClickListener {
-            ChangeAudioSourceDialogFragment.newInstance(audioSource).show(
+            ChangeAudioSourceDialogFragment.newInstance(viewModel.audioSource).show(
                 childFragmentManager, tag
             )
         }
+//        changeAudioSource(viewModel.audioSource)
     }
 
     private fun onLeaveChannelClick() {
@@ -249,11 +249,11 @@ class RoomDetailsFragment : BaseNavFragment() {
     }
 
 
-    fun changeAudioSource(audioMode: AudioSource) {
-        this.audioSource = audioMode
+    fun changeAudioSource(audioSource: AudioSource) {
+        viewModel.saveLastSelectedAudioSource(audioSource)
         requireActivity().startService(Intent(context, RoomService::class.java).apply {
             action =
-                when (audioMode) {
+                when (audioSource) {
                     AudioSource.SPEAKER -> {
                         binding.controlsView.speaker_control.setImageResource(R.drawable.ic_audio_speaker_enabled)
                         RoomService.Action.SPEAKER_ON.name

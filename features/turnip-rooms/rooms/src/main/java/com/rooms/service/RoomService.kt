@@ -18,7 +18,6 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleService
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
-import com.bumptech.glide.request.target.BitmapImageViewTarget
 import com.example.rooms_ui.R
 import com.rooms.service.event.RoomEvent
 import com.rooms.service.event.RoomRxBus
@@ -107,11 +106,11 @@ class RoomService : LifecycleService(), RoomAPIListener {
                 killService()
             }
             Action.SPEAKER_ON.name -> {
-                mRoomManager?.unMuteAudio()
+                mRoomManager?.setAudioSourceToSpeaker()
                 updateNotification()
             }
             Action.SPEAKER_OFF.name -> {
-                mRoomManager?.muteAudio()
+                mRoomManager?.muteAudioSource()
                 updateNotification()
             }
             Action.MUTE_MIC.name -> {

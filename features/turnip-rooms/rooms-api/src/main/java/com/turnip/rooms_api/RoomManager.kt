@@ -21,6 +21,7 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
 
     private var mSpeakerOn: Boolean = true
     private var mMicOn: Boolean = true
+    private var mRemoteAudioOn: Boolean = true
     private var mIsChannelJoined = false
     private val userAudioState = hashMapOf<Int, Boolean>()
     private val userAudioVolume = hashMapOf<Int, Int>()
@@ -82,10 +83,12 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
 
     fun isMicEnabled(): Boolean = mMicOn
 
-    fun muteAudioSource() {
+    fun isRemoteAudioOn() = mRemoteAudioOn
+
+    fun setAudioSourceToEarpiece() {
         Log.d(TAG, "muteAudio: ")
         mSpeakerOn = false
-        //mRtcEngine?.muteAllRemoteAudioStreams(true)
+        mRtcEngine?.muteAllRemoteAudioStreams(false)
         mRtcEngine?.setEnableSpeakerphone(false)
         roomAPIListener?.onAudioSpeakerStateChanged()
     }
@@ -93,16 +96,22 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
     fun setAudioSourceToSpeaker() {
         Log.d(TAG, "unMuteAudio: ")
         mSpeakerOn = true
-        //mRtcEngine?.muteAllRemoteAudioStreams(false)
+        mRtcEngine?.muteAllRemoteAudioStreams(false)
         mRtcEngine?.setEnableSpeakerphone(true)
         roomAPIListener?.onAudioSpeakerStateChanged()
     }
 
-    fun setAudioSourceToPhone() {
-        Log.d(TAG, "unMuteAudio: ")
-        mSpeakerOn = true
-        //mRtcEngine?.muteAllRemoteAudioStreams(false)
-        mRtcEngine?.setEnableSpeakerphone(true)
+    fun muteRemoteAudio() {
+        Log.d(TAG, "muteRemoteAudio: ")
+        mRemoteAudioOn = false
+        mRtcEngine?.muteAllRemoteAudioStreams(true)
+        roomAPIListener?.onAudioSpeakerStateChanged()
+    }
+
+    fun unMuteRemoteAudio() {
+        Log.d(TAG, "muteRemoteAudio: ")
+        mRemoteAudioOn = true
+        mRtcEngine?.muteAllRemoteAudioStreams(false)
         roomAPIListener?.onAudioSpeakerStateChanged()
     }
 

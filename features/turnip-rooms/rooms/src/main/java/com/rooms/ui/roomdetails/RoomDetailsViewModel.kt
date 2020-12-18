@@ -34,14 +34,6 @@ class RoomDetailsViewModel(context: Application) : AndroidViewModel(context) {
     val roomStatusEvent: MutableLiveData<RoomEvent> = MutableLiveData()
 
     var audioSource: AudioSource = AudioSource.SPEAKER
-        get() {
-            when(Prefs.getString(AUDIO_SOURCE)){
-                AudioSource.SPEAKER.name-> return AudioSource.SPEAKER
-                AudioSource.PHONE.name-> return AudioSource.PHONE
-                AudioSource.AUDIO_OFF.name->return  AudioSource.AUDIO_OFF
-            }
-            return AudioSource.SPEAKER
-        }
 
     fun onCreate() {
         listenForRoomEvents()
@@ -73,7 +65,12 @@ class RoomDetailsViewModel(context: Application) : AndroidViewModel(context) {
         }
     }
 
-    fun saveLastSelectedAudioSource(audioSource: AudioSource) {
+    fun audioSourceChanged(source : AudioSource) {
+        audioSource = source
+        saveLastSelectedAudioSource(audioSource)
+    }
+
+    private fun saveLastSelectedAudioSource(audioSource: AudioSource) {
         Prefs.putString(AUDIO_SOURCE, audioSource.name)
     }
 }

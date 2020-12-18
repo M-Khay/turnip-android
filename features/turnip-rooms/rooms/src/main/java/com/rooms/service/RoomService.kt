@@ -61,6 +61,8 @@ class RoomService : LifecycleService(), RoomAPIListener {
         MUTE_MIC,
         SPEAKER_ON,
         SPEAKER_OFF,
+        REMOTE_AUDIO_OFF,
+        REMOTE_AUDIO_ON,
         STOP_SERVICE,
         NOTIFICATION_ACTION,
         NOTIFICATION_EXPAND
@@ -110,7 +112,15 @@ class RoomService : LifecycleService(), RoomAPIListener {
                 updateNotification()
             }
             Action.SPEAKER_OFF.name -> {
-                mRoomManager?.muteAudioSource()
+                mRoomManager?.setAudioSourceToEarpiece()
+                updateNotification()
+            }
+            Action.REMOTE_AUDIO_OFF.name -> {
+                mRoomManager?.muteRemoteAudio()
+                updateNotification()
+            }
+            Action.REMOTE_AUDIO_ON.name -> {
+                mRoomManager?.unMuteRemoteAudio()
                 updateNotification()
             }
             Action.MUTE_MIC.name -> {
@@ -266,11 +276,11 @@ class RoomService : LifecycleService(), RoomAPIListener {
                 )
                 mBigNotificationView.setTextViewText(
                     R.id.toggle_speaker,
-                    if (mRoomManager!!.isSpeakerEnabled()) "AUDIO OFF" else "AUDIO ON"
+                    if (mRoomManager!!.isRemoteAudioOn()) "AUDIO OFF" else "AUDIO ON"
                 )
                 mBigNotificationView.setOnClickPendingIntent(
                     R.id.toggle_speaker,
-                    getPendingIntentForAction(if (mRoomManager!!.isSpeakerEnabled()) Action.SPEAKER_OFF.name else Action.SPEAKER_ON.name)
+                    getPendingIntentForAction(if (mRoomManager!!.isRemoteAudioOn()) Action.REMOTE_AUDIO_OFF.name else Action.REMOTE_AUDIO_ON.name)
                 )
             }
         } catch (e : Exception) {
@@ -289,56 +299,62 @@ class RoomService : LifecycleService(), RoomAPIListener {
 
     override fun onChannelJoinSuccess(metadata: String) {
         Log.d(TAG, "onChannelJoinSuccess: ")
-        fireRoomEvent(true, userCountUpdate = true)
+        fireRoomEvent(true, userConfigUpdate = false)
         showNotification()
     }
 
     override fun onLeaveChannel(elapsed: Int) {
         Log.d(TAG, "onLeaveChannel: ")
-        fireRoomEvent(false, userCountUpdate = true)
+        fireRoomEvent(false, userConfigUpdate = true)
         killService()
     }
 
     override fun onUserOffline(uId: Int, reason: String) {
         Log.d(TAG, "onUserOffline: ")
-        fireRoomEvent(true,  userCountUpdate = true)
+        fireRoomEvent(true,  userConfigUpdate = false)
     }
 
     override fun onUserJoined(uId: Int, elapsed: Int) {
         Log.d(TAG, "onUserJoined: ")
-        fireRoomEvent(true, userCountUpdate = true)
+        fireRoomEvent(true, userConfigUpdate = false)
     }
 
     override fun onAudioSpeakerStateChanged() {
         Log.d(TAG, "onAudioSpeakerStateChanged: ")
-        fireRoomEvent(true, userCountUpdate = false)
+        fireRoomEvent(true, userConfigUpdate = true)
     }
 
     override fun onUserMuteStateChanged(uid: Int, state: Int) {
         Log.d(TAG, "onUserMuteStateChanged: uid $uid state $state")
-        fireRoomEvent(true,userCountUpdate = false)
+        fireRoomEvent(true,userConfigUpdate = false)
     }
 
     override fun onSpeakerInfoChanged() {
         Log.d(TAG, "onSpeakerInfoChanged: ")
-        fireRoomEvent(true,userCountUpdate = false)
+        fireRoomEvent(true,userConfigUpdate = false)
     }
 
-    private fun fireRoomEvent(isJoined : Boolean, userCountUpdate : Boolean) {
-        Log.d(TAG, "fireRoomEvent: isJoined $isJoined userCountUpdate $userCountUpdate channelName $mChannelName micOn ${mRoomManager?.isMicEnabled()}" )
-        RoomRxBus.publish(
-            RoomEvent(
-                mChannelKey,
-                isJoined = isJoined,
-                userCountUpdate = userCountUpdate,
-                speakerOn = mRoomManager?.isSpeakerEnabled() ?: true,
-                micOn = mRoomManager?.isMicEnabled() ?: true,
-                channelName = mChannelName,
-                channelThumbnail = mThumnailUrl,
-                userAudioState = mRoomManager?.getAudioState() ?: mapOf(),
-                userAudioVolume = mRoomManager?.getAudioVolume() ?: mapOf()
+    private fun fireRoomEvent(isJoined : Boolean, userConfigUpdate : Boolean) {
+        mRoomManager?.let {
+            RoomRxBus.publish(
+                RoomEvent(
+                    mChannelKey,
+                    isJoined = isJoined,
+                    userConfigUpdate = userConfigUpdate,
+                    speakerOn = it.isSpeakerEnabled(),
+                    micOn = it.isMicEnabled(),
+                    channelName = mChannelName,
+                    channelThumbnail = mThumnailUrl,
+                    userAudioState = it.getAudioState(),
+                    userAudioVolume = it.getAudioVolume(),
+                    remoteAudioOn = it.isRemoteAudioOn()
+                )
             )
-        )
+
+            Log.d(TAG, "fireRoomEvent: isJoined $isJoined userConfigUpdate $userConfigUpdate channelName $mChannelName " +
+                    "micOn ${it.isMicEnabled()} remoteAudioOn ${it.isRemoteAudioOn()} speakerOn ${it.isSpeakerEnabled()}" )
+        }
+
     }
 
 

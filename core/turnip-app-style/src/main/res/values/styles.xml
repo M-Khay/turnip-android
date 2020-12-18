@@ -296,6 +296,19 @@
         <item name="android:fontFamily">@font/rubik_regular</item>
     </style>
 
+    <style name="Space12spWhiteBold" parent="@android:style/TextAppearance">
+        <item name="android:textColor">@color/turnipWhite</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">@dimen/twelve_dp</item>
+        <item name="android:fontFamily">@font/space_regular</item>
+    </style>
+
+    <style name="Space12spGreyBold" parent="Space12spWhiteBold">
+        <item name="android:textColor">@color/turnip_grey_med</item>
+    </style>
+
     <style name="Space14spWhiteBold" parent="@android:style/TextAppearance">
         <item name="android:textColor">@color/turnipWhite</item>
         <item name="android:layout_height">wrap_content</item>
@@ -347,4 +360,20 @@
         <item name="android:textStyle">bold</item>
         <item name="android:textSize">@dimen/twenty_four_dp</item>
     </style>
+
+
+    <style name="SpaceNormal16spBlack" parent="@android:style/TextAppearance">
+        <item name="android:textColor">@color/turnipGreyDarkest</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">@dimen/sixteen_dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:fontFamily">@font/space_regular</item>
+    </style>
+
+    <style name="SpaceNormal16spGreyLight" parent="SpaceNormal16spBlack">
+        <item name="android:textColor">@color/turnipGreyLight</item>
+    </style>
+
 </resources>

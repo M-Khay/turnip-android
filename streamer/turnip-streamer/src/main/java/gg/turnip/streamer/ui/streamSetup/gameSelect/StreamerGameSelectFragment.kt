@@ -4,23 +4,19 @@ import android.graphics.Bitmap
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.os.Bundle
-import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
-import androidx.navigation.navGraphViewModels
 import androidx.recyclerview.widget.GridLayoutManager
 import com.bumptech.glide.Glide
 import com.bumptech.glide.request.target.CustomTarget
 import com.bumptech.glide.request.transition.Transition
-import com.google.android.material.chip.Chip
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.streamer.BaseNavFragment
@@ -34,6 +30,8 @@ import gg.turnip.streamer.utils.InstalledAppInfo
 import gg.turnip.streamer.utils.ui.MarginItemDecoration
 import kotlinx.android.synthetic.main.fragment_stream_game_select.*
 import kotlinx.android.synthetic.main.stream_setup_footer_layout.*
+import java.util.*
+import kotlin.collections.ArrayList
 
 
 /**
@@ -186,142 +184,31 @@ class StreamerGameSelectFragment : BaseNavFragment() {
         })
     }
 
-    private fun setMoodChips(moods: ArrayList<Moods>) {
-        for (moodChip in moods) {
-            val mChip: Chip =
-                layoutInflater.inflate(R.layout.item_chip, null, false) as Chip
-            mChip.text = moodChip.emoji + " " + moodChip.text
-            val paddingDp = TypedValue.applyDimension(
-                TypedValue.COMPLEX_UNIT_DIP, 12f,
-                resources.displayMetrics
-            ).toInt()
-            mChip.run {
-                setPadding(paddingDp, 0, paddingDp, 0)
-                setOnClickListener {
-                    mChip.text.toString().run {
-                        streamDescParam.mood = this
-                        AnalyticsApiImpl.track(
-                            context, Constants.TRACK_MOOD,
-                            Property(Constants.MOOD, this)
-                        )
-                    }
-                }
-            }
-            chipsMood.addView(mChip)
-
-            when {
-                sharedViewModel.streamDescParam.value != null -> {
-                    when (sharedViewModel.streamDescParam.value!!.mood) {
-                        mChip.text.toString() -> {
-                            mChip.isChecked = true
-                            streamDescParam.mood = mChip.text.toString()
-                        }
-                    }
-                }
-                else -> {
-                    when (moodChip) {
-                        moods[0] -> {
-                            mChip.isChecked = true
-                            streamDescParam.mood = mChip.text.toString()
-                        }
-                    }
-                }
-            }
-
+    private fun showMoodOptions(moods: ArrayList<Moods>) {
+        val layoutManager = GridLayoutManager(requireContext(),5)
+        mood_options.layoutManager = layoutManager
+        val moodOptions = mutableListOf<StreamGameOptionsAdapter.SelectionData>()
+        moods.forEach {
+            moodOptions.add(StreamGameOptionsAdapter.SelectionData(isImage = false,contentText = it.emoji,descText = it.text, activeDrawable = 0, inactiveDrawable = 0))
         }
+        if (moodOptions.isNotEmpty()) {
+            onMoodSelected(moodOptions[0].contentText ?: "")
+        }
+        mood_options.adapter = StreamGameOptionsAdapter(requireContext(),moodOptions, object : StreamGameOptionsAdapter.OptionClickListener {
+            override fun onSelected(selectionData: StreamGameOptionsAdapter.SelectionData) {
+                onMoodSelected(selectionData.contentText ?: "")
+            }
+        }, 0)
+
+
     }
 
-    private fun setTeamOptionsChips(teamOptions: ArrayList<String>) {
-        for (teamOption in teamOptions) {
-            val mChip: Chip =
-                layoutInflater.inflate(R.layout.item_chip, null, false) as Chip
-            mChip.text = teamOption
-            val paddingDp = TypedValue.applyDimension(
-                TypedValue.COMPLEX_UNIT_DIP, 12f,
-                resources.displayMetrics
-            ).toInt()
-            mChip.run {
-                setPadding(paddingDp, 0, paddingDp, 0)
-                setOnClickListener {
-                    mChip.text.toString().run {
-                        streamDescParam.team = this
-                        AnalyticsApiImpl.track(
-                            context, Constants.TRACK_SELECT_PLAYING_WITH,
-                            Property(Constants.TEAM_OPTIONS, this)
-                        )
-                    }
-                }
-            }
-            chipsTeamOptions.addView(mChip)
-
-
-            when {
-                sharedViewModel.streamDescParam.value != null -> {
-                    when (sharedViewModel.streamDescParam.value!!.team) {
-                        mChip.text.toString() -> {
-                            mChip.isChecked = true
-                            streamDescParam.team = mChip.text.toString()
-                        }
-                    }
-                }
-                else -> {
-                    when (teamOption) {
-                        teamOptions[0] -> {
-                            mChip.isChecked = true
-                            streamDescParam.team = mChip.text.toString()
-                        }
-                    }
-                }
-            }
-
-        }
-    }
-
-    private fun setLanguages(languages: ArrayList<String>) {
-        for (language in languages) {
-            val mChip: Chip =
-                layoutInflater.inflate(R.layout.item_chip, null, false) as Chip
-            mChip.text = language
-            val paddingDp = TypedValue.applyDimension(
-                TypedValue.COMPLEX_UNIT_DIP, 12f,
-                resources.displayMetrics
-            ).toInt()
-            mChip.run {
-                setPadding(paddingDp, 0, paddingDp, 0)
-                setOnClickListener {
-                    mChip.text.toString().run {
-                        streamDescParam.language = this
-                        AnalyticsApiImpl.track(
-                            context,
-                            Constants.TRACK_LANGUAGE,
-                            Property(Constants.LANGUAGE, this)
-                        )
-                    }
-
-                }
-            }
-            chipsLanguages.addView(mChip)
-
-            when {
-                sharedViewModel.streamDescParam.value != null -> {
-                    when (sharedViewModel.streamDescParam.value!!.language) {
-                        mChip.text.toString() -> {
-                            mChip.isChecked = true
-                            streamDescParam.language = mChip.text.toString()
-                        }
-                    }
-                }
-                else -> {
-                    when (language) {
-                        languages[0] -> {
-                            mChip.isChecked = true
-                            streamDescParam.language = mChip.text.toString()
-                        }
-                    }
-                }
-            }
-
-        }
+    private fun onMoodSelected(selection: String) {
+        streamDescParam.mood = selection
+        AnalyticsApiImpl.track(
+            requireContext(), Constants.TRACK_MOOD,
+            Property(Constants.MOOD, selection)
+        )
     }
 
     private fun showStreamOptions(streamOptions: GameSetupStreamOptionsResponse) {
@@ -331,19 +218,19 @@ class StreamerGameSelectFragment : BaseNavFragment() {
              * mood - Mood setup
              * */
             val moods = streamOptions.data.moods
-            setMoodChips(moods)
+            showMoodOptions(moods)
 
             /**
              * Team Options setup
              * */
             val teamOptions = streamOptions.data.teamOptions
-            setTeamOptionsChips(teamOptions)
+            showTeamOptions(teamOptions)
 
             /**
              * Language setup
              * */
-            val languages = streamOptions.data.languages
-            setLanguages(languages)
+            val languages = streamOptions.data.languages_with_locale
+            showLanguageOptions(languages)
 
             /**
              * Games Grid
@@ -402,6 +289,64 @@ class StreamerGameSelectFragment : BaseNavFragment() {
         } catch (e: Exception) {
             e.printStackTrace()
         }
+    }
+
+    private fun showLanguageOptions(languages: List<Languages>) {
+        val layoutManager = GridLayoutManager(requireContext(),5)
+        languageOptions.layoutManager = layoutManager
+        val languageOption = mutableListOf<StreamGameOptionsAdapter.SelectionData>()
+        languages.forEach {
+            languageOption.add(StreamGameOptionsAdapter.SelectionData(isImage = false,contentText = it.locale,
+                descText = it.language,inactiveDrawable = 0,activeDrawable = 0))
+
+        }
+        if (languageOption.isNotEmpty()) {
+            onLanguageOptionSelected(languageOption[0].descText)
+        }
+        languageOptions.adapter = StreamGameOptionsAdapter(requireContext(),languageOption, object : StreamGameOptionsAdapter.OptionClickListener {
+            override fun onSelected(selectionData: StreamGameOptionsAdapter.SelectionData) {
+                onLanguageOptionSelected(selectionData.descText)
+            }
+        }, 0)
+    }
+
+    private fun onLanguageOptionSelected(selection: String) {
+        streamDescParam.language = selection
+        AnalyticsApiImpl.track(
+            requireContext(), Constants.TRACK_LANGUAGE,
+            Property(Constants.LANGUAGE, selection)
+        )
+    }
+
+    private fun showTeamOptions(options: ArrayList<String>) {
+        val layoutManager = GridLayoutManager(requireContext(),5)
+        teamOptions.layoutManager = layoutManager
+        val moodOptions = mutableListOf<StreamGameOptionsAdapter.SelectionData>()
+        options.forEach {
+            val isSolo = it.toLowerCase(Locale.getDefault()) == "solo"
+            moodOptions.add(StreamGameOptionsAdapter.SelectionData(isImage = true,contentText = "",
+                descText = it,
+                activeDrawable = if (isSolo) R.drawable.ic_solo_black else R.drawable.ic_squad_black,
+                inactiveDrawable = if (isSolo) R.drawable.ic_solo_grey else R.drawable.ic_squad_grey))
+
+        }
+        if (moodOptions.isNotEmpty()) {
+            onTeamOptionSelected(moodOptions[0].descText)
+        }
+        teamOptions.adapter = StreamGameOptionsAdapter(requireContext(),moodOptions, object : StreamGameOptionsAdapter.OptionClickListener {
+            override fun onSelected(selectionData: StreamGameOptionsAdapter.SelectionData) {
+                onTeamOptionSelected(selectionData.descText)
+            }
+        }, 0)
+
+    }
+
+    private fun onTeamOptionSelected(selection: String) {
+        streamDescParam.team = selection
+        AnalyticsApiImpl.track(
+            requireContext(), Constants.TRACK_SELECT_PLAYING_WITH,
+            Property(Constants.TEAM_OPTIONS, selection)
+        )
     }
 
     private fun showLoadingUI(isLoading: Boolean) {

@@ -11,7 +11,8 @@ data class Data(
     val moods: ArrayList<Moods>,
     val teamOptions: ArrayList<String>,
     val languages: ArrayList<String>,
-    val games: ArrayList<Games>
+    val games: ArrayList<Games>,
+    val languages_with_locale: List<Languages>
 )
 
 
@@ -29,3 +30,5 @@ data class Games(
     val gameplayImageUrl: String?= null,
     val drawableImage: Drawable?= null
 )
+
+data class Languages(val language : String, val locale : String)

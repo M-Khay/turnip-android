@@ -16,11 +16,11 @@
     <string name="stream_desc_label">Stream Description</string>
 
     <string name="stream_mood_label">How are you feeling?</string>
-    <string name="stream_team_option_label">Who are you playing with?</string>
-    <string name="stream_language_label">What language will you be speaking in?</string>
+    <string name="stream_team_option_label">What’s your playing style?</string>
+    <string name="stream_language_label">What language will you stream in?</string>
     <string name="stream_quality_title_label">Streaming Quality</string>
     <string name="stream_on_label">Stream on</string>
-    <string name="stream_game_label">Select Game</string>
+    <string name="stream_game_label">Select a Game</string>
     <string name="stream_type_solo">SOLO</string>
     <string name="stream_type_team">TEAM</string>
     <string name="next">Next</string>

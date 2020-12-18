@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="oval">
+            <solid android:color="@color/turnipGreyDarkest"/>
+        </shape>
+    </item>
+    <item
+        android:drawable="@drawable/ic_selected_tick"
+        android:bottom="@dimen/two_dp"
+        android:left="@dimen/two_dp"
+        android:right="@dimen/two_dp"
+        android:top="@dimen/two_dp"/>
+</layer-list>

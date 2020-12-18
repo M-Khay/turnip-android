@@ -39,4 +39,8 @@
     <string name="shhh_the_cat_s_awake">Shhh! The cat’s awake</string>
     <string name="error_desc_room_details">An unexpected error occured while entering the room. Please give it another try.</string>
     <string name="audio_off">AUDIO OFF</string>
+
+    <string name="speaker_text">Speaker</string>
+    <string name="phone_text">Phone</string>
+    <string name="audio_off_text">Audio Off</string>
 </resources>

@@ -1,4 +1,4 @@
-package com.rooms.ui.joinroom
+package com.rooms.ui.bottomSheetDialog
 
 import android.app.Dialog
 import android.os.Bundle
@@ -71,9 +71,9 @@ class SignupToJoinRoomDialogFragment : SignInDialogFragment(){
         room_name.text = invitedRoomDetails?.name
         room_member_count.text = "${invitedRoomDetails?.memberCount} people Inside"
 
-        close_icon.setOnClickListener {
-            dismiss()
-        }
+//        close_icon.setOnClickListener {
+//            dismiss()
+//        }
 
     }
 }

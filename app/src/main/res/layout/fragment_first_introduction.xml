@@ -35,7 +35,7 @@
             android:singleLine="true"
             android:text="@string/onboarding_first_lable"
             android:textColor="@color/colorWhite"
-            android:textSize="@dimen/sixteen_sp" />
+            android:textSize="@dimen/eighteen_sp" />
 
         <TextView
             android:id="@+id/onBoardingDesc"
@@ -50,7 +50,7 @@
             android:singleLine="true"
             android:text="@string/onboarding_first_lable"
             android:textColor="@color/colorWhite"
-            android:textSize="@dimen/sixteen_sp" />
+            android:textSize="@dimen/eighteen_sp" />
     </RelativeLayout>
 
 

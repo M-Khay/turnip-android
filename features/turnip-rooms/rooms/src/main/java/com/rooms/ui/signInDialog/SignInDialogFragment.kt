@@ -15,12 +15,16 @@ import gg.turnip.auth.helper.activity.SignInActivity
 
 open class SignInDialogFragment : BottomSheetDialogFragment() {
 
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setStyle(STYLE_NORMAL, gg.turnip.streamer.R.style.BottomSheetDialog)
+    }
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        dialog?.window?.setBackgroundDrawable( ColorDrawable(Color.TRANSPARENT))
         return inflater.inflate(R.layout.dialog_bottom_sheet_sign_in,container,false)
     }
 
@@ -28,7 +32,7 @@ open class SignInDialogFragment : BottomSheetDialogFragment() {
         super.onViewCreated(view, savedInstanceState)
         view.findViewById<RelativeLayout>(R.id.google_sign_in).setOnClickListener { initiateGoogleLogin() }
         view.findViewById<RelativeLayout>(R.id.fb_sign_in).setOnClickListener { initiateFBLogin() }
-        view.findViewById<ImageView>(R.id.close_button).setOnClickListener { dismissAllowingStateLoss() }
+//        view.findViewById<ImageView>(R.id.close_button).setOnClickListener { dismissAllowingStateLoss() }
 
     }
 

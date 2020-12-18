@@ -5,20 +5,15 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
 import android.text.TextUtils
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.activity.OnBackPressedCallback
 import androidx.core.content.ContextCompat
 import androidx.databinding.DataBindingUtil
-import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
-import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.GridLayoutManager
 import com.bumptech.glide.Glide
@@ -33,6 +28,8 @@ import com.rooms.network.data.roomdetails.RoomMemberInfo
 import com.rooms.service.RoomService
 import com.rooms.service.event.RoomEvent
 import com.rooms.ui.BaseNavFragment
+import com.rooms.ui.bottomSheetDialog.AudioSource
+import com.rooms.ui.bottomSheetDialog.ChangeAudioSourceDialogFragment
 import com.rooms.ui.main.RoomSharedViewModel
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
@@ -51,12 +48,13 @@ private const val PERMISSIONS_REQUEST_CODE = 2121
 class RoomDetailsFragment : BaseNavFragment() {
 
     private val viewModel: RoomDetailsViewModel by viewModels()
-    private val sharedViewModel : RoomSharedViewModel by viewModels(ownerProducer = {requireActivity()})
+    private val sharedViewModel: RoomSharedViewModel by viewModels(ownerProducer = { requireActivity() })
     private val args: RoomDetailsFragmentArgs by navArgs()
     private var roomInfo: RoomInfo? = null
     private lateinit var binding: FragmentRoomDetailsBinding
     private var micEnabled = true
-    private var speakerEnabled = true
+
+
     private var mRooMembersViewAdapter: RoomMembersViewAdapter? = null
     private var isJoined = false
 
@@ -189,7 +187,7 @@ class RoomDetailsFragment : BaseNavFragment() {
     }
 
     private fun updateView(info: RoomEvent?) {
-        if (info != null ) {
+        if (info != null) {
             if (!info.isJoined && isJoined) {
                 onBackPressed()
                 return
@@ -198,7 +196,7 @@ class RoomDetailsFragment : BaseNavFragment() {
             }
             binding.controlsView.mic_control.isActivated = info.micOn
             binding.controlsView.speaker_control.isActivated = info.speakerOn
-            mRooMembersViewAdapter?.updateAudioInfo(info.userAudioState,info.userAudioVolume)
+            mRooMembersViewAdapter?.updateAudioInfo(info.userAudioState, info.userAudioVolume)
 /*            if (info.userCountUpdate) {
                 Handler(Looper.getMainLooper()).postDelayed({
                     if (isAdded) {
@@ -218,8 +216,13 @@ class RoomDetailsFragment : BaseNavFragment() {
         binding.controlsView.mic_control.isActivated = true
         binding.controlsView.speaker_control.isActivated = true
         binding.controlsView.mic_control.setOnClickListener { toggleMic() }
-        binding.controlsView.speaker_control.setOnClickListener { toggleSpeaker() }
         binding.controlsView.leave.setOnClickListener { onLeaveChannelClick() }
+        binding.controlsView.speaker_control.setOnClickListener {
+            ChangeAudioSourceDialogFragment.newInstance(viewModel.audioSource).show(
+                childFragmentManager, tag
+            )
+        }
+//        changeAudioSource(viewModel.audioSource)
     }
 
     private fun onLeaveChannelClick() {
@@ -245,13 +248,26 @@ class RoomDetailsFragment : BaseNavFragment() {
         }
     }
 
-    private fun toggleSpeaker() {
+
+    fun changeAudioSource(audioSource: AudioSource) {
+        viewModel.saveLastSelectedAudioSource(audioSource)
         requireActivity().startService(Intent(context, RoomService::class.java).apply {
             action =
-                if (speakerEnabled) RoomService.Action.SPEAKER_OFF.name else RoomService.Action.SPEAKER_ON.name
+                when (audioSource) {
+                    AudioSource.SPEAKER -> {
+                        binding.controlsView.speaker_control.setImageResource(R.drawable.ic_audio_speaker_enabled)
+                        RoomService.Action.SPEAKER_ON.name
+                    }
+                    AudioSource.PHONE -> {
+                        binding.controlsView.speaker_control.setImageResource(R.drawable.ic_audio_phone_enabled)
+                        RoomService.Action.SPEAKER_ON.name
+                    }
+                    AudioSource.AUDIO_OFF -> {
+                        binding.controlsView.speaker_control.setImageResource(R.drawable.ic_audio_off_enabled)
+                        RoomService.Action.SPEAKER_OFF.name
+                    }
+                }
         })
-        speakerEnabled = !speakerEnabled
-        binding.controlsView.speaker_control.isActivated = speakerEnabled
     }
 
     private fun toggleMic() {

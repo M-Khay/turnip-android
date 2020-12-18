@@ -60,11 +60,11 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     private val blankFilter = NoFilterRender()
     private val shieldModeFilter = ImageObjectFilterRender()
 
-    init {
-        glInterface = OffScreenGlThread(context).apply {
-            init()
-        }
-    }
+//    init {
+//        glInterface = OffScreenGlThread(context).apply {
+//            init()
+//        }
+//    }
 
     private val videoData = object : GetVideoData {
         override fun onSpsPps(sps: ByteBuffer, pps: ByteBuffer) {
@@ -152,14 +152,14 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
             FormatVideoEncoder.SURFACE, -1, -1
         )
 
-        if (glInterface != null) {
+       /* if (glInterface != null) {
             glInterface = OffScreenGlThread(context).apply {
                 init()
                 setEncoderSize(videoEncoder2.width, videoEncoder2.height)
 //                val dimensions = context.resources.displayMetrics
 //                setPreviewSize(dimensions.widthPixels, dimensions.heightPixels)
             }
-        }
+        }*/
         return encoderPrepared
     }
 
@@ -186,50 +186,50 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
             videoEncoder2.start()
             audioEncoder2.start()
 
-            glInterface?.apply {
+         /*   glInterface?.apply {
                 setFps(videoEncoder2.fps)
                 start()
                 addMediaCodecSurface(videoEncoder2.inputSurface)
-            }
+            }*/
             val surface = glInterface?.surface ?: videoEncoder2.inputSurface
-            screenCaptureManager?.capture(surface, videoEncoder2.width, videoEncoder2.height)
+            screenCaptureManager?.capture(videoEncoder2.inputSurface, videoEncoder2.width, videoEncoder2.height)
             if (!muteCamera) {
                 startCamera(cameraManager)
             }
 
-            InfoBarBitmapPool.bitmap?.let {
-                val imageObjectFilterRender = ImageObjectFilterRender()
-                glInterface?.setFilter(1, imageObjectFilterRender)
-                when (InfoBarBitmapPool.overlayType) {
-                    OverlayBannerType.CUSTOM_BANNER -> {
-                        val scaledBitmap = scaleKeepingAspect(it, videoEncoder2.width)
-                  imageObjectFilterRender.setImage(scaledBitmap)
-                        val scaleY =
-                            (scaledBitmap.height.toFloat() / videoEncoder2.height.toFloat()) * 100
-                        imageObjectFilterRender.setScale(
-                            100.toFloat(),
-                            scaleY
-                        )
-                    }
-                    OverlayBannerType.INFO_BAR_BANNER -> {
-                        val bitmap = Bitmap.createScaledBitmap(
-                            it,
-                            videoEncoder2.width,
-                            it.height,
-                            true
-                        )
-                        imageObjectFilterRender.setImage(BitmapDrawable(context.resources, bitmap).bitmap)
+//            InfoBarBitmapPool.bitmap?.let {
+//                val imageObjectFilterRender = ImageObjectFilterRender()
+//                glInterface?.setFilter(1, imageObjectFilterRender)
+//                when (InfoBarBitmapPool.overlayType) {
+//                    OverlayBannerType.CUSTOM_BANNER -> {
+//                        val scaledBitmap = scaleKeepingAspect(it, videoEncoder2.width)
+//                  imageObjectFilterRender.setImage(scaledBitmap)
+//                        val scaleY =
+//                            (scaledBitmap.height.toFloat() / videoEncoder2.height.toFloat()) * 100
+//                        imageObjectFilterRender.setScale(
+//                            100.toFloat(),
+//                            scaleY
+//                        )
+//                    }
+//                    OverlayBannerType.INFO_BAR_BANNER -> {
+//                        val bitmap = Bitmap.createScaledBitmap(
+//                            it,
+//                            videoEncoder2.width,
+//                            it.height,
+//                            true
+//                        )
+//                        imageObjectFilterRender.setImage(BitmapDrawable(context.resources, bitmap).bitmap)
+//
+//                        imageObjectFilterRender.setDefaultScale(
+//                            videoEncoder2.width,
+//                            bitmap.height * 12
+//                        )
+//                    }
+//                }
+//                imageObjectFilterRender.setPosition(TranslateTo.BOTTOM)
+//            }
 
-                        imageObjectFilterRender.setDefaultScale(
-                            videoEncoder2.width,
-                            bitmap.height * 12
-                        )
-                    }
-                }
-                imageObjectFilterRender.setPosition(TranslateTo.BOTTOM)
-            }
-
-            /*if (!muteMic)*/ microphoneManager.start()
+            microphoneManager.start()
             if (muteMic) microphoneManager.mute()
 //            recordStream()
             rtmpPublisher.connect(rtmpUrl, videoEncoder2.width, videoEncoder2.height, 5)
@@ -307,6 +307,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
         videoEncoder2.stop()
         audioEncoder2.stop()
         screenCaptureManager?.stopCapture()
+        glInterface?.stop()
         rtmpPublisher.close()
         return recorder?.stopRecording()
     }

@@ -36,6 +36,21 @@
         app:layout_constraintStart_toStartOf="parent"
         android:visibility="gone"/>
 
+    <include
+        android:id="@+id/bitrate_slider"
+        layout="@layout/bitrate_slider_view"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_centerHorizontal="true"
+        app:layout_constraintBottom_toTopOf="@+id/ui_view"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginBottom="8dp"
+        android:layout_marginLeft="@dimen/sixteen_dp"
+        android:layout_marginRight="@dimen/sixteen_dp"
+        app:layout_constraintStart_toStartOf="parent"
+        android:visibility="gone"/>
+
+
     <RelativeLayout
         android:id="@+id/ui_view"
         android:layout_width="0dp"
@@ -64,12 +79,9 @@
                 android:id="@+id/ivMute"
                 android:layout_width="@dimen/forty_two_dp"
                 android:layout_height="@dimen/forty_two_dp"
-                android:layout_marginRight="@dimen/twelve_dp"
-                android:layout_marginLeft="@dimen/twelve_dp"
                 android:src="@drawable/mic_on"
-                app:layout_constraintEnd_toStartOf="@id/ivCamera"
+                app:layout_constraintEnd_toStartOf="@+id/ivCamera"
                 app:layout_constraintHorizontal_bias="0.5"
-                app:layout_constraintHorizontal_chainStyle="packed"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent" />
 
@@ -78,13 +90,11 @@
                 android:id="@+id/ivCamera"
                 android:layout_width="@dimen/forty_two_dp"
                 android:layout_height="@dimen/forty_two_dp"
-                android:layout_marginRight="@dimen/twelve_dp"
-                android:layout_marginLeft="@dimen/twelve_dp"
                 android:src="@drawable/videocam_on"
-                app:layout_constraintEnd_toStartOf="@id/ivScreenShare"
+                app:layout_constraintEnd_toStartOf="@+id/ivScreenShare"
                 app:layout_constraintHorizontal_bias="0.5"
-                app:layout_constraintHorizontal_chainStyle="packed"
-                app:layout_constraintStart_toEndOf="@id/ivMute"
+                app:layout_constraintStart_toEndOf="@+id/ivMute"
+
                 app:layout_constraintTop_toTopOf="parent" />
 
 
@@ -93,13 +103,21 @@
                 android:layout_width="@dimen/forty_two_dp"
                 android:layout_height="@dimen/forty_two_dp"
                 android:layout_gravity="center"
-                android:layout_marginRight="@dimen/twelve_dp"
-                android:layout_marginLeft="@dimen/twelve_dp"
+
                 android:src="@drawable/ic_shield_mode_off"
-                app:layout_constraintEnd_toStartOf="@id/ivStop"
+                app:layout_constraintEnd_toStartOf="@+id/ivBitrate"
                 app:layout_constraintHorizontal_bias="0.5"
-                app:layout_constraintHorizontal_chainStyle="packed"
-                app:layout_constraintStart_toEndOf="@id/ivCamera"
+                app:layout_constraintStart_toEndOf="@+id/ivCamera"
+                app:layout_constraintTop_toTopOf="parent" />
+
+            <ImageView
+                android:id="@+id/ivBitrate"
+                android:layout_width="@dimen/forty_two_dp"
+                android:layout_height="@dimen/forty_two_dp"
+                android:src="@drawable/ic_bitrate_unselected"
+                app:layout_constraintEnd_toStartOf="@+id/ivStop"
+                app:layout_constraintHorizontal_bias="0.5"
+                app:layout_constraintStart_toEndOf="@+id/ivScreenShare"
                 app:layout_constraintTop_toTopOf="parent" />
 
             <ImageView
@@ -107,12 +125,9 @@
                 android:layout_width="@dimen/forty_two_dp"
                 android:layout_height="@dimen/forty_two_dp"
                 android:src="@drawable/stop_stream"
-                android:layout_marginLeft="@dimen/twelve_dp"
-                android:layout_marginRight="@dimen/twelve_dp"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintHorizontal_bias="0.5"
-                app:layout_constraintHorizontal_chainStyle="packed"
-                app:layout_constraintStart_toEndOf="@id/ivScreenShare"
+                app:layout_constraintStart_toEndOf="@+id/ivBitrate"
                 app:layout_constraintTop_toTopOf="parent" />
 
         </androidx.constraintlayout.widget.ConstraintLayout>

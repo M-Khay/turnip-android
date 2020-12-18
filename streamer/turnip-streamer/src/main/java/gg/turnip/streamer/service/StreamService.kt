@@ -36,6 +36,7 @@ import gg.turnip.streamer.network.remote.ApiConstant
 import gg.turnip.streamer.network.remote.ResponseHandler
 import gg.turnip.streamer.screenCapture.ScreenCaptureManager
 import gg.turnip.streamer.ui.overlay.OverlayManager
+import gg.turnip.streamer.ui.overlay.expanded.bitrateSlider.DEFAULT_SELECTED_BITRATE
 import gg.turnip.streamer.ui.restart.StreamerRestartActivity
 import gg.turnip.streamer.ui.streamSetup.streamView.InfoBarBitmapPool
 import gg.turnip.streamer.utils.Constants
@@ -89,7 +90,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
     private var notificationBuilder: NotificationCompat.Builder? = null
 
     override fun onCreate() {
-        Thread.setDefaultUncaughtExceptionHandler(TurnipUncaughtExceptionHandler(application,this))
+        Thread.setDefaultUncaughtExceptionHandler(TurnipUncaughtExceptionHandler(application, this))
         super.onCreate()
         Log.d(TAG, "in service onCreate")
         overlayManager = OverlayManager(
@@ -148,7 +149,23 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                 override fun onInternalAudioPercentageChange(percentage: Int) {
                     streamManager.changeInternalAudioPercentage(percentage)
                 }
-            },internalAudioPercentage = DEFAULT_INTERNAL_AUDIO_PERCENTAGE
+
+                override fun getSelectedResolution(): Resolution.ResolutionValue {
+                        return Resolution.getResolutionValueForStreamQuality(
+                            captureIntentData?.getStringExtra(
+                                STREAM_QUALITY
+                            )
+                        )
+                }
+
+                override fun onBitrateChanged(newBitrate: Int) {
+                    streamManager.changeVideoBitrateOnFly(newBitrate)
+                }
+
+
+            },
+            internalAudioPercentage = DEFAULT_INTERNAL_AUDIO_PERCENTAGE,
+            selectedBitrateFactor = DEFAULT_SELECTED_BITRATE
         ).apply {
             setUpBubbleView(R.layout.streamer_overlay_ui)
 
@@ -187,7 +204,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                 }
 
                 setupOrientationListener()
-                endStreamDone =false
+                endStreamDone = false
 
                 if (captureIntentData?.getBooleanExtra(STREAM_CRASHED, false) == true) {
                     AnalyticsApiImpl.track(this, Constants.Analytics.STREAM_CRASH_RECONNECTING)
@@ -297,6 +314,12 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         this.startActivity(i)
     }
 
+    fun getSelectedStreamQuality(): String? {
+        return captureIntentData?.getStringExtra(
+            STREAM_QUALITY
+        )
+    }
+
     private fun getProjectionDimensions() = resources.displayMetrics.run {
         val resolution = Resolution.streamResolution(
             this.widthPixels, this.heightPixels, captureIntentData?.getStringExtra(
@@ -338,7 +361,8 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                 }
         } catch (e: Exception) {
             TurnipPlatformApiImpl.getApp()
-                .getAPI<TurnipCrashReportingApi>(TurnipCrashReportingApi::class.java)?.logException(e)
+                .getAPI<TurnipCrashReportingApi>(TurnipCrashReportingApi::class.java)
+                ?.logException(e)
         }
     }
 
@@ -349,7 +373,8 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                 ?.stopTrace(TurnipPerformanceMonitoringApi.STREAM_TRACE)
         } catch (e: Exception) {
             TurnipPlatformApiImpl.getApp()
-                .getAPI<TurnipCrashReportingApi>(TurnipCrashReportingApi::class.java)?.logException(e)
+                .getAPI<TurnipCrashReportingApi>(TurnipCrashReportingApi::class.java)
+                ?.logException(e)
         }
     }
 
@@ -528,7 +553,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
 
     }
 
-    private fun stopStreaming() : String? = streamManager.stopStreaming()
+    private fun stopStreaming(): String? = streamManager.stopStreaming()
 
     private fun updateNotificationToInformCapturingStopped() {
         notificationBuilder?.let {
@@ -621,6 +646,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
     }
 
     override fun onNewBitrateRtmp(bitrate: kotlin.Long) {
+        Log.d("BitRate ::  ", "$bitrate")
         //TODO("not implemented") //To change body of created functions use File | Settings | File Templates.
     }
 

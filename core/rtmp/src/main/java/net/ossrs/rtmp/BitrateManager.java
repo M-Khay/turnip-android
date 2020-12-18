@@ -6,7 +6,6 @@ package net.ossrs.rtmp;
  * Calculate video and audio bitrate per second
  */
 public class BitrateManager {
-
   private long bitrate;
   private long timeStamp = System.currentTimeMillis();
   private ConnectCheckerRtmp connectCheckerRtmp;
@@ -15,7 +14,9 @@ public class BitrateManager {
     this.connectCheckerRtmp = connectCheckerRtsp;
   }
 
-  public synchronized void calculateBitrate(long size) {
+
+  // returns the current bitrate.
+  public synchronized void calculateBitrate(long size, Boolean isVideo) {
     bitrate += size;
     if (System.currentTimeMillis() - timeStamp >= 1000) {
       connectCheckerRtmp.onNewBitrateRtmp(bitrate);
@@ -23,4 +24,6 @@ public class BitrateManager {
       bitrate = 0;
     }
   }
+
+
 }

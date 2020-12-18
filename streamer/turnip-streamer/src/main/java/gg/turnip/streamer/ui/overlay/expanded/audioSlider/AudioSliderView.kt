@@ -9,9 +9,8 @@ import gg.turnip.streamer.ui.overlay.expanded.footer.OverlayFooterPanelViewModel
 import kotlinx.android.synthetic.main.streamer_overlay_expanded_footer_ui.view.*
 import kotlinx.android.synthetic.main.streamer_overlay_expanded_slider.view.*
 
-class AudioSliderDialog(val view : View,
-                        private val lifecycleOwner: LifecycleOwner,
-                        val viewModel : OverlayFooterPanelViewModel) {
+class AudioSliderView(val view : View,
+                      val viewModel : OverlayFooterPanelViewModel) {
 
     init {
         setupView()

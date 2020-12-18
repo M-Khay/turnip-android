@@ -12,6 +12,7 @@ import androidx.lifecycle.Observer
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.realtime.*
 import gg.turnip.streamer.R
+import gg.turnip.streamer.encoder.video.Resolution
 import gg.turnip.streamer.ui.overlay.OverlaySharedViewModel
 import gg.turnip.streamer.ui.overlay.expanded.footer.OverlayFooterPanel
 import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayPanel
@@ -37,6 +38,8 @@ class ExpandedOverlay(
     cameraOn: Boolean,
     screenShareOn: Boolean,
     internalAudioFactor : Int,
+    selectedBitrateFactor : Int,
+    private val selectedResolution : Resolution.ResolutionValue?,
     streamOn: () -> Boolean
 ) :
     OverlaySidePanel.OverlaySidePanelClickListener {
@@ -46,7 +49,7 @@ class ExpandedOverlay(
     }
 
     private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
-    private val viewModel = ExpandedOverlayViewModel(micOn, cameraOn,screenShareOn, streamOn,internalAudioFactor)
+    private val viewModel = ExpandedOverlayViewModel(micOn, cameraOn,screenShareOn, streamOn,internalAudioFactor,selectedBitrateFactor)
     private val realTimeApi = TurnipRealTimeApiImpl()
 
     private var TAG: String = ExpandedOverlay::class.java.simpleName
@@ -81,6 +84,11 @@ class ExpandedOverlay(
         viewModel.overlayFooterPanelViewModel.getInternalAudioPercentage().observe(lifecycleOwner,
             Observer {
                 sharedViewModel.setInternalAudioPercentage(it)
+            })
+
+        viewModel.overlayFooterPanelViewModel.getSelectedBitrate().observe(lifecycleOwner,
+            Observer {
+                sharedViewModel.setSelectedBitrate(it)
             })
     }
 
@@ -162,7 +170,7 @@ class ExpandedOverlay(
         overlayView?.run {
             findViewById<View>(R.id.footer)?.run {
                 footerPanel =
-                    OverlayFooterPanel(this, lifecycleOwner, viewModel.overlayFooterPanelViewModel)
+                    OverlayFooterPanel(this, lifecycleOwner, viewModel.overlayFooterPanelViewModel,selectedResolution)
             }
 
             findViewById<View>(R.id.side_panel)?.run {

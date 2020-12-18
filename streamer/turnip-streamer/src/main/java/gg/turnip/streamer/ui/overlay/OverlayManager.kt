@@ -28,6 +28,7 @@ import androidx.lifecycle.Observer
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.streamer.R
+import gg.turnip.streamer.encoder.video.Resolution
 import gg.turnip.streamer.ui.overlay.expanded.ExpandedOverlay
 import gg.turnip.streamer.ui.overlay.expanded.ExpandedPortraitOverlay
 import gg.turnip.streamer.ui.overlay.expanded.footer.OverlayFooterPanelViewModel
@@ -39,7 +40,6 @@ import gg.turnip.streamer.utils.ui.InfoTooltip
 import java.text.SimpleDateFormat
 import java.util.*
 
-
 class OverlayManager(
     val context: Context,
     val lifecycleOwner: LifecycleOwner,
@@ -47,7 +47,8 @@ class OverlayManager(
     private var cameraOn: Boolean = true,
     private var micOn: Boolean = true,
     private var screenShareOn: Boolean = true,
-    private var internalAudioPercentage : Int
+    private var internalAudioPercentage : Int,
+    private var selectedBitrateFactor : Int
 ) : View.OnClickListener, ExpandedOverlay.ExpandedOverlayListener,
     ExpandedPortraitOverlay.ExpandedPortraitOverlayListener {
     companion object {
@@ -89,7 +90,9 @@ class OverlayManager(
         fun stopScreenShare()
         fun stopService()
         fun stopServiceBeforeGoingLive()
-        fun onInternalAudioPercentageChange(percentage : Int);
+        fun onInternalAudioPercentageChange(percentage : Int)
+        fun getSelectedResolution(): Resolution.ResolutionValue
+        fun onBitrateChanged(newBitrate: Int)
     }
 
     private val viewModel = OverlaySharedViewModel()
@@ -115,7 +118,9 @@ class OverlayManager(
         micOn,
         cameraOn,
         screenShareOn,
-        internalAudioPercentage
+        internalAudioPercentage,
+        selectedBitrateFactor,
+        listener?.getSelectedResolution()
     ) {
         listener?.isStreaming() ?: false
     }
@@ -130,7 +135,9 @@ class OverlayManager(
         micOn,
         cameraOn,
         screenShareOn,
-        internalAudioPercentage
+        internalAudioPercentage,
+        selectedBitrateFactor,
+        listener?.getSelectedResolution()
     ) {
         listener?.isStreaming() ?: false
     }
@@ -266,6 +273,10 @@ class OverlayManager(
         viewModel.getInernalAudioObservable().observe(lifecycleOwner, Observer {
             internalAudioPercentage = it
             listener?.onInternalAudioPercentageChange(it)
+        })
+        viewModel.selectedBitrate.observe(lifecycleOwner, Observer {
+            selectedBitrateFactor = it
+            listener?.onBitrateChanged(it)
         })
     }
 

@@ -7,16 +7,21 @@ import android.view.*
 import android.widget.Chronometer
 import android.widget.FrameLayout
 import android.widget.ImageView
+import androidx.core.view.isVisible
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.Observer
 import com.bumptech.glide.Glide
+import com.skydoves.balloon.iconForm
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.streamer.R
+import gg.turnip.streamer.encoder.video.Resolution
 import gg.turnip.streamer.ui.overlay.OverlaySharedViewModel
-import gg.turnip.streamer.ui.overlay.expanded.audioSlider.AudioSliderDialog
+import gg.turnip.streamer.ui.overlay.expanded.audioSlider.AudioSliderView
+import gg.turnip.streamer.ui.overlay.expanded.bitrateSlider.BitrateSliderView
 import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayPanel
 import gg.turnip.streamer.utils.Constants
-import kotlinx.android.synthetic.main.streamer_overlay_expanded_footer_ui.view.*
+import kotlinx.android.synthetic.main.overlay_portrait_expended_layout.view.*
+import kotlinx.android.synthetic.main.streamer_overlay_expanded_footer_ui.view.audio_slider
 import kotlinx.android.synthetic.main.streamer_overlay_expanded_ui.view.*
 
 
@@ -29,8 +34,10 @@ class ExpandedPortraitOverlay(
     cameraOn: Boolean,
     screenShareOn : Boolean,
     internalAudioFactor : Int,
+    selectedBitrateFactor : Int,
+    private val selectedResolution : Resolution.ResolutionValue?,
     streamOn: () -> Boolean
-) :
+  ):
     OverlaySidePanel.OverlaySidePanelClickListener {
 
     interface ExpandedPortraitOverlayListener {
@@ -38,19 +45,22 @@ class ExpandedPortraitOverlay(
     }
 
     private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
-    private val viewModel = ExpandedOverlayViewModel(micOn, cameraOn, screenShareOn, streamOn,internalAudioFactor)
+    private val viewModel = ExpandedOverlayViewModel(micOn, cameraOn, screenShareOn, streamOn,internalAudioFactor,selectedBitrateFactor)
 
     private var TAG: String = ExpandedPortraitOverlay::class.java.simpleName
     private var overlayVisible: Boolean = false
     private var overlayView: View? = null
     private val expandedUIScreenPercentage = 0.73
 
-    private var audioSlider : AudioSliderDialog? = null
+    private var audioSlider : AudioSliderView? = null
+    private var bitrateSlider : BitrateSliderView? = null
+
     private var showAudioControls = false
 
     init {
 
         wireObserver()
+
     }
 
     private fun wireObserver() {
@@ -64,6 +74,11 @@ class ExpandedPortraitOverlay(
         viewModel.overlayFooterPanelViewModel.getInternalAudioPercentage().observe(lifecycleOwner,
             Observer {
                 sharedViewModel.setInternalAudioPercentage(it)
+            })
+
+        viewModel.overlayFooterPanelViewModel.getSelectedBitrate().observe(lifecycleOwner,
+            Observer {
+                sharedViewModel.setSelectedBitrate(it)
             })
 
         viewModel.overlayFooterPanelViewModel.controllerEvent.observe(lifecycleOwner, Observer {
@@ -145,7 +160,8 @@ class ExpandedPortraitOverlay(
     private fun initializeViews(overlayView: View?) {
         overlayView?.apply {
 
-            audioSlider = AudioSliderDialog(overlayView,lifecycleOwner,viewModel.overlayFooterPanelViewModel)
+            audioSlider = AudioSliderView(overlayView,viewModel.overlayFooterPanelViewModel)
+            bitrateSlider = BitrateSliderView(overlayView,viewModel.overlayFooterPanelViewModel,selectedResolution)
 
             findViewById<ImageView>(R.id.ivCamera)?.setOnClickListener {
                 viewModel.overlayFooterPanelViewModel.toggleCamera()
@@ -161,6 +177,11 @@ class ExpandedPortraitOverlay(
             findViewById<ImageView>(R.id.ivStop)?.setOnClickListener {
                 viewModel.overlayFooterPanelViewModel.toggleStream()
             }
+            ivBitrate.setOnClickListener{
+                toggleBitrateControlBarVisibility()
+                configureViews(this)
+            }
+
             findViewById<Chronometer>(R.id.streamTime).apply {
                 sharedViewModel.showElapsedTime(this)
             }
@@ -181,6 +202,9 @@ class ExpandedPortraitOverlay(
         overlayView?.audio_slider?.visibility = if (showAudioControls) View.VISIBLE else View.GONE
     }
 
+    private fun toggleBitrateControlBarVisibility() {
+        overlayView?.bitrate_slider?.visibility = if (overlayView!!.bitrate_slider.isVisible) View.GONE else View.VISIBLE
+    }
     private fun drawExpandedUI() {
         overlayVisible = true
         listener.repositionBubble()

@@ -53,7 +53,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     private var glInterface: OffScreenGlThread? = OffScreenGlThread(context)
     private var muteCamera: Boolean = false
     private var muteMic: Boolean = false
-    private var internalAudioPercentage : Int = 100
+    private var internalAudioPercentage: Int = 100
     private var surfaceFilterRender: SurfaceFilterRender? = null
     private var cameraManager: TurnipCameraManager? = null
 
@@ -203,7 +203,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
                 when (InfoBarBitmapPool.overlayType) {
                     OverlayBannerType.CUSTOM_BANNER -> {
                         val scaledBitmap = scaleKeepingAspect(it, videoEncoder2.width)
-                  imageObjectFilterRender.setImage(scaledBitmap)
+                        imageObjectFilterRender.setImage(scaledBitmap)
                         val scaleY =
                             (scaledBitmap.height.toFloat() / videoEncoder2.height.toFloat()) * 100
                         imageObjectFilterRender.setScale(
@@ -218,7 +218,12 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
                             it.height,
                             true
                         )
-                        imageObjectFilterRender.setImage(BitmapDrawable(context.resources, bitmap).bitmap)
+                        imageObjectFilterRender.setImage(
+                            BitmapDrawable(
+                                context.resources,
+                                bitmap
+                            ).bitmap
+                        )
 
                         imageObjectFilterRender.setDefaultScale(
                             videoEncoder2.width,
@@ -379,6 +384,10 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
             Surface.ROTATION_270 -> 270
             else -> 0
         }
+
+    fun changeVideoBitrateOnFly(newBitrate: Int) {
+        videoEncoder2.setVideoBitrateOnFly(newBitrate)
+    }
 }
 
 interface StreamAction {
@@ -397,5 +406,5 @@ interface StreamAction {
     fun startCamera(cameraManager: TurnipCameraManager?)
     fun reconnect(retries: Int?): Boolean
     fun closeConnection()
-    fun changeInternalAudioPercentage(percentage : Int)
+    fun changeInternalAudioPercentage(percentage: Int)
 }

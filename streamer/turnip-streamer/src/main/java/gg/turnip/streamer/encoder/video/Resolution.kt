@@ -13,7 +13,7 @@ data class Resolution(var screenWidth: Int, var screenHeight: Int) {
             }
 
         fun streamResolution(width: Int, height: Int, quality: String?): Resolution {
-            val resolution = when(quality) {
+            val resolution = when (quality) {
                 ResolutionValue.RESOLUTION_QCIF.quality -> ResolutionValue.RESOLUTION_QCIF
                 ResolutionValue.RESOLUTION_QVGA.quality -> ResolutionValue.RESOLUTION_QVGA
                 ResolutionValue.RESOLUTION_360P.quality -> ResolutionValue.RESOLUTION_360P
@@ -36,6 +36,7 @@ data class Resolution(var screenWidth: Int, var screenHeight: Int) {
             return (resolution.screenWidth * resolution.screenHeight * fps * 2 * 0.07).toInt()
         }
 
+
         private fun adjustHeight(screenWidth: Int, screenHeight: Int): Int {
             var height = if (screenWidth > screenHeight) {
                 screenHeight
@@ -47,16 +48,34 @@ data class Resolution(var screenWidth: Int, var screenHeight: Int) {
                 else -> height
             }
         }
+
+        fun getResolutionValueForStreamQuality(quality: String?): ResolutionValue {
+            return when (quality) {
+                ResolutionValue.RESOLUTION_QCIF.quality -> ResolutionValue.RESOLUTION_QCIF
+                ResolutionValue.RESOLUTION_QVGA.quality -> ResolutionValue.RESOLUTION_QVGA
+                ResolutionValue.RESOLUTION_360P.quality -> ResolutionValue.RESOLUTION_360P
+                ResolutionValue.RESOLUTION_480P.quality -> ResolutionValue.RESOLUTION_480P
+                ResolutionValue.RESOLUTION_720P.quality -> ResolutionValue.RESOLUTION_720P
+                ResolutionValue.RESOLUTION_1080P.quality -> ResolutionValue.RESOLUTION_1080P
+                else -> ResolutionValue.RESOLUTION_720P
+            }
+        }
     }
 
-    enum class ResolutionValue(val screenWidth: Int, val screenHeight: Int, val quality: String) {
-        RESOLUTION_2160P(3840, 2160, "2160p"),
-        RESOLUTION_1440P(2560, 1440, "1440p"),
-        RESOLUTION_1080P(1920, 1080, "1080p"),
-        RESOLUTION_720P(1280, 720, "720p"),
-        RESOLUTION_480P(854, 480, "480p"),
-        RESOLUTION_360P(640, 360, "360p"),
-        RESOLUTION_QVGA(426, 240, "240p"),
-        RESOLUTION_QCIF(176, 144, "144p")
+    enum class ResolutionValue(
+        val screenWidth: Int,
+        val screenHeight: Int,
+        val quality: String,
+        val minBitRate: Float,
+        val maxBitRate: Float
+    ) {
+        RESOLUTION_2160P(3840, 2160, "2160p", 3f, 10f),
+        RESOLUTION_1440P(2560, 1440, "1440p", 3f, 10f),
+        RESOLUTION_1080P(1920, 1080, "1080p", 3f, 10f),
+        RESOLUTION_720P(1280, 720, "720p", 0.5f, 4f),
+        RESOLUTION_480P(854, 480, "480p", 0.5f, 2f),
+        RESOLUTION_360P(640, 360, "360p", 0.4f, 1f),
+        RESOLUTION_QVGA(426, 240, "240p", 0.2f, 0.7f),
+        RESOLUTION_QCIF(176, 144, "144p", 0.2f, 0.7f)
     }
 }

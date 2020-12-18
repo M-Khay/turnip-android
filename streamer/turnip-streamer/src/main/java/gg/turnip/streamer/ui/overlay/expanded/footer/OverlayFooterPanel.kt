@@ -2,27 +2,35 @@ package gg.turnip.streamer.ui.overlay.expanded.footer
 
 import android.os.Build
 import android.view.View
+import androidx.core.view.isVisible
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.Observer
 import com.bumptech.glide.Glide
 import gg.turnip.streamer.R
-import gg.turnip.streamer.ui.overlay.expanded.audioSlider.AudioSliderDialog
+import gg.turnip.streamer.encoder.video.Resolution
+import gg.turnip.streamer.ui.overlay.expanded.audioSlider.AudioSliderView
+import gg.turnip.streamer.ui.overlay.expanded.bitrateSlider.BitrateSliderView
 import kotlinx.android.synthetic.main.streamer_overlay_expanded_footer_ui.view.*
 
 class OverlayFooterPanel(
     val view: View,
     private val lifecycleOwner: LifecycleOwner,
-    val viewModel: OverlayFooterPanelViewModel
-) {
+    val viewModel: OverlayFooterPanelViewModel,
+    selectedResolution : Resolution.ResolutionValue?
+    ) {
 
-    private var audioSlider : AudioSliderDialog? = null
+    private var audioSlider : AudioSliderView
+    private var bitrateSlider : BitrateSliderView
+
     private var showAudioControls = false
 
     init {
         wireObserver()
         wireListener()
         viewModel.setupInitialValue()
-        audioSlider = AudioSliderDialog(view,lifecycleOwner,viewModel)
+        audioSlider = AudioSliderView(view,viewModel)
+
+        bitrateSlider = BitrateSliderView(view,viewModel,selectedResolution)
         setupView()
     }
 
@@ -64,6 +72,11 @@ class OverlayFooterPanel(
             // stop camera and mic
             setupView()
         }
+        view.bitrate_icon.setOnClickListener {
+            // show bit rate view.
+            toggleBitrateControlBarVisibility()
+            setupView()
+        }
         view.stream_icon.setOnClickListener {
             viewModel.toggleStream()
             setupView()
@@ -82,6 +95,11 @@ class OverlayFooterPanel(
 
     private fun setAudioControlBarVisibility() {
         view.audio_slider.visibility = if (showAudioControls) View.VISIBLE else View.GONE
+
+    }
+
+    private fun toggleBitrateControlBarVisibility() {
+        view.bitrate_slider.visibility = if (view.bitrate_slider.isVisible) View.GONE else View.VISIBLE
 
     }
 

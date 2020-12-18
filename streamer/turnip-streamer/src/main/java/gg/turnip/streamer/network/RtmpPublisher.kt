@@ -6,6 +6,9 @@ import net.ossrs.rtmp.SrsFlvMuxer
 import java.nio.ByteBuffer
 
 
+
+// use this connectCheckerRtp , to get bitrate updates from either BitrateManager or directly from conectcheckerRtp
+
 class RtmpPublisher(connectCheckerRtp: ConnectCheckerRtmp) {
     private val TAG = RtmpPublisher::class.java.name
     private val srsFlvMuxer = SrsFlvMuxer(connectCheckerRtp)

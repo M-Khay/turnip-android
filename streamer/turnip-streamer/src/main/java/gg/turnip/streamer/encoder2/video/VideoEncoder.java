@@ -262,6 +262,7 @@ public class VideoEncoder extends BaseEncoder implements GetCameraData, BaseEnco
         formatVideoEncoder, avcProfile, avcProfileLevel);
   }
 
+
   @RequiresApi(api = Build.VERSION_CODES.KITKAT)
   public void setVideoBitrateOnFly(int bitrate) {
     if (isRunning()) {

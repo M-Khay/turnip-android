@@ -24,6 +24,16 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
+    <include
+        android:id="@+id/bitrateStat"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        layout="@layout/current_bitrate_indicator"
+        app:layout_constraintLeft_toRightOf="@id/streamTime"
+        app:layout_constraintTop_toTopOf="parent"
+        android:layout_marginLeft="@dimen/eight_dp"
+        android:layout_marginTop="@dimen/sixteen_dp" />
+
     <RelativeLayout
         android:id="@+id/ui_view"
         android:layout_width="0dp"

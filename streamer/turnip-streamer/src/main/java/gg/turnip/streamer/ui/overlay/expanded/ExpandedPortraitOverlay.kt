@@ -32,12 +32,12 @@ class ExpandedPortraitOverlay(
     private val sharedViewModel: OverlaySharedViewModel,
     micOn: Boolean,
     cameraOn: Boolean,
-    screenShareOn : Boolean,
-    internalAudioFactor : Int,
-    selectedBitrateFactor : Int,
-    private val selectedResolution : Resolution.ResolutionValue?,
+    screenShareOn: Boolean,
+    internalAudioFactor: Int,
+    selectedBitrateFactor: Int,
+    private val selectedResolution: Resolution.ResolutionValue?,
     streamOn: () -> Boolean
-  ):
+) :
     OverlaySidePanel.OverlaySidePanelClickListener {
 
     interface ExpandedPortraitOverlayListener {
@@ -45,15 +45,23 @@ class ExpandedPortraitOverlay(
     }
 
     private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
-    private val viewModel = ExpandedOverlayViewModel(micOn, cameraOn, screenShareOn, streamOn,internalAudioFactor,selectedBitrateFactor)
+    private val viewModel = ExpandedOverlayViewModel(
+        micOn,
+        cameraOn,
+        screenShareOn,
+        streamOn,
+        internalAudioFactor,
+        selectedBitrateFactor
+    )
 
     private var TAG: String = ExpandedPortraitOverlay::class.java.simpleName
     private var overlayVisible: Boolean = false
     private var overlayView: View? = null
     private val expandedUIScreenPercentage = 0.73
 
-    private var audioSlider : AudioSliderView? = null
-    private var bitrateSlider : BitrateSliderView? = null
+    private var audioSlider: AudioSliderView? = null
+    private var bitrateSlider: BitrateSliderView? = null
+    private var bitrateView: VideoBitrateView? = null
 
     private var showAudioControls = false
 
@@ -89,11 +97,14 @@ class ExpandedPortraitOverlay(
     fun toggleOverlayView(
         _micOn: Boolean,
         _cameraOn: Boolean,
-        _screenShareOn : Boolean,
-        updateWithCarriedData: Boolean
+        _screenShareOn: Boolean,
+        updateWithCarriedData: Boolean,
+        currentVideoBitrate: Long?
     ): Boolean {
 
         if (!overlayVisible) {
+            viewModel.currentVideoBitrate = currentVideoBitrate
+
             if (updateWithCarriedData) {
                 viewModel.overlayFooterPanelViewModel.cameraOn = _cameraOn
                 viewModel.overlayFooterPanelViewModel.micOn = _micOn
@@ -116,7 +127,7 @@ class ExpandedPortraitOverlay(
     }
 
 
-    fun setActionViewsInitState(streamCamera: Boolean, streamAudio: Boolean,screenShare : Boolean) {
+    fun setActionViewsInitState(streamCamera: Boolean, streamAudio: Boolean, screenShare: Boolean) {
         viewModel.overlayFooterPanelViewModel.setActionViewsInitState(
             streamCamera,
             streamAudio,
@@ -148,20 +159,27 @@ class ExpandedPortraitOverlay(
             findViewById<ImageView>(R.id.ivMute)?.apply {
                 Glide.with(overlayView.context)
                     .load(if (viewModel.overlayFooterPanelViewModel.micOn) R.drawable.mic_on else R.drawable.mic_off)
-                    .into(this)            }
+                    .into(this)
+            }
             findViewById<ImageView>(R.id.ivScreenShare)?.apply {
                 Glide.with(overlayView.context)
                     .load(if (viewModel.overlayFooterPanelViewModel.screenShareOn) R.drawable.ic_shield_mode_off else R.drawable.ic_shield_mode_on)
-                    .into(this)            }
+                    .into(this)
+            }
 
         }
 
     }
+
     private fun initializeViews(overlayView: View?) {
         overlayView?.apply {
 
-            audioSlider = AudioSliderView(overlayView,viewModel.overlayFooterPanelViewModel)
-            bitrateSlider = BitrateSliderView(overlayView,viewModel.overlayFooterPanelViewModel,selectedResolution)
+            audioSlider = AudioSliderView(overlayView, viewModel.overlayFooterPanelViewModel)
+            bitrateSlider = BitrateSliderView(
+                overlayView,
+                viewModel.overlayFooterPanelViewModel,
+                selectedResolution
+            )
 
             findViewById<ImageView>(R.id.ivCamera)?.setOnClickListener {
                 viewModel.overlayFooterPanelViewModel.toggleCamera()
@@ -177,7 +195,7 @@ class ExpandedPortraitOverlay(
             findViewById<ImageView>(R.id.ivStop)?.setOnClickListener {
                 viewModel.overlayFooterPanelViewModel.toggleStream()
             }
-            ivBitrate.setOnClickListener{
+            ivBitrate.setOnClickListener {
                 toggleBitrateControlBarVisibility()
                 configureViews(this)
             }
@@ -185,11 +203,16 @@ class ExpandedPortraitOverlay(
             findViewById<Chronometer>(R.id.streamTime).apply {
                 sharedViewModel.showElapsedTime(this)
             }
+
+            findViewById<View>(R.id.bitrateStat)?.run {
+                bitrateView =
+                    VideoBitrateView(this, viewModel.currentVideoBitrate)
+            }
         }
     }
 
     private fun onMicClicked() {
-        if (Build.VERSION.SDK_INT > Build.VERSION_CODES.P ) {
+        if (Build.VERSION.SDK_INT > Build.VERSION_CODES.P) {
             showAudioControls = !showAudioControls
             setAudioControlBarVisibility()
         } else {
@@ -203,8 +226,10 @@ class ExpandedPortraitOverlay(
     }
 
     private fun toggleBitrateControlBarVisibility() {
-        overlayView?.bitrate_slider?.visibility = if (overlayView!!.bitrate_slider.isVisible) View.GONE else View.VISIBLE
+        overlayView?.bitrate_slider?.visibility =
+            if (overlayView!!.bitrate_slider.isVisible) View.GONE else View.VISIBLE
     }
+
     private fun drawExpandedUI() {
         overlayVisible = true
         listener.repositionBubble()

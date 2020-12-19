@@ -89,6 +89,8 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
     private var retryDialog: AlertDialog? = null
     private var notificationBuilder: NotificationCompat.Builder? = null
 
+    private var currentVideoStreamBitrate : Long? = null
+
     override fun onCreate() {
         Thread.setDefaultUncaughtExceptionHandler(TurnipUncaughtExceptionHandler(application, this))
         super.onCreate()
@@ -157,11 +159,11 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                             )
                         )
                 }
-
-                override fun onBitrateChanged(newBitrate: Int) {
+                override fun onNewBitrateSelected(newBitrate: Int) {
                     streamManager.changeVideoBitrateOnFly(newBitrate)
                 }
 
+                override fun getCurrentStreamVideoBitrate(): Long? = currentVideoStreamBitrate
 
             },
             internalAudioPercentage = DEFAULT_INTERNAL_AUDIO_PERCENTAGE,
@@ -645,8 +647,9 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         Log.e("Turnip Stream", "Streaming failed")
     }
 
-    override fun onNewBitrateRtmp(bitrate: kotlin.Long) {
-        Log.d("BitRate ::  ", "$bitrate")
+    override fun onNewBitrateRtmp(bitrate: kotlin.Long, isVideo : Boolean) {
+        Log.d("NewBitRateBeing ::  ", "$bitrate")
+        currentVideoStreamBitrate = bitrate
         //TODO("not implemented") //To change body of created functions use File | Settings | File Templates.
     }
 

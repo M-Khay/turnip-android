@@ -25,6 +25,9 @@ class ExpandedOverlayViewModel(micOn: Boolean, cameraOn: Boolean, screenShareOn:
             selectedBitrateFactor
         )
 
+    var currentVideoBitrate : Long? = null
+
+
     fun parseJSON(channelType: ChannelType, eventType: EventType, data: String, context: Context) {
         when (eventType) {
             EventType.CHAT -> chatViewModel.parseJSON(data,context)

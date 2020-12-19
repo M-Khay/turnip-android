@@ -67,6 +67,7 @@ class ExpandedOverlay(
     private var donations = ArrayList<DonationOverlayModel>()
     private var effects = ArrayList<EffectsOverlayModel>()
     private var footerPanel: OverlayFooterPanel? = null
+    private var bitrateView: VideoBitrateView? = null
 
     init {
         realTimeApi.connect()
@@ -96,9 +97,10 @@ class ExpandedOverlay(
         _micOn: Boolean,
         _cameraOn: Boolean,
         _screenShareOn : Boolean,
-        updateWithCarriedData: Boolean
+        updateWithCarriedData: Boolean,
+        currentVideoBitrate: Long?
     ): Boolean {
-
+            viewModel.currentVideoBitrate = currentVideoBitrate
         if (!overlayVisible) {
             if (updateWithCarriedData) {
                 viewModel.overlayFooterPanelViewModel.cameraOn = _cameraOn
@@ -189,12 +191,18 @@ class ExpandedOverlay(
                 addView(chatOverlayPanel!!.getView())
             }
 
+            findViewById<View>(R.id.bitrateStat)?.run {
+                bitrateView =
+                    VideoBitrateView(this,  viewModel.currentVideoBitrate)
+            }
         }
         overlayView?.apply {
             findViewById<Chronometer>(R.id.streamTime).apply {
                sharedViewModel.showElapsedTime(this)
             }
         }
+
+
     }
 
     private fun drawExpandedUI() {

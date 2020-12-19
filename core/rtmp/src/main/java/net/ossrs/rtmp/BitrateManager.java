@@ -19,7 +19,7 @@ public class BitrateManager {
   public synchronized void calculateBitrate(long size, Boolean isVideo) {
     bitrate += size;
     if (System.currentTimeMillis() - timeStamp >= 1000) {
-      connectCheckerRtmp.onNewBitrateRtmp(bitrate);
+      connectCheckerRtmp.onNewBitrateRtmp(bitrate,isVideo);
       timeStamp = System.currentTimeMillis();
       bitrate = 0;
     }

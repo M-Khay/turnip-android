@@ -92,7 +92,8 @@ class OverlayManager(
         fun stopServiceBeforeGoingLive()
         fun onInternalAudioPercentageChange(percentage : Int)
         fun getSelectedResolution(): Resolution.ResolutionValue
-        fun onBitrateChanged(newBitrate: Int)
+        fun onNewBitrateSelected(newBitrate: Int)
+        fun getCurrentStreamVideoBitrate():Long?
     }
 
     private val viewModel = OverlaySharedViewModel()
@@ -276,7 +277,7 @@ class OverlayManager(
         })
         viewModel.selectedBitrate.observe(lifecycleOwner, Observer {
             selectedBitrateFactor = it
-            listener?.onBitrateChanged(it)
+            listener?.onNewBitrateSelected(it)
         })
     }
 
@@ -367,14 +368,17 @@ class OverlayManager(
                                             micOn,
                                             cameraOn,
                                             screenShareOn,
-                                            shouldUpdateUI
+                                            shouldUpdateUI,
+                                            listener.getCurrentStreamVideoBitrate()
+
                                         )
                                     } else {
                                         shouldUpdateUI = expandedPortraitOverlay.toggleOverlayView(
                                             micOn,
                                             cameraOn,
                                             screenShareOn,
-                                            shouldUpdateUI
+                                            shouldUpdateUI,
+                                            listener.getCurrentStreamVideoBitrate()
                                         )
                                     }
                                 } else if (!isStarting()) {

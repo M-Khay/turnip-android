@@ -12,7 +12,7 @@ public interface ConnectCheckerRtmp {
 
   void onConnectionFailedRtmp(@NonNull String reason);
 
-  void onNewBitrateRtmp(long bitrate);
+  void onNewBitrateRtmp(long bitrate, Boolean isVideo);
 
   void onDisconnectRtmp();
 

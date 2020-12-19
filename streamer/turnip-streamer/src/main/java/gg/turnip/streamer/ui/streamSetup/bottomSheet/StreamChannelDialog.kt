@@ -28,7 +28,7 @@ class StreamChannelDialog : BottomSheetDialogFragment() {
         )
     }
 
-    private val sharedViewModel: StreamerSharedViewModel by viewModels(ownerProducer = { requireParentFragment() })
+    private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
     private val platform: StreamerSharedViewModel.StreamingPlatform?
         get() = arguments?.getString(PLATFORM)?.let {
             when (it) {

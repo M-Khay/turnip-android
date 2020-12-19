@@ -33,7 +33,7 @@ class StreamerOverlayPaymentDetailsFragment : Fragment() {
     private val viewModel: StreamerOverlayPaymentDetailsFragmentViewModel by viewModels()
     private val sharedViewModel: StreamOverlayWidgetContainerViewModel by navGraphViewModels(R.id.streamer_widget_setup_nav_graph)
     private val bottomSheetViewModel: StreamOverlayWidgetBottomSheetViewModel by viewModels(ownerProducer = { requireParentFragment().requireParentFragment().requireParentFragment().requireParentFragment() })
-    private val streamerSharedViewModel: StreamerSharedViewModel by viewModels(ownerProducer = { requireParentFragment().requireParentFragment().requireParentFragment().requireParentFragment() })
+    private val streamerSharedViewModel: StreamerSharedViewModel by activityViewModels()
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,

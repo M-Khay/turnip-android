@@ -43,7 +43,7 @@ import kotlinx.android.synthetic.main.stream_setup_footer_layout.*
  */
 class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, View.OnClickListener {
     private val TAG = StreamerSetupFragment::class.java.simpleName
-    private val sharedViewModel: StreamerSharedViewModel by viewModels(ownerProducer = { requireParentFragment().requireParentFragment() })
+    private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
     private val fbConnectHelper = FbConnectHelper(this, this)
     private val youtubeBrandSignInHelper = YoutubeBrandSignInHelper.instance
 

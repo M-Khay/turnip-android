@@ -50,7 +50,7 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
     }
 
     private val viewModel: StreamerOverlayWidgetViewModel by viewModels(ownerProducer = { requireParentFragment().requireParentFragment() })
-    private val sharedViewModel: StreamerSharedViewModel by viewModels(ownerProducer = { requireParentFragment().requireParentFragment() })
+    private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
     private var cameraManager: TurnipCameraManager? = null
     private var rootView: View? = null
     private var firstLoad: Boolean = true

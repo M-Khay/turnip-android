@@ -17,6 +17,7 @@ import android.view.ViewGroup
 import androidx.core.app.ActivityCompat
 import androidx.core.net.toUri
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.Observer
@@ -41,7 +42,7 @@ import gg.turnip.streamer.utils.*
 class StreamerNavHostFragment: Fragment(), ActivityCompat.OnRequestPermissionsResultCallback {
 
 //    private val viewModel: StreamerSharedViewModel by navGraphViewModels(R.id.nav_graph)
-    private val viewModel: StreamerSharedViewModel by viewModels();
+    private val viewModel: StreamerSharedViewModel by activityViewModels()
 
     private var isCapturing = false
     private val APP_UPDATE_REQUEST_CODE = 3

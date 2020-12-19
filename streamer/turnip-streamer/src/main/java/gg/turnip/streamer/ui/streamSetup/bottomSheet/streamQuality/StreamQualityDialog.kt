@@ -36,7 +36,7 @@ class StreamQualityDialog : BottomSheetDialogFragment() {
     }
 
 
-    private val sharedViewModel: StreamerSharedViewModel by viewModels(ownerProducer = { requireParentFragment() })
+    private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
     private var recommendedQualityModel: StreamQualityModel? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {

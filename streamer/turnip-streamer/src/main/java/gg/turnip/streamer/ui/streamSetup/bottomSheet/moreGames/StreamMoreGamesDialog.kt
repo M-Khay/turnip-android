@@ -23,7 +23,7 @@ import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.bottomsheet_more_games.*
 
 class StreamMoreGamesDialog : BottomSheetDialogFragment() {
-    private val sharedViewModel: StreamerSharedViewModel by viewModels(ownerProducer = { requireParentFragment().requireParentFragment() })
+    private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

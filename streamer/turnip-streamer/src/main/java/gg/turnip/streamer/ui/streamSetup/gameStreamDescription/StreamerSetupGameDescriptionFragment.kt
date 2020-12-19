@@ -41,7 +41,7 @@ class StreamerSetupGameDescriptionFragment : BaseNavFragment() {
 
     private val viewModel: StreamerSetupGameDescriptionViewModel by viewModels(ownerProducer = { requireParentFragment().requireParentFragment() })
 
-    private val sharedViewModel: StreamerSharedViewModel by viewModels(ownerProducer = { requireParentFragment().requireParentFragment() })
+    private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
 
 
     override fun onCreateView(

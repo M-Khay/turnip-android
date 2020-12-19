@@ -22,7 +22,7 @@ import kotlinx.android.synthetic.main.fragment_stream_already_live.*
 
 
 class StreamOngoingFragment : BaseNavFragment() {
-    private val sharedViewModel: StreamerSharedViewModel by viewModels(ownerProducer = { requireParentFragment().requireParentFragment() })
+    private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
     private var alertDialog: AlertDialog? = null
 
     override fun onCreateView(

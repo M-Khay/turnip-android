@@ -22,7 +22,7 @@ import kotlinx.android.synthetic.main.bottomsheet_game_install.view.*
 
 
 class StreamGameInstallDialog : BottomSheetDialogFragment() {
-    private val sharedViewModel: StreamerSharedViewModel by viewModels(ownerProducer = { requireParentFragment().requireParentFragment() })
+    private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
     private lateinit var packageName: String
 
     override fun onCreate(savedInstanceState: Bundle?) {

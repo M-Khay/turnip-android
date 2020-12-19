@@ -52,7 +52,7 @@ class StreamGameStartFragment : BaseNavFragment() {
         return inflater.inflate(R.layout.fragment_game_start_stream, container, false)
     }
 
-    private val sharedViewModel: StreamerSharedViewModel by viewModels(ownerProducer = { requireParentFragment().requireParentFragment() })
+    private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)

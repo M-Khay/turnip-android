@@ -97,7 +97,8 @@ open class ResponseHandler<out T>(private val response: Response<T>) {
                         ErrorParam(
                             errorResponse.errors[0].title,
                             errorResponse.errors[0].detail,
-                            "OK"
+                            "OK",
+                            errorResponse.errors[0].ctas
                         ),
                         activity
                     )
@@ -116,7 +117,8 @@ open class ResponseHandler<out T>(private val response: Response<T>) {
                         ErrorParam(
                             errorResponse.errors[0].title,
                             errorResponse.errors[0].detail,
-                            "OK"
+                            "OK",
+                            errorResponse.errors[0].ctas
                         ),
                         activity
                     )
@@ -144,7 +146,8 @@ open class ResponseHandler<out T>(private val response: Response<T>) {
                         ErrorParam(
                             errorResponse.errors[0].title,
                             errorResponse.errors[0].detail,
-                            "OK"
+                            "OK",
+                            errorResponse.errors[0].ctas
                         ),
                         activity
                     )

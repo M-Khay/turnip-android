@@ -312,7 +312,7 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, V
 
     override fun OnFbError(errorMessage: String?) {
         Config.showErrorBottomSheet(
-            ErrorParam("Facebook Error", errorMessage.toString(), "OK"),
+            ErrorParam("Facebook Error", errorMessage.toString(), "OK",null),
             requireActivity()
         )
         sharedViewModel.isFbSelected.postValue(false)

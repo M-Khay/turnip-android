@@ -370,7 +370,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
             )
 
             if (rtmpUrl != null) {
-                startLoggingStreamPerformance()
+//                startLoggingStreamPerformance()
                 if (!streamManager.startStreaming(
                         rtmpUrl,
                         getProjectionDimensions(),
@@ -482,7 +482,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
     }
 
     private fun stopCapturingAndProcessing() {
-        stopLoggingStreamPerformance()
+//        stopLoggingStreamPerformance()
         sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STOPPED.action))
         mainHandler.post {
 //            Toast.makeText(this, "Turnip Streaming stopped", Toast.LENGTH_SHORT).show()

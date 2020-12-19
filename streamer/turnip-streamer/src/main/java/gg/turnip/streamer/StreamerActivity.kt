@@ -122,7 +122,8 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
                 ErrorParam(
                     "Youtube Error",
                     error!!,
-                    "OK"
+                    "OK",
+                    null
                 ), this
             )
         }
@@ -207,11 +208,11 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
             REQUEST_CODE_SCREEN_CAPTURE -> {
                 when (resultCode) {
                     Activity.RESULT_OK -> {
-                        viewModel.fetchStreamDetails()
+                        viewModel.fetchStreamDetails(this)
                         viewModel.dataIntentForScreenCapture = data!!
                     }
                     else -> Config.showErrorBottomSheet(
-                        ErrorParam("Error", "Capture permission denied", "OK"), this
+                        ErrorParam("Error", "Capture permission denied", "OK", null), this
                     ) /*Toast.makeText(
                         this,
                        ,

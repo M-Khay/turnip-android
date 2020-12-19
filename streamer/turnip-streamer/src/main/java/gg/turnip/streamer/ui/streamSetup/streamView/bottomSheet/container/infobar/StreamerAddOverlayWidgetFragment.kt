@@ -69,7 +69,7 @@ class StreamerAddOverlayWidgetFragment : Fragment(),
                     bottomSheetViewModel.setSelectedCustomBanner(CustomBanner(it.toString()))
                 } else {
                     Config.showErrorBottomSheetWithCallback(
-                            ErrorParam("Error while uploading", "Image resolution is not as per guidelines, Please try uploading again with a resolution of 1920*96 px", "Upload Again"),
+                            ErrorParam("Error while uploading", "Image resolution is not as per guidelines, Please try uploading again with a resolution of 1920*96 px", "Upload Again", null),
                             requireActivity()
                     ){
                         openGalleryView()

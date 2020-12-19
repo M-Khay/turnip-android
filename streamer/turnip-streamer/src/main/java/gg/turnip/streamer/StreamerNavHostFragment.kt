@@ -224,7 +224,8 @@ class StreamerNavHostFragment: Fragment(), ActivityCompat.OnRequestPermissionsRe
                 ErrorParam(
                     "Youtube Error",
                     error!!,
-                    "OK"
+                    "OK",
+                    null
                 ), requireActivity()
             )
         }
@@ -236,11 +237,11 @@ class StreamerNavHostFragment: Fragment(), ActivityCompat.OnRequestPermissionsRe
             PermissionHelper.REQUEST_CODE_SCREEN_CAPTURE -> {
                 when (resultCode) {
                     Activity.RESULT_OK -> {
-                        viewModel.fetchStreamDetails()
+                        viewModel.fetchStreamDetails(requireActivity())
                         viewModel.dataIntentForScreenCapture = data!!
                     }
                     else -> Config.showErrorBottomSheet(
-                        ErrorParam("Error", "Capture permission denied", "OK"), requireActivity()
+                        ErrorParam("Error", "Capture permission denied", "OK",null), requireActivity()
                     ) /*Toast.makeText(
                         this,
                        ,

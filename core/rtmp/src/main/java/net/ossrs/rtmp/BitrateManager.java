@@ -17,7 +17,6 @@ public class BitrateManager {
   private long timeStamp = System.currentTimeMillis();
   private ConnectCheckerRtmp connectCheckerRtmp;
   private final Queue<Long> videoBitRateQueue = new LinkedList<>();
-  private final Queue<Long> bitrateAlertQueue = new LinkedList<>();
   private Long total = 0L;
 
 

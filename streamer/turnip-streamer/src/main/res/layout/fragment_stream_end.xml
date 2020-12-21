@@ -42,7 +42,7 @@
             android:layout_marginLeft="@dimen/thirty_two_dp"
             android:layout_marginRight="@dimen/thirty_two_dp"
             android:lineSpacingExtra="8sp"
-            android:layout_marginTop="@dimen/eight_dp"
+            android:layout_marginTop="@dimen/twelve_dp"
             style="@style/Rubik16spGreyMediumNormal"
             android:layout_below="@id/stream_end"
              />

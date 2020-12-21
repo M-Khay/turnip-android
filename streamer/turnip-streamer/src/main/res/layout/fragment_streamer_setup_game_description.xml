@@ -78,7 +78,7 @@
                 android:layout_below="@+id/edStreamDesc"
                 android:lineSpacingExtra="4.8sp"
                 android:text="@string/stream_desc_note"
-                style="@style/Rubik16spGreyMediumNormal"
+                style="@style/Rubik14spGreyMediumNormal"
               />
 
             <TextView

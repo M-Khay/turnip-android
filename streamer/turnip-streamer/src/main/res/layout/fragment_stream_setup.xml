@@ -375,7 +375,7 @@
                 android:layout_height="wrap_content"
                 android:layout_below="@+id/rlFbDetails"
                 android:lineSpacingExtra="4.8sp"
-                style="@style/Rubik16spGreyMediumNormal"
+                style="@style/Rubik14spGreyMediumNormal"
                 android:text="@string/stream_setup_note" />
 
         </RelativeLayout>

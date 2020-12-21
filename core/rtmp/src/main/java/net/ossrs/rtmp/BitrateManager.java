@@ -1,14 +1,25 @@
 package net.ossrs.rtmp;
 
+import android.util.Log;
+
+import java.util.LinkedList;
+import java.util.Queue;
+
 /**
  * Created by pedro on 10/07/19.
  *
  * Calculate video and audio bitrate per second
  */
 public class BitrateManager {
+
+
   private long bitrate;
   private long timeStamp = System.currentTimeMillis();
   private ConnectCheckerRtmp connectCheckerRtmp;
+  private final Queue<Long> videoBitRateQueue = new LinkedList<>();
+  private final Queue<Long> bitrateAlertQueue = new LinkedList<>();
+  private Long total = 0L;
+
 
   public BitrateManager(ConnectCheckerRtmp connectCheckerRtsp) {
     this.connectCheckerRtmp = connectCheckerRtsp;
@@ -19,11 +30,30 @@ public class BitrateManager {
   public synchronized void calculateBitrate(long size, Boolean isVideo) {
     bitrate += size;
     if (System.currentTimeMillis() - timeStamp >= 1000) {
-      connectCheckerRtmp.onNewBitrateRtmp(bitrate,isVideo);
       timeStamp = System.currentTimeMillis();
+      if (isVideo) {
+        addBitrateToVideoQueue(bitrate);
+      } else {
+        // audio bitrate
+        connectCheckerRtmp.onNewBitrateRtmp(bitrate,false);
+      }
       bitrate = 0;
     }
   }
 
+  private void addBitrateToVideoQueue(long bitrate) {
+    total += bitrate;
+    videoBitRateQueue.add(bitrate);
+    if (videoBitRateQueue.size() > 10) {
+      total -= videoBitRateQueue.poll();
+      Long movingAverage = movingBitrateAverage();
+      connectCheckerRtmp.onNewBitrateRtmp(bitrate,true);
+      Log.d("BitrateManager", "addBitrateToQueue: " + movingAverage);
+    }
+  }
+
+  private Long movingBitrateAverage() {
+    return total/videoBitRateQueue.size();
+  }
 
 }

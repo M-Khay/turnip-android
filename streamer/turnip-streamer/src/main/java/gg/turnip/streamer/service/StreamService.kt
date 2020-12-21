@@ -647,10 +647,9 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         Log.e("Turnip Stream", "Streaming failed")
     }
 
-    override fun onNewBitrateRtmp(bitrate: kotlin.Long, isVideo : Boolean) {
+    override fun onNewBitrateRtmp(bitrate: Long, isVideo : Boolean) {
         Log.d("NewBitRateBeing ::  ", "$bitrate")
         currentVideoStreamBitrate = bitrate
-        //TODO("not implemented") //To change body of created functions use File | Settings | File Templates.
     }
 
     override fun onDisconnectRtmp() {

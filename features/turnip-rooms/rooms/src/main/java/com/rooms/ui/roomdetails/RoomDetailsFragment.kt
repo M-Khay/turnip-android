@@ -258,7 +258,7 @@ class RoomDetailsFragment : BaseNavFragment() {
                     }
                     AudioSource.PHONE -> {
                         binding.controlsView.speaker_control.setImageResource(R.drawable.ic_audio_phone_enabled)
-                        RoomService.Action.SPEAKER_ON.name
+                        RoomService.Action.SPEAKER_OFF.name
                     }
                     AudioSource.AUDIO_OFF -> {
                         binding.controlsView.speaker_control.setImageResource(R.drawable.ic_audio_off_enabled)

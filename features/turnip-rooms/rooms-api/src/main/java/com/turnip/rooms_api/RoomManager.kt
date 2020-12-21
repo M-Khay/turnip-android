@@ -99,6 +99,7 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
     fun setAudioSourceToEarpiece() {
         Log.d(TAG, "muteAudio: ")
         mSpeakerOn = false
+        mRemoteAudioOn = true
         mRtcEngine?.muteAllRemoteAudioStreams(false)
         mRtcEngine?.setEnableSpeakerphone(false)
         roomAPIListener?.onAudioSpeakerStateChanged()
@@ -107,6 +108,7 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
     fun setAudioSourceToSpeaker() {
         Log.d(TAG, "unMuteAudio: ")
         mSpeakerOn = true
+        mRemoteAudioOn = true
         mRtcEngine?.muteAllRemoteAudioStreams(false)
         mRtcEngine?.setEnableSpeakerphone(true)
         roomAPIListener?.onAudioSpeakerStateChanged()

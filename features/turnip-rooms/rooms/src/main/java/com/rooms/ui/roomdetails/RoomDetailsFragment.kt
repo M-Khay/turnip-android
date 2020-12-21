@@ -183,13 +183,14 @@ class RoomDetailsFragment : BaseNavFragment() {
 
     private fun joinUpdateChannel(event: RoomEvent?) {
         if (checkAudioPermission() && (event == null || !event.isJoined || event.channelKey != roomInfo?.agoraChannel)) {
+            sharedViewModel.subscribeToSavedRoomChannels()
             joinChannel()
         }
     }
 
     private fun updateView(info: RoomEvent?) {
         if (info != null) {
-            if (!info.isJoined && isJoined) {
+            if (!info.isJoined && isJoined && info.channelKey == args.channelKey) {
                 onBackPressed()
                 return
             } else {

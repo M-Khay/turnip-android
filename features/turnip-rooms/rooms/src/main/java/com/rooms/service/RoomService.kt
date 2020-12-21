@@ -303,10 +303,12 @@ class RoomService : LifecycleService(), RoomAPIListener {
         showNotification()
     }
 
-    override fun onLeaveChannel(elapsed: Int) {
+    override fun onLeaveChannel(elapsed: Int, leftChannel: String?) {
         Log.d(TAG, "onLeaveChannel: ")
-        fireRoomEvent(false, userConfigUpdate = true)
-        killService()
+        fireRoomEvent(false, userConfigUpdate = true, channelKey = leftChannel)
+        if (leftChannel == mChannelKey) {
+            killService()
+        }
     }
 
     override fun onUserOffline(uId: Int, reason: String) {
@@ -331,14 +333,14 @@ class RoomService : LifecycleService(), RoomAPIListener {
 
     override fun onSpeakerInfoChanged() {
         Log.d(TAG, "onSpeakerInfoChanged: ")
-        fireRoomEvent(true,userConfigUpdate = false)
+        fireRoomEvent(isJoined = true,userConfigUpdate = false)
     }
 
-    private fun fireRoomEvent(isJoined : Boolean, userConfigUpdate : Boolean) {
+    private fun fireRoomEvent(isJoined : Boolean, userConfigUpdate : Boolean, channelKey : String? = null) {
         mRoomManager?.let {
             RoomRxBus.publish(
                 RoomEvent(
-                    mChannelKey,
+                    channelKey = channelKey ?: mChannelKey,
                     isJoined = isJoined,
                     userConfigUpdate = userConfigUpdate,
                     speakerOn = it.isSpeakerEnabled(),
@@ -351,7 +353,7 @@ class RoomService : LifecycleService(), RoomAPIListener {
                 )
             )
 
-            Log.d(TAG, "fireRoomEvent: isJoined $isJoined userConfigUpdate $userConfigUpdate channelName $mChannelName " +
+            Log.d(TAG, "fireRoomEvent: isJoined $isJoined userConfigUpdate $userConfigUpdate channelName $mChannelName channelKey $channelKey"  +
                     "micOn ${it.isMicEnabled()} remoteAudioOn ${it.isRemoteAudioOn()} speakerOn ${it.isSpeakerEnabled()}" )
         }
 

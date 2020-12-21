@@ -118,6 +118,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomSelectionListen
                         val roomListWithType = mutableListOf<RoomsListWithType>()
                         val myRoomsList = state.data.data.myRooms
                         sharedViewModel.subscribeToRoomEvents(state.data.data.pusherChannels)
+                        sharedViewModel.saveSubscribeChannels(state.data.data.pusherChannels)
                         myRoomsList?.get(0)?.joined =
                             currentJoinedChannel == myRoomsList?.get(0)?.agoraChannel
                         roomListWithType.add(RoomsListWithType(RoomType.HEADER, "Your audio room"))

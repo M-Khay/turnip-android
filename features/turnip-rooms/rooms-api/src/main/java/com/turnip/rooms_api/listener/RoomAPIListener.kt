@@ -2,7 +2,7 @@ package com.turnip.rooms_api.listener
 
 interface RoomAPIListener  {
     fun onChannelJoinSuccess(metadata : String)
-    fun onLeaveChannel( elapsed : Int)
+    fun onLeaveChannel(elapsed: Int, leftChannel: String?)
     fun onUserOffline(uId : Int,reason : String)
     fun onUserJoined(uId : Int, elapsed: Int)
     fun onAudioSpeakerStateChanged()

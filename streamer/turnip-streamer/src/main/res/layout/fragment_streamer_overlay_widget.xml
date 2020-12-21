@@ -47,7 +47,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginEnd="@dimen/sixteen_dp"
-        android:background="@drawable/background_round_corner_accent_16dp"
+        android:background="@drawable/background_round_corner_accent_14dp"
         android:paddingLeft="@dimen/sixteen_dp"
         android:paddingRight="@dimen/sixteen_dp"
         app:layout_constraintBottom_toBottomOf="@+id/actionBar"

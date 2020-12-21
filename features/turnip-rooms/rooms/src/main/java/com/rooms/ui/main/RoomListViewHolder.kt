@@ -34,16 +34,16 @@ class MyRoomsViewHolder(
             val data = data as Room
 
             Glide.with(itemView.context).load(data.thumbnailUrl)
-                .transform(CenterCrop(), RoundedCorners(42))
+                .transform(CenterCrop(), RoundedCorners(48))
                 .into(itemView.room_image)
             itemView.room_name.text = data.name
 
             if (data.memberCount > 0) {
                 itemView.room_member_count.text =
                     when (data.memberCount) {
-                        1 -> if (data.joined) "You are inside " else "1 Person Inside"
-                        2 -> if (data.joined) "You and ${data.memberCount - 1} Person Inside" else "${data.memberCount} People Inside"
-                        else -> if (data.joined) "You and ${data.memberCount - 1} People Inside" else "${data.memberCount} People Inside"
+                        1 -> if (data.joined) "You are inside " else "1 person inside"
+                        2 -> if (data.joined)  "You and ${data.memberCount - 1} other inside" else "${data.memberCount} people inside"
+                        else -> if (data.joined) "You and ${data.memberCount - 1} others inside" else "${data.memberCount} people inside"
                     }
                 itemView.run {
                     room_members_placeholder.visibility = View.GONE
@@ -56,28 +56,28 @@ class MyRoomsViewHolder(
                                 itemView.room_members_thumbnail.findViewById<ImageView>(R.id.group_member_thumbnail_1).visibility =
                                     View.VISIBLE
                                 Glide.with(itemView.context).load(data.members[it].profilePicUrl)
-                                    .transform(CenterCrop(), RoundedCorners(42))
+                                    .transform(CenterCrop(), RoundedCorners(48))
                                     .into(itemView.room_members_thumbnail.findViewById(R.id.group_member_thumbnail_1))
                             }
                             1 -> {
                                 itemView.room_members_thumbnail.findViewById<ImageView>(R.id.group_member_thumbnail_2).visibility =
                                     View.VISIBLE
                                 Glide.with(itemView.context).load(data.members[it].profilePicUrl)
-                                    .transform(CenterCrop(), RoundedCorners(42))
+                                    .transform(CenterCrop(), RoundedCorners(48))
                                     .into(itemView.room_members_thumbnail.findViewById(R.id.group_member_thumbnail_2))
                             }
                             2 -> {
                                 itemView.room_members_thumbnail.findViewById<ImageView>(R.id.group_member_thumbnail_3).visibility =
                                     View.VISIBLE
                                 Glide.with(itemView.context).load(data.members[it].profilePicUrl)
-                                    .transform(CenterCrop(), RoundedCorners(42))
+                                    .transform(CenterCrop(), RoundedCorners(48))
                                     .into(itemView.room_members_thumbnail.findViewById(R.id.group_member_thumbnail_3))
                             }
                             3 -> {
                                 itemView.room_members_thumbnail.findViewById<ImageView>(R.id.group_member_thumbnail_4).visibility =
                                     View.VISIBLE
                                 Glide.with(itemView.context).load(data.members[it].profilePicUrl)
-                                    .transform(CenterCrop(), RoundedCorners(42))
+                                    .transform(CenterCrop(), RoundedCorners(48))
                                     .into(itemView.room_members_thumbnail.findViewById(R.id.group_member_thumbnail_4))
                             }
                         }
@@ -122,16 +122,16 @@ class OtherRoomsViewHolder(
         val data = data as OtherRooms
 
         Glide.with(itemView.context).load(data.thumbnailUrl)
-            .transform(CenterCrop(), RoundedCorners(42))
+            .transform(CenterCrop(), RoundedCorners(48))
             .into(itemView.room_image)
         itemView.room_name.text = data.name
 
         if (data.memberCount > 0) {
             itemView.room_member_count.text =
                 when (data.memberCount) {
-                    1 -> if (data.joined) "You are inside " else "1 Person Inside"
-                    2 -> if (data.joined) "You and ${data.memberCount - 1} Person Inside" else "${data.memberCount} People Inside"
-                    else -> if (data.joined) "You and ${data.memberCount - 1} People Inside" else "${data.memberCount} People Inside"
+                    1 -> if (data.joined) "You are inside " else "1 person inside"
+                    2 -> if (data.joined) "You and ${data.memberCount - 1} other inside" else "${data.memberCount} people inside"
+                    else -> if (data.joined) "You and ${data.memberCount - 1} others inside" else "${data.memberCount} people inside"
                 }
         } else {
             itemView.room_member_count.text = "No one's inside"

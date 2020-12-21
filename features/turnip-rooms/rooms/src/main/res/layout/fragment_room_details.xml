@@ -24,12 +24,12 @@
 
             <ImageView
                 android:id="@+id/profile_icon"
-                android:layout_width="32dp"
-                android:layout_height="32dp"
+                android:layout_width="@dimen/forty_dp"
+                android:layout_height="@dimen/forty_dp"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="@+id/back_icon"
-                app:srcCompat="@drawable/background_round_corner_accent_12dp" />
+                app:srcCompat="@drawable/background_round_corner_accent_14dp" />
 
             <TextView
                 android:id="@+id/channel_name"

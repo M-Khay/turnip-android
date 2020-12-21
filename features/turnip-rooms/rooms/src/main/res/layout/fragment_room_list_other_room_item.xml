@@ -8,8 +8,8 @@
 
     <ImageView
         android:id="@+id/room_image"
-        android:layout_width="@dimen/thirty_seven_dp"
-        android:layout_height="@dimen/thirty_seven_dp"
+        android:layout_width="@dimen/forty_dp_image"
+        android:layout_height="@dimen/forty_dp_image"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"

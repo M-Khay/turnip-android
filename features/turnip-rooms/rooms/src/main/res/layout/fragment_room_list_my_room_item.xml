@@ -9,8 +9,8 @@
 
     <ImageView
         android:id="@+id/room_image"
-        android:layout_width="@dimen/thirty_seven_dp"
-        android:layout_height="@dimen/thirty_seven_dp"
+        android:layout_width="@dimen/forty_dp_image"
+        android:layout_height="@dimen/forty_dp_image"
         android:layout_marginLeft="@dimen/sixteen_dp"
         android:layout_marginTop="@dimen/twenty_dp"
         android:src="@drawable/ic_room_thumbnail_placeholder"
@@ -59,9 +59,9 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/sixteen_dp"
-        android:layout_marginTop="@dimen/thirty_seven_dp"
-        android:layout_marginBottom="@dimen/thirty_seven_dp"
-        android:background="@drawable/background_round_corner_accent_12dp"
+        android:layout_marginTop="@dimen/forty_dp_image"
+        android:layout_marginBottom="@dimen/forty_dp_image"
+        android:background="@drawable/background_round_corner_accent_14dp"
         android:paddingLeft="@dimen/eighteen_dp"
         android:paddingTop="@dimen/eight_dp"
         android:paddingRight="@dimen/eighteen_dp"

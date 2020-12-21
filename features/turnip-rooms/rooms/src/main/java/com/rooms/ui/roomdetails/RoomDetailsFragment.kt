@@ -86,7 +86,7 @@ class RoomDetailsFragment : BaseNavFragment() {
         binding.memberCount.text = "1"
         binding.channelName.text = args.channelName
         Glide.with(this).load(args.thumbnail)
-            .transform(CenterCrop(), RoundedCorners(32))
+            .transform(CenterCrop(), RoundedCorners(48))
             .into(binding.profileIcon)
         initControlsView()
         binding.membersView.layoutManager = GridLayoutManager(requireContext(), 3)

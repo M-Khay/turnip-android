@@ -1,9 +1,7 @@
 package com.rooms.service
 
-import android.app.NotificationChannel
-import android.app.NotificationManager
-import android.app.PendingIntent
-import android.app.Service
+import android.annotation.SuppressLint
+import android.app.*
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
@@ -23,6 +21,7 @@ import com.rooms.service.event.RoomEvent
 import com.rooms.service.event.RoomRxBus
 import com.turnip.rooms_api.RoomManager
 import com.turnip.rooms_api.listener.RoomAPIListener
+import java.lang.StringBuilder
 
 
 class RoomService : LifecycleService(), RoomAPIListener {
@@ -172,7 +171,7 @@ class RoomService : LifecycleService(), RoomAPIListener {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val name = getString(R.string.channel_name)
             val descriptionText = getString(R.string.channel_description)
-            val importance = NotificationManager.IMPORTANCE_DEFAULT
+            val importance = NotificationManager.IMPORTANCE_LOW
             val channel = NotificationChannel(NOTIFICATION_CHANNEL_ID, name, importance).apply {
                 description = descriptionText
             }
@@ -198,25 +197,50 @@ class RoomService : LifecycleService(), RoomAPIListener {
 
         notificationBuilder = NotificationCompat.Builder(this,NOTIFICATION_CHANNEL_ID)
         setUpImageBitmap()
-        setUpNotificationView(true)
+        //setUpNotificationView(true)
 
-        notificationBuilder?.let {
-            val notification = it
+        notificationBuilder?.let { builder ->
+            val notification = builder
                 .setSmallIcon(R.drawable.ic_turnip_small)
                 .setAutoCancel(false)
                 .setOngoing(true)
-                .setPriority(NotificationCompat.PRIORITY_MAX)
+                .setContentTitle(mChannelName)
+                .setContentText(getString(R.string.tap_to_return_to_room))
+                .setPriority(NotificationCompat.PRIORITY_DEFAULT)
                 .setContentIntent(pendingIntentAppForeground())
-                .setCustomContentView(mCustomNotificationView)
-                .setColor(ContextCompat.getColor(this, R.color.turnip_grey_darkest))
-                .also {
-                    if (isAboveAndroid9()) {
-                        it.setCustomBigContentView(mBigNotificationView)
-                    }
+                .setLargeIcon(imageBitmap)
+                .apply {
+                    getActions()
                 }
                 .build()
             startForeground(NOTIFICATION, notification)
         }
+    }
+
+    private fun NotificationCompat.Builder.getActions() {
+        addAction(
+            NotificationCompat.Action(
+                null,
+                "LEAVE ROOM",
+                getPendingIntentForAction(Action.LEAVE_ROOM.name)
+            )
+        )
+        addAction(
+            NotificationCompat.Action(
+                null,
+                if (mRoomManager!!.isMicEnabled()) "MUTE" else "UNMUTE",
+                getPendingIntentForAction
+                    (if (mRoomManager!!.isMicEnabled()) Action.MUTE_MIC.name else Action.ENABLE_MIC.name)
+            )
+        )
+        addAction(
+            NotificationCompat.Action(
+                null,
+                if (mRoomManager!!.isMicEnabled()) "AUDIO OFF" else "AUDIO ON",
+                getPendingIntentForAction
+                    (if (mRoomManager!!.isRemoteAudioOn()) Action.REMOTE_AUDIO_OFF.name else Action.REMOTE_AUDIO_ON.name)
+            )
+        )
     }
 
     private fun isAboveAndroid9(): Boolean {
@@ -229,9 +253,13 @@ class RoomService : LifecycleService(), RoomAPIListener {
 
 
     // use this method to update the Notification's UI
+    @SuppressLint("RestrictedApi")
     private fun updateNotification() {
         if (this::notificationManager.isInitialized) {
-            setUpNotificationView(false)
+            notificationBuilder?.mActions?.clear()
+            notificationBuilder?.apply {
+                getActions()
+            }
             notificationManager.notify(NOTIFICATION, notificationBuilder?.build())
         }
 

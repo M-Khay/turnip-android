@@ -107,13 +107,11 @@
 
                 app:layout_constraintTop_toTopOf="parent" />
 
-
             <ImageView
                 android:id="@+id/ivScreenShare"
                 android:layout_width="@dimen/forty_two_dp"
                 android:layout_height="@dimen/forty_two_dp"
                 android:layout_gravity="center"
-
                 android:src="@drawable/ic_shield_mode_off"
                 app:layout_constraintEnd_toStartOf="@+id/ivBitrate"
                 app:layout_constraintHorizontal_bias="0.5"

@@ -2,6 +2,7 @@ package gg.turnip.streamer.ui.overlay.expanded.footer
 
 import android.os.Build
 import android.view.View
+import android.widget.ImageView
 import androidx.core.view.isVisible
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.Observer
@@ -10,7 +11,10 @@ import gg.turnip.streamer.R
 import gg.turnip.streamer.encoder.video.Resolution
 import gg.turnip.streamer.ui.overlay.expanded.audioSlider.AudioSliderView
 import gg.turnip.streamer.ui.overlay.expanded.bitrateSlider.BitrateSliderView
+import kotlinx.android.synthetic.main.overlay_portrait_expended_layout.view.*
 import kotlinx.android.synthetic.main.streamer_overlay_expanded_footer_ui.view.*
+import kotlinx.android.synthetic.main.streamer_overlay_expanded_footer_ui.view.audio_slider
+import kotlinx.android.synthetic.main.streamer_overlay_expanded_footer_ui.view.bitrate_slider
 
 class OverlayFooterPanel(
     val view: View,
@@ -49,6 +53,10 @@ class OverlayFooterPanel(
             .load(if (viewModel.screenShareOn) R.drawable.ic_shield_mode_off else R.drawable.ic_shield_mode_on)
             .fitCenter()
             .into(view.screenshare_icon)
+
+        Glide.with(view.context)
+                .load(if (view.bitrate_slider.isVisible) R.drawable.ic_bitrate_selected else R.drawable.ic_bitrate_unselected)
+                .into(view.bitrate_icon)
 
         // screen cast option
         streamButtonView(viewModel.streamOn())

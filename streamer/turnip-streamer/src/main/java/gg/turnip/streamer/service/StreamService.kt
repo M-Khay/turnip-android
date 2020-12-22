@@ -183,16 +183,13 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         showNotification()
     }
 
-    override fun onBind(intent: Intent): IBinder? {
-        return super.onBind(intent)
-    }
-
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         super.onStartCommand(intent, flags, startId)
         var result = Service.START_STICKY
         when (intent?.action) {
             Action.START_CAPTURE.name -> {
                 captureIntentData = intent
+                overlayManager?.setupOverlayExpandedView()
                 captureIntentData?.getStringExtra(CHANNEL_ID)
                     ?.let { overlayManager?.subscribeEvetns(it) }
                 overlayManager?.setActionViewsInitState(
@@ -316,11 +313,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         this.startActivity(i)
     }
 
-    fun getSelectedStreamQuality(): String? {
-        return captureIntentData?.getStringExtra(
-            STREAM_QUALITY
-        )
-    }
+
 
     private fun getProjectionDimensions() = resources.displayMetrics.run {
         val resolution = Resolution.streamResolution(

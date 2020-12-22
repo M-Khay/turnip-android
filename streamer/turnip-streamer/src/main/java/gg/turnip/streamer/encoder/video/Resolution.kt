@@ -57,7 +57,7 @@ data class Resolution(var screenWidth: Int, var screenHeight: Int) {
                 ResolutionValue.RESOLUTION_480P.quality -> ResolutionValue.RESOLUTION_480P
                 ResolutionValue.RESOLUTION_720P.quality -> ResolutionValue.RESOLUTION_720P
                 ResolutionValue.RESOLUTION_1080P.quality -> ResolutionValue.RESOLUTION_1080P
-                else -> ResolutionValue.RESOLUTION_720P
+                else -> ResolutionValue.RESOLUTION_480P
             }
         }
     }

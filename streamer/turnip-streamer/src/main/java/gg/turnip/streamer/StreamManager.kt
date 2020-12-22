@@ -44,16 +44,12 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     StreamAction {
     private var streaming = false
     private var context = context
-    private val rtmpPublisher = RtmpPublisher(connectCheckerRtmp, object : FLVMuxerListener {
 
-        override fun onVideoFrameDropped(droppedVideoFrames: Long) {
-            Log.d(TAG, "onVideoFrameDropped: $droppedVideoFrames")
-            if (droppedVideoFrames%5 == 0L) {
-                Toast.makeText(context,"Your internet seems to be flaky, Try reducing the bitrate for better streaming experience.",Toast.LENGTH_SHORT).show()
-            }
-        }
+    private val rtmpPublisher = RtmpPublisher(connectCheckerRtmp,
+        FLVMuxerListener { droppedVideoFrames ->
+            connectCheckerRtmp.onVideoFrameDrop(droppedVideoFrames)
+        })
 
-    })
     private var screenCaptureManager: ScreenCaptureManager? = null
     private var recorder: MediaMP4Recorder? = null
     private val recorderThread = HandlerThread("Recording Thread")

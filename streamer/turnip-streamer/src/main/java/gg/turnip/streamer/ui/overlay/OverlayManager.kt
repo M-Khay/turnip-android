@@ -95,6 +95,7 @@ class OverlayManager(
         fun getSelectedResolution(): Resolution.ResolutionValue
         fun onNewBitrateSelected(newBitrate: Int)
         fun getCurrentStreamVideoBitrate(): LiveData<Long?>
+        fun getFrameDropData() : LiveData<Long>
     }
 
     private val viewModel = OverlaySharedViewModel()
@@ -384,7 +385,8 @@ class OverlayManager(
                                             cameraOn,
                                             screenShareOn,
                                             shouldUpdateUI,
-                                            listener.getCurrentStreamVideoBitrate()
+                                            listener.getCurrentStreamVideoBitrate(),
+                                            listener.getFrameDropData()
 
                                         )
                                     } else {
@@ -393,7 +395,8 @@ class OverlayManager(
                                             cameraOn,
                                             screenShareOn,
                                             shouldUpdateUI,
-                                            listener.getCurrentStreamVideoBitrate()
+                                            listener.getCurrentStreamVideoBitrate(),
+                                            listener.getFrameDropData()
                                         )
                                     }
                                 } else if (!isStarting()) {

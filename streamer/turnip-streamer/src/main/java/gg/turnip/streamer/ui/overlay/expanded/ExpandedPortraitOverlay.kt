@@ -99,11 +99,13 @@ class ExpandedPortraitOverlay(
         _cameraOn: Boolean,
         _screenShareOn: Boolean,
         updateWithCarriedData: Boolean,
-        currentVideoBitrate: LiveData<Long?>
+        currentVideoBitrate: LiveData<Long?>,
+        frameDropData: LiveData<Long>
     ): Boolean {
 
         if (!overlayVisible) {
             viewModel.currentVideoBitrate = currentVideoBitrate
+            viewModel.frameDropData = frameDropData
 
             if (updateWithCarriedData) {
                 viewModel.overlayFooterPanelViewModel.cameraOn = _cameraOn

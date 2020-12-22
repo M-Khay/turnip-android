@@ -28,6 +28,8 @@ class ExpandedOverlayViewModel(micOn: Boolean, cameraOn: Boolean, screenShareOn:
 
     var currentVideoBitrate : LiveData<Long?>? = null
 
+    var frameDropData : LiveData<Long>? = null
+
 
     fun parseJSON(channelType: ChannelType, eventType: EventType, data: String, context: Context) {
         when (eventType) {

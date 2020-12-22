@@ -92,6 +92,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
     private var notificationBuilder: NotificationCompat.Builder? = null
 
     private var currentVideoStreamBitrate : MutableLiveData<Long?> = MutableLiveData(null)
+    private var frameDropData : MutableLiveData<Long> = MutableLiveData(0)
 
     override fun onCreate() {
         Thread.setDefaultUncaughtExceptionHandler(TurnipUncaughtExceptionHandler(application, this))
@@ -166,6 +167,8 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                 }
 
                 override fun getCurrentStreamVideoBitrate() = currentVideoStreamBitrate
+
+                override fun getFrameDropData() = frameDropData
 
             },
             internalAudioPercentage = DEFAULT_INTERNAL_AUDIO_PERCENTAGE,
@@ -657,5 +660,10 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
 
     override fun onAuthSuccessRtmp() {
         //TODO("not implemented") //To change body of created functions use File | Settings | File Templates.
+    }
+
+    override fun onVideoFrameDrop(framesDropped: Long) {
+        Log.d(StreamManager.TAG, "onVideoFrameDropped: $framesDropped")
+        frameDropData.postValue(framesDropped)
     }
 }

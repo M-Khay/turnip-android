@@ -99,9 +99,11 @@ class ExpandedOverlay(
         _cameraOn: Boolean,
         _screenShareOn: Boolean,
         updateWithCarriedData: Boolean,
-        currentVideoBitrate: LiveData<Long?>
+        currentVideoBitrate: LiveData<Long?>,
+        frameDropData: LiveData<Long>
     ): Boolean {
             viewModel.currentVideoBitrate = currentVideoBitrate
+            viewModel.frameDropData = frameDropData
         if (!overlayVisible) {
             if (updateWithCarriedData) {
                 viewModel.overlayFooterPanelViewModel.cameraOn = _cameraOn

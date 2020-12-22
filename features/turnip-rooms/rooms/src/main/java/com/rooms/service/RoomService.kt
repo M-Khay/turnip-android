@@ -172,7 +172,7 @@ class RoomService : LifecycleService(), RoomAPIListener {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val name = getString(R.string.channel_name)
             val descriptionText = getString(R.string.channel_description)
-            val importance = NotificationManager.IMPORTANCE_LOW
+            val importance = NotificationManager.IMPORTANCE_DEFAULT
             val channel = NotificationChannel(NOTIFICATION_CHANNEL_ID, name, importance).apply {
                 description = descriptionText
             }
@@ -230,8 +230,10 @@ class RoomService : LifecycleService(), RoomAPIListener {
 
     // use this method to update the Notification's UI
     private fun updateNotification() {
-        setUpNotificationView(false)
-        notificationManager.notify(NOTIFICATION, notificationBuilder?.build())
+        if (this::notificationManager.isInitialized) {
+            setUpNotificationView(false)
+            notificationManager.notify(NOTIFICATION, notificationBuilder?.build())
+        }
 
     }
 

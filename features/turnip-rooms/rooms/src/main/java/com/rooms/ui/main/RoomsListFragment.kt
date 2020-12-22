@@ -175,6 +175,12 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomSelectionListen
                             }
 
                         }
+                        roomListWithType.add(
+                            RoomsListWithType(
+                                RoomType.FOOTER,
+                                null
+                            )
+                        )
 
                         roomList.adapter = RoomListAdapter(
                             requireContext(),
@@ -230,7 +236,6 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomSelectionListen
     }
 
     private fun showSignUpToJoinRoomDialog(roomInviteResponse: RoomInviteResponse) {
-        Log.d("Signup Data", roomInviteResponse.data.toString())
         if (!SignupToJoinRoomDialogFragment.newInstance(roomInviteResponse.data.room).isVisible)
             SignupToJoinRoomDialogFragment.newInstance(roomInviteResponse.data.room)
                 .run {

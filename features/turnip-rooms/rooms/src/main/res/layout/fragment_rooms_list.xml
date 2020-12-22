@@ -19,39 +19,23 @@
         android:layout_marginRight="@dimen/sixteen_dp"
         android:src="@drawable/ic_setting_with_gray_backgound" />
 
-    <ScrollView
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/roomList"
         android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
         android:layout_below="@id/ivProfile"
-        android:layout_height="match_parent">
-
-        <RelativeLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content">
-
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/roomList"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:clipToPadding="false"
-                android:paddingStart="16dp"
-                android:paddingEnd="16dp"
-                app:layout_constrainedHeight="true" />
-
-            <ImageView
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:layout_below="@id/roomList"
-                android:src="@drawable/audio_room_footer_image" />
-
-        </RelativeLayout>
-    </ScrollView>
+        app:layout_constrainedHeight="true" />
 
     <include
         android:id="@+id/error_view"
-        layout="@layout/error_tryagain_state_rooms"
-        android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:layout_width="match_parent"
         android:layout_below="@id/ivProfile"
-        android:visibility="gone" />
+        layout="@layout/error_tryagain_state_rooms"
+        android:visibility="gone"/>
+
 
 </RelativeLayout>

@@ -59,6 +59,13 @@ class RoomListAdapter (
                     false
                 )
             )
+            RoomType.FOOTER.value-> holder = RoomsFooterViewHolder(
+                LayoutInflater.from(context).inflate(
+                    R.layout.fragment_room_list_footer_item,
+                    parent,
+                    false
+                )
+            )
         }
         return holder!!
     }
@@ -71,5 +78,6 @@ data class RoomsListWithType(val roomType: RoomType, val data: Any?)
 enum class RoomType(val value : Int) {
     MY_ROOMS(0),
     OTHER_ROOMS(1),
-    HEADER(2)
+    HEADER(2),
+    FOOTER(3)
 }

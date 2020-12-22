@@ -1,6 +1,7 @@
 package gg.turnip.streamer.ui.overlay.expanded
 
 import android.content.Context
+import androidx.lifecycle.LiveData
 import com.squareup.moshi.Moshi
 import gg.turnip.realtime.ChannelType
 import gg.turnip.realtime.EventType
@@ -25,7 +26,7 @@ class ExpandedOverlayViewModel(micOn: Boolean, cameraOn: Boolean, screenShareOn:
             selectedBitrateFactor
         )
 
-    var currentVideoBitrate : Long? = null
+    var currentVideoBitrate : LiveData<Long?>? = null
 
 
     fun parseJSON(channelType: ChannelType, eventType: EventType, data: String, context: Context) {

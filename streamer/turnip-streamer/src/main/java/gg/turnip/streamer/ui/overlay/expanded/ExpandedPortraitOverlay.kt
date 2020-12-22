@@ -9,9 +9,9 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import androidx.core.view.isVisible
 import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LiveData
 import androidx.lifecycle.Observer
 import com.bumptech.glide.Glide
-import com.skydoves.balloon.iconForm
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.streamer.R
 import gg.turnip.streamer.encoder.video.Resolution
@@ -99,7 +99,7 @@ class ExpandedPortraitOverlay(
         _cameraOn: Boolean,
         _screenShareOn: Boolean,
         updateWithCarriedData: Boolean,
-        currentVideoBitrate: Long?
+        currentVideoBitrate: LiveData<Long?>
     ): Boolean {
 
         if (!overlayVisible) {
@@ -206,7 +206,7 @@ class ExpandedPortraitOverlay(
 
             findViewById<View>(R.id.bitrateStat)?.run {
                 bitrateView =
-                    VideoBitrateView(this, viewModel.currentVideoBitrate)
+                    VideoBitrateView(this, viewModel.currentVideoBitrate, lifecycleOwner)
             }
         }
     }

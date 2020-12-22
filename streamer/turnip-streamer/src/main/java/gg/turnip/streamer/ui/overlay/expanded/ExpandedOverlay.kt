@@ -8,6 +8,7 @@ import android.view.WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
 import android.widget.Chronometer
 import android.widget.FrameLayout
 import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LiveData
 import androidx.lifecycle.Observer
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.realtime.*
@@ -96,9 +97,9 @@ class ExpandedOverlay(
     fun toggleOverlayView(
         _micOn: Boolean,
         _cameraOn: Boolean,
-        _screenShareOn : Boolean,
+        _screenShareOn: Boolean,
         updateWithCarriedData: Boolean,
-        currentVideoBitrate: Long?
+        currentVideoBitrate: LiveData<Long?>
     ): Boolean {
             viewModel.currentVideoBitrate = currentVideoBitrate
         if (!overlayVisible) {
@@ -193,7 +194,7 @@ class ExpandedOverlay(
 
             findViewById<View>(R.id.bitrateStat)?.run {
                 bitrateView =
-                    VideoBitrateView(this,  viewModel.currentVideoBitrate)
+                    VideoBitrateView(this,  viewModel.currentVideoBitrate, lifecycleOwner)
             }
         }
         overlayView?.apply {

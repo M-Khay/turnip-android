@@ -13,6 +13,8 @@ import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.LifecycleService
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.api.StreamerApi
@@ -89,7 +91,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
     private var retryDialog: AlertDialog? = null
     private var notificationBuilder: NotificationCompat.Builder? = null
 
-    private var currentVideoStreamBitrate : Long? = null
+    private var currentVideoStreamBitrate : MutableLiveData<Long?> = MutableLiveData(null)
 
     override fun onCreate() {
         Thread.setDefaultUncaughtExceptionHandler(TurnipUncaughtExceptionHandler(application, this))
@@ -163,7 +165,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                     streamManager.changeVideoBitrateOnFly(newBitrate)
                 }
 
-                override fun getCurrentStreamVideoBitrate(): Long? = currentVideoStreamBitrate
+                override fun getCurrentStreamVideoBitrate() = currentVideoStreamBitrate
 
             },
             internalAudioPercentage = DEFAULT_INTERNAL_AUDIO_PERCENTAGE,
@@ -642,7 +644,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
 
     override fun onNewBitrateRtmp(bitrate: Long, isVideo : Boolean) {
         Log.d("NewBitRateBeing ::  ", "$bitrate")
-        currentVideoStreamBitrate = bitrate
+        currentVideoStreamBitrate.postValue(bitrate)
     }
 
     override fun onDisconnectRtmp() {

@@ -24,6 +24,7 @@ import android.widget.Toast
 import androidx.annotation.RequiresApi
 import androidx.cardview.widget.CardView
 import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LiveData
 import androidx.lifecycle.Observer
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
@@ -93,7 +94,7 @@ class OverlayManager(
         fun onInternalAudioPercentageChange(percentage: Int)
         fun getSelectedResolution(): Resolution.ResolutionValue
         fun onNewBitrateSelected(newBitrate: Int)
-        fun getCurrentStreamVideoBitrate(): Long?
+        fun getCurrentStreamVideoBitrate(): LiveData<Long?>
     }
 
     private val viewModel = OverlaySharedViewModel()

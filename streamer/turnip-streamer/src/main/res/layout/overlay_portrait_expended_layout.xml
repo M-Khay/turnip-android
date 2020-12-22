@@ -61,7 +61,7 @@
 
     <include
         android:id="@+id/adjust_bitrate_info"
-        layout="@layout/adjust_bitrate_info_view"
+        layout="@layout/adjust_bitrate_info_view_potrait"
         android:layout_width="240dp"
         android:layout_height="wrap_content"
         android:layout_centerHorizontal="true"

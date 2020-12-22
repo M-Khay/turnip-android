@@ -4,7 +4,6 @@
     xmlns:tools="http://schemas.android.com/tools"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:background="@drawable/background_white_notification_style"
-
     android:layout_height="wrap_content">
 
     <TextView

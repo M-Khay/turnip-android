@@ -28,6 +28,7 @@ class ScreenCaptureManager(
     private var width = dimension.width
     private var height = dimension.height
     private var density = dimension.density
+    private var vDisplay:VirtualDisplay? = null
 
     init {
         //Calculate Screen dimensions
@@ -54,15 +55,23 @@ class ScreenCaptureManager(
         handler: Handler? = null,
         callback: VirtualDisplay.Callback? = null
     ) {
-        val vDisplay = mediaProjection.createVirtualDisplay(
+        vDisplay = mediaProjection.createVirtualDisplay(
             "Capturing Display",
             width, height, density,
             DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
             surface, callback, handler
         )
 
-        vDisplay.resize(streamWidth,streamHeight, density)
+        vDisplay?.resize(streamWidth,streamHeight, density)
         listener?.captureStarted()
+    }
+
+    fun changeOutputSurface(surface: Surface) {
+        vDisplay?.surface = surface
+    }
+
+    fun freeOutputSurface() {
+        vDisplay?.surface = null
     }
 
     /**

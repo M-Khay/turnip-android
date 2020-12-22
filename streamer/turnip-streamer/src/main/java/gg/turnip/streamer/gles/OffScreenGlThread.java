@@ -131,7 +131,7 @@ public class OffScreenGlThread
   @Override
   public void start() {
     synchronized (sync) {
-      thread = new Thread(this);
+      thread = new Thread(this, "OpenGL-Thread");
       running = true;
       thread.start();
       semaphore.acquireUninterruptibly();

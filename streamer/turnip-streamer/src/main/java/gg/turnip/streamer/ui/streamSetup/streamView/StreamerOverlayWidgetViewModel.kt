@@ -19,7 +19,7 @@ class StreamerOverlayWidgetViewModel : ViewModel() {
     var infoBar: InfoBar? = null
     var customBanner: CustomBanner? = null
 
-    private val _showCamera = MutableLiveData<Boolean>(true)
+    private val _showCamera = MutableLiveData<Boolean>(false)
     val showCamera: LiveData<Boolean>
         get() = _showCamera
 

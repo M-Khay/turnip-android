@@ -2,8 +2,8 @@
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:background="@drawable/background_gray_black_with_header_design"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="@drawable/background_gray_black_with_header_design">
 
     <include
         android:id="@+id/loading_view"
@@ -15,10 +15,10 @@
         android:layout_width="@dimen/forty_dp"
         android:layout_height="@dimen/forty_dp"
         android:layout_alignParentRight="true"
-        android:layout_marginRight="@dimen/sixteen_dp"
         android:layout_marginTop="@dimen/sixteen_dp"
-        android:src="@drawable/ic_setting_with_gray_backgound"
-        />
+        android:layout_marginRight="@dimen/sixteen_dp"
+        android:src="@drawable/ic_setting_with_gray_backgound" />
+
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/roomList"
         android:layout_width="match_parent"
@@ -36,5 +36,6 @@
         android:layout_below="@id/ivProfile"
         layout="@layout/error_tryagain_state_rooms"
         android:visibility="gone"/>
+
 
 </RelativeLayout>

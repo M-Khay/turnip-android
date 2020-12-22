@@ -165,3 +165,11 @@ class RoomsHeadViewHolder(
         itemView.title.text = data
     }
 }
+
+
+class RoomsFooterViewHolder(
+    itemView: View
+) : BaseViewHolder(itemView) {
+    override fun bind(data: Any?) {
+    }
+}

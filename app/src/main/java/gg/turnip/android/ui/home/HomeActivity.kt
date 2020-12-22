@@ -68,6 +68,7 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
             }
             false
         }
+        bottomNavigationMenu.getOrCreateBadge()
 
 
         viewPager.isUserInputEnabled = false

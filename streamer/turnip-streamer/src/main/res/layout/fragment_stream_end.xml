@@ -14,8 +14,8 @@
 
 
         <ImageView
-            android:layout_width="@dimen/one_hundred_seventy_dp"
-            android:layout_height="@dimen/one_hundred_twenty_dp"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
             android:layout_centerHorizontal="true"
             android:layout_above="@id/stream_end"
             android:layout_marginBottom="@dimen/forty_dp"
@@ -26,26 +26,26 @@
             android:id="@+id/stream_end"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/space_bold"
             android:gravity="center"
+            style="@style/Space20spWhiteBold"
             android:text="@string/stream_end"
             android:layout_centerInParent="true"
-            android:textColor="@color/colorWhite"
-            android:textSize="@dimen/twenty_two_sp" />
+            />
 
         <TextView
+            android:id="@+id/stream_end_desc"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="@dimen/thirty_two_dp"
-            android:fontFamily="@font/rubik_regular"
             android:text="@string/you_were_simply_amazing_there_it_s_time_to_take_a_break"
             android:textAlignment="center"
             android:letterSpacing="0.02"
+            android:layout_marginLeft="@dimen/thirty_two_dp"
+            android:layout_marginRight="@dimen/thirty_two_dp"
             android:lineSpacingExtra="8sp"
-            android:layout_marginTop="@dimen/eight_dp"
+            android:layout_marginTop="@dimen/twelve_dp"
+            style="@style/Rubik16spGreyMediumNormal"
             android:layout_below="@id/stream_end"
-            android:textColor="@color/colorTextTitle"
-            android:textSize="@dimen/sixteen_sp" />
+             />
 
         <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btnSetupStream"
@@ -54,13 +54,14 @@
             android:background="@drawable/background_round_corner_accent_20_dp"
             android:drawableStart="@drawable/ic_play_arrow_24_px"
             android:fontFamily="@font/space_semibold"
+            android:layout_below="@id/stream_end_desc"
             android:maxLines="1"
+            android:layout_marginTop="@dimen/one_hundred_thirty_six"
             android:paddingLeft="@dimen/forty_eight_dp"
             android:paddingRight="@dimen/forty_eight_dp"
             android:text="@string/stream_again"
             android:textAllCaps="false"
             android:textSize="@dimen/sixteen_sp"
-            android:layout_alignParentBottom="true"
             android:layout_marginBottom="@dimen/one_hundred_twenty_dp"
             android:layout_centerHorizontal="true"
             app:autoSizeMaxTextSize="16sp"

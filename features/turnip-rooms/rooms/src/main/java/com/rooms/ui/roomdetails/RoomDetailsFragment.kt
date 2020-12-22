@@ -86,7 +86,7 @@ class RoomDetailsFragment : BaseNavFragment() {
         binding.memberCount.text = "1"
         binding.channelName.text = args.channelName
         Glide.with(this).load(args.thumbnail)
-            .transform(CenterCrop(), RoundedCorners(32))
+            .transform(CenterCrop(), RoundedCorners(48))
             .into(binding.profileIcon)
         initControlsView()
         binding.membersView.layoutManager = GridLayoutManager(requireContext(), 3)
@@ -183,13 +183,14 @@ class RoomDetailsFragment : BaseNavFragment() {
 
     private fun joinUpdateChannel(event: RoomEvent?) {
         if (checkAudioPermission() && (event == null || !event.isJoined || event.channelKey != roomInfo?.agoraChannel)) {
+            sharedViewModel.subscribeToSavedRoomChannels()
             joinChannel()
         }
     }
 
     private fun updateView(info: RoomEvent?) {
         if (info != null) {
-            if (!info.isJoined && isJoined) {
+            if (!info.isJoined && isJoined && info.channelKey == args.channelKey) {
                 onBackPressed()
                 return
             } else {
@@ -257,7 +258,7 @@ class RoomDetailsFragment : BaseNavFragment() {
                     }
                     AudioSource.PHONE -> {
                         binding.controlsView.speaker_control.setImageResource(R.drawable.ic_audio_phone_enabled)
-                        RoomService.Action.SPEAKER_ON.name
+                        RoomService.Action.SPEAKER_OFF.name
                     }
                     AudioSource.AUDIO_OFF -> {
                         binding.controlsView.speaker_control.setImageResource(R.drawable.ic_audio_off_enabled)

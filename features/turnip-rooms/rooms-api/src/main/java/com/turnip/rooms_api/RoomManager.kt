@@ -9,6 +9,7 @@ import io.agora.rtc.Constants
 import io.agora.rtc.Constants.*
 import io.agora.rtc.IRtcEngineEventHandler
 import io.agora.rtc.RtcEngine
+import java.util.*
 
 const val APP_ID = "0192de18ed5449848a2e407a38749122"
 const val SOUND_OUTPUT_LEVEL = 125
@@ -26,6 +27,8 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
     private val userAudioState = hashMapOf<Int, Boolean>()
     private val userAudioVolume = hashMapOf<Int, Int>()
     private var mUID = 0
+    private val leaveChannelQueue : Queue<String> = LinkedList<String>()
+    private lateinit var mChannelKey : String
 
     init {
         try {
@@ -50,10 +53,8 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
         }
     }
 
-    fun joinChannel(channelName: String, token: String, uid: Int) {
-
-        mRtcEngine?.setClientRole(Constants.CLIENT_ROLE_BROADCASTER)
-
+    fun joinChannel(channelKey: String, token: String, uid: Int) {
+        mRtcEngine?.setClientRole(CLIENT_ROLE_BROADCASTER)
         // Notify the Rtc Engine that we want to use external
         // audio sources, instead of creating a recorder inside
         // the engine.
@@ -69,13 +70,23 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
             CHANNEL_COUNT
         )*/
         if (mIsChannelJoined) {
-            mRtcEngine?.leaveChannel()
+            initiateLeaveChannel(mChannelKey)
         }
+        mChannelKey = channelKey
         mUID = uid
-        mRtcEngine?.joinChannel(token, channelName, null, mUID)
+        mRtcEngine?.joinChannel(token, channelKey, null, mUID)
     }
 
     fun leaveChannel() {
+        if (mIsChannelJoined) {
+            initiateLeaveChannel(mChannelKey)
+        } else {
+            roomAPIListener?.onLeaveChannel(0,null)
+        }
+    }
+
+    private fun initiateLeaveChannel(channelToLeave : String) {
+        leaveChannelQueue.offer(channelToLeave)
         mRtcEngine?.leaveChannel()
     }
 
@@ -88,6 +99,7 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
     fun setAudioSourceToEarpiece() {
         Log.d(TAG, "muteAudio: ")
         mSpeakerOn = false
+        mRemoteAudioOn = true
         mRtcEngine?.muteAllRemoteAudioStreams(false)
         mRtcEngine?.setEnableSpeakerphone(false)
         roomAPIListener?.onAudioSpeakerStateChanged()
@@ -96,6 +108,7 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
     fun setAudioSourceToSpeaker() {
         Log.d(TAG, "unMuteAudio: ")
         mSpeakerOn = true
+        mRemoteAudioOn = true
         mRtcEngine?.muteAllRemoteAudioStreams(false)
         mRtcEngine?.setEnableSpeakerphone(true)
         roomAPIListener?.onAudioSpeakerStateChanged()
@@ -145,9 +158,10 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
     }
 
     override fun onLeaveChannel(stats: IRtcEngineEventHandler.RtcStats?) {
-        Log.d(TAG, "onLeaveChannel: ")
         mIsChannelJoined = false
-        roomAPIListener?.onLeaveChannel(stats?.totalDuration ?: -1)
+        val leftChannel = leaveChannelQueue.poll()
+        Log.d(TAG, "onLeaveChannel: $leftChannel")
+        roomAPIListener?.onLeaveChannel(stats?.totalDuration ?: -1, leftChannel)
     }
 
 

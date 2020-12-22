@@ -33,7 +33,6 @@ class BitrateSliderView(
                         val multiplyFactor = (it.maxBitRate - it.minBitRate) / 4
                         val newBitrate =
                             (it.minBitRate + multiplyFactor * (progress)) * 10.0.pow(6.0)
-                        Log.d("selected bittrate", "$newBitrate")
                         viewModel.setNewSelectedBitRate(newBitrate.toInt())
 
                 }

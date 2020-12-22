@@ -198,7 +198,8 @@ class RoomDetailsFragment : BaseNavFragment() {
             }
             if (info.userConfigUpdate) {
                 binding.controlsView.mic_control.isActivated = info.micOn
-                val audioSource = if (!info.remoteAudioOn) AudioSource.AUDIO_OFF else if (info.speakerOn) AudioSource.SPEAKER else AudioSource.PHONE
+                val audioSource =
+                    if (!info.remoteAudioOn) AudioSource.AUDIO_OFF else if (info.speakerOn) AudioSource.SPEAKER else AudioSource.PHONE
                 if (audioSource != viewModel.audioSource) {
                     changeAudioSource(audioSource)
                 }

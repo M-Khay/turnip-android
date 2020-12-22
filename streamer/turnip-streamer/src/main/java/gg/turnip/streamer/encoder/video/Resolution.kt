@@ -71,11 +71,11 @@ data class Resolution(var screenWidth: Int, var screenHeight: Int) {
     ) {
         RESOLUTION_2160P(3840, 2160, "2160p", 3f, 10f),
         RESOLUTION_1440P(2560, 1440, "1440p", 3f, 10f),
-        RESOLUTION_1080P(1920, 1080, "1080p", 3f, 10f),
-        RESOLUTION_720P(1280, 720, "720p", 0.5f, 4f),
-        RESOLUTION_480P(854, 480, "480p", 0.5f, 2f),
-        RESOLUTION_360P(640, 360, "360p", 0.4f, 1f),
-        RESOLUTION_QVGA(426, 240, "240p", 0.2f, 0.7f),
-        RESOLUTION_QCIF(176, 144, "144p", 0.2f, 0.7f)
+        RESOLUTION_1080P(1920, 1080, "1080p", 3f, 8.7f),
+        RESOLUTION_720P(1280, 720, "720p", 0.5f, 3.8f),
+        RESOLUTION_480P(854, 480, "480p", 0.5f, 1.7f),
+        RESOLUTION_360P(640, 360, "360p", 0.4f, .9f),
+        RESOLUTION_QVGA(426, 240, "240p", 0.2f, 0.45f),
+        RESOLUTION_QCIF(176, 144, "144p", 0.2f, 0.45f)
     }
 }

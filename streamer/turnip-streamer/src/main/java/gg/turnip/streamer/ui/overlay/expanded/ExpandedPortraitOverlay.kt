@@ -168,6 +168,12 @@ class ExpandedPortraitOverlay(
                     .load(if (viewModel.overlayFooterPanelViewModel.screenShareOn) R.drawable.ic_shield_mode_off else R.drawable.ic_shield_mode_on)
                     .into(this)
             }
+            findViewById<ImageView>(R.id.ivBitrate)?.apply {
+                Glide.with(overlayView.context)
+                    .load(if (overlayView!!.bitrate_slider.isVisible) R.drawable.ic_bitrate_selected else R.drawable.ic_bitrate_unselected)
+                    .into(this)
+            }
+
 
         }
 
@@ -197,7 +203,9 @@ class ExpandedPortraitOverlay(
             findViewById<ImageView>(R.id.ivStop)?.setOnClickListener {
                 viewModel.overlayFooterPanelViewModel.toggleStream()
             }
-            ivBitrate.setOnClickListener {
+
+
+            findViewById<ImageView>(R.id.ivBitrate).setOnClickListener {
                 toggleBitrateControlBarVisibility()
                 configureViews(this)
             }

@@ -77,7 +77,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
                         viewModel.permissionsToAsk, PermissionHelper.REQUEST_CODE_PERMISSION
                     ) {
                         //TODO: need to handle it properly
-                        PermissionConfirmationDialog("Require these permission to stream",it).show(
+                        PermissionConfirmationDialog("Require these permission to stream", it).show(
                             childFragmentManager,
                             "Permission Dialog"
                         )
@@ -136,6 +136,9 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
 
         viewModel = ViewModelProvider(requireActivity()).get(StreamSetupViewModel::class.java)
         recommendedQuality = sharedViewModel.getRecommendedQuality()
+        recommendedQuality?.let {
+            sharedViewModel.setSelectedQuality(it)
+        }
         tvStreamQualityDesc.text = recommendedQuality?.let { "Recommended · ${it.network_req}" }
         streamQualitySelector.text = recommendedQuality?.quality
 

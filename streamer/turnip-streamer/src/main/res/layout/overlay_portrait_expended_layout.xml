@@ -34,7 +34,6 @@
         android:layout_marginLeft="@dimen/eight_dp"
         android:layout_marginTop="@dimen/sixteen_dp" />
 
-
     <include
         android:id="@+id/audio_slider"
         layout="@layout/streamer_overlay_expanded_slider"
@@ -60,7 +59,19 @@
         app:layout_constraintStart_toStartOf="parent"
         android:visibility="gone"/>
 
-
+    <include
+        android:id="@+id/adjust_bitrate_info"
+        layout="@layout/adjust_bitrate_info_view_potrait"
+        android:layout_width="240dp"
+        android:layout_height="wrap_content"
+        android:layout_centerHorizontal="true"
+        app:layout_constraintBottom_toTopOf="@+id/ui_view"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginBottom="8dp"
+        android:layout_marginLeft="@dimen/sixteen_dp"
+        android:layout_marginRight="@dimen/sixteen_dp"
+        app:layout_constraintStart_toStartOf="parent"
+        />
     <RelativeLayout
         android:id="@+id/ui_view"
         android:layout_width="0dp"
@@ -79,10 +90,14 @@
         app:layout_constraintWidth_percent="0.85">
 
 
+
         <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/action_items_layout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content">
+
+
+
 
 
             <ImageView
@@ -107,13 +122,11 @@
 
                 app:layout_constraintTop_toTopOf="parent" />
 
-
             <ImageView
                 android:id="@+id/ivScreenShare"
                 android:layout_width="@dimen/forty_two_dp"
                 android:layout_height="@dimen/forty_two_dp"
                 android:layout_gravity="center"
-
                 android:src="@drawable/ic_shield_mode_off"
                 app:layout_constraintEnd_toStartOf="@+id/ivBitrate"
                 app:layout_constraintHorizontal_bias="0.5"

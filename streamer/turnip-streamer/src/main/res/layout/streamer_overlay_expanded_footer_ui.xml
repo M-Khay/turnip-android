@@ -20,6 +20,18 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent">
 
+        <include
+            android:id="@+id/adjust_bitrate_info"
+            layout="@layout/adjust_bitrate_info_view"
+            android:layout_width="240dp"
+            android:layout_height="wrap_content"
+            android:layout_centerHorizontal="true"
+            android:layout_marginBottom="8dp"
+            app:layout_constraintBottom_toTopOf="@id/bitrate_icon"
+            app:layout_constraintStart_toStartOf="@+id/bitrate_icon"
+            />
+
+
         <ImageView
             android:id="@+id/mic_icon"
             android:layout_width="@dimen/forty_two_dp"
@@ -127,6 +139,7 @@
             app:layout_constraintStart_toEndOf="@+id/total_viewer_count"
             app:layout_constraintTop_toTopOf="parent" />
 
+
     </androidx.constraintlayout.widget.ConstraintLayout>
 
     <include
@@ -150,6 +163,10 @@
         app:layout_constraintBottom_toTopOf="@+id/controls_custom"
         app:layout_constraintStart_toStartOf="@+id/controls_custom"
         android:visibility="gone" />
+
+
+
+
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>

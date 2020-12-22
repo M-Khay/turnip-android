@@ -11,9 +11,9 @@
 
     <ImageView
         android:id="@+id/ivBitrate"
-        android:layout_width="@dimen/ten_dp"
+        android:layout_width="@dimen/fourteen_dp"
         app:layout_constraintBottom_toBottomOf="parent"
-        android:layout_height="@dimen/ten_dp"
+        android:layout_height="@dimen/fourteen_dp"
         android:src="@drawable/ic_bitrate_indicator"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
@@ -26,7 +26,7 @@
         app:layout_constraintTop_toTopOf="parent"
         android:lineSpacingExtra="2sp"
         android:layout_marginLeft="@dimen/two_dp"
-        style="@style/Space10spGreenBold"
+        style="@style/Space14spGreenBold"
         tool:text="1 Mbps"
         />
 </androidx.constraintlayout.widget.ConstraintLayout>

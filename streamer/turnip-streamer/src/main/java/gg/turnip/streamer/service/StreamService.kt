@@ -52,6 +52,8 @@ import kotlinx.coroutines.launch
 import net.ossrs.rtmp.ConnectCheckerRtmp
 
 const val DEFAULT_INTERNAL_AUDIO_PERCENTAGE = 100
+const val FRAME_DROP_ALERT_THRESHOLD = 10
+const val FRAME_DROP_WARNING_TOAST_INTERVAL = 3 * 60 * 1000
 
 class StreamService : LifecycleService(), ConnectCheckerRtmp {
     companion object {
@@ -93,6 +95,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
 
     private var currentVideoStreamBitrate : MutableLiveData<Long?> = MutableLiveData(null)
     private var frameDropData : MutableLiveData<Long> = MutableLiveData(0)
+    private var frameDropWarningTimestamp : Long = 0
 
     override fun onCreate() {
         Thread.setDefaultUncaughtExceptionHandler(TurnipUncaughtExceptionHandler(application, this))
@@ -662,8 +665,13 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         //TODO("not implemented") //To change body of created functions use File | Settings | File Templates.
     }
 
+
     override fun onVideoFrameDrop(framesDropped: Long) {
         Log.d(StreamManager.TAG, "onVideoFrameDropped: $framesDropped")
+        if (framesDropped > FRAME_DROP_ALERT_THRESHOLD && System.currentTimeMillis() - frameDropWarningTimestamp > FRAME_DROP_WARNING_TOAST_INTERVAL) {
+            Toast.makeText(this,getString(R.string.frame_drop_warning), Toast.LENGTH_SHORT).show()
+            frameDropWarningTimestamp = System.currentTimeMillis()
+        }
         frameDropData.postValue(framesDropped)
     }
 }

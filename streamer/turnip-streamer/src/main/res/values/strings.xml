@@ -187,5 +187,6 @@
 
     <string name="adjust_bitrate_title">Adjust Bitrate</string>
     <string name="adjust_bitrate_description">If the stream buffers, try using a lower bitrate</string>
+    <string name="frame_drop_warning">"Your internet connection seems to be flaky, adjust bitrate for better streaming experience!!"</string>
 
 </resources>

@@ -14,6 +14,7 @@ import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.realtime.*
 import gg.turnip.streamer.R
 import gg.turnip.streamer.encoder.video.Resolution
+import gg.turnip.streamer.service.FRAME_DROP_ALERT_THRESHOLD
 import gg.turnip.streamer.ui.overlay.OverlaySharedViewModel
 import gg.turnip.streamer.ui.overlay.expanded.footer.OverlayFooterPanel
 import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayPanel
@@ -27,8 +28,13 @@ import gg.turnip.streamer.ui.overlay.expanded.panel.subscribersOverlay.Subscribe
 import gg.turnip.streamer.ui.overlay.expanded.panel.subscribersOverlay.SubscribersOverlayPanel
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Log
+import kotlinx.android.synthetic.main.overlay_portrait_expended_layout.view.*
+import kotlinx.android.synthetic.main.overlay_portrait_expended_layout.view.adjust_bitrate_info
+import kotlinx.android.synthetic.main.streamer_overlay_expanded_footer_ui.view.*
 import kotlinx.android.synthetic.main.streamer_overlay_expanded_ui.view.*
+import kotlinx.android.synthetic.main.streamer_overlay_expanded_ui.view.ui_view
 import kotlin.collections.ArrayList
+
 
 class ExpandedOverlay(
     val context: Context,
@@ -198,13 +204,16 @@ class ExpandedOverlay(
                 bitrateView =
                     VideoBitrateView(this,  viewModel.currentVideoBitrate, lifecycleOwner)
             }
+
+            viewModel.frameDropData?.observe(lifecycleOwner, Observer { dropRate ->
+                adjust_bitrate_info.visibility = if (dropRate > FRAME_DROP_ALERT_THRESHOLD) View.VISIBLE else View.GONE
+            })
         }
         overlayView?.apply {
             findViewById<Chronometer>(R.id.streamTime).apply {
                sharedViewModel.showElapsedTime(this)
             }
         }
-
 
     }
 

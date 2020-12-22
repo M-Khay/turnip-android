@@ -15,6 +15,7 @@ import com.bumptech.glide.Glide
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.streamer.R
 import gg.turnip.streamer.encoder.video.Resolution
+import gg.turnip.streamer.service.FRAME_DROP_ALERT_THRESHOLD
 import gg.turnip.streamer.ui.overlay.OverlaySharedViewModel
 import gg.turnip.streamer.ui.overlay.expanded.audioSlider.AudioSliderView
 import gg.turnip.streamer.ui.overlay.expanded.bitrateSlider.BitrateSliderView
@@ -218,6 +219,11 @@ class ExpandedPortraitOverlay(
                 bitrateView =
                     VideoBitrateView(this, viewModel.currentVideoBitrate, lifecycleOwner)
             }
+
+            viewModel.frameDropData?.observe(lifecycleOwner, Observer { dropRate ->
+                adjust_bitrate_info.visibility = if (dropRate > FRAME_DROP_ALERT_THRESHOLD) View.VISIBLE else View.GONE
+            })
+
         }
     }
 

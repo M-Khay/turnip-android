@@ -2,6 +2,7 @@ package gg.turnip.streamer.network
 
 import android.media.MediaCodec
 import net.ossrs.rtmp.ConnectCheckerRtmp
+import net.ossrs.rtmp.FLVMuxerListener
 import net.ossrs.rtmp.SrsFlvMuxer
 import java.nio.ByteBuffer
 
@@ -9,9 +10,10 @@ import java.nio.ByteBuffer
 
 // use this connectCheckerRtp , to get bitrate updates from either BitrateManager or directly from conectcheckerRtp
 
-class RtmpPublisher(connectCheckerRtp: ConnectCheckerRtmp) {
+class RtmpPublisher(connectCheckerRtp: ConnectCheckerRtmp, muxerListener: FLVMuxerListener ) {
     private val TAG = RtmpPublisher::class.java.name
-    private val srsFlvMuxer = SrsFlvMuxer(connectCheckerRtp)
+
+    private val srsFlvMuxer = SrsFlvMuxer(connectCheckerRtp,muxerListener)
 
     fun connect(url: String, width: Int, height: Int, retries: Int) {
         srsFlvMuxer.setVideoResolution(width, height)

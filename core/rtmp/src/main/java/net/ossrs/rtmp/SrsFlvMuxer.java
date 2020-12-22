@@ -82,6 +82,7 @@ public class SrsFlvMuxer {
   private long mVideoFramesSent = 0;
   private long mDroppedAudioFrames = 0;
   private long mDroppedVideoFrames = 0;
+  private FLVMuxerListener mMuxerListener;
 
   /**
    * constructor.
@@ -92,8 +93,9 @@ public class SrsFlvMuxer {
     handler = new Handler(Looper.getMainLooper());
   }
 
-  public SrsFlvMuxer(ConnectCheckerRtmp connectCheckerRtmp) {
+  public SrsFlvMuxer(ConnectCheckerRtmp connectCheckerRtmp, FLVMuxerListener listener) {
     this(connectCheckerRtmp, new DefaultRtmpPublisher(connectCheckerRtmp));
+    this.mMuxerListener = listener;
   }
 
   public void setProfileIop(byte profileIop) {
@@ -1044,12 +1046,21 @@ public class SrsFlvMuxer {
         }
       } catch (IllegalStateException e) {
         Log.i(TAG, "frame discarded");
-        if (frame.is_video()) {
-          mDroppedVideoFrames++;
-        } else {
-          mDroppedAudioFrames++;
-        }
+        onFrameDiscarded(frame.is_video());
+
       }
     }
   }
+
+  private void onFrameDiscarded(Boolean isVideo) {
+    if (isVideo) {
+      mDroppedVideoFrames++;
+      if (mMuxerListener != null) {
+        mMuxerListener.onVideoFrameDropped(mDroppedVideoFrames);
+      }
+    } else {
+      mDroppedAudioFrames++;
+    }
+  }
 }
+

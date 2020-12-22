@@ -6,6 +6,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.HeaderViewListAdapter
+import androidx.annotation.Keep
 import androidx.recyclerview.widget.RecyclerView
 import com.example.rooms_ui.R
 import gg.turnip.streamer.ui.streamSetup.streamView.OverlayBannerType
@@ -73,8 +74,10 @@ class RoomListAdapter (
 
 }
 
+@Keep
 data class RoomsListWithType(val roomType: RoomType, val data: Any?)
 
+@Keep
 enum class RoomType(val value : Int) {
     MY_ROOMS(0),
     OTHER_ROOMS(1),

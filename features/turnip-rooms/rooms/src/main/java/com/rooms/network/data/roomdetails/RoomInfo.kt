@@ -1,7 +1,9 @@
 package com.rooms.network.data.roomdetails
 
+import androidx.annotation.Keep
 import com.rooms.network.data.pusher.RoomEventMetadata
 
+@Keep
 data class RoomInfo(
     val _id: String,
     val name: String,
@@ -28,6 +30,7 @@ data class RoomInfo(
     }
 }
 
+@Keep
 data class RoomMemberInfo(
     val id: String,
     val firstName: String,

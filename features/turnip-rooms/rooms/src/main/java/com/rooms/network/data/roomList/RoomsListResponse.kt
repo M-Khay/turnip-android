@@ -1,5 +1,8 @@
 package com.rooms.network.data.roomList
 
+import androidx.annotation.Keep
+
+@Keep
 data class RoomsListResponse(val data : RoomsList)
 
 data class RoomsList(
@@ -9,6 +12,7 @@ data class RoomsList(
     val pusherChannels: List<String>?
 )
 
+@Keep
 data class Room(
     val default: Boolean,
     val turnipRoom: Boolean,
@@ -32,6 +36,7 @@ data class Room(
     var joined: Boolean
 )
 
+@Keep
 data class Members(
         val _id : String,
         val firstName: String,
@@ -42,6 +47,7 @@ data class Members(
         val host: Boolean
 )
 
+@Keep
 data class OtherRooms(
     val _id: String,
     val name: String,

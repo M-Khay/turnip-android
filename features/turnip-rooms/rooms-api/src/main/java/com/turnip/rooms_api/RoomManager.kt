@@ -33,7 +33,7 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
     init {
         try {
             mRtcEngine = RtcEngine.create(context, APP_ID, mHandler)
-            mRtcEngine?.setChannelProfile(Constants.CHANNEL_PROFILE_LIVE_BROADCASTING)
+            mRtcEngine?.setChannelProfile(CHANNEL_PROFILE_LIVE_BROADCASTING)
             mRtcEngine?.adjustPlaybackSignalVolume(SOUND_OUTPUT_LEVEL)
             mRtcEngine?.setDefaultAudioRoutetoSpeakerphone(true)
             /*

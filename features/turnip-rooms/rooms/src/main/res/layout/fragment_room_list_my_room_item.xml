@@ -45,11 +45,14 @@
     <TextView
         android:id="@+id/room_member_count"
         style="@style/SpaceMedium16spGreyMediumNormal"
-        android:layout_width="wrap_content"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginLeft="@dimen/ten_dp"
         android:layout_marginTop="@dimen/four_dp"
+        app:layout_constrainedWidth="true"
         android:text="@string/your_audio_room_sub_title"
+        app:layout_constraintEnd_toStartOf="@id/room_members_placeholder"
+        app:layout_constraintRight_toLeftOf="@id/room_members_placeholder"
         app:layout_constraintStart_toEndOf="@id/room_image"
         app:layout_constraintTop_toBottomOf="@id/room_name" />
 

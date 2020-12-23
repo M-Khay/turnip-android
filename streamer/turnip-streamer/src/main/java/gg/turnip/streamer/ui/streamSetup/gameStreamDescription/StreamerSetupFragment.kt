@@ -548,7 +548,7 @@ class StreamerSetupFragment : Fragment(), FbConnectHelper.OnFbSignInListener, Vi
         switchFb.isChecked = false
         sharedViewModel.selectedStreamingPlatform.remove(StreamerSharedViewModel.StreamingPlatform.FACEBOOK)
         Config.showErrorBottomSheet(
-            ErrorParam("Facebook Error", errorMessage.toString(), "OK"),
+            ErrorParam("Facebook Error", errorMessage.toString(), "OK", null),
             requireActivity()
         )
     }

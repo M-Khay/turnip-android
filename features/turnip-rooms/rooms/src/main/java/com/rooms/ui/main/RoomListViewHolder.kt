@@ -11,6 +11,7 @@ import com.rooms.network.data.roomList.Room
 import com.rooms.network.data.roomList.OtherRooms
 import kotlinx.android.synthetic.main.fragment_room_list_header_item.view.*
 import kotlinx.android.synthetic.main.fragment_room_list_my_room_item.view.*
+import java.util.*
 
 abstract class BaseViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
     abstract fun bind(data: Any?)
@@ -36,7 +37,10 @@ class MyRoomsViewHolder(
             Glide.with(itemView.context).load(data.thumbnailUrl)
                 .transform(CenterCrop(), RoundedCorners(48))
                 .into(itemView.room_image)
-            itemView.room_name.text = data.name
+            val roomName = data.name.substring(0, 1).toUpperCase(Locale.ROOT) + data.name.substring(1).toLowerCase(
+                Locale.ROOT
+            )
+            itemView.room_name.text = roomName
 
             if (data.memberCount > 0) {
                 itemView.room_member_count.text =

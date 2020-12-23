@@ -4,8 +4,7 @@
     android:layout_width="match_parent"
     android:background="@color/colorPrimaryDark"
     android:src="@drawable/audio_room_footer_image"
-    android:layout_marginBottom="@dimen/forty_eight_dp"
-    android:layout_marginTop="@dimen/eighty_dp"
+    android:layout_marginTop="@dimen/sixty_eight_dp"
     android:layout_marginStart="-16dp"
     android:layout_height="wrap_content"
      />

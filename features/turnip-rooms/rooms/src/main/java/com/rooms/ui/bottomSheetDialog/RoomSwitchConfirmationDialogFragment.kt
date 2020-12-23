@@ -38,7 +38,6 @@ class RoomSwitchConfirmationDialogFragment(private val roomSelected: RoomSelecte
             val glideOptions = RequestOptions().fitCenter().circleCrop()
             Glide.with(requireContext()).load(event.channelThumbnail).apply(glideOptions).into(view.image_owner)
             Glide.with(requireContext()).load(event.channelThumbnail).apply(glideOptions).into(view.image_self)
-            view.back_button.setOnClickListener { dismiss() }
             view.continue_action.setOnClickListener { onRoomSwitchConfirmed() }
         } else {
             Log.e(TAG, "onViewCreated: RoomEvent is null" )

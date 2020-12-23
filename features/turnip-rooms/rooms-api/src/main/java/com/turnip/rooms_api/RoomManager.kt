@@ -100,7 +100,7 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
         Log.d(TAG, "muteAudio: ")
         mSpeakerOn = false
         mRemoteAudioOn = true
-        mRtcEngine?.muteAllRemoteAudioStreams(false)
+        mRtcEngine?.adjustPlaybackSignalVolume(SOUND_OUTPUT_LEVEL)
         mRtcEngine?.setEnableSpeakerphone(false)
         roomAPIListener?.onAudioSpeakerStateChanged()
     }
@@ -109,7 +109,7 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
         Log.d(TAG, "unMuteAudio: ")
         mSpeakerOn = true
         mRemoteAudioOn = true
-        mRtcEngine?.muteAllRemoteAudioStreams(false)
+        mRtcEngine?.adjustPlaybackSignalVolume(SOUND_OUTPUT_LEVEL)
         mRtcEngine?.setEnableSpeakerphone(true)
         roomAPIListener?.onAudioSpeakerStateChanged()
     }
@@ -117,14 +117,16 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
     fun muteRemoteAudio() {
         Log.d(TAG, "muteRemoteAudio: ")
         mRemoteAudioOn = false
-        mRtcEngine?.muteAllRemoteAudioStreams(true)
+        //mRtcEngine?.muteAllRemoteAudioStreams(true)
+        mRtcEngine?.adjustPlaybackSignalVolume(0)
         roomAPIListener?.onAudioSpeakerStateChanged()
     }
 
     fun unMuteRemoteAudio() {
         Log.d(TAG, "muteRemoteAudio: ")
         mRemoteAudioOn = true
-        mRtcEngine?.muteAllRemoteAudioStreams(false)
+        //mRtcEngine?.muteAllRemoteAudioStreams(false)
+        mRtcEngine?.adjustPlaybackSignalVolume(SOUND_OUTPUT_LEVEL)
         roomAPIListener?.onAudioSpeakerStateChanged()
     }
 

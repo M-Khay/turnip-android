@@ -46,7 +46,7 @@
         style="@style/Space12spWhiteBold"
         android:layout_width="match_parent"
         android:layout_marginTop="@dimen/eight_dp"
-        android:gravity="center"
+        android:gravity="center_vertical"
         android:letterSpacing="0.04"
         android:lineSpacingExtra="2.4sp"/>
 </LinearLayout>

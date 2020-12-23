@@ -1,11 +1,13 @@
 package com.rooms.network.remote.data
 
+import androidx.annotation.Keep
 
+@Keep
 data class MeResponse(
     val data: MeData
 )
 
-
+@Keep
 data class MeData(
     val __v: Int?,
     val _id: String?,
@@ -25,6 +27,7 @@ data class MeData(
     val agoraUid : Int?
 )
 
+@Keep
 data class SocialInfo(
     val paytm: String?,
     val upiHandle: String?,
@@ -48,7 +51,7 @@ data class SocialInfo(
     }
 }
 
-
+@Keep
 data class StreamingAccount(
     val __v: Int?,
     val _id: String,
@@ -64,6 +67,7 @@ data class StreamingAccount(
     val userId: String?
 )
 
+@Keep
 data class Statistics(
     val commentCount: Int? = null,
     val subscriberCount: Int? = null,

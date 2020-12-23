@@ -64,9 +64,9 @@
         android:id="@+id/user_mute_state"
         android:layout_width="@dimen/twenty_four_dp"
         android:layout_height="@dimen/twenty_four_dp"
-        android:layout_marginStart="2dp"
-        android:layout_marginBottom="2dp"
-        android:src="@drawable/room_mic_disabled"
+        android:layout_marginStart="4dp"
+        android:layout_marginBottom="4dp"
+        android:src="@drawable/ic_room_mic_disabled"
         android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="@+id/person_view"
         app:layout_constraintStart_toStartOf="@+id/person_view" />

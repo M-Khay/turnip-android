@@ -33,8 +33,6 @@ class RoomService : LifecycleService(), RoomAPIListener {
     private lateinit var mChannelName: String
     private lateinit var mThumnailUrl: String
     private lateinit var mRoomId: String
-    private lateinit var mBigNotificationView: RemoteViews
-    private lateinit var mCustomNotificationView: RemoteViews
     private var imageBitmap : Bitmap? = null
 
     private var expandedNotification = true
@@ -183,7 +181,7 @@ class RoomService : LifecycleService(), RoomAPIListener {
     }
 
     private fun showNotification() {
-        if (!this::mBigNotificationView.isInitialized) {
+        if (imageBitmap == null) {
             setUpNotification()
         } else {
             updateNotification()
@@ -192,9 +190,6 @@ class RoomService : LifecycleService(), RoomAPIListener {
 
     private fun setUpNotification() {
         notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        mBigNotificationView = RemoteViews(packageName, R.layout.room_notification_expanded)
-        mCustomNotificationView = RemoteViews(packageName, R.layout.room_notification)
-
         notificationBuilder = NotificationCompat.Builder(this,NOTIFICATION_CHANNEL_ID)
         setUpImageBitmap()
         //setUpNotificationView(true)
@@ -261,60 +256,6 @@ class RoomService : LifecycleService(), RoomAPIListener {
                 getActions()
             }
             notificationManager.notify(NOTIFICATION, notificationBuilder?.build())
-        }
-
-    }
-
-
-    private fun setUpNotificationView(updateSmallView : Boolean) {
-        try {
-            if (updateSmallView) {
-                mCustomNotificationView.setTextViewText(R.id.room_channel_name, mChannelName)
-                if (imageBitmap != null) {
-                    mCustomNotificationView.setImageViewBitmap(R.id.notification_icon,imageBitmap)
-
-                }
-            }
-            if (isAboveAndroid9()) {
-                mBigNotificationView.setTextViewText(R.id.room_channel_name, mChannelName)
-                if (imageBitmap != null) {
-                    mBigNotificationView.setImageViewBitmap(R.id.notification_icon, imageBitmap)
-                }
-                mBigNotificationView.setOnClickPendingIntent(
-                    R.id.leave_room,
-                    getPendingIntentForAction(Action.LEAVE_ROOM.name)
-                )
-                mBigNotificationView.setOnClickPendingIntent(
-                    R.id.expand_notification,
-                    getPendingIntentForAction(Action.NOTIFICATION_EXPAND.name)
-                )
-                mBigNotificationView.setViewVisibility(
-                    R.id.notification_actions,
-                    if (expandedNotification) View.VISIBLE else View.GONE
-                )
-                mBigNotificationView.setImageViewResource(
-                    R.id.expand_notification,
-                    if (expandedNotification) R.drawable.ic_chevron_up else R.drawable.chevron_down
-                )
-                mBigNotificationView.setTextViewText(
-                    R.id.toggle_mic,
-                    if (mRoomManager!!.isMicEnabled()) "MUTE" else "UNMUTE"
-                )
-                mBigNotificationView.setOnClickPendingIntent(
-                    R.id.toggle_mic,
-                    getPendingIntentForAction(if (mRoomManager!!.isMicEnabled()) Action.MUTE_MIC.name else Action.ENABLE_MIC.name)
-                )
-                mBigNotificationView.setTextViewText(
-                    R.id.toggle_speaker,
-                    if (mRoomManager!!.isRemoteAudioOn()) "AUDIO OFF" else "AUDIO ON"
-                )
-                mBigNotificationView.setOnClickPendingIntent(
-                    R.id.toggle_speaker,
-                    getPendingIntentForAction(if (mRoomManager!!.isRemoteAudioOn()) Action.REMOTE_AUDIO_OFF.name else Action.REMOTE_AUDIO_ON.name)
-                )
-            }
-        } catch (e : Exception) {
-            Log.e(TAG, "setUpNotificationView: ${e.localizedMessage}", e)
         }
 
     }

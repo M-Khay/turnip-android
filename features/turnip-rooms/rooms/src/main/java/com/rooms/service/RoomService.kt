@@ -309,21 +309,23 @@ class RoomService : LifecycleService(), RoomAPIListener {
 
     private fun fireRoomEvent(isJoined : Boolean, userConfigUpdate : Boolean, channelKey : String? = null) {
         mRoomManager?.let {
+            val cKey = channelKey ?: if (this::mChannelKey.isInitialized) mChannelKey else ""
+            val cName = if (this::mChannelName.isInitialized) mChannelName else ""
             RoomRxBus.publish(
                 RoomEvent(
-                    channelKey = channelKey ?: if (this::mChannelKey.isInitialized) channelKey else ""  ,
+                    channelKey = cKey  ,
                     isJoined = isJoined,
                     userConfigUpdate = userConfigUpdate,
                     speakerOn = it.isSpeakerEnabled(),
                     micOn = it.isMicEnabled(),
-                    channelName = if (this::mChannelName.isInitialized) mChannelName else "",
+                    channelName = cName,
                     channelThumbnail = if (this::mThumnailUrl.isInitialized) mThumnailUrl else "",
                     userAudioState = it.getAudioState(),
                     userAudioVolume = it.getAudioVolume(),
                     remoteAudioOn = it.isRemoteAudioOn()
                 )
             )
-            Log.d(TAG, "fireRoomEvent: isJoined $isJoined userConfigUpdate $userConfigUpdate channelName $mChannelName channelKey $channelKey"  +
+            Log.d(TAG, "fireRoomEvent: isJoined $isJoined userConfigUpdate $userConfigUpdate channelName $cName channelKey $cKey"  +
                     "micOn ${it.isMicEnabled()} remoteAudioOn ${it.isRemoteAudioOn()} speakerOn ${it.isSpeakerEnabled()}" )
         }
 

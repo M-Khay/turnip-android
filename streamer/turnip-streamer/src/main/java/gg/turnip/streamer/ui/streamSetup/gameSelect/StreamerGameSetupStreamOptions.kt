@@ -1,11 +1,14 @@
 package gg.turnip.streamer.ui.streamSetup.gameSelect
 
 import android.graphics.drawable.Drawable
+import androidx.annotation.Keep
 
+@Keep
 data class GameSetupStreamOptionsResponse(
     val data: Data
 )
 
+@Keep
 data class Data(
     val type: String,
     val moods: ArrayList<Moods>,
@@ -15,12 +18,13 @@ data class Data(
     val languages_with_locale: List<Languages>
 )
 
-
+@Keep
 data class Moods(
     val emoji: String,
     val text: String
 )
 
+@Keep
 data class Games(
     val position: Int? = null,
     val title: String? = null,
@@ -31,4 +35,5 @@ data class Games(
     val drawableImage: Drawable?= null
 )
 
+@Keep
 data class Languages(val language : String, val locale : String)

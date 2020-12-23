@@ -44,7 +44,7 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
               is speaking in the channel.
             */
             mRtcEngine?.enableAudioVolumeIndication(300, 3, true) // 200 ms
-            //mRtcEngine?.setAudioProfile(AudioProfile.DEFAULT.ordinal,AudioScenario.CHATROOM_GAMING.ordinal)
+            mRtcEngine?.setAudioProfile(AudioProfile.MUSIC_STANDARD_STEREO.ordinal,AudioScenario.GAME_STREAMING.ordinal)
 
             registerEventHandler(this)
             // mRtcEngine?.setLogFile(FileUtil.initializeLogFile(this))

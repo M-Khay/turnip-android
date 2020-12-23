@@ -71,7 +71,8 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
 
 
         viewPager.isUserInputEnabled = false
-        if (TurnipPlatformApiImpl.getApp()
+        //always open streamer as primary TODO to be removed it future
+        if (true || TurnipPlatformApiImpl.getApp()
                 .getAPI(StreamerApi::class.java)?.isStreamerFlow(intent) == true
         ) {
             // ToDo

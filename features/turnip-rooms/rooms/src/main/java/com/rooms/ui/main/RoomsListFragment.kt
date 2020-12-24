@@ -235,6 +235,13 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomSelectionListen
         UserStateManager.removeAppStateListener(this)
     }
 
+
+    override fun onStop() {
+        super.onStop()
+        //to stop showing invited room details again and again in case when user is not logged in
+        inviteCode = null
+    }
+
     private fun showSignUpToJoinRoomDialog(roomInviteResponse: RoomInviteResponse) {
         if (!SignupToJoinRoomDialogFragment.newInstance(roomInviteResponse.data.room).isVisible)
             SignupToJoinRoomDialogFragment.newInstance(roomInviteResponse.data.room)

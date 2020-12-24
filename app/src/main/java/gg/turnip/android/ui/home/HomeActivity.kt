@@ -77,8 +77,10 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         ) {
             // ToDo
             // change post delayed implementation with the new updated refreshView() method
-            viewPager.postDelayed({ viewPager.currentItem = 1 }, 100)
-            bottomNavigationMenu.selectedItemId = R.id.navigation_streamer
+            viewPager.postDelayed({
+                viewPager.currentItem = 1
+                bottomNavigationMenu.selectedItemId = R.id.navigation_streamer
+            }, 100)
         }
 
     }

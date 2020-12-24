@@ -5,6 +5,6 @@
     android:background="@color/colorPrimaryDark"
     android:src="@drawable/audio_room_footer_image"
     android:layout_marginTop="@dimen/sixty_eight_dp"
-    android:layout_marginStart="-16dp"
-    android:layout_height="wrap_content"
-     />
+    android:layout_marginStart="@dimen/audio_room_footer_padding"
+    android:layout_marginBottom="@dimen/fifty_six_dp"
+    android:layout_height="wrap_content" />

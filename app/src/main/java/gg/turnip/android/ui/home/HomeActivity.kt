@@ -1,8 +1,10 @@
 package gg.turnip.android.ui.home
 
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.util.AttributeSet
 import android.view.MenuItem
 import android.view.View
 import androidx.activity.viewModels
@@ -78,13 +80,11 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
             // ToDo
             // change post delayed implementation with the new updated refreshView() method
             viewPager.postDelayed({
-                viewPager.currentItem = 1
                 bottomNavigationMenu.selectedItemId = R.id.navigation_streamer
             }, 100)
         }
 
     }
-
 
     override fun toggleBottomNavigationViewVisibility(visibility: Boolean) {
         bottomNavigationMenu.visibility = if (visibility) View.VISIBLE else View.GONE

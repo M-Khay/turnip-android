@@ -83,7 +83,7 @@ class RoomDetailsFragment : BaseNavFragment() {
     }
 
     private fun initView() {
-        binding.memberCount.text = "1"
+        binding.memberCount.text = "0"
         binding.channelName.text = args.channelName
         Glide.with(this).load(args.thumbnail)
             .transform(CenterCrop(), RoundedCorners(48))

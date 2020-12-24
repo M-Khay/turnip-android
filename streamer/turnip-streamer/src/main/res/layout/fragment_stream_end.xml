@@ -5,7 +5,8 @@
     android:layout_height="match_parent"
     android:background="@color/color150">
 
-    <ImageView android:id="@+id/ivProfile"
+    <ImageView
+        android:id="@+id/ivProfile"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_alignParentRight="true"
@@ -13,61 +14,59 @@
         android:src="@drawable/ic_setting_with_gray_backgound" />
 
 
-        <ImageView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_centerHorizontal="true"
-            android:layout_above="@id/stream_end"
-            android:layout_marginBottom="@dimen/forty_dp"
-            android:layout_marginTop="@dimen/sixteen_dp"
-            android:src="@drawable/ic_end_stream" />
+    <ImageView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_above="@id/stream_end"
+        android:layout_centerHorizontal="true"
+        android:layout_marginTop="@dimen/sixteen_dp"
+        android:layout_marginBottom="@dimen/forty_dp"
+        android:src="@drawable/ic_end_stream" />
 
-        <TextView
-            android:id="@+id/stream_end"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            style="@style/Space20spWhiteBold"
-            android:text="@string/stream_end"
-            android:layout_centerInParent="true"
-            />
+    <TextView
+        android:id="@+id/stream_end"
+        style="@style/Space20spWhiteBold"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_centerInParent="true"
+        android:gravity="center"
+        android:text="@string/stream_end" />
 
-        <TextView
-            android:id="@+id/stream_end_desc"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/you_were_simply_amazing_there_it_s_time_to_take_a_break"
-            android:textAlignment="center"
-            android:letterSpacing="0.02"
-            android:layout_marginLeft="@dimen/thirty_two_dp"
-            android:layout_marginRight="@dimen/thirty_two_dp"
-            android:lineSpacingExtra="8sp"
-            android:layout_marginTop="@dimen/twelve_dp"
-            style="@style/Rubik16spGreyMediumNormal"
-            android:layout_below="@id/stream_end"
-             />
+    <TextView
+        android:id="@+id/stream_end_desc"
+        style="@style/Rubik16spGreyMediumNormal"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/stream_end"
+        android:layout_marginLeft="@dimen/thirty_two_dp"
+        android:layout_marginTop="@dimen/twelve_dp"
+        android:layout_marginRight="@dimen/thirty_two_dp"
+        android:letterSpacing="0.02"
+        android:lineSpacingExtra="8sp"
+        android:text="@string/you_were_simply_amazing_there_it_s_time_to_take_a_break"
+        android:textAlignment="center" />
 
-        <androidx.appcompat.widget.AppCompatButton
-            android:id="@+id/btnSetupStream"
-            android:layout_width="wrap_content"
-            android:layout_height="@dimen/forty_eight_dp"
-            android:background="@drawable/background_round_corner_accent_20_dp"
-            android:drawableStart="@drawable/ic_play_arrow_24_px"
-            android:fontFamily="@font/space_semibold"
-            android:layout_below="@id/stream_end_desc"
-            android:maxLines="1"
-            android:layout_marginTop="@dimen/one_hundred_thirty_six"
-            android:paddingLeft="@dimen/forty_eight_dp"
-            android:paddingRight="@dimen/forty_eight_dp"
-            android:text="@string/stream_again"
-            android:textAllCaps="false"
-            android:textSize="@dimen/sixteen_sp"
-            android:layout_marginBottom="@dimen/one_hundred_twenty_dp"
-            android:layout_centerHorizontal="true"
-            app:autoSizeMaxTextSize="16sp"
-            app:autoSizeMinTextSize="10sp"
-            app:autoSizeStepGranularity="2sp"
-            app:autoSizeTextType="uniform" />
+
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/btnSetupStream"
+        android:layout_width="wrap_content"
+        android:layout_height="@dimen/forty_eight_dp"
+        android:layout_below="@id/stream_end_desc"
+        android:layout_centerHorizontal="true"
+        android:layout_marginTop="@dimen/forty_eight_dp"
+        android:background="@drawable/background_round_corner_accent_20_dp"
+        android:drawableStart="@drawable/ic_play_arrow_24_px"
+        android:fontFamily="@font/space_semibold"
+        android:maxLines="1"
+        android:paddingLeft="@dimen/forty_eight_dp"
+        android:paddingRight="@dimen/forty_eight_dp"
+        android:text="@string/stream_again"
+        android:textAllCaps="false"
+        android:textSize="@dimen/sixteen_sp"
+        app:autoSizeMaxTextSize="16sp"
+        app:autoSizeMinTextSize="10sp"
+        app:autoSizeStepGranularity="2sp"
+        app:autoSizeTextType="uniform" />
 </RelativeLayout>
 
 

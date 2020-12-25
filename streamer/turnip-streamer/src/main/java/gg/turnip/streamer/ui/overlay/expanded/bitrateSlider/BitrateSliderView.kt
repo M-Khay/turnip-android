@@ -32,9 +32,8 @@ class BitrateSliderView(
                 selectedResolution?.let {
                         val multiplyFactor = (it.maxBitRate - it.minBitRate) / 4
                         val newBitrate =
-                            (it.minBitRate + multiplyFactor * (progress)) * 10.0.pow(6.0)
+                            (it.minBitRate + (multiplyFactor * (progress))) * 10.0.pow(6.0)
                         viewModel.setNewSelectedBitRate(newBitrate.toInt())
-
                 }
             }
 
@@ -46,8 +45,6 @@ class BitrateSliderView(
                 // do nothing
             }
         })
-
-
     }
 
     private fun setupView() {
@@ -60,7 +57,7 @@ class BitrateSliderView(
             else{
                     val multiplyFactor = (selectedResolution!!.maxBitRate - selectedResolution.minBitRate) / 4
                     val selectedFactor =
-                        ((viewModel.getSelectedBitrate().value!! / 10.0.pow(6.0)) - selectedResolution.minBitRate) / multiplyFactor
+                        (((viewModel.getSelectedBitrate().value!! / 10.0.pow(6.0)) - selectedResolution.minBitRate) / multiplyFactor) + 1
                     selectedFactor.toInt()
             }
     }

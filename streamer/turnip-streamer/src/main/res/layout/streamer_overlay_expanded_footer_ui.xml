@@ -25,7 +25,6 @@
             layout="@layout/adjust_bitrate_info_view"
             android:layout_width="240dp"
             android:layout_height="wrap_content"
-            android:layout_centerHorizontal="true"
             android:layout_marginBottom="8dp"
             app:layout_constraintBottom_toTopOf="@id/bitrate_icon"
             app:layout_constraintStart_toStartOf="@+id/bitrate_icon"
@@ -39,7 +38,7 @@
             android:src="@drawable/mic_on"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            />
 
 
         <ImageView
@@ -51,7 +50,7 @@
             android:src="@drawable/videocam_on"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toEndOf="@+id/mic_icon"
-            app:layout_constraintTop_toTopOf="parent" />
+            />
 
         <ImageView
             android:id="@+id/screenshare_icon"
@@ -63,7 +62,7 @@
             app:layout_goneMarginStart="@dimen/ten_dp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toEndOf="@+id/camera_icon"
-            app:layout_constraintTop_toTopOf="parent" />
+            />
 
 
         <ImageView
@@ -74,7 +73,7 @@
             android:src="@drawable/ic_bitrate_unselected"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toEndOf="@+id/screenshare_icon"
-            app:layout_constraintTop_toTopOf="parent" />
+            />
 
         <ImageView
             android:id="@+id/stream_icon"
@@ -84,7 +83,7 @@
             android:src="@drawable/stop_stream"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toEndOf="@+id/bitrate_icon"
-            app:layout_constraintTop_toTopOf="parent" />
+          />
 
 
         <TextView
@@ -97,7 +96,7 @@
             android:textSize="20sp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toEndOf="@+id/stream_icon"
-            app:layout_constraintTop_toTopOf="parent"
+
             tools:text="499" />
 
         <TextView
@@ -111,7 +110,7 @@
             android:textSize="12sp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toEndOf="@+id/live_count"
-            app:layout_constraintTop_toTopOf="parent" />
+            />
 
         <TextView
             android:id="@+id/total_viewer_count"
@@ -123,7 +122,7 @@
             android:textSize="20sp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toEndOf="@+id/live_count_label"
-            app:layout_constraintTop_toTopOf="parent"
+
             tools:text="14245" />
 
         <TextView
@@ -137,7 +136,7 @@
             android:textSize="12sp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toEndOf="@+id/total_viewer_count"
-            app:layout_constraintTop_toTopOf="parent" />
+            />
 
 
     </androidx.constraintlayout.widget.ConstraintLayout>

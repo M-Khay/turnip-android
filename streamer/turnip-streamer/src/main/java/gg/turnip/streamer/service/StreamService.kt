@@ -15,6 +15,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.LifecycleService
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.Observer
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.api.StreamerApi
@@ -53,7 +54,7 @@ import net.ossrs.rtmp.ConnectCheckerRtmp
 
 const val DEFAULT_INTERNAL_AUDIO_PERCENTAGE = 100
 const val FRAME_DROP_ALERT_THRESHOLD = 10
-const val FRAME_DROP_WARNING_TOAST_INTERVAL = 3 * 60 * 1000
+const val FRAME_DROP_WARNING_TOAST_INTERVAL = 2 * 60 * 1000
 
 class StreamService : LifecycleService(), ConnectCheckerRtmp {
     companion object {
@@ -95,7 +96,8 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
 
     private var currentVideoStreamBitrate : MutableLiveData<Long?> = MutableLiveData(null)
     private var frameDropData : MutableLiveData<Long> = MutableLiveData(0)
-    private var frameDropWarningTimestamp : Long = 0
+    //don't show bad internet toast for first 1 minute
+    private var frameDropWarningTimestamp : Long = System.currentTimeMillis() + 20*1000 - FRAME_DROP_WARNING_TOAST_INTERVAL
 
     override fun onCreate() {
         Thread.setDefaultUncaughtExceptionHandler(TurnipUncaughtExceptionHandler(application, this))
@@ -189,6 +191,15 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
             getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
         prepareNotificationChannel()
         showNotification()
+        wireObserver();
+    }
+
+    private fun wireObserver() {
+        frameDropData.observe(this, Observer {
+            if (it > 0 && System.currentTimeMillis() - frameDropWarningTimestamp > FRAME_DROP_ALERT_THRESHOLD) {
+                showFrameDropWarning()
+            }
+        })
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -667,11 +678,12 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
 
 
     override fun onVideoFrameDrop(framesDropped: Long) {
-        Log.d(StreamManager.TAG, "onVideoFrameDropped: $framesDropped")
-        if (framesDropped > FRAME_DROP_ALERT_THRESHOLD && System.currentTimeMillis() - frameDropWarningTimestamp > FRAME_DROP_WARNING_TOAST_INTERVAL) {
-            Toast.makeText(this,getString(R.string.frame_drop_warning), Toast.LENGTH_SHORT).show()
-            frameDropWarningTimestamp = System.currentTimeMillis()
-        }
+        Log.d(TAG, "onVideoFrameDrop: $framesDropped")
         frameDropData.postValue(framesDropped)
+    }
+
+    private fun showFrameDropWarning() {
+            android.util.Log.d(TAG, "showFrameDropWarning: ")
+            Toast.makeText(this, getString(R.string.frame_drop_warning), Toast.LENGTH_LONG).show()
     }
 }

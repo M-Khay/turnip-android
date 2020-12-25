@@ -104,10 +104,16 @@ public class SrsFlvMuxer {
     handler.postDelayed(new Runnable() {
       @Override
       public void run() {
-        double droppedPercentage = mSentVideoFramePastSecond == 0 ?
-                (((double) mDroppedVideoFramePastSecond / (mSentVideoFramePastSecond + mDroppedVideoFramePastSecond)) * 100) : 0 ;
+        long droppedPercentage;
+        if (mDroppedVideoFramePastSecond == 0) {
+          droppedPercentage = 0;
+        } else if (mSentVideoFramePastSecond == 0) {
+          droppedPercentage = 100;
+        } else  {
+          droppedPercentage = ( mDroppedVideoFramePastSecond*100 )/ (mSentVideoFramePastSecond + mDroppedVideoFramePastSecond);
+        }
         Log.d(TAG, "run: postFrameDropDataTask sent : " + mSentVideoFramePastSecond + " dropped " + mDroppedVideoFramePastSecond + " droppedPercentage " + droppedPercentage);
-        mMuxerListener.onVideoFrameDropped((long)droppedPercentage);
+        mMuxerListener.onVideoFrameDropped(droppedPercentage);
         mDroppedVideoFramePastSecond = 0;
         mSentVideoFramePastSecond = 0;
         handler.postDelayed(this,10000);

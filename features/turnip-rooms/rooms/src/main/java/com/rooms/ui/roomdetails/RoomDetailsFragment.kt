@@ -28,7 +28,6 @@ import com.rooms.network.data.roomdetails.RoomMemberInfo
 import com.rooms.service.RoomService
 import com.rooms.service.event.RoomEvent
 import com.rooms.ui.BaseNavFragment
-import com.rooms.ui.bottomSheetDialog.AUDIO_SOURCE
 import com.rooms.ui.bottomSheetDialog.AudioSource
 import com.rooms.ui.bottomSheetDialog.ChangeAudioSourceDialogFragment
 import com.rooms.ui.main.RoomSharedViewModel
@@ -63,7 +62,7 @@ class RoomDetailsFragment : BaseNavFragment() {
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View? {
+    ): View {
         binding =
             DataBindingUtil.inflate(inflater, R.layout.fragment_room_details, container, false)
         return binding.root
@@ -213,7 +212,6 @@ class RoomDetailsFragment : BaseNavFragment() {
     }
 
     private fun initControlsView() {
-        binding.controlsView.visibility = View.VISIBLE
         binding.controlsView.mic_control.isActivated = true
         binding.controlsView.mic_control.setOnClickListener { toggleMic() }
         binding.controlsView.leave.setOnClickListener { onLeaveChannelClick() }
@@ -289,6 +287,7 @@ class RoomDetailsFragment : BaseNavFragment() {
         requireActivity().startService(Intent(context, RoomService::class.java).apply {
             action = RoomService.Action.JOIN_ROOM.name
         }.putExtras(channelData))
+        binding.controlsView.visibility = View.VISIBLE
     }
 
     private fun getUID() = Prefs.getInt(Constants.ROOM_UID, 0)
@@ -301,7 +300,6 @@ class RoomDetailsFragment : BaseNavFragment() {
             ) != PackageManager.PERMISSION_GRANTED
         ) {
             micEnabled = false
-            binding.controlsView.visibility = View.GONE
             requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), PERMISSIONS_REQUEST_CODE)
             return false
         }
@@ -318,7 +316,6 @@ class RoomDetailsFragment : BaseNavFragment() {
             && grantResults[0] == PackageManager.PERMISSION_GRANTED && !micEnabled
         ) {
             joinChannel()
-            binding.controlsView.visibility = View.VISIBLE
         }
     }
 

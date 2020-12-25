@@ -231,7 +231,7 @@ class RoomService : LifecycleService(), RoomAPIListener {
         addAction(
             NotificationCompat.Action(
                 null,
-                if (mRoomManager!!.isMicEnabled()) "AUDIO OFF" else "AUDIO ON",
+                if (mRoomManager!!.isRemoteAudioOn()) "AUDIO OFF" else "AUDIO ON",
                 getPendingIntentForAction
                     (if (mRoomManager!!.isRemoteAudioOn()) Action.REMOTE_AUDIO_OFF.name else Action.REMOTE_AUDIO_ON.name)
             )
@@ -277,7 +277,7 @@ class RoomService : LifecycleService(), RoomAPIListener {
     override fun onLeaveChannel(elapsed: Int, leftChannel: String?) {
         Log.d(TAG, "onLeaveChannel: ")
         fireRoomEvent(false, userConfigUpdate = true, channelKey = leftChannel)
-        if (leftChannel == mChannelKey) {
+        if (this::mChannelKey.isInitialized.not() || leftChannel == mChannelKey) {
             killService()
         }
     }

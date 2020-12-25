@@ -1,16 +1,11 @@
 package gg.turnip.android.ui.home
 
-import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
-import android.util.AttributeSet
-import android.view.MenuItem
 import android.view.View
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.Observer
-import androidx.viewpager2.widget.ViewPager2
 import com.google.android.gms.tasks.OnFailureListener
 import com.google.android.gms.tasks.OnSuccessListener
 import com.google.firebase.dynamiclinks.PendingDynamicLinkData
@@ -19,11 +14,8 @@ import com.rooms.network.remote.data.MeData
 import com.rooms.network.remote.data.MeResponse
 import com.rooms.service.RoomService
 import com.rooms.ui.navcontainer.RoomContainerFragment
-import gg.turnip.analytics.AnalyticsApiImpl
-import gg.turnip.analytics.Property
 import gg.turnip.android.R
 import gg.turnip.android.`attribution-partner`.AttributionApi
-import gg.turnip.android.`attribution-partner`.AttributionApiImpl
 import gg.turnip.api.StreamerApi
 import gg.turnip.auth.helper.activity.SignInActivity
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
@@ -32,11 +24,9 @@ import gg.turnip.platform.TurnipActivity
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.StreamerNavHostFragment
 import gg.turnip.streamer.network.remote.Failed
-import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Constants
-import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.activity_main.*
 
@@ -138,32 +128,33 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
 
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
-        intent.let {
+        intent?.let {
             if (isFromRoomNotification(intent)) {
                 viewPager.currentItem = 0
                 bottomNavigationMenu.selectedItemId = R.id.navigation_room
-
-                val roomFragment =
-                    supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem) as RoomContainerFragment
-                roomFragment.onNewIntent(intent)
+                passIntentToRoomFragment("f" + viewPager.currentItem,intent)
             } else {
                 when (viewPager.currentItem) {
                     0 -> {
-                        val roomFragment =
-                            supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem) as RoomContainerFragment
-                        roomFragment.onNewIntent(intent)
+                        passIntentToRoomFragment("f" + viewPager.currentItem,intent)
                     }
                     1 -> {
                         val streamerFragment =
-                            supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem) as StreamerNavHostFragment
-                        streamerFragment.onNewIntent(intent)
+                            supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem) as StreamerNavHostFragment?
+                        streamerFragment?.onNewIntent(intent)
                     }
+                    else -> {}
                 }
             }
         }
     }
 
-    private fun isFromRoomNotification(intent: Intent?)  = intent?.getStringExtra(RoomService.ROOM_ID)?.isEmpty() == false
+    private fun passIntentToRoomFragment(fragmentTag : String, intent: Intent?) {
+        val roomFragment = supportFragmentManager.findFragmentByTag(fragmentTag) as RoomContainerFragment?
+            roomFragment?.onNewIntent(intent)
+    }
+
+    private fun isFromRoomNotification(intent: Intent)  = intent.getStringExtra(RoomService.ROOM_ID)?.isEmpty() == false
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)

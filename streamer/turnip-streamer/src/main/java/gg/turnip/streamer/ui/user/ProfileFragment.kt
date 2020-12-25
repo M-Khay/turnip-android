@@ -28,8 +28,10 @@ import gg.turnip.auth.helper.FbConnectHelper
 import gg.turnip.auth.helper.YoutubeBrandSignInHelper
 import gg.turnip.streamer.BaseNavFragment
 import gg.turnip.streamer.R
+import gg.turnip.streamer.StreamerNavHostFragment
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamerError.ErrorParam
+import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamerGameSelectFragment
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamingAccount
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerFBAuthParam
 import gg.turnip.streamer.ui.user.bottomsheet.StreamRemoveChannelBottomsheet
@@ -86,6 +88,7 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, V
         tvConnectToDiscord.setOnClickListener(this)
 
         tvVersion.text = Config.getVersion(requireActivity())
+        tvFAQ.visibility = if (showFaqSection()) View.VISIBLE else View.GONE
 
     }
 
@@ -363,6 +366,8 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, V
             R.id.ivBack -> requireActivity().onBackPressed()
         }
     }
+
+    private fun showFaqSection() = requireParentFragment().requireParentFragment() is StreamerNavHostFragment
 
     private fun showLogoutButton(){
         btnLogout.visibility = View.VISIBLE

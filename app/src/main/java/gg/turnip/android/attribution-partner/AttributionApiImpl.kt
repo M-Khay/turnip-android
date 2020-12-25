@@ -18,9 +18,6 @@ import gg.turnip.streamer.utils.Prefs
 
 class AttributionApiImpl(private val appContext: Context) : AttributionApi {
 
-    companion object {
-        var appContext: Context? = null
-    }
 
     override fun getFirebaseDynamicLink(
         activity: Activity,
@@ -32,12 +29,6 @@ class AttributionApiImpl(private val appContext: Context) : AttributionApi {
             .addOnSuccessListener(
                 activity
             ) { pendingDynamicLinkData ->
-                if (appContext == null) {
-                    throw RuntimeException(
-                        "You must initialize AttributionApiImpl first before calling startSession()," +
-                                " Please call AttributionApiImpl().initialize() in the Application class onCreate."
-                    )
-                }
                 dynamicLinkCallback.onSuccess(pendingDynamicLinkData)
                 if (pendingDynamicLinkData != null) {
                     val deepLink = pendingDynamicLinkData.link
@@ -66,19 +57,13 @@ class AttributionApiImpl(private val appContext: Context) : AttributionApi {
 
     private val attributionFirebaseDynamicLinkListener =
         OnSuccessListener<PendingDynamicLinkData> { pendingDynamicLinkData ->
-            if (AttributionApiImpl.appContext == null) {
-                throw RuntimeException(
-                    "You must initialize AttributionApiImpl first before calling startSession()," +
-                            " Please call AttributionApiImpl().initialize() in the Application class onCreate."
-                )
-            }
             var deepLink: Uri? = null
             // Get deep link from result (may be null if no link is found), such as in case of organic install.
             if (pendingDynamicLinkData != null) {
                 deepLink = pendingDynamicLinkData.link
                 if (Prefs.getBoolean(gg.turnip.streamer.utils.Constants.IS_FIRST_TIME_USER)) {
                     AnalyticsApiImpl.trackInstallAttribute(
-                        AttributionApiImpl.appContext!!,
+                        appContext,
                         gg.turnip.streamer.utils.Constants.INSALL_ATTRIBUTE,
                         deepLink?.getQueryParameter(gg.turnip.streamer.utils.Constants.UTM_CAMPAIGN) ?: "",
                         deepLink?.getQueryParameter(gg.turnip.streamer.utils.Constants.UTM_SOURCE) ?: "",

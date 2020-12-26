@@ -119,7 +119,8 @@ class StatefulResponseHandler<out T >(private val taskStatefulResult : MutableLi
                             ErrorParam(
                                     errorResponse.errors[0].title,
                                     errorResponse.errors[0].detail,
-                                    "OK"
+                                    "OK",
+                                errorResponse.errors[0].ctas
                             ),
                             activity
                     )
@@ -139,7 +140,9 @@ class StatefulResponseHandler<out T >(private val taskStatefulResult : MutableLi
                             ErrorParam(
                                     errorResponse.errors[0].title,
                                     errorResponse.errors[0].detail,
-                                    "OK"
+                                    "OK",
+                                errorResponse.errors[0].ctas
+
                             ),
                             activity
                     )
@@ -168,7 +171,8 @@ class StatefulResponseHandler<out T >(private val taskStatefulResult : MutableLi
                             ErrorParam(
                                     errorResponse.errors[0].title,
                                     errorResponse.errors[0].detail,
-                                    "OK"
+                                    "OK",
+                                    errorResponse.errors[0].ctas
                             ),
                             activity
                     )

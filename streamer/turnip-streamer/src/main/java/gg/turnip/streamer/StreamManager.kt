@@ -60,12 +60,21 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     private var glInterface: OffScreenGlThread? = OffScreenGlThread(context)
     private var muteCamera: Boolean = false
     private var muteMic: Boolean = false
-    private var internalAudioPercentage: Int = 100
+    private var shieldModeOn: Boolean = false
+    private var internalAudioPercentage : Int = 100
     private var surfaceFilterRender: SurfaceFilterRender? = null
     private var cameraManager: TurnipCameraManager? = null
 
     private val blankFilter = NoFilterRender()
     private val shieldModeFilter = ImageObjectFilterRender()
+    private var currentStreamMode: STREAMING_MODE = STREAMING_MODE.LITE
+
+    private enum class STREAMING_MODE {
+        // LITE mode means only screen is streamed no info bar/camera
+        LITE,
+        // HEAVY mode means either info bar/camera is on while streaming
+        HEAVY
+    }
 
     init {
         glInterface = OffScreenGlThread(context).apply {
@@ -193,60 +202,84 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
             videoEncoder2.start()
             audioEncoder2.start()
 
-            glInterface?.apply {
-                setFps(videoEncoder2.fps)
-                start()
-                addMediaCodecSurface(videoEncoder2.inputSurface)
-            }
-            val surface = glInterface?.surface ?: videoEncoder2.inputSurface
-            screenCaptureManager?.capture(surface, videoEncoder2.width, videoEncoder2.height)
+            //Always start assuming it as LITE mode
+            screenCaptureManager?.capture(videoEncoder2.inputSurface, videoEncoder2.width, videoEncoder2.height)
             if (!muteCamera) {
                 startCamera(cameraManager)
             }
 
-            InfoBarBitmapPool.bitmap?.let {
-                val imageObjectFilterRender = ImageObjectFilterRender()
-                glInterface?.setFilter(1, imageObjectFilterRender)
-                when (InfoBarBitmapPool.overlayType) {
-                    OverlayBannerType.CUSTOM_BANNER -> {
-                        val scaledBitmap = scaleKeepingAspect(it, videoEncoder2.width)
-                        imageObjectFilterRender.setImage(scaledBitmap)
-                        val scaleY =
-                            (scaledBitmap.height.toFloat() / videoEncoder2.height.toFloat()) * 100
-                        imageObjectFilterRender.setScale(
-                            100.toFloat(),
-                            scaleY
-                        )
-                    }
-                    OverlayBannerType.INFO_BAR_BANNER -> {
-                        val bitmap = Bitmap.createScaledBitmap(
-                            it,
-                            videoEncoder2.width,
-                            it.height,
-                            true
-                        )
-                        imageObjectFilterRender.setImage(
-                            BitmapDrawable(
-                                context.resources,
-                                bitmap
-                            ).bitmap
-                        )
-
-                        imageObjectFilterRender.setDefaultScale(
-                            videoEncoder2.width,
-                            bitmap.height * 12
-                        )
-                    }
-                }
-                imageObjectFilterRender.setPosition(TranslateTo.BOTTOM)
-            }
-
-            /*if (!muteMic)*/ microphoneManager.start()
+            attachInfoBar()
+            microphoneManager.start()
             if (muteMic) microphoneManager.mute()
 //            recordStream()
             rtmpPublisher.connect(rtmpUrl, videoEncoder2.width, videoEncoder2.height, 5)
         }
         return streaming
+    }
+
+    private fun getCurrentStreamMode(): STREAMING_MODE {
+       return if(!muteCamera || (InfoBarBitmapPool.bitmap != null) || shieldModeOn) STREAMING_MODE.HEAVY else STREAMING_MODE.LITE
+    }
+
+    private fun attachInfoBar() {
+        InfoBarBitmapPool.bitmap?.let {
+            enableOrDisableOpenGL()
+            val imageObjectFilterRender = ImageObjectFilterRender()
+            glInterface?.setFilter(1, imageObjectFilterRender)
+            when (InfoBarBitmapPool.overlayType) {
+                OverlayBannerType.CUSTOM_BANNER -> {
+                    val scaledBitmap = scaleKeepingAspect(it, videoEncoder2.width)
+                    imageObjectFilterRender.setImage(scaledBitmap)
+                    val scaleY =
+                        (scaledBitmap.height.toFloat() / videoEncoder2.height.toFloat()) * 100
+                    imageObjectFilterRender.setScale(
+                        100.toFloat(),
+                        scaleY
+                    )
+                }
+                OverlayBannerType.INFO_BAR_BANNER -> {
+                    val bitmap = Bitmap.createScaledBitmap(
+                        it,
+                        videoEncoder2.width,
+                        it.height,
+                        true
+                    )
+                    imageObjectFilterRender.setImage(
+                        BitmapDrawable(
+                            context.resources,
+                            bitmap
+                        ).bitmap
+                    )
+
+                    imageObjectFilterRender.setDefaultScale(
+                        videoEncoder2.width,
+                        bitmap.height * 12
+                    )
+                }
+            }
+            imageObjectFilterRender.setPosition(TranslateTo.BOTTOM)
+        }
+    }
+
+    private fun enableOrDisableOpenGL() {
+        if (currentStreamMode == STREAMING_MODE.LITE && getCurrentStreamMode() == STREAMING_MODE.HEAVY) {
+            currentStreamMode = getCurrentStreamMode()
+            screenCaptureManager?.freeOutputSurface()
+            videoEncoder2.reset()
+            glInterface?.apply {
+                setFps(videoEncoder2.fps)
+                start()
+                addMediaCodecSurface(videoEncoder2.inputSurface)
+            }
+
+            glInterface?.surface?.let { screenCaptureManager?.changeOutputSurface(it) }
+        } else if(currentStreamMode == STREAMING_MODE.HEAVY && getCurrentStreamMode() == STREAMING_MODE.LITE) {
+            currentStreamMode = getCurrentStreamMode()
+            screenCaptureManager?.freeOutputSurface()
+            videoEncoder2.reset()
+            screenCaptureManager?.changeOutputSurface(videoEncoder2.inputSurface)
+            glInterface?.stop()
+        }
     }
 
     private fun scaleKeepingAspect(
@@ -261,6 +294,8 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     }
 
     override fun shieldMode(enable: Boolean) {
+        shieldModeOn = enable
+        enableOrDisableOpenGL()
         shieldModeFilter.apply {
             setImage(
                 BitmapFactory.decodeResource(
@@ -319,6 +354,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
         videoEncoder2.stop()
         audioEncoder2.stop()
         screenCaptureManager?.stopCapture()
+        glInterface?.stop()
         rtmpPublisher.close()
         return recorder?.stopRecording()
     }
@@ -341,10 +377,12 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
         muteCamera = true
         glInterface?.setFilter(2, NoFilterRender())
         cameraManager?.stopCamera()
+        enableOrDisableOpenGL()
     }
 
     override fun startCamera(cameraManager: TurnipCameraManager?) {
         muteCamera = false
+        enableOrDisableOpenGL()
         this.cameraManager = cameraManager
         surfaceFilterRender = SurfaceFilterRender(SurfaceReadyCallback { sfr ->
             if (sfr != null) {

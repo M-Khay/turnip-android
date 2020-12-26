@@ -73,7 +73,7 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
 
 
         viewPager.isUserInputEnabled = false
-        //always open streamer as primary TODO to be removed it future
+        //always open streamer as primary TODO to be removed in future
         if (true || TurnipPlatformApiImpl.getApp()
                 .getAPI(StreamerApi::class.java)?.isStreamerFlow(intent) == true
         ) {
@@ -143,27 +143,36 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
                 viewPager.currentItem = 0
                 bottomNavigationMenu.selectedItemId = R.id.navigation_room
 
-                val roomFragment =
-                    supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem) as RoomContainerFragment
-                roomFragment.onNewIntent(intent)
+                supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem)?.apply {
+                    this as RoomContainerFragment
+                    onNewIntent(intent)
+                }
             } else {
                 when (viewPager.currentItem) {
                     0 -> {
-                        val roomFragment =
-                            supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem) as RoomContainerFragment
-                        roomFragment.onNewIntent(intent)
+                        supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem)
+                            ?.apply {
+                                this as RoomContainerFragment
+                                onNewIntent(intent)
+                            }
                     }
                     1 -> {
-                        val streamerFragment =
-                            supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem) as StreamerNavHostFragment
-                        streamerFragment.onNewIntent(intent)
+                        supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem)
+                            ?.apply {
+                                this as StreamerNavHostFragment
+                                onNewIntent(intent)
+                            }
+                    }
+                    else -> {
+
                     }
                 }
             }
         }
     }
 
-    private fun isFromRoomNotification(intent: Intent?)  = intent?.getStringExtra(RoomService.ROOM_ID)?.isEmpty() == false
+    private fun isFromRoomNotification(intent: Intent?) =
+        intent?.getStringExtra(RoomService.ROOM_ID)?.isEmpty() == false
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)

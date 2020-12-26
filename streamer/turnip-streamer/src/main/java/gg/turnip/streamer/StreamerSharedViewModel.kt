@@ -1,5 +1,6 @@
 package gg.turnip.streamer
 
+import android.app.Activity
 import android.app.Application
 import android.content.Intent
 import android.content.res.Resources
@@ -240,8 +241,8 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
 
     fun checkIsStreaming(): Boolean = _isStreaming.value ?: false
 
-    fun fetchStreamDetails() {
-        fetchRtmpUrl()
+    fun fetchStreamDetails(activity: FragmentActivity) {
+        fetchRtmpUrl(activity)
     }
 
     fun startStream() {
@@ -252,7 +253,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     var selectedGame = MutableLiveData<Games>()
     var sharedGames = MutableLiveData<ArrayList<Games>>()
 
-    private fun fetchRtmpUrl() {
+    private fun fetchRtmpUrl(activity: FragmentActivity) {
 
         fun getStreamTargets(): List<String> = selectedStreamingPlatform.flatMap {
             listOf(
@@ -319,7 +320,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
             AnalyticsApiImpl.track(context,"Create Stream Api Called", Property(Constants.STREAM_PREVIEW,preparePayload().toString()))
             _showLoader.postValue(true)
             val data =
-                ResponseHandler(repository.createStream(preparePayload())).handleResponse(context)
+                ResponseHandler(repository.createStream(preparePayload())).handleResponse(activity)
             if (data != null) {
                 rtmpUrl = data.data.rtmp.url
                 streamId = data.data._id

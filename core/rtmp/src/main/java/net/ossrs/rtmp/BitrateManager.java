@@ -13,6 +13,7 @@ import java.util.Queue;
 public class BitrateManager {
 
 
+  public static final int BITRATE_ROLLING_WINDOW_SECONDS = 30;
   private long bitrate;
   private long timeStamp = System.currentTimeMillis();
   private ConnectCheckerRtmp connectCheckerRtmp;
@@ -43,7 +44,7 @@ public class BitrateManager {
   private void addBitrateToVideoQueue(long bitrate) {
     total += bitrate;
     videoBitRateQueue.add(bitrate);
-    if (videoBitRateQueue.size() > 10) {
+    if (videoBitRateQueue.size() > BITRATE_ROLLING_WINDOW_SECONDS) {
       total -= videoBitRateQueue.poll();
       Long movingAverage = movingBitrateAverage();
       connectCheckerRtmp.onNewBitrateRtmp(bitrate,true);

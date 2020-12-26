@@ -185,6 +185,7 @@ class RoomDetailsFragment : BaseNavFragment() {
             sharedViewModel.subscribeToSavedRoomChannels()
             joinChannel()
         }
+        binding.controlsView.visibility = View.VISIBLE
     }
 
     private fun updateView(info: RoomEvent?) {
@@ -287,7 +288,6 @@ class RoomDetailsFragment : BaseNavFragment() {
         requireActivity().startService(Intent(context, RoomService::class.java).apply {
             action = RoomService.Action.JOIN_ROOM.name
         }.putExtras(channelData))
-        binding.controlsView.visibility = View.VISIBLE
     }
 
     private fun getUID() = Prefs.getInt(Constants.ROOM_UID, 0)

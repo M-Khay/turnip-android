@@ -98,7 +98,7 @@ class RoomContainerFragment : Fragment() ,  ActivityCompat.OnRequestPermissionsR
             if (error != null) Config.showErrorBottomSheet(
                 ErrorParam(
                     "Youtube Error",
-                    error!!,
+                    error,
                     "OK",
                     null
                 ), requireActivity()

@@ -205,7 +205,6 @@ class ExpandedPortraitOverlay(
                 viewModel.overlayFooterPanelViewModel.toggleStream()
             }
 
-
             findViewById<ImageView>(R.id.ivBitrate).setOnClickListener {
                 toggleBitrateControlBarVisibility()
                 configureViews(this)

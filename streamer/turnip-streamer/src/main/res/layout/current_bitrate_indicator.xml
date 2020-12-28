@@ -10,7 +10,7 @@
     android:background="@drawable/background_rounded_corner_10dp_gray_darkest">
 
     <ImageView
-        android:id="@+id/ivBitrate"
+        android:id="@+id/ic_bitrate"
         android:layout_width="@dimen/fourteen_dp"
         app:layout_constraintBottom_toBottomOf="parent"
         android:layout_height="@dimen/fourteen_dp"
@@ -22,11 +22,11 @@
         android:id="@+id/tvBitrate"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        app:layout_constraintStart_toEndOf="@id/ivBitrate"
+        app:layout_constraintStart_toEndOf="@id/ic_bitrate"
         app:layout_constraintTop_toTopOf="parent"
         android:lineSpacingExtra="2sp"
         android:layout_marginLeft="@dimen/two_dp"
-        style="@style/Space14spGreenBold"
+        style="@style/Space12spGreenBold"
         tool:text="1 Mbps"
         />
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -18,13 +18,10 @@ import gg.turnip.streamer.service.FRAME_DROP_ALERT_THRESHOLD
 import gg.turnip.streamer.ui.overlay.OverlaySharedViewModel
 import gg.turnip.streamer.ui.overlay.expanded.footer.OverlayFooterPanel
 import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayPanel
-import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatOverlayModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatOverlayPanel
-import gg.turnip.streamer.ui.overlay.expanded.panel.donationOverlay.DonationOverlayModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.donationOverlay.DonationOverlayPanel
 import gg.turnip.streamer.ui.overlay.expanded.panel.effectsOverlay.EffectsOverlayModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.effectsOverlay.EffectsOverlayPanel
-import gg.turnip.streamer.ui.overlay.expanded.panel.subscribersOverlay.SubscribersOverlayModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.subscribersOverlay.SubscribersOverlayPanel
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Log
@@ -35,6 +32,8 @@ import kotlinx.android.synthetic.main.streamer_overlay_expanded_ui.view.*
 import kotlinx.android.synthetic.main.streamer_overlay_expanded_ui.view.ui_view
 import kotlin.collections.ArrayList
 
+
+const val FRAME_DROP_ALERT_COOLDOWN = 60 * 1000
 
 class ExpandedOverlay(
     val context: Context,
@@ -69,12 +68,10 @@ class ExpandedOverlay(
     private var subscribersOverlayPanel: SubscribersOverlayPanel? = null
     private var donationOverlayPanel: DonationOverlayPanel? = null
     private var effectsOverlayPanel: EffectsOverlayPanel? = null
-    private var chats = ArrayList<ChatOverlayModel>()
-    private var subscribers = ArrayList<SubscribersOverlayModel>()
-    private var donations = ArrayList<DonationOverlayModel>()
     private var effects = ArrayList<EffectsOverlayModel>()
     private var footerPanel: OverlayFooterPanel? = null
     private var bitrateView: VideoBitrateView? = null
+    private var frameDropCoolDownTime : Long = 0
 
     init {
         realTimeApi.connect()
@@ -179,9 +176,16 @@ class ExpandedOverlay(
 
     private fun initializeViews(overlayView: View?) {
         overlayView?.run {
+
+            fun hideFrameDropAlert(coolDown: Boolean) {
+                adjust_bitrate_info.visibility = View.GONE
+                if (coolDown) frameDropCoolDownTime = System.currentTimeMillis() + FRAME_DROP_ALERT_COOLDOWN
+            }
+
             findViewById<View>(R.id.footer)?.run {
                 footerPanel =
-                    OverlayFooterPanel(this, lifecycleOwner, viewModel.overlayFooterPanelViewModel,selectedResolution)
+                    OverlayFooterPanel(this, lifecycleOwner, viewModel.overlayFooterPanelViewModel,selectedResolution,
+                        ::hideFrameDropAlert)
             }
 
             findViewById<View>(R.id.side_panel)?.run {
@@ -206,7 +210,7 @@ class ExpandedOverlay(
             }
 
             viewModel.frameDropData?.observe(lifecycleOwner, Observer { dropRate ->
-                adjust_bitrate_info.visibility = if (dropRate > FRAME_DROP_ALERT_THRESHOLD) View.VISIBLE else View.GONE
+                adjust_bitrate_info.visibility = if (dropRate > FRAME_DROP_ALERT_THRESHOLD && System.currentTimeMillis() > frameDropCoolDownTime) View.VISIBLE else View.GONE
             })
         }
         overlayView?.apply {
@@ -214,7 +218,6 @@ class ExpandedOverlay(
                sharedViewModel.showElapsedTime(this)
             }
         }
-
     }
 
     private fun drawExpandedUI() {

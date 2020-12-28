@@ -2,7 +2,6 @@ package gg.turnip.streamer.ui.overlay.expanded.footer
 
 import android.os.Build
 import android.view.View
-import android.widget.ImageView
 import androidx.core.view.isVisible
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.Observer
@@ -11,7 +10,6 @@ import gg.turnip.streamer.R
 import gg.turnip.streamer.encoder.video.Resolution
 import gg.turnip.streamer.ui.overlay.expanded.audioSlider.AudioSliderView
 import gg.turnip.streamer.ui.overlay.expanded.bitrateSlider.BitrateSliderView
-import kotlinx.android.synthetic.main.overlay_portrait_expended_layout.view.*
 import kotlinx.android.synthetic.main.streamer_overlay_expanded_footer_ui.view.*
 import kotlinx.android.synthetic.main.streamer_overlay_expanded_footer_ui.view.audio_slider
 import kotlinx.android.synthetic.main.streamer_overlay_expanded_footer_ui.view.bitrate_slider
@@ -20,9 +18,9 @@ class OverlayFooterPanel(
     val view: View,
     private val lifecycleOwner: LifecycleOwner,
     val viewModel: OverlayFooterPanelViewModel,
-    selectedResolution : Resolution.ResolutionValue?
-    ) {
-
+    val selectedResolution: Resolution.ResolutionValue?,
+    val coolDownFrameAlert: (coolDown: Boolean) -> Unit
+) {
     private var audioSlider : AudioSliderView
     private var bitrateSlider : BitrateSliderView
 
@@ -34,7 +32,7 @@ class OverlayFooterPanel(
         viewModel.setupInitialValue()
         audioSlider = AudioSliderView(view,viewModel)
 
-        bitrateSlider = BitrateSliderView(view,viewModel,selectedResolution)
+        bitrateSlider = BitrateSliderView(view, viewModel, selectedResolution)
         setupView()
     }
 
@@ -69,9 +67,11 @@ class OverlayFooterPanel(
 
     private fun wireListener() {
         view.mic_icon.setOnClickListener {
+            coolDownFrameAlert(true)
             onMicClicked()
         }
         view.camera_icon.setOnClickListener {
+            coolDownFrameAlert(true)
             viewModel.toggleCamera()
             setupView()
         }
@@ -79,15 +79,18 @@ class OverlayFooterPanel(
             viewModel.toggleScreenShare()
             // stop camera and mic
             setupView()
+            coolDownFrameAlert(true)
         }
         view.bitrate_icon.setOnClickListener {
             // show bit rate view.
             toggleBitrateControlBarVisibility()
             setupView()
+            coolDownFrameAlert(true)
         }
         view.stream_icon.setOnClickListener {
             viewModel.toggleStream()
             setupView()
+            coolDownFrameAlert(true)
         }
     }
 

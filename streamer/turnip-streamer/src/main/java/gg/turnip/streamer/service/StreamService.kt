@@ -196,7 +196,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
 
     private fun wireObserver() {
         frameDropData.observe(this, Observer {
-            if (it > 0 && System.currentTimeMillis() - frameDropWarningTimestamp > FRAME_DROP_ALERT_THRESHOLD) {
+            if (it > FRAME_DROP_ALERT_THRESHOLD && System.currentTimeMillis() - frameDropWarningTimestamp > FRAME_DROP_WARNING_TOAST_INTERVAL) {
                 showFrameDropWarning()
             }
         })
@@ -684,6 +684,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
 
     private fun showFrameDropWarning() {
             android.util.Log.d(TAG, "showFrameDropWarning: ")
+            frameDropWarningTimestamp = System.currentTimeMillis()
             Toast.makeText(this, getString(R.string.frame_drop_warning), Toast.LENGTH_LONG).show()
     }
 }

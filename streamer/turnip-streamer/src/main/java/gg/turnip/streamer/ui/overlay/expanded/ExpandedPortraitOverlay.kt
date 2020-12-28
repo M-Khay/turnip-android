@@ -65,6 +65,7 @@ class ExpandedPortraitOverlay(
     private var bitrateView: VideoBitrateView? = null
 
     private var showAudioControls = false
+    private var frameDropCoolDownTime : Long = 0
 
     init {
 
@@ -184,30 +185,42 @@ class ExpandedPortraitOverlay(
         overlayView?.apply {
 
             audioSlider = AudioSliderView(overlayView, viewModel.overlayFooterPanelViewModel)
+
             bitrateSlider = BitrateSliderView(
                 overlayView,
                 viewModel.overlayFooterPanelViewModel,
                 selectedResolution
             )
 
+            fun hideFrameDropAlert(coolDown: Boolean) {
+                adjust_bitrate_info.visibility = View.GONE
+                if (coolDown) frameDropCoolDownTime = System.currentTimeMillis() + FRAME_DROP_ALERT_COOLDOWN
+            }
+
             findViewById<ImageView>(R.id.ivCamera)?.setOnClickListener {
                 viewModel.overlayFooterPanelViewModel.toggleCamera()
                 configureViews(this)
+                hideFrameDropAlert(true)
+
             }
             findViewById<ImageView>(R.id.ivMute)?.setOnClickListener {
                 onMicClicked()
+                hideFrameDropAlert(true)
             }
             findViewById<ImageView>(R.id.ivScreenShare)?.setOnClickListener {
                 viewModel.overlayFooterPanelViewModel.toggleScreenShare()
                 configureViews(this)
+                hideFrameDropAlert(true)
             }
             findViewById<ImageView>(R.id.ivStop)?.setOnClickListener {
                 viewModel.overlayFooterPanelViewModel.toggleStream()
+                hideFrameDropAlert(true)
             }
 
             findViewById<ImageView>(R.id.ivBitrate).setOnClickListener {
                 toggleBitrateControlBarVisibility()
                 configureViews(this)
+                hideFrameDropAlert(true)
             }
 
             findViewById<Chronometer>(R.id.streamTime).apply {
@@ -220,8 +233,10 @@ class ExpandedPortraitOverlay(
             }
 
             viewModel.frameDropData?.observe(lifecycleOwner, Observer { dropRate ->
-                adjust_bitrate_info.visibility = if (dropRate > FRAME_DROP_ALERT_THRESHOLD) View.VISIBLE else View.GONE
+                adjust_bitrate_info.visibility = if (dropRate > FRAME_DROP_ALERT_THRESHOLD &&
+                    System.currentTimeMillis() > frameDropCoolDownTime) View.VISIBLE else View.GONE
             })
+
 
         }
     }

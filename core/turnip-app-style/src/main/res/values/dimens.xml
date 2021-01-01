@@ -1,0 +1,78 @@
+<resources>
+    <dimen name="fab_margin">16dp</dimen>
+    <dimen name="zero_dp">0dp</dimen>
+    <dimen name="two_dp">2dp</dimen>
+    <dimen name="three_dp">3dp</dimen>
+    <dimen name="five_dp">5dp</dimen>
+    <dimen name="eight_dp">8dp</dimen>
+    <dimen name="six_dp">6dp</dimen>
+    <dimen name="ten_dp">10dp</dimen>
+    <dimen name="ten_sp">10sp</dimen>
+    <dimen name="twelve_dp">12dp</dimen>
+    <dimen name="fourteen_dp">14dp</dimen>
+    <dimen name="sixteen_dp">16dp</dimen>
+    <dimen name="eighteen_dp">18dp</dimen>
+    <dimen name="thirty_two_dp">32dp</dimen>
+    <dimen name="twenty_eight_dp">28dp</dimen>
+    <dimen name="thirty_six_dp">36dp</dimen>
+    <dimen name="forty_dp_image">40dp</dimen>
+    <dimen name="forty_dp">40dp</dimen>
+    <dimen name="forty_eight_dp">48dp</dimen>
+    <dimen name="forty_two_dp">42dp</dimen>
+    <dimen name="fifty_six_dp">56dp</dimen>
+    <dimen name="fifty_four_dp">54dp</dimen>
+    <dimen name="seventy_eight_dp">78dp</dimen>
+    <dimen name="eighty_dp">80dp</dimen>
+    <dimen name="eighty_eight_dp">88dp</dimen>
+    <dimen name="one_hundred_dp">100dp</dimen>
+    <dimen name="one_hundred_twenty_dp">120dp</dimen>
+    <dimen name="one_hundred_thirty_six">136dp</dimen>
+    <dimen name="two_hundred_sixteen_dp">216dp</dimen>
+    <dimen name="twenty_four_dp">24dp</dimen>
+    <dimen name="twenty_dp">20dp</dimen>
+    <dimen name="twenty_two_dp">22dp</dimen>
+
+    <dimen name="twelve_sp">12sp</dimen>
+    <dimen name="thirteen_sp">13sp</dimen>
+    <dimen name="fourteen_sp">14sp</dimen>
+    <dimen name="sixteen_sp">16sp</dimen>
+    <dimen name="eighteen_sp">18sp</dimen>
+    <dimen name="twenty_four_sp">24sp</dimen>
+    <dimen name="twenty_sp">20sp</dimen>
+    <dimen name="twenty_two_sp">22sp</dimen>
+    <dimen name="forty_eight_sp">48sp</dimen>
+    <dimen name="one_dp">1dp</dimen>
+    <dimen name="one_hundred_seventy_dp">170dp</dimen>
+    <dimen name="one_hundred_eighty_dp">180dp</dimen>
+    <dimen name="one_hundred_sixty_dp">160dp</dimen>
+    <dimen name="three_hundred_sixty_dp">360dp</dimen>
+    <dimen name="four_hundred_twenty_dp">420dp</dimen>
+    <dimen name="four_hundred_eighty_dp">480dp</dimen>
+
+    <dimen name="sixty_eight_dp">68dp</dimen>
+    <dimen name="four_dp">4dp</dimen>
+    <dimen name="sixty_dp">60dp</dimen>
+    <dimen name="ninety_dp">90dp</dimen>
+    <dimen name="ninety_six_dp">96dp</dimen>
+    <dimen name="info_bar_text_size">12sp</dimen>
+
+    <!-- infor bar dimens -->
+    <dimen name="text_size_2560">12sp</dimen>
+    <dimen name="logo_size_2560">18dp</dimen>
+    <dimen name="payment_max_width_2560">60dp</dimen>
+    <dimen name="instagram_max_width_2560">96dp</dimen>
+    <dimen name="facebook_max_width_2560">172dp</dimen>
+    <dimen name="twitter_max_width_2560">98dp</dimen>
+    <dimen name="upi_max_width_2560">190dp</dimen>
+
+    <dimen name="text_size_1920">8sp</dimen>
+    <dimen name="logo_size_1920">14dp</dimen>
+    <dimen name="payment_max_width_1920">60dp</dimen>
+    <dimen name="instagram_max_width_1920">60dp</dimen>
+    <dimen name="facebook_max_width_1920">115dp</dimen>
+    <dimen name="twitter_max_width_1920">64dp</dimen>
+    <dimen name="upi_max_width_1920">108dp</dimen>
+
+
+
+</resources>

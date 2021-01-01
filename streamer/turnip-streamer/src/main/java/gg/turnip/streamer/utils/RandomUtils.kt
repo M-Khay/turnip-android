@@ -9,9 +9,11 @@ import android.net.Uri
 
 object RandomUtils {
 
-    fun launchURLinChrome(url : String, context: Context) {
-        val browserIntent = Intent(Intent.ACTION_VIEW, Uri.parse(sanitiseURL(url)))
-        context.startActivity(browserIntent)
+    fun launchURLinChrome(url : String?, context: Context) {
+        url?.let {
+            val browserIntent = Intent(Intent.ACTION_VIEW, Uri.parse(sanitiseURL(url)))
+            context.startActivity(browserIntent)
+        }
     }
 
     private fun sanitiseURL(url: String): String {

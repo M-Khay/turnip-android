@@ -34,11 +34,11 @@
             android:id="@+id/chat_background"
             android:layout_width="@dimen/forty_two_dp"
             android:layout_height="@dimen/forty_two_dp"
-            android:background="@drawable/overlay_section_selected_background">
+            android:background="@drawable/background_round_corner_accent_18dp">
 
             <ImageView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_width="18dp"
+                android:layout_height="18dp"
                 android:layout_gravity="center"
                 android:src="@drawable/overlay_chat" />
         </FrameLayout>
@@ -71,11 +71,11 @@
             android:id="@+id/subscribers_background"
             android:layout_width="@dimen/forty_two_dp"
             android:layout_height="@dimen/forty_two_dp"
-            android:background="@drawable/overlay_section_background">
+            android:background="@drawable/background_rounded_corner_gray_18dp">
 
             <ImageView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_width="18dp"
+                android:layout_height="18dp"
                 android:layout_gravity="center"
                 android:src="@drawable/overlay_subscribers" />
         </FrameLayout>
@@ -108,11 +108,11 @@
             android:id="@+id/donations_background"
             android:layout_width="@dimen/forty_two_dp"
             android:layout_height="@dimen/forty_two_dp"
-            android:background="@drawable/overlay_section_background">
+            android:background="@drawable/background_rounded_corner_gray_18dp">
 
             <ImageView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_width="18dp"
+                android:layout_height="18dp"
                 android:layout_gravity="center"
                 android:src="@drawable/overlay_donations" />
         </FrameLayout>

@@ -8,7 +8,7 @@ import android.view.ViewGroup
 import kotlinx.android.synthetic.main.fragment_faq.*
 import kotlinx.android.synthetic.main.fragment_faq.view.*
 
-class FAQFragment : Fragment() {
+class FAQFragment : BaseNavFragment() {
 
 
     override fun onCreateView(

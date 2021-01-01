@@ -2,16 +2,12 @@ package gg.turnip.streamer
 
 import android.app.Activity
 import android.app.AlertDialog
-import android.content.ContextWrapper
 import android.content.DialogInterface
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
-import android.graphics.Bitmap
-import android.graphics.ImageDecoder
 import android.net.Uri
 import android.os.*
-import android.provider.MediaStore
 import android.view.View
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
@@ -40,9 +36,6 @@ import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_SCREEN_CAPTURE
 import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_SELECT_OVERLAY_IMAGE
 import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_SELECT_THUMBNAIL_IMAGE
 import kotlinx.android.synthetic.main.content_main.*
-import java.io.ByteArrayOutputStream
-import java.io.File
-import java.io.FileOutputStream
 
 
 class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResultCallback {
@@ -148,11 +141,11 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
     private fun wireObserver() {
         viewModel.stopStreamService.observe(this, Observer {
             it?.apply {
-                if (this) {
+               /* if (this) {
                     if (StreamService.streamRunning) ScreenCaptureManager.stopService(this@StreamerActivity) else ScreenCaptureManager.stopServiceBeforeLive(
-                        this@StreamerActivity
+                        this@StreamerActivity,
                     )
-                }
+                }*/
             }
         })
 

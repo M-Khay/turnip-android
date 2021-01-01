@@ -1,0 +1,81 @@
+package com.rooms.network.remote
+
+import android.content.Context
+import com.example.rooms_ui.BuildConfig
+import com.facebook.stetho.okhttp3.StethoInterceptor
+import com.rooms.network.remote.data.FacebookAuthParam
+import com.rooms.network.remote.data.GoogleAuthParam
+import gg.turnip.streamer.network.remote.ConnectivityAwareClient
+import gg.turnip.streamer.utils.AuthUtils
+import okhttp3.Interceptor
+import okhttp3.OkHttpClient
+import okhttp3.logging.HttpLoggingInterceptor
+import retrofit2.Retrofit
+import retrofit2.converter.gson.GsonConverterFactory
+import java.util.concurrent.TimeUnit
+
+class ApiClient(context: Context) {
+    private lateinit var apiService: ApiService
+
+    // private var testUrl = "https://7998ad8b-adbf-479c-a259-bd951a33c8bf.mock.pstmn.io/"
+    private var testUrl = "https://asphalt.turnip.gg"
+
+
+    init {
+        val retrofit = initRetrofit(context)
+        initServices(retrofit)
+    }
+
+    private fun initRetrofit(context: Context): Retrofit {
+        val interceptor = HttpLoggingInterceptor().apply {
+            level = HttpLoggingInterceptor.Level.BODY
+        }
+        val client = OkHttpClient.Builder()
+            .connectTimeout(10000, TimeUnit.SECONDS) //10 sec - test
+            .readTimeout(10000, TimeUnit.SECONDS)
+            .retryOnConnectionFailure(true)
+            .apply {
+                networkInterceptors().add(
+                    Interceptor { chain ->
+                        val original = chain.request()
+                        val requestBuilder = original.newBuilder()
+                            .method(original.method(), original.body())
+                        if (AuthUtils.isUserTokenPresent()) {
+                            requestBuilder.addHeader(
+                                "Authorization", "Bearer ${AuthUtils.getAccessToken()}"
+                            )
+                        }
+                        val request = requestBuilder.build()
+                        chain.proceed(request)
+                    })
+                if (BuildConfig.DEBUG) {
+                    addInterceptor(interceptor)
+                    addNetworkInterceptor(StethoInterceptor())
+                }
+                addInterceptor(ConnectivityAwareClient(context))
+            }
+        return Retrofit.Builder().baseUrl(testUrl)
+            .addConverterFactory(GsonConverterFactory.create())
+            .client(client.build())
+            .build()
+    }
+
+
+    private fun initServices(retrofit: Retrofit?) {
+        if (retrofit != null)
+            apiService = retrofit.create(ApiService::class.java)
+    }
+
+    suspend fun getRoomsList() = apiService.getRoomsList()
+
+    suspend fun getRoomDetails(roomId : String) = apiService.getRoomDetails(roomId)
+
+    suspend fun getInvitedRoomDetails(roomId : String) = apiService.getInvitedRoomDetails(roomId)
+
+    suspend fun joinInvitedRoom(roomId : String) = apiService.joinInvitedRoom(roomId)
+
+    suspend fun googleAuth(auth : GoogleAuthParam) = apiService.googleAuth(auth)
+
+    suspend fun facebookAuth(auth: FacebookAuthParam) = apiService.facebookAuth(auth)
+
+}

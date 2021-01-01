@@ -20,7 +20,7 @@
         android:textColor="@color/colorTimerText"
         android:textSize="@dimen/twelve_sp"
         style="@style/AppTextViewStyleBoldFont"
-        android:background="@drawable/timer_red_background"
+        android:background="@drawable/background_rounded_corner_red_12dp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 

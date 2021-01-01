@@ -122,10 +122,6 @@ class StreamerErrorBottomSheet : BottomSheetDialogFragment() {
                 }
     }
 
-    override fun onDismiss(dialog: DialogInterface) {
-        super.onDismiss(dialog)
-        sharedViewModel.loginWithFB
-    }
 
     override fun show(manager: FragmentManager, tag: String?) {
         val ft = manager.beginTransaction()

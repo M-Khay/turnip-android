@@ -16,11 +16,11 @@
     <string name="stream_desc_label">Stream Description</string>
 
     <string name="stream_mood_label">How are you feeling?</string>
-    <string name="stream_team_option_label">Who are you playing with?</string>
-    <string name="stream_language_label">What language will you be speaking in?</string>
+    <string name="stream_team_option_label">What’s your playing style?</string>
+    <string name="stream_language_label">What language will you stream in?</string>
     <string name="stream_quality_title_label">Streaming Quality</string>
     <string name="stream_on_label">Stream on</string>
-    <string name="stream_game_label">Select Game</string>
+    <string name="stream_game_label">Select a Game</string>
     <string name="stream_type_solo">SOLO</string>
     <string name="stream_type_team">TEAM</string>
     <string name="next">Next</string>
@@ -83,7 +83,7 @@
     <string name="setup_stream">Setup Stream</string>
     <string name="live_stream_ended">Live Stream Ended</string>
     <string name="excited_emoji">🤩</string>
-    <string name="you_were_simply_amazing_there_it_s_time_to_take_a_break">You were simply amazing there! It’s time to take a break.</string>
+    <string name="you_were_simply_amazing_there_it_s_time_to_take_a_break">You were simply amazing! Don’t forget to drink water and take a break.</string>
     <string name="stream_again">Stream Again</string>
     <string name="no_more_games">No More Games</string>
     <string name="game_not_installed_note">⚠️ If game is not installed, you will be taken to your home screen after setup.</string>
@@ -92,6 +92,7 @@
     <string name="info_bar_details">Info Bar Details</string>
     <string name="save">Save</string>
     <string name="mute">   Mute </string>
+
     <string name="stop"> Stop </string>
     <string name="overlay_portrait_desc">👉 We only support landscape mode right now. Switch to landscape to see stream chats, donations etc.</string>
     <string name="settings">Settings</string>
@@ -114,13 +115,13 @@
 
     <string name="your_streaming_accounts">Your Streaming Accounts</string>
     <string name="no_account_added_yet">No account added yet.</string>
-    <string name="add_account">Add Account</string>
+    <string name="add_account">Add Another Account</string>
     <string name="write_to_us">Write to Us</string>
     <string name="give_feedback">Give Feedback</string>
     <string name="terms_amp_conditions"><![CDATA[Terms & Conditions]]></string>
     <string name="privacy">Privacy</string>
     <string name="faq">FAQ</string>
-    <string name="stream_end">🤩 \n\nLive Stream Ended</string>
+    <string name="stream_end">Live Stream Ended</string>
     <string name="are_you_sure_you_want_to_remove">Are you sure you want to remove</string>
     <string name="remove_account">Remove Account</string>
     <string name="all_chats">All Chats</string>
@@ -178,4 +179,10 @@
     <!-- Custom Banner Strings -->
     <string name="add_custom_banner">Upload Custom Overlay</string>
     <string name="custom_banner_allowed_properties_hint">.jpg, and .png files supported | Recommended resolution is 1920x96 px | Max. 120px height allowed</string>
+
+    <string name="next_stream_info_text">Next: Stream Info.</string>
+    <string name="next_stream_setting_text">Next: Stream Settings</string>
+    <string name="next_stream_preview_text">Next: Stream Preview</string>
+
+
 </resources>

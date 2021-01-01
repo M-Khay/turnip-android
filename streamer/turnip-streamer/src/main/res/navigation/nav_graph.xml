@@ -89,7 +89,27 @@
             android:id="@+id/action_StreamGameSelectFragment_to_StreamDescFragment"
             app:destination="@id/StreamGameDescFragment"
          />
+        <action
+            android:id="@+id/action_StreamGameSelectFragment_to_StreamGameInstallDialog"
+            app:destination="@id/StreamGameInstallDialog"
+         />
+        <action
+            android:id="@+id/action_StreamGameSelectFragment_to_StreamMoreGamesDialog"
+            app:destination="@id/StreamMoreGamesDialog"
+         />
     </fragment>
+    <dialog
+        android:id="@+id/StreamGameInstallDialog"
+        android:name="gg.turnip.streamer.ui.streamSetup.bottomSheet.StreamGameInstallDialog">
+        <action
+            android:id="@+id/action_StreamGameInstallDialog_to_StreamDescFragment"
+            app:destination="@id/StreamGameDescFragment"
+            />
+    </dialog>
+    <dialog
+        android:id="@+id/StreamMoreGamesDialog"
+        android:name="gg.turnip.streamer.ui.streamSetup.bottomSheet.moreGames.StreamMoreGamesDialog">
+    </dialog>
     <fragment
         android:id="@+id/StreamGameDescFragment"
         android:name="gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerSetupGameDescriptionFragment"
@@ -121,7 +141,16 @@
         <action
             android:id="@+id/action_StreamSetupFragment_to_StreamOverlayWidgetFragment"
             app:destination="@id/StreamOverlayWidgetFragment" />
+
+        <action
+            android:id="@+id/action_StreamSetupFragment_to_StreamQualityDialog"
+            app:destination="@id/StreamQualityDialog" />
     </fragment>
+
+    <dialog
+        android:id="@+id/StreamQualityDialog"
+        android:name="gg.turnip.streamer.ui.streamSetup.bottomSheet.streamQuality.StreamQualityDialog">
+    </dialog>
 
     <fragment
         android:id="@+id/StreamOverlayWidgetFragment"

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="80dp"
+    android:background="@drawable/background_rounded_corners_gray_black_20dp"
+    android:padding="@dimen/sixteen_dp">
+
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/btnNext"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/forty_eight_dp"
+        android:layout_toEndOf="@+id/btnBack"
+        android:background="@drawable/background_round_corner_accent_20_dp"
+        android:fontFamily="@font/space_bold"
+        android:text="@string/next"
+        android:textAllCaps="false"
+        android:textSize="@dimen/sixteen_sp" />
+
+</RelativeLayout>

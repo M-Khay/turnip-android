@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/turnip_grey_darkest">
+
+    <include
+        android:id="@+id/include"
+        layout="@layout/room_notification" />
+
+    <LinearLayout
+        android:id="@+id/notification_actions"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginStart="24dp">
+
+        <TextView
+            android:id="@+id/leave_room"
+            style="@style/Space14spWhiteBold"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text="@string/leave"
+            android:paddingTop="@dimen/four_dp"
+            android:paddingBottom="@dimen/twelve_dp"/>
+
+        <TextView
+            android:id="@+id/toggle_mic"
+            style="@style/Space14spWhiteBold"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/sixteen_dp"
+            android:text="@string/mute"
+            android:paddingTop="@dimen/four_dp"
+            android:paddingBottom="@dimen/twelve_dp"/>
+        <TextView
+            android:id="@+id/toggle_speaker"
+            style="@style/Space14spWhiteBold"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/sixteen_dp"
+            android:text="@string/audio_off"
+            android:paddingTop="@dimen/four_dp"
+            android:paddingBottom="@dimen/twelve_dp"/>
+    </LinearLayout>
+
+</LinearLayout>

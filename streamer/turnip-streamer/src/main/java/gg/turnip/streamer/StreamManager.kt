@@ -269,6 +269,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
         } else if(currentStreamMode == STREAMING_MODE.HEAVY && getCurrentStreamMode() == STREAMING_MODE.LITE) {
             currentStreamMode = getCurrentStreamMode()
             screenCaptureManager?.freeOutputSurface()
+            glInterface?.removeMediaCodecSurface()
             videoEncoder2.reset()
             screenCaptureManager?.changeOutputSurface(videoEncoder2.inputSurface)
             glInterface?.stop()
@@ -316,12 +317,15 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     }
 
     private fun resetVideoEncoder() {
-        if (glInterface != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR2) {
-            glInterface?.removeMediaCodecSurface()
+        when (getCurrentStreamMode()) {
+            STREAMING_MODE.HEAVY -> glInterface?.removeMediaCodecSurface()
+            STREAMING_MODE.LITE -> screenCaptureManager?.freeOutputSurface()
         }
         videoEncoder2.reset()
-        if (glInterface != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR2) {
-            glInterface?.addMediaCodecSurface(videoEncoder2.getInputSurface())
+
+        when (getCurrentStreamMode()) {
+            STREAMING_MODE.HEAVY -> glInterface?.addMediaCodecSurface(videoEncoder2.getInputSurface())
+            STREAMING_MODE.LITE -> screenCaptureManager?.changeOutputSurface(videoEncoder2.inputSurface)
         }
     }
 

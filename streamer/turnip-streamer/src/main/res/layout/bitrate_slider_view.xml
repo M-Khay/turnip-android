@@ -33,6 +33,20 @@
                 app:layout_constraintTop_toTopOf="parent" />
 
 
+            <TextView
+                android:id="@+id/selectedBitrate"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="@dimen/sixteen_dp"
+                app:layout_constraintEnd_toEndOf="parent"
+                android:textColor="@color/colorWhite"
+                android:fontFamily="@font/space_semibold"
+                android:textSize="12sp"
+                tools:text="10 Mbps"
+                app:layout_constraintTop_toTopOf="parent"
+                android:layout_marginTop="12dp"
+                />
+
 
             <TextView
                 android:id="@+id/textView2"
@@ -77,8 +91,6 @@
                 app:layout_constraintBottom_toTopOf="@id/bitrateSeekbar"
                 android:layout_marginBottom="@dimen/four_dp"
                 />
-
-
 
 
             <SeekBar

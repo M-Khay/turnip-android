@@ -21,7 +21,8 @@ import gg.turnip.streamer.ui.overlay.expanded.audioSlider.AudioSliderView
 import gg.turnip.streamer.ui.overlay.expanded.bitrateSlider.BitrateSliderView
 import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayPanel
 import gg.turnip.streamer.utils.Constants
-import kotlinx.android.synthetic.main.overlay_portrait_expended_layout.view.*
+import kotlinx.android.synthetic.main.overlay_portrait_expended_layout.view.adjust_bitrate_info
+import kotlinx.android.synthetic.main.overlay_portrait_expended_layout.view.bitrate_slider
 import kotlinx.android.synthetic.main.streamer_overlay_expanded_footer_ui.view.audio_slider
 import kotlinx.android.synthetic.main.streamer_overlay_expanded_ui.view.*
 
@@ -172,7 +173,7 @@ class ExpandedPortraitOverlay(
             }
             findViewById<ImageView>(R.id.ivBitrate)?.apply {
                 Glide.with(overlayView.context)
-                    .load(if (overlayView!!.bitrate_slider.isVisible) R.drawable.ic_bitrate_selected else R.drawable.ic_bitrate_unselected)
+                    .load(if (overlayView.bitrate_slider.isVisible) R.drawable.ic_bitrate_selected else R.drawable.ic_bitrate_unselected)
                     .into(this)
             }
 
@@ -205,6 +206,7 @@ class ExpandedPortraitOverlay(
             }
             findViewById<ImageView>(R.id.ivMute)?.setOnClickListener {
                 onMicClicked()
+                hideBitrateViewIfVisible(bitrate_slider)
                 hideFrameDropAlert(true)
             }
             findViewById<ImageView>(R.id.ivScreenShare)?.setOnClickListener {
@@ -221,6 +223,9 @@ class ExpandedPortraitOverlay(
                 toggleBitrateControlBarVisibility()
                 configureViews(this)
                 hideFrameDropAlert(true)
+                if (showAudioControls) {
+                    onMicClicked()
+                }
             }
 
             findViewById<Chronometer>(R.id.streamTime).apply {
@@ -228,8 +233,7 @@ class ExpandedPortraitOverlay(
             }
 
             findViewById<View>(R.id.bitrateStat)?.run {
-                bitrateView =
-                    VideoBitrateView(this, viewModel.currentVideoBitrate, lifecycleOwner)
+                bitrateView = VideoBitrateView(this, viewModel.currentVideoBitrate, lifecycleOwner)
             }
 
             viewModel.frameDropData?.observe(lifecycleOwner, Observer { dropRate ->
@@ -253,6 +257,11 @@ class ExpandedPortraitOverlay(
 
     private fun setAudioControlBarVisibility() {
         overlayView?.audio_slider?.visibility = if (showAudioControls) View.VISIBLE else View.GONE
+    }
+
+    private fun hideBitrateViewIfVisible(view : View) {
+        if (view.visibility == View.VISIBLE) toggleBitrateControlBarVisibility()
+        configureViews(overlayView)
     }
 
     private fun toggleBitrateControlBarVisibility() {

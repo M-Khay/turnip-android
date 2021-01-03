@@ -69,6 +69,7 @@ class OverlayFooterPanel(
         view.mic_icon.setOnClickListener {
             coolDownFrameAlert(true)
             onMicClicked()
+            hideIfVisible(view.bitrate_slider)
         }
         view.camera_icon.setOnClickListener {
             coolDownFrameAlert(true)
@@ -86,6 +87,9 @@ class OverlayFooterPanel(
             toggleBitrateControlBarVisibility()
             setupView()
             coolDownFrameAlert(true)
+            if (showAudioControls) {
+                onMicClicked()
+            }
         }
         view.stream_icon.setOnClickListener {
             viewModel.toggleStream()
@@ -106,12 +110,15 @@ class OverlayFooterPanel(
 
     private fun setAudioControlBarVisibility() {
         view.audio_slider.visibility = if (showAudioControls) View.VISIBLE else View.GONE
-
     }
 
     private fun toggleBitrateControlBarVisibility() {
         view.bitrate_slider.visibility = if (view.bitrate_slider.isVisible) View.GONE else View.VISIBLE
+    }
 
+    private fun hideIfVisible(view : View) {
+        if (view.visibility == View.VISIBLE) view.visibility = View.GONE
+        setupView()
     }
 
     private fun wireObserver() {

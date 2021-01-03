@@ -89,16 +89,10 @@
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintWidth_percent="0.85">
 
-
-
         <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/action_items_layout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content">
-
-
-
-
 
             <ImageView
                 android:id="@+id/ivMute"

@@ -25,10 +25,12 @@ import androidx.annotation.RequiresApi
 import androidx.cardview.widget.CardView
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LiveData
 import androidx.lifecycle.Observer
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.streamer.R
+import gg.turnip.streamer.encoder.video.Resolution
 import gg.turnip.streamer.ui.overlay.expanded.ExpandedOverlay
 import gg.turnip.streamer.ui.overlay.expanded.ExpandedPortraitOverlay
 import gg.turnip.streamer.ui.overlay.expanded.footer.OverlayFooterPanelViewModel
@@ -40,7 +42,6 @@ import gg.turnip.streamer.utils.ui.InfoTooltip
 import java.text.SimpleDateFormat
 import java.util.*
 
-
 class OverlayManager(
     val context: Context,
     val lifecycleOwner: LifecycleOwner,
@@ -48,7 +49,8 @@ class OverlayManager(
     private var cameraOn: Boolean = true,
     private var micOn: Boolean = true,
     private var screenShareOn: Boolean = true,
-    private var internalAudioPercentage : Int
+    private var internalAudioPercentage: Int,
+    private var selectedBitrateFactor: Int
 ) : View.OnClickListener, ExpandedOverlay.ExpandedOverlayListener,
     ExpandedPortraitOverlay.ExpandedPortraitOverlayListener {
     companion object {
@@ -90,7 +92,11 @@ class OverlayManager(
         fun stopScreenShare()
         fun stopService()
         fun stopServiceBeforeGoingLive()
-        fun onInternalAudioPercentageChange(percentage : Int);
+        fun onInternalAudioPercentageChange(percentage: Int)
+        fun getSelectedResolution(): Resolution.ResolutionValue
+        fun onNewBitrateSelected(newBitrate: Int)
+        fun getCurrentStreamVideoBitrate(): LiveData<Long?>
+        fun getFrameDropData() : LiveData<Long>
     }
 
     private val viewModel = OverlaySharedViewModel()
@@ -108,37 +114,16 @@ class OverlayManager(
     private var micControl: View? = null
     private var streamControl: View? = null
     private val windowManager = context.getSystemService(WINDOW_SERVICE) as WindowManager
-    private val expandedOverlay = ExpandedOverlay(
-        context,
-        lifecycleOwner,
-        this,
-        viewModel,
-        micOn,
-        cameraOn,
-        screenShareOn,
-        internalAudioPercentage
-    ) {
-        listener?.isStreaming() ?: false
-    }
+
     private var alertDialog: AlertDialog? = null
     private var shouldUpdateUI: Boolean = false
 
-    private val expandedPortraitOverlay = ExpandedPortraitOverlay(
-        context,
-        lifecycleOwner,
-        this,
-        viewModel,
-        micOn,
-        cameraOn,
-        screenShareOn,
-        internalAudioPercentage
-    ) {
-        listener?.isStreaming() ?: false
-    }
     var textureView: TextureView? = null
 
     private var turnipToastInfoView: View? = null
 
+    private lateinit var expandedOverlay: ExpandedOverlay
+    private lateinit var expandedPortraitOverlay: ExpandedPortraitOverlay
     private var dndEnabledByApp: Boolean = false
     private fun bubbleViewInitialParams(flag: Int) = WindowManager.LayoutParams(
         WindowManager.LayoutParams.WRAP_CONTENT,
@@ -168,7 +153,7 @@ class OverlayManager(
         gravity =
             Gravity.CENTER_HORIZONTAL or Gravity.BOTTOM
         x = 0
-        y = 100
+        y = 160
     }
 
     private fun dismissViewInitialParams(flag: Int) = WindowManager.LayoutParams(
@@ -268,9 +253,47 @@ class OverlayManager(
             internalAudioPercentage = it
             listener?.onInternalAudioPercentageChange(it)
         })
+        viewModel.selectedBitrate.observe(lifecycleOwner, Observer {
+            selectedBitrateFactor = it
+            listener?.onNewBitrateSelected(it)
+        })
     }
 
     fun isBubbleVisible() = floatingView != null
+
+    fun setupOverlayExpandedView() {
+        if (!this::expandedOverlay.isInitialized)
+            expandedOverlay = ExpandedOverlay(
+                context,
+                lifecycleOwner,
+                this,
+                viewModel,
+                micOn,
+                cameraOn,
+                screenShareOn,
+                internalAudioPercentage,
+                selectedBitrateFactor,
+                listener?.getSelectedResolution()
+            ) {
+                listener?.isStreaming() ?: false
+            }
+        if (!this::expandedPortraitOverlay.isInitialized)
+            expandedPortraitOverlay = ExpandedPortraitOverlay(
+                context,
+                lifecycleOwner,
+                this,
+                viewModel,
+                micOn,
+                cameraOn,
+                screenShareOn,
+                internalAudioPercentage,
+                selectedBitrateFactor,
+                listener?.getSelectedResolution()
+            ) {
+                listener?.isStreaming() ?: false
+            }
+
+    }
 
     fun setUpBubbleView(layoutId: Int) {
         floatingView = LayoutInflater.from(context).inflate(layoutId, null)
@@ -284,7 +307,12 @@ class OverlayManager(
         play = floatingView?.findViewById(R.id.play_button)
         //Add the view to the window.
 
-        live?.startAnimation(AnimationUtils.loadAnimation(context,R.anim.overlay_live_background_anim))
+        live?.startAnimation(
+            AnimationUtils.loadAnimation(
+                context,
+                R.anim.overlay_live_background_anim
+            )
+        )
 
         var LAYOUT_FLAG: Int? = null
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -357,14 +385,19 @@ class OverlayManager(
                                             micOn,
                                             cameraOn,
                                             screenShareOn,
-                                            shouldUpdateUI
+                                            shouldUpdateUI,
+                                            listener.getCurrentStreamVideoBitrate(),
+                                            listener.getFrameDropData()
+
                                         )
                                     } else {
                                         shouldUpdateUI = expandedPortraitOverlay.toggleOverlayView(
                                             micOn,
                                             cameraOn,
                                             screenShareOn,
-                                            shouldUpdateUI
+                                            shouldUpdateUI,
+                                            listener.getCurrentStreamVideoBitrate(),
+                                            listener.getFrameDropData()
                                         )
                                     }
                                 } else if (!isStarting()) {
@@ -383,7 +416,8 @@ class OverlayManager(
                                     v!!
                                 )
                             ) stopStreamConfirmationDialog(
-                                context.getString(R.string.cancel_streaming),context.getString(R.string.cancel_streaming_desc)
+                                context.getString(R.string.cancel_streaming),
+                                context.getString(R.string.cancel_streaming_desc)
                             )
 
 

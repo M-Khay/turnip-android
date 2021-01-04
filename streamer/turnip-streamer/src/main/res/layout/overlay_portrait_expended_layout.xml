@@ -7,23 +7,30 @@
 
     <Chronometer
         android:id="@+id/streamTime"
+        style="@style/SpaceBold12spWhiteNormal"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:textColor="@color/colorWhite"
         android:layout_marginStart="@dimen/sixteen_dp"
         android:layout_marginTop="@dimen/sixteen_dp"
-        android:paddingStart="@dimen/four_dp"
         android:drawableStart="@drawable/white_bullet_dot"
         android:drawablePadding="@dimen/six_dp"
-        android:textSize="@dimen/twelve_sp"
-        style="@style/AppTextViewStyleBoldFont"
+        android:paddingStart="@dimen/four_dp"
         android:paddingEnd="@dimen/five_dp"
-        android:paddingBottom="@dimen/one_dp"
         android:paddingTop="@dimen/one_dp"
+        android:paddingBottom="@dimen/one_dp"
         android:background="@drawable/background_rounded_corner_red_12dp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
+    <include
+        android:id="@+id/bitrateStat"
+        layout="@layout/current_bitrate_indicator"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="@dimen/eight_dp"
+        android:layout_marginTop="@dimen/sixteen_dp"
+        app:layout_constraintLeft_toRightOf="@id/streamTime"
+        app:layout_constraintTop_toTopOf="parent" />
 
     <include
         android:id="@+id/audio_slider"
@@ -31,10 +38,37 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_centerHorizontal="true"
+        android:visibility="gone"
         app:layout_constraintBottom_toTopOf="@+id/ui_view"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        android:visibility="gone"/>
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <include
+        android:id="@+id/bitrate_slider"
+        layout="@layout/bitrate_slider_view"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_centerHorizontal="true"
+        android:layout_marginLeft="@dimen/sixteen_dp"
+        android:visibility="gone"
+        android:layout_marginRight="@dimen/sixteen_dp"
+        android:layout_marginBottom="8dp"
+        app:layout_constraintBottom_toTopOf="@+id/ui_view"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <include
+        android:id="@+id/adjust_bitrate_info"
+        layout="@layout/adjust_bitrate_info_view_potrait"
+        android:layout_width="240dp"
+        android:layout_height="wrap_content"
+        android:layout_centerHorizontal="true"
+        android:layout_marginLeft="@dimen/sixteen_dp"
+        android:layout_marginRight="@dimen/sixteen_dp"
+        android:layout_marginBottom="8dp"
+        app:layout_constraintBottom_toTopOf="@+id/ui_view"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
 
     <RelativeLayout
         android:id="@+id/ui_view"
@@ -43,10 +77,10 @@
         android:layout_gravity="center_horizontal"
         android:background="@drawable/ed_bg_color_primary"
         android:elevation="@dimen/forty_dp"
-        android:paddingBottom="@dimen/sixteen_dp"
-        android:paddingRight="@dimen/sixteen_dp"
         android:paddingLeft="@dimen/sixteen_dp"
         android:paddingTop="@dimen/twenty_dp"
+        android:paddingRight="@dimen/sixteen_dp"
+        android:paddingBottom="@dimen/sixteen_dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -64,12 +98,9 @@
                 android:id="@+id/ivMute"
                 android:layout_width="@dimen/forty_two_dp"
                 android:layout_height="@dimen/forty_two_dp"
-                android:layout_marginRight="@dimen/twelve_dp"
-                android:layout_marginLeft="@dimen/twelve_dp"
                 android:src="@drawable/mic_on"
-                app:layout_constraintEnd_toStartOf="@id/ivCamera"
+                app:layout_constraintEnd_toStartOf="@+id/ivCamera"
                 app:layout_constraintHorizontal_bias="0.5"
-                app:layout_constraintHorizontal_chainStyle="packed"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent" />
 
@@ -78,28 +109,32 @@
                 android:id="@+id/ivCamera"
                 android:layout_width="@dimen/forty_two_dp"
                 android:layout_height="@dimen/forty_two_dp"
-                android:layout_marginRight="@dimen/twelve_dp"
-                android:layout_marginLeft="@dimen/twelve_dp"
                 android:src="@drawable/videocam_on"
-                app:layout_constraintEnd_toStartOf="@id/ivScreenShare"
+                app:layout_constraintEnd_toStartOf="@+id/ivScreenShare"
                 app:layout_constraintHorizontal_bias="0.5"
-                app:layout_constraintHorizontal_chainStyle="packed"
-                app:layout_constraintStart_toEndOf="@id/ivMute"
-                app:layout_constraintTop_toTopOf="parent" />
+                app:layout_constraintStart_toEndOf="@+id/ivMute"
 
+                app:layout_constraintTop_toTopOf="parent" />
 
             <ImageView
                 android:id="@+id/ivScreenShare"
                 android:layout_width="@dimen/forty_two_dp"
                 android:layout_height="@dimen/forty_two_dp"
                 android:layout_gravity="center"
-                android:layout_marginRight="@dimen/twelve_dp"
-                android:layout_marginLeft="@dimen/twelve_dp"
                 android:src="@drawable/ic_shield_mode_off"
-                app:layout_constraintEnd_toStartOf="@id/ivStop"
+                app:layout_constraintEnd_toStartOf="@+id/ivBitrate"
                 app:layout_constraintHorizontal_bias="0.5"
-                app:layout_constraintHorizontal_chainStyle="packed"
-                app:layout_constraintStart_toEndOf="@id/ivCamera"
+                app:layout_constraintStart_toEndOf="@+id/ivCamera"
+                app:layout_constraintTop_toTopOf="parent" />
+
+            <ImageView
+                android:id="@+id/ivBitrate"
+                android:layout_width="@dimen/forty_two_dp"
+                android:layout_height="@dimen/forty_two_dp"
+                android:src="@drawable/ic_bitrate_unselected"
+                app:layout_constraintEnd_toStartOf="@+id/ivStop"
+                app:layout_constraintHorizontal_bias="0.5"
+                app:layout_constraintStart_toEndOf="@+id/ivScreenShare"
                 app:layout_constraintTop_toTopOf="parent" />
 
             <ImageView
@@ -107,24 +142,21 @@
                 android:layout_width="@dimen/forty_two_dp"
                 android:layout_height="@dimen/forty_two_dp"
                 android:src="@drawable/stop_stream"
-                android:layout_marginLeft="@dimen/twelve_dp"
-                android:layout_marginRight="@dimen/twelve_dp"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintHorizontal_bias="0.5"
-                app:layout_constraintHorizontal_chainStyle="packed"
-                app:layout_constraintStart_toEndOf="@id/ivScreenShare"
+                app:layout_constraintStart_toEndOf="@+id/ivBitrate"
                 app:layout_constraintTop_toTopOf="parent" />
 
         </androidx.constraintlayout.widget.ConstraintLayout>
 
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_below="@+id/action_items_layout"
-                android:layout_marginTop="@dimen/sixteen_dp"
-                android:fontFamily="@font/rubik_regular"
-                android:text="@string/overlay_portrait_desc"
-                android:textColor="@color/colorTextTitle"
-                android:textSize="@dimen/fourteen_sp" />
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_below="@+id/action_items_layout"
+            android:layout_marginTop="@dimen/sixteen_dp"
+            android:fontFamily="@font/rubik_regular"
+            android:text="@string/overlay_portrait_desc"
+            android:textColor="@color/colorTextTitle"
+            android:textSize="@dimen/fourteen_sp" />
     </RelativeLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

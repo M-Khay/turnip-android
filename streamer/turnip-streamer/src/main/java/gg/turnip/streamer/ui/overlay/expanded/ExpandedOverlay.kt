@@ -8,25 +8,32 @@ import android.view.WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
 import android.widget.Chronometer
 import android.widget.FrameLayout
 import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LiveData
 import androidx.lifecycle.Observer
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.realtime.*
 import gg.turnip.streamer.R
+import gg.turnip.streamer.encoder.video.Resolution
+import gg.turnip.streamer.service.FRAME_DROP_ALERT_THRESHOLD
 import gg.turnip.streamer.ui.overlay.OverlaySharedViewModel
 import gg.turnip.streamer.ui.overlay.expanded.footer.OverlayFooterPanel
 import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayPanel
-import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatOverlayModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatOverlayPanel
-import gg.turnip.streamer.ui.overlay.expanded.panel.donationOverlay.DonationOverlayModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.donationOverlay.DonationOverlayPanel
 import gg.turnip.streamer.ui.overlay.expanded.panel.effectsOverlay.EffectsOverlayModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.effectsOverlay.EffectsOverlayPanel
-import gg.turnip.streamer.ui.overlay.expanded.panel.subscribersOverlay.SubscribersOverlayModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.subscribersOverlay.SubscribersOverlayPanel
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Log
+import kotlinx.android.synthetic.main.overlay_portrait_expended_layout.view.*
+import kotlinx.android.synthetic.main.overlay_portrait_expended_layout.view.adjust_bitrate_info
+import kotlinx.android.synthetic.main.streamer_overlay_expanded_footer_ui.view.*
 import kotlinx.android.synthetic.main.streamer_overlay_expanded_ui.view.*
+import kotlinx.android.synthetic.main.streamer_overlay_expanded_ui.view.ui_view
 import kotlin.collections.ArrayList
+
+
+const val FRAME_DROP_ALERT_COOLDOWN = 60 * 1000
 
 class ExpandedOverlay(
     val context: Context,
@@ -37,6 +44,8 @@ class ExpandedOverlay(
     cameraOn: Boolean,
     screenShareOn: Boolean,
     internalAudioFactor : Int,
+    selectedBitrateFactor : Int,
+    private val selectedResolution : Resolution.ResolutionValue?,
     streamOn: () -> Boolean
 ) :
     OverlaySidePanel.OverlaySidePanelClickListener {
@@ -46,7 +55,7 @@ class ExpandedOverlay(
     }
 
     private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
-    private val viewModel = ExpandedOverlayViewModel(micOn, cameraOn,screenShareOn, streamOn,internalAudioFactor)
+    private val viewModel = ExpandedOverlayViewModel(micOn, cameraOn,screenShareOn, streamOn,internalAudioFactor,selectedBitrateFactor)
     private val realTimeApi = TurnipRealTimeApiImpl()
 
     private var TAG: String = ExpandedOverlay::class.java.simpleName
@@ -59,11 +68,10 @@ class ExpandedOverlay(
     private var subscribersOverlayPanel: SubscribersOverlayPanel? = null
     private var donationOverlayPanel: DonationOverlayPanel? = null
     private var effectsOverlayPanel: EffectsOverlayPanel? = null
-    private var chats = ArrayList<ChatOverlayModel>()
-    private var subscribers = ArrayList<SubscribersOverlayModel>()
-    private var donations = ArrayList<DonationOverlayModel>()
     private var effects = ArrayList<EffectsOverlayModel>()
     private var footerPanel: OverlayFooterPanel? = null
+    private var bitrateView: VideoBitrateView? = null
+    private var frameDropCoolDownTime : Long = 0
 
     init {
         realTimeApi.connect()
@@ -82,15 +90,23 @@ class ExpandedOverlay(
             Observer {
                 sharedViewModel.setInternalAudioPercentage(it)
             })
+
+        viewModel.overlayFooterPanelViewModel.getSelectedBitrate().observe(lifecycleOwner,
+            Observer {
+                sharedViewModel.setSelectedBitrate(it)
+            })
     }
 
     fun toggleOverlayView(
         _micOn: Boolean,
         _cameraOn: Boolean,
-        _screenShareOn : Boolean,
-        updateWithCarriedData: Boolean
+        _screenShareOn: Boolean,
+        updateWithCarriedData: Boolean,
+        currentVideoBitrate: LiveData<Long?>,
+        frameDropData: LiveData<Long>
     ): Boolean {
-
+            viewModel.currentVideoBitrate = currentVideoBitrate
+            viewModel.frameDropData = frameDropData
         if (!overlayVisible) {
             if (updateWithCarriedData) {
                 viewModel.overlayFooterPanelViewModel.cameraOn = _cameraOn
@@ -160,9 +176,16 @@ class ExpandedOverlay(
 
     private fun initializeViews(overlayView: View?) {
         overlayView?.run {
+
+            fun hideFrameDropAlert(coolDown: Boolean) {
+                adjust_bitrate_info.visibility = View.GONE
+                if (coolDown) frameDropCoolDownTime = System.currentTimeMillis() + FRAME_DROP_ALERT_COOLDOWN
+            }
+
             findViewById<View>(R.id.footer)?.run {
                 footerPanel =
-                    OverlayFooterPanel(this, lifecycleOwner, viewModel.overlayFooterPanelViewModel)
+                    OverlayFooterPanel(this, lifecycleOwner, viewModel.overlayFooterPanelViewModel,selectedResolution,
+                        ::hideFrameDropAlert)
             }
 
             findViewById<View>(R.id.side_panel)?.run {
@@ -181,6 +204,14 @@ class ExpandedOverlay(
                 addView(chatOverlayPanel!!.getView())
             }
 
+            findViewById<View>(R.id.bitrateStat)?.run {
+                bitrateView =
+                    VideoBitrateView(this,  viewModel.currentVideoBitrate, lifecycleOwner)
+            }
+
+            viewModel.frameDropData?.observe(lifecycleOwner, Observer { dropRate ->
+                adjust_bitrate_info.visibility = if (dropRate > FRAME_DROP_ALERT_THRESHOLD && System.currentTimeMillis() > frameDropCoolDownTime) View.VISIBLE else View.GONE
+            })
         }
         overlayView?.apply {
             findViewById<Chronometer>(R.id.streamTime).apply {

@@ -7,32 +7,32 @@
 
     <Chronometer
         android:id="@+id/streamTime"
+        style="@style/AppTextViewStyleBoldFont"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:textColor="@color/colorWhite"
         android:layout_marginStart="@dimen/sixteen_dp"
         android:layout_marginTop="@dimen/sixteen_dp"
-        android:paddingStart="@dimen/four_dp"
+        android:background="@drawable/timer_red_background"
         android:drawableStart="@drawable/white_bullet_dot"
         android:drawablePadding="@dimen/six_dp"
-        android:textSize="@dimen/twelve_sp"
-        style="@style/AppTextViewStyleBoldFont"
+        android:paddingStart="@dimen/four_dp"
+        android:paddingTop="@dimen/one_dp"
         android:paddingEnd="@dimen/five_dp"
         android:paddingBottom="@dimen/one_dp"
-        android:paddingTop="@dimen/one_dp"
-        android:background="@drawable/timer_red_background"
+        android:textColor="@color/colorWhite"
+        android:textSize="@dimen/twelve_sp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
     <include
         android:id="@+id/bitrateStat"
+        layout="@layout/current_bitrate_indicator"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        layout="@layout/current_bitrate_indicator"
-        app:layout_constraintLeft_toRightOf="@id/streamTime"
-        app:layout_constraintTop_toTopOf="parent"
         android:layout_marginLeft="@dimen/eight_dp"
-        android:layout_marginTop="@dimen/sixteen_dp" />
+        android:layout_marginTop="@dimen/sixteen_dp"
+        app:layout_constraintLeft_toRightOf="@id/streamTime"
+        app:layout_constraintTop_toTopOf="parent" />
 
     <include
         android:id="@+id/audio_slider"
@@ -40,24 +40,24 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_centerHorizontal="true"
+        android:visibility="gone"
         app:layout_constraintBottom_toTopOf="@+id/ui_view"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        android:visibility="gone"/>
+        app:layout_constraintStart_toStartOf="parent" />
 
     <include
         android:id="@+id/bitrate_slider"
         layout="@layout/bitrate_slider_view"
-        android:layout_width="match_parent"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_centerHorizontal="true"
+        android:layout_marginLeft="@dimen/sixteen_dp"
+        android:visibility="gone"
+        android:layout_marginRight="@dimen/sixteen_dp"
+        android:layout_marginBottom="8dp"
         app:layout_constraintBottom_toTopOf="@+id/ui_view"
         app:layout_constraintEnd_toEndOf="parent"
-        android:layout_marginBottom="8dp"
-        android:layout_marginLeft="@dimen/sixteen_dp"
-        android:layout_marginRight="@dimen/sixteen_dp"
-        app:layout_constraintStart_toStartOf="parent"
-        android:visibility="gone"/>
+        app:layout_constraintStart_toStartOf="parent" />
 
     <include
         android:id="@+id/adjust_bitrate_info"
@@ -65,13 +65,13 @@
         android:layout_width="240dp"
         android:layout_height="wrap_content"
         android:layout_centerHorizontal="true"
-        app:layout_constraintBottom_toTopOf="@+id/ui_view"
-        app:layout_constraintEnd_toEndOf="parent"
-        android:layout_marginBottom="8dp"
         android:layout_marginLeft="@dimen/sixteen_dp"
         android:layout_marginRight="@dimen/sixteen_dp"
-        app:layout_constraintStart_toStartOf="parent"
-        />
+        android:layout_marginBottom="8dp"
+        app:layout_constraintBottom_toTopOf="@+id/ui_view"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
     <RelativeLayout
         android:id="@+id/ui_view"
         android:layout_width="0dp"
@@ -79,20 +79,22 @@
         android:layout_gravity="center_horizontal"
         android:background="@drawable/ed_bg_color_primary"
         android:elevation="@dimen/forty_dp"
-        android:paddingBottom="@dimen/sixteen_dp"
-        android:paddingRight="@dimen/sixteen_dp"
         android:paddingLeft="@dimen/sixteen_dp"
         android:paddingTop="@dimen/twenty_dp"
+        android:paddingRight="@dimen/sixteen_dp"
+        android:paddingBottom="@dimen/sixteen_dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintWidth_percent="0.85">
 
+
         <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/action_items_layout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content">
+
 
             <ImageView
                 android:id="@+id/ivMute"
@@ -149,14 +151,14 @@
 
         </androidx.constraintlayout.widget.ConstraintLayout>
 
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_below="@+id/action_items_layout"
-                android:layout_marginTop="@dimen/sixteen_dp"
-                android:fontFamily="@font/rubik_regular"
-                android:text="@string/overlay_portrait_desc"
-                android:textColor="@color/colorTextTitle"
-                android:textSize="@dimen/fourteen_sp" />
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_below="@+id/action_items_layout"
+            android:layout_marginTop="@dimen/sixteen_dp"
+            android:fontFamily="@font/rubik_regular"
+            android:text="@string/overlay_portrait_desc"
+            android:textColor="@color/colorTextTitle"
+            android:textSize="@dimen/fourteen_sp" />
     </RelativeLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

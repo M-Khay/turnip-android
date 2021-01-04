@@ -58,8 +58,10 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     private val microphoneManager: MicrophoneManager = MicrophoneManager(microphoneData, context)
 
     private var glInterface: OffScreenGlThread? = OffScreenGlThread(context)
-    private var muteCamera: Boolean = false
-    private var muteMic: Boolean = false
+    var muteCamera: Boolean = false
+        private set
+    var muteMic: Boolean = false
+        private set
     private var shieldModeOn: Boolean = false
     private var internalAudioPercentage : Int = 100
     private var surfaceFilterRender: SurfaceFilterRender? = null
@@ -324,8 +326,10 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     }
 
     override fun changeInternalAudioPercentage(percentage: Int) {
-        microphoneManager.setInternalAudioPercentage(percentage)
+        microphoneManager.internalAudioPercentage = percentage
     }
+
+    fun getInternalAudioPercentage(): Int = microphoneManager.internalAudioPercentage
 
     private fun resetVideoEncoder() {
         when (getCurrentStreamMode()) {

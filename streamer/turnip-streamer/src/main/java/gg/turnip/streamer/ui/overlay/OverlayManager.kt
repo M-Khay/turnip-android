@@ -838,4 +838,6 @@ class OverlayManager(
         val currentTime = format.format(Date())
         viewModel.streamStartTime = currentTime
     }
+
+    fun getStreamStartTime(): String = viewModel.streamStartTime
 }

@@ -31,7 +31,9 @@ import gg.turnip.streamer.StreamerNavHostFragment.Companion.STARTING_ACTIVITY
 import gg.turnip.streamer.StreamerNavHostFragment.Companion.STREAM_AUDIO
 import gg.turnip.streamer.StreamerNavHostFragment.Companion.STREAM_CAMERA
 import gg.turnip.streamer.StreamerNavHostFragment.Companion.STREAM_ID
+import gg.turnip.streamer.StreamerNavHostFragment.Companion.STREAM_INTERNAL_AUDIO_PERCENTAGE
 import gg.turnip.streamer.StreamerNavHostFragment.Companion.STREAM_QUALITY
+import gg.turnip.streamer.StreamerNavHostFragment.Companion.STREAM_TIMER
 import gg.turnip.streamer.camera.TurnipCameraManager
 import gg.turnip.streamer.camera.ui.AutoFitTextureView
 import gg.turnip.streamer.encoder.video.Resolution
@@ -546,7 +548,14 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         stopCapturingAndProcessing()
 
         val i = Intent(this, StreamerRestartActivity::class.java)
-        captureIntentData?.let { i.fillIn(it, FILL_IN_DATA) }
+        captureIntentData?.let {
+            //retaining camera and mic state
+            it.putExtra(STREAM_AUDIO, streamManager?.muteMic)
+            it.putExtra(STREAM_CAMERA, streamManager?.muteCamera)
+            it.putExtra(STREAM_TIMER, overlayManager?.getStreamStartTime())
+            it.putExtra(STREAM_INTERNAL_AUDIO_PERCENTAGE, streamManager?.getInternalAudioPercentage())
+
+            i.fillIn(it, FILL_IN_DATA) }
         i.putExtra(STREAM_CRASHED, true)
         i.flags = Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NEW_TASK
         this.startActivity(i)

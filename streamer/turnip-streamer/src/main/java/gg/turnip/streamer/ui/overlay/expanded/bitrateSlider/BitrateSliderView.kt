@@ -37,10 +37,10 @@ class BitrateSliderView(
                     val newBitrate =
                         (it.minBitRate + (multiplyFactor * progress)) * BITRATE_MB_TO_BITS_CONVERTOR
                     viewModel.setNewSelectedBitRate(newBitrate.toInt())
+                    val selectedBitrateInMbps = (newBitrate/ BITRATE_MB_TO_BITS_CONVERTOR)
                     view.selectedBitrate.text =
-                        viewModel.getSelectedBitrate().value?.run {
-                            (this/ BITRATE_MB_TO_BITS_CONVERTOR).toString()
-                        }
+                        "${String.format("%.2f", selectedBitrateInMbps)} Mbps"
+
                 }
             }
 
@@ -60,12 +60,12 @@ class BitrateSliderView(
 
         view.bitrateSeekbar.progress =
             if (viewModel.getSelectedBitrate().value == DEFAULT_SELECTED_BITRATE) {
-                view.selectedBitrate.text = selectedResolution?.maxBitRate.toString()
+                view.selectedBitrate.text =   "${String.format("%.2f",  selectedResolution?.maxBitRate)} Mbps"
                 DEFAULT_SELECTED_BITRATE
             } else {
                 view.selectedBitrate.text =
                     viewModel.getSelectedBitrate().value?.run {
-                        (this/ BITRATE_MB_TO_BITS_CONVERTOR).toString()
+                        "${String.format("%.2f",   (this/ BITRATE_MB_TO_BITS_CONVERTOR).toFloat())} Mbps"
                     }
                 val multiplyFactor =
                     (selectedResolution!!.maxBitRate - selectedResolution.minBitRate) / 4

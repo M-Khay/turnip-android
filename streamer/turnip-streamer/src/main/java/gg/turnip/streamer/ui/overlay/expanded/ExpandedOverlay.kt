@@ -43,9 +43,9 @@ class ExpandedOverlay(
     micOn: Boolean,
     cameraOn: Boolean,
     screenShareOn: Boolean,
-    internalAudioFactor : Int,
-    selectedBitrateFactor : Int,
-    private val selectedResolution : Resolution.ResolutionValue?,
+    internalAudioFactor: Int,
+    selectedBitrateFactor: Int,
+    private val selectedResolution: Resolution.ResolutionValue?,
     streamOn: () -> Boolean
 ) :
     OverlaySidePanel.OverlaySidePanelClickListener {
@@ -55,7 +55,14 @@ class ExpandedOverlay(
     }
 
     private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
-    private val viewModel = ExpandedOverlayViewModel(micOn, cameraOn,screenShareOn, streamOn,internalAudioFactor,selectedBitrateFactor)
+    private val viewModel = ExpandedOverlayViewModel(
+        micOn,
+        cameraOn,
+        screenShareOn,
+        streamOn,
+        internalAudioFactor,
+        selectedBitrateFactor
+    )
     private val realTimeApi = TurnipRealTimeApiImpl()
 
     private var TAG: String = ExpandedOverlay::class.java.simpleName
@@ -71,7 +78,7 @@ class ExpandedOverlay(
     private var effects = ArrayList<EffectsOverlayModel>()
     private var footerPanel: OverlayFooterPanel? = null
     private var bitrateView: VideoBitrateView? = null
-    private var frameDropCoolDownTime : Long = 0
+    private var frameDropCoolDownTime: Long = 0
 
     init {
         realTimeApi.connect()
@@ -105,8 +112,8 @@ class ExpandedOverlay(
         currentVideoBitrate: LiveData<Long?>,
         frameDropData: LiveData<Long>
     ): Boolean {
-            viewModel.currentVideoBitrate = currentVideoBitrate
-            viewModel.frameDropData = frameDropData
+        viewModel.currentVideoBitrate = currentVideoBitrate
+        viewModel.frameDropData = frameDropData
         if (!overlayVisible) {
             if (updateWithCarriedData) {
                 viewModel.overlayFooterPanelViewModel.cameraOn = _cameraOn
@@ -179,13 +186,19 @@ class ExpandedOverlay(
 
             fun hideFrameDropAlert(coolDown: Boolean) {
                 adjust_bitrate_info.visibility = View.GONE
-                if (coolDown) frameDropCoolDownTime = System.currentTimeMillis() + FRAME_DROP_ALERT_COOLDOWN
+                if (coolDown) frameDropCoolDownTime =
+                    System.currentTimeMillis() + FRAME_DROP_ALERT_COOLDOWN
             }
 
             findViewById<View>(R.id.footer)?.run {
                 footerPanel =
-                    OverlayFooterPanel(this, lifecycleOwner, viewModel.overlayFooterPanelViewModel,selectedResolution,
-                        ::hideFrameDropAlert)
+                    OverlayFooterPanel(
+                        this,
+                        lifecycleOwner,
+                        viewModel.overlayFooterPanelViewModel,
+                        selectedResolution,
+                        ::hideFrameDropAlert
+                    )
             }
 
             findViewById<View>(R.id.side_panel)?.run {
@@ -206,16 +219,17 @@ class ExpandedOverlay(
 
             findViewById<View>(R.id.bitrateStat)?.run {
                 bitrateView =
-                    VideoBitrateView(this,  viewModel.currentVideoBitrate, lifecycleOwner)
+                    VideoBitrateView(this, viewModel.currentVideoBitrate, lifecycleOwner)
             }
 
             viewModel.frameDropData?.observe(lifecycleOwner, Observer { dropRate ->
-                adjust_bitrate_info.visibility = if (dropRate > FRAME_DROP_ALERT_THRESHOLD && System.currentTimeMillis() > frameDropCoolDownTime) View.VISIBLE else View.GONE
+                adjust_bitrate_info.visibility =
+                    if (dropRate > FRAME_DROP_ALERT_THRESHOLD && System.currentTimeMillis() > frameDropCoolDownTime) View.VISIBLE else View.GONE
             })
         }
         overlayView?.apply {
             findViewById<Chronometer>(R.id.streamTime).apply {
-               sharedViewModel.showElapsedTime(this)
+                sharedViewModel.showElapsedTime(this)
             }
         }
     }
@@ -283,5 +297,10 @@ class ExpandedOverlay(
                 overlayView = null
             }
         }
+    }
+
+
+    fun resetViews() {
+        footerPanel?.resetBitrateSliderView()
     }
 }

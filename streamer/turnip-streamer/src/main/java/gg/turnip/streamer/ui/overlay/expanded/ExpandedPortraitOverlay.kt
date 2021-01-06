@@ -123,7 +123,6 @@ class ExpandedPortraitOverlay(
     }
 
     fun removeView(): Pair<Boolean, Boolean> {
-
         removeExpandedUI()
         return Pair(
             viewModel.overlayFooterPanelViewModel.micOn,
@@ -324,5 +323,9 @@ class ExpandedPortraitOverlay(
                 overlayView = null
             }
         }
+    }
+
+    fun resetViews(){
+        bitrateSlider?.resetView()
     }
 }

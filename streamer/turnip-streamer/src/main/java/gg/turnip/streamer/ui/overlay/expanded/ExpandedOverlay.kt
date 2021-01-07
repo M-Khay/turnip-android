@@ -25,8 +25,6 @@ import gg.turnip.streamer.ui.overlay.expanded.panel.effectsOverlay.EffectsOverla
 import gg.turnip.streamer.ui.overlay.expanded.panel.subscribersOverlay.SubscribersOverlayPanel
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Log
-import kotlinx.android.synthetic.main.overlay_portrait_expended_layout.view.*
-import kotlinx.android.synthetic.main.overlay_portrait_expended_layout.view.adjust_bitrate_info
 import kotlinx.android.synthetic.main.streamer_overlay_expanded_footer_ui.view.*
 import kotlinx.android.synthetic.main.streamer_overlay_expanded_ui.view.*
 import kotlinx.android.synthetic.main.streamer_overlay_expanded_ui.view.ui_view
@@ -77,7 +75,6 @@ class ExpandedOverlay(
     private var effectsOverlayPanel: EffectsOverlayPanel? = null
     private var effects = ArrayList<EffectsOverlayModel>()
     private var footerPanel: OverlayFooterPanel? = null
-    private var bitrateView: VideoBitrateView? = null
     private var frameDropCoolDownTime: Long = 0
 
     init {
@@ -217,10 +214,6 @@ class ExpandedOverlay(
                 addView(chatOverlayPanel!!.getView())
             }
 
-            findViewById<View>(R.id.bitrateStat)?.run {
-                bitrateView =
-                    VideoBitrateView(this, viewModel.currentVideoBitrate, lifecycleOwner)
-            }
 
             viewModel.frameDropData?.observe(lifecycleOwner, Observer { dropRate ->
                 adjust_bitrate_info.visibility =

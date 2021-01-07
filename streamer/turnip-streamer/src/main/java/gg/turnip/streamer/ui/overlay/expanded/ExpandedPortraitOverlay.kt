@@ -21,10 +21,9 @@ import gg.turnip.streamer.ui.overlay.expanded.audioSlider.AudioSliderView
 import gg.turnip.streamer.ui.overlay.expanded.bitrateSlider.BitrateSliderView
 import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayPanel
 import gg.turnip.streamer.utils.Constants
-import kotlinx.android.synthetic.main.overlay_portrait_expended_layout.view.adjust_bitrate_info
-import kotlinx.android.synthetic.main.overlay_portrait_expended_layout.view.bitrate_slider
 import kotlinx.android.synthetic.main.streamer_overlay_expanded_footer_ui.view.audio_slider
 import kotlinx.android.synthetic.main.streamer_overlay_expanded_ui.view.*
+import kotlinx.android.synthetic.main.streamer_overlay_expended_potrait_ui.view.*
 
 
 class ExpandedPortraitOverlay(
@@ -63,7 +62,6 @@ class ExpandedPortraitOverlay(
 
     private var audioSlider: AudioSliderView? = null
     private var bitrateSlider: BitrateSliderView? = null
-    private var bitrateView: VideoBitrateView? = null
 
     private var showAudioControls = false
     private var frameDropCoolDownTime : Long = 0
@@ -123,7 +121,6 @@ class ExpandedPortraitOverlay(
     }
 
     fun removeView(): Pair<Boolean, Boolean> {
-
         removeExpandedUI()
         return Pair(
             viewModel.overlayFooterPanelViewModel.micOn,
@@ -232,9 +229,6 @@ class ExpandedPortraitOverlay(
                 sharedViewModel.showElapsedTime(this)
             }
 
-            findViewById<View>(R.id.bitrateStat)?.run {
-                bitrateView = VideoBitrateView(this, viewModel.currentVideoBitrate, lifecycleOwner)
-            }
 
             viewModel.frameDropData?.observe(lifecycleOwner, Observer { dropRate ->
                 adjust_bitrate_info.visibility = if (dropRate > FRAME_DROP_ALERT_THRESHOLD &&
@@ -275,7 +269,7 @@ class ExpandedPortraitOverlay(
         val displayMetrics = context.resources.displayMetrics
         val overlayWidth = (displayMetrics.widthPixels * expandedUIScreenPercentage).toInt()
         overlayView =
-            LayoutInflater.from(context).inflate(R.layout.overlay_portrait_expended_layout, null)
+            LayoutInflater.from(context).inflate(R.layout.streamer_overlay_expended_potrait_ui, null)
         initializeViews(overlayView)
 
         overlayView?.setOnTouchListener(object : View.OnTouchListener {
@@ -324,5 +318,9 @@ class ExpandedPortraitOverlay(
                 overlayView = null
             }
         }
+    }
+
+    fun resetViews(){
+        bitrateSlider?.resetView()
     }
 }

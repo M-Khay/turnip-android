@@ -11,9 +11,7 @@ import androidx.appcompat.widget.SwitchCompat
 import androidx.fragment.app.*
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.Observer
-import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
-import androidx.navigation.navGraphViewModels
 import com.bumptech.glide.Glide
 import com.facebook.AccessToken
 import com.facebook.GraphResponse
@@ -63,7 +61,7 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
         when (v?.id) {
             R.id.btnBack -> requireActivity().onBackPressed()
 
-            R.id.btnNext -> {
+            R.id.create_bt -> {
                 if (PermissionHelper.shouldAskPermission() && !PermissionHelper.hasPermissionsGranted(
                         requireContext(),
                         viewModel.permissionsToAsk
@@ -139,7 +137,7 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
         tvStreamQualityDesc.text = recommendedQuality?.let { "Recommended · ${it.network_req}" }
         streamQualitySelector.text = recommendedQuality?.quality
 
-        btnNext.text = resources.getString(R.string.next_stream_preview_text)
+        create_bt.text = resources.getString(R.string.next_stream_preview_text)
 
         wireListeners()
         wireObserver(requireActivity())
@@ -149,7 +147,7 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
 
     private fun wireListeners() {
         btnBack.setOnClickListener(this)
-        btnNext.setOnClickListener(this)
+        create_bt.setOnClickListener(this)
         rlYtLaout.setOnClickListener(this)
         rlFbLayout.setOnClickListener(this)
         streamQualitySelector.setOnClickListener(this)
@@ -261,22 +259,22 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
 
     private fun enableNextButton(isEnable: Boolean) {
         if (isEnable) {
-            btnNext.alpha = 1f
-            btnNext.isEnabled = true
+            create_bt.alpha = 1f
+            create_bt.isEnabled = true
         } else {
-            btnNext.alpha = 0.5f
-            btnNext.isEnabled = false
+            create_bt.alpha = 0.5f
+            create_bt.isEnabled = false
         }
     }
 
     private fun enableNextButton(switch: SwitchCompat, isEnable: Boolean) {
         if (isEnable) {
             switch.isChecked = true
-            btnNext.alpha = 1f
-            btnNext.isEnabled = true
+            create_bt.alpha = 1f
+            create_bt.isEnabled = true
         } else {
-            btnNext.alpha = 0.5f
-            btnNext.isEnabled = false
+            create_bt.alpha = 0.5f
+            create_bt.isEnabled = false
             switch.isChecked = false
         }
     }

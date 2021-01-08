@@ -5,9 +5,9 @@ import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import com.rooms.network.data.roomhome.RoomsHomeResponse
 import com.rooms.network.data.roomInvite.JoinRoomResponse
 import com.rooms.network.data.roomInvite.RoomInviteResponse
-import com.rooms.network.data.roomList.RoomsList
 import com.rooms.network.data.roomList.RoomsListResponse
 import com.rooms.network.remote.ApiClient
 import gg.turnip.streamer.network.remote.*
@@ -30,6 +30,10 @@ class RoomsListViewModel(private val context: Application) : AndroidViewModel(co
     val roomsList: LiveData<StatefulResult<RoomsListResponse>>
         get() = _roomsList
 
+    val _roomsHomeList = MutableLiveData<StatefulResult<RoomsHomeResponse>>()
+    val roomsHomeList: LiveData<StatefulResult<RoomsHomeResponse>>
+        get() = _roomsHomeList
+
     val _invitedRoomDetails = MutableLiveData<StatefulResult<RoomInviteResponse>>()
     val invitedRoomDetails: LiveData<StatefulResult<RoomInviteResponse>>
         get() = _invitedRoomDetails
@@ -42,6 +46,17 @@ class RoomsListViewModel(private val context: Application) : AndroidViewModel(co
         scope.launch(ApiConstant.context) {
             val data =
                 StatefulResponseHandler(_roomsList) { repository.getRoomsList() }.handleResponse(
+                    activity
+                )
+
+            Log.d("RoomsListResponse", data.toString())
+        }
+    }
+
+    fun getRoomsHomeList(activity: FragmentActivity) {
+        scope.launch(ApiConstant.context) {
+            val data =
+                StatefulResponseHandler(_roomsHomeList) { repository.getRoomsHomeList() }.handleResponse(
                     activity
                 )
 

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <navigation xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/room_container_nav_graph"
     app:startDestination="@id/roomsListFragment">
 
@@ -15,6 +16,9 @@
             android:id="@+id/action_roomsListFragment_to_RoomDetailsFragment"
             app:destination="@id/RoomDetailsFragment"
             app:launchSingleTop="true" />
+        <action
+            android:id="@+id/action_roomsListFragment_to_clubDetailsFragment"
+            app:destination="@id/clubDetailsFragment" />
     </fragment>
 
     <fragment
@@ -24,7 +28,7 @@
 
     <fragment
         android:id="@+id/RoomDetailsFragment"
-        android:name="com.rooms.ui.roomdetails.RoomDetailsFragment"
+        android:name="com.rooms.ui.room.RoomDetailsFragment"
         android:label="RoomDetailsFragment">
 
         <argument
@@ -45,6 +49,15 @@
         <argument
             android:name="thumbnail"
             app:argType="string"/>
+    </fragment>
+    <fragment
+        android:id="@+id/clubDetailsFragment"
+        android:name="com.rooms.ui.club.ClubDetailsFragment"
+        android:label="fragment_club_details"
+        tools:layout="@layout/fragment_club_details" >
+        <argument
+            android:name="roomId"
+            app:argType="string" />
     </fragment>
 
 </navigation>

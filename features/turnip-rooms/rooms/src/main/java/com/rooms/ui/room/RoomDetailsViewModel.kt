@@ -1,4 +1,4 @@
-package com.rooms.ui.roomdetails
+package com.rooms.ui.room
 
 import android.app.Activity
 import android.app.Application

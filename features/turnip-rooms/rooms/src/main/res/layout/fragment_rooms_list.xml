@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/background_gray_black_with_header_design">
+    android:orientation="vertical"
+    android:background="@color/transparent">
 
     <include
         android:id="@+id/loading_view"
@@ -11,22 +12,39 @@
         android:visibility="gone" />
 
     <ImageView
+        app:layout_constraintRight_toRightOf="parent"
         android:id="@+id/ivProfile"
         android:layout_width="@dimen/forty_dp"
         android:layout_height="@dimen/forty_dp"
-        android:layout_alignParentRight="true"
         android:layout_marginTop="@dimen/sixteen_dp"
-        android:layout_marginRight="@dimen/sixteen_dp"
-        android:src="@drawable/ic_setting_with_gray_backgound" />
+        app:layout_constraintTop_toTopOf="parent"
+        android:layout_marginEnd="@dimen/sixteen_dp"
+        app:srcCompat="@drawable/ic_setting_with_gray_backgound" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/clubList"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:clipToPadding="false"
+        app:layout_constraintTop_toBottomOf="@id/ivProfile"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:layout_marginTop="@dimen/thirty_two_dp"
+        android:layout_above="@id/create"
+        android:layout_below="@id/ivProfile"
+        app:layout_constrainedHeight="true" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/roomList"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="wrap_content"
         android:clipToPadding="false"
+        app:layout_constraintTop_toBottomOf="@id/clubList"
+        android:layout_marginTop="@dimen/twenty_four_dp"
         android:paddingStart="16dp"
         android:paddingEnd="16dp"
-        android:layout_below="@id/ivProfile"
+        android:layout_marginBottom="10dp"
+        app:layout_constraintBottom_toTopOf="@id/create"
         app:layout_constrainedHeight="true" />
 
     <include
@@ -37,5 +55,14 @@
         layout="@layout/error_tryagain_state_rooms"
         android:visibility="gone"/>
 
+    <ImageView
+        android:id="@+id/create"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:srcCompat="@drawable/ic_setting_with_gray_backgound"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        />
 
-</RelativeLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

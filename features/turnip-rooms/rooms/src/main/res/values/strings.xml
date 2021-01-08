@@ -43,4 +43,9 @@
     <string name="speaker_text">Speaker</string>
     <string name="phone_text">Phone</string>
     <string name="audio_off_text">Audio Off</string>
+
+    <string name="empty_club_no_room_title">No room created yet</string>
+    <string name="empty_club_no_room_sub_title">Kickstart your club by creating a new room</string>
+    <string name="empty_club_no_room_cta_text">Create the first room</string>
+
 </resources>

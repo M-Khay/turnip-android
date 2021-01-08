@@ -57,7 +57,7 @@ class AttributionApiImpl(private val appContext: Context) : AttributionApi {
 
     private val attributionFirebaseDynamicLinkListener =
         OnSuccessListener<PendingDynamicLinkData> { pendingDynamicLinkData ->
-            var deepLink: Uri? = null
+            val deepLink: Uri?
             // Get deep link from result (may be null if no link is found), such as in case of organic install.
             if (pendingDynamicLinkData != null) {
                 deepLink = pendingDynamicLinkData.link

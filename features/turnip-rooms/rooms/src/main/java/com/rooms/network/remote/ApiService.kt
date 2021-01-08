@@ -1,6 +1,7 @@
 package com.rooms.network.remote
 
-import android.graphics.Paint
+import com.rooms.network.data.clubdetail.ClubDetailsResponse
+import com.rooms.network.data.roomhome.RoomsHomeResponse
 import com.rooms.network.data.roomInvite.JoinRoomResponse
 import com.rooms.network.data.roomInvite.RoomInviteResponse
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
@@ -16,8 +17,12 @@ import retrofit2.http.Path
 
 interface ApiService {
 
+
     @GET(ApiConstant.ROOMS_LIST)
     suspend fun getRoomsList(): Response<RoomsListResponse>
+
+    @GET(ApiConstant.ROOMS_HOME)
+    suspend fun getRoomsHomeList(): Response<RoomsHomeResponse>
 
     @GET(ApiConstant.INVITE_DETAILS)
     suspend fun getInvitedRoomDetails(
@@ -34,6 +39,11 @@ interface ApiService {
     suspend fun getRoomDetails(
         @Path("roomId") roomId: String
     ): Response<RoomDetailsResponse>
+
+    @GET(ApiConstant.CLUB_DETAILS)
+    suspend fun getClubDetails(
+        @Path("clubId") roomId: String
+    ): Response<ClubDetailsResponse>
 
     @POST(ApiConstant.GOOGLE_AUTH)
     suspend fun googleAuth(

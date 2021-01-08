@@ -13,9 +13,6 @@ import kotlinx.android.synthetic.main.fragment_room_list_header_item.view.*
 import kotlinx.android.synthetic.main.fragment_room_list_my_room_item.view.*
 import java.util.*
 
-abstract class BaseViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-    abstract fun bind(data: Any?)
-}
 
 data class RoomSelected(
     val _id: String,
@@ -160,6 +157,7 @@ class OtherRoomsViewHolder(
         }
     }
 }
+
 
 class RoomsHeadViewHolder(
     itemView: View

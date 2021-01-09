@@ -1,0 +1,155 @@
+package com.rooms.ui.navcontainer
+
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import androidx.core.app.ActivityCompat
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.activityViewModels
+import androidx.fragment.app.viewModels
+import androidx.navigation.NavController
+import androidx.navigation.fragment.NavHostFragment
+import androidx.navigation.fragment.findNavController
+import com.example.rooms_ui.R
+import com.rooms.service.RoomService
+import com.rooms.ui.main.RoomsListFragmentDirections
+import com.rooms.ui.roomdetails.RoomDetailsFragment
+import gg.turnip.auth.helper.YoutubeBrandSignInHelper
+import gg.turnip.platform.TurnipActivity
+import gg.turnip.streamer.StreamerSharedViewModel
+import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamerError.ErrorParam
+import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerGoogleAuthParam
+import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerSetupGameDescriptionViewModel
+import gg.turnip.streamer.utils.Config
+import gg.turnip.streamer.utils.Log
+import gg.turnip.streamer.utils.PermissionHelper
+
+class RoomContainerFragment : Fragment() ,  ActivityCompat.OnRequestPermissionsResultCallback{
+
+    private val viewModel: StreamerSharedViewModel by activityViewModels()
+    private lateinit var mNavController: NavController
+
+    override fun onCreateView(
+        inflater: LayoutInflater, container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View? {
+        return inflater.inflate(R.layout.fragment_room_container, container, false)
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        // val toolbar = view.findViewById<Toolbar>(R.id.room_toolbar)
+
+        val navHostFragment =
+            childFragmentManager.findFragmentById(R.id.room_nav_host_container) as NavHostFragment?
+                ?: return
+
+        mNavController = navHostFragment.navController
+
+
+        //val appBarConfig = AppBarConfiguration(navController.graph)
+
+
+        //toolbar.setupWithNavController(navController, appBarConfig)
+        wireNavControllerListener(mNavController)
+    }
+
+    private fun wireNavControllerListener(navController: NavController) {
+        navController.addOnDestinationChangedListener { _, destination, _ ->
+            when (destination.id) {
+                R.id.roomsListFragment -> (requireActivity() as TurnipActivity).toggleBottomNavigationViewVisibility(
+                    true
+                )
+                else -> (requireActivity() as TurnipActivity).toggleBottomNavigationViewVisibility(
+                    false
+                )
+            }
+        }
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        when (requestCode) {
+            YoutubeBrandSignInHelper.CHROME_CUSTOM_TAB_REQUEST_CODE -> {//check if chrome custom tab is closed without selecting any acc
+                viewModel.isChromeCustomTabClosed.postValue(false)
+            }
+        }
+    }
+
+    fun onNewIntent(intent: Intent?) {
+        if (isFromRoomNotification(intent)) {
+            return
+        }
+        val code = intent?.data?.getQueryParameter("code")
+        if (code != null) {
+            Log.e("Code", code)
+            viewModel.googleAuth(StreamerGoogleAuthParam(code), requireActivity())
+            viewModel.googleAuthToken.postValue(code)
+            viewModel.selectedStreamingPlatform.add(StreamerSharedViewModel.StreamingPlatform.YOUTUBE)
+            viewModel.isChromeCustomTabClosed.postValue(true)
+
+        } else {
+            val error = intent?.data?.getQueryParameter("error")
+            viewModel.isChromeCustomTabClosed.postValue(false)
+            if (error != null) Config.showErrorBottomSheet(
+                ErrorParam(
+                    "Youtube Error",
+                    error,
+                    "OK",
+                    null
+                ), requireActivity()
+            )
+        }
+    }
+
+    private fun isFromRoomNotification(intent: Intent?): Boolean {
+        if (intent?.getStringExtra(RoomService.ROOM_ID)?.isBlank() == false) {
+            if (mNavController.currentDestination?.label != RoomDetailsFragment::class.java.simpleName) {
+                val action = RoomsListFragmentDirections.actionRoomsListFragmentToRoomDetailsFragment(
+                    intent.getStringExtra(RoomService.ROOM_ID) ?: "",intent.getStringExtra(RoomService.CHANNEL_NAME) ?: "",
+                    "","",intent.getStringExtra(RoomService.THUMBNAIL) ?: "")
+                mNavController.navigate(action)
+                return true
+            }
+        }
+        return false
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        var allPermissionsGranted = true
+
+        when (requestCode) {
+            PermissionHelper.REQUEST_CODE_PERMISSION -> {
+                if (grantResults.size == viewModel.permissionRequested.size) {
+                    for (result in grantResults) {
+                        if (result != PackageManager.PERMISSION_GRANTED) {
+                            allPermissionsGranted = false
+                            break
+                        }
+                    }
+
+                    viewModel.allPermissionsGranted(allPermissionsGranted)
+                } /*else {
+                    AlertDialog.Builder(this)
+                        .setTitle("Error")
+                        .setMessage("All Permissions are not requested. Please restart.")
+                        .setNeutralButton(android.R.string.ok, null)
+                        .show()
+                }*/
+            }
+            PermissionHelper.REQUEST_CODE_PERMISSION_READ_EXTERNAL_STORAGE -> {
+                val gameDescriptionViewModel: StreamerSetupGameDescriptionViewModel by viewModels()
+                gameDescriptionViewModel._readInternalStorageGranted.value = true
+            }
+            else -> super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        }
+    }
+}

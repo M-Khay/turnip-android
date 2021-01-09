@@ -3,9 +3,12 @@ package gg.turnip.android.application
 import android.app.Application
 import android.content.ContextWrapper
 import com.facebook.stetho.Stetho
+import com.rooms.impl.TurnipRoomAPI
+import com.rooms.impl.TurnipRoomAPIImpl
 import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.android.BuildConfig
+import gg.turnip.android.`attribution-partner`.AttributionApi
 import gg.turnip.api.StreamerApi
 import gg.turnip.android.`attribution-partner`.AttributionApiImpl
 import gg.turnip.app.update.AppUpdateApi
@@ -14,6 +17,8 @@ import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.crash_reporting.TurnipCrashReportingApiImpl
 import gg.turnip.performance.monitoring.TurnipPerformanceMonitoringApi
 import gg.turnip.performance.monitoring.TurnipPerformanceMonitoringApiImpl
+import gg.turnip.permission.handler.TurnipPermissionApi
+import gg.turnip.permission.handler.TurnipPermissionApiImpl
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.realtime.TurnipRealTimeApiImpl
@@ -33,6 +38,9 @@ class TurnipApplication : Application() {
                 setUpModuleAPI<AppUpdateApi>(AppUpdateApi::class.java, AppUpdateApiImpl(this@TurnipApplication))
                 setUpModuleAPI<AnalyticsApi>(AnalyticsApi::class.java, AnalyticsApiImpl)
                 setUpModuleAPI<TurnipPerformanceMonitoringApi>(TurnipPerformanceMonitoringApi::class.java, TurnipPerformanceMonitoringApiImpl())
+                setUpModuleAPI(AttributionApi::class.java, AttributionApiImpl(applicationContext))
+                setUpModuleAPI(TurnipRoomAPI::class.java,TurnipRoomAPIImpl())
+                setUpModuleAPI(TurnipPermissionApi::class.java, TurnipPermissionApiImpl())
         }
         if (BuildConfig.DEBUG) Stetho.initializeWithDefaults(this)
 
@@ -49,15 +57,11 @@ class TurnipApplication : Application() {
 
         setUpAnalytics()
 
-        // Branch initialization
-        initBranch()
     }
 
     private fun setUpAnalytics() {
         AnalyticsApiImpl.register(this)
     }
 
-    private fun initBranch(){
-        AttributionApiImpl().initialize(this)
-    }
+
 }

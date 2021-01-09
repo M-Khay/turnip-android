@@ -4,8 +4,8 @@
         <shape android:shape="oval">
             <solid android:color="@color/colorSelected"/>
             <size
-                android:width="@dimen/fourteen_dp"
-                android:height="@dimen/fourteen_dp"/>
+                android:width="@dimen/twenty_four_dp"
+                android:height="@dimen/twenty_four_dp"/>
         </shape>
     </item>
     <item>

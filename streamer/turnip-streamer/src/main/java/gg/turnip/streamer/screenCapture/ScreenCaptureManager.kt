@@ -9,6 +9,8 @@ import android.media.projection.MediaProjection
 import android.media.projection.MediaProjectionManager
 import android.os.Handler
 import android.view.Surface
+import androidx.fragment.app.Fragment
+import gg.turnip.streamer.StreamerNavHostFragment.Companion.STARTING_ACTIVITY
 import gg.turnip.streamer.service.StreamService
 import gg.turnip.streamer.service.StreamService.Companion.EXTRA_RESULT_CODE
 import kotlin.math.max
@@ -28,6 +30,7 @@ class ScreenCaptureManager(
     private var width = dimension.width
     private var height = dimension.height
     private var density = dimension.density
+    private var vDisplay:VirtualDisplay? = null
 
     init {
         //Calculate Screen dimensions
@@ -54,15 +57,23 @@ class ScreenCaptureManager(
         handler: Handler? = null,
         callback: VirtualDisplay.Callback? = null
     ) {
-        val vDisplay = mediaProjection.createVirtualDisplay(
+        vDisplay = mediaProjection.createVirtualDisplay(
             "Capturing Display",
             width, height, density,
             DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
             surface, callback, handler
         )
 
-        vDisplay.resize(streamWidth,streamHeight, density)
+        vDisplay?.resize(streamWidth,streamHeight, density)
         listener?.captureStarted()
+    }
+
+    fun changeOutputSurface(surface: Surface) {
+        vDisplay?.surface = surface
+    }
+
+    fun freeOutputSurface() {
+        vDisplay?.surface = null
     }
 
     /**
@@ -90,11 +101,11 @@ class ScreenCaptureManager(
     }
 
     companion object {
-        fun requestPermission(context: Activity, requestCode: Int) {
+        fun requestPermission(fragment: Fragment, requestCode: Int) {
             val manager =
-                context.getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
+                fragment.requireContext().getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
             val permissionIntent = manager.createScreenCaptureIntent()
-            context.startActivityForResult(permissionIntent, requestCode)
+            fragment.startActivityForResult(permissionIntent, requestCode)
         }
 
         fun startService(context: Context, resultCode: Int, data: Intent?) =
@@ -109,9 +120,10 @@ class ScreenCaptureManager(
                 action = StreamService.Action.STOP_CAPTURE.name
             })
 
-        fun stopServiceBeforeLive(context: Context) =
+        fun stopServiceBeforeLive(context: Context, classType: Class<Activity>) =
             context.startService(Intent(context, StreamService::class.java).apply {
                 action = StreamService.Action.STOP_CAPTURE_BEFORE_LIVE.name
+                putExtra(STARTING_ACTIVITY, classType)
             })
     }
 

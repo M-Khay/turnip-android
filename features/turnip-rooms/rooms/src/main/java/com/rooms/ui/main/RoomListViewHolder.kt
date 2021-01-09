@@ -1,0 +1,179 @@
+package com.rooms.ui.main
+
+import android.view.View
+import android.widget.ImageView
+import androidx.recyclerview.widget.RecyclerView
+import com.bumptech.glide.Glide
+import com.bumptech.glide.load.resource.bitmap.CenterCrop
+import com.bumptech.glide.load.resource.bitmap.RoundedCorners
+import com.example.rooms_ui.R
+import com.rooms.network.data.roomList.Room
+import com.rooms.network.data.roomList.OtherRooms
+import kotlinx.android.synthetic.main.fragment_room_list_header_item.view.*
+import kotlinx.android.synthetic.main.fragment_room_list_my_room_item.view.*
+import java.util.*
+
+abstract class BaseViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+    abstract fun bind(data: Any?)
+}
+
+data class RoomSelected(
+    val _id: String,
+    val agoraChannel: String,
+    val token: String,
+    val name: String,
+    val thumbnail_url: String
+)
+
+class MyRoomsViewHolder(
+    itemView: View,
+    val itemSelectedListener: (roomSelected: RoomSelected?) -> Unit
+) : BaseViewHolder(itemView) {
+    override fun bind(data: Any?) {
+        data?.let { data ->
+
+            val data = data as Room
+
+            Glide.with(itemView.context).load(data.thumbnailUrl)
+                .transform(CenterCrop(), RoundedCorners(48))
+                .into(itemView.room_image)
+            val roomName = data.name.substring(0, 1).toUpperCase(Locale.ROOT) + data.name.substring(1).toLowerCase(
+                Locale.ROOT
+            )
+            itemView.room_name.text = roomName
+
+            if (data.memberCount > 0) {
+                itemView.room_member_count.text =
+                    when (data.memberCount) {
+                        1 -> if (data.joined) "You are inside " else "1 person inside"
+                        2 -> if (data.joined)  "You and ${data.memberCount - 1} other inside" else "${data.memberCount} people inside"
+                        else -> if (data.joined) "You and ${data.memberCount - 1} others inside" else "${data.memberCount} people inside"
+                    }
+                itemView.run {
+                    room_members_placeholder.visibility = View.GONE
+                    room_members_thumbnail.visibility = View.VISIBLE
+                }
+                data.members?.let {
+                    repeat(if (data.members.size < 4) data.members.size else 4) {
+                        when (it) {
+                            0 -> {
+                                itemView.room_members_thumbnail.findViewById<ImageView>(R.id.group_member_thumbnail_1).visibility =
+                                    View.VISIBLE
+                                Glide.with(itemView.context).load(data.members[it].profilePicUrl)
+                                    .transform(CenterCrop(), RoundedCorners(48))
+                                    .into(itemView.room_members_thumbnail.findViewById(R.id.group_member_thumbnail_1))
+                            }
+                            1 -> {
+                                itemView.room_members_thumbnail.findViewById<ImageView>(R.id.group_member_thumbnail_2).visibility =
+                                    View.VISIBLE
+                                Glide.with(itemView.context).load(data.members[it].profilePicUrl)
+                                    .transform(CenterCrop(), RoundedCorners(48))
+                                    .into(itemView.room_members_thumbnail.findViewById(R.id.group_member_thumbnail_2))
+                            }
+                            2 -> {
+                                itemView.room_members_thumbnail.findViewById<ImageView>(R.id.group_member_thumbnail_3).visibility =
+                                    View.VISIBLE
+                                Glide.with(itemView.context).load(data.members[it].profilePicUrl)
+                                    .transform(CenterCrop(), RoundedCorners(48))
+                                    .into(itemView.room_members_thumbnail.findViewById(R.id.group_member_thumbnail_3))
+                            }
+                            3 -> {
+                                itemView.room_members_thumbnail.findViewById<ImageView>(R.id.group_member_thumbnail_4).visibility =
+                                    View.VISIBLE
+                                Glide.with(itemView.context).load(data.members[it].profilePicUrl)
+                                    .transform(CenterCrop(), RoundedCorners(48))
+                                    .into(itemView.room_members_thumbnail.findViewById(R.id.group_member_thumbnail_4))
+                            }
+                        }
+                    }
+                }
+            } else {
+                itemView.room_members_placeholder.setImageResource(R.drawable.ic_empty_room)
+                itemView.room_member_count.text = "No one's inside"
+            }
+            itemView.enter_button_text.text =
+                itemView.context.resources.getString(R.string.enter_button_text)
+
+            itemView.room_joined_indicator.visibility =
+                if (data.joined) View.VISIBLE else View.GONE
+        }
+
+        itemView.setOnClickListener {
+            if (data == null) {
+                itemSelectedListener(null)
+            } else {
+                val roomData = data as Room
+                itemSelectedListener(
+                    RoomSelected(
+                        roomData._id,
+                        roomData.agoraChannel,
+                        roomData.token ?: "",
+                        roomData.name,
+                        roomData.thumbnailUrl
+                    )
+                )
+            }
+
+        }
+    }
+}
+
+class OtherRoomsViewHolder(
+    itemView: View,
+    val itemSelectedListener: (roomSelected: RoomSelected) -> Unit
+) : BaseViewHolder(itemView) {
+    override fun bind(data: Any?) {
+        val data = data as OtherRooms
+
+        Glide.with(itemView.context).load(data.thumbnailUrl)
+            .transform(CenterCrop(), RoundedCorners(48))
+            .into(itemView.room_image)
+        itemView.room_name.text = data.name
+
+        if (data.memberCount > 0) {
+            itemView.room_member_count.text =
+                when (data.memberCount) {
+                    1 -> if (data.joined) "You are inside " else "1 person inside"
+                    2 -> if (data.joined) "You and ${data.memberCount - 1} other inside" else "${data.memberCount} people inside"
+                    else -> if (data.joined) "You and ${data.memberCount - 1} others inside" else "${data.memberCount} people inside"
+                }
+        } else {
+            itemView.room_member_count.text = "No one's inside"
+        }
+
+        if (data.joined) itemView.room_joined_indicator.visibility =
+            View.VISIBLE else itemView.room_joined_indicator.visibility = View.GONE
+
+        itemView.setOnClickListener {
+            data?.let {
+                val roomData = data as OtherRooms
+                itemSelectedListener(
+                    RoomSelected(
+                        roomData._id,
+                        roomData.agoraChannel,
+                        roomData.token ?: "",
+                        roomData.name,
+                        roomData.thumbnailUrl
+                    )
+                )
+            }
+        }
+    }
+}
+
+class RoomsHeadViewHolder(
+    itemView: View
+) : BaseViewHolder(itemView) {
+    override fun bind(data: Any?) {
+        val data = data as String
+        itemView.title.text = data
+    }
+}
+
+
+class RoomsFooterViewHolder(
+    itemView: View
+) : BaseViewHolder(itemView) {
+    override fun bind(data: Any?) {
+    }
+}

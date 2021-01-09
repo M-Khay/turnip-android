@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/room_container_nav_graph"
+    app:startDestination="@id/roomsListFragment">
+
+    <fragment
+        android:id="@+id/roomsListFragment"
+        android:name="com.rooms.ui.main.RoomsListFragment"
+        android:label="RoomsListFragment">
+        <action
+            android:id="@+id/action_roomsListFragment_to_profileFragment"
+            app:destination="@id/ProfileFragment" />
+        <action
+            android:id="@+id/action_roomsListFragment_to_RoomDetailsFragment"
+            app:destination="@id/RoomDetailsFragment"
+            app:launchSingleTop="true" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/ProfileFragment"
+        android:name="gg.turnip.streamer.ui.user.ProfileFragment"
+        android:label="ProfileFragment" />
+
+    <fragment
+        android:id="@+id/RoomDetailsFragment"
+        android:name="com.rooms.ui.roomdetails.RoomDetailsFragment"
+        android:label="RoomDetailsFragment">
+
+        <argument
+            android:name="roomID"
+            app:argType="string" />
+
+        <argument
+            android:name="channelName"
+            app:argType="string"  />
+        <argument
+            android:name="token"
+            app:argType="string"/>
+
+        <argument
+            android:name="channelKey"
+            app:argType="string"/>
+
+        <argument
+            android:name="thumbnail"
+            app:argType="string"/>
+    </fragment>
+
+</navigation>

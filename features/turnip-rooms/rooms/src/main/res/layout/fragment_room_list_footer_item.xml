@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ImageView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:background="@color/colorPrimaryDark"
+    android:src="@drawable/audio_room_footer_image"
+    android:layout_marginTop="@dimen/sixty_eight_dp"
+    android:layout_marginStart="@dimen/audio_room_footer_padding"
+    android:layout_marginBottom="@dimen/fifty_six_dp"
+    android:layout_height="wrap_content" />

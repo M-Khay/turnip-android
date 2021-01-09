@@ -2,27 +2,36 @@ package gg.turnip.streamer.ui.overlay.expanded.footer
 
 import android.os.Build
 import android.view.View
+import androidx.core.view.isVisible
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.Observer
 import com.bumptech.glide.Glide
 import gg.turnip.streamer.R
-import gg.turnip.streamer.ui.overlay.expanded.audioSlider.AudioSliderDialog
+import gg.turnip.streamer.encoder.video.Resolution
+import gg.turnip.streamer.ui.overlay.expanded.audioSlider.AudioSliderView
+import gg.turnip.streamer.ui.overlay.expanded.bitrateSlider.BitrateSliderView
 import kotlinx.android.synthetic.main.streamer_overlay_expanded_footer_ui.view.*
+import kotlinx.android.synthetic.main.streamer_overlay_expanded_footer_ui.view.audio_slider
+import kotlinx.android.synthetic.main.streamer_overlay_expanded_footer_ui.view.bitrate_slider
 
 class OverlayFooterPanel(
     val view: View,
     private val lifecycleOwner: LifecycleOwner,
-    val viewModel: OverlayFooterPanelViewModel
+    val viewModel: OverlayFooterPanelViewModel,
+    val selectedResolution: Resolution.ResolutionValue?,
+    val coolDownFrameAlert: (coolDown: Boolean) -> Unit
 ) {
+    private var audioSlider : AudioSliderView
+    private var bitrateSlider: BitrateSliderView? = null
 
-    private var audioSlider : AudioSliderDialog? = null
     private var showAudioControls = false
 
     init {
         wireObserver()
         wireListener()
         viewModel.setupInitialValue()
-        audioSlider = AudioSliderDialog(view,lifecycleOwner,viewModel)
+        audioSlider = AudioSliderView(view,viewModel)
+        bitrateSlider = BitrateSliderView(view, viewModel, selectedResolution)
         setupView()
     }
 
@@ -42,6 +51,10 @@ class OverlayFooterPanel(
             .fitCenter()
             .into(view.screenshare_icon)
 
+        Glide.with(view.context)
+                .load(if (view.bitrate_slider.isVisible) R.drawable.ic_bitrate_selected else R.drawable.ic_bitrate_unselected)
+                .into(view.bitrate_icon)
+
         // screen cast option
         streamButtonView(viewModel.streamOn())
     }
@@ -53,9 +66,12 @@ class OverlayFooterPanel(
 
     private fun wireListener() {
         view.mic_icon.setOnClickListener {
+            coolDownFrameAlert(true)
             onMicClicked()
+            hideIfVisible(view.bitrate_slider)
         }
         view.camera_icon.setOnClickListener {
+            coolDownFrameAlert(true)
             viewModel.toggleCamera()
             setupView()
         }
@@ -63,10 +79,21 @@ class OverlayFooterPanel(
             viewModel.toggleScreenShare()
             // stop camera and mic
             setupView()
+            coolDownFrameAlert(true)
+        }
+        view.bitrate_icon.setOnClickListener {
+            // show bit rate view.
+            toggleBitrateControlBarVisibility()
+            setupView()
+            coolDownFrameAlert(true)
+            if (showAudioControls) {
+                onMicClicked()
+            }
         }
         view.stream_icon.setOnClickListener {
             viewModel.toggleStream()
             setupView()
+            coolDownFrameAlert(true)
         }
     }
 
@@ -82,7 +109,15 @@ class OverlayFooterPanel(
 
     private fun setAudioControlBarVisibility() {
         view.audio_slider.visibility = if (showAudioControls) View.VISIBLE else View.GONE
+    }
 
+    private fun toggleBitrateControlBarVisibility() {
+        view.bitrate_slider.visibility = if (view.bitrate_slider.isVisible) View.GONE else View.VISIBLE
+    }
+
+    private fun hideIfVisible(view : View) {
+        if (view.visibility == View.VISIBLE) view.visibility = View.GONE
+        setupView()
     }
 
     private fun wireObserver() {
@@ -101,5 +136,9 @@ class OverlayFooterPanel(
         viewModel.controllerEvent.observe(lifecycleOwner, Observer {
             setupView()
         })
+    }
+
+    fun resetBitrateSliderView(){
+        bitrateSlider?.resetView()
     }
 }

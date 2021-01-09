@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_name">turnip_rooms</string>
+    <string name="channel_description">Turnip Room</string>
+    <string name="pause">Pause</string>
+    <string name="start">START</string>
+    <string name="mute">MUTE</string>
+    <string name="leave">LEAVE ROOM</string>
+    <string name="join">JOIN</string>
+    <string name="kill">EXIT TURNIP-ROOMS</string>
+
+    <!--  Audio rooms list page  -->
+    <string name="your_audio_room_header">Your audio room</string>
+    <string name="turnip_audio_room_title">Have fun with turnip rooms</string>
+    <string name="others_audio_room_title">Rooms you have access to</string>
+    <string name="enter_button_text">Enter</string>
+    <string name="claim_audio_room">Claim Room</string>
+    <string name="your_audio_room_title">Audio room</string>
+    <string name="your_audio_room_sub_title">signup to claim</string>
+    <string name="leave_room">Leave</string>
+    <string name="dot">\u00b7</string>
+    <string name="getting_room_info">fetching room info…</string>
+
+    <string name="signup_to_claim_your_audio_room">Signup to claim your audio room</string>
+    <string name="signup_now">Signup now</string>
+    <string name="signup_with_gmail">Signup with Gmail</string>
+    <string name="signup_with_facebook">Signup with Facebook</string>
+    <string name="room_switch_warning">You can only join one room at a time. On \n entering the new room, you will be removed \n from this room.</string>
+    <string name="room_continue">Continue</string>
+    <string name="leave_room_of">Leave %s?</string>
+    <string name="room_details_host_name">%s 📌</string>
+    <string name="tap_to_return_to_room">Tap to return to your room</string>
+    <string name="empty_audio_room_invite_text">There is no one else here. Come back later or invite people from the link.</string>
+    <string name="empty_audio_room_owner_invite_text">It’s just us here. Go ahead and invite your other friends :(.</string>
+    <string name="share_invite_text">Share Invite</string>
+    <string name="error_accessing_room">An unexpected error occured while accessing audio rooms. Please give it another try.</string>
+    <string name="try_again">Try Again</string>
+    <string name="oopsie_something_s_wrong">Oopsie! Something’s wrong</string>
+    <string name="shhh_the_cat_s_awake">Shhh! The cat’s awake</string>
+    <string name="error_desc_room_details">An unexpected error occured while entering the room. Please give it another try.</string>
+    <string name="audio_off">AUDIO OFF</string>
+
+    <string name="speaker_text">Speaker</string>
+    <string name="phone_text">Phone</string>
+    <string name="audio_off_text">Audio Off</string>
+</resources>

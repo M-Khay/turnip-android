@@ -109,7 +109,19 @@
 -keep class gg.turnip.streamer.network.remote.Error{ <fields>; }
 -keep class gg.turnip.streamer.ui.user.EmailParam{ <fields>; }
 
-
+-keepnames class com.rooms.network.*
+-keepnames class com.rooms.service.event.*
+-keepnames class com.rooms.util.*
+-keepnames class com.rooms.ui.main.RoomListAdapter.*
+-keep class com.rooms.network.data.roomList.RoomsListResponse{<fields>;}
+-keep class com.rooms.network.data.roomList.RoomsList{<fields>;}
+-keep class com.rooms.network.data.roomList.Room{<fields>;}
+-keep class com.rooms.network.data.roomList.Members{<fields>;}
+-keep class com.rooms.network.data.roomList.OtherRooms{<fields>;}
+-keep class com.rooms.network.data.roomInvite.InvitedRoomDetails{<fields>;}
+-keep class com.rooms.network.data.roomInvite.JoinRoomResponse{<fields>;}
+-keep class com.rooms.network.data.roomInvite.RoomInviteDetails{<fields>;}
+-keep class com.rooms.network.data.pusher.RoomPusherEvent{<fields>;}
 
 
 # Prevent proguard from stripping interface information from TypeAdapter, TypeAdapterFactory,
@@ -147,4 +159,6 @@
 
 # recommened in Branch.io sdk documentation
 -keep class com.google.android.gms.** { *; }
+-keep class io.agora.**{*;}
+
 

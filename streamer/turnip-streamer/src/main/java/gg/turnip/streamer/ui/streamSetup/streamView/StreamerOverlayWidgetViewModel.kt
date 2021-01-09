@@ -19,7 +19,7 @@ class StreamerOverlayWidgetViewModel : ViewModel() {
     var infoBar: InfoBar? = null
     var customBanner: CustomBanner? = null
 
-    private val _showCamera = MutableLiveData<Boolean>(true)
+    private val _showCamera = MutableLiveData<Boolean>(false)
     val showCamera: LiveData<Boolean>
         get() = _showCamera
 
@@ -114,6 +114,7 @@ class StreamerOverlayWidgetViewModel : ViewModel() {
             when(drawOverlayBannerBitmap.value){
                 OverlayBannerType.INFO_BAR_BANNER-> Prefs.putString(STREAM_PREVIEW_SETTINGS, Gson().toJson(StreamSelections(_showMic.value,_showCamera.value, OverlayBannerType.INFO_BAR_BANNER, infoBar,null)))
                 OverlayBannerType.CUSTOM_BANNER-> Prefs.putString(STREAM_PREVIEW_SETTINGS, Gson().toJson(StreamSelections(_showMic.value,_showCamera.value,OverlayBannerType.CUSTOM_BANNER, null,customBanner)))
+                else -> Prefs.putString(STREAM_PREVIEW_SETTINGS, Gson().toJson(StreamSelections(_showMic.value,_showCamera.value,null, null,null)))
             }
         } catch (e :Exception) {
             Log.e("StreamerOverlayVM", "saveSelections: ${e.localizedMessage}")
@@ -131,7 +132,7 @@ class StreamerOverlayWidgetViewModel : ViewModel() {
             selections.micEnabled?.let {
                 _showMic.value = selections.micEnabled
             }
-            selections.overlayBannerType.let {
+            selections.overlayBannerType?.let {
                 when(it){
                     OverlayBannerType.INFO_BAR_BANNER->{
                         infoBar = selections.infoBar

@@ -50,7 +50,7 @@
             style="@style/AppTextViewTitleStyle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/thirty_seven_dp"
+            android:layout_marginTop="@dimen/forty_dp_image"
             android:layout_below="@id/firstAnswer"
             android:text="@string/faq_question_two" />
 
@@ -67,7 +67,7 @@
             style="@style/AppTextViewTitleStyle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/thirty_seven_dp"
+            android:layout_marginTop="@dimen/forty_dp_image"
             android:layout_below="@id/secondAnswer"
             android:text="@string/faq_question_three" />
 

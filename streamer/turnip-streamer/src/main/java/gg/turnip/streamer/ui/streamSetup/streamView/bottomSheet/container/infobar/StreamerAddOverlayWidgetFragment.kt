@@ -11,6 +11,7 @@ import android.view.ViewGroup
 import android.widget.TextView
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
+import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.navigation.findNavController
 import androidx.navigation.navGraphViewModels
@@ -36,10 +37,10 @@ class StreamerAddOverlayWidgetFragment : Fragment(),
         fun newInstance() = StreamerAddOverlayWidgetFragment()
     }
 
-    private val viewModel: StreamerAddOverlayWidgetViewModel by activityViewModels()
-    private val bottomSheetViewModel: StreamOverlayWidgetBottomSheetViewModel by activityViewModels()
+    private val viewModel: StreamerAddOverlayWidgetViewModel by viewModels(ownerProducer = { requireParentFragment().requireParentFragment().requireParentFragment().requireParentFragment().requireParentFragment() })
+    private val bottomSheetViewModel: StreamOverlayWidgetBottomSheetViewModel by viewModels(ownerProducer = { requireParentFragment().requireParentFragment().requireParentFragment().requireParentFragment().requireParentFragment() })
     private val sharedViewModel: StreamOverlayWidgetContainerViewModel by navGraphViewModels(R.id.streamer_widget_setup_nav_graph)
-    private val streamerSharedViewModel: StreamerSharedViewModel by activityViewModels()
+    private val streamerSharedViewModel: StreamerSharedViewModel by viewModels(ownerProducer = { requireParentFragment().requireParentFragment().requireParentFragment().requireParentFragment().requireParentFragment() })
 
     override fun onCreateView(
             inflater: LayoutInflater, container: ViewGroup?,
@@ -68,7 +69,7 @@ class StreamerAddOverlayWidgetFragment : Fragment(),
                     bottomSheetViewModel.setSelectedCustomBanner(CustomBanner(it.toString()))
                 } else {
                     Config.showErrorBottomSheetWithCallback(
-                            ErrorParam("Error while uploading", "Image resolution is not as per guidelines, Please try uploading again with a resolution of 1920*96 px", "Upload Again"),
+                            ErrorParam("Error while uploading", "Image resolution is not as per guidelines, Please try uploading again with a resolution of 1920*96 px", "Upload Again", null),
                             requireActivity()
                     ){
                         openGalleryView()
@@ -100,12 +101,12 @@ class StreamerAddOverlayWidgetFragment : Fragment(),
                 )
         ) {
             PermissionHelper.requestPermissions(
-                    requireActivity(),
+                    requireParentFragment().requireParentFragment(),
                     listOf(Manifest.permission.WRITE_EXTERNAL_STORAGE),
                     PermissionHelper.REQUEST_CODE_PERMISSION_READ_EXTERNAL_STORAGE
             ) {
-                PermissionConfirmationDialog("Please allow Turnip to access photos and media on yor device, to let you select any photo for custom overlay over your stream. ",it).show(
-                        childFragmentManager,
+                PermissionConfirmationDialog.getInstance("Please allow Turnip to access photos and media on yor device, to let you select any photo for custom overlay over your stream.", it).show(
+                        requireParentFragment().requireParentFragment().childFragmentManager,
                         "Permission Dialog"
                 )
             }
@@ -138,9 +139,12 @@ class StreamerAddOverlayWidgetFragment : Fragment(),
 
     private fun openGalleryView() {
         val mimeTypes = arrayOf("image/jpeg", "image/png")
-        val pickPhoto = Intent(Intent.ACTION_OPEN_DOCUMENT, MediaStore.Images.Media.EXTERNAL_CONTENT_URI)
+        val pickPhoto =
+            Intent(Intent.ACTION_OPEN_DOCUMENT, MediaStore.Images.Media.EXTERNAL_CONTENT_URI)
                 .putExtra(Intent.EXTRA_MIME_TYPES, mimeTypes)
-        activity?.startActivityForResult(pickPhoto, PermissionHelper.REQUEST_CODE_SELECT_OVERLAY_IMAGE)
+        requireParentFragment().requireParentFragment().requireParentFragment()
+            .requireParentFragment().requireParentFragment()
+            .startActivityForResult(pickPhoto, PermissionHelper.REQUEST_CODE_SELECT_OVERLAY_IMAGE)
     }
 
 

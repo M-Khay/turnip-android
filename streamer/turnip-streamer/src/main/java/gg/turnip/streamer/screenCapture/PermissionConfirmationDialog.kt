@@ -31,7 +31,21 @@ import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_PERMISSION
  * Shows OK/Cancel confirmation dialog about camera permission.
  */
 @RequiresApi(Build.VERSION_CODES.M)
-class PermissionConfirmationDialog(val message: String, private val permissions: List<String>) : DialogFragment() {
+class PermissionConfirmationDialog : DialogFragment() {
+
+    companion object {
+        const val MESSAGE = "message"
+        const val PERMISSIONS = "permissions"
+        fun getInstance(message: String, permissions: List<String>): PermissionConfirmationDialog {
+            return PermissionConfirmationDialog().apply {
+                arguments = Bundle().apply {
+                    putString(MESSAGE, message)
+                    putStringArrayList(PERMISSIONS, ArrayList(permissions))
+                }
+            }
+
+        }
+    }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): AlertDialog {
         //   return super.onCreateDialog(savedInstanceState)
@@ -39,13 +53,16 @@ class PermissionConfirmationDialog(val message: String, private val permissions:
             requireContext(), R.style.Theme_DeviceDefault_Light_Dialog_Alert
         )
             .setTitle("Permissions Required")
-            .setMessage(message)
+            .setMessage(arguments?.getString(MESSAGE) ?: "Permission required to stream")
 
             .setPositiveButton(android.R.string.ok) { _, _ ->
-                activity?.requestPermissions(
-                   permissions.toTypedArray(),
-                    REQUEST_CODE_PERMISSION
-                )
+
+                arguments?.getStringArrayList(PERMISSIONS)?.let {
+                    requireParentFragment()?.requestPermissions(
+                        it.toTypedArray(),
+                        REQUEST_CODE_PERMISSION
+                    )
+                }
             }
             .setNegativeButton(android.R.string.cancel) { _, _ ->
                dismiss()

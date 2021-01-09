@@ -7,7 +7,15 @@ import com.squareup.moshi.Moshi
 import gg.turnip.streamer.ui.overlay.OverlaySharedViewModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayViewModel
 
-class OverlayFooterPanelViewModel(moshi: Moshi, micOn: Boolean, cameraOn: Boolean,screenShareOn: Boolean,val streamOn: () -> Boolean, internalAudioFactor : Int) : OverlayViewModel {
+class OverlayFooterPanelViewModel(
+    moshi: Moshi,
+    micOn: Boolean,
+    cameraOn: Boolean,
+    screenShareOn: Boolean,
+    val streamOn: () -> Boolean,
+    internalAudioFactor: Int,
+    selectedBitrateFactor: Int
+) : OverlayViewModel {
 
     val totalViewers: LiveData<Int>
         get() = _totalViewers
@@ -27,6 +35,8 @@ class OverlayFooterPanelViewModel(moshi: Moshi, micOn: Boolean, cameraOn: Boolea
 
     private val adapter = moshi.adapter(StatsEntity::class.java)
     private val internalAudioPercentage = MutableLiveData(internalAudioFactor)
+
+    private val selectedBitrate = MutableLiveData(selectedBitrateFactor)
 
     private var totalViewersCount = 0
     private var currentViewersCount = 0
@@ -48,6 +58,7 @@ class OverlayFooterPanelViewModel(moshi: Moshi, micOn: Boolean, cameraOn: Boolea
     }
 
     fun getInternalAudioPercentage() = internalAudioPercentage
+    fun getSelectedBitrate() = selectedBitrate
 
     fun setActionViewsInitState(streamCamera: Boolean, streamAudio: Boolean, screenShare: Boolean) {
         cameraOn = streamCamera
@@ -82,6 +93,10 @@ class OverlayFooterPanelViewModel(moshi: Moshi, micOn: Boolean, cameraOn: Boolea
 
     fun setInternalSoundFactor(percentage: Int?) {
         internalAudioPercentage.postValue(percentage)
+    }
+
+    fun setNewSelectedBitRate(newBitrate: Int) {
+        selectedBitrate.postValue(newBitrate)
     }
 
     override fun setupInitialValue() {

@@ -8,12 +8,15 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.widget.AppCompatButton
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentActivity
 import androidx.fragment.app.activityViewModels
+import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
+import androidx.navigation.navGraphViewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
@@ -23,9 +26,12 @@ import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.auth.helper.FbConnectHelper
 import gg.turnip.auth.helper.YoutubeBrandSignInHelper
+import gg.turnip.streamer.BaseNavFragment
 import gg.turnip.streamer.R
+import gg.turnip.streamer.StreamerNavHostFragment
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamerError.ErrorParam
+import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamerGameSelectFragment
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamingAccount
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerFBAuthParam
 import gg.turnip.streamer.ui.user.bottomsheet.StreamRemoveChannelBottomsheet
@@ -37,11 +43,10 @@ import kotlinx.android.synthetic.main.fragment_profile.*
 import kotlinx.android.synthetic.main.fragment_profile.view.*
 
 
-class ProfileFragment : Fragment(), FbConnectHelper.OnFbSignInListener, View.OnClickListener {
+class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, View.OnClickListener {
 
     private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
     private lateinit var fbConnectHelper: FbConnectHelper
-
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -79,11 +84,11 @@ class ProfileFragment : Fragment(), FbConnectHelper.OnFbSignInListener, View.OnC
         tvTermsConditions.setOnClickListener(this)
         tvPrivacy.setOnClickListener(this)
         ivBack.setOnClickListener(this)
-        ivBack.setOnClickListener(this)
         tvFAQ.setOnClickListener(this)
         tvConnectToDiscord.setOnClickListener(this)
 
         tvVersion.text = Config.getVersion(requireActivity())
+        tvFAQ.visibility = if (showFaqSection()) View.VISIBLE else View.GONE
 
     }
 
@@ -279,7 +284,7 @@ class ProfileFragment : Fragment(), FbConnectHelper.OnFbSignInListener, View.OnC
         )
         val youtubeBrandSignInHelper = YoutubeBrandSignInHelper.instance!!
         youtubeBrandSignInHelper.initialize(
-            requireActivity(),
+            requireParentFragment().requireParentFragment(),
             Constants.YT_LOGIN_API
         )
     }
@@ -295,7 +300,7 @@ class ProfileFragment : Fragment(), FbConnectHelper.OnFbSignInListener, View.OnC
             Property(Constants.PROP_PLATFORM, "facebook")
         )
         fbConnectHelper = FbConnectHelper(this, this)
-        fbConnectHelper.connect()
+        fbConnectHelper.connect(false)
     }
 
 
@@ -310,7 +315,7 @@ class ProfileFragment : Fragment(), FbConnectHelper.OnFbSignInListener, View.OnC
 
     override fun OnFbError(errorMessage: String?) {
         Config.showErrorBottomSheet(
-            ErrorParam("Facebook Error", errorMessage.toString(), "OK"),
+            ErrorParam("Facebook Error", errorMessage.toString(), "OK",null),
             requireActivity()
         )
         sharedViewModel.isFbSelected.postValue(false)
@@ -323,7 +328,9 @@ class ProfileFragment : Fragment(), FbConnectHelper.OnFbSignInListener, View.OnC
                 AnalyticsApiImpl.track(requireContext(), Constants.LOGOUT)
                 AnalyticsApiImpl.reset(requireContext())
 
+                // clear everything from prefs except. IS_FIRST_TIME_USER
                 Prefs.clear()
+                Prefs.putBoolean(Constants.NEW_FEATURE_NUMBER, false)
                 // sharedViewModel.clearSelectedStreamAccount()
                 sharedViewModel.clearStreamerDatabase()
                 sharedViewModel.clearStreamingAccounts()
@@ -359,6 +366,8 @@ class ProfileFragment : Fragment(), FbConnectHelper.OnFbSignInListener, View.OnC
             R.id.ivBack -> requireActivity().onBackPressed()
         }
     }
+
+    private fun showFaqSection() = requireParentFragment().requireParentFragment() is StreamerNavHostFragment
 
     private fun showLogoutButton(){
         btnLogout.visibility = View.VISIBLE

@@ -25,7 +25,7 @@
     <fragment
         android:id="@+id/RoomDetailsFragment"
         android:name="com.rooms.ui.roomdetails.RoomDetailsFragment"
-        android:label="RoomDetails">
+        android:label="RoomDetailsFragment">
 
         <argument
             android:name="roomID"

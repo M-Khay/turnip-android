@@ -262,6 +262,7 @@ public class VideoEncoder extends BaseEncoder implements GetCameraData, BaseEnco
         formatVideoEncoder, avcProfile, avcProfileLevel);
   }
 
+
   @RequiresApi(api = Build.VERSION_CODES.KITKAT)
   public void setVideoBitrateOnFly(int bitrate) {
     if (isRunning()) {
@@ -528,6 +529,14 @@ public class VideoEncoder extends BaseEncoder implements GetCameraData, BaseEnco
       @NonNull MediaCodec.BufferInfo bufferInfo) {
     bufferInfo.presentationTimeUs = System.nanoTime() / 1000 - presentTimeUs;
     getVideoData.getVideoData(byteBuffer, bufferInfo);
+  }
+
+  public void changeBiteRate(int bitrate) {
+    if (codec != null) {
+      Bundle bundle = new Bundle();
+      bundle.putInt(MediaCodec.PARAMETER_KEY_VIDEO_BITRATE, bitrate);
+      codec.setParameters(bundle);
+    }
   }
 
   private MediaCodec.Callback callback;

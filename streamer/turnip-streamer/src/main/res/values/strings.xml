@@ -161,6 +161,8 @@
     <string name="stream_time_hour">0%s</string>
     <string name="use_slider_to_adjust_the_volume">\u00b7 Use slider to adjust the volume</string>
     <string name="internal_audio">Internal Audio</string>
+    <string name="bit_rate_description">If the stream buffers, try using a lower bitrate</string>
+    <string name="bit_rate_title">Adjust Bitrate</string>
     <string name="restart_stream_msg">The stream crashed unexpectedly. Should we try to reconnect to the stream?</string>
     <string name="restart_stream_reconnect_btn">Reconnect</string>
 
@@ -184,5 +186,8 @@
     <string name="next_stream_setting_text">Next: Stream Settings</string>
     <string name="next_stream_preview_text">Next: Stream Preview</string>
 
+    <string name="adjust_bitrate_title">Adjust Bitrate</string>
+    <string name="adjust_bitrate_description">If the stream buffers, try using a lower bitrate</string>
+    <string name="frame_drop_warning">"Your internet connection seems to be flaky, adjust bitrate for better streaming experience!!"</string>
 
 </resources>

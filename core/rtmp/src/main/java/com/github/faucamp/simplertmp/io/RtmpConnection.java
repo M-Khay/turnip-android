@@ -442,7 +442,7 @@ public class RtmpConnection implements RtmpPublisher {
     audio.getHeader().setMessageStreamId(currentStreamId);
     sendRtmpPacket(audio);
     //bytes to bits
-    bitrateManager.calculateBitrate(size * 8);
+    bitrateManager.calculateBitrate(size * 8,false);
   }
 
   @Override
@@ -461,7 +461,7 @@ public class RtmpConnection implements RtmpPublisher {
     video.getHeader().setMessageStreamId(currentStreamId);
     sendRtmpPacket(video);
     //bytes to bits
-    bitrateManager.calculateBitrate(size * 8);
+    bitrateManager.calculateBitrate(size * 8,true);
   }
 
   private void sendRtmpPacket(RtmpPacket rtmpPacket) {

@@ -162,7 +162,7 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
                             viewModel.rtmpUrl
                         )
                         putExtra(CHANNEL_ID, viewModel.channelId)
-                        putExtra(STREAM_QUALITY, viewModel.getQuality()?.quality ?: "1080")
+                        putExtra(STREAM_QUALITY, viewModel.getQuality()?.quality ?: "480p")
                         putExtra(STREAM_ID, viewModel.getStreamId())
                         putExtra(STREAM_CAMERA, viewModel.streamCamera)
                         putExtra(STREAM_AUDIO, viewModel.streamAudio)

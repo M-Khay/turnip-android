@@ -13,6 +13,9 @@ import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.LifecycleService
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.Observer
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.api.StreamerApi
@@ -37,6 +40,7 @@ import gg.turnip.streamer.network.remote.ApiConstant
 import gg.turnip.streamer.network.remote.ResponseHandler
 import gg.turnip.streamer.screenCapture.ScreenCaptureManager
 import gg.turnip.streamer.ui.overlay.OverlayManager
+import gg.turnip.streamer.ui.overlay.expanded.bitrateSlider.DEFAULT_SELECTED_BITRATE
 import gg.turnip.streamer.ui.restart.StreamerRestartActivity
 import gg.turnip.streamer.ui.streamSetup.streamView.InfoBarBitmapPool
 import gg.turnip.streamer.utils.Constants
@@ -50,6 +54,8 @@ import kotlinx.coroutines.launch
 import net.ossrs.rtmp.ConnectCheckerRtmp
 
 const val DEFAULT_INTERNAL_AUDIO_PERCENTAGE = 100
+const val FRAME_DROP_ALERT_THRESHOLD = 20
+const val FRAME_DROP_WARNING_TOAST_INTERVAL = 5 * 60 * 1000
 
 class StreamService : LifecycleService(), ConnectCheckerRtmp {
     companion object {
@@ -89,8 +95,13 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
     private var retryDialog: AlertDialog? = null
     private var notificationBuilder: NotificationCompat.Builder? = null
 
+    private var currentVideoStreamBitrate : MutableLiveData<Long?> = MutableLiveData(null)
+    private var frameDropData : MutableLiveData<Long> = MutableLiveData(0)
+    //don't show bad internet toast for first 1 minute
+    private var frameDropWarningTimestamp : Long = System.currentTimeMillis() + 20*1000 - FRAME_DROP_WARNING_TOAST_INTERVAL
+
     override fun onCreate() {
-        Thread.setDefaultUncaughtExceptionHandler(TurnipUncaughtExceptionHandler(application,this))
+        Thread.setDefaultUncaughtExceptionHandler(TurnipUncaughtExceptionHandler(application, this))
         super.onCreate()
         Log.d(TAG, "in service onCreate")
         overlayManager = OverlayManager(
@@ -149,7 +160,25 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                 override fun onInternalAudioPercentageChange(percentage: Int) {
                     streamManager.changeInternalAudioPercentage(percentage)
                 }
-            },internalAudioPercentage = DEFAULT_INTERNAL_AUDIO_PERCENTAGE
+
+                override fun getSelectedResolution(): Resolution.ResolutionValue {
+                        return Resolution.getResolutionValueForStreamQuality(
+                            captureIntentData?.getStringExtra(
+                                STREAM_QUALITY
+                            )
+                        )
+                }
+                override fun onNewBitrateSelected(newBitrate: Int) {
+                    streamManager.changeVideoBitrateOnFly(newBitrate)
+                }
+
+                override fun getCurrentStreamVideoBitrate() = currentVideoStreamBitrate
+
+                override fun getFrameDropData() = frameDropData
+
+            },
+            internalAudioPercentage = DEFAULT_INTERNAL_AUDIO_PERCENTAGE,
+            selectedBitrateFactor = DEFAULT_SELECTED_BITRATE
         ).apply {
             setUpBubbleView(R.layout.streamer_overlay_ui)
 
@@ -163,10 +192,15 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
             getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
         prepareNotificationChannel()
         showNotification()
+        wireObserver();
     }
 
-    override fun onBind(intent: Intent): IBinder? {
-        return super.onBind(intent)
+    private fun wireObserver() {
+        frameDropData.observe(this, Observer {
+            if (it > FRAME_DROP_ALERT_THRESHOLD && System.currentTimeMillis() - frameDropWarningTimestamp > FRAME_DROP_WARNING_TOAST_INTERVAL) {
+                showFrameDropWarning()
+            }
+        })
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -175,6 +209,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         when (intent?.action) {
             Action.START_CAPTURE.name -> {
                 captureIntentData = intent
+                overlayManager?.setupOverlayExpandedView()
                 captureIntentData?.getStringExtra(CHANNEL_ID)
                     ?.let { overlayManager?.subscribeEvetns(it) }
                 overlayManager?.setActionViewsInitState(
@@ -188,7 +223,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                 }
 
                 setupOrientationListener()
-                endStreamDone =false
+                endStreamDone = false
 
                 if (captureIntentData?.getBooleanExtra(STREAM_CRASHED, false) == true) {
                     AnalyticsApiImpl.track(this, Constants.Analytics.STREAM_CRASH_RECONNECTING)
@@ -299,6 +334,8 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         this.startActivity(i)
     }
 
+
+
     private fun getProjectionDimensions() = resources.displayMetrics.run {
         val resolution = Resolution.streamResolution(
             this.widthPixels, this.heightPixels, captureIntentData?.getStringExtra(
@@ -340,7 +377,8 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                 }
         } catch (e: Exception) {
             TurnipPlatformApiImpl.getApp()
-                .getAPI<TurnipCrashReportingApi>(TurnipCrashReportingApi::class.java)?.logException(e)
+                .getAPI<TurnipCrashReportingApi>(TurnipCrashReportingApi::class.java)
+                ?.logException(e)
         }
     }
 
@@ -351,7 +389,8 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                 ?.stopTrace(TurnipPerformanceMonitoringApi.STREAM_TRACE)
         } catch (e: Exception) {
             TurnipPlatformApiImpl.getApp()
-                .getAPI<TurnipCrashReportingApi>(TurnipCrashReportingApi::class.java)?.logException(e)
+                .getAPI<TurnipCrashReportingApi>(TurnipCrashReportingApi::class.java)
+                ?.logException(e)
         }
     }
 
@@ -530,7 +569,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
 
     }
 
-    private fun stopStreaming() : String? = streamManager.stopStreaming()
+    private fun stopStreaming(): String? = streamManager.stopStreaming()
 
     private fun updateNotificationToInformCapturingStopped() {
         notificationBuilder?.let {
@@ -622,8 +661,9 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         Log.e("Turnip Stream", "Streaming failed")
     }
 
-    override fun onNewBitrateRtmp(bitrate: kotlin.Long) {
-        //TODO("not implemented") //To change body of created functions use File | Settings | File Templates.
+    override fun onNewBitrateRtmp(bitrate: Long, isVideo : Boolean) {
+        Log.d("NewBitRateBeing ::  ", "$bitrate")
+        currentVideoStreamBitrate.postValue(bitrate)
     }
 
     override fun onDisconnectRtmp() {
@@ -636,5 +676,17 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
 
     override fun onAuthSuccessRtmp() {
         //TODO("not implemented") //To change body of created functions use File | Settings | File Templates.
+    }
+
+
+    override fun onVideoFrameDrop(framesDropped: Long) {
+        Log.d(TAG, "onVideoFrameDrop: $framesDropped")
+        frameDropData.postValue(framesDropped)
+    }
+
+    private fun showFrameDropWarning() {
+            android.util.Log.d(TAG, "showFrameDropWarning: ")
+            frameDropWarningTimestamp = System.currentTimeMillis()
+            Toast.makeText(this, getString(R.string.frame_drop_warning), Toast.LENGTH_LONG).show()
     }
 }

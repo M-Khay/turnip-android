@@ -14,15 +14,16 @@
         android:drawableStart="@drawable/white_bullet_dot"
         android:drawablePadding="@dimen/six_dp"
         android:paddingStart="@dimen/four_dp"
-        android:paddingTop="@dimen/one_dp"
         android:paddingEnd="@dimen/five_dp"
+        android:paddingTop="@dimen/one_dp"
         android:paddingBottom="@dimen/one_dp"
         android:textColor="@color/colorTimerText"
-        android:textSize="@dimen/twelve_sp"
-        style="@style/AppTextViewStyleBoldFont"
+        android:textSize="12sp"
+        style="@style/Space12spWhiteBold"
         android:background="@drawable/background_rounded_corner_red_12dp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
+
 
     <RelativeLayout
         android:id="@+id/ui_view"

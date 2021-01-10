@@ -133,6 +133,9 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
         )
 
         recommendedQuality = sharedViewModel.getRecommendedQuality()
+        recommendedQuality?.let {
+            sharedViewModel.setSelectedQuality(it)
+        }
         tvStreamQualityDesc.text = recommendedQuality?.let { "Recommended · ${it.network_req}" }
         streamQualitySelector.text = recommendedQuality?.quality
 

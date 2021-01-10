@@ -13,7 +13,8 @@ class OverlayFooterPanelViewModel(
     cameraOn: Boolean,
     screenShareOn: Boolean,
     val streamOn: () -> Boolean,
-    internalAudioFactor: Int
+    internalAudioFactor: Int,
+    selectedBitrateFactor: Int
 ) : OverlayViewModel {
 
     val totalViewers: LiveData<Int>
@@ -35,6 +36,8 @@ class OverlayFooterPanelViewModel(
     private val adapter = moshi.adapter(StatsEntity::class.java)
     private val internalAudioPercentage = MutableLiveData(internalAudioFactor)
 
+    private val selectedBitrate = MutableLiveData(selectedBitrateFactor)
+
     private var totalViewersCount = 0
     private var currentViewersCount = 0
 
@@ -55,6 +58,7 @@ class OverlayFooterPanelViewModel(
     }
 
     fun getInternalAudioPercentage() = internalAudioPercentage
+    fun getSelectedBitrate() = selectedBitrate
 
     fun setActionViewsInitState(streamCamera: Boolean, streamAudio: Boolean, screenShare: Boolean) {
         cameraOn = streamCamera
@@ -89,6 +93,10 @@ class OverlayFooterPanelViewModel(
 
     fun setInternalSoundFactor(percentage: Int?) {
         internalAudioPercentage.postValue(percentage)
+    }
+
+    fun setNewSelectedBitRate(newBitrate: Int) {
+        selectedBitrate.postValue(newBitrate)
     }
 
     override fun setupInitialValue() {

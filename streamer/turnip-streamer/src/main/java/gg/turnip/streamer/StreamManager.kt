@@ -11,6 +11,7 @@ import android.os.Build
 import android.os.HandlerThread
 import android.view.Surface
 import android.view.WindowManager
+import android.widget.Toast
 import gg.turnip.streamer.camera.TurnipCameraManager
 import gg.turnip.streamer.encoder.video.Resolution
 import gg.turnip.streamer.encoder2.audio.AudioEncoder
@@ -34,6 +35,7 @@ import gg.turnip.streamer.ui.streamSetup.streamView.OverlayBannerType
 import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.PermissionHelper
 import net.ossrs.rtmp.ConnectCheckerRtmp
+import net.ossrs.rtmp.FLVMuxerListener
 import java.nio.ByteBuffer
 import kotlin.math.roundToInt
 
@@ -42,7 +44,12 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     StreamAction {
     private var streaming = false
     private var context = context
-    private val rtmpPublisher = RtmpPublisher(connectCheckerRtmp)
+
+    private val rtmpPublisher = RtmpPublisher(connectCheckerRtmp,
+        FLVMuxerListener { droppedVideoFrames ->
+            connectCheckerRtmp.onVideoFrameDrop(droppedVideoFrames)
+        })
+
     private var screenCaptureManager: ScreenCaptureManager? = null
     private var recorder: MediaMP4Recorder? = null
     private val recorderThread = HandlerThread("Recording Thread")
@@ -181,7 +188,11 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
             0,
             dimensions.density
         ) &&
-                prepareAudio(128 * 1024, 44100, true, true, true)
+                prepareAudio(128 * 1024, 44100,
+                    isStereo = true,
+                    echoCanceler = true,
+                    noiseSuppressor = true
+                )
 
     override fun startStreaming(
         rtmpUrl: String,
@@ -269,6 +280,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
         } else if(currentStreamMode == STREAMING_MODE.HEAVY && getCurrentStreamMode() == STREAMING_MODE.LITE) {
             currentStreamMode = getCurrentStreamMode()
             screenCaptureManager?.freeOutputSurface()
+            glInterface?.removeMediaCodecSurface()
             videoEncoder2.reset()
             screenCaptureManager?.changeOutputSurface(videoEncoder2.inputSurface)
             glInterface?.stop()
@@ -316,12 +328,15 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     }
 
     private fun resetVideoEncoder() {
-        if (glInterface != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR2) {
-            glInterface?.removeMediaCodecSurface()
+        when (getCurrentStreamMode()) {
+            STREAMING_MODE.HEAVY -> glInterface?.removeMediaCodecSurface()
+            STREAMING_MODE.LITE -> screenCaptureManager?.freeOutputSurface()
         }
         videoEncoder2.reset()
-        if (glInterface != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR2) {
-            glInterface?.addMediaCodecSurface(videoEncoder2.getInputSurface())
+
+        when (getCurrentStreamMode()) {
+            STREAMING_MODE.HEAVY -> glInterface?.addMediaCodecSurface(videoEncoder2.getInputSurface())
+            STREAMING_MODE.LITE -> screenCaptureManager?.changeOutputSurface(videoEncoder2.inputSurface)
         }
     }
 
@@ -422,6 +437,14 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
             Surface.ROTATION_270 -> 270
             else -> 0
         }
+
+    fun changeVideoBitrateOnFly(newBitrate: Int) {
+        videoEncoder2.setVideoBitrateOnFly(newBitrate)
+    }
+
+    companion object {
+        const val TAG = "StreamManager"
+    }
 }
 
 interface StreamAction {
@@ -440,5 +463,5 @@ interface StreamAction {
     fun startCamera(cameraManager: TurnipCameraManager?)
     fun reconnect(retries: Int?): Boolean
     fun closeConnection()
-    fun changeInternalAudioPercentage(percentage : Int)
+    fun changeInternalAudioPercentage(percentage: Int)
 }

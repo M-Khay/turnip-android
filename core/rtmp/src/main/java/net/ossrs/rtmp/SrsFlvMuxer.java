@@ -1,18 +1,18 @@
 package net.ossrs.rtmp;
 
-import android.media.MediaCodec;
-import android.os.Handler;
-import android.os.Looper;
-import android.os.Process;
-import android.util.Log;
-import com.github.faucamp.simplertmp.DefaultRtmpPublisher;
-import com.github.faucamp.simplertmp.RtmpPublisher;
+        import android.media.MediaCodec;
+        import android.os.Handler;
+        import android.os.Looper;
+        import android.os.Process;
+        import android.util.Log;
+        import com.github.faucamp.simplertmp.DefaultRtmpPublisher;
+        import com.github.faucamp.simplertmp.RtmpPublisher;
 
-import java.nio.ByteBuffer;
-import java.util.ArrayList;
-import java.util.concurrent.BlockingQueue;
-import java.util.concurrent.LinkedBlockingQueue;
-import java.util.concurrent.TimeUnit;
+        import java.nio.ByteBuffer;
+        import java.util.ArrayList;
+        import java.util.concurrent.BlockingQueue;
+        import java.util.concurrent.LinkedBlockingQueue;
+        import java.util.concurrent.TimeUnit;
 
 /**
  * Created by winlin on 5/2/15.
@@ -83,6 +83,12 @@ public class SrsFlvMuxer {
   private long mDroppedAudioFrames = 0;
   private long mDroppedVideoFrames = 0;
 
+  private long mDroppedVideoFramePastSecond = 0;
+  private long mSentVideoFramePastSecond = 0;
+
+  private FLVMuxerListener mMuxerListener;
+
+
   /**
    * constructor.
    */
@@ -92,8 +98,27 @@ public class SrsFlvMuxer {
     handler = new Handler(Looper.getMainLooper());
   }
 
-  public SrsFlvMuxer(ConnectCheckerRtmp connectCheckerRtmp) {
+  public SrsFlvMuxer(ConnectCheckerRtmp connectCheckerRtmp, FLVMuxerListener listener) {
     this(connectCheckerRtmp, new DefaultRtmpPublisher(connectCheckerRtmp));
+    this.mMuxerListener = listener;
+    handler.postDelayed(new Runnable() {
+      @Override
+      public void run() {
+        long droppedPercentage;
+        if (mDroppedVideoFramePastSecond == 0) {
+          droppedPercentage = 0;
+        } else if (mSentVideoFramePastSecond == 0) {
+          droppedPercentage = 100;
+        } else  {
+          droppedPercentage = ( mDroppedVideoFramePastSecond*100 )/ (mSentVideoFramePastSecond + mDroppedVideoFramePastSecond);
+        }
+        Log.d(TAG, "run: postFrameDropDataTask sent : " + mSentVideoFramePastSecond + " dropped " + mDroppedVideoFramePastSecond + " droppedPercentage " + droppedPercentage);
+        mMuxerListener.onVideoFrameDropped(droppedPercentage);
+        mDroppedVideoFramePastSecond = 0;
+        mSentVideoFramePastSecond = 0;
+        handler.postDelayed(this,10000);
+      }
+    },10000);
   }
 
   public void setProfileIop(byte profileIop) {
@@ -262,6 +287,7 @@ public class SrsFlvMuxer {
       publisher.publishVideoData(frame.flvTag.array(), frame.flvTag.size(), frame.dts);
       mVideoAllocator.release(frame.flvTag);
       mVideoFramesSent++;
+      mSentVideoFramePastSecond++;
     } else if (frame.is_audio()) {
       publisher.publishAudioData(frame.flvTag.array(), frame.flvTag.size(), frame.dts);
       mAudioAllocator.release(frame.flvTag);
@@ -1046,6 +1072,7 @@ public class SrsFlvMuxer {
         Log.i(TAG, "frame discarded");
         if (frame.is_video()) {
           mDroppedVideoFrames++;
+          mDroppedVideoFramePastSecond++;
         } else {
           mDroppedAudioFrames++;
         }

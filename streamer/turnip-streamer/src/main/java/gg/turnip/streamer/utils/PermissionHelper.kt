@@ -1,14 +1,14 @@
 package gg.turnip.streamer.utils
 
 import android.Manifest
-import android.app.Activity
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.annotation.RequiresApi
-import androidx.core.app.ActivityCompat
-import androidx.core.app.ActivityCompat.requestPermissions
 import androidx.core.content.ContextCompat
+import androidx.fragment.app.Fragment
+import gg.turnip.permission.handler.TurnipPermissionApi
+import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.BuildConfig
 
 object PermissionHelper {
@@ -38,37 +38,20 @@ object PermissionHelper {
      */
     @RequiresApi(Build.VERSION_CODES.M)
     fun requestPermissions(
-        activity: Activity, permissions: List<String>,
-        REQUEST_CODE_PERMISSION : Int,
+        fragment: Fragment, permissions: List<String>,
+        REQUEST_CODE_PERMISSION: Int,
         rationaleDialog: (permissions: List<String>) -> Unit
     ) {
-        if (shouldShowRequestPermissionRationale(activity, permissions)) {
-            rationaleDialog(permissions)//PermissionConfirmationDialog().show(supportFragmentManager, "Permission Dialog")
-        } else {
-            activity.requestPermissions(permissions.toTypedArray(), REQUEST_CODE_PERMISSION)
-        }
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipPermissionApi::class.java)
+            ?.requestPermissions(fragment, permissions, REQUEST_CODE_PERMISSION, rationaleDialog)
     }
 
     fun shouldAskPermission(): Boolean {
-        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.M
+        return TurnipPlatformApiImpl.getApp().getAPI(TurnipPermissionApi::class.java)
+            ?.shouldAskPermission() ?: false
     }
 
-    fun hasPermissionsGranted(context: Context, permissions: List<String>) =
-        permissions.none {
-            ContextCompat.checkSelfPermission(
-                context,
-                it
-            ) != PackageManager.PERMISSION_GRANTED
-        }
-
-    /**
-     * Gets whether you should show UI with rationale for requesting permissions.
-     *
-     * @param permissions The permissions your app wants to request.
-     * @return Whether you can show permission rationale UI.
-     */
-    private fun shouldShowRequestPermissionRationale(activity: Activity, permissions: List<String>) =
-        permissions.any { ActivityCompat.shouldShowRequestPermissionRationale(activity, it) }
-
-
+    fun hasPermissionsGranted(context: Context, permissions: List<String>): Boolean =
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipPermissionApi::class.java)
+            ?.hasPermissionsGranted(context, permissions) ?: false
 }

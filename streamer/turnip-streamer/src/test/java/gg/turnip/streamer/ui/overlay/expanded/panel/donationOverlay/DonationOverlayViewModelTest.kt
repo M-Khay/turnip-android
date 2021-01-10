@@ -30,11 +30,11 @@ class DonationOverlayViewModelTest {
                 "  \"payload\": {\n" +
                 "    \"message\": {\n" +
                 "      \"text\": \"message\"\n" +
-                "    }\n" +
+                "    },\n" +
                 "    \"donation\": {\n" +
                 "      \"amount\": 20,\n" +
                 "      \"currency\": \"INR\",\n" +
-                "      \"amountText\": \"20\",\n" +
+                "      \"amountText\": \"20\"\n" +
                 "    }\n" +
                 "  },\n" +
                 "  \"user\": {\n" +
@@ -54,7 +54,7 @@ class DonationOverlayViewModelTest {
                 "  \"payload\": {\n" +
                 "    \"message\": {\n" +
                 "      \"text\": \"message\"\n" +
-                "    }\n" +
+                "    },\n" +
                 "    \"donation\": null\n" +
                 "  },\n" +
                 "  \"user\": {\n" +

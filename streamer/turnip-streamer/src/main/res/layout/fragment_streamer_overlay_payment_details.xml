@@ -22,20 +22,20 @@
         android:layout_below="@+id/handle"
         android:padding="@dimen/sixteen_dp">
 
-        <androidx.appcompat.widget.AppCompatImageButton
+        <ImageView
             android:id="@+id/btnBack"
             android:layout_width="@dimen/seventy_eight_dp"
             android:layout_height="@dimen/forty_eight_dp"
             android:layout_alignParentLeft="true"
             android:layout_centerVertical="true"
             android:background="@android:color/transparent"
-            android:src="@drawable/ic_back_arrow"
+            android:src="@drawable/back_grey"
             android:textAllCaps="false" />
 
         <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btnSave"
             android:layout_width="wrap_content"
-            android:layout_height="@dimen/thirty_seven_dp"
+            android:layout_height="@dimen/forty_dp_image"
             android:layout_alignParentRight="true"
             android:layout_centerVertical="true"
             android:background="@drawable/white_bg"

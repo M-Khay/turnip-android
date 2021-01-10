@@ -10,6 +10,9 @@ import android.view.ViewGroup
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
+import androidx.fragment.app.viewModels
+import androidx.navigation.navGraphViewModels
+import gg.turnip.streamer.BaseNavFragment
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.service.StreamService
@@ -18,7 +21,7 @@ import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.fragment_stream_already_live.*
 
 
-class StreamOngoingFragment : Fragment() {
+class StreamOngoingFragment : BaseNavFragment() {
     private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
     private var alertDialog: AlertDialog? = null
 

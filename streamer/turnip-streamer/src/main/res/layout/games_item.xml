@@ -5,44 +5,49 @@
     android:layout_height="wrap_content"
     android:orientation="vertical">
 
-    <androidx.cardview.widget.CardView
-        android:id="@+id/cvGameList"
+    <FrameLayout
+        android:id="@+id/flGame"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/one_hundred_dp"
-        app:cardCornerRadius="@dimen/eight_dp">
+        android:layout_height="@dimen/one_hundred_dp">
 
-        <FrameLayout
-            android:id="@+id/flGame"
+        <androidx.cardview.widget.CardView
+            android:id="@+id/cvGameList"
             android:layout_width="match_parent"
-            android:layout_height="match_parent">
+            android:layout_height="match_parent"
+            app:cardCornerRadius="@dimen/twenty_four_dp">
 
             <gg.turnip.streamer.utils.ui.SelectableRoundedImageView
                 android:id="@+id/ivGameImg"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
+                android:scaleType="centerCrop"
+                android:src="@drawable/background_rounded_corners_gray_black_12dp"
                 app:sriv_border_color="@color/colorWhite"
-                app:sriv_border_width="2dp" android:scaleType="centerCrop"
-                android:src="@drawable/background_rounded_corners_8dp"
-                app:sriv_left_bottom_corner_radius="@dimen/eight_dp"
-                app:sriv_left_top_corner_radius="@dimen/eight_dp"
-                app:sriv_right_bottom_corner_radius="@dimen/eight_dp"
-                app:sriv_right_top_corner_radius="@dimen/eight_dp" />
+                app:sriv_border_width="2dp"
+                app:sriv_left_bottom_corner_radius="@dimen/twenty_four_dp"
+                app:sriv_left_top_corner_radius="@dimen/twenty_four_dp"
+                app:sriv_right_bottom_corner_radius="@dimen/twenty_four_dp"
+                app:sriv_right_top_corner_radius="@dimen/twenty_four_dp" />
+        </androidx.cardview.widget.CardView>
 
-            <ImageView
-                android:id="@+id/ivCheckbox"
-                android:layout_width="@dimen/eighteen_dp"
-                android:layout_height="@dimen/eighteen_dp"
-                android:layout_gravity="right"
-                android:layout_margin="@dimen/eight_dp"
-                android:src="@drawable/ic_selected_tick"
-                android:visibility="gone" />
-        </FrameLayout>
-    </androidx.cardview.widget.CardView>
+        <gg.turnip.streamer.utils.ui.CircleImageView
+            android:id="@+id/ivCheckbox"
+            android:layout_width="@dimen/twenty_two_dp"
+            android:layout_height="@dimen/twenty_two_dp"
+            android:layout_gravity="right"
+            android:src="@drawable/game_select_indicator"
+            android:visibility="gone"
+            android:elevation="@dimen/two_dp"/>
+
+    </FrameLayout>
 
     <TextView
         android:id="@+id/tvGameName"
-        style="@style/AppTextViewStyle"
-        android:layout_margin="@dimen/zero_dp"
-        android:padding="@dimen/two_dp" />
+        style="@style/Space12spWhiteBold"
+        android:layout_width="match_parent"
+        android:layout_marginTop="@dimen/eight_dp"
+        android:gravity="center_vertical"
+        android:letterSpacing="0.04"
+        android:lineSpacingExtra="2.4sp"/>
 </LinearLayout>
 

@@ -60,7 +60,7 @@ class FbConnectHelper {
         shareDialog = ShareDialog(fragment)
     }
 
-    fun connect() {
+    fun connect(takePublishPermission : Boolean) {
         callbackManager = CallbackManager.Factory.create()
         loginManager = LoginManager.getInstance()
         if (activity != null) loginManager?.logInWithReadPermissions(
@@ -75,8 +75,14 @@ class FbConnectHelper {
             object : FacebookCallback<LoginResult?> {
                 override fun onSuccess(loginResult: LoginResult?) {
                     if (loginResult != null) {
-                        if (loginResult.recentlyGrantedPermissions.contains("public_profile")) {
-                            loginManager?.logInWithPublishPermissions(fragment, writePermissions)
+                        if (!takePublishPermission) {
+                            fbSignInListener!!.OnFbSuccess(null, loginResult.accessToken)
+                        } else if (loginResult.recentlyGrantedPermissions.contains("public_profile")) {
+                            if (fragment != null) {
+                                loginManager?.logInWithPublishPermissions(fragment , writePermissions)
+                            } else {
+                                loginManager?.logInWithPublishPermissions(activity,writePermissions)
+                            }
                         } else {// getting publish permission granted here
                             fbSignInListener!!.OnFbSuccess(null, loginResult.accessToken)
                         }

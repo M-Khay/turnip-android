@@ -20,6 +20,9 @@ class OverlaySharedViewModel {
         get() = _streamStatus
     private val _streamStatus = MutableLiveData<StreamStatus>()
     private val internalAudioPercentage = MutableLiveData<Int>()
+    val selectedBitrate : MutableLiveData<Int>
+        get() = _selectedBitrate
+    private val _selectedBitrate = MutableLiveData<Int>()
 
     var streamStartTime: String = ""
 
@@ -51,9 +54,11 @@ class OverlaySharedViewModel {
             val mils = date2.time - date1.time
             val elapsedTime = SystemClock.elapsedRealtime() - mils
             if (mils > 3600000L)
-                chronometer.format =chronometer.context.resources.getString(R.string.stream_time_hour)
+                chronometer.format =
+                    chronometer.context.resources.getString(R.string.stream_time_hour)
             else
-                chronometer.format =chronometer.context.resources.getString(R.string.stream_time_min)
+                chronometer.format =
+                    chronometer.context.resources.getString(R.string.stream_time_min)
 
             chronometer.base = (elapsedTime)
         } catch (e: Exception) {
@@ -65,6 +70,10 @@ class OverlaySharedViewModel {
 
     fun setInternalAudioPercentage(it: Int?) {
         internalAudioPercentage.postValue(it)
+    }
+
+    fun setSelectedBitrate(bitrate: Int?) {
+        _selectedBitrate.postValue(bitrate)
     }
 
 

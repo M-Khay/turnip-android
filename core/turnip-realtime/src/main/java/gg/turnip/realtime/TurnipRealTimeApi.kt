@@ -16,7 +16,11 @@ enum class EventType(val eventName: String) {
     CHAT("chat"),
     DONATION("donation"),
     SUBSCRIPTION("subscription"),
-    STATS("stats")
+    STATS("stats"),
+    JOIN_ROOM("room.join"),
+    LEAVE_ROOM("room.leave"),
+    EMPTY_ROOM("room.empty")
+
 }
 
 enum class ChannelType(val channelName: String) {

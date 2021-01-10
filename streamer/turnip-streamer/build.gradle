@@ -26,6 +26,10 @@ android {
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    dataBinding {
+        enabled = true
+    }
+
     buildTypes {
         release {
             minifyEnabled true
@@ -53,6 +57,8 @@ dependencies {
     implementation project(':core:turnip-crash-reporting')
     implementation project(':core:turnip-app-update')
     implementation project(':core:turnip-performance-monitoring')
+    implementation project(':core:turnip-app-style')
+    implementation project(':core:turnip-permission-handler')
 
     implementation fileTree(dir: 'libs', include: ['*.jar'])
     implementation "androidx.activity:activity-ktx:1.1.0"

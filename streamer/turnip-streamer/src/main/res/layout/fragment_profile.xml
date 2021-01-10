@@ -20,23 +20,22 @@
 
         <ImageView
             android:id="@+id/ivBack"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:paddingTop="@dimen/twelve_dp"
-            android:paddingRight="@dimen/ten_dp"
-            android:paddingBottom="@dimen/ten_dp"
-            android:src="@drawable/ic_back_arrow" />
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:src="@drawable/back_grey" />
 
         <TextView
             android:id="@+id/tvStreamAccounts"
-            style="@style/AppTextViewTitleStyle"
+            style="@style/Space16spGreyLightBold"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:lineSpacingExtra="6.4sp"
             android:layout_below="@+id/ivTurnip"
             android:text="@string/your_streaming_accounts" />
 
         <include
             android:id="@+id/yt"
+            android:layout_marginTop="@dimen/ten_dp"
             layout="@layout/input_streaming_accounts"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -63,7 +62,7 @@
 
         <TextView
             android:id="@+id/tvSelectedLanguage"
-            style="@style/AppTitleStyle"
+            style="@style/TVBackgroundGrayBlack12dpSpaceMedium16sp"
             android:layout_below="@+id/tvLanguage"
             android:layout_marginBottom="@dimen/forty_eight_dp"
             android:drawableRight="@drawable/ic_down"
@@ -75,18 +74,22 @@
 
         <TextView
             android:id="@+id/tvFAQ"
-            style="@style/AppTextViewStyle"
+            style="@style/Space16spWhiteBold"
             android:layout_below="@+id/tvSelectedLanguage"
             android:layout_marginBottom="@dimen/twenty_four_dp"
             android:drawableLeft="@drawable/ic_faq"
             android:drawablePadding="@dimen/eight_dp"
+            android:letterSpacing="0.02"
+            android:lineSpacingExtra="6.4sp"
             android:text="@string/faqs"
-            android:textSize="@dimen/sixteen_sp" />
+            />
 
         <TextView
             android:id="@+id/tvConnectToDiscord"
-            style="@style/AppTextViewStyle"
+            style="@style/Space16spWhiteBold"
             android:layout_below="@+id/tvFAQ"
+            android:letterSpacing="0.02"
+            android:lineSpacingExtra="6.4sp"
             android:layout_marginBottom="@dimen/twenty_four_dp"
             android:drawableLeft="@drawable/ic_discord"
             android:drawablePadding="@dimen/eight_dp"
@@ -95,26 +98,33 @@
 
         <TextView
             android:id="@+id/tvWriteToUs"
-            style="@style/AppTextViewStyle"
+            android:letterSpacing="0.02"
+            android:lineSpacingExtra="6.4sp"
+            style="@style/Space16spWhiteBold"
             android:layout_below="@+id/tvConnectToDiscord"
             android:layout_marginBottom="@dimen/twenty_four_dp"
             android:drawableLeft="@drawable/ic_email"
             android:drawablePadding="@dimen/eight_dp"
             android:text="@string/write_to_us"
-            android:textSize="@dimen/sixteen_sp" />
+            />
 
         <TextView
             android:id="@+id/tvFeedback"
-            style="@style/AppTextViewStyle"
+            style="@style/Space16spWhiteBold"
+            android:letterSpacing="0.02"
+            android:lineSpacingExtra="6.4sp"
             android:layout_below="@+id/tvWriteToUs"
             android:drawableLeft="@drawable/ic_feedback"
             android:drawablePadding="@dimen/eight_dp"
+            android:layout_marginBottom="@dimen/twenty_four_dp"
             android:text="@string/give_feedback"
             android:textSize="@dimen/sixteen_sp" />
 
         <TextView
             android:id="@+id/tvTermsConditions"
-            style="@style/AppTextViewStyle"
+            style="@style/Space16spWhiteBold"
+            android:letterSpacing="0.02"
+            android:lineSpacingExtra="6.4sp"
             android:layout_below="@+id/tvFeedback"
             android:layout_marginBottom="@dimen/twenty_four_dp"
             android:text="@string/terms_amp_conditions"
@@ -122,7 +132,9 @@
 
         <TextView
             android:id="@+id/tvPrivacy"
-            style="@style/AppTextViewStyle"
+            android:letterSpacing="0.02"
+            android:lineSpacingExtra="6.4sp"
+            style="@style/Space16spWhiteBold"
             android:layout_below="@+id/tvTermsConditions"
             android:layout_marginBottom="@dimen/twenty_four_dp"
             android:text="@string/privacy"
@@ -131,12 +143,13 @@
 
         <TextView
             android:id="@+id/tvVersion"
-            style="@style/AppTextViewTitleStyle"
+            style="@style/Rubik12spGreyMediumNormal"
             android:layout_below="@+id/tvPrivacy"
             android:layout_centerHorizontal="true"
             android:layout_marginBottom="@dimen/twelve_dp"
+            android:padding="@dimen/two_dp"
             android:text="v 1.1.14"
-            android:textSize="@dimen/twelve_sp" />
+        />
 
         <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btnLogout"
@@ -144,14 +157,14 @@
             android:layout_height="@dimen/forty_eight_dp"
             android:layout_below="@+id/tvVersion"
             android:layout_marginTop="@dimen/zero_dp"
-            android:background="@drawable/background_rounded_corners_8dp"
+            android:background="@drawable/background_rounded_corners_gray_black_20dp"
             android:fontFamily="@font/space_bold"
             android:gravity="center"
             android:text="@string/logout"
             android:textAllCaps="false"
             android:textColor="@color/colorTextTitle"
             android:textSize="@dimen/sixteen_sp"
-            android:visibility="gone" />
+           />
     </RelativeLayout>
 
 

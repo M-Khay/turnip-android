@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="colorPrimary">#1b1d28</color>
+    <color name="colorPrimaryDark">#17202a</color>
+    <color name="turnipGreyBlack">#27323d</color>
+    <color name="colorTextSubTitle">#8b98a4</color>
+    <color name="turnipGreyMedium">#8b98a4</color>
+    <color name="turnipGreyMediumOpacity70">#b38b98a4</color>
+    <color name="colorAccent">#7d72fa</color>
+    <color name="turnipGreyLight">#e0e4e9</color>
+    <color name="textRed">#EB5757</color>
+    <color name="turnip_grey_darkest">#17202a</color>
+    <color name="turnipGreyDarkest">#17202a</color>
+    <color name="turnip_white">#ffffff</color>
+    <color name="turnipWhite">#ffffff</color>
+    <color name="turnip_grey_med">#8b98a4</color>
+
+    <color name="color150">#17202a</color>
+    <color name="color250">#0C0D0E</color>
+    <color name="color350">#131418</color>
+    <color name="color450">#272932</color>
+    <color name="colorBackground">#17202a</color>
+    <color name="colorTitleBackground">#28333f</color>
+    <color name="colorTextTitle">#8b98a4</color>
+    <color name="colorText">#FFFFFF</color>
+    <color name="colorWhite">#FFFFFF</color>
+    <color name="colorSelected">#7d72fa</color>
+    <color name="colorTitleText">#EDF1F8</color>
+    <color name="colorTabLayoutText">#454957</color>
+    <color name="actionBarColor">#1B1D24</color>
+    <color name="toolTipBackground">#b317202a</color>
+    <color name="toolTipBackgroundGrayBlack">#27323d</color>
+    <color name="transparent">#00000000</color>
+    <color name="overlayBackground">#b3000000</color>
+    <color name="overlayBubbleBackground">#80000000</color>
+    <color name="overlayDivider">#26FFFFFF</color>
+    <color name="overlayControlBackground">#020303</color>
+    <color name="overlaySecondaryText">#A7AEBE</color>
+    <color name="overlaySelectedSection">#7d72fa</color>
+    <color name="overlaySection">#8b98a4</color>
+    <color name="colorSetupStreamEnd">#9e04142a</color>
+    <color name="colorSetupStreamCentre">#0007172c</color>
+    <color name="colorSetupStreamStart">#bd04142a</color>
+    <color name="colorPlaceholder">#a59ef0</color>
+    <color name="colorTransparentPrimaryTextBackground">#b328333f</color>
+    <color name="colorTimerRedBackground">#e03e3e</color>
+    <color name="colorTimerText">#FBE4E4</color>
+    <color name="grey_med">#8b98a4</color>
+    <color name="green_live_indicator">#6fcf97</color>
+    <color name="lightGreen">#6fcf97</color>
+
+
+</resources>

@@ -9,6 +9,8 @@ import android.media.projection.MediaProjection
 import android.media.projection.MediaProjectionManager
 import android.os.Handler
 import android.view.Surface
+import androidx.fragment.app.Fragment
+import gg.turnip.streamer.StreamerNavHostFragment.Companion.STARTING_ACTIVITY
 import gg.turnip.streamer.service.StreamService
 import gg.turnip.streamer.service.StreamService.Companion.EXTRA_RESULT_CODE
 import kotlin.math.max
@@ -99,11 +101,11 @@ class ScreenCaptureManager(
     }
 
     companion object {
-        fun requestPermission(context: Activity, requestCode: Int) {
+        fun requestPermission(fragment: Fragment, requestCode: Int) {
             val manager =
-                context.getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
+                fragment.requireContext().getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
             val permissionIntent = manager.createScreenCaptureIntent()
-            context.startActivityForResult(permissionIntent, requestCode)
+            fragment.startActivityForResult(permissionIntent, requestCode)
         }
 
         fun startService(context: Context, resultCode: Int, data: Intent?) =
@@ -118,9 +120,10 @@ class ScreenCaptureManager(
                 action = StreamService.Action.STOP_CAPTURE.name
             })
 
-        fun stopServiceBeforeLive(context: Context) =
+        fun stopServiceBeforeLive(context: Context, classType: Class<Activity>) =
             context.startService(Intent(context, StreamService::class.java).apply {
                 action = StreamService.Action.STOP_CAPTURE_BEFORE_LIVE.name
+                putExtra(STARTING_ACTIVITY, classType)
             })
     }
 

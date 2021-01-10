@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_centerInParent="true">
+
+    <ImageView
+        android:id="@+id/group_member_thumbnail_4"
+        android:layout_width="@dimen/forty_dp_image"
+        android:layout_height="@dimen/forty_dp_image"
+        android:layout_marginLeft="-10dp"
+        android:layout_toRightOf="@id/group_member_thumbnail_3"
+        android:src="@drawable/ic_avatar"
+        android:visibility="gone" />
+
+    <ImageView
+        android:id="@+id/group_member_thumbnail_3"
+        android:layout_width="@dimen/forty_dp_image"
+        android:layout_height="@dimen/forty_dp_image"
+        android:layout_marginLeft="-10dp"
+        android:layout_toRightOf="@id/group_member_thumbnail_2"
+        android:src="@drawable/ic_avatar"
+        android:visibility="gone" />
+
+    <ImageView
+        android:id="@+id/group_member_thumbnail_2"
+        android:layout_width="@dimen/forty_dp_image"
+        android:layout_height="@dimen/forty_dp_image"
+        android:layout_marginLeft="-10dp"
+        android:layout_toRightOf="@id/group_member_thumbnail_1"
+        android:src="@drawable/ic_avatar"
+        android:visibility="gone" />
+
+    <ImageView
+        android:id="@+id/group_member_thumbnail_1"
+        android:layout_width="@dimen/forty_dp_image"
+        android:layout_height="@dimen/forty_dp_image"
+        android:src="@drawable/ic_avatar"
+        android:visibility="gone" />
+
+
+</RelativeLayout>

@@ -67,9 +67,9 @@ class OverlaySidePanel(val view: View, private val listener: OverlaySidePanelCli
             if (backgroundViewId != -1) {
                 view.findViewById<View>(backgroundViewId)?.setBackgroundResource(
                     if (it == selectedViewId) {
-                        R.drawable.overlay_section_selected_background
+                        R.drawable.background_round_corner_accent_18dp
                     } else {
-                        R.drawable.overlay_section_background
+                        R.drawable.background_rounded_corner_gray_18dp
                     }
                 )
                 view.findViewById<TextView>(textViewId)?.setTextColor(

@@ -1,0 +1,212 @@
+package gg.turnip.android.ui.home
+
+import android.content.Intent
+import android.os.Bundle
+import android.view.View
+import androidx.activity.viewModels
+import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.Observer
+import com.google.android.gms.tasks.OnFailureListener
+import com.google.android.gms.tasks.OnSuccessListener
+import com.google.firebase.dynamiclinks.PendingDynamicLinkData
+import com.rooms.impl.TurnipRoomAPI
+import com.rooms.network.remote.data.MeData
+import com.rooms.network.remote.data.MeResponse
+import com.rooms.service.RoomService
+import com.rooms.ui.navcontainer.RoomContainerFragment
+import gg.turnip.android.R
+import gg.turnip.android.`attribution-partner`.AttributionApi
+import gg.turnip.api.StreamerApi
+import gg.turnip.auth.helper.activity.SignInActivity
+import gg.turnip.crash_reporting.TurnipCrashReportingApi
+import gg.turnip.platform.App
+import gg.turnip.platform.TurnipActivity
+import gg.turnip.platform.TurnipPlatformApiImpl
+import gg.turnip.streamer.StreamerNavHostFragment
+import gg.turnip.streamer.network.remote.Failed
+import gg.turnip.streamer.network.remote.StatefulResult
+import gg.turnip.streamer.network.remote.Success
+import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.Prefs
+import kotlinx.android.synthetic.main.activity_main.*
+
+
+class HomeActivity : AppCompatActivity(), TurnipActivity {
+    private val viewModel: HomeViewModel by viewModels()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+        TurnipPlatformApiImpl.getApp().getAPI(AttributionApi::class.java)?.getFirebaseDynamicLink(
+            this,
+            dynamicLinkSuccessCallback,
+            dynamicLinkFailureCallback
+        )
+
+        wireObserver()
+        bottomNavigationMenu.itemIconTintList = null
+        bottomNavigationMenu.setOnNavigationItemSelectedListener {
+
+            when (it.itemId) {
+                R.id.navigation_room -> {
+                    viewPager.setCurrentItem(0, false)
+                    return@setOnNavigationItemSelectedListener true
+
+                }
+                R.id.navigation_streamer -> {
+                    viewPager.setCurrentItem(1, false)
+                    return@setOnNavigationItemSelectedListener true
+                }
+            }
+            false
+        }
+
+
+        viewPager.isUserInputEnabled = false
+        //always open streamer as primary TODO to be removed in future
+        if (true || TurnipPlatformApiImpl.getApp()
+                .getAPI(StreamerApi::class.java)?.isStreamerFlow(intent) == true
+        ) {
+            // ToDo
+            // change post delayed implementation with the new updated refreshView() method
+            viewPager.postDelayed({
+                bottomNavigationMenu.selectedItemId = R.id.navigation_streamer
+            }, 100)
+        }
+
+    }
+
+    override fun toggleBottomNavigationViewVisibility(visibility: Boolean) {
+        bottomNavigationMenu.visibility = if (visibility) View.VISIBLE else View.GONE
+
+    }
+
+    private fun wireObserver() {
+        viewModel.meResponse.observe(this, Observer {
+            onMeDataReceived(it)
+        })
+    }
+
+    private fun onMeDataReceived(it: StatefulResult<MeResponse>) {
+        when (it) {
+            is Success<MeResponse> -> {
+                hideShowLoader(false)
+                saveMeResponse(it.data)
+                App.getAPI(TurnipRoomAPI::class.java)?.onLoginStateChanged()
+            }
+            is Failed -> {
+                hideShowLoader(false)
+            }
+        }
+    }
+
+    private fun saveMeResponse(meResponse: MeResponse) {
+        storeUserDataToPreference(meResponse.data)
+    }
+
+    //TODO move to central Prefs Util
+    private fun storeUserDataToPreference(userData: MeData) {
+        val userId = userData._id ?: ""
+        Prefs.putString(Constants.ACCESS_TOKEN, userData.accessToken)
+        Prefs.putString(Constants.USER_ID, userId)
+        Prefs.putString(Constants.FIRST_NAME, userData.firstName ?: "")
+        Prefs.putString(Constants.LAST_NAME, userData.lastName ?: "")
+        Prefs.putString(Constants.EMAIL, userData.email ?: "")
+        Prefs.putInt(Constants.ROOM_UID, userData.agoraUid ?: 0)
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+            ?.setUserId(userId)
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)?.setCustomKey(
+            Pair(Constants.FIRST_NAME, userData.firstName ?: "")
+        )
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)?.setCustomKey(
+            Pair(Constants.LAST_NAME, userData.lastName ?: "")
+        )
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)?.setCustomKey(
+            Pair(Constants.EMAIL, userData.email ?: "")
+        )
+    }
+
+    override fun onNewIntent(intent: Intent?) {
+        super.onNewIntent(intent)
+        intent?.let {
+            if (isFromRoomNotification(intent)) {
+                viewPager.currentItem = 0
+                bottomNavigationMenu.selectedItemId = R.id.navigation_room
+
+                supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem)?.run {
+                    this as RoomContainerFragment
+                    onNewIntent(intent)
+                }
+            } else {
+                when (viewPager.currentItem) {
+                    0 -> {
+                        supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem)
+                            ?.run {
+                                this as RoomContainerFragment
+                                onNewIntent(intent)
+                            }
+                    }
+                    1 -> {
+                        supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem)
+                            ?.run {
+                                this as StreamerNavHostFragment
+                                onNewIntent(intent)
+                            }
+                    }
+                    else -> {}
+                }
+            }
+        }
+    }
+
+
+
+    private fun isFromRoomNotification(intent: Intent)  = intent.getStringExtra(RoomService.ROOM_ID)?.isEmpty() == false
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == SignInActivity.RC_SIGN_IN) {
+            val token = data?.getStringExtra(SignInActivity.ACCESS_TOKEN)
+            token?.let {
+                val type = data.getStringExtra("type")
+                if (type == SignInActivity.GOOGLE_SIGN_IN) {
+                    onGoogleAccessToken(it)
+                } else if (type == SignInActivity.FB_SIGN_IN) {
+                    onFBAccessToken(it)
+                }
+            }
+        }
+    }
+
+    private fun hideShowLoader(show : Boolean) {
+        homeProgressBar.visibility = if (show) View.VISIBLE else View.GONE
+    }
+
+    private fun onFBAccessToken(token: String) {
+        hideShowLoader(true)
+        viewModel.syncFBAccessToken(token, this)
+    }
+
+    private fun onGoogleAccessToken(token: String) {
+        hideShowLoader(true)
+        viewModel.syncGoogleAccessToken(token, this)
+    }
+
+    companion object {
+        const val TAG = "HomeActivity"
+    }
+
+    private val dynamicLinkSuccessCallback =
+        OnSuccessListener<PendingDynamicLinkData> {
+            val adapter = HomeActivityAdapter(this)
+            viewPager.adapter = adapter
+        }
+
+    private val dynamicLinkFailureCallback =
+        OnFailureListener {
+            val adapter = HomeActivityAdapter(this)
+            viewPager.adapter = adapter
+        }
+
+
+}

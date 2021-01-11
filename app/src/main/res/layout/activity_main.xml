@@ -7,7 +7,7 @@
     android:background="@drawable/background_gray_black_with_header_design"
     android:layout_gravity="center">
 
-    <androidx.constraintlayout.widget.ConstraintLayout
+    <LinearLayout
         android:id="@+id/container"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
@@ -15,29 +15,24 @@
         android:orientation="vertical"
         tools:context=".ui.home.HomeActivity">
 
+        <androidx.viewpager2.widget.ViewPager2
+            android:id="@+id/viewPager"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
 
         <com.google.android.material.bottomnavigation.BottomNavigationView
             android:id="@+id/bottomNavigationMenu"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
             android:background="@color/colorPrimaryDark"
+            android:layout_height="wrap_content"
+            app:itemTextColor="@drawable/bottom_navigation_view_text_selector"
+            app:layout_constraintBottom_toBottomOf="parent"
             app:itemIconSize="44dp"
             app:itemTextAppearanceActive="@style/Space16spWhiteBold"
             app:itemTextAppearanceInactive="@style/Space16spWhiteBold"
-            app:itemTextColor="@drawable/bottom_navigation_view_text_selector"
-            app:layout_constraintBottom_toBottomOf="parent"
             app:menu="@menu/bottom_nav_menu" />
-
-
-        <androidx.viewpager2.widget.ViewPager2
-            android:id="@+id/viewPager"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:layout_marginBottom="64dp"
-            android:elevation="@dimen/ten_dp"
-            android:layout_weight="1" />
-
-    </androidx.constraintlayout.widget.ConstraintLayout>
+    </LinearLayout>
 
     <ProgressBar
         android:id="@+id/homeProgressBar"

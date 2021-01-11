@@ -3,6 +3,8 @@ package com.rooms.network.remote
 import android.content.Context
 import com.example.rooms_ui.BuildConfig
 import com.facebook.stetho.okhttp3.StethoInterceptor
+import com.rooms.network.remote.data.CreateNewClubRequest
+import com.rooms.network.remote.data.CreateNewRoomRequest
 import com.rooms.network.remote.data.FacebookAuthParam
 import com.rooms.network.remote.data.GoogleAuthParam
 import gg.turnip.streamer.network.remote.ConnectivityAwareClient
@@ -18,7 +20,8 @@ class ApiClient(context: Context) {
     private lateinit var apiService: ApiService
 
     // private var testUrl = "https://7998ad8b-adbf-479c-a259-bd951a33c8bf.mock.pstmn.io/"
-    private var testUrl = "https://asphalt.turnip.gg"
+    private var prodUrl = "https://asphalt.turnip.gg"
+    private var devUrl = "https://fortnite.turnip.gg"
 
 
     init {
@@ -54,7 +57,7 @@ class ApiClient(context: Context) {
                 }
                 addInterceptor(ConnectivityAwareClient(context))
             }
-        return Retrofit.Builder().baseUrl(testUrl)
+        return Retrofit.Builder().baseUrl(if(BuildConfig.DEBUG) devUrl else prodUrl)
             .addConverterFactory(GsonConverterFactory.create())
             .client(client.build())
             .build()
@@ -71,7 +74,12 @@ class ApiClient(context: Context) {
     suspend fun getRoomsHomeList() = apiService.getRoomsHomeList()
 
     suspend fun getRoomDetails(roomId : String) = apiService.getRoomDetails(roomId)
+
     suspend fun getClubDetails(clubId : String) = apiService.getClubDetails(clubId)
+
+    suspend fun createNewRoom(createNewRoomRequest: CreateNewRoomRequest) = apiService.createNewRoom(createNewRoomRequest)
+
+    suspend fun createNewClub(createNewClubRequest: CreateNewClubRequest) = apiService.createNewClub(createNewClubRequest)
 
     suspend fun getInvitedRoomDetails(roomId : String) = apiService.getInvitedRoomDetails(roomId)
 

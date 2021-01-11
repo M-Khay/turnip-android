@@ -1,6 +1,7 @@
 package com.rooms.network.data.roomList
 
 import androidx.annotation.Keep
+import com.rooms.network.data.roomhome.Club
 
 @Keep
 data class RoomsListResponse(val data : RoomsList)
@@ -33,7 +34,8 @@ data class Room(
     val publisherCount: Int,
     val members : List<Members>?,
     val token: String,
-    var joined: Boolean
+    var joined: Boolean,
+    val club : Club
 )
 
 @Keep

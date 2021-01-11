@@ -20,6 +20,6 @@ data class ClubDetails(val type : String,
                        val inviteDynamicLink: String,
                        val createdAt: String,
                        val updatedAt: String,
-                       val roomsList : List<Room>,
+                       val rooms : List<Room>,
                        var memberCount: Int,
                        var roomCount: Int)

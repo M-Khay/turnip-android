@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item  android:color="@color/turnipWhite" />
-    <item android:state_selected="true" android:color="@color/turnipGreyDarkest"/>
+    <item android:state_selected="true" android:color="@color/turnip_grey_darkest"/>
+    <item  android:color="@color/grey_med" />
 </selector>

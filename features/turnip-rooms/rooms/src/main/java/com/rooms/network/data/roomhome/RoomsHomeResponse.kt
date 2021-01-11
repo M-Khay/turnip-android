@@ -10,21 +10,33 @@ data class RoomsHomeResponse(val data: RoomHomeResult)
 data class RoomHomeResult(
     val type: String,
     val personalRooms: PersonalRoom,
-    val clubList: List<Club>,
-    val roomList: List<Room>,
-    val pusherChannels: List<String>
-
-)
+    val clubs: List<Club>,
+    val rooms: List<Room>,
+    val pusherChannels: List<String>,
+    val roomOptions: IconOptions,
+    val clubOptions: IconOptions
+    )
 
 @Keep
 data class PersonalRoom(val roomsCount: Int)
 
 
-@Keep
-data class ClubList(val data: List<Club>)
-
 // TODO
 // remove nullable type for clubImage after API's have been updated.
 @Keep
-data class Club(val _id : String,  val name: String, val roomsCount: Int, val turnipClub: Boolean,val thumbnailUrl: String?)
+data class Club(
+    val _id: String,
+    val name: String,
+    val roomsCount: Int,
+    val turnipClub: Boolean,
+    val thumbnailUrl: String?
+)
+
+@Keep
+data class IconOptions(val iconUrls: List<IconsUrls>)
+
+
+@Keep
+data class IconsUrls(val iconSelectedUrl: String, val iconUnselectedUrl: String)
+
 

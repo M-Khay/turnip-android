@@ -62,6 +62,10 @@ class RoomListAdapter (
                     false
                 )
             )
+            RoomType.ALL_ROOMS.value -> holder = AllRoomsViewHolder(
+                LayoutInflater.from(context).inflate(R.layout.fragment_room_list_all_room_item, parent, false)) {
+                roomListItemSelectedListener.onRoomSelected(it)
+            }
         }
         return holder!!
     }
@@ -77,5 +81,7 @@ enum class RoomType(val value : Int) {
     MY_ROOMS(0),
     OTHER_ROOMS(1),
     HEADER(2),
-    FOOTER(3)
+    FOOTER(3),
+    ALL_ROOMS(4)
+
 }

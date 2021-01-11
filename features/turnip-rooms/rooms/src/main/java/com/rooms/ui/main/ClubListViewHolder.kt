@@ -1,20 +1,30 @@
 package com.rooms.ui.main
 
 import android.view.View
-import androidx.recyclerview.widget.RecyclerView
-import kotlinx.android.synthetic.main.fragment_room_list_header_item.view.*
-//
-//
-//class ClubListItemViewHolder(
-//    itemView: View,
-//    val itemSelectedListener: (clubSelected: ClubSelected?) -> Unit
-//) : BaseViewHolder(itemView) {
-//    override fun bind(data: Any?) {
-//        val data = data as Club
-//
-//        itemView.setOnClickListener{
-//            // create object of type ClubSelected using club data, and pass it to the listener
-//            itemSelectedListener(ClubSelected("kush"))
-//        }
-//    }
-//}
+import com.bumptech.glide.Glide
+import com.bumptech.glide.load.resource.bitmap.CenterCrop
+import com.bumptech.glide.load.resource.bitmap.RoundedCorners
+import com.rooms.network.data.roomhome.Club
+import kotlinx.android.synthetic.main.fragment_room_list_club_item_view.view.*
+
+
+class ClubListItemViewHolder(
+    itemView: View,
+    val itemSelectedListener: (clubSelected: ClubSelected?) -> Unit
+) : BaseViewHolder(itemView) {
+    override fun bind(data: Any?) {
+        val data = data as Club
+
+        if (data.thumbnailUrl != "")
+            Glide.with(itemView.context).load(data.thumbnailUrl)
+                .transform(CenterCrop(), RoundedCorners(48))
+                .into(itemView.clubImage)
+        itemView.clubName.text = data.name
+        itemView.clubRoomCount.text = "${data.roomsCount} rooms"
+        // create object of type ClubSelected using club data, and pass it to the listener
+        itemView.setOnClickListener {
+
+            itemSelectedListener(ClubSelected(data._id))
+        }
+    }
+}

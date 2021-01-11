@@ -1,14 +1,15 @@
 package com.rooms.network.remote
 
+import com.rooms.network.data.clubdetail.ClubDetails
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
 import com.rooms.network.data.roomhome.RoomsHomeResponse
 import com.rooms.network.data.roomInvite.JoinRoomResponse
 import com.rooms.network.data.roomInvite.RoomInviteResponse
+import com.rooms.network.data.roomList.Room
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomList.RoomsListResponse
-import com.rooms.network.remote.data.FacebookAuthParam
-import com.rooms.network.remote.data.GoogleAuthParam
-import com.rooms.network.remote.data.MeResponse
+import com.rooms.network.data.roomhome.Club
+import com.rooms.network.remote.data.*
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.GET
@@ -16,7 +17,6 @@ import retrofit2.http.POST
 import retrofit2.http.Path
 
 interface ApiService {
-
 
     @GET(ApiConstant.ROOMS_LIST)
     suspend fun getRoomsList(): Response<RoomsListResponse>
@@ -45,10 +45,22 @@ interface ApiService {
         @Path("clubId") roomId: String
     ): Response<ClubDetailsResponse>
 
+
+    @POST(ApiConstant.CREATE_NEW_CLUB)
+    suspend fun createNewClub(
+        @Body createNewClubRequest: CreateNewClubRequest
+    ): Response<ClubDetails>
+
+    @POST(ApiConstant.CREATE_NEW_ROOM)
+    suspend fun createNewRoom(
+        @Body createNewRoomRequest: CreateNewRoomRequest
+    ): Response<Room>
+
     @POST(ApiConstant.GOOGLE_AUTH)
     suspend fun googleAuth(
         @Body streamerGoogleAuthParam: GoogleAuthParam
     ): Response<MeResponse>
+
 
     @POST(ApiConstant.FACEBOOK_AUTH)
     suspend fun facebookAuth(

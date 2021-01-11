@@ -14,6 +14,8 @@ object ApiConstant {
 
     const val ROOM_DETAILS = "api/v1/rooms/{roomId}"
     const val CLUB_DETAILS = "api/v1/clubs/{clubId}"
+    const val CREATE_NEW_ROOM = "api/v1/rooms/"
+    const val CREATE_NEW_CLUB = "api/v1/clubs/"
 
     const val GOOGLE_AUTH = "api/v1/oauth/callback/google"
     const val FACEBOOK_AUTH = "api/v1/oauth/callback/facebook"

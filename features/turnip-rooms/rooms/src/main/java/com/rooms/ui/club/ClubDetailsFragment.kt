@@ -5,29 +5,39 @@ import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
+import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
+import androidx.recyclerview.widget.LinearLayoutManager
+import com.bumptech.glide.Glide
 import com.example.rooms_ui.R
+import com.rooms.network.data.clubdetail.ClubDetails
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
-import com.rooms.network.data.roomdetails.RoomDetailsResponse
+import com.rooms.service.event.RoomEvent
+import com.rooms.service.event.RoomRxBus
 import com.rooms.ui.BaseNavFragment
-import com.rooms.ui.main.RoomSharedViewModel
-import com.rooms.ui.room.RoomDetailsFragment
-import com.rooms.ui.room.RoomDetailsViewModel
+import com.rooms.ui.bottomSheetDialog.CreateNewRoomDialogFragment
+import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationDialogFragment
+import com.rooms.ui.main.*
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
+import kotlinx.android.synthetic.main.fragment_club_details.*
+import kotlinx.android.synthetic.main.rooms_header_layout.*
 
 val TAG = ClubDetailsFragment::class.java.name
 
-class ClubDetailsFragment : BaseNavFragment() {
+class ClubDetailsFragment : BaseNavFragment(),
+    RoomListAdapter.RoomListItemSelectedListener {
 
     private val args: ClubDetailsFragmentArgs by navArgs()
     private val sharedViewModel: RoomSharedViewModel by viewModels(ownerProducer = { requireActivity() })
     private val viewModel: ClubDetailsViewModel by viewModels()
 
+    private var clubDetails: ClubDetails? = null
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -41,19 +51,112 @@ class ClubDetailsFragment : BaseNavFragment() {
 
         viewModel.getClubDetails(args.roomId)
         viewModel.clubDetails.observe(viewLifecycleOwner, clubDetailsObserver)
+        clubRoomList.layoutManager =
+            LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
+        back_icon.setOnClickListener {
+            onBackPressed()
+        }
+        addMemeber.setOnClickListener {
 
+        }
+
+        addNewRoomToClub.setOnClickListener {
+            CreateNewRoomDialogFragment.newInstance(true, null).show(
+                childFragmentManager, tag
+            )
+        }
     }
 
     private val clubDetailsObserver = Observer<StatefulResult<ClubDetailsResponse>> { state ->
         when (state) {
             is Success<ClubDetailsResponse> -> {
+
+                Log.d("ClubDetailsResponse", state.data.toString())
+                val allRoomsList = state.data.data.rooms
+                clubDetails = state.data.data
+                initClubDetailsView()
+                if (allRoomsList.isNotEmpty()) {
+
+                    val roomListWithType = mutableListOf<RoomsListWithType>()
+
+                    allRoomsList.let {
+
+                        repeat(it.size) { count ->
+                            roomListWithType.add(
+                                RoomsListWithType(
+                                    RoomType.ALL_ROOMS,
+                                    allRoomsList[count]
+                                )
+                            )
+                        }
+                    }
+                    clubRoomList.adapter = RoomListAdapter(
+                        requireContext(),
+                        roomListWithType,
+                        this
+                    )
+                    empty_room_list_ghost_view.visibility = View.GONE
+
+                } else {
+                    empty_room_list_ghost_view.visibility = View.VISIBLE
+
+                }
             }
             is Loading -> {
-                Log.d(TAG, "room details Loading ")
+                Log.d(TAG, "room details  Loading ")
             }
             is Failed -> {
+                Log.d(TAG, "room details Failed ")
+                empty_room_list_ghost_view.visibility = View.VISIBLE
             }
         }
     }
+
+    private fun initClubDetailsView() {
+        clubDetails?.let {
+            Glide.with(requireContext()).load(it.thumbnailUrl).fitCenter()
+                .into(clubImage as ImageView)
+            clubName.text = it.name
+            roomCount.text = "${it.roomCount} Rooms"
+            memberCount.text = "${it.memberCount} Members"
+        }
+    }
+
+    override fun onRoomSelected(roomSelected: RoomSelected?) {
+        roomSelected?.let {
+            if (isInAnotherRoom(roomSelected.agoraChannel)) {
+                showSwitchChannelDialog(roomSelected)
+            } else
+                launchRoomDetails(roomSelected)
+        }
+    }
+
+    fun launchRoomDetails(roomSelected: RoomSelected) {
+        val action =
+            ClubDetailsFragmentDirections.actionClubDetailsFragmentToRoomDetailsFragment(
+                roomSelected._id,
+                roomSelected.name,
+                roomSelected.token,
+                roomSelected.agoraChannel,
+                roomSelected.thumbnail_url
+            )
+        findNavController().navigate(action)
+
+    }
+
+    private fun showSwitchChannelDialog(roomSelected: RoomSelected) {
+        val dialog = RoomSwitchConfirmationDialogFragment.newInstance(roomSelected)
+        dialog.show(childFragmentManager, "room_switch_confirmation")
+    }
+
+    // check if user has already joined any other channel currently
+    private fun isInAnotherRoom(channel: String): Boolean {
+        val roomEvent = RoomRxBus.getLatestValue()
+        if (roomEvent != null && roomEvent is RoomEvent) {
+            return roomEvent.channelKey != channel && roomEvent.isJoined
+        }
+        return false
+    }
+
 
 }

@@ -5,6 +5,7 @@ import android.text.TextUtils
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.TextView
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
@@ -14,14 +15,18 @@ import com.google.android.gms.tasks.OnSuccessListener
 import com.google.firebase.dynamiclinks.PendingDynamicLinkData
 import com.rooms.appState.AppEventListener
 import com.rooms.appState.UserStateManager
+import com.rooms.database.ClubIcons
+import com.rooms.database.RoomIcons
 import com.rooms.network.data.pusher.RoomPusherEvent
 import com.rooms.network.data.roomInvite.JoinRoomResponse
 import com.rooms.network.data.roomInvite.RoomInviteResponse
 import com.rooms.network.data.roomList.RoomsListResponse
+import com.rooms.network.data.roomhome.Club
 import com.rooms.network.data.roomhome.RoomsHomeResponse
 import com.rooms.service.event.RoomEvent
 import com.rooms.service.event.RoomRxBus
 import com.rooms.ui.BaseNavFragment
+import com.rooms.ui.bottomSheetDialog.CreateNewClubDialogFragment
 import com.rooms.ui.bottomSheetDialog.CreateNewRoomDialogFragment
 import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationDialogFragment
 import com.rooms.ui.bottomSheetDialog.SignupToJoinRoomDialogFragment
@@ -39,6 +44,7 @@ import kotlinx.android.synthetic.main.error_tryagain_state_rooms.*
 import kotlinx.android.synthetic.main.fragment_rooms_list.*
 
 class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelectedListener,
+    ClubListAdapter.ClubListItemSelectedListener,
     AppEventListener {
 
     private val viewModel: RoomsListViewModel by viewModels()
@@ -50,8 +56,11 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
         savedInstanceState: Bundle?
     ): View? {
         // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_rooms_list, container, false)
+        val view = inflater.inflate(R.layout.fragment_rooms_list, container, false)
+
+        return view
     }
+
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -83,8 +92,28 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
         }
         try_again_btn.setOnClickListener { viewModel.getRoomsList(requireActivity()) }
         create_fab.setOnClickListener {
-            CreateNewRoomDialogFragment.newInstance(true, null).show(
-                childFragmentManager, tag)
+            if (create_fab_option.visibility == View.VISIBLE) {
+                dismissFab()
+            } else {
+                showFab()
+            }
+        }
+        create_fab_option.visibility = View.GONE
+        create_fab_option.findViewById<TextView>(R.id.room_tv).setOnClickListener {
+            dismissFab()
+            CreateNewRoomDialogFragment.newInstance(false, null).show(
+                childFragmentManager, tag
+            )
+        }
+        create_fab_option.findViewById<TextView>(R.id.club_tv).setOnClickListener {
+            dismissFab()
+            CreateNewClubDialogFragment.newInstance(true, null).show(
+                childFragmentManager, tag
+            )
+        }
+
+        fab_overlay.setOnClickListener {
+            dismissFab()
         }
     }
 
@@ -123,6 +152,88 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
                 when (state) {
                     is Success<RoomsHomeResponse> -> {
                         Log.d("RoomsHomeResponse", state.data.toString())
+                        loading_view.visibility = View.GONE
+                        error_view.visibility = View.GONE
+                        roomList.visibility = View.VISIBLE
+                        val roomListWithType = mutableListOf<RoomsListWithType>()
+
+                        val allRoomsList = state.data.data.rooms
+                        allRoomsList.let {
+                            if (it.isNotEmpty())
+                                roomListWithType.add(
+                                    RoomsListWithType(
+                                        RoomType.HEADER,
+                                        "All rooms"
+                                    )
+                                )
+                            repeat(it.size) { count ->
+                                roomListWithType.add(
+                                    RoomsListWithType(
+                                        RoomType.ALL_ROOMS,
+                                        allRoomsList[count]
+                                    )
+                                )
+                            }
+                        }
+                        roomList.adapter = RoomListAdapter(
+                            requireContext(),
+                            roomListWithType,
+                            this
+                        )
+
+                        val clubsList = state.data.data.clubs.toMutableList()
+                        clubsList.add(
+                            0, Club(
+                                "",
+                                "Personal",
+                                state.data.data.personalRooms.roomsCount,
+                                false,
+                                ""
+                            )
+                        )
+                        clubsList.add(
+                            0, Club(
+                                "",
+                                "Personal",
+                                state.data.data.personalRooms.roomsCount,
+                                false,
+                                ""
+                            )
+                        )
+
+                        clubList.adapter = ClubListAdapter(
+                            context = requireContext(),
+                            clubList = clubsList,
+                            clubListItemSelectedListener = this
+                        )
+
+                        val clubOptions = state.data.data.clubOptions
+                        val clubIconsList = mutableListOf<ClubIcons>()
+                        clubOptions.iconUrls.forEach {
+                            clubIconsList.add(
+                                ClubIcons(
+                                    0,
+                                    it.iconSelectedUrl,
+                                    it.iconUnselectedUrl
+                                )
+                            )
+                        }
+                        viewModel.saveClubIconsListInDB(clubIconsList)
+
+                        val roomOptions = state.data.data.roomOptions
+                        val roomIconsList = mutableListOf<RoomIcons>()
+                        roomOptions.iconUrls.forEach {
+                            roomIconsList.add(
+                                RoomIcons(
+                                    0,
+                                    it.iconSelectedUrl,
+                                    it.iconUnselectedUrl
+                                )
+                            )
+                        }
+                        viewModel.saveRoomIconsListInDB(roomIconsList)
+
+
                     }
                 }
             })
@@ -256,8 +367,8 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
     override fun onResume() {
         super.onResume()
         UserStateManager.registerAppStateListener(this)
-        viewModel.getRoomsList(requireActivity())
-//        viewModel.getRoomsHomeList(requireActivity())
+//        viewModel.getRoomsList(requireActivity())
+        viewModel.getRoomsHomeList(requireActivity())
     }
 
     override fun onPause() {
@@ -305,21 +416,16 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
     }
 
     fun launchRoomDetails(roomSelected: RoomSelected) {
-//        val action =
-//            RoomsListFragmentDirections.actionRoomsListFragmentToRoomDetailsFragment(
-//                roomSelected._id,
-//                roomSelected.name,
-//                roomSelected.token,
-//                roomSelected.agoraChannel,
-//                roomSelected.thumbnail_url
-//            )
-//        findNavController().navigate(action)
-
-        val tempclubId = "5ff4d2fb0c5c7a43a0be607e"
         val action =
-            RoomsListFragmentDirections.actionRoomsListFragmentToClubDetailsFragment(tempclubId)
-//        RoomsListFragmentDirections.
+            RoomsListFragmentDirections.actionRoomsListFragmentToRoomDetailsFragment(
+                roomSelected._id,
+                roomSelected.name,
+                roomSelected.token,
+                roomSelected.agoraChannel,
+                roomSelected.thumbnail_url
+            )
         findNavController().navigate(action)
+
 
     }
 
@@ -355,12 +461,26 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
         viewModel.getRoomsList(requireActivity())
     }
 
-//  override fun onClubSelected(roomSelected: ClubSelected?) {
-//        val action = RoomsListFragmentDirections.action(
-//            roomSelected.
-//        )
-//        findNavController().navigate(action)
-//    }
+    override fun onClubSelected(clubSelected: ClubSelected?) {
+        val action =
+            RoomsListFragmentDirections.actionRoomsListFragmentToClubDetailsFragment(
+                clubSelected?._id ?: ""
+            )
+        findNavController().navigate(action)
+    }
 
+    private fun dismissFab() {
+        create_fab.setImageResource(R.drawable.ic_fab_open)
+        create_fab_option.visibility = View.GONE
+        fab_overlay.visibility = View.GONE
+
+    }
+
+    private fun showFab() {
+        create_fab.setImageResource(R.drawable.ic_fab_close)
+        create_fab_option.visibility = View.VISIBLE
+        fab_overlay.visibility = View.VISIBLE
+
+    }
 
 }

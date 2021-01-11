@@ -5,10 +5,13 @@ import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
-import com.rooms.network.data.roomhome.RoomsHomeResponse
+import com.rooms.database.ClubIcons
+import com.rooms.database.RoomIcons
+import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.network.data.roomInvite.JoinRoomResponse
 import com.rooms.network.data.roomInvite.RoomInviteResponse
 import com.rooms.network.data.roomList.RoomsListResponse
+import com.rooms.network.data.roomhome.RoomsHomeResponse
 import com.rooms.network.remote.ApiClient
 import gg.turnip.streamer.network.remote.*
 import gg.turnip.streamer.utils.Log
@@ -21,6 +24,7 @@ import kotlin.coroutines.CoroutineContext
 class RoomsListViewModel(private val context: Application) : AndroidViewModel(context) {
 
     private val repository = ApiClient(context)
+    private val roomDatabase = TurnipRoomDatabaseClient.instance
     private val parentJob = Job()
     private val coroutineContext: CoroutineContext get() = parentJob + Dispatchers.Default
     private val scope = CoroutineScope(coroutineContext)
@@ -82,5 +86,24 @@ class RoomsListViewModel(private val context: Application) : AndroidViewModel(co
                 _joinRoomDetails.postValue(Success(data, false))
             }
         }
+    }
+
+    fun saveClubIconsListInDB(clubIconsList: List<ClubIcons>) {
+        scope.launch {
+            roomDatabase.clubIconsDao().deleteAll()
+            TurnipRoomDatabaseClient.instance.clubIconsDao().insertClubIconsContent(clubIconsList)
+
+        }
+    }
+
+    fun saveRoomIconsListInDB(roomIconsList: List<RoomIcons>) {
+        scope.launch {
+
+        roomDatabase.roomIconsDao().deleteAll()
+        roomDatabase.roomIconsDao().insertRoomIconsContent(roomIconsList)
+
+
+        }
+
     }
 }

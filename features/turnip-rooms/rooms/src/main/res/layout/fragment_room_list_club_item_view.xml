@@ -3,6 +3,7 @@
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_marginLeft="@dimen/four_dp"
     xmlns:tool="http://schemas.android.com/tools">
 
     <ImageView
@@ -11,7 +12,7 @@
         android:layout_height="wrap_content"
         android:minHeight="@dimen/forty_eight_dp"
         android:minWidth="@dimen/forty_eight_dp"
-        app:srcCompat="@drawable/ic_setting_with_gray_backgound"
+        app:srcCompat="@drawable/ic_personal_club"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintLeft_toLeftOf="parent"
         app:layout_constraintRight_toRightOf="parent"
@@ -26,15 +27,22 @@
         app:layout_constraintRight_toRightOf="parent"
         android:layout_marginTop="@dimen/four_dp"
         android:letterSpacing="0.02"
+        android:ellipsize="end"
         android:lineSpacingExtra="5.6sp"
+        style="@style/Space14spWhiteBold"
+        android:maxWidth="120dp"
+        android:maxLines="1"
+        android:paddingEnd="@dimen/twenty_two_dp"
+        android:paddingStart="@dimen/twenty_dp"
         android:gravity="center_horizontal"
-        tool:text="My Rooms"
+        tool:text="My  asd fasdf asdfasdf Rooms"
         />
 
     <TextView
         android:id="@+id/clubRoomCount"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        style="@style/SpaceMedium12spGreyMediumNormal"
         app:layout_constraintTop_toBottomOf="@id/clubName"
         android:lineSpacingExtra="2.4sp"
         android:gravity="center_horizontal"

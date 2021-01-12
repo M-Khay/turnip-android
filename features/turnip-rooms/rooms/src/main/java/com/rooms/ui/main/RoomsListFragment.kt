@@ -161,6 +161,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
                         roomList.visibility = View.VISIBLE
                         val roomListWithType = mutableListOf<RoomsListWithType>()
 
+                        personalRoomList.clear()
                         val allRoomsList = state.data.data.rooms
                         allRoomsList.let {
                             if (it.isNotEmpty())

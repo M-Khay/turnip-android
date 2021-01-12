@@ -2,7 +2,9 @@
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
+    android:layout_marginTop="@dimen/twenty_four_dp"
     android:background="@drawable/background_rounded_corner_white_16dp"
+    android:layout_marginBottom="@dimen/twenty_six_dp"
     android:layout_height="wrap_content">
 
     <ImageView
@@ -11,7 +13,7 @@
         android:layout_height="wrap_content"
         app:srcCompat="@drawable/ic_create_personal_room"
         app:layout_constraintEnd_toStartOf="@id/textView6"
-        android:layout_marginTop="@dimen/twenty_six_dp"
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         />
 
@@ -20,7 +22,6 @@
         style="@style/SpaceSemiBold16spGreyDarkestNormal"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_margin="@dimen/sixteen_dp"
         android:gravity="center"
         android:letterSpacing="0.02"
         android:lineSpacingExtra="6.4sp"

@@ -36,6 +36,7 @@ import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.PermissionHelper
 import net.ossrs.rtmp.ConnectCheckerRtmp
 import net.ossrs.rtmp.FLVMuxerListener
+import java.lang.RuntimeException
 import java.nio.ByteBuffer
 import kotlin.math.roundToInt
 
@@ -445,6 +446,8 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     fun changeVideoBitrateOnFly(newBitrate: Int) {
         videoEncoder2.setVideoBitrateOnFly(newBitrate)
     }
+
+    fun getCurrentVideoBitrate(): Int = videoEncoder2.bitRate
 
     companion object {
         const val TAG = "StreamManager"

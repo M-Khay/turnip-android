@@ -57,6 +57,7 @@ class OverlayFooterPanel(
 
         // screen cast option
         streamButtonView(viewModel.streamOn())
+        audioSlider.updateAudioPercentage()
     }
 
     private fun streamButtonView(streamOn: Boolean) {
@@ -140,5 +141,9 @@ class OverlayFooterPanel(
 
     fun resetBitrateSliderView(){
         bitrateSlider?.resetView()
+    }
+
+    fun updateAudioSliderView() {
+        audioSlider.updateAudioPercentage()
     }
 }

@@ -28,7 +28,9 @@ import gg.turnip.streamer.StreamerActivity
 import gg.turnip.streamer.StreamerNavHostFragment.Companion.CHANNEL_ID
 import gg.turnip.streamer.StreamerNavHostFragment.Companion.RTMP_URL
 import gg.turnip.streamer.StreamerNavHostFragment.Companion.STARTING_ACTIVITY
+import gg.turnip.streamer.StreamerNavHostFragment.Companion.STREAM_ACTIVE
 import gg.turnip.streamer.StreamerNavHostFragment.Companion.STREAM_AUDIO
+import gg.turnip.streamer.StreamerNavHostFragment.Companion.STREAM_BITRATE
 import gg.turnip.streamer.StreamerNavHostFragment.Companion.STREAM_CAMERA
 import gg.turnip.streamer.StreamerNavHostFragment.Companion.STREAM_ID
 import gg.turnip.streamer.StreamerNavHostFragment.Companion.STREAM_INTERNAL_AUDIO_PERCENTAGE
@@ -220,7 +222,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                     true //  initially ScreenShare view should be only enabled if stream is running.
                 )
 
-                if (captureIntentData?.getBooleanExtra(STREAM_CAMERA, true) != false) {
+                if (captureIntentData?.getBooleanExtra(STREAM_CAMERA, false) != false) {
                     cameraManager?.startCamera()
                 }
 
@@ -229,7 +231,18 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
 
                 if (captureIntentData?.getBooleanExtra(STREAM_CRASHED, false) == true) {
                     AnalyticsApiImpl.track(this, Constants.Analytics.STREAM_CRASH_RECONNECTING)
-                    overlayManager?.restartStream()
+                    overlayManager?.restartStream(captureIntentData?.getStringExtra(STREAM_TIMER))
+                    captureIntentData?.apply {
+                        getIntExtra(
+                            STREAM_INTERNAL_AUDIO_PERCENTAGE,
+                            DEFAULT_INTERNAL_AUDIO_PERCENTAGE
+                        )
+                            ?.let { overlayManager?.updateInternalAudioPercentage(it) }
+                        getIntExtra(
+                            STREAM_BITRATE,
+                            DEFAULT_SELECTED_BITRATE
+                        )?.let { overlayManager?.updateBitrateFactor(it) }
+                    }
                 } else {
                     overlayManager?.setupTurnipToastInfoView(OverlayManager.ToastInfoViewType.DND)
                 }
@@ -545,17 +558,19 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
     }
 
     fun streamCrashed() {
+        val activeStream = streamRunning
         stopCapturingAndProcessing()
 
         val i = Intent(this, StreamerRestartActivity::class.java)
-        captureIntentData?.let {
+        captureIntentData?.apply {
             //retaining camera and mic state
-            it.putExtra(STREAM_AUDIO, streamManager?.muteMic)
-            it.putExtra(STREAM_CAMERA, streamManager?.muteCamera)
-            it.putExtra(STREAM_TIMER, overlayManager?.getStreamStartTime())
-            it.putExtra(STREAM_INTERNAL_AUDIO_PERCENTAGE, streamManager?.getInternalAudioPercentage())
-
-            i.fillIn(it, FILL_IN_DATA) }
+            putExtra(STREAM_AUDIO, !streamManager?.muteMic)
+            putExtra(STREAM_CAMERA, !streamManager?.muteCamera)
+            putExtra(STREAM_TIMER, overlayManager?.getStreamStartTime())
+            putExtra(STREAM_INTERNAL_AUDIO_PERCENTAGE, streamManager?.getInternalAudioPercentage())
+            putExtra(STREAM_BITRATE, streamManager?.getCurrentVideoBitrate())
+            putExtra(STREAM_ACTIVE, activeStream)
+            i.fillIn(this, FILL_IN_DATA) }
         i.putExtra(STREAM_CRASHED, true)
         i.flags = Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NEW_TASK
         this.startActivity(i)
@@ -654,7 +669,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
     override fun onConnectionFailedRtmp(reason: String) {
         Log.d(TAG, "onConnectionFailedRtmp | Streaming: $streamRunning | reason: $reason")
         mainHandler.postDelayed({
-            if (streamRunning) {
+            if (streamRunning || captureIntentData?.getBooleanExtra(STREAM_ACTIVE, false) == true) {
                 overlayManager?.streamOffline()
                 if (!streamManager.reconnect(null)) {
                     showRetryDialog()

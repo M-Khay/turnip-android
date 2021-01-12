@@ -4,8 +4,10 @@ import android.content.Context
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.squareup.moshi.Moshi
+import gg.turnip.platform.utils.TurnipEvent
 import gg.turnip.streamer.ui.overlay.OverlaySharedViewModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayViewModel
+import gg.turnip.streamer.utils.Log
 
 class OverlayFooterPanelViewModel(
     moshi: Moshi,
@@ -34,7 +36,7 @@ class OverlayFooterPanelViewModel(
     private val _controllerEvent = MutableLiveData<Controller>()
 
     private val adapter = moshi.adapter(StatsEntity::class.java)
-    private val internalAudioPercentage = MutableLiveData(internalAudioFactor)
+    private val internalAudioPercentage = MutableLiveData<TurnipEvent<Int>>(TurnipEvent<Int>(internalAudioFactor))
 
     private val selectedBitrate = MutableLiveData(selectedBitrateFactor)
 
@@ -92,7 +94,8 @@ class OverlayFooterPanelViewModel(
     }
 
     fun setInternalSoundFactor(percentage: Int?) {
-        internalAudioPercentage.postValue(percentage)
+        Log.e("Internal Audio", "Updating Audio ${this::class.java.canonicalName} to ${percentage}")
+        percentage?.let {  internalAudioPercentage.value = TurnipEvent<Int>(it) }
     }
 
     fun setNewSelectedBitRate(newBitrate: Int) {

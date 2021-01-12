@@ -330,6 +330,8 @@ class StreamerNavHostFragment: Fragment(), ActivityCompat.OnRequestPermissionsRe
         const val STREAM_CAMERA = "stream_camera"
         const val STREAM_TIMER = "stream_timer"
         const val STREAM_INTERNAL_AUDIO_PERCENTAGE = "internal_audio_percentage"
+        const val STREAM_BITRATE = "stream_bitrate"
+        const val STREAM_ACTIVE = "stream_active"
         const val STREAM_AUDIO = "stream_audio"
         const val STARTING_ACTIVITY = "starting_activity"
 

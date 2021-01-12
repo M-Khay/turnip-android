@@ -1,7 +1,6 @@
 package gg.turnip.streamer.ui.overlay
 
 import android.annotation.SuppressLint
-import android.app.Activity
 import android.app.AlertDialog
 import android.app.NotificationManager
 import android.app.NotificationManager.*
@@ -249,7 +248,8 @@ class OverlayManager(
                 }
             }
         })
-        viewModel.getInernalAudioObservable().observe(lifecycleOwner, Observer {
+        viewModel.getInternalAudioObservable().observe(lifecycleOwner, Observer {
+            Log.e("Internal Audio", "Updating internal Audio ${this::class.java.canonicalName} to ${it}")
             internalAudioPercentage = it
             listener?.onInternalAudioPercentageChange(it)
         })
@@ -260,6 +260,18 @@ class OverlayManager(
     }
 
     fun isBubbleVisible() = floatingView != null
+
+    fun updateInternalAudioPercentage(internalAudioPercentage: Int) {
+        this.internalAudioPercentage = internalAudioPercentage
+        this.expandedOverlay.updateInternalAudioPercentage(this.internalAudioPercentage)
+        this.expandedPortraitOverlay.updateInternalAudioPercentage(this.internalAudioPercentage)
+    }
+
+    fun updateBitrateFactor(bitrate: Int) {
+        this.selectedBitrateFactor = bitrate
+        this.expandedOverlay.updateBitrateFactor(this.selectedBitrateFactor)
+        this.expandedPortraitOverlay.updateBitrateFactor(this.selectedBitrateFactor)
+    }
 
     fun setupOverlayExpandedView() {
         if (!this::expandedOverlay.isInitialized)
@@ -827,9 +839,10 @@ class OverlayManager(
 //        listener?.stopService()
     }
 
-    fun restartStream() {
+    fun restartStream(startTime: String?) {
         listener?.startStream()
         connectingStream()
+        startTime?.let { viewModel.streamStartTime = it }
     }
 
 

@@ -181,10 +181,51 @@ class AllRoomsViewHolder(
             Glide.with(itemView.context).load(data.club.thumbnailUrl)
                 .transform(CenterCrop(), RoundedCorners(20))
                 .into(itemView.findViewById<ImageView>(R.id.club_image))
-        }else{
-            itemView.findViewById<ImageView>(R.id.club_image).visibility = View.GONE
-            itemView.findViewById<TextView>(R.id.club_name).visibility = View.GONE
         }
+        if (data.memberCount > 0) {
+            itemView.room_member_count.text =
+                when (data.memberCount) {
+                    1 -> if (data.joined) "You are inside " else "1 person inside"
+                    2 -> if (data.joined) "You and ${data.memberCount - 1} other inside" else "${data.memberCount} people inside"
+                    else -> if (data.joined) "You and ${data.memberCount - 1} others inside" else "${data.memberCount} people inside"
+                }
+        } else {
+            itemView.room_member_count.text = "No one's inside"
+        }
+
+        if (data.joined) itemView.room_joined_indicator.visibility =
+            View.VISIBLE else itemView.room_joined_indicator.visibility = View.GONE
+
+        itemView.setOnClickListener {
+            data?.let {
+                val roomData = data as Room
+                itemSelectedListener(
+                    RoomSelected(
+                        roomData._id,
+                        roomData.agoraChannel,
+                        roomData.token ?: "",
+                        roomData.name,
+                        roomData.thumbnailUrl
+                    )
+                )
+            }
+        }
+    }
+}
+
+
+class AllRoomsWithoutClubViewHolder(
+    itemView: View,
+    val itemSelectedListener: (roomSelected: RoomSelected) -> Unit
+) : BaseViewHolder(itemView) {
+    override fun bind(data: Any?) {
+        val data = data as Room
+
+        Glide.with(itemView.context).load(data.thumbnailUrl)
+            .transform(CenterCrop(), RoundedCorners(48))
+            .into(itemView.room_image)
+        itemView.room_name.text = data.name
+
         if (data.memberCount > 0) {
             itemView.room_member_count.text =
                 when (data.memberCount) {

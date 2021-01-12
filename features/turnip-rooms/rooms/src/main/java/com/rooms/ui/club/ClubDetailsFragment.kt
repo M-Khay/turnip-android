@@ -25,6 +25,7 @@ import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
+import kotlinx.android.synthetic.main.empty_ghost_view_with_button.*
 import kotlinx.android.synthetic.main.fragment_club_details.*
 import kotlinx.android.synthetic.main.rooms_header_layout.*
 
@@ -61,7 +62,12 @@ class ClubDetailsFragment : BaseNavFragment(),
         }
 
         addNewRoomToClub.setOnClickListener {
-            CreateNewRoomDialogFragment.newInstance(true, null).show(
+            CreateNewRoomDialogFragment.newInstance(true, null,args.roomId).show(
+                childFragmentManager, tag
+            )
+        }
+        empty_ghost_view_cta.setOnClickListener {
+            CreateNewRoomDialogFragment.newInstance(true, null,args.roomId).show(
                 childFragmentManager, tag
             )
         }
@@ -70,7 +76,7 @@ class ClubDetailsFragment : BaseNavFragment(),
     private val clubDetailsObserver = Observer<StatefulResult<ClubDetailsResponse>> { state ->
         when (state) {
             is Success<ClubDetailsResponse> -> {
-
+                loading_view.visibility= View.GONE
                 Log.d("ClubDetailsResponse", state.data.toString())
                 val allRoomsList = state.data.data.rooms
                 clubDetails = state.data.data
@@ -84,7 +90,7 @@ class ClubDetailsFragment : BaseNavFragment(),
                         repeat(it.size) { count ->
                             roomListWithType.add(
                                 RoomsListWithType(
-                                    RoomType.ALL_ROOMS,
+                                    RoomType.ALL_ROOMS_WITHOUT_CLUB,
                                     allRoomsList[count]
                                 )
                             )
@@ -104,6 +110,7 @@ class ClubDetailsFragment : BaseNavFragment(),
             }
             is Loading -> {
                 Log.d(TAG, "room details  Loading ")
+                loading_view.visibility= View.VISIBLE
             }
             is Failed -> {
                 Log.d(TAG, "room details Failed ")
@@ -158,5 +165,8 @@ class ClubDetailsFragment : BaseNavFragment(),
         return false
     }
 
+     fun refreshRoomList(){
+        viewModel.getClubDetails(args.roomId)
+    }
 
 }

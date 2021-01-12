@@ -101,7 +101,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
         create_fab_option.visibility = View.GONE
         create_fab_option.findViewById<TextView>(R.id.room_tv).setOnClickListener {
             dismissFab()
-            CreateNewRoomDialogFragment.newInstance(false, null).show(
+            CreateNewRoomDialogFragment.newInstance(false, null,null).show(
                 childFragmentManager, tag
             )
         }
@@ -167,12 +167,23 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
                                     )
                                 )
                             repeat(it.size) { count ->
-                                roomListWithType.add(
-                                    RoomsListWithType(
-                                        RoomType.ALL_ROOMS,
-                                        allRoomsList[count]
+                                if (it[count].club == null) {
+                                    roomListWithType.add(
+                                        RoomsListWithType(
+                                            RoomType.ALL_ROOMS_WITHOUT_CLUB,
+                                            allRoomsList[count]
+                                        )
                                     )
-                                )
+
+                                } else {
+                                    roomListWithType.add(
+                                        RoomsListWithType(
+                                            RoomType.ALL_ROOMS_WITH_CLUB,
+                                            allRoomsList[count]
+                                        )
+                                    )
+                                }
+
                             }
                         }
                         roomList.adapter = RoomListAdapter(
@@ -182,22 +193,19 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
                         )
 
                         val clubsList = state.data.data.clubs.toMutableList()
+                        val ownedClubList = 
+//                        clubsList.forEach {
+//                            if()
+//                        }
+
                         clubsList.add(
                             0, Club(
                                 "",
                                 "Personal",
                                 state.data.data.personalRooms.roomsCount,
                                 false,
-                                ""
-                            )
-                        )
-                        clubsList.add(
-                            0, Club(
                                 "",
-                                "Personal",
-                                state.data.data.personalRooms.roomsCount,
-                                false,
-                                ""
+                                false
                             )
                         )
 
@@ -458,15 +466,22 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
 
     override fun onLoginStateChanged() {
         //refresh logic
-        viewModel.getRoomsList(requireActivity())
+        viewModel.getRoomsHomeList(requireActivity())
+//        viewModel.getRoomsList(requireActivity())
     }
 
     override fun onClubSelected(clubSelected: ClubSelected?) {
-        val action =
-            RoomsListFragmentDirections.actionRoomsListFragmentToClubDetailsFragment(
-                clubSelected?._id ?: ""
-            )
-        findNavController().navigate(action)
+        if (clubSelected?._id == "") {
+            val action =
+                RoomsListFragmentDirections.actionRoomsListFragmentToPersonalRoomListFragment()
+            findNavController().navigate(action)
+        } else {
+            val action =
+                RoomsListFragmentDirections.actionRoomsListFragmentToClubDetailsFragment(
+                    clubSelected?._id ?: ""
+                )
+            findNavController().navigate(action)
+        }
     }
 
     private fun dismissFab() {
@@ -482,5 +497,6 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
         fab_overlay.visibility = View.VISIBLE
 
     }
+
 
 }

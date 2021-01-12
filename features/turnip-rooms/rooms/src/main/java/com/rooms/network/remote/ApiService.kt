@@ -49,7 +49,7 @@ interface ApiService {
     @POST(ApiConstant.CREATE_NEW_CLUB)
     suspend fun createNewClub(
         @Body createNewClubRequest: CreateNewClubRequest
-    ): Response<ClubDetails>
+    ): Response<ClubDetailsResponse>
 
     @POST(ApiConstant.CREATE_NEW_ROOM)
     suspend fun createNewRoom(

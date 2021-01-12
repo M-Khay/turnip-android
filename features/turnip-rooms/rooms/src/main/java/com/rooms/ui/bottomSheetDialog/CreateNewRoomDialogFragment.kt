@@ -5,17 +5,22 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
-import androidx.annotation.Keep
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.Observer
 import androidx.recyclerview.widget.GridLayoutManager
 import com.example.rooms_ui.R
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.rooms.database.RoomIcons
 import com.rooms.database.TurnipRoomDatabaseClient
+import com.rooms.network.data.roomList.Room
 import com.rooms.network.remote.data.CreateNewRoom
-import com.rooms.network.remote.data.CreateNewRoomRequest
 import com.rooms.ui.bottomSheetDialog.adapter.IconsOptionsAdapter
-import gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.StreamOverlayWidgetBottomSheetViewModel
+import com.rooms.ui.club.ClubDetailsFragment
+import com.rooms.ui.main.RoomsListFragment
+import gg.turnip.streamer.network.remote.Failed
+import gg.turnip.streamer.network.remote.Loading
+import gg.turnip.streamer.network.remote.StatefulResult
+import gg.turnip.streamer.network.remote.Success
 import kotlinx.android.synthetic.main.bottomsheet_create_new_room.*
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -29,18 +34,25 @@ const val CLUB_ID = "club_name"
 
 class CreateNewRoomDialogFragment : BottomSheetDialogFragment() {
 
-    private val createNewClubOrRoomViewModel : CreateNewClubOrRoomViewModel by viewModels(ownerProducer = { requireParentFragment()})
+    private val createNewClubOrRoomViewModel: CreateNewClubOrRoomViewModel by viewModels(
+        ownerProducer = { requireParentFragment() })
     private val parentJob = Job()
     private val coroutineContext: CoroutineContext get() = parentJob + Dispatchers.Default
     private val scope = CoroutineScope(coroutineContext)
 
-    lateinit  var selectedIcon : String
+    lateinit var selectedIcon: String
+
     companion object {
-        fun newInstance(isAClubRoom: Boolean, clubName: String?): CreateNewRoomDialogFragment =
+        fun newInstance(
+            isAClubRoom: Boolean,
+            clubName: String?,
+            clubId: String?
+        ): CreateNewRoomDialogFragment =
             CreateNewRoomDialogFragment().apply {
                 arguments = Bundle().apply {
                     putBoolean(IS_A_CLUB_ROOM, isAClubRoom)
                     putString(CLUB_NAME, clubName ?: "")
+                    putString(CLUB_ID, clubId)
                 }
             }
     }
@@ -61,9 +73,9 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment() {
         super.onViewCreated(view, savedInstanceState)
 
         if (arguments?.getBoolean(IS_A_CLUB_ROOM) == true) {
-            setupClubRoomCreationFlow()
+            showCreateRoomInsideClubFlow()
         } else {
-            setupPersonalRoomCreationFlow()
+            showPersonalRoomCreationFlow()
         }
 
         personal_room_tv.setOnClickListener {
@@ -76,7 +88,6 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment() {
             personal_room_tv.isSelected = false
             club_room_tv.isSelected = true
             select_club_container.visibility = View.VISIBLE
-
         }
         scope.launch {
             val result = TurnipRoomDatabaseClient.instance.roomIconsDao().getAllIcons()
@@ -84,34 +95,48 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment() {
         }
 
         create_bt.setOnClickListener {
-
             room_or_club_name_et.text?.let {
-                if(it.isEmpty()){
-                    Toast.makeText(requireContext(),"Please Enter a valid club name",Toast.LENGTH_SHORT).show()
+                if (it.isEmpty()) {
+                    Toast.makeText(
+                        requireContext(),
+                        "Please Enter a valid club name",
+                        Toast.LENGTH_SHORT
+                    ).show()
                     return@let
                 }
                 val type = "Room"
                 val name = it.toString()
                 val thumbnailType = "image"
                 val thumbnailUrl = selectedIcon
-                val clubID :String? = null
-                val createNewRoomRequest = CreateNewRoom(type,name,thumbnailType,thumbnailUrl,clubID)
+                var clubID: String? = null
+                arguments?.getString(CLUB_ID)?.let {
+                    clubID = it
+                }
+                val createNewRoomRequest =
+                    CreateNewRoom(type, name, thumbnailType, thumbnailUrl, clubID)
                 createNewClubOrRoomViewModel.createNewRoom(createNewRoomRequest)
             }
-
-
         }
+
+        createNewClubOrRoomViewModel.createNewRoom.observe(
+            viewLifecycleOwner,
+            createNewRoomObserver
+        )
     }
 
-
-    private fun setupPersonalRoomCreationFlow() {
+    private fun showPersonalRoomCreationFlow() {
         personal_room_tv.isSelected = true
         select_club_container.visibility = View.GONE
     }
 
-    private fun setupClubRoomCreationFlow() {
-        club_room_tv.isSelected = true
-        select_club_container.visibility = View.VISIBLE
+
+    private fun showCreateRoomInsideClubFlow() {
+        room_category_container.visibility = View.GONE
+        select_club_container.visibility = View.GONE
+        bottom_sheet_title.text = resources.getString(R.string.create_a_club_room_title)
+        create_room_title.text = resources.getString(R.string.name_your_room_text)
+        create_bt.text = resources.getString(R.string.create_club_room_button_text)
+
     }
 
     private fun showRoomOrClubIconOptions(icons: List<RoomIcons>) {
@@ -132,11 +157,32 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment() {
             moodOptions,
             object : IconsOptionsAdapter.OptionClickListener {
                 override fun onSelected(selectionData: IconsOptionsAdapter.SelectionData) {
-                   selectedIcon = selectionData.activeDrawable
+                    selectedIcon = selectionData.activeDrawable
                 }
             }, 0
         )
 
+    }
+
+    private val createNewRoomObserver = Observer<StatefulResult<Room>> { state ->
+        when (state) {
+            is Success<Room> -> {
+                onNewRoomCreated()
+            }
+            is Loading -> {
+
+            }
+            is Failed -> {
+
+            }
+        }
+    }
+
+
+    private fun onNewRoomCreated() {
+        (parentFragment as? RoomsListFragment)?.onLoginStateChanged()
+        (parentFragment as? ClubDetailsFragment)?.refreshRoomList()
+        dismiss()
     }
 
 }

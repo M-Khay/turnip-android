@@ -7,7 +7,7 @@ import androidx.annotation.Keep
 import androidx.recyclerview.widget.RecyclerView
 import com.example.rooms_ui.R
 
-class RoomListAdapter (
+class RoomListAdapter(
     val context: Context,
     private val roomList: List<RoomsListWithType>,
     private val roomListItemSelectedListener: RoomListItemSelectedListener
@@ -23,7 +23,7 @@ class RoomListAdapter (
 
 
     override fun getItemViewType(position: Int): Int {
-        return  roomList[position].roomType.value
+        return roomList[position].roomType.value
 
     }
 
@@ -36,10 +36,12 @@ class RoomListAdapter (
         var holder: BaseViewHolder? = null
         when (viewType) {
             RoomType.MY_ROOMS.value -> holder = MyRoomsViewHolder(
-                LayoutInflater.from(context).inflate(R.layout.fragment_room_list_my_room_item, parent, false)) {
+                LayoutInflater.from(context)
+                    .inflate(R.layout.fragment_room_list_my_room_item, parent, false)
+            ) {
                 roomListItemSelectedListener.onRoomSelected(it)
             }
-            RoomType.OTHER_ROOMS.value-> holder = OtherRoomsViewHolder(
+            RoomType.OTHER_ROOMS.value -> holder = OtherRoomsViewHolder(
                 LayoutInflater.from(context).inflate(
                     R.layout.fragment_room_list_other_room_item,
                     parent,
@@ -48,22 +50,30 @@ class RoomListAdapter (
             ) {
                 roomListItemSelectedListener.onRoomSelected(it)
             }
-           RoomType.HEADER.value-> holder = RoomsHeadViewHolder(
+            RoomType.HEADER.value -> holder = RoomsHeadViewHolder(
                 LayoutInflater.from(context).inflate(
                     R.layout.fragment_room_list_header_item,
                     parent,
                     false
                 )
             )
-            RoomType.FOOTER.value-> holder = RoomsFooterViewHolder(
+            RoomType.FOOTER.value -> holder = RoomsFooterViewHolder(
                 LayoutInflater.from(context).inflate(
                     R.layout.fragment_room_list_footer_item,
                     parent,
                     false
                 )
             )
-            RoomType.ALL_ROOMS.value -> holder = AllRoomsViewHolder(
-                LayoutInflater.from(context).inflate(R.layout.fragment_room_list_all_room_item, parent, false)) {
+            RoomType.ALL_ROOMS_WITH_CLUB.value -> holder = AllRoomsViewHolder(
+                LayoutInflater.from(context)
+                    .inflate(R.layout.fragment_room_list_all_room_item, parent, false)
+            ) {
+                roomListItemSelectedListener.onRoomSelected(it)
+            }
+            RoomType.ALL_ROOMS_WITHOUT_CLUB.value -> holder = AllRoomsWithoutClubViewHolder(
+                LayoutInflater.from(context)
+                    .inflate(R.layout.fragment_room_list_all_room_without_club_item, parent, false)
+            ) {
                 roomListItemSelectedListener.onRoomSelected(it)
             }
         }
@@ -77,11 +87,13 @@ class RoomListAdapter (
 data class RoomsListWithType(val roomType: RoomType, val data: Any?)
 
 @Keep
-enum class RoomType(val value : Int) {
+enum class RoomType(val value: Int) {
     MY_ROOMS(0),
     OTHER_ROOMS(1),
     HEADER(2),
     FOOTER(3),
-    ALL_ROOMS(4)
+    ALL_ROOMS_WITH_CLUB(4),
+    ALL_ROOMS_WITHOUT_CLUB(5)
+
 
 }

@@ -29,7 +29,8 @@ data class Club(
     val name: String,
     val roomsCount: Int,
     val turnipClub: Boolean,
-    val thumbnailUrl: String?
+    val thumbnailUrl: String?,
+    val owner: Boolean
 )
 
 @Keep

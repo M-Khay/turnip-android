@@ -6,15 +6,25 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.Observer
 import androidx.recyclerview.widget.GridLayoutManager
 import com.example.rooms_ui.R
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.rooms.database.ClubIcons
 import com.rooms.database.TurnipRoomDatabaseClient
+import com.rooms.network.data.clubdetail.ClubDetailsResponse
 import com.rooms.network.remote.data.CreateNewClub
 import com.rooms.ui.bottomSheetDialog.adapter.IconsOptionsAdapter
+import com.rooms.ui.club.TAG
+import com.rooms.ui.main.ClubSelected
+import com.rooms.ui.main.RoomsListFragment
+import gg.turnip.streamer.network.remote.Failed
+import gg.turnip.streamer.network.remote.Loading
+import gg.turnip.streamer.network.remote.StatefulResult
+import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Log
 import kotlinx.android.synthetic.main.bottomsheet_create_new_room.*
+import kotlinx.android.synthetic.main.fragment_club_details.*
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -82,6 +92,10 @@ class CreateNewClubDialogFragment : BottomSheetDialogFragment() {
 
 
         }
+        createNewClubOrRoomViewModel.createNewClub.observe(
+            viewLifecycleOwner,
+            createNewClubObserver
+        )
     }
 
     private fun showClubIconOptions(icons: List<ClubIcons>) {
@@ -107,7 +121,25 @@ class CreateNewClubDialogFragment : BottomSheetDialogFragment() {
             },
             0
         )
-
     }
 
+    private val createNewClubObserver = Observer<StatefulResult<ClubDetailsResponse>> { state ->
+        when (state) {
+            is Success<ClubDetailsResponse> -> {
+                onNewClubCreated(ClubSelected(state.data.data._id))
+            }
+            is Loading -> {
+
+            }
+            is Failed -> {
+
+            }
+        }
+    }
+
+
+    private fun onNewClubCreated(clubSelected: ClubSelected) {
+        (parentFragment as? RoomsListFragment)?.onClubSelected(clubSelected)
+        dismiss()
+    }
 }

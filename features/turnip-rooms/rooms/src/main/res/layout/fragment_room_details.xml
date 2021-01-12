@@ -42,7 +42,6 @@
                 android:gravity="center"
                 android:letterSpacing="0.02"
                 android:lineSpacingExtra="5.6sp"
-                android:text="kush's Room"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintEnd_toStartOf="@+id/dot"
                 app:layout_constraintHorizontal_bias="0.5"

@@ -11,6 +11,7 @@ import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.network.data.roomInvite.JoinRoomResponse
 import com.rooms.network.data.roomInvite.RoomInviteResponse
 import com.rooms.network.data.roomList.RoomsListResponse
+import com.rooms.network.data.roomhome.Club
 import com.rooms.network.data.roomhome.RoomsHomeResponse
 import com.rooms.network.remote.ApiClient
 import gg.turnip.streamer.network.remote.*
@@ -29,6 +30,7 @@ class RoomsListViewModel(private val context: Application) : AndroidViewModel(co
     private val coroutineContext: CoroutineContext get() = parentJob + Dispatchers.Default
     private val scope = CoroutineScope(coroutineContext)
 
+    var userOwnedClubList = mutableListOf<Club>()
 
     val _roomsList = MutableLiveData<StatefulResult<RoomsListResponse>>()
     val roomsList: LiveData<StatefulResult<RoomsListResponse>>
@@ -101,9 +103,14 @@ class RoomsListViewModel(private val context: Application) : AndroidViewModel(co
 
         roomDatabase.roomIconsDao().deleteAll()
         roomDatabase.roomIconsDao().insertRoomIconsContent(roomIconsList)
-
-
         }
+    }
 
+    fun saveOwnedClubList(ownedClubList : List<Club>){
+        this.userOwnedClubList = ownedClubList.toMutableList()
+    }
+
+    fun getOwnedClubList():List<Club>{
+       return userOwnedClubList
     }
 }

@@ -20,6 +20,7 @@ import com.rooms.database.RoomIcons
 import com.rooms.network.data.pusher.RoomPusherEvent
 import com.rooms.network.data.roomInvite.JoinRoomResponse
 import com.rooms.network.data.roomInvite.RoomInviteResponse
+import com.rooms.network.data.roomList.Room
 import com.rooms.network.data.roomList.RoomsListResponse
 import com.rooms.network.data.roomhome.Club
 import com.rooms.network.data.roomhome.RoomsHomeResponse
@@ -51,6 +52,9 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
     private val sharedViewModel: RoomSharedViewModel by viewModels(ownerProducer = { requireActivity() })
     private val TAG = RoomsListFragment::javaClass.name
 
+    private var ownedClubList = mutableListOf<Club>()
+
+    private var personalRoomList = arrayListOf<Room>()
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -101,7 +105,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
         create_fab_option.visibility = View.GONE
         create_fab_option.findViewById<TextView>(R.id.room_tv).setOnClickListener {
             dismissFab()
-            CreateNewRoomDialogFragment.newInstance(false, null,null).show(
+            CreateNewRoomDialogFragment.newInstance(false, null, null, ownedClubList).show(
                 childFragmentManager, tag
             )
         }
@@ -168,6 +172,8 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
                                 )
                             repeat(it.size) { count ->
                                 if (it[count].club == null) {
+                                    if (!personalRoomList.contains(it[count]))
+                                        personalRoomList.add(it[count])
                                     roomListWithType.add(
                                         RoomsListWithType(
                                             RoomType.ALL_ROOMS_WITHOUT_CLUB,
@@ -193,11 +199,12 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
                         )
 
                         val clubsList = state.data.data.clubs.toMutableList()
-                        val ownedClubList = 
-//                        clubsList.forEach {
-//                            if()
-//                        }
-
+                        clubsList.forEach {
+                            if (it.owner) {
+                                ownedClubList.add(it)
+                            }
+                            viewModel.saveOwnedClubList(ownedClubList)
+                        }
                         clubsList.add(
                             0, Club(
                                 "",
@@ -473,7 +480,9 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
     override fun onClubSelected(clubSelected: ClubSelected?) {
         if (clubSelected?._id == "") {
             val action =
-                RoomsListFragmentDirections.actionRoomsListFragmentToPersonalRoomListFragment()
+                RoomsListFragmentDirections.actionRoomsListFragmentToPersonalRoomListFragment(
+                    personalRoomList.toTypedArray()
+                )
             findNavController().navigate(action)
         } else {
             val action =

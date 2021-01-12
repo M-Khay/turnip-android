@@ -1,7 +1,9 @@
 package com.rooms.network.data.roomhome
 
+import android.os.Parcelable
 import androidx.annotation.Keep
 import com.rooms.network.data.roomList.Room
+import kotlinx.android.parcel.Parcelize
 
 @Keep
 data class RoomsHomeResponse(val data: RoomHomeResult)
@@ -24,6 +26,7 @@ data class PersonalRoom(val roomsCount: Int)
 // TODO
 // remove nullable type for clubImage after API's have been updated.
 @Keep
+@Parcelize
 data class Club(
     val _id: String,
     val name: String,
@@ -31,7 +34,7 @@ data class Club(
     val turnipClub: Boolean,
     val thumbnailUrl: String?,
     val owner: Boolean
-)
+) : Parcelable
 
 @Keep
 data class IconOptions(val iconUrls: List<IconsUrls>)

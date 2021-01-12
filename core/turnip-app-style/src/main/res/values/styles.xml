@@ -263,6 +263,14 @@
         <item name="android:fontFamily">@font/space_semibold</item>
     </style>
 
+    <style name="SpaceSemiBold16spGreyDarkestNormal" parent="@android:style/TextAppearance">
+        <item name="android:textColor">@color/turnipGreyDarkest</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:textSize">@dimen/sixteen_sp</item>
+        <item name="android:fontFamily">@font/space_semibold</item>
+    </style>
+
     <style name="Space16spGreyLightBold" parent="@android:style/TextAppearance">
         <item name="android:textColor">@color/turnipGreyLight</item>
         <item name="android:layout_height">wrap_content</item>

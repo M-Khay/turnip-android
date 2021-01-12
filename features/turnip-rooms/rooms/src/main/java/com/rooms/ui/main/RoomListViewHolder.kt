@@ -258,6 +258,20 @@ class AllRoomsWithoutClubViewHolder(
 }
 
 
+class CreateNewRoomViewHolder(
+    itemView: View,
+    val itemSelectedListener: (roomSelected: RoomSelected) -> Unit
+) : BaseViewHolder(itemView) {
+    override fun bind(data: Any?) {
+        itemView.setOnClickListener {
+            // TODO,
+            // temporary hack to distinguish between room card click and create new room card click
+            itemSelectedListener(RoomSelected("","","","",""))
+        }
+    }
+}
+
+
 class RoomsHeadViewHolder(
     itemView: View
 ) : BaseViewHolder(itemView) {

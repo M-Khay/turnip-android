@@ -76,6 +76,12 @@ class RoomListAdapter(
             ) {
                 roomListItemSelectedListener.onRoomSelected(it)
             }
+            RoomType.CREATE_NEW_ROOM.value -> holder = CreateNewRoomViewHolder(
+                LayoutInflater.from(context)
+                    .inflate(R.layout.personal_room_list_create_room_item, parent, false)
+            ) {
+                roomListItemSelectedListener.onRoomSelected(it)
+            }
         }
         return holder!!
     }
@@ -93,7 +99,6 @@ enum class RoomType(val value: Int) {
     HEADER(2),
     FOOTER(3),
     ALL_ROOMS_WITH_CLUB(4),
-    ALL_ROOMS_WITHOUT_CLUB(5)
-
-
+    ALL_ROOMS_WITHOUT_CLUB(5),
+    CREATE_NEW_ROOM(6)
 }

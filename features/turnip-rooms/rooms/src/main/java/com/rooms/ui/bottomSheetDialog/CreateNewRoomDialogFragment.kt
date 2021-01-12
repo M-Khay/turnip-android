@@ -8,11 +8,13 @@ import android.widget.Toast
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.recyclerview.widget.GridLayoutManager
+import com.bumptech.glide.Glide
 import com.example.rooms_ui.R
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.rooms.database.RoomIcons
 import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.network.data.roomList.Room
+import com.rooms.network.data.roomhome.Club
 import com.rooms.network.remote.data.CreateNewRoom
 import com.rooms.ui.bottomSheetDialog.adapter.IconsOptionsAdapter
 import com.rooms.ui.club.ClubDetailsFragment
@@ -32,7 +34,8 @@ const val IS_A_CLUB_ROOM = "is_a_club_room"
 const val CLUB_NAME = "club_name"
 const val CLUB_ID = "club_name"
 
-class CreateNewRoomDialogFragment : BottomSheetDialogFragment() {
+class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
+    SelectClubDialogFragment.SelectedClubListener {
 
     private val createNewClubOrRoomViewModel: CreateNewClubOrRoomViewModel by viewModels(
         ownerProducer = { requireParentFragment() })
@@ -42,17 +45,21 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment() {
 
     lateinit var selectedIcon: String
 
+    lateinit var ownedClubList: List<Club>
+
     companion object {
         fun newInstance(
             isAClubRoom: Boolean,
             clubName: String?,
-            clubId: String?
+            clubId: String?,
+            clubList: List<Club>
         ): CreateNewRoomDialogFragment =
             CreateNewRoomDialogFragment().apply {
                 arguments = Bundle().apply {
                     putBoolean(IS_A_CLUB_ROOM, isAClubRoom)
                     putString(CLUB_NAME, clubName ?: "")
                     putString(CLUB_ID, clubId)
+                    ownedClubList = clubList
                 }
             }
     }
@@ -85,9 +92,16 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment() {
 
         }
         club_room_tv.setOnClickListener {
-            personal_room_tv.isSelected = false
-            club_room_tv.isSelected = true
-            select_club_container.visibility = View.VISIBLE
+            if (ownedClubList.isEmpty()) {
+                // hide entire view and show empty ghost view.
+            } else {
+                personal_room_tv.isSelected = false
+                club_room_tv.isSelected = true
+                select_club_container.visibility = View.VISIBLE
+                select_club_tv.text = ownedClubList[0].name
+                Glide.with(requireContext()).load(ownedClubList[0].thumbnailUrl)
+                    .into(selected_club_iv)
+            }
         }
         scope.launch {
             val result = TurnipRoomDatabaseClient.instance.roomIconsDao().getAllIcons()
@@ -116,6 +130,12 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment() {
                     CreateNewRoom(type, name, thumbnailType, thumbnailUrl, clubID)
                 createNewClubOrRoomViewModel.createNewRoom(createNewRoomRequest)
             }
+        }
+
+        select_club_container.setOnClickListener {
+            SelectClubDialogFragment.newInstance(this, ownedClubList).show(
+                childFragmentManager, tag
+            )
         }
 
         createNewClubOrRoomViewModel.createNewRoom.observe(
@@ -183,6 +203,10 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment() {
         (parentFragment as? RoomsListFragment)?.onLoginStateChanged()
         (parentFragment as? ClubDetailsFragment)?.refreshRoomList()
         dismiss()
+    }
+
+    override fun selectedClub() {
+        TODO("Not yet implemented")
     }
 
 }

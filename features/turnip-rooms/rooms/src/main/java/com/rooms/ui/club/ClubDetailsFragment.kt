@@ -15,6 +15,7 @@ import com.bumptech.glide.Glide
 import com.example.rooms_ui.R
 import com.rooms.network.data.clubdetail.ClubDetails
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
+import com.rooms.network.data.roomhome.Club
 import com.rooms.service.event.RoomEvent
 import com.rooms.service.event.RoomRxBus
 import com.rooms.ui.BaseNavFragment
@@ -62,12 +63,12 @@ class ClubDetailsFragment : BaseNavFragment(),
         }
 
         addNewRoomToClub.setOnClickListener {
-            CreateNewRoomDialogFragment.newInstance(true, null,args.roomId).show(
+            CreateNewRoomDialogFragment.newInstance(true, null,args.roomId,  emptyList<Club>()).show(
                 childFragmentManager, tag
             )
         }
         empty_ghost_view_cta.setOnClickListener {
-            CreateNewRoomDialogFragment.newInstance(true, null,args.roomId).show(
+            CreateNewRoomDialogFragment.newInstance(true, null,args.roomId, emptyList<Club>()).show(
                 childFragmentManager, tag
             )
         }

@@ -54,6 +54,7 @@
     <string name="start_a_new_club_tet">Start a new club</string>
 
     <string name="personal_text">Personal</string>
+    <string name="personal_room_text">Personal Rooms</string>
     <string name="club_room_text">Club Room</string>
     <string name="create_a_room_title">Create a room</string>
     <string name="name_your_room_title">Name your Room</string>
@@ -74,6 +75,7 @@
 
     <string name="create_club_room_button_text">Create Club Room</string>
     <string name="create_personal_room_button_text">Create Personal Room</string>
+    <string name="create_personal_room_text">Create a personal room</string>
 
 
 </resources>

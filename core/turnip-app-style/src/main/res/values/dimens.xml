@@ -15,6 +15,7 @@
     <dimen name="thirty_dp">30dp</dimen>
     <dimen name="thirty_two_dp">32dp</dimen>
     <dimen name="twenty_eight_dp">28dp</dimen>
+    <dimen name="twenty_six_dp">26dp</dimen>
     <dimen name="thirty_six_dp">36dp</dimen>
     <dimen name="thirty_seven_dp">37dp</dimen>
     <dimen name="forty_dp_image">40dp</dimen>

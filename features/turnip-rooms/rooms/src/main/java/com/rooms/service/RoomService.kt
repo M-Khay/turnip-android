@@ -17,10 +17,13 @@ import androidx.lifecycle.LifecycleService
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
+import com.rooms.impl.TurnipRoomAPI
 import com.rooms.service.event.RoomEvent
 import com.rooms.service.event.RoomRxBus
 import com.turnip.rooms_api.RoomManager
 import com.turnip.rooms_api.listener.RoomAPIListener
+import gg.turnip.api.StreamerApi
+import gg.turnip.platform.TurnipPlatformApiImpl
 import java.lang.StringBuilder
 
 
@@ -272,6 +275,14 @@ class RoomService : LifecycleService(), RoomAPIListener {
         Log.d(TAG, "onChannelJoinSuccess: ")
         fireRoomEvent(true, userConfigUpdate = false)
         showNotification()
+        setUpRawPlaybackAudio()
+    }
+
+    private fun setUpRawPlaybackAudio() {
+        val data = mRoomManager?.getRawPlaybackAudio()
+        data?.let {
+            TurnipPlatformApiImpl.getApp().getAPI(StreamerApi::class.java)?.onRawAudioSourceReceived(it)
+        }
     }
 
     override fun onLeaveChannel(elapsed: Int, leftChannel: String?) {

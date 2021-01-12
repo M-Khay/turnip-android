@@ -47,6 +47,8 @@ android {
 
 dependencies {
     implementation project(path: ':streamer:turnip-streamer')
+    implementation project(path: ':streamer:turnip-streamer-api')
+
     kapt("com.squareup.moshi:moshi-kotlin-codegen:1.9.3")
 
     implementation fileTree(dir: "libs", include: ["*.jar"])

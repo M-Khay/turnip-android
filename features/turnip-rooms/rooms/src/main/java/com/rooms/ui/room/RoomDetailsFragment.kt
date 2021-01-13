@@ -14,6 +14,7 @@ import androidx.core.content.ContextCompat
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
+import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.GridLayoutManager
 import com.bumptech.glide.Glide
@@ -47,8 +48,9 @@ private const val PERMISSIONS_REQUEST_CODE = 2121
 
 class RoomDetailsFragment : BaseNavFragment() {
 
-    private val viewModel: RoomDetailsViewModel by viewModels()
+    private val viewModel: RoomDetailsViewModel by viewModels(ownerProducer = {requireParentFragment()})
     private val sharedViewModel: RoomSharedViewModel by viewModels(ownerProducer = { requireActivity() })
+
     private val args: RoomDetailsFragmentArgs by navArgs()
     private var roomInfo: RoomInfo? = null
     private lateinit var binding: FragmentRoomDetailsBinding
@@ -143,8 +145,11 @@ class RoomDetailsFragment : BaseNavFragment() {
                             joinUpdateChannel(viewModel.roomStatusEvent.value)
                             updateMembersView()
                             if (roomInfo?.host == true) {
-                                binding.controlsView.invite.setOnClickListener { onInviteClicked() }
                                 binding.controlsView.invite.visibility = View.VISIBLE
+                                binding.controlsView.invite.setOnClickListener { onInviteClicked() }
+
+                                binding.controlsView.settings.visibility = View.VISIBLE
+                                binding.controlsView.settings.setOnClickListener { onSettingsClicked() }
                             }
                         }
                     }
@@ -163,6 +168,10 @@ class RoomDetailsFragment : BaseNavFragment() {
         sharedViewModel.pusherRoomEvent.observe(viewLifecycleOwner, Observer {
             onPusherRoomEvent(it)
         })
+    }
+
+    private fun onSettingsClicked() {
+        findNavController().navigate(RoomDetailsFragmentDirections.actionRoomDetailsFragmentToRoomSettingsFragment())
     }
 
     private fun onPusherRoomEvent(event: RoomPusherEvent?) {
@@ -245,7 +254,6 @@ class RoomDetailsFragment : BaseNavFragment() {
             startActivity(intent)
         }
     }
-
 
     fun changeAudioSource(audioSource: AudioSource) {
         viewModel.audioSourceChanged(audioSource)

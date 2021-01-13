@@ -52,6 +52,11 @@
         <argument
             android:name="thumbnail"
             app:argType="string"/>
+
+        <action
+            android:id="@+id/action_RoomDetailsFragment_to_roomSettingsFragment"
+            app:destination="@id/roomSettingsFragment" />
+
     </fragment>
     <fragment
         android:id="@+id/clubDetailsFragment"
@@ -74,5 +79,19 @@
             android:name="personalRoomList"
             app:argType="com.rooms.network.data.roomList.Room[]" />
     </fragment>
+
+    <fragment
+        android:id="@+id/roomSettingsFragment"
+        android:name="com.rooms.ui.settings.RoomSettingsFragment"
+        android:label="RoomSettingsFragment" >
+        <action
+            android:id="@+id/action_roomSettingsFragment_to_roomMembersFragment"
+            app:destination="@id/roomMembersFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/roomMembersFragment"
+        android:name="com.rooms.ui.settings.RoomMembersFragment"
+        android:label="RoomMembersFragment" />
 
 </navigation>

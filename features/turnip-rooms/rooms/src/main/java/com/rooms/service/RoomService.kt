@@ -37,8 +37,6 @@ class RoomService : LifecycleService(), RoomAPIListener {
 
     private var expandedNotification = true
 
-
-
     companion object {
         const val TAG = "RoomService"
         private val NOTIFICATION = SystemClock.uptimeMillis().toInt()

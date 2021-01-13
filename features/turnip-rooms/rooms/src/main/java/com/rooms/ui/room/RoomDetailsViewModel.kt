@@ -35,6 +35,10 @@ class RoomDetailsViewModel(context: Application) : AndroidViewModel(context) {
 
     var audioSource: AudioSource = AudioSource.SPEAKER
 
+    init {
+        Log.d(TAG, " viewModel created")
+    }
+
     fun onCreate() {
         listenForRoomEvents()
     }
@@ -72,5 +76,13 @@ class RoomDetailsViewModel(context: Application) : AndroidViewModel(context) {
 
     private fun saveLastSelectedAudioSource(audioSource: AudioSource) {
         Prefs.putString(AUDIO_SOURCE, audioSource.name)
+    }
+
+    fun deleteRoom() {
+
+    }
+
+    companion object {
+        const val TAG = "RoomDetailsViewModel"
     }
 }

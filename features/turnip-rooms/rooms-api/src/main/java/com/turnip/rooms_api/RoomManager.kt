@@ -14,8 +14,7 @@ import java.util.*
 const val APP_ID = "0192de18ed5449848a2e407a38749122"
 const val SOUND_OUTPUT_LEVEL = 125
 
-class RoomManager(private val context: Context, private val roomAPIListener: RoomAPIListener?) :
-    EventHandler {
+class RoomManager(private val context: Context, private val roomAPIListener: RoomAPIListener?) : EventHandler {
 
     private var mRtcEngine: RtcEngine? = null
     private val mHandler = AgoraEventHandler()

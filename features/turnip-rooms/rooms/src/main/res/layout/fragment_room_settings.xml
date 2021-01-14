@@ -18,7 +18,7 @@
         app:layout_constraintTop_toTopOf="parent" />
 
     <FrameLayout
-        android:id="@+id/frameLayout"
+        android:id="@+id/profile_icon"
         android:layout_width="@dimen/eighty_dp"
         android:layout_height="@dimen/eighty_dp"
         android:layout_marginTop="8dp"
@@ -32,6 +32,12 @@
             android:layout_height="match_parent"
             app:srcCompat="@drawable/room_image_background"/>
 
+        <ImageView
+            android:layout_width="@dimen/twenty_four_dp"
+            android:layout_height="@dimen/twenty_four_dp"
+            android:src="@drawable/ic_edit_black_radius"
+            android:layout_gravity="end"/>
+
     </FrameLayout>
 
     <TextView
@@ -43,7 +49,7 @@
         android:gravity="center_vertical"
         style="@style/Space16spGreyLightBold"
         app:layout_constraintStart_toStartOf="@+id/back_icon"
-        app:layout_constraintTop_toBottomOf="@+id/frameLayout" >
+        app:layout_constraintTop_toBottomOf="@+id/profile_icon" >
     </TextView>
 
     <TextView

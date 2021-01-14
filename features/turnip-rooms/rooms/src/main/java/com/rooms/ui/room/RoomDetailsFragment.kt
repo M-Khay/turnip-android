@@ -96,6 +96,7 @@ class RoomDetailsFragment : BaseNavFragment() {
 
     private fun updateMembersView() {
         binding.memberCount.text = roomInfo?.memberCount.toString()
+        binding.channelName.text = roomInfo?.name
         if (roomInfo?.memberCount ?: 0 > 0) {
             //member's list
             roomInfo?.let {

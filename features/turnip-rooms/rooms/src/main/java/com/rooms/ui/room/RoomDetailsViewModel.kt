@@ -8,6 +8,8 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RoomMembersResponse
+import com.rooms.network.data.roomsettings.UpdateRoomInfoRequest
+import com.rooms.network.data.roomsettings.UpdateRoomRequestBody
 import com.rooms.network.remote.ApiClient
 import com.rooms.service.event.RoomEvent
 import com.rooms.service.event.RoomRxBus
@@ -46,6 +48,11 @@ class RoomDetailsViewModel(context: Application) : AndroidViewModel(context) {
     private val _memberRemoveResponse: MutableLiveData<StatefulResult<Any>> =
         MutableLiveData()
     val memberRemoveResponse: LiveData<StatefulResult<Any>> get() = _memberRemoveResponse
+
+    //update room info
+    private val _roomDetailsUpdateResponse: MutableLiveData<StatefulResult<Any>> =
+        MutableLiveData()
+    val roomDetailsUpdateResponse: LiveData<StatefulResult<Any>> get() = _roomDetailsUpdateResponse
 
     val roomStatusEvent: MutableLiveData<RoomEvent> = MutableLiveData()
 
@@ -123,6 +130,18 @@ class RoomDetailsViewModel(context: Application) : AndroidViewModel(context) {
             val data =
                 StatefulResponseHandler(_memberRemoveResponse) {
                     repository.removeUserFromRoom(roomId,userId)
+                }.handleResponse(
+                    context
+                )
+            Log.d("RoomsDetailsResponse", data.toString())
+        }
+    }
+
+    fun updateRoomDetails(roomId: String,context: Context, roomName : String, thumbnail : String) {
+        scope.launch(ApiConstant.context) {
+            val data =
+                StatefulResponseHandler(_roomDetailsUpdateResponse) {
+                    repository.updateRoomDetails(roomId,UpdateRoomInfoRequest(UpdateRoomRequestBody("Room", roomName,thumbnail)))
                 }.handleResponse(
                     context
                 )

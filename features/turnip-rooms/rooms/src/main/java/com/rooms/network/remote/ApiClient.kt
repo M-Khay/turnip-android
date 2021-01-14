@@ -3,6 +3,7 @@ package com.rooms.network.remote
 import android.content.Context
 import com.example.rooms_ui.BuildConfig
 import com.facebook.stetho.okhttp3.StethoInterceptor
+import com.rooms.network.data.roomsettings.UpdateRoomInfoRequest
 import com.rooms.network.remote.data.CreateNewClubRequest
 import com.rooms.network.remote.data.CreateNewRoomRequest
 import com.rooms.network.remote.data.FacebookAuthParam
@@ -95,4 +96,5 @@ class ApiClient(context: Context) {
     suspend fun facebookAuth(auth: FacebookAuthParam) = apiService.facebookAuth(auth)
 
     suspend fun removeUserFromRoom(roomId: String, userId: String) = apiService.removeUserFromRoom(roomId,userId)
+    suspend fun updateRoomDetails(roomId: String,updateRoomInfoRequest: UpdateRoomInfoRequest) = apiService.updateRoomDetails(roomId,updateRoomInfoRequest)
 }

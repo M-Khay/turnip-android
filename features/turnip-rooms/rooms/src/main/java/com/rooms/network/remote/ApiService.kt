@@ -10,6 +10,7 @@ import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomList.RoomsListResponse
 import com.rooms.network.data.roomdetails.RoomMembersResponse
 import com.rooms.network.data.roomhome.Club
+import com.rooms.network.data.roomsettings.UpdateRoomInfoRequest
 import com.rooms.network.remote.data.*
 import retrofit2.Response
 import retrofit2.http.*
@@ -77,5 +78,8 @@ interface ApiService {
     suspend fun removeUserFromRoom( @Path("roomId") roomId: String,
                                     @Path("userId") userId: String
     ): Response<Any>
+
+    @PATCH(ApiConstant.UPDATE_ROOM_DETAILS)
+    suspend fun updateRoomDetails( @Path("roomId") roomId : String, @Body updateRoomInfoRequest: UpdateRoomInfoRequest): Response<Any>
 
 }

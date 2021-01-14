@@ -20,6 +20,8 @@ object ApiConstant {
     const val ROOM_MEMBER_LIST = "/api/v1/rooms/{roomId}/members"
     const val REMOVE_USER_FROM_ROOM = "/api/v1/rooms/{roomId}/members/{userId}"
 
+    const val UPDATE_ROOM_DETAILS = "/api/v1/rooms/{roomId}"
+
     const val DELETE_ROOM = "/api/v1/rooms/{roomId}"
 
     const val GOOGLE_AUTH = "api/v1/oauth/callback/google"

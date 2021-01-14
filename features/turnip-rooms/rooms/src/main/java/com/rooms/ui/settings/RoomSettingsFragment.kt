@@ -3,6 +3,7 @@ package com.rooms.ui.settings
 import android.content.Intent
 import android.os.Bundle
 import android.text.TextUtils
+import android.text.TextWatcher
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
@@ -51,9 +52,8 @@ class RoomSettingsFragment : BaseNavFragment() {
     private fun initListeners() {
         back_icon.setOnClickListener { findNavController().popBackStack() }
         delete_room.setOnClickListener {
-            roomInfo?.let {
-                viewModel.deleteRoom(it._id, requireActivity())
-            }
+            val dialog = DeleteRoomBottomSheet.newInstance()
+            dialog.show(childFragmentManager, "delete_room_bottom_sheet")
         }
         share_room.setOnClickListener {
             inviteUsingLink()
@@ -61,6 +61,32 @@ class RoomSettingsFragment : BaseNavFragment() {
 
         members.setOnClickListener {
             findNavController().navigate(RoomSettingsFragmentDirections.actionRoomSettingsFragmentToRoomMembersFragment())
+        }
+        profile_icon.setOnClickListener {
+            onProfileIconClicked()
+        }
+        room_name.setOnFocusChangeListener { v, hasFocus ->
+            if (!hasFocus) {
+                updateRoomName(room_name.text)
+            }
+        }
+    }
+
+    private fun updateRoomName(text: CharSequence?) {
+        text?.let { name ->
+                roomInfo?.let {
+                    viewModel.updateRoomDetails(it._id, requireContext(), name.toString(), it.thumbnailUrl)
+                }
+        }
+    }
+
+    private fun onProfileIconClicked() {
+
+    }
+
+    fun deleteRoom() {
+        roomInfo?.let {
+            viewModel.deleteRoom(it._id, requireActivity())
         }
     }
 
@@ -98,10 +124,26 @@ class RoomSettingsFragment : BaseNavFragment() {
                     }
                 }
             })
+
+        viewModel.roomDetailsUpdateResponse.observe(
+            viewLifecycleOwner,
+            Observer<StatefulResult<Any>> { state ->
+                when (state) {
+                    is Success<Any> -> {
+                        viewModel.getRoomDetails(roomInfo!!._id,requireActivity())
+                    }
+                    is Loading -> {
+                        Log.d(TAG, "room delete Loading ")
+                    }
+                    is Failed -> {
+                        Log.d(TAG,"room delete api failed")
+                    }
+                }
+            })
     }
 
     private fun onDeleteRoomSuccess() {
-        findNavController().navigateUp()
+        findNavController().popBackStack(R.id.roomsListFragment, false)
         requireActivity().startService(Intent(context, RoomService::class.java).apply {
             action = RoomService.Action.LEAVE_ROOM.name
         })

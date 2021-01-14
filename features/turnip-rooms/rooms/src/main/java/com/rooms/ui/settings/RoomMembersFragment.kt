@@ -89,6 +89,22 @@ class RoomMembersFragment : BaseNavFragment() {
                 }
             })
 
+        viewModel.memberRemoveResponse.observe(
+            viewLifecycleOwner,
+            Observer<StatefulResult<Any>> { state ->
+                when (state) {
+                    is Success<Any> -> {
+                        viewModel.fetchMemberList(roomInfo!!._id,requireContext())
+                    }
+                    is Loading -> {
+                        Log.d(RoomSettingsFragment.TAG, "member remove Loading ")
+                    }
+                    is Failed -> {
+                        Log.d(RoomSettingsFragment.TAG,"error api failed")
+                    }
+                }
+            })
+
         viewModel.roomStatusEvent.observe(viewLifecycleOwner, Observer {
             updateView(it)
         })

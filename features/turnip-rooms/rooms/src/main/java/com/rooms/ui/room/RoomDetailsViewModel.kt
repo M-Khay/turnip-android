@@ -42,6 +42,11 @@ class RoomDetailsViewModel(context: Application) : AndroidViewModel(context) {
         MutableLiveData()
     val roomDeleteResponse: LiveData<StatefulResult<Any>> get() = _roomDeleteResponse
 
+    //member remove
+    private val _memberRemoveResponse: MutableLiveData<StatefulResult<Any>> =
+        MutableLiveData()
+    val memberRemoveResponse: LiveData<StatefulResult<Any>> get() = _memberRemoveResponse
+
     val roomStatusEvent: MutableLiveData<RoomEvent> = MutableLiveData()
 
     var audioSource: AudioSource = AudioSource.SPEAKER
@@ -114,10 +119,9 @@ class RoomDetailsViewModel(context: Application) : AndroidViewModel(context) {
     }
 
     fun removeMember(roomId: String,userId: String, context: Context) {
-        //TODO different listener for response
         scope.launch(ApiConstant.context) {
             val data =
-                StatefulResponseHandler(_roomDeleteResponse) {
+                StatefulResponseHandler(_memberRemoveResponse) {
                     repository.removeUserFromRoom(roomId,userId)
                 }.handleResponse(
                     context

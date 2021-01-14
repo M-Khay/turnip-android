@@ -26,7 +26,7 @@ class RoomSharedViewModel(val context: Application) : AndroidViewModel(context) 
         val channelToSubscribe = channelsToSubscribe(channelList)
         if (channelToSubscribe.isNotEmpty()) {
             subscribedChannels.addAll(channelToSubscribe)
-            val eventsList = listOf(EventType.JOIN_ROOM, EventType.LEAVE_ROOM, EventType.EMPTY_ROOM)
+            val eventsList = listOf(EventType.JOIN_ROOM, EventType.LEAVE_ROOM, EventType.EMPTY_ROOM, EventType.KICK_ROOM, EventType.MUTE_ROOM)
             channelToSubscribe.forEach {
                 val subscribe = Subscribe(it, eventsList)
                 realTimeApi.subscribe(subscribe, object : TurnipRealTimeEventListener {

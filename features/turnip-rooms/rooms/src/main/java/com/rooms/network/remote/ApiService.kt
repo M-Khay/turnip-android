@@ -73,4 +73,9 @@ interface ApiService {
         @Body streamerFBAuthParam: FacebookAuthParam
     ): Response<MeResponse>
 
+    @DELETE(ApiConstant.REMOVE_USER_FROM_ROOM)
+    suspend fun removeUserFromRoom( @Path("roomId") roomId: String,
+                                    @Path("userId") userId: String
+    ): Response<Any>
+
 }

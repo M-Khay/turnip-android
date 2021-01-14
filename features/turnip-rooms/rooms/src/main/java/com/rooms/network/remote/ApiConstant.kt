@@ -18,6 +18,7 @@ object ApiConstant {
     const val CREATE_NEW_CLUB = "api/v1/clubs/"
 
     const val ROOM_MEMBER_LIST = "/api/v1/rooms/{roomId}/members"
+    const val REMOVE_USER_FROM_ROOM = "/api/v1/rooms/{roomId}/members/{userId}"
 
     const val DELETE_ROOM = "/api/v1/rooms/{roomId}"
 

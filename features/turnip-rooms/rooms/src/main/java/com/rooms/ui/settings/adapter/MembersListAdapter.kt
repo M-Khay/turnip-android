@@ -20,7 +20,8 @@ class MembersListAdapter(
     val context: Context,
     private var activeMemberList: MutableList<RoomMemberInfo>,
     private var inactiveMemberList: MutableList<RoomMemberInfo>,
-    private val muteStatusInfo: MutableMap<Int, Boolean>
+    private val muteStatusInfo: MutableMap<Int, Boolean>,
+    private val eventListener : MemberListEventListener
 ) : RecyclerView.Adapter<BaseViewHolder>() {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): BaseViewHolder {
@@ -28,7 +29,7 @@ class MembersListAdapter(
             ViewType.ACTIVE_MEMBER.value -> {
                 val itemView = LayoutInflater.from(parent.context)
                     .inflate(R.layout.item_members_list_view, parent, false)
-                return MemberViewHolder(itemView, true, context)
+                return MemberViewHolder(itemView, true, context, eventListener)
             }
             ViewType.HOST.value -> {
                 val itemView = LayoutInflater.from(parent.context)
@@ -48,7 +49,7 @@ class MembersListAdapter(
             else -> {
                 val itemView = LayoutInflater.from(parent.context)
                     .inflate(R.layout.item_members_list_view, parent, false)
-                return MemberViewHolder(itemView, false, context)
+                return MemberViewHolder(itemView, false, context, eventListener)
             }
 
         }
@@ -121,7 +122,8 @@ class MembersListAdapter(
         INACTIVE_MEMBER(4)
     }
 
-    class MemberViewHolder(val view: View, val isActive: Boolean, val context: Context) :
+    class MemberViewHolder(val view: View, val isActive: Boolean, val context: Context,
+                           val listener : MemberListEventListener) :
         BaseViewHolder(view) {
 
         var isMicEnabled = false
@@ -129,12 +131,13 @@ class MembersListAdapter(
         override fun bind(data: Any?) {
             if (data is RoomMemberInfo) {
                 view.remove.setOnClickListener {
-                    //remove member
+                    listener.onRemoveMember(user = data)
                 }
-                if (isActive) {
+                if (isActive && false) {
                     view.speaker_state.setOnClickListener {
                         isMicEnabled = !isMicEnabled
                         view.speaker_state.isActivated = isMicEnabled
+                        listener.onMuteUser(userId = data.id)
                     }
                 } else {
                     view.speaker_state.visibility = View.GONE
@@ -169,6 +172,11 @@ class MembersListAdapter(
                 view.host_tag.text = context.getString(R.string.member_host_tag,data.firstName)
             }
         }
+    }
+
+    interface MemberListEventListener {
+        fun onRemoveMember(user : RoomMemberInfo)
+        fun onMuteUser(userId: String)
     }
 
     companion object {

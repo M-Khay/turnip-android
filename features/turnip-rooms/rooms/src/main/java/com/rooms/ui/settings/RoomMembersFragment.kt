@@ -106,11 +106,29 @@ class RoomMembersFragment : BaseNavFragment() {
         val members = getMemberList()
         if (mMembersViewAdapter == null) {
             mMembersViewAdapter = MembersListAdapter(
-                requireContext(), members.first,members.second,mutableMapOf()
+                requireContext(), members.first,members.second,mutableMapOf(), object :
+
+                    MembersListAdapter.MemberListEventListener{
+                    override fun onRemoveMember(user: RoomMemberInfo) {
+                        val dialog = RemoveUserBottomSheet.newInstance(user)
+                        dialog.show(childFragmentManager, "remove_user_bottom_sheet")
+                    }
+
+                    override fun onMuteUser(userId: String) {
+                        TODO("Not yet implemented")
+                    }
+
+                }
             )
             members_recycler_view.adapter = mMembersViewAdapter
         } else {
             mMembersViewAdapter?.updateMembersView(members.first,members.second)
+        }
+    }
+
+    fun removeMemberFromRoom(userId: String) {
+        roomInfo?.let {
+            viewModel.removeMember(it._id,userId,requireContext())
         }
     }
 

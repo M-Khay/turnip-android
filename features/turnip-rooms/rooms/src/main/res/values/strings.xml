@@ -84,6 +84,9 @@
     <string name="delete_room_permanently">Delete Room</string>
     <string name="participants">Participants</string>
     <string name="member_host_tag">%s (Host) 📌</string>
+    <string name="remove">Remove</string>
+    <string name="remove_user_desc">On kicking this person out, they can \n join again from the invite link.</string>
+    <string name="remove_from_room">Remove %s From Room</string>
 
 
 </resources>

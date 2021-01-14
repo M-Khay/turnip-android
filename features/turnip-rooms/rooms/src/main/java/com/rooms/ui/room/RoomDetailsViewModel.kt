@@ -113,6 +113,19 @@ class RoomDetailsViewModel(context: Application) : AndroidViewModel(context) {
         }
     }
 
+    fun removeMember(roomId: String,userId: String, context: Context) {
+        //TODO different listener for response
+        scope.launch(ApiConstant.context) {
+            val data =
+                StatefulResponseHandler(_roomDeleteResponse) {
+                    repository.removeUserFromRoom(roomId,userId)
+                }.handleResponse(
+                    context
+                )
+            Log.d("RoomsDetailsResponse", data.toString())
+        }
+    }
+
     companion object {
         const val TAG = "RoomDetailsViewModel"
     }

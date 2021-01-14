@@ -12,6 +12,7 @@ import gg.turnip.streamer.utils.AuthUtils
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
+import retrofit2.Response
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
@@ -93,4 +94,5 @@ class ApiClient(context: Context) {
 
     suspend fun facebookAuth(auth: FacebookAuthParam) = apiService.facebookAuth(auth)
 
+    suspend fun removeUserFromRoom(roomId: String, userId: String) = apiService.removeUserFromRoom(roomId,userId)
 }

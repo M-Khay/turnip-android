@@ -103,22 +103,31 @@ class RoomMembersFragment : BaseNavFragment() {
     }
 
     private fun populateMembers() {
+        val members = getMemberList()
         if (mMembersViewAdapter == null) {
             mMembersViewAdapter = MembersListAdapter(
-                requireContext(), getMemberList(), mutableMapOf()
+                requireContext(), members.first,members.second,mutableMapOf()
             )
             members_recycler_view.adapter = mMembersViewAdapter
         } else {
-            mMembersViewAdapter?.updateMembersView(getMemberList())
+            mMembersViewAdapter?.updateMembersView(members.first,members.second)
         }
     }
 
-    private fun getMemberList(): MutableList<RoomMemberInfo> {
-        val list : MutableList<RoomMemberInfo> = mutableListOf()
+    private fun getMemberList(): Pair<MutableList<RoomMemberInfo>,MutableList<RoomMemberInfo>> {
+        val activeList : MutableList<RoomMemberInfo> = mutableListOf()
+        val inactiveList : MutableList<RoomMemberInfo> = mutableListOf()
+
         roomMembers?.let {
-            list.addAll(it.members)
+            it.members.forEach { member ->
+                if (member.active) {
+                    activeList.add(member)
+                } else {
+                    inactiveList.add(member)
+                }
+            }
         }
-        return list
+        return Pair(activeList,inactiveList)
     }
 
     companion object {

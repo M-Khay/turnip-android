@@ -83,6 +83,7 @@
     <string name="room_name">Room Name</string>
     <string name="delete_room_permanently">Delete Room</string>
     <string name="participants">Participants</string>
+    <string name="member_host_tag">%s (Host) 📌</string>
 
 
 </resources>

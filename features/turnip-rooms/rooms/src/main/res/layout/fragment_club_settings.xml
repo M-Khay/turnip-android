@@ -18,7 +18,7 @@
         app:layout_constraintTop_toTopOf="parent" />
 
     <FrameLayout
-        android:id="@+id/frameLayout"
+        android:id="@+id/profile_icon"
         android:layout_width="@dimen/eighty_dp"
         android:layout_height="@dimen/eighty_dp"
         android:layout_marginTop="8dp"
@@ -26,7 +26,20 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/back_icon">
 
+        <ImageView
+            android:id="@+id/club_image"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            app:srcCompat="@drawable/room_image_background"/>
+
+        <ImageView
+            android:layout_width="@dimen/twenty_four_dp"
+            android:layout_height="@dimen/twenty_four_dp"
+            android:src="@drawable/ic_edit_black_radius"
+            android:layout_gravity="end"/>
+
     </FrameLayout>
+
 
     <TextView
         android:id="@+id/tv_club_name"
@@ -37,32 +50,35 @@
         android:gravity="center_vertical"
         style="@style/Space16spGreyLightBold"
         app:layout_constraintStart_toStartOf="@+id/back_icon"
-        app:layout_constraintTop_toBottomOf="@+id/frameLayout" />
+        app:layout_constraintTop_toBottomOf="@+id/profile_icon" />
 
     <TextView
         android:id="@+id/club_name"
+        style="@style/EditTextBackgroundGrayBlack12SpaceMedium16sp"
         android:layout_width="match_parent"
         android:layout_height="@dimen/forty_eight_dp"
-        android:layout_marginTop="@dimen/ten_dp"
+        android:layout_marginTop="8dp"
         android:text="Dance Club"
-        app:layout_constraintStart_toStartOf="@+id/tv_club_name"
-        app:layout_constraintTop_toBottomOf="@+id/tv_club_name"
+        android:layout_marginStart="@dimen/sixteen_dp"
         android:layout_marginEnd="@dimen/sixteen_dp"
-        style="@style/EditTextBackgroundGrayBlack12SpaceMedium16sp"/>
+        app:layout_constraintStart_toStartOf="@+id/tv_club_name"
+        app:layout_constraintTop_toBottomOf="@+id/tv_club_name" />
 
     <TextView
         android:id="@+id/members"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="48dp"
-        android:text="Club Members (100)"
         style="@style/Space16spWhiteBold"
         app:layout_constraintStart_toStartOf="@+id/tv_club_name"
         app:layout_constraintTop_toBottomOf="@+id/club_name"
         app:drawableStartCompat="@drawable/ic_people"
         android:layout_marginEnd="@dimen/sixteen_dp"
+        android:layout_marginStart="@dimen/sixteen_dp"
         android:gravity="center_vertical"
-        android:drawableEnd="@drawable/ic_back_arrow"/>
+        android:drawablePadding="@dimen/eight_dp"
+        android:drawableStart="@drawable/ic_people"
+        android:drawableEnd="@drawable/ic_chevron_forward"/>
 
     <TextView
         android:id="@+id/create_room"
@@ -84,7 +100,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/share_club_invite"
-        android:drawableStart="@drawable/ic_people"
+        android:drawableStart="@drawable/ic_add_members"
         style="@style/Space16spWhiteBold"
         android:drawablePadding="@dimen/eight_dp"
         android:gravity="center_vertical"
@@ -97,7 +113,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/delete_club_permanently"
-        android:drawableStart="@drawable/ic_people"
+        android:drawableStart="@drawable/ic_delete"
         style="@style/Space16spWhiteBold"
         android:drawablePadding="@dimen/eight_dp"
         android:gravity="center_vertical"

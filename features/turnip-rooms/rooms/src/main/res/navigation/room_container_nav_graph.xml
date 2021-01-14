@@ -58,6 +58,7 @@
             app:destination="@id/roomSettingsFragment" />
 
     </fragment>
+
     <fragment
         android:id="@+id/clubDetailsFragment"
         android:name="com.rooms.ui.club.ClubDetailsFragment"
@@ -69,6 +70,10 @@
         <action
             android:id="@+id/action_clubDetailsFragment_to_RoomDetailsFragment"
             app:destination="@id/RoomDetailsFragment" />
+        <action
+            android:id="@+id/action_clubDetailsFragment_to_clubSettingsFragment"
+            app:destination="@id/clubSettingsFragment" />
+
     </fragment>
     <fragment
         android:id="@+id/personalRoomListFragment"
@@ -93,5 +98,19 @@
         android:id="@+id/roomMembersFragment"
         android:name="com.rooms.ui.settings.RoomMembersFragment"
         android:label="RoomMembersFragment" />
+
+    <fragment
+        android:id="@+id/clubSettingsFragment"
+        android:name="com.rooms.ui.club.setting.ClubSettingsFragment"
+        android:label="ClubSettingsFragment" >
+        <action
+            android:id="@+id/action_clubSettingsFragment_to_clubMembersFragment"
+            app:destination="@id/clubMembersFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/clubMembersFragment"
+        android:name="com.rooms.ui.club.setting.ClubMembersFragment"
+        android:label="ClubMembersFragment" />
 
 </navigation>

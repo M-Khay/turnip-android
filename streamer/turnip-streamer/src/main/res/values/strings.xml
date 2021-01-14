@@ -193,5 +193,8 @@
     <string name="delete_room">Delete Room</string>
     <string name="cancel">Cancel</string>
     <string name="delete_room_sure">Delete Room?</string>
+    <string name="delete_club">Delete Club?</string>
+    <string name="confirm_delete_club">You won’t be able to access the club once \n deleted. Are you sure?</string>
+    <string name="delete_club_confirm">Delete Club</string>
 
 </resources>

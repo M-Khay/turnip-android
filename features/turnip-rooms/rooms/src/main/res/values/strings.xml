@@ -87,6 +87,11 @@
     <string name="remove">Remove</string>
     <string name="remove_user_desc">On kicking this person out, they can \n join again from the invite link.</string>
     <string name="remove_from_room">Remove %s From Room</string>
+    <string name="remove_from_club">Remove %s From Club</string>
+
+    <string name="club_members">Club Members (%s)</string>
+    <string name="members">Members</string>
+    <string name="owner">%s (Owner)</string>
 
 
 </resources>

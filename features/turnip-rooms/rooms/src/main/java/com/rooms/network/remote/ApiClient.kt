@@ -3,6 +3,7 @@ package com.rooms.network.remote
 import android.content.Context
 import com.example.rooms_ui.BuildConfig
 import com.facebook.stetho.okhttp3.StethoInterceptor
+import com.rooms.network.data.roomdetails.RoomMembersResponse
 import com.rooms.network.data.roomsettings.UpdateRoomInfoRequest
 import com.rooms.network.remote.data.CreateNewClubRequest
 import com.rooms.network.remote.data.CreateNewRoomRequest
@@ -59,7 +60,7 @@ class ApiClient(context: Context) {
                 }
                 addInterceptor(ConnectivityAwareClient(context))
             }
-        return Retrofit.Builder().baseUrl(if(BuildConfig.DEBUG) devUrl else prodUrl)
+        return Retrofit.Builder().baseUrl(if (BuildConfig.DEBUG) devUrl else prodUrl)
             .addConverterFactory(GsonConverterFactory.create())
             .client(client.build())
             .build()
@@ -75,26 +76,44 @@ class ApiClient(context: Context) {
 
     suspend fun getRoomsHomeList() = apiService.getRoomsHomeList()
 
-    suspend fun getRoomDetails(roomId : String) = apiService.getRoomDetails(roomId)
+    suspend fun getRoomDetails(roomId: String) = apiService.getRoomDetails(roomId)
 
-    suspend fun getClubDetails(clubId : String) = apiService.getClubDetails(clubId)
+    suspend fun getClubDetails(clubId: String) = apiService.getClubDetails(clubId)
 
     suspend fun getRoomMembers(roomId: String) = apiService.getRoomMembers(roomId)
 
-    suspend fun createNewRoom(createNewRoomRequest: CreateNewRoomRequest) = apiService.createNewRoom(createNewRoomRequest)
+    suspend fun getClubMembers(clubId: String) = apiService.getClubMembers(clubId)
 
-    suspend fun createNewClub(createNewClubRequest: CreateNewClubRequest) = apiService.createNewClub(createNewClubRequest)
+    suspend fun createNewRoom(createNewRoomRequest: CreateNewRoomRequest) =
+        apiService.createNewRoom(createNewRoomRequest)
+
+    suspend fun createNewClub(createNewClubRequest: CreateNewClubRequest) =
+        apiService.createNewClub(createNewClubRequest)
 
     suspend fun deleteRoom(roomId: String) = apiService.deleteRoom(roomId)
 
-    suspend fun getInvitedRoomDetails(roomId : String) = apiService.getInvitedRoomDetails(roomId)
+    suspend fun deleteClub(clubId: String) = apiService.deleteClub(clubId)
 
-    suspend fun joinInvitedRoom(roomId : String) = apiService.joinInvitedRoom(roomId)
+    suspend fun getInvitedRoomDetails(roomId: String) = apiService.getInvitedRoomDetails(roomId)
 
-    suspend fun googleAuth(auth : GoogleAuthParam) = apiService.googleAuth(auth)
+    suspend fun joinInvitedRoom(roomId: String) = apiService.joinInvitedRoom(roomId)
+
+    suspend fun googleAuth(auth: GoogleAuthParam) = apiService.googleAuth(auth)
 
     suspend fun facebookAuth(auth: FacebookAuthParam) = apiService.facebookAuth(auth)
 
-    suspend fun removeUserFromRoom(roomId: String, userId: String) = apiService.removeUserFromRoom(roomId,userId)
-    suspend fun updateRoomDetails(roomId: String,updateRoomInfoRequest: UpdateRoomInfoRequest) = apiService.updateRoomDetails(roomId,updateRoomInfoRequest)
+    suspend fun removeUserFromRoom(roomId: String, userId: String) =
+        apiService.removeUserFromRoom(roomId, userId)
+
+    suspend fun removeUserFromClub(clubId: String, userId: String) =
+        apiService.removeUserFromClub(clubId, userId)
+
+    suspend fun updateRoomDetails(roomId: String, updateRoomInfoRequest: UpdateRoomInfoRequest) =
+        apiService.updateRoomDetails(roomId, updateRoomInfoRequest)
+
+    suspend fun updateClubDetails(clubId: String, updateClubInfoRequest: UpdateRoomInfoRequest) =
+        apiService.updateClubDetails(clubId, updateClubInfoRequest)
+
 }
+
+

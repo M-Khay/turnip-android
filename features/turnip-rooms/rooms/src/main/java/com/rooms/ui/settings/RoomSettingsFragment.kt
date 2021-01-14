@@ -3,7 +3,6 @@ package com.rooms.ui.settings
 import android.content.Intent
 import android.os.Bundle
 import android.text.TextUtils
-import android.text.TextWatcher
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
@@ -20,7 +19,6 @@ import gg.turnip.streamer.network.remote.Success
 import kotlinx.android.synthetic.main.fragment_room_settings.*
 import androidx.lifecycle.Observer
 import com.bumptech.glide.Glide
-import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.rooms.network.data.roomdetails.*
 import com.rooms.service.RoomService
@@ -52,7 +50,7 @@ class RoomSettingsFragment : BaseNavFragment() {
     private fun initListeners() {
         back_icon.setOnClickListener { findNavController().popBackStack() }
         delete_room.setOnClickListener {
-            val dialog = DeleteRoomBottomSheet.newInstance()
+            val dialog = DeleteConfirmBottomSheet.newInstance(isDeleteRoom = true)
             dialog.show(childFragmentManager, "delete_room_bottom_sheet")
         }
         share_room.setOnClickListener {

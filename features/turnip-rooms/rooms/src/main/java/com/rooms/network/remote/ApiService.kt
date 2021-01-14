@@ -43,9 +43,18 @@ interface ApiService {
         @Path("roomId") roomId: String
     ): Response<RoomMembersResponse>
 
+    @GET(ApiConstant.CLUB_MEMBER_LIST)
+    suspend fun getClubMembers(
+        @Path("clubId") roomId: String
+    ): Response<RoomMembersResponse>
+
     @DELETE(ApiConstant.DELETE_ROOM)
     suspend fun deleteRoom(
         @Path("roomId") roomId: String ) :  Response<Any>
+
+    @DELETE(ApiConstant.DELETE_CLUB)
+    suspend fun deleteClub(
+        @Path("clubId") clubId: String ) :  Response<Any>
 
     @GET(ApiConstant.CLUB_DETAILS)
     suspend fun getClubDetails(
@@ -79,7 +88,15 @@ interface ApiService {
                                     @Path("userId") userId: String
     ): Response<Any>
 
+    @DELETE(ApiConstant.REMOVE_USER_FROM_CLUB)
+    suspend fun removeUserFromClub( @Path("clubId") roomId: String,
+                                    @Path("userId") userId: String
+    ): Response<Any>
+
     @PATCH(ApiConstant.UPDATE_ROOM_DETAILS)
     suspend fun updateRoomDetails( @Path("roomId") roomId : String, @Body updateRoomInfoRequest: UpdateRoomInfoRequest): Response<Any>
+
+    @PATCH(ApiConstant.UPDATE_CLUB_DETAILS)
+    suspend fun updateClubDetails( @Path("clubId") roomId : String, @Body updateRoomInfoRequest: UpdateRoomInfoRequest): Response<Any>
 
 }

@@ -4,10 +4,13 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.TextView
+import androidx.appcompat.widget.AppCompatButton
 import com.example.rooms_ui.R
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import com.rooms.ui.club.setting.ClubSettingsFragment
 
-class DeleteRoomBottomSheet : BottomSheetDialogFragment() {
+class DeleteConfirmBottomSheet(private val isDeleteRoom : Boolean) : BottomSheetDialogFragment() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -24,8 +27,18 @@ class DeleteRoomBottomSheet : BottomSheetDialogFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        if (isDeleteRoom.not()) {
+            view.findViewById<TextView>(R.id.tvTitle).text = getString(R.string.delete_club)
+            view.findViewById<TextView>(R.id.tvDesc).text = getString(R.string.confirm_delete_club)
+            view.findViewById<AppCompatButton>(R.id.delete_confirm).text = getString(R.string.delete_club_confirm)
+        }
         view.findViewById<View>(R.id.delete_confirm).setOnClickListener {
-            (parentFragment as? RoomSettingsFragment)?.deleteRoom()
+            if (isDeleteRoom) {
+                (parentFragment as? RoomSettingsFragment)?.deleteRoom()
+            } else {
+                (parentFragment as? ClubSettingsFragment)?.deleteClub()
+            }
             dismiss()
         }
         view.findViewById<View>(R.id.btnCancel).setOnClickListener {
@@ -34,8 +47,8 @@ class DeleteRoomBottomSheet : BottomSheetDialogFragment() {
     }
 
     companion object {
-        fun newInstance() : DeleteRoomBottomSheet{
-            return DeleteRoomBottomSheet()
+        fun newInstance(isDeleteRoom: Boolean) : DeleteConfirmBottomSheet{
+            return DeleteConfirmBottomSheet(isDeleteRoom)
         }
     }
 }

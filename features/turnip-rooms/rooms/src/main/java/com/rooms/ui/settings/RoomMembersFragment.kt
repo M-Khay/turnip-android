@@ -1,26 +1,33 @@
 package com.rooms.ui.settings
 
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rooms_ui.R
-import com.rooms.network.data.roomdetails.RoomInfo
+import com.rooms.network.data.roomdetails.*
+import com.rooms.service.event.RoomEvent
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.room.RoomDetailsViewModel
 import com.rooms.ui.settings.adapter.MembersListAdapter
+import gg.turnip.streamer.network.remote.Failed
+import gg.turnip.streamer.network.remote.Loading
+import gg.turnip.streamer.network.remote.StatefulResult
+import gg.turnip.streamer.network.remote.Success
 import kotlinx.android.synthetic.main.fragment_room_members.*
 import kotlinx.android.synthetic.main.fragment_room_members.back_icon
-import kotlinx.android.synthetic.main.fragment_room_settings.*
 
 class RoomMembersFragment : BaseNavFragment() {
 
     private val viewModel: RoomDetailsViewModel by viewModels(ownerProducer = {requireParentFragment()})
     private var roomInfo: RoomInfo? = null
     private var mMembersViewAdapter: MembersListAdapter? = null
+    private var roomMembers : RoomMembersList? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -35,18 +42,87 @@ class RoomMembersFragment : BaseNavFragment() {
 
         members_recycler_view.layoutManager = LinearLayoutManager(requireContext())
         back_icon.setOnClickListener { findNavController().popBackStack() }
+
+        val data : StatefulResult<RoomDetailsResponse>? = viewModel.roomDetails.value
+        if (data is Success) {
+            roomInfo = data.data.data
+            onRoomDataUpdated()
+        }
+
+        wireObservers()
+        populateMembers()
+    }
+
+    private fun wireObservers() {
+        viewModel.roomDetails.observe(
+            viewLifecycleOwner,
+            Observer<StatefulResult<RoomDetailsResponse>> { state ->
+                when (state) {
+                    is Success<RoomDetailsResponse> -> {
+                        roomInfo = state.data.data
+                        Log.d(TAG, "wireObservers: Response ${roomInfo?.members} ")
+                        onRoomDataUpdated()
+                    }
+                    is Loading -> {
+                        Log.d(TAG, "room details Loading ")
+                    }
+                    is Failed -> {
+                        Log.d(RoomSettingsFragment.TAG,"error api failed")
+                    }
+                }
+            })
+
+        viewModel.roomMembers.observe(
+            viewLifecycleOwner,
+            Observer<StatefulResult<RoomMembersResponse>> { state ->
+                when (state) {
+                    is Success<RoomMembersResponse> -> {
+                        roomMembers = state.data.data
+                        onRoomDataUpdated()
+                    }
+                    is Loading -> {
+                        Log.d(RoomSettingsFragment.TAG, "room details Loading ")
+                    }
+                    is Failed -> {
+                        Log.d(RoomSettingsFragment.TAG,"error api failed")
+                    }
+                }
+            })
+
+        viewModel.roomStatusEvent.observe(viewLifecycleOwner, Observer {
+            updateView(it)
+        })
+    }
+
+    private fun updateView(it: RoomEvent?) {
+        it?.userAudioState?.let { audioInfo -> mMembersViewAdapter?.updateSpeakerStatus(audioInfo) }
+    }
+
+    private fun onRoomDataUpdated() {
         populateMembers()
     }
 
     private fun populateMembers() {
         if (mMembersViewAdapter == null) {
             mMembersViewAdapter = MembersListAdapter(
-                requireContext(), listOf(), mutableMapOf()
+                requireContext(), getMemberList(), mutableMapOf()
             )
             members_recycler_view.adapter = mMembersViewAdapter
         } else {
-            mMembersViewAdapter?.updateMembersView(listOf())
+            mMembersViewAdapter?.updateMembersView(getMemberList())
         }
+    }
+
+    private fun getMemberList(): MutableList<RoomMemberInfo> {
+        val list : MutableList<RoomMemberInfo> = mutableListOf()
+        roomMembers?.let {
+            list.addAll(it.members)
+        }
+        return list
+    }
+
+    companion object {
+        const val TAG = "RoomMembersFragment"
     }
 
 }

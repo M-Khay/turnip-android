@@ -8,13 +8,11 @@ import com.rooms.network.data.roomInvite.RoomInviteResponse
 import com.rooms.network.data.roomList.Room
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomList.RoomsListResponse
+import com.rooms.network.data.roomdetails.RoomMembersResponse
 import com.rooms.network.data.roomhome.Club
 import com.rooms.network.remote.data.*
 import retrofit2.Response
-import retrofit2.http.Body
-import retrofit2.http.GET
-import retrofit2.http.POST
-import retrofit2.http.Path
+import retrofit2.http.*
 
 interface ApiService {
 
@@ -34,11 +32,19 @@ interface ApiService {
         @Path("inviteCode") inviteCode: String
     ): Response<JoinRoomResponse>
 
-
     @GET(ApiConstant.ROOM_DETAILS)
     suspend fun getRoomDetails(
         @Path("roomId") roomId: String
     ): Response<RoomDetailsResponse>
+
+    @GET(ApiConstant.ROOM_MEMBER_LIST)
+    suspend fun getRoomMembers(
+        @Path("roomId") roomId: String
+    ): Response<RoomMembersResponse>
+
+    @DELETE(ApiConstant.DELETE_ROOM)
+    suspend fun deleteRoom(
+        @Path("roomId") roomId: String ) :  Response<Any>
 
     @GET(ApiConstant.CLUB_DETAILS)
     suspend fun getClubDetails(

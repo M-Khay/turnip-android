@@ -10,7 +10,6 @@ import android.view.ViewGroup
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import com.example.rooms_ui.R
-import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.room.RoomDetailsViewModel
 import gg.turnip.streamer.network.remote.Failed
@@ -22,7 +21,8 @@ import androidx.lifecycle.Observer
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
-import com.rooms.network.data.roomdetails.RoomInfo
+import com.rooms.network.data.roomdetails.*
+import com.rooms.service.RoomService
 
 class RoomSettingsFragment : BaseNavFragment() {
 
@@ -42,7 +42,7 @@ class RoomSettingsFragment : BaseNavFragment() {
         val data : StatefulResult<RoomDetailsResponse>? = viewModel.roomDetails.value
         if (data is Success) {
             roomInfo = data.data.data
-            onRoomDataUpdated()
+            viewModel.fetchMemberList(roomInfo!!._id,requireContext())
         }
         wireObservers()
         initListeners()
@@ -51,7 +51,9 @@ class RoomSettingsFragment : BaseNavFragment() {
     private fun initListeners() {
         back_icon.setOnClickListener { findNavController().popBackStack() }
         delete_room.setOnClickListener {
-            viewModel.deleteRoom()
+            roomInfo?.let {
+                viewModel.deleteRoom(it._id, requireActivity())
+            }
         }
         share_room.setOnClickListener {
             inviteUsingLink()
@@ -81,6 +83,28 @@ class RoomSettingsFragment : BaseNavFragment() {
                     }
                 }
             })
+        viewModel.roomDeleteResponse.observe(
+            viewLifecycleOwner,
+            Observer<StatefulResult<Any>> { state ->
+                when (state) {
+                    is Success<Any> -> {
+                        onDeleteRoomSuccess()
+                    }
+                    is Loading -> {
+                        Log.d(TAG, "room delete Loading ")
+                    }
+                    is Failed -> {
+                        Log.d(TAG,"room delete api failed")
+                    }
+                }
+            })
+    }
+
+    private fun onDeleteRoomSuccess() {
+        findNavController().navigateUp()
+        requireActivity().startService(Intent(context, RoomService::class.java).apply {
+            action = RoomService.Action.LEAVE_ROOM.name
+        })
     }
 
     private fun inviteUsingLink() {

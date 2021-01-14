@@ -77,6 +77,7 @@ class RoomDetailsFragment : BaseNavFragment() {
         initView()
         viewModel.onCreate()
         fetchRoomDetails()
+
         binding.backIcon.setOnClickListener { onBackPressed() }
         empty_room_invite_button.setOnClickListener {
             inviteUsingLink()
@@ -147,7 +148,6 @@ class RoomDetailsFragment : BaseNavFragment() {
                             if (roomInfo?.host == true) {
                                 binding.controlsView.invite.visibility = View.VISIBLE
                                 binding.controlsView.invite.setOnClickListener { onInviteClicked() }
-
                                 binding.controlsView.settings.visibility = View.VISIBLE
                                 binding.controlsView.settings.setOnClickListener { onSettingsClicked() }
                             }

@@ -10,11 +10,12 @@ import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
+import com.rooms.network.data.roomdetails.RoomMemberInfo
 import kotlinx.android.synthetic.main.item_members_list_view.view.*
 import kotlinx.android.synthetic.main.item_room_details_member.view.*
 
 class MembersListAdapter(val context: Context,
-                         private val list : List<Any>,
+                         private var memberList : MutableList<RoomMemberInfo>,
                          private val muteStatusInfo : MutableMap<Int,Boolean>
 ) : RecyclerView.Adapter<MembersListAdapter.BaseViewHolder>() {
 
@@ -24,22 +25,32 @@ class MembersListAdapter(val context: Context,
     }
 
     override fun onBindViewHolder(holder: BaseViewHolder, position: Int) {
-        holder.setData(null)
+        holder.setData(memberList[position])
     }
 
     override fun getItemCount(): Int {
-        return list.size + 5
+        return memberList.size
     }
 
-    fun updateMembersView(list: List<Any>) {
-        Log.d(TAG, "updateMembersView: notify members count ${list.size}")
-        notifyDataSetChanged()    }
+    fun updateMembersView(list: List<RoomMemberInfo>) {
+        memberList.clear()
+        memberList.addAll(list)
+        notifyDataSetChanged()
+    }
+
+    fun updateSpeakerStatus(userAudioState: Map<Int, Boolean>) {
+        with(muteStatusInfo) {
+            clear()
+            putAll(userAudioState)
+        }
+        notifyDataSetChanged()
+    }
 
     class BaseViewHolder(val view : View, val context: Context) : RecyclerView.ViewHolder(view) {
 
         var isMicEnabled = false
 
-        fun setData(any: Any?) {
+        fun setData(member: RoomMemberInfo?) {
             view.remove.setOnClickListener {
                 //remove member
             }
@@ -47,8 +58,9 @@ class MembersListAdapter(val context: Context,
                 isMicEnabled = !isMicEnabled
                 view.speaker_state.isActivated = isMicEnabled
             }
+            view.tvUserName.text = member?.firstName
 
-            Glide.with(context).load("member.profilePicUrl")
+            Glide.with(context).load(member?.profilePicUrl)
                 .error(
                     Glide.with(context).load(R.drawable.room_member_placeholder).transform(
                         CenterCrop(), RoundedCorners(96)

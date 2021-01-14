@@ -2,10 +2,12 @@ package com.rooms.ui.room
 
 import android.app.Activity
 import android.app.Application
+import android.content.Context
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
+import com.rooms.network.data.roomdetails.RoomMembersResponse
 import com.rooms.network.remote.ApiClient
 import com.rooms.service.event.RoomEvent
 import com.rooms.service.event.RoomRxBus
@@ -31,6 +33,15 @@ class RoomDetailsViewModel(context: Application) : AndroidViewModel(context) {
     private val _roomDetails: MutableLiveData<StatefulResult<RoomDetailsResponse>> =
         MutableLiveData()
     val roomDetails: LiveData<StatefulResult<RoomDetailsResponse>> get() = _roomDetails
+
+    private val _roomMembers: MutableLiveData<StatefulResult<RoomMembersResponse>> =
+        MutableLiveData()
+    val roomMembers: LiveData<StatefulResult<RoomMembersResponse>> get() = _roomMembers
+
+    private val _roomDeleteResponse: MutableLiveData<StatefulResult<Any>> =
+        MutableLiveData()
+    val roomDeleteResponse: LiveData<StatefulResult<Any>> get() = _roomDeleteResponse
+
     val roomStatusEvent: MutableLiveData<RoomEvent> = MutableLiveData()
 
     var audioSource: AudioSource = AudioSource.SPEAKER
@@ -69,6 +80,18 @@ class RoomDetailsViewModel(context: Application) : AndroidViewModel(context) {
         }
     }
 
+    fun fetchMemberList(roomId: String, context: Context) {
+        scope.launch(ApiConstant.context) {
+            val data =
+                StatefulResponseHandler(_roomMembers) {
+                    repository.getRoomMembers(roomId)
+                }.handleResponse(
+                    context
+                )
+            Log.d("RoomMemberList", data.toString())
+        }
+    }
+
     fun audioSourceChanged(source : AudioSource) {
         audioSource = source
         saveLastSelectedAudioSource(audioSource)
@@ -78,8 +101,16 @@ class RoomDetailsViewModel(context: Application) : AndroidViewModel(context) {
         Prefs.putString(AUDIO_SOURCE, audioSource.name)
     }
 
-    fun deleteRoom() {
-
+    fun deleteRoom(roomId: String, context: Activity) {
+        scope.launch(ApiConstant.context) {
+            val data =
+                StatefulResponseHandler(_roomDeleteResponse) {
+                    repository.deleteRoom(roomId)
+                }.handleResponse(
+                    context
+                )
+            Log.d("RoomsDetailsResponse", data.toString())
+        }
     }
 
     companion object {

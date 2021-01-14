@@ -38,5 +38,6 @@ data class RoomMemberInfo(
     val profilePicUrl: String,
     val agoraUid: Int,
     val publisher: Boolean,
-    val host: Boolean
+    val host: Boolean,
+    val active : Boolean
 )

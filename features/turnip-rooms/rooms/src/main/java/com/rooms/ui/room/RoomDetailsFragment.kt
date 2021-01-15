@@ -146,9 +146,11 @@ class RoomDetailsFragment : BaseNavFragment() {
                         if (roomInfo != null) {
                             joinUpdateChannel(viewModel.roomStatusEvent.value)
                             updateMembersView()
+
+                            binding.controlsView.invite.visibility = View.VISIBLE
+                            binding.controlsView.invite.setOnClickListener { onInviteClicked() }
+
                             if (roomInfo?.host == true) {
-                                binding.controlsView.invite.visibility = View.VISIBLE
-                                binding.controlsView.invite.setOnClickListener { onInviteClicked() }
                                 binding.controlsView.settings.visibility = View.VISIBLE
                                 binding.controlsView.settings.setOnClickListener { onSettingsClicked() }
                             }

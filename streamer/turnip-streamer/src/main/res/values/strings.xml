@@ -190,4 +190,6 @@
     <string name="adjust_bitrate_description">If the stream buffers, try using a lower bitrate</string>
     <string name="frame_drop_warning">"Your internet connection seems to be flaky, adjust bitrate for better streaming experience!!"</string>
 
+    <string name="create_a_room_hint_text">Enter room name</string>
+    <string name="create_a_club_hint_text">Enter club name</string>
 </resources>

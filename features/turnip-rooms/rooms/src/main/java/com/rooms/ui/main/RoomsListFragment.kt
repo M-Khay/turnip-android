@@ -102,7 +102,6 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
                 showFab()
             }
         }
-        create_fab_option.visibility = View.GONE
         create_fab_option.findViewById<TextView>(R.id.room_tv).setOnClickListener {
             dismissFab()
             CreateNewRoomDialogFragment.newInstance(false, null, null, ownedClubList).show(
@@ -193,6 +192,13 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
 
                             }
                         }
+                        roomListWithType.add(
+                            RoomsListWithType(
+                                RoomType.FOOTER,
+                                null
+                            )
+                        )
+
                         roomList.adapter = RoomListAdapter(
                             requireContext(),
                             roomListWithType,

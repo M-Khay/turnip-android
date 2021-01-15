@@ -23,7 +23,7 @@
 
     <TextView
         android:id="@+id/bottom_sheet_title"
-        style="@style/Space20spWhiteBold"
+        style="@style/Space22spWhiteBold"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/twenty_four_dp"
@@ -45,16 +45,17 @@
         android:letterSpacing="0.02"
         android:lineSpacingExtra="2.8sp"
         android:text="@string/name_your_club_title"
-        android:textSize="@dimen/fourteen_sp"
+        android:textSize="@dimen/sixteen_sp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/bottom_sheet_title" />
 
 
     <com.google.android.material.textfield.TextInputEditText
         android:id="@+id/room_or_club_name_et"
-        style="@style/EditTextBackgroundGrayBlack12SpaceMedium16sp"
+        style="@style/EditTextBackgroundGrayBlack12SpaceMedium18sp"
         android:layout_marginTop="@dimen/ten_dp"
-        android:text="@string/afternoon_fun"
+        android:hint="@string/create_a_club_hint_text"
+        android:textColorHint="@color/turnipGreyMedium"
         app:layout_constraintLeft_toLeftOf="parent"
         app:layout_constraintTop_toBottomOf="@id/create_room_title" />
 
@@ -67,7 +68,7 @@
         android:letterSpacing="0.02"
         android:lineSpacingExtra="2.8sp"
         android:text="@string/set_club_icon_title"
-        android:textSize="@dimen/fourteen_sp"
+        android:textSize="@dimen/sixteen_sp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/room_or_club_name_et" />
 
@@ -98,7 +99,7 @@
 
     <androidx.appcompat.widget.AppCompatButton
         android:id="@+id/create_bt"
-        style="@style/Space16spWhiteBold"
+        style="@style/Space18spWhiteBold"
         android:layout_width="match_parent"
         android:layout_height="@dimen/forty_eight_dp"
         android:layout_toEndOf="@+id/btnBack"
@@ -107,6 +108,7 @@
         app:layout_constraintBottom_toBottomOf="parent"
         android:background="@drawable/background_round_corner_accent_20_dp"
         android:text="@string/create_a_club_button_text"
+        android:textAllCaps="false"
         android:layout_marginBottom="@dimen/sixteen_dp"
         />
 

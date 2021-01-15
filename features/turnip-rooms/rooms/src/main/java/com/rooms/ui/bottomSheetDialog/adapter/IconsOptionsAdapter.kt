@@ -25,7 +25,7 @@ class IconsOptionsAdapter(
         viewType: Int
     ): BaseViewHolder {
         val itemView = LayoutInflater.from(context).inflate(
-            if (viewType == TYPE_SELECTED) R.layout.game_selection_active else R.layout.game_selection_inactive,
+            if (viewType == TYPE_SELECTED) R.layout.icon_selection_active else R.layout.icon_selection_inactive,
             parent,
             false
         )

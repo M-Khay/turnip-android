@@ -114,6 +114,8 @@ class ApiClient(context: Context) {
     suspend fun updateClubDetails(clubId: String, updateClubInfoRequest: UpdateRoomInfoRequest) =
         apiService.updateClubDetails(clubId, updateClubInfoRequest)
 
+    suspend fun muteUserInRoom(roomId: String, userId: String) = apiService.muteUserInRoom(roomId,userId)
+
 }
 
 

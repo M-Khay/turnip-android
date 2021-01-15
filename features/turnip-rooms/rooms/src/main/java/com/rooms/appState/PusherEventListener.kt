@@ -14,7 +14,6 @@ object PusherEventListener {
     private var realTimeApi = TurnipRealTimeApiImpl()
     private var subscribedChannels = mutableListOf<String>()
     private val gson = Gson()
-    const val TAG = "PusherEventListener"
 
     private val roomPusherEvent =  PublishSubject.create<RoomPusherEvent>()
 
@@ -90,4 +89,7 @@ object PusherEventListener {
         }
         return emptyList()
     }
+
+    const val TAG = "PusherEventListener"
+
 }

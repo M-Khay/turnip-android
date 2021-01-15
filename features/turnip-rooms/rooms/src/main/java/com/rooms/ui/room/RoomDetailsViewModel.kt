@@ -137,6 +137,19 @@ class RoomDetailsViewModel(context: Application) : AndroidViewModel(context) {
         }
     }
 
+
+    fun muteMember(roomId: String, userId: String, context: Context) {
+        scope.launch(ApiConstant.context) {
+            val data =
+                StatefulResponseHandler(_memberRemoveResponse) {
+                    repository.muteUserInRoom(roomId,userId)
+                }.handleResponse(
+                    context
+                )
+            Log.d(TAG, data.toString())
+        }
+    }
+
     fun updateRoomDetails(roomId: String,context: Context, roomName : String, thumbnail : String) {
         scope.launch(ApiConstant.context) {
             val data =
@@ -145,9 +158,10 @@ class RoomDetailsViewModel(context: Application) : AndroidViewModel(context) {
                 }.handleResponse(
                     context
                 )
-            Log.d("RoomsDetailsResponse", data.toString())
+            Log.d(TAG, data.toString())
         }
     }
+
 
     companion object {
         const val TAG = "RoomDetailsViewModel"

@@ -131,7 +131,7 @@ class RoomMembersFragment : BaseNavFragment() {
                     }
 
                     override fun onMuteUser(userId: String) {
-                        TODO("Not yet implemented")
+                        //
                     }
 
                 }

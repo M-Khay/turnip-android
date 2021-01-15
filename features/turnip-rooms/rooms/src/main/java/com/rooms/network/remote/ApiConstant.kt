@@ -23,6 +23,8 @@ object ApiConstant {
     const val REMOVE_USER_FROM_ROOM = "/api/v1/rooms/{roomId}/members/{userId}"
     const val REMOVE_USER_FROM_CLUB = "/api/v1/clubs/{clubId}/members/{userId}"
 
+    const val MUTE_MEMBER = "/api/v1/rooms/{roomId}/members/{memberId}/mute"
+
     const val UPDATE_ROOM_DETAILS = "/api/v1/rooms/{roomId}"
     const val UPDATE_CLUB_DETAILS = "/api/v1/clubs/{clubId}"
 

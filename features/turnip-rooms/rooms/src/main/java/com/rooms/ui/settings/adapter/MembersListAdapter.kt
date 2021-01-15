@@ -24,12 +24,17 @@ class MembersListAdapter(
     private val eventListener : MemberListEventListener
 ) : RecyclerView.Adapter<BaseViewHolder>() {
 
+
+    private fun isMuted(id : Int): Boolean {
+        return muteStatusInfo.containsKey(id) && muteStatusInfo[id] ?: false
+    }
+
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): BaseViewHolder {
         when (viewType) {
             ViewType.ACTIVE_MEMBER.value -> {
                 val itemView = LayoutInflater.from(parent.context)
                     .inflate(R.layout.item_members_list_view, parent, false)
-                return MemberViewHolder(itemView, true, context, eventListener)
+                return MemberViewHolder(itemView, true, context, eventListener, ::isMuted)
             }
             ViewType.HOST.value -> {
                 val itemView = LayoutInflater.from(parent.context)
@@ -49,7 +54,7 @@ class MembersListAdapter(
             else -> {
                 val itemView = LayoutInflater.from(parent.context)
                     .inflate(R.layout.item_members_list_view, parent, false)
-                return MemberViewHolder(itemView, false, context, eventListener)
+                return MemberViewHolder(itemView, false, context, eventListener, ::isMuted)
             }
 
         }
@@ -123,7 +128,7 @@ class MembersListAdapter(
     }
 
     class MemberViewHolder(val view: View, val isActive: Boolean, val context: Context,
-                           val listener : MemberListEventListener) :
+                           private val listener : MemberListEventListener, val isMuted : (id : Int) -> Boolean) :
         BaseViewHolder(view) {
 
         var isMicEnabled = false
@@ -133,10 +138,11 @@ class MembersListAdapter(
                 view.remove.setOnClickListener {
                     listener.onRemoveMember(user = data)
                 }
-                if (isActive && false) {
+                if (isActive) {
+                    isMicEnabled = !isMuted(data.agoraUid)
+                    view.speaker_state.isActivated = isMicEnabled
                     view.speaker_state.setOnClickListener {
                         isMicEnabled = !isMicEnabled
-                        view.speaker_state.isActivated = isMicEnabled
                         listener.onMuteUser(userId = data.id)
                     }
                 } else {

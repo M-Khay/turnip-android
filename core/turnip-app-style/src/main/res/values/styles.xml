@@ -478,4 +478,41 @@
         <item name="android:textColor">@color/turnipGreyLight</item>
     </style>
 
+
+    <style name="Widget.App.FloatingActionButton" parent="Widget.MaterialComponents.FloatingActionButton">
+
+        <!--the following attribute will changes in the appearance of
+            the normal FAB in terms of colors-->
+        <item name="materialThemeOverlay">@style/myCustomThemeForNormalFab</item>
+
+        <!--the following attribute will change in the shape appearance of the normal FAB-->
+        <item name="shapeAppearanceOverlay">@style/customNormalFAB</item>
+
+        <!--to make the code look cleaner and readable, the above
+            two children are implemented separately-->
+    </style>
+
+    <style name="customNormalFAB">
+
+        <!--for the normal FAB the cornerFamily is given the value as the rounded-->
+        <!--in this case it has been done to differentiate the
+            themes of the normal FAB and extended FAB-->
+        <item name="cornerFamily">rounded</item>
+
+        <!--and the cornerSize makes rounded corner for all
+            4 corners of the FAB as 20dp radius-->
+        <item name="cornerSize">22dp</item>
+
+    </style>
+
+    <style name="myCustomThemeForNormalFab" parent="">
+
+        <!--for the extended FAB the cornerFamily is given the value as the cut-->
+        <item name="colorSecondary">@android:color/holo_green_dark</item>
+
+        <!--this attribute gives makes the change in the text and icon color of the FAB-->
+        <item name="colorOnSecondary">@android:color/white</item>
+
+    </style>
+
 </resources>

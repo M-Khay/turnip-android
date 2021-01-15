@@ -60,12 +60,16 @@
         android:id="@+id/create_fab"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        style="@style/Widget.App.FloatingActionButton"
         android:layout_gravity="end|bottom"
+        app:maxImageSize="@dimen/thirty_two_dp"
         android:layout_margin="16dp"
         app:backgroundTint="@color/colorAccent"
         app:srcCompat="@drawable/ic_fab_open"
+
         android:layout_marginEnd="@dimen/twenty_four_dp"
         android:layout_marginBottom="@dimen/thirty_two_dp"
+        app:fabCustomSize="@dimen/fifty_six_dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintRight_toRightOf="parent" />
 

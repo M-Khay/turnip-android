@@ -196,5 +196,8 @@
     <string name="delete_club">Delete Club?</string>
     <string name="confirm_delete_club">You won’t be able to access the club once \n deleted. Are you sure?</string>
     <string name="delete_club_confirm">Delete Club</string>
+    <string name="confirm_muteUser">User will still be able to unmute</string>
+    <string name="mute_user">Mute User</string>
+    <string name="mute_user_name">Mute %s?</string>
 
 </resources>

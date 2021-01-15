@@ -131,19 +131,18 @@ class MembersListAdapter(
                            private val listener : MemberListEventListener, val isMuted : (id : Int) -> Boolean) :
         BaseViewHolder(view) {
 
-        var isMicEnabled = false
-
         override fun bind(data: Any?) {
             if (data is RoomMemberInfo) {
                 view.remove.setOnClickListener {
                     listener.onRemoveMember(user = data)
                 }
                 if (isActive) {
-                    isMicEnabled = !isMuted(data.agoraUid)
+                    val isMicEnabled = !isMuted(data.agoraUid)
                     view.speaker_state.isActivated = isMicEnabled
                     view.speaker_state.setOnClickListener {
-                        isMicEnabled = !isMicEnabled
-                        listener.onMuteUser(userId = data.id)
+                        if (isMicEnabled) {
+                            listener.onMuteUser(user = data)
+                        }
                     }
                 } else {
                     view.speaker_state.visibility = View.GONE
@@ -182,7 +181,7 @@ class MembersListAdapter(
 
     interface MemberListEventListener {
         fun onRemoveMember(user : RoomMemberInfo)
-        fun onMuteUser(userId: String)
+        fun onMuteUser(user: RoomMemberInfo)
     }
 
     companion object {

@@ -88,6 +88,11 @@ interface ApiService {
                                     @Path("userId") userId: String
     ): Response<Any>
 
+    @POST(ApiConstant.MUTE_MEMBER)
+    suspend fun muteUserInRoom(
+        @Path("roomId") roomId: String,
+        @Path("memberId") memberId: String): Response<Any>
+
     @DELETE(ApiConstant.REMOVE_USER_FROM_CLUB)
     suspend fun removeUserFromClub( @Path("clubId") roomId: String,
                                     @Path("userId") userId: String
@@ -98,10 +103,5 @@ interface ApiService {
 
     @PATCH(ApiConstant.UPDATE_CLUB_DETAILS)
     suspend fun updateClubDetails( @Path("clubId") roomId : String, @Body updateRoomInfoRequest: UpdateRoomInfoRequest): Response<Any>
-
-    @POST(ApiConstant.MUTE_MEMBER)
-    suspend fun muteUserInRoom(
-        @Path("roomId") roomId: String,
-        @Path("memberId") memberId: String): Response<Any>
 
 }

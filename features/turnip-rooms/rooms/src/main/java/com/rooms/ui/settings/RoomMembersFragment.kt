@@ -126,7 +126,7 @@ class RoomMembersFragment : BaseNavFragment() {
 
                     MembersListAdapter.MemberListEventListener{
                     override fun onRemoveMember(user: RoomMemberInfo) {
-                        val dialog = RemoveUserBottomSheet.newInstance(user)
+                        val dialog = RemoveUserBottomSheet.newInstance(user,true)
                         dialog.show(childFragmentManager, "remove_user_bottom_sheet")
                     }
 

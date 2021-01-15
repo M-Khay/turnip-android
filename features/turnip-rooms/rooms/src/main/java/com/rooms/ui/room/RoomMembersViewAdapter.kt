@@ -2,6 +2,7 @@ package com.rooms.ui.room
 
 import android.content.Context
 import android.util.Log
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -9,6 +10,8 @@ import android.view.animation.AlphaAnimation
 import android.view.animation.Animation
 import android.view.animation.AnimationSet
 import android.view.animation.ScaleAnimation
+import android.widget.PopupMenu
+import android.widget.PopupWindow
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
@@ -93,6 +96,13 @@ class RoomMembersViewAdapter(val context: Context, private val members : Mutable
                     .error(Glide.with(context).load(R.drawable.room_member_placeholder).transform(CenterCrop(), RoundedCorners(96)))
                     .transform( CenterCrop(), RoundedCorners(96))
                     .into( view.profile_icon)
+
+                view.person_view.setOnClickListener {
+                    val inflater = context.getSystemService(Context.LAYOUT_INFLATER_SERVICE) as LayoutInflater;
+                    val view = inflater.inflate(R.layout.popup_option_room_member_item, null)
+                    val popUp = PopupWindow(view)
+                    popUp.showAtLocation(view,Gravity.CENTER,100,100)
+                }
             }
 
             view.user_mute_state.visibility = if (isMuted) View.VISIBLE else View.GONE

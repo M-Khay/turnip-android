@@ -63,7 +63,6 @@ class PersonalRoomListFragment : BaseNavFragment(), RoomListAdapter.RoomListItem
 
                 }
 
-            roomListWithType.add(RoomsListWithType(RoomType.CREATE_NEW_ROOM, ""))
         }
         roomList.adapter = RoomListAdapter(
             requireContext(),

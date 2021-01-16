@@ -1,5 +1,6 @@
 package com.rooms.ui.main
 
+import android.content.res.ColorStateList
 import android.os.Bundle
 import android.text.TextUtils
 import android.view.LayoutInflater
@@ -102,7 +103,6 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
                 showFab()
             }
         }
-        create_fab_option.visibility = View.GONE
         create_fab_option.findViewById<TextView>(R.id.room_tv).setOnClickListener {
             dismissFab()
             CreateNewRoomDialogFragment.newInstance(false, null, null, ownedClubList).show(
@@ -196,6 +196,13 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
 
                             }
                         }
+                        roomListWithType.add(
+                            RoomsListWithType(
+                                RoomType.FOOTER,
+                                null
+                            )
+                        )
+
                         roomList.adapter = RoomListAdapter(
                             requireContext(),
                             roomListWithType,
@@ -501,11 +508,13 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
     private fun dismissFab() {
         create_fab.setImageResource(R.drawable.ic_fab_open)
         create_fab_option.visibility = View.GONE
+        create_fab.backgroundTintList = ColorStateList.valueOf(resources.getColor(R.color.colorAccent))
         fab_overlay.visibility = View.GONE
 
     }
 
     private fun showFab() {
+        create_fab.backgroundTintList = ColorStateList.valueOf(resources.getColor(R.color.grey_med))
         create_fab.setImageResource(R.drawable.ic_fab_close)
         create_fab_option.visibility = View.VISIBLE
         fab_overlay.visibility = View.VISIBLE

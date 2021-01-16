@@ -200,4 +200,6 @@
     <string name="mute_user">Mute User</string>
     <string name="mute_user_name">Mute %s?</string>
 
+    <string name="create_a_room_hint_text">Enter room name</string>
+    <string name="create_a_club_hint_text">Enter club name</string>
 </resources>

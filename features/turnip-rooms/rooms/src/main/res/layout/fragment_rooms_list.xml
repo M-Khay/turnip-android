@@ -37,7 +37,7 @@
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/roomList"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="0dp"
         android:layout_marginTop="@dimen/twenty_four_dp"
         android:layout_marginBottom="10dp"
         android:clipToPadding="false"
@@ -45,7 +45,8 @@
         android:paddingEnd="16dp"
         app:layout_constrainedHeight="true"
         app:layout_constraintTop_toBottomOf="@id/clubList"
-        app:layout_constraintBottom_toBottomOf="parent"/>
+        app:layout_constraintBottom_toBottomOf="parent"
+        />
 
     <include
         android:id="@+id/error_view"
@@ -59,12 +60,16 @@
         android:id="@+id/create_fab"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        style="@style/Widget.App.FloatingActionButton"
         android:layout_gravity="end|bottom"
+        app:maxImageSize="@dimen/thirty_two_dp"
         android:layout_margin="16dp"
         app:backgroundTint="@color/colorAccent"
         app:srcCompat="@drawable/ic_fab_open"
+
         android:layout_marginEnd="@dimen/twenty_four_dp"
         android:layout_marginBottom="@dimen/thirty_two_dp"
+        app:fabCustomSize="@dimen/fifty_six_dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintRight_toRightOf="parent" />
 
@@ -77,12 +82,12 @@
 
     <include
         android:id="@+id/create_fab_option"
-        layout="@layout/create_room_or_club_option_view"
+        layout="@layout/fab_option_view"
         android:layout_height="wrap_content"
+        android:visibility="invisible"
         android:layout_width="wrap_content"
         app:layout_constraintRight_toLeftOf="@id/create_fab"
-        android:layout_marginBottom="@dimen/thirty_two_dp"
-        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintBottom_toBottomOf="@id/create_fab"
         android:layout_marginEnd="@dimen/eight_dp"
         />
 </androidx.constraintlayout.widget.ConstraintLayout>

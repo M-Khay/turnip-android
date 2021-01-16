@@ -47,6 +47,23 @@
         <item name="android:textSize">@dimen/sixteen_sp</item>
     </style>
 
+    <style name="EditTextBackgroundGrayBlack12SpaceMedium18sp" parent="@android:style/Widget.EditText">
+        <item name="android:background">@drawable/background_rounded_corners_gray_black_12dp</item>
+        <item name="android:textColor">@color/colorTitleText</item>
+        <item name="android:layout_height">@dimen/forty_eight_dp</item>
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:paddingLeft">@dimen/twelve_dp</item>
+        <item name="android:paddingRight">@dimen/twelve_dp</item>
+        <item name="android:layout_marginTop">@dimen/two_dp</item>
+        <item name="android:layout_marginBottom">@dimen/thirty_two_dp</item>
+        <item name="android:inputType">textCapWords</item>
+        <item name="android:maxLines">2</item>
+        <item name="android:lineSpacingExtra">6.4sp</item>
+        <item name="android:letterSpacing">.02</item>
+        <item name="android:fontFamily">@font/space_semibold</item>
+        <item name="android:textSize">@dimen/eighteen_sp</item>
+    </style>
+
     <style name="AppTextViewTitleStyle" parent="@android:style/TextAppearance">
         <item name="android:textColor">@color/colorTextTitle</item>
         <item name="android:layout_height">wrap_content</item>
@@ -255,6 +272,14 @@
         <item name="android:textSize">@dimen/sixteen_sp</item>
         <item name="android:fontFamily">@font/space_semibold</item>
     </style>
+
+    <style name="SpaceSemiBold18spWhiteNormal" parent="@android:style/TextAppearance">
+        <item name="android:textColor">@color/turnipWhite</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:textSize">@dimen/eighteen_sp</item>
+        <item name="android:fontFamily">@font/space_semibold</item>
+    </style>
    <style name="SpaceSemiBold16spGreyMediumNormal" parent="@android:style/TextAppearance">
        <item name="android:textColor">@color/turnipGreyMedium</item>
         <item name="android:layout_height">wrap_content</item>
@@ -300,6 +325,24 @@
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_width">wrap_content</item>
         <item name="android:textSize">@dimen/fourteen_sp</item>
+        <item name="android:fontFamily">@font/space_medium</item>
+    </style>
+
+    <style name="SpaceMedium14spGreyDarkestBold" parent="@android:style/TextAppearance">
+        <item name="android:textColor">@color/turnipGreyDarkest</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:textSize">@dimen/fourteen_sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">@font/space_medium</item>
+    </style>
+
+    <style name="SpaceMedium16spGreyDarkestBold" parent="@android:style/TextAppearance">
+        <item name="android:textColor">@color/turnipGreyDarkest</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:textSize">@dimen/sixteen_sp</item>
+        <item name="android:textStyle">bold</item>
         <item name="android:fontFamily">@font/space_medium</item>
     </style>
 
@@ -376,6 +419,15 @@
         <item name="android:fontFamily">@font/space_regular</item>
     </style>
 
+    <style name="Space22spWhiteBold" parent="@android:style/TextAppearance">
+        <item name="android:textColor">@color/turnip_white</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">@dimen/twenty_two_sp</item>
+        <item name="android:fontFamily">@font/space_regular</item>
+    </style>
+
     <style name="Space12spGreenBold" parent="@android:style/TextAppearance">
         <item name="android:textColor">@color/lightGreen</item>
         <item name="android:layout_height">wrap_content</item>
@@ -388,6 +440,7 @@
 
     <style name="MyBottomSheetDialogTheme" parent="Theme.Design.Light.BottomSheetDialog">
         <item name="bottomSheetStyle">@style/SignupToJoinRoomBottomSheetStyle</item>
+        <item name="android:windowSoftInputMode">adjustResize</item>
     </style>
 
     <style name="SignupToJoinRoomBottomSheetStyle" parent="Widget.Design.BottomSheet.Modal">
@@ -395,6 +448,7 @@
         <item name="behavior_skipCollapsed">true</item>
         <item name="behavior_fitToContents">true</item>
         <item name="behavior_peekHeight">1000dp</item>
+        <item name="android:windowSoftInputMode">adjustResize</item>
         // yep, that helped to skip collapsed state at initial
         <item name="behavior_hideable">true</item>
     </style>
@@ -422,6 +476,43 @@
 
     <style name="SpaceNormal16spGreyLight" parent="SpaceNormal16spBlack">
         <item name="android:textColor">@color/turnipGreyLight</item>
+    </style>
+
+
+    <style name="Widget.App.FloatingActionButton" parent="Widget.MaterialComponents.FloatingActionButton">
+
+        <!--the following attribute will changes in the appearance of
+            the normal FAB in terms of colors-->
+        <item name="materialThemeOverlay">@style/myCustomThemeForNormalFab</item>
+
+        <!--the following attribute will change in the shape appearance of the normal FAB-->
+        <item name="shapeAppearanceOverlay">@style/customNormalFAB</item>
+
+        <!--to make the code look cleaner and readable, the above
+            two children are implemented separately-->
+    </style>
+
+    <style name="customNormalFAB">
+
+        <!--for the normal FAB the cornerFamily is given the value as the rounded-->
+        <!--in this case it has been done to differentiate the
+            themes of the normal FAB and extended FAB-->
+        <item name="cornerFamily">rounded</item>
+
+        <!--and the cornerSize makes rounded corner for all
+            4 corners of the FAB as 20dp radius-->
+        <item name="cornerSize">22dp</item>
+
+    </style>
+
+    <style name="myCustomThemeForNormalFab" parent="">
+
+        <!--for the extended FAB the cornerFamily is given the value as the cut-->
+        <item name="colorSecondary">@android:color/holo_green_dark</item>
+
+        <!--this attribute gives makes the change in the text and icon color of the FAB-->
+        <item name="colorOnSecondary">@android:color/white</item>
+
     </style>
 
 

@@ -18,7 +18,7 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:srcCompat="@drawable/ic_mic_speaking" />
+        app:srcCompat="@drawable/mic_status_selector" />
 
     <ImageView
         android:id="@+id/kick_user"

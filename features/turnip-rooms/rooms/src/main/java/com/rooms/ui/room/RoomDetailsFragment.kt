@@ -127,9 +127,10 @@ class RoomDetailsFragment : BaseNavFragment() {
                         user: RoomMemberInfo,
                         xPos: Int,
                         yPos: Int,
-                        peekLeft: Boolean
+                        peekLeft: Boolean,
+                        isMuted: Boolean
                     ) {
-                        onUserImageTap(user, xPos,yPos,peekLeft)
+                        onUserImageTap(user, xPos,yPos,peekLeft,isMuted)
                     }
 
                 } else null
@@ -140,8 +141,14 @@ class RoomDetailsFragment : BaseNavFragment() {
         }
     }
 
-    private fun onUserImageTap(user: RoomMemberInfo, xPos: Int, yPos: Int, peekLeft: Boolean) {
-        RoomUserOptionsDialog.newInstance(user, xPos, yPos, peekLeft).show(childFragmentManager, tag)
+    private fun onUserImageTap(
+        user: RoomMemberInfo,
+        xPos: Int,
+        yPos: Int,
+        peekLeft: Boolean,
+        isMuted: Boolean
+    ) {
+        RoomUserOptionsDialog.newInstance(user, xPos, yPos, peekLeft,isMuted).show(childFragmentManager, tag)
     }
 
     private fun getMembersList(): MutableList<RoomMemberInfo> {

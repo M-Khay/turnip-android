@@ -11,9 +11,10 @@ import com.rooms.network.data.roomdetails.RoomMemberInfo
 
 class RoomUserOptionsDialog(
     val user: RoomMemberInfo,
-    val xPos: Int,
-    val yPos: Int,
-    val peekLeft: Boolean
+    private val xPos: Int,
+    private val yPos: Int,
+    private val peekLeft: Boolean,
+    val isMuted: Boolean
 ) : DialogFragment() {
 
     override fun onCreateView(
@@ -37,9 +38,12 @@ class RoomUserOptionsDialog(
             params.y = yPos
             it.attributes= params
         }
-
-        view.findViewById<ImageView>(R.id.mute_user).setOnClickListener {
-            (parentFragment as? RoomDetailsFragment)?.muteUser(userId = user.id)
+        val muteImageView = view.findViewById<ImageView>(R.id.mute_user)
+        muteImageView.isActivated = isMuted.not()
+        muteImageView.setOnClickListener {
+            if (isMuted.not()) {
+                (parentFragment as? RoomDetailsFragment)?.muteUser(userId = user.id)
+            }
             dismiss()
         }
         view.findViewById<ImageView>(R.id.kick_user).setOnClickListener {
@@ -49,8 +53,14 @@ class RoomUserOptionsDialog(
     }
 
     companion object {
-        fun newInstance(user: RoomMemberInfo, xPos: Int, yPos: Int, peekLeft: Boolean): RoomUserOptionsDialog {
-            return RoomUserOptionsDialog(user,xPos,yPos, peekLeft)
+        fun newInstance(
+            user: RoomMemberInfo,
+            xPos: Int,
+            yPos: Int,
+            peekLeft: Boolean,
+            isMuted: Boolean
+        ): RoomUserOptionsDialog {
+            return RoomUserOptionsDialog(user,xPos,yPos, peekLeft,isMuted)
         }
     }
 }

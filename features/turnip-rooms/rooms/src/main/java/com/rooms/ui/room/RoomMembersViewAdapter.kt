@@ -53,8 +53,8 @@ class RoomMembersViewAdapter(
         notifyDataSetChanged()
     }
 
-    private fun onUserProfileClicked(user: RoomMemberInfo, x : Int, y : Int, peekLeft : Boolean) {
-        listener?.onUserProfileClick(user,x,y, peekLeft)
+    private fun onUserProfileClicked(user: RoomMemberInfo, x : Int, y : Int, peekLeft : Boolean, isMuted: Boolean) {
+        listener?.onUserProfileClick(user,x,y, peekLeft, isMuted)
     }
 
     fun updateMembersView(memberList: List<RoomMemberInfo>) {
@@ -113,7 +113,7 @@ class RoomMembersViewAdapter(
 
     class BaseViewHolder(val view: View,
                          val onItemClick: (user: RoomMemberInfo,
-                                           x : Int, y : Int, left : Boolean) -> Unit )
+                                           x : Int, y : Int, left : Boolean, isMuted : Boolean) -> Unit )
         : RecyclerView.ViewHolder(view
     ) {
 
@@ -151,7 +151,7 @@ class RoomMembersViewAdapter(
                         val x = originalPos[0] + if (viewPeekLeft) view.name.width/2 else -view.width/2
                         val y = originalPos[1] - 16
 
-                        onItemClick(member,x,y,viewPeekLeft)
+                        onItemClick(member,x,y,viewPeekLeft,isMuted)
                     }
                 }
             }
@@ -169,7 +169,13 @@ class RoomMembersViewAdapter(
     }
 
     interface RoomMemberEventListener {
-        fun onUserProfileClick(user: RoomMemberInfo, xPos: Int, yPos: Int, peekLeft: Boolean)
+        fun onUserProfileClick(
+            user: RoomMemberInfo,
+            xPos: Int,
+            yPos: Int,
+            peekLeft: Boolean,
+            isMuted: Boolean
+        )
     }
 
     companion object {

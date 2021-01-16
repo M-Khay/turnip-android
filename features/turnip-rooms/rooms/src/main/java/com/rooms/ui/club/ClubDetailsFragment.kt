@@ -81,7 +81,6 @@ class ClubDetailsFragment : BaseNavFragment(),
         when (state) {
             is Success<ClubDetailsResponse> -> {
                 loading_view.visibility= View.GONE
-                Log.d("ClubDetailsResponse", state.data.toString())
                 val allRoomsList = state.data.data.rooms
                 clubDetails = state.data.data
                 initClubDetailsView()
@@ -108,16 +107,14 @@ class ClubDetailsFragment : BaseNavFragment(),
                     empty_room_list_ghost_view.visibility = View.GONE
 
                 } else {
+                    roomsListTitle.visibility = View.INVISIBLE
                     empty_room_list_ghost_view.visibility = View.VISIBLE
-
                 }
             }
             is Loading -> {
-                Log.d(TAG, "room details  Loading ")
                 loading_view.visibility= View.VISIBLE
             }
             is Failed -> {
-                Log.d(TAG, "room details Failed ")
                 empty_room_list_ghost_view.visibility = View.VISIBLE
             }
         }

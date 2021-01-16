@@ -10,8 +10,8 @@
 
     <ImageView
         android:id="@+id/room_image"
-        android:layout_width="@dimen/forty_dp_image"
-        android:layout_height="@dimen/forty_dp_image"
+        android:layout_width="@dimen/forty_eight_dp"
+        android:layout_height="@dimen/forty_eight_dp"
         android:layout_marginStart="@dimen/sixteen_dp"
         android:layout_marginTop="@dimen/sixteen_dp"
         android:layout_marginBottom="@dimen/sixteen_dp"
@@ -22,7 +22,7 @@
 
         <TextView
             android:id="@+id/room_name"
-            style="@style/Space16spWhiteBold"
+            style="@style/Space18spWhiteBold"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginLeft="@dimen/twelve_dp"
@@ -58,7 +58,7 @@
 
     <TextView
         android:id="@+id/room_member_count"
-        style="@style/SpaceMedium14spGreyMediumNormal"
+        style="@style/SpaceMedium16spGreyMediumNormal"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/twelve_dp"

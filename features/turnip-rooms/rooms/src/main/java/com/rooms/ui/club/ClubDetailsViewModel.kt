@@ -2,11 +2,15 @@ package com.rooms.ui.club
 
 import android.app.Activity
 import android.app.Application
+import android.content.Context
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
+import com.rooms.network.data.roomdetails.RoomMembersResponse
+import com.rooms.network.data.roomsettings.UpdateRoomInfoRequest
+import com.rooms.network.data.roomsettings.UpdateRoomRequestBody
 import com.rooms.network.remote.ApiClient
 import com.rooms.service.event.RoomEvent
 import gg.turnip.streamer.network.remote.ApiConstant
@@ -30,6 +34,25 @@ class ClubDetailsViewModel(val context: Application) : AndroidViewModel(context)
     val clubDetails: LiveData<StatefulResult<ClubDetailsResponse>> get() = _clubDetails
 
 
+    private val _clubMembers: MutableLiveData<StatefulResult<RoomMembersResponse>> =
+        MutableLiveData()
+    val clubMembers: LiveData<StatefulResult<RoomMembersResponse>> get() = _clubMembers
+
+    private val _clubDeleteResponse: MutableLiveData<StatefulResult<Any>> =
+        MutableLiveData()
+    val clubDeleteResponse: LiveData<StatefulResult<Any>> get() = _clubDeleteResponse
+
+    //member remove
+    private val _memberRemoveResponse: MutableLiveData<StatefulResult<Any>> =
+        MutableLiveData()
+    val memberRemoveResponse: LiveData<StatefulResult<Any>> get() = _memberRemoveResponse
+
+    //update room info
+    private val _clubDetailsUpdateResponse: MutableLiveData<StatefulResult<Any>> =
+        MutableLiveData()
+    val clubDetailsUpdateResponse: LiveData<StatefulResult<Any>> get() = _clubDetailsUpdateResponse
+
+
     fun getClubDetails(clubId: String) {
         scope.launch(ApiConstant.context) {
             val data =
@@ -38,8 +61,57 @@ class ClubDetailsViewModel(val context: Application) : AndroidViewModel(context)
                 }.handleResponse(
                     context
                 )
-            Log.d("RoomsDetailsResponse", data.toString())
+            Log.d("getClubDetails", data.toString())
         }
     }
 
+    fun deleteClub(clubId: String, context: Activity) {
+        scope.launch(ApiConstant.context) {
+            val data =
+                StatefulResponseHandler(_clubDeleteResponse) {
+                    repository.deleteClub(clubId)
+                }.handleResponse(
+                    context
+                )
+            Log.d("deleteClub", data.toString())
+        }
+    }
+
+    fun removeMember(clubId: String,userId: String, context: Context) {
+        scope.launch(ApiConstant.context) {
+            val data =
+                StatefulResponseHandler(_memberRemoveResponse) {
+                    repository.removeUserFromClub(clubId,userId)
+                }.handleResponse(
+                    context
+                )
+            Log.d("removeMember", data.toString())
+        }
+    }
+
+    fun fetchMemberList(roomId: String, context: Context) {
+        scope.launch(ApiConstant.context) {
+            val data =
+                StatefulResponseHandler(_clubMembers) {
+                    repository.getClubMembers(roomId)
+                }.handleResponse(
+                    context
+                )
+            Log.d("fetchMemberList", data.toString())
+        }
+    }
+
+    fun updateClubDetails(clubId: String,context: Context, roomName : String, thumbnail : String) {
+        scope.launch(ApiConstant.context) {
+            val data =
+                StatefulResponseHandler(_clubDetailsUpdateResponse) {
+                    repository.updateClubDetails(clubId,
+                        UpdateRoomInfoRequest(UpdateRoomRequestBody("Club", roomName,thumbnail))
+                    )
+                }.handleResponse(
+                    context
+                )
+            Log.d("updateRoomDetails", data.toString())
+        }
+    }
 }

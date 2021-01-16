@@ -17,6 +17,21 @@ object ApiConstant {
     const val CREATE_NEW_ROOM = "api/v1/rooms/"
     const val CREATE_NEW_CLUB = "api/v1/clubs/"
 
+    const val ROOM_MEMBER_LIST = "/api/v1/rooms/{roomId}/members"
+    const val CLUB_MEMBER_LIST = "/api/v1/clubs/{clubId}/members"
+
+    const val REMOVE_USER_FROM_ROOM = "/api/v1/rooms/{roomId}/members/{userId}"
+    const val REMOVE_USER_FROM_CLUB = "/api/v1/clubs/{clubId}/members/{userId}"
+
+    const val MUTE_MEMBER = "/api/v1/rooms/{roomId}/members/{memberId}/mute"
+
+    const val UPDATE_ROOM_DETAILS = "/api/v1/rooms/{roomId}"
+    const val UPDATE_CLUB_DETAILS = "/api/v1/clubs/{clubId}"
+
+    const val DELETE_ROOM = "/api/v1/rooms/{roomId}"
+    const val DELETE_CLUB = "/api/v1/clubs/{clubId}"
+
+
     const val GOOGLE_AUTH = "api/v1/oauth/callback/google"
     const val FACEBOOK_AUTH = "api/v1/oauth/callback/facebook"
 

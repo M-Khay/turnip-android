@@ -22,6 +22,7 @@ import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.bottomSheetDialog.CreateNewRoomDialogFragment
 import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationDialogFragment
 import com.rooms.ui.main.*
+import com.rooms.ui.room.RoomDetailsFragmentDirections
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
@@ -36,8 +37,7 @@ class ClubDetailsFragment : BaseNavFragment(),
     RoomListAdapter.RoomListItemSelectedListener {
 
     private val args: ClubDetailsFragmentArgs by navArgs()
-    private val sharedViewModel: RoomSharedViewModel by viewModels(ownerProducer = { requireActivity() })
-    private val viewModel: ClubDetailsViewModel by viewModels()
+    private val viewModel: ClubDetailsViewModel by viewModels(ownerProducer = {requireParentFragment()})
 
     private var clubDetails: ClubDetails? = null
     override fun onCreateView(
@@ -71,6 +71,9 @@ class ClubDetailsFragment : BaseNavFragment(),
             CreateNewRoomDialogFragment.newInstance(true, null,args.roomId, emptyList<Club>()).show(
                 childFragmentManager, tag
             )
+        }
+        setting.setOnClickListener {
+            findNavController().navigate(ClubDetailsFragmentDirections.actionClubDetailsFragmentToClubSettingsFragment())
         }
     }
 

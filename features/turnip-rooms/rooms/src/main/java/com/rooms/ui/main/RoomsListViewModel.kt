@@ -65,7 +65,6 @@ class RoomsListViewModel(private val context: Application) : AndroidViewModel(co
                 StatefulResponseHandler(_roomsHomeList) { repository.getRoomsHomeList() }.handleResponse(
                     activity
                 )
-
             Log.d("RoomsListResponse", data.toString())
         }
     }

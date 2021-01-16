@@ -14,6 +14,7 @@ import androidx.core.content.ContextCompat
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
+import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.GridLayoutManager
 import com.bumptech.glide.Glide
@@ -47,8 +48,9 @@ private const val PERMISSIONS_REQUEST_CODE = 2121
 
 class RoomDetailsFragment : BaseNavFragment() {
 
-    private val viewModel: RoomDetailsViewModel by viewModels()
+    private val viewModel: RoomDetailsViewModel by viewModels(ownerProducer = {requireParentFragment()})
     private val sharedViewModel: RoomSharedViewModel by viewModels(ownerProducer = { requireActivity() })
+
     private val args: RoomDetailsFragmentArgs by navArgs()
     private var roomInfo: RoomInfo? = null
     private lateinit var binding: FragmentRoomDetailsBinding
@@ -75,6 +77,7 @@ class RoomDetailsFragment : BaseNavFragment() {
         initView()
         viewModel.onCreate()
         fetchRoomDetails()
+
         binding.backIcon.setOnClickListener { onBackPressed() }
         empty_room_invite_button.setOnClickListener {
             inviteUsingLink()
@@ -93,6 +96,7 @@ class RoomDetailsFragment : BaseNavFragment() {
 
     private fun updateMembersView() {
         binding.memberCount.text = roomInfo?.memberCount.toString()
+        binding.channelName.text = roomInfo?.name
         if (roomInfo?.memberCount ?: 0 > 0) {
             //member's list
             roomInfo?.let {
@@ -142,9 +146,13 @@ class RoomDetailsFragment : BaseNavFragment() {
                         if (roomInfo != null) {
                             joinUpdateChannel(viewModel.roomStatusEvent.value)
                             updateMembersView()
+
+                            binding.controlsView.invite.visibility = View.VISIBLE
+                            binding.controlsView.invite.setOnClickListener { onInviteClicked() }
+
                             if (roomInfo?.host == true) {
-                                binding.controlsView.invite.setOnClickListener { onInviteClicked() }
-                                binding.controlsView.invite.visibility = View.VISIBLE
+                                binding.controlsView.settings.visibility = View.VISIBLE
+                                binding.controlsView.settings.setOnClickListener { onSettingsClicked() }
                             }
                         }
                     }
@@ -163,6 +171,10 @@ class RoomDetailsFragment : BaseNavFragment() {
         sharedViewModel.pusherRoomEvent.observe(viewLifecycleOwner, Observer {
             onPusherRoomEvent(it)
         })
+    }
+
+    private fun onSettingsClicked() {
+        findNavController().navigate(RoomDetailsFragmentDirections.actionRoomDetailsFragmentToRoomSettingsFragment())
     }
 
     private fun onPusherRoomEvent(event: RoomPusherEvent?) {
@@ -245,7 +257,6 @@ class RoomDetailsFragment : BaseNavFragment() {
             startActivity(intent)
         }
     }
-
 
     fun changeAudioSource(audioSource: AudioSource) {
         viewModel.audioSourceChanged(audioSource)

@@ -162,6 +162,9 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
                         roomList.visibility = View.VISIBLE
                         val roomListWithType = mutableListOf<RoomsListWithType>()
 
+                        sharedViewModel.subscribeToRoomEvents(state.data.data.pusherChannels)
+                        sharedViewModel.saveSubscribeChannels(state.data.data.pusherChannels)
+
                         personalRoomList.clear()
                         val allRoomsList = state.data.data.rooms
                         allRoomsList.let {
@@ -384,7 +387,8 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
 
     private fun onPusherRoomEvent(event: RoomPusherEvent?) {
         event?.let {
-            viewModel.getRoomsList(requireActivity())
+            //viewModel.getRoomsList(requireActivity())
+            viewModel.getRoomsHomeList(requireActivity())
         }
     }
 

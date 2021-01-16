@@ -17,10 +17,15 @@ import androidx.lifecycle.LifecycleService
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
+import com.rooms.appState.PusherEventListener
+import com.rooms.network.data.pusher.RoomPusherEvent
 import com.rooms.service.event.RoomEvent
 import com.rooms.service.event.RoomRxBus
 import com.turnip.rooms_api.RoomManager
 import com.turnip.rooms_api.listener.RoomAPIListener
+import gg.turnip.realtime.EventType
+import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
+import io.reactivex.rxjava3.disposables.Disposable
 import java.lang.StringBuilder
 
 
@@ -34,10 +39,8 @@ class RoomService : LifecycleService(), RoomAPIListener {
     private lateinit var mThumnailUrl: String
     private lateinit var mRoomId: String
     private var imageBitmap : Bitmap? = null
-
     private var expandedNotification = true
-
-
+    private var pusherEventDisposable : Disposable? = null
 
     companion object {
         const val TAG = "RoomService"
@@ -82,18 +85,7 @@ class RoomService : LifecycleService(), RoomAPIListener {
         when (intent?.action) {
 
             Action.JOIN_ROOM.name -> {
-                val data = intent.extras
-                if (data != null) {
-                    mChannelKey = data.getString(CHANNEL_KEY, "")
-                    mChannelName = data.getString(CHANNEL_NAME, "")
-                    mThumnailUrl = data.getString(THUMBNAIL, "")
-                    mRoomId = data.getString(ROOM_ID,"")
-                    mRoomManager?.joinChannel(
-                        mChannelKey, data.getString(
-                            AUTH_TOKEN, ""
-                        ), data.getInt(UID, 0)
-                    )
-                }
+                joinChannel(intent)
             }
             Action.LEAVE_ROOM.name -> {
                 result = Service.START_NOT_STICKY
@@ -136,6 +128,44 @@ class RoomService : LifecycleService(), RoomAPIListener {
         return result
     }
 
+    private fun joinChannel(intent: Intent) {
+        val data = intent.extras
+        if (data != null) {
+            mChannelKey = data.getString(CHANNEL_KEY, "")
+            mChannelName = data.getString(CHANNEL_NAME, "")
+            mThumnailUrl = data.getString(THUMBNAIL, "")
+            mRoomId = data.getString(ROOM_ID, "")
+            mRoomManager?.joinChannel(
+                mChannelKey, data.getString(
+                    AUTH_TOKEN, ""
+                ), data.getInt(UID, 0)
+            )
+            subscribeToPusherEvent()
+        }
+    }
+
+    private fun subscribeToPusherEvent() {
+        pusherEventDisposable = PusherEventListener.getPusherEventObservable().subscribeOn(AndroidSchedulers.mainThread()).subscribe {
+            onPusherEvent(it)
+        }
+    }
+
+    private fun onPusherEvent(pusherEvent: RoomPusherEvent?) {
+        pusherEvent?.let {
+            when (it.eventType) {
+                EventType.KICK_ROOM.eventName -> {
+                    mRoomManager?.leaveChannel()
+                }
+                EventType.MUTE_ROOM.eventName -> {
+                    mRoomManager?.muteMic()
+                }
+                else -> {
+                    // do nothing
+                }
+            }
+        }
+    }
+
     private fun setUpImageBitmap() {
         try {
             imageBitmap = Glide.with(applicationContext)
@@ -160,6 +190,7 @@ class RoomService : LifecycleService(), RoomAPIListener {
     override fun onDestroy() {
         super.onDestroy()
         Log.d(TAG, "onDestroy: ")
+        pusherEventDisposable?.dispose()
         mRoomManager?.onTerminate()
     }
 
@@ -238,9 +269,6 @@ class RoomService : LifecycleService(), RoomAPIListener {
         )
     }
 
-    private fun isAboveAndroid9(): Boolean {
-        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
-    }
 
     private fun getPendingIntentForAction(actionType : String) = PendingIntent.getService(this, 0, Intent(this, RoomService::class.java).apply {
         action = actionType

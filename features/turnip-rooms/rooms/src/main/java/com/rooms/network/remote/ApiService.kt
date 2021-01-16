@@ -8,13 +8,12 @@ import com.rooms.network.data.roomInvite.RoomInviteResponse
 import com.rooms.network.data.roomList.Room
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomList.RoomsListResponse
+import com.rooms.network.data.roomdetails.RoomMembersResponse
 import com.rooms.network.data.roomhome.Club
+import com.rooms.network.data.roomsettings.UpdateRoomInfoRequest
 import com.rooms.network.remote.data.*
 import retrofit2.Response
-import retrofit2.http.Body
-import retrofit2.http.GET
-import retrofit2.http.POST
-import retrofit2.http.Path
+import retrofit2.http.*
 
 interface ApiService {
 
@@ -34,11 +33,28 @@ interface ApiService {
         @Path("inviteCode") inviteCode: String
     ): Response<JoinRoomResponse>
 
-
     @GET(ApiConstant.ROOM_DETAILS)
     suspend fun getRoomDetails(
         @Path("roomId") roomId: String
     ): Response<RoomDetailsResponse>
+
+    @GET(ApiConstant.ROOM_MEMBER_LIST)
+    suspend fun getRoomMembers(
+        @Path("roomId") roomId: String
+    ): Response<RoomMembersResponse>
+
+    @GET(ApiConstant.CLUB_MEMBER_LIST)
+    suspend fun getClubMembers(
+        @Path("clubId") roomId: String
+    ): Response<RoomMembersResponse>
+
+    @DELETE(ApiConstant.DELETE_ROOM)
+    suspend fun deleteRoom(
+        @Path("roomId") roomId: String ) :  Response<Any>
+
+    @DELETE(ApiConstant.DELETE_CLUB)
+    suspend fun deleteClub(
+        @Path("clubId") clubId: String ) :  Response<Any>
 
     @GET(ApiConstant.CLUB_DETAILS)
     suspend fun getClubDetails(
@@ -66,5 +82,26 @@ interface ApiService {
     suspend fun facebookAuth(
         @Body streamerFBAuthParam: FacebookAuthParam
     ): Response<MeResponse>
+
+    @DELETE(ApiConstant.REMOVE_USER_FROM_ROOM)
+    suspend fun removeUserFromRoom( @Path("roomId") roomId: String,
+                                    @Path("userId") userId: String
+    ): Response<Any>
+
+    @POST(ApiConstant.MUTE_MEMBER)
+    suspend fun muteUserInRoom(
+        @Path("roomId") roomId: String,
+        @Path("memberId") memberId: String): Response<Any>
+
+    @DELETE(ApiConstant.REMOVE_USER_FROM_CLUB)
+    suspend fun removeUserFromClub( @Path("clubId") roomId: String,
+                                    @Path("userId") userId: String
+    ): Response<Any>
+
+    @PATCH(ApiConstant.UPDATE_ROOM_DETAILS)
+    suspend fun updateRoomDetails( @Path("roomId") roomId : String, @Body updateRoomInfoRequest: UpdateRoomInfoRequest): Response<Any>
+
+    @PATCH(ApiConstant.UPDATE_CLUB_DETAILS)
+    suspend fun updateClubDetails( @Path("clubId") roomId : String, @Body updateRoomInfoRequest: UpdateRoomInfoRequest): Response<Any>
 
 }

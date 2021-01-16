@@ -31,7 +31,7 @@
             android:id="@+id/club_image"
             android:layout_width="@dimen/sixteen_dp"
             android:layout_height="@dimen/sixteen_dp"
-            android:layout_marginTop="@dimen/four_dp"
+            android:layout_marginTop="@dimen/two_dp"
             android:layout_marginBottom="@dimen/sixteen_dp"
             android:src="@drawable/ic_avatar"
             app:layout_constraintStart_toStartOf="parent"
@@ -65,7 +65,7 @@
             android:layout_width="@dimen/eight_dp"
             android:layout_height="@dimen/eight_dp"
             android:layout_marginLeft="@dimen/eight_dp"
-            android:layout_marginTop="@dimen/six_dp"
+            android:layout_marginTop="@dimen/eight_dp"
             android:background="@drawable/green_round_indicator_icon_8dp"
             app:layout_constraintStart_toEndOf="@id/room_name"
             app:layout_constraintTop_toBottomOf="@id/club_name" />

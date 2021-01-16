@@ -73,6 +73,7 @@ class RoomDetailsFragment : BaseNavFragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         Log.d(TAG, "onViewCreated: ${args.roomID}")
+        mRooMembersViewAdapter = null
         wireObservers()
         initView()
         viewModel.onCreate()
@@ -118,14 +119,29 @@ class RoomDetailsFragment : BaseNavFragment() {
 
     private fun populateMembers() {
         if (mRooMembersViewAdapter == null) {
+            val isHost : Boolean= roomInfo?.host ?: false
             mRooMembersViewAdapter = RoomMembersViewAdapter(
                 requireContext(), getMembersList(), mutableMapOf(),
-                mutableMapOf(), getUID()
+                mutableMapOf(), getUID(), if (isHost) object : RoomMembersViewAdapter.RoomMemberEventListener {
+                    override fun onUserProfileClick(
+                        user: RoomMemberInfo,
+                        xPos: Int,
+                        yPos: Int,
+                        peekLeft: Boolean
+                    ) {
+                        onUserImageTap(user, xPos,yPos,peekLeft)
+                    }
+
+                } else null
             )
             binding.membersView.adapter = mRooMembersViewAdapter
         } else {
             mRooMembersViewAdapter?.updateMembersView(getMembersList())
         }
+    }
+
+    private fun onUserImageTap(user: RoomMemberInfo, xPos: Int, yPos: Int, peekLeft: Boolean) {
+        RoomUserOptionsDialog.newInstance(user, xPos, yPos, peekLeft).show(childFragmentManager, tag)
     }
 
     private fun getMembersList(): MutableList<RoomMemberInfo> {
@@ -180,8 +196,10 @@ class RoomDetailsFragment : BaseNavFragment() {
     private fun onPusherRoomEvent(event: RoomPusherEvent?) {
         event?.let {
             if (it.payload?._id == roomInfo?._id) {
-                roomInfo?.updateData(it.payload)
-                updateMembersView()
+                if (!it.payload?.members.isNullOrEmpty()) {
+                    roomInfo?.updateData(it.payload)
+                    updateMembersView()
+                }
             }
         }
     }
@@ -315,6 +333,18 @@ class RoomDetailsFragment : BaseNavFragment() {
             return false
         }
         return true
+    }
+
+    fun kickUser(userId : String) {
+        roomInfo?.let {
+            viewModel.removeMember(it._id,userId,requireContext())
+        }
+    }
+
+    fun muteUser(userId: String) {
+        roomInfo?.let {
+            viewModel.muteMember(it._id,userId,requireContext())
+        }
     }
 
     override fun onRequestPermissionsResult(

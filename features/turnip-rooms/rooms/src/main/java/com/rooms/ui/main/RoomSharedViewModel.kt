@@ -20,7 +20,6 @@ class RoomSharedViewModel(val context: Application) : AndroidViewModel(context) 
 
 
     var pusherRoomEvent :MutableLiveData<RoomPusherEvent?> = MutableLiveData(null)
-    private val gson = Gson()
     private var roomEventDisposable : Disposable
 
 

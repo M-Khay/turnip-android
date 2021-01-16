@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/menu_option_room"
+    android:layout_width="96dp"
+    android:layout_height="58dp"
+    android:minHeight="58dp"
+    android:minWidth="96dp"
+    android:background="@drawable/popup_options_bg_left">
+
+    <ImageView
+        android:id="@+id/mute_user"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:layout_marginStart="12dp"
+        android:layout_marginTop="4dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:srcCompat="@drawable/ic_mic_speaking" />
+
+    <ImageView
+        android:id="@+id/kick_user"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:layout_marginStart="24dp"
+        app:layout_constraintStart_toEndOf="@+id/mute_user"
+        app:layout_constraintTop_toTopOf="@+id/mute_user"
+        app:srcCompat="@drawable/ic_exit" />
+</androidx.constraintlayout.widget.ConstraintLayout>

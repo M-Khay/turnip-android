@@ -30,7 +30,9 @@ class PersonalRoomListFragment : BaseNavFragment(), RoomListAdapter.RoomListItem
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         setting.visibility = View.GONE
-
+        back_icon.setOnClickListener {
+            onBackPressed()
+        }
         roomList.layoutManager =
             LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
         val roomListWithType = mutableListOf<RoomsListWithType>()

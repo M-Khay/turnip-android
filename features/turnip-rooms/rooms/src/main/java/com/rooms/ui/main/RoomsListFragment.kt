@@ -63,6 +63,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
         // Inflate the layout for this fragment
         val view = inflater.inflate(R.layout.fragment_rooms_list, container, false)
 
+
         return view
     }
 
@@ -164,13 +165,22 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
                         personalRoomList.clear()
                         val allRoomsList = state.data.data.rooms
                         allRoomsList.let {
-                            if (it.isNotEmpty())
+                            if (it.isNotEmpty()) {
                                 roomListWithType.add(
                                     RoomsListWithType(
                                         RoomType.HEADER,
                                         "All rooms"
                                     )
                                 )
+                            }else{
+                                roomListWithType.add(
+                                    RoomsListWithType(
+                                        RoomType.MY_ROOMS,
+                                       null
+                                    )
+                                )
+
+                            }
                             repeat(it.size) { count ->
                                 if (it[count].club == null) {
                                     if (!personalRoomList.contains(it[count]))

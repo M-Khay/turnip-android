@@ -4,7 +4,6 @@ import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
 import android.text.TextUtils
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -25,7 +24,6 @@ import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.bottomSheetDialog.CreateNewRoomDialogFragment
 import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationDialogFragment
 import com.rooms.ui.main.*
-import com.rooms.ui.room.RoomDetailsFragmentDirections
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
@@ -89,6 +87,10 @@ class ClubDetailsFragment : BaseNavFragment(),
         setting.setOnClickListener {
             delayedFetch = true
             findNavController().navigate(ClubDetailsFragmentDirections.actionClubDetailsFragmentToClubSettingsFragment())
+        }
+
+        addMemeber.setOnClickListener {
+            inviteUsingLink()
         }
     }
 
@@ -194,5 +196,21 @@ class ClubDetailsFragment : BaseNavFragment(),
      fun refreshRoomList(){
         scheduleFetchClubDetails()
     }
+
+
+
+    private fun inviteUsingLink() {
+        if (!TextUtils.isEmpty(clubDetails?.inviteDynamicLink)) {
+            val shareClubInviteLink = Intent(Intent.ACTION_SEND)
+            shareClubInviteLink.type = "text/*"
+            shareClubInviteLink.putExtra(
+                Intent.EXTRA_TEXT,
+                "Join Club ${clubDetails?.name} @ ${clubDetails?.inviteDynamicLink}"
+            )
+            val intent = Intent.createChooser(shareClubInviteLink, "Invite friends to your club")
+            startActivity(intent)
+        }
+    }
+
 
 }

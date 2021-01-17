@@ -13,7 +13,6 @@ import com.rooms.ui.main.RoomSelected
 import com.rooms.ui.main.RoomType
 import com.rooms.ui.main.RoomsListWithType
 import kotlinx.android.synthetic.main.fragment_personal_room_list.*
-import kotlinx.android.synthetic.main.fragment_rooms_list.*
 import kotlinx.android.synthetic.main.fragment_rooms_list.roomList
 import kotlinx.android.synthetic.main.rooms_header_layout.*
 
@@ -43,7 +42,7 @@ class PersonalRoomListFragment : BaseNavFragment(), RoomListAdapter.RoomListItem
             PersonalRoomListFragmentArgs.fromBundle(requireArguments()).personalRoomList.toMutableList()
 //        personalRoomList = args
         personalRoomList.let {
-            if (it.isNotEmpty()){
+            if (it.isNotEmpty()) {
                 repeat(it.size) { count ->
                     if (it[count].club == null) {
                         roomListWithType.add(
@@ -63,7 +62,7 @@ class PersonalRoomListFragment : BaseNavFragment(), RoomListAdapter.RoomListItem
                     }
 
                 }
-        }else{
+            } else {
                 create_personal_room_layout.visibility = View.GONE
                 roomListWithType.add(
                     RoomsListWithType(
@@ -86,10 +85,13 @@ class PersonalRoomListFragment : BaseNavFragment(), RoomListAdapter.RoomListItem
 
 
     override fun onRoomSelected(roomSelected: RoomSelected?) {
-            if(roomSelected?._id !=""){
+        if (roomSelected?._id != "") {
 
-            }else{
+        } else {
 
-            }
+        }
     }
+
+
+
 }

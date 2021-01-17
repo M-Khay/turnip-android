@@ -15,7 +15,6 @@ import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
 import com.rooms.network.remote.data.CreateNewClub
 import com.rooms.ui.bottomSheetDialog.adapter.IconsOptionsAdapter
-import com.rooms.ui.club.TAG
 import com.rooms.ui.main.ClubSelected
 import com.rooms.ui.main.RoomsListFragment
 import gg.turnip.streamer.network.remote.Failed
@@ -24,7 +23,6 @@ import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Log
 import kotlinx.android.synthetic.main.bottomsheet_create_new_room.*
-import kotlinx.android.synthetic.main.fragment_club_details.*
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -70,7 +68,6 @@ class CreateNewClubDialogFragment : BottomSheetDialogFragment() {
             showClubIconOptions(result)
         }
         create_bt.setOnClickListener {
-
             room_or_club_name_et.text?.let {
                 if (it.isEmpty()) {
                     Toast.makeText(
@@ -126,7 +123,8 @@ class CreateNewClubDialogFragment : BottomSheetDialogFragment() {
     private val createNewClubObserver = Observer<StatefulResult<ClubDetailsResponse>> { state ->
         when (state) {
             is Success<ClubDetailsResponse> -> {
-                onNewClubCreated(ClubSelected(state.data.data._id))
+                    onNewClubCreated(ClubSelected(state.data.data._id))
+                    createNewClubOrRoomViewModel.resetCreateNewClubState()
             }
             is Loading -> {
 

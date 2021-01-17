@@ -136,6 +136,11 @@
     <fragment
         android:id="@+id/clubMembersFragment"
         android:name="com.rooms.ui.club.setting.ClubMembersFragment"
-        android:label="ClubMembersFragment" />
+        android:label="ClubMembersFragment" >
+
+        <argument
+            android:name="clubId"
+            app:argType="string" />
+    </fragment>
 
 </navigation>

@@ -36,7 +36,8 @@
             android:layout_width="@dimen/twenty_four_dp"
             android:layout_height="@dimen/twenty_four_dp"
             android:src="@drawable/ic_edit_black_radius"
-            android:layout_gravity="end"/>
+            android:layout_gravity="end"
+            android:visibility="gone"/>
 
     </FrameLayout>
 

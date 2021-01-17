@@ -35,6 +35,7 @@ class ClubSettingsFragment :BaseNavFragment() {
 
     private val viewModel: ClubDetailsViewModel by viewModels(ownerProducer = {requireParentFragment()})
     private var clubDetails : ClubDetails? = null
+    private var deletedClub = false
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -50,7 +51,6 @@ class ClubSettingsFragment :BaseNavFragment() {
         val data : StatefulResult<ClubDetailsResponse>? = viewModel.clubDetails.value
         if (data is Success) {
             clubDetails = data.data.data
-            viewModel.fetchMemberList(clubDetails!!._id,requireContext())
             onClubDataUpdated()
         }
         wireObservers()
@@ -72,7 +72,9 @@ class ClubSettingsFragment :BaseNavFragment() {
         }
 
         members.setOnClickListener {
-            findNavController().navigate(ClubSettingsFragmentDirections.actionClubSettingsFragmentToClubMembersFragment())
+            clubDetails?.let {
+                findNavController().navigate(ClubSettingsFragmentDirections.actionClubSettingsFragmentToClubMembersFragment(it._id))
+            }
         }
         profile_icon.setOnClickListener {
             onProfileIconClicked()
@@ -139,7 +141,9 @@ class ClubSettingsFragment :BaseNavFragment() {
             Observer<StatefulResult<Any>> { state ->
                 when (state) {
                     is Success<Any> -> {
-                        onDeleteClubSuccess()
+                        if (deletedClub) {
+                            onDeleteClubSuccess()
+                        }
                     }
                     is Loading -> {
                         Log.d(RoomSettingsFragment.TAG, "club delete Loading ")
@@ -171,13 +175,14 @@ class ClubSettingsFragment :BaseNavFragment() {
 
     fun deleteClub() {
         clubDetails?.let {
+            deletedClub = true
             viewModel.deleteClub(it._id, requireActivity())
         }
     }
 
 
     private fun onDeleteClubSuccess() {
-
+        findNavController().popBackStack(R.id.roomsListFragment, false)
     }
 
     private fun onClubDataUpdated() {

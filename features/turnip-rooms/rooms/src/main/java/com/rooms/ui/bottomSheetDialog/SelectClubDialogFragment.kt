@@ -4,7 +4,6 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.fragment.app.DialogFragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rooms_ui.R
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
@@ -33,7 +32,14 @@ class SelectClubDialogFragment(): BottomSheetDialogFragment() {
         super.onViewCreated(view, savedInstanceState)
         club_list_rv.layoutManager =
             LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
-        club_list_rv.adapter = SelectClubAdapter(requireContext(), ownedClubList, listener)
+        club_list_rv.adapter = SelectClubAdapter(requireContext(), ownedClubList, object :
+            SelectedClubListener {
+            override fun selectedClub(club: Club) {
+                dismiss()
+                listener.selectedClub(club)
+            }
+
+        })
     }
 
     companion object {

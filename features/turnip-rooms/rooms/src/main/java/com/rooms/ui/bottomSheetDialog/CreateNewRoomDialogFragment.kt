@@ -47,6 +47,8 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
 
     lateinit var ownedClubList: List<Club>
 
+     var selectedClubId : String? = null
+
     companion object {
         fun newInstance(
             isAClubRoom: Boolean,
@@ -83,6 +85,10 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
             showCreateRoomInsideClubFlow()
         } else {
             showPersonalRoomCreationFlow()
+        }
+
+        arguments?.getString(CLUB_ID)?.let {
+            selectedClubId = it
         }
 
         personal_room_tv.setOnClickListener {
@@ -122,10 +128,8 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
                 val name = it.toString()
                 val thumbnailType = "image"
                 val thumbnailUrl = selectedIcon
-                var clubID: String? = null
-                arguments?.getString(CLUB_ID)?.let {
-                    clubID = it
-                }
+                var clubID: String? = selectedClubId?: null
+
                 val createNewRoomRequest =
                     CreateNewRoom(type, name, thumbnailType, thumbnailUrl, clubID)
                 createNewClubOrRoomViewModel.createNewRoom(createNewRoomRequest)
@@ -207,6 +211,7 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
     }
 
     override fun selectedClub(club: Club) {
+        selectedClubId = club._id
         select_club_tv.text = club.name
         Glide.with(requireContext()).load(club.thumbnailUrl)
             .into(selected_club_iv)    }

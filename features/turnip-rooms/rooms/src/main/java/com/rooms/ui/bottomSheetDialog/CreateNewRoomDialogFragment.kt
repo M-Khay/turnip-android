@@ -188,6 +188,7 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
         when (state) {
             is Success<Room> -> {
                 onNewRoomCreated()
+                createNewClubOrRoomViewModel.resetCreateNewRoomState()
             }
             is Loading -> {
 
@@ -205,8 +206,9 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
         dismiss()
     }
 
-    override fun selectedClub() {
-        TODO("Not yet implemented")
-    }
+    override fun selectedClub(club: Club) {
+        select_club_tv.text = club.name
+        Glide.with(requireContext()).load(club.thumbnailUrl)
+            .into(selected_club_iv)    }
 
 }

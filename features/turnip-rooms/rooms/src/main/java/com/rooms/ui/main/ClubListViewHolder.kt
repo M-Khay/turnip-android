@@ -20,7 +20,7 @@ class ClubListItemViewHolder(
                 .transform(CenterCrop(), RoundedCorners(48))
                 .into(itemView.clubImage)
         itemView.clubName.text = data.name
-        itemView.clubRoomCount.text = "${data.roomsCount} rooms"
+        itemView.clubRoomCount.text = "${data.roomCount} rooms"
         // create object of type ClubSelected using club data, and pass it to the listener
         itemView.setOnClickListener {
 

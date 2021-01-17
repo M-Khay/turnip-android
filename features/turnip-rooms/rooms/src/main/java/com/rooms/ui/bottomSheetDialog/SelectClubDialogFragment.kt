@@ -5,8 +5,11 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.DialogFragment
+import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rooms_ui.R
 import com.rooms.network.data.roomhome.Club
+import com.rooms.ui.bottomSheetDialog.adapter.SelectClubAdapter
+import kotlinx.android.synthetic.main.bottomsheet_select_club.*
 
 class SelectClubDialogFragment() : DialogFragment() {
 
@@ -14,7 +17,7 @@ class SelectClubDialogFragment() : DialogFragment() {
     lateinit var ownedClubList: List<Club>
 
     interface SelectedClubListener {
-        fun selectedClub()
+        fun selectedClub(club: Club)
     }
 
 
@@ -28,6 +31,15 @@ class SelectClubDialogFragment() : DialogFragment() {
         savedInstanceState: Bundle?
     ): View? {
         return inflater.inflate(R.layout.bottomsheet_select_club, container, false)
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        club_list_rv.layoutManager =
+            LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
+        club_list_rv.adapter = SelectClubAdapter(requireContext(), ownedClubList, listener)
+
+
     }
 
     companion object {

@@ -4,7 +4,6 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
-import com.rooms.network.data.clubdetail.ClubDetails
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
 import com.rooms.network.data.roomList.Room
 import com.rooms.network.remote.ApiClient
@@ -12,7 +11,7 @@ import com.rooms.network.remote.data.CreateNewClub
 import com.rooms.network.remote.data.CreateNewClubRequest
 import com.rooms.network.remote.data.CreateNewRoom
 import com.rooms.network.remote.data.CreateNewRoomRequest
-import gg.turnip.streamer.network.remote.ResponseHandler
+import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResponseHandler
 import gg.turnip.streamer.network.remote.StatefulResult
 import kotlinx.coroutines.CoroutineScope
@@ -38,7 +37,7 @@ class CreateNewClubOrRoomViewModel(private val context: Application) :
         get() = _createNewClub
     private val _createNewClub = MutableLiveData<StatefulResult<ClubDetailsResponse>>()
 
-    fun createNewRoom( createNewRoom: CreateNewRoom) {
+    fun createNewRoom(createNewRoom: CreateNewRoom) {
         scope.launch {
             StatefulResponseHandler(_createNewRoom) {
                 repository.createNewRoom(createNewRoomRequest = CreateNewRoomRequest(createNewRoom))
@@ -47,7 +46,8 @@ class CreateNewClubOrRoomViewModel(private val context: Application) :
             )
         }
     }
-    fun createNewClub( createNewClub: CreateNewClub) {
+
+    fun createNewClub(createNewClub: CreateNewClub) {
         scope.launch {
             StatefulResponseHandler(_createNewClub) {
                 repository.createNewClub(createNewClubRequest = CreateNewClubRequest(createNewClub))
@@ -55,5 +55,15 @@ class CreateNewClubOrRoomViewModel(private val context: Application) :
                 context
             )
         }
+    }
+
+    fun resetCreateNewClubState() {
+        _createNewClub.value = Loading(true)
+
+    }
+
+    fun resetCreateNewRoomState() {
+        _createNewRoom.value = Loading(true)
+
     }
 }

@@ -30,7 +30,7 @@ data class PersonalRoom(val roomsCount: Int)
 data class Club(
     val _id: String,
     val name: String,
-    val roomsCount: Int,
+    val roomCount: Int,
     val turnipClub: Boolean,
     val thumbnailUrl: String?,
     val owner: Boolean

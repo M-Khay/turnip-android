@@ -71,7 +71,7 @@ class RoomSettingsFragment : BaseNavFragment() {
 
     private fun updateRoomName(text: CharSequence?) {
         text?.let { name ->
-                    viewModel.updateRoomDetails(args.roomId, requireContext(), name.toString(), args.thumbnail ?: "")
+            viewModel.updateRoomDetails(args.roomId, requireContext(), name.toString(), args.thumbnail ?: "")
         }
     }
 
@@ -85,23 +85,6 @@ class RoomSettingsFragment : BaseNavFragment() {
 
     private fun wireObservers() {
 
-        viewModel.roomDetails.observe(
-            viewLifecycleOwner,
-            Observer<StatefulResult<RoomDetailsResponse>> { state ->
-                when (state) {
-                    is Success<RoomDetailsResponse> -> {
-                        roomInfo = state.data.data
-                        Log.d(TAG, "wireObservers: Response ${roomInfo?.members} ")
-                        populateRoomData()
-                    }
-                    is Loading -> {
-                        Log.d(TAG, "room details Loading ")
-                    }
-                    is Failed -> {
-                        Log.d(TAG,"error api failed")
-                    }
-                }
-            })
         viewModel.roomDeleteResponse.observe(
             viewLifecycleOwner,
             Observer<StatefulResult<Any>> { state ->
@@ -123,7 +106,7 @@ class RoomSettingsFragment : BaseNavFragment() {
             Observer<StatefulResult<Any>> { state ->
                 when (state) {
                     is Success<Any> -> {
-                        viewModel.getRoomDetails(args.roomId,requireActivity())
+                       // do nothing
                     }
                     is Loading -> {
                         Log.d(TAG, "room delete Loading ")

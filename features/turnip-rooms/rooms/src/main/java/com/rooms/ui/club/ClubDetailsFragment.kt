@@ -2,6 +2,7 @@ package com.rooms.ui.club
 
 import android.content.Intent
 import android.os.Bundle
+import android.os.Handler
 import android.text.TextUtils
 import android.util.Log
 import android.view.LayoutInflater
@@ -42,6 +43,8 @@ class ClubDetailsFragment : BaseNavFragment(),
     private val viewModel: ClubDetailsViewModel by viewModels(ownerProducer = {requireParentFragment()})
 
     private var clubDetails: ClubDetails? = null
+    private var delayedFetch : Boolean = false
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -53,7 +56,7 @@ class ClubDetailsFragment : BaseNavFragment(),
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        viewModel.getClubDetails(args.roomId)
+        scheduleFetchClubDetails()
         viewModel.clubDetails.observe(viewLifecycleOwner, clubDetailsObserver)
         clubRoomList.layoutManager =
             LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
@@ -84,7 +87,18 @@ class ClubDetailsFragment : BaseNavFragment(),
             )
         }
         setting.setOnClickListener {
+            delayedFetch = true
             findNavController().navigate(ClubDetailsFragmentDirections.actionClubDetailsFragmentToClubSettingsFragment())
+        }
+    }
+
+    private fun scheduleFetchClubDetails() {
+        if (delayedFetch) {
+            delayedFetch = false
+            //delay for data to reflect on recent changes
+            Handler().postDelayed({viewModel.getClubDetails(args.roomId)},500)
+        } else {
+            viewModel.getClubDetails(args.roomId)
         }
     }
 
@@ -178,7 +192,7 @@ class ClubDetailsFragment : BaseNavFragment(),
     }
 
      fun refreshRoomList(){
-        viewModel.getClubDetails(args.roomId)
+        scheduleFetchClubDetails()
     }
 
 }

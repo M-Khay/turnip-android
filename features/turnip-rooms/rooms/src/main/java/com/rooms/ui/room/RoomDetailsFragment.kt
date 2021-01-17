@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
 import android.text.TextUtils
 import android.util.Log
 import android.view.LayoutInflater
@@ -42,6 +43,7 @@ import kotlinx.android.synthetic.main.empty_audio_room_ghost_view.*
 import kotlinx.android.synthetic.main.error_tryagain_state_rooms.*
 import kotlinx.android.synthetic.main.fragment_room_details.*
 import kotlinx.android.synthetic.main.view_room_details_controls.view.*
+import java.util.*
 
 
 private const val PERMISSIONS_REQUEST_CODE = 2121
@@ -56,9 +58,9 @@ class RoomDetailsFragment : BaseNavFragment() {
     private lateinit var binding: FragmentRoomDetailsBinding
     private var micEnabled = true
 
-
     private var mRooMembersViewAdapter: RoomMembersViewAdapter? = null
     private var isJoined = false
+    private var delayedFetch : Boolean = false
 
 
     override fun onCreateView(
@@ -77,7 +79,7 @@ class RoomDetailsFragment : BaseNavFragment() {
         wireObservers()
         initView()
         viewModel.onCreate()
-        fetchRoomDetails()
+        scheduleFetchDetails()
 
         binding.backIcon.setOnClickListener { onBackPressed() }
         empty_room_invite_button.setOnClickListener {
@@ -199,6 +201,7 @@ class RoomDetailsFragment : BaseNavFragment() {
 
     private fun onSettingsClicked() {
         roomInfo?.let {
+            delayedFetch = true
             findNavController().navigate(RoomDetailsFragmentDirections.actionRoomDetailsFragmentToRoomSettingsFragment(it._id,it.name, it.thumbnailUrl, it.inviteDynamicLink))
         }
     }
@@ -245,6 +248,15 @@ class RoomDetailsFragment : BaseNavFragment() {
                 }
             }
             mRooMembersViewAdapter?.updateAudioInfo(info.userAudioState, info.userAudioVolume)
+        }
+    }
+
+    private fun scheduleFetchDetails() {
+        if (delayedFetch) {
+            delayedFetch = false
+            Handler().postDelayed({fetchRoomDetails()},500)
+        } else {
+            fetchRoomDetails()
         }
     }
 

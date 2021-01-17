@@ -23,7 +23,10 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/twenty_four_dp"
+        android:letterSpacing="0.02"
+        android:lineSpacingExtra="8sp"
         android:text="@string/select_a_club_title"
+        style="@style/Space20spWhiteBold"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/bottom_sheet_handle" />
@@ -34,6 +37,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/twelve_dp"
         android:text="@string/select_a_club_sub_title"
+        style="@style/SpaceMedium14spGreyMediumNormal"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/select_club_title"

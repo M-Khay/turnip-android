@@ -98,6 +98,8 @@ class ApiClient(context: Context) {
 
     suspend fun joinInvitedRoom(roomId: String) = apiService.joinInvitedRoom(roomId)
 
+    suspend fun joinInvitedClub(clubId: String) = apiService.joinInvitedClub(clubId)
+
     suspend fun googleAuth(auth: GoogleAuthParam) = apiService.googleAuth(auth)
 
     suspend fun facebookAuth(auth: FacebookAuthParam) = apiService.facebookAuth(auth)

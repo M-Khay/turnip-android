@@ -83,7 +83,11 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
             LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
         inviteCode?.let {
             if (AuthUtils.isUserTokenPresent()) {
-                viewModel.joinInvitedRoom(it)
+                if (true) {
+                    viewModel.joinInvitedRoom(it)
+                } else {
+                    viewModel.joinInvitedClub(it)
+                }
                 inviteCode = null
             } else {
                 viewModel.getInvitedRoomDetails(it)

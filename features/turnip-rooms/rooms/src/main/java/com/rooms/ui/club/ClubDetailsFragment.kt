@@ -1,6 +1,8 @@
 package com.rooms.ui.club
 
+import android.content.Intent
 import android.os.Bundle
+import android.text.TextUtils
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
@@ -59,7 +61,16 @@ class ClubDetailsFragment : BaseNavFragment(),
             onBackPressed()
         }
         addMemeber.setOnClickListener {
-
+            if (!TextUtils.isEmpty(clubDetails?.inviteDynamicLink)) {
+                val shareRoomInviteLink = Intent(Intent.ACTION_SEND)
+                shareRoomInviteLink.type = "text/*"
+                shareRoomInviteLink.putExtra(
+                    Intent.EXTRA_TEXT,
+                    "Join ${clubDetails?.name} @ ${clubDetails?.inviteDynamicLink}"
+                )
+                val intent = Intent.createChooser(shareRoomInviteLink, "Invite Friends to your club")
+                startActivity(intent)
+            }
         }
 
         addNewRoomToClub.setOnClickListener {

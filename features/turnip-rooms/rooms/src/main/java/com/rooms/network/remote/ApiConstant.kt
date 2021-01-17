@@ -10,7 +10,9 @@ object ApiConstant {
     const val ROOMS_LIST = "api/v1/rooms"
     const val ROOMS_HOME = "api/v1/rooms/home"
     const val INVITE_DETAILS = "api/v1/invites/{inviteCode}"
+
     const val JOIN_ROOM = "api/v1/rooms/join/{inviteCode}"
+    const val JOIN_CLUB = "api/v1/clubs/join/{inviteCode}"
 
     const val ROOM_DETAILS = "api/v1/rooms/{roomId}"
     const val CLUB_DETAILS = "api/v1/clubs/{clubId}"

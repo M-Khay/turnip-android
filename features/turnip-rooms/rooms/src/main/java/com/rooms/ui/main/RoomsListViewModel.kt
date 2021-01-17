@@ -48,6 +48,10 @@ class RoomsListViewModel(private val context: Application) : AndroidViewModel(co
     val joinRoomDetails: LiveData<StatefulResult<JoinRoomResponse>>
         get() = _joinRoomDetails
 
+    val _joinClubDetails = MutableLiveData<StatefulResult<Any>>()
+    val joinClubDetails: LiveData<StatefulResult<Any>>
+        get() = _joinClubDetails
+
     fun getRoomsList(activity: FragmentActivity) {
         scope.launch(ApiConstant.context) {
             val data =
@@ -85,6 +89,16 @@ class RoomsListViewModel(private val context: Application) : AndroidViewModel(co
                 ResponseHandler(repository.joinInvitedRoom(inviteCode)).handleResponse(context)
             data?.let {
                 _joinRoomDetails.postValue(Success(data, false))
+            }
+        }
+    }
+
+    fun joinInvitedClub(inviteCode: String) {
+        scope.launch(ApiConstant.context) {
+            val data =
+                ResponseHandler(repository.joinInvitedClub(inviteCode)).handleResponse(context)
+            data?.let {
+                _joinClubDetails.postValue(Success(data, false))
             }
         }
     }

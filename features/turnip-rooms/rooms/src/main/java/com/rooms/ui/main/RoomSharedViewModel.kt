@@ -24,6 +24,7 @@ class RoomSharedViewModel(val context: Application) : AndroidViewModel(context) 
 
 
     init {
+        Log.d(TAG, "RoomSharedViewModel : created ")
         roomEventDisposable  = PusherEventListener.getPusherEventObservable()
             .observeOn(AndroidSchedulers.mainThread()).subscribe {
             pusherRoomEvent.postValue(it)

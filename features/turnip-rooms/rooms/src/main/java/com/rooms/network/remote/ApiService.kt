@@ -33,6 +33,11 @@ interface ApiService {
         @Path("inviteCode") inviteCode: String
     ): Response<JoinRoomResponse>
 
+    @POST(ApiConstant.JOIN_CLUB)
+    suspend fun joinInvitedClub(
+        @Path("inviteCode") inviteCode: String
+    ): Response<Any>
+
     @GET(ApiConstant.ROOM_DETAILS)
     suspend fun getRoomDetails(
         @Path("roomId") roomId: String

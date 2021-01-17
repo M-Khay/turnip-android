@@ -64,6 +64,7 @@
         android:layout_gravity="end|bottom"
         app:maxImageSize="@dimen/thirty_two_dp"
         android:layout_margin="16dp"
+        android:visibility="invisible"
         app:backgroundTint="@color/colorAccent"
         app:srcCompat="@drawable/ic_fab_open"
 

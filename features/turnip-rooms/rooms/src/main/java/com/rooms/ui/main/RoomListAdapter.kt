@@ -15,6 +15,7 @@ class RoomListAdapter(
     RecyclerView.Adapter<BaseViewHolder>() {
     interface RoomListItemSelectedListener {
         fun onRoomSelected(roomSelected: RoomSelected?)
+        fun onShareButtonClicked(roomName: String, inviteDynamicLink: String)
     }
 
     override fun getItemCount(): Int {
@@ -66,22 +67,21 @@ class RoomListAdapter(
             )
             RoomType.ALL_ROOMS_WITH_CLUB.value -> holder = AllRoomsViewHolder(
                 LayoutInflater.from(context)
-                    .inflate(R.layout.fragment_room_list_all_room_item, parent, false)
-            ) {
-                roomListItemSelectedListener.onRoomSelected(it)
-            }
+                    .inflate(R.layout.fragment_room_list_all_room_item, parent, false),
+                {
+                    roomListItemSelectedListener.onRoomSelected(it)
+                }, { name, inviteDynamicLink ->
+                    roomListItemSelectedListener.onShareButtonClicked(name, inviteDynamicLink)
+                })
             RoomType.ALL_ROOMS_WITHOUT_CLUB.value -> holder = AllRoomsWithoutClubViewHolder(
                 LayoutInflater.from(context)
-                    .inflate(R.layout.fragment_room_list_all_room_without_club_item, parent, false)
-            ) {
-                roomListItemSelectedListener.onRoomSelected(it)
-            }
-            RoomType.CREATE_NEW_ROOM.value -> holder = CreateNewRoomViewHolder(
-                LayoutInflater.from(context)
-                    .inflate(R.layout.personal_room_list_create_room_item, parent, false)
-            ) {
-                roomListItemSelectedListener.onRoomSelected(it)
-            }
+                    .inflate(R.layout.fragment_room_list_all_room_without_club_item, parent, false),
+                {
+                    roomListItemSelectedListener.onRoomSelected(it)
+                }, { name, inviteDynamicLink ->
+                    roomListItemSelectedListener.onShareButtonClicked(name, inviteDynamicLink)
+                })
+
         }
         return holder!!
     }
@@ -100,5 +100,4 @@ enum class RoomType(val value: Int) {
     FOOTER(3),
     ALL_ROOMS_WITH_CLUB(4),
     ALL_ROOMS_WITHOUT_CLUB(5),
-    CREATE_NEW_ROOM(6)
 }

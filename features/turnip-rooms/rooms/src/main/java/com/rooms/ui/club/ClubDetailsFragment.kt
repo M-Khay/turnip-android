@@ -90,7 +90,7 @@ class ClubDetailsFragment : BaseNavFragment(),
         }
 
         addMemeber.setOnClickListener {
-            inviteUsingLink()
+            shareClubLink()
         }
     }
 
@@ -111,12 +111,10 @@ class ClubDetailsFragment : BaseNavFragment(),
                 val allRoomsList = state.data.data.rooms
                 clubDetails = state.data.data
                 initClubDetailsView()
-                if (allRoomsList.isNotEmpty()) {
-
                     val roomListWithType = mutableListOf<RoomsListWithType>()
-
+                if (allRoomsList.isNotEmpty()) {
+                    roomsListTitle.visibility = View.VISIBLE
                     allRoomsList.let {
-
                         repeat(it.size) { count ->
                             roomListWithType.add(
                                 RoomsListWithType(
@@ -126,17 +124,17 @@ class ClubDetailsFragment : BaseNavFragment(),
                             )
                         }
                     }
-                    clubRoomList.adapter = RoomListAdapter(
-                        requireContext(),
-                        roomListWithType,
-                        this
-                    )
                     empty_room_list_ghost_view.visibility = View.GONE
 
                 } else {
                     roomsListTitle.visibility = View.INVISIBLE
                     empty_room_list_ghost_view.visibility = View.VISIBLE
                 }
+                clubRoomList.adapter = RoomListAdapter(
+                    requireContext(),
+                    roomListWithType,
+                    this
+                )
             }
             is Loading -> {
                 loading_view.visibility= View.VISIBLE
@@ -165,6 +163,7 @@ class ClubDetailsFragment : BaseNavFragment(),
                 launchRoomDetails(roomSelected)
         }
     }
+
 
     fun launchRoomDetails(roomSelected: RoomSelected) {
         val action =
@@ -199,7 +198,7 @@ class ClubDetailsFragment : BaseNavFragment(),
 
 
 
-    private fun inviteUsingLink() {
+    private fun shareClubLink() {
         if (!TextUtils.isEmpty(clubDetails?.inviteDynamicLink)) {
             val shareClubInviteLink = Intent(Intent.ACTION_SEND)
             shareClubInviteLink.type = "text/*"
@@ -213,4 +212,16 @@ class ClubDetailsFragment : BaseNavFragment(),
     }
 
 
+    override fun onShareButtonClicked(roomName:String, inviteDynamicLink: String) {
+        if (!TextUtils.isEmpty(inviteDynamicLink)) {
+            val shareRoomInviteLink = Intent(Intent.ACTION_SEND)
+            shareRoomInviteLink.type = "text/*"
+            shareRoomInviteLink.putExtra(
+                Intent.EXTRA_TEXT,
+                "Join $roomName @ $inviteDynamicLink"
+            )
+            val intent = Intent.createChooser(shareRoomInviteLink, "Invite Friends to your room")
+            startActivity(intent)
+        }
+    }
 }

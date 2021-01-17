@@ -36,7 +36,7 @@ interface ApiService {
     @POST(ApiConstant.JOIN_CLUB)
     suspend fun joinInvitedClub(
         @Path("inviteCode") inviteCode: String
-    ): Response<Any>
+    ): Response<ClubDetailsResponse>
 
     @GET(ApiConstant.ROOM_DETAILS)
     suspend fun getRoomDetails(

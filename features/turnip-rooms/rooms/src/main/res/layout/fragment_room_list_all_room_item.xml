@@ -72,16 +72,17 @@
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
-
     <ImageView
         android:id="@+id/add_members"
-        android:layout_width="@dimen/twenty_four_dp"
-        android:layout_height="@dimen/twenty_four_dp"
-        android:layout_marginTop="@dimen/sixteen_dp"
+        android:layout_width="@dimen/forty_eight_dp"
+        android:layout_height="@dimen/forty_eight_dp"
+        android:layout_marginTop="@dimen/four_dp"
         android:layout_marginEnd="@dimen/twenty_dp"
-        app:srcCompat="@drawable/ic_add_member"
+        android:src="@drawable/ic_add_member"
         app:layout_constraintEnd_toEndOf="parent"
+        android:padding="@dimen/twelve_dp"
         app:layout_constraintTop_toTopOf="parent" />
+
 
     <TextView
         android:id="@+id/room_member_count"

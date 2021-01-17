@@ -17,8 +17,10 @@ import com.rooms.ui.main.RoomSelected
 import com.rooms.ui.main.RoomsListFragment
 import kotlinx.android.synthetic.main.bottomsheet_room_switch.view.*
 
+interface RoomSwitchConfirmationListener{
+    fun onConfirmed(roomSelected: RoomSelected)
+}
 class RoomSwitchConfirmationDialogFragment(private val roomSelected: RoomSelected) : BottomSheetDialogFragment() {
-
 
     override fun onCreateView(
         inflater: LayoutInflater,

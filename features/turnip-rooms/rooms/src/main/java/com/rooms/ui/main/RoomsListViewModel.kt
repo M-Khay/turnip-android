@@ -8,6 +8,7 @@ import androidx.lifecycle.MutableLiveData
 import com.rooms.database.ClubIcons
 import com.rooms.database.RoomIcons
 import com.rooms.database.TurnipRoomDatabaseClient
+import com.rooms.network.data.clubdetail.ClubDetailsResponse
 import com.rooms.network.data.roomInvite.JoinRoomResponse
 import com.rooms.network.data.roomInvite.RoomInviteResponse
 import com.rooms.network.data.roomList.RoomsListResponse
@@ -48,8 +49,8 @@ class RoomsListViewModel(private val context: Application) : AndroidViewModel(co
     val joinRoomDetails: LiveData<StatefulResult<JoinRoomResponse>>
         get() = _joinRoomDetails
 
-    val _joinClubDetails = MutableLiveData<StatefulResult<Any>>()
-    val joinClubDetails: LiveData<StatefulResult<Any>>
+   private val _joinClubDetails = MutableLiveData<StatefulResult<ClubDetailsResponse>>()
+    val joinClubDetails: LiveData<StatefulResult<ClubDetailsResponse>>
         get() = _joinClubDetails
 
     fun getRoomsList(activity: FragmentActivity) {
@@ -88,7 +89,7 @@ class RoomsListViewModel(private val context: Application) : AndroidViewModel(co
             val data =
                 ResponseHandler(repository.joinInvitedRoom(inviteCode)).handleResponse(context)
             data?.let {
-                _joinRoomDetails.postValue(Success(data, false))
+                _joinRoomDetails.postValue(Success(it, false))
             }
         }
     }
@@ -98,11 +99,17 @@ class RoomsListViewModel(private val context: Application) : AndroidViewModel(co
             val data =
                 ResponseHandler(repository.joinInvitedClub(inviteCode)).handleResponse(context)
             data?.let {
-                _joinClubDetails.postValue(Success(data, false))
+                _joinClubDetails.postValue(Success(data as ClubDetailsResponse, false))
             }
         }
     }
 
+    //TODO
+    // Refactor code
+    // build live data pattern to get live data value only once.
+    fun clearLastInvitedClubDetails(){
+        _joinClubDetails.postValue(Failed(null,null,false))
+    }
     fun saveClubIconsListInDB(clubIconsList: List<ClubIcons>) {
         scope.launch {
             roomDatabase.clubIconsDao().deleteAll()
@@ -114,16 +121,17 @@ class RoomsListViewModel(private val context: Application) : AndroidViewModel(co
     fun saveRoomIconsListInDB(roomIconsList: List<RoomIcons>) {
         scope.launch {
 
-        roomDatabase.roomIconsDao().deleteAll()
-        roomDatabase.roomIconsDao().insertRoomIconsContent(roomIconsList)
+            roomDatabase.roomIconsDao().deleteAll()
+            roomDatabase.roomIconsDao().insertRoomIconsContent(roomIconsList)
         }
     }
 
-    fun saveOwnedClubList(ownedClubList : List<Club>){
+    fun saveOwnedClubList(ownedClubList: List<Club>) {
         this.userOwnedClubList = ownedClubList.toMutableList()
     }
 
-    fun getOwnedClubList():List<Club>{
-       return userOwnedClubList
+
+    fun getOwnedClubList(): List<Club> {
+        return userOwnedClubList
     }
 }

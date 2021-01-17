@@ -1,5 +1,6 @@
 package com.rooms.ui.main
 
+import android.content.Intent
 import android.content.res.ColorStateList
 import android.os.Bundle
 import android.text.TextUtils
@@ -18,6 +19,7 @@ import com.rooms.appState.AppEventListener
 import com.rooms.appState.UserStateManager
 import com.rooms.database.ClubIcons
 import com.rooms.database.RoomIcons
+import com.rooms.network.data.clubdetail.ClubDetailsResponse
 import com.rooms.network.data.pusher.RoomPusherEvent
 import com.rooms.network.data.roomInvite.JoinRoomResponse
 import com.rooms.network.data.roomInvite.RoomInviteResponse
@@ -124,6 +126,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
         fab_overlay.setOnClickListener {
             dismissFab()
         }
+
     }
 
 
@@ -143,10 +146,11 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
             })
         viewModel.joinClubDetails.observe(
             viewLifecycleOwner,
-            Observer<StatefulResult<Any>> { state ->
+            Observer<StatefulResult<ClubDetailsResponse>> { state ->
                 when (state) {
-                    is Success<Any> -> {
-                        viewModel.getRoomsHomeList(requireActivity())
+                    is Success<ClubDetailsResponse> -> {
+                        onClubSelected(ClubSelected(state.data.data._id))
+                        viewModel.clearLastInvitedClubDetails()
                     }
                     is Loading -> {
                         loading_view.visibility = View.VISIBLE
@@ -186,17 +190,18 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
                         val currentJoinedChannel = getCurrentlyJoinedChannel()
                         allRoomsList.let {
                             if (it.isNotEmpty()) {
+                                create_fab.visibility = View.VISIBLE
                                 roomListWithType.add(
                                     RoomsListWithType(
                                         RoomType.HEADER,
                                         "All rooms"
                                     )
                                 )
-                            }else{
+                            } else {
                                 roomListWithType.add(
                                     RoomsListWithType(
                                         RoomType.MY_ROOMS,
-                                       null
+                                        null
                                     )
                                 )
 
@@ -239,11 +244,11 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
                         )
 
                         val clubsList = state.data.data.clubs.toMutableList()
+                        ownedClubList.clear()
                         clubsList.forEach {
                             if (it.owner) {
                                 ownedClubList.add(it)
                             }
-                            viewModel.saveOwnedClubList(ownedClubList)
                         }
                         clubsList.add(
                             0, Club(
@@ -423,7 +428,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
                 }
             }
         var inviteCode: String? = null
-        var isClubInvite : Boolean = false
+        var isClubInvite: Boolean = false
     }
 
     override fun onResume() {
@@ -521,16 +526,21 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
     override fun onLoginStateChanged() {
         //refresh logic
         viewModel.getRoomsHomeList(requireActivity())
-//        viewModel.getRoomsList(requireActivity())
     }
 
     override fun onClubSelected(clubSelected: ClubSelected?) {
         if (clubSelected?._id == "") {
-            val action =
-                RoomsListFragmentDirections.actionRoomsListFragmentToPersonalRoomListFragment(
-                    personalRoomList.toTypedArray()
-                )
-            findNavController().navigate(action)
+            if (AuthUtils.isUserTokenPresent()) {
+                val action =
+                    RoomsListFragmentDirections.actionRoomsListFragmentToPersonalRoomListFragment(
+                        personalRoomList.toTypedArray(),
+                        ownedClubList.toTypedArray()
+                    )
+                findNavController().navigate(action)
+            } else {
+                initiateLogin()
+            }
+
         } else {
             val action =
                 RoomsListFragmentDirections.actionRoomsListFragmentToClubDetailsFragment(
@@ -543,7 +553,8 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
     private fun dismissFab() {
         create_fab.setImageResource(R.drawable.ic_fab_open)
         create_fab_option.visibility = View.GONE
-        create_fab.backgroundTintList = ColorStateList.valueOf(resources.getColor(R.color.colorAccent))
+        create_fab.backgroundTintList =
+            ColorStateList.valueOf(resources.getColor(R.color.colorAccent))
         fab_overlay.visibility = View.GONE
 
     }
@@ -556,5 +567,18 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
 
     }
 
+
+    override fun onShareButtonClicked(roomName: String, inviteDynamicLink: String) {
+        if (!TextUtils.isEmpty(inviteDynamicLink)) {
+            val shareRoomInviteLink = Intent(Intent.ACTION_SEND)
+            shareRoomInviteLink.type = "text/*"
+            shareRoomInviteLink.putExtra(
+                Intent.EXTRA_TEXT,
+                "Join $roomName @ $inviteDynamicLink"
+            )
+            val intent = Intent.createChooser(shareRoomInviteLink, "Invite Friends to your room")
+            startActivity(intent)
+        }
+    }
 
 }

@@ -83,6 +83,12 @@
         <argument
             android:name="personalRoomList"
             app:argType="com.rooms.network.data.roomList.Room[]" />
+        <action
+            android:id="@+id/action_personalRoomListFragment_to_RoomDetailsFragment"
+            app:destination="@id/RoomDetailsFragment" />
+        <argument
+            android:name="ownedClubList"
+            app:argType="com.rooms.network.data.roomhome.Club[]" />
     </fragment>
 
     <fragment

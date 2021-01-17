@@ -37,6 +37,9 @@ const val CLUB_ID = "club_name"
 class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
     SelectClubDialogFragment.SelectedClubListener {
 
+    interface CreateNewRoomListener{
+        fun onNewRoomCreated(room: Room)
+    }
     private val createNewClubOrRoomViewModel: CreateNewClubOrRoomViewModel by viewModels(
         ownerProducer = { requireParentFragment() })
     private val parentJob = Job()
@@ -95,12 +98,14 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
             personal_room_tv.isSelected = true
             club_room_tv.isSelected = false
             select_club_container.visibility = View.GONE
+                create_bt.text = resources.getString(R.string.create_personal_room_button_text)
 
         }
         club_room_tv.setOnClickListener {
             if (ownedClubList.isEmpty()) {
                 // hide entire view and show empty ghost view.
             } else {
+                create_bt.text = resources.getString(R.string.create_club_room_button_text)
                 personal_room_tv.isSelected = false
                 club_room_tv.isSelected = true
                 select_club_container.visibility = View.VISIBLE
@@ -191,7 +196,7 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
     private val createNewRoomObserver = Observer<StatefulResult<Room>> { state ->
         when (state) {
             is Success<Room> -> {
-                onNewRoomCreated()
+                onNewRoomCreated(room = state.data)
                 createNewClubOrRoomViewModel.resetCreateNewRoomState()
             }
             is Loading -> {
@@ -204,7 +209,7 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
     }
 
 
-    private fun onNewRoomCreated() {
+    private fun onNewRoomCreated(room: Room) {
         (parentFragment as? RoomsListFragment)?.onLoginStateChanged()
         (parentFragment as? ClubDetailsFragment)?.refreshRoomList()
         dismiss()

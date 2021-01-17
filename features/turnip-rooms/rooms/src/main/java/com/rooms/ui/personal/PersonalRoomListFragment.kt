@@ -1,13 +1,21 @@
 package com.rooms.ui.personal
 
+import android.content.Intent
 import android.os.Bundle
+import android.text.TextUtils
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rooms_ui.R
 import com.rooms.network.data.roomList.Room
+import com.rooms.network.data.roomhome.Club
+import com.rooms.service.event.RoomEvent
+import com.rooms.service.event.RoomRxBus
 import com.rooms.ui.BaseNavFragment
+import com.rooms.ui.bottomSheetDialog.CreateNewRoomDialogFragment
+import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationDialogFragment
 import com.rooms.ui.main.RoomListAdapter
 import com.rooms.ui.main.RoomSelected
 import com.rooms.ui.main.RoomType
@@ -19,6 +27,7 @@ import kotlinx.android.synthetic.main.rooms_header_layout.*
 class PersonalRoomListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelectedListener {
 
     var personalRoomList = mutableListOf<Room>()
+    var ownedClubList = mutableListOf<Club>()
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -40,7 +49,9 @@ class PersonalRoomListFragment : BaseNavFragment(), RoomListAdapter.RoomListItem
         personalRoomList.clear()
         personalRoomList =
             PersonalRoomListFragmentArgs.fromBundle(requireArguments()).personalRoomList.toMutableList()
-//        personalRoomList = args
+        ownedClubList =
+            PersonalRoomListFragmentArgs.fromBundle(requireArguments()).ownedClubList.toMutableList()
+
         personalRoomList.let {
             if (it.isNotEmpty()) {
                 repeat(it.size) { count ->
@@ -81,17 +92,61 @@ class PersonalRoomListFragment : BaseNavFragment(), RoomListAdapter.RoomListItem
         )
 
 
-    }
-
-
-    override fun onRoomSelected(roomSelected: RoomSelected?) {
-        if (roomSelected?._id != "") {
-
-        } else {
-
+        create_personal_room_layout.setOnClickListener {
+            CreateNewRoomDialogFragment.newInstance(false, null, null, ownedClubList).show(
+                childFragmentManager, tag
+            )
         }
     }
 
+    override fun onRoomSelected(roomSelected: RoomSelected?) {
+        roomSelected?.let {
+            if (isInAnotherRoom(roomSelected.agoraChannel)) {
+                showSwitchChannelDialog(roomSelected)
+            } else
+                launchRoomDetails(roomSelected)
+        }
+    }
 
+    fun launchRoomDetails(roomSelected: RoomSelected) {
+        val action =
+            PersonalRoomListFragmentDirections.actionPersonalRoomListFragmentToRoomDetailsFragment(
+                roomSelected._id,
+                roomSelected.name,
+                roomSelected.token,
+                roomSelected.agoraChannel,
+                roomSelected.thumbnail_url
+            )
+        findNavController().navigate(action)
+
+    }
+
+    private fun showSwitchChannelDialog(roomSelected: RoomSelected) {
+        val dialog = RoomSwitchConfirmationDialogFragment.newInstance(roomSelected)
+        dialog.show(childFragmentManager, "room_switch_confirmation")
+    }
+
+    // check if user has already joined any other channel currently
+    private fun isInAnotherRoom(channel: String): Boolean {
+        val roomEvent = RoomRxBus.getLatestValue()
+        if (roomEvent != null && roomEvent is RoomEvent) {
+            return roomEvent.channelKey != channel && roomEvent.isJoined
+        }
+        return false
+    }
+
+
+    override fun onShareButtonClicked(roomName:String, inviteDynamicLink: String) {
+        if (!TextUtils.isEmpty(inviteDynamicLink)) {
+            val shareRoomInviteLink = Intent(Intent.ACTION_SEND)
+            shareRoomInviteLink.type = "text/*"
+            shareRoomInviteLink.putExtra(
+                Intent.EXTRA_TEXT,
+                "Join $roomName @ $inviteDynamicLink"
+            )
+            val intent = Intent.createChooser(shareRoomInviteLink, "Invite Friends to your room")
+            startActivity(intent)
+        }
+    }
 
 }

@@ -3,13 +3,13 @@ package com.rooms.ui.main
 import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
-import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
-import com.rooms.network.data.roomList.Room
 import com.rooms.network.data.roomList.OtherRooms
+import com.rooms.network.data.roomList.Room
+import kotlinx.android.synthetic.main.fragment_room_list_all_room_without_club_item.view.*
 import kotlinx.android.synthetic.main.fragment_room_list_header_item.view.*
 import kotlinx.android.synthetic.main.fragment_room_list_my_room_item.view.*
 import kotlinx.android.synthetic.main.fragment_room_list_my_room_item.view.room_image
@@ -39,16 +39,18 @@ class MyRoomsViewHolder(
             Glide.with(itemView.context).load(data.thumbnailUrl)
                 .transform(CenterCrop(), RoundedCorners(48))
                 .into(itemView.room_image)
-            val roomName = data.name.substring(0, 1).toUpperCase(Locale.ROOT) + data.name.substring(1).toLowerCase(
-                Locale.ROOT
-            )
+            val roomName =
+                data.name.substring(0, 1).toUpperCase(Locale.ROOT) + data.name.substring(1)
+                    .toLowerCase(
+                        Locale.ROOT
+                    )
             itemView.room_name.text = roomName
 
             if (data.memberCount > 0) {
                 itemView.room_member_count.text =
                     when (data.memberCount) {
                         1 -> if (data.joined) "You are inside " else "1 person inside"
-                        2 -> if (data.joined)  "You and ${data.memberCount - 1} other inside" else "${data.memberCount} people inside"
+                        2 -> if (data.joined) "You and ${data.memberCount - 1} other inside" else "${data.memberCount} people inside"
                         else -> if (data.joined) "You and ${data.memberCount - 1} others inside" else "${data.memberCount} people inside"
                     }
                 itemView.run {
@@ -166,7 +168,8 @@ class OtherRoomsViewHolder(
 
 class AllRoomsViewHolder(
     itemView: View,
-    val itemSelectedListener: (roomSelected: RoomSelected) -> Unit
+    val itemSelectedListener: (roomSelected: RoomSelected) -> Unit,
+    val shareRoomIconSelectedListener: (roomName: String, inviteDynamicLink: String) -> Unit
 ) : BaseViewHolder(itemView) {
     override fun bind(data: Any?) {
         val data = data as Room
@@ -176,7 +179,7 @@ class AllRoomsViewHolder(
             .into(itemView.room_image)
         itemView.room_name.text = data.name
 
-        if(data.club!= null) {
+        if (data.club != null) {
             itemView.findViewById<TextView>(R.id.club_name).text = data.club.name
             Glide.with(itemView.context).load(data.club.thumbnailUrl)
                 .transform(CenterCrop(), RoundedCorners(20))
@@ -210,13 +213,17 @@ class AllRoomsViewHolder(
                 )
             }
         }
+        itemView.add_members.setOnClickListener {
+            shareRoomIconSelectedListener(data.name, data.inviteDynamicLink)
+        }
     }
 }
 
 
 class AllRoomsWithoutClubViewHolder(
     itemView: View,
-    val itemSelectedListener: (roomSelected: RoomSelected) -> Unit
+    val itemSelectedListener: (roomSelected: RoomSelected) -> Unit,
+    val shareRoomIconSelectedListener: (roomName: String, inviteDynamicLink: String) -> Unit
 ) : BaseViewHolder(itemView) {
     override fun bind(data: Any?) {
         val data = data as Room
@@ -254,6 +261,9 @@ class AllRoomsWithoutClubViewHolder(
                 )
             }
         }
+        itemView.add_members.setOnClickListener {
+            shareRoomIconSelectedListener(data.name, data.inviteDynamicLink)
+        }
     }
 }
 
@@ -266,7 +276,7 @@ class CreateNewRoomViewHolder(
         itemView.setOnClickListener {
             // TODO,
             // temporary hack to distinguish between room card click and create new room card click
-            itemSelectedListener(RoomSelected("","","","",""))
+            itemSelectedListener(RoomSelected("", "", "", "", ""))
         }
     }
 }

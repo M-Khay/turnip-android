@@ -73,6 +73,7 @@ class RoomDetailsFragment : BaseNavFragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         Log.d(TAG, "onViewCreated: ${args.roomID}")
+        mRooMembersViewAdapter = null
         wireObservers()
         initView()
         viewModel.onCreate()

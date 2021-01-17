@@ -83,10 +83,10 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
             LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
         inviteCode?.let {
             if (AuthUtils.isUserTokenPresent()) {
-                if (true) {
-                    viewModel.joinInvitedRoom(it)
-                } else {
+                if (isClubInvite) {
                     viewModel.joinInvitedClub(it)
+                } else {
+                    viewModel.joinInvitedRoom(it)
                 }
                 inviteCode = null
             } else {
@@ -135,6 +135,18 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
                     is Success<JoinRoomResponse> -> {
                         gotoInvitedRoom(state.data)
                         viewModel._joinRoomDetails.value = null
+                    }
+                    is Loading -> {
+                        loading_view.visibility = View.VISIBLE
+                    }
+                }
+            })
+        viewModel.joinClubDetails.observe(
+            viewLifecycleOwner,
+            Observer<StatefulResult<Any>> { state ->
+                when (state) {
+                    is Success<Any> -> {
+                        viewModel.getRoomsHomeList(requireActivity())
                     }
                     is Loading -> {
                         loading_view.visibility = View.VISIBLE
@@ -403,9 +415,15 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
         val dynamicLinkSuccessListener =
             OnSuccessListener<PendingDynamicLinkData> { pendingDynamicLinkData ->
                 val deepLink = pendingDynamicLinkData.link
-                inviteCode = deepLink.toString().replace("https://rooms.turnip.gg/", "")
+                if (deepLink.toString().contains("club")) {
+                    isClubInvite = true
+                    inviteCode = deepLink.toString().replace("https://clubs.turnip.gg/", "")
+                } else {
+                    inviteCode = deepLink.toString().replace("https://rooms.turnip.gg/", "")
+                }
             }
         var inviteCode: String? = null
+        var isClubInvite : Boolean = false
     }
 
     override fun onResume() {

@@ -167,6 +167,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
 
                         personalRoomList.clear()
                         val allRoomsList = state.data.data.rooms
+                        val currentJoinedChannel = getCurrentlyJoinedChannel()
                         allRoomsList.let {
                             if (it.isNotEmpty()) {
                                 roomListWithType.add(
@@ -185,6 +186,8 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
 
                             }
                             repeat(it.size) { count ->
+                                allRoomsList[count].joined =
+                                    currentJoinedChannel == allRoomsList[count].agoraChannel
                                 if (it[count].club == null) {
                                     if (!personalRoomList.contains(it[count]))
                                         personalRoomList.add(it[count])

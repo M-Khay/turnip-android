@@ -36,7 +36,8 @@
             android:layout_width="@dimen/twenty_four_dp"
             android:layout_height="@dimen/twenty_four_dp"
             android:src="@drawable/ic_edit_black_radius"
-            android:layout_gravity="end"/>
+            android:layout_gravity="end"
+            android:visibility="gone"/>
 
     </FrameLayout>
 
@@ -57,7 +58,6 @@
         android:layout_width="match_parent"
         android:layout_height="@dimen/forty_eight_dp"
         android:layout_marginTop="@dimen/ten_dp"
-        android:text="New Year Plan"
         app:layout_constraintStart_toStartOf="@+id/tv_room_name"
         app:layout_constraintTop_toBottomOf="@+id/tv_room_name"
         android:layout_marginEnd="@dimen/sixteen_dp"

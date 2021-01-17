@@ -18,14 +18,17 @@ import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import kotlinx.android.synthetic.main.fragment_room_settings.*
 import androidx.lifecycle.Observer
+import androidx.navigation.fragment.navArgs
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
-import com.rooms.network.data.roomdetails.*
+import com.rooms.network.data.roomdetails.RoomDetailsResponse
+import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.service.RoomService
 
 class RoomSettingsFragment : BaseNavFragment() {
 
-    private val viewModel: RoomDetailsViewModel by viewModels(ownerProducer = {requireParentFragment()})
+    private val viewModel: RoomDetailsViewModel by viewModels()
+    private val args : RoomSettingsFragmentArgs by navArgs()
     private var roomInfo: RoomInfo? = null
 
     override fun onCreateView(
@@ -38,11 +41,7 @@ class RoomSettingsFragment : BaseNavFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        val data : StatefulResult<RoomDetailsResponse>? = viewModel.roomDetails.value
-        if (data is Success) {
-            roomInfo = data.data.data
-            viewModel.fetchMemberList(roomInfo!!._id,requireContext())
-        }
+        populateRoomData()
         wireObservers()
         initListeners()
     }
@@ -58,7 +57,7 @@ class RoomSettingsFragment : BaseNavFragment() {
         }
 
         members.setOnClickListener {
-            findNavController().navigate(RoomSettingsFragmentDirections.actionRoomSettingsFragmentToRoomMembersFragment())
+            findNavController().navigate(RoomSettingsFragmentDirections.actionRoomSettingsFragmentToRoomMembersFragment(args.roomId))
         }
         profile_icon.setOnClickListener {
             onProfileIconClicked()
@@ -72,9 +71,7 @@ class RoomSettingsFragment : BaseNavFragment() {
 
     private fun updateRoomName(text: CharSequence?) {
         text?.let { name ->
-                roomInfo?.let {
-                    viewModel.updateRoomDetails(it._id, requireContext(), name.toString(), it.thumbnailUrl)
-                }
+                    viewModel.updateRoomDetails(args.roomId, requireContext(), name.toString(), args.thumbnail ?: "")
         }
     }
 
@@ -83,9 +80,7 @@ class RoomSettingsFragment : BaseNavFragment() {
     }
 
     fun deleteRoom() {
-        roomInfo?.let {
-            viewModel.deleteRoom(it._id, requireActivity())
-        }
+            viewModel.deleteRoom(args.roomId, requireActivity())
     }
 
     private fun wireObservers() {
@@ -97,7 +92,7 @@ class RoomSettingsFragment : BaseNavFragment() {
                     is Success<RoomDetailsResponse> -> {
                         roomInfo = state.data.data
                         Log.d(TAG, "wireObservers: Response ${roomInfo?.members} ")
-                        onRoomDataUpdated()
+                        populateRoomData()
                     }
                     is Loading -> {
                         Log.d(TAG, "room details Loading ")
@@ -128,7 +123,7 @@ class RoomSettingsFragment : BaseNavFragment() {
             Observer<StatefulResult<Any>> { state ->
                 when (state) {
                     is Success<Any> -> {
-                        viewModel.getRoomDetails(roomInfo!!._id,requireActivity())
+                        viewModel.getRoomDetails(args.roomId,requireActivity())
                     }
                     is Loading -> {
                         Log.d(TAG, "room delete Loading ")
@@ -138,6 +133,7 @@ class RoomSettingsFragment : BaseNavFragment() {
                     }
                 }
             })
+
     }
 
     private fun onDeleteRoomSuccess() {
@@ -148,25 +144,23 @@ class RoomSettingsFragment : BaseNavFragment() {
     }
 
     private fun inviteUsingLink() {
-        if (!TextUtils.isEmpty(roomInfo?.inviteDynamicLink)) {
+        if (!TextUtils.isEmpty(args.inviteLink)) {
             val shareRoomInviteLink = Intent(Intent.ACTION_SEND)
             shareRoomInviteLink.type = "text/*"
             shareRoomInviteLink.putExtra(
                 Intent.EXTRA_TEXT,
-                "Join ${roomInfo?.name} @ ${roomInfo?.inviteDynamicLink}"
+                "Join ${args.roomName} @ ${args.inviteLink}"
             )
             val intent = Intent.createChooser(shareRoomInviteLink, "Invite Friends to your room")
             startActivity(intent)
         }
     }
 
-    private fun onRoomDataUpdated() {
-            roomInfo?.let {
-                room_name.text = it.name
-                Glide.with(this).load(it.thumbnailUrl)
+    private fun populateRoomData() {
+                room_name.text = args.roomName
+                Glide.with(this).load(args.thumbnail)
                     .transform(RoundedCorners(32))
                     .into(room_image)
-            }
     }
 
     companion object {

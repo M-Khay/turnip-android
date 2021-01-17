@@ -89,6 +89,25 @@
         android:id="@+id/roomSettingsFragment"
         android:name="com.rooms.ui.settings.RoomSettingsFragment"
         android:label="RoomSettingsFragment" >
+
+        <argument
+            android:name="roomId"
+            app:argType="string" />
+
+        <argument
+            android:name="roomName"
+            app:argType="string"/>
+
+        <argument
+            android:name="thumbnail"
+            app:argType="string"
+            app:nullable="true"/>
+
+        <argument
+            android:name="inviteLink"
+            app:argType="string"
+            app:nullable="true"/>
+
         <action
             android:id="@+id/action_roomSettingsFragment_to_roomMembersFragment"
             app:destination="@id/roomMembersFragment" />
@@ -97,7 +116,13 @@
     <fragment
         android:id="@+id/roomMembersFragment"
         android:name="com.rooms.ui.settings.RoomMembersFragment"
-        android:label="RoomMembersFragment" />
+        android:label="RoomMembersFragment" >
+
+        <argument
+            android:name="roomId"
+            app:argType="string" />
+
+    </fragment>
 
     <fragment
         android:id="@+id/clubSettingsFragment"

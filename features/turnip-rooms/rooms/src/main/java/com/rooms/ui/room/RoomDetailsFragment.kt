@@ -48,7 +48,7 @@ private const val PERMISSIONS_REQUEST_CODE = 2121
 
 class RoomDetailsFragment : BaseNavFragment() {
 
-    private val viewModel: RoomDetailsViewModel by viewModels(ownerProducer = {requireParentFragment()})
+    private val viewModel: RoomDetailsViewModel by viewModels()
     private val sharedViewModel: RoomSharedViewModel by viewModels(ownerProducer = { requireActivity() })
 
     private val args: RoomDetailsFragmentArgs by navArgs()
@@ -98,6 +98,7 @@ class RoomDetailsFragment : BaseNavFragment() {
     private fun updateMembersView() {
         binding.memberCount.text = roomInfo?.memberCount.toString()
         binding.channelName.text = roomInfo?.name
+        binding.clubName.text = roomInfo?.club?.name
         if (roomInfo?.memberCount ?: 0 > 0) {
             //member's list
             roomInfo?.let {
@@ -163,7 +164,7 @@ class RoomDetailsFragment : BaseNavFragment() {
                 when (state) {
                     is Success<RoomDetailsResponse> -> {
                         roomInfo = state.data.data
-                        Log.d(TAG, "wireObservers: Response ${roomInfo?.members} ")
+                        Log.d(TAG, "RoomDetailsResponse members : ${roomInfo?.memberCount} name : ${roomInfo?.name}")
                         binding.errorView.visibility = View.GONE
                         binding.roomDetailsContainer.visibility = View.VISIBLE
                         if (roomInfo != null) {
@@ -197,7 +198,9 @@ class RoomDetailsFragment : BaseNavFragment() {
     }
 
     private fun onSettingsClicked() {
-        findNavController().navigate(RoomDetailsFragmentDirections.actionRoomDetailsFragmentToRoomSettingsFragment())
+        roomInfo?.let {
+            findNavController().navigate(RoomDetailsFragmentDirections.actionRoomDetailsFragmentToRoomSettingsFragment(it._id,it.name, it.thumbnailUrl, it.inviteDynamicLink))
+        }
     }
 
     private fun onPusherRoomEvent(event: RoomPusherEvent?) {

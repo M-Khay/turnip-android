@@ -1,6 +1,7 @@
 package com.rooms.network.data.roomdetails
 
 import androidx.annotation.Keep
+import com.rooms.network.data.clubdetail.ClubDetails
 import com.rooms.network.data.pusher.RoomEventMetadata
 
 @Keep
@@ -15,7 +16,8 @@ data class RoomInfo(
     var publisherCount: Int,
     val host: Boolean,
     val inviteDynamicLink: String,
-    var members: MutableList<RoomMemberInfo>
+    var members: MutableList<RoomMemberInfo>,
+    val club : ClubDetails
 ) {
     fun updateData(payload: RoomEventMetadata?) {
         payload?.let {

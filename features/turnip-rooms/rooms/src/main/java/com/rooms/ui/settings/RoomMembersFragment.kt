@@ -8,6 +8,7 @@ import android.view.ViewGroup
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
+import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rooms_ui.R
 import com.rooms.network.data.roomdetails.*
@@ -25,10 +26,10 @@ import kotlinx.android.synthetic.main.fragment_room_members.back_icon
 
 class RoomMembersFragment : BaseNavFragment() {
 
-    private val viewModel: RoomDetailsViewModel by viewModels(ownerProducer = {requireParentFragment()})
-    private var roomInfo: RoomInfo? = null
+    private val viewModel: RoomDetailsViewModel by viewModels()
     private var mMembersViewAdapter: MembersListAdapter? = null
     private var roomMembers : RoomMembersList? = null
+    private val args : RoomMembersFragmentArgs by navArgs()
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -44,34 +45,11 @@ class RoomMembersFragment : BaseNavFragment() {
         members_recycler_view.layoutManager = LinearLayoutManager(requireContext())
         back_icon.setOnClickListener { findNavController().popBackStack() }
 
-        val data : StatefulResult<RoomDetailsResponse>? = viewModel.roomDetails.value
-        if (data is Success) {
-            roomInfo = data.data.data
-            onRoomDataUpdated()
-        }
-
         wireObservers()
-        populateMembers()
+        viewModel.fetchMemberList(args.roomId,requireContext())
     }
 
     private fun wireObservers() {
-        viewModel.roomDetails.observe(
-            viewLifecycleOwner,
-            Observer<StatefulResult<RoomDetailsResponse>> { state ->
-                when (state) {
-                    is Success<RoomDetailsResponse> -> {
-                        roomInfo = state.data.data
-                        Log.d(TAG, "wireObservers: Response ${roomInfo?.members} ")
-                        onRoomDataUpdated()
-                    }
-                    is Loading -> {
-                        Log.d(TAG, "room details Loading ")
-                    }
-                    is Failed -> {
-                        Log.d(RoomSettingsFragment.TAG,"error api failed")
-                    }
-                }
-            })
 
         viewModel.roomMembers.observe(
             viewLifecycleOwner,
@@ -79,7 +57,7 @@ class RoomMembersFragment : BaseNavFragment() {
                 when (state) {
                     is Success<RoomMembersResponse> -> {
                         roomMembers = state.data.data
-                        onRoomDataUpdated()
+                        populateData()
                     }
                     is Loading -> {
                         Log.d(RoomSettingsFragment.TAG, "room details Loading ")
@@ -95,7 +73,7 @@ class RoomMembersFragment : BaseNavFragment() {
             Observer<StatefulResult<Any>> { state ->
                 when (state) {
                     is Success<Any> -> {
-                        viewModel.fetchMemberList(roomInfo!!._id,requireContext())
+                        viewModel.fetchMemberList(args.roomId,requireContext())
                     }
                     is Loading -> {
                         Log.d(RoomSettingsFragment.TAG, "member remove Loading ")
@@ -115,7 +93,7 @@ class RoomMembersFragment : BaseNavFragment() {
         it?.userAudioState?.let { audioInfo -> mMembersViewAdapter?.updateSpeakerStatus(audioInfo) }
     }
 
-    private fun onRoomDataUpdated() {
+    private fun populateData() {
         populateMembers()
     }
 
@@ -145,15 +123,11 @@ class RoomMembersFragment : BaseNavFragment() {
     }
 
     fun removeMemberFromRoom(userId: String) {
-        roomInfo?.let {
-            viewModel.removeMember(it._id,userId,requireContext())
-        }
+        viewModel.removeMember(args.roomId,userId,requireContext())
     }
 
     fun muteMemberInRoom(userId: String) {
-        roomInfo?.let {
-            viewModel.muteMember(it._id,userId,requireContext())
-        }
+            viewModel.muteMember(args.roomId,userId,requireContext())
     }
 
     private fun getMemberList(): Pair<MutableList<RoomMemberInfo>,MutableList<RoomMemberInfo>> {

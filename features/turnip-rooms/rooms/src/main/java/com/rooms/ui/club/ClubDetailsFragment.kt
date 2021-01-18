@@ -28,6 +28,7 @@ import com.rooms.ui.bottomSheetDialog.CreateNewRoomDialogFragment
 import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationDialogFragment
 import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationListener
 import com.rooms.ui.main.*
+import com.rooms.util.RoomCommonUtils
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
@@ -158,10 +159,12 @@ class ClubDetailsFragment : BaseNavFragment(),
     private fun populateRoomList() {
         updatedRoomList?.let { allRoomsList ->
             val roomListWithType = mutableListOf<RoomsListWithType>()
+            val currentJoinedChannel = RoomCommonUtils.getCurrentlyJoinedChannel()
             if (allRoomsList.isNotEmpty()) {
                 roomsListTitle.visibility = View.VISIBLE
                 allRoomsList.let {
                     repeat(it.size) { count ->
+                        allRoomsList[count].joined = currentJoinedChannel == allRoomsList[count].agoraChannel
                         roomListWithType.add(
                             RoomsListWithType(
                                 RoomType.ALL_ROOMS_WITHOUT_CLUB,
@@ -205,7 +208,7 @@ class ClubDetailsFragment : BaseNavFragment(),
 
     override fun onRoomSelected(roomSelected: RoomSelected?) {
         roomSelected?.let {
-            if (isInAnotherRoom(roomSelected.agoraChannel)) {
+            if (RoomCommonUtils.isInAnotherRoom(roomSelected.agoraChannel)) {
                 showSwitchChannelDialog(roomSelected)
             } else
                 launchRoomDetails(roomSelected)
@@ -236,19 +239,11 @@ class ClubDetailsFragment : BaseNavFragment(),
         dialog.show(childFragmentManager, "room_switch_confirmation")
     }
 
-    // check if user has already joined any other channel currently
-    private fun isInAnotherRoom(channel: String): Boolean {
-        val roomEvent = RoomRxBus.getLatestValue()
-        if (roomEvent != null && roomEvent is RoomEvent) {
-            return roomEvent.channelKey != channel && roomEvent.isJoined
-        }
-        return false
-    }
+
 
      fun refreshRoomList(){
         scheduleFetchClubDetails()
     }
-
 
 
     private fun shareClubLink() {

@@ -32,6 +32,7 @@ import com.rooms.service.event.RoomRxBus
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.bottomSheetDialog.*
 import com.rooms.ui.signInDialog.SignInDialogFragment
+import com.rooms.util.RoomCommonUtils.getCurrentlyJoinedChannel
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.Failed
@@ -512,13 +513,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
         loginDialog.show(childFragmentManager, "login_fragment")
     }
 
-    private fun getCurrentlyJoinedChannel(): String {
-        val roomEvent = RoomRxBus.getLatestValue()
-        if (roomEvent != null && roomEvent is RoomEvent && roomEvent.isJoined) {
-            return roomEvent.channelKey ?: ""
-        }
-        return ""
-    }
+
 
     // check if user has already joined any other channel currently
     private fun isInAnotherRoom(channel: String): Boolean {

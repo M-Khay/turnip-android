@@ -22,6 +22,8 @@ import com.rooms.ui.bottomSheetDialog.CreateNewRoomDialogFragment
 import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationDialogFragment
 import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationListener
 import com.rooms.ui.main.*
+import com.rooms.util.RoomCommonUtils
+import com.rooms.util.RoomCommonUtils.isInAnotherRoom
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
@@ -124,8 +126,11 @@ class PersonalRoomListFragment : BaseNavFragment(), RoomListAdapter.RoomListItem
                     val roomListWithType = mutableListOf<RoomsListWithType>()
                     personalRoomList.clear()
                     state.data.data.rooms.let {
+                        val currentJoinedChannel = RoomCommonUtils.getCurrentlyJoinedChannel()
                         if (it.isNotEmpty()) {
                             repeat(it.size) { count ->
+                                it[count].joined = currentJoinedChannel == it[count].agoraChannel
+
                                 if (it[count].club == null) {
                                     roomListWithType.add(
                                         RoomsListWithType(
@@ -212,15 +217,6 @@ class PersonalRoomListFragment : BaseNavFragment(), RoomListAdapter.RoomListItem
                 }
             })
         dialog.show(childFragmentManager, "room_switch_confirmation")
-    }
-
-    // check if user has already joined any other channel currently
-    private fun isInAnotherRoom(channel: String): Boolean {
-        val roomEvent = RoomRxBus.getLatestValue()
-        if (roomEvent != null && roomEvent is RoomEvent) {
-            return roomEvent.channelKey != channel && roomEvent.isJoined
-        }
-        return false
     }
 
 

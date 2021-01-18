@@ -269,6 +269,11 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
 
     fun getAudioVolume() = userAudioVolume
 
+    fun resetDefaults() {
+        mMicOn = true
+        mSpeakerOn = true
+    }
+
     companion object {
         const val TAG = "RoomManager"
     }

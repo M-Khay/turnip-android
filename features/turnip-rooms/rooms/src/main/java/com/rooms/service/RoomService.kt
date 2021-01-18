@@ -315,8 +315,10 @@ class RoomService : LifecycleService(), RoomAPIListener {
 
     override fun onLeaveChannel(elapsed: Int, leftChannel: String?) {
         Log.d(TAG, "onLeaveChannel: ")
+        val isCurrentRoom = this::mChannelKey.isInitialized.not() || leftChannel == mChannelKey
+        if (isCurrentRoom) { mRoomManager?.resetDefaults() }
         fireRoomEvent(false, userConfigUpdate = true, channelKey = leftChannel)
-        if (this::mChannelKey.isInitialized.not() || leftChannel == mChannelKey) {
+        if (isCurrentRoom) {
             killService()
         }
     }

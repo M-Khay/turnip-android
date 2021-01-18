@@ -10,7 +10,8 @@ import kotlinx.android.parcel.Parcelize
 data class RoomsListResponse(val data : RoomsList)
 
 data class RoomsList(
-    val type: String, val myRooms: List<Room>?,
+    val type: String,
+    val myRooms: List<Room>?,
     val roomsWithAccess: List<OtherRooms?>?,
     val turnipRooms: List<OtherRooms?>?,
     val pusherChannels: List<String>?

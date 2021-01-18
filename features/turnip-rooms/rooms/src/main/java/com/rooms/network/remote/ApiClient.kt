@@ -3,7 +3,6 @@ package com.rooms.network.remote
 import android.content.Context
 import com.example.rooms_ui.BuildConfig
 import com.facebook.stetho.okhttp3.StethoInterceptor
-import com.rooms.network.data.roomdetails.RoomMembersResponse
 import com.rooms.network.data.roomsettings.UpdateRoomInfoRequest
 import com.rooms.network.remote.data.CreateNewClubRequest
 import com.rooms.network.remote.data.CreateNewRoomRequest
@@ -14,7 +13,6 @@ import gg.turnip.streamer.utils.AuthUtils
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
-import retrofit2.Response
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
@@ -76,6 +74,8 @@ class ApiClient(context: Context) {
 
     suspend fun getRoomsHomeList() = apiService.getRoomsHomeList()
 
+    suspend fun getPersonalRoomList() = apiService.getPersonalRoomList()
+
     suspend fun getRoomDetails(roomId: String) = apiService.getRoomDetails(roomId)
 
     suspend fun getClubDetails(clubId: String) = apiService.getClubDetails(clubId)
@@ -116,7 +116,8 @@ class ApiClient(context: Context) {
     suspend fun updateClubDetails(clubId: String, updateClubInfoRequest: UpdateRoomInfoRequest) =
         apiService.updateClubDetails(clubId, updateClubInfoRequest)
 
-    suspend fun muteUserInRoom(roomId: String, userId: String) = apiService.muteUserInRoom(roomId,userId)
+    suspend fun muteUserInRoom(roomId: String, userId: String) =
+        apiService.muteUserInRoom(roomId, userId)
 
 }
 

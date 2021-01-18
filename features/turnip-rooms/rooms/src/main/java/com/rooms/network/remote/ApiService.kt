@@ -2,9 +2,11 @@ package com.rooms.network.remote
 
 import com.rooms.network.data.clubdetail.ClubDetails
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
+import com.rooms.network.data.createroom.CreateRoomResponse
 import com.rooms.network.data.roomhome.RoomsHomeResponse
 import com.rooms.network.data.roomInvite.JoinRoomResponse
 import com.rooms.network.data.roomInvite.RoomInviteResponse
+import com.rooms.network.data.roomList.PersonalRoomListResponse
 import com.rooms.network.data.roomList.Room
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomList.RoomsListResponse
@@ -22,6 +24,10 @@ interface ApiService {
 
     @GET(ApiConstant.ROOMS_HOME)
     suspend fun getRoomsHomeList(): Response<RoomsHomeResponse>
+
+    @GET(ApiConstant.PERSONAL_ROOMS_LIST)
+    suspend fun getPersonalRoomList(): Response<PersonalRoomListResponse>
+
 
     @GET(ApiConstant.INVITE_DETAILS)
     suspend fun getInvitedRoomDetails(
@@ -75,7 +81,7 @@ interface ApiService {
     @POST(ApiConstant.CREATE_NEW_ROOM)
     suspend fun createNewRoom(
         @Body createNewRoomRequest: CreateNewRoomRequest
-    ): Response<Room>
+    ): Response<CreateRoomResponse>
 
     @POST(ApiConstant.GOOGLE_AUTH)
     suspend fun googleAuth(

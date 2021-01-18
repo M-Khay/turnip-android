@@ -12,6 +12,7 @@ import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rooms_ui.R
 import com.rooms.network.data.pusher.RoomPusherEvent
+import com.rooms.network.data.roomList.PersonalRoomListResponse
 import com.rooms.network.data.roomList.Room
 import com.rooms.network.data.roomhome.Club
 import com.rooms.service.event.RoomEvent
@@ -19,17 +20,24 @@ import com.rooms.service.event.RoomRxBus
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.bottomSheetDialog.CreateNewRoomDialogFragment
 import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationDialogFragment
+import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationListener
 import com.rooms.ui.main.*
+import gg.turnip.streamer.network.remote.Loading
+import gg.turnip.streamer.network.remote.StatefulResult
+import gg.turnip.streamer.network.remote.Success
 import kotlinx.android.synthetic.main.fragment_personal_room_list.*
 import kotlinx.android.synthetic.main.fragment_rooms_list.roomList
 import kotlinx.android.synthetic.main.rooms_header_layout.*
 
-class PersonalRoomListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelectedListener {
+class PersonalRoomListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelectedListener,
+    CreateNewRoomDialogFragment.CreateNewRoomListener {
 
     var personalRoomList = mutableListOf<Room>()
     var ownedClubList = mutableListOf<Club>()
     private val sharedViewModel: RoomSharedViewModel by viewModels(ownerProducer = { requireActivity() })
 
+
+    private val viewModel: PersonalRoomListViewModel by viewModels()
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -45,18 +53,16 @@ class PersonalRoomListFragment : BaseNavFragment(), RoomListAdapter.RoomListItem
         back_icon.setOnClickListener {
             onBackPressed()
         }
+        viewModel.getPersonalRoomList()
+
         roomList.layoutManager =
             LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
-        personalRoomList.clear()
-        personalRoomList =
-            PersonalRoomListFragmentArgs.fromBundle(requireArguments()).personalRoomList.toMutableList()
         ownedClubList =
             PersonalRoomListFragmentArgs.fromBundle(requireArguments()).ownedClubList.toMutableList()
 
-        populateRoomList()
 
         create_personal_room_layout.setOnClickListener {
-            CreateNewRoomDialogFragment.newInstance(false, null, null, ownedClubList).show(
+            CreateNewRoomDialogFragment.newInstance(false, null, null, ownedClubList, this).show(
                 childFragmentManager, tag
             )
         }
@@ -68,12 +74,14 @@ class PersonalRoomListFragment : BaseNavFragment(), RoomListAdapter.RoomListItem
         sharedViewModel.pusherRoomEvent.observe(viewLifecycleOwner, Observer {
             onPusherRoomEvent(it)
         })
+
+        viewModel.personalRoomList.observe(viewLifecycleOwner, personalRoomListObserver)
     }
 
     private fun onPusherRoomEvent(event: RoomPusherEvent?) {
         event?.payload?.let {
             var itemIndex = -1
-            var roomInfo : Room? = null
+            var roomInfo: Room? = null
             personalRoomList.forEachIndexed { index, room ->
                 if (it._id == room._id) {
                     itemIndex = index
@@ -81,8 +89,8 @@ class PersonalRoomListFragment : BaseNavFragment(), RoomListAdapter.RoomListItem
                 }
             }
             if (itemIndex > -1 && roomInfo != null) {
-
-                personalRoomList[itemIndex] = roomInfo!!.copy(memberCount = it.memberCount,members = it.members)
+                personalRoomList[itemIndex] =
+                    roomInfo!!.copy(memberCount = it.memberCount, members = it.members)
                 populateRoomList()
             }
         }
@@ -100,31 +108,67 @@ class PersonalRoomListFragment : BaseNavFragment(), RoomListAdapter.RoomListItem
                                 personalRoomList[count]
                             )
                         )
-
-                    } else {
-                        roomListWithType.add(
-                            RoomsListWithType(
-                                RoomType.ALL_ROOMS_WITH_CLUB,
-                                personalRoomList[count]
-                            )
-                        )
                     }
-
                 }
-            } else {
-                create_personal_room_layout.visibility = View.GONE
-                roomListWithType.add(
-                    RoomsListWithType(
-                        RoomType.MY_ROOMS,
-                        null
-                    )
-                )
-
             }
-
         }
         setUpAdapter(roomListWithType)
     }
+
+    private val personalRoomListObserver =
+        Observer<StatefulResult<PersonalRoomListResponse>> { state ->
+            when (state) {
+                is Success<PersonalRoomListResponse> -> {
+                    loading_view.visibility = View.GONE
+
+                    val roomListWithType = mutableListOf<RoomsListWithType>()
+                    personalRoomList.clear()
+                    state.data.data.rooms.let {
+                        if (it.isNotEmpty()) {
+                            repeat(it.size) { count ->
+                                if (it[count].club == null) {
+                                    roomListWithType.add(
+                                        RoomsListWithType(
+                                            RoomType.ALL_ROOMS_WITHOUT_CLUB,
+                                            it[count]
+                                        )
+                                    )
+
+                                } else {
+                                    roomListWithType.add(
+                                        RoomsListWithType(
+                                            RoomType.ALL_ROOMS_WITH_CLUB,
+                                            it[count]
+                                        )
+                                    )
+                                }
+
+                            }
+                        } else {
+                            create_personal_room_layout.visibility = View.GONE
+                            roomListWithType.add(
+                                RoomsListWithType(
+                                    RoomType.MY_ROOMS,
+                                    null
+                                )
+                            )
+
+                        }
+
+                    }
+                    roomList.adapter = RoomListAdapter(
+                        requireContext(),
+                        roomListWithType,
+                        this
+                    )
+                    setUpAdapter(roomListWithType)
+                }
+                is Loading -> {
+                    loading_view.visibility = View.VISIBLE
+                }
+
+            }
+        }
 
     private fun setUpAdapter(roomListWithType: MutableList<RoomsListWithType>) {
         if (roomList.adapter == null) {
@@ -161,7 +205,12 @@ class PersonalRoomListFragment : BaseNavFragment(), RoomListAdapter.RoomListItem
     }
 
     private fun showSwitchChannelDialog(roomSelected: RoomSelected) {
-        val dialog = RoomSwitchConfirmationDialogFragment.newInstance(roomSelected)
+        val dialog = RoomSwitchConfirmationDialogFragment.newInstance(roomSelected,
+            object : RoomSwitchConfirmationListener {
+                override fun onConfirmed(roomSelected: RoomSelected) {
+                    launchRoomDetails(roomSelected)
+                }
+            })
         dialog.show(childFragmentManager, "room_switch_confirmation")
     }
 
@@ -175,7 +224,7 @@ class PersonalRoomListFragment : BaseNavFragment(), RoomListAdapter.RoomListItem
     }
 
 
-    override fun onShareButtonClicked(roomName:String, inviteDynamicLink: String) {
+    override fun onShareButtonClicked(roomName: String, inviteDynamicLink: String) {
         if (!TextUtils.isEmpty(inviteDynamicLink)) {
             val shareRoomInviteLink = Intent(Intent.ACTION_SEND)
             shareRoomInviteLink.type = "text/*"
@@ -188,4 +237,20 @@ class PersonalRoomListFragment : BaseNavFragment(), RoomListAdapter.RoomListItem
         }
     }
 
+    fun refreshRoomList() {
+        viewModel.getPersonalRoomList()
+    }
+
+    override fun onNewRoomCreated(room: Room) {
+        onRoomSelected(
+            RoomSelected(
+                room._id,
+                room.agoraChannel,
+                room.token,
+                room.name,
+                room.thumbnailUrl
+            )
+        )
+
+    }
 }

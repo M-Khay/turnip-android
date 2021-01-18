@@ -30,10 +30,7 @@ import com.rooms.network.data.roomhome.RoomsHomeResponse
 import com.rooms.service.event.RoomEvent
 import com.rooms.service.event.RoomRxBus
 import com.rooms.ui.BaseNavFragment
-import com.rooms.ui.bottomSheetDialog.CreateNewClubDialogFragment
-import com.rooms.ui.bottomSheetDialog.CreateNewRoomDialogFragment
-import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationDialogFragment
-import com.rooms.ui.bottomSheetDialog.SignupToJoinRoomDialogFragment
+import com.rooms.ui.bottomSheetDialog.*
 import com.rooms.ui.signInDialog.SignInDialogFragment
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.platform.TurnipPlatformApiImpl
@@ -49,7 +46,7 @@ import kotlinx.android.synthetic.main.fragment_rooms_list.*
 
 class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelectedListener,
     ClubListAdapter.ClubListItemSelectedListener,
-    AppEventListener {
+    AppEventListener , CreateNewRoomDialogFragment.CreateNewRoomListener{
 
     private val viewModel: RoomsListViewModel by viewModels()
     private val sharedViewModel: RoomSharedViewModel by viewModels(ownerProducer = { requireActivity() })
@@ -116,7 +113,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
         }
         create_fab_option.findViewById<TextView>(R.id.room_tv).setOnClickListener {
             dismissFab()
-            CreateNewRoomDialogFragment.newInstance(false, null, null, ownedClubList).show(
+            CreateNewRoomDialogFragment.newInstance(false, null, null, ownedClubList,this).show(
                 childFragmentManager, tag
             )
         }
@@ -501,7 +498,12 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
     }
 
     private fun showSwitchChannelDialog(roomSelected: RoomSelected) {
-        val dialog = RoomSwitchConfirmationDialogFragment.newInstance(roomSelected)
+        val dialog = RoomSwitchConfirmationDialogFragment.newInstance(roomSelected,
+            object : RoomSwitchConfirmationListener {
+                override fun onConfirmed(roomSelected: RoomSelected) {
+                    launchRoomDetails(roomSelected)
+                }
+            })
         dialog.show(childFragmentManager, "room_switch_confirmation")
     }
 
@@ -583,6 +585,11 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
             val intent = Intent.createChooser(shareRoomInviteLink, "Invite Friends to your room")
             startActivity(intent)
         }
+    }
+
+    override fun onNewRoomCreated(room: Room) {
+        onRoomSelected(RoomSelected(room._id,room.agoraChannel,room.token,room.name,room.thumbnailUrl))
+
     }
 
 }

@@ -15,6 +15,7 @@ import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
 import com.rooms.network.data.clubdetail.ClubDetails
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
+import com.rooms.network.data.roomList.Room
 import com.rooms.network.data.roomhome.Club
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.bottomSheetDialog.CreateNewRoomDialogFragment
@@ -31,7 +32,7 @@ import kotlinx.android.synthetic.main.fragment_club_settings.back_icon
 import kotlinx.android.synthetic.main.fragment_club_settings.members
 import kotlinx.android.synthetic.main.fragment_club_settings.profile_icon
 
-class ClubSettingsFragment :BaseNavFragment() {
+class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.CreateNewRoomListener {
 
     private val viewModel: ClubDetailsViewModel by viewModels(ownerProducer = {requireParentFragment()})
     private var clubDetails : ClubDetails? = null
@@ -87,7 +88,7 @@ class ClubSettingsFragment :BaseNavFragment() {
     }
 
     private fun createNewRoom() {
-        CreateNewRoomDialogFragment.newInstance(true, null,null,  emptyList()).show(
+        CreateNewRoomDialogFragment.newInstance(true, null,null,  emptyList(),this).show(
             childFragmentManager, tag
         )
     }
@@ -193,5 +194,11 @@ class ClubSettingsFragment :BaseNavFragment() {
                     .transform(RoundedCorners(32))
                     .into(club_image)
             }
+    }
+
+    override fun onNewRoomCreated(room: Room) {
+        //@Mukesh : Probably you don't have to do anything to handle this,
+        // in case you need to listen to callback, use this interface method.
+
     }
 }

@@ -8,6 +8,7 @@
     tools:context="com.rooms.ui.personal.PersonalRoomListFragment">
 
 
+
     <include
         android:id="@+id/header"
         layout="@layout/rooms_header_layout"
@@ -75,4 +76,9 @@
             app:layout_constraintHorizontal_bias=".54"
             app:layout_constraintTop_toTopOf="parent" />
     </androidx.constraintlayout.widget.ConstraintLayout>
+    <include
+        android:id="@+id/loading_view"
+        layout="@layout/progress_bar_with_background"
+        android:visibility="gone" />
+
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -13,12 +13,11 @@ import com.example.rooms_ui.R
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.rooms.database.RoomIcons
 import com.rooms.database.TurnipRoomDatabaseClient
+import com.rooms.network.data.createroom.CreateRoomResponse
 import com.rooms.network.data.roomList.Room
 import com.rooms.network.data.roomhome.Club
 import com.rooms.network.remote.data.CreateNewRoom
 import com.rooms.ui.bottomSheetDialog.adapter.IconsOptionsAdapter
-import com.rooms.ui.club.ClubDetailsFragment
-import com.rooms.ui.main.RoomsListFragment
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
@@ -37,9 +36,10 @@ const val CLUB_ID = "club_name"
 class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
     SelectClubDialogFragment.SelectedClubListener {
 
-    interface CreateNewRoomListener{
+    interface CreateNewRoomListener {
         fun onNewRoomCreated(room: Room)
     }
+
     private val createNewClubOrRoomViewModel: CreateNewClubOrRoomViewModel by viewModels(
         ownerProducer = { requireParentFragment() })
     private val parentJob = Job()
@@ -50,14 +50,17 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
 
     lateinit var ownedClubList: List<Club>
 
-     var selectedClubId : String? = null
+    var selectedClubId: String? = null
+
+    lateinit var listener: CreateNewRoomListener
 
     companion object {
         fun newInstance(
             isAClubRoom: Boolean,
             clubName: String?,
             clubId: String?,
-            clubList: List<Club>
+            clubList: List<Club>,
+            createNewRoomListener: CreateNewRoomListener
         ): CreateNewRoomDialogFragment =
             CreateNewRoomDialogFragment().apply {
                 arguments = Bundle().apply {
@@ -65,6 +68,7 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
                     putString(CLUB_NAME, clubName ?: "")
                     putString(CLUB_ID, clubId)
                     ownedClubList = clubList
+                    listener = createNewRoomListener
                 }
             }
     }
@@ -72,6 +76,8 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setStyle(STYLE_NORMAL, R.style.MyBottomSheetDialogTheme)
+        if (!this::listener.isInitialized)
+            throw Exception("Initialized the CreateNewRoomListener")
     }
 
     override fun onCreateView(
@@ -98,7 +104,7 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
             personal_room_tv.isSelected = true
             club_room_tv.isSelected = false
             select_club_container.visibility = View.GONE
-                create_bt.text = resources.getString(R.string.create_personal_room_button_text)
+            create_bt.text = resources.getString(R.string.create_personal_room_button_text)
 
         }
         club_room_tv.setOnClickListener {
@@ -133,7 +139,7 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
                 val name = it.toString()
                 val thumbnailType = "image"
                 val thumbnailUrl = selectedIcon
-                var clubID: String? = selectedClubId?: null
+                var clubID: String? = selectedClubId ?: null
 
                 val createNewRoomRequest =
                     CreateNewRoom(type, name, thumbnailType, thumbnailUrl, clubID)
@@ -193,10 +199,10 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
 
     }
 
-    private val createNewRoomObserver = Observer<StatefulResult<Room>> { state ->
+    private val createNewRoomObserver = Observer<StatefulResult<CreateRoomResponse>> { state ->
         when (state) {
-            is Success<Room> -> {
-                onNewRoomCreated(room = state.data)
+            is Success<CreateRoomResponse> -> {
+                onNewRoomCreated(state.data.data)
                 createNewClubOrRoomViewModel.resetCreateNewRoomState()
             }
             is Loading -> {
@@ -210,8 +216,10 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
 
 
     private fun onNewRoomCreated(room: Room) {
-        (parentFragment as? RoomsListFragment)?.onLoginStateChanged()
-        (parentFragment as? ClubDetailsFragment)?.refreshRoomList()
+//        (parentFragment as? RoomsListFragment)?.onLoginStateChanged()
+//        (parentFragment as? ClubDetailsFragment)?.refreshRoomList()
+//        (parentFragment as? PersonalRoomListFragment)?.refreshRoomList()
+        listener.onNewRoomCreated(room)
         dismiss()
     }
 
@@ -219,6 +227,7 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
         selectedClubId = club._id
         select_club_tv.text = club.name
         Glide.with(requireContext()).load(club.thumbnailUrl)
-            .into(selected_club_iv)    }
+            .into(selected_club_iv)
+    }
 
 }

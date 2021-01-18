@@ -5,6 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
+import com.rooms.network.data.createroom.CreateRoomResponse
 import com.rooms.network.data.roomList.Room
 import com.rooms.network.remote.ApiClient
 import com.rooms.network.remote.data.CreateNewClub
@@ -29,9 +30,9 @@ class CreateNewClubOrRoomViewModel(private val context: Application) :
     private val scope = CoroutineScope(coroutineContext)
     private val repository = ApiClient(context)
 
-    val createNewRoom: LiveData<StatefulResult<Room>>
+    val createNewRoom: LiveData<StatefulResult<CreateRoomResponse>>
         get() = _createNewRoom
-    private val _createNewRoom = MutableLiveData<StatefulResult<Room>>()
+    private val _createNewRoom = MutableLiveData<StatefulResult<CreateRoomResponse>>()
 
     val createNewClub: LiveData<StatefulResult<ClubDetailsResponse>>
         get() = _createNewClub

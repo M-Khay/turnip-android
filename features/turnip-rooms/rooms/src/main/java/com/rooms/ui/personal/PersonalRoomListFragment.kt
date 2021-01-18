@@ -72,12 +72,18 @@ class PersonalRoomListFragment : BaseNavFragment(), RoomListAdapter.RoomListItem
 
     private fun onPusherRoomEvent(event: RoomPusherEvent?) {
         event?.payload?.let {
+            var itemIndex = -1
+            var roomInfo : Room? = null
             personalRoomList.forEachIndexed { index, room ->
                 if (it._id == room._id) {
-                    val newRoom = room.copy(members = it.members)
-                    personalRoomList.add(index,newRoom)
-                    populateRoomList()
+                    itemIndex = index
+                    roomInfo = room
                 }
+            }
+            if (itemIndex > -1 && roomInfo != null) {
+
+                personalRoomList[itemIndex] = roomInfo!!.copy(memberCount = it.memberCount,members = it.members)
+                populateRoomList()
             }
         }
     }

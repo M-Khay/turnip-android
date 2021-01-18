@@ -17,6 +17,9 @@ import com.bumptech.glide.Glide
 import com.example.rooms_ui.R
 import com.rooms.network.data.clubdetail.ClubDetails
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
+import com.rooms.network.data.pusher.RoomPusherEvent
+import com.rooms.network.data.roomList.Room
+import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.network.data.roomhome.Club
 import com.rooms.service.event.RoomEvent
 import com.rooms.service.event.RoomRxBus
@@ -39,9 +42,11 @@ class ClubDetailsFragment : BaseNavFragment(),
 
     private val args: ClubDetailsFragmentArgs by navArgs()
     private val viewModel: ClubDetailsViewModel by viewModels(ownerProducer = {requireParentFragment()})
+    private val sharedViewModel: RoomSharedViewModel by viewModels(ownerProducer = { requireActivity() })
 
     private var clubDetails: ClubDetails? = null
     private var delayedFetch : Boolean = false
+    private var updatedRoomList : MutableList<Room>? = null
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -55,7 +60,7 @@ class ClubDetailsFragment : BaseNavFragment(),
         super.onViewCreated(view, savedInstanceState)
 
         scheduleFetchClubDetails()
-        viewModel.clubDetails.observe(viewLifecycleOwner, clubDetailsObserver)
+        wireObservers()
         clubRoomList.layoutManager =
             LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
         back_icon.setOnClickListener {
@@ -94,6 +99,33 @@ class ClubDetailsFragment : BaseNavFragment(),
         }
     }
 
+    private fun wireObservers() {
+        viewModel.clubDetails.observe(viewLifecycleOwner, clubDetailsObserver)
+        sharedViewModel.pusherRoomEvent.observe(viewLifecycleOwner, Observer {
+            onPusherRoomEvent(it)
+        })
+    }
+
+    private fun onPusherRoomEvent(event: RoomPusherEvent?) {
+        clubDetails?.let { clubDetails ->
+
+            var itemIndex = -1
+            var roomInfo : Room? = null
+            event?.payload?.let {
+                clubDetails.rooms.forEachIndexed { index, room ->
+                    if (it._id == room._id) {
+                        itemIndex = index
+                        roomInfo = room
+                    }
+                }
+                if (itemIndex > -1 && updatedRoomList != null && roomInfo != null) {
+                    updatedRoomList!![itemIndex] = roomInfo!!.copy(members = it.members, memberCount = it.memberCount)
+                    populateRoomList()
+                }
+            }
+        }
+    }
+
     private fun scheduleFetchClubDetails() {
         if (delayedFetch) {
             delayedFetch = false
@@ -108,33 +140,10 @@ class ClubDetailsFragment : BaseNavFragment(),
         when (state) {
             is Success<ClubDetailsResponse> -> {
                 loading_view.visibility= View.GONE
-                val allRoomsList = state.data.data.rooms
                 clubDetails = state.data.data
                 initClubDetailsView()
-                    val roomListWithType = mutableListOf<RoomsListWithType>()
-                if (allRoomsList.isNotEmpty()) {
-                    roomsListTitle.visibility = View.VISIBLE
-                    allRoomsList.let {
-                        repeat(it.size) { count ->
-                            roomListWithType.add(
-                                RoomsListWithType(
-                                    RoomType.ALL_ROOMS_WITHOUT_CLUB,
-                                    allRoomsList[count]
-                                )
-                            )
-                        }
-                    }
-                    empty_room_list_ghost_view.visibility = View.GONE
-
-                } else {
-                    roomsListTitle.visibility = View.INVISIBLE
-                    empty_room_list_ghost_view.visibility = View.VISIBLE
-                }
-                clubRoomList.adapter = RoomListAdapter(
-                    requireContext(),
-                    roomListWithType,
-                    this
-                )
+                updatedRoomList = clubDetails?.rooms as MutableList<Room>?
+                populateRoomList()
             }
             is Loading -> {
                 loading_view.visibility= View.VISIBLE
@@ -143,6 +152,44 @@ class ClubDetailsFragment : BaseNavFragment(),
                 empty_room_list_ghost_view.visibility = View.VISIBLE
             }
         }
+    }
+
+    private fun populateRoomList() {
+        updatedRoomList?.let { allRoomsList ->
+            val roomListWithType = mutableListOf<RoomsListWithType>()
+            if (allRoomsList.isNotEmpty()) {
+                roomsListTitle.visibility = View.VISIBLE
+                allRoomsList.let {
+                    repeat(it.size) { count ->
+                        roomListWithType.add(
+                            RoomsListWithType(
+                                RoomType.ALL_ROOMS_WITHOUT_CLUB,
+                                allRoomsList[count]
+                            )
+                        )
+                    }
+                }
+                empty_room_list_ghost_view.visibility = View.GONE
+
+            } else {
+                roomsListTitle.visibility = View.INVISIBLE
+                empty_room_list_ghost_view.visibility = View.VISIBLE
+            }
+            setRoomListToAdapter(roomListWithType)
+        }
+    }
+
+    private fun setRoomListToAdapter(roomListWithType: MutableList<RoomsListWithType>) {
+        if (clubRoomList.adapter == null) {
+            clubRoomList.adapter = RoomListAdapter(
+                requireContext(),
+                roomListWithType,
+                this
+            )
+        } else {
+            (clubRoomList.adapter as RoomListAdapter).updateRoomListData(roomListWithType)
+        }
+
     }
 
     private fun initClubDetailsView() {

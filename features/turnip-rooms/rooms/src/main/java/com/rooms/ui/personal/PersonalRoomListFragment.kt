@@ -6,9 +6,12 @@ import android.text.TextUtils
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.fragment.app.viewModels
+import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rooms_ui.R
+import com.rooms.network.data.pusher.RoomPusherEvent
 import com.rooms.network.data.roomList.Room
 import com.rooms.network.data.roomhome.Club
 import com.rooms.service.event.RoomEvent
@@ -16,10 +19,7 @@ import com.rooms.service.event.RoomRxBus
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.bottomSheetDialog.CreateNewRoomDialogFragment
 import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationDialogFragment
-import com.rooms.ui.main.RoomListAdapter
-import com.rooms.ui.main.RoomSelected
-import com.rooms.ui.main.RoomType
-import com.rooms.ui.main.RoomsListWithType
+import com.rooms.ui.main.*
 import kotlinx.android.synthetic.main.fragment_personal_room_list.*
 import kotlinx.android.synthetic.main.fragment_rooms_list.roomList
 import kotlinx.android.synthetic.main.rooms_header_layout.*
@@ -28,6 +28,8 @@ class PersonalRoomListFragment : BaseNavFragment(), RoomListAdapter.RoomListItem
 
     var personalRoomList = mutableListOf<Room>()
     var ownedClubList = mutableListOf<Club>()
+    private val sharedViewModel: RoomSharedViewModel by viewModels(ownerProducer = { requireActivity() })
+
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -45,13 +47,43 @@ class PersonalRoomListFragment : BaseNavFragment(), RoomListAdapter.RoomListItem
         }
         roomList.layoutManager =
             LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
-        val roomListWithType = mutableListOf<RoomsListWithType>()
         personalRoomList.clear()
         personalRoomList =
             PersonalRoomListFragmentArgs.fromBundle(requireArguments()).personalRoomList.toMutableList()
         ownedClubList =
             PersonalRoomListFragmentArgs.fromBundle(requireArguments()).ownedClubList.toMutableList()
 
+        populateRoomList()
+
+        create_personal_room_layout.setOnClickListener {
+            CreateNewRoomDialogFragment.newInstance(false, null, null, ownedClubList).show(
+                childFragmentManager, tag
+            )
+        }
+
+        wireObservers()
+    }
+
+    private fun wireObservers() {
+        sharedViewModel.pusherRoomEvent.observe(viewLifecycleOwner, Observer {
+            onPusherRoomEvent(it)
+        })
+    }
+
+    private fun onPusherRoomEvent(event: RoomPusherEvent?) {
+        event?.payload?.let {
+            personalRoomList.forEachIndexed { index, room ->
+                if (it._id == room._id) {
+                    val newRoom = room.copy(members = it.members)
+                    personalRoomList.add(index,newRoom)
+                    populateRoomList()
+                }
+            }
+        }
+    }
+
+    private fun populateRoomList() {
+        val roomListWithType = mutableListOf<RoomsListWithType>()
         personalRoomList.let {
             if (it.isNotEmpty()) {
                 repeat(it.size) { count ->
@@ -85,17 +117,18 @@ class PersonalRoomListFragment : BaseNavFragment(), RoomListAdapter.RoomListItem
             }
 
         }
-        roomList.adapter = RoomListAdapter(
-            requireContext(),
-            roomListWithType,
-            this
-        )
+        setUpAdapter(roomListWithType)
+    }
 
-
-        create_personal_room_layout.setOnClickListener {
-            CreateNewRoomDialogFragment.newInstance(false, null, null, ownedClubList).show(
-                childFragmentManager, tag
+    private fun setUpAdapter(roomListWithType: MutableList<RoomsListWithType>) {
+        if (roomList.adapter == null) {
+            roomList.adapter = RoomListAdapter(
+                requireContext(),
+                roomListWithType,
+                this
             )
+        } else {
+            (roomList.adapter as RoomListAdapter).updateRoomListData(roomListWithType)
         }
     }
 

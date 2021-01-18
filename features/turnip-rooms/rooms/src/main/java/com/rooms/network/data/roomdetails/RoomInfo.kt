@@ -1,8 +1,10 @@
 package com.rooms.network.data.roomdetails
 
+import android.os.Parcelable
 import androidx.annotation.Keep
 import com.rooms.network.data.clubdetail.ClubDetails
 import com.rooms.network.data.pusher.RoomEventMetadata
+import kotlinx.android.parcel.Parcelize
 
 @Keep
 data class RoomInfo(
@@ -33,6 +35,7 @@ data class RoomInfo(
 }
 
 @Keep
+@Parcelize
 data class RoomMemberInfo(
     val id: String,
     val firstName: String,
@@ -42,4 +45,4 @@ data class RoomMemberInfo(
     val publisher: Boolean,
     val host: Boolean,
     val active : Boolean
-)
+) : Parcelable

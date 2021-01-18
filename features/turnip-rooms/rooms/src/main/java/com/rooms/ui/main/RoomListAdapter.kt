@@ -9,7 +9,7 @@ import com.example.rooms_ui.R
 
 class RoomListAdapter(
     val context: Context,
-    private val roomList: List<RoomsListWithType>,
+    private var roomList: List<RoomsListWithType>,
     private val roomListItemSelectedListener: RoomListItemSelectedListener
 ) :
     RecyclerView.Adapter<BaseViewHolder>() {
@@ -84,6 +84,11 @@ class RoomListAdapter(
 
         }
         return holder!!
+    }
+
+    fun updateRoomListData(roomListWithType: MutableList<RoomsListWithType>) {
+        roomList = roomListWithType
+        notifyDataSetChanged()
     }
 
 

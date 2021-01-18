@@ -92,7 +92,11 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
                 }
                 inviteCode = null
             } else {
-                viewModel.getInvitedRoomDetails(it)
+                if (isClubInvite) {
+                    initiateLogin()
+                } else {
+                    viewModel.getInvitedRoomDetails(it)
+                }
             }
         }
         wireObservers()

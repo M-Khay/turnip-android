@@ -261,7 +261,9 @@ class RoomDetailsFragment : BaseNavFragment() {
     }
 
     private fun fetchRoomDetails() {
-        viewModel.getRoomDetails(args.roomID, requireActivity())
+        if (isAdded) {
+            viewModel.getRoomDetails(args.roomID, requireActivity())
+        }
     }
 
     private fun initControlsView() {

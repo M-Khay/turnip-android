@@ -6,10 +6,13 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
 import android.view.View
 import android.widget.RemoteViews
+import android.widget.Toast
 import androidx.annotation.RequiresApi
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
@@ -154,15 +157,23 @@ class RoomService : LifecycleService(), RoomAPIListener {
         pusherEvent?.let {
             when (it.eventType) {
                 EventType.KICK_ROOM.eventName -> {
+                    showToastMessage("You were removed from $mChannelName by the host")
                     mRoomManager?.leaveChannel()
                 }
                 EventType.MUTE_ROOM.eventName -> {
+                    showToastMessage("You were muted in $mChannelName by the host")
                     mRoomManager?.muteMic()
                 }
                 else -> {
                     // do nothing
                 }
             }
+        }
+    }
+
+    private fun showToastMessage(message : String) {
+        Handler(Looper.getMainLooper()).post {
+            Toast.makeText(this, message, Toast.LENGTH_LONG).show()
         }
     }
 

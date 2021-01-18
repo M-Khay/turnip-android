@@ -144,7 +144,9 @@ class ClubDetailsFragment : BaseNavFragment(),
         if (delayedFetch) {
             delayedFetch = false
             //delay for data to reflect on recent changes
-            Handler().postDelayed({ viewModel.getClubDetails(args.roomId) }, 500)
+            Handler().postDelayed({
+                if (isAdded) { viewModel.getClubDetails(args.roomId)
+                } }, 500)
         } else {
             viewModel.getClubDetails(args.roomId)
         }

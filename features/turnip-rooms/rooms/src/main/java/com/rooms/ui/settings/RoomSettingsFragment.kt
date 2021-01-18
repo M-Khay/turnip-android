@@ -20,6 +20,7 @@ import kotlinx.android.synthetic.main.fragment_room_settings.*
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.navArgs
 import com.bumptech.glide.Glide
+import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RoomInfo
@@ -142,7 +143,7 @@ class RoomSettingsFragment : BaseNavFragment() {
     private fun populateRoomData() {
                 room_name.text = args.roomName
                 Glide.with(this).load(args.thumbnail)
-                    .transform(RoundedCorners(32))
+                    .transform( CenterCrop(), RoundedCorners(96))
                     .into(room_image)
     }
 

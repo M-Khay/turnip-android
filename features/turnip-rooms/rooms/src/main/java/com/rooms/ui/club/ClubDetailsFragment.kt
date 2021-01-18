@@ -19,10 +19,7 @@ import com.rooms.network.data.clubdetail.ClubDetails
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
 import com.rooms.network.data.pusher.RoomPusherEvent
 import com.rooms.network.data.roomList.Room
-import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.network.data.roomhome.Club
-import com.rooms.service.event.RoomEvent
-import com.rooms.service.event.RoomRxBus
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.bottomSheetDialog.CreateNewRoomDialogFragment
 import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationDialogFragment
@@ -40,15 +37,16 @@ import kotlinx.android.synthetic.main.rooms_header_layout.*
 val TAG = ClubDetailsFragment::class.java.name
 
 class ClubDetailsFragment : BaseNavFragment(),
-    RoomListAdapter.RoomListItemSelectedListener, CreateNewRoomDialogFragment.CreateNewRoomListener {
+    RoomListAdapter.RoomListItemSelectedListener,
+    CreateNewRoomDialogFragment.CreateNewRoomListener {
 
     private val args: ClubDetailsFragmentArgs by navArgs()
-    private val viewModel: ClubDetailsViewModel by viewModels(ownerProducer = {requireParentFragment()})
+    private val viewModel: ClubDetailsViewModel by viewModels(ownerProducer = { requireParentFragment() })
     private val sharedViewModel: RoomSharedViewModel by viewModels(ownerProducer = { requireActivity() })
 
     private var clubDetails: ClubDetails? = null
-    private var delayedFetch : Boolean = false
-    private var updatedRoomList : MutableList<Room>? = null
+    private var delayedFetch: Boolean = false
+    private var updatedRoomList: MutableList<Room>? = null
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -76,18 +74,31 @@ class ClubDetailsFragment : BaseNavFragment(),
                     Intent.EXTRA_TEXT,
                     "Join ${clubDetails?.name} @ ${clubDetails?.inviteDynamicLink}"
                 )
-                val intent = Intent.createChooser(shareRoomInviteLink, "Invite Friends to your club")
+                val intent =
+                    Intent.createChooser(shareRoomInviteLink, "Invite Friends to your club")
                 startActivity(intent)
             }
         }
 
         addNewRoomToClub.setOnClickListener {
-            CreateNewRoomDialogFragment.newInstance(true, null,args.roomId,  emptyList<Club>(),this).show(
+            CreateNewRoomDialogFragment.newInstance(
+                true,
+                null,
+                args.roomId,
+                emptyList<Club>(),
+                this
+            ).show(
                 childFragmentManager, tag
             )
         }
         empty_ghost_view_cta.setOnClickListener {
-            CreateNewRoomDialogFragment.newInstance(true, null,args.roomId, emptyList<Club>(),this).show(
+            CreateNewRoomDialogFragment.newInstance(
+                true,
+                null,
+                args.roomId,
+                emptyList<Club>(),
+                this
+            ).show(
                 childFragmentManager, tag
             )
         }
@@ -112,7 +123,7 @@ class ClubDetailsFragment : BaseNavFragment(),
         clubDetails?.let { clubDetails ->
 
             var itemIndex = -1
-            var roomInfo : Room? = null
+            var roomInfo: Room? = null
             event?.payload?.let {
                 clubDetails.rooms.forEachIndexed { index, room ->
                     if (it._id == room._id) {
@@ -121,7 +132,8 @@ class ClubDetailsFragment : BaseNavFragment(),
                     }
                 }
                 if (itemIndex > -1 && updatedRoomList != null && roomInfo != null) {
-                    updatedRoomList!![itemIndex] = roomInfo!!.copy(members = it.members, memberCount = it.memberCount)
+                    updatedRoomList!![itemIndex] =
+                        roomInfo!!.copy(members = it.members, memberCount = it.memberCount)
                     populateRoomList()
                 }
             }
@@ -132,7 +144,7 @@ class ClubDetailsFragment : BaseNavFragment(),
         if (delayedFetch) {
             delayedFetch = false
             //delay for data to reflect on recent changes
-            Handler().postDelayed({viewModel.getClubDetails(args.roomId)},500)
+            Handler().postDelayed({ viewModel.getClubDetails(args.roomId) }, 500)
         } else {
             viewModel.getClubDetails(args.roomId)
         }
@@ -141,14 +153,14 @@ class ClubDetailsFragment : BaseNavFragment(),
     private val clubDetailsObserver = Observer<StatefulResult<ClubDetailsResponse>> { state ->
         when (state) {
             is Success<ClubDetailsResponse> -> {
-                loading_view.visibility= View.GONE
+                loading_view.visibility = View.GONE
                 clubDetails = state.data.data
                 initClubDetailsView()
                 updatedRoomList = clubDetails?.rooms as MutableList<Room>?
                 populateRoomList()
             }
             is Loading -> {
-                loading_view.visibility= View.VISIBLE
+                loading_view.visibility = View.VISIBLE
             }
             is Failed -> {
                 empty_room_list_ghost_view.visibility = View.VISIBLE
@@ -164,7 +176,8 @@ class ClubDetailsFragment : BaseNavFragment(),
                 roomsListTitle.visibility = View.VISIBLE
                 allRoomsList.let {
                     repeat(it.size) { count ->
-                        allRoomsList[count].joined = currentJoinedChannel == allRoomsList[count].agoraChannel
+                        allRoomsList[count].joined =
+                            currentJoinedChannel == allRoomsList[count].agoraChannel
                         roomListWithType.add(
                             RoomsListWithType(
                                 RoomType.ALL_ROOMS_WITHOUT_CLUB,
@@ -202,7 +215,8 @@ class ClubDetailsFragment : BaseNavFragment(),
                 .into(clubImage as ImageView)
             clubName.text = it.name
             roomCount.text = "${it.roomCount} Rooms"
-            memberCount.text = "${it.memberCount} Members"
+            memberCount.text =
+                if (it.memberCount == 1) "${it.memberCount} Member" else "${it.memberCount} Members"
         }
     }
 
@@ -240,8 +254,7 @@ class ClubDetailsFragment : BaseNavFragment(),
     }
 
 
-
-     fun refreshRoomList(){
+    fun refreshRoomList() {
         scheduleFetchClubDetails()
     }
 
@@ -260,7 +273,7 @@ class ClubDetailsFragment : BaseNavFragment(),
     }
 
 
-    override fun onShareButtonClicked(roomName:String, inviteDynamicLink: String) {
+    override fun onShareButtonClicked(roomName: String, inviteDynamicLink: String) {
         if (!TextUtils.isEmpty(inviteDynamicLink)) {
             val shareRoomInviteLink = Intent(Intent.ACTION_SEND)
             shareRoomInviteLink.type = "text/*"
@@ -274,6 +287,14 @@ class ClubDetailsFragment : BaseNavFragment(),
     }
 
     override fun onNewRoomCreated(room: Room) {
-       onRoomSelected(RoomSelected(room._id,room.agoraChannel,room.token,room.name,room.thumbnailUrl))
+        onRoomSelected(
+            RoomSelected(
+                room._id,
+                room.agoraChannel,
+                room.token,
+                room.name,
+                room.thumbnailUrl
+            )
+        )
     }
 }

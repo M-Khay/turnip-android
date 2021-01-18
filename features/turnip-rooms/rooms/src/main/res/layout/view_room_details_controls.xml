@@ -52,11 +52,11 @@
     <TextView
         android:id="@+id/leave"
         android:layout_width="@dimen/eighty_eight_dp"
-        android:layout_height="@dimen/forty_eight_dp"
+        android:layout_height="@dimen/forty_dp"
         android:layout_marginEnd="20dp"
         android:text="@string/leave_room"
         android:textSize="@dimen/sixteen_dp"
-        android:textColor="@color/textRed"
+        android:textColor="@color/turnipWhite"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         android:fontFamily="@font/space_bold"
@@ -65,5 +65,5 @@
         android:letterSpacing="0.02"
         android:lineSpacingExtra="2.8sp"
         app:layout_constraintTop_toTopOf="parent"
-        android:background="@drawable/button_white_bg_rounded_16"/>
+        android:background="@drawable/background_rounded_corners_red_16_dp"/>
 </androidx.constraintlayout.widget.ConstraintLayout>

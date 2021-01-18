@@ -51,9 +51,9 @@
             android:layout_height="wrap_content"
             android:background="@drawable/selector_bg_white_gray_black_rounded_corners_14dp"
             android:focusedByDefault="true"
-            android:paddingLeft="@dimen/twelve_dp"
+            android:paddingLeft="@dimen/sixteen_dp"
             android:paddingTop="@dimen/six_dp"
-            android:paddingRight="@dimen/twelve_dp"
+            android:paddingRight="@dimen/sixteen_dp"
             android:paddingBottom="@dimen/six_dp"
             android:text="@string/personal_text"
             android:textColor="@drawable/selector_text_color_white_turnip_graydarkest" />
@@ -64,9 +64,9 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:background="@drawable/selector_bg_white_gray_black_rounded_corners_14dp"
-            android:paddingLeft="@dimen/twelve_dp"
+            android:paddingLeft="@dimen/sixteen_dp"
             android:paddingTop="@dimen/six_dp"
-            android:paddingRight="@dimen/twelve_dp"
+            android:paddingRight="@dimen/sixteen_dp"
             android:paddingBottom="@dimen/six_dp"
             android:text="@string/club_room_text"
             android:textColor="@drawable/selector_text_color_white_turnip_graydarkest" />

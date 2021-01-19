@@ -124,16 +124,17 @@ class ClubDetailsFragment : BaseNavFragment(),
 
             var itemIndex = -1
             var roomInfo: Room? = null
-            event?.payload?.let {
+            event?.payload?.let { eventMetadata ->
                 clubDetails.rooms.forEachIndexed { index, room ->
-                    if (it._id == room._id) {
+                    if (eventMetadata._id == room._id) {
                         itemIndex = index
                         roomInfo = room
                     }
                 }
                 if (itemIndex > -1 && updatedRoomList != null && roomInfo != null) {
                     updatedRoomList!![itemIndex] =
-                        roomInfo!!.copy(members = it.members, memberCount = it.memberCount)
+                        roomInfo!!.copy(members = eventMetadata.members, memberCount = eventMetadata.memberCount, score = eventMetadata.score)
+                    updatedRoomList?.sortByDescending { it.score }
                     populateRoomList()
                 }
             }

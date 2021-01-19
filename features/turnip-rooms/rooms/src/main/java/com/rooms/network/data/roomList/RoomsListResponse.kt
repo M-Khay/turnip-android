@@ -40,7 +40,8 @@ data class Room(
     val members : List<RoomMemberInfo>?,
     val token: String,
     var joined: Boolean,
-    val club : Club?
+    val club : Club?,
+    val score : Int?
 ) : Parcelable
 
 

@@ -61,10 +61,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
         savedInstanceState: Bundle?
     ): View? {
         // Inflate the layout for this fragment
-        val view = inflater.inflate(R.layout.fragment_rooms_list, container, false)
-
-
-        return view
+        return inflater.inflate(R.layout.fragment_rooms_list, container, false)
     }
 
 

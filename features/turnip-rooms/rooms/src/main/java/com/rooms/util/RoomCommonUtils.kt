@@ -1,5 +1,6 @@
 package com.rooms.util
 
+import com.rooms.network.data.roomList.Room
 import com.rooms.service.event.RoomEvent
 import com.rooms.service.event.RoomRxBus
 
@@ -20,5 +21,14 @@ object RoomCommonUtils {
             return roomEvent.channelKey != channel && roomEvent.isJoined
         }
         return false
+    }
+
+    fun sortRoomListWithScore(roomList : List<Room>?): List<Room>? {
+        roomList?.let { list ->
+            val mutableList : List<Room> = mutableListOf()
+            mutableList.plus(list)
+            return  mutableList.sortedBy { it.score }
+        }
+        return  roomList
     }
 }

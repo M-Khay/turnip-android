@@ -81,99 +81,79 @@ class PersonalRoomListFragment : BaseNavFragment(), RoomListAdapter.RoomListItem
     }
 
     private fun onPusherRoomEvent(event: RoomPusherEvent?) {
-        event?.payload?.let {
+        event?.payload?.let { eventMetadata ->
             var itemIndex = -1
             var roomInfo: Room? = null
             personalRoomList.forEachIndexed { index, room ->
-                if (it._id == room._id) {
+                if (eventMetadata._id == room._id) {
                     itemIndex = index
                     roomInfo = room
                 }
             }
             if (itemIndex > -1 && roomInfo != null) {
                 personalRoomList[itemIndex] =
-                    roomInfo!!.copy(memberCount = it.memberCount, members = it.members)
+                    roomInfo!!.copy(memberCount = eventMetadata.memberCount, members = eventMetadata.members, score = eventMetadata.score)
+                personalRoomList.sortByDescending { it.score }
                 populateRoomList()
             }
         }
     }
 
-    private fun populateRoomList() {
-        val roomListWithType = mutableListOf<RoomsListWithType>()
-        personalRoomList.let {
-            if (it.isNotEmpty()) {
-                repeat(it.size) { count ->
-                    if (it[count].club == null) {
-                        roomListWithType.add(
-                            RoomsListWithType(
-                                RoomType.ALL_ROOMS_WITHOUT_CLUB,
-                                personalRoomList[count]
-                            )
-                        )
-                    }
-                }
-            }
-        }
-        setUpAdapter(roomListWithType)
-    }
+
 
     private val personalRoomListObserver =
         Observer<StatefulResult<PersonalRoomListResponse>> { state ->
             when (state) {
                 is Success<PersonalRoomListResponse> -> {
                     loading_view.visibility = View.GONE
-
-                    val roomListWithType = mutableListOf<RoomsListWithType>()
                     personalRoomList.clear()
-                    state.data.data.rooms.let {
-                        val currentJoinedChannel = RoomCommonUtils.getCurrentlyJoinedChannel()
-                        if (it.isNotEmpty()) {
-                            repeat(it.size) { count ->
-                                it[count].joined = currentJoinedChannel == it[count].agoraChannel
-
-                                if (it[count].club == null) {
-                                    roomListWithType.add(
-                                        RoomsListWithType(
-                                            RoomType.ALL_ROOMS_WITHOUT_CLUB,
-                                            it[count]
-                                        )
-                                    )
-
-                                } else {
-                                    roomListWithType.add(
-                                        RoomsListWithType(
-                                            RoomType.ALL_ROOMS_WITH_CLUB,
-                                            it[count]
-                                        )
-                                    )
-                                }
-
-                            }
-                        } else {
-                            create_personal_room_layout.visibility = View.GONE
-                            roomListWithType.add(
-                                RoomsListWithType(
-                                    RoomType.MY_ROOMS,
-                                    null
-                                )
-                            )
-
-                        }
-
-                    }
-                    roomList.adapter = RoomListAdapter(
-                        requireContext(),
-                        roomListWithType,
-                        this
-                    )
-                    setUpAdapter(roomListWithType)
+                    personalRoomList.addAll(state.data.data.rooms)
+                    populateRoomList()
                 }
                 is Loading -> {
                     loading_view.visibility = View.VISIBLE
                 }
+            }
+        }
+
+    private fun populateRoomList() {
+        val roomListWithType = mutableListOf<RoomsListWithType>()
+        personalRoomList.let {
+            val currentJoinedChannel = RoomCommonUtils.getCurrentlyJoinedChannel()
+            if (it.isNotEmpty()) {
+                repeat(it.size) { count ->
+                    it[count].joined = currentJoinedChannel == it[count].agoraChannel
+                    if (it[count].club == null) {
+                        roomListWithType.add(
+                            RoomsListWithType(
+                                RoomType.ALL_ROOMS_WITHOUT_CLUB,
+                                it[count]
+                            )
+                        )
+
+                    } else {
+                        roomListWithType.add(
+                            RoomsListWithType(
+                                RoomType.ALL_ROOMS_WITH_CLUB,
+                                it[count]
+                            )
+                        )
+                    }
+
+                }
+            } else {
+                create_personal_room_layout.visibility = View.GONE
+                roomListWithType.add(
+                    RoomsListWithType(
+                        RoomType.MY_ROOMS,
+                        null
+                    )
+                )
 
             }
         }
+        setUpAdapter(roomListWithType)
+    }
 
     private fun setUpAdapter(roomListWithType: MutableList<RoomsListWithType>) {
         if (roomList.adapter == null) {

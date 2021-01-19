@@ -229,4 +229,8 @@ class PersonalRoomListFragment : BaseNavFragment(), RoomListAdapter.RoomListItem
         )
 
     }
+
+    override fun startClubCreationFlow() {
+        // Not required
+    }
 }

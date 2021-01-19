@@ -201,4 +201,8 @@ class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         // in case you need to listen to callback, use this interface method.
 
     }
+
+    override fun startClubCreationFlow() {
+        // Not required.
+    }
 }

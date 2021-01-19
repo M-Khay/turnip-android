@@ -14,14 +14,13 @@ class ClubListItemViewHolder(
 ) : BaseViewHolder(itemView) {
     override fun bind(data: Any?) {
         val data = data as Club
-
-        if (data.score > 0){
+        if (data.score > 0) {
             itemView.club_active_indicator.visibility = View.VISIBLE
         }
-            if (data.thumbnailUrl != "")
-                Glide.with(itemView.context).load(data.thumbnailUrl)
-                    .transform(CenterCrop(), RoundedCorners(48))
-                    .into(itemView.clubImage)
+        if (data.thumbnailUrl != "")
+            Glide.with(itemView.context).load(data.thumbnailUrl)
+                .transform(CenterCrop(), RoundedCorners(48))
+                .into(itemView.clubImage)
         itemView.clubName.text = data.name
         itemView.clubRoomCount.text =
             if (data.roomCount == 1) "${data.roomCount} room" else "${data.roomCount} rooms"

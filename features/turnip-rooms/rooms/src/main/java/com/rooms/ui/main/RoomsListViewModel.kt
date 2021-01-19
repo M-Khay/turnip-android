@@ -33,10 +33,6 @@ class RoomsListViewModel(private val context: Application) : AndroidViewModel(co
 
     var userOwnedClubList = mutableListOf<Club>()
 
-    val _roomsList = MutableLiveData<StatefulResult<RoomsListResponse>>()
-    val roomsList: LiveData<StatefulResult<RoomsListResponse>>
-        get() = _roomsList
-
     val _roomsHomeList = MutableLiveData<StatefulResult<RoomsHomeResponse>>()
     val roomsHomeList: LiveData<StatefulResult<RoomsHomeResponse>>
         get() = _roomsHomeList
@@ -52,17 +48,6 @@ class RoomsListViewModel(private val context: Application) : AndroidViewModel(co
    private val _joinClubDetails = MutableLiveData<StatefulResult<ClubDetailsResponse>>()
     val joinClubDetails: LiveData<StatefulResult<ClubDetailsResponse>>
         get() = _joinClubDetails
-
-    fun getRoomsList(activity: FragmentActivity) {
-        scope.launch(ApiConstant.context) {
-            val data =
-                StatefulResponseHandler(_roomsList) { repository.getRoomsList() }.handleResponse(
-                    activity
-                )
-
-            Log.d("RoomsListResponse", data.toString())
-        }
-    }
 
     fun getRoomsHomeList(activity: FragmentActivity) {
         scope.launch(ApiConstant.context) {

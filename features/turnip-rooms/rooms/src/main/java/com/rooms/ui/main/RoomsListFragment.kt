@@ -265,6 +265,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
                     )
                 )
             } else {
+                create_fab.visibility = View.GONE
                 roomListWithType.add(
                     RoomsListWithType(
                         RoomType.MY_ROOMS,

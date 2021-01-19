@@ -56,6 +56,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
     private var personalRoomList = arrayListOf<Room>()
 
     private var userUpdatedRoomList = mutableListOf<Room>()
+    private var updatedClubsList = mutableListOf<Club>()
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -506,7 +507,6 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
 
     override fun onNewRoomCreated(room: Room) {
         onRoomSelected(RoomSelected(room._id,room.agoraChannel,room.token,room.name,room.thumbnailUrl))
-
     }
 
     override fun startClubCreationFlow() {

@@ -67,10 +67,10 @@ class ClubMembersAdapter(
                 Glide.with(context).load(data.profilePicUrl)
                     .error(
                         Glide.with(context).load(R.drawable.room_member_placeholder).transform(
-                            CenterCrop(), RoundedCorners(96)
+                            CenterCrop(), RoundedCorners(32)
                         )
                     )
-                    .transform(CenterCrop(), RoundedCorners(96))
+                    .transform(CenterCrop(), RoundedCorners(32))
                     .into(view.display_pic)
             }
         }

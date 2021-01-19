@@ -12,7 +12,6 @@ import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
 import com.rooms.network.data.roomdetails.RoomMemberInfo
 import com.rooms.ui.main.BaseViewHolder
-import kotlinx.android.synthetic.main.item_member_host.view.*
 import kotlinx.android.synthetic.main.item_member_tag.view.*
 import kotlinx.android.synthetic.main.item_members_list_view.view.*
 
@@ -38,7 +37,7 @@ class MembersListAdapter(
             }
             ViewType.HOST.value -> {
                 val itemView = LayoutInflater.from(parent.context)
-                    .inflate(R.layout.item_member_host, parent, false)
+                    .inflate(R.layout.item_members_list_view, parent, false)
                 return HostViewHolder(itemView, context)
             }
             ViewType.ACTIVE_TAG.value -> {
@@ -151,12 +150,9 @@ class MembersListAdapter(
                 view.tvUserName.text = data.firstName
 
                 Glide.with(context).load(data.profilePicUrl)
-                    .error(
-                        Glide.with(context).load(R.drawable.room_member_placeholder).transform(
-                            CenterCrop(), RoundedCorners(96)
-                        )
-                    )
-                    .transform(CenterCrop(), RoundedCorners(96))
+                    .error(Glide.with(context).load(R.drawable.room_member_placeholder)
+                        .transform(CenterCrop(), RoundedCorners(48)))
+                    .transform(CenterCrop(), RoundedCorners(48))
                     .into(view.display_pic)
             }
         }
@@ -166,7 +162,7 @@ class MembersListAdapter(
         BaseViewHolder(view) {
         override fun bind(data: Any?) {
             if (data is Int) {
-                view.list_tag.text = if(isActive) "Active($data)" else "Others in the room ($data)"
+                view.list_tag.text = if(isActive) "Active ($data)" else "Others ($data)"
             }
         }
     }
@@ -174,7 +170,14 @@ class MembersListAdapter(
     class HostViewHolder(val view: View, val context: Context) : BaseViewHolder(view) {
         override fun bind(data: Any?) {
             if (data is RoomMemberInfo) {
-                view.host_tag.text = context.getString(R.string.member_host_tag,data.firstName)
+                view.tvUserName.text = context.getString(R.string.member_host_tag,data.firstName)
+                Glide.with(context).load(data.profilePicUrl)
+                    .error(Glide.with(context).load(R.drawable.room_member_placeholder)
+                        .transform(CenterCrop(), RoundedCorners(48)))
+                    .transform(CenterCrop(), RoundedCorners(48))
+                    .into(view.display_pic)
+                view.speaker_state.visibility = View.GONE
+                view.remove.visibility = View.GONE
             }
         }
     }

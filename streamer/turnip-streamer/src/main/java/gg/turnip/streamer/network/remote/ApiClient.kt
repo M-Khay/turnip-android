@@ -22,7 +22,7 @@ import java.util.concurrent.TimeUnit
 class ApiClient(context: Context) {
     private lateinit var apiService: ApiService
    // private var testUrl = "https://7998ad8b-adbf-479c-a259-bd951a33c8bf.mock.pstmn.io/"
-    private var prodUrl = "https://fortnite.turnip.gg"
+    private var prodUrl = "https://asphalt.turnip.gg"
     private var devUrl = "https://fortnite.turnip.gg"
 
 

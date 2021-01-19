@@ -2,6 +2,7 @@ package com.rooms.network.data.roomhome
 
 import android.os.Parcelable
 import androidx.annotation.Keep
+import com.rooms.network.data.clubdetail.ClubDetails
 import com.rooms.network.data.roomList.Room
 import kotlinx.android.parcel.Parcelize
 
@@ -33,7 +34,8 @@ data class Club(
     val roomCount: Int,
     val turnipClub: Boolean,
     val thumbnailUrl: String?,
-    val owner: Boolean
+    val owner: Boolean,
+    val score : Int
 ) : Parcelable
 
 @Keep

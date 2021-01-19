@@ -130,7 +130,6 @@ class PersonalRoomListFragment : BaseNavFragment(), RoomListAdapter.RoomListItem
                                 it[count]
                             )
                         )
-
                     } else {
                         roomListWithType.add(
                             RoomsListWithType(

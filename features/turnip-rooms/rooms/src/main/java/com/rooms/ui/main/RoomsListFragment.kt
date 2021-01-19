@@ -89,7 +89,11 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
                 }
                 inviteCode = null
             } else {
-                viewModel.getInvitedRoomDetails(it)
+                if (isClubInvite) {
+                    initiateLogin()
+                } else {
+                    viewModel.getInvitedRoomDetails(it)
+                }
             }
         }
         wireObservers()
@@ -187,31 +191,8 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
                         userUpdatedRoomList.addAll(state.data.data.rooms)
                         populateRoomList()
 
-                        val clubsList = state.data.data.clubs.toMutableList()
-                        ownedClubList.clear()
-                        clubsList.forEach {
-                            if (it.owner) {
-                                ownedClubList.add(it)
-                            }
-                        }
-                        clubsList.add(
-                            0, Club(
-                                "",
-                                "Personal",
-                                state.data.data.personalRooms.roomsCount,
-                                false,
-                                "",
-                                false,
-                                0
-                            )
-                        )
-
-
-                        clubList.adapter = ClubListAdapter(
-                            context = requireContext(),
-                            clubList = clubsList,
-                            clubListItemSelectedListener = this
-                        )
+                        updatedClubsList = state.data.data.clubs.toMutableList()
+                        populateClubList()
 
                         val clubOptions = state.data.data.clubOptions
                         val clubIconsList = mutableListOf<ClubIcons>()
@@ -244,6 +225,44 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
         sharedViewModel.pusherRoomEvent.observe(viewLifecycleOwner, Observer {
             onPusherRoomEvent(it)
         })
+    }
+
+    private fun populateClubList() {
+        val clubsList = mutableListOf<Club>()
+        // adding to owned club list
+        ownedClubList.clear()
+        updatedClubsList.forEach {
+            if (it.owner) {
+                ownedClubList.add(it)
+            }
+        }
+        clubsList.addAll(updatedClubsList)
+        clubsList.add(
+            0, getPersonalClub()
+        )
+        setUpClubAdapter(clubsList)
+    }
+
+    private fun getPersonalClub() = Club(
+        "",
+        "Personal",
+        personalRoomList.size,
+        false,
+        "",
+        false,
+        0
+    )
+
+    private fun setUpClubAdapter(clubsList: MutableList<Club>) {
+        if (clubList.adapter == null) {
+            clubList.adapter = ClubListAdapter(
+                context = requireContext(),
+                clubList = clubsList,
+                clubListItemSelectedListener = this
+            )
+        } else {
+            (clubList.adapter as ClubListAdapter).onUpdatedClubList(clubsList)
+        }
     }
 
     private fun populateRoomList() {
@@ -332,6 +351,20 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
                 userUpdatedRoomList.sortByDescending { it.score }
                 populateRoomList()
             }
+            var clubInfo : Club? = null
+            var clubIndex = -1
+
+            updatedClubsList.forEachIndexed { index, club ->
+                if (club._id == eventMetadata.clubId) {
+                    clubInfo = club
+                    clubIndex = index
+                }
+            }
+            if (clubIndex > -1 && clubInfo != null) {
+                updatedClubsList[clubIndex] = clubInfo!!.copy(score = eventMetadata.clubScore)
+                updatedClubsList.sortByDescending { it.score }
+                populateClubList()
+            }
         }
     }
 
@@ -412,7 +445,6 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
             )
         findNavController().navigate(action)
 
-
     }
 
     private fun showSwitchChannelDialog(roomSelected: RoomSelected) {
@@ -488,7 +520,6 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
         create_fab.setImageResource(R.drawable.ic_fab_close)
         create_fab_option.visibility = View.VISIBLE
         fab_overlay.visibility = View.VISIBLE
-
     }
 
 

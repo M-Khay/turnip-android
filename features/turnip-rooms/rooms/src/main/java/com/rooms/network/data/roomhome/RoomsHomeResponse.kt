@@ -35,7 +35,7 @@ data class Club(
     val turnipClub: Boolean,
     val thumbnailUrl: String?,
     val owner: Boolean,
-    val score : Int
+    val score : Int?
 ) : Parcelable
 
 @Keep

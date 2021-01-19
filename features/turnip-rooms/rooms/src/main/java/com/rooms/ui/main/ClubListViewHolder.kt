@@ -13,21 +13,22 @@ class ClubListItemViewHolder(
     val itemSelectedListener: (clubSelected: ClubSelected?) -> Unit
 ) : BaseViewHolder(itemView) {
     override fun bind(data: Any?) {
-        val data = data as Club
-        if (data.score > 0) {
-            itemView.club_active_indicator.visibility = View.VISIBLE
-        }
-        if (data.thumbnailUrl != "")
-            Glide.with(itemView.context).load(data.thumbnailUrl)
-                .transform(CenterCrop(), RoundedCorners(48))
-                .into(itemView.clubImage)
-        itemView.clubName.text = data.name
-        itemView.clubRoomCount.text =
-            if (data.roomCount == 1) "${data.roomCount} room" else "${data.roomCount} rooms"
-        // create object of type ClubSelected using club data, and pass it to the listener
-        itemView.setOnClickListener {
+        if (data is Club) {
+            itemView.club_active_indicator.visibility =
+                if (data.score != null && data.score > 0) View.VISIBLE else View.GONE
 
-            itemSelectedListener(ClubSelected(data._id))
+            if (data.thumbnailUrl != "")
+                Glide.with(itemView.context).load(data.thumbnailUrl)
+                    .transform(CenterCrop(), RoundedCorners(48))
+                    .into(itemView.clubImage)
+            itemView.clubName.text = data.name
+            itemView.clubRoomCount.text =
+                if (data.roomCount == 1) "${data.roomCount} room" else "${data.roomCount} rooms"
+            // create object of type ClubSelected using club data, and pass it to the listener
+            itemView.setOnClickListener {
+
+                itemSelectedListener(ClubSelected(data._id))
+            }
         }
     }
 }

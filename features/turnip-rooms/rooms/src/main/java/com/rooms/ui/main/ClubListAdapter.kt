@@ -10,7 +10,7 @@ import com.rooms.network.data.roomhome.Club
 
 class ClubListAdapter(
     val context: Context,
-    private val clubList: List<Club>,
+    private var clubList: MutableList<Club>,
     private val clubListItemSelectedListener: ClubListItemSelectedListener
 ) : RecyclerView.Adapter<BaseViewHolder>() {
     interface ClubListItemSelectedListener {
@@ -30,6 +30,14 @@ class ClubListAdapter(
 
     override fun getItemCount(): Int {
         return clubList.size
+    }
+
+    fun onUpdatedClubList(clubsList: MutableList<Club>) {
+        with(clubList) {
+            clear()
+            addAll(clubsList)
+        }
+        notifyDataSetChanged()
     }
 
 

@@ -64,7 +64,6 @@ class CreateNewClubDialogFragment : BottomSheetDialogFragment() {
         super.onViewCreated(view, savedInstanceState)
         scope.launch {
             val result = TurnipRoomDatabaseClient.instance.clubIconsDao().getAllIcons()
-            Log.d("Room icons list saved ", result.toString())
             showClubIconOptions(result)
         }
         create_bt.setOnClickListener {
@@ -81,7 +80,6 @@ class CreateNewClubDialogFragment : BottomSheetDialogFragment() {
                 val name = it.toString()
                 val thumbnailType = "image"
                 val thumbnailUrl = selectedIcon
-                val clubID: String? = null
                 val createNewClubRequest =
                     CreateNewClub(type, name, thumbnailType, thumbnailUrl)
                 createNewClubOrRoomViewModel.createNewClub(createNewClubRequest)

@@ -23,6 +23,7 @@ import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import kotlinx.android.synthetic.main.bottomsheet_create_new_room.*
+import kotlinx.android.synthetic.main.no_club_owned_with_button_view.*
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -38,6 +39,7 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
 
     interface CreateNewRoomListener {
         fun onNewRoomCreated(room: Room)
+        fun startClubCreationFlow()
     }
 
     private val createNewClubOrRoomViewModel: CreateNewClubOrRoomViewModel by viewModels(
@@ -105,26 +107,35 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
             club_room_tv.isSelected = false
             select_club_container.visibility = View.GONE
             create_bt.text = resources.getString(R.string.create_personal_room_button_text)
+            no_owned_club_view.visibility = View.GONE
+            selectedClubId  = null
 
         }
         club_room_tv.setOnClickListener {
             if (ownedClubList.isEmpty()) {
                 // hide entire view and show empty ghost view.
+                no_owned_club_view.visibility = View.VISIBLE
+
             } else {
-                create_bt.text = resources.getString(R.string.create_club_room_button_text)
-                personal_room_tv.isSelected = false
-                club_room_tv.isSelected = true
+                selectedClubId = ownedClubList[0]._id
                 select_club_container.visibility = View.VISIBLE
                 select_club_tv.text = ownedClubList[0].name
                 Glide.with(requireContext()).load(ownedClubList[0].thumbnailUrl)
                     .into(selected_club_iv)
             }
+            create_bt.text = resources.getString(R.string.create_club_room_button_text)
+            personal_room_tv.isSelected = false
+            club_room_tv.isSelected = true
         }
         scope.launch {
             val result = TurnipRoomDatabaseClient.instance.roomIconsDao().getAllIcons()
             showRoomOrClubIconOptions(result)
         }
 
+        empty_club_view_cta.setOnClickListener {
+            listener.startClubCreationFlow()
+            dismiss()
+        }
         create_bt.setOnClickListener {
             room_or_club_name_et.text?.let {
                 if (it.isEmpty()) {

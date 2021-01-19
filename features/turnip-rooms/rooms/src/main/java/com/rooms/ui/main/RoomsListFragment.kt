@@ -506,4 +506,10 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
 
     }
 
+    override fun startClubCreationFlow() {
+        CreateNewClubDialogFragment.newInstance(true, null).show(
+            childFragmentManager, tag
+        )
+    }
+
 }

@@ -300,4 +300,8 @@ class ClubDetailsFragment : BaseNavFragment(),
             )
         )
     }
+
+    override fun startClubCreationFlow() {
+        // Not required.
+    }
 }

@@ -228,10 +228,7 @@ class ClubDetailsFragment : BaseNavFragment(),
         clubDetails?.let {
             if (!(it.owner)) {
                 addNewRoomToClub.visibility = View.GONE
-
-                //TODO
-                // replace with actual leave icon, to be provided by Shivnash.
-                setting.setImageResource(R.drawable.ic_close_icon)
+                setting.setImageResource(R.drawable.ic_exit_club)
             } else {
                 setting.setImageResource(R.drawable.ic_setting_with_gray_backgound)
                 addNewRoomToClub.visibility = View.VISIBLE

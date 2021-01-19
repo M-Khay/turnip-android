@@ -6,14 +6,37 @@
     android:background="@color/colorPrimaryDark"
     tools:context="com.rooms.ui.club.ClubDetailsFragment">
 
-    <include
-        android:id="@+id/header"
-        layout="@layout/rooms_header_layout"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_alignParentTop="true"
-        tools:layout_editor_absoluteX="0dp"
-        tools:layout_editor_absoluteY="0dp" />
+    <ImageView
+        android:id="@+id/back_icon"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="16dp"
+        android:src="@drawable/back_grey"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+
+    <ImageView
+        android:id="@+id/exit_club"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_marginTop="16dp"
+        android:layout_marginEnd="16dp"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:srcCompat="@drawable/ic_fab_create_club" />
+
+    <ImageView
+        android:id="@+id/setting"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_marginTop="16dp"
+        android:layout_marginEnd="16dp"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:srcCompat="@drawable/ic_setting_with_gray_backgound" />
+
 
     <ImageView
         android:id="@+id/addMemeber"
@@ -21,9 +44,9 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
         android:layout_marginEnd="16dp"
-        app:srcCompat="@drawable/ic_club_add_members"
         app:layout_constraintRight_toRightOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/header" />
+        app:layout_constraintTop_toBottomOf="@id/setting"
+        app:srcCompat="@drawable/ic_club_add_members" />
 
     <ImageView
         android:id="@+id/addNewRoomToClub"
@@ -31,9 +54,9 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
         android:layout_marginEnd="16dp"
-        app:srcCompat="@drawable/ic_add_new_room_to_club"
         app:layout_constraintRight_toRightOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/addMemeber" />
+        app:layout_constraintTop_toBottomOf="@id/addMemeber"
+        app:srcCompat="@drawable/ic_add_new_room_to_club" />
 
 
     <ImageView
@@ -63,9 +86,9 @@
         style="@style/SpaceMedium14spGreyMediumNormal"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/four_dp"
         android:drawableStart="@drawable/ic_club_room_count"
         android:drawablePadding="6dp"
-        android:layout_marginTop="@dimen/four_dp"
         app:layout_constraintEnd_toStartOf="@+id/dot"
         app:layout_constraintHorizontal_bias="0.5"
         app:layout_constraintHorizontal_chainStyle="packed"
@@ -76,8 +99,8 @@
         android:id="@+id/dot"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:gravity="center"
         android:layout_marginTop="@dimen/four_dp"
+        android:gravity="center"
         android:paddingStart="@dimen/eight_dp"
         android:paddingEnd="@dimen/eight_dp"
         android:text="@string/dot"
@@ -92,8 +115,8 @@
         style="@style/SpaceMedium14spGreyMediumNormal"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:drawableStart="@drawable/ic_people"
         android:layout_marginTop="@dimen/four_dp"
+        android:drawableStart="@drawable/ic_people"
         android:drawablePadding="6dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.5"
@@ -101,15 +124,14 @@
         app:layout_constraintTop_toBottomOf="@id/clubName" />
 
 
-
     <TextView
         android:id="@+id/roomsListTitle"
         style="@style/Space16spGreyLightBold"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/sixteen_dp"
         android:layout_marginTop="@dimen/forty_eight_dp"
         android:text="All rooms"
-        android:layout_marginStart="@dimen/sixteen_dp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/memberCount" />
 
@@ -117,39 +139,36 @@
         android:id="@+id/clubRoomList"
         android:layout_width="match_parent"
         android:layout_height="0dp"
+        android:layout_marginStart="@dimen/sixteen_dp"
         android:layout_marginTop="@dimen/eight_dp"
         android:layout_marginEnd="@dimen/sixteen_dp"
-        android:layout_marginStart="@dimen/sixteen_dp"
-        app:layout_constraintTop_toBottomOf="@id/roomsListTitle"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent" />
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/roomsListTitle" />
 
 
     <include
         android:id="@+id/empty_room_list_ghost_view"
         layout="@layout/empty_ghost_view_with_button"
-        android:visibility="gone"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:layout_constraintTop_toBottomOf="@id/memberCount"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent"
         android:layout_marginTop="@dimen/forty_eight_dp"
-        />
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/memberCount" />
 
     <include
         android:id="@+id/loading_view"
-        android:layout_height="0dp"
-        android:layout_width="0dp"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
         layout="@layout/progress_bar_with_background"
-        app:layout_constraintTop_toBottomOf="@id/header"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
         app:layout_constraintBottom_toBottomOf="parent"
-        />
-
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>

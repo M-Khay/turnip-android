@@ -22,6 +22,7 @@ import com.rooms.network.data.roomList.Room
 import com.rooms.network.data.roomhome.Club
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.bottomSheetDialog.CreateNewRoomDialogFragment
+import com.rooms.ui.bottomSheetDialog.LeaveClubDialogFragment
 import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationDialogFragment
 import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationListener
 import com.rooms.ui.main.*
@@ -32,7 +33,6 @@ import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import kotlinx.android.synthetic.main.empty_ghost_view_with_button.*
 import kotlinx.android.synthetic.main.fragment_club_details.*
-import kotlinx.android.synthetic.main.rooms_header_layout.*
 
 val TAG = ClubDetailsFragment::class.java.name
 
@@ -103,8 +103,15 @@ class ClubDetailsFragment : BaseNavFragment(),
             )
         }
         setting.setOnClickListener {
-            delayedFetch = true
-            findNavController().navigate(ClubDetailsFragmentDirections.actionClubDetailsFragmentToClubSettingsFragment())
+            clubDetails?.let {
+                if (it.owner) {
+                    delayedFetch = true
+                    findNavController().navigate(ClubDetailsFragmentDirections.actionClubDetailsFragmentToClubSettingsFragment())
+                } else {
+                    val dialog = LeaveClubDialogFragment.newInstance()
+                    dialog.show(childFragmentManager, "leave_club_bottom_sheet")
+                }
+            }
         }
 
         addMemeber.setOnClickListener {
@@ -133,7 +140,11 @@ class ClubDetailsFragment : BaseNavFragment(),
                 }
                 if (itemIndex > -1 && updatedRoomList != null && roomInfo != null) {
                     updatedRoomList!![itemIndex] =
-                        roomInfo!!.copy(members = eventMetadata.members, memberCount = eventMetadata.memberCount, score = eventMetadata.score)
+                        roomInfo!!.copy(
+                            members = eventMetadata.members,
+                            memberCount = eventMetadata.memberCount,
+                            score = eventMetadata.score
+                        )
                     updatedRoomList?.sortByDescending { it.score }
                     populateRoomList()
                 }
@@ -146,8 +157,10 @@ class ClubDetailsFragment : BaseNavFragment(),
             delayedFetch = false
             //delay for data to reflect on recent changes
             Handler().postDelayed({
-                if (isAdded) { viewModel.getClubDetails(args.roomId)
-                } }, 500)
+                if (isAdded) {
+                    viewModel.getClubDetails(args.roomId)
+                }
+            }, 500)
         } else {
             viewModel.getClubDetails(args.roomId)
         }
@@ -209,11 +222,18 @@ class ClubDetailsFragment : BaseNavFragment(),
         } else {
             (clubRoomList.adapter as RoomListAdapter).updateRoomListData(roomListWithType)
         }
-
     }
 
     private fun initClubDetailsView() {
         clubDetails?.let {
+            if (!(it.owner)) {
+                addNewRoomToClub.visibility = View.GONE
+                setting.setImageResource(R.drawable.ic_exit_club)
+            } else {
+                setting.setImageResource(R.drawable.ic_setting_with_gray_backgound)
+                addNewRoomToClub.visibility = View.VISIBLE
+                exit_club.visibility = View.GONE
+            }
             Glide.with(requireContext()).load(it.thumbnailUrl).fitCenter()
                 .into(clubImage as ImageView)
             clubName.text = it.name
@@ -270,7 +290,8 @@ class ClubDetailsFragment : BaseNavFragment(),
                 Intent.EXTRA_TEXT,
                 "Join Club ${clubDetails?.name} @ ${clubDetails?.inviteDynamicLink}"
             )
-            val intent = Intent.createChooser(shareClubInviteLink, "Invite friends to your club")
+            val intent =
+                Intent.createChooser(shareClubInviteLink, "Invite friends to your club")
             startActivity(intent)
         }
     }
@@ -284,7 +305,8 @@ class ClubDetailsFragment : BaseNavFragment(),
                 Intent.EXTRA_TEXT,
                 "Join $roomName @ $inviteDynamicLink"
             )
-            val intent = Intent.createChooser(shareRoomInviteLink, "Invite Friends to your room")
+            val intent =
+                Intent.createChooser(shareRoomInviteLink, "Invite Friends to your room")
             startActivity(intent)
         }
     }
@@ -303,5 +325,11 @@ class ClubDetailsFragment : BaseNavFragment(),
 
     override fun startClubCreationFlow() {
         // Not required.
+    }
+
+    fun onConfirmedLeaveClub(){
+        // TODO @Mukesh
+        // call leave api.
+
     }
 }

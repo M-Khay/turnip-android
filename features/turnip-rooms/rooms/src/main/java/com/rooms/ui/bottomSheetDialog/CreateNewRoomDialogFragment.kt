@@ -114,12 +114,14 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
             create_bt.text = resources.getString(R.string.create_personal_room_button_text)
             no_owned_club_view.visibility = View.GONE
             selectedClubId  = null
+            create_bt.visibility= View.VISIBLE
 
         }
         club_room_tv.setOnClickListener {
             if (ownedClubList.isEmpty()) {
                 // hide entire view and show empty ghost view.
                 no_owned_club_view.visibility = View.VISIBLE
+                create_bt.visibility= View.GONE
 
             } else {
                 selectedClubId = ownedClubList[0]._id

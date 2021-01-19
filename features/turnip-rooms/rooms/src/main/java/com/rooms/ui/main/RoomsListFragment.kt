@@ -482,6 +482,13 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
     override fun onLoginStateChanged() {
         //refresh logic
         viewModel.getRoomsHomeList(requireActivity())
+        inviteCode?.let {
+            if (isClubInvite) {
+                viewModel.joinInvitedClub(it)
+                inviteCode = null
+            }
+        }
+
     }
 
     override fun onClubSelected(clubSelected: ClubSelected?) {

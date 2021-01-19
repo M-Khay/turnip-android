@@ -108,6 +108,7 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
             select_club_container.visibility = View.GONE
             create_bt.text = resources.getString(R.string.create_personal_room_button_text)
             no_owned_club_view.visibility = View.GONE
+            selectedClubId  = null
 
         }
         club_room_tv.setOnClickListener {

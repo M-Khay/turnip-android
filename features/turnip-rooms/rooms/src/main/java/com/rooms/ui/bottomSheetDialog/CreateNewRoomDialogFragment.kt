@@ -18,6 +18,7 @@ import com.rooms.network.data.roomList.Room
 import com.rooms.network.data.roomhome.Club
 import com.rooms.network.remote.data.CreateNewRoom
 import com.rooms.ui.bottomSheetDialog.adapter.IconsOptionsAdapter
+import com.rooms.ui.personal.PersonalRoomListFragment
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
@@ -100,6 +101,10 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
 
         arguments?.getString(CLUB_ID)?.let {
             selectedClubId = it
+        }
+
+        if(parentFragment is PersonalRoomListFragment){
+            room_category_container.visibility = View.GONE
         }
 
         personal_room_tv.setOnClickListener {

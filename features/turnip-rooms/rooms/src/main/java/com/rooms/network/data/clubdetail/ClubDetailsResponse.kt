@@ -1,12 +1,15 @@
 package com.rooms.network.data.clubdetail
 
+import android.os.Parcelable
 import androidx.annotation.Keep
 import com.rooms.network.data.roomList.Room
+import kotlinx.android.parcel.Parcelize
 
 @Keep
 data class ClubDetailsResponse(val data: ClubDetails)
 
 @Keep
+@Parcelize
 data class ClubDetails(
     val type: String,
     val thumbnailUrl: String,
@@ -24,4 +27,4 @@ data class ClubDetails(
     var memberCount: Int,
     var roomCount: Int,
     var owner: Boolean
-)
+) : Parcelable

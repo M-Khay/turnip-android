@@ -14,7 +14,9 @@ class ClubListItemViewHolder(
 ) : BaseViewHolder(itemView) {
     override fun bind(data: Any?) {
         val data = data as Club
-
+        if (data.score > 0) {
+            itemView.club_active_indicator.visibility = View.VISIBLE
+        }
         if (data.thumbnailUrl != "")
             Glide.with(itemView.context).load(data.thumbnailUrl)
                 .transform(CenterCrop(), RoundedCorners(48))

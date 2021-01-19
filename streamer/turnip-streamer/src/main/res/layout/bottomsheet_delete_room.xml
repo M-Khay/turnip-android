@@ -72,7 +72,7 @@
             android:layout_height="@dimen/forty_eight_dp"
             android:layout_marginRight="@dimen/ten_dp"
             android:layout_weight="1"
-            android:background="@drawable/background_rounded_corners_gray_black_12dp"
+            android:background="@drawable/background_rounded_corners_gray_black_16dp"
             android:fontFamily="@font/space_bold"
             android:text="@string/cancel"
             android:textAllCaps="false"
@@ -85,11 +85,11 @@
             android:layout_height="@dimen/forty_eight_dp"
             android:layout_marginLeft="@dimen/ten_dp"
             android:layout_weight="1"
-            android:background="@drawable/background__rounded_corners_white_fill_8dp"
+            android:background="@drawable/background_rounded_corners_red_16_dp"
             android:fontFamily="@font/space_bold"
             android:text="@string/delete_room"
             android:textAllCaps="false"
-            android:textColor="@color/textRed"
+            android:textColor="@color/turnipWhite"
             android:textSize="@dimen/sixteen_sp" />
     </LinearLayout>
 

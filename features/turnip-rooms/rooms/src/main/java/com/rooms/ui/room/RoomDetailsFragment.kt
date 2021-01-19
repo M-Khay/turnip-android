@@ -11,6 +11,7 @@ import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import androidx.core.content.ContextCompat
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.viewModels
@@ -91,7 +92,7 @@ class RoomDetailsFragment : BaseNavFragment() {
         binding.memberCount.text = "0"
         binding.channelName.text = args.channelName
         Glide.with(this).load(args.thumbnail)
-            .transform(CenterCrop(), RoundedCorners(48))
+            .transform(CenterCrop(), RoundedCorners(28))
             .into(binding.profileIcon)
         initControlsView()
         binding.membersView.layoutManager = GridLayoutManager(requireContext(), 3)

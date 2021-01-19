@@ -37,8 +37,7 @@
                 <ImageView
                     android:id="@+id/profile_icon"
                     android:layout_width="@dimen/twenty_four_dp"
-                    android:layout_height="@dimen/twenty_four_dp"
-                    app:srcCompat="@drawable/background_round_corner_accent_14dp" />
+                    android:layout_height="@dimen/twenty_four_dp"/>
 
                 <TextView
                     android:id="@+id/club_name"

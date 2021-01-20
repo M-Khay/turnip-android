@@ -20,6 +20,7 @@ import gg.turnip.analytics.Property
 import gg.turnip.auth.helper.FbConnectHelper
 import gg.turnip.auth.helper.YoutubeBrandSignInHelper
 import gg.turnip.streamer.BaseNavFragment
+import gg.turnip.streamer.BuildConfig
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
@@ -524,7 +525,7 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
     private fun loginWithYoutube(boolean: Boolean?) {
         youtubeBrandSignInHelper.initialize(
             requireParentFragment().requireParentFragment(),
-            Constants.YT_LOGIN_API
+            if(BuildConfig.DEBUG) Constants.YT_LOGIN_API else Constants.ASPHALT_YT_LOGIN
         )
 
         sharedViewModel.loginWithYt.postValue(boolean)

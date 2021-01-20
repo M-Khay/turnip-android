@@ -14,7 +14,7 @@ class ClubListAdapter(
     private val clubListItemSelectedListener: ClubListItemSelectedListener
 ) : RecyclerView.Adapter<BaseViewHolder>() {
     interface ClubListItemSelectedListener {
-        fun onClubSelected(roomSelected: ClubSelected?)
+        fun onClubSelected(clubSelected: ClubSelected?)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): BaseViewHolder {

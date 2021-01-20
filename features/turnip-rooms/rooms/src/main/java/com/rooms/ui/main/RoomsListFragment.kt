@@ -485,8 +485,10 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
         inviteCode?.let {
             if (isClubInvite) {
                 viewModel.joinInvitedClub(it)
-                inviteCode = null
+            } else {
+                viewModel.joinInvitedRoom(it)
             }
+            inviteCode = null
         }
 
     }

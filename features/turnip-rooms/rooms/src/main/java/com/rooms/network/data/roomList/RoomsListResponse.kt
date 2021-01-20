@@ -9,6 +9,7 @@ import kotlinx.android.parcel.Parcelize
 @Keep
 data class RoomsListResponse(val data : RoomsList)
 
+@Keep
 data class RoomsList(
     val type: String,
     val myRooms: List<Room>?,

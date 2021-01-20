@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
 import android.text.TextUtils
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -33,6 +34,7 @@ import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import kotlinx.android.synthetic.main.empty_ghost_view_with_button.*
 import kotlinx.android.synthetic.main.fragment_club_details.*
+import java.lang.Error
 
 val TAG = ClubDetailsFragment::class.java.name
 
@@ -47,6 +49,7 @@ class ClubDetailsFragment : BaseNavFragment(),
     private var clubDetails: ClubDetails? = null
     private var delayedFetch: Boolean = false
     private var updatedRoomList: MutableList<Room>? = null
+    private var leaveClub : Boolean = false
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -121,8 +124,21 @@ class ClubDetailsFragment : BaseNavFragment(),
 
     private fun wireObservers() {
         viewModel.clubDetails.observe(viewLifecycleOwner, clubDetailsObserver)
+
         sharedViewModel.pusherRoomEvent.observe(viewLifecycleOwner, Observer {
             onPusherRoomEvent(it)
+        })
+
+        viewModel.leaveClubResponse.observe(viewLifecycleOwner, Observer { state ->
+            when (state) {
+                is Success<Any> -> {
+                    if (leaveClub) { findNavController().popBackStack() }
+                }
+                is Error -> {
+                    Log.d(TAG, "leaveClubResponse: error")
+                }
+                else -> {}
+            }
         })
     }
 
@@ -328,8 +344,10 @@ class ClubDetailsFragment : BaseNavFragment(),
     }
 
     fun onConfirmedLeaveClub(){
-        // TODO @Mukesh
-        // call leave api.
+        clubDetails?.let {
+            leaveClub = true
+            viewModel.leaveClub(it._id, requireContext())
+        }
 
     }
 }

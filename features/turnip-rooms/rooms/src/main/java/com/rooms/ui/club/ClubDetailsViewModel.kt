@@ -52,6 +52,11 @@ class ClubDetailsViewModel(val context: Application) : AndroidViewModel(context)
         MutableLiveData()
     val clubDetailsUpdateResponse: LiveData<StatefulResult<Any>> get() = _clubDetailsUpdateResponse
 
+    //leave club
+    private val _leaveClubResponse: MutableLiveData<StatefulResult<Any>> =
+        MutableLiveData()
+    val leaveClubResponse: LiveData<StatefulResult<Any>> get() = _memberRemoveResponse
+
 
     fun getClubDetails(clubId: String) {
         scope.launch(ApiConstant.context) {
@@ -86,6 +91,18 @@ class ClubDetailsViewModel(val context: Application) : AndroidViewModel(context)
                     context
                 )
             Log.d("removeMember", data.toString())
+        }
+    }
+
+    fun leaveClub(clubId: String, context: Context) {
+        scope.launch(ApiConstant.context) {
+            val data =
+                StatefulResponseHandler(_memberRemoveResponse) {
+                    repository.leaveClub(clubId)
+                }.handleResponse(
+                    context
+                )
+            Log.d("leaveClub", data.toString())
         }
     }
 

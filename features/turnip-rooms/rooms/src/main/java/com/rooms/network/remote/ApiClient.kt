@@ -13,6 +13,7 @@ import gg.turnip.streamer.utils.AuthUtils
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
+import retrofit2.Response
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
@@ -118,6 +119,8 @@ class ApiClient(context: Context) {
 
     suspend fun muteUserInRoom(roomId: String, userId: String) =
         apiService.muteUserInRoom(roomId, userId)
+
+    suspend fun leaveClub(clubId: String) = apiService.leaveClub(clubId)
 
 }
 

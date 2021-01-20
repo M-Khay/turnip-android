@@ -115,4 +115,7 @@ interface ApiService {
     @PATCH(ApiConstant.UPDATE_CLUB_DETAILS)
     suspend fun updateClubDetails( @Path("clubId") roomId : String, @Body updateRoomInfoRequest: UpdateRoomInfoRequest): Response<Any>
 
+    @POST(ApiConstant.LEAVE_CLUB)
+    suspend fun leaveClub( @Path("clubId") clubId: String): Response<Any>
+
 }

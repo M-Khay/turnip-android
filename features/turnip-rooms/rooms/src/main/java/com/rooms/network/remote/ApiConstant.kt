@@ -33,6 +33,7 @@ object ApiConstant {
 
     const val DELETE_ROOM = "/api/v1/rooms/{roomId}"
     const val DELETE_CLUB = "/api/v1/clubs/{clubId}"
+    const val LEAVE_CLUB = "/api/v1/clubs/{clubId}/leave"
 
 
     const val GOOGLE_AUTH = "api/v1/oauth/callback/google"

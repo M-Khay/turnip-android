@@ -376,6 +376,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
                     isClubInvite = true
                     inviteCode = deepLink.toString().replace("https://clubs.turnip.gg/", "")
                 } else {
+                    isClubInvite = false
                     inviteCode = deepLink.toString().replace("https://rooms.turnip.gg/", "")
                 }
             }

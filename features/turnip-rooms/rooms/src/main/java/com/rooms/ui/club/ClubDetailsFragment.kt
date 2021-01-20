@@ -171,6 +171,7 @@ class ClubDetailsFragment : BaseNavFragment(),
     }
 
     private fun scheduleFetchClubDetails() {
+        clubDetails = null
         if (delayedFetch) {
             delayedFetch = false
             //delay for data to reflect on recent changes
@@ -250,11 +251,11 @@ class ClubDetailsFragment : BaseNavFragment(),
                 addNewRoomToClub.visibility = View.GONE
                 setting.setImageResource(R.drawable.ic_exit_club)
                 empty_ghost_view_cta.visibility = View.GONE
-
             } else {
                 setting.setImageResource(R.drawable.ic_setting_with_gray_backgound)
                 addNewRoomToClub.visibility = View.VISIBLE
                 exit_club.visibility = View.GONE
+                empty_ghost_view_cta.visibility = View.VISIBLE
             }
             Glide.with(requireContext()).load(it.thumbnailUrl).fitCenter()
                 .into(clubImage as ImageView)

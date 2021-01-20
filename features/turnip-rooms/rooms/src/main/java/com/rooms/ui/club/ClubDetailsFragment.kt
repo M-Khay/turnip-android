@@ -34,7 +34,6 @@ import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import kotlinx.android.synthetic.main.empty_ghost_view_with_button.*
 import kotlinx.android.synthetic.main.fragment_club_details.*
-import java.lang.Error
 
 val TAG = ClubDetailsFragment::class.java.name
 
@@ -49,7 +48,7 @@ class ClubDetailsFragment : BaseNavFragment(),
     private var clubDetails: ClubDetails? = null
     private var delayedFetch: Boolean = false
     private var updatedRoomList: MutableList<Room>? = null
-    private var leaveClub : Boolean = false
+    private var leaveClub: Boolean = false
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -132,12 +131,15 @@ class ClubDetailsFragment : BaseNavFragment(),
         viewModel.leaveClubResponse.observe(viewLifecycleOwner, Observer { state ->
             when (state) {
                 is Success<Any> -> {
-                    if (leaveClub) { findNavController().popBackStack() }
+                    if (leaveClub) {
+                        findNavController().popBackStack()
+                    }
                 }
                 is Error -> {
                     Log.d(TAG, "leaveClubResponse: error")
                 }
-                else -> {}
+                else -> {
+                }
             }
         })
     }
@@ -223,6 +225,8 @@ class ClubDetailsFragment : BaseNavFragment(),
             } else {
                 roomsListTitle.visibility = View.INVISIBLE
                 empty_room_list_ghost_view.visibility = View.VISIBLE
+                if (clubDetails?.owner == false)
+                    empty_ghost_view_cta.visibility = View.GONE
             }
             setRoomListToAdapter(roomListWithType)
         }
@@ -245,6 +249,8 @@ class ClubDetailsFragment : BaseNavFragment(),
             if (!(it.owner)) {
                 addNewRoomToClub.visibility = View.GONE
                 setting.setImageResource(R.drawable.ic_exit_club)
+                empty_ghost_view_cta.visibility = View.GONE
+
             } else {
                 setting.setImageResource(R.drawable.ic_setting_with_gray_backgound)
                 addNewRoomToClub.visibility = View.VISIBLE
@@ -343,7 +349,7 @@ class ClubDetailsFragment : BaseNavFragment(),
         // Not required.
     }
 
-    fun onConfirmedLeaveClub(){
+    fun onConfirmedLeaveClub() {
         clubDetails?.let {
             leaveClub = true
             viewModel.leaveClub(it._id, requireContext())

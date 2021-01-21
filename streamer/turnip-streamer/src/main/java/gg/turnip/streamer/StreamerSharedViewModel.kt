@@ -4,6 +4,7 @@ import android.app.Activity
 import android.app.Application
 import android.content.Intent
 import android.content.res.Resources
+import android.graphics.Bitmap
 import android.os.Build
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.AndroidViewModel
@@ -21,6 +22,7 @@ import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.db.StreamerDatabaseClient
 import gg.turnip.streamer.encoder.video.Resolution
+import gg.turnip.streamer.infobar.InfoBarModel
 import gg.turnip.streamer.network.data.*
 import gg.turnip.streamer.network.enitity.UserInfo
 import gg.turnip.streamer.network.remote.ApiClient
@@ -83,7 +85,10 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     var moreGames = ArrayList<Games>()
     var googleAuthResponse = MutableLiveData<StreamMeDataResponse?>()
     var fbAuthResponse = MutableLiveData<StreamMeDataResponse?>()
+    //medata
+    var meDataResponse = MutableLiveData<StreamMeDataResponse>()
     var stopStreamService = MutableLiveData<Boolean>()
+    val infobarModel = InfoBarModel(repository, context)
 
     fun setMoreGamesIntersectionWithInstalledApps() {
         moreGames.clear()
@@ -180,9 +185,6 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
 
     var selectedStreamQuality = MutableLiveData<StreamQualityModel>()
     private val _isStreaming = MutableLiveData<Boolean>()
-
-    //medata
-    var meDataResponse = MutableLiveData<StreamMeDataResponse>()
 
     val showLoader: LiveData<Boolean>
         get() = _showLoader
@@ -310,7 +312,8 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                         versionDetails.first
                     ),
                     selectedGame.value!!.title!!,
-                    InfoBar(infoBarId, socialInfo)
+                    InfoBar(infoBarId, socialInfo),
+                    infobarModel.overlayUrl?.split("?")?.get(0)
                 )
             )
         }
@@ -400,6 +403,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
 
                 storeInfoBarDataToDB(SocialInfo.getSocialInfo(data.data))
                 storeUserDataToPreference(UserInfo.getUserInfo(data.data))
+                setUpOverlayInfo(data)
                 meDataResponse.postValue(data)
                 //setting identifier in Analytics
                 //  setAnalyticsIdentifier(data)
@@ -468,6 +472,19 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                 Prefs.putString(Constants.ACCESS_TOKEN, data.data.accessToken)
                 storeInfoBarDataToDB(SocialInfo.getSocialInfo(data.data))
                 storeUserDataToPreference(UserInfo.getUserInfo(data.data))
+                setUpOverlayInfo(data)
+            }
+        }
+    }
+
+    private fun setUpOverlayInfo(response: StreamMeDataResponse) {
+        response.data.customOverlay?.let { infobarModel.isCustomOverlay = it }
+        response.data.overlayUrl?.let {
+            if (it.isNotEmpty()) it[0] else null
+        }?.also {
+            infobarModel.overlayUrl = it
+            viewModelScope.launch(Dispatchers.IO) {
+                infobarModel.downloadOverlay()
             }
         }
     }
@@ -478,6 +495,12 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                 StreamerDatabaseClient.instance.infoBarDao()
                     .insertInfoBarContent(DBUtils.getInfoBarDataList(it))
             }
+        }
+    }
+
+    fun uploadOverlay(url: String, bitmap: Bitmap) {
+        viewModelScope.launch(Dispatchers.IO) {
+            infobarModel.uploadOverlay(url, bitmap)
         }
     }
 
@@ -494,6 +517,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                 Prefs.putString(Constants.ACCESS_TOKEN, data.data.accessToken)
                 storeUserDataToPreference(UserInfo.getUserInfo(data.data))
                 storeInfoBarDataToDB(SocialInfo.getSocialInfo(data.data))
+                setUpOverlayInfo(data)
                 Log.e(TAG, data.toString())
             }
         }

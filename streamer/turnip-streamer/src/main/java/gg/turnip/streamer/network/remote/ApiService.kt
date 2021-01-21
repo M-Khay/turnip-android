@@ -1,5 +1,6 @@
 package gg.turnip.streamer.network.remote
 
+import gg.turnip.streamer.infobar.GetOverlayInfoResponse
 import gg.turnip.streamer.network.data.CreateStreamRequest
 import gg.turnip.streamer.network.data.CreateStreamResponse
 import gg.turnip.streamer.network.data.TurnipResponse
@@ -7,6 +8,10 @@ import gg.turnip.streamer.ui.streamSetup.gameSelect.GameSetupStreamOptionsRespon
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamDescParam
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamMeDataResponse
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.*
+import okhttp3.MultipartBody
+import okhttp3.RequestBody
+import okhttp3.ResponseBody
+import retrofit2.Call
 import retrofit2.Response
 import retrofit2.http.*
 
@@ -62,6 +67,19 @@ interface ApiService {
         @Path("removeStreamingAccount") removeStreamingAccount: String
     ): Response<StreamMeDataResponse>
 
+    @GET(ApiConstant.GET_OVERLAY_INFO)
+    suspend fun getOverlayInfo(): Response<GetOverlayInfoResponse>
+
     @PUT(ApiConstant.UPLOAD_THUMBNAIL)
     suspend fun uploadThumbnail(): Response<Any>
+
+    @Streaming
+    @GET
+    suspend fun downloadFile(@Url fileUrl:String): Response<ResponseBody>
+
+    @PUT
+    suspend fun uploadImage(
+        @Url uploadUrl: String,
+        @Body image: RequestBody
+    ): Response<ResponseBody>
 }

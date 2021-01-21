@@ -212,7 +212,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
                 startCamera(cameraManager)
             }
 
-            attachInfoBar()
+//            attachInfoBar()
             microphoneManager.start()
             if (muteMic) microphoneManager.mute()
 //            recordStream()

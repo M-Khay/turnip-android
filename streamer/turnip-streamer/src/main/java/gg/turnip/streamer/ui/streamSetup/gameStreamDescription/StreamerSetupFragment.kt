@@ -260,7 +260,7 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
     }
 
     private fun enableNextButton(isEnable: Boolean) {
-        if (isEnable) {
+        if (true || isEnable) {
             btnNext.alpha = 1f
             btnNext.isEnabled = true
         } else {

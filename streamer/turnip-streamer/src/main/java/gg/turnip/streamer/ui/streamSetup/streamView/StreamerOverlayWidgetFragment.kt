@@ -121,6 +121,8 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
             // setting up previously selected options for streaming like infoBar,micEnabled,cam
             setUpPreviousSelections()
         }
+
+        viewModel.getOverlayInfo()
     }
 
     private fun setUpPreviousSelections() {
@@ -408,6 +410,7 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
                             requireContext(),
                             info_bar, viewModel.customBanner?.imageUri!!
                         )
+                        generatedBitmap?.let { bitmap ->  viewModel.uploadOverlay(bitmap) }
                         info_bar.visibility = View.VISIBLE
                         info_bar.tag = OverlayBannerType.CUSTOM_BANNER
                         InfoBarBitmapPool.bitmap = generatedBitmap
@@ -424,6 +427,7 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
                         info_bar.tag = OverlayBannerType.INFO_BAR_BANNER
                         InfoBarBitmapPool.bitmap = viewToBitmap(requireContext(), info_bar)
                         InfoBarBitmapPool.overlayType = OverlayBannerType.INFO_BAR_BANNER
+                        InfoBarBitmapPool.bitmap?.let { bitmap ->  viewModel.uploadOverlay(bitmap) }
                     }
 
                 }
@@ -480,6 +484,32 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
             if (it && !OverlayManager.requireDrawOverlaysPermission(requireContext())) {
                 startScreenCapture()
             }
+        })
+
+        sharedViewModel.infobarModel.downloadInProgress.observe(viewLifecycleOwner, Observer {
+            loading_view.visibility = if (it || viewModel.showLoader.value == true)
+                View.VISIBLE
+            else {
+                sharedViewModel.infobarModel.setCustomOverlayUri()
+                View.GONE
+            }
+        })
+
+        viewModel.showLoader.observe(viewLifecycleOwner, Observer {
+            loading_view.visibility = if (it) View.VISIBLE else View.GONE
+        })
+
+        viewModel.actionEvent.observe(viewLifecycleOwner, Observer {
+            when(it) {
+                StreamerOverlayWidgetActionEvent.FetchOverlayInfo -> viewModel.fetchOverlayInfo()
+                is StreamerOverlayWidgetActionEvent.UploadOverlay -> {
+                Log.d(TAG, "Upload Overlay")
+                    sharedViewModel.uploadOverlay(it.url, it.bitmap) }
+            }
+        })
+
+        sharedViewModel.infobarModel.uploadInProgress.observe(viewLifecycleOwner, Observer {
+            loading_view.visibility = if (it) View.VISIBLE else View.GONE
         })
     }
 

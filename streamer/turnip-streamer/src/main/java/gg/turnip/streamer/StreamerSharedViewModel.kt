@@ -75,6 +75,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     var streamDescription: String? = null
     var infoBarId: String? = null
     var socialInfo: SocialInfo? = null
+    var infoBarSet: Boolean = false
 
 
     // var gamePackageName = MutableLiveData<String>()
@@ -313,7 +314,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                     ),
                     selectedGame.value!!.title!!,
                     InfoBar(infoBarId, socialInfo),
-                    infobarModel.overlayUrl?.split("?")?.get(0)
+                    if(infoBarSet) infobarModel.overlayUrl?.split("?")?.get(0) else null
                 )
             )
         }

@@ -398,6 +398,7 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
 
     private fun removeInfoBar() {
         info_bar.visibility = View.GONE
+        sharedViewModel.infoBarSet = false
         InfoBarBitmapPool.bitmap = null
     }
 
@@ -415,6 +416,7 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
                         info_bar.tag = OverlayBannerType.CUSTOM_BANNER
                         InfoBarBitmapPool.bitmap = generatedBitmap
                         InfoBarBitmapPool.overlayType = OverlayBannerType.CUSTOM_BANNER
+                        sharedViewModel.infoBarSet = true
                     }
                 }
                 OverlayBannerType.INFO_BAR_BANNER -> {
@@ -428,6 +430,7 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
                         InfoBarBitmapPool.bitmap = viewToBitmap(requireContext(), info_bar)
                         InfoBarBitmapPool.overlayType = OverlayBannerType.INFO_BAR_BANNER
                         InfoBarBitmapPool.bitmap?.let { bitmap ->  viewModel.uploadOverlay(bitmap) }
+                        sharedViewModel.infoBarSet = true
                     }
 
                 }

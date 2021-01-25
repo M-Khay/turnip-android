@@ -11,6 +11,7 @@ import io.agora.rtc.Constants.*
 import io.agora.rtc.IAudioFrameObserver
 import io.agora.rtc.IRtcEngineEventHandler
 import io.agora.rtc.RtcEngine
+import java.nio.ByteBuffer
 import java.util.*
 
 const val APP_ID = "0192de18ed5449848a2e407a38749122"
@@ -32,6 +33,7 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
     private val leaveChannelQueue : Queue<String> = LinkedList<String>()
     private lateinit var mChannelKey : String
     private val mPlaybackAudio : MutableLiveData<ByteArray?> = MutableLiveData()
+    private val mByteBuffer = ByteBuffer.allocate(4096*4)
 
     init {
         try {
@@ -50,8 +52,8 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
             //mRtcEngine?.setAudioProfile(AudioProfile.MUSIC_STANDARD_STEREO.ordinal,AudioScenario.GAME_STREAMING.ordinal)
 
             registerEventHandler(this)
-            mRtcEngine?.setRecordingAudioFrameParameters(44100, 1, RAW_AUDIO_FRAME_OP_MODE_READ_ONLY, 2048)
-            mRtcEngine?.setPlaybackAudioFrameParameters(44100, 1, RAW_AUDIO_FRAME_OP_MODE_READ_ONLY, 2048)
+            mRtcEngine?.setRecordingAudioFrameParameters(44100, 1, RAW_AUDIO_FRAME_OP_MODE_READ_ONLY, 512)
+            mRtcEngine?.setPlaybackAudioFrameParameters(44100, 1, RAW_AUDIO_FRAME_OP_MODE_READ_ONLY, 512)
 
             mRtcEngine?.registerAudioFrameObserver(object : IAudioFrameObserver {
 
@@ -62,8 +64,11 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
                     channels: Int,
                     samplesPerSec: Int
                 ): Boolean {
-                    Log.d(TAG, "onRecordFrame: bytes ${bytes.size} numOfSamples $numOfSamples bytesPerSample" +
-                            " $bytesPerSample channels $channels samplesPerSec $samplesPerSec")
+                    Log.d(
+                        TAG,
+                        "onRecordFrame: bytes ${bytes.size} numOfSamples $numOfSamples bytesPerSample" +
+                                " $bytesPerSample channels $channels samplesPerSec $samplesPerSec"
+                    )
                     return true
                 }
 
@@ -75,8 +80,16 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
                     samplesPerSec: Int
                 ): Boolean {
                     mPlaybackAudio.postValue(bytes)
-                    Log.d(TAG, "onPlaybackFrame: bytes ${bytes.size} numOfSamples $numOfSamples bytesPerSample" +
-                            " $bytesPerSample channels $channels samplesPerSec $samplesPerSec")
+                    Log.d(TAG, "byteBuffer Position: ${mByteBuffer.position()}")
+                    if (mByteBuffer.position() > 4096 * 2) {
+                        mByteBuffer.clear()
+                    }
+                    mByteBuffer.put(bytes)
+                    Log.d(
+                        TAG,
+                        "onPlaybackFrame: bytes ${bytes.size} numOfSamples $numOfSamples bytesPerSample" +
+                                " $bytesPerSample channels $channels samplesPerSec $samplesPerSec"
+                    )
                     return true
                 }
             })
@@ -303,6 +316,8 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
     fun getAudioVolume() = userAudioVolume
 
     fun getRawPlaybackAudio() = mPlaybackAudio
+
+    fun getByteBuffer() = mByteBuffer
 
     companion object {
         const val TAG = "RoomManager"

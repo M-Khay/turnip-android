@@ -6,10 +6,12 @@ import androidx.lifecycle.MutableLiveData
 import gg.turnip.api.StreamerApi
 import gg.turnip.streamer.StreamerActivity
 import gg.turnip.streamer.utils.Constants.IS_STREAM_END
+import java.nio.ByteBuffer
 
 class StreamerApiImpl : StreamerApi {
 
     private var externalAudioSource : MutableLiveData<ByteArray?>? = null
+    private var mExternalAudioBuffer : ByteBuffer? = null
 
     override fun launch(activity: Activity) {
         StreamerActivity.launch(activity)
@@ -29,4 +31,10 @@ class StreamerApiImpl : StreamerApi {
     }
 
     override fun getRawAudioSource() = externalAudioSource
+
+    override fun onProvideByteBuffer(buffer: ByteBuffer) {
+        mExternalAudioBuffer = buffer
+    }
+
+    override fun getRawAudioBuffer() = mExternalAudioBuffer
 }

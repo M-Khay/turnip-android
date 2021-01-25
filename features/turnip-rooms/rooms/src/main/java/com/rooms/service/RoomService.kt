@@ -283,6 +283,12 @@ class RoomService : LifecycleService(), RoomAPIListener {
         data?.let {
             TurnipPlatformApiImpl.getApp().getAPI(StreamerApi::class.java)?.onRawAudioSourceReceived(it)
         }
+        val bufferData = mRoomManager?.getByteBuffer()
+        bufferData?.let {
+            TurnipPlatformApiImpl.getApp().getAPI(StreamerApi::class.java)?.onProvideByteBuffer(it)
+
+        }
+
     }
 
     override fun onLeaveChannel(elapsed: Int, leftChannel: String?) {

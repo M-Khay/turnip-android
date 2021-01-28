@@ -108,6 +108,7 @@ class RoomContainerFragment : Fragment() ,  ActivityCompat.OnRequestPermissionsR
 
     private fun isFromRoomNotification(intent: Intent?): Boolean {
         if (intent?.getStringExtra(RoomService.ROOM_ID)?.isBlank() == false) {
+
             if (mNavController.currentDestination?.label != RoomDetailsFragment::class.java.simpleName &&
                 mNavController.currentDestination?.label != ProfileFragment::class.java.simpleName) {
                 val action = RoomsListFragmentDirections.actionRoomsListFragmentToRoomDetailsFragment(

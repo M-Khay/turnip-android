@@ -80,4 +80,8 @@ class BitrateSliderView(
             }
     }
 
+    fun resetView(){
+        selectedProgress = DEFAULT_SELECTED_BITRATE
+    }
+
 }

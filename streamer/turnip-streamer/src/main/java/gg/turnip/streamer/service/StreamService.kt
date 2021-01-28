@@ -54,8 +54,8 @@ import kotlinx.coroutines.launch
 import net.ossrs.rtmp.ConnectCheckerRtmp
 
 const val DEFAULT_INTERNAL_AUDIO_PERCENTAGE = 100
-const val FRAME_DROP_ALERT_THRESHOLD = 10
-const val FRAME_DROP_WARNING_TOAST_INTERVAL = 2 * 60 * 1000
+const val FRAME_DROP_ALERT_THRESHOLD = 20
+const val FRAME_DROP_WARNING_TOAST_INTERVAL = 5 * 60 * 1000
 
 class StreamService : LifecycleService(), ConnectCheckerRtmp {
     companion object {

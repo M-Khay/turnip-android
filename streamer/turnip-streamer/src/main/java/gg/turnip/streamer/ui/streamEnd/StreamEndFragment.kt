@@ -38,7 +38,6 @@ class StreamEndFragment : BaseNavFragment() {
         requireActivity().window.statusBarColor =
             ContextCompat.getColor(requireContext(), R.color.color150)
 
-        Prefs.putBoolean(Constants.IS_FIRST_TIME_USER, false)
 
         btnSetupStream.setOnClickListener {
             if (findNavController().currentDestination?.id == R.id.StreamGameEndFragment)

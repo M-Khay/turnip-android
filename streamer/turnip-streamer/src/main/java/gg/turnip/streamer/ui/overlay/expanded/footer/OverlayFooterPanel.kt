@@ -22,7 +22,7 @@ class OverlayFooterPanel(
     val coolDownFrameAlert: (coolDown: Boolean) -> Unit
 ) {
     private var audioSlider : AudioSliderView
-    private var bitrateSlider : BitrateSliderView
+    private var bitrateSlider: BitrateSliderView? = null
 
     private var showAudioControls = false
 
@@ -31,7 +31,6 @@ class OverlayFooterPanel(
         wireListener()
         viewModel.setupInitialValue()
         audioSlider = AudioSliderView(view,viewModel)
-
         bitrateSlider = BitrateSliderView(view, viewModel, selectedResolution)
         setupView()
     }
@@ -137,5 +136,9 @@ class OverlayFooterPanel(
         viewModel.controllerEvent.observe(lifecycleOwner, Observer {
             setupView()
         })
+    }
+
+    fun resetBitrateSliderView(){
+        bitrateSlider?.resetView()
     }
 }

@@ -773,13 +773,7 @@ class OverlayManager(
         alertDialog!!.show()
     }
 
-    fun endStream() {
-        listener?.stopStreamAndService()
-        expandedOverlay.removeView()
-        expandedPortraitOverlay.removeView()
-        hideTurnipToastInfoView()
-//        listener?.stopService()
-    }
+
 
     @RequiresApi(Build.VERSION_CODES.M)
     private fun checkDNDPermissionAccess(notificationManager: NotificationManager): Boolean {
@@ -817,8 +811,20 @@ class OverlayManager(
     fun endStreamBeforeGoingLive() {
         listener?.stopInactiveStreamAndService()
         expandedOverlay.removeView()
+        expandedOverlay.resetViews()
         expandedPortraitOverlay.removeView()
+        expandedPortraitOverlay.resetViews()
         //  listener?.stopServiceBeforeGoingLive()
+    }
+
+    fun endStream() {
+        listener?.stopStreamAndService()
+        expandedOverlay.removeView()
+        expandedOverlay.resetViews()
+        expandedPortraitOverlay.removeView()
+        expandedPortraitOverlay.resetViews()
+        hideTurnipToastInfoView()
+//        listener?.stopService()
     }
 
     fun restartStream() {

@@ -31,7 +31,6 @@ import gg.turnip.streamer.utils.ui.MarginItemDecoration
 import kotlinx.android.synthetic.main.fragment_stream_game_select.*
 import kotlinx.android.synthetic.main.stream_setup_footer_layout.*
 import java.util.*
-import kotlin.collections.ArrayList
 
 
 /**
@@ -107,9 +106,10 @@ class StreamerGameSelectFragment : BaseNavFragment() {
 
         tvMoreGames.setOnClickListener {
             AnalyticsApiImpl.track(requireContext(), Constants.TRACK_OPEN_MORE_GAMES)
-
-            if (!dialogStreamMoreGames.isVisible && findNavController().currentDestination?.id == R.id.StreamGameSelectFragment)
-                findNavController().navigate(R.id.action_StreamGameSelectFragment_to_StreamMoreGamesDialog)
+            if (!dialogStreamMoreGames.isVisible && findNavController().currentDestination?.id == R.id.StreamGameSelectFragment) {
+                if (findNavController().currentDestination?.id == R.id.StreamGameSelectFragment)
+                    findNavController().navigate(R.id.action_StreamGameSelectFragment_to_StreamMoreGamesDialog)
+            }
 //                dialogStreamMoreGames.show(
 //                requireParentFragment().requireParentFragment().childFragmentManager,
 //                dialogStreamMoreGames.tag
@@ -185,20 +185,33 @@ class StreamerGameSelectFragment : BaseNavFragment() {
     }
 
     private fun showMoodOptions(moods: ArrayList<Moods>) {
-        val layoutManager = GridLayoutManager(requireContext(),5)
+        val layoutManager = GridLayoutManager(requireContext(), 5)
         mood_options.layoutManager = layoutManager
         val moodOptions = mutableListOf<StreamGameOptionsAdapter.SelectionData>()
         moods.forEach {
-            moodOptions.add(StreamGameOptionsAdapter.SelectionData(isImage = false,contentText = it.emoji,descText = it.text, activeDrawable = 0, inactiveDrawable = 0))
+            moodOptions.add(
+                StreamGameOptionsAdapter.SelectionData(
+                    isImage = false,
+                    contentText = it.emoji,
+                    descText = it.text,
+                    activeDrawable = 0,
+                    inactiveDrawable = 0
+                )
+            )
         }
         if (moodOptions.isNotEmpty()) {
             onMoodSelected(moodOptions[0].contentText ?: "")
         }
-        mood_options.adapter = StreamGameOptionsAdapter(requireContext(),moodOptions, object : StreamGameOptionsAdapter.OptionClickListener {
-            override fun onSelected(selectionData: StreamGameOptionsAdapter.SelectionData) {
-                onMoodSelected(selectionData.contentText ?: "")
-            }
-        }, 0)
+        mood_options.adapter = StreamGameOptionsAdapter(
+            requireContext(),
+            moodOptions,
+            object : StreamGameOptionsAdapter.OptionClickListener {
+                override fun onSelected(selectionData: StreamGameOptionsAdapter.SelectionData) {
+                    onMoodSelected(selectionData.contentText ?: "")
+                }
+            },
+            0
+        )
 
 
     }
@@ -292,22 +305,31 @@ class StreamerGameSelectFragment : BaseNavFragment() {
     }
 
     private fun showLanguageOptions(languages: List<Languages>) {
-        val layoutManager = GridLayoutManager(requireContext(),5)
+        val layoutManager = GridLayoutManager(requireContext(), 5)
         languageOptions.layoutManager = layoutManager
         val languageOption = mutableListOf<StreamGameOptionsAdapter.SelectionData>()
         languages.forEach {
-            languageOption.add(StreamGameOptionsAdapter.SelectionData(isImage = false,contentText = it.locale,
-                descText = it.language,inactiveDrawable = 0,activeDrawable = 0))
+            languageOption.add(
+                StreamGameOptionsAdapter.SelectionData(
+                    isImage = false, contentText = it.locale,
+                    descText = it.language, inactiveDrawable = 0, activeDrawable = 0
+                )
+            )
 
         }
         if (languageOption.isNotEmpty()) {
             onLanguageOptionSelected(languageOption[0].descText)
         }
-        languageOptions.adapter = StreamGameOptionsAdapter(requireContext(),languageOption, object : StreamGameOptionsAdapter.OptionClickListener {
-            override fun onSelected(selectionData: StreamGameOptionsAdapter.SelectionData) {
-                onLanguageOptionSelected(selectionData.descText)
-            }
-        }, 0)
+        languageOptions.adapter = StreamGameOptionsAdapter(
+            requireContext(),
+            languageOption,
+            object : StreamGameOptionsAdapter.OptionClickListener {
+                override fun onSelected(selectionData: StreamGameOptionsAdapter.SelectionData) {
+                    onLanguageOptionSelected(selectionData.descText)
+                }
+            },
+            0
+        )
     }
 
     private fun onLanguageOptionSelected(selection: String) {
@@ -319,25 +341,34 @@ class StreamerGameSelectFragment : BaseNavFragment() {
     }
 
     private fun showTeamOptions(options: ArrayList<String>) {
-        val layoutManager = GridLayoutManager(requireContext(),5)
+        val layoutManager = GridLayoutManager(requireContext(), 5)
         teamOptions.layoutManager = layoutManager
         val moodOptions = mutableListOf<StreamGameOptionsAdapter.SelectionData>()
         options.forEach {
             val isSolo = it.toLowerCase(Locale.getDefault()) == "solo"
-            moodOptions.add(StreamGameOptionsAdapter.SelectionData(isImage = true,contentText = "",
-                descText = it,
-                activeDrawable = if (isSolo) R.drawable.ic_solo_black else R.drawable.ic_squad_black,
-                inactiveDrawable = if (isSolo) R.drawable.ic_solo_grey else R.drawable.ic_squad_grey))
+            moodOptions.add(
+                StreamGameOptionsAdapter.SelectionData(
+                    isImage = true, contentText = "",
+                    descText = it,
+                    activeDrawable = if (isSolo) R.drawable.ic_solo_black else R.drawable.ic_squad_black,
+                    inactiveDrawable = if (isSolo) R.drawable.ic_solo_grey else R.drawable.ic_squad_grey
+                )
+            )
 
         }
         if (moodOptions.isNotEmpty()) {
             onTeamOptionSelected(moodOptions[0].descText)
         }
-        teamOptions.adapter = StreamGameOptionsAdapter(requireContext(),moodOptions, object : StreamGameOptionsAdapter.OptionClickListener {
-            override fun onSelected(selectionData: StreamGameOptionsAdapter.SelectionData) {
-                onTeamOptionSelected(selectionData.descText)
-            }
-        }, 0)
+        teamOptions.adapter = StreamGameOptionsAdapter(
+            requireContext(),
+            moodOptions,
+            object : StreamGameOptionsAdapter.OptionClickListener {
+                override fun onSelected(selectionData: StreamGameOptionsAdapter.SelectionData) {
+                    onTeamOptionSelected(selectionData.descText)
+                }
+            },
+            0
+        )
 
     }
 

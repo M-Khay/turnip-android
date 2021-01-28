@@ -53,6 +53,8 @@ public class MicrophoneManager {
   private int audioFormat = AudioFormat.ENCODING_PCM_16BIT;
   private int channel = AudioFormat.CHANNEL_IN_STEREO;
   private int source = MediaRecorder.AudioSource.MIC;
+  private boolean isStereo = false;
+  private MediaProjection mediaProjection = null;
 
   private boolean echoCanceler = false;
   private boolean noiseSuppressor = false;
@@ -95,12 +97,18 @@ public class MicrophoneManager {
    */
   public void createMicrophone(MediaProjection mediaProjection, int sampleRate, boolean isStereo, boolean echoCanceler,
                                boolean noiseSuppressor) {
-
+    this.mediaProjection = mediaProjection;
     this.sampleRate = sampleRate;
+    this.isStereo = isStereo;
     this.channel = isStereo ? AudioFormat.CHANNEL_IN_STEREO : AudioFormat.CHANNEL_IN_MONO;
     this.echoCanceler = echoCanceler;
     this.noiseSuppressor = noiseSuppressor;
 
+    createInternalMicrophone(this.mediaProjection, this.sampleRate, this.isStereo);
+    createMicrophone(source, this.sampleRate, this.echoCanceler, this.noiseSuppressor);
+  }
+
+  private void createInternalMicrophone(MediaProjection mediaProjection, int sampleRate, boolean isStereo) {
     //TODO: Check user preference, if selected and Android 10+ then record internal audio
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
       createInternalMicrophone(new AudioPlaybackCaptureConfiguration.Builder(mediaProjection)
@@ -109,7 +117,6 @@ public class MicrophoneManager {
               .addMatchingUsage(AudioAttributes.USAGE_UNKNOWN)
               .build(), sampleRate, isStereo);
     }
-    createMicrophone(source, this.sampleRate, this.echoCanceler, this.noiseSuppressor);
   }
 
   /**
@@ -227,6 +234,7 @@ public class MicrophoneManager {
 
   public void restartRecorder(int changedSource) {
     stop(false);
+    createInternalMicrophone(this.mediaProjection, this.sampleRate, this.isStereo);
     createMicrophone(changedSource, sampleRate, echoCanceler, noiseSuppressor);
     start();
   }
@@ -245,7 +253,7 @@ public class MicrophoneManager {
 
     if (Build.VERSION.SDK_INT >= 29) {
       AudioRecordingConfiguration config = audioRecord.getActiveRecordingConfiguration();
-      if (config!= null && config.isClientSilenced()) {
+      if (config!= null && config.isClientSilenced() && !muted) {
         Log.e(TAG, "Setting Source to CAMCORDER");
         setToCamCorder = true;
         restartRecorder(CAMCORDER);

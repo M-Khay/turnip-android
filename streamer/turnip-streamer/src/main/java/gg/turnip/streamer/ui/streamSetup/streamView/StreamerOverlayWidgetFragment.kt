@@ -29,9 +29,11 @@ import gg.turnip.streamer.BaseNavFragment
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.camera.TurnipCameraManager
+import gg.turnip.streamer.db.CustomBanner
 import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
 import gg.turnip.streamer.screenCapture.ScreenCaptureManager
 import gg.turnip.streamer.ui.overlay.OverlayManager
+import gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container.infobar.StreamerAddOverlayWidgetViewModel
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.PermissionHelper
 import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_SCREEN_CAPTURE
@@ -411,12 +413,20 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
                             requireContext(),
                             info_bar, viewModel.customBanner?.imageUri!!
                         )
-                        generatedBitmap?.let { bitmap ->  viewModel.uploadOverlay(bitmap) }
+
+                        // if downloaded Overlay is shown then don't upload
+                        if (sharedViewModel.infobarModel.getOverlayURI() == null ||
+                            sharedViewModel.infobarModel.getOverlayURI()
+                                ?.toString() != viewModel.customBanner?.imageUri
+                        ) {
+                            generatedBitmap?.let { bitmap -> viewModel.uploadOverlay(bitmap) }
+                            sharedViewModel.infoBarSet = true
+                        }
+
                         info_bar.visibility = View.VISIBLE
                         info_bar.tag = OverlayBannerType.CUSTOM_BANNER
                         InfoBarBitmapPool.bitmap = generatedBitmap
                         InfoBarBitmapPool.overlayType = OverlayBannerType.CUSTOM_BANNER
-                        sharedViewModel.infoBarSet = true
                     }
                 }
                 OverlayBannerType.INFO_BAR_BANNER -> {
@@ -429,7 +439,7 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
                         info_bar.tag = OverlayBannerType.INFO_BAR_BANNER
                         InfoBarBitmapPool.bitmap = viewToBitmap(requireContext(), info_bar)
                         InfoBarBitmapPool.overlayType = OverlayBannerType.INFO_BAR_BANNER
-                        InfoBarBitmapPool.bitmap?.let { bitmap ->  viewModel.uploadOverlay(bitmap) }
+                        InfoBarBitmapPool.bitmap?.let { bitmap -> viewModel.uploadOverlay(bitmap) }
                         sharedViewModel.infoBarSet = true
                     }
 
@@ -494,6 +504,8 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
                 View.VISIBLE
             else {
                 sharedViewModel.infobarModel.setCustomOverlayUri()
+                sharedViewModel.infobarModel.getOverlayURI()
+                    ?.let { uri -> if(sharedViewModel.infobarModel.isCustomOverlay) viewModel.drawCustomBanner(CustomBanner(uri.toString())) }
                 View.GONE
             }
         })

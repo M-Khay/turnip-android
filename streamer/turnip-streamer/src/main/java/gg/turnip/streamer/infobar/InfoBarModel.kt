@@ -16,6 +16,7 @@ import okhttp3.RequestBody
 import okhttp3.ResponseBody
 import java.io.File
 import java.io.FileOutputStream
+import java.net.URI
 
 class InfoBarModel(val apiClient: ApiClient, val context: Context) {
     var isCustomOverlay: Boolean = false
@@ -88,10 +89,10 @@ class InfoBarModel(val apiClient: ApiClient, val context: Context) {
     }
 
     /**
-     * Returns the File mapping to Overlay stored in Apps internal Storage
+     * Returns the URI mapping to Overlay stored in Apps internal Storage
      * If not found it returns null
      */
-    private fun getOverlayPath(): File? = if (overlayFile.exists()) overlayFile else null
+    fun getOverlayURI(): URI? = if (overlayFile.exists()) overlayFile.toURI() else null
 
     private fun readOverlayFromDisc(): Bitmap? {
         var bitmap: Bitmap? = null

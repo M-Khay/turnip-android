@@ -33,7 +33,8 @@ class AttributionApiImpl(private val appContext: Context) : AttributionApi {
                 if (pendingDynamicLinkData != null) {
                     val deepLink = pendingDynamicLinkData.link
                     if (deepLink.toString()
-                            .contains(Constants.ROOM_DEEP_LINK_HOST)
+                            .contains(Constants.ROOM_DEEP_LINK_HOST) ||
+                                deepLink.toString().contains(Constants.CLUB_DEEP_LINK_HOST)
                     ) {
                         App.getAPI(TurnipRoomAPI::class.java)?.getFirebaseDynamicLickSuccessListener()?.onSuccess(
                             pendingDynamicLinkData
@@ -57,7 +58,7 @@ class AttributionApiImpl(private val appContext: Context) : AttributionApi {
 
     private val attributionFirebaseDynamicLinkListener =
         OnSuccessListener<PendingDynamicLinkData> { pendingDynamicLinkData ->
-            var deepLink: Uri? = null
+            val deepLink: Uri?
             // Get deep link from result (may be null if no link is found), such as in case of organic install.
             if (pendingDynamicLinkData != null) {
                 deepLink = pendingDynamicLinkData.link

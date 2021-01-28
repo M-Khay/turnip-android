@@ -10,7 +10,6 @@ import android.view.ViewGroup
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
-import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
@@ -66,7 +65,7 @@ class StreamerGameSelectFragment : BaseNavFragment() {
             Constants.PROP_GAME_SELECTION
         )
 
-        btnNext.text = resources.getString(R.string.next_stream_info_text)
+        create_bt.text = resources.getString(R.string.next_stream_info_text)
 
         configureUI()
         wireListeners()
@@ -78,7 +77,7 @@ class StreamerGameSelectFragment : BaseNavFragment() {
 
         showLoadingUI(true)  //loader
 
-        btnNext.setOnClickListener {
+        create_bt.setOnClickListener {
             if (InstalledAppInfo.isAppAlreadyInstalled(
                     requireContext(),
                     sharedViewModel.selectedGamePackageName.value.toString()
@@ -354,13 +353,13 @@ class StreamerGameSelectFragment : BaseNavFragment() {
         if (isLoading) {
             llProgressBar.visibility = View.VISIBLE
             nestedScrollView.visibility = View.GONE
-            btnNext.visibility = View.GONE
+            create_bt.visibility = View.GONE
             btnBack.visibility = View.GONE
         } else {
             llProgressBar.visibility = View.GONE
             nestedScrollView.visibility = View.VISIBLE
             btnBack.visibility = View.VISIBLE
-            btnNext.visibility = View.VISIBLE
+            create_bt.visibility = View.VISIBLE
         }
 
     }

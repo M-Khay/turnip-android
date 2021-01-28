@@ -1,23 +1,33 @@
 package com.rooms.network.remote
 
-import android.graphics.Paint
+import com.rooms.network.data.clubdetail.ClubDetails
+import com.rooms.network.data.clubdetail.ClubDetailsResponse
+import com.rooms.network.data.createroom.CreateRoomResponse
+import com.rooms.network.data.roomhome.RoomsHomeResponse
 import com.rooms.network.data.roomInvite.JoinRoomResponse
 import com.rooms.network.data.roomInvite.RoomInviteResponse
+import com.rooms.network.data.roomList.PersonalRoomListResponse
+import com.rooms.network.data.roomList.Room
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomList.RoomsListResponse
-import com.rooms.network.remote.data.FacebookAuthParam
-import com.rooms.network.remote.data.GoogleAuthParam
-import com.rooms.network.remote.data.MeResponse
+import com.rooms.network.data.roomdetails.RoomMembersResponse
+import com.rooms.network.data.roomhome.Club
+import com.rooms.network.data.roomsettings.UpdateRoomInfoRequest
+import com.rooms.network.remote.data.*
 import retrofit2.Response
-import retrofit2.http.Body
-import retrofit2.http.GET
-import retrofit2.http.POST
-import retrofit2.http.Path
+import retrofit2.http.*
 
 interface ApiService {
 
     @GET(ApiConstant.ROOMS_LIST)
     suspend fun getRoomsList(): Response<RoomsListResponse>
+
+    @GET(ApiConstant.ROOMS_HOME)
+    suspend fun getRoomsHomeList(): Response<RoomsHomeResponse>
+
+    @GET(ApiConstant.PERSONAL_ROOMS_LIST)
+    suspend fun getPersonalRoomList(): Response<PersonalRoomListResponse>
+
 
     @GET(ApiConstant.INVITE_DETAILS)
     suspend fun getInvitedRoomDetails(
@@ -29,20 +39,83 @@ interface ApiService {
         @Path("inviteCode") inviteCode: String
     ): Response<JoinRoomResponse>
 
+    @POST(ApiConstant.JOIN_CLUB)
+    suspend fun joinInvitedClub(
+        @Path("inviteCode") inviteCode: String
+    ): Response<ClubDetailsResponse>
 
     @GET(ApiConstant.ROOM_DETAILS)
     suspend fun getRoomDetails(
         @Path("roomId") roomId: String
     ): Response<RoomDetailsResponse>
 
+    @GET(ApiConstant.ROOM_MEMBER_LIST)
+    suspend fun getRoomMembers(
+        @Path("roomId") roomId: String
+    ): Response<RoomMembersResponse>
+
+    @GET(ApiConstant.CLUB_MEMBER_LIST)
+    suspend fun getClubMembers(
+        @Path("clubId") roomId: String
+    ): Response<RoomMembersResponse>
+
+    @DELETE(ApiConstant.DELETE_ROOM)
+    suspend fun deleteRoom(
+        @Path("roomId") roomId: String ) :  Response<Any>
+
+    @DELETE(ApiConstant.DELETE_CLUB)
+    suspend fun deleteClub(
+        @Path("clubId") clubId: String ) :  Response<Any>
+
+    @GET(ApiConstant.CLUB_DETAILS)
+    suspend fun getClubDetails(
+        @Path("clubId") roomId: String
+    ): Response<ClubDetailsResponse>
+
+
+    @POST(ApiConstant.CREATE_NEW_CLUB)
+    suspend fun createNewClub(
+        @Body createNewClubRequest: CreateNewClubRequest
+    ): Response<ClubDetailsResponse>
+
+    @POST(ApiConstant.CREATE_NEW_ROOM)
+    suspend fun createNewRoom(
+        @Body createNewRoomRequest: CreateNewRoomRequest
+    ): Response<CreateRoomResponse>
+
     @POST(ApiConstant.GOOGLE_AUTH)
     suspend fun googleAuth(
         @Body streamerGoogleAuthParam: GoogleAuthParam
     ): Response<MeResponse>
 
+
     @POST(ApiConstant.FACEBOOK_AUTH)
     suspend fun facebookAuth(
         @Body streamerFBAuthParam: FacebookAuthParam
     ): Response<MeResponse>
+
+    @DELETE(ApiConstant.REMOVE_USER_FROM_ROOM)
+    suspend fun removeUserFromRoom( @Path("roomId") roomId: String,
+                                    @Path("userId") userId: String
+    ): Response<Any>
+
+    @POST(ApiConstant.MUTE_MEMBER)
+    suspend fun muteUserInRoom(
+        @Path("roomId") roomId: String,
+        @Path("memberId") memberId: String): Response<Any>
+
+    @DELETE(ApiConstant.REMOVE_USER_FROM_CLUB)
+    suspend fun removeUserFromClub( @Path("clubId") roomId: String,
+                                    @Path("userId") userId: String
+    ): Response<Any>
+
+    @PATCH(ApiConstant.UPDATE_ROOM_DETAILS)
+    suspend fun updateRoomDetails( @Path("roomId") roomId : String, @Body updateRoomInfoRequest: UpdateRoomInfoRequest): Response<Any>
+
+    @PATCH(ApiConstant.UPDATE_CLUB_DETAILS)
+    suspend fun updateClubDetails( @Path("clubId") roomId : String, @Body updateRoomInfoRequest: UpdateRoomInfoRequest): Response<Any>
+
+    @POST(ApiConstant.LEAVE_CLUB)
+    suspend fun leaveClub( @Path("clubId") clubId: String): Response<Any>
 
 }

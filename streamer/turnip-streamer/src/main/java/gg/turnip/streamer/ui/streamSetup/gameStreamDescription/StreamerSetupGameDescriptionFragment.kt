@@ -16,9 +16,7 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
-import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
-import androidx.navigation.navGraphViewModels
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.streamer.BaseNavFragment
 import gg.turnip.streamer.R
@@ -64,7 +62,7 @@ class StreamerSetupGameDescriptionFragment : BaseNavFragment() {
 
         showLoadingUI(true)//loader
 
-        btnNext.text = resources.getString(R.string.next_stream_setting_text)
+        create_bt.text = resources.getString(R.string.next_stream_setting_text)
         wireListeners()
         wireObservers()
 
@@ -82,7 +80,7 @@ class StreamerSetupGameDescriptionFragment : BaseNavFragment() {
             requireActivity().onBackPressed()
         }
 
-        btnNext.setOnClickListener {
+        create_bt.setOnClickListener {
 
             AnalyticsApiImpl.track(
                 requireContext(),
@@ -223,12 +221,12 @@ class StreamerSetupGameDescriptionFragment : BaseNavFragment() {
         if (isLoading) {
             llProgressBar.visibility = View.VISIBLE
             nestedScrollView.visibility = View.GONE
-            btnNext.visibility = View.GONE
+            create_bt.visibility = View.GONE
             btnBack.visibility = View.GONE
         } else {
             llProgressBar.visibility = View.GONE
             nestedScrollView.visibility = View.VISIBLE
-            btnNext.visibility = View.VISIBLE
+            create_bt.visibility = View.VISIBLE
             btnBack.visibility = View.VISIBLE
 
         }

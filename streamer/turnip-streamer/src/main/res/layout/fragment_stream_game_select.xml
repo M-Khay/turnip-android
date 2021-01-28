@@ -33,7 +33,7 @@
             <TextView
                 android:id="@+id/tvMood"
                 android:layout_below="@+id/tvMoreGames"
-                style="@style/Space16spGreyLightBold"
+                style="@style/Space18spGreyLightBold"
                 android:layout_marginBottom="@dimen/eight_dp"
                 android:text="@string/stream_mood_label" />
 
@@ -47,7 +47,7 @@
 
             <TextView
                 android:id="@+id/tvTeamOption"
-                style="@style/Space16spGreyLightBold"
+                style="@style/Space18spGreyLightBold"
                 android:layout_marginBottom="@dimen/ten_dp"
                 android:layout_below="@+id/mood_options"
                 android:text="@string/stream_team_option_label" />
@@ -77,7 +77,7 @@
 
             <TextView
                 android:id="@+id/tvGameTitle"
-                style="@style/Space16spGreyLightBold"
+                style="@style/Space18spGreyLightBold"
                 android:layout_marginBottom="@dimen/eight_dp"
                 android:text="@string/stream_game_label" />
 

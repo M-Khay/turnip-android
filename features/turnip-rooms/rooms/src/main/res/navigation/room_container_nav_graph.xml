@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <navigation xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/room_container_nav_graph"
     app:startDestination="@id/roomsListFragment">
 
@@ -15,6 +16,12 @@
             android:id="@+id/action_roomsListFragment_to_RoomDetailsFragment"
             app:destination="@id/RoomDetailsFragment"
             app:launchSingleTop="true" />
+        <action
+            android:id="@+id/action_roomsListFragment_to_clubDetailsFragment"
+            app:destination="@id/clubDetailsFragment" />
+        <action
+            android:id="@+id/action_roomsListFragment_to_personalRoomListFragment"
+            app:destination="@id/personalRoomListFragment" />
     </fragment>
 
     <fragment
@@ -24,7 +31,7 @@
 
     <fragment
         android:id="@+id/RoomDetailsFragment"
-        android:name="com.rooms.ui.roomdetails.RoomDetailsFragment"
+        android:name="com.rooms.ui.room.RoomDetailsFragment"
         android:label="RoomDetailsFragment">
 
         <argument
@@ -45,6 +52,101 @@
         <argument
             android:name="thumbnail"
             app:argType="string"/>
+
+        <action
+            android:id="@+id/action_RoomDetailsFragment_to_roomSettingsFragment"
+            app:destination="@id/roomSettingsFragment" />
+
+    </fragment>
+
+    <fragment
+        android:id="@+id/clubDetailsFragment"
+        android:name="com.rooms.ui.club.ClubDetailsFragment"
+        android:label="fragment_club_details"
+        tools:layout="@layout/fragment_club_details" >
+        <argument
+            android:name="roomId"
+            app:argType="string" />
+        <action
+            android:id="@+id/action_clubDetailsFragment_to_RoomDetailsFragment"
+            app:destination="@id/RoomDetailsFragment" />
+        <action
+            android:id="@+id/action_clubDetailsFragment_to_clubSettingsFragment"
+            app:destination="@id/clubSettingsFragment" />
+
+    </fragment>
+    <fragment
+        android:id="@+id/personalRoomListFragment"
+        android:name="com.rooms.ui.personal.PersonalRoomListFragment"
+        android:label="fragment_personal_room_list"
+        tools:layout="@layout/fragment_personal_room_list" >
+        <argument
+            android:name="personalRoomList"
+            app:argType="com.rooms.network.data.roomList.Room[]" />
+        <action
+            android:id="@+id/action_personalRoomListFragment_to_RoomDetailsFragment"
+            app:destination="@id/RoomDetailsFragment" />
+        <argument
+            android:name="ownedClubList"
+            app:argType="com.rooms.network.data.roomhome.Club[]" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/roomSettingsFragment"
+        android:name="com.rooms.ui.settings.RoomSettingsFragment"
+        android:label="RoomSettingsFragment" >
+
+        <argument
+            android:name="roomId"
+            app:argType="string" />
+
+        <argument
+            android:name="roomName"
+            app:argType="string"/>
+
+        <argument
+            android:name="thumbnail"
+            app:argType="string"
+            app:nullable="true"/>
+
+        <argument
+            android:name="inviteLink"
+            app:argType="string"
+            app:nullable="true"/>
+
+        <action
+            android:id="@+id/action_roomSettingsFragment_to_roomMembersFragment"
+            app:destination="@id/roomMembersFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/roomMembersFragment"
+        android:name="com.rooms.ui.settings.RoomMembersFragment"
+        android:label="RoomMembersFragment" >
+
+        <argument
+            android:name="roomId"
+            app:argType="string" />
+
+    </fragment>
+
+    <fragment
+        android:id="@+id/clubSettingsFragment"
+        android:name="com.rooms.ui.club.setting.ClubSettingsFragment"
+        android:label="ClubSettingsFragment" >
+        <action
+            android:id="@+id/action_clubSettingsFragment_to_clubMembersFragment"
+            app:destination="@id/clubMembersFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/clubMembersFragment"
+        android:name="com.rooms.ui.club.setting.ClubMembersFragment"
+        android:label="ClubMembersFragment" >
+
+        <argument
+            android:name="clubId"
+            app:argType="string" />
     </fragment>
 
 </navigation>

@@ -65,17 +65,6 @@ class AttributionApiImpl(private val appContext: Context) : AttributionApi {
             if (pendingDynamicLinkData != null) {
                 deepLink = pendingDynamicLinkData.link
                 if (Prefs.getBoolean(gg.turnip.streamer.utils.Constants.IS_FIRST_TIME_USER)) {
-                    val campaign =
-                        deepLink?.getQueryParameter(gg.turnip.streamer.utils.Constants.UTM_CAMPAIGN)
-                    val source =
-                        deepLink?.getQueryParameter(gg.turnip.streamer.utils.Constants.UTM_SOURCE)
-                    val medium =
-                        deepLink?.getQueryParameter(gg.turnip.streamer.utils.Constants.UTM_MEDIUM)
-                    Toast.makeText(
-                        appContext,
-                        "Install Attributed Campaign : $campaign , Source : $source Medium : $medium",
-                        Toast.LENGTH_SHORT
-                    ).show()
                     AnalyticsApiImpl.trackInstallAttribute(
                         appContext,
                         gg.turnip.streamer.utils.Constants.INSALL_ATTRIBUTE,

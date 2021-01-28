@@ -11,9 +11,8 @@ import kotlinx.android.synthetic.main.bottomsheet_thumbnail_error.*
 class ThumbnailErrorBottomSheet : BottomSheetDialogFragment() {
     lateinit var listener: ThumbnailErrorBottomSheetCallback
 
-    interface ThumbnailErrorBottomSheetCallback {
+    interface ThumbnailErrorBottomSheetCallback :ThumbnailBottomSheetCallback{
         fun showGuidelines()
-        fun uploadAgain()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

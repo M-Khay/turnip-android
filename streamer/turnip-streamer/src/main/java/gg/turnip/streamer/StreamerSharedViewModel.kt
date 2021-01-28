@@ -72,6 +72,8 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     var infoBarId: String? = null
     var socialInfo: SocialInfo? = null
     var thumbnailUrl: String? = null
+    var thumbnailSet: Boolean = false
+
 
 
     // var gamePackageName = MutableLiveData<String>()
@@ -310,7 +312,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                     ),
                     selectedGame.value!!.title!!,
                     InfoBar(infoBarId, socialInfo),
-                    thumbnailUrl?.split("?")?.get(0)
+                    if(thumbnailSet) thumbnailUrl?.split("?")?.get(0) else null
                 )
             )
         }

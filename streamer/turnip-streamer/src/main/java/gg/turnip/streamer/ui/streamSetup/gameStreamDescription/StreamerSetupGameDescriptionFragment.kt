@@ -18,6 +18,8 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
 import com.bumptech.glide.Glide
+import com.bumptech.glide.load.engine.DiskCacheStrategy
+import com.bumptech.glide.signature.ObjectKey
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.streamer.BaseNavFragment
 import gg.turnip.streamer.R
@@ -27,6 +29,7 @@ import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
+import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.bottomSheet.ThumbnailChangeRemoveBottomSheet
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.bottomSheet.ThumbnailErrorBottomSheet
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.bottomSheet.ThumbnailGuidelineBottomSheet
 import gg.turnip.streamer.utils.Constants
@@ -40,7 +43,8 @@ import kotlinx.android.synthetic.main.stream_setup_footer_layout.*
  * A simple [Fragment] subclass.
  */
 class StreamerSetupGameDescriptionFragment : BaseNavFragment(),
-    ThumbnailErrorBottomSheet.ThumbnailErrorBottomSheetCallback {
+    ThumbnailErrorBottomSheet.ThumbnailErrorBottomSheetCallback,
+    ThumbnailChangeRemoveBottomSheet.ThumbnailChangeRemoveBottomSheetCallback {
 
     private val viewModel: StreamerSetupGameDescriptionViewModel by viewModels(ownerProducer = { requireParentFragment().requireParentFragment() })
 
@@ -58,6 +62,7 @@ class StreamerSetupGameDescriptionFragment : BaseNavFragment(),
     @SuppressLint("ClickableViewAccessibility")
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        viewModel.fetchThumbnailUploadUrl()
 
         AnalyticsApiImpl.setScreen(
             requireContext(),
@@ -70,7 +75,6 @@ class StreamerSetupGameDescriptionFragment : BaseNavFragment(),
         create_bt.text = resources.getString(R.string.next_stream_setting_text)
         wireListeners()
         wireObservers()
-        viewModel.fetchThumbnailUploadUrl()
 
 
     }
@@ -148,19 +152,30 @@ class StreamerSetupGameDescriptionFragment : BaseNavFragment(),
                     )
                 }
             } else {
-                openGalleryView()
+                if (sharedViewModel.thumbnailSet) {
+                    val dialog = ThumbnailChangeRemoveBottomSheet.newInstance(this@StreamerSetupGameDescriptionFragment)
+                    dialog.show(requireActivity().supportFragmentManager, dialog.tag)
+                } else {
+                    openGalleryView()
+                }
             }
         }
-
 
     }
 
     private fun wireObservers() {
         viewModel.existingThumbnailUrl.observe(viewLifecycleOwner, Observer {
             it?.let {
+                sharedViewModel.thumbnailSet = true
+                setupChangeRemoveThumbnailView()
                 sharedViewModel.thumbnailUrl = it
                 Glide.with(requireContext()).load(it).fitCenter()
+                    .diskCacheStrategy(DiskCacheStrategy.NONE)
+                    .signature(ObjectKey(System.currentTimeMillis()))
                     .into(ivThumbnail)
+            }
+            if (it == null) {
+                setupUploadThumbnailView()
             }
         })
 
@@ -221,16 +236,21 @@ class StreamerSetupGameDescriptionFragment : BaseNavFragment(),
                                 )
                             }
                             ivThumbnail.setImageBitmap(bitmap)
+
                         }
                         ivThumbnail.visibility = VISIBLE
                         thumbnailImageProgressBar.visibility = GONE
-
                         sharedViewModel.thumbnailUrl = viewModel.thumbnailUploadUrl
+                        sharedViewModel.thumbnailSet = true
+                        setupChangeRemoveThumbnailView()
 
                     }
                     is Loading -> {
                         thumbnailImageProgressBar.visibility = VISIBLE
                         ivThumbnail.visibility = GONE
+
+                        addThumbnailtitle.text = resources.getString(R.string.thumbnail_preview)
+                        addThumbnailSubTitle.text = resources.getString(R.string.thumbnail_uploading_label)
 
                     }
                     is Failed -> {
@@ -239,6 +259,18 @@ class StreamerSetupGameDescriptionFragment : BaseNavFragment(),
                     }
                 }
             })
+    }
+
+    private fun setupChangeRemoveThumbnailView() {
+        addThumbnailtitle.text = resources.getString(R.string.thumbnail_preview)
+        addThumbnailSubTitle.text = resources.getString(R.string.change_thumbnail_label)
+    }
+
+    private fun setupUploadThumbnailView() {
+        ivThumbnail.setImageResource(R.drawable.ic_upload_thumbnail)
+        addThumbnailtitle.text = resources.getString(R.string.upload_thumbnail_title)
+        addThumbnailSubTitle.text = resources.getString(R.string.upload_thumbnail_sub_title)
+
     }
 
     private fun openGalleryView() {
@@ -271,6 +303,11 @@ class StreamerSetupGameDescriptionFragment : BaseNavFragment(),
         val dialog =
             ThumbnailGuidelineBottomSheet()
         dialog.show(requireActivity().supportFragmentManager, dialog.tag)
+    }
+
+    override fun removeThumbnail() {
+        sharedViewModel.thumbnailSet = false
+        setupUploadThumbnailView()
     }
 
     override fun uploadAgain() {

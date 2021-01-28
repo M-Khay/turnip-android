@@ -173,7 +173,7 @@
     <string name="upload_thumbnail_title">Upload Thumbnail</string>
     <string name="upload_thumbnail_sub_title">.jpg, and .png files supported</string>
     <string name="thumbnail_supported_format_label">.jpg, and .png files supported</string>
-    <string name="change_thumbnail_label">Tap to change</string>
+    <string name="change_thumbnail_label">Tap to change or remove</string>
     <string name="thumbnail_preview">Thumbnail Preview</string>
 
     <string name="thumbnail_guideline1">The image should have a minmum resolution of 1280x720 px.</string>
@@ -188,6 +188,8 @@
   <string name="thumbnail_error_uploading">Error while uploading</string>
     <string name="thumbnail_error_uploading_details">The uploaded image is not as per the guidelines. Please try uploading again.</string>
     <string name="thumbnail_upload_again">Upload Again</string>
+    <string name="thumbnail_change">Change image</string>
+    <string name="thumbnail_remove">Remove image</string>
 
 
     <!-- Custom Banner Strings -->

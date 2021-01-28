@@ -138,13 +138,15 @@ class StreamerAddOverlayWidgetFragment : Fragment(),
     }
 
     private fun openGalleryView() {
-        val mimeTypes = arrayOf("image/jpeg", "image/png")
-        val pickPhoto =
-            Intent(Intent.ACTION_OPEN_DOCUMENT, MediaStore.Images.Media.EXTERNAL_CONTENT_URI)
-                .putExtra(Intent.EXTRA_MIME_TYPES, mimeTypes)
-        requireParentFragment().requireParentFragment().requireParentFragment()
-            .requireParentFragment().requireParentFragment()
-            .startActivityForResult(pickPhoto, PermissionHelper.REQUEST_CODE_SELECT_OVERLAY_IMAGE)
+        if (isAdded) {
+            val mimeTypes = arrayOf("image/jpeg", "image/png")
+            val pickPhoto =
+                Intent(Intent.ACTION_OPEN_DOCUMENT, MediaStore.Images.Media.EXTERNAL_CONTENT_URI)
+                    .putExtra(Intent.EXTRA_MIME_TYPES, mimeTypes)
+            requireParentFragment().requireParentFragment().requireParentFragment()
+                .requireParentFragment().requireParentFragment()
+                .startActivityForResult(pickPhoto, PermissionHelper.REQUEST_CODE_SELECT_OVERLAY_IMAGE)
+        }
     }
 
 

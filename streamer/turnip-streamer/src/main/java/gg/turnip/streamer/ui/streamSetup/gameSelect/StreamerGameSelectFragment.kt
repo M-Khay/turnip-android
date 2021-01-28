@@ -108,7 +108,7 @@ class StreamerGameSelectFragment : BaseNavFragment() {
         tvMoreGames.setOnClickListener {
             AnalyticsApiImpl.track(requireContext(), Constants.TRACK_OPEN_MORE_GAMES)
 
-            if (!dialogStreamMoreGames.isVisible)
+            if (!dialogStreamMoreGames.isVisible && findNavController().currentDestination?.id == R.id.StreamGameSelectFragment)
                 findNavController().navigate(R.id.action_StreamGameSelectFragment_to_StreamMoreGamesDialog)
 //                dialogStreamMoreGames.show(
 //                requireParentFragment().requireParentFragment().childFragmentManager,

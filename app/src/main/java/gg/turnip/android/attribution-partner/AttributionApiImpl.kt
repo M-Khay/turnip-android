@@ -3,6 +3,7 @@ package gg.turnip.android.`attribution-partner`
 import android.app.Activity
 import android.content.Context
 import android.net.Uri
+import android.widget.Toast
 import com.google.android.gms.tasks.OnFailureListener
 import com.google.android.gms.tasks.OnSuccessListener
 import com.google.firebase.dynamiclinks.FirebaseDynamicLinks
@@ -29,16 +30,16 @@ class AttributionApiImpl(private val appContext: Context) : AttributionApi {
             .addOnSuccessListener(
                 activity
             ) { pendingDynamicLinkData ->
-                dynamicLinkCallback.onSuccess(pendingDynamicLinkData)
                 if (pendingDynamicLinkData != null) {
                     val deepLink = pendingDynamicLinkData.link
                     if (deepLink.toString()
                             .contains(Constants.ROOM_DEEP_LINK_HOST) ||
-                                deepLink.toString().contains(Constants.CLUB_DEEP_LINK_HOST)
+                        deepLink.toString().contains(Constants.CLUB_DEEP_LINK_HOST)
                     ) {
-                        App.getAPI(TurnipRoomAPI::class.java)?.getFirebaseDynamicLickSuccessListener()?.onSuccess(
-                            pendingDynamicLinkData
-                        )
+                        App.getAPI(TurnipRoomAPI::class.java)
+                            ?.getFirebaseDynamicLickSuccessListener()?.onSuccess(
+                                pendingDynamicLinkData
+                            )
                     } else if (deepLink.toString()
                             .contains(Constants.ATTRIBUTION_DEEP_LINK_HOST)
                     ) {
@@ -46,6 +47,7 @@ class AttributionApiImpl(private val appContext: Context) : AttributionApi {
                         attributionFirebaseDynamicLinkListener.onSuccess(pendingDynamicLinkData)
                     }
                 }
+                dynamicLinkCallback.onSuccess(pendingDynamicLinkData)
             }
 
             .addOnFailureListener(activity) { e ->
@@ -66,11 +68,17 @@ class AttributionApiImpl(private val appContext: Context) : AttributionApi {
                     AnalyticsApiImpl.trackInstallAttribute(
                         appContext,
                         gg.turnip.streamer.utils.Constants.INSALL_ATTRIBUTE,
-                        deepLink?.getQueryParameter(gg.turnip.streamer.utils.Constants.UTM_CAMPAIGN) ?: "",
-                        deepLink?.getQueryParameter(gg.turnip.streamer.utils.Constants.UTM_SOURCE) ?: "",
-                        deepLink?.getQueryParameter(gg.turnip.streamer.utils.Constants.UTM_MEDIUM) ?: "",
+                        deepLink?.getQueryParameter(gg.turnip.streamer.utils.Constants.UTM_CAMPAIGN)
+                            ?: "",
+                        deepLink?.getQueryParameter(gg.turnip.streamer.utils.Constants.UTM_SOURCE)
+                            ?: "",
+                        deepLink?.getQueryParameter(gg.turnip.streamer.utils.Constants.UTM_MEDIUM)
+                            ?: "",
                         mutableListOf(
-                            Property(gg.turnip.streamer.utils.Constants.DEEP_LINK, deepLink.toString()),
+                            Property(
+                                gg.turnip.streamer.utils.Constants.DEEP_LINK,
+                                deepLink.toString()
+                            ),
                             Property(gg.turnip.streamer.utils.Constants.PROVIDER, "firebase")
                         )
                     )

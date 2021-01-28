@@ -12,11 +12,10 @@ import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
-import androidx.navigation.fragment.findNavController
 import com.example.rooms_ui.R
 import com.rooms.service.RoomService
 import com.rooms.ui.main.RoomsListFragmentDirections
-import com.rooms.ui.roomdetails.RoomDetailsFragment
+import com.rooms.ui.room.RoomDetailsFragment
 import gg.turnip.auth.helper.YoutubeBrandSignInHelper
 import gg.turnip.platform.TurnipActivity
 import gg.turnip.streamer.StreamerSharedViewModel

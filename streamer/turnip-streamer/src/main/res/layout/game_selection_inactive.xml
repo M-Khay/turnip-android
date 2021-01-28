@@ -11,6 +11,7 @@
         style="@style/SpaceNormal16spGreyLight"
         android:layout_width="@dimen/forty_eight_dp"
         android:layout_height="@dimen/forty_eight_dp"
+        android:visibility="gone"
         android:background="@drawable/button_grey_bg_rounded_16"
         android:gravity="center" />
 
@@ -20,7 +21,7 @@
         android:layout_height="@dimen/forty_eight_dp"
         android:background="@drawable/button_grey_bg_rounded_16"
         android:padding="@dimen/eight_dp"
-        android:visibility="gone" />
+        />
 
     <TextView
         android:id="@+id/subtitle_inactive"

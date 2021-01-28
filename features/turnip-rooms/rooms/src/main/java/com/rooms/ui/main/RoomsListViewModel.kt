@@ -5,10 +5,15 @@ import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import com.rooms.database.ClubIcons
+import com.rooms.database.RoomIcons
+import com.rooms.database.TurnipRoomDatabaseClient
+import com.rooms.network.data.clubdetail.ClubDetailsResponse
 import com.rooms.network.data.roomInvite.JoinRoomResponse
 import com.rooms.network.data.roomInvite.RoomInviteResponse
-import com.rooms.network.data.roomList.RoomsList
 import com.rooms.network.data.roomList.RoomsListResponse
+import com.rooms.network.data.roomhome.Club
+import com.rooms.network.data.roomhome.RoomsHomeResponse
 import com.rooms.network.remote.ApiClient
 import gg.turnip.streamer.network.remote.*
 import gg.turnip.streamer.utils.Log
@@ -21,14 +26,16 @@ import kotlin.coroutines.CoroutineContext
 class RoomsListViewModel(private val context: Application) : AndroidViewModel(context) {
 
     private val repository = ApiClient(context)
+    private val roomDatabase = TurnipRoomDatabaseClient.instance
     private val parentJob = Job()
     private val coroutineContext: CoroutineContext get() = parentJob + Dispatchers.Default
     private val scope = CoroutineScope(coroutineContext)
 
+    var userOwnedClubList = mutableListOf<Club>()
 
-    val _roomsList = MutableLiveData<StatefulResult<RoomsListResponse>>()
-    val roomsList: LiveData<StatefulResult<RoomsListResponse>>
-        get() = _roomsList
+    val _roomsHomeList = MutableLiveData<StatefulResult<RoomsHomeResponse>>()
+    val roomsHomeList: LiveData<StatefulResult<RoomsHomeResponse>>
+        get() = _roomsHomeList
 
     val _invitedRoomDetails = MutableLiveData<StatefulResult<RoomInviteResponse>>()
     val invitedRoomDetails: LiveData<StatefulResult<RoomInviteResponse>>
@@ -38,13 +45,16 @@ class RoomsListViewModel(private val context: Application) : AndroidViewModel(co
     val joinRoomDetails: LiveData<StatefulResult<JoinRoomResponse>>
         get() = _joinRoomDetails
 
-    fun getRoomsList(activity: FragmentActivity) {
+   private val _joinClubDetails = MutableLiveData<StatefulResult<ClubDetailsResponse>>()
+    val joinClubDetails: LiveData<StatefulResult<ClubDetailsResponse>>
+        get() = _joinClubDetails
+
+    fun getRoomsHomeList(activity: FragmentActivity) {
         scope.launch(ApiConstant.context) {
             val data =
-                StatefulResponseHandler(_roomsList) { repository.getRoomsList() }.handleResponse(
+                StatefulResponseHandler(_roomsHomeList) { repository.getRoomsHomeList() }.handleResponse(
                     activity
                 )
-
             Log.d("RoomsListResponse", data.toString())
         }
     }
@@ -64,8 +74,49 @@ class RoomsListViewModel(private val context: Application) : AndroidViewModel(co
             val data =
                 ResponseHandler(repository.joinInvitedRoom(inviteCode)).handleResponse(context)
             data?.let {
-                _joinRoomDetails.postValue(Success(data, false))
+                _joinRoomDetails.postValue(Success(it, false))
             }
         }
+    }
+
+    fun joinInvitedClub(inviteCode: String) {
+        scope.launch(ApiConstant.context) {
+            val data =
+                ResponseHandler(repository.joinInvitedClub(inviteCode)).handleResponse(context)
+            data?.let {
+                _joinClubDetails.postValue(Success(data as ClubDetailsResponse, false))
+            }
+        }
+    }
+
+    //TODO
+    // Refactor code
+    // build live data pattern to get live data value only once.
+    fun clearLastInvitedClubDetails(){
+        _joinClubDetails.postValue(Failed(null,null,false))
+    }
+    fun saveClubIconsListInDB(clubIconsList: List<ClubIcons>) {
+        scope.launch {
+            roomDatabase.clubIconsDao().deleteAll()
+            TurnipRoomDatabaseClient.instance.clubIconsDao().insertClubIconsContent(clubIconsList)
+
+        }
+    }
+
+    fun saveRoomIconsListInDB(roomIconsList: List<RoomIcons>) {
+        scope.launch {
+
+            roomDatabase.roomIconsDao().deleteAll()
+            roomDatabase.roomIconsDao().insertRoomIconsContent(roomIconsList)
+        }
+    }
+
+    fun saveOwnedClubList(ownedClubList: List<Club>) {
+        this.userOwnedClubList = ownedClubList.toMutableList()
+    }
+
+
+    fun getOwnedClubList(): List<Club> {
+        return userOwnedClubList
     }
 }

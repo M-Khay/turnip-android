@@ -50,7 +50,6 @@ class OnBoardingActivity : AppCompatActivity() {
         initialise()
 
         btnGetStarted.setOnClickListener {
-            Prefs.putBoolean(gg.turnip.streamer.utils.Constants.IS_FIRST_TIME_USER, false)
             Prefs.putBoolean(NEW_FEATURE_NUMBER, false)
             AnalyticsApiImpl.track(
                 this,

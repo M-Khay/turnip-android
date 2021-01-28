@@ -107,6 +107,9 @@ open class ResponseHandler<out T>(private val response: Response<T>) {
                 }
                 return null
             }
+            308 ->{
+                return response.body()
+            }
             400 -> {
                 try {
                     val errorResponse: ErrorResponse = Gson().fromJson(

@@ -1,19 +1,22 @@
-package com.rooms.ui.roomdetails
+package com.rooms.ui.room
 
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
 import android.text.TextUtils
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import androidx.core.content.ContextCompat
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
+import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.GridLayoutManager
 import com.bumptech.glide.Glide
@@ -41,6 +44,7 @@ import kotlinx.android.synthetic.main.empty_audio_room_ghost_view.*
 import kotlinx.android.synthetic.main.error_tryagain_state_rooms.*
 import kotlinx.android.synthetic.main.fragment_room_details.*
 import kotlinx.android.synthetic.main.view_room_details_controls.view.*
+import java.util.*
 
 
 private const val PERMISSIONS_REQUEST_CODE = 2121
@@ -49,14 +53,15 @@ class RoomDetailsFragment : BaseNavFragment() {
 
     private val viewModel: RoomDetailsViewModel by viewModels()
     private val sharedViewModel: RoomSharedViewModel by viewModels(ownerProducer = { requireActivity() })
+
     private val args: RoomDetailsFragmentArgs by navArgs()
     private var roomInfo: RoomInfo? = null
     private lateinit var binding: FragmentRoomDetailsBinding
     private var micEnabled = true
 
-
     private var mRooMembersViewAdapter: RoomMembersViewAdapter? = null
     private var isJoined = false
+    private var delayedFetch : Boolean = false
 
 
     override fun onCreateView(
@@ -71,10 +76,12 @@ class RoomDetailsFragment : BaseNavFragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         Log.d(TAG, "onViewCreated: ${args.roomID}")
+        mRooMembersViewAdapter = null
         wireObservers()
         initView()
         viewModel.onCreate()
-        fetchRoomDetails()
+        scheduleFetchDetails()
+
         binding.backIcon.setOnClickListener { onBackPressed() }
         empty_room_invite_button.setOnClickListener {
             inviteUsingLink()
@@ -85,7 +92,7 @@ class RoomDetailsFragment : BaseNavFragment() {
         binding.memberCount.text = "0"
         binding.channelName.text = args.channelName
         Glide.with(this).load(args.thumbnail)
-            .transform(CenterCrop(), RoundedCorners(48))
+            .transform(CenterCrop(), RoundedCorners(28))
             .into(binding.profileIcon)
         initControlsView()
         binding.membersView.layoutManager = GridLayoutManager(requireContext(), 3)
@@ -93,6 +100,8 @@ class RoomDetailsFragment : BaseNavFragment() {
 
     private fun updateMembersView() {
         binding.memberCount.text = roomInfo?.memberCount.toString()
+        binding.channelName.text = roomInfo?.name
+        binding.clubName.text = roomInfo?.club?.name
         if (roomInfo?.memberCount ?: 0 > 0) {
             //member's list
             roomInfo?.let {
@@ -114,14 +123,36 @@ class RoomDetailsFragment : BaseNavFragment() {
 
     private fun populateMembers() {
         if (mRooMembersViewAdapter == null) {
+            val isHost : Boolean= roomInfo?.host ?: false
             mRooMembersViewAdapter = RoomMembersViewAdapter(
                 requireContext(), getMembersList(), mutableMapOf(),
-                mutableMapOf(), getUID()
+                mutableMapOf(), getUID(), if (isHost) object : RoomMembersViewAdapter.RoomMemberEventListener {
+                    override fun onUserProfileClick(
+                        user: RoomMemberInfo,
+                        xPos: Int,
+                        yPos: Int,
+                        peekLeft: Boolean,
+                        isMuted: Boolean
+                    ) {
+                        onUserImageTap(user, xPos,yPos,peekLeft,isMuted)
+                    }
+
+                } else null
             )
             binding.membersView.adapter = mRooMembersViewAdapter
         } else {
             mRooMembersViewAdapter?.updateMembersView(getMembersList())
         }
+    }
+
+    private fun onUserImageTap(
+        user: RoomMemberInfo,
+        xPos: Int,
+        yPos: Int,
+        peekLeft: Boolean,
+        isMuted: Boolean
+    ) {
+        RoomUserOptionsDialog.newInstance(user, xPos, yPos, peekLeft,isMuted).show(childFragmentManager, tag)
     }
 
     private fun getMembersList(): MutableList<RoomMemberInfo> {
@@ -136,15 +167,19 @@ class RoomDetailsFragment : BaseNavFragment() {
                 when (state) {
                     is Success<RoomDetailsResponse> -> {
                         roomInfo = state.data.data
-                        Log.d(TAG, "wireObservers: Response ${roomInfo?.members} ")
+                        Log.d(TAG, "RoomDetailsResponse members : ${roomInfo?.memberCount} name : ${roomInfo?.name}")
                         binding.errorView.visibility = View.GONE
                         binding.roomDetailsContainer.visibility = View.VISIBLE
                         if (roomInfo != null) {
                             joinUpdateChannel(viewModel.roomStatusEvent.value)
                             updateMembersView()
+
+                            binding.controlsView.invite.visibility = View.VISIBLE
+                            binding.controlsView.invite.setOnClickListener { onInviteClicked() }
+
                             if (roomInfo?.host == true) {
-                                binding.controlsView.invite.setOnClickListener { onInviteClicked() }
-                                binding.controlsView.invite.visibility = View.VISIBLE
+                                binding.controlsView.settings.visibility = View.VISIBLE
+                                binding.controlsView.settings.setOnClickListener { onSettingsClicked() }
                             }
                         }
                     }
@@ -165,11 +200,20 @@ class RoomDetailsFragment : BaseNavFragment() {
         })
     }
 
+    private fun onSettingsClicked() {
+        roomInfo?.let {
+            delayedFetch = true
+            findNavController().navigate(RoomDetailsFragmentDirections.actionRoomDetailsFragmentToRoomSettingsFragment(it._id,it.name, it.thumbnailUrl, it.inviteDynamicLink))
+        }
+    }
+
     private fun onPusherRoomEvent(event: RoomPusherEvent?) {
         event?.let {
             if (it.payload?._id == roomInfo?._id) {
-                roomInfo?.updateData(it.payload)
-                updateMembersView()
+                if (!it.payload?.members.isNullOrEmpty()) {
+                    roomInfo?.updateData(it.payload)
+                    updateMembersView()
+                }
             }
         }
     }
@@ -208,8 +252,19 @@ class RoomDetailsFragment : BaseNavFragment() {
         }
     }
 
+    private fun scheduleFetchDetails() {
+        if (delayedFetch) {
+            delayedFetch = false
+            Handler().postDelayed({fetchRoomDetails()},500)
+        } else {
+            fetchRoomDetails()
+        }
+    }
+
     private fun fetchRoomDetails() {
-        viewModel.getRoomDetails(args.roomID, requireActivity())
+        if (isAdded) {
+            viewModel.getRoomDetails(args.roomID, requireActivity())
+        }
     }
 
     private fun initControlsView() {
@@ -245,7 +300,6 @@ class RoomDetailsFragment : BaseNavFragment() {
             startActivity(intent)
         }
     }
-
 
     fun changeAudioSource(audioSource: AudioSource) {
         viewModel.audioSourceChanged(audioSource)
@@ -304,6 +358,18 @@ class RoomDetailsFragment : BaseNavFragment() {
             return false
         }
         return true
+    }
+
+    fun kickUser(userId : String) {
+        roomInfo?.let {
+            viewModel.removeMember(it._id,userId,requireContext())
+        }
+    }
+
+    fun muteUser(userId: String) {
+        roomInfo?.let {
+            viewModel.muteMember(it._id,userId,requireContext())
+        }
     }
 
     override fun onRequestPermissionsResult(

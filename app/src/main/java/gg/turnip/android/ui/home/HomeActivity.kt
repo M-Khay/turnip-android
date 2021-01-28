@@ -200,12 +200,15 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         OnSuccessListener<PendingDynamicLinkData> {
             val adapter = HomeActivityAdapter(this)
             viewPager.adapter = adapter
+            Prefs.putBoolean(Constants.IS_FIRST_TIME_USER, false)
+
         }
 
     private val dynamicLinkFailureCallback =
         OnFailureListener {
             val adapter = HomeActivityAdapter(this)
             viewPager.adapter = adapter
+            Prefs.putBoolean(Constants.IS_FIRST_TIME_USER, false)
         }
 
 

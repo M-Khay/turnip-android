@@ -9,8 +9,8 @@
 
     <ImageView
         android:id="@+id/mic_control"
-        android:layout_width="@dimen/forty_eight_dp"
-        android:layout_height="@dimen/forty_eight_dp"
+        android:layout_width="@dimen/forty_dp"
+        android:layout_height="@dimen/forty_dp"
         android:layout_marginStart="20dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -19,8 +19,8 @@
 
     <ImageView
         android:id="@+id/speaker_control"
-        android:layout_width="@dimen/forty_eight_dp"
-        android:layout_height="@dimen/forty_eight_dp"
+        android:layout_width="@dimen/forty_dp"
+        android:layout_height="@dimen/forty_dp"
         android:layout_marginStart="@dimen/sixteen_dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toEndOf="@+id/mic_control"
@@ -29,8 +29,8 @@
 
     <ImageView
         android:id="@+id/invite"
-        android:layout_width="@dimen/forty_eight_dp"
-        android:layout_height="@dimen/forty_eight_dp"
+        android:layout_width="@dimen/forty_dp"
+        android:layout_height="@dimen/forty_dp"
         android:layout_marginStart="@dimen/sixteen_dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toEndOf="@+id/speaker_control"
@@ -38,14 +38,25 @@
         app:srcCompat="@drawable/room_invite"
         android:visibility="gone"/>
 
+    <ImageView
+        android:id="@+id/settings"
+        android:layout_width="@dimen/forty_dp"
+        android:layout_height="@dimen/forty_dp"
+        android:layout_marginStart="@dimen/sixteen_dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toEndOf="@+id/invite"
+        app:layout_constraintTop_toTopOf="parent"
+        app:srcCompat="@drawable/ic_setting_with_gray_backgound"
+        android:visibility="gone"/>
+
     <TextView
         android:id="@+id/leave"
         android:layout_width="@dimen/eighty_eight_dp"
-        android:layout_height="@dimen/forty_eight_dp"
+        android:layout_height="@dimen/forty_dp"
         android:layout_marginEnd="20dp"
         android:text="@string/leave_room"
         android:textSize="@dimen/sixteen_dp"
-        android:textColor="@color/textRed"
+        android:textColor="@color/turnipWhite"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         android:fontFamily="@font/space_bold"
@@ -54,5 +65,5 @@
         android:letterSpacing="0.02"
         android:lineSpacingExtra="2.8sp"
         app:layout_constraintTop_toTopOf="parent"
-        android:background="@drawable/button_white_bg_rounded_16"/>
+        android:background="@drawable/background_rounded_corners_red_16_dp"/>
 </androidx.constraintlayout.widget.ConstraintLayout>

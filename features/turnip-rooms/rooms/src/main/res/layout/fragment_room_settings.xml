@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:background="@color/turnip_grey_darkest">
+
+    <ImageView
+        android:id="@+id/back_icon"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="16dp"
+        android:src="@drawable/back_grey"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <FrameLayout
+        android:id="@+id/profile_icon"
+        android:layout_width="@dimen/eighty_dp"
+        android:layout_height="@dimen/eighty_dp"
+        android:layout_marginTop="8dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/back_icon">
+
+        <ImageView
+            android:id="@+id/room_image"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            app:srcCompat="@drawable/room_image_background"/>
+
+        <ImageView
+            android:layout_width="@dimen/twenty_four_dp"
+            android:layout_height="@dimen/twenty_four_dp"
+            android:src="@drawable/ic_edit_black_radius"
+            android:layout_gravity="end"
+            android:visibility="gone"/>
+
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/tv_room_name"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/thirty_two_dp"
+        android:text="@string/room_name"
+        android:gravity="center_vertical"
+        style="@style/Space16spGreyLightBold"
+        app:layout_constraintStart_toStartOf="@+id/back_icon"
+        app:layout_constraintTop_toBottomOf="@+id/profile_icon" >
+    </TextView>
+
+    <TextView
+        android:id="@+id/room_name"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/forty_eight_dp"
+        android:layout_marginTop="@dimen/ten_dp"
+        app:layout_constraintStart_toStartOf="@+id/tv_room_name"
+        app:layout_constraintTop_toBottomOf="@+id/tv_room_name"
+        android:layout_marginEnd="@dimen/sixteen_dp"
+        android:layout_marginStart="@dimen/sixteen_dp"
+        android:defaultFocusHighlightEnabled="false"
+        style="@style/EditTextBackgroundGrayBlack12SpaceMedium16sp"/>
+
+    <TextView
+        android:id="@+id/members"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="48dp"
+        android:text="@string/participants"
+        style="@style/Space16spWhiteBold"
+        app:layout_constraintStart_toStartOf="@+id/tv_room_name"
+        app:layout_constraintTop_toBottomOf="@+id/room_name"
+        android:drawableStart="@drawable/ic_people"
+        android:layout_marginEnd="@dimen/sixteen_dp"
+        android:layout_marginStart="@dimen/sixteen_dp"
+        android:drawablePadding="@dimen/eight_dp"
+        android:gravity="center_vertical"
+        android:drawableEnd="@drawable/ic_chevron_forward"/>
+
+    <TextView
+        android:id="@+id/privacy"
+        app:layout_constraintStart_toStartOf="@id/tv_room_name"
+        app:layout_constraintTop_toBottomOf="@id/members"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Privacy"
+        android:drawableStart="@drawable/ic_eye"
+        style="@style/Space16spWhiteBold"
+        android:drawablePadding="@dimen/eight_dp"
+        android:gravity="center_vertical"
+        android:layout_marginTop="@dimen/twenty_four_dp"
+        android:visibility="gone"/>
+
+
+    <TextView
+        android:id="@+id/no_members_tv"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="24dp"
+        android:layout_marginTop="4dp"
+        android:text="No one else can join"
+        style="@style/AppTextViewStyleSubHeader"
+        app:layout_constraintStart_toStartOf="@+id/privacy"
+        app:layout_constraintTop_toBottomOf="@+id/privacy"
+        android:visibility="gone"/>
+
+    <TextView
+        android:id="@+id/share_room"
+        app:layout_constraintStart_toStartOf="@id/tv_room_name"
+        app:layout_constraintTop_toBottomOf="@id/no_members_tv"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Share Room Invite"
+        android:drawableStart="@drawable/ic_add_members"
+        style="@style/Space16spWhiteBold"
+        android:drawablePadding="@dimen/eight_dp"
+        android:gravity="center_vertical"
+        android:layout_marginTop="@dimen/twenty_four_dp"/>
+
+    <TextView
+        android:id="@+id/delete_room"
+        app:layout_constraintStart_toStartOf="@id/tv_room_name"
+        app:layout_constraintTop_toBottomOf="@id/share_room"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/delete_room_permanently"
+        android:drawableStart="@drawable/ic_delete"
+        style="@style/Space16spWhiteBold"
+        android:drawablePadding="@dimen/eight_dp"
+        android:gravity="center_vertical"
+        android:layout_marginTop="@dimen/twenty_four_dp"/>
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>

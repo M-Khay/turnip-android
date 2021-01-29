@@ -376,10 +376,9 @@
         <item name="android:fontFamily">@font/rubik_regular</item>
     </style>
 
-    <style name="RubikSemiBold14spGreyMediumItalic" parent="@android:style/TextAppearance">
+    <style name="RubikSemiBold14spGreyMediumNormal" parent="@android:style/TextAppearance">
         <item name="android:textColor">@color/turnipGreyMedium</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:textStyle">italic</item>
         <item name="android:layout_width">wrap_content</item>
         <item name="android:textSize">@dimen/fourteen_sp</item>
         <item name="android:fontFamily">@font/rubik_semibold</item>

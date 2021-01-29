@@ -18,7 +18,7 @@ object ApiConstant {
     const val CANCEL_STREAM = "api/v1/streams/{streamId}/cancel"
     const val REMOVE_STREAMING_ACCOUNT = "/api/v1/streaming_accounts/{removeStreamingAccount}"
     const val GET_THUMBNAIL_INFO = "/api/v1/streams/thumbnails"
-    const val UPLOAD_THUMBNAIL = ""
+    const val DELETE_THUMBNAIL = "/api/v1/streams/thumbnails/"
 
 
     val context = Dispatchers.IO + CoroutineExceptionHandler { _, t ->

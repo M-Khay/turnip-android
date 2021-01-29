@@ -105,6 +105,14 @@ class StreamerSetupGameDescriptionViewModel(private val context: Application) :
         }
     }
 
+    fun deleteThumbnail(thumbnailUrl: String){
+        viewModelScope.launch(Dispatchers.IO) {
+            ResponseHandler(repository.deleteThumbnail(thumbnailUrl)).handleResponse(context)?.let {
+                _existingThumbnailUrl.postValue(null)
+            }
+        }
+    }
+
     fun writeOverlayToDisc(overlay: Bitmap): File? {
         var file: File? = null
         clearOverlay()

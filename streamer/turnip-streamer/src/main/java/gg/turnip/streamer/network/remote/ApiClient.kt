@@ -98,6 +98,5 @@ class ApiClient(context: Context) {
         return apiService.uploadImage(url, requestFile)
     }
     suspend fun getThumbnailInfo() = apiService.getThumbnailInfo()
-
-    suspend fun uploadThumbnail() = apiService.uploadThumbnail()
+    suspend fun deleteThumbnail(thumbnailUrl : String) = apiService.deleteThumbnail(thumbnailUrl)
 }

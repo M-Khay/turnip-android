@@ -69,8 +69,11 @@ interface ApiService {
     @GET(ApiConstant.GET_THUMBNAIL_INFO)
     suspend fun getThumbnailInfo(): Response<GetThumbnailInfoResponse>
 
-    @PUT(ApiConstant.UPLOAD_THUMBNAIL)
-    suspend fun uploadThumbnail(): Response<Any>
+    @DELETE(ApiConstant.DELETE_THUMBNAIL)
+    suspend fun deleteThumbnail(
+        @Query("thumbnailUrl") thumbnailUrl:String
+    ): Response<ResponseBody>
+
 
     @PUT
     suspend fun uploadImage(

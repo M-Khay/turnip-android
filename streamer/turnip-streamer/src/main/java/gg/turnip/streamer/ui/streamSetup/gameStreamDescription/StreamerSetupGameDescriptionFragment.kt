@@ -3,8 +3,6 @@ package gg.turnip.streamer.ui.streamSetup.gameStreamDescription
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Intent
-import android.graphics.ImageDecoder
-import android.os.Build
 import android.os.Bundle
 import android.provider.MediaStore
 import android.view.LayoutInflater
@@ -12,7 +10,6 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.View.*
 import android.view.ViewGroup
-import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
@@ -37,11 +34,9 @@ import gg.turnip.streamer.utils.ImageUtil
 import gg.turnip.streamer.utils.PermissionHelper
 import kotlinx.android.synthetic.main.fragment_streamer_setup_game_description.*
 import kotlinx.android.synthetic.main.stream_setup_footer_layout.*
+import okhttp3.ResponseBody
 
 
-/**
- * A simple [Fragment] subclass.
- */
 class StreamerSetupGameDescriptionFragment : BaseNavFragment(),
     ThumbnailErrorBottomSheet.ThumbnailErrorBottomSheetCallback,
     ThumbnailChangeRemoveBottomSheet.ThumbnailChangeRemoveBottomSheetCallback {
@@ -76,6 +71,10 @@ class StreamerSetupGameDescriptionFragment : BaseNavFragment(),
         wireListeners()
         wireObservers()
 
+    }
+
+    override fun onResume() {
+        super.onResume()
 
     }
 
@@ -153,7 +152,8 @@ class StreamerSetupGameDescriptionFragment : BaseNavFragment(),
                 }
             } else {
                 if (sharedViewModel.thumbnailSet) {
-                    val dialog = ThumbnailChangeRemoveBottomSheet.newInstance(this@StreamerSetupGameDescriptionFragment)
+                    val dialog =
+                        ThumbnailChangeRemoveBottomSheet.newInstance(this@StreamerSetupGameDescriptionFragment)
                     dialog.show(requireActivity().supportFragmentManager, dialog.tag)
                 } else {
                     openGalleryView()
@@ -169,13 +169,10 @@ class StreamerSetupGameDescriptionFragment : BaseNavFragment(),
                 sharedViewModel.thumbnailSet = true
                 setupChangeRemoveThumbnailView()
                 sharedViewModel.thumbnailUrl = it
-                Glide.with(requireContext()).load(it).fitCenter()
+                Glide.with(requireContext()).load(it)
                     .diskCacheStrategy(DiskCacheStrategy.NONE)
                     .signature(ObjectKey(System.currentTimeMillis()))
                     .into(ivThumbnail)
-            }
-            if (it == null) {
-                setupUploadThumbnailView()
             }
         })
 
@@ -203,9 +200,11 @@ class StreamerSetupGameDescriptionFragment : BaseNavFragment(),
 
         viewModel.selectedImageURI.observe(viewLifecycleOwner, Observer {
             it?.run {
-                if (ImageUtil.validateThumbnailImageProperties(this, requireContext()))
+                if (ImageUtil.validateThumbnailImageProperties(this, requireContext())) {
+                    sharedViewModel.thumbnailSet = true
+                    viewModel._selectedImageURI.value = null
                     viewModel.uploadThumbnail(this)
-                else {
+                } else {
                     val dialog =
                         ThumbnailErrorBottomSheet.newInstance(this@StreamerSetupGameDescriptionFragment)
                     dialog.show(requireActivity().supportFragmentManager, dialog.tag)
@@ -214,43 +213,36 @@ class StreamerSetupGameDescriptionFragment : BaseNavFragment(),
         })
 
         viewModel.readInternalStorageGranted.observe(viewLifecycleOwner, Observer {
-            openGalleryView()
+            it?.let {
+                if (it)
+                    openGalleryView()
+                viewModel._readInternalStorageGranted.value = null
+            }
         })
 
         viewModel.uploadThumbnail.observe(
             viewLifecycleOwner,
-            Observer<StatefulResult<Any>> { state ->
+            Observer<StatefulResult<ResponseBody>> { state ->
                 when (state) {
-                    is Success<Any> -> {
-                        viewModel.selectedImageURI.value?.let {
-                            val bitmap = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                                ImageDecoder.decodeBitmap(
-                                    ImageDecoder.createSource(
-                                        requireContext().contentResolver, it
-                                    )
-                                )
-                            } else {
-                                MediaStore.Images.Media.getBitmap(
-                                    requireContext().contentResolver,
-                                    it
-                                )
-                            }
-                            ivThumbnail.setImageBitmap(bitmap)
-
+                    is Success<ResponseBody> -> {
+                        if (sharedViewModel.thumbnailSet) {
+                            Glide.with(requireContext())
+                                .load(viewModel.thumbnailUploadUrl?.split("?")?.get(0))
+                                .diskCacheStrategy(DiskCacheStrategy.NONE)
+                                .signature(ObjectKey(System.currentTimeMillis()))
+                                .into(ivThumbnail)
+                            ivThumbnail.visibility = VISIBLE
+                            thumbnailImageProgressBar.visibility = GONE
+                            sharedViewModel.thumbnailUrl = viewModel.thumbnailUploadUrl
+                            setupChangeRemoveThumbnailView()
                         }
-                        ivThumbnail.visibility = VISIBLE
-                        thumbnailImageProgressBar.visibility = GONE
-                        sharedViewModel.thumbnailUrl = viewModel.thumbnailUploadUrl
-                        sharedViewModel.thumbnailSet = true
-                        setupChangeRemoveThumbnailView()
-
                     }
                     is Loading -> {
                         thumbnailImageProgressBar.visibility = VISIBLE
                         ivThumbnail.visibility = GONE
-
                         addThumbnailtitle.text = resources.getString(R.string.thumbnail_preview)
-                        addThumbnailSubTitle.text = resources.getString(R.string.thumbnail_uploading_label)
+                        addThumbnailSubTitle.text =
+                            resources.getString(R.string.thumbnail_uploading_label)
 
                     }
                     is Failed -> {
@@ -307,6 +299,9 @@ class StreamerSetupGameDescriptionFragment : BaseNavFragment(),
 
     override fun removeThumbnail() {
         sharedViewModel.thumbnailSet = false
+        viewModel.thumbnailUploadUrl?.split("?")?.get(0)?.let {
+            viewModel.deleteThumbnail( it.replace("\"",""))
+        }
         setupUploadThumbnailView()
     }
 

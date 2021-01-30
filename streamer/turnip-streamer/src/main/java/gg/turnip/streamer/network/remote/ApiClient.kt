@@ -32,6 +32,11 @@ class ApiClient(context: Context) {
         initServices(retrofit)
     }
 
+    private fun isAuthenticatedRequest(url : String) : Boolean = when {
+        url.contains(".turnip.gg/")  -> true
+        else -> false
+    }
+
     private fun initRetrofit(context: Context): Retrofit {
         val interceptor = HttpLoggingInterceptor().apply {
             level = HttpLoggingInterceptor.Level.BODY
@@ -46,8 +51,8 @@ class ApiClient(context: Context) {
                         val original = chain.request()
                         val requestBuilder = original.newBuilder()
                             .method(original.method(), original.body())
-                        if (AuthUtils.isUserTokenPresent()) {
-                            requestBuilder.addHeader(
+                            if (AuthUtils.isUserTokenPresent() && isAuthenticatedRequest(original.url().toString())) {
+                                requestBuilder.addHeader(
                                 "Authorization", "Bearer ${AuthUtils.getAccessToken()}"
                             )
                         }

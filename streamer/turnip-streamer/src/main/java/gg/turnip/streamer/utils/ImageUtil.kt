@@ -18,13 +18,6 @@ object ImageUtil {
     const val MAX_THUMBNAIL_SIZE: Long = 2000000
 
     fun validateThumbnailImageProperties(imageUri: Uri, context: Context): Boolean {
-        val bitmap = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            ImageDecoder.decodeBitmap(ImageDecoder.createSource(context.contentResolver, imageUri))
-        } else {
-            MediaStore.Images.Media.getBitmap(context.contentResolver, imageUri)
-        }
-        if (bitmap.width >= 1280 || bitmap.height >= 720)
-            return false
         context.contentResolver.query(imageUri, null, null, null, null)
             ?.use { cursor ->
                 val sizeIndex = cursor.getColumnIndex(OpenableColumns.SIZE)

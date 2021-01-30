@@ -13,7 +13,6 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import gg.turnip.streamer.network.remote.*
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamDescParam
-import gg.turnip.streamer.utils.ImageUtil
 import gg.turnip.streamer.utils.Log
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -69,43 +68,45 @@ class StreamerSetupGameDescriptionViewModel(private val context: Application) :
     }
 
     fun uploadThumbnail(uri: Uri) {
-            val bitmap = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                ImageDecoder.decodeBitmap(
-                    ImageDecoder.createSource(
-                        context.contentResolver,
-                        uri
-                    )
-                )
-            } else {
-                MediaStore.Images.Media.getBitmap(
+        val bitmap = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            ImageDecoder.decodeBitmap(
+                ImageDecoder.createSource(
                     context.contentResolver,
                     uri
                 )
-            }
-            val bitmapFile = writeOverlayToDisc(bitmap)
-            scope.launch(ApiConstant.context) {
-                thumbnailUploadUrl?.let {
-                    StatefulResponseHandler(_uploadThumbnail) {
-                        repository.uploadImage(
-                            it,
-                            thumbnailFile
-                        )
-                    }.handleResponse(context)
-                }
-            }
-    }
-
-
-    fun fetchThumbnailUploadUrl() {
-        viewModelScope.launch(Dispatchers.IO) {
-            ResponseHandler(repository.getThumbnailInfo()).handleResponse(context)?.let {
-                thumbnailUploadUrl = it.data.uploadUrl
-                _existingThumbnailUrl.postValue(it.data.thumbnailUrl)
+            )
+        } else {
+            MediaStore.Images.Media.getBitmap(
+                context.contentResolver,
+                uri
+            )
+        }
+        writeOverlayToDisc(bitmap)
+        scope.launch(ApiConstant.context) {
+            thumbnailUploadUrl?.let {
+                StatefulResponseHandler(_uploadThumbnail) {
+                    repository.uploadImage(
+                        it,
+                        thumbnailFile
+                    )
+                }.handleResponse(context)
             }
         }
     }
 
-    fun deleteThumbnail(thumbnailUrl: String){
+
+    fun fetchThumbnailUploadUrl() {
+        if (thumbnailUploadUrl == null) {
+            viewModelScope.launch(Dispatchers.IO) {
+                ResponseHandler(repository.getThumbnailInfo()).handleResponse(context)?.let {
+                    thumbnailUploadUrl = it.data.uploadUrl
+                    _existingThumbnailUrl.postValue(it.data.thumbnailUrl)
+                }
+            }
+        }
+    }
+
+    fun deleteThumbnail(thumbnailUrl: String) {
         viewModelScope.launch(Dispatchers.IO) {
             ResponseHandler(repository.deleteThumbnail(thumbnailUrl)).handleResponse(context)?.let {
                 _existingThumbnailUrl.postValue(null)

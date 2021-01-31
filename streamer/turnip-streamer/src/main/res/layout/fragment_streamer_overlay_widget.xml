@@ -202,7 +202,6 @@
         </androidx.constraintlayout.widget.ConstraintLayout>
     </androidx.cardview.widget.CardView>
 
-
     <include
         android:id="@+id/loading_view"
         app:layout_constraintLeft_toLeftOf="parent"

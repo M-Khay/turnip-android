@@ -6,7 +6,7 @@
     android:padding="@dimen/sixteen_dp">
 
     <androidx.appcompat.widget.AppCompatButton
-        android:id="@+id/btnNext"
+        android:id="@+id/create_bt"
         android:layout_width="match_parent"
         android:layout_height="@dimen/forty_eight_dp"
         android:layout_toEndOf="@+id/btnBack"

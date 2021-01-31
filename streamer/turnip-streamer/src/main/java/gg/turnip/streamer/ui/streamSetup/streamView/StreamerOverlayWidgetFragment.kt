@@ -118,6 +118,8 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
             // do nothing.
         }
         if (BalloonUtils.isLandscapeMode(activity)) {
+            if (sharedViewModel.infobarModel.downloadInProgress.value == true) loading_view.visibility =
+                View.VISIBLE
             wireListener()
             wireObserver()
             // setting up previously selected options for streaming like infoBar,micEnabled,cam
@@ -511,7 +513,10 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
         })
 
         viewModel.showLoader.observe(viewLifecycleOwner, Observer {
-            loading_view.visibility = if (it) View.VISIBLE else View.GONE
+            if (it) loading_view.visibility =
+                View.VISIBLE
+            else if (sharedViewModel.infobarModel.downloadInProgress.value != true) loading_view.visibility =
+                View.GONE
         })
 
         viewModel.actionEvent.observe(viewLifecycleOwner, Observer {

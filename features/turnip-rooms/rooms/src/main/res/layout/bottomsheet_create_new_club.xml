@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/background_rounded_corners_gray_darkest_20dp"
+    android:paddingLeft="@dimen/sixteen_dp"
+    android:paddingRight="@dimen/sixteen_dp">
+
+    <include
+        android:id="@+id/bottom_sheet_handle"
+        layout="@layout/bottomsheet_handle"
+        android:layout_width="@dimen/twenty_four_dp"
+        android:layout_height="@dimen/four_dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="40dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:srcCompat="@drawable/ic_close_icon" />
+
+
+    <TextView
+        android:id="@+id/bottom_sheet_title"
+        style="@style/Space22spWhiteBold"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/twenty_four_dp"
+        android:letterSpacing="0.02"
+        android:lineSpacingExtra="2.8sp"
+        android:text="@string/create_a_club_title"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/bottom_sheet_handle" />
+
+
+
+    <TextView
+        android:id="@+id/create_room_title"
+        style="@style/Space20spWhiteBold"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/thirty_two_dp"
+        android:letterSpacing="0.02"
+        android:lineSpacingExtra="2.8sp"
+        android:text="@string/name_your_club_title"
+        android:textSize="@dimen/sixteen_sp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/bottom_sheet_title" />
+
+
+    <com.google.android.material.textfield.TextInputEditText
+        android:id="@+id/room_or_club_name_et"
+        style="@style/EditTextBackgroundGrayBlack12SpaceMedium18sp"
+        android:layout_marginTop="@dimen/ten_dp"
+        android:hint="@string/create_a_club_hint_text"
+        android:textColorHint="@color/turnipGreyMedium"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/create_room_title" />
+
+    <TextView
+        android:id="@+id/room_or_club_icon_tv"
+        style="@style/Space20spWhiteBold"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/thirty_two_dp"
+        android:letterSpacing="0.02"
+        android:lineSpacingExtra="2.8sp"
+        android:text="@string/set_club_icon_title"
+        android:textSize="@dimen/sixteen_sp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/room_or_club_name_et" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/room_icon_options_rv"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:layout_constraintTop_toBottomOf="@id/room_or_club_icon_tv"
+        android:layout_marginTop="@dimen/ten_dp"/>
+
+
+    <TextView
+        android:id="@+id/create_notification_text"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:lineSpacingExtra="5.6sp"
+        android:gravity="center_horizontal"
+        android:text="@string/create_club_info_text"
+        app:layout_constraintBottom_toTopOf="@id/create_bt"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/room_icon_options_rv"
+        style="@style/SpaceMedium14spGreyMediumNormal"
+        android:layout_marginBottom="@dimen/twelve_dp"
+        android:layout_marginTop="@dimen/forty_eight_dp"
+        />
+
+
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/create_bt"
+        style="@style/Space18spWhiteBold"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/forty_eight_dp"
+        android:layout_toEndOf="@+id/btnBack"
+        android:gravity="center"
+        android:layout_marginTop="@dimen/twelve_dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        android:background="@drawable/background_round_corner_accent_20_dp"
+        android:text="@string/create_a_club_button_text"
+        android:textAllCaps="false"
+        android:layout_marginBottom="@dimen/sixteen_dp"
+        />
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -12,6 +12,7 @@
             android:layout_height="match_parent"
             android:background="@color/turnip_grey_darkest">
 
+
             <ImageView
                 android:id="@+id/back_icon"
                 android:layout_width="40dp"
@@ -22,14 +23,32 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent" />
 
-            <ImageView
-                android:id="@+id/profile_icon"
-                android:layout_width="@dimen/forty_dp"
-                android:layout_height="@dimen/forty_dp"
+
+            <LinearLayout
+                android:id="@+id/header_title_view"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="@+id/back_icon"
-                app:srcCompat="@drawable/background_round_corner_accent_14dp" />
+                android:gravity="center">
+
+                <ImageView
+                    android:id="@+id/profile_icon"
+                    android:layout_width="@dimen/twenty_four_dp"
+                    android:layout_height="@dimen/twenty_four_dp"/>
+
+                <TextView
+                    android:id="@+id/club_name"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:layout_marginStart="@dimen/four_dp"
+                    style="@style/SpaceMedium14spGreyMediumNormal"/>
+
+            </LinearLayout>
+
 
             <TextView
                 android:id="@+id/channel_name"
@@ -42,13 +61,12 @@
                 android:gravity="center"
                 android:letterSpacing="0.02"
                 android:lineSpacingExtra="5.6sp"
-                android:text="kush's Room"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintEnd_toStartOf="@+id/dot"
                 app:layout_constraintHorizontal_bias="0.5"
                 app:layout_constraintHorizontal_chainStyle="packed"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/profile_icon" />
+                app:layout_constraintTop_toBottomOf="@+id/header_title_view" />
 
             <TextView
                 android:id="@+id/dot"

@@ -449,7 +449,8 @@ data class InfoBar(
     val width: Float,
     val height: Float,
     val userInfoList: List<UserInfo>,
-    val type: InfoBarType
+    val type: InfoBarType,
+    val imageUri: String? = null
 )
 
 enum class InfoBarType {

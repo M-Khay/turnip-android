@@ -189,5 +189,22 @@
     <string name="adjust_bitrate_title">Adjust Bitrate</string>
     <string name="adjust_bitrate_description">If the stream buffers, try using a lower bitrate</string>
     <string name="frame_drop_warning">"Your internet connection seems to be flaky, adjust bitrate for better streaming experience!!"</string>
+    <string name="confirm_delete_room">You won\'t be able to access the room once \n deleted. Are you sure?</string>
+    <string name="delete_room">Delete Room</string>
+    <string name="cancel">Cancel</string>
+    <string name="delete_room_sure">Delete Room?</string>
+    <string name="delete_club">Delete Club?</string>
+    <string name="confirm_delete_club">You won’t be able to access the club once \n deleted. Are you sure?</string>
+    <string name="delete_club_confirm">Delete Club</string>
+    <string name="confirm_muteUser">User will still be able to unmute</string>
+    <string name="mute_user">Mute User</string>
+    <string name="mute_user_name">Mute %s?</string>
 
+    <string name="create_a_room_hint_text">Enter room name</string>
+    <string name="create_a_club_hint_text">Enter club name</string>
+
+
+    <string name="leave_club">Leave Club?</string>
+    <string name="confirm_leave_club">On leaving the club, you will loose access to all the club rooms as well.</string>
+    <string name="leave_club_cta">Leave Club</string>
 </resources>

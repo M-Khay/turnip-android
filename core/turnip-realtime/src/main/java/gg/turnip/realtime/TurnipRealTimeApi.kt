@@ -19,7 +19,9 @@ enum class EventType(val eventName: String) {
     STATS("stats"),
     JOIN_ROOM("room.join"),
     LEAVE_ROOM("room.leave"),
-    EMPTY_ROOM("room.empty")
+    EMPTY_ROOM("room.empty"),
+    KICK_ROOM("room.kick"),
+    MUTE_ROOM("room.mute")
 
 }
 

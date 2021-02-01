@@ -185,8 +185,8 @@
     <string name="thumbnail_guideline_dot">●</string>
     <string name="thumbnail_uploading_label">Uploading...</string>
 
-  <string name="thumbnail_error_uploading">Error while uploading</string>
-    <string name="thumbnail_error_uploading_details">The uploaded image is not as per the guidelines. Please try uploading again.</string>
+    <string name="thumbnail_error_uploading">Error while uploading</string>
+    <string name="thumbnail_error_uploading_details">The image size should be less than 2MB. Please try uploading again.</string>
     <string name="thumbnail_upload_again">Upload Again</string>
     <string name="thumbnail_change">Change image</string>
     <string name="thumbnail_remove">Remove image</string>

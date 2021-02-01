@@ -59,7 +59,7 @@
         android:layout_marginTop="@dimen/thirty_two_dp"
         app:layout_constraintStart_toEndOf="@id/guideline1_dot"
         app:layout_constraintEnd_toEndOf="parent"
-        android:text="@string/thumbnail_guideline1"
+        android:text="@string/thumbnail_guideline4"
         />
 
     <TextView
@@ -85,7 +85,7 @@
         android:layout_marginTop="@dimen/twelve_dp"
         app:layout_constraintStart_toEndOf="@id/guideline1_dot"
         app:layout_constraintEnd_toEndOf="parent"
-        android:text="@string/thumbnail_guideline2"
+        android:text="@string/thumbnail_guideline3"
         />
 
 
@@ -93,7 +93,6 @@
         android:id="@+id/guideline3_dot"
         android:layout_width="wrap_content"
         android:textColor="@color/colorWhiteDot"
-
         android:layout_height="wrap_content"
         android:lineSpacingExtra="5.6sp"
         app:layout_constraintTop_toBottomOf="@id/guideline2"
@@ -113,7 +112,7 @@
         android:layout_marginTop="@dimen/twelve_dp"
         app:layout_constraintStart_toEndOf="@id/guideline1_dot"
         app:layout_constraintEnd_toEndOf="parent"
-        android:text="@string/thumbnail_guideline3"
+        android:text="@string/thumbnail_guideline1"
         />
 
 
@@ -140,6 +139,6 @@
         android:layout_marginTop="@dimen/twelve_dp"
         app:layout_constraintStart_toEndOf="@id/guideline1_dot"
         app:layout_constraintEnd_toEndOf="parent"
-        android:text="@string/thumbnail_guideline4"
+        android:text="@string/thumbnail_guideline2"
         />
 </androidx.constraintlayout.widget.ConstraintLayout>

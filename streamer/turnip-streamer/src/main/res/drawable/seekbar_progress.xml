@@ -4,7 +4,7 @@
         <shape android:shape="line">
             <stroke
                 android:width="@dimen/two_dp"
-                android:color="@color/colorAccent" />
+                android:color="@color/turnipGreyMedium" />
         </shape>
     </item>
     <item android:id="@android:id/progress">
@@ -13,6 +13,19 @@
                 <stroke
                     android:width="@dimen/three_dp"
                     android:color="@color/colorSelected"/>
+
+                <!-- <stroke
+                     android:width="@dimen/1dp"
+                     android:color="@color/colorSelected" />-->
+            </shape>
+        </clip>
+    </item>
+    <item android:id="@android:id/secondaryProgress">
+        <clip>
+            <shape android:shape="line">
+                <stroke
+                    android:width="@dimen/three_dp"
+                    android:color="@color/turnipGreyMedium"/>
 
                 <!-- <stroke
                      android:width="@dimen/1dp"

@@ -2,7 +2,7 @@
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="80dp"
-    android:background="@drawable/background_rounded_corners_gray_black_20dp"
+    android:background="@drawable/background_rounded_corners_top_left_and_right_gray_black_20dp"
     android:padding="@dimen/sixteen_dp">
 
     <androidx.appcompat.widget.AppCompatButton

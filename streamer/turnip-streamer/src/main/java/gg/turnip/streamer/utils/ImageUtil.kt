@@ -15,7 +15,15 @@ import java.io.FileOutputStream
 
 object ImageUtil {
 
-    fun validateThumbnailImageProperties( imageUri: Uri): Boolean {
+    fun validateThumbnailImageProperties( imageUri: Uri,context: Context): Boolean {
+        val bitmap = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            ImageDecoder.decodeBitmap(ImageDecoder.createSource(context.contentResolver, imageUri))
+        } else {
+            MediaStore.Images.Media.getBitmap(context.contentResolver, imageUri)
+        }
+        if (bitmap.width <= 1280 ) return false
+        if (bitmap.height <= 720 ) return false
+
         return true
 
     }
@@ -77,5 +85,7 @@ object ImageUtil {
         }
         return myCustomOverlayFile
     }
+
+
 
 }

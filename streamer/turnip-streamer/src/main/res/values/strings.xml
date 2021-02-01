@@ -170,13 +170,25 @@
 
     <string name="thumbnail_label">Add Thumbnail</string>
     <string name="guideline_label">Guidelines</string>
-    <string name="upload_thumbnail_label">Upload Thumbnail \n\n  .jpg, and .png files supported</string>
+    <string name="upload_thumbnail_title">Upload Thumbnail</string>
+    <string name="upload_thumbnail_sub_title">.jpg, and .png files supported</string>
     <string name="thumbnail_supported_format_label">.jpg, and .png files supported</string>
     <string name="change_thumbnail_label">Tap to change</string>
     <string name="thumbnail_preview">Thumbnail Preview</string>
-    <string name="thumbnail_full_guidelines">● The image should have a minmum resolution of 1280x720 px.\n\n\n● Try to use a 16:9 aspect ratio as it\'s the most used in YouTube &amp; Facebook.\n\n\n● Supported image formats are .jpg, and .png.\n\n\n● The image size should remain under 2MB.</string>
+
+    <string name="thumbnail_guideline1">The image should have a minmum resolution of 1280x720 px.</string>
+    <string name="thumbnail_guideline2">Try to use a 16:9 aspect ratio as it\'s the most used in YouTube &amp; Facebook.</string>
+    <string name="thumbnail_guideline3">Supported image formats are .jpg, and .png.</string>
+    <string name="thumbnail_guideline4">The image size should remain under 2MB.</string>
+
     <string name="thumbnail_guideline_label">Thumbnail Guidelines</string>
+    <string name="thumbnail_guideline_dot">●</string>
     <string name="thumbnail_uploading_label">Uploading...</string>
+
+  <string name="thumbnail_error_uploading">Error while uploading</string>
+    <string name="thumbnail_error_uploading_details">The uploaded image is not as per the guidelines. Please try uploading again.</string>
+    <string name="thumbnail_upload_again">Upload Again</string>
+
 
     <!-- Custom Banner Strings -->
     <string name="add_custom_banner">Upload Custom Overlay</string>

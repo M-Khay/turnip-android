@@ -17,6 +17,7 @@ import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
+import com.bumptech.glide.Glide
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.streamer.BaseNavFragment
 import gg.turnip.streamer.R
@@ -26,7 +27,10 @@ import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
+import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.bottomSheet.ThumbnailErrorBottomSheet
+import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.bottomSheet.ThumbnailGuidelineBottomSheet
 import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.ImageUtil
 import gg.turnip.streamer.utils.PermissionHelper
 import kotlinx.android.synthetic.main.fragment_streamer_setup_game_description.*
 import kotlinx.android.synthetic.main.stream_setup_footer_layout.*
@@ -35,7 +39,8 @@ import kotlinx.android.synthetic.main.stream_setup_footer_layout.*
 /**
  * A simple [Fragment] subclass.
  */
-class StreamerSetupGameDescriptionFragment : BaseNavFragment() {
+class StreamerSetupGameDescriptionFragment : BaseNavFragment(),
+    ThumbnailErrorBottomSheet.ThumbnailErrorBottomSheetCallback {
 
     private val viewModel: StreamerSetupGameDescriptionViewModel by viewModels(ownerProducer = { requireParentFragment().requireParentFragment() })
 
@@ -65,13 +70,16 @@ class StreamerSetupGameDescriptionFragment : BaseNavFragment() {
         create_bt.text = resources.getString(R.string.next_stream_setting_text)
         wireListeners()
         wireObservers()
-
+        viewModel.fetchThumbnailUploadUrl()
 
 
     }
 
     private fun wireListeners() {
 
+        tvGuidelinesLabel.setOnClickListener {
+            showGuidelines()
+        }
         btnBack.setOnClickListener {
             AnalyticsApiImpl.track(
                 requireContext(),
@@ -131,12 +139,15 @@ class StreamerSetupGameDescriptionFragment : BaseNavFragment() {
                     listOf(Manifest.permission.READ_EXTERNAL_STORAGE),
                     PermissionHelper.REQUEST_CODE_PERMISSION_READ_EXTERNAL_STORAGE
                 ) {
-                    PermissionConfirmationDialog.getInstance("Require Read External Storage permission to let you select thumbnail image from your phone",it).show(
+                    PermissionConfirmationDialog.getInstance(
+                        "Require Read External Storage permission to let you select thumbnail image from your phone",
+                        it
+                    ).show(
                         requireParentFragment().requireParentFragment().childFragmentManager,
                         "Permission Dialog"
                     )
                 }
-            }else{
+            } else {
                 openGalleryView()
             }
         }
@@ -145,6 +156,14 @@ class StreamerSetupGameDescriptionFragment : BaseNavFragment() {
     }
 
     private fun wireObservers() {
+        viewModel.existingThumbnailUrl.observe(viewLifecycleOwner, Observer {
+            it?.let {
+                sharedViewModel.thumbnailUrl = it
+                Glide.with(requireContext()).load(it).fitCenter()
+                    .into(ivThumbnail)
+            }
+        })
+
         sharedViewModel.streamDescParam.observe(viewLifecycleOwner, Observer {
             if (it != null) {
                 viewModel.gameDescription(it)
@@ -169,7 +188,13 @@ class StreamerSetupGameDescriptionFragment : BaseNavFragment() {
 
         viewModel.selectedImageURI.observe(viewLifecycleOwner, Observer {
             it?.run {
-                viewModel.uploadThumbnail(this)
+                if (ImageUtil.validateThumbnailImageProperties(this, requireContext()))
+                    viewModel.uploadThumbnail(this)
+                else {
+                    val dialog =
+                        ThumbnailErrorBottomSheet.newInstance(this@StreamerSetupGameDescriptionFragment)
+                    dialog.show(requireActivity().supportFragmentManager, dialog.tag)
+                }
             }
         })
 
@@ -177,43 +202,52 @@ class StreamerSetupGameDescriptionFragment : BaseNavFragment() {
             openGalleryView()
         })
 
-        viewModel.uploadThumbnail.observe(viewLifecycleOwner, Observer<StatefulResult<Any>> {state ->
-            when(state){
-                is Success<Any> ->{
-                    viewModel.selectedImageURI.value?.let {
-                        val bitmap = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                            ImageDecoder.decodeBitmap(
+        viewModel.uploadThumbnail.observe(
+            viewLifecycleOwner,
+            Observer<StatefulResult<Any>> { state ->
+                when (state) {
+                    is Success<Any> -> {
+                        viewModel.selectedImageURI.value?.let {
+                            val bitmap = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                                ImageDecoder.decodeBitmap(
                                     ImageDecoder.createSource(
-                                            requireContext().contentResolver, it
+                                        requireContext().contentResolver, it
                                     )
-                            )
-                        } else {
-                            MediaStore.Images.Media.getBitmap(requireContext().contentResolver, it)
+                                )
+                            } else {
+                                MediaStore.Images.Media.getBitmap(
+                                    requireContext().contentResolver,
+                                    it
+                                )
+                            }
+                            ivThumbnail.setImageBitmap(bitmap)
                         }
-                        ivThumbnail.setImageBitmap(bitmap)
+                        ivThumbnail.visibility = VISIBLE
+                        thumbnailImageProgressBar.visibility = GONE
+
+                        sharedViewModel.thumbnailUrl = viewModel.thumbnailUploadUrl
+
                     }
-                    ivThumbnail.visibility = VISIBLE
-                    thumbnailImageProgressBar.visibility = GONE
+                    is Loading -> {
+                        thumbnailImageProgressBar.visibility = VISIBLE
+                        ivThumbnail.visibility = GONE
 
+                    }
+                    is Failed -> {
+
+
+                    }
                 }
-                is Loading->{
-                    thumbnailImageProgressBar.visibility = VISIBLE
-                    ivThumbnail.visibility = GONE
-
-                }
-                is Failed -> {
-
-
-                }
-            }
-        })
+            })
     }
 
     private fun openGalleryView() {
         val mimeTypes = arrayOf("image/jpeg", "image/png")
-        val pickPhoto = Intent(Intent.ACTION_OPEN_DOCUMENT, MediaStore.Images.Media.EXTERNAL_CONTENT_URI)
-            .putExtra(Intent.EXTRA_MIME_TYPES,mimeTypes)
-        requireParentFragment().requireParentFragment().requireParentFragment().requireParentFragment()?.startActivityForResult(pickPhoto, PermissionHelper.REQUEST_CODE_SELECT_THUMBNAIL_IMAGE)
+        val pickPhoto =
+            Intent(Intent.ACTION_OPEN_DOCUMENT, MediaStore.Images.Media.EXTERNAL_CONTENT_URI)
+                .putExtra(Intent.EXTRA_MIME_TYPES, mimeTypes)
+        requireParentFragment().requireParentFragment()
+            .startActivityForResult(pickPhoto, PermissionHelper.REQUEST_CODE_SELECT_THUMBNAIL_IMAGE)
     }
 
 
@@ -231,5 +265,15 @@ class StreamerSetupGameDescriptionFragment : BaseNavFragment() {
 
         }
 
+    }
+
+    override fun showGuidelines() {
+        val dialog =
+            ThumbnailGuidelineBottomSheet()
+        dialog.show(requireActivity().supportFragmentManager, dialog.tag)
+    }
+
+    override fun uploadAgain() {
+        openGalleryView()
     }
 }

@@ -16,11 +16,8 @@ import android.os.HandlerThread;
 import androidx.annotation.Nullable;
 import androidx.lifecycle.MutableLiveData;
 
-import org.jetbrains.annotations.NotNull;
-
 import gg.turnip.analytics.AnalyticsApiImpl;
 import gg.turnip.api.StreamerApi;
-import gg.turnip.platform.TurnipPlatformApi;
 import gg.turnip.platform.TurnipPlatformApiImpl;
 import gg.turnip.streamer.gles.util.PCMUtil;
 import gg.turnip.streamer.utils.ExternalPCMFile;
@@ -281,49 +278,40 @@ public class MicrophoneManager {
         //roomPCM = new ExternalPCMFile(context.getApplicationContext(),"roomData.pcm");
 
         while (running) {
-          Frame frame = read();
-          byte[] extBufferData = getExternalAudio();
-          if (extBufferData != null && extBufferData.length > 0 ) {
-            //roomPCM.write(extBufferData);
-            getMicrophoneData.inputPCMData(new Frame(extBufferData,0, extBufferData.length));
-          } else if (internalRunning && internalAudioFactor > 0 && !muted) {
-            Frame internal = readInternal();
-            byte[] mixedBuff = PCMUtil.mixBuffers( frame.getBuffer(), internal.getBuffer(), internalAudioFactor);
-            getMicrophoneData.inputPCMData(new Frame(mixedBuff, Math.max(frame.getOffset(),internal.getOffset()),Math.max(frame.getSize(),internal.getSize())));
-            Log.d(TAG, "Frames mixed mic: " + frame.getSize() + " " + frame.getOffset() + " 2 " + internal.getSize() + "  " + internal.getOffset() );
-          } else if (internalRunning && muted && internalAudioFactor > 0) {
-            Frame internal = readInternal();
-            getMicrophoneData.inputPCMData(new Frame(PCMUtil.downscalePCM(internal.getBuffer(),internalAudioFactor),internal.getOffset(),internal.getSize()));
-            Log.d(TAG, "Frames internal mic: "  + internal.getSize() + "  " + internal.getOffset() );
+
+          // if audio rooms joined
+          if (isExternalAudioPresent) {
+            Frame extBufferData = readExternal();
+            // if data is not null proceed, otherwise let default flow work
+            if (extBufferData != null) {
+              if (internalRunning && internalAudioFactor > 0) {
+                Frame internal = readInternal();
+                byte[] mixedBuff = PCMUtil.mixBuffers(extBufferData.getBuffer(), internal.getBuffer(), internalAudioFactor);
+                getMicrophoneData.inputPCMData(new Frame(mixedBuff, Math.min(extBufferData.getOffset(), internal.getOffset()), Math.max(extBufferData.getSize(), internal.getSize())));
+                Log.d(TAG, "Frames mixed mic: " + extBufferData.getSize() + " " + extBufferData.getOffset() + " 2 " + internal.getSize() + "  " + internal.getOffset());
+              } else {
+                getMicrophoneData.inputPCMData(extBufferData);
+              }
+            }
           } else {
-            getMicrophoneData.inputPCMData(frame);
-            Log.d(TAG, " mixAudio : " + frame.getSize() + " " + frame.getOffset());
+            Frame frame = read();
+            if (internalRunning && internalAudioFactor > 0 && !muted) {
+              Frame internal = readInternal();
+              byte[] mixedBuff = PCMUtil.mixBuffers(frame.getBuffer(), internal.getBuffer(), internalAudioFactor);
+              getMicrophoneData.inputPCMData(new Frame(mixedBuff, Math.max(frame.getOffset(), internal.getOffset()), Math.max(frame.getSize(), internal.getSize())));
+              Log.d(TAG, "Frames mixed mic: " + frame.getSize() + " " + frame.getOffset() + " 2 " + internal.getSize() + "  " + internal.getOffset());
+            } else if (internalRunning && muted && internalAudioFactor > 0) {
+              Frame internal = readInternal();
+              getMicrophoneData.inputPCMData(new Frame(PCMUtil.downscalePCM(internal.getBuffer(), internalAudioFactor), internal.getOffset(), internal.getSize()));
+              Log.d(TAG, "Frames internal mic: " + internal.getSize() + "  " + internal.getOffset());
+            } else {
+              getMicrophoneData.inputPCMData(frame);
+              Log.d(TAG, " mixAudio : " + frame.getSize() + " " + frame.getOffset());
+            }
           }
         }
       }
     });
-  }
-
-  @Nullable
-  private byte[] getExternalAudio() {
-    byte[] extBufferData = null;
-    try {
-      //Log.d(TAG,"byteBuffer Position pre" + externalByteBuffer.position());
-      Log.d(TAG, "onRecordFrame: Queue size" + externalByteBuffer.size());
-
-      extBufferData = externalByteBuffer.poll();
-/*      if (extBufferData != null) {
-        Log.d(TAG, "getExternalAudio: " + extBufferData.length);
-      } else  {
-        Log.d(TAG, "getExternalAudio: empty buffer");
-      }*/
-      //Log.d(TAG,"byteBuffer Position post" + externalByteBuffer.position());
-
-    } catch (Exception e) {
-      Log.e(TAG,"onRecordFrame: Exception",e);
-    }
-
-    return extBufferData;
   }
 
   private boolean isEmptyBuffer(byte[] buffer){
@@ -425,6 +413,21 @@ public class MicrophoneManager {
       return new Frame(pcmBufferMuted, 0, size);
     }
     return new Frame(customAudioEffect.process(internalPcmBuffer.array()),internalPcmBuffer.arrayOffset(), size);
+  }
+
+  @Nullable
+  private Frame readExternal() {
+    byte[] extBufferData = null;
+    try {
+      Log.d(TAG, "onRecordFrame: Queue size" + externalByteBuffer.size());
+      extBufferData = externalByteBuffer.poll();
+      if (extBufferData != null ) {
+        return new Frame(customAudioEffect.process(extBufferData),0,extBufferData.length);
+      }
+    } catch (Exception e) {
+      Log.e(TAG,"onRecordFrame: Exception",e);
+    }
+    return null;
   }
 
   private synchronized void stopInternalRecording() {

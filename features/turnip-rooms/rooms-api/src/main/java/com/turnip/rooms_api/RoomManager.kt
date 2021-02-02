@@ -38,7 +38,7 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
     private val mByteQueue : Queue<ByteArray> = LinkedList<ByteArray>()
     private var mRecorderThread : RecordThread? = null
 
-    private val fileWriter = PCMDataFileWriter(context, "room")
+    //private val fileWriter = PCMDataFileWriter(context, "room")
 
     init {
         try {
@@ -57,8 +57,8 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
             //mRtcEngine?.setAudioProfile(AudioProfile.MUSIC_STANDARD_STEREO.ordinal,AudioScenario.GAME_STREAMING.ordinal)
 
             registerEventHandler(this)
-//            mRtcEngine?.setRecordingAudioFrameParameters(DEFAULT_SAMPLE_RATE, DEFAULT_CHANNEL_COUNT, RAW_AUDIO_FRAME_OP_MODE_READ_ONLY, 2048)
-//            mRtcEngine?.setPlaybackAudioFrameParameters(DEFAULT_SAMPLE_RATE, DEFAULT_CHANNEL_COUNT, RAW_AUDIO_FRAME_OP_MODE_READ_ONLY, 2048)
+            mRtcEngine?.setRecordingAudioFrameParameters(DEFAULT_SAMPLE_RATE, DEFAULT_CHANNEL_COUNT, RAW_AUDIO_FRAME_OP_MODE_READ_ONLY, 2048)
+            mRtcEngine?.setPlaybackAudioFrameParameters(DEFAULT_SAMPLE_RATE, DEFAULT_CHANNEL_COUNT, RAW_AUDIO_FRAME_OP_MODE_READ_ONLY, 2048)
 
             //mRtcEngine?.setExternalAudioSink(true, SAMPLE_RATE_AUDIO, 2)
 
@@ -77,11 +77,6 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
                     channels: Int,
                     samplesPerSec: Int
                 ): Boolean {
-
-                    bytes.let {
-                        fileWriter.write(it)
-
-                    }
 
                     Log.d(TAG, "onRecordFrame: ")
                     //localAudioQueue.offer(bytes)
@@ -166,9 +161,9 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
                     uid: Int,
                     channelId: String?
                 ): Boolean {
-                    samples?.let {
+/*                    samples?.let {
                         fileWriter.write(it)
-                    }
+                    }*/
                     return true
                 }
 
@@ -281,7 +276,7 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
     }
 
     fun onTerminate() {
-        fileWriter.close()
+        // fileWriter.close()
         removeEventHandler(this)
         mRecorderThread?.stopRecording()
         RtcEngine.destroy()

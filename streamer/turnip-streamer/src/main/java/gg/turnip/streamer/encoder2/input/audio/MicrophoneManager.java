@@ -13,6 +13,7 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.HandlerThread;
 
+import androidx.annotation.Nullable;
 import androidx.lifecycle.MutableLiveData;
 
 import org.jetbrains.annotations.NotNull;
@@ -22,9 +23,11 @@ import gg.turnip.api.StreamerApi;
 import gg.turnip.platform.TurnipPlatformApi;
 import gg.turnip.platform.TurnipPlatformApiImpl;
 import gg.turnip.streamer.gles.util.PCMUtil;
+import gg.turnip.streamer.utils.ExternalPCMFile;
 import gg.turnip.streamer.utils.Log;
 import java.nio.ByteBuffer;
 import java.util.List;
+import java.util.Queue;
 
 import gg.turnip.streamer.encoder2.Frame;
 
@@ -73,10 +76,11 @@ public class MicrophoneManager {
 
   private boolean retryMicAccess = true;
   private boolean retryLimiterRunning = false;
-  private MutableLiveData<byte[]> externalAudioSource;
-  private ByteBuffer externalByteBuffer;
+  private Queue<byte[]> externalByteBuffer;
 
-//  private PCMDataFileWriter micFileWriter = new PCMDataFileWriter("turnip_mic_record");
+  private ExternalPCMFile roomPCM = null;
+
+ // private PCMDataFileWriter micFileWriter = new PCMDataFileWriter("turnip_mic_record");
 //  private PCMDataFileWriter internalFileWriter = new PCMDataFileWriter("turnip_internal_record");
 
   public MicrophoneManager(GetMicrophoneData getMicrophoneData, Context context) {
@@ -88,7 +92,6 @@ public class MicrophoneManager {
   private void setExternalAudioSource() {
     MutableLiveData<byte[]> audioSource  = TurnipPlatformApiImpl.INSTANCE.getApp().getAPI(StreamerApi.class).getRawAudioSource();
     if (audioSource != null) {
-      externalAudioSource = audioSource;
       externalByteBuffer = TurnipPlatformApiImpl.INSTANCE.getApp().getAPI(StreamerApi.class).getRawAudioBuffer();
     }
   }
@@ -270,10 +273,13 @@ public class MicrophoneManager {
     handler.post(new Runnable() {
       @Override
       public void run() {
+        //roomPCM = new ExternalPCMFile(context.getApplicationContext(),"roomData.pcm");
+        externalByteBuffer.clear();
         while (running) {
           Frame frame = read();
           byte[] extBufferData = getExternalAudio();
-          if (extBufferData.length > 0 ) {
+          if (extBufferData != null && extBufferData.length > 0 ) {
+            //roomPCM.write(extBufferData);
             getMicrophoneData.inputPCMData(new Frame(extBufferData,0, extBufferData.length));
           } else if (internalRunning && internalAudioFactor > 0 && !muted) {
             Frame internal = readInternal();
@@ -293,15 +299,23 @@ public class MicrophoneManager {
     });
   }
 
-  @NotNull
+  @Nullable
   private byte[] getExternalAudio() {
-    byte[] extBufferData = new byte[4096];
+    byte[] extBufferData = null;
     try {
-      Log.d(TAG,"byteBuffer Position " + externalByteBuffer.position());
-      externalByteBuffer.get(extBufferData,0,4096);
-      externalByteBuffer.clear();
+      //Log.d(TAG,"byteBuffer Position pre" + externalByteBuffer.position());
+      Log.d(TAG, "onRecordFrame: Queue size" + externalByteBuffer.size());
+
+      extBufferData = externalByteBuffer.poll();
+/*      if (extBufferData != null) {
+        Log.d(TAG, "getExternalAudio: " + extBufferData.length);
+      } else  {
+        Log.d(TAG, "getExternalAudio: empty buffer");
+      }*/
+      //Log.d(TAG,"byteBuffer Position post" + externalByteBuffer.position());
+
     } catch (Exception e) {
-      Log.e(TAG,e.getMessage(),e);
+      Log.e(TAG,"onRecordFrame: Exception",e);
     }
 
     return extBufferData;
@@ -437,10 +451,14 @@ public class MicrophoneManager {
       retry = 10;
       setToCamCorder = false;
     }
+    if (roomPCM != null) {
+      roomPCM.close();
+    }
+
     running = false;
     internalRunning = false;
     created = false;
-//    micFileWriter.close();
+
 
     if (handlerThread != null) {
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR2) {

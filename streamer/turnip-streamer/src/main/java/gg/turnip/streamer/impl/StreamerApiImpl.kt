@@ -7,11 +7,12 @@ import gg.turnip.api.StreamerApi
 import gg.turnip.streamer.StreamerActivity
 import gg.turnip.streamer.utils.Constants.IS_STREAM_END
 import java.nio.ByteBuffer
+import java.util.*
 
 class StreamerApiImpl : StreamerApi {
 
     private var externalAudioSource : MutableLiveData<ByteArray?>? = null
-    private var mExternalAudioBuffer : ByteBuffer? = null
+    private var mExternalAudioBuffer : Queue<ByteArray>? = null
 
     override fun launch(activity: Activity) {
         StreamerActivity.launch(activity)
@@ -32,7 +33,7 @@ class StreamerApiImpl : StreamerApi {
 
     override fun getRawAudioSource() = externalAudioSource
 
-    override fun onProvideByteBuffer(buffer: ByteBuffer) {
+    override fun onProvideByteBuffer(buffer: Queue<ByteArray>) {
         mExternalAudioBuffer = buffer
     }
 

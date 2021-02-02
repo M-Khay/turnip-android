@@ -7,6 +7,7 @@ import androidx.lifecycle.MutableLiveData
 import com.turnip.rooms_api.handler.AgoraEventHandler
 import com.turnip.rooms_api.handler.EventHandler
 import com.turnip.rooms_api.listener.RoomAPIListener
+import com.turnip.rooms_api.util.PCMDataFileWriter
 import io.agora.rtc.Constants.*
 import io.agora.rtc.IAudioFrameObserver
 import io.agora.rtc.IRtcEngineEventHandler
@@ -34,6 +35,8 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
     private lateinit var mChannelKey : String
     private val mPlaybackAudio : MutableLiveData<ByteArray?> = MutableLiveData()
     private val mByteBuffer = ByteBuffer.allocate(4096*4)
+    private val mByteQueue : Queue<ByteArray> = LinkedList<ByteArray>()
+    private val fileWriter = PCMDataFileWriter(context,"room")
 
     init {
         try {
@@ -52,8 +55,8 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
             //mRtcEngine?.setAudioProfile(AudioProfile.MUSIC_STANDARD_STEREO.ordinal,AudioScenario.GAME_STREAMING.ordinal)
 
             registerEventHandler(this)
-            mRtcEngine?.setRecordingAudioFrameParameters(44100, 1, RAW_AUDIO_FRAME_OP_MODE_READ_ONLY, 512)
-            mRtcEngine?.setPlaybackAudioFrameParameters(44100, 1, RAW_AUDIO_FRAME_OP_MODE_READ_ONLY, 512)
+            mRtcEngine?.setRecordingAudioFrameParameters(44100, 2, RAW_AUDIO_FRAME_OP_MODE_READ_ONLY, 2048)
+            mRtcEngine?.setPlaybackAudioFrameParameters(44100, 2, RAW_AUDIO_FRAME_OP_MODE_READ_ONLY, 2048)
 
             mRtcEngine?.registerAudioFrameObserver(object : IAudioFrameObserver {
 
@@ -64,6 +67,19 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
                     channels: Int,
                     samplesPerSec: Int
                 ): Boolean {
+                    //fileWriter.write(byteArray = bytes)
+/*                    if (mByteBuffer.position() > 4096 * 3) {
+                        mByteBuffer.clear()
+                    }
+                    mByteBuffer.put(bytes)*/
+
+                    if (mByteQueue.size > 20) {
+                        Log.d(TAG, "onRecordFrame: Queue cleared")
+                        mByteQueue.clear()
+                    }
+                    if (mMicOn) {
+                        mByteQueue.offer(bytes)
+                    }
                     Log.d(
                         TAG,
                         "onRecordFrame: bytes ${bytes.size} numOfSamples $numOfSamples bytesPerSample" +
@@ -79,12 +95,6 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
                     channels: Int,
                     samplesPerSec: Int
                 ): Boolean {
-                    mPlaybackAudio.postValue(bytes)
-                    Log.d(TAG, "byteBuffer Position: ${mByteBuffer.position()}")
-                    if (mByteBuffer.position() > 4096 * 2) {
-                        mByteBuffer.clear()
-                    }
-                    mByteBuffer.put(bytes)
                     Log.d(
                         TAG,
                         "onPlaybackFrame: bytes ${bytes.size} numOfSamples $numOfSamples bytesPerSample" +
@@ -92,6 +102,7 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
                     )
                     return true
                 }
+
             })
             // mRtcEngine?.setLogFile(FileUtil.initializeLogFile(this))
         } catch (e: Exception) {
@@ -201,6 +212,7 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
     }
 
     fun onTerminate() {
+        //fileWriter.close()
         removeEventHandler(this)
         RtcEngine.destroy()
     }
@@ -317,7 +329,7 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
 
     fun getRawPlaybackAudio() = mPlaybackAudio
 
-    fun getByteBuffer() = mByteBuffer
+    fun getByteBuffer() = mByteQueue
 
     companion object {
         const val TAG = "RoomManager"

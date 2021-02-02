@@ -1,6 +1,5 @@
 package com.rooms.ui.bottomSheetDialog
 
-import android.media.MediaRecorder
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -8,13 +7,8 @@ import android.view.ViewGroup
 import androidx.core.content.ContextCompat
 import com.example.rooms_ui.R
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import com.rooms.service.RoomService
-import com.rooms.ui.main.RoomsListFragment
-import com.rooms.ui.roomdetails.RoomDetailsFragment
+import com.rooms.ui.room.RoomDetailsFragment
 import kotlinx.android.synthetic.main.bottomsheet_change_audio_channel.*
-import kotlinx.android.synthetic.main.bottomsheet_signup_to_join_invited_room.*
-import kotlinx.android.synthetic.main.fragment_room_list_other_room_item.*
-import kotlinx.android.synthetic.main.view_room_details_controls.view.*
 
 
 const val AUDIO_SOURCE = "AUDIO_SOURCE"

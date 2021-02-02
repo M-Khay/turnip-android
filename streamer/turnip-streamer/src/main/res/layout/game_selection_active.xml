@@ -12,6 +12,7 @@
         android:layout_width="@dimen/forty_eight_dp"
         android:layout_height="@dimen/forty_eight_dp"
         android:gravity="center"
+        android:visibility="gone"
         android:background="@drawable/button_white_bg_rounded_16" />
 
     <ImageView
@@ -20,7 +21,7 @@
         android:layout_height="@dimen/forty_eight_dp"
         android:padding="@dimen/eight_dp"
         android:background="@drawable/button_white_bg_rounded_16"
-        android:visibility="gone" />
+     />
 
     <TextView
         android:id="@+id/subtitle"

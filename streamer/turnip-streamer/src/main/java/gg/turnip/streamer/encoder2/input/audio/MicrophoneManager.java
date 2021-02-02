@@ -76,7 +76,8 @@ public class MicrophoneManager {
 
   private boolean retryMicAccess = true;
   private boolean retryLimiterRunning = false;
-  private Queue<byte[]> externalByteBuffer;
+  private Queue<byte[]> externalByteBuffer = null;
+  private boolean isExternalAudioPresent = false;
 
   private ExternalPCMFile roomPCM = null;
 
@@ -93,6 +94,10 @@ public class MicrophoneManager {
     MutableLiveData<byte[]> audioSource  = TurnipPlatformApiImpl.INSTANCE.getApp().getAPI(StreamerApi.class).getRawAudioSource();
     if (audioSource != null) {
       externalByteBuffer = TurnipPlatformApiImpl.INSTANCE.getApp().getAPI(StreamerApi.class).getRawAudioBuffer();
+      isExternalAudioPresent = externalByteBuffer != null;
+    }
+    if (isExternalAudioPresent) {
+      externalByteBuffer.clear();
     }
   }
 
@@ -274,7 +279,7 @@ public class MicrophoneManager {
       @Override
       public void run() {
         //roomPCM = new ExternalPCMFile(context.getApplicationContext(),"roomData.pcm");
-        externalByteBuffer.clear();
+
         while (running) {
           Frame frame = read();
           byte[] extBufferData = getExternalAudio();
@@ -292,7 +297,7 @@ public class MicrophoneManager {
             Log.d(TAG, "Frames internal mic: "  + internal.getSize() + "  " + internal.getOffset() );
           } else {
             getMicrophoneData.inputPCMData(frame);
-            Log.d(TAG, "ˆ: " + frame.getSize() + " " + frame.getOffset());
+            Log.d(TAG, " mixAudio : " + frame.getSize() + " " + frame.getOffset());
           }
         }
       }

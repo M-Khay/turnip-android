@@ -35,7 +35,7 @@ class PCMDataFileWriter(val context: Context, val fileName: String) {
         os = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             val resolver: ContentResolver = context.contentResolver
             val contentValues = ContentValues()
-            contentValues.put(MediaStore.MediaColumns.DISPLAY_NAME, "$filePath")
+            contentValues.put(MediaStore.MediaColumns.DISPLAY_NAME, "$filePath.pcm")
             contentValues.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DCIM)
             val imageUri: Uri? = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, contentValues)
             imageUri?.let {

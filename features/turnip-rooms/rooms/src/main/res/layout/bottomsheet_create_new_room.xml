@@ -142,6 +142,7 @@
         android:id="@+id/room_or_club_name_et"
         style="@style/EditTextBackgroundGrayBlack12SpaceMedium18sp"
         android:layout_marginTop="@dimen/ten_dp"
+        android:textCursorDrawable="@drawable/custom_cursor"
         android:hint="@string/create_a_room_hint_text"
         android:textColorHint="@color/turnipGreyMedium"
         app:layout_constraintLeft_toLeftOf="parent"

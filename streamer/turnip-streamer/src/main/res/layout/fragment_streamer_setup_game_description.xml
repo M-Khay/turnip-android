@@ -141,7 +141,7 @@
                     android:id="@+id/thumbnailImage"
                     android:layout_width="@dimen/ninety_six_dp"
                     android:layout_height="@dimen/fifty_four_dp"
-                    android:background="@drawable/background_rounded_corners_gray_fill_8dp"
+                    android:background="@drawable/background_rounded_corners_gray_darkest_8dp"
                     android:gravity="center"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintEnd_toEndOf="parent"

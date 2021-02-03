@@ -41,7 +41,7 @@ class RecordThread internal constructor(var rtcEngine: RtcEngine) : Thread() {
     companion object {
         const val DEFAULT_SAMPLE_RATE = 44100
         const val DEFAULT_CHANNEL_COUNT = 1
-        const val DEFAULT_CHANNEL_CONFIG = AudioFormat.CHANNEL_IN_STEREO
+        const val DEFAULT_CHANNEL_CONFIG = AudioFormat.CHANNEL_IN_MONO
     }
 
     init {

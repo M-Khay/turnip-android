@@ -9,7 +9,6 @@ import com.turnip.rooms_api.audio.RecordThread.Companion.DEFAULT_SAMPLE_RATE
 import com.turnip.rooms_api.handler.AgoraEventHandler
 import com.turnip.rooms_api.handler.EventHandler
 import com.turnip.rooms_api.listener.RoomAPIListener
-import com.turnip.rooms_api.util.PCMDataFileWriter
 import io.agora.rtc.Constants.*
 import io.agora.rtc.IAudioFrameObserver
 import io.agora.rtc.IRtcEngineEventHandler
@@ -18,6 +17,8 @@ import java.util.*
 
 const val APP_ID = "827ae7f1d13b438c8e3ba51d5db386ba"
 const val SOUND_OUTPUT_LEVEL = 125
+
+private const val SAMPLES_PER_CALL = 2048
 
 class RoomManager(private val context: Context, private val roomAPIListener: RoomAPIListener?) : EventHandler {
 
@@ -53,19 +54,26 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
               is speaking in the channel.
             */
             mRtcEngine?.enableAudioVolumeIndication(300, 3, true) // 200 ms
-            //mRtcEngine?.setAudioProfile(AudioProfile.MUSIC_STANDARD_STEREO.ordinal,AudioScenario.GAME_STREAMING.ordinal)
+
+            mRtcEngine?.setAudioProfile(AUDIO_PROFILE_SPEECH_STANDARD, AUDIO_SCENARIO_GAME_STREAMING)
 
             registerEventHandler(this)
-            mRtcEngine?.setRecordingAudioFrameParameters(DEFAULT_SAMPLE_RATE, DEFAULT_CHANNEL_COUNT, RAW_AUDIO_FRAME_OP_MODE_READ_ONLY, 2048)
-            mRtcEngine?.setPlaybackAudioFrameParameters(DEFAULT_SAMPLE_RATE, DEFAULT_CHANNEL_COUNT, RAW_AUDIO_FRAME_OP_MODE_READ_ONLY, 2048)
+            mRtcEngine?.setRecordingAudioFrameParameters(
+                DEFAULT_SAMPLE_RATE, DEFAULT_CHANNEL_COUNT, RAW_AUDIO_FRAME_OP_MODE_READ_ONLY,
+                SAMPLES_PER_CALL
+            )
+            mRtcEngine?.setPlaybackAudioFrameParameters(
+                DEFAULT_SAMPLE_RATE, DEFAULT_CHANNEL_COUNT, RAW_AUDIO_FRAME_OP_MODE_READ_ONLY,
+                SAMPLES_PER_CALL
+            )
 
             //mRtcEngine?.setExternalAudioSink(true, SAMPLE_RATE_AUDIO, 2)
 
-            mRtcEngine?.setExternalAudioSource(true, DEFAULT_SAMPLE_RATE, DEFAULT_CHANNEL_COUNT)
-            mRtcEngine?.setMixedAudioFrameParameters(DEFAULT_SAMPLE_RATE, 2048)
+            //mRtcEngine?.setExternalAudioSource(true, DEFAULT_SAMPLE_RATE, DEFAULT_CHANNEL_COUNT)
+            mRtcEngine?.setMixedAudioFrameParameters(DEFAULT_SAMPLE_RATE, SAMPLES_PER_CALL)
 
 
-            mRecorderThread = RecordThread(mRtcEngine!!)
+            //mRecorderThread = RecordThread(mRtcEngine!!)
 
             mRtcEngine?.registerAudioFrameObserver(object : IAudioFrameObserver {
 
@@ -76,20 +84,6 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
                     channels: Int,
                     samplesPerSec: Int
                 ): Boolean {
-
-                    Log.d(TAG, "onRecordFrame: ")
-                    //localAudioQueue.offer(bytes)
-                    //fileWriter.write(byteArray = bytes)
-/*                    if (mByteBuffer.position() > 4096 * 3) {
-                        mByteBuffer.clear()
-                    }
-                    mByteBuffer.put(bytes)*/
-
-/*                    Log.d(
-                        TAG,
-                        "onRecordFrame: bytes ${bytes.size} numOfSamples $numOfSamples bytesPerSample" +
-                                " $bytesPerSample channels $channels samplesPerSec $samplesPerSec"
-                    )*/
                     return true
                 }
 
@@ -100,13 +94,6 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
                     channels: Int,
                     samplesPerSec: Int
                 ): Boolean {
-                    Log.d(TAG, "onPlaybackFrame: ")
-/*                    val local = localAudioQueue.poll()
-                    if (local != null) {
-                        fileWriter.write(AudioUtil.mixBuffers(bytes,localAudioQueue.poll(),1.0))
-                    } else {
-                        fileWriter.write(bytes)
-                    }*/
                     return true
                 }
 
@@ -130,7 +117,6 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
                 ): Boolean {
 
 
-
                     if (mByteQueue.size > 10) {
                         Log.d(TAG, "onRecordFrame: Queue cleared")
                         mByteQueue.clear()
@@ -139,9 +125,13 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
                         mByteQueue.offer(samples)
                     }
 
+                    samples?.let {
+                        //fileWriter.write(it)
+                    }
+
                     Log.d(
                         TAG,
-                        "onPlaybackFrame: bytes ${samples?.size} numOfSamples $numOfSamples bytesPerSample" +
+                        "onMixedFrame: bytes ${samples?.size} numOfSamples $numOfSamples bytesPerSample" +
                                 " $bytesPerSample channels $channels samplesPerSec $samplesPerSec"
                     )
                     return true
@@ -160,9 +150,6 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
                     uid: Int,
                     channelId: String?
                 ): Boolean {
-/*                    samples?.let {
-                        fileWriter.write(it)
-                    }*/
                     return true
                 }
 
@@ -275,7 +262,7 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
     }
 
     fun onTerminate() {
-        // fileWriter.close()
+        //fileWriter?.close()
         removeEventHandler(this)
         mRecorderThread?.stopRecording()
         RtcEngine.destroy()

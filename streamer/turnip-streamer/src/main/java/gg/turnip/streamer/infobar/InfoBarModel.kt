@@ -10,34 +10,38 @@ import gg.turnip.streamer.network.remote.ApiClient
 import gg.turnip.streamer.network.remote.ResponseHandler
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Prefs
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import okhttp3.RequestBody
 import okhttp3.ResponseBody
 import java.io.File
 import java.io.FileOutputStream
 import java.net.URI
 
 class InfoBarModel(val apiClient: ApiClient, val context: Context) {
+    companion object {
+        enum class DownloadState {
+            DOWNLOADING,
+            DOWNLOAD_SUCCESS,
+            DOWNLOAD_FAILURE
+        }
+    }
     var isCustomOverlay: Boolean = false
     var overlayUrl: String? = null
 
     private val overlayFile =
         File(context.getExternalFilesDir(Environment.DIRECTORY_PICTURES), "turnip_overlay.png")
-    private val _downloadInProgress = MutableLiveData<Boolean>(false)
+    private val _overlayDownloadState = MutableLiveData<DownloadState>(DownloadState.DOWNLOAD_SUCCESS)
     private val _uploadInProgress = MutableLiveData<Boolean>(false)
 
-    val downloadInProgress: LiveData<Boolean>
-        get() = _downloadInProgress
+    val overlayDownloadState: LiveData<DownloadState>
+        get() = _overlayDownloadState
     val uploadInProgress: LiveData<Boolean>
         get() = _uploadInProgress
 
     suspend fun downloadOverlay() {
         overlayUrl?.let {
-            _downloadInProgress.postValue(true)
+            _overlayDownloadState.postValue(DownloadState.DOWNLOADING)
             ResponseHandler(apiClient.downloadOverlay(it)).handleResponse(context)?.let {
                 writeOverlayToDisc(it)
-            } ?: _downloadInProgress.postValue(false)
+            } ?: _overlayDownloadState.postValue(DownloadState.DOWNLOAD_FAILURE)
             //TODO: show user that download failed
         }
     }
@@ -60,7 +64,7 @@ class InfoBarModel(val apiClient: ApiClient, val context: Context) {
             }
             output.flush()
         }
-        _downloadInProgress.postValue(false)
+        _overlayDownloadState.postValue(DownloadState.DOWNLOAD_SUCCESS)
     }
 
     fun writeOverlayToDisc(overlay: Bitmap): File? {

@@ -23,6 +23,7 @@ class StreamerOverlayWidgetViewModel(private val context: Application) : Android
     var infoBar: InfoBar? = null
     var customBanner: CustomBanner? = null
     var infobarUploadUrl: String? = null
+    var overlayUpdated: Boolean = false
     private val repository = ApiClient(context)
 
     private val _showCamera = MutableLiveData<Boolean>(false)
@@ -65,7 +66,13 @@ class StreamerOverlayWidgetViewModel(private val context: Application) : Android
         }
     }
 
-    fun uploadOverlay(bitmap: Bitmap) = infobarUploadUrl?.let { _actionEvent.postValue(StreamerOverlayWidgetActionEvent.UploadOverlay(it, bitmap)) }
+    fun uploadOverlay(bitmap: Bitmap) {
+        if (overlayUpdated) infobarUploadUrl?.let {
+            _actionEvent.postValue(
+                StreamerOverlayWidgetActionEvent.UploadOverlay(it, bitmap)
+            )
+        }
+    }
 
     fun shouldCreateStream(createStream:Boolean) {
         _createStream.postValue(createStream)

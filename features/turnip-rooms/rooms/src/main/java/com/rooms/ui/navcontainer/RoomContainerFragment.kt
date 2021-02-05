@@ -22,6 +22,7 @@ import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamerError.ErrorParam
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerGoogleAuthParam
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerSetupGameDescriptionViewModel
+import gg.turnip.streamer.ui.user.ProfileFragment
 import gg.turnip.streamer.utils.Config
 import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.PermissionHelper
@@ -107,7 +108,9 @@ class RoomContainerFragment : Fragment() ,  ActivityCompat.OnRequestPermissionsR
 
     private fun isFromRoomNotification(intent: Intent?): Boolean {
         if (intent?.getStringExtra(RoomService.ROOM_ID)?.isBlank() == false) {
-            if (mNavController.currentDestination?.label != RoomDetailsFragment::class.java.simpleName) {
+
+            if (mNavController.currentDestination?.label != RoomDetailsFragment::class.java.simpleName &&
+                mNavController.currentDestination?.label != ProfileFragment::class.java.simpleName) {
                 val action = RoomsListFragmentDirections.actionRoomsListFragmentToRoomDetailsFragment(
                     intent.getStringExtra(RoomService.ROOM_ID) ?: "",intent.getStringExtra(RoomService.CHANNEL_NAME) ?: "",
                     "","",intent.getStringExtra(RoomService.THUMBNAIL) ?: "")

@@ -12,11 +12,12 @@ import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerGoogleAut
 import gg.turnip.streamer.utils.AuthUtils
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Prefs
-import okhttp3.Interceptor
-import okhttp3.OkHttpClient
+import okhttp3.*
 import okhttp3.logging.HttpLoggingInterceptor
+import retrofit2.Response
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
+import java.io.File
 import java.util.concurrent.TimeUnit
 
 class ApiClient(context: Context) {
@@ -29,6 +30,11 @@ class ApiClient(context: Context) {
     init {
         val retrofit = initRetrofit(context)
         initServices(retrofit)
+    }
+
+    private fun isAuthenticatedRequest(url : String) : Boolean = when {
+        url.contains(".turnip.gg/")  -> true
+        else -> false
     }
 
     private fun initRetrofit(context: Context): Retrofit {
@@ -45,8 +51,8 @@ class ApiClient(context: Context) {
                         val original = chain.request()
                         val requestBuilder = original.newBuilder()
                             .method(original.method(), original.body())
-                        if (AuthUtils.isUserTokenPresent()) {
-                            requestBuilder.addHeader(
+                            if (AuthUtils.isUserTokenPresent() && isAuthenticatedRequest(original.url().toString())) {
+                                requestBuilder.addHeader(
                                 "Authorization", "Bearer ${AuthUtils.getAccessToken()}"
                             )
                         }
@@ -91,6 +97,11 @@ class ApiClient(context: Context) {
     suspend fun endStream(streamId: String) = apiService.endStream(streamId)
     suspend fun cancelStream(streamId: String) = apiService.cancelStream(streamId)
 
-
-    suspend fun uploadThumbnail() = apiService.uploadThumbnail()
+    suspend fun uploadImage(url: String, file: File): Response<ResponseBody> {
+        val requestFile = RequestBody.create(MediaType.parse("application/octet-stream"), file);
+//        val body = MultipartBody.Part.createFormData("turnip_overlay",file.name,requestFile)
+        return apiService.uploadImage(url, requestFile)
+    }
+    suspend fun getThumbnailInfo() = apiService.getThumbnailInfo()
+    suspend fun deleteThumbnail(thumbnailUrl : String) = apiService.deleteThumbnail(thumbnailUrl)
 }

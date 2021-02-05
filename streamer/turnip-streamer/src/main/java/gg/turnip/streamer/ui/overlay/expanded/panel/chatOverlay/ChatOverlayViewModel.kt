@@ -2,6 +2,7 @@ package gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay
 
 import gg.turnip.streamer.utils.Config
 import android.content.Context
+import androidx.annotation.VisibleForTesting
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.squareup.moshi.Moshi
@@ -25,21 +26,24 @@ class ChatOverlayViewModel(moshi: Moshi) : OverlayViewModel {
     }
 
     override fun parseJSON(data: String, context: Context) {
-        val entity = adapter.fromJson(data)
+        val entity = getEntity(data)
         entity?.let {
             chatModelList.add(
                 0,
                 ChatOverlayModel(
-                    it.user.profilePicUrl,
-                    it.user.name,
-                    it.payload.message.text,
-                    it.platform
+                    it.user?.profilePicUrl ?: "",
+                    it.user?.name ?: "",
+                    it.payload?.message?.text ?: "",
+                    it.platform ?: ""
                 )
             )
             _chatEvents.postValue(chatModelList)
-            showChatToast(it.user.name, it.payload.message.text, context)
+            showChatToast(it.user?.name ?: "", it.payload?.message?.text?: "", context)
         }
     }
+
+    @VisibleForTesting
+    fun getEntity(data: String): ChatEntity? = adapter.fromJson(data)
 
     private fun showChatToast(username: String, text: String, context: Context) {
         Config.showCustomToastWhileStreaming("$username: $text", context)

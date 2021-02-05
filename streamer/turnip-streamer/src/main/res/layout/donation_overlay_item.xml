@@ -4,7 +4,9 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     xmlns:tool="http://schemas.android.com/tools"
-    android:padding="@dimen/ten_dp">
+    android:paddingRight="@dimen/sixteen_dp"
+    android:paddingTop="@dimen/ten_dp"
+    android:paddingBottom="@dimen/ten_dp">
 
 
         <FrameLayout
@@ -17,16 +19,15 @@
 
             <gg.turnip.streamer.utils.ui.CircleImageView
                 android:id="@+id/ivUser"
-                android:layout_width="@dimen/thirty_two_dp"
-                android:layout_height="@dimen/thirty_two_dp"
+                android:layout_width="@dimen/forty_dp"
+                android:layout_height="@dimen/forty_dp"
                 android:layout_marginRight="@dimen/five_dp"
-                app:civ_border_color="@color/colorSelected"
-                app:civ_border_width="@dimen/one_dp" />
+                />
 
             <ImageView
                 android:id="@+id/ivPlatformBadge"
-                android:layout_width="@dimen/eighteen_dp"
-                android:layout_height="@dimen/eighteen_dp"
+                android:layout_width="@dimen/sixteen_dp"
+                android:layout_height="@dimen/sixteen_dp"
                 android:layout_gravity="right|bottom"
                 android:src="@drawable/iv_yt_badge"
                 android:visibility="invisible" />
@@ -37,36 +38,34 @@
             android:id="@+id/tvUserName"
             android:layout_width="wrap_content"
             android:layout_marginLeft="@dimen/ten_dp"
+            style="@style/SpaceSemiBold12spGreyMediumNormal"
             android:layout_height="wrap_content"
             app:layout_constraintLeft_toRightOf="@id/flUser"
-            app:layout_constraintTop_toTopOf="parent"
-            android:fontFamily="@font/space_semibold"
-            android:textColor="@color/colorWhite"
+            app:layout_constraintTop_toTopOf="@id/flUser"
             tool:text="Hello World"
-            android:textSize="@dimen/sixteen_sp" />
+          />
 
         <TextView
             android:id="@+id/tvUserDetail"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/rubik_regular"
+            style="@style/Rubik12spWhiteNormal"
             android:layout_marginLeft="@dimen/ten_dp"
             android:layout_marginRight="@dimen/ten_dp"
             android:paddingTop="@dimen/four_dp"
             android:maxLines="10"
-            app:layout_constraintLeft_toRightOf="@id/tvUserName"
+            app:layout_constraintLeft_toRightOf="@id/flUser"
+            app:layout_constraintTop_toBottomOf="@id/tvUserName"
             app:layout_constraintRight_toLeftOf="@id/tvAmount"
-            app:layout_constraintTop_toTopOf="parent"
-            tool:text="Hello  Test donation 3Test donation 3Test donation 3Test donation 3Test donation 3Test donation 3Test donation 3World"
-            android:textColor="@color/overlaySecondaryText"
-            android:textSize="@dimen/twelve_sp" />
+            tool:text="Hello  Test donation 3Test donation 3Test "
+             />
 
 
     <TextView
         android:id="@+id/tvAmount"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintTop_toTopOf="@id/flUser"
         app:layout_constraintRight_toRightOf="parent"
         tool:text="400"
         android:fontFamily="@font/space_bold"

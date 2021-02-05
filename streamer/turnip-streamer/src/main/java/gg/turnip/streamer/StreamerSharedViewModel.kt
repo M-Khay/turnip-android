@@ -1,6 +1,5 @@
 package gg.turnip.streamer
 
-import android.app.Activity
 import android.app.Application
 import android.content.Intent
 import android.content.res.Resources
@@ -40,7 +39,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import java.util.concurrent.Callable
 import kotlin.coroutines.CoroutineContext
 
 class StreamerSharedViewModel(private val context: Application) : AndroidViewModel(context),
@@ -76,7 +74,8 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     var infoBarId: String? = null
     var socialInfo: SocialInfo? = null
     var infoBarSet: Boolean = false
-
+    var thumbnailUrl: String? = null
+    var thumbnailSet: Boolean = false
 
     // var gamePackageName = MutableLiveData<String>()
     var selectedGamePackageName = MutableLiveData<String>()
@@ -147,7 +146,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     }
 
     //Speed recommendation https://support.google.com/youtube/answer/2853702?hl=en
-  //  private
+    //  private
 
     val streamQualityList = mutableListOf<StreamQualityModel>().apply {
         add(StreamQualityModel("240p", "Needs 500 Kbps", false, false, false, 240, 500))
@@ -314,14 +313,19 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                     ),
                     selectedGame.value!!.title!!,
                     InfoBar(infoBarId, socialInfo),
-                    if(infoBarSet) infobarModel.overlayUrl?.split("?")?.get(0) else null
+                    if(infoBarSet) infobarModel.overlayUrl?.split("?")?.get(0) else null,
+                    if(thumbnailSet) thumbnailUrl?.split("?")?.get(0) else null
                 )
             )
         }
 
-         scope.launch(ApiConstant.context) {
-            Log.e(TAG,"Create Stream Api Called")
-            AnalyticsApiImpl.track(context,"Create Stream Api Called", Property(Constants.STREAM_PREVIEW,preparePayload().toString()))
+        scope.launch(ApiConstant.context) {
+            Log.e(TAG, "Create Stream Api Called")
+            AnalyticsApiImpl.track(
+                context,
+                "Create Stream Api Called",
+                Property(Constants.STREAM_PREVIEW, preparePayload().toString())
+            )
             _showLoader.postValue(true)
             val data =
                 ResponseHandler(repository.createStream(preparePayload())).handleResponse(activity)
@@ -439,14 +443,16 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
         internetSpeed: Int? = uploadSpeedInKbps,
         maxQuality: Int = getMaxQuality()
     ): StreamQualityModel {
-        val defaultStreamQualityModel = qualityList.find { it.value == getDefaultQuality() } ?: qualityList[2]
+        val defaultStreamQualityModel =
+            qualityList.find { it.value == getDefaultQuality() } ?: qualityList[2]
         val recommendedStreamQualityModel =
             internetSpeed?.let { speed ->
                 qualityList.lastOrNull { it.speed < speed } ?: qualityList[0]
             }
                 ?: defaultStreamQualityModel
 
-        val maxStreamQualityModel = qualityList.find { it.value == maxQuality } ?: defaultStreamQualityModel
+        val maxStreamQualityModel =
+            qualityList.find { it.value == maxQuality } ?: defaultStreamQualityModel
         var finalRecommendedQuality: StreamQualityModel = recommendedStreamQualityModel
         maxStreamQualityModel?.let { maxQuality ->
             recommendedStreamQualityModel?.let { recommendedQuality ->

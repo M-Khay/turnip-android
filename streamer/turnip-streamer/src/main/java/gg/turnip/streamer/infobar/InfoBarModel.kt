@@ -108,7 +108,7 @@ class InfoBarModel(val apiClient: ApiClient, val context: Context) {
 
     suspend fun uploadOverlay(url: String, bitmap: Bitmap) {
         writeOverlayToDisc(bitmap)?.let {
-            ResponseHandler(apiClient.uploadOverlay(url, it)).handleResponse(context)?.let {
+            ResponseHandler(apiClient.uploadImage(url, it)).handleResponse(context)?.let {
                 //TODO: upload successfull
                 overlayUrl = url
             }

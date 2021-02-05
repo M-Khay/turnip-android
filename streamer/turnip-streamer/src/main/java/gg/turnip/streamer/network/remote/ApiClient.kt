@@ -8,6 +8,8 @@ import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamDescParam
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerFBAuthParam
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerGoogleAuthParam
 import gg.turnip.streamer.utils.AuthUtils
+import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.Prefs
 import okhttp3.*
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Response
@@ -91,7 +93,7 @@ class ApiClient(context: Context) {
     suspend fun endStream(streamId: String) = apiService.endStream(streamId)
     suspend fun cancelStream(streamId: String) = apiService.cancelStream(streamId)
 
-    suspend fun uploadOverlay(url: String, file: File): Response<ResponseBody> {
+    suspend fun uploadImage(url: String, file: File): Response<ResponseBody> {
         val requestFile = RequestBody.create(MediaType.parse("application/octet-stream"), file);
 //        val body = MultipartBody.Part.createFormData("turnip_overlay",file.name,requestFile)
         return apiService.uploadImage(url, requestFile)
@@ -100,4 +102,6 @@ class ApiClient(context: Context) {
     suspend fun getOverlayInfo() = apiService.getOverlayInfo()
 
     suspend fun uploadThumbnail() = apiService.uploadThumbnail()
+    suspend fun getThumbnailInfo() = apiService.getThumbnailInfo()
+    suspend fun deleteThumbnail(thumbnailUrl : String) = apiService.deleteThumbnail(thumbnailUrl)
 }

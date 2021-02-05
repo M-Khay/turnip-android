@@ -4,6 +4,7 @@ import gg.turnip.streamer.infobar.GetOverlayInfoResponse
 import gg.turnip.streamer.network.data.CreateStreamRequest
 import gg.turnip.streamer.network.data.CreateStreamResponse
 import gg.turnip.streamer.network.data.TurnipResponse
+import gg.turnip.streamer.network.data.thumbnail.GetThumbnailInfoResponse
 import gg.turnip.streamer.ui.streamSetup.gameSelect.GameSetupStreamOptionsResponse
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamDescParam
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamMeDataResponse
@@ -76,6 +77,14 @@ interface ApiService {
     @Streaming
     @GET
     suspend fun downloadFile(@Url fileUrl:String): Response<ResponseBody>
+
+    @GET(ApiConstant.GET_THUMBNAIL_INFO)
+    suspend fun getThumbnailInfo(): Response<GetThumbnailInfoResponse>
+
+    @DELETE(ApiConstant.DELETE_THUMBNAIL)
+    suspend fun deleteThumbnail(
+        @Query("thumbnailUrl") thumbnailUrl:String
+    ): Response<ResponseBody>
 
     @PUT
     suspend fun uploadImage(

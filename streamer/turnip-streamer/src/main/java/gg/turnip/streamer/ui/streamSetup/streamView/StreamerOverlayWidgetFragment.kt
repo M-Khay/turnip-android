@@ -420,13 +420,18 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
                         )
 
                         // if downloaded Overlay is shown then don't upload
-                        if (sharedViewModel.infobarModel.getOverlayURI() == null ||
-                            sharedViewModel.infobarModel.getOverlayURI()
-                                ?.toString() != viewModel.customBanner?.imageUri
+                        if (viewModel.overlayUpdated
+                            || (
+                                    sharedViewModel.infobarModel.getOverlayURI() == null
+                                            && (
+                                            sharedViewModel.infobarModel.overlayDownloadState.value
+                                                    == InfoBarModel.Companion.DownloadState.DOWNLOAD_SUCCESS
+                                            )
+                                    )
                         ) {
                             generatedBitmap?.let { bitmap -> viewModel.uploadOverlay(bitmap) }
-                            sharedViewModel.infoBarSet = true
                         }
+                        sharedViewModel.infoBarSet = true
 
                         info_bar.visibility = View.VISIBLE
                         info_bar.tag = OverlayBannerType.CUSTOM_BANNER
@@ -450,9 +455,14 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
                         }
                         info_bar.visibility = View.VISIBLE
                         info_bar.tag = OverlayBannerType.INFO_BAR_BANNER
-                        InfoBarBitmapPool.bitmap = generatedBitmap ?: viewToBitmap(requireContext(), info_bar)
+                        InfoBarBitmapPool.bitmap =
+                            generatedBitmap ?: viewToBitmap(requireContext(), info_bar)
                         InfoBarBitmapPool.overlayType = OverlayBannerType.INFO_BAR_BANNER
-                        InfoBarBitmapPool.bitmap?.let { bitmap -> viewModel.uploadOverlay(bitmap) }
+                        InfoBarBitmapPool.bitmap?.let { bitmap ->
+                            if (viewModel.overlayUpdated || (sharedViewModel.infobarModel.overlayUrl == null && sharedViewModel.infobarModel.overlayDownloadState.value == InfoBarModel.Companion.DownloadState.DOWNLOAD_SUCCESS)) {
+                                viewModel.uploadOverlay(bitmap)
+                            }
+                        }
                         sharedViewModel.infoBarSet = true
                     }
 

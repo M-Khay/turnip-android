@@ -80,7 +80,7 @@ class StreamerOverlayWidgetViewModel(private val context: Application) : Android
     }
 
     fun uploadOverlay(bitmap: Bitmap) {
-        if (overlayUpdated) infobarUploadUrl?.let {
+        infobarUploadUrl?.let {
             _actionEvent.postValue(
                 StreamerOverlayWidgetActionEvent.UploadOverlay(it, bitmap)
             )

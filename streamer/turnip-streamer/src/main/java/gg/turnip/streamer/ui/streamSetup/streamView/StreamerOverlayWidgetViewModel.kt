@@ -1,23 +1,30 @@
 package gg.turnip.streamer.ui.streamSetup.streamView
 
+import android.app.Application
 import android.content.Context
+import android.graphics.Bitmap
 import android.util.Log
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.ViewModel
+import androidx.lifecycle.*
 import com.google.gson.Gson
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.streamer.db.CustomBanner
+import gg.turnip.streamer.network.remote.ApiClient
+import gg.turnip.streamer.network.remote.ResponseHandler
 import gg.turnip.streamer.ui.streamSetup.streamView.model.StreamSelections
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Constants.STREAM_PREVIEW_SETTINGS
 import gg.turnip.streamer.utils.Prefs
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import java.lang.Exception
 
-class StreamerOverlayWidgetViewModel : ViewModel() {
+class StreamerOverlayWidgetViewModel(private val context: Application) : AndroidViewModel(context) {
 
     var infoBar: InfoBar? = null
     var customBanner: CustomBanner? = null
+    var infobarUploadUrl: String? = null
+    var overlayUpdated: Boolean = false
+    private val repository = ApiClient(context)
 
     private val _showCamera = MutableLiveData<Boolean>(false)
     val showCamera: LiveData<Boolean>
@@ -31,11 +38,54 @@ class StreamerOverlayWidgetViewModel : ViewModel() {
     val drawOverlayBannerBitmap: LiveData<OverlayBannerType>
         get() = _drawOverlayBannerBitmap
 
+    private val _clearOverlay = MutableLiveData<Boolean>()
+    val clearOverlay: LiveData<Boolean>
+        get() = _clearOverlay
+
 
     private val _createStream = MutableLiveData<Boolean>()
     val createStream: LiveData<Boolean>
         get() = _createStream
 
+    private val _showLoader = MutableLiveData<Boolean>()
+    val showLoader: LiveData<Boolean>
+        get() = _showLoader
+
+    private val _actionEvent = MutableLiveData<StreamerOverlayWidgetActionEvent>()
+    val actionEvent: LiveData<StreamerOverlayWidgetActionEvent>
+        get() = _actionEvent
+
+    fun deleteOverlay(overlayUrl: String) {
+        _showLoader.postValue(true)
+        viewModelScope.launch(Dispatchers.IO) {
+            ResponseHandler(repository.deleteOverlay(overlayUrl)).handleResponse(context)?.let {
+                _clearOverlay.postValue( true)
+            }
+            _showLoader.postValue(false)
+        }
+    }
+
+    fun getOverlayInfo() {
+        _actionEvent.postValue(StreamerOverlayWidgetActionEvent.FetchOverlayInfo)
+    }
+    fun fetchOverlayInfo() {
+        _showLoader.postValue(true)
+        viewModelScope.launch(Dispatchers.IO) {
+            ResponseHandler(repository.getOverlayInfo()).handleResponse(context)?.let {
+             //TODO: handle API failure
+                infobarUploadUrl = it.data.uploadUrl
+                _showLoader.postValue(false)
+            }
+        }
+    }
+
+    fun uploadOverlay(bitmap: Bitmap) {
+        infobarUploadUrl?.let {
+            _actionEvent.postValue(
+                StreamerOverlayWidgetActionEvent.UploadOverlay(it, bitmap)
+            )
+        }
+    }
 
     fun shouldCreateStream(createStream:Boolean) {
         _createStream.postValue(createStream)
@@ -149,4 +199,9 @@ class StreamerOverlayWidgetViewModel : ViewModel() {
             Log.e("StreamerOverlayVM", "initPreset: ${e.localizedMessage}" )
         }
 }
+}
+
+open class StreamerOverlayWidgetActionEvent {
+    object FetchOverlayInfo : StreamerOverlayWidgetActionEvent()
+    data class UploadOverlay(val url: String, val bitmap: Bitmap) : StreamerOverlayWidgetActionEvent()
 }

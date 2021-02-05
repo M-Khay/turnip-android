@@ -21,6 +21,7 @@ data class CreateStreamRequestData(
     val app: App,
     val game: String,
     val infobar:InfoBar,
+    val overlayUrl: String?,
     val thumbnailUrl: String?
 )
 

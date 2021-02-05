@@ -1,20 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    xmlns:tool="http://schemas.android.com/tools"
     android:padding="@dimen/ten_dp">
 
-    <RelativeLayout
-        android:id="@+id/rlInfo"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content">
 
         <FrameLayout
             android:id="@+id/flUser"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginRight="@dimen/ten_dp"
             android:layout_marginBottom="@dimen/two_dp">
 
             <gg.turnip.streamer.utils.ui.CircleImageView
@@ -38,33 +36,41 @@
         <TextView
             android:id="@+id/tvUserName"
             android:layout_width="wrap_content"
+            android:layout_marginLeft="@dimen/ten_dp"
             android:layout_height="wrap_content"
-            android:layout_centerVertical="true"
-            android:layout_toRightOf="@+id/flUser"
+            app:layout_constraintLeft_toRightOf="@id/flUser"
+            app:layout_constraintTop_toTopOf="parent"
             android:fontFamily="@font/space_semibold"
             android:textColor="@color/colorWhite"
-            android:textSize="@dimen/fourteen_sp" />
-    </RelativeLayout>
+            tool:text="Hello World"
+            android:textSize="@dimen/sixteen_sp" />
 
+        <TextView
+            android:id="@+id/tvUserDetail"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/rubik_regular"
+            android:layout_marginLeft="@dimen/ten_dp"
+            android:layout_marginRight="@dimen/ten_dp"
+            android:paddingTop="@dimen/four_dp"
+            android:maxLines="10"
+            app:layout_constraintLeft_toRightOf="@id/tvUserName"
+            app:layout_constraintRight_toLeftOf="@id/tvAmount"
+            app:layout_constraintTop_toTopOf="parent"
+            tool:text="Hello  Test donation 3Test donation 3Test donation 3Test donation 3Test donation 3Test donation 3Test donation 3World"
+            android:textColor="@color/overlaySecondaryText"
+            android:textSize="@dimen/twelve_sp" />
 
-    <TextView
-        android:id="@+id/tvUserDetail"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_below="@+id/rlInfo"
-        android:fontFamily="@font/rubik_regular"
-        android:maxLines="10"
-        android:textColor="@color/overlaySecondaryText"
-        android:textSize="@dimen/twelve_sp" />
 
     <TextView
         android:id="@+id/tvAmount"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_alignParentEnd="true"
-        android:layout_centerVertical="true"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintRight_toRightOf="parent"
+        tool:text="400"
         android:fontFamily="@font/space_bold"
         android:textColor="@color/colorWhite"
         android:textSize="@dimen/fourteen_sp" />
 
-</RelativeLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

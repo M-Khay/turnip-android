@@ -91,4 +91,10 @@ interface ApiService {
         @Url uploadUrl: String,
         @Body image: RequestBody
     ): Response<ResponseBody>
+
+    @DELETE(ApiConstant.DELETE_OVERLAY)
+    suspend fun deleteOverlay(
+        @Query("overlayUrl") overlayUrl:String
+    ): Response<ResponseBody>
+
 }

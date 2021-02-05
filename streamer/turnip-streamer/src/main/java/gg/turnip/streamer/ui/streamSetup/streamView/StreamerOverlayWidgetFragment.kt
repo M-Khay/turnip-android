@@ -403,7 +403,10 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
     private fun removeInfoBar() {
         info_bar.visibility = View.GONE
         sharedViewModel.infoBarSet = false
+        viewModel.overlayUpdated = false
+        sharedViewModel.infobarModel.clearOverlay()
         InfoBarBitmapPool.bitmap = null
+        sharedViewModel.infobarModel.overlayUrl?.let { viewModel.deleteOverlay(it) }
     }
 
     private fun wireObserver() {
@@ -552,6 +555,10 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
 
         sharedViewModel.infobarModel.uploadInProgress.observe(viewLifecycleOwner, Observer {
             loading_view.visibility = if (it) View.VISIBLE else View.GONE
+        })
+
+        viewModel.clearOverlay.observe(viewLifecycleOwner, Observer {
+            //TODO: overlay got removed from server, update if required
         })
     }
 

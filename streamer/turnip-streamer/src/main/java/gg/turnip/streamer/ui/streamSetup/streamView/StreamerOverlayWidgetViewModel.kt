@@ -38,6 +38,10 @@ class StreamerOverlayWidgetViewModel(private val context: Application) : Android
     val drawOverlayBannerBitmap: LiveData<OverlayBannerType>
         get() = _drawOverlayBannerBitmap
 
+    private val _clearOverlay = MutableLiveData<Boolean>()
+    val clearOverlay: LiveData<Boolean>
+        get() = _clearOverlay
+
 
     private val _createStream = MutableLiveData<Boolean>()
     val createStream: LiveData<Boolean>
@@ -51,6 +55,15 @@ class StreamerOverlayWidgetViewModel(private val context: Application) : Android
     val actionEvent: LiveData<StreamerOverlayWidgetActionEvent>
         get() = _actionEvent
 
+    fun deleteOverlay(overlayUrl: String) {
+        _showLoader.postValue(true)
+        viewModelScope.launch(Dispatchers.IO) {
+            ResponseHandler(repository.deleteOverlay(overlayUrl)).handleResponse(context)?.let {
+                _clearOverlay.postValue( true)
+            }
+            _showLoader.postValue(false)
+        }
+    }
 
     fun getOverlayInfo() {
         _actionEvent.postValue(StreamerOverlayWidgetActionEvent.FetchOverlayInfo)

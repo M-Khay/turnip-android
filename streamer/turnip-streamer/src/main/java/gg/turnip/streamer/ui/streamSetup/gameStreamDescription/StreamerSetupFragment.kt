@@ -525,7 +525,7 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
     private fun loginWithYoutube(boolean: Boolean?) {
         youtubeBrandSignInHelper.initialize(
             requireParentFragment().requireParentFragment(),
-            if(BuildConfig.DEBUG) Constants.YT_LOGIN_API else Constants.ASPHALT_YT_LOGIN
+            Constants.YT_LOGIN_API
         )
 
         sharedViewModel.loginWithYt.postValue(boolean)

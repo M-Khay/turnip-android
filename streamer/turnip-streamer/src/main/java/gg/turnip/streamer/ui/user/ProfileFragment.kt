@@ -282,7 +282,7 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, V
         val youtubeBrandSignInHelper = YoutubeBrandSignInHelper.instance!!
         youtubeBrandSignInHelper.initialize(
             requireParentFragment().requireParentFragment(),
-            if(BuildConfig.DEBUG) Constants.YT_LOGIN_API else Constants.ASPHALT_YT_LOGIN
+            Constants.YT_LOGIN_API
         )
     }
 

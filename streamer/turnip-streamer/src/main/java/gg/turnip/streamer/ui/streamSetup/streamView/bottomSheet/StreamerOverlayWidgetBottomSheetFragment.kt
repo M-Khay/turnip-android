@@ -65,6 +65,7 @@ class StreamOverlayWidgetBottomSheetFragment : BottomSheetDialogFragment() {
     private fun wireObserver() {
         viewModel.drawInfoBar.observe(viewLifecycleOwner, Observer {
             it?.let {
+                sharedViewModel.overlayUpdated = true
                 sharedViewModel.drawInfoBarBanner(it)
                 this@StreamOverlayWidgetBottomSheetFragment.dismiss()
                 viewModel._drawInfoBar.value = null
@@ -72,9 +73,9 @@ class StreamOverlayWidgetBottomSheetFragment : BottomSheetDialogFragment() {
         })
         viewModel.drawCustomBanner.observe(viewLifecycleOwner, Observer {
             it?.let {
-
-            sharedViewModel.drawCustomBanner(it)
-            this@StreamOverlayWidgetBottomSheetFragment.dismiss()
+                sharedViewModel.overlayUpdated = true
+                sharedViewModel.drawCustomBanner(it)
+                this@StreamOverlayWidgetBottomSheetFragment.dismiss()
                 viewModel._drawCustomBanner.value = null
             }
         })

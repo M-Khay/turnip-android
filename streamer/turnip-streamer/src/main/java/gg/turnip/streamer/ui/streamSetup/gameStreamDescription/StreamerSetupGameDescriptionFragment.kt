@@ -183,9 +183,12 @@ class StreamerSetupGameDescriptionFragment : BaseNavFragment(),
                         }
                         override fun onResourceReady(resource: Drawable?, model: Any?, target: Target<Drawable>?, dataSource: DataSource?, isFirstResource: Boolean
                         ): Boolean {
-                            thumbnailImageProgressBar.visibility = GONE
-                            ivThumbnail.setImageDrawable(resource)
+                            if(isVisible) {
+                                thumbnailImageProgressBar.visibility = GONE
+                                ivThumbnail.setImageDrawable(resource)
+                            }
                             return true
+
                         }
 
                     })

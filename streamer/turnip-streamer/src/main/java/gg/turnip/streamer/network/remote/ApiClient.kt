@@ -1,12 +1,10 @@
 package gg.turnip.streamer.network.remote
 
 import android.content.Context
-import android.net.Uri
 import com.facebook.stetho.okhttp3.StethoInterceptor
 import gg.turnip.streamer.BuildConfig
 import gg.turnip.streamer.network.data.CreateStreamRequest
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamDescParam
-import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamingAccount
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerFBAuthParam
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerGoogleAuthParam
 import gg.turnip.streamer.utils.AuthUtils
@@ -23,9 +21,7 @@ import java.util.concurrent.TimeUnit
 class ApiClient(context: Context) {
     private lateinit var apiService: ApiService
    // private var testUrl = "https://7998ad8b-adbf-479c-a259-bd951a33c8bf.mock.pstmn.io/"
-    private var prodUrl = "https://asphalt.turnip.gg"
-    private var devUrl = "https://fortnite.turnip.gg"
-
+    private var baseUrl = if (BuildConfig.DEBUG)"https://fortnite.turnip.gg/" else "https://asphalt.turnip.gg"
 
     init {
         val retrofit = initRetrofit(context)
@@ -51,8 +47,8 @@ class ApiClient(context: Context) {
                         val original = chain.request()
                         val requestBuilder = original.newBuilder()
                             .method(original.method(), original.body())
-                            if (AuthUtils.isUserTokenPresent() && isAuthenticatedRequest(original.url().toString())) {
-                                requestBuilder.addHeader(
+                        if (AuthUtils.isUserTokenPresent() && isAuthenticatedRequest(original.url().toString())) {
+                            requestBuilder.addHeader(
                                 "Authorization", "Bearer ${AuthUtils.getAccessToken()}"
                             )
                         }
@@ -65,7 +61,7 @@ class ApiClient(context: Context) {
                 }
                 addInterceptor(ConnectivityAwareClient(context))
             }
-        return Retrofit.Builder().baseUrl(if(BuildConfig.DEBUG) devUrl else prodUrl)
+        return Retrofit.Builder().baseUrl(baseUrl)
             .addConverterFactory(GsonConverterFactory.create())
             .client(client.build())
             .build()
@@ -102,6 +98,11 @@ class ApiClient(context: Context) {
 //        val body = MultipartBody.Part.createFormData("turnip_overlay",file.name,requestFile)
         return apiService.uploadImage(url, requestFile)
     }
+    suspend fun downloadOverlay(url: String) = apiService.downloadFile(url)
+    suspend fun getOverlayInfo() = apiService.getOverlayInfo()
+
+    suspend fun uploadThumbnail() = apiService.uploadThumbnail()
     suspend fun getThumbnailInfo() = apiService.getThumbnailInfo()
     suspend fun deleteThumbnail(thumbnailUrl : String) = apiService.deleteThumbnail(thumbnailUrl)
+    suspend fun deleteOverlay(overlayUrl : String) = apiService.deleteOverlay(overlayUrl)
 }

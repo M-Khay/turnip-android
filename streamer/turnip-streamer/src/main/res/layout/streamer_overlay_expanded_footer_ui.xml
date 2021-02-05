@@ -99,12 +99,10 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/five_dp"
-            android:fontFamily="@font/space_light"
+            style="@style/SpaceSemiBold12spGreyMediumNormal"
             app:layout_constraintBottom_toBottomOf="@id/live_count"
             android:layout_marginBottom="@dimen/four_dp"
             android:text="Live"
-            android:textColor="@color/overlaySecondaryText"
-            android:textSize="12sp"
             app:layout_constraintStart_toEndOf="@+id/live_count" />
 
         <TextView
@@ -126,10 +124,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/five_dp"
-            android:fontFamily="@font/space_light"
             android:text="Total Views"
-            android:textColor="@color/overlaySecondaryText"
-            android:textSize="12sp"
+            style="@style/SpaceSemiBold12spGreyMediumNormal"
             app:layout_constraintBottom_toBottomOf="@id/total_viewer_count"
             android:layout_marginBottom="@dimen/four_dp"
             app:layout_constraintStart_toEndOf="@+id/total_viewer_count" />

@@ -6,12 +6,12 @@ import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.Payload
 import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.User
 
 @JsonClass(generateAdapter = true)
-data class SubscriptionEntity(val eventType: String,
-                              val detailedEventType: String,
-                              val platform: String,
+data class SubscriptionEntity(val eventType: String?,
+                              val detailedEventType: String?,
+                              val platform: String?,
                               @Json(name = "id")
-                              val eventId: String,
+                              val eventId: String?,
                               @Json(name = "timestamp")
-                              val timeStamp: Long,
-                              val user: User
+                              val timeStamp: Long?,
+                              val user: User?
 )

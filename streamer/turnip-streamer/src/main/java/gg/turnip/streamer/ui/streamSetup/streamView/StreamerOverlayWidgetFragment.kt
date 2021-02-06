@@ -411,55 +411,55 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
 
     private fun wireObserver() {
         viewModel.drawOverlayBannerBitmap.observe(viewLifecycleOwner, Observer {
-            when (it) {
-                OverlayBannerType.CUSTOM_BANNER -> {
-                    rootView?.let {
-                        val generatedBitmap = setBitmapToViewFromURI(
-                            requireContext(),
-                            info_bar, viewModel.customBanner?.imageUri!!
-                        )
-
-                        // if downloaded Overlay is shown then don't upload
-                        if (viewModel.overlayUpdated) {
-                            generatedBitmap?.let { bitmap -> viewModel.uploadOverlay(bitmap) }
-                        }
-                        sharedViewModel.infoBarSet = true
-
-                        info_bar.visibility =
-                            if (sharedViewModel.infobarModel.overlayUrl != null || viewModel.overlayUpdated) View.VISIBLE else View.GONE
-                        info_bar.tag = OverlayBannerType.CUSTOM_BANNER
-                        InfoBarBitmapPool.bitmap = generatedBitmap
-                        InfoBarBitmapPool.overlayType = OverlayBannerType.CUSTOM_BANNER
-                    }
-                }
-                OverlayBannerType.INFO_BAR_BANNER -> {
-                    rootView?.let { root ->
-                        var generatedBitmap: Bitmap? = null
-                        if (viewModel.infoBar?.imageUri != null) {
-                            generatedBitmap = setBitmapToViewFromURI(
+            if (sharedViewModel.infobarModel.overlayUrl != null || viewModel.overlayUpdated) {
+                when (it) {
+                    OverlayBannerType.CUSTOM_BANNER -> {
+                        rootView?.let {
+                            val generatedBitmap = setBitmapToViewFromURI(
                                 requireContext(),
-                                info_bar, viewModel.infoBar?.imageUri!!
+                                info_bar, viewModel.customBanner?.imageUri!!
                             )
-                        } else {
-                            setBitmapToView(
-                                requireContext(),
-                                info_bar, viewModel.infoBar
-                            )
-                        }
-                        info_bar.visibility =
-                            if (sharedViewModel.infobarModel.overlayUrl != null || viewModel.overlayUpdated) View.VISIBLE else View.GONE
-                        info_bar.tag = OverlayBannerType.INFO_BAR_BANNER
-                        InfoBarBitmapPool.bitmap =
-                            generatedBitmap ?: viewToBitmap(requireContext(), info_bar)
-                        InfoBarBitmapPool.overlayType = OverlayBannerType.INFO_BAR_BANNER
-                        InfoBarBitmapPool.bitmap?.let { bitmap ->
+
+                            // if downloaded Overlay is shown then don't upload
                             if (viewModel.overlayUpdated) {
-                                viewModel.uploadOverlay(bitmap)
+                                generatedBitmap?.let { bitmap -> viewModel.uploadOverlay(bitmap) }
                             }
-                        }
-                        sharedViewModel.infoBarSet = true
-                    }
+                            sharedViewModel.infoBarSet = true
 
+                            info_bar.visibility = View.VISIBLE
+                            info_bar.tag = OverlayBannerType.CUSTOM_BANNER
+                            InfoBarBitmapPool.bitmap = generatedBitmap
+                            InfoBarBitmapPool.overlayType = OverlayBannerType.CUSTOM_BANNER
+                        }
+                    }
+                    OverlayBannerType.INFO_BAR_BANNER -> {
+                        rootView?.let { root ->
+                            var generatedBitmap: Bitmap? = null
+                            if (viewModel.infoBar?.imageUri != null) {
+                                generatedBitmap = setBitmapToViewFromURI(
+                                    requireContext(),
+                                    info_bar, viewModel.infoBar?.imageUri!!
+                                )
+                            } else {
+                                setBitmapToView(
+                                    requireContext(),
+                                    info_bar, viewModel.infoBar
+                                )
+                            }
+                            info_bar.visibility = View.VISIBLE
+                            info_bar.tag = OverlayBannerType.INFO_BAR_BANNER
+                            InfoBarBitmapPool.bitmap =
+                                generatedBitmap ?: viewToBitmap(requireContext(), info_bar)
+                            InfoBarBitmapPool.overlayType = OverlayBannerType.INFO_BAR_BANNER
+                            InfoBarBitmapPool.bitmap?.let { bitmap ->
+                                if (viewModel.overlayUpdated) {
+                                    viewModel.uploadOverlay(bitmap)
+                                }
+                            }
+                            sharedViewModel.infoBarSet = true
+                        }
+
+                    }
                 }
             }
         })

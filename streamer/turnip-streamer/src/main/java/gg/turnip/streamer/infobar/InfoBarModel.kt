@@ -6,6 +6,9 @@ import android.graphics.BitmapFactory
 import android.os.Environment
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import gg.turnip.crash_reporting.TurnipCrashReportingApi
+import gg.turnip.platform.TurnipPlatformApi
+import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.ApiClient
 import gg.turnip.streamer.network.remote.ResponseHandler
 import gg.turnip.streamer.utils.Constants
@@ -67,7 +70,7 @@ class InfoBarModel(val apiClient: ApiClient, val context: Context) {
         _overlayDownloadState.postValue(DownloadState.DOWNLOAD_SUCCESS)
     }
 
-    fun writeOverlayToDisc(overlay: Bitmap): File? {
+    private fun writeOverlayToDisc(overlay: Bitmap): File? {
         var file: File? = null
         clearOverlay()
 
@@ -78,6 +81,7 @@ class InfoBarModel(val apiClient: ApiClient, val context: Context) {
             fileOut.close()
             overlayFile
         } catch (e: Exception) {
+            TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)?.logException(e)
             null
         }
         return file

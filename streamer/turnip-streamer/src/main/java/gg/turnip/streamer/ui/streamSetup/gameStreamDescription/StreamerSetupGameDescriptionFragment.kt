@@ -178,10 +178,21 @@ class StreamerSetupGameDescriptionFragment : BaseNavFragment(),
                     .diskCacheStrategy(DiskCacheStrategy.NONE)
                     .signature(ObjectKey(System.currentTimeMillis()))
                     .listener(object : RequestListener<Drawable> {
-                        override fun onLoadFailed(e: GlideException?, model: Any?, target: Target<Drawable>?, isFirstResource: Boolean): Boolean {
+                        override fun onLoadFailed(
+                            e: GlideException?,
+                            model: Any?,
+                            target: Target<Drawable>?,
+                            isFirstResource: Boolean
+                        ): Boolean {
                             return true
                         }
-                        override fun onResourceReady(resource: Drawable?, model: Any?, target: Target<Drawable>?, dataSource: DataSource?, isFirstResource: Boolean
+
+                        override fun onResourceReady(
+                            resource: Drawable?,
+                            model: Any?,
+                            target: Target<Drawable>?,
+                            dataSource: DataSource?,
+                            isFirstResource: Boolean
                         ): Boolean {
                             viewModel.setThumbnailDrawable(drawable = resource)
                             return true
@@ -239,7 +250,9 @@ class StreamerSetupGameDescriptionFragment : BaseNavFragment(),
 
         viewModel.thumbnailDrawable.observe(viewLifecycleOwner, Observer {
             thumbnailImageProgressBar?.visibility = GONE
-            ivThumbnail?.setImageDrawable(it)
+            it?.let {
+                ivThumbnail?.setImageDrawable(it)
+            }
         })
 
         viewModel.uploadThumbnail.observe(
@@ -254,11 +267,22 @@ class StreamerSetupGameDescriptionFragment : BaseNavFragment(),
                                 .diskCacheStrategy(DiskCacheStrategy.NONE)
                                 .signature(ObjectKey(System.currentTimeMillis()))
                                 .listener(object : RequestListener<Drawable> {
-                                    override fun onLoadFailed(e: GlideException?, model: Any?, target: Target<Drawable>?, isFirstResource: Boolean): Boolean {
+                                    override fun onLoadFailed(
+                                        e: GlideException?,
+                                        model: Any?,
+                                        target: Target<Drawable>?,
+                                        isFirstResource: Boolean
+                                    ): Boolean {
                                         thumbnailImageProgressBar.visibility = GONE
                                         return true
                                     }
-                                    override fun onResourceReady(resource: Drawable?, model: Any?, target: Target<Drawable>?, dataSource: DataSource?, isFirstResource: Boolean
+
+                                    override fun onResourceReady(
+                                        resource: Drawable?,
+                                        model: Any?,
+                                        target: Target<Drawable>?,
+                                        dataSource: DataSource?,
+                                        isFirstResource: Boolean
                                     ): Boolean {
 
                                         viewModel.setThumbnailDrawable(drawable = resource)
@@ -337,6 +361,7 @@ class StreamerSetupGameDescriptionFragment : BaseNavFragment(),
 
     override fun removeThumbnail() {
         sharedViewModel.thumbnailSet = false
+        viewModel.setThumbnailDrawable(null)
         viewModel.thumbnailUploadUrl?.split("?")?.get(0)?.let {
             viewModel.deleteThumbnail(it.replace("\"", ""))
         }

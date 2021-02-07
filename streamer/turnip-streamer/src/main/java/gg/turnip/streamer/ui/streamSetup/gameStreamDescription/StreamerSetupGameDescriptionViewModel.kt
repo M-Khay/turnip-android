@@ -62,9 +62,7 @@ class StreamerSetupGameDescriptionViewModel(private val context: Application) :
     private val _thumbnailDrawable = MutableLiveData<Drawable>()
 
     fun setThumbnailDrawable(drawable: Drawable?){
-        drawable?.let {
         _thumbnailDrawable.value = drawable
-        }
     }
 
     fun gameDescription(streamDescParam: StreamDescParam) {

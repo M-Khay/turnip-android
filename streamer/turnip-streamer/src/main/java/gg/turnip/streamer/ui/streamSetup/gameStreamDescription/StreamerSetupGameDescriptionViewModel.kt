@@ -3,6 +3,7 @@ package gg.turnip.streamer.ui.streamSetup.gameStreamDescription
 import android.app.Application
 import android.graphics.Bitmap
 import android.graphics.ImageDecoder
+import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
@@ -55,6 +56,14 @@ class StreamerSetupGameDescriptionViewModel(private val context: Application) :
         get() = _readInternalStorageGranted
     val _readInternalStorageGranted = MutableLiveData<Boolean>()
 
+    val thumbnailDrawable : LiveData<Drawable>
+        get() = _thumbnailDrawable
+
+    private val _thumbnailDrawable = MutableLiveData<Drawable>()
+
+    fun setThumbnailDrawable(drawable: Drawable?){
+        _thumbnailDrawable.value = drawable
+    }
 
     fun gameDescription(streamDescParam: StreamDescParam) {
         Log.e(TAG, "--gameDescription")

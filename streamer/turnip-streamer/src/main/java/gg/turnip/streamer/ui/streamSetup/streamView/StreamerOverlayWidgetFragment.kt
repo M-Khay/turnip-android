@@ -445,7 +445,7 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
                                 )
                                 if(generatedBitmap == null) {
                                     TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)?.logException(
-                                        Exception("Default InfoBar bitmap genration from image is null")
+                                        Exception("Default InfoBar bitmap generation from image is null")
                                     )
                                 }
                             } else {

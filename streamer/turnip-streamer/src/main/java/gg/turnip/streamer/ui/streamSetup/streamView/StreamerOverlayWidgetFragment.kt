@@ -24,6 +24,8 @@ import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.skydoves.balloon.balloon
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
+import gg.turnip.crash_reporting.TurnipCrashReportingApi
+import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.BaseNavFragment
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
@@ -42,6 +44,7 @@ import gg.turnip.streamer.utils.*
 import gg.turnip.streamer.utils.ui.InfoBarTooltipHelper
 import gg.turnip.streamer.utils.ui.InfoTooltip
 import kotlinx.android.synthetic.main.fragment_streamer_overlay_widget.*
+import java.lang.Exception
 
 
 class StreamerOverlayWidgetFragment : BaseNavFragment() {
@@ -440,6 +443,11 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
                                     requireContext(),
                                     info_bar, viewModel.infoBar?.imageUri!!
                                 )
+                                if(generatedBitmap == null) {
+                                    TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)?.logException(
+                                        Exception("Default InfoBar bitmap genration from image is null")
+                                    )
+                                }
                             } else {
                                 setBitmapToView(
                                     requireContext(),

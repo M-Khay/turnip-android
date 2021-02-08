@@ -1,34 +1,36 @@
 package gg.turnip.streamer.network.remote
 
 import android.content.Context
-import android.net.Uri
 import com.facebook.stetho.okhttp3.StethoInterceptor
 import gg.turnip.streamer.BuildConfig
 import gg.turnip.streamer.network.data.CreateStreamRequest
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamDescParam
-import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamingAccount
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerFBAuthParam
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerGoogleAuthParam
 import gg.turnip.streamer.utils.AuthUtils
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Prefs
-import okhttp3.Interceptor
-import okhttp3.OkHttpClient
+import okhttp3.*
 import okhttp3.logging.HttpLoggingInterceptor
+import retrofit2.Response
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
+import java.io.File
 import java.util.concurrent.TimeUnit
 
 class ApiClient(context: Context) {
     private lateinit var apiService: ApiService
    // private var testUrl = "https://7998ad8b-adbf-479c-a259-bd951a33c8bf.mock.pstmn.io/"
-    private var prodUrl = "https://asphalt.turnip.gg"
-    private var devUrl = "https://fortnite.turnip.gg"
-
+    private var baseUrl = if (BuildConfig.DEBUG)"https://fortnite.turnip.gg/" else "https://asphalt.turnip.gg"
 
     init {
         val retrofit = initRetrofit(context)
         initServices(retrofit)
+    }
+
+    private fun isAuthenticatedRequest(url : String) : Boolean = when {
+        url.contains(".turnip.gg/")  -> true
+        else -> false
     }
 
     private fun initRetrofit(context: Context): Retrofit {
@@ -37,6 +39,7 @@ class ApiClient(context: Context) {
         }
         val client = OkHttpClient.Builder()
             .connectTimeout(10000, TimeUnit.SECONDS) //10 sec - test
+            .writeTimeout(10000, TimeUnit.SECONDS)
             .readTimeout(10000, TimeUnit.SECONDS)
             .retryOnConnectionFailure(true)
             .apply {
@@ -45,7 +48,7 @@ class ApiClient(context: Context) {
                         val original = chain.request()
                         val requestBuilder = original.newBuilder()
                             .method(original.method(), original.body())
-                        if (AuthUtils.isUserTokenPresent()) {
+                        if (AuthUtils.isUserTokenPresent() && isAuthenticatedRequest(original.url().toString())) {
                             requestBuilder.addHeader(
                                 "Authorization", "Bearer ${AuthUtils.getAccessToken()}"
                             )
@@ -59,7 +62,7 @@ class ApiClient(context: Context) {
                 }
                 addInterceptor(ConnectivityAwareClient(context))
             }
-        return Retrofit.Builder().baseUrl(if(BuildConfig.DEBUG) devUrl else prodUrl)
+        return Retrofit.Builder().baseUrl(baseUrl)
             .addConverterFactory(GsonConverterFactory.create())
             .client(client.build())
             .build()
@@ -91,6 +94,16 @@ class ApiClient(context: Context) {
     suspend fun endStream(streamId: String) = apiService.endStream(streamId)
     suspend fun cancelStream(streamId: String) = apiService.cancelStream(streamId)
 
+    suspend fun uploadImage(url: String, file: File): Response<ResponseBody> {
+        val requestFile = RequestBody.create(MediaType.parse("application/octet-stream"), file);
+//        val body = MultipartBody.Part.createFormData("turnip_overlay",file.name,requestFile)
+        return apiService.uploadImage(url, requestFile)
+    }
+    suspend fun downloadOverlay(url: String) = apiService.downloadFile(url)
+    suspend fun getOverlayInfo() = apiService.getOverlayInfo()
 
     suspend fun uploadThumbnail() = apiService.uploadThumbnail()
+    suspend fun getThumbnailInfo() = apiService.getThumbnailInfo()
+    suspend fun deleteThumbnail(thumbnailUrl : String) = apiService.deleteThumbnail(thumbnailUrl)
+    suspend fun deleteOverlay(overlayUrl : String) = apiService.deleteOverlay(overlayUrl)
 }

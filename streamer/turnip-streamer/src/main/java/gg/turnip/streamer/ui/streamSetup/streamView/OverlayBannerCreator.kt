@@ -16,6 +16,8 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.core.view.updatePadding
+import gg.turnip.crash_reporting.TurnipCrashReportingApi
+import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.R
 import gg.turnip.streamer.utils.ImageUtil
 import gg.turnip.streamer.utils.Log.Companion.d
@@ -72,6 +74,7 @@ fun setBitmapToViewFromURI(context: Context, view: View, imageUri: String): Bitm
         view.facebook.visibility = View.GONE
         view.upi.visibility = View.GONE
     } catch (e: Exception) {
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)?.logException(e)
         gg.turnip.streamer.utils.Log.d("Exception while reading image", e.message)
     }
         return resultingBitmap?.bitmap
@@ -449,7 +452,8 @@ data class InfoBar(
     val width: Float,
     val height: Float,
     val userInfoList: List<UserInfo>,
-    val type: InfoBarType
+    val type: InfoBarType,
+    val imageUri: String? = null
 )
 
 enum class InfoBarType {

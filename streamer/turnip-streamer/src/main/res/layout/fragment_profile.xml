@@ -162,9 +162,17 @@
             android:gravity="center"
             android:text="@string/logout"
             android:textAllCaps="false"
+            android:visibility="gone"
             android:textColor="@color/colorTextTitle"
             android:textSize="@dimen/sixteen_sp"
            />
+        <include
+            android:id="@+id/loading_view"
+            layout="@layout/progress_bar"
+            android:layout_centerInParent="true"
+            android:layout_width="match_parent"
+            android:visibility="gone"
+            android:layout_height="wrap_content"/>
     </RelativeLayout>
 
 

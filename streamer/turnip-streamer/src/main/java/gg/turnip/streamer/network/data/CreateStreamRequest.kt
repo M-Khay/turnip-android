@@ -20,7 +20,9 @@ data class CreateStreamRequestData(
     val screen: Screen,
     val app: App,
     val game: String,
-    val infobar:InfoBar
+    val infobar:InfoBar,
+    val overlayUrl: String?,
+    val thumbnailUrl: String?
 )
 
 data class InfoBar(val infobarId: String?, val socialInfo: SocialInfo?)

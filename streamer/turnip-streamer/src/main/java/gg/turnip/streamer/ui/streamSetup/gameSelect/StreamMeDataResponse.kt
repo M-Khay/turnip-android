@@ -15,6 +15,7 @@ data class MeData(
     val accessToken: String,
     val createdAt: String?,
     val email: String?,
+    val overlayUrl: List<String?>?,
     val emailVerified: Boolean?,
     val firstName: String?,
     val lastName: String?,
@@ -25,7 +26,8 @@ data class MeData(
     val updatedAt: String?,
     val newUser: Boolean,
     val socialInfo: SocialInfo?,
-    val agoraUid : Int?
+    val agoraUid: Int?,
+    val customOverlay: Boolean?
 )
 
 data class SocialInfo(

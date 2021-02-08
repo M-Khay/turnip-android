@@ -457,7 +457,12 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
                             info_bar.visibility = View.VISIBLE
                             info_bar.tag = OverlayBannerType.INFO_BAR_BANNER
                             InfoBarBitmapPool.bitmap =
-                                generatedBitmap ?: viewToBitmap(requireContext(), info_bar)
+                                try {
+                                    generatedBitmap ?: viewToBitmap(requireContext(), info_bar)
+                                } catch (e: Exception) {
+                                    TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)?.logException(e)
+                                    null
+                                }
                             InfoBarBitmapPool.overlayType = OverlayBannerType.INFO_BAR_BANNER
                             InfoBarBitmapPool.bitmap?.let { bitmap ->
                                 if (viewModel.overlayUpdated) {
@@ -534,16 +539,18 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
                         ?.let { uri ->
                             if (sharedViewModel.infobarModel.isCustomOverlay) viewModel.drawCustomBanner(
                                 CustomBanner(uri.toString())
-                            ) else viewModel.drawInfoBarBanner(
-                                InfoBar(
-                                    "",
-                                    1f,
-                                    1f,
-                                    listOf<UserInfo>(),
-                                    InfoBarType.TYPE1,
-                                    uri.toString()
+                            ) else viewModel.getDefaultInfoBar()?.let { infoBar ->
+                                viewModel.drawInfoBarBanner(
+                                    InfoBar(
+                                        infoBar.backgroundUrl,
+                                        infoBar.width,
+                                        infoBar.height,
+                                        infoBar.userInfoList,
+                                        infoBar.type,
+                                        uri.toString()
+                                    )
                                 )
-                            )
+                            }
                         }
                     View.GONE
                 }

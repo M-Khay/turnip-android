@@ -11,6 +11,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.View.*
 import android.view.ViewGroup
+import androidx.core.content.res.ResourcesCompat
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
@@ -184,6 +185,7 @@ class StreamerSetupGameDescriptionFragment : BaseNavFragment(),
                             target: Target<Drawable>?,
                             isFirstResource: Boolean
                         ): Boolean {
+                            viewModel.setThumbnailDrawable(drawable = null)
                             return true
                         }
 
@@ -273,7 +275,7 @@ class StreamerSetupGameDescriptionFragment : BaseNavFragment(),
                                         target: Target<Drawable>?,
                                         isFirstResource: Boolean
                                     ): Boolean {
-                                        thumbnailImageProgressBar.visibility = GONE
+                                        viewModel.setThumbnailDrawable(drawable = null)
                                         return true
                                     }
 

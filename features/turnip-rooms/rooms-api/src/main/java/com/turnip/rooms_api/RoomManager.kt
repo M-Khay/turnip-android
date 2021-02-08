@@ -9,6 +9,8 @@ import com.turnip.rooms_api.audio.RecordThread.Companion.DEFAULT_SAMPLE_RATE
 import com.turnip.rooms_api.handler.AgoraEventHandler
 import com.turnip.rooms_api.handler.EventHandler
 import com.turnip.rooms_api.listener.RoomAPIListener
+import com.turnip.rooms_api.util.AudioUtil
+import com.turnip.rooms_api.util.PCMDataFileWriter
 import io.agora.rtc.Constants.*
 import io.agora.rtc.IAudioFrameObserver
 import io.agora.rtc.IRtcEngineEventHandler
@@ -18,7 +20,7 @@ import java.util.*
 const val APP_ID = "827ae7f1d13b438c8e3ba51d5db386ba"
 const val SOUND_OUTPUT_LEVEL = 125
 
-private const val SAMPLES_PER_CALL = 2048
+private const val SAMPLES_PER_CALL = 1024
 
 class RoomManager(private val context: Context, private val roomAPIListener: RoomAPIListener?) : EventHandler {
 
@@ -122,11 +124,7 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
                         mByteQueue.clear()
                     }
                     if (mMicOn || isRemoteAudioOn()) {
-                        mByteQueue.offer(samples)
-                    }
-
-                    samples?.let {
-                        //fileWriter.write(it)
+                        onRawAudioReceived(samples)
                     }
 
                     Log.d(
@@ -157,6 +155,14 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
             // mRtcEngine?.setLogFile(FileUtil.initializeLogFile(this))
         } catch (e: Exception) {
             e.printStackTrace()
+        }
+    }
+
+    private fun onRawAudioReceived(samples: ByteArray?) {
+        val data = AudioUtil.convertMonoToStereo(samples)
+        data?.let {
+            //fileWriter.write(it)
+            mByteQueue.offer(it)
         }
     }
 
@@ -262,7 +268,7 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
     }
 
     fun onTerminate() {
-        //fileWriter?.close()
+        //fileWriter.close()
         removeEventHandler(this)
         mRecorderThread?.stopRecording()
         RtcEngine.destroy()

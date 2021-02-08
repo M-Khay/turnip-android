@@ -171,6 +171,20 @@ class StreamerOverlayWidgetViewModel(private val context: Application) : Android
         }
     }
 
+    fun getDefaultInfoBar(): InfoBar? {
+        try {
+            if(infoBar == null) {
+                val previousSettings = Prefs.getString(STREAM_PREVIEW_SETTINGS)
+                val selections =
+                    Gson().fromJson<StreamSelections>(previousSettings, StreamSelections::class.java)
+                infoBar = selections.infoBar
+            }
+        } catch (e: Exception) {
+        }
+
+        return infoBar
+    }
+
     fun initPreset() {
         val previousSettings = Prefs.getString(STREAM_PREVIEW_SETTINGS)
         try {

@@ -288,7 +288,7 @@ public class MicrophoneManager {
         while (running) {
 
           // if audio rooms joined
-          if (isExternalAudioPresent) {
+          if (!muted && isExternalAudioPresent) {
             Frame extBufferData = readExternal();
             // if data is not null proceed, otherwise let default flow work
             if (extBufferData != null) {

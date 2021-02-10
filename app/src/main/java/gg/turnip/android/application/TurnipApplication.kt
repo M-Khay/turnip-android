@@ -2,6 +2,8 @@ package gg.turnip.android.application
 
 import android.app.Application
 import android.content.ContextWrapper
+import com.example.turnip_audio.TurnipAudioApi
+import com.example.turnip_audio.TurnipAudioImpl
 import com.facebook.stetho.Stetho
 import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.impl.TurnipRoomAPI
@@ -42,6 +44,8 @@ class TurnipApplication : Application() {
                 setUpModuleAPI(AttributionApi::class.java, AttributionApiImpl(applicationContext))
                 setUpModuleAPI(TurnipRoomAPI::class.java,TurnipRoomAPIImpl())
                 setUpModuleAPI(TurnipPermissionApi::class.java, TurnipPermissionApiImpl())
+                setUpModuleAPI(TurnipAudioApi::class.java, TurnipAudioImpl())
+
         }
         if (BuildConfig.DEBUG) Stetho.initializeWithDefaults(this)
 

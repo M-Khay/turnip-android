@@ -36,7 +36,6 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
     private var mUID = 0
     private val leaveChannelQueue : Queue<String> = LinkedList<String>()
     private lateinit var mChannelKey : String
-    private val mPlaybackAudio : MutableLiveData<ByteArray?> = MutableLiveData()
     private val mByteQueue : Queue<ByteArray> = LinkedList<ByteArray>()
     private var mRecorderThread : RecordThread? = null
 
@@ -388,8 +387,6 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
         mMicOn = true
         mSpeakerOn = true
     }
-
-    fun getRawPlaybackAudio() = mPlaybackAudio
 
     fun getByteBuffer() = mByteQueue
 

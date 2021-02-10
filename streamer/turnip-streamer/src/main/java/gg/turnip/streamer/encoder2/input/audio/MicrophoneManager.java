@@ -16,6 +16,11 @@ import android.os.HandlerThread;
 import androidx.annotation.Nullable;
 import androidx.lifecycle.MutableLiveData;
 
+import com.example.turnip_audio.AudioSourceListener;
+import com.example.turnip_audio.TurnipAudioApi;
+
+import org.jetbrains.annotations.NotNull;
+
 import gg.turnip.analytics.AnalyticsApiImpl;
 import gg.turnip.api.StreamerApi;
 import gg.turnip.platform.TurnipPlatformApiImpl;
@@ -86,18 +91,30 @@ public class MicrophoneManager {
   public MicrophoneManager(GetMicrophoneData getMicrophoneData, Context context) {
     this.getMicrophoneData = getMicrophoneData;
     this.context = context;
-    setExternalAudioSource();
+    registerExternalAudioListener();
   }
 
-  private void setExternalAudioSource() {
-    MutableLiveData<byte[]> audioSource  = TurnipPlatformApiImpl.INSTANCE.getApp().getAPI(StreamerApi.class).getRawAudioSource();
-    if (audioSource != null) {
-      externalByteBuffer = TurnipPlatformApiImpl.INSTANCE.getApp().getAPI(StreamerApi.class).getRawAudioBuffer();
-      isExternalAudioPresent = externalByteBuffer != null;
+  private final AudioSourceListener externalAudioListener = new AudioSourceListener() {
+    @Override
+    public void onAudioBufferAdded(@NotNull Queue<byte[]> buffer) {
+      externalByteBuffer = buffer;
+      isExternalAudioPresent = true;
     }
-    if (isExternalAudioPresent) {
-      externalByteBuffer.clear();
+
+    @Override
+    public void onAudioBufferRemoved() {
+      externalByteBuffer = null;
+      isExternalAudioPresent = false;
     }
+  };
+
+
+  private void registerExternalAudioListener() {
+    TurnipPlatformApiImpl.INSTANCE.getApp().getAPI(TurnipAudioApi.class).registerAudioSourceListener(externalAudioListener);
+  }
+
+  private void removeExternalAudioSourceListener() {
+    TurnipPlatformApiImpl.INSTANCE.getApp().getAPI(TurnipAudioApi.class).removeAudioSourceListener(externalAudioListener);
   }
 
   public void setCustomAudioEffect(CustomAudioEffect customAudioEffect) {
@@ -502,6 +519,7 @@ public class MicrophoneManager {
       audioPostProcessEffect.releaseNoiseSuppressor();
       audioPostProcessEffect.releaseAutoGainControl();
     }
+    removeExternalAudioSourceListener();
     Log.i(TAG, "Microphone stopped");
   }
 

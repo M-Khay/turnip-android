@@ -20,6 +20,7 @@ import androidx.lifecycle.LifecycleService
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
+import com.example.turnip_audio.TurnipAudioApi
 import com.rooms.appState.PusherEventListener
 import com.rooms.network.data.pusher.RoomPusherEvent
 import com.rooms.impl.TurnipRoomAPI
@@ -197,6 +198,7 @@ class RoomService : LifecycleService(), RoomAPIListener {
 
 
     private fun killService() {
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipAudioApi::class.java)?.removeAudioSource()
         stopForeground(true)
         stopSelf()
     }
@@ -318,14 +320,9 @@ class RoomService : LifecycleService(), RoomAPIListener {
     }
 
     private fun setUpRawPlaybackAudio() {
-        val data = mRoomManager?.getRawPlaybackAudio()
-        data?.let {
-            TurnipPlatformApiImpl.getApp().getAPI(StreamerApi::class.java)?.onRawAudioSourceReceived(it)
-        }
         val bufferData = mRoomManager?.getByteBuffer()
         bufferData?.let {
-            TurnipPlatformApiImpl.getApp().getAPI(StreamerApi::class.java)?.onProvideByteBuffer(it)
-
+            TurnipPlatformApiImpl.getApp().getAPI(TurnipAudioApi::class.java)?.addAudioSourceBuffer(it)
         }
 
     }

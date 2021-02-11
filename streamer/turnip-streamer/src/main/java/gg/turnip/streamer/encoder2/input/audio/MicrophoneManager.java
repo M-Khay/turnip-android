@@ -306,7 +306,11 @@ public class MicrophoneManager {
 
           // if audio rooms joined
           if (isExternalAudioPresent) {
-            if (muted) {
+            if (muted && internalRunning && internalAudioFactor > 0) {
+              Frame internal = readInternal();
+              getMicrophoneData.inputPCMData(new Frame(PCMUtil.downscalePCM(internal.getBuffer(), internalAudioFactor), internal.getOffset(), internal.getSize()));
+              Log.d(TAG, "Frames internal mic: " + internal.getSize() + "  " + internal.getOffset());
+            } else if (muted) {
               Frame frame = new Frame(pcmBufferMuted, 0, BUFFER_SIZE);
               getMicrophoneData.inputPCMData(frame);
               Log.d(TAG, " frame data : " + frame.getSize() + " " + frame.getOffset());
@@ -324,6 +328,8 @@ public class MicrophoneManager {
                 }
               }
             }
+
+            //default flow without audio rooms
           } else {
             Frame frame = read();
             if (internalRunning && internalAudioFactor > 0 && !muted) {

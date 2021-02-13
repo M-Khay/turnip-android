@@ -392,6 +392,10 @@ public class VideoEncoder extends BaseEncoder implements GetCameraData, BaseEnco
           }
         }
       }
+      // standard encoders would have this as a name ,so if it is the one, break out of loop and continue
+      if (mci.getName().toLowerCase().contains("video.encoder.avc")) {
+        break;
+      }
     }
     logEncoderType(codecInfo, isHardWareCodec);
     return codecInfo;

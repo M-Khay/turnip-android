@@ -325,7 +325,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
 
         if (!enable) {
             donationFilter?.release()
-            donationFilter = ImageAnimationObjectFilterRender()`
+            donationFilter = ImageAnimationObjectFilterRender()
         }
         glInterface?.setFilter(0, if (enable) donationFilter else blankFilter)
     }

@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Color
 import android.graphics.drawable.BitmapDrawable
 import android.media.MediaCodec
 import android.media.MediaFormat
@@ -13,6 +14,8 @@ import android.view.Surface
 import android.view.WindowManager
 import android.widget.Toast
 import gg.turnip.streamer.camera.TurnipCameraManager
+import gg.turnip.streamer.donation.DonationBitmapGenerator
+import gg.turnip.streamer.donation.DonationEffect
 import gg.turnip.streamer.encoder.video.Resolution
 import gg.turnip.streamer.encoder2.audio.AudioEncoder
 import gg.turnip.streamer.encoder2.audio.GetAacData
@@ -21,6 +24,7 @@ import gg.turnip.streamer.encoder2.input.audio.MicrophoneManager
 import gg.turnip.streamer.encoder2.video.FormatVideoEncoder
 import gg.turnip.streamer.encoder2.video.GetVideoData
 import gg.turnip.streamer.encoder2.video.VideoEncoder
+import gg.turnip.streamer.gles.ImageAnimationObjectFilterRender
 import gg.turnip.streamer.gles.ImageObjectFilterRender
 import gg.turnip.streamer.gles.OffScreenGlThread
 import gg.turnip.streamer.gles.SurfaceFilterRender
@@ -30,6 +34,7 @@ import gg.turnip.streamer.gles.util.gl.TranslateTo
 import gg.turnip.streamer.network.RtmpPublisher
 import gg.turnip.streamer.recorder.MediaMP4Recorder
 import gg.turnip.streamer.screenCapture.ScreenCaptureManager
+import gg.turnip.streamer.ui.streamSetup.streamView.Font
 import gg.turnip.streamer.ui.streamSetup.streamView.InfoBarBitmapPool
 import gg.turnip.streamer.ui.streamSetup.streamView.OverlayBannerType
 import gg.turnip.streamer.utils.Log
@@ -66,7 +71,8 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     private var cameraManager: TurnipCameraManager? = null
 
     private val blankFilter = NoFilterRender()
-    private val shieldModeFilter = ImageObjectFilterRender()
+    private var shieldModeFilter = ImageObjectFilterRender()
+    private var donationFilter = ImageAnimationObjectFilterRender()
     private var currentStreamMode: STREAMING_MODE = STREAMING_MODE.LITE
 
     private enum class STREAMING_MODE {
@@ -301,17 +307,41 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     override fun shieldMode(enable: Boolean) {
         shieldModeOn = enable
         enableOrDisableOpenGL()
-        shieldModeFilter.apply {
+        /*shieldModeFilter?.apply {
             setImage(
                 BitmapFactory.decodeResource(
                     context.resources,
                     R.drawable.shield_mode_static_image
                 )
             )
-            setPosition(TranslateTo.TOP_LEFT)
+        }*/
+        val bitmap = getDonationGenerator().donationBitmap()//scaleKeepingAspect(getDonationGenerator().donationBitmap(), videoEncoder2.width)
+
+        donationFilter.apply {
+            setImage(bitmap)
+            setDefaultScale(videoEncoder2.width, videoEncoder2.height)
+            setPosition(TranslateTo.CENTER)
         }
-        glInterface?.setFilter(0, if (enable) shieldModeFilter else blankFilter)
+
+        if (!enable) {
+            donationFilter?.release()
+            donationFilter = ImageAnimationObjectFilterRender()`
+        }
+        glInterface?.setFilter(0, if (enable) donationFilter else blankFilter)
     }
+
+    private fun getDonationGenerator(): DonationBitmapGenerator = DonationBitmapGenerator(context, getDonationEffect())
+
+
+    private fun getDonationEffect(): DonationEffect = DonationEffect(
+        R.drawable.donation_widget_1,
+        Font.RUBIK_MEDIUM,
+        "Carryminati donated $10",
+        10f,
+        Color.WHITE,
+        20f,
+        100f
+    )
 
     override fun reconnect(retries: Int?): Boolean {
         resetVideoEncoder()

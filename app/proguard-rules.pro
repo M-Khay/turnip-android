@@ -161,4 +161,6 @@
 -keep class com.google.android.gms.** { *; }
 -keep class io.agora.**{*;}
 
-
+# Show unobfuscated logs on Firebase.
+-keepattributes SourceFile,LineNumberTable        # Keep file names and line numbers.
+-keep public class * extends java.lang.Exception  # Optional: Keep custom exceptions.

@@ -4,7 +4,7 @@ import android.content.Context
 import android.graphics.PixelFormat
 import android.os.Build
 import android.view.*
-import android.view.WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
+import android.view.WindowManager.LayoutParams.*
 import android.widget.Chronometer
 import android.widget.FrameLayout
 import androidx.lifecycle.LifecycleOwner
@@ -27,8 +27,6 @@ import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Log
 import kotlinx.android.synthetic.main.streamer_overlay_expanded_footer_ui.view.*
 import kotlinx.android.synthetic.main.streamer_overlay_expanded_ui.view.*
-import kotlinx.android.synthetic.main.streamer_overlay_expanded_ui.view.ui_view
-import kotlin.collections.ArrayList
 
 
 const val FRAME_DROP_ALERT_COOLDOWN = 60 * 1000
@@ -255,7 +253,7 @@ class ExpandedOverlay(
         donationOverlayPanel?.let { listOfOverlays.add(it) }
         overlaySidePanel?.pushOverlayPanelObject(listOfOverlays)
 
-        var flag: Int = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY;
+        var flag: Int = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY or   WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
             flag = WindowManager.LayoutParams.TYPE_PHONE;
         }
@@ -264,7 +262,7 @@ class ExpandedOverlay(
             WindowManager.LayoutParams.MATCH_PARENT,
             WindowManager.LayoutParams.MATCH_PARENT,
             flag,
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or FLAG_NOT_TOUCH_MODAL or WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH,
+            FLAG_NOT_TOUCH_MODAL,
             PixelFormat.TRANSLUCENT
         )
 

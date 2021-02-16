@@ -18,6 +18,7 @@ import android.os.Build
 import android.os.Handler
 import android.provider.Settings
 import android.view.*
+import android.view.WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
 import android.view.animation.AnimationUtils
 import android.widget.TextView
 import android.widget.Toast
@@ -147,7 +148,7 @@ class OverlayManager(
         WindowManager.LayoutParams.WRAP_CONTENT,
         WindowManager.LayoutParams.WRAP_CONTENT,
         flag,
-        WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+        WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or FLAG_NOT_TOUCHABLE,
         PixelFormat.TRANSLUCENT
     ).apply {
         gravity =

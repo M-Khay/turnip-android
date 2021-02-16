@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<defaultsMap>
+
+    <entry>
+        <key>test_key</key>
+        <value>test value 1</value>
+    </entry>
+
+</defaultsMap>

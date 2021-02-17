@@ -67,13 +67,18 @@
                 android:layout_below="@+id/teamOptions"
                 android:text="@string/stream_language_label" />
 
-            <androidx.recyclerview.widget.RecyclerView
+            <TextView
                 android:id="@+id/languageOptions"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_below="@+id/tvLanguages"
+                style="@style/TVBackgroundGrayBlack12dpSpaceMedium16sp"
                 android:layout_marginBottom="@dimen/seventy_eight_dp"
+                android:drawableEnd="@drawable/ic_down"
+                android:gravity="center_vertical"
+                android:paddingLeft="@dimen/sixteen_dp"
+                android:paddingEnd="@dimen/sixteen_dp"
+                android:text="@string/more_games"
+                android:layout_below="@+id/tvLanguages"
                 android:layout_marginTop="@dimen/eight_dp"/>
+
 
             <TextView
                 android:id="@+id/tvGameTitle"

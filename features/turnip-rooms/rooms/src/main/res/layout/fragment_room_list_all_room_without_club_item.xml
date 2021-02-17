@@ -26,12 +26,15 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginLeft="@dimen/twelve_dp"
+            android:ellipsize="end"
             android:letterSpacing="0.02"
+            android:maxLines="1"
             android:lineSpacingExtra="5.6sp"
+            android:maxWidth="216dp"
             android:layout_marginTop="@dimen/twenty_four_dp"
             app:layout_constraintStart_toEndOf="@id/room_image"
             app:layout_constraintTop_toTopOf="parent"
-            tool:text="New Year Plan Club" />
+            tool:text="New Year Plan Club Plan" />
 
         <ImageView
             android:id="@+id/room_joined_indicator"

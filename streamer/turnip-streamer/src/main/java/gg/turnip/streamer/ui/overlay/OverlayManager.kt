@@ -18,6 +18,7 @@ import android.os.Handler
 import android.os.SystemClock
 import android.provider.Settings
 import android.view.*
+import android.view.WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
 import android.view.animation.AnimationUtils
 import android.widget.TextView
 import android.widget.Toast
@@ -145,7 +146,7 @@ class OverlayManager(
         WindowManager.LayoutParams.WRAP_CONTENT,
         WindowManager.LayoutParams.WRAP_CONTENT,
         flag,
-        WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+        WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or FLAG_NOT_TOUCHABLE,
         PixelFormat.TRANSLUCENT
     ).apply {
         gravity =
@@ -583,11 +584,11 @@ class OverlayManager(
     }
 
     private fun resizeBubbleWhenCameraChange(cameraOn: Boolean) {
-        var height = 48F
-        var width = 48F
+        var height = 40F
+        var width = 40F
         if (cameraOn) {
-            height = 60F
-            width = 60F
+            height = 48F
+            width = 48F
         }
         camera_view_container.apply {
             val params: ViewGroup.LayoutParams =

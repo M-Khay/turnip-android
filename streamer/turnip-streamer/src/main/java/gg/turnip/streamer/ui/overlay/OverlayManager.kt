@@ -586,11 +586,11 @@ class OverlayManager(
     }
 
     private fun resizeBubbleWhenCameraChange(cameraOn: Boolean) {
-        var height = 48F
-        var width = 48F
+        var height = 40F
+        var width = 40F
         if (cameraOn) {
-            height = 60F
-            width = 60F
+            height = 48F
+            width = 48F
         }
         camera_view_container.apply {
             val params: ViewGroup.LayoutParams =

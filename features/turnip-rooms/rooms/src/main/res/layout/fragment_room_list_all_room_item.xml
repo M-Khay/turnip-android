@@ -44,10 +44,13 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/four_dp"
             android:letterSpacing="0.02"
+            android:maxWidth="@dimen/one_hundred_sixty_dp"
+            android:maxLines="1"
+            android:ellipsize="end"
             android:lineSpacingExtra="5.6sp"
             app:layout_constraintStart_toEndOf="@id/club_image"
             app:layout_constraintTop_toTopOf="parent"
-            tool:text="Dance club" />
+            tool:text="Dance club Dance clu bDance club" />
 
         <TextView
             android:id="@+id/room_name"
@@ -55,10 +58,13 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:letterSpacing="0.02"
+            android:maxLines="1"
             android:lineSpacingExtra="5.6sp"
+            android:ellipsize="end"
+            android:maxWidth="@dimen/two_hundred_sixteen_dp"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/club_name"
-            tool:text="New Year Plan Club" />
+            tool:text="New Year Plan Club lan Clublan Club" />
 
         <ImageView
             android:id="@+id/room_joined_indicator"

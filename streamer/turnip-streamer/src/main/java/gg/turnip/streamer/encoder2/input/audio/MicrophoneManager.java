@@ -305,27 +305,17 @@ public class MicrophoneManager {
         while (running) {
 
           // if audio rooms joined
-          if (isExternalAudioPresent) {
-            if (muted && internalRunning && internalAudioFactor > 0) {
-              Frame internal = readInternal();
-              getMicrophoneData.inputPCMData(new Frame(PCMUtil.downscalePCM(internal.getBuffer(), internalAudioFactor), internal.getOffset(), internal.getSize()));
-              Log.d(TAG, "Frames internal mic: " + internal.getSize() + "  " + internal.getOffset());
-            } else if (muted) {
-              Frame frame = new Frame(pcmBufferMuted, 0, BUFFER_SIZE);
-              getMicrophoneData.inputPCMData(frame);
-              Log.d(TAG, " frame data : " + frame.getSize() + " " + frame.getOffset());
-            } else {
-              Frame extBufferData = readExternal();
-              // if data is not null proceed, otherwise let default flow work
-              if (extBufferData != null) {
-                if (internalRunning && internalAudioFactor > 0) {
-                  Frame internal = readInternal();
-                  byte[] mixedBuff = PCMUtil.mixBuffers(extBufferData.getBuffer(), internal.getBuffer(), internalAudioFactor);
-                  getMicrophoneData.inputPCMData(new Frame(mixedBuff, Math.min(extBufferData.getOffset(), internal.getOffset()), Math.max(extBufferData.getSize(), internal.getSize())));
-                  Log.d(TAG, "Frames mixed mic: " + extBufferData.getSize() + " " + extBufferData.getOffset() + " 2 " + internal.getSize() + "  " + internal.getOffset());
-                } else {
-                  getMicrophoneData.inputPCMData(extBufferData);
-                }
+          if (!muted && isExternalAudioPresent && (Build.VERSION.SDK_INT < Build.VERSION_CODES.P)) {
+            Frame extBufferData = readExternal();
+            // if data is not null proceed, otherwise let default flow work
+            if (extBufferData != null) {
+              if (internalRunning && internalAudioFactor > 0) {
+                Frame internal = readInternal();
+                byte[] mixedBuff = PCMUtil.mixBuffers(extBufferData.getBuffer(), internal.getBuffer(), internalAudioFactor);
+                getMicrophoneData.inputPCMData(new Frame(mixedBuff, Math.min(extBufferData.getOffset(), internal.getOffset()), Math.max(extBufferData.getSize(), internal.getSize())));
+                Log.d(TAG, "Frames mixed mic: " + extBufferData.getSize() + " " + extBufferData.getOffset() + " 2 " + internal.getSize() + "  " + internal.getOffset());
+              } else {
+                getMicrophoneData.inputPCMData(extBufferData);
               }
             }
 

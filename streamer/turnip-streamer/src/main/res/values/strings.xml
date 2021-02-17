@@ -14,6 +14,7 @@
     <string name="profile_fragment_label">Profile Fragment</string>
     <string name="stream_title_label">Stream Title</string>
     <string name="stream_desc_label">Stream Description</string>
+    <string name="prefilled_last_used_text">Prefill last used</string>
 
     <string name="stream_mood_label">How are you feeling?</string>
     <string name="stream_team_option_label">What’s your playing style?</string>

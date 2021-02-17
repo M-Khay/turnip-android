@@ -12,7 +12,6 @@ import android.os.HandlerThread
 import android.view.Surface
 import android.view.WindowManager
 import android.widget.Toast
-import androidx.lifecycle.MutableLiveData
 import gg.turnip.streamer.camera.TurnipCameraManager
 import gg.turnip.streamer.encoder.video.Resolution
 import gg.turnip.streamer.encoder2.audio.AudioEncoder

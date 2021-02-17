@@ -2,15 +2,10 @@ package com.turnip.rooms_api
 
 import android.content.Context
 import android.util.Log
-import androidx.lifecycle.MutableLiveData
-import com.turnip.rooms_api.audio.RecordThread
-import com.turnip.rooms_api.audio.RecordThread.Companion.DEFAULT_CHANNEL_COUNT
-import com.turnip.rooms_api.audio.RecordThread.Companion.DEFAULT_SAMPLE_RATE
 import com.turnip.rooms_api.handler.AgoraEventHandler
 import com.turnip.rooms_api.handler.EventHandler
 import com.turnip.rooms_api.listener.RoomAPIListener
 import com.turnip.rooms_api.util.AudioUtil
-import com.turnip.rooms_api.util.PCMDataFileWriter
 import io.agora.rtc.Constants.*
 import io.agora.rtc.IAudioFrameObserver
 import io.agora.rtc.IRtcEngineEventHandler
@@ -21,6 +16,8 @@ const val APP_ID = "827ae7f1d13b438c8e3ba51d5db386ba"
 const val SOUND_OUTPUT_LEVEL = 125
 
 private const val SAMPLES_PER_CALL = 1024
+const val DEFAULT_SAMPLE_RATE = 44100
+const val DEFAULT_CHANNEL_COUNT = 1
 
 class RoomManager(private val context: Context, private val roomAPIListener: RoomAPIListener?) : EventHandler {
 
@@ -37,7 +34,6 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
     private val leaveChannelQueue : Queue<String> = LinkedList<String>()
     private lateinit var mChannelKey : String
     private val mByteQueue : Queue<ByteArray> = LinkedList<ByteArray>()
-    private var mRecorderThread : RecordThread? = null
 
     //private val fileWriter = PCMDataFileWriter(context, "room")
 
@@ -66,14 +62,8 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
                 DEFAULT_SAMPLE_RATE, DEFAULT_CHANNEL_COUNT, RAW_AUDIO_FRAME_OP_MODE_READ_ONLY,
                 SAMPLES_PER_CALL
             )
-
-            //mRtcEngine?.setExternalAudioSink(true, SAMPLE_RATE_AUDIO, 2)
-
-            //mRtcEngine?.setExternalAudioSource(true, DEFAULT_SAMPLE_RATE, DEFAULT_CHANNEL_COUNT)
             mRtcEngine?.setMixedAudioFrameParameters(DEFAULT_SAMPLE_RATE, SAMPLES_PER_CALL)
 
-
-            //mRecorderThread = RecordThread(mRtcEngine!!)
 
             mRtcEngine?.registerAudioFrameObserver(object : IAudioFrameObserver {
 
@@ -268,7 +258,6 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
     fun onTerminate() {
         //fileWriter.close()
         removeEventHandler(this)
-        mRecorderThread?.stopRecording()
         RtcEngine.destroy()
     }
 
@@ -286,7 +275,6 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
         Log.d(TAG, "onJoinChannelSuccess: ")
         mIsChannelJoined = true
         roomAPIListener?.onChannelJoinSuccess("channel: $channel elapsed Time: $elapsed:")
-        mRecorderThread?.start()
     }
 
     override fun onUserOffline(uid: Int, reason: Int) {

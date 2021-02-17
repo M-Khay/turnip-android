@@ -13,7 +13,5 @@ interface AttributionApi {
         dynamicLinkSuccessListener: OnSuccessListener<PendingDynamicLinkData>,
         onFailureCallback: OnFailureListener
     )
-
-
 }
 

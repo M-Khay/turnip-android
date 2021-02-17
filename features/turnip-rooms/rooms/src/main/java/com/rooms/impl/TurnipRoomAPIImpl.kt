@@ -3,19 +3,17 @@ package com.rooms.impl
 import android.content.Context
 import android.content.Intent
 import android.os.Build
-import androidx.lifecycle.MutableLiveData
 import com.google.android.gms.tasks.OnSuccessListener
 import com.google.firebase.dynamiclinks.PendingDynamicLinkData
 import com.rooms.appState.AppEventListener
 import com.rooms.appState.UserStateManager
 import com.rooms.service.RoomService
 import com.rooms.ui.main.RoomsListFragment
-import gg.turnip.platform.TurnipPlatformApiImpl
-import gg.turnip.streamer.impl.StreamerApiImpl
 import java.util.*
 
 
 class TurnipRoomAPIImpl : TurnipRoomAPI {
+
 
     override fun launchService(context: Context?) {
         context?.let {

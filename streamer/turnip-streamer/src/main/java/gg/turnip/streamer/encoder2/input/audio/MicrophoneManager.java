@@ -14,7 +14,6 @@ import android.os.Handler;
 import android.os.HandlerThread;
 
 import androidx.annotation.Nullable;
-import androidx.lifecycle.MutableLiveData;
 
 import com.example.turnip_audio.AudioSourceListener;
 import com.example.turnip_audio.TurnipAudioApi;
@@ -22,10 +21,8 @@ import com.example.turnip_audio.TurnipAudioApi;
 import org.jetbrains.annotations.NotNull;
 
 import gg.turnip.analytics.AnalyticsApiImpl;
-import gg.turnip.api.StreamerApi;
 import gg.turnip.platform.TurnipPlatformApiImpl;
 import gg.turnip.streamer.gles.util.PCMUtil;
-import gg.turnip.streamer.utils.ExternalPCMFile;
 import gg.turnip.streamer.utils.Log;
 import java.nio.ByteBuffer;
 import java.util.List;
@@ -82,8 +79,6 @@ public class MicrophoneManager {
   private boolean retryLimiterRunning = false;
   private Queue<byte[]> externalByteBuffer = null;
   private boolean isExternalAudioPresent = false;
-
-  private ExternalPCMFile roomPCM = null;
 
  // private PCMDataFileWriter micFileWriter = new PCMDataFileWriter("turnip_mic_record");
 //  private PCMDataFileWriter internalFileWriter = new PCMDataFileWriter("turnip_internal_record");
@@ -305,7 +300,7 @@ public class MicrophoneManager {
         while (running) {
 
           // if audio rooms joined
-          if (!muted && isExternalAudioPresent && (Build.VERSION.SDK_INT < Build.VERSION_CODES.P)) {
+          if (!muted && isExternalAudioPresent && (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q)) {
             Frame extBufferData = readExternal();
             // if data is not null proceed, otherwise let default flow work
             if (extBufferData != null) {
@@ -485,9 +480,6 @@ public class MicrophoneManager {
     if (stopStream) {
       retry = 10;
       setToCamCorder = false;
-    }
-    if (roomPCM != null) {
-      roomPCM.close();
     }
 
     running = false;

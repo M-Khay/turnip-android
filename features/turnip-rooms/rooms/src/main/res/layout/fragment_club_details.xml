@@ -150,7 +150,7 @@
 
     <include
         android:id="@+id/empty_room_list_ghost_view"
-        layout="@layout/empty_ghost_view_with_button"
+        layout="@layout/empty_club_view_with_button"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/forty_eight_dp"

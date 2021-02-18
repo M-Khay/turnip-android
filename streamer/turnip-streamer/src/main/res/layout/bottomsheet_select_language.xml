@@ -25,7 +25,8 @@
         app:layout_constraintLeft_toLeftOf="parent"
         android:layout_marginBottom="@dimen/twenty_four_dp"
         android:fontFamily="@font/space_semibold"
-        android:text="@string/more_games"
+        android:text="@string/stream_select_language_text"
+        android:layout_marginLeft="@dimen/six_dp"
         android:textColor="@color/colorWhite"
         android:textSize="@dimen/twenty_sp"
         app:layout_constraintTop_toBottomOf="@id/handle" />
@@ -33,7 +34,7 @@
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvLanguages"
         android:layout_width="match_parent"
-        android:layout_marginTop="@dimen/eight_dp"
+        android:layout_marginTop="@dimen/twelve_dp"
         android:layout_height="wrap_content"
         app:layout_constraintTop_toBottomOf="@id/title"
         android:layout_below="@+id/title" />

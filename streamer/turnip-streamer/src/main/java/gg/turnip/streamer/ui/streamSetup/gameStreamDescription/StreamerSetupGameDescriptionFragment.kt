@@ -169,7 +169,7 @@ class StreamerSetupGameDescriptionFragment : BaseNavFragment(),
         }
 
         checkBoxStreamDescription.setOnCheckedChangeListener { buttonView, isChecked ->
-            if (lastUsedDescription.isEmpty().not())
+            if (this::lastUsedDescription.isInitialized && lastUsedDescription.isNullOrEmpty().not())
                 if (isChecked)
                     edStreamDesc.setText(lastUsedDescription)
                 else
@@ -177,7 +177,7 @@ class StreamerSetupGameDescriptionFragment : BaseNavFragment(),
         }
 
         checkBoxStreamTitle.setOnCheckedChangeListener { buttonView, isChecked ->
-            if ( lastUsedTitle.isEmpty().not())
+            if (this::lastUsedTitle.isInitialized && lastUsedTitle.isNullOrEmpty().not())
                 if (isChecked)
                     edStreamTitle.setText(lastUsedTitle)
                 else

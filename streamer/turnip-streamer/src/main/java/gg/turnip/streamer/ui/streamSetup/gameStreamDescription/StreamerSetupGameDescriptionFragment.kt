@@ -170,7 +170,7 @@ class StreamerSetupGameDescriptionFragment : BaseNavFragment(),
         }
 
         checkBoxStreamDescription.setOnCheckedChangeListener { buttonView, isChecked ->
-            if (this::lastUsedDescription.isInitialized)
+            if (this::lastUsedDescription.isInitialized && lastUsedDescription.isEmpty().not())
                 if (isChecked)
                     edStreamDesc.setText(lastUsedDescription)
                 else
@@ -178,7 +178,7 @@ class StreamerSetupGameDescriptionFragment : BaseNavFragment(),
         }
 
         checkBoxStreamTitle.setOnCheckedChangeListener { buttonView, isChecked ->
-            if (this::lastUsedTitle.isInitialized)
+            if (this::lastUsedTitle.isInitialized && lastUsedTitle.isEmpty().not())
                 if (isChecked)
                     edStreamTitle.setText(lastUsedTitle)
                 else
@@ -234,11 +234,16 @@ class StreamerSetupGameDescriptionFragment : BaseNavFragment(),
         viewModel.gameDesc.observe(viewLifecycleOwner, Observer {
             showLoadingUI(false)
             it?.let {
+                if(it.data.lastUsedTitle.isNullOrEmpty()){
+                    hideLastUsedOptions()
+                }
+
                 it.data.lastUsedTitle?.let {
-                lastUsedTitle = it
+
+                    lastUsedTitle = it
                 }
                 it.data.lastUsedDescription?.let {
-                lastUsedDescription = it
+                    lastUsedDescription = it
                 }
                 newtitle = it.data.title
                 newdescription = it.data.description
@@ -344,6 +349,13 @@ class StreamerSetupGameDescriptionFragment : BaseNavFragment(),
             })
 
 
+    }
+
+    private fun hideLastUsedOptions() {
+        tvStreamDescriptionPreFilled.visibility = View.GONE
+        tvStreamTitlePreFilled.visibility = View.GONE
+        checkBoxStreamTitle.visibility = View.GONE
+        checkBoxStreamDescription.visibility = View.GONE
     }
 
     private fun setupChangeRemoveThumbnailView() {

@@ -69,4 +69,3 @@ class SelectLanguageAdapter(
         val tvLanguage = itemView.tvLanguage!!
     }
 }
-

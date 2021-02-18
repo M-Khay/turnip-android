@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto">
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+
         android:orientation="vertical">
 
         <androidx.constraintlayout.widget.ConstraintLayout
@@ -45,6 +47,8 @@
                     android:layout_height="wrap_content"
                     android:gravity="center"
                     android:layout_marginStart="@dimen/four_dp"
+                    android:maxWidth="@dimen/one_hundred_sixty_dp"
+                    android:singleLine="true"
                     style="@style/SpaceMedium14spGreyMediumNormal"/>
 
             </LinearLayout>
@@ -58,9 +62,11 @@
                 android:layout_marginTop="8dp"
                 android:layout_marginEnd="8dp"
                 android:fontFamily="@font/space_bold"
+                android:maxWidth="@dimen/one_hundred_twenty_dp"
                 android:gravity="center"
                 android:letterSpacing="0.02"
                 android:lineSpacingExtra="5.6sp"
+                android:singleLine="true"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintEnd_toStartOf="@+id/dot"
                 app:layout_constraintHorizontal_bias="0.5"
@@ -123,9 +129,9 @@
                     android:layout_height="0dp"
                     android:layout_marginStart="@dimen/sixteen_dp"
                     android:layout_marginEnd="@dimen/sixteen_dp"
-                    android:layout_marginBottom="80dp"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintBottom_toTopOf="@id/controls_view"
                     app:layout_constraintTop_toTopOf="parent" />
 
                 <include

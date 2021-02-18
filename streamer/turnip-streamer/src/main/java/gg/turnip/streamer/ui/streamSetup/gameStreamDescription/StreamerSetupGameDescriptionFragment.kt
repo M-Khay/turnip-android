@@ -233,7 +233,12 @@ class StreamerSetupGameDescriptionFragment : BaseNavFragment(),
         viewModel.gameDesc.observe(viewLifecycleOwner, Observer {
             showLoadingUI(false)
             it?.let {
+                if(it.data.lastUsedTitle.isNullOrEmpty()){
+                    hideLastUsedOptions()
+                }
+
                 it.data.lastUsedTitle?.let {
+
                     lastUsedTitle = it
                 }
                 it.data.lastUsedDescription?.let {
@@ -341,6 +346,13 @@ class StreamerSetupGameDescriptionFragment : BaseNavFragment(),
                     }
                 }
             })
+    }
+
+    private fun hideLastUsedOptions() {
+        tvStreamDescriptionPreFilled.visibility = View.GONE
+        tvStreamTitlePreFilled.visibility = View.GONE
+        checkBoxStreamTitle.visibility = View.GONE
+        checkBoxStreamDescription.visibility = View.GONE
     }
 
     private fun setupChangeRemoveThumbnailView() {

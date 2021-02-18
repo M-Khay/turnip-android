@@ -34,6 +34,7 @@
     <dimen name="twenty_four_dp">24dp</dimen>
     <dimen name="twenty_dp">20dp</dimen>
     <dimen name="twenty_two_dp">22dp</dimen>
+    <dimen name="three_twenty_eight_dp">328dp</dimen>
 
     <dimen name="twelve_sp">12sp</dimen>
     <dimen name="thirteen_sp">13sp</dimen>

@@ -24,6 +24,7 @@ import gg.turnip.streamer.utils.ServiceTools
 import kotlinx.android.synthetic.main.fragment_game_start_stream.*
 
 class StreamGameStartFragment : BaseNavFragment() {
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -62,8 +63,8 @@ class StreamGameStartFragment : BaseNavFragment() {
         requireActivity().window.statusBarColor =
             ContextCompat.getColor(requireContext(), R.color.color150)
 
-        Glide.with(requireContext()).load(R.drawable.homepage_header)
-            .into(ivBottom)
+/*        Glide.with(requireContext()).load(R.drawable.homepage_header)
+            .into(ivBottom)*/
 
         btnSetupStream.setOnClickListener {
             if (findNavController().currentDestination?.id == R.id.StreamGameStartFragment)

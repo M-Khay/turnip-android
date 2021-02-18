@@ -81,6 +81,9 @@ class ExpandedOverlay(
     }
 
     private fun wireObserver() {
+        viewModel.chatViewModel.chatReplyEvents.observe(lifecycleOwner, Observer {
+            sharedViewModel.sendChatReply(it)
+        })
         viewModel.overlayFooterPanelViewModel.controllerEvent.observe(lifecycleOwner, Observer {
             sharedViewModel.handleEvent(it)
         })

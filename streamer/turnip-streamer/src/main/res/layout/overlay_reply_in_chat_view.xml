@@ -32,7 +32,7 @@
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintRight_toRightOf="parent" />
 
-        <hani.momanii.supernova_emoji_library.Helper.EmojiconEditText
+        <EditText
             android:id="@+id/chat_text"
             android:hint="Type a Message"
             android:layout_width="0dp"

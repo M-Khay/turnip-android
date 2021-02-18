@@ -34,6 +34,7 @@ import gg.turnip.streamer.encoder.video.Resolution
 import gg.turnip.streamer.ui.overlay.expanded.ExpandedOverlay
 import gg.turnip.streamer.ui.overlay.expanded.ExpandedPortraitOverlay
 import gg.turnip.streamer.ui.overlay.expanded.footer.OverlayFooterPanelViewModel
+import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatReplyOverlayModel
 import gg.turnip.streamer.utils.Config
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Log
@@ -95,6 +96,8 @@ class OverlayManager(
         fun onNewBitrateSelected(newBitrate: Int)
         fun getCurrentStreamVideoBitrate(): LiveData<Long?>
         fun getFrameDropData() : LiveData<Long>
+        // REMOVE
+        fun sendChatReply(chatReplyOverlayModel: ChatReplyOverlayModel)
     }
 
     private val viewModel = OverlaySharedViewModel()
@@ -254,6 +257,10 @@ class OverlayManager(
         viewModel.selectedBitrate.observe(lifecycleOwner, Observer {
             selectedBitrateFactor = it
             listener?.onNewBitrateSelected(it)
+        })
+
+        viewModel.chatReplyEvents.observe(lifecycleOwner, Observer {
+
         })
     }
 

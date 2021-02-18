@@ -99,8 +99,13 @@ class ChatOverlayPanel(
             replyInChat = LayoutInflater.from(context)
                 .inflate(R.layout.overlay_reply_in_chat_view, null)
 
+            submit_btn.setOnClickListener {
+                    chat_text.text.toString().run {
+                        if (isNotEmpty())
+                            chatViewModel.sendChatReply(this)
+                    }
+            }
             replyInChat?.run {
-
                 recyclerView = this.findViewById(R.id.chat)
                 recyclerView?.apply {
 //                val recyclerViewParam = RecyclerView.LayoutParams(

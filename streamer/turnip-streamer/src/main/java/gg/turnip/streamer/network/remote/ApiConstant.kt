@@ -22,6 +22,7 @@ object ApiConstant {
     const val UPLOAD_THUMBNAIL = ""
     const val GET_THUMBNAIL_INFO = "/api/v1/streams/thumbnails"
     const val DELETE_THUMBNAIL = "/api/v1/streams/thumbnails/"
+    const val COMMENT = "/api/v1/streams/{streamId}/comment"
 
     val context = Dispatchers.IO + CoroutineExceptionHandler { _, t ->
         t.printStackTrace()

@@ -36,7 +36,6 @@ class SelectLanguageAdapter(
         holder.itemView.isClickable = true
         holder.rbStreamQuality.isEnabled = true
         holder.tvRecommendedText.text = languageList[position].language
-//
 //        selectedQualityModel?.let {
 //            if (it.value == languageList[position].value) {
 //                languageList[position].select = true
@@ -46,7 +45,7 @@ class SelectLanguageAdapter(
 
         if (checkedPosition != -1) {
             holder.rbStreamQuality.isChecked = checkedPosition == position
-            languageList[position].select = checkedPosition == position
+//            languageList[position].select = checkedPosition == position
         }
 
         holder.itemView.setOnClickListener {

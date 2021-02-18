@@ -36,4 +36,4 @@ data class Games(
 )
 
 @Keep
-data class Languages(val language : String, val locale : String, var select :Boolean?)
+data class Languages(val language : String, val locale : String)

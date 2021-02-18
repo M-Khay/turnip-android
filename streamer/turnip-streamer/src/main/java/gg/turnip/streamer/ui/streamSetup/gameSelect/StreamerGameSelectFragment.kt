@@ -190,6 +190,11 @@ class StreamerGameSelectFragment : BaseNavFragment() {
                 }
             }
         })
+
+        sharedViewModel.selectedLanguage.observe(viewLifecycleOwner,Observer<Languages>{
+            languageOptions.text = it.language
+            streamDescParam.language = it.language
+        })
     }
 
     private fun showMoodOptions(moods: ArrayList<Moods>) {
@@ -315,6 +320,12 @@ class StreamerGameSelectFragment : BaseNavFragment() {
     private fun showLanguageOptions(languages: List<Languages>) {
         dialogSelectLanguage =
             StreamSelectLanguageDialog.newInstance(languages)
+        var positionToSelect = sharedViewModel.getSelectedLanguage()?.let {
+            languages.indexOf(it)
+        } ?: 0
+
+        sharedViewModel.setSelectedLanguage(languages[positionToSelect])
+
 //        val layoutManager = GridLayoutManager(requireContext(), 5)
 //        languageOptions.layoutManager = layoutManager
 //        val languageOption = mutableListOf<StreamGameOptionsAdapter.SelectionData>()

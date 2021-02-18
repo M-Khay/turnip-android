@@ -404,7 +404,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
        selectedLanguage.postValue(language)
     }
 
-    fun getLanguage(): Languages? = selectedLanguage.value
+    fun getSelectedLanguage(): Languages? = selectedLanguage.value
 
     fun getSelectedChannel(platform: StreamingPlatform) = selectedStreamingAccount[platform]
 

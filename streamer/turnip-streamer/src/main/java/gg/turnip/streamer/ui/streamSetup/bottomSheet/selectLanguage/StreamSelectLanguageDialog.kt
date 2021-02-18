@@ -38,11 +38,15 @@ class StreamSelectLanguageDialog : BottomSheetDialogFragment() {
             requireContext()
         )
         rvLanguages.itemAnimator = null
-        var positionToSelect = languagesList.indexOf(sharedViewModel.selectedLanguage.value)
+
+        var positionToSelect = sharedViewModel.getSelectedLanguage()?.let {
+            languagesList.indexOf(it)
+        } ?: 0
 
         val languageAdapter =
             SelectLanguageAdapter(languagesList, requireContext(), positionToSelect) {
                 sharedViewModel.setSelectedLanguage(it)
+                dismiss()
             }
         rvLanguages.adapter = languageAdapter
 

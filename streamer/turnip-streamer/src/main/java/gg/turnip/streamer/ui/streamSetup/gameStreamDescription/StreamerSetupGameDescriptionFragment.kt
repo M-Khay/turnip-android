@@ -31,6 +31,7 @@ import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
+import gg.turnip.streamer.ui.streamSetup.gameSelect.Languages
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.bottomSheet.ThumbnailChangeRemoveBottomSheet
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.bottomSheet.ThumbnailErrorBottomSheet
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.bottomSheet.ThumbnailGuidelineBottomSheet
@@ -341,6 +342,8 @@ class StreamerSetupGameDescriptionFragment : BaseNavFragment(),
                     }
                 }
             })
+
+
     }
 
     private fun setupChangeRemoveThumbnailView() {

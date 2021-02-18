@@ -86,10 +86,16 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, V
 
         tvVersion.text = Config.getVersion(requireActivity())
         tvFAQ.visibility = if (showFaqSection()) View.VISIBLE else View.GONE
+        loading_view.visibility = View.GONE
+
 
     }
 
     private fun wireObserver(activity: FragmentActivity, view: View) {
+        sharedViewModel.googleAuthToken.observe(viewLifecycleOwner, Observer {
+            loading_view.visibility = View.VISIBLE
+
+        })
         sharedViewModel.googleAuthResponse.observe(viewLifecycleOwner, Observer {
             /**
              * Google Channel UI
@@ -103,8 +109,9 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, V
             } else {
                 sharedViewModel.selectedStreamingPlatform.remove(StreamerSharedViewModel.StreamingPlatform.YOUTUBE)
             }
-
+            loading_view.visibility = View.GONE
         })
+
 
 
         sharedViewModel.fbAuthResponse.observe(
@@ -126,6 +133,7 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, V
                 } else {
                     sharedViewModel.selectedStreamingPlatform.remove(StreamerSharedViewModel.StreamingPlatform.FACEBOOK)
                 }
+                loading_view.visibility = View.GONE
 
             })
 
@@ -282,7 +290,7 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, V
         val youtubeBrandSignInHelper = YoutubeBrandSignInHelper.instance!!
         youtubeBrandSignInHelper.initialize(
             requireParentFragment().requireParentFragment(),
-            if(BuildConfig.DEBUG) Constants.YT_LOGIN_API else Constants.ASPHALT_YT_LOGIN
+            Constants.YT_LOGIN_API
         )
     }
 
@@ -303,6 +311,7 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, V
 
     override fun OnFbSuccess(graphResponse: GraphResponse?, token: AccessToken) {
         token.token.run {
+            loading_view.visibility = View.VISIBLE
             sharedViewModel.facebookAuth(StreamerFBAuthParam(this), requireActivity())
             sharedViewModel.fbAuthToken.postValue(this)
             sharedViewModel.selectedStreamingPlatform.add(StreamerSharedViewModel.StreamingPlatform.FACEBOOK)

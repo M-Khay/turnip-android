@@ -1,7 +1,6 @@
 package gg.turnip.streamer.ui.overlay
 
 import android.annotation.SuppressLint
-import android.app.Activity
 import android.app.AlertDialog
 import android.app.NotificationManager
 import android.app.NotificationManager.*
@@ -16,6 +15,7 @@ import android.graphics.Rect
 import android.net.Uri
 import android.os.Build
 import android.os.Handler
+import android.os.SystemClock
 import android.provider.Settings
 import android.view.*
 import android.view.WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
@@ -40,8 +40,6 @@ import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.Prefs
 import gg.turnip.streamer.utils.ui.InfoTooltip
-import java.text.SimpleDateFormat
-import java.util.*
 
 class OverlayManager(
     val context: Context,
@@ -835,8 +833,8 @@ class OverlayManager(
 
 
     fun initStreamTime() {
-        val format = SimpleDateFormat("hh:mm:ss aa")
-        val currentTime = format.format(Date())
+//        val format = SimpleDateFormat("hh:mm:ss aa")
+        val currentTime = SystemClock.elapsedRealtime()
         viewModel.streamStartTime = currentTime
     }
 }

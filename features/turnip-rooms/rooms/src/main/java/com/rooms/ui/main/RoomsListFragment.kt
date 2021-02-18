@@ -58,6 +58,8 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
 
     private var userUpdatedRoomList = mutableListOf<Room>()
     private var updatedClubsList = mutableListOf<Club>()
+    //to be called after room-list api is completed
+    private var pendingInviteFunction : (() -> Unit)? = null
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -139,7 +141,12 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
             Observer<StatefulResult<JoinRoomResponse>> { state ->
                 when (state) {
                     is Success<JoinRoomResponse> -> {
-                        gotoInvitedRoom(state.data)
+                        if (viewModel.roomsHomeList.value is Loading) {
+                            Log.d(TAG, "wireObservers: added to pending function while loading")
+                            pendingInviteFunction = { gotoInvitedRoom(state.data) }
+                        } else {
+                            gotoInvitedRoom(state.data)
+                        }
                         viewModel._joinRoomDetails.value = null
                     }
                     is Loading -> {
@@ -221,6 +228,10 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
                             )
                         }
                         viewModel.saveRoomIconsListInDB(roomIconsList)
+                        pendingInviteFunction?.let {
+                            it()
+                            pendingInviteFunction = null
+                        }
                     }
                 }
             })

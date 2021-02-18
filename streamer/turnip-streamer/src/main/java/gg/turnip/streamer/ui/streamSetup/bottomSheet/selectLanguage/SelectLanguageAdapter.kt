@@ -6,11 +6,8 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import gg.turnip.streamer.R
-import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamQuality.StreamQualityAdapter
-import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamQuality.StreamQualityModel
 import gg.turnip.streamer.ui.streamSetup.gameSelect.Languages
 import kotlinx.android.synthetic.main.select_language_list_item.view.*
-import kotlinx.android.synthetic.main.stream_quality_item.view.*
 
 class SelectLanguageAdapter(
     private val languageList: List<Languages>,
@@ -32,25 +29,18 @@ class SelectLanguageAdapter(
     }
 
     override fun onBindViewHolder(holder: DataObjectHolder, position: Int) {
-        
+
         holder.itemView.isClickable = true
-        holder.rbStreamQuality.isEnabled = true
-        holder.tvRecommendedText.text = languageList[position].language
-//        selectedQualityModel?.let {
-//            if (it.value == languageList[position].value) {
-//                languageList[position].select = true
-//                checkedPosition = position
-//            }
-//        }
+        holder.rbLanguage.isEnabled = true
+        holder.tvLanguage.text = languageList[position].language
 
         if (checkedPosition != -1) {
-            holder.rbStreamQuality.isChecked = checkedPosition == position
-//            languageList[position].select = checkedPosition == position
+            holder.rbLanguage.isChecked = checkedPosition == position
         }
 
         holder.itemView.setOnClickListener {
-            holder.rbStreamQuality.isChecked = true
-            holder.rbStreamQuality.isActivated = true
+            holder.rbLanguage.isChecked = true
+            holder.rbLanguage.isActivated = true
             languageSelected(languageList[position])
 
             if (checkedPosition != position) {
@@ -59,11 +49,10 @@ class SelectLanguageAdapter(
             }
 
         }
-        holder.rbStreamQuality.setOnCheckedChangeListener { buttonView, isChecked ->
+        holder.rbLanguage.setOnCheckedChangeListener { _, isChecked ->
             if (isChecked) {
-                holder.rbStreamQuality.isActivated = true
+                holder.rbLanguage.isActivated = true
                 languageSelected(languageList[position])
-
                 if (checkedPosition != position) {
                     notifyItemChanged(checkedPosition)
                     checkedPosition = position
@@ -76,8 +65,8 @@ class SelectLanguageAdapter(
 
 
     inner class DataObjectHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        val rbStreamQuality = itemView.rbLanguage!!
-        val tvRecommendedText = itemView.tvLanguage!!
+        val rbLanguage = itemView.rbLanguage!!
+        val tvLanguage = itemView.tvLanguage!!
     }
 }
 

@@ -82,10 +82,11 @@
     <include
         android:id="@+id/create_fab_option"
         layout="@layout/fab_option_view"
-        android:layout_width="wrap_content"
+        android:layout_width="@dimen/two_hundred_ninety_six"
         android:layout_height="wrap_content"
         android:layout_marginEnd="@dimen/eight_dp"
         android:visibility="invisible"
+        android:layout_marginLeft="@dimen/thirty_two_dp"
         app:layout_constraintBottom_toBottomOf="@id/create_fab"
         app:layout_constraintRight_toLeftOf="@id/create_fab" />
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -28,6 +28,7 @@ import gg.turnip.streamer.network.remote.ApiClient
 import gg.turnip.streamer.network.remote.ApiConstant
 import gg.turnip.streamer.network.remote.ResponseHandler
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.StreamChannelDialog
+import gg.turnip.streamer.ui.streamSetup.bottomSheet.selectLanguage.StreamSelectLanguageDialog
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamQuality.StreamQualityDialog
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamQuality.StreamQualityModel
 import gg.turnip.streamer.ui.streamSetup.gameSelect.*
@@ -43,7 +44,8 @@ import kotlin.coroutines.CoroutineContext
 
 class StreamerSharedViewModel(private val context: Application) : AndroidViewModel(context),
     StreamChannelDialog.StreamChannelViewModelContract,
-    StreamQualityDialog.StreamQualityViewModelContract {
+    StreamQualityDialog.StreamQualityViewModelContract,
+    StreamSelectLanguageDialog.StreamSelectLanguageContract{
 
     private val TAG = StreamerSharedViewModel::class.java.simpleName
 
@@ -183,6 +185,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
 
     var screenCaptureData: Pair<Int, Intent>? = null
 
+    var selectedLanguage = MutableLiveData<Languages>()
     var selectedStreamQuality = MutableLiveData<StreamQualityModel>()
     private val _isStreaming = MutableLiveData<Boolean>()
 
@@ -397,6 +400,12 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
 
     fun getQuality(): StreamQualityModel? = selectedStreamQuality.value
 
+    override fun setSelectedLanguage(language: Languages) {
+       selectedLanguage.postValue(language)
+    }
+
+    fun getSelectedLanguage(): Languages? = selectedLanguage.value
+
     fun getSelectedChannel(platform: StreamingPlatform) = selectedStreamingAccount[platform]
 
     private fun getMeData(accessToken: String) {
@@ -598,5 +607,6 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
 
     var loginWithFB = MutableLiveData<Boolean>()
     var loginWithYt = MutableLiveData<Boolean>()
+
 
 }

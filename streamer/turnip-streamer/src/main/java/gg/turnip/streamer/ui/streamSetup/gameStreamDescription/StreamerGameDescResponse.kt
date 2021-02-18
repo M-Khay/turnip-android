@@ -7,6 +7,8 @@ data class StreamerGameDescResponse(
 data class Data(
     val title: String,
     val description: String,
-    val thumbnailImageUrl : String
+    val thumbnailImageUrl : String,
+    val lastUsedTitle: String?,
+    val lastUsedDescription:String?
 )
 

@@ -76,6 +76,9 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:gravity="center"
+        android:maxWidth="@dimen/two_hundred_sixteen_dp"
+        android:maxLines="1"
+        android:ellipsize="end"
         android:letterSpacing="0.02"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -150,10 +153,11 @@
 
     <include
         android:id="@+id/empty_room_list_ghost_view"
-        layout="@layout/empty_ghost_view_with_button"
+        layout="@layout/empty_club_view_with_button"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/forty_eight_dp"
+        app:layout_constraintVertical_bias=".4"
         android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"

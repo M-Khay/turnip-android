@@ -55,6 +55,7 @@
         style="@style/EditTextBackgroundGrayBlack12SpaceMedium18sp"
         android:layout_marginTop="@dimen/ten_dp"
         android:hint="@string/create_a_club_hint_text"
+        android:textCursorDrawable="@drawable/custom_cursor"
         android:textColorHint="@color/turnipGreyMedium"
         app:layout_constraintLeft_toLeftOf="parent"
         app:layout_constraintTop_toBottomOf="@id/create_room_title" />

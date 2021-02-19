@@ -13,6 +13,7 @@ import android.os.HandlerThread
 import android.view.Surface
 import android.view.WindowManager
 import android.widget.Toast
+import gg.turnip.streamer.StreamerActivity.Companion.launch
 import gg.turnip.streamer.camera.TurnipCameraManager
 import gg.turnip.streamer.donation.DonationBitmapGenerator
 import gg.turnip.streamer.donation.DonationEffect
@@ -39,14 +40,20 @@ import gg.turnip.streamer.ui.streamSetup.streamView.InfoBarBitmapPool
 import gg.turnip.streamer.ui.streamSetup.streamView.OverlayBannerType
 import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.PermissionHelper
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import net.ossrs.rtmp.ConnectCheckerRtmp
 import net.ossrs.rtmp.FLVMuxerListener
 import java.nio.ByteBuffer
+import java.util.*
+import java.util.concurrent.LinkedBlockingQueue
 import kotlin.math.roundToInt
 
 
 class StreamManager(context: Context, private val connectCheckerRtmp: ConnectCheckerRtmp) :
-    StreamAction {
+    StreamAction, ImageAnimationObjectFilterRender.ImageAnimationObjectFilterRenderListener {
     private var streaming = false
     private var context = context
 
@@ -66,14 +73,17 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     private var muteCamera: Boolean = false
     private var muteMic: Boolean = false
     private var shieldModeOn: Boolean = false
+    private var donationEffectOn: Boolean = false
     private var internalAudioPercentage : Int = 100
     private var surfaceFilterRender: SurfaceFilterRender? = null
     private var cameraManager: TurnipCameraManager? = null
 
     private val blankFilter = NoFilterRender()
     private var shieldModeFilter = ImageObjectFilterRender()
-    private var donationFilter = ImageAnimationObjectFilterRender()
+    private var donationFilter = ImageAnimationObjectFilterRender(this)
     private var currentStreamMode: STREAMING_MODE = STREAMING_MODE.LITE
+
+    private val donationQueue = LinkedBlockingQueue<DonationEffect>()
 
     private enum class STREAMING_MODE {
         // LITE mode means only screen is streamed no info bar/camera
@@ -228,7 +238,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     }
 
     private fun getCurrentStreamMode(): STREAMING_MODE {
-       return if(!muteCamera || shieldModeOn) STREAMING_MODE.HEAVY else STREAMING_MODE.LITE
+       return if(!muteCamera || shieldModeOn || donationEffectOn) STREAMING_MODE.HEAVY else STREAMING_MODE.LITE
     }
 
     private fun attachInfoBar() {
@@ -305,16 +315,20 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     }
 
     override fun shieldMode(enable: Boolean) {
-        shieldModeOn = enable
+
+
+        applyDonation(getDonationEffect())
+
+        /*shieldModeOn = enable
         enableOrDisableOpenGL()
-        /*shieldModeFilter?.apply {
+        *//*shieldModeFilter?.apply {
             setImage(
                 BitmapFactory.decodeResource(
                     context.resources,
                     R.drawable.shield_mode_static_image
                 )
             )
-        }*/
+        }*//*
         val bitmap = getDonationGenerator().donationBitmap()//scaleKeepingAspect(getDonationGenerator().donationBitmap(), videoEncoder2.width)
 
         donationFilter.apply {
@@ -327,14 +341,54 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
             donationFilter?.release()
             donationFilter = ImageAnimationObjectFilterRender()
         }
-        glInterface?.setFilter(0, if (enable) donationFilter else blankFilter)
+        glInterface?.setFilter(0, if (enable) donationFilter else blankFilter)*/
+    }
+
+    fun applyDonation(donationEffect: DonationEffect) {
+        donationQueue.add(donationEffect)
+        if (!donationEffectOn) { showDonationEffect() }
+    }
+
+    private fun showDonationEffect() {
+        //enable openGL if not already enabled
+        donationEffectOn = true
+        enableOrDisableOpenGL()
+        if (donationQueue.isNotEmpty()) {
+            applyDonationEffect(donationQueue.remove())
+        }
+    }
+
+    private fun applyDonationEffect(donationEffect: DonationEffect) {
+        val bitmap = DonationBitmapGenerator(context, donationEffect).donationBitmap()
+        donationFilter.apply {
+            resetAnimationTimer()
+            setImage(bitmap)
+            setDefaultScale(videoEncoder2.width, videoEncoder2.height)
+            setPosition(TranslateTo.CENTER)
+        }
+        glInterface?.setFilter(0, donationFilter)
+    }
+
+    override fun animationStarted() {
+//        TODO("Not yet implemented")
+    }
+
+    override fun animationCompleted() {
+        if (donationQueue.isNotEmpty()) {
+            glInterface?.setFilter(0, blankFilter)
+            applyDonationEffect(donationQueue.remove())
+        } else {
+            donationEffectOn = false
+            enableOrDisableOpenGL()
+            glInterface?.setFilter(0, blankFilter)
+        }
     }
 
     private fun getDonationGenerator(): DonationBitmapGenerator = DonationBitmapGenerator(context, getDonationEffect())
 
 
     private fun getDonationEffect(): DonationEffect = DonationEffect(
-        R.drawable.donation_widget_1,
+        R.drawable.donation_widget_new,
         Font.RUBIK_MEDIUM,
         "Carryminati donated $10",
         10f,

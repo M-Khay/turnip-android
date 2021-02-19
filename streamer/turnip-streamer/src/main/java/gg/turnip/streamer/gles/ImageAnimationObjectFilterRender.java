@@ -16,11 +16,22 @@ import gg.turnip.streamer.gles.util.gl.ImageStreamObject;
 @RequiresApi(api = Build.VERSION_CODES.JELLY_BEAN_MR2)
 public class ImageAnimationObjectFilterRender extends BaseObjectFilterRender {
   private long startTime = 0;
+  private ImageAnimationObjectFilterRenderListener listener;
 
-  public ImageAnimationObjectFilterRender() {
+  public ImageAnimationObjectFilterRender(ImageAnimationObjectFilterRenderListener listener) {
     super();
+    this.listener = listener;
     this.alpha = 0f;
     streamObject = new ImageStreamObject();
+  }
+
+  public interface ImageAnimationObjectFilterRenderListener {
+    void animationStarted();
+    void animationCompleted();
+  }
+
+  public void resetAnimationTimer() {
+    this.startTime = 0;
   }
 
   @Override
@@ -45,7 +56,10 @@ public class ImageAnimationObjectFilterRender extends BaseObjectFilterRender {
     long reverseStartTime = startTime + animationTimeInMS + 5000;
     long reverseDiff = time - reverseStartTime;
 
-    if (diff >= 0 && diff <= singleChange) alpha = 0.1f;
+    if (diff >= 0 && diff <= singleChange) {
+      alpha = 0.1f;
+      listener.animationStarted();
+    }
     else if (diff > singleChange && diff <= singleChange*2) alpha = 0.2f;
     else if (diff > singleChange*2 && diff <= singleChange*3) alpha = 0.3f;
     else if (diff > singleChange*3 && diff <= singleChange*4) alpha = 0.4f;
@@ -65,7 +79,10 @@ public class ImageAnimationObjectFilterRender extends BaseObjectFilterRender {
     else if (reverseDiff > singleChange*6 && reverseDiff <= singleChange*7) alpha = 0.3f;
     else if (reverseDiff > singleChange*7 && reverseDiff <= singleChange*8) alpha = 0.2f;
     else if (reverseDiff > singleChange*8 && reverseDiff <= singleChange*9) alpha = 0.1f;
-    else if (reverseDiff > singleChange*9 && reverseDiff <= singleChange*10) alpha = 0.0f;
+    else if (reverseDiff > singleChange * 9 && reverseDiff <= singleChange * 10) {
+      alpha = 0.0f;
+      listener.animationCompleted();
+    }
 
     return alpha;
   }

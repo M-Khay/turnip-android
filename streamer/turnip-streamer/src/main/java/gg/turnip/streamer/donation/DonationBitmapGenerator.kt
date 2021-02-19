@@ -70,20 +70,6 @@ class DonationBitmapGenerator(val context: Context, val donation: DonationEffect
         val y: Float = cHeight / 2f + bounds.height() / 2f - bounds.bottom
         canvas.drawText(donation.text, x, y, paint)
 
-
-        /*//set text size
-        paint.textSize = (donationBitmap.height * percentToHeight(donation.textSize))
-        //set Font
-        paint.typeface = ResourcesCompat.getFont(context, donation.font.fontId)
-        val lineText = donation.text
-        paint.getTextBounds(lineText, 0, lineText.length, bounds)
-        canvas.drawText(
-            donation.text,
-            donationBitmap.width * percentToWidth(donation.x).toFloat(),
-            bounds.height() + (donationBitmap.height * percentToHeight(donation.y)),
-            paint
-        )
-*/
         return donationBitmap
     }
 

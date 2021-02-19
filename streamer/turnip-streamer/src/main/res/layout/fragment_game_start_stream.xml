@@ -27,11 +27,24 @@
         app:layout_constraintRight_toRightOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
+    <include
+        android:id="@+id/stream_announcement"
+        layout="@layout/announcement_view"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/forty_eight_dp"
+        android:layout_marginStart="@dimen/sixteen_dp"
+        android:layout_marginTop="@dimen/thirty_two_dp"
+        android:layout_marginEnd="@dimen/sixteen_dp"
+        android:visibility="gone"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/ivProfile"/>
+
     <androidx.appcompat.widget.AppCompatImageView
         android:id="@+id/ivBottom"
         android:layout_width="match_parent"
         android:layout_height="220dp"
-        android:layout_marginBottom="16dp"
+        android:layout_marginBottom="@dimen/twelve_dp"
         android:scaleType="fitXY"
         android:src="@drawable/homepage_header"
         app:layout_constraintBottom_toTopOf="@+id/startStreamContainer" />
@@ -49,16 +62,16 @@
         android:paddingRight="@dimen/sixteen_dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.7">
+        app:layout_constraintVertical_bias="0.8">
 
         <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
             style="@style/Space20spWhiteBold"
-            android:letterSpacing="0.02"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:layout_marginTop="@dimen/twenty_four_dp"
             android:layout_marginBottom="@dimen/eight_dp"
-            android:text="@string/start_streaming"
-            android:layout_marginTop="@dimen/twenty_four_dp" />
+            android:letterSpacing="0.02"
+            android:text="@string/start_streaming" />
 
         <TextView
             android:layout_width="wrap_content"
@@ -122,17 +135,6 @@
             android:textColor="@color/colorSelected"
             android:textSize="@dimen/fourteen_sp" />
     </LinearLayout>
-
-    <ViewStub
-        android:id="@+id/viewStub"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:layout_marginEnd="16dp"
-        android:layout="@layout/announcement_view"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/ivProfile" />
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>

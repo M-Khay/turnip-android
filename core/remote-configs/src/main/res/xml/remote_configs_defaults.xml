@@ -3,7 +3,13 @@
 
     <entry>
         <key>test_key</key>
-        <value>test value 1</value>
+        <value/>
+
+        <key>room_announcement</key>
+        <value/>
+
+        <key>stream_announcement</key>
+        <value/>
     </entry>
 
 </defaultsMap>

@@ -13,13 +13,19 @@ import kotlin.system.exitProcess
 
 class TurnipUncaughtExceptionHandler(val application: Application, val service: StreamService) :
     Thread.UncaughtExceptionHandler {
+    val crashlyticsExceptionHandler: Thread.UncaughtExceptionHandler = Thread.getDefaultUncaughtExceptionHandler()
+
     override fun uncaughtException(t: Thread, e: Throwable) {
         Log.e("TurnipUncaughtExceptionHandler", "exception caught")
 
-        AnalyticsApiImpl.track(service, STREAM_EXCEPTION_CAUGHT)
-        service.streamCrashed()
-        killProcess(myPid())
-        exitProcess(2)
-        Thread.getDefaultUncaughtExceptionHandler().uncaughtException(t, e)
+        try {
+            AnalyticsApiImpl.track(service, STREAM_EXCEPTION_CAUGHT)
+            service.streamCrashed()
+        } finally {
+            crashlyticsExceptionHandler?.let {
+                Thread.setDefaultUncaughtExceptionHandler(it)
+                it.uncaughtException(t, e)
+            }
+        }
     }
 }

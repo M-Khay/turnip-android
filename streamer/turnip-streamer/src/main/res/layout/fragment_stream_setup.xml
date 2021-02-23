@@ -213,14 +213,13 @@
 
                     <TextView
                         android:id="@+id/tvYouTubeChannelName"
-                        style="@style/AppTextViewStyle"
+                        style="@style/AppTextViewHeadlineStyle"
                         android:layout_marginLeft="@dimen/eight_dp"
                         android:layout_marginTop="@dimen/sixteen_dp"
                         android:layout_marginBottom="@dimen/four_dp"
                         android:layout_toEndOf="@+id/ivYTChannel"
                         android:fontFamily="@font/space_semibold"
                         android:textColor="@color/colorWhite"
-                        android:textSize="@dimen/eighteen_sp"
                         tools:text="Channel 1" />
 
                     <ImageView
@@ -327,14 +326,13 @@
 
                     <TextView
                         android:id="@+id/tvFbChannelName"
-                        style="@style/AppTextViewStyle"
+                        style="@style/AppTextViewHeadlineStyle"
                         android:layout_marginLeft="@dimen/eight_dp"
                         android:layout_marginTop="@dimen/sixteen_dp"
                         android:layout_marginBottom="@dimen/four_dp"
                         android:layout_toEndOf="@id/ivFBChannel"
                         android:fontFamily="@font/space_semibold"
                         android:textColor="@color/colorWhite"
-                        android:textSize="@dimen/eighteen_sp"
                         tools:text="Channel 1" />
 
                     <ImageView

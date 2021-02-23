@@ -176,6 +176,8 @@ class AllRoomsViewHolder(
 
         Glide.with(itemView.context).load(data.thumbnailUrl)
             .transform(CenterCrop(), RoundedCorners(48))
+            .error(Glide.with(itemView.context).load(R.drawable.ic_placeholder_room_club)
+                .transform(CenterCrop(), RoundedCorners(48)))
             .into(itemView.room_image)
 
         val roomName =
@@ -236,6 +238,8 @@ class AllRoomsWithoutClubViewHolder(
 
         Glide.with(itemView.context).load(data.thumbnailUrl)
             .transform(CenterCrop(), RoundedCorners(48))
+            .error(Glide.with(itemView.context).load(R.drawable.ic_placeholder_room_club)
+                .transform(CenterCrop(), RoundedCorners(48)))
             .into(itemView.room_image)
 
 

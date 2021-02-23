@@ -11,7 +11,6 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.View.*
 import android.view.ViewGroup
-import androidx.core.content.res.ResourcesCompat
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
@@ -32,6 +31,7 @@ import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
+import gg.turnip.streamer.ui.streamSetup.gameSelect.Languages
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.bottomSheet.ThumbnailChangeRemoveBottomSheet
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.bottomSheet.ThumbnailErrorBottomSheet
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.bottomSheet.ThumbnailGuidelineBottomSheet
@@ -50,7 +50,10 @@ class StreamerSetupGameDescriptionFragment : BaseNavFragment(),
     private val viewModel: StreamerSetupGameDescriptionViewModel by viewModels(ownerProducer = { requireParentFragment().requireParentFragment() })
 
     private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
-
+    lateinit var newtitle: String
+    lateinit var lastUsedTitle: String
+    lateinit var newdescription: String
+    lateinit var lastUsedDescription: String
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -103,11 +106,11 @@ class StreamerSetupGameDescriptionFragment : BaseNavFragment(),
                 Constants.TRACK_CLICK_NEXT + Constants.TRACK_STREAM_DESCRIPTION
             )
 
-            if (viewModel.gameDesc.value!!.data.title != edStreamTitle.text.toString()) AnalyticsApiImpl.track(
+            if (viewModel.gameDesc.value?.data?.title != edStreamTitle.text.toString()) AnalyticsApiImpl.track(
                 requireContext(),
                 Constants.TRACK_EDIT_STREAM_TITLE
             )
-            if (viewModel.gameDesc.value!!.data.description != edStreamDesc.text.toString()) AnalyticsApiImpl.track(
+            if (viewModel.gameDesc.value?.data?.description != edStreamDesc.text.toString()) AnalyticsApiImpl.track(
                 requireContext(),
                 Constants.TRACK_EDIT_STREAM_DESCRIPTION
             )
@@ -166,6 +169,22 @@ class StreamerSetupGameDescriptionFragment : BaseNavFragment(),
             }
         }
 
+        checkBoxStreamDescription.setOnCheckedChangeListener { buttonView, isChecked ->
+            if (this::lastUsedDescription.isInitialized && lastUsedDescription.isEmpty().not())
+                if (isChecked)
+                    edStreamDesc.setText(lastUsedDescription)
+                else
+                    edStreamDesc.setText(newdescription)
+        }
+
+        checkBoxStreamTitle.setOnCheckedChangeListener { buttonView, isChecked ->
+            if (this::lastUsedTitle.isInitialized && lastUsedTitle.isEmpty().not())
+                if (isChecked)
+                    edStreamTitle.setText(lastUsedTitle)
+                else
+                    edStreamTitle.setText(newtitle)
+        }
+
     }
 
     private fun wireObservers() {
@@ -214,6 +233,21 @@ class StreamerSetupGameDescriptionFragment : BaseNavFragment(),
 
         viewModel.gameDesc.observe(viewLifecycleOwner, Observer {
             showLoadingUI(false)
+            it?.let {
+                if(it.data.lastUsedTitle.isNullOrEmpty()){
+                    hideLastUsedOptions()
+                }
+
+                it.data.lastUsedTitle?.let {
+
+                    lastUsedTitle = it
+                }
+                it.data.lastUsedDescription?.let {
+                    lastUsedDescription = it
+                }
+                newtitle = it.data.title
+                newdescription = it.data.description
+            }
             when {
                 it != null -> when {
                     sharedViewModel.streamTitle != null -> {
@@ -313,6 +347,15 @@ class StreamerSetupGameDescriptionFragment : BaseNavFragment(),
                     }
                 }
             })
+
+
+    }
+
+    private fun hideLastUsedOptions() {
+        tvStreamDescriptionPreFilled.visibility = View.GONE
+        tvStreamTitlePreFilled.visibility = View.GONE
+        checkBoxStreamTitle.visibility = View.GONE
+        checkBoxStreamDescription.visibility = View.GONE
     }
 
     private fun setupChangeRemoveThumbnailView() {

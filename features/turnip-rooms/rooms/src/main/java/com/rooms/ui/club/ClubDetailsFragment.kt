@@ -32,7 +32,7 @@ import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
-import kotlinx.android.synthetic.main.empty_ghost_view_with_button.*
+import kotlinx.android.synthetic.main.empty_club_view_with_button.*
 import kotlinx.android.synthetic.main.fragment_club_details.*
 
 val TAG = ClubDetailsFragment::class.java.name

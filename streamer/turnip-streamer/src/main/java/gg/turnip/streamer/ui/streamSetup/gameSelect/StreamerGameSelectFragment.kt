@@ -24,6 +24,7 @@ import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.StreamGameInstallDialog
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.moreGames.StreamMoreGamesDialog
+import gg.turnip.streamer.ui.streamSetup.bottomSheet.selectLanguage.StreamSelectLanguageDialog
 import gg.turnip.streamer.utils.Config
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.InstalledAppInfo
@@ -46,6 +47,8 @@ class StreamerGameSelectFragment : BaseNavFragment() {
         StreamMoreGamesDialog()
     private val dialogGameNotInstalled =
         StreamGameInstallDialog()
+    private lateinit var  dialogSelectLanguage : StreamSelectLanguageDialog
+
     private var streamerGameListAdapter: StreamerGameListAdapter? = null
 
     override fun onCreateView(
@@ -96,10 +99,7 @@ class StreamerGameSelectFragment : BaseNavFragment() {
                 sharedViewModel.streamDescParam.postValue(streamDescParam)
                 if (!dialogGameNotInstalled.isVisible)
                     findNavController().navigate(R.id.action_StreamGameSelectFragment_to_StreamGameInstallDialog)
-                /* dialogGameNotInstalled.show(
-                    requireParentFragment().requireParentFragment().childFragmentManager,
-                    dialogGameNotInstalled.tag
-                )*/
+
             }
 
         }
@@ -110,12 +110,13 @@ class StreamerGameSelectFragment : BaseNavFragment() {
                 if (findNavController().currentDestination?.id == R.id.StreamGameSelectFragment)
                     findNavController().navigate(R.id.action_StreamGameSelectFragment_to_StreamMoreGamesDialog)
             }
-//                dialogStreamMoreGames.show(
-//                requireParentFragment().requireParentFragment().childFragmentManager,
-//                dialogStreamMoreGames.tag
-//            )
         }
 
+
+        languageOptions.setOnClickListener {
+            dialogSelectLanguage.show(
+                childFragmentManager, tag)
+        }
         btnBack.setOnClickListener {
             requireActivity().onBackPressed()
             AnalyticsApiImpl.track(
@@ -181,6 +182,15 @@ class StreamerGameSelectFragment : BaseNavFragment() {
 
                 }
             }
+        })
+
+        sharedViewModel.selectedLanguage.observe(viewLifecycleOwner,Observer<Languages>{
+            languageOptions.text = it.language
+            streamDescParam.language = it.language
+            AnalyticsApiImpl.track(
+                requireContext(), Constants.TRACK_LANGUAGE,
+                Property(Constants.LANGUAGE, it.language)
+            )
         })
     }
 
@@ -305,39 +315,13 @@ class StreamerGameSelectFragment : BaseNavFragment() {
     }
 
     private fun showLanguageOptions(languages: List<Languages>) {
-        val layoutManager = GridLayoutManager(requireContext(), 5)
-        languageOptions.layoutManager = layoutManager
-        val languageOption = mutableListOf<StreamGameOptionsAdapter.SelectionData>()
-        languages.forEach {
-            languageOption.add(
-                StreamGameOptionsAdapter.SelectionData(
-                    isImage = false, contentText = it.locale,
-                    descText = it.language, inactiveDrawable = 0, activeDrawable = 0
-                )
-            )
+        dialogSelectLanguage =
+            StreamSelectLanguageDialog.newInstance(languages)
+        var positionToSelect = sharedViewModel.getSelectedLanguage()?.let {
+            languages.indexOf(it)
+        } ?: 0
+        sharedViewModel.setSelectedLanguage(languages[positionToSelect])
 
-        }
-        if (languageOption.isNotEmpty()) {
-            onLanguageOptionSelected(languageOption[0].descText)
-        }
-        languageOptions.adapter = StreamGameOptionsAdapter(
-            requireContext(),
-            languageOption,
-            object : StreamGameOptionsAdapter.OptionClickListener {
-                override fun onSelected(selectionData: StreamGameOptionsAdapter.SelectionData) {
-                    onLanguageOptionSelected(selectionData.descText)
-                }
-            },
-            0
-        )
-    }
-
-    private fun onLanguageOptionSelected(selection: String) {
-        streamDescParam.language = selection
-        AnalyticsApiImpl.track(
-            requireContext(), Constants.TRACK_LANGUAGE,
-            Property(Constants.LANGUAGE, selection)
-        )
     }
 
     private fun showTeamOptions(options: ArrayList<String>) {
@@ -396,8 +380,6 @@ class StreamerGameSelectFragment : BaseNavFragment() {
     }
 
     private fun setMoreGameDrawableIconLeft(bitmap: Bitmap) {
-
-
         val resizedBitmap = Bitmap.createScaledBitmap(
             bitmap!!, 90, 90, false
         )

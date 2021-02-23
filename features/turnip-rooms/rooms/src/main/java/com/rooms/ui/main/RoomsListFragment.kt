@@ -8,6 +8,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
@@ -116,13 +117,14 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
                 showFab()
             }
         }
-        create_fab_option.findViewById<TextView>(R.id.room_tv).setOnClickListener {
+        create_fab_option.findViewById<ConstraintLayout>(R.id.room).setOnClickListener {
             dismissFab()
             CreateNewRoomDialogFragment.newInstance(false, null, null, ownedClubList,this).show(
                 childFragmentManager, tag
             )
         }
-        create_fab_option.findViewById<TextView>(R.id.club_tv).setOnClickListener {
+
+        create_fab_option.findViewById<ConstraintLayout>(R.id.club).setOnClickListener {
             dismissFab()
             CreateNewClubDialogFragment.newInstance(true, null).show(
                 childFragmentManager, tag

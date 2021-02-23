@@ -730,8 +730,12 @@ class OverlayManager(
             windowManager.removeView(this)
             floatingView = null
         }
-        expandedOverlay.removeView()
-        expandedPortraitOverlay.removeView()
+        if (this::expandedOverlay.isInitialized) {
+            expandedOverlay.removeView()
+        }
+        if (this::expandedPortraitOverlay.isInitialized) {
+            expandedPortraitOverlay.removeView()
+        }
         turnipToastInfoView?.run {
             windowManager.removeView(this)
             turnipToastInfoView = null

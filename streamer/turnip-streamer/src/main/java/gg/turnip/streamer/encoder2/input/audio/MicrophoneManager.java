@@ -15,8 +15,10 @@ import android.os.HandlerThread;
 
 import gg.turnip.analytics.AnalyticsApi;
 import gg.turnip.analytics.AnalyticsApiImpl;
+import gg.turnip.crash_reporting.TurnipCrashReportingApi;
 import gg.turnip.platform.TurnipPlatformApiImpl;
 import gg.turnip.streamer.gles.util.PCMUtil;
+import gg.turnip.streamer.utils.Constants;
 import gg.turnip.streamer.utils.Log;
 import java.nio.ByteBuffer;
 import java.util.List;
@@ -111,11 +113,17 @@ public class MicrophoneManager {
   private void createInternalMicrophone(MediaProjection mediaProjection, int sampleRate, boolean isStereo) {
     //TODO: Check user preference, if selected and Android 10+ then record internal audio
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-      createInternalMicrophone(new AudioPlaybackCaptureConfiguration.Builder(mediaProjection)
-              .addMatchingUsage(AudioAttributes.USAGE_GAME)
-              .addMatchingUsage(AudioAttributes.USAGE_MEDIA)
-              .addMatchingUsage(AudioAttributes.USAGE_UNKNOWN)
-              .build(), sampleRate, isStereo);
+      try {
+        createInternalMicrophone(new AudioPlaybackCaptureConfiguration.Builder(mediaProjection)
+                .addMatchingUsage(AudioAttributes.USAGE_GAME)
+                .addMatchingUsage(AudioAttributes.USAGE_MEDIA)
+                .addMatchingUsage(AudioAttributes.USAGE_UNKNOWN)
+                .build(), sampleRate, isStereo);
+      } catch (UnsupportedOperationException e) {
+        e.printStackTrace();
+        AnalyticsApiImpl.INSTANCE.track(context, Constants.Analytics.UNABLE_TO_INITIALIZE_INTERNAL_AUDIO);
+        TurnipPlatformApiImpl.INSTANCE.getApp().getAPI(TurnipCrashReportingApi.class).logException(e);
+      }
     }
   }
 
@@ -378,7 +386,7 @@ public class MicrophoneManager {
    */
   private Frame readInternal() {
     internalPcmBuffer.rewind();
-    int size = internalAudioRecord.read(internalPcmBuffer, internalPcmBuffer.remaining());
+    int size = internalAudioRecord != null ? internalAudioRecord.read(internalPcmBuffer, internalPcmBuffer.remaining()) : 0 ;
     if (size <= 0) {
       return new Frame(pcmBufferMuted, 0, size);
     }

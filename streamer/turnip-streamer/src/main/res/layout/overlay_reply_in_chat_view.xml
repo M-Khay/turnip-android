@@ -10,6 +10,7 @@
         android:id="@+id/chat"
         android:layout_width="match_parent"
         android:layout_height="0dp"
+        android:layout_marginBottom="@dimen/twelve_dp"
         app:layout_constraintBottom_toTopOf="@id/reply_in_chat"
         app:layout_constraintTop_toTopOf="parent" />
 
@@ -17,9 +18,9 @@
         android:layout_width="match_parent"
         android:id="@+id/reply_in_chat"
         android:layout_height="wrap_content"
-        android:paddingLeft="@dimen/twelve_dp"
-        android:paddingRight="@dimen/twelve_dp"
-        android:background="@drawable/background_rounded_corner_gray_black_14dp"
+        android:paddingLeft="@dimen/sixteen_dp"
+        android:paddingRight="@dimen/eight_dp"
+        android:background="@drawable/reply_in_chat_background"
         app:layout_constraintBottom_toBottomOf="parent">
 
 
@@ -27,8 +28,9 @@
             android:id="@+id/submit_btn"
             android:layout_width="40dp"
             android:layout_height="40dp"
-            android:padding="4dp"
-            android:src="@android:drawable/ic_menu_send"
+            android:paddingTop="8dp"
+            android:paddingBottom="8dp"
+            android:src="@drawable/ic_chat_send"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintRight_toRightOf="parent" />
 
@@ -37,10 +39,16 @@
             android:hint="Type a Message"
             android:layout_width="0dp"
             android:layout_height="match_parent"
+            android:textColorHint="@color/turnipGreyMedium"
+            style="@style/SpaceSemiBold14spGreyMediumNormal"
             android:gravity="center_vertical"
             android:background="@null"
+            android:paddingTop="8dp"
+            android:paddingBottom="8dp"
             app:layout_constraintTop_toTopOf="parent"
-            android:imeOptions="actionSearch|flagNoFullscreen"
+            android:imeOptions="flagNoFullscreen|actionDone"
+            android:maxLines="5"
+            android:imeActionLabel="Send"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintLeft_toLeftOf="parent"
             app:layout_constraintRight_toLeftOf="@id/submit_btn"

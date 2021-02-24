@@ -1,13 +1,13 @@
 package gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay
 
-import android.text.TextUtils
+import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.FrameLayout
-import android.widget.ImageView
-import android.widget.RelativeLayout
-import android.widget.TextView
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
+import android.widget.*
+import androidx.core.widget.addTextChangedListener
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.Observer
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -15,7 +15,6 @@ import androidx.recyclerview.widget.RecyclerView
 import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayPanel
 import gg.turnip.streamer.utils.Config
-import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.ui.FadingEdgeLayout
 import kotlinx.android.synthetic.main.overlay_reply_in_chat_view.view.*
 
@@ -27,11 +26,16 @@ class ChatOverlayPanel(
 ) :
     OverlayPanel {
 
+    companion object {
+        var lastEnteredText = String()
+    }
+
     private var parentLayout: FrameLayout? = null
     private var fadeEdgeLayout: FadingEdgeLayout? = null
     private var recyclerView: RecyclerView? = null
     private var emptyState: View? = null
     private var replyInChat: View? = null
+    private var chatText: EditText? = null
     private var chatCount = 0
 
     init {
@@ -99,21 +103,13 @@ class ChatOverlayPanel(
             replyInChat = LayoutInflater.from(context)
                 .inflate(R.layout.overlay_reply_in_chat_view, null)
 
-            submit_btn.setOnClickListener {
-                    chat_text.text.toString().run {
-                        if (isNotEmpty())
-                            chatViewModel.sendChatReply(this)
-                    }
-            }
             replyInChat?.run {
+                chatText = this.findViewById(
+                    R.id.chat_text
+                )
                 recyclerView = this.findViewById(R.id.chat)
                 recyclerView?.apply {
-//                val recyclerViewParam = RecyclerView.LayoutParams(
-//                    RecyclerView.LayoutParams.MATCH_PARENT,
-//                    RecyclerView.LayoutParams.MATCH_PARENT
-//                )
-//                recyclerViewParam.setMargins(0, 80, 0, 0)
-//                layoutParams = recyclerViewParam
+
                     if (adapter == null) {
                         layoutManager = LinearLayoutManager(
                             context
@@ -131,8 +127,21 @@ class ChatOverlayPanel(
                 }
 
                 submit_btn.setOnClickListener {
-                    if (!TextUtils.isEmpty(chat_text.toString()))
-                        Log.d("Text entered ", "" + chat_text.toString())
+                    sendReplyAndCloseKeyboard()
+
+                }
+                chat_text.setOnEditorActionListener { _, actionId, _ ->
+                    if (actionId == EditorInfo.IME_ACTION_DONE || actionId == EditorInfo.IME_ACTION_UNSPECIFIED) {
+                        sendReplyAndCloseKeyboard()
+                    }
+                    true
+                }
+                if (lastEnteredText.isEmpty().not())
+                    chat_text.setText(lastEnteredText)
+
+
+                chat_text.addTextChangedListener {
+                    lastEnteredText = it.toString()
                 }
             }
 
@@ -165,5 +174,24 @@ class ChatOverlayPanel(
         wireObserver()
         chatViewModel.setupInitialValue()
         return fillContent(view)
+    }
+
+    fun EditText.hideKeyboard(
+    ) {
+        val imm = context.getSystemService(Context.INPUT_METHOD_SERVICE) as
+                InputMethodManager
+        imm.hideSoftInputFromWindow(this.windowToken, 0)
+    }
+
+    fun sendReplyAndCloseKeyboard() {
+        chatText?.hideKeyboard()
+        chatText?.text.toString().run {
+            if (isNotEmpty()) {
+                chatViewModel.sendChatReply(this)
+                chatText?.text?.clear()
+                lastEnteredText = ""
+            }
+
+        }
     }
 }

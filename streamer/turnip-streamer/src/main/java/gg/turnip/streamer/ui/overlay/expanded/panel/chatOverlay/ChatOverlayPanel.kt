@@ -48,19 +48,18 @@ class ChatOverlayPanel(
         if (this.recyclerView != null) {
             when {
                 chatCount > 0 -> {
-                    fadeEdgeLayout!!.visibility = View.VISIBLE
+                    fadeEdgeLayout?.visibility = View.VISIBLE
                     /*  if (chatCount == 6) recyclerView?.apply {
                           isVerticalFadingEdgeEnabled = true
                           setFadingEdgeLength(Config.changeDPtoPixels(150F, this.context))
                       }*/
 
-                    emptyState!!.findViewById<RelativeLayout>(R.id.emptyState).visibility =
+                    emptyState?.findViewById<RelativeLayout>(R.id.emptyState)?.visibility =
                         View.GONE
                 }
                 else -> {
 
-//                    fadeEdgeLayout!!.visibility = View.GONE
-                    emptyState!!.findViewById<RelativeLayout>(R.id.emptyState).visibility =
+                    emptyState?.findViewById<RelativeLayout>(R.id.emptyState)?.visibility =
                         View.VISIBLE
 
                 }
@@ -68,7 +67,6 @@ class ChatOverlayPanel(
         }
         if (list.isNotEmpty()) recyclerView?.adapter.let {
             (it as ChatOverlayAdapter).updateList(list)
-            recyclerView?.scrollToPosition(list.size - 1)
         }
 
 
@@ -95,12 +93,12 @@ class ChatOverlayPanel(
                 setFadeSizes(Config.changeDPtoPixels(180f, this.context), 0, 0, 0)
             }
 
-            var params = parentLayout!!.layoutParams
+            var params = parentLayout?.layoutParams
             if (params == null) ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT
             ).also { params = it }
-            parentLayout!!.layoutParams = params
+            parentLayout?.layoutParams = params
 
             replyInChat = LayoutInflater.from(context)
                 .inflate(R.layout.overlay_reply_in_chat_view, null)
@@ -112,13 +110,13 @@ class ChatOverlayPanel(
                 )
                 submitBtn = this.findViewById(R.id.submit_btn)
                 recyclerView = this.findViewById(R.id.chat)
-                recyclerView?.apply {
+                recyclerView?.run {
 
                     if (adapter == null) {
                         layoutManager = LinearLayoutManager(
                             context
                         ).apply {
-                            stackFromEnd = false
+                            stackFromEnd = true
                             reverseLayout = true
                         }
                         this.itemAnimator = null
@@ -169,10 +167,9 @@ class ChatOverlayPanel(
                 findViewById<TextView>(R.id.tvTitle).text = resources.getString(R.string.all_chats)
             }
 
-//            fadeEdgeLayout!!.visibility = View.GONE
-            fadeEdgeLayout!!.addView(replyInChat)
-            parentLayout!!.addView(fadeEdgeLayout)
-            parentLayout!!.addView(emptyState)
+            fadeEdgeLayout?.addView(replyInChat)
+            parentLayout?.addView(fadeEdgeLayout)
+            parentLayout?.addView(emptyState)
         }
         return parentLayout!!
     }

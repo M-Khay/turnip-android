@@ -18,6 +18,7 @@ class ChatOverlayAdapter(
         chats.clear()
         chats.addAll(list)
         notifyDataSetChanged()
+
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): DataObjectHolder {

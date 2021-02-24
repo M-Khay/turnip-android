@@ -96,7 +96,6 @@ class OverlayManager(
         fun onNewBitrateSelected(newBitrate: Int)
         fun getCurrentStreamVideoBitrate(): LiveData<Long?>
         fun getFrameDropData() : LiveData<Long>
-        // REMOVE
         fun sendChatReply(chatReplyOverlayModel: ChatReplyOverlayModel)
     }
 
@@ -260,7 +259,7 @@ class OverlayManager(
         })
 
         viewModel.chatReplyEvents.observe(lifecycleOwner, Observer {
-
+            listener?.sendChatReply(it)
         })
     }
 

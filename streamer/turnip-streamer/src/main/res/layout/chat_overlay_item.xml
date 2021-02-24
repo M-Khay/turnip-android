@@ -48,6 +48,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/five_dp"
         android:layout_marginEnd="@dimen/ten_dp"
+
         android:layout_toEndOf="@+id/tvUserName"
         android:fontFamily="@font/rubik_regular"
         android:maxLines="10"

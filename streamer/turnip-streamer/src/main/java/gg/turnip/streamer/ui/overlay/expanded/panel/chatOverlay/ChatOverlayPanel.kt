@@ -36,6 +36,7 @@ class ChatOverlayPanel(
     private var emptyState: View? = null
     private var replyInChat: View? = null
     private var chatText: EditText? = null
+    private var submitBtn: ImageView? = null
     private var chatCount = 0
 
     init {
@@ -67,6 +68,7 @@ class ChatOverlayPanel(
         }
         if (list.isNotEmpty()) recyclerView?.adapter.let {
             (it as ChatOverlayAdapter).updateList(list)
+            recyclerView?.scrollToPosition(list.size - 1)
         }
 
 
@@ -103,10 +105,12 @@ class ChatOverlayPanel(
             replyInChat = LayoutInflater.from(context)
                 .inflate(R.layout.overlay_reply_in_chat_view, null)
 
+
             replyInChat?.run {
                 chatText = this.findViewById(
                     R.id.chat_text
                 )
+                submitBtn = this.findViewById(R.id.submit_btn)
                 recyclerView = this.findViewById(R.id.chat)
                 recyclerView?.apply {
 
@@ -136,11 +140,17 @@ class ChatOverlayPanel(
                     }
                     true
                 }
-                if (lastEnteredText.isEmpty().not())
+                if (lastEnteredText.isEmpty().not()) {
                     chat_text.setText(lastEnteredText)
-
+                    toggleSendButton(true)
+                }
 
                 chat_text.addTextChangedListener {
+                    if (it.isNullOrEmpty()) {
+                        toggleSendButton(false)
+                    } else {
+                        toggleSendButton(true)
+                    }
                     lastEnteredText = it.toString()
                 }
             }
@@ -159,15 +169,20 @@ class ChatOverlayPanel(
                 findViewById<TextView>(R.id.tvTitle).text = resources.getString(R.string.all_chats)
             }
 
-
 //            fadeEdgeLayout!!.visibility = View.GONE
             fadeEdgeLayout!!.addView(replyInChat)
             parentLayout!!.addView(fadeEdgeLayout)
             parentLayout!!.addView(emptyState)
-
-
         }
         return parentLayout!!
+    }
+
+    private fun toggleSendButton(enable: Boolean) {
+        if (enable) {
+            submitBtn?.setImageResource(R.drawable.ic_send_chat_enable)
+        } else {
+            submitBtn?.setImageResource(R.drawable.ic_send_chat_disable)
+        }
     }
 
     override fun getView(): View {
@@ -184,9 +199,9 @@ class ChatOverlayPanel(
     }
 
     fun sendReplyAndCloseKeyboard() {
-        chatText?.hideKeyboard()
         chatText?.text.toString().run {
             if (isNotEmpty()) {
+                chatText?.hideKeyboard()
                 chatViewModel.sendChatReply(this)
                 chatText?.text?.clear()
                 lastEnteredText = ""

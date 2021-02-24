@@ -181,11 +181,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                 override fun getFrameDropData() = frameDropData
 
                 override fun sendChatReply(chatReplyOverlayModel: ChatReplyOverlayModel) {
-                    coroutineScope.launch(ApiConstant.context) {
-                        captureIntentData?.getStringExtra(STREAM_ID)?.let {
-                            repository.replyInChat(it, chatReplyOverlayModel)
-                        }
-                    }
+                    sendReplyInChat(chatReplyOverlayModel)
                 }
             },
             internalAudioPercentage = DEFAULT_INTERNAL_AUDIO_PERCENTAGE,
@@ -699,5 +695,12 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         android.util.Log.d(TAG, "showFrameDropWarning: ")
         frameDropWarningTimestamp = System.currentTimeMillis()
         Toast.makeText(this, getString(R.string.frame_drop_warning), Toast.LENGTH_LONG).show()
+    }
+    private fun sendReplyInChat(chatReplyOverlayModel : ChatReplyOverlayModel){
+        coroutineScope.launch(ApiConstant.context) {
+            captureIntentData?.getStringExtra(STREAM_ID)?.let {
+                repository.replyInChat(it, chatReplyOverlayModel)
+            }
+        }
     }
 }

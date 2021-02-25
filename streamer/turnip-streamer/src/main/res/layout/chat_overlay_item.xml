@@ -21,8 +21,8 @@
 
         <ImageView
             android:id="@+id/ivPlatformBadge"
-            android:layout_width="@dimen/eighteen_dp"
-            android:layout_height="@dimen/eighteen_dp"
+            android:layout_width="@dimen/sixteen_dp"
+            android:layout_height="@dimen/sixteen_dp"
             android:layout_gravity="right|bottom"
             android:src="@drawable/ic_fb_badge"
             android:visibility="visible" />

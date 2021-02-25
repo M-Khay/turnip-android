@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     package="gg.turnip.android">
 
     <uses-permission android:name="android.permission.INTERNET" />
@@ -14,8 +15,17 @@
         android:supportsRtl="true"
         android:theme="@style/AppThemeTurnip"
         android:usesCleartextTraffic="true">
+
+        <provider
+            android:name=".cp.UncaughtExceptionHandlerContentProvider"
+            android:authorities="${applicationId}"
+            android:exported="false"
+            android:initOrder="101"
+            android:grantUriPermissions="false" />
+
         <activity android:name=".ui.home.HomeActivity"
             android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize"
             android:launchMode="singleTop">
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
@@ -61,6 +71,30 @@
             android:screenOrientation="portrait"
             android:theme="@style/AppThemeTurnipOnBoarding">
         </activity>
+
+        <service
+            android:name=".fcm.service.TurnipFCMService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+
+        <!-- Branch -->
+        <meta-data android:name="io.branch.sdk.BranchKey" android:value="key_live_peP7Lb26pIg99pSGHdtbrgdjzyeJpKDB" />
+
+        <!-- Set custom default icon for incoming Push Notifications-->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_turnip_small" />
+        <!-- Set color used with incoming notification messages.-->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_color"
+            android:resource="@color/colorAccent" />
+        <!-- default notification channel id -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="2322232" />
 
     </application>
 

@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="248dp"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="@dimen/four_dp"
+    android:background="@drawable/ic_fab_options_bg"
+    android:paddingLeft="@dimen/twelve_dp"
+    android:paddingTop="@dimen/twelve_dp"
+    android:paddingRight="@dimen/twenty_four_dp"
+    android:paddingBottom="@dimen/twelve_dp">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/room"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/background_rounded_corner_gray_black_14dp"
+        android:padding="@dimen/sixteen_dp"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+
+        <ImageView
+            android:id="@+id/create_room_iv"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:srcCompat="@drawable/ic_fab_create_room" />
+
+        <TextView
+            android:id="@+id/create_room_tv"
+            style="@style/SpaceSemiBold18spWhiteNormal"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginTop="@dimen/eight_dp"
+            android:text="@string/create_a_room_title"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/create_room_iv" />
+
+        <TextView
+            style="@style/SpaceMedium14spGreyMediumNormal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/four_dp"
+            android:lineSpacingExtra="5.6sp"
+            android:text="Play games with friends or invite your fans"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/create_room_tv" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/club"
+        android:layout_width="match_parent"
+        android:layout_marginTop="@dimen/twelve_dp"
+        android:layout_height="wrap_content"
+        android:background="@drawable/background_rounded_corner_gray_black_14dp"
+        android:padding="@dimen/sixteen_dp"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/room">
+
+
+        <ImageView
+            android:id="@+id/create_club_iv"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:srcCompat="@drawable/ic_fab_create_club" />
+
+        <TextView
+            android:id="@+id/create_club_tv"
+            style="@style/SpaceSemiBold18spWhiteNormal"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginTop="@dimen/eight_dp"
+            android:text="@string/create_a_club_title"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/create_club_iv" />
+
+        <TextView
+            style="@style/SpaceMedium14spGreyMediumNormal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/four_dp"
+            android:lineSpacingExtra="5.6sp"
+            android:text="Run your online community gaming events "
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/create_club_tv" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>

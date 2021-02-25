@@ -30,6 +30,7 @@ class StreamerRestartActivity : AppCompatActivity() {
             android.R.style.Theme_DeviceDefault_Light_Dialog_Alert
         )
             .setTitle(title)
+            .setCancelable(false)
             .setMessage(getString(R.string.restart_stream_msg))
             .setPositiveButton(R.string.restart_stream_reconnect_btn,
                 DialogInterface.OnClickListener { dialog, which ->

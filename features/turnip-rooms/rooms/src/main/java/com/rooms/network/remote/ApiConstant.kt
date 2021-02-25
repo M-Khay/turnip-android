@@ -8,10 +8,33 @@ object ApiConstant {
 
     //endpoints
     const val ROOMS_LIST = "api/v1/rooms"
+    const val ROOMS_HOME = "api/v1/rooms/home"
+    const val PERSONAL_ROOMS_LIST = "api/v1/rooms/personal"
     const val INVITE_DETAILS = "api/v1/invites/{inviteCode}"
+
     const val JOIN_ROOM = "api/v1/rooms/join/{inviteCode}"
+    const val JOIN_CLUB = "api/v1/clubs/join/{inviteCode}"
 
     const val ROOM_DETAILS = "api/v1/rooms/{roomId}"
+    const val CLUB_DETAILS = "api/v1/clubs/{clubId}"
+    const val CREATE_NEW_ROOM = "api/v1/rooms/"
+    const val CREATE_NEW_CLUB = "api/v1/clubs/"
+
+    const val ROOM_MEMBER_LIST = "/api/v1/rooms/{roomId}/members"
+    const val CLUB_MEMBER_LIST = "/api/v1/clubs/{clubId}/members"
+
+    const val REMOVE_USER_FROM_ROOM = "/api/v1/rooms/{roomId}/members/{userId}"
+    const val REMOVE_USER_FROM_CLUB = "/api/v1/clubs/{clubId}/members/{userId}"
+
+    const val MUTE_MEMBER = "/api/v1/rooms/{roomId}/members/{memberId}/mute"
+
+    const val UPDATE_ROOM_DETAILS = "/api/v1/rooms/{roomId}"
+    const val UPDATE_CLUB_DETAILS = "/api/v1/clubs/{clubId}"
+
+    const val DELETE_ROOM = "/api/v1/rooms/{roomId}"
+    const val DELETE_CLUB = "/api/v1/clubs/{clubId}"
+    const val LEAVE_CLUB = "/api/v1/clubs/{clubId}/leave"
+
 
     const val GOOGLE_AUTH = "api/v1/oauth/callback/google"
     const val FACEBOOK_AUTH = "api/v1/oauth/callback/facebook"

@@ -14,6 +14,7 @@
     <string name="profile_fragment_label">Profile Fragment</string>
     <string name="stream_title_label">Stream Title</string>
     <string name="stream_desc_label">Stream Description</string>
+    <string name="prefilled_last_used_text">Prefill last used</string>
 
     <string name="stream_mood_label">How are you feeling?</string>
     <string name="stream_team_option_label">What’s your playing style?</string>
@@ -21,6 +22,7 @@
     <string name="stream_quality_title_label">Streaming Quality</string>
     <string name="stream_on_label">Stream on</string>
     <string name="stream_game_label">Select a Game</string>
+    <string name="stream_select_language_text">Select Language</string>
     <string name="stream_type_solo">SOLO</string>
     <string name="stream_type_team">TEAM</string>
     <string name="next">Next</string>
@@ -170,13 +172,27 @@
 
     <string name="thumbnail_label">Add Thumbnail</string>
     <string name="guideline_label">Guidelines</string>
-    <string name="upload_thumbnail_label">Upload Thumbnail \n\n  .jpg, and .png files supported</string>
+    <string name="upload_thumbnail_title">Upload Thumbnail</string>
+    <string name="upload_thumbnail_sub_title">.jpg, and .png files supported</string>
     <string name="thumbnail_supported_format_label">.jpg, and .png files supported</string>
-    <string name="change_thumbnail_label">Tap to change</string>
+    <string name="change_thumbnail_label">Tap to change or remove</string>
     <string name="thumbnail_preview">Thumbnail Preview</string>
-    <string name="thumbnail_full_guidelines">● The image should have a minmum resolution of 1280x720 px.\n\n\n● Try to use a 16:9 aspect ratio as it\'s the most used in YouTube &amp; Facebook.\n\n\n● Supported image formats are .jpg, and .png.\n\n\n● The image size should remain under 2MB.</string>
+
+    <string name="thumbnail_guideline1">The image should have a minmum resolution of 1280x720 px.</string>
+    <string name="thumbnail_guideline2">Try to use a 16:9 aspect ratio as it\'s the most used in YouTube &amp; Facebook.</string>
+    <string name="thumbnail_guideline3">Supported image formats are .jpg, and .png.</string>
+    <string name="thumbnail_guideline4">The image size should remain under 2MB.</string>
+
     <string name="thumbnail_guideline_label">Thumbnail Guidelines</string>
+    <string name="thumbnail_guideline_dot">●</string>
     <string name="thumbnail_uploading_label">Uploading...</string>
+
+    <string name="thumbnail_error_uploading">Error while uploading</string>
+    <string name="thumbnail_error_uploading_details">The image size should be less than 2MB. Please try uploading again.</string>
+    <string name="thumbnail_upload_again">Upload Again</string>
+    <string name="thumbnail_change">Change image</string>
+    <string name="thumbnail_remove">Remove image</string>
+
 
     <!-- Custom Banner Strings -->
     <string name="add_custom_banner">Upload Custom Overlay</string>
@@ -189,5 +205,22 @@
     <string name="adjust_bitrate_title">Adjust Bitrate</string>
     <string name="adjust_bitrate_description">If the stream buffers, try using a lower bitrate</string>
     <string name="frame_drop_warning">"Your internet connection seems to be flaky, adjust bitrate for better streaming experience!!"</string>
+    <string name="confirm_delete_room">You won\'t be able to access the room once \n deleted. Are you sure?</string>
+    <string name="delete_room">Delete Room</string>
+    <string name="cancel">Cancel</string>
+    <string name="delete_room_sure">Delete Room?</string>
+    <string name="delete_club">Delete Club?</string>
+    <string name="confirm_delete_club">You won’t be able to access the club once \n deleted. Are you sure?</string>
+    <string name="delete_club_confirm">Delete Club</string>
+    <string name="confirm_muteUser">User will still be able to unmute</string>
+    <string name="mute_user">Mute User</string>
+    <string name="mute_user_name">Mute %s?</string>
 
+    <string name="create_a_room_hint_text">Enter room name</string>
+    <string name="create_a_club_hint_text">Enter club name</string>
+
+
+    <string name="leave_club">Leave Club?</string>
+    <string name="confirm_leave_club">On leaving the club, you will loose access to all the club rooms as well.</string>
+    <string name="leave_club_cta">Leave Club</string>
 </resources>

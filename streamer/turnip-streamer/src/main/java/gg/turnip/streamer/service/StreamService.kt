@@ -105,7 +105,12 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
     private var frameDropWarningTimestamp : Long = System.currentTimeMillis() + 20*1000 - FRAME_DROP_WARNING_TOAST_INTERVAL
 
     override fun onCreate() {
-        Thread.setDefaultUncaughtExceptionHandler(TurnipUncaughtExceptionHandler(application, this))
+        Thread.setDefaultUncaughtExceptionHandler(
+            TurnipUncaughtExceptionHandler(
+                application,
+                this
+            )
+        )
         super.onCreate()
         Log.d(TAG, "in service onCreate")
         overlayManager = OverlayManager(

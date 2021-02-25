@@ -1,18 +1,25 @@
 package com.rooms.network.data.roomList
 
+import android.os.Parcelable
 import androidx.annotation.Keep
+import com.rooms.network.data.roomdetails.RoomMemberInfo
+import com.rooms.network.data.roomhome.Club
+import kotlinx.android.parcel.Parcelize
 
 @Keep
 data class RoomsListResponse(val data : RoomsList)
 
+@Keep
 data class RoomsList(
-    val type: String, val myRooms: List<Room>?,
+    val type: String,
+    val myRooms: List<Room>?,
     val roomsWithAccess: List<OtherRooms?>?,
     val turnipRooms: List<OtherRooms?>?,
     val pusherChannels: List<String>?
 )
 
 @Keep
+@Parcelize
 data class Room(
     val default: Boolean,
     val turnipRoom: Boolean,
@@ -26,26 +33,18 @@ data class Room(
     val inviteLink: String,
     val inviteDynamicLink: String,
     val __v: Int,
-    val createdAt: String,
-    val updatedAt: String,
+    val createdAt: String?,
+    val updatedAt: String?,
     val memberCount: Int,
     val audienceCount: Int,
     val publisherCount: Int,
-    val members : List<Members>?,
+    val members : List<RoomMemberInfo>?,
     val token: String,
-    var joined: Boolean
-)
+    var joined: Boolean,
+    val club : Club?,
+    val score : Int?
+) : Parcelable
 
-@Keep
-data class Members(
-        val _id : String,
-        val firstName: String,
-        val lastName :String,
-        val profilePicUrl : String,
-        val agoraUid :String,
-        val publisher : Boolean,
-        val host: Boolean
-)
 
 @Keep
 data class OtherRooms(

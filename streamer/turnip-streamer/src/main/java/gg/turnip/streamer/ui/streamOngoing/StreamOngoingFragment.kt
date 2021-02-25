@@ -46,7 +46,6 @@ class StreamOngoingFragment : BaseNavFragment() {
                 "Looks like you have an upcoming live stream. Cancel stream and try again."
 
         }
-        Prefs.putBoolean(Constants.IS_FIRST_TIME_USER, false)
 
         btnContinue.setOnClickListener {
             if (requireContext().packageManager.getLaunchIntentForPackage(Prefs.getString(Constants.SELECTED_PACKAGE_NAME)) != null) startActivity(

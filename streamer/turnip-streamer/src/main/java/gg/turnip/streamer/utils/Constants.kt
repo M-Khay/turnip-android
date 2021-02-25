@@ -1,6 +1,7 @@
 package gg.turnip.streamer.utils
 
 import com.github.faucamp.simplertmp.packets.Video
+import gg.turnip.streamer.BuildConfig
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.Dispatchers
 
@@ -20,8 +21,10 @@ object Constants {
     const val IS_FIRST_TIME_USER = "isFirstTimeUser"
     const val SHOULD_OPEN_INFOBAR_SETTINGS = "shouldOpenInfoBarSetting"
 
-    const val YT_LOGIN_API =
+    val YT_LOGIN_API: String
+        get() = if (BuildConfig.DEBUG) "https://accounts.google.com/o/oauth2/v2/auth?access_type=offline&scope=https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fyoutube%20https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.email%20https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.profile&response_type=code&client_id=980128397010-p88ejh3u65bv4qs7gcqelp04024ve1p9.apps.googleusercontent.com&redirect_uri=https%3A%2F%2Ffortnite.turnip.gg%2Fapi%2Fv1%2Foauth%2Fredirect%2Fgoogle&prompt=consent" else
         "https://accounts.google.com/o/oauth2/v2/auth?access_type=offline&scope=https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fyoutube%20https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.email%20https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.profile&response_type=code&client_id=980128397010-p88ejh3u65bv4qs7gcqelp04024ve1p9.apps.googleusercontent.com&redirect_uri=https%3A%2F%2Fasphalt.turnip.gg%2Fapi%2Fv1%2Foauth%2Fredirect%2Fgoogle&prompt=consent"
+
     const val TURNIP_CONTACT_EMAIL = "hello@turnip.gg"
     const val TURNIP_PRIVACY_URL = "https://turnip.gg/privacy/"
     const val TURNIP_TERMS_AND_CONDITIONS_URL = "https://turnip.gg/terms/"

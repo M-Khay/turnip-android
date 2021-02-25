@@ -3,6 +3,7 @@ package gg.turnip.android.application
 import android.app.Application
 import android.content.ContextWrapper
 import com.facebook.stetho.Stetho
+import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.impl.TurnipRoomAPI
 import com.rooms.impl.TurnipRoomAPIImpl
 import gg.turnip.analytics.AnalyticsApi
@@ -54,6 +55,7 @@ class TurnipApplication : Application() {
 
         // Initialize DB
         StreamerDatabaseClient.initStreamerDatabase(this)
+        TurnipRoomDatabaseClient.initTurnipRoomDatabase(this)
 
         setUpAnalytics()
 

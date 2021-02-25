@@ -87,10 +87,11 @@
             android:layout_marginStart="@dimen/twenty_eight_dp"
             android:fontFamily="@font/space_semibold"
             android:textColor="@color/colorWhite"
+            android:gravity="bottom"
             android:textSize="20sp"
-            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintBottom_toBottomOf="@id/stream_icon"
+            app:layout_constraintTop_toTopOf="@id/stream_icon"
             app:layout_constraintStart_toEndOf="@+id/stream_icon"
-
             tools:text="499" />
 
         <TextView
@@ -98,11 +99,10 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/five_dp"
-            android:fontFamily="@font/space_light"
+            style="@style/SpaceSemiBold12spGreyMediumNormal"
+            app:layout_constraintBottom_toBottomOf="@id/live_count"
+            android:layout_marginBottom="@dimen/four_dp"
             android:text="Live"
-            android:textColor="@color/overlaySecondaryText"
-            android:textSize="12sp"
-            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toEndOf="@+id/live_count" />
 
         <TextView
@@ -111,11 +111,12 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/sixteen_dp"
             android:fontFamily="@font/space_semibold"
+            android:paddingBottom="-4dp"
             android:textColor="@color/colorWhite"
             android:textSize="20sp"
-            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintBottom_toBottomOf="@id/stream_icon"
+            app:layout_constraintTop_toTopOf="@id/stream_icon"
             app:layout_constraintStart_toEndOf="@+id/live_count_label"
-
             tools:text="14245" />
 
         <TextView
@@ -123,11 +124,10 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/five_dp"
-            android:fontFamily="@font/space_light"
             android:text="Total Views"
-            android:textColor="@color/overlaySecondaryText"
-            android:textSize="12sp"
-            app:layout_constraintBottom_toBottomOf="parent"
+            style="@style/SpaceSemiBold12spGreyMediumNormal"
+            app:layout_constraintBottom_toBottomOf="@id/total_viewer_count"
+            android:layout_marginBottom="@dimen/four_dp"
             app:layout_constraintStart_toEndOf="@+id/total_viewer_count" />
 
 

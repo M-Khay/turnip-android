@@ -17,8 +17,11 @@ object ApiConstant {
     const val END_STREAM = "api/v1/streams/{streamId}/end"
     const val CANCEL_STREAM = "api/v1/streams/{streamId}/cancel"
     const val REMOVE_STREAMING_ACCOUNT = "/api/v1/streaming_accounts/{removeStreamingAccount}"
+    const val GET_OVERLAY_INFO = "/api/v1/streams/overlays"
+    const val DELETE_OVERLAY = "/api/v1/streams/overlays/"
     const val UPLOAD_THUMBNAIL = ""
-
+    const val GET_THUMBNAIL_INFO = "/api/v1/streams/thumbnails"
+    const val DELETE_THUMBNAIL = "/api/v1/streams/thumbnails/"
 
     val context = Dispatchers.IO + CoroutineExceptionHandler { _, t ->
         t.printStackTrace()

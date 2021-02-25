@@ -33,7 +33,7 @@
             <TextView
                 android:id="@+id/tvMood"
                 android:layout_below="@+id/tvMoreGames"
-                style="@style/Space16spGreyLightBold"
+                style="@style/Space18spGreyLightBold"
                 android:layout_marginBottom="@dimen/eight_dp"
                 android:text="@string/stream_mood_label" />
 
@@ -47,7 +47,7 @@
 
             <TextView
                 android:id="@+id/tvTeamOption"
-                style="@style/Space16spGreyLightBold"
+                style="@style/Space18spGreyLightBold"
                 android:layout_marginBottom="@dimen/ten_dp"
                 android:layout_below="@+id/mood_options"
                 android:text="@string/stream_team_option_label" />
@@ -67,17 +67,21 @@
                 android:layout_below="@+id/teamOptions"
                 android:text="@string/stream_language_label" />
 
-            <androidx.recyclerview.widget.RecyclerView
+            <TextView
                 android:id="@+id/languageOptions"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                style="@style/TVBackgroundGrayBlack12dpSpaceMedium16sp"
+                android:drawableEnd="@drawable/ic_down"
+                android:gravity="center_vertical"
+                android:paddingLeft="@dimen/sixteen_dp"
+                android:paddingEnd="@dimen/sixteen_dp"
                 android:layout_below="@+id/tvLanguages"
-                android:layout_marginBottom="@dimen/seventy_eight_dp"
+                android:layout_marginBottom="@dimen/one_hundred_twenty_dp"
                 android:layout_marginTop="@dimen/eight_dp"/>
+
 
             <TextView
                 android:id="@+id/tvGameTitle"
-                style="@style/Space16spGreyLightBold"
+                style="@style/Space18spGreyLightBold"
                 android:layout_marginBottom="@dimen/eight_dp"
                 android:text="@string/stream_game_label" />
 

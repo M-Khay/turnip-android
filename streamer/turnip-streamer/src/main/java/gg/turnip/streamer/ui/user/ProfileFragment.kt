@@ -26,10 +26,7 @@ import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.auth.helper.FbConnectHelper
 import gg.turnip.auth.helper.YoutubeBrandSignInHelper
-import gg.turnip.streamer.BaseNavFragment
-import gg.turnip.streamer.R
-import gg.turnip.streamer.StreamerNavHostFragment
-import gg.turnip.streamer.StreamerSharedViewModel
+import gg.turnip.streamer.*
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamerError.ErrorParam
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamerGameSelectFragment
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamingAccount
@@ -89,10 +86,16 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, V
 
         tvVersion.text = Config.getVersion(requireActivity())
         tvFAQ.visibility = if (showFaqSection()) View.VISIBLE else View.GONE
+        loading_view.visibility = View.GONE
+
 
     }
 
     private fun wireObserver(activity: FragmentActivity, view: View) {
+        sharedViewModel.googleAuthToken.observe(viewLifecycleOwner, Observer {
+            loading_view.visibility = View.VISIBLE
+
+        })
         sharedViewModel.googleAuthResponse.observe(viewLifecycleOwner, Observer {
             /**
              * Google Channel UI
@@ -106,8 +109,9 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, V
             } else {
                 sharedViewModel.selectedStreamingPlatform.remove(StreamerSharedViewModel.StreamingPlatform.YOUTUBE)
             }
-
+            loading_view.visibility = View.GONE
         })
+
 
 
         sharedViewModel.fbAuthResponse.observe(
@@ -129,6 +133,7 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, V
                 } else {
                     sharedViewModel.selectedStreamingPlatform.remove(StreamerSharedViewModel.StreamingPlatform.FACEBOOK)
                 }
+                loading_view.visibility = View.GONE
 
             })
 
@@ -306,6 +311,7 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, V
 
     override fun OnFbSuccess(graphResponse: GraphResponse?, token: AccessToken) {
         token.token.run {
+            loading_view.visibility = View.VISIBLE
             sharedViewModel.facebookAuth(StreamerFBAuthParam(this), requireActivity())
             sharedViewModel.fbAuthToken.postValue(this)
             sharedViewModel.selectedStreamingPlatform.add(StreamerSharedViewModel.StreamingPlatform.FACEBOOK)

@@ -15,8 +15,10 @@ import android.graphics.Rect
 import android.net.Uri
 import android.os.Build
 import android.os.Handler
+import android.os.SystemClock
 import android.provider.Settings
 import android.view.*
+import android.view.WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
 import android.view.animation.AnimationUtils
 import android.widget.TextView
 import android.widget.Toast
@@ -38,8 +40,6 @@ import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.Prefs
 import gg.turnip.streamer.utils.ui.InfoTooltip
-import java.text.SimpleDateFormat
-import java.util.*
 
 class OverlayManager(
     val context: Context,
@@ -146,7 +146,7 @@ class OverlayManager(
         WindowManager.LayoutParams.WRAP_CONTENT,
         WindowManager.LayoutParams.WRAP_CONTENT,
         flag,
-        WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+        WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or FLAG_NOT_TOUCHABLE,
         PixelFormat.TRANSLUCENT
     ).apply {
         gravity =
@@ -597,11 +597,11 @@ class OverlayManager(
     }
 
     private fun resizeBubbleWhenCameraChange(cameraOn: Boolean) {
-        var height = 48F
-        var width = 48F
+        var height = 40F
+        var width = 40F
         if (cameraOn) {
-            height = 60F
-            width = 60F
+            height = 48F
+            width = 48F
         }
         camera_view_container.apply {
             val params: ViewGroup.LayoutParams =
@@ -743,8 +743,12 @@ class OverlayManager(
             windowManager.removeView(this)
             floatingView = null
         }
-        expandedOverlay.removeView()
-        expandedPortraitOverlay.removeView()
+        if (this::expandedOverlay.isInitialized) {
+            expandedOverlay.removeView()
+        }
+        if (this::expandedPortraitOverlay.isInitialized) {
+            expandedPortraitOverlay.removeView()
+        }
         turnipToastInfoView?.run {
             windowManager.removeView(this)
             turnipToastInfoView = null
@@ -847,8 +851,8 @@ class OverlayManager(
 
 
     fun initStreamTime() {
-        val format = SimpleDateFormat("hh:mm:ss aa")
-        val currentTime = format.format(Date())
+//        val format = SimpleDateFormat("hh:mm:ss aa")
+        val currentTime = SystemClock.elapsedRealtime()
         viewModel.streamStartTime = currentTime
     }
 

@@ -5,13 +5,13 @@ import com.squareup.moshi.JsonClass
 
 @JsonClass(generateAdapter = true)
 data class StatsEntity(
-    val eventType: String,
-    val detailedEventType: String,
+    val eventType: String?,
+    val detailedEventType: String?,
     @Json(name = "id")
-    val eventId: String,
+    val eventId: String?,
     @Json(name = "timestamp")
-    val timeStamp: Long,
-    val payload: Payload
+    val timeStamp: Long?,
+    val payload: Payload?
 )
 @JsonClass(generateAdapter = true)
-data class Payload(val totalViewers: Int, val currentViewers: Int)
+data class Payload(val totalViewers: Int?, val currentViewers: Int?)

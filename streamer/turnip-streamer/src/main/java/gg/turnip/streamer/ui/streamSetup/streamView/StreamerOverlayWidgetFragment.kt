@@ -4,6 +4,7 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.ActivityInfo
+import android.graphics.Bitmap
 import android.os.Bundle
 import android.os.Handler
 import android.text.TextUtils
@@ -13,22 +14,24 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.core.os.bundleOf
-import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
-import androidx.navigation.navGraphViewModels
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.skydoves.balloon.balloon
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
+import gg.turnip.crash_reporting.TurnipCrashReportingApi
+import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.BaseNavFragment
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.camera.TurnipCameraManager
+import gg.turnip.streamer.db.CustomBanner
+import gg.turnip.streamer.infobar.InfoBarModel
 import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
 import gg.turnip.streamer.screenCapture.ScreenCaptureManager
 import gg.turnip.streamer.ui.overlay.OverlayManager
@@ -41,6 +44,7 @@ import gg.turnip.streamer.utils.*
 import gg.turnip.streamer.utils.ui.InfoBarTooltipHelper
 import gg.turnip.streamer.utils.ui.InfoTooltip
 import kotlinx.android.synthetic.main.fragment_streamer_overlay_widget.*
+import java.lang.Exception
 
 
 class StreamerOverlayWidgetFragment : BaseNavFragment() {
@@ -75,6 +79,7 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
         if (!firstLoad) {
             requireActivity().requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
         }
+        viewModel.overlayUpdated = false
 
     }
 
@@ -116,11 +121,15 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
             // do nothing.
         }
         if (BalloonUtils.isLandscapeMode(activity)) {
+            if (sharedViewModel.infobarModel.overlayDownloadState.value == InfoBarModel.Companion.DownloadState.DOWNLOADING) loading_view.visibility =
+                View.VISIBLE
             wireListener()
             wireObserver()
             // setting up previously selected options for streaming like infoBar,micEnabled,cam
             setUpPreviousSelections()
         }
+
+        viewModel.getOverlayInfo()
     }
 
     private fun setUpPreviousSelections() {
@@ -396,36 +405,74 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
 
     private fun removeInfoBar() {
         info_bar.visibility = View.GONE
+        sharedViewModel.infoBarSet = false
+        viewModel.overlayUpdated = false
+        sharedViewModel.infobarModel.clearOverlay()
         InfoBarBitmapPool.bitmap = null
+        sharedViewModel.infobarModel.overlayUrl?.let { viewModel.deleteOverlay(it) }
     }
 
     private fun wireObserver() {
         viewModel.drawOverlayBannerBitmap.observe(viewLifecycleOwner, Observer {
-            when (it) {
-                OverlayBannerType.CUSTOM_BANNER -> {
-                    rootView?.let {
-                        val generatedBitmap = setBitmapToViewFromURI(
-                            requireContext(),
-                            info_bar, viewModel.customBanner?.imageUri!!
-                        )
-                        info_bar.visibility = View.VISIBLE
-                        info_bar.tag = OverlayBannerType.CUSTOM_BANNER
-                        InfoBarBitmapPool.bitmap = generatedBitmap
-                        InfoBarBitmapPool.overlayType = OverlayBannerType.CUSTOM_BANNER
-                    }
-                }
-                OverlayBannerType.INFO_BAR_BANNER -> {
-                    rootView?.let {
-                        setBitmapToView(
-                            requireContext(),
-                            info_bar, viewModel.infoBar
-                        )
-                        info_bar.visibility = View.VISIBLE
-                        info_bar.tag = OverlayBannerType.INFO_BAR_BANNER
-                        InfoBarBitmapPool.bitmap = viewToBitmap(requireContext(), info_bar)
-                        InfoBarBitmapPool.overlayType = OverlayBannerType.INFO_BAR_BANNER
-                    }
+            if (sharedViewModel.infobarModel.overlayUrl != null || viewModel.overlayUpdated) {
+                when (it) {
+                    OverlayBannerType.CUSTOM_BANNER -> {
+                        rootView?.let {
+                            val generatedBitmap = setBitmapToViewFromURI(
+                                requireContext(),
+                                info_bar, viewModel.customBanner?.imageUri!!
+                            )
 
+                            // if downloaded Overlay is shown then don't upload
+                            if (viewModel.overlayUpdated) {
+                                generatedBitmap?.let { bitmap -> viewModel.uploadOverlay(bitmap) }
+                            }
+                            sharedViewModel.infoBarSet = true
+
+                            info_bar.visibility = View.VISIBLE
+                            info_bar.tag = OverlayBannerType.CUSTOM_BANNER
+                            InfoBarBitmapPool.bitmap = generatedBitmap
+                            InfoBarBitmapPool.overlayType = OverlayBannerType.CUSTOM_BANNER
+                        }
+                    }
+                    OverlayBannerType.INFO_BAR_BANNER -> {
+                        rootView?.let { root ->
+                            var generatedBitmap: Bitmap? = null
+                            if (viewModel.infoBar?.imageUri != null) {
+                                generatedBitmap = setBitmapToViewFromURI(
+                                    requireContext(),
+                                    info_bar, viewModel.infoBar?.imageUri!!
+                                )
+                                if(generatedBitmap == null) {
+                                    TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)?.logException(
+                                        Exception("Default InfoBar bitmap generation from image is null")
+                                    )
+                                }
+                            } else {
+                                setBitmapToView(
+                                    requireContext(),
+                                    info_bar, viewModel.infoBar
+                                )
+                            }
+                            info_bar.visibility = View.VISIBLE
+                            info_bar.tag = OverlayBannerType.INFO_BAR_BANNER
+                            InfoBarBitmapPool.bitmap =
+                                try {
+                                    generatedBitmap ?: viewToBitmap(requireContext(), info_bar)
+                                } catch (e: Exception) {
+                                    TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)?.logException(e)
+                                    null
+                                }
+                            InfoBarBitmapPool.overlayType = OverlayBannerType.INFO_BAR_BANNER
+                            InfoBarBitmapPool.bitmap?.let { bitmap ->
+                                if (viewModel.overlayUpdated) {
+                                    viewModel.uploadOverlay(bitmap)
+                                }
+                            }
+                            sharedViewModel.infoBarSet = true
+                        }
+
+                    }
                 }
             }
         })
@@ -480,6 +527,57 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
             if (it && !OverlayManager.requireDrawOverlaysPermission(requireContext())) {
                 startScreenCapture()
             }
+        })
+
+        sharedViewModel.infobarModel.overlayDownloadState.observe(viewLifecycleOwner, Observer {
+            loading_view.visibility =
+                if (it == InfoBarModel.Companion.DownloadState.DOWNLOADING || viewModel.showLoader.value == true)
+                    View.VISIBLE
+                else {
+                    sharedViewModel.infobarModel.setCustomOverlayUri()
+                    sharedViewModel.infobarModel.getOverlayURI()
+                        ?.let { uri ->
+                            if (sharedViewModel.infobarModel.isCustomOverlay) viewModel.drawCustomBanner(
+                                CustomBanner(uri.toString())
+                            ) else viewModel.getDefaultInfoBar()?.let { infoBar ->
+                                viewModel.drawInfoBarBanner(
+                                    InfoBar(
+                                        infoBar.backgroundUrl,
+                                        infoBar.width,
+                                        infoBar.height,
+                                        infoBar.userInfoList,
+                                        infoBar.type,
+                                        uri.toString()
+                                    )
+                                )
+                            }
+                        }
+                    View.GONE
+                }
+        })
+
+        viewModel.showLoader.observe(viewLifecycleOwner, Observer {
+            if (it) loading_view.visibility =
+                View.VISIBLE
+            else if (sharedViewModel.infobarModel.overlayDownloadState.value != InfoBarModel.Companion.DownloadState.DOWNLOADING) loading_view.visibility =
+                View.GONE
+        })
+
+        viewModel.actionEvent.observe(viewLifecycleOwner, Observer {
+            when(it) {
+                StreamerOverlayWidgetActionEvent.FetchOverlayInfo -> viewModel.fetchOverlayInfo()
+                is StreamerOverlayWidgetActionEvent.UploadOverlay -> {
+                Log.d(TAG, "Upload Overlay")
+                    sharedViewModel.uploadOverlay(it.url, it.bitmap) }
+            }
+        })
+
+        sharedViewModel.infobarModel.uploadInProgress.observe(viewLifecycleOwner, Observer {
+            loading_view.visibility = if (it) View.VISIBLE else View.GONE
+        })
+
+        viewModel.clearOverlay.observe(viewLifecycleOwner, Observer {
+            //TODO: overlay got removed from server, update if required
         })
     }
 

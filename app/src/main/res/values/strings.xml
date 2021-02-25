@@ -8,11 +8,11 @@
     <string name="onboarding_first_desc">Facebook at the same time for FREE!</string>
     <string name="onboarding_second_lable">Easy setup with themed overlays, title </string>
     <string name="onboarding_second_desc">suggestions and more! </string>
-    <string name="onboarding_third_lable">Jump into audio rooms with friends to</string>
-    <string name="onboarding_third_desc">play or stream games</string>
+    <string name="onboarding_third_lable">Create clubs, audio rooms to play with </string>
+    <string name="onboarding_third_desc">friends and fans while gaming</string>
     <string name="get_started">Get Started</string>
     <string name="try_it">Try It</string>
-    <string name="my_room">My room</string>
+    <string name="my_room">Rooms</string>
     <string name="stream_now">Stream now</string>
     <string name="audio_rooms_introducing_text">INTRODUCING</string>
     <string name="audio_room_title_text">Audio Rooms</string>

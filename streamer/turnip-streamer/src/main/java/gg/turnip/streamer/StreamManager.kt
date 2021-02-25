@@ -215,7 +215,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
                 startCamera(cameraManager)
             }
 
-            attachInfoBar()
+//            attachInfoBar()
             microphoneManager.start()
             if (muteMic) microphoneManager.mute()
 //            recordStream()
@@ -225,7 +225,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     }
 
     private fun getCurrentStreamMode(): STREAMING_MODE {
-       return if(!muteCamera || (InfoBarBitmapPool.bitmap != null) || shieldModeOn) STREAMING_MODE.HEAVY else STREAMING_MODE.LITE
+       return if(!muteCamera || shieldModeOn) STREAMING_MODE.HEAVY else STREAMING_MODE.LITE
     }
 
     private fun attachInfoBar() {

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     package="gg.turnip.android">
 
     <uses-permission android:name="android.permission.INTERNET" />
@@ -14,6 +15,14 @@
         android:supportsRtl="true"
         android:theme="@style/AppThemeTurnip"
         android:usesCleartextTraffic="true">
+
+        <provider
+            android:name=".cp.UncaughtExceptionHandlerContentProvider"
+            android:authorities="${applicationId}"
+            android:exported="false"
+            android:initOrder="101"
+            android:grantUriPermissions="false" />
+
         <activity android:name=".ui.home.HomeActivity"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustResize"

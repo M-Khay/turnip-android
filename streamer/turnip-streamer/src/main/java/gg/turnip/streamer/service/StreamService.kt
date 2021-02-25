@@ -101,7 +101,12 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
     private var frameDropWarningTimestamp : Long = System.currentTimeMillis() + 20*1000 - FRAME_DROP_WARNING_TOAST_INTERVAL
 
     override fun onCreate() {
-        Thread.setDefaultUncaughtExceptionHandler(TurnipUncaughtExceptionHandler(application, this))
+        Thread.setDefaultUncaughtExceptionHandler(
+            TurnipUncaughtExceptionHandler(
+                application,
+                this
+            )
+        )
         super.onCreate()
         Log.d(TAG, "in service onCreate")
         overlayManager = OverlayManager(
@@ -326,12 +331,14 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
     }
 
     private fun launchApp(isStreamEnd: Boolean) {
-        val className = captureIntentData?.getSerializableExtra(STARTING_ACTIVITY) as Class<Activity>
-        val i = Intent(this, className)
-        i.putExtra(Constants.IS_STREAM_END, isStreamEnd)
-        i.flags = Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NEW_TASK
-        AnalyticsApiImpl.track(applicationContext, Constants.TRACK_END_STREAM)
-        this.startActivity(i)
+        val className = captureIntentData?.getSerializableExtra(STARTING_ACTIVITY) as Class<*>?
+        className?.let {
+            val i = Intent(this, it)
+            i.putExtra(Constants.IS_STREAM_END, isStreamEnd)
+            i.flags = Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NEW_TASK
+            AnalyticsApiImpl.track(applicationContext, Constants.TRACK_END_STREAM)
+            this.startActivity(i)
+        }
     }
 
 
@@ -427,22 +434,27 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
     }
 
     private fun createScreenManager(intent: Intent) {
-        screenCaptureManager = ScreenCaptureManager(
-            mediaProjectionManager.getMediaProjection(
-                intent.getIntExtra(
-                    EXTRA_RESULT_CODE,
-                    0
-                ), intent
-            ), getScreenDimensions(), object : ScreenCaptureManager.ScreenCaptureListener {
-                override fun captureStarted() {
-                    //  sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STARTED.action))
-                }
+        try {
+            screenCaptureManager = ScreenCaptureManager(
+                mediaProjectionManager.getMediaProjection(
+                    intent.getIntExtra(
+                        EXTRA_RESULT_CODE,
+                        0
+                    ), intent
+                ), getScreenDimensions(), object : ScreenCaptureManager.ScreenCaptureListener {
+                    override fun captureStarted() {
+                        //  sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STARTED.action))
+                    }
 
-                override fun captureStopped() {
-                    //    sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STOPPED.action))
+                    override fun captureStopped() {
+                        //    sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STOPPED.action))
+                    }
                 }
-            }
-        )
+            )
+        } catch (e : IllegalStateException) {
+            // Happens when screen capture is already in progress pre Q, just catching the exception should work.
+            Log.e(TAG,e.localizedMessage ?: "",e)
+        }
     }
 
     private fun showNotification() {

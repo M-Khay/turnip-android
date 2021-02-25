@@ -7,7 +7,10 @@ import android.media.MediaFormat;
 import android.os.Build;
 
 import androidx.annotation.NonNull;
+
+import gg.turnip.analytics.AnalyticsApiImpl;
 import gg.turnip.streamer.encoder2.utils.CodecUtil;
+import gg.turnip.streamer.utils.Constants;
 import gg.turnip.streamer.utils.Log;
 
 import java.nio.ByteBuffer;
@@ -152,7 +155,12 @@ public abstract class BaseEncoder implements EncoderCallback {
     } else {
       byteBuffer = mediaCodec.getInputBuffers()[inBufferIndex];
     }
-    processInput(byteBuffer, mediaCodec, inBufferIndex, frame);
+    try {
+      processInput(byteBuffer, mediaCodec, inBufferIndex, frame);
+    } catch (MediaCodec.CodecException e) {
+      e.printStackTrace();
+      AnalyticsApiImpl.INSTANCE.track(context, Constants.Analytics.MEDIA_CODEC_EXCEPTION + "| isRecoverable: " + e.isRecoverable() + " | isTransient: " + e.isTransient());
+    }
   }
 
   @Override

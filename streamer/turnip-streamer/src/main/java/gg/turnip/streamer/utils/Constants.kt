@@ -184,6 +184,9 @@ object Constants {
         const val VIDEO_INPUT_BUFFER_AVAILABLE_AGAIN = "Video Input Buffer Available Again"
         const val VIDEO_INPUT_BUFFER_NOT_AVAILABLE = "Video Input Buffer Not Available"
         const val VIDEO_INPUT_BUFFER_NOT_AVAILABLE_FLUSH = "Video Input Buffer Not Available Flush"
+
+        const val UNABLE_TO_INITIALIZE_INTERNAL_AUDIO = "Unable to initialize internal audio"
+        const val MEDIA_CODEC_EXCEPTION = "media codec exception"
     }
 
     object Links {

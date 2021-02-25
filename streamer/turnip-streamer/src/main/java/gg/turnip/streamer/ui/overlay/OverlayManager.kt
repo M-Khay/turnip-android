@@ -95,7 +95,7 @@ class OverlayManager(
         fun getSelectedResolution(): Resolution.ResolutionValue
         fun onNewBitrateSelected(newBitrate: Int)
         fun getCurrentStreamVideoBitrate(): LiveData<Long?>
-        fun getFrameDropData() : LiveData<Long>
+        fun getFrameDropData(): LiveData<Long>
     }
 
     private val viewModel = OverlaySharedViewModel()
@@ -121,8 +121,8 @@ class OverlayManager(
 
     private var turnipToastInfoView: View? = null
 
-    private lateinit var expandedOverlay: ExpandedOverlay
-    private lateinit var expandedPortraitOverlay: ExpandedPortraitOverlay
+    private var expandedOverlay: ExpandedOverlay? = null
+    private var expandedPortraitOverlay: ExpandedPortraitOverlay? = null
     private var dndEnabledByApp: Boolean = false
     private fun bubbleViewInitialParams(flag: Int) = WindowManager.LayoutParams(
         WindowManager.LayoutParams.WRAP_CONTENT,
@@ -173,20 +173,20 @@ class OverlayManager(
         cameraOn = streamCamera
         screenShareOn = screenShare
         initializeViewState()
-        expandedOverlay.setActionViewsInitState(streamCamera, streamAudio, screenShare)
-        expandedPortraitOverlay.setActionViewsInitState(streamCamera, streamAudio, screenShare)
+        expandedOverlay?.setActionViewsInitState(streamCamera, streamAudio, screenShare)
+        expandedPortraitOverlay?.setActionViewsInitState(streamCamera, streamAudio, screenShare)
     }
 
     fun subscribeEvetns(channelId: String) {
-        expandedOverlay.subscribeEvents(channelId)
+        expandedOverlay?.subscribeEvents(channelId)
     }
 
     fun configurationChange(orientation: Int) {
         shouldUpdateUI = true
         if (orientation == Configuration.ORIENTATION_PORTRAIT) {
-            expandedOverlay.removeView()
+            expandedOverlay?.removeView()
         } else if (orientation == Configuration.ORIENTATION_LANDSCAPE) {
-            expandedPortraitOverlay.removeView()
+            expandedPortraitOverlay?.removeView()
         }
     }
 
@@ -274,7 +274,6 @@ class OverlayManager(
     }
 
     fun setupOverlayExpandedView() {
-        if (!this::expandedOverlay.isInitialized)
             expandedOverlay = ExpandedOverlay(
                 context,
                 lifecycleOwner,
@@ -289,7 +288,6 @@ class OverlayManager(
             ) {
                 listener?.isStreaming() ?: false
             }
-        if (!this::expandedPortraitOverlay.isInitialized)
             expandedPortraitOverlay = ExpandedPortraitOverlay(
                 context,
                 lifecycleOwner,
@@ -393,7 +391,7 @@ class OverlayManager(
                                         Constants.TRACK_OPEN_STREAM_OVERLAY
                                     )
                                     if (orientation == Configuration.ORIENTATION_LANDSCAPE) { // In landscape
-                                        shouldUpdateUI = expandedOverlay.toggleOverlayView(
+                                        shouldUpdateUI = expandedOverlay?.toggleOverlayView(
                                             micOn,
                                             cameraOn,
                                             screenShareOn,
@@ -401,16 +399,16 @@ class OverlayManager(
                                             listener.getCurrentStreamVideoBitrate(),
                                             listener.getFrameDropData()
 
-                                        )
+                                        )?: false
                                     } else {
-                                        shouldUpdateUI = expandedPortraitOverlay.toggleOverlayView(
+                                        shouldUpdateUI = expandedPortraitOverlay?.toggleOverlayView(
                                             micOn,
                                             cameraOn,
                                             screenShareOn,
                                             shouldUpdateUI,
                                             listener.getCurrentStreamVideoBitrate(),
                                             listener.getFrameDropData()
-                                        )
+                                        )?: false
                                     }
                                 } else if (!isStarting()) {
                                     startStream()
@@ -743,12 +741,8 @@ class OverlayManager(
             windowManager.removeView(this)
             floatingView = null
         }
-        if (this::expandedOverlay.isInitialized) {
-            expandedOverlay.removeView()
-        }
-        if (this::expandedPortraitOverlay.isInitialized) {
-            expandedPortraitOverlay.removeView()
-        }
+            expandedOverlay?.removeView()
+            expandedPortraitOverlay?.removeView()
         turnipToastInfoView?.run {
             windowManager.removeView(this)
             turnipToastInfoView = null
@@ -790,7 +784,6 @@ class OverlayManager(
     }
 
 
-
     @RequiresApi(Build.VERSION_CODES.M)
     private fun checkDNDPermissionAccess(notificationManager: NotificationManager): Boolean {
         return notificationManager.isNotificationPolicyAccessGranted
@@ -826,19 +819,19 @@ class OverlayManager(
 
     fun endStreamBeforeGoingLive() {
         listener?.stopInactiveStreamAndService()
-        expandedOverlay.removeView()
-        expandedOverlay.resetViews()
-        expandedPortraitOverlay.removeView()
-        expandedPortraitOverlay.resetViews()
+        expandedOverlay?.removeView()
+        expandedOverlay?.resetViews()
+        expandedPortraitOverlay?.removeView()
+        expandedPortraitOverlay?.resetViews()
         //  listener?.stopServiceBeforeGoingLive()
     }
 
     fun endStream() {
         listener?.stopStreamAndService()
-        expandedOverlay.removeView()
-        expandedOverlay.resetViews()
-        expandedPortraitOverlay.removeView()
-        expandedPortraitOverlay.resetViews()
+        expandedOverlay?.removeView()
+        expandedOverlay?.resetViews()
+        expandedPortraitOverlay?.removeView()
+        expandedPortraitOverlay?.resetViews()
         hideTurnipToastInfoView()
 //        listener?.stopService()
     }

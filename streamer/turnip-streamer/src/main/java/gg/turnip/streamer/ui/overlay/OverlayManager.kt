@@ -263,14 +263,14 @@ class OverlayManager(
 
     fun updateInternalAudioPercentage(internalAudioPercentage: Int) {
         this.internalAudioPercentage = internalAudioPercentage
-        this.expandedOverlay.updateInternalAudioPercentage(this.internalAudioPercentage)
-        this.expandedPortraitOverlay.updateInternalAudioPercentage(this.internalAudioPercentage)
+        this.expandedOverlay?.updateInternalAudioPercentage(this.internalAudioPercentage)
+        this.expandedPortraitOverlay?.updateInternalAudioPercentage(this.internalAudioPercentage)
     }
 
     fun updateBitrateFactor(bitrate: Int) {
         this.selectedBitrateFactor = bitrate
-        this.expandedOverlay.updateBitrateFactor(this.selectedBitrateFactor)
-        this.expandedPortraitOverlay.updateBitrateFactor(this.selectedBitrateFactor)
+        this.expandedOverlay?.updateBitrateFactor(this.selectedBitrateFactor)
+        this.expandedPortraitOverlay?.updateBitrateFactor(this.selectedBitrateFactor)
     }
 
     fun setupOverlayExpandedView() {
@@ -836,7 +836,7 @@ class OverlayManager(
 //        listener?.stopService()
     }
 
-    fun restartStream(startTime: String?) {
+    fun restartStream(startTime: Long?) {
         listener?.startStream()
         connectingStream()
         startTime?.let { viewModel.streamStartTime = it }
@@ -849,5 +849,5 @@ class OverlayManager(
         viewModel.streamStartTime = currentTime
     }
 
-    fun getStreamStartTime(): String = viewModel.streamStartTime
+    fun getStreamStartTime(): Long = viewModel.streamStartTime
 }

@@ -236,7 +236,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
 
                 if (captureIntentData?.getBooleanExtra(STREAM_CRASHED, false) == true) {
                     AnalyticsApiImpl.track(this, Constants.Analytics.STREAM_CRASH_RECONNECTING)
-                    overlayManager?.restartStream(captureIntentData?.getStringExtra(STREAM_TIMER))
+                    overlayManager?.restartStream(captureIntentData?.getLongExtra(STREAM_TIMER, 0))
                     captureIntentData?.apply {
                         getIntExtra(
                             STREAM_INTERNAL_AUDIO_PERCENTAGE,

@@ -13,4 +13,6 @@ interface TurnipPermissionApi {
     fun shouldAskPermission(): Boolean
 
     fun hasPermissionsGranted(context: Context, permissions: List<String>): Boolean
+
+    fun requestPermissions(fragment: Fragment, permissions: List<String>, requestCode : Int)
 }

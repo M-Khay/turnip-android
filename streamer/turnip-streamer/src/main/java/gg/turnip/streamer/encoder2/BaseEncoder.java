@@ -158,6 +158,7 @@ public abstract class BaseEncoder implements EncoderCallback {
     try {
       processInput(byteBuffer, mediaCodec, inBufferIndex, frame);
     } catch (MediaCodec.CodecException e) {
+      codec.reset();
       e.printStackTrace();
       AnalyticsApiImpl.INSTANCE.track(context, Constants.Analytics.MEDIA_CODEC_EXCEPTION + "| isRecoverable: " + e.isRecoverable() + " | isTransient: " + e.isTransient());
     }

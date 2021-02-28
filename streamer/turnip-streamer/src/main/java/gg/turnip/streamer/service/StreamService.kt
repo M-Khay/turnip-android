@@ -13,18 +13,15 @@ import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.LifecycleService
-import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.Observer
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
-import gg.turnip.api.StreamerApi
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.performance.monitoring.TurnipPerformanceMonitoringApi
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamManager
-import gg.turnip.streamer.StreamerActivity
 import gg.turnip.streamer.StreamerNavHostFragment.Companion.CHANNEL_ID
 import gg.turnip.streamer.StreamerNavHostFragment.Companion.RTMP_URL
 import gg.turnip.streamer.StreamerNavHostFragment.Companion.STARTING_ACTIVITY
@@ -44,7 +41,7 @@ import gg.turnip.streamer.network.remote.ApiConstant
 import gg.turnip.streamer.network.remote.ResponseHandler
 import gg.turnip.streamer.screenCapture.ScreenCaptureManager
 import gg.turnip.streamer.ui.overlay.OverlayManager
-import gg.turnip.streamer.ui.overlay.expanded.bitrateSlider.DEFAULT_SELECTED_BITRATE
+import gg.turnip.streamer.ui.overlay.expanded.bitrateSlider.DEFAULT_SELECTED_BITRATE_FACTOR
 import gg.turnip.streamer.ui.restart.StreamerRestartActivity
 import gg.turnip.streamer.ui.streamSetup.streamView.InfoBarBitmapPool
 import gg.turnip.streamer.utils.Constants
@@ -187,7 +184,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
 
             },
             internalAudioPercentage = DEFAULT_INTERNAL_AUDIO_PERCENTAGE,
-            selectedBitrateFactor = DEFAULT_SELECTED_BITRATE
+            selectedBitrateFactor = DEFAULT_SELECTED_BITRATE_FACTOR
         ).apply {
             setUpBubbleView(R.layout.streamer_overlay_ui)
 
@@ -245,7 +242,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                             ?.let { overlayManager?.updateInternalAudioPercentage(it) }
                         getIntExtra(
                             STREAM_BITRATE,
-                            DEFAULT_SELECTED_BITRATE
+                            Resolution.gtBitrate(getProjectionDimensions().height, 30)
                         )?.let { overlayManager?.updateBitrateFactor(it) }
                     }
                 } else {
@@ -699,7 +696,8 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
 
     override fun onNewBitrateRtmp(bitrate: Long, isVideo : Boolean) {
         Log.d("NewBitRateBeing ::  ", "$bitrate")
-        currentVideoStreamBitrate.postValue(bitrate)
+        if (isVideo)
+            currentVideoStreamBitrate.postValue(bitrate)
     }
 
     override fun onDisconnectRtmp() {
@@ -717,7 +715,8 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
 
     override fun onVideoFrameDrop(framesDropped: Long) {
         Log.d(TAG, "onVideoFrameDrop: $framesDropped")
-        frameDropData.postValue(framesDropped)
+        if (framesDropped > FRAME_DROP_ALERT_THRESHOLD)
+            frameDropData.postValue(framesDropped)
     }
 
     private fun showFrameDropWarning() {

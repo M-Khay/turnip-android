@@ -21,7 +21,7 @@ class OverlayFooterPanel(
     val selectedResolution: Resolution.ResolutionValue?,
     val coolDownFrameAlert: (coolDown: Boolean) -> Unit
 ) {
-    private var audioSlider : AudioSliderView
+    private var audioSlider : AudioSliderView? = null
     private var bitrateSlider: BitrateSliderView? = null
 
     private var showAudioControls = false
@@ -57,7 +57,7 @@ class OverlayFooterPanel(
 
         // screen cast option
         streamButtonView(viewModel.streamOn())
-        audioSlider.updateAudioPercentage()
+        audioSlider?.updateAudioPercentage()
     }
 
     private fun streamButtonView(streamOn: Boolean) {
@@ -144,6 +144,6 @@ class OverlayFooterPanel(
     }
 
     fun updateAudioSliderView() {
-        audioSlider.updateAudioPercentage()
+        audioSlider?.updateAudioPercentage()
     }
 }

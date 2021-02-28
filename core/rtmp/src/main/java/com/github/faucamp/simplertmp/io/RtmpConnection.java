@@ -155,6 +155,11 @@ public class RtmpConnection implements RtmpPublisher {
       connectCheckerRtmp.onConnectionFailedRtmp("Connect error, " + e.getMessage());
       return false;
     }
+    catch (Exception e) {
+      Log.e(TAG, "Error", e);
+      connectCheckerRtmp.onConnectionFailedRtmp("Connect error, " + e.getMessage());
+      return false;
+    }
 
     // Start the "main" handling thread
     rxPacketHandler = new Thread(new Runnable() {

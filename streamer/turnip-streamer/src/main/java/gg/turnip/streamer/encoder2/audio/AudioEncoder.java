@@ -9,6 +9,7 @@ import gg.turnip.analytics.AnalyticsApi;
 import gg.turnip.analytics.AnalyticsApiImpl;
 import gg.turnip.crash_reporting.TurnipCrashReportingApi;
 import gg.turnip.platform.TurnipPlatformApiImpl;
+import gg.turnip.streamer.utils.Constants;
 import gg.turnip.streamer.utils.Log;
 import androidx.annotation.NonNull;
 import java.io.IOException;
@@ -189,6 +190,8 @@ public class AudioEncoder extends BaseEncoder implements GetMicrophoneData, Base
         }
       } catch (IllegalStateException e) {
         Log.i(TAG, "Encoding error", e);
+        codec.reset();
+        TurnipPlatformApiImpl.INSTANCE.getApp().getAPI(AnalyticsApi.class).track(context, Constants.Analytics.CODEC_ILLEGAL_STATE_EXCEPTION);
         TurnipCrashReportingApi reportingApi = TurnipPlatformApiImpl.INSTANCE.getApp().getAPI(TurnipCrashReportingApi.class);
         if (reportingApi != null) {
           reportingApi.logException(e);

@@ -1,18 +1,13 @@
 package gg.turnip.streamer.ui.overlay.expanded.bitrateSlider
 
-import android.util.Log
 import android.view.View
 import android.widget.SeekBar
-import androidx.lifecycle.LifecycleOwner
 import gg.turnip.streamer.encoder.video.Resolution
-import gg.turnip.streamer.service.DEFAULT_INTERNAL_AUDIO_PERCENTAGE
 import gg.turnip.streamer.ui.overlay.expanded.footer.OverlayFooterPanelViewModel
 import kotlinx.android.synthetic.main.bitrate_slider_view.view.*
 import kotlinx.android.synthetic.main.streamer_overlay_expanded_footer_ui.view.*
-import kotlinx.android.synthetic.main.streamer_overlay_expanded_slider.view.*
-import kotlin.math.pow
 
-const val DEFAULT_SELECTED_BITRATE = 5
+const val DEFAULT_SELECTED_BITRATE_FACTOR = 5
 
 // 1024 * 1024 = 10,48,576
 const val BITRATE_MB_TO_BITS_CONVERTOR = 1048576
@@ -28,7 +23,7 @@ class BitrateSliderView(
     }
 
     companion object {
-        var selectedProgress = DEFAULT_SELECTED_BITRATE
+        var selectedProgress = DEFAULT_SELECTED_BITRATE_FACTOR
     }
 
 
@@ -64,10 +59,10 @@ class BitrateSliderView(
         view.maxBitrate.text = "${selectedResolution?.maxBitRate.toString()} Mbps"
 
         view.bitrateSeekbar.progress =
-            if (viewModel.getSelectedBitrate().value == DEFAULT_SELECTED_BITRATE && selectedProgress == DEFAULT_SELECTED_BITRATE) {
+            if (viewModel.getSelectedBitrateFactor() == DEFAULT_SELECTED_BITRATE_FACTOR && selectedProgress == DEFAULT_SELECTED_BITRATE_FACTOR) {
                 view.selectedBitrate.text =
                     "${String.format("%.2f", selectedResolution?.maxBitRate)} Mbps"
-                DEFAULT_SELECTED_BITRATE
+                DEFAULT_SELECTED_BITRATE_FACTOR
             } else {
                 val multiplyFactor =
                     (selectedResolution!!.maxBitRate - selectedResolution.minBitRate) / 4
@@ -81,7 +76,7 @@ class BitrateSliderView(
     }
 
     fun resetView(){
-        selectedProgress = DEFAULT_SELECTED_BITRATE
+        selectedProgress = DEFAULT_SELECTED_BITRATE_FACTOR
     }
 
 }

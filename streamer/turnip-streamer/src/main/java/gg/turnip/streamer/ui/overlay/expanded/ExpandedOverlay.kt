@@ -92,7 +92,6 @@ class ExpandedOverlay(
 
         viewModel.overlayFooterPanelViewModel.getInternalAudioPercentage().observe(lifecycleOwner,
             Observer {
-                Log.e("Internal Audio EO", "Audio ${this::class.java.canonicalName} to ${it.content}")
                 it.getContentIfNotHandled()?.let { percentage ->
                     sharedViewModel.setInternalAudioPercentage(percentage)
                 }

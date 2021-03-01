@@ -191,6 +191,7 @@ object Constants {
 
         const val VIDEO_BITRATE = "Video bitrate: "
         const val VIDEO_ENCODER_RESET = "Video encoder reset"
+        const val AUDIO_ENCODER_START = "Audio encoder start"
     }
 
     object Links {

@@ -234,9 +234,6 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
 
 
     private fun onNewRoomCreated(room: Room) {
-//        (parentFragment as? RoomsListFragment)?.onLoginStateChanged()
-//        (parentFragment as? ClubDetailsFragment)?.refreshRoomList()
-//        (parentFragment as? PersonalRoomListFragment)?.refreshRoomList()
         listener.onNewRoomCreated(room)
         dismiss()
     }

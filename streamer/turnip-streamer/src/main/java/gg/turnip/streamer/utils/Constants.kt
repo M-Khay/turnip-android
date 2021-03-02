@@ -173,6 +173,9 @@ object Constants {
         const val STREAM_CRASH_RECONNECTING = "stream crash reconnecting"
         const val STREAM_CRASH_RECONNECTED = "stream crash reconnected"
         const val STREAM_CRASH_CANCEL = "stream crash cancel"
+        const val STREAM_CONNECTED = "Stream Connected"
+        const val STREAM_DISCONNECTED = "Stream Disconnected"
+        const val STREAM_FAILED = "Stream Failed"
 
         const val MIC_RETRY_LIMITER_INITIATED = "MIC retry limiter initiated"
         const val MIC_RETRY_LIMITER_LIMIT_REACHED = "MIC retry limiter limit reached"

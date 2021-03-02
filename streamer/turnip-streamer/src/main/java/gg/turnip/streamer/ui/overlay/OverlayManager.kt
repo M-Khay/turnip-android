@@ -24,6 +24,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.annotation.RequiresApi
 import androidx.cardview.widget.CardView
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LiveData
@@ -722,6 +723,9 @@ class OverlayManager(
     }
 
     fun streamOffline() {
+        if(progressBar?.isVisible == false){
+            AnalyticsApiImpl.track(context, Constants.Analytics.STREAM_DISCONNECTED)
+        }
         progressBar?.visibility = View.VISIBLE
         play?.visibility = View.GONE
         live?.background = context.getDrawable(R.drawable.overlay_offline_background)

@@ -669,6 +669,8 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                 Constants.STREAMING,
                 Constants.PROP_STREAMING
             )
+            AnalyticsApiImpl.track(this, Constants.Analytics.STREAM_CONNECTED)
+
             //Toast.makeText(this, "Turnip Streaming started", Toast.LENGTH_LONG).show()
         }
 
@@ -682,10 +684,12 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         mainHandler.postDelayed({
             if (streamRunning || captureIntentData?.getBooleanExtra(STREAM_ACTIVE, false) == true) {
                 overlayManager?.streamOffline()
+
                 if (!streamManager.reconnect(null)) {
                     showRetryDialog()
                 }
             } else {
+            AnalyticsApiImpl.track(this, Constants.Analytics.STREAM_FAILED)
 //                sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STOPPED.action))
 //                mainHandler.post {
 //                    Toast.makeText(this, "RTMP connection Failed", Toast.LENGTH_LONG).show()

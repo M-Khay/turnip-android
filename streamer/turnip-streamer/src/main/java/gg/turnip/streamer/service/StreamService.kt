@@ -100,14 +100,15 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
     private var frameDropData : MutableLiveData<Long> = MutableLiveData(0)
     //don't show bad internet toast for first 1 minute
     private var frameDropWarningTimestamp : Long = System.currentTimeMillis() + 20*1000 - FRAME_DROP_WARNING_TOAST_INTERVAL
+    private val handler: Thread.UncaughtExceptionHandler  = Thread.getDefaultUncaughtExceptionHandler()
 
     override fun onCreate() {
-        Thread.setDefaultUncaughtExceptionHandler(
-            TurnipUncaughtExceptionHandler(
-                application,
-                this
+            Thread.setDefaultUncaughtExceptionHandler(
+                TurnipUncaughtExceptionHandler(
+                    application,
+                    this
+                )
             )
-        )
         super.onCreate()
         Log.d(TAG, "in service onCreate")
         overlayManager = OverlayManager(
@@ -343,6 +344,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
     }
 
     private fun launchApp(isStreamEnd: Boolean) {
+        Thread.setDefaultUncaughtExceptionHandler(handler)
         val className = captureIntentData?.getSerializableExtra(STARTING_ACTIVITY) as Class<*>?
         className?.let {
             val i = Intent(this, it)

@@ -188,8 +188,9 @@ class StreamerNavHostFragment: Fragment(), ActivityCompat.OnRequestPermissionsRe
         })
     }
 
-    override fun onStop() {
-        super.onStop()
+
+    override fun onPause() {
+        super.onPause()
         requireContext().unregisterReceiver(broadcastReceiver)
     }
 

@@ -2,9 +2,11 @@ package gg.turnip.streamer.ui.streamSetup.streamView
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.annotation.TargetApi
 import android.content.Context
 import android.content.pm.ActivityInfo
 import android.graphics.Bitmap
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.text.TextUtils
@@ -13,6 +15,8 @@ import android.view.OrientationEventListener
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.annotation.RequiresApi
+import androidx.core.content.ContextCompat
 import androidx.core.os.bundleOf
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
@@ -25,6 +29,7 @@ import com.skydoves.balloon.balloon
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
+import gg.turnip.permission.handler.TurnipPermissionApi
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.BaseNavFragment
 import gg.turnip.streamer.R
@@ -35,6 +40,7 @@ import gg.turnip.streamer.infobar.InfoBarModel
 import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
 import gg.turnip.streamer.screenCapture.ScreenCaptureManager
 import gg.turnip.streamer.ui.overlay.OverlayManager
+import gg.turnip.streamer.ui.streamSetup.bottomSheet.PermissionDescriptionBottomSheet
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.PermissionHelper
 import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_SCREEN_CAPTURE
@@ -276,7 +282,12 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
         }
 
         rlStartStream.setOnClickListener {
-            viewModel.shouldCreateStream(true)
+            if (!PermissionHelper.hasPermissionsGranted(requireContext(), listOf(Manifest.permission.RECORD_AUDIO))) {
+                val dialog = PermissionDescriptionBottomSheet.newInstance()
+                dialog.show(childFragmentManager, "request_audio_bottom_sheet")
+            } else {
+                onStartStreamClicked()
+            }
         }
 
         info_bar.setOnClickListener {
@@ -372,6 +383,10 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
 
         setupOrientationListener()
 
+    }
+
+    fun onStartStreamClicked() {
+        viewModel.shouldCreateStream(true)
     }
 
     private fun showWidgetToolTip(context: Context, view: View) {
@@ -613,6 +628,25 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
             rlStartStream.isEnabled = false
             tvStartStream.text = "Starting..."
             pBar.visibility = View.VISIBLE
+        }
+    }
+
+    @RequiresApi(Build.VERSION_CODES.M)
+    fun requestAudioPermission() {
+        PermissionHelper.requestPermissions(this, listOf(Manifest.permission.RECORD_AUDIO),PermissionHelper.REQUEST_CODE_AUDIO)
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        // specific request code for audio permission when asked from dialog
+        if (requestCode == PermissionHelper.REQUEST_CODE_AUDIO) {
+            if (PermissionHelper.hasPermissionsGranted(requireContext(), listOf(Manifest.permission.RECORD_AUDIO))) {
+                onStartStreamClicked()
+            }
         }
     }
 

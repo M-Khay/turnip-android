@@ -188,9 +188,13 @@ class StreamerNavHostFragment: Fragment(), ActivityCompat.OnRequestPermissionsRe
         })
     }
 
+    override fun onStop() {
+        super.onStop()
+        requireContext().unregisterReceiver(broadcastReceiver)
+    }
+
     override fun onDestroy() {
         super.onDestroy()
-        requireContext().unregisterReceiver(broadcastReceiver)
         TurnipPlatformApiImpl.getApp()
             .getAPI<AppUpdateApi>(AppUpdateApi::class.java)?.unRegisterFlexibleUpdateListener()
     }

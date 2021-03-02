@@ -25,6 +25,10 @@ class TurnipPermissionApiImpl : TurnipPermissionApi {
         }
     }
 
+    override fun requestPermissions(fragment: Fragment, permissions: List<String>, requestCode: Int) {
+        fragment.requestPermissions(permissions.toTypedArray(), requestCode)
+    }
+
     override fun shouldAskPermission(): Boolean {
         return Build.VERSION.SDK_INT >= Build.VERSION_CODES.M
     }

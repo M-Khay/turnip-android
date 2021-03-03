@@ -20,7 +20,8 @@ abstract class BaseExpandedOverlay(
 ) : OverlaySidePanel.OverlaySidePanelClickListener {
 
     private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
-    private val viewModel = ExpandedOverlayViewModel(
+
+     val viewModel = ExpandedOverlayViewModel(
         micOn,
         cameraOn,
         screenShareOn,

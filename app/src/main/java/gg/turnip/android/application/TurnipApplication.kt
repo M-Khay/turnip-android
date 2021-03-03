@@ -2,6 +2,8 @@ package gg.turnip.android.application
 
 import android.app.Application
 import android.content.ContextWrapper
+import com.example.remote_configs.impl.TurnipRemoteConfigsApi
+import com.example.remote_configs.impl.TurnipRemoteConfigsImpl
 import com.example.turnip_audio.TurnipAudioApi
 import com.example.turnip_audio.TurnipAudioImpl
 import com.facebook.stetho.Stetho
@@ -44,6 +46,7 @@ class TurnipApplication : Application() {
                 setUpModuleAPI(AttributionApi::class.java, AttributionApiImpl(applicationContext))
                 setUpModuleAPI(TurnipRoomAPI::class.java,TurnipRoomAPIImpl())
                 setUpModuleAPI(TurnipPermissionApi::class.java, TurnipPermissionApiImpl())
+                setUpModuleAPI(TurnipRemoteConfigsApi::class.java, TurnipRemoteConfigsImpl())
                 setUpModuleAPI(TurnipAudioApi::class.java, TurnipAudioImpl())
 
         }

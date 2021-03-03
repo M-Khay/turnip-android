@@ -65,6 +65,8 @@ object Constants {
     const val SUBSCRIBERS_SCREEN = "subscribers_screen"
     const val PROP_SUBSCRIBERS_SCREEN = "Subscriber Screen"
 
+    const val STREAM_ANNOUNCEMENT = "stream_announcement"
+
     const val GAME = "game"
     const val MOOD = "mood"
     const val LANGUAGE = "language"

@@ -32,15 +32,19 @@ import com.rooms.service.event.RoomRxBus
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.bottomSheetDialog.*
 import com.rooms.ui.signInDialog.SignInDialogFragment
+import com.rooms.util.Constants.ROOM_ANNOUNCEMENT
+import com.rooms.util.KEY_ROOM_ANNOUNCEMENT
+import com.rooms.util.RoomRemoteConfigHelper
+import com.turnipstyle.bottomsheet.AnnouncementBottomSheet
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.platform.TurnipPlatformApiImpl
-import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.AuthUtils
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Log
+import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.error_tryagain_state_rooms.*
 import kotlinx.android.synthetic.main.fragment_rooms_list.*
 
@@ -68,7 +72,6 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
         // Inflate the layout for this fragment
         return inflater.inflate(R.layout.fragment_rooms_list, container, false)
     }
-
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -132,6 +135,29 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
             dismissFab()
         }
 
+    }
+
+
+
+    private fun checkForAnnouncements() {
+        val announcement = RoomRemoteConfigHelper.getString(KEY_ROOM_ANNOUNCEMENT)
+        announcement?.let {
+            if (it.isNotEmpty()) {
+                room_announcement.visibility = View.VISIBLE
+                room_announcement.findViewById<TextView>(R.id.announcement_text).text = announcement
+                room_announcement.setOnClickListener { showAnnouncementBottomSheet(announcement) }
+
+                if (Prefs.getString(ROOM_ANNOUNCEMENT) != it) {
+                    Prefs.putString(ROOM_ANNOUNCEMENT,it)
+                    showAnnouncementBottomSheet(it)
+                }
+            }
+        }
+    }
+
+    private fun showAnnouncementBottomSheet(announcement: String) {
+        val dialog = AnnouncementBottomSheet.newInstance(announcement)
+        dialog.show(childFragmentManager, "room_announcement_bottom_sheet")
     }
 
 
@@ -402,6 +428,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
         UserStateManager.registerAppStateListener(this)
 //        viewModel.getRoomsList(requireActivity())
         viewModel.getRoomsHomeList(requireActivity())
+        checkForAnnouncements()
     }
 
     override fun onPause() {

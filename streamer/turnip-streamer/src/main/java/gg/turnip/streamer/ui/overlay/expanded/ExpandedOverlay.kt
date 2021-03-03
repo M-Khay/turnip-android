@@ -53,14 +53,6 @@ class ExpandedOverlay(
     }
 
     private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
-    private val viewModel = ExpandedOverlayViewModel(
-        micOn,
-        cameraOn,
-        screenShareOn,
-        streamOn,
-        internalAudioFactor,
-        selectedBitrateFactor
-    )
     private val realTimeApi = TurnipRealTimeApiImpl()
 
     private var TAG: String = ExpandedOverlay::class.java.simpleName

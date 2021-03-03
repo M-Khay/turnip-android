@@ -21,39 +21,32 @@ import gg.turnip.streamer.ui.overlay.expanded.audioSlider.AudioSliderView
 import gg.turnip.streamer.ui.overlay.expanded.bitrateSlider.BitrateSliderView
 import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayPanel
 import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.Log
 import kotlinx.android.synthetic.main.streamer_overlay_expanded_footer_ui.view.audio_slider
 import kotlinx.android.synthetic.main.streamer_overlay_expanded_ui.view.*
 import kotlinx.android.synthetic.main.streamer_overlay_expended_potrait_ui.view.*
 
 
 class ExpandedPortraitOverlay(
-    val context: Context,
-    private val lifecycleOwner: LifecycleOwner,
+    context: Context,
+    lifecycleOwner: LifecycleOwner,
     private val listener: ExpandedPortraitOverlayListener,
-    private val sharedViewModel: OverlaySharedViewModel,
+    sharedViewModel: OverlaySharedViewModel,
     micOn: Boolean,
     cameraOn: Boolean,
     screenShareOn: Boolean,
     internalAudioFactor: Int,
     selectedBitrateFactor: Int,
-    private val selectedResolution: Resolution.ResolutionValue?,
+    selectedResolution: Resolution.ResolutionValue?,
     streamOn: () -> Boolean
 ) :
-    OverlaySidePanel.OverlaySidePanelClickListener {
+    BaseExpandedOverlay(context, lifecycleOwner, sharedViewModel, micOn, cameraOn, screenShareOn, internalAudioFactor, selectedBitrateFactor, selectedResolution, streamOn) {
 
     interface ExpandedPortraitOverlayListener {
         fun repositionBubble()
     }
 
     private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
-    private val viewModel = ExpandedOverlayViewModel(
-        micOn,
-        cameraOn,
-        screenShareOn,
-        streamOn,
-        internalAudioFactor,
-        selectedBitrateFactor
-    )
 
     private var TAG: String = ExpandedPortraitOverlay::class.java.simpleName
     private var overlayVisible: Boolean = false
@@ -82,7 +75,10 @@ class ExpandedPortraitOverlay(
 
         viewModel.overlayFooterPanelViewModel.getInternalAudioPercentage().observe(lifecycleOwner,
             Observer {
-                sharedViewModel.setInternalAudioPercentage(it)
+                Log.e("Internal Audio EO", "Audio ${this::class.java.canonicalName} to ${it.content}")
+                it.getContentIfNotHandled()?.let { percentage ->
+                    sharedViewModel.setInternalAudioPercentage(percentage)
+                }
             })
 
         viewModel.overlayFooterPanelViewModel.getSelectedBitrate().observe(lifecycleOwner,

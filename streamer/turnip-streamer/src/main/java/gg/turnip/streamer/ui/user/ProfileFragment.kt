@@ -8,15 +8,11 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
-import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.widget.AppCompatButton
-import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentActivity
 import androidx.fragment.app.activityViewModels
-import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
-import androidx.navigation.navGraphViewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
@@ -28,7 +24,6 @@ import gg.turnip.auth.helper.FbConnectHelper
 import gg.turnip.auth.helper.YoutubeBrandSignInHelper
 import gg.turnip.streamer.*
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamerError.ErrorParam
-import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamerGameSelectFragment
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamingAccount
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerFBAuthParam
 import gg.turnip.streamer.ui.user.bottomsheet.StreamRemoveChannelBottomsheet
@@ -43,7 +38,7 @@ import kotlinx.android.synthetic.main.fragment_profile.view.*
 class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, View.OnClickListener {
 
     private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
-    private lateinit var fbConnectHelper: FbConnectHelper
+    private var fbConnectHelper = FbConnectHelper(this, this)
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -304,7 +299,7 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, V
             requireContext(), Constants.TRACK_CLICK_ADD_ACCOUNT,
             Property(Constants.PROP_PLATFORM, "facebook")
         )
-        fbConnectHelper = FbConnectHelper(this, this)
+//        fbConnectHelper = FbConnectHelper(this, this)
         fbConnectHelper.connect(false)
     }
 

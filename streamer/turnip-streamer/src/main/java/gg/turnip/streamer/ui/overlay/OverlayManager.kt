@@ -24,6 +24,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.annotation.RequiresApi
 import androidx.cardview.widget.CardView
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LiveData
@@ -248,7 +249,8 @@ class OverlayManager(
                 }
             }
         })
-        viewModel.getInernalAudioObservable().observe(lifecycleOwner, Observer {
+        viewModel.getInternalAudioObservable().observe(lifecycleOwner, Observer {
+            Log.e("Internal Audio", "Updating internal Audio ${this::class.java.canonicalName} to ${it}")
             internalAudioPercentage = it
             listener?.onInternalAudioPercentageChange(it)
         })
@@ -259,6 +261,18 @@ class OverlayManager(
     }
 
     fun isBubbleVisible() = floatingView != null
+
+    fun updateInternalAudioPercentage(internalAudioPercentage: Int) {
+        this.internalAudioPercentage = internalAudioPercentage
+        this.expandedOverlay?.updateInternalAudioPercentage(this.internalAudioPercentage)
+        this.expandedPortraitOverlay?.updateInternalAudioPercentage(this.internalAudioPercentage)
+    }
+
+    fun updateBitrateFactor(bitrate: Int) {
+        this.selectedBitrateFactor = bitrate
+        this.expandedOverlay?.updateBitrateFactor(this.selectedBitrateFactor)
+        this.expandedPortraitOverlay?.updateBitrateFactor(this.selectedBitrateFactor)
+    }
 
     fun setupOverlayExpandedView() {
             expandedOverlay = ExpandedOverlay(
@@ -709,6 +723,9 @@ class OverlayManager(
     }
 
     fun streamOffline() {
+        if(progressBar?.isVisible == false){
+            AnalyticsApiImpl.track(context, Constants.Analytics.STREAM_DISCONNECTED)
+        }
         progressBar?.visibility = View.VISIBLE
         play?.visibility = View.GONE
         live?.background = context.getDrawable(R.drawable.overlay_offline_background)
@@ -823,9 +840,10 @@ class OverlayManager(
 //        listener?.stopService()
     }
 
-    fun restartStream() {
+    fun restartStream(startTime: Long?) {
         listener?.startStream()
         connectingStream()
+        startTime?.let { viewModel.streamStartTime = it }
     }
 
 
@@ -834,4 +852,6 @@ class OverlayManager(
         val currentTime = SystemClock.elapsedRealtime()
         viewModel.streamStartTime = currentTime
     }
+
+    fun getStreamStartTime(): Long = viewModel.streamStartTime
 }

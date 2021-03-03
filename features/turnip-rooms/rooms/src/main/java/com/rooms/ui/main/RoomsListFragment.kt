@@ -135,9 +135,9 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
             dismissFab()
         }
 
-        checkForAnnouncements()
-
     }
+
+
 
     private fun checkForAnnouncements() {
         val announcement = RoomRemoteConfigHelper.getString(KEY_ROOM_ANNOUNCEMENT)
@@ -428,6 +428,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
         UserStateManager.registerAppStateListener(this)
 //        viewModel.getRoomsList(requireActivity())
         viewModel.getRoomsHomeList(requireActivity())
+        checkForAnnouncements()
     }
 
     override fun onPause() {

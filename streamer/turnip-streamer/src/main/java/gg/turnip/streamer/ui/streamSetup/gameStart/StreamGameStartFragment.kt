@@ -92,7 +92,10 @@ class StreamGameStartFragment : BaseNavFragment() {
         if (AuthUtils.isUserTokenPresent()) {
             sharedViewModel.meData(AuthUtils.getAccessToken())
         }
+    }
 
+    override fun onResume() {
+        super.onResume()
         checkForAnnouncements()
     }
 

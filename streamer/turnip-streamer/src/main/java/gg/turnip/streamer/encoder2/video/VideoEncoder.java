@@ -13,6 +13,7 @@ import android.os.HandlerThread;
 import gg.turnip.analytics.AnalyticsApiImpl;
 import gg.turnip.crash_reporting.TurnipCrashReportingApi;
 import gg.turnip.platform.TurnipPlatformApiImpl;
+import gg.turnip.streamer.utils.Constants;
 import gg.turnip.streamer.utils.Log;
 import android.util.Pair;
 import android.view.Surface;
@@ -93,6 +94,7 @@ public class VideoEncoder extends BaseEncoder implements GetCameraData, BaseEnco
     this.avcProfile = avcProfile;
     this.avcProfileLevel = avcProfileLevel;
     isBufferMode = true;
+    AnalyticsApiImpl.INSTANCE.track(context, Constants.Analytics.VIDEO_BITRATE+this.bitRate);
     MediaCodecInfo encoder = chooseEncoder(type);
     try {
       if (encoder != null) {
@@ -237,6 +239,7 @@ public class VideoEncoder extends BaseEncoder implements GetCameraData, BaseEnco
   }
 
   public void reset() {
+    AnalyticsApiImpl.INSTANCE.track(context, Constants.Analytics.VIDEO_ENCODER_RESET);
     stop();
     prepareVideoEncoder(width, height, fps, bitRate, rotation, hardwareRotation, iFrameInterval,
         formatVideoEncoder, avcProfile, avcProfileLevel);
@@ -535,8 +538,9 @@ public class VideoEncoder extends BaseEncoder implements GetCameraData, BaseEnco
     getVideoData.getVideoData(byteBuffer, bufferInfo);
   }
 
-  public void changeBiteRate(int bitrate) {
+  public void changeBitrate(int bitrate) {
     if (codec != null) {
+      this.bitRate = bitrate;
       Bundle bundle = new Bundle();
       bundle.putInt(MediaCodec.PARAMETER_KEY_VIDEO_BITRATE, bitrate);
       codec.setParameters(bundle);

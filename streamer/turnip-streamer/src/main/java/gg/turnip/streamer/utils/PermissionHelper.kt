@@ -18,6 +18,7 @@ object PermissionHelper {
     const val REQUEST_CODE_PERMISSION_READ_EXTERNAL_STORAGE = 4
     const val REQUEST_CODE_SELECT_THUMBNAIL_IMAGE = 8
     const val REQUEST_CODE_SELECT_OVERLAY_IMAGE = 16
+    const val REQUEST_CODE_AUDIO = 32
 
     val PERMISSIONS: List<String>
         get() = if (BuildConfig.DEBUG) {
@@ -54,4 +55,8 @@ object PermissionHelper {
     fun hasPermissionsGranted(context: Context, permissions: List<String>): Boolean =
         TurnipPlatformApiImpl.getApp().getAPI(TurnipPermissionApi::class.java)
             ?.hasPermissionsGranted(context, permissions) ?: false
+
+    fun requestPermissions(fragment: Fragment, permissions: List<String>, requestCode : Int) {
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipPermissionApi::class.java)?.requestPermissions(fragment,permissions,requestCode);
+    }
 }

@@ -13,25 +13,26 @@ import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.LifecycleService
-import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.Observer
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
-import gg.turnip.api.StreamerApi
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.performance.monitoring.TurnipPerformanceMonitoringApi
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamManager
-import gg.turnip.streamer.StreamerActivity
 import gg.turnip.streamer.StreamerNavHostFragment.Companion.CHANNEL_ID
 import gg.turnip.streamer.StreamerNavHostFragment.Companion.RTMP_URL
 import gg.turnip.streamer.StreamerNavHostFragment.Companion.STARTING_ACTIVITY
+import gg.turnip.streamer.StreamerNavHostFragment.Companion.STREAM_ACTIVE
 import gg.turnip.streamer.StreamerNavHostFragment.Companion.STREAM_AUDIO
+import gg.turnip.streamer.StreamerNavHostFragment.Companion.STREAM_BITRATE
 import gg.turnip.streamer.StreamerNavHostFragment.Companion.STREAM_CAMERA
 import gg.turnip.streamer.StreamerNavHostFragment.Companion.STREAM_ID
+import gg.turnip.streamer.StreamerNavHostFragment.Companion.STREAM_INTERNAL_AUDIO_PERCENTAGE
 import gg.turnip.streamer.StreamerNavHostFragment.Companion.STREAM_QUALITY
+import gg.turnip.streamer.StreamerNavHostFragment.Companion.STREAM_TIMER
 import gg.turnip.streamer.camera.TurnipCameraManager
 import gg.turnip.streamer.camera.ui.AutoFitTextureView
 import gg.turnip.streamer.encoder.video.Resolution
@@ -40,7 +41,7 @@ import gg.turnip.streamer.network.remote.ApiConstant
 import gg.turnip.streamer.network.remote.ResponseHandler
 import gg.turnip.streamer.screenCapture.ScreenCaptureManager
 import gg.turnip.streamer.ui.overlay.OverlayManager
-import gg.turnip.streamer.ui.overlay.expanded.bitrateSlider.DEFAULT_SELECTED_BITRATE
+import gg.turnip.streamer.ui.overlay.expanded.bitrateSlider.DEFAULT_SELECTED_BITRATE_FACTOR
 import gg.turnip.streamer.ui.restart.StreamerRestartActivity
 import gg.turnip.streamer.ui.streamSetup.streamView.InfoBarBitmapPool
 import gg.turnip.streamer.utils.Constants
@@ -99,14 +100,15 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
     private var frameDropData : MutableLiveData<Long> = MutableLiveData(0)
     //don't show bad internet toast for first 1 minute
     private var frameDropWarningTimestamp : Long = System.currentTimeMillis() + 20*1000 - FRAME_DROP_WARNING_TOAST_INTERVAL
+    private val handler: Thread.UncaughtExceptionHandler  = Thread.getDefaultUncaughtExceptionHandler()
 
     override fun onCreate() {
-        Thread.setDefaultUncaughtExceptionHandler(
-            TurnipUncaughtExceptionHandler(
-                application,
-                this
+            Thread.setDefaultUncaughtExceptionHandler(
+                TurnipUncaughtExceptionHandler(
+                    application,
+                    this
+                )
             )
-        )
         super.onCreate()
         Log.d(TAG, "in service onCreate")
         overlayManager = OverlayManager(
@@ -183,7 +185,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
 
             },
             internalAudioPercentage = DEFAULT_INTERNAL_AUDIO_PERCENTAGE,
-            selectedBitrateFactor = DEFAULT_SELECTED_BITRATE
+            selectedBitrateFactor = DEFAULT_SELECTED_BITRATE_FACTOR
         ).apply {
             setUpBubbleView(R.layout.streamer_overlay_ui)
 
@@ -223,7 +225,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                     true //  initially ScreenShare view should be only enabled if stream is running.
                 )
 
-                if (captureIntentData?.getBooleanExtra(STREAM_CAMERA, true) != false) {
+                if (captureIntentData?.getBooleanExtra(STREAM_CAMERA, false) != false) {
                     cameraManager?.startCamera()
                 }
 
@@ -232,7 +234,18 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
 
                 if (captureIntentData?.getBooleanExtra(STREAM_CRASHED, false) == true) {
                     AnalyticsApiImpl.track(this, Constants.Analytics.STREAM_CRASH_RECONNECTING)
-                    overlayManager?.restartStream()
+                    overlayManager?.restartStream(captureIntentData?.getLongExtra(STREAM_TIMER, 0))
+                    captureIntentData?.apply {
+                        getIntExtra(
+                            STREAM_INTERNAL_AUDIO_PERCENTAGE,
+                            DEFAULT_INTERNAL_AUDIO_PERCENTAGE
+                        )
+                            ?.let { overlayManager?.updateInternalAudioPercentage(it) }
+                        getIntExtra(
+                            STREAM_BITRATE,
+                            Resolution.gtBitrate(getProjectionDimensions().height, 30)
+                        )?.let { overlayManager?.updateBitrateFactor(it) }
+                    }
                 } else {
                     overlayManager?.setupTurnipToastInfoView(OverlayManager.ToastInfoViewType.DND)
                 }
@@ -331,6 +344,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
     }
 
     private fun launchApp(isStreamEnd: Boolean) {
+        Thread.setDefaultUncaughtExceptionHandler(handler)
         val className = captureIntentData?.getSerializableExtra(STARTING_ACTIVITY) as Class<*>?
         className?.let {
             val i = Intent(this, it)
@@ -555,10 +569,19 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
     }
 
     fun streamCrashed() {
+        val activeStream = streamRunning
         stopCapturingAndProcessing()
 
         val i = Intent(this, StreamerRestartActivity::class.java)
-        captureIntentData?.let { i.fillIn(it, FILL_IN_DATA) }
+        captureIntentData?.apply {
+            //retaining camera and mic state
+            putExtra(STREAM_AUDIO, !streamManager?.muteMic)
+            putExtra(STREAM_CAMERA, !streamManager?.muteCamera)
+            putExtra(STREAM_TIMER, overlayManager?.getStreamStartTime())
+            putExtra(STREAM_INTERNAL_AUDIO_PERCENTAGE, streamManager?.getInternalAudioPercentage())
+            putExtra(STREAM_BITRATE, streamManager?.getCurrentVideoBitrate())
+            putExtra(STREAM_ACTIVE, activeStream)
+            i.fillIn(this, FILL_IN_DATA) }
         i.putExtra(STREAM_CRASHED, true)
         i.flags = Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NEW_TASK
         this.startActivity(i)
@@ -646,6 +669,8 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                 Constants.STREAMING,
                 Constants.PROP_STREAMING
             )
+            AnalyticsApiImpl.track(this, Constants.Analytics.STREAM_CONNECTED)
+
             //Toast.makeText(this, "Turnip Streaming started", Toast.LENGTH_LONG).show()
         }
 
@@ -657,12 +682,14 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
     override fun onConnectionFailedRtmp(reason: String) {
         Log.d(TAG, "onConnectionFailedRtmp | Streaming: $streamRunning | reason: $reason")
         mainHandler.postDelayed({
-            if (streamRunning) {
+            if (streamRunning || captureIntentData?.getBooleanExtra(STREAM_ACTIVE, false) == true) {
                 overlayManager?.streamOffline()
+
                 if (!streamManager.reconnect(null)) {
                     showRetryDialog()
                 }
             } else {
+            AnalyticsApiImpl.track(this, Constants.Analytics.STREAM_FAILED)
 //                sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STOPPED.action))
 //                mainHandler.post {
 //                    Toast.makeText(this, "RTMP connection Failed", Toast.LENGTH_LONG).show()
@@ -675,7 +702,8 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
 
     override fun onNewBitrateRtmp(bitrate: Long, isVideo : Boolean) {
         Log.d("NewBitRateBeing ::  ", "$bitrate")
-        currentVideoStreamBitrate.postValue(bitrate)
+        if (isVideo)
+            currentVideoStreamBitrate.postValue(bitrate)
     }
 
     override fun onDisconnectRtmp() {
@@ -693,7 +721,8 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
 
     override fun onVideoFrameDrop(framesDropped: Long) {
         Log.d(TAG, "onVideoFrameDrop: $framesDropped")
-        frameDropData.postValue(framesDropped)
+        if (framesDropped > FRAME_DROP_ALERT_THRESHOLD)
+            frameDropData.postValue(framesDropped)
     }
 
     private fun showFrameDropWarning() {

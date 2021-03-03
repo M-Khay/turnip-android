@@ -34,33 +34,25 @@ import kotlin.collections.ArrayList
 const val FRAME_DROP_ALERT_COOLDOWN = 60 * 1000
 
 class ExpandedOverlay(
-    val context: Context,
-    private val lifecycleOwner: LifecycleOwner,
+    context: Context,
+    lifecycleOwner: LifecycleOwner,
     private val listener: ExpandedOverlayListener,
-    private val sharedViewModel: OverlaySharedViewModel,
+    sharedViewModel: OverlaySharedViewModel,
     micOn: Boolean,
     cameraOn: Boolean,
     screenShareOn: Boolean,
     internalAudioFactor: Int,
     selectedBitrateFactor: Int,
-    private val selectedResolution: Resolution.ResolutionValue?,
+    selectedResolution: Resolution.ResolutionValue?,
     streamOn: () -> Boolean
 ) :
-    OverlaySidePanel.OverlaySidePanelClickListener {
+    BaseExpandedOverlay(context, lifecycleOwner, sharedViewModel, micOn, cameraOn, screenShareOn, internalAudioFactor, selectedBitrateFactor, selectedResolution, streamOn) {
 
     interface ExpandedOverlayListener {
         fun repositionBubble()
     }
 
     private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
-    private val viewModel = ExpandedOverlayViewModel(
-        micOn,
-        cameraOn,
-        screenShareOn,
-        streamOn,
-        internalAudioFactor,
-        selectedBitrateFactor
-    )
     private val realTimeApi = TurnipRealTimeApiImpl()
 
     private var TAG: String = ExpandedOverlay::class.java.simpleName
@@ -92,7 +84,9 @@ class ExpandedOverlay(
 
         viewModel.overlayFooterPanelViewModel.getInternalAudioPercentage().observe(lifecycleOwner,
             Observer {
-                sharedViewModel.setInternalAudioPercentage(it)
+                it.getContentIfNotHandled()?.let { percentage ->
+                    sharedViewModel.setInternalAudioPercentage(percentage)
+                }
             })
 
         viewModel.overlayFooterPanelViewModel.getSelectedBitrate().observe(lifecycleOwner,

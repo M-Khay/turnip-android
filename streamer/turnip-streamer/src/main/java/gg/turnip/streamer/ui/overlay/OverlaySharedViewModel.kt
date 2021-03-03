@@ -41,7 +41,7 @@ class OverlaySharedViewModel {
         }
     }
 
-    fun getInernalAudioObservable() = internalAudioPercentage
+    fun getInternalAudioObservable() = internalAudioPercentage
 
     fun showElapsedTime(chronometer: Chronometer) {
         try {

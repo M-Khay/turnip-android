@@ -77,6 +77,12 @@ public class MicrophoneManager {
   private boolean setToCamCorder = false;
   private double internalAudioFactor = 1.0;
 
+  public int getInternalAudioPercentage() {
+    return internalAudioPercentage;
+  }
+
+  private int internalAudioPercentage = 100;
+
   private boolean retryMicAccess = true;
   private boolean retryLimiterRunning = false;
   private Queue<byte[]> externalByteBuffer = null;
@@ -427,7 +433,7 @@ public class MicrophoneManager {
     pcmBuffer.rewind();
     int size = audioRecord.read(pcmBuffer, pcmBuffer.remaining());
     if (size <= 0) {
-      return new Frame(pcmBufferMuted, 0, size);
+      return new Frame(pcmBufferMuted, 0, BUFFER_SIZE);
     }
     return new Frame(muted ? pcmBufferMuted : customAudioEffect.process(pcmBuffer.array()),
         muted ? 0 : pcmBuffer.arrayOffset(), size);
@@ -440,7 +446,7 @@ public class MicrophoneManager {
     internalPcmBuffer.rewind();
     int size = internalAudioRecord != null ? internalAudioRecord.read(internalPcmBuffer, internalPcmBuffer.remaining()) : 0 ;
     if (size <= 0) {
-      return new Frame(pcmBufferMuted, 0, size);
+      return new Frame(pcmBufferMuted, 0, BUFFER_SIZE);
     }
     return new Frame(customAudioEffect.process(internalPcmBuffer.array()),internalPcmBuffer.arrayOffset(), size);
   }
@@ -563,6 +569,7 @@ public class MicrophoneManager {
   }
 
   public void setInternalAudioPercentage(int percentage) {
+    internalAudioPercentage = percentage;
     internalAudioFactor = ((double)percentage)/100;
   }
 }

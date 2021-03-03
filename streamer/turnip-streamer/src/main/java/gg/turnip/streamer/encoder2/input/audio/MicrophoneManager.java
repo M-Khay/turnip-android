@@ -71,6 +71,12 @@ public class MicrophoneManager {
   private boolean setToCamCorder = false;
   private double internalAudioFactor = 1.0;
 
+  public int getInternalAudioPercentage() {
+    return internalAudioPercentage;
+  }
+
+  private int internalAudioPercentage = 100;
+
   private boolean retryMicAccess = true;
   private boolean retryLimiterRunning = false;
 
@@ -494,6 +500,7 @@ public class MicrophoneManager {
   }
 
   public void setInternalAudioPercentage(int percentage) {
+    internalAudioPercentage = percentage;
     internalAudioFactor = ((double)percentage)/100;
   }
 }

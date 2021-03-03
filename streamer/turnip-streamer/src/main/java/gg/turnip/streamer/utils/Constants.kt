@@ -190,6 +190,11 @@ object Constants {
 
         const val UNABLE_TO_INITIALIZE_INTERNAL_AUDIO = "Unable to initialize internal audio"
         const val MEDIA_CODEC_EXCEPTION = "media codec exception"
+        const val CODEC_ILLEGAL_STATE_EXCEPTION = "illegal state codec exception"
+
+        const val VIDEO_BITRATE = "Video bitrate: "
+        const val VIDEO_ENCODER_RESET = "Video encoder reset"
+        const val AUDIO_ENCODER_START = "Audio encoder start"
     }
 
     object Links {

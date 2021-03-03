@@ -3,8 +3,10 @@ package gg.turnip.streamer.ui.restart
 import android.app.Activity
 import android.content.DialogInterface
 import android.content.Intent
+import android.os.Build
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
+import android.view.WindowManager
 import androidx.appcompat.app.AlertDialog
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.streamer.R
@@ -25,7 +27,7 @@ class StreamerRestartActivity : AppCompatActivity() {
         Log.d(TAG, "Inside StreamerRestartActivity")
 
         AnalyticsApiImpl.track(this, Constants.Analytics.SHOW_STREAM_CRASH_RETRY_DIALOG)
-        android.app.AlertDialog.Builder(
+        val alert = android.app.AlertDialog.Builder(
             this,
             android.R.style.Theme_DeviceDefault_Light_Dialog_Alert
         )
@@ -43,8 +45,19 @@ class StreamerRestartActivity : AppCompatActivity() {
                     AnalyticsApiImpl.track(this, Constants.Analytics.STREAM_CRASH_CANCEL)
                     finish()
                 })
-            .create().show()
+            .create()
+
+        alert.window?.setType(getAlertWindowFlag())
+        if (!alert.isShowing) alert.show()
     }
+
+    fun getAlertWindowFlag(): Int =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+        } else {
+            WindowManager.LayoutParams.TYPE_PHONE
+        }
+
 
     private fun startStream() {
         ScreenCaptureManager.startService(this, Activity.RESULT_OK, intent)

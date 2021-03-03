@@ -426,6 +426,8 @@ class TurnipCameraManager(
             )
         } catch (e: CameraAccessException) {
             Log.e(TAG, "CameraAccessException: " + e.stackTrace)
+        } catch (e: IllegalStateException) {
+            Log.e(TAG, "CameraAccessException: " + e.stackTrace);
         }
 
     }

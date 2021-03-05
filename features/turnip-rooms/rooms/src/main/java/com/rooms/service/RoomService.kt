@@ -10,12 +10,9 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
-import android.view.View
-import android.widget.RemoteViews
 import android.widget.Toast
 import androidx.annotation.RequiresApi
 import androidx.core.app.NotificationCompat
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleService
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
@@ -26,17 +23,20 @@ import com.rooms.service.event.RoomEvent
 import com.rooms.service.event.RoomRxBus
 import com.turnip.rooms_api.RoomManager
 import com.turnip.rooms_api.listener.RoomAPIListener
+import gg.turnip.chats_api.ChatsManager
+import gg.turnip.chats_api.ChatsManagerApi
+import gg.turnip.chats_api.listener.ChatsApiListener
 import gg.turnip.realtime.EventType
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.disposables.Disposable
-import java.lang.StringBuilder
 
 
-class RoomService : LifecycleService(), RoomAPIListener {
+class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
 
     private var notificationBuilder: NotificationCompat.Builder? = null
     private lateinit var notificationManager: NotificationManager
     private var mRoomManager: RoomManager? = null
+    private var mChatsManager: ChatsManagerApi? = null
     private lateinit var mChannelKey: String
     private lateinit var mChannelName: String
     private lateinit var mThumnailUrl: String
@@ -74,7 +74,8 @@ class RoomService : LifecycleService(), RoomAPIListener {
     override fun onCreate() {
         super.onCreate()
         Log.d(TAG, "onCreate: ")
-        mRoomManager = RoomManager(this, this);
+        mRoomManager = RoomManager(this, this)
+        mChatsManager = ChatsManager(this,this)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             prepareNotificationChannel()
         }
@@ -88,7 +89,8 @@ class RoomService : LifecycleService(), RoomAPIListener {
         when (intent?.action) {
 
             Action.JOIN_ROOM.name -> {
-                joinChannel(intent)
+                joinAudioChannel(intent)
+                joinChatChannel(intent)
             }
             Action.LEAVE_ROOM.name -> {
                 result = Service.START_NOT_STICKY
@@ -131,7 +133,7 @@ class RoomService : LifecycleService(), RoomAPIListener {
         return result
     }
 
-    private fun joinChannel(intent: Intent) {
+    private fun joinAudioChannel(intent: Intent) {
         val data = intent.extras
         if (data != null) {
             mChannelKey = data.getString(CHANNEL_KEY, "")
@@ -144,6 +146,19 @@ class RoomService : LifecycleService(), RoomAPIListener {
                 ), data.getInt(UID, 0)
             )
             subscribeToPusherEvent()
+        }
+    }
+
+    private fun joinChatChannel(intent: Intent) {
+        val data = intent.extras
+        if (data != null) {
+//            mChannelKey = data.getString(CHANNEL_KEY, "")
+            val mChannelName = data.getString(CHANNEL_NAME, "")
+            val authToken  = data.getString(AUTH_TOKEN, "")
+//            mRoomId = data.getString(ROOM_ID, "")
+            mChatsManager?.createAndJoinChannel(
+                mChannelName,authToken)
+//            subscribeToPusherEvent()
         }
     }
 

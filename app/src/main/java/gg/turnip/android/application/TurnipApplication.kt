@@ -66,4 +66,10 @@ class TurnipApplication : Application() {
     }
 
 
+    override fun onLowMemory() {
+        super.onLowMemory()
+
+    }
+
+
 }

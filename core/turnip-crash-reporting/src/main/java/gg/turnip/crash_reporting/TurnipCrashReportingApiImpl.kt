@@ -16,4 +16,9 @@ class TurnipCrashReportingApiImpl: TurnipCrashReportingApi {
     override fun logException(e: Exception) {
         FirebaseCrashlytics.getInstance().recordException(e)
     }
+
+    override fun logExceptionWithMessage(e: Exception, errorMessage: String) {
+        FirebaseCrashlytics.getInstance().log(errorMessage)
+        FirebaseCrashlytics.getInstance().recordException(e)
+    }
 }

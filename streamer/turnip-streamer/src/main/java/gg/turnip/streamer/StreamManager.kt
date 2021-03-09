@@ -7,11 +7,9 @@ import android.graphics.BitmapFactory
 import android.graphics.drawable.BitmapDrawable
 import android.media.MediaCodec
 import android.media.MediaFormat
-import android.os.Build
 import android.os.HandlerThread
 import android.view.Surface
 import android.view.WindowManager
-import android.widget.Toast
 import gg.turnip.streamer.camera.TurnipCameraManager
 import gg.turnip.streamer.encoder.video.Resolution
 import gg.turnip.streamer.encoder2.audio.AudioEncoder
@@ -36,7 +34,6 @@ import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.PermissionHelper
 import net.ossrs.rtmp.ConnectCheckerRtmp
 import net.ossrs.rtmp.FLVMuxerListener
-import java.lang.RuntimeException
 import java.nio.ByteBuffer
 import kotlin.math.roundToInt
 
@@ -71,6 +68,8 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     private val blankFilter = NoFilterRender()
     private val shieldModeFilter = ImageObjectFilterRender()
     private var currentStreamMode: STREAMING_MODE = STREAMING_MODE.LITE
+
+    private var bitmap: Bitmap? = null
 
     private enum class STREAMING_MODE {
         // LITE mode means only screen is streamed no info bar/camera
@@ -304,15 +303,20 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     override fun shieldMode(enable: Boolean) {
         shieldModeOn = enable
         enableOrDisableOpenGL()
-        shieldModeFilter.apply {
-            setImage(
-                BitmapFactory.decodeResource(
-                    context.resources,
-                    R.drawable.shield_mode_static_image
-                )
-            )
-            setPosition(TranslateTo.TOP_LEFT)
+        if (enable) {
+            bitmap = BitmapFactory.decodeResource(
+                context.resources,
+                R.drawable.shield_mode_static_image)
+            
+            shieldModeFilter.apply {
+                setImage(bitmap)
+                setPosition(TranslateTo.TOP_LEFT)
+            }
+        } else {
+            bitmap?.recycle()
+            bitmap = null
         }
+
         glInterface?.setFilter(0, if (enable) shieldModeFilter else blankFilter)
     }
 

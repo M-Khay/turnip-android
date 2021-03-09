@@ -4,6 +4,8 @@ import android.app.Application
 import gg.turnip.streamer.utils.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.MutableLiveData
+import gg.turnip.crash_reporting.TurnipCrashReportingApi
+import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.ApiClient
 import gg.turnip.streamer.network.remote.ApiConstant
 import gg.turnip.streamer.network.remote.ResponseHandler
@@ -30,11 +32,14 @@ class StreamerGameSelectViewModel(private val context: Application) : AndroidVie
 
     private fun getGameStreamOptions() {
         Log.e(TAG, "--getGameStreamOptions")
-
+    try{
         scope.launch(ApiConstant.context) {
             val data = ResponseHandler(repository.getStreamOptions()).handleResponse(context)
                 moodBeforeGame.postValue(data)
         }
+    }catch (e :Exception){
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)?.logExceptionWithMessage(e,"API : api/v1/streams/options")
+    }
     }
 
 

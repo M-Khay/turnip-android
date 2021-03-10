@@ -1,0 +1,33 @@
+package com.rooms.ui.room.container
+
+import androidx.fragment.app.Fragment
+import androidx.viewpager2.adapter.FragmentStateAdapter
+import com.rooms.ui.room.details.RoomDetailsArgs
+import com.rooms.ui.room.details.RoomDetailsFragment
+import com.rooms.ui.room.discussion.ChatDetailsFragment
+
+class ContainerFragmentPagerAdapter(fragment: Fragment) : FragmentStateAdapter(fragment) {
+
+    private val CARD_ITEM_SIZE = 2
+
+    override fun getItemCount(): Int {
+        return CARD_ITEM_SIZE
+    }
+
+    var mRoomDetailsArgs : RoomDetailsArgs? = null
+
+    override fun createFragment(position: Int): Fragment {
+        when (position) {
+            0 -> return RoomDetailsFragment.newInstance(mRoomDetailsArgs)
+            1 -> return ChatDetailsFragment()
+        }
+        return RoomDetailsFragment()
+    }
+
+    fun setRoomDetailsArgs(
+        roomDetailsArgs: RoomDetailsArgs
+    ) {
+        mRoomDetailsArgs = roomDetailsArgs
+
+    }
+}

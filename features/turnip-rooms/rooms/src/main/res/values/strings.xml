@@ -92,6 +92,8 @@
     <string name="club_members">Club Members (%s)</string>
     <string name="members">Members</string>
     <string name="owner">%s (Owner)</string>
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="hello_blank_fragment">Hello blank fragment</string>
 
 
 </resources>

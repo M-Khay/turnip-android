@@ -1,0 +1,64 @@
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/turnipGreyDarkest"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    tools:context="com.rooms.ui.room.discussion.ChatDetailsFragment">
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/chat"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="@dimen/twenty_four_dp"
+        android:layout_marginBottom="@dimen/twelve_dp"
+        app:layout_constraintBottom_toTopOf="@id/reply_in_chat"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:id="@+id/reply_in_chat"
+        android:layout_height="wrap_content"
+        android:paddingLeft="@dimen/sixteen_dp"
+        android:paddingRight="@dimen/eight_dp"
+        android:paddingBottom="@dimen/sixteen_dp"
+        android:paddingTop="@dimen/sixteen_dp"
+        android:background="@drawable/background_rounded_corners_top_left_and_right_gray_black_20dp"
+        app:layout_constraintBottom_toBottomOf="parent">
+
+        <ImageView
+            android:id="@+id/submit_btn"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="8dp"
+            app:srcCompat="@drawable/ic_send_chat_disable"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintRight_toRightOf="parent" />
+
+        <EditText
+            android:id="@+id/chat_text"
+            android:hint="Type a Message"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:maxLength="200"
+            android:background="@drawable/background_rounded_corners_gray_darkest_20dp"
+            android:textColorHint="@color/turnipGreyMedium"
+            style="@style/SpaceSemiBold14spWhiteNormal"
+            android:gravity="center_vertical"
+            android:theme="@style/AppTheme"
+            android:minLines="2"
+            android:paddingTop="@dimen/eight_dp"
+            android:paddingBottom="@dimen/eight_dp"
+            android:paddingStart="@dimen/sixteen_dp"
+            app:layout_constraintTop_toTopOf="parent"
+            android:imeOptions="flagNoFullscreen|actionDone"
+            android:maxLines="5"
+            android:imeActionLabel="Send"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toLeftOf="@id/submit_btn" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

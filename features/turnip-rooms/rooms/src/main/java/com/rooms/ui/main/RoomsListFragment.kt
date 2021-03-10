@@ -7,7 +7,6 @@ import android.text.TextUtils
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.TextView
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
@@ -34,7 +33,6 @@ import com.rooms.ui.bottomSheetDialog.*
 import com.rooms.ui.signInDialog.SignInDialogFragment
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.platform.TurnipPlatformApiImpl
-import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
@@ -429,7 +427,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
     private fun gotoInvitedRoom(data: JoinRoomResponse) {
 
         val action =
-            RoomsListFragmentDirections.actionRoomsListFragmentToRoomDetailsFragment(
+            RoomsListFragmentDirections.actionRoomsListFragmentToRoomDetailsContainerFragment(
                 data.data._id,
                 data.data.name,
                 data.data.token,
@@ -450,7 +448,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
 
     fun launchRoomDetails(roomSelected: RoomSelected) {
         val action =
-            RoomsListFragmentDirections.actionRoomsListFragmentToRoomDetailsFragment(
+            RoomsListFragmentDirections.actionRoomsListFragmentToRoomDetailsContainerFragment(
                 roomSelected._id,
                 roomSelected.name,
                 roomSelected.token,

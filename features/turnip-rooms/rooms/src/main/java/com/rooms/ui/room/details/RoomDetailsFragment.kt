@@ -74,16 +74,13 @@ class RoomDetailsFragment : BaseNavFragment() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        args = arguments?.let {
-            it.getParcelable(ROOM_DETAILS_ARGS)
-        }
+        args = arguments?.getParcelable(ROOM_DETAILS_ARGS)
     }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-
         binding =
             DataBindingUtil.inflate(inflater, R.layout.fragment_room_details, container, false)
         return binding.root
@@ -96,31 +93,17 @@ class RoomDetailsFragment : BaseNavFragment() {
         initView()
         viewModel.onCreate()
         scheduleFetchDetails()
-
-//        binding.backIcon.setOnClickListener { onBackPressed() }
         empty_room_invite_button.setOnClickListener {
             inviteUsingLink()
         }
     }
 
     private fun initView() {
-//        binding.memberCount.text = "0"
-//        binding.channelName.text = args?.channelName
-//        Glide.with(this).load(args?.thumbnail)
-//            .transform(CenterCrop(), RoundedCorners(28))
-//            .error(
-//                Glide.with(this).load(R.drawable.ic_placeholder_room_club)
-//                    .transform(CenterCrop(), RoundedCorners(28))
-//            )
-//            .into(binding.profileIcon)
         initControlsView()
         binding.membersView.layoutManager = GridLayoutManager(requireContext(), 3)
     }
 
     private fun updateMembersView() {
-//        binding.memberCount.text = roomInfo?.memberCount.toString() // TODO this task should be done in parent
-//        binding.channelName.text = roomInfo?.name
-//        binding.clubName.text = roomInfo?.club?.name
         (parentFragment as RoomDetailsContainerFragment).updateHeaderView(roomInfo)
         if (roomInfo?.memberCount ?: 0 > 0) {
             //member's list
@@ -192,9 +175,7 @@ class RoomDetailsFragment : BaseNavFragment() {
                 when (state) {
                     is Success<RoomDetailsResponse> -> {
                         roomInfo = state.data.data
-                        Log.d(
-                            TAG,
-                            "RoomDetailsResponse members : ${roomInfo?.memberCount} name : ${roomInfo?.name}"
+                        Log.d(TAG, "RoomDetailsResponse members : ${roomInfo?.memberCount} name : ${roomInfo?.name}"
                         )
                         binding.errorView.visibility = View.GONE
                         binding.roomDetailsContainer.visibility = View.VISIBLE
@@ -429,6 +410,7 @@ class RoomDetailsFragment : BaseNavFragment() {
         const val TAG = "RoomsDetailsFragment"
 
         fun newInstance(roomDetailsArgs: RoomDetailsArgs?) = RoomDetailsFragment().apply {
+            roomInfo = null
             arguments = Bundle().apply {
                 putParcelable(ROOM_DETAILS_ARGS, roomDetailsArgs)
             }

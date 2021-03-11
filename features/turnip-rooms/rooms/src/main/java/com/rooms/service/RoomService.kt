@@ -34,6 +34,9 @@ import gg.turnip.chats_api.listener.ChatsApiListener
 import gg.turnip.chats_api.listener.Message
 import gg.turnip.chats_api.listener.UserInfo
 import gg.turnip.realtime.EventType
+import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.Constants.USER_ID
+import gg.turnip.streamer.utils.Prefs
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.disposables.Disposable
 import kotlinx.coroutines.CoroutineScope
@@ -95,7 +98,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
         super.onCreate()
         Log.d(TAG, "onCreate: ")
         mRoomManager = RoomManager(this, this)
-        mChatsManager = ChatsManager(this, this)
+        mChatsManager =  ChatsManager(this, this, Prefs.getString(USER_ID))
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             prepareNotificationChannel()
         }
@@ -183,14 +186,16 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
     private fun joinChatChannel(intent: Intent) {
         val data = intent.extras
         if (data != null) {
-//            mChannelKey = data.getString(CHANNEL_KEY, "")
-            val mChannelName = data.getString(CHANNEL_NAME, "")
+
+            val mChannelName = data.getString(ROOM_ID, "")
             val authToken = data.getString(AUTH_TOKEN, "")
-//            mRoomId = data.getString(ROOM_ID, "")
-            mChatsManager?.createAndJoinChannel(
+            val uid = data.getInt(UID, 0)
+            mChatsManager?.loginAndJoinChannel(
                 mChannelName, authToken
             )
-//            subscribeToPusherEvent()
+            val userName = Prefs.getString(Constants.FIRST_NAME) + Prefs.getString(Constants.LAST_NAME)
+            val profilePic = Prefs.getString(Constants.PROFILE_PIC)
+            //mChatsManager?.setUserAttributes(userName, profilePic)
         }
     }
 
@@ -441,6 +446,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
                 userInfo?.thumbnailImage
             )
         )
+
     }
 
     fun sendChatMessage(message: Message?) {

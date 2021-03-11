@@ -10,36 +10,32 @@ import io.agora.rtm.*
 
 const val APP_ID = "27fa776e5aa04c099f243faa9bfbb148"
 
-class ChatsManager(context: Context, chatsApiListener: ChatsApiListener) : ChatsManagerApi {
+class ChatsManager(context: Context,  chatsApiListener: ChatsApiListener, userId:String) :
+    ChatsManagerApi {
 
-    //TODO
-    //replace with actual Id passed here
-    private val TEMP_USER_ID = "Luv"
-    private val TEMP_CHANNEL_NAME = "turnip discussion"
     private val LOG_TAG = "AGORA_DISCUSSION_SDK"
 
-    private val TAG = ChatsManager::class.java.name
     private val mRtmClientListener = RtmClientListener()
-    private val mRtmChannelListener: RtmChannelListener
+    private var mRtmChannelListener: RtmChannelListener? = null
     private val mRtmClient: RtmClient
     private var mRtmChannel: RtmChannel? = null
 
     private var mUserAttribute = mutableListOf<RtmAttribute>()
-    val rtmLoginResultCallback = object : ResultCallback<Void?> {
-        override fun onSuccess(responseInfo: Void?) {
-            Log.i(LOG_TAG, "login success")
-        }
-
-        override fun onFailure(errorInfo: ErrorInfo) {
-            Log.i(LOG_TAG, "login failed: " + errorInfo.errorDescription)
-        }
-    }
 
     init {
         try {
             mRtmClient = RtmClient.createInstance(context, APP_ID, mRtmClientListener)
-            mRtmClient.login(null, TEMP_USER_ID, rtmLoginResultCallback)
+            mRtmClient.login(null, userId, object : ResultCallback<Void?> {
+                override fun onSuccess(responseInfo: Void?) {
+                    Log.i(LOG_TAG, "login success")
+                }
+
+                override fun onFailure(errorInfo: ErrorInfo) {
+                    Log.i(LOG_TAG, "login failed: " + errorInfo.errorDescription)
+                }
+            })
             mRtmChannelListener = RtmChannelListener(chatsApiListener, mRtmClient)
+
         } catch (e: Exception) {
             Log.d(LOG_TAG, "RTM SDK initialization fatal error!")
             throw RuntimeException("You need to check the RTM initialization process.")
@@ -47,9 +43,9 @@ class ChatsManager(context: Context, chatsApiListener: ChatsApiListener) : Chats
 
     }
 
-    override fun createAndJoinChannel(channelName: String, authToken: String) {
+    override fun loginAndJoinChannel(channelName: String, authToken: String) {
         // step 1: Create a channel
-        mRtmChannel = mRtmClient.createChannel(TEMP_CHANNEL_NAME, mRtmChannelListener)
+        mRtmChannel = mRtmClient.createChannel(channelName, mRtmChannelListener)
         // TODO remove null check
         if (mRtmChannel == null) {
             Log.e(LOG_TAG, "Create channel failed : $mRtmChannel")
@@ -61,9 +57,6 @@ class ChatsManager(context: Context, chatsApiListener: ChatsApiListener) : Chats
             it.join(object : ResultCallback<Void?> {
                 override fun onSuccess(responseInfo: Void?) {
                     Log.i(LOG_TAG, "join channel success")
-                    val message = Message("Helloo World Of RMT message")
-                    sendChannelMessage(message)
-                    setUserAttributes()
                 }
 
                 override fun onFailure(errorInfo: ErrorInfo) {
@@ -73,22 +66,25 @@ class ChatsManager(context: Context, chatsApiListener: ChatsApiListener) : Chats
         }
     }
 
-    private fun setUserAttributes() {
-
-        mUserAttribute.add(RtmAttribute("NAME", "Luv"))
+    fun setUserAttributes(userName: String, profilePicUrl: String) {
+        mUserAttribute.add(RtmAttribute("NAME", userName))
         mUserAttribute.add(
             RtmAttribute(
                 "thumbnail",
-                "https://homepages.cae.wisc.edu/~ece533/images/arctichare.png"
+                profilePicUrl
             )
         )
         mRtmClient.setLocalUserAttributes(mUserAttribute, object : ResultCallback<Void> {
             override fun onSuccess(p0: Void?) {
-
+                Log.i(LOG_TAG, "Set Local User Attribute Success")
             }
+
 
             override fun onFailure(p0: ErrorInfo?) {
+                Log.i(LOG_TAG, "Set Local User Attribute Error ${p0?.errorDescription}")
+
             }
+
 
         })
     }
@@ -125,8 +121,10 @@ class ChatsManager(context: Context, chatsApiListener: ChatsApiListener) : Chats
         })
     }
 
-    override fun getUserAttributes(): UserInfo {
-        return UserInfo(mUserAttribute[0].value, mUserAttribute[1].value)
+    override fun getUserAttributes(): UserInfo? {
+        if (mUserAttribute.size > 2)
+            return UserInfo(mUserAttribute[0].value, mUserAttribute[1].value)
+        return null
     }
 
 

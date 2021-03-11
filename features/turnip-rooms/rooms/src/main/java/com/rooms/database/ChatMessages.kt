@@ -12,8 +12,8 @@ data class ChatMessages (
     @ColumnInfo(name = "message")
     val message : String?,
 
-    @ColumnInfo(name = "user_id")
-    val userId :String?,
+    @ColumnInfo(name = "profile_pic")
+    val profilePic :String?,
 
     @ColumnInfo(name = "user_name")
     val userName : String?

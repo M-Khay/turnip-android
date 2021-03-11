@@ -586,6 +586,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
         Prefs.putString(Constants.USER_ID, userData.id)
         Prefs.putString(Constants.FIRST_NAME, userData.name.firstName)
         Prefs.putString(Constants.LAST_NAME, userData.name.lastName)
+        Prefs.putString(Constants.PROFILE_PIC,userData.profilePicUrl)
         Prefs.putString(Constants.EMAIL, userData.email)
         Prefs.putInt(Constants.ROOM_UID, userData.agoraUid)
         TurnipPlatformApiImpl.getApp()

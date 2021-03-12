@@ -10,4 +10,5 @@ interface ChatsManagerApi {
     fun leaveAndReleaseChannel()
     fun sendChannelMessage(message: Message)
     fun getUserAttributes():UserInfo?
+    fun setUserAttributes(firstName: String, lastName:String, profilePicUrl: String)
 }

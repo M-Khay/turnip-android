@@ -24,11 +24,11 @@ class ChatsListAdapter(private val chatMessageList: MutableList<ChatMessages>) :
         return chatMessageList.size
     }
 
+
     fun updateChatList(chatMessages: List<ChatMessages>) {
-        if(chatMessageList.isEmpty().not()){
+        if(chatMessageList.isEmpty().not() && chatMessages.isEmpty().not()){
             chatMessageList.add(chatMessages[chatMessageList.size])
             notifyItemRangeChanged(chatMessageList.size, 1)
-
         }else{
             showAllChats(chatMessages)
         }

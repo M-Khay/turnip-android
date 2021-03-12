@@ -20,6 +20,7 @@ import androidx.lifecycle.LifecycleService
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
+import com.google.gson.Gson
 import com.rooms.appState.PusherEventListener
 import com.rooms.database.ChatMessages
 import com.rooms.database.TurnipRoomDatabaseClient
@@ -35,6 +36,9 @@ import gg.turnip.chats_api.listener.Message
 import gg.turnip.chats_api.listener.UserInfo
 import gg.turnip.realtime.EventType
 import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.Constants.LAST_NAME
+import gg.turnip.streamer.utils.Constants.PROFILE_PIC
+import gg.turnip.streamer.utils.Constants.ROOM_UID
 import gg.turnip.streamer.utils.Constants.USER_ID
 import gg.turnip.streamer.utils.Prefs
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
@@ -72,6 +76,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
         const val CHANNEL_KEY = "CHANNEL_KEY"
         const val CHANNEL_NAME = "CHANNEL_NAME"
         const val THUMBNAIL = "THUMBNAIL_URL"
+        const val RTM_TOKEN = "RTM_TOKEN"
         const val MESSAGE_KEY = "MESSAGE_KEY"
         const val UID = "UID"
     }
@@ -98,7 +103,9 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
         super.onCreate()
         Log.d(TAG, "onCreate: ")
         mRoomManager = RoomManager(this, this)
-        mChatsManager =  ChatsManager(this, this, Prefs.getString(USER_ID))
+        mChatsManager =  ChatsManager(this, this, Prefs.getInt(ROOM_UID).toString())
+        mChatsManager?.setUserAttributes(Prefs.getString(Constants.FIRST_NAME), Prefs.getString(LAST_NAME),Prefs.getString(
+            PROFILE_PIC))
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             prepareNotificationChannel()
         }
@@ -117,9 +124,9 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
             }
             RoomAction.LEAVE_ROOM.name -> {
                 result = Service.START_NOT_STICKY
+                leaveChatChannel()
                 mRoomManager?.leaveChannel()
-                //leave chat channel & TODO clear DB
-                mChatsManager?.leaveAndReleaseChannel()
+
             }
             RoomAction.STOP_SERVICE.name -> {
                 result = Service.START_NOT_STICKY
@@ -160,11 +167,18 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
                 val data = intent.extras
                 if (data != null) {
                     val receivedMessage = data.getString(MESSAGE_KEY, "")
-                    sendChatMessage(Message(receivedMessage))
+                    sendChatMessage(Message(receivedMessage,System.currentTimeMillis()))
                 }
             }
         }
         return result
+    }
+
+    private fun leaveChatChannel() {
+        scope.launch {
+            TurnipRoomDatabaseClient.instance.chatMessageDao().deleteAll()
+        }
+        mChatsManager?.leaveAndReleaseChannel()
     }
 
     private fun joinAudioChannel(intent: Intent) {
@@ -184,14 +198,14 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
     }
 
     private fun joinChatChannel(intent: Intent) {
+
         val data = intent.extras
         if (data != null) {
 
             val mChannelName = data.getString(ROOM_ID, "")
-            val authToken = data.getString(AUTH_TOKEN, "")
-            val uid = data.getInt(UID, 0)
+            val rtmToken = data.getString(RTM_TOKEN, "")
             mChatsManager?.loginAndJoinChannel(
-                mChannelName, authToken
+                mChannelName, rtmToken
             )
             val userName = Prefs.getString(Constants.FIRST_NAME) + Prefs.getString(Constants.LAST_NAME)
             val profilePic = Prefs.getString(Constants.PROFILE_PIC)
@@ -440,27 +454,34 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
         // save data into DB.
         TurnipRoomDatabaseClient.instance.chatMessageDao().insertNewMessage(
             ChatMessages(
-                0,
-                message?.text,
-                userInfo?.name,
-                userInfo?.thumbnailImage
+                id = 0,
+                message = message?.text,
+                timeStamp = message?.timeStamp,
+                profilePic = userInfo?.thumbnailImage,
+                userName = userInfo?.firstName
             )
         )
 
     }
 
+    override fun clearLastChannelChats() {
+        scope.launch {
+            TurnipRoomDatabaseClient.instance.chatMessageDao().deleteAll()
+        }
+    }
+
     fun sendChatMessage(message: Message?) {
         message?.let {
-            // save data into DB
             mChatsManager?.sendChannelMessage(it)
             val userInfo = mChatsManager?.getUserAttributes()
             scope.launch {
                 TurnipRoomDatabaseClient.instance.chatMessageDao().insertNewMessage(
                     ChatMessages(
-                        0,
-                        message?.text,
-                        userInfo?.name,
-                        userInfo?.thumbnailImage
+                        id = 0,
+                        message = message.text,
+                        timeStamp = message.timeStamp,
+                        profilePic = userInfo?.thumbnailImage,
+                        userName = userInfo?.firstName
                     )
                 )
             }

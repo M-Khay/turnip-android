@@ -65,6 +65,7 @@ class RoomDetailsFragment : BaseNavFragment() {
 
     private var args: RoomDetailsArgs? = null
     private var roomInfo: RoomInfo? = null
+    private var rtmToken: String? = null
     private lateinit var binding: FragmentRoomDetailsBinding
     private var micEnabled = true
 
@@ -180,6 +181,7 @@ class RoomDetailsFragment : BaseNavFragment() {
                         binding.errorView.visibility = View.GONE
                         binding.roomDetailsContainer.visibility = View.VISIBLE
                         if (roomInfo != null) {
+                            rtmToken = roomInfo?.rtmToken
                             joinUpdateChannel(viewModel.roomStatusEvent.value)
                             updateMembersView()
 
@@ -355,6 +357,7 @@ class RoomDetailsFragment : BaseNavFragment() {
         channelData.putInt(RoomService.UID, getUID())
         channelData.putString(RoomService.CHANNEL_NAME, args?.channelName)
         channelData.putString(RoomService.THUMBNAIL, args?.thumbnail)
+        channelData.putString(RoomService.RTM_TOKEN,rtmToken )
         requireActivity().startService(Intent(context, RoomService::class.java).apply {
             action = RoomService.RoomAction.JOIN_ROOM.name
         }.putExtras(channelData))

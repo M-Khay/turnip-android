@@ -10,8 +10,10 @@
         android:id="@+id/chat"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="@dimen/twenty_four_dp"
+        android:layout_marginStart="@dimen/sixteen_dp"
+        android:layout_marginEnd="@dimen/sixteen_dp"
         android:layout_marginBottom="@dimen/twelve_dp"
+        android:layout_marginTop="@dimen/twelve_dp"
         app:layout_constraintBottom_toTopOf="@id/reply_in_chat"
         app:layout_constraintTop_toTopOf="parent" />
 
@@ -41,7 +43,6 @@
             android:hint="Type a Message"
             android:layout_width="0dp"
             android:layout_height="match_parent"
-            android:maxLength="200"
             android:background="@drawable/background_rounded_corners_gray_darkest_20dp"
             android:textColorHint="@color/turnipGreyMedium"
             style="@style/SpaceSemiBold14spWhiteNormal"

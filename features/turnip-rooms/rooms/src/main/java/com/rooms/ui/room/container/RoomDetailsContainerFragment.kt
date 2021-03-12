@@ -5,6 +5,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.navigation.fragment.navArgs
+import androidx.viewpager2.widget.ViewPager2
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
@@ -18,12 +19,6 @@ import kotlinx.android.synthetic.main.fragment_room_details_container.*
 class RoomDetailsContainerFragment : BaseNavFragment() {
 
     val navArgs: RoomDetailsContainerFragmentArgs by navArgs()
-
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-
-    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -48,23 +43,24 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
             )
         )
         viewPager.adapter = adapter
+        viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
+            override fun onPageSelected(position: Int) {
+                super.onPageSelected(position)
+                when(position){
+                    0->showAudioLobbyView()
+                    1->showChatView()
+                }
+
+            }
+
+        })
         initHeaderView()
-//        TabLayoutMediator(tabLayout, viewPager) { tab, position ->
-//            if (position == 0)
-//                tab.text = "Audio Lobby"
-//            else
-//                tab.text = "Chat"
-//            viewPager.setCurrentItem(tab.position, true)
-//        }.attach()
 
         chat.setOnClickListener {
-            chat_highlighter.isEnabled = true
-            audio_lobby_highlighter.isEnabled = false
             viewPager.currentItem = 1
+
         }
         audio_lobby.setOnClickListener {
-            chat_highlighter.isEnabled = false
-            audio_lobby_highlighter.isEnabled = true
             viewPager.currentItem = 0
         }
     }
@@ -79,11 +75,22 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
                     .transform(CenterCrop(), RoundedCorners(28))
             )
             .into(profile_icon)
+
     }
 
     fun updateHeaderView(roomInfo: RoomInfo?){
         member_count.text = roomInfo?.memberCount.toString() // TODO this task should be done in parent
         channel_name.text = roomInfo?.name
         club_name.text = roomInfo?.club?.name
+    }
+
+    fun showAudioLobbyView(){
+        chat_highlighter.isEnabled = false
+        audio_lobby_highlighter.isEnabled = true
+    }
+
+    fun showChatView(){
+        chat_highlighter.isEnabled = true
+        audio_lobby_highlighter.isEnabled = false
     }
 }

@@ -2,12 +2,30 @@ package com.rooms.ui.room.discussion
 
 import android.view.View
 import androidx.recyclerview.widget.RecyclerView
+import com.bumptech.glide.Glide
+import com.bumptech.glide.load.resource.bitmap.CenterCrop
+import com.bumptech.glide.load.resource.bitmap.RoundedCorners
+import com.example.rooms_ui.R
 import com.rooms.database.ChatMessages
 import kotlinx.android.synthetic.main.fragment_chat_details_list_item_view.view.*
+import java.text.DateFormat
+import java.text.SimpleDateFormat
+import java.util.*
 
 class ChatListItemViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
     fun bind(data: ChatMessages?) {
         itemView.message.text = data?.message
+        itemView.userName.text = data?.userName
+        val format: DateFormat = SimpleDateFormat("HH:mm")
+        val formatted: String = format.format(data?.timeStamp)
+        itemView.timeStamp.text = formatted
+        Glide.with(itemView.context).load(data?.profilePic)
+            .transform(CenterCrop(), RoundedCorners(48))
+            .error(
+                Glide.with(itemView.context).load(R.drawable.ic_placeholder_room_club)
+                    .transform(CenterCrop(), RoundedCorners(48))
+            )
+            .into(itemView.userImage)
 
     }
 }

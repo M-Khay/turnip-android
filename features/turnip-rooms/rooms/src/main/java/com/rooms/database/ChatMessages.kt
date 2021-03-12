@@ -12,9 +12,13 @@ data class ChatMessages (
     @ColumnInfo(name = "message")
     val message : String?,
 
+    @ColumnInfo(name = "time")
+    val timeStamp : Long?,
+
     @ColumnInfo(name = "profile_pic")
     val profilePic :String?,
 
     @ColumnInfo(name = "user_name")
     val userName : String?
+
 )

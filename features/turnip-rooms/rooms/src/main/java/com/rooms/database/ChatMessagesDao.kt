@@ -16,6 +16,6 @@ interface ChatMessagesDao{
 
 
     @Query("DELETE FROM chat_messages_table")
-    suspend fun deleteAll()
+     fun deleteAll()
 
 }

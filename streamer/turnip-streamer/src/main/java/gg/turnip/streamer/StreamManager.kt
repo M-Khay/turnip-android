@@ -218,7 +218,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
             microphoneManager.start()
             if (muteMic) microphoneManager.mute()
 //            recordStream()
-            rtmpPublisher.connect(rtmpUrl, videoEncoder2.width, videoEncoder2.height, 5)
+            rtmpPublisher.connect(rtmpUrl, videoEncoder2.width, videoEncoder2.height, 10)
         }
         return streaming
     }

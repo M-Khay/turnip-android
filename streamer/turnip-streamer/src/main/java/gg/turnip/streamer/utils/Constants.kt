@@ -167,6 +167,11 @@ object Constants {
     object Analytics {
         const val FAQ: String = "faq"
 
+        object Property {
+            const val IS_STREAMING = "Is Streaming: "
+            const val STREAM_ID = "Stream Id: "
+        }
+
         const val STREAM_EXCEPTION_CAUGHT = "stream exception caught"
         const val SHOW_STREAM_CRASH_RETRY_DIALOG = "show stream crash retry dialog"
         const val STREAM_CRASH_RECONNECT = "stream crash reconnect"
@@ -195,6 +200,9 @@ object Constants {
         const val VIDEO_BITRATE = "Video bitrate: "
         const val VIDEO_ENCODER_RESET = "Video encoder reset"
         const val AUDIO_ENCODER_START = "Audio encoder start"
+
+        const val END_STREAM_DIALOG = "End Stream Dialog Shown"
+        const val END_STREAM_API_CALL = "End Stream Api Called"
     }
 
     object Links {

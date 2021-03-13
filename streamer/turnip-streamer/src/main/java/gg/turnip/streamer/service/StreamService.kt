@@ -18,6 +18,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.LifecycleService
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.Observer
+import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
@@ -48,6 +49,7 @@ import gg.turnip.streamer.ui.overlay.expanded.bitrateSlider.DEFAULT_SELECTED_BIT
 import gg.turnip.streamer.ui.restart.StreamerRestartActivity
 import gg.turnip.streamer.ui.streamSetup.streamView.InfoBarBitmapPool
 import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.Constants.Analytics.END_STREAM_DIALOG
 import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.Prefs
 import gg.turnip.streamer.utils.TurnipUncaughtExceptionHandler
@@ -190,6 +192,9 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
 
                 override fun getFrameDropData() = frameDropData
 
+                override fun showStopStreamDialog() {
+                    stopStreamConfirmationDialog()
+                }
             },
             internalAudioPercentage = DEFAULT_INTERNAL_AUDIO_PERCENTAGE,
             selectedBitrateFactor = DEFAULT_SELECTED_BITRATE_FACTOR
@@ -504,12 +509,25 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
             .setPositiveButton(android.R.string.yes,
                 DialogInterface.OnClickListener { dialog, which ->
                     overlayManager?.toggleStreamPlay()
+                    stopCapture(streamRunning)
                 }) // A null listener allows the button to dismiss the dialog and take no further action.
             .setNegativeButton(android.R.string.no, null)
             .create()
-        alertDialog!!.window!!.setType(OverlayManager.getAlertWindowFlag())
-        if (!alertDialog!!.isShowing) alertDialog!!.show()
-
+        alertDialog?.apply {
+            window?.setType(OverlayManager.getAlertWindowFlag())
+            if (!isShowing) {
+                TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)
+                    ?.track(
+                        this@StreamService,
+                        END_STREAM_DIALOG,
+                        Property(
+                            Constants.Analytics.Property.IS_STREAMING,
+                            streamRunning.toString()
+                        )
+                    )
+                show()
+            }
+        }
     }
 
     private fun showRetryDialog() {
@@ -519,12 +537,13 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
             .setPositiveButton(this.getString(R.string.stream_retry_dialog_retry_button),
                 DialogInterface.OnClickListener { dialog, which ->
                     if (streamRunning)
-                        streamManager.reconnect(5)
+                        streamManager.reconnect(10)
                 })
             .setNegativeButton(
                 this.getString(R.string.stream_retry_dialog_stop_button),
                 DialogInterface.OnClickListener { dialog, which ->
                     overlayManager?.toggleStreamPlay()
+                    stopCapture(streamRunning)
                 })
             .create()
         retryDialog!!.window!!.setType(OverlayManager.getAlertWindowFlag())
@@ -650,6 +669,14 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         coroutineScope.launch(ApiConstant.context) {
             try {
                 captureIntentData?.getStringExtra(STREAM_ID)?.let {
+                    TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)?.track(
+                        this@StreamService,
+                        Constants.Analytics.END_STREAM_API_CALL,
+                        Property(
+                            Constants.Analytics.Property.STREAM_ID,
+                            captureIntentData?.getStringExtra(STREAM_ID) ?: "Not Present"
+                        )
+                    )
                     ResponseHandler(repository.endStream(it)).handleResponse(this@StreamService)
                     stopServiceNotification(isStreamEnd)
                 } ?: stopServiceNotification(isStreamEnd)

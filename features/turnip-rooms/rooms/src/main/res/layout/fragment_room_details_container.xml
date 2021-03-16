@@ -120,7 +120,7 @@
     <ImageView
         android:id="@+id/audio_lobby_highlighter"
         android:layout_width="0dp"
-        android:layout_margin="@dimen/four_dp"
+        android:layout_marginTop="@dimen/four_dp"
         android:layout_height="2dp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
@@ -153,7 +153,7 @@
             android:id="@+id/chat_highlighter"
             android:layout_width="0dp"
             android:layout_height="2dp"
-            android:layout_margin="@dimen/four_dp"
+            android:layout_marginTop="@dimen/four_dp"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toBottomOf="@id/chat_text"

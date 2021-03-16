@@ -8,12 +8,9 @@ import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
 import com.rooms.database.ChatMessages
 import kotlinx.android.synthetic.main.fragment_chat_details_list_item_view.view.*
-import java.text.DateFormat
-import java.text.SimpleDateFormat
-import java.util.*
 
 class ChatListItemViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-    fun bind(data: ChatMessages?) {
+    fun bind(data: ChatMessages?, onLongClickListener: (copiedText:String) -> Unit) {
         itemView.message.text = data?.message
         itemView.userName.text = data?.userName
 //        val format: DateFormat = SimpleDateFormat("HH:mm")
@@ -26,6 +23,11 @@ class ChatListItemViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView)
                     .transform(CenterCrop(), RoundedCorners(40))
             )
             .into(itemView.userImage)
+
+        itemView.setOnLongClickListener {
+            onLongClickListener(itemView.message.text.toString())
+             true
+        }
 
     }
 }

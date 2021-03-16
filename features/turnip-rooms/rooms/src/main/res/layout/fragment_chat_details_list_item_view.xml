@@ -59,6 +59,7 @@
         app:layout_constraintWidth_default="wrap"
         android:layout_marginTop="@dimen/four_dp"
         app:layout_constraintHorizontal_bias="0"
+        android:autoLink="web"
         app:layout_constraintEnd_toEndOf="parent"
         style="@style/SpaceMedium16spWhiteNormal"
         tools:text="This is a very very very long text to demostrat that the user mesasge will not go out of screen"/>

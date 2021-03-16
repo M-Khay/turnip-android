@@ -21,7 +21,7 @@ import kotlinx.android.synthetic.main.fragment_chat_details.*
 
 class ChatDetailsFragment : Fragment() {
 
-    var chatsListAdapter = ChatsListAdapter(emptyList<ChatMessages>().toMutableList())
+    private var chatsListAdapter : ChatsListAdapter? = null
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -34,6 +34,7 @@ class ChatDetailsFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        chatsListAdapter = ChatsListAdapter(emptyList<ChatMessages>().toMutableList(),requireContext())
         chat.layoutManager =
             LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
         chat.adapter = chatsListAdapter
@@ -77,7 +78,7 @@ class ChatDetailsFragment : Fragment() {
         TurnipRoomDatabaseClient.instance.chatMessageDao().getAllMessages()
             .observe(viewLifecycleOwner, Observer<List<ChatMessages>>() {
                 if (it.isNotEmpty()) {
-                    chatsListAdapter.updateChatList(it)
+                    chatsListAdapter?.updateChatList(it)
 
                     chat.smoothScrollToPosition(it.size - 1)
                 }

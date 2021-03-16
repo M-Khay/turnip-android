@@ -16,14 +16,14 @@ class ChatListItemViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView)
     fun bind(data: ChatMessages?) {
         itemView.message.text = data?.message
         itemView.userName.text = data?.userName
-        val format: DateFormat = SimpleDateFormat("HH:mm")
-        val formatted: String = format.format(data?.timeStamp)
-        itemView.timeStamp.text = formatted
+//        val format: DateFormat = SimpleDateFormat("HH:mm")
+//        val formatted: String = format.format(data?.timeStamp)
+//        itemView.timeStamp.text = formatted
         Glide.with(itemView.context).load(data?.profilePic)
-            .transform(CenterCrop(), RoundedCorners(48))
+            .transform(CenterCrop(), RoundedCorners(40))
             .error(
                 Glide.with(itemView.context).load(R.drawable.ic_placeholder_room_club)
-                    .transform(CenterCrop(), RoundedCorners(48))
+                    .transform(CenterCrop(), RoundedCorners(40))
             )
             .into(itemView.userImage)
 

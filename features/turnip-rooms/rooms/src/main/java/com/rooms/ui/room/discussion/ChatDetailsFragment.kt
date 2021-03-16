@@ -8,6 +8,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
+import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Observer
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -53,7 +54,24 @@ class ChatDetailsFragment : Fragment() {
                 hideSoftKeyboard()
             }
         }
+        chat_text.addTextChangedListener {
+            if (it.isNullOrEmpty()) {
+                toggleSendButton(false)
+            } else {
+                toggleSendButton(true)
+            }
+        }
+
     }
+
+    private fun toggleSendButton(enable: Boolean) {
+        if (enable) {
+            submit_btn?.setImageResource(R.drawable.ic_send_chat_enable)
+        } else {
+            submit_btn?.setImageResource(R.drawable.ic_send_chat_disable)
+        }
+    }
+
 
     private fun setupObserver() {
         TurnipRoomDatabaseClient.instance.chatMessageDao().getAllMessages()

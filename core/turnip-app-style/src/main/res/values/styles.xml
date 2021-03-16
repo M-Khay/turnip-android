@@ -360,11 +360,11 @@
         <item name="android:textStyle">bold</item>
         <item name="android:fontFamily">@font/space_medium</item>
     </style>
-    <style name="SpaceMedium14spWhiteNormal" parent="@android:style/TextAppearance">
+    <style name="SpaceMedium16spWhiteNormal" parent="@android:style/TextAppearance">
         <item name="android:textColor">@color/turnipWhite</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_width">wrap_content</item>
-        <item name="android:textSize">@dimen/fourteen_sp</item>
+        <item name="android:textSize">@dimen/sixteen_sp</item>
         <item name="android:fontFamily">@font/space_medium</item>
     </style>
 
@@ -444,6 +444,14 @@
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_width">wrap_content</item>
         <item name="android:textSize">@dimen/fourteen_sp</item>
+        <item name="android:fontFamily">@font/space_bold</item>
+    </style>
+
+    <style name="SpaceBold16spWhiteNormal" parent="@android:style/TextAppearance">
+        <item name="android:textColor">@color/turnipWhite</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:textSize">@dimen/sixteen_sp</item>
         <item name="android:fontFamily">@font/space_bold</item>
     </style>
 

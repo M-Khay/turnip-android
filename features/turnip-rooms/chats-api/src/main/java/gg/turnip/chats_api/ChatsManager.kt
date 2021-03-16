@@ -11,7 +11,7 @@ import io.agora.rtm.*
 
 const val APP_ID = "827ae7f1d13b438c8e3ba51d5db386ba"
 
-class ChatsManager(context: Context,  val chatsApiListener: ChatsApiListener, val userId:String) :
+class ChatsManager(context: Context,  val chatsApiListener: ChatsApiListener, val agoraUid:String) :
     ChatsManagerApi {
 
     private val LOG_TAG = "AGORA_DISCUSSION_SDK"
@@ -43,7 +43,7 @@ class ChatsManager(context: Context,  val chatsApiListener: ChatsApiListener, va
         if(mIsLoggedIn){
             joinChannel(channelName)
         }else {
-            mRtmClient.login(rtmToken, userId, object : ResultCallback<Void?> {
+            mRtmClient.login(rtmToken, agoraUid, object : ResultCallback<Void?> {
                 override fun onSuccess(responseInfo: Void?) {
                     Log.i(LOG_TAG, "login success")
                     mIsLoggedIn = true
@@ -85,7 +85,7 @@ class ChatsManager(context: Context,  val chatsApiListener: ChatsApiListener, va
     }
 
    override fun setUserAttributes(firstName: String, lastName:String, profilePicUrl: String) {
-       mUserInfo = UserInfo(firstName,lastName,profilePicUrl, _id = userId)
+       mUserInfo = UserInfo(firstName,lastName,profilePicUrl, agoraUid = agoraUid)
 //        mUserAttribute.add(RtmAttribute("first_name", firstName))
 //        mUserAttribute.add(RtmAttribute("last_name", lastName))
 //        mUserAttribute.add(RtmAttribute("profile_pic_url", profilePicUrl))

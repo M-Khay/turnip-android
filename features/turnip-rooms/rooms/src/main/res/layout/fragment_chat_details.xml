@@ -28,6 +28,16 @@
         android:background="@drawable/background_rounded_corners_top_left_and_right_gray_black_20dp"
         app:layout_constraintBottom_toBottomOf="parent">
 
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:layout_constraintTop_toTopOf="parent"
+            android:background="@drawable/background_rounded_corners_gray_darkest_20dp"
+            android:paddingLeft="@dimen/four_dp"
+            android:paddingRight="@dimen/four_dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            >
+
         <ImageView
             android:id="@+id/submit_btn"
             android:layout_width="40dp"
@@ -36,6 +46,7 @@
             android:paddingBottom="8dp"
             app:srcCompat="@drawable/ic_send_chat_disable"
             app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintRight_toRightOf="parent" />
 
         <EditText
@@ -43,9 +54,8 @@
             android:hint="Type a Message"
             android:layout_width="0dp"
             android:layout_height="match_parent"
-            android:background="@drawable/background_rounded_corners_gray_darkest_20dp"
             android:textColorHint="@color/turnipGreyMedium"
-            style="@style/SpaceSemiBold14spWhiteNormal"
+            style="@style/SpaceSemiBold16spWhiteNormal"
             android:gravity="center_vertical"
             android:theme="@style/AppTheme"
             android:minLines="2"
@@ -55,11 +65,13 @@
             app:layout_constraintTop_toTopOf="parent"
             android:imeOptions="flagNoFullscreen|actionDone"
             android:maxLines="5"
+            android:background="@null"
             android:imeActionLabel="Send"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintLeft_toLeftOf="parent"
             app:layout_constraintRight_toLeftOf="@id/submit_btn" />
 
+        </androidx.constraintlayout.widget.ConstraintLayout>
     </androidx.constraintlayout.widget.ConstraintLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

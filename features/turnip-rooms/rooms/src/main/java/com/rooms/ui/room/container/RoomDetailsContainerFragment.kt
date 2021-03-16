@@ -14,6 +14,7 @@ import com.google.android.material.tabs.TabLayoutMediator
 import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.room.details.RoomDetailsArgs
+import kotlinx.android.synthetic.main.bottomsheet_create_new_room.*
 import kotlinx.android.synthetic.main.fragment_room_details_container.*
 
 class RoomDetailsContainerFragment : BaseNavFragment() {
@@ -86,11 +87,15 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
 
     fun showAudioLobbyView(){
         chat_highlighter.isEnabled = false
+        chat_text.isSelected = false
         audio_lobby_highlighter.isEnabled = true
+        audio_lobby_text.isSelected = true
     }
 
     fun showChatView(){
         chat_highlighter.isEnabled = true
+        chat_text.isSelected = true
         audio_lobby_highlighter.isEnabled = false
+        audio_lobby_text.isSelected = false
     }
 }

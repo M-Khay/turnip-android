@@ -30,6 +30,16 @@ class ExpandedOverlayViewModel(micOn: Boolean, cameraOn: Boolean, screenShareOn:
 
     var frameDropData : LiveData<Long>? = null
 
+    fun updateState(stateEventExpanded: ExpandedOverlayUpdateStateEvent) {
+        when(stateEventExpanded) {
+            is ExpandedOverlayUpdateStateEvent.UpdateInternalAudioFactorExpanded -> {
+                overlayFooterPanelViewModel.setInternalSoundFactor(stateEventExpanded.percentage)
+            }
+            is ExpandedOverlayUpdateStateEvent.UpdateSelectorBitrateFactorExpanded -> {
+                overlayFooterPanelViewModel.setNewSelectedBitRate(stateEventExpanded.bitrate)
+            }
+        }
+    }
 
     fun parseJSON(channelType: ChannelType, eventType: EventType, data: String, context: Context) {
         when (eventType) {
@@ -39,4 +49,9 @@ class ExpandedOverlayViewModel(micOn: Boolean, cameraOn: Boolean, screenShareOn:
             EventType.STATS -> overlayFooterPanelViewModel.parseJSON(data)
         }
     }
+}
+
+sealed class ExpandedOverlayUpdateStateEvent {
+    data class UpdateInternalAudioFactorExpanded(val percentage: Int) : ExpandedOverlayUpdateStateEvent()
+    data class UpdateSelectorBitrateFactorExpanded(val bitrate: Int) : ExpandedOverlayUpdateStateEvent()
 }

@@ -1,18 +1,14 @@
 package gg.turnip.streamer.ui.overlay.expanded.bitrateSlider
 
-import android.util.Log
 import android.view.View
 import android.widget.SeekBar
-import androidx.lifecycle.LifecycleOwner
 import gg.turnip.streamer.encoder.video.Resolution
-import gg.turnip.streamer.service.DEFAULT_INTERNAL_AUDIO_PERCENTAGE
 import gg.turnip.streamer.ui.overlay.expanded.footer.OverlayFooterPanelViewModel
 import kotlinx.android.synthetic.main.bitrate_slider_view.view.*
 import kotlinx.android.synthetic.main.streamer_overlay_expanded_footer_ui.view.*
-import kotlinx.android.synthetic.main.streamer_overlay_expanded_slider.view.*
-import kotlin.math.pow
+import kotlin.math.ceil
 
-const val DEFAULT_SELECTED_BITRATE = 5
+const val DEFAULT_SELECTED_BITRATE_FACTOR = 5
 
 // 1024 * 1024 = 10,48,576
 const val BITRATE_MB_TO_BITS_CONVERTOR = 1048576
@@ -28,7 +24,7 @@ class BitrateSliderView(
     }
 
     companion object {
-        var selectedProgress = DEFAULT_SELECTED_BITRATE
+        var selectedProgress = DEFAULT_SELECTED_BITRATE_FACTOR
     }
 
 
@@ -63,25 +59,35 @@ class BitrateSliderView(
         view.minBitrate.text = "${selectedResolution?.minBitRate.toString()} Mbps"
         view.maxBitrate.text = "${selectedResolution?.maxBitRate.toString()} Mbps"
 
+        val multiplyFactor =
+            (selectedResolution!!.maxBitRate - selectedResolution.minBitRate) / 4
         view.bitrateSeekbar.progress =
-            if (viewModel.getSelectedBitrate().value == DEFAULT_SELECTED_BITRATE && selectedProgress == DEFAULT_SELECTED_BITRATE) {
+            if (viewModel.getSelectedBitrateFactor() == DEFAULT_SELECTED_BITRATE_FACTOR && selectedProgress == DEFAULT_SELECTED_BITRATE_FACTOR && viewModel.getSelectedBitrate().value == null) {
                 view.selectedBitrate.text =
                     "${String.format("%.2f", selectedResolution?.maxBitRate)} Mbps"
-                DEFAULT_SELECTED_BITRATE
-            } else {
-                val multiplyFactor =
-                    (selectedResolution!!.maxBitRate - selectedResolution.minBitRate) / 4
+                DEFAULT_SELECTED_BITRATE_FACTOR
+            } else if (selectedProgress != DEFAULT_SELECTED_BITRATE_FACTOR) {
                 val newBitrate =
                     (selectedResolution.minBitRate + (multiplyFactor * selectedProgress)) * BITRATE_MB_TO_BITS_CONVERTOR
                 val selectedBitrateInMbps = (newBitrate / BITRATE_MB_TO_BITS_CONVERTOR)
                 view.selectedBitrate.text =
                     "${String.format("%.2f", selectedBitrateInMbps)} Mbps"
                 selectedProgress
+            } else {
+                viewModel.getSelectedBitrate().value?.let {
+                    selectedProgress =
+                        ceil(((it.toFloat() / BITRATE_MB_TO_BITS_CONVERTOR) - selectedResolution.minBitRate) / multiplyFactor).toInt()
+                    val selectedBitrateInMbps = (it.toFloat() / BITRATE_MB_TO_BITS_CONVERTOR)
+                    view.selectedBitrate.text =
+                        "${String.format("%.2f", selectedBitrateInMbps)} Mbps"
+                }
+                selectedProgress
+
             }
     }
 
-    fun resetView(){
-        selectedProgress = DEFAULT_SELECTED_BITRATE
+    fun resetView() {
+        selectedProgress = DEFAULT_SELECTED_BITRATE_FACTOR
     }
 
 }

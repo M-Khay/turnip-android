@@ -40,6 +40,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import java.lang.Exception
 import kotlin.coroutines.CoroutineContext
 
 class StreamerSharedViewModel(private val context: Application) : AndroidViewModel(context),
@@ -323,6 +324,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
         }
 
         scope.launch(ApiConstant.context) {
+            try{
             Log.e(TAG, "Create Stream Api Called")
             AnalyticsApiImpl.track(
                 context,
@@ -330,6 +332,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                 Property(Constants.STREAM_PREVIEW, preparePayload().toString())
             )
             _showLoader.postValue(true)
+
             val data =
                 ResponseHandler(repository.createStream(preparePayload())).handleResponse(activity)
             if (data != null) {
@@ -343,11 +346,16 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                 channelId = null
                 _showLoader.postValue(false)
             }
+            }catch (e : Exception){
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)?.logExceptionWithMessage(e,"API : api/v1/streams")
+
+            }
         }
     }
 
     private fun liveStream() {
         scope.launch(ApiConstant.context) {
+            try{
             streamId?.let {
                 val data = ResponseHandler(repository.liveStream(it)).handleResponse(context)
                 //TODO: for testing, remove later
@@ -356,6 +364,10 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                 } else {
                     //API failed
                 }
+            }
+            }catch (e : Exception){
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)?.logExceptionWithMessage(e,"API : api/v1/streams/{streamId}/live")
+
             }
         }
     }
@@ -410,7 +422,8 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
 
     private fun getMeData(accessToken: String) {
         scope.launch(ApiConstant.context) {
-            val data =
+           try{
+               val data =
                 ResponseHandler(repository.getMeData(accessToken)).handleResponse(context)
             if (data != null) {
                 data.data.streamingAccounts?.let { processStreamingAccounts(it) }
@@ -422,6 +435,10 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                 //setting identifier in Analytics
                 //  setAnalyticsIdentifier(data)
             }
+        }catch (e : Exception){
+               TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)?.logExceptionWithMessage(e,"API : api/v1/users/me")
+
+           }
         }
     }
 
@@ -477,18 +494,23 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
 
     fun googleAuth(streamerGoogleAuthParam: StreamerGoogleAuthParam, activity: FragmentActivity) {
         viewModelScope.launch(ApiConstant.context) {
-            val data =
-                ResponseHandler(repository.googleAuth(streamerGoogleAuthParam)).handleResponse(
-                    activity
-                )
-            googleAuthResponse.postValue(data)
+            try {
+                val data =
+                    ResponseHandler(repository.googleAuth(streamerGoogleAuthParam)).handleResponse(
+                        activity
+                    )
+                googleAuthResponse.postValue(data)
 
-            if (data != null) {
-                setAnalyticsIdentifier(data)
-                Prefs.putString(Constants.ACCESS_TOKEN, data.data.accessToken)
-                storeInfoBarDataToDB(SocialInfo.getSocialInfo(data.data))
-                storeUserDataToPreference(UserInfo.getUserInfo(data.data))
-                setUpOverlayInfo(data)
+                if (data != null) {
+                    setAnalyticsIdentifier(data)
+                    Prefs.putString(Constants.ACCESS_TOKEN, data.data.accessToken)
+                    storeInfoBarDataToDB(SocialInfo.getSocialInfo(data.data))
+                    storeUserDataToPreference(UserInfo.getUserInfo(data.data))
+                    setUpOverlayInfo(data)
+                }
+            }catch (e : Exception){
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)?.logExceptionWithMessage(e,"API : api/v1/oauth/callback/google")
+
             }
         }
     }
@@ -522,6 +544,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
 
     fun facebookAuth(streamerFBAuthParam: StreamerFBAuthParam, activity: FragmentActivity) {
         scope.launch(ApiConstant.context) {
+            try{
             val data =
                 ResponseHandler(repository.faceBookAuth(streamerFBAuthParam)).handleResponse(
                     activity
@@ -535,6 +558,10 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                 storeInfoBarDataToDB(SocialInfo.getSocialInfo(data.data))
                 setUpOverlayInfo(data)
                 Log.e(TAG, data.toString())
+            }
+            }catch (e : Exception){
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)?.logExceptionWithMessage(e,"API : api/v1/oauth/callback/facebook")
+
             }
         }
     }
@@ -568,6 +595,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
 
     fun removeStreamingAccount(streamingAccountID: String, activity: FragmentActivity) {
         scope.launch(ApiConstant.context) {
+            try{
             val data =
                 ResponseHandler(repository.removeStreamingAccount(streamingAccountID)).handleResponse(
                     activity
@@ -577,6 +605,10 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
             if (data != null) {
                 storeUserDataToPreference(UserInfo.getUserInfo(data.data))
                 Log.e(TAG, data.toString())
+            }
+            }catch (e : Exception){
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)?.logExceptionWithMessage(e,"API :/api/v1/streaming_accounts/{removeStreamingAccount}")
+
             }
         }
     }

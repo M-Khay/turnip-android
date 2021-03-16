@@ -9,6 +9,7 @@ import gg.turnip.analytics.AnalyticsApi;
 import gg.turnip.analytics.AnalyticsApiImpl;
 import gg.turnip.crash_reporting.TurnipCrashReportingApi;
 import gg.turnip.platform.TurnipPlatformApiImpl;
+import gg.turnip.streamer.utils.Constants;
 import gg.turnip.streamer.utils.Log;
 import androidx.annotation.NonNull;
 import java.io.IOException;
@@ -106,6 +107,7 @@ public class AudioEncoder extends BaseEncoder implements GetMicrophoneData, Base
   public void start(boolean resetTs) {
     presentTimeUs = System.nanoTime() / 1000;
     codec.start();
+    AnalyticsApiImpl.INSTANCE.track(context, Constants.Analytics.AUDIO_ENCODER_START);
     running = true;
     Log.i(TAG, "started");
   }
@@ -181,6 +183,10 @@ public class AudioEncoder extends BaseEncoder implements GetMicrophoneData, Base
       } catch (MediaCodec.CodecException e) {
         // more details about exception https://developer.android.com/reference/android/media/MediaCodec#error-handling
         Log.i(TAG, "Encoding error", e);
+        codec.reset();
+        prepareAudioEncoder();
+        start();
+        AnalyticsApiImpl.INSTANCE.track(context, Constants.Analytics.MEDIA_CODEC_EXCEPTION + "| isRecoverable: " + e.isRecoverable() + " | isTransient: " + e.isTransient());
         TurnipCrashReportingApi reportingApi = TurnipPlatformApiImpl.INSTANCE.getApp().getAPI(TurnipCrashReportingApi.class);
         if (reportingApi != null) {
           reportingApi.logException(e);
@@ -189,6 +195,9 @@ public class AudioEncoder extends BaseEncoder implements GetMicrophoneData, Base
         }
       } catch (IllegalStateException e) {
         Log.i(TAG, "Encoding error", e);
+        codec.reset();
+        prepareAudioEncoder();
+        TurnipPlatformApiImpl.INSTANCE.getApp().getAPI(AnalyticsApi.class).track(context, Constants.Analytics.CODEC_ILLEGAL_STATE_EXCEPTION);
         TurnipCrashReportingApi reportingApi = TurnipPlatformApiImpl.INSTANCE.getApp().getAPI(TurnipCrashReportingApi.class);
         if (reportingApi != null) {
           reportingApi.logException(e);

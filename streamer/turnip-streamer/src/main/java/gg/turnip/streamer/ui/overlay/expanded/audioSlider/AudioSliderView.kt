@@ -38,6 +38,9 @@ class AudioSliderView(val view : View,
 
     private fun setupView() {
         view.audioSwitch.isChecked = viewModel.micOn
-        view.seekBar.progress = viewModel.getInternalAudioPercentage().value ?: DEFAULT_INTERNAL_AUDIO_PERCENTAGE
+        view.seekBar.progress = viewModel.getInternalAudioPercentage().value?.content ?: DEFAULT_INTERNAL_AUDIO_PERCENTAGE
+    }
+    fun updateAudioPercentage() {
+        view.seekBar.progress = viewModel.getInternalAudioPercentage().value?.content ?: DEFAULT_INTERNAL_AUDIO_PERCENTAGE
     }
 }

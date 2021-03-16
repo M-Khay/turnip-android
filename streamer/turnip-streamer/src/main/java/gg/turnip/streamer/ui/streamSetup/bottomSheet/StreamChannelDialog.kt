@@ -104,41 +104,49 @@ class StreamChannelDialog : BottomSheetDialogFragment() {
     private fun showChannels() {
         var selectedChannel = platform?.let { sharedViewModel.getSelectedChannel(it)?._id }
         if (selectedChannel == null) {
-            selectedChannel = (streamingAccountList ?: listOf<StreamingAccount>())[0].title
+            selectedChannel = streamingAccountList?.get(0)?.title
         }
         if (channelsList.adapter == null) {
             this.channelsList.layoutManager = LinearLayoutManager(
                 requireContext()
             )
-            channelsList.itemAnimator = null
-            channelsList.adapter =
-                selectedChannel?.let {
-                    StreamChannelAdapter(
-                        streamingAccountList ?: listOf<StreamingAccount>(),
-                        requireContext(),
-                        it
-                    ) { streamingAccount ->
+            if (!selectedChannel.isNullOrEmpty()) {
+                channelsList.visibility = View.VISIBLE
+                emptyChannel.visibility = View.GONE
 
-                        AnalyticsApiImpl.track(
+                channelsList.itemAnimator = null
+                channelsList.adapter =
+                    selectedChannel?.let {
+                        StreamChannelAdapter(
+                            streamingAccountList ?: listOf<StreamingAccount>(),
                             requireContext(),
-                            when (platform) {
-                                StreamerSharedViewModel.StreamingPlatform.FACEBOOK -> Constants.SELECT_FACEBOOK_ACCOUNT
-                                StreamerSharedViewModel.StreamingPlatform.YOUTUBE -> Constants.SELECT_YOUTUBE_ACCOUNT
-                                else -> "--"
-                            }
-                            ,
-                            mutableListOf(
-                                Property(Constants.ID, streamingAccount._id),
-                                Property(Constants.PROP_PLATFORM, streamingAccount.platform?:""),
-                                Property(Constants.NAME, streamingAccount.title?:""),
-                                Property(Constants.TYPE, streamingAccount.type?:"")
+                            it
+                        ) { streamingAccount ->
+
+                            AnalyticsApiImpl.track(
+                                requireContext(),
+                                when (platform) {
+                                    StreamerSharedViewModel.StreamingPlatform.FACEBOOK -> Constants.SELECT_FACEBOOK_ACCOUNT
+                                    StreamerSharedViewModel.StreamingPlatform.YOUTUBE -> Constants.SELECT_YOUTUBE_ACCOUNT
+                                    else -> "--"
+                                }
+                                ,
+                                mutableListOf(
+                                    Property(Constants.ID, streamingAccount._id),
+                                    Property(Constants.PROP_PLATFORM, streamingAccount.platform?:""),
+                                    Property(Constants.NAME, streamingAccount.title?:""),
+                                    Property(Constants.TYPE, streamingAccount.type?:"")
+                                )
                             )
-                        )
-                        platform?.let { sharedViewModel.setSelectedAccount(it, streamingAccount) }
-                        dismiss()
+                            platform?.let { sharedViewModel.setSelectedAccount(it, streamingAccount) }
+                            dismiss()
+                        }
                     }
-                }
-            channelsList.isNestedScrollingEnabled = true
+                channelsList.isNestedScrollingEnabled = true
+            } else {
+                channelsList.visibility = View.GONE
+                emptyChannel.visibility = View.VISIBLE
+            }
         }
 
     }

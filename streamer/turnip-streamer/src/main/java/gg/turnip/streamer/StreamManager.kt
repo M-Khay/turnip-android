@@ -7,11 +7,9 @@ import android.graphics.BitmapFactory
 import android.graphics.drawable.BitmapDrawable
 import android.media.MediaCodec
 import android.media.MediaFormat
-import android.os.Build
 import android.os.HandlerThread
 import android.view.Surface
 import android.view.WindowManager
-import android.widget.Toast
 import gg.turnip.streamer.camera.TurnipCameraManager
 import gg.turnip.streamer.encoder.video.Resolution
 import gg.turnip.streamer.encoder2.audio.AudioEncoder
@@ -58,8 +56,10 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     private val microphoneManager: MicrophoneManager = MicrophoneManager(microphoneData, context)
 
     private var glInterface: OffScreenGlThread? = OffScreenGlThread(context)
-    private var muteCamera: Boolean = false
-    private var muteMic: Boolean = false
+    var muteCamera: Boolean = false
+        private set
+    var muteMic: Boolean = false
+        private set
     private var shieldModeOn: Boolean = false
     private var internalAudioPercentage : Int = 100
     private var surfaceFilterRender: SurfaceFilterRender? = null
@@ -68,6 +68,8 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     private val blankFilter = NoFilterRender()
     private val shieldModeFilter = ImageObjectFilterRender()
     private var currentStreamMode: STREAMING_MODE = STREAMING_MODE.LITE
+
+    private var bitmap: Bitmap? = null
 
     private enum class STREAMING_MODE {
         // LITE mode means only screen is streamed no info bar/camera
@@ -301,15 +303,20 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     override fun shieldMode(enable: Boolean) {
         shieldModeOn = enable
         enableOrDisableOpenGL()
-        shieldModeFilter.apply {
-            setImage(
-                BitmapFactory.decodeResource(
-                    context.resources,
-                    R.drawable.shield_mode_static_image
-                )
-            )
-            setPosition(TranslateTo.TOP_LEFT)
+        if (enable) {
+            bitmap = BitmapFactory.decodeResource(
+                context.resources,
+                R.drawable.shield_mode_static_image)
+            
+            shieldModeFilter.apply {
+                setImage(bitmap)
+                setPosition(TranslateTo.TOP_LEFT)
+            }
+        } else {
+            bitmap?.recycle()
+            bitmap = null
         }
+
         glInterface?.setFilter(0, if (enable) shieldModeFilter else blankFilter)
     }
 
@@ -324,8 +331,10 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     }
 
     override fun changeInternalAudioPercentage(percentage: Int) {
-        microphoneManager.setInternalAudioPercentage(percentage)
+        microphoneManager.internalAudioPercentage = percentage
     }
+
+    fun getInternalAudioPercentage(): Int = microphoneManager.internalAudioPercentage
 
     private fun resetVideoEncoder() {
         when (getCurrentStreamMode()) {
@@ -441,6 +450,8 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     fun changeVideoBitrateOnFly(newBitrate: Int) {
         videoEncoder2.setVideoBitrateOnFly(newBitrate)
     }
+
+    fun getCurrentVideoBitrate(): Int = videoEncoder2.bitRate
 
     companion object {
         const val TAG = "StreamManager"

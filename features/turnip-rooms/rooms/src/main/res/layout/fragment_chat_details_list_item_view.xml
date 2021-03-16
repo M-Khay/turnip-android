@@ -18,7 +18,7 @@
 
     <TextView
         android:id="@+id/userName"
-        style="@style/SpaceMedium12spGreyMediumNormal"
+        style="@style/SpaceMedium14spGreyMediumNormal"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/twelve_dp"

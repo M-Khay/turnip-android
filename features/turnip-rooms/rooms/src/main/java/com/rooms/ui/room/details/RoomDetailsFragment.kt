@@ -5,7 +5,6 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
-import android.os.Handler
 import android.os.Parcelable
 import android.text.TextUtils
 import android.util.Log
@@ -33,6 +32,7 @@ import com.rooms.ui.main.RoomSharedViewModel
 import com.rooms.ui.room.RoomUserOptionsDialog
 import com.rooms.ui.room.container.RoomDetailsContainerFragment
 import com.rooms.ui.room.container.RoomDetailsContainerFragmentDirections
+import com.rooms.ui.room.container.RoomDetailsContainerViewModel
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
@@ -47,6 +47,7 @@ import kotlinx.android.synthetic.main.view_room_details_controls.view.*
 
 
 private const val PERMISSIONS_REQUEST_CODE = 2121
+
 @Parcelize
 data class RoomDetailsArgs(
     val channelName: String,
@@ -62,6 +63,7 @@ class RoomDetailsFragment : BaseNavFragment() {
 
     private val viewModel: RoomDetailsViewModel by viewModels()
     private val sharedViewModel: RoomSharedViewModel by viewModels(ownerProducer = { requireActivity() })
+    private val roomContainerViewModel: RoomDetailsContainerViewModel by viewModels(ownerProducer = { requireParentFragment() })
 
     private var args: RoomDetailsArgs? = null
     private var roomInfo: RoomInfo? = null
@@ -71,7 +73,6 @@ class RoomDetailsFragment : BaseNavFragment() {
 
     private var mRooMembersViewAdapter: RoomMembersViewAdapter? = null
     private var isJoined = false
-    private var delayedFetch: Boolean = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -93,7 +94,7 @@ class RoomDetailsFragment : BaseNavFragment() {
         wireObservers()
         initView()
         viewModel.onCreate()
-        scheduleFetchDetails()
+//        scheduleFetchDetails()
         empty_room_invite_button.setOnClickListener {
             inviteUsingLink()
         }
@@ -170,13 +171,15 @@ class RoomDetailsFragment : BaseNavFragment() {
 
 
     private fun wireObservers() {
-        viewModel.roomDetails.observe(
+        roomContainerViewModel.roomDetails.observe(
             viewLifecycleOwner,
             Observer<StatefulResult<RoomDetailsResponse>> { state ->
                 when (state) {
                     is Success<RoomDetailsResponse> -> {
                         roomInfo = state.data.data
-                        Log.d(TAG, "RoomDetailsResponse members : ${roomInfo?.memberCount} name : ${roomInfo?.name}"
+                        Log.d(
+                            TAG,
+                            "RoomDetailsResponse members : ${roomInfo?.memberCount} name : ${roomInfo?.name}"
                         )
                         binding.errorView.visibility = View.GONE
                         binding.roomDetailsContainer.visibility = View.VISIBLE
@@ -213,7 +216,7 @@ class RoomDetailsFragment : BaseNavFragment() {
 
     private fun onSettingsClicked() {
         roomInfo?.let {
-            delayedFetch = true
+            roomContainerViewModel.delayedFetch = true
             findNavController().navigate(
                 RoomDetailsContainerFragmentDirections.actionRoomDetailsContainerFragmentToRoomSettingsFragment(
                     it._id,
@@ -239,7 +242,7 @@ class RoomDetailsFragment : BaseNavFragment() {
     private fun onApiError() {
         binding.errorView.visibility = View.VISIBLE
         binding.roomDetailsContainer.visibility = View.GONE
-        try_again_btn.setOnClickListener { fetchRoomDetails() }
+        try_again_btn.setOnClickListener { roomContainerViewModel.fetchRoomDetails(args?.roomID,requireActivity()) }
     }
 
     private fun joinUpdateChannel(event: RoomEvent?) {
@@ -270,20 +273,7 @@ class RoomDetailsFragment : BaseNavFragment() {
         }
     }
 
-    private fun scheduleFetchDetails() {
-        if (delayedFetch) {
-            delayedFetch = false
-            Handler().postDelayed({ fetchRoomDetails() }, 500)
-        } else {
-            fetchRoomDetails()
-        }
-    }
 
-    private fun fetchRoomDetails() {
-        if (isAdded) {
-            viewModel.getRoomDetails(args?.roomID, requireActivity())
-        }
-    }
 
     private fun initControlsView() {
         binding.controlsView.mic_control.isActivated = true
@@ -357,7 +347,7 @@ class RoomDetailsFragment : BaseNavFragment() {
         channelData.putInt(RoomService.UID, getUID())
         channelData.putString(RoomService.CHANNEL_NAME, args?.channelName)
         channelData.putString(RoomService.THUMBNAIL, args?.thumbnail)
-        channelData.putString(RoomService.RTM_TOKEN,rtmToken )
+        channelData.putString(RoomService.RTM_TOKEN, rtmToken)
         requireActivity().startService(Intent(context, RoomService::class.java).apply {
             action = RoomService.RoomAction.JOIN_ROOM.name
         }.putExtras(channelData))

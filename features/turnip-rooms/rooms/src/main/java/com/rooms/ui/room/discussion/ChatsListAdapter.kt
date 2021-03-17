@@ -27,6 +27,7 @@ class ChatsListAdapter(private val chatMessageList: MutableList<ChatMessages>,va
             clipBoard.setPrimaryClip(clipData)
             Toast.makeText(context, "Message Copied to Clipboard",Toast.LENGTH_SHORT).show()
         }
+
     }
 
     override fun getItemCount(): Int {

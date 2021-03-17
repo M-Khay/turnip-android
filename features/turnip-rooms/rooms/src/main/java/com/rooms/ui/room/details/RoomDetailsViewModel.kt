@@ -32,9 +32,9 @@ class RoomDetailsViewModel(context: Application) : AndroidViewModel(context) {
     private val coroutineContext: CoroutineContext get() = Job() + Dispatchers.Default
     private val scope = CoroutineScope(coroutineContext)
 
-    private val _roomDetails: MutableLiveData<StatefulResult<RoomDetailsResponse>> =
-        MutableLiveData()
-    val roomDetails: LiveData<StatefulResult<RoomDetailsResponse>> get() = _roomDetails
+//    private val _roomDetails: MutableLiveData<StatefulResult<RoomDetailsResponse>> =
+//        MutableLiveData()
+//    val roomDetails: LiveData<StatefulResult<RoomDetailsResponse>> get() = _roomDetails
 
     private val _roomMembers: MutableLiveData<StatefulResult<RoomMembersResponse>> =
         MutableLiveData()
@@ -80,17 +80,17 @@ class RoomDetailsViewModel(context: Application) : AndroidViewModel(context) {
         roomStatusEvent.postValue(it)
     }
 
-    fun getRoomDetails(roomId: String?, activity: Activity) {
-        scope.launch(ApiConstant.context) {
-            val data =
-                StatefulResponseHandler(_roomDetails) {
-                    repository.getRoomDetails(roomId)
-                }.handleResponse(
-                    activity
-                )
-            Log.d("RoomsDetailsResponse", data.toString())
-        }
-    }
+//    fun getRoomDetails(roomId: String?, activity: Activity) {
+//        scope.launch(ApiConstant.context) {
+//            val data =
+//                StatefulResponseHandler(_roomDetails) {
+//                    repository.getRoomDetails(roomId)
+//                }.handleResponse(
+//                    activity
+//                )
+//            Log.d("RoomsDetailsResponse", data.toString())
+//        }
+//    }
 
     fun fetchMemberList(roomId: String, context: Context) {
         scope.launch(ApiConstant.context) {

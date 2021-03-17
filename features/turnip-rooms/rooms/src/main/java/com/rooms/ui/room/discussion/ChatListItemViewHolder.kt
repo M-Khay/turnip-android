@@ -1,5 +1,7 @@
 package com.rooms.ui.room.discussion
 
+import android.text.method.LinkMovementMethod
+import android.text.util.Linkify
 import android.view.View
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
@@ -16,6 +18,9 @@ class ChatListItemViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView)
 //        val format: DateFormat = SimpleDateFormat("HH:mm")
 //        val formatted: String = format.format(data?.timeStamp)
 //        itemView.timeStamp.text = formatted
+        itemView.message.autoLinkMask = Linkify.WEB_URLS;
+        Linkify.addLinks(itemView.message , Linkify.WEB_URLS);
+        itemView.message.movementMethod = LinkMovementMethod.getInstance();
         Glide.with(itemView.context).load(data?.profilePic)
             .transform(CenterCrop(), RoundedCorners(40))
             .error(
@@ -26,8 +31,9 @@ class ChatListItemViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView)
 
         itemView.setOnLongClickListener {
             onLongClickListener(itemView.message.text.toString())
-             true
+             false
         }
+
 
     }
 }

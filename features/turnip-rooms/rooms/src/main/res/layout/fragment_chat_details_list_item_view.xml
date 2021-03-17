@@ -3,6 +3,8 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="wrap_content"
+    android:focusable="false"
+    android:focusableInTouchMode="false"
     android:layout_marginTop="@dimen/twelve_dp"
     android:layout_height="wrap_content"
     android:background="@drawable/background_rounded_corner_gray_black_20dp"
@@ -59,11 +61,12 @@
         app:layout_constraintWidth_default="wrap"
         android:layout_marginTop="@dimen/four_dp"
         app:layout_constraintHorizontal_bias="0"
-        android:autoLink="web"
         app:layout_constraintEnd_toEndOf="parent"
         style="@style/SpaceMedium16spWhiteNormal"
+        android:linksClickable="true"
         tools:text="This is a very very very long text to demostrat that the user mesasge will not go out of screen"/>
 
+<!--        android:autoLink="web"-->
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>

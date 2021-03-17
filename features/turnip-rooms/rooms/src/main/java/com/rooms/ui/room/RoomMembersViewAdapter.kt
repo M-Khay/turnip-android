@@ -17,7 +17,7 @@ import com.example.rooms_ui.R
 import com.rooms.network.data.roomdetails.RoomMemberInfo
 import kotlinx.android.synthetic.main.item_room_details_member.view.*
 
-private const val SOUND_THRESHOLD_FOR_SPEECH_INDICATOR = 3
+private const val SOUND_THRESHOLD_FOR_SPEECH_INDICATOR = 10
 
 class RoomMembersViewAdapter(
     val context: Context, private val members: MutableList<RoomMemberInfo>,

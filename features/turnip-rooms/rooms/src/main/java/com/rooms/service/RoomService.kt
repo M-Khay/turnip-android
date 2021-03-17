@@ -131,8 +131,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
             RoomAction.STOP_SERVICE.name -> {
                 result = Service.START_NOT_STICKY
                 mRoomManager?.leaveChannel()
-                //leave chat channel & TODO clear DB
-                mChatsManager?.leaveAndReleaseChannel()
+                leaveChatChannel()
                 killService()
             }
             RoomAction.SPEAKER_ON.name -> {
@@ -226,6 +225,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
                 EventType.KICK_ROOM.eventName -> {
                     showToastMessage("You were removed from $mChannelName by the host")
                     mRoomManager?.leaveChannel()
+                    leaveChatChannel()
                 }
                 EventType.MUTE_ROOM.eventName -> {
                     showToastMessage("You were muted in $mChannelName by the host")

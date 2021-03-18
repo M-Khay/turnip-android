@@ -15,6 +15,8 @@ import com.rooms.network.data.roomList.RoomsListResponse
 import com.rooms.network.data.roomhome.Club
 import com.rooms.network.data.roomhome.RoomsHomeResponse
 import com.rooms.network.remote.ApiClient
+import gg.turnip.crash_reporting.TurnipCrashReportingApi
+import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.*
 import gg.turnip.streamer.utils.Log
 import kotlinx.coroutines.CoroutineScope
@@ -52,9 +54,7 @@ class RoomsListViewModel(private val context: Application) : AndroidViewModel(co
     fun getRoomsHomeList(activity: FragmentActivity) {
         scope.launch(ApiConstant.context) {
             val data =
-                StatefulResponseHandler(_roomsHomeList) { repository.getRoomsHomeList() }.handleResponse(
-                    activity
-                )
+                StatefulResponseHandler(_roomsHomeList) { repository.getRoomsHomeList() }.handleResponse(activity)
             Log.d("RoomsListResponse", data.toString())
         }
     }

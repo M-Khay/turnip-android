@@ -12,6 +12,8 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
+import gg.turnip.crash_reporting.TurnipCrashReportingApi
+import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.*
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamDescParam
 import gg.turnip.streamer.utils.Log
@@ -67,12 +69,17 @@ class StreamerSetupGameDescriptionViewModel(private val context: Application) :
 
     fun gameDescription(streamDescParam: StreamDescParam) {
         Log.e(TAG, "--gameDescription")
+        try{
         scope.launch(ApiConstant.context) {
             val data =
                 ResponseHandler(repository.streamDescription(streamDescParam)).handleResponse(
                     context
                 )
             gameDesc.postValue(data)
+        }
+        }catch (e : java.lang.Exception){
+            TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)?.logExceptionWithMessage(e,"API : api/v1/streams/suggestions")
+
         }
     }
 
@@ -92,13 +99,18 @@ class StreamerSetupGameDescriptionViewModel(private val context: Application) :
         }
         writeOverlayToDisc(bitmap)
         scope.launch(ApiConstant.context) {
-            thumbnailUploadUrl?.let {
-                StatefulResponseHandler(_uploadThumbnail) {
-                    repository.uploadImage(
-                        it,
-                        thumbnailFile
-                    )
-                }.handleResponse(context)
+            try {
+                thumbnailUploadUrl?.let {
+                    StatefulResponseHandler(_uploadThumbnail) {
+                        repository.uploadImage(
+                            it,
+                            thumbnailFile
+                        )
+                    }.handleResponse(context)
+                }
+            }catch (e: java.lang.Exception) {
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : Upload Image $thumbnailUploadUrl")
             }
         }
     }
@@ -107,9 +119,14 @@ class StreamerSetupGameDescriptionViewModel(private val context: Application) :
     fun fetchThumbnailUploadUrl() {
         if (thumbnailUploadUrl == null) {
             viewModelScope.launch(Dispatchers.IO) {
-                ResponseHandler(repository.getThumbnailInfo()).handleResponse(context)?.let {
-                    thumbnailUploadUrl = it.data.uploadUrl
-                    _existingThumbnailUrl.postValue(it.data.thumbnailUrl)
+                try {
+                    ResponseHandler(repository.getThumbnailInfo()).handleResponse(context)?.let {
+                        thumbnailUploadUrl = it.data.uploadUrl
+                        _existingThumbnailUrl.postValue(it.data.thumbnailUrl)
+                    }
+                }catch (e :Exception){
+                    TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)?.logExceptionWithMessage(e,"API : /api/v1/streams/thumbnails")
+
                 }
             }
         }
@@ -117,8 +134,14 @@ class StreamerSetupGameDescriptionViewModel(private val context: Application) :
 
     fun deleteThumbnail(thumbnailUrl: String) {
         viewModelScope.launch(Dispatchers.IO) {
-            ResponseHandler(repository.deleteThumbnail(thumbnailUrl)).handleResponse(context)?.let {
-                _existingThumbnailUrl.postValue(null)
+            try {
+                ResponseHandler(repository.deleteThumbnail(thumbnailUrl)).handleResponse(context)
+                    ?.let {
+                        _existingThumbnailUrl.postValue(null)
+                    }
+            }catch (e :Exception){
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)?.logExceptionWithMessage(e,"API : /api/v1/streams/thumbnails/")
+
             }
         }
     }

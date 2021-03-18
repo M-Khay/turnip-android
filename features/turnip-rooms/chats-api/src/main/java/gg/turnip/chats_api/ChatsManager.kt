@@ -3,6 +3,9 @@ package gg.turnip.chats_api
 import android.content.Context
 import android.util.Log
 import com.google.gson.Gson
+import gg.turnip.chats_api.data.Message
+import gg.turnip.chats_api.data.RtmMessageBean
+import gg.turnip.chats_api.data.UserInfo
 import gg.turnip.chats_api.listener.*
 import gg.turnip.chats_api.listener.RtmChannelListener
 import gg.turnip.chats_api.listener.RtmClientListener
@@ -11,7 +14,7 @@ import io.agora.rtm.*
 
 const val APP_ID = "827ae7f1d13b438c8e3ba51d5db386ba"
 
-class ChatsManager(context: Context,  val chatsApiListener: ChatsApiListener, val agoraUid:String) :
+class ChatsManager(context: Context, val chatsApiListener: ChatsApiListener, val agoraUid: String) :
     ChatsManagerApi {
 
     private val LOG_TAG = "AGORA_DISCUSSION_SDK"
@@ -24,7 +27,7 @@ class ChatsManager(context: Context,  val chatsApiListener: ChatsApiListener, va
     private var mIsLoggedIn = false
 
 
-    private var mUserInfo : UserInfo? = null
+    private var mUserInfo: UserInfo? = null
 
     init {
         try {
@@ -40,9 +43,9 @@ class ChatsManager(context: Context,  val chatsApiListener: ChatsApiListener, va
     }
 
     override fun loginAndJoinChannel(channelName: String, rtmToken: String) {
-        if(mIsLoggedIn){
+        if (mIsLoggedIn) {
             joinChannel(channelName)
-        }else {
+        } else {
             mRtmClient.login(rtmToken, agoraUid, object : ResultCallback<Void?> {
                 override fun onSuccess(responseInfo: Void?) {
                     Log.i(LOG_TAG, "login success")
@@ -56,9 +59,10 @@ class ChatsManager(context: Context,  val chatsApiListener: ChatsApiListener, va
             })
         }
     }
-    private fun joinChannel(channelName: String){
+
+    private fun joinChannel(channelName: String) {
         // step 1: Create a channel
-        if(mIsChannelJoined){
+        if (mIsChannelJoined) {
             leaveAndReleaseChannel()
             chatsApiListener.clearLastChannelChats()
         }
@@ -84,22 +88,23 @@ class ChatsManager(context: Context,  val chatsApiListener: ChatsApiListener, va
         }
     }
 
-   override fun setUserAttributes(firstName: String, lastName:String, profilePicUrl: String) {
-       mUserInfo = UserInfo(firstName,lastName,profilePicUrl, agoraUid = agoraUid)
-//        mUserAttribute.add(RtmAttribute("first_name", firstName))
-//        mUserAttribute.add(RtmAttribute("last_name", lastName))
-//        mUserAttribute.add(RtmAttribute("profile_pic_url", profilePicUrl))
-//        mRtmClient.setLocalUserAttributes(mUserAttribute, object : ResultCallback<Void> {
-//            override fun onSuccess(p0: Void?) {
-//                Log.i(LOG_TAG, "Set Local User Attribute Success")
-//            }
-//
-//            override fun onFailure(p0: ErrorInfo?) {
-//                Log.i(LOG_TAG, "Set Local User Attribute Error ${p0?.errorDescription}")
-//
-//            }
-//
-//        })
+    override fun setUserAttributes(firstName: String, lastName: String, profilePicUrl: String) {
+        mUserInfo = UserInfo(firstName, lastName, profilePicUrl, agoraUid = agoraUid)
+        val mUserAttribute = mutableListOf<RtmAttribute>()
+        mUserAttribute.add(RtmAttribute("first_name", firstName))
+        mUserAttribute.add(RtmAttribute("last_name", lastName))
+        mUserAttribute.add(RtmAttribute("profile_pic_url", profilePicUrl))
+        mRtmClient.setLocalUserAttributes(mUserAttribute, object : ResultCallback<Void> {
+            override fun onSuccess(p0: Void?) {
+                Log.i(LOG_TAG, "Set Local User Attribute Success")
+            }
+
+            override fun onFailure(p0: ErrorInfo?) {
+                Log.i(LOG_TAG, "Set Local User Attribute Error ${p0?.errorDescription}")
+
+            }
+
+        })
     }
 
     /**
@@ -119,9 +124,9 @@ class ChatsManager(context: Context,  val chatsApiListener: ChatsApiListener, va
      */
     override fun sendChannelMessage(message: Message) {
         val rtmMessage = mRtmClient.createMessage()
-        val rtmMessageBean = RtmMessageBean(mUserInfo,message)
+        val rtmMessageBean = RtmMessageBean(mUserInfo, message)
 
-       rtmMessage.rawMessage = Gson().toJson(rtmMessageBean).toByteArray()
+        rtmMessage.rawMessage = Gson().toJson(rtmMessageBean).toByteArray()
         mRtmChannel?.sendMessage(rtmMessage, object : ResultCallback<Void?> {
             override fun onSuccess(aVoid: Void?) {
                 Log.e(LOG_TAG, "Message Sent Successfully")

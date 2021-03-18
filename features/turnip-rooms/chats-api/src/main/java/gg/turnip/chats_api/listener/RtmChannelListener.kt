@@ -3,6 +3,7 @@ package gg.turnip.chats_api.listener
 import android.util.Log
 import com.google.gson.Gson
 import gg.turnip.chats_api.ChatsManager
+import gg.turnip.chats_api.data.RtmMessageBean
 import io.agora.rtm.*
 import io.agora.rtm.RtmChannelListener
 
@@ -17,12 +18,9 @@ class RtmChannelListener(val chatsApiListener: ChatsApiListener, val chatsManage
     }
 
     override fun onMessageReceived(p0: RtmMessage?, p1: RtmChannelMember?) {
-            Log.d(LOG_TAG,"getUserAttributeCalled : ${p1?.userId}")
-        val timeStamp = p0?.serverReceivedTs
         val receivedMessage = p0?.rawMessage?.let { String(it) }
         val rtmMessageBean = Gson().fromJson<RtmMessageBean>(receivedMessage, RtmMessageBean::class.java)
         chatsApiListener.onChatMessageReceived(rtmMessageBean.message, rtmMessageBean.userInfo)
-
         Log.d(LOG_TAG,"RtmChannelListener onMessageReceived State ${p0?.text} , $p1")
     }
 

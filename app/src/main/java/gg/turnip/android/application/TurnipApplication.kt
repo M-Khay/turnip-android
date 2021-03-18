@@ -65,11 +65,4 @@ class TurnipApplication : Application() {
         AnalyticsApiImpl.register(this)
     }
 
-
-    override fun onLowMemory() {
-        super.onLowMemory()
-
-    }
-
-
 }

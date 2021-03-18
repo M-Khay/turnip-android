@@ -31,9 +31,9 @@ import com.turnip.rooms_api.RoomManager
 import com.turnip.rooms_api.listener.RoomAPIListener
 import gg.turnip.chats_api.ChatsManager
 import gg.turnip.chats_api.ChatsManagerApi
+import gg.turnip.chats_api.data.Message
+import gg.turnip.chats_api.data.UserInfo
 import gg.turnip.chats_api.listener.ChatsApiListener
-import gg.turnip.chats_api.listener.Message
-import gg.turnip.chats_api.listener.UserInfo
 import gg.turnip.realtime.EventType
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Constants.LAST_NAME

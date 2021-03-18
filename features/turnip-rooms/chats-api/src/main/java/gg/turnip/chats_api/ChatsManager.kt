@@ -113,8 +113,8 @@ class ChatsManager(context: Context, val chatsApiListener: ChatsApiListener, val
     override fun leaveAndReleaseChannel() {
         if (mRtmChannel != null) {
             mIsChannelJoined = false
-            mRtmChannel!!.leave(null)
-            mRtmChannel!!.release()
+            mRtmChannel?.leave(null)
+            mRtmChannel?.release()
             mRtmChannel = null
         }
     }

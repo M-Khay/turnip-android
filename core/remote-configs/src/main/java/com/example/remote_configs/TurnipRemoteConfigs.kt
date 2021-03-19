@@ -1,24 +1,26 @@
 package com.example.remote_configs
 
 import android.util.Log
-import com.google.firebase.BuildConfig
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigValue
 
 
-private const val FETCH_TIMEOUT = 5
-private const val FETCH_INTERVAL = 30*60*1000
-private const val FETCH_INTERVAL_DEBUG = 1*60*1000
-private const val CONFIGS_CACHE = 12*60*1000
+private const val FETCH_TIMEOUT = 5 // 5 seconds
+private const val FETCH_INTERVAL = 15*60 //15 minutes
+private const val FETCH_INTERVAL_DEBUG = 60 // 1 minute
+private const val CONFIGS_CACHE = 12*60 // 12 minutes
 
 class TurnipRemoteConfigs {
 
     private val remoteConfig : FirebaseRemoteConfig = FirebaseRemoteConfig.getInstance()
     private val configSettings : FirebaseRemoteConfigSettings = FirebaseRemoteConfigSettings.Builder()
         .setFetchTimeoutInSeconds(FETCH_TIMEOUT.toLong())
-        .setMinimumFetchIntervalInSeconds(if (BuildConfig.DEBUG)  FETCH_INTERVAL_DEBUG.toLong() else FETCH_INTERVAL.toLong())
+        .setMinimumFetchIntervalInSeconds(getFetchIntervalSeconds())
         .build()
+
+    private fun getFetchIntervalSeconds() =
+        if (BuildConfig.DEBUG) FETCH_INTERVAL_DEBUG.toLong() else FETCH_INTERVAL.toLong()
 
     init {
         remoteConfig.setDefaultsAsync(R.xml.remote_configs_defaults)

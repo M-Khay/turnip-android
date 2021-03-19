@@ -2,4 +2,7 @@
 <resources>
     <string name="audio_access_needed">Audio Access Needed</string>
     <string name="give_access">Give Access</string>
+
+    <string name="got_it">Got it</string>
+    <string name="attention">Attention!</string>
 </resources>

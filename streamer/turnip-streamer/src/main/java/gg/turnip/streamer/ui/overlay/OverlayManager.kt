@@ -97,6 +97,7 @@ class OverlayManager(
         fun onNewBitrateSelected(newBitrate: Int)
         fun getCurrentStreamVideoBitrate(): LiveData<Long?>
         fun getFrameDropData(): LiveData<Long>
+        fun showStopStreamDialog()
     }
 
     private val viewModel = OverlaySharedViewModel()
@@ -245,6 +246,7 @@ class OverlayManager(
                         Constants.TRACK_CLICK_STOP,
                         Property(Constants.initiatedFrom, Constants.bubble)
                     )
+
                     stopStreamConfirmationDialog()
                 }
             }
@@ -754,7 +756,8 @@ class OverlayManager(
     }
 
     private fun stopStreamConfirmationDialog() {
-        if (alertDialog == null) {
+        listener?.showStopStreamDialog()
+        /*if (alertDialog == null) {
             alertDialog = AlertDialog.Builder(context)
                 .setTitle(context.getString(R.string.stop_streaming))
                 .setMessage(context.getString(R.string.stop_streaming_desc))
@@ -767,7 +770,7 @@ class OverlayManager(
         }
 
         alertDialog!!.window!!.setType(getAlertWindowFlag())
-        alertDialog!!.show()
+        alertDialog!!.show()*/
     }
 
     private fun stopStreamConfirmationDialog(title: String, desc: String) {
@@ -831,7 +834,7 @@ class OverlayManager(
     }
 
     fun endStream() {
-        listener?.stopStreamAndService()
+//        listener?.stopStreamAndService()
         expandedOverlay?.removeView()
         expandedOverlay?.resetViews()
         expandedPortraitOverlay?.removeView()

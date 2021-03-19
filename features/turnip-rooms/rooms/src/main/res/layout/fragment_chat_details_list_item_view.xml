@@ -32,7 +32,7 @@
     <TextView
         android:id="@+id/userName"
         style="@style/SpaceMedium14spGreyMediumNormal"
-        android:layout_width="match_parent"
+        android:layout_width="wrap_content"
         android:layout_marginTop="@dimen/sixteen_dp"
         android:layout_marginEnd="@dimen/sixteen_dp"
 
@@ -56,7 +56,7 @@
                 android:linksClickable="false"
                 app:layout_constraintEnd_toEndOf="parent"
                 style="@style/SpaceMedium16spWhiteNormal"
-                tools:text="01234567 89012345678 0123456789 01234 5678"/>
+                tools:text="012678"/>
 
     </LinearLayout>
 

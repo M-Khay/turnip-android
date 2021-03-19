@@ -1,14 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="wrap_content"
-    android:focusable="false"
+    android:descendantFocusability="blocksDescendants"
     android:focusableInTouchMode="false"
     android:layout_marginTop="@dimen/twelve_dp"
     android:layout_height="wrap_content"
+    android:focusable="false"
+
+    app:layout_constraintLeft_toLeftOf="parent"
+    app:layout_constraintTop_toTopOf="parent"
+    android:clickable="false"
     android:background="@drawable/background_rounded_corner_gray_black_20dp"
     android:padding="@dimen/sixteen_dp">
+
 
     <ImageView
         android:id="@+id/userImage"
@@ -21,7 +28,7 @@
     <TextView
         android:id="@+id/userName"
         style="@style/SpaceMedium14spGreyMediumNormal"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/twelve_dp"
         app:layout_constraintStart_toEndOf="@id/userImage"
@@ -51,9 +58,9 @@
         app:layout_constraintTop_toTopOf="parent"
         tools:text="12:54 pm"/>-->
 
-    <TextView
+    <com.rooms.ui.views.LinkifiedTextView
         android:id="@+id/message"
-        android:layout_width="0dp"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         app:layout_constraintTop_toBottomOf="@id/userName"
         app:layout_constraintStart_toEndOf="@id/userImage"
@@ -61,11 +68,14 @@
         app:layout_constraintWidth_default="wrap"
         android:layout_marginTop="@dimen/four_dp"
         app:layout_constraintHorizontal_bias="0"
+        android:lineSpacingExtra="4dp"
+        app:layout_constrainedWidth="true"
+        android:autoLink="web"
+        android:maxWidth="380dp"
         app:layout_constraintEnd_toEndOf="parent"
         style="@style/SpaceMedium16spWhiteNormal"
         android:linksClickable="true"
-        tools:text="This is a very very very long text to demostrat that the user mesasge will not go out of screen"/>
-
+        tools:text="0123456789012345678"/>
 <!--        android:autoLink="web"-->
 
 

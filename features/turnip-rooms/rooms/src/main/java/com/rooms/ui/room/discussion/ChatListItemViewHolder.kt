@@ -13,8 +13,12 @@ import kotlinx.android.synthetic.main.fragment_chat_details_list_item_view.view.
 
 class ChatListItemViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
     fun bind(data: ChatMessages?, onLongClickListener: (copiedText:String) -> Unit) {
+        itemView.setOnTouchListener { v, event ->
+             true
+        }
         itemView.message.text = data?.message
         itemView.userName.text = data?.userName
+//        itemView.message.maxWidth = 10* itemView.message.text.length
 //        val format: DateFormat = SimpleDateFormat("HH:mm")
 //        val formatted: String = format.format(data?.timeStamp)
 //        itemView.timeStamp.text = formatted
@@ -29,7 +33,11 @@ class ChatListItemViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView)
             )
             .into(itemView.userImage)
 
-        itemView.setOnLongClickListener {
+        itemView.message.setOnClickListener {
+            onLongClickListener(itemView.message.text.toString())
+        }
+
+            itemView.setOnLongClickListener {
             onLongClickListener(itemView.message.text.toString())
              false
         }

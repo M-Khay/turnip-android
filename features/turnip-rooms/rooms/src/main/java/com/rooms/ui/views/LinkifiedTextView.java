@@ -1,0 +1,89 @@
+package com.rooms.ui.views;
+
+import android.content.Context;
+import android.text.Layout;
+import android.text.Selection;
+import android.text.Spannable;
+import android.text.Spanned;
+import android.text.style.ClickableSpan;
+import android.util.AttributeSet;
+import android.view.MotionEvent;
+import android.view.ViewParent;
+import android.widget.TextView;
+
+import gg.turnip.streamer.utils.Log;
+
+public class LinkifiedTextView extends androidx.appcompat.widget.AppCompatTextView {
+    public LinkifiedTextView(Context context, AttributeSet attrs) {
+        super(context, attrs);
+    }
+
+    @Override
+    public boolean onTouchEvent(MotionEvent event) {
+        Log.d("onTouchEvent","On touch cliked 1");
+        TextView widget = (TextView) this;
+        Object text = widget.getText();
+        Log.d("onTouchEvent","On touch cliked 2");
+
+        if (text instanceof Spanned) {
+            Spannable buffer = (Spannable) text;
+            Log.d("onTouchEvent","On touch cliked 3");
+
+            int action = event.getAction();
+
+            if (action == MotionEvent.ACTION_UP
+                    || action == MotionEvent.ACTION_DOWN) {
+                int x = (int) event.getX();
+                int y = (int) event.getY();
+
+                x -= widget.getTotalPaddingLeft();
+                y -= widget.getTotalPaddingTop();
+
+                x += widget.getScrollX();
+                y += widget.getScrollY();
+
+                Layout layout = widget.getLayout();
+                int line = layout.getLineForVertical(y);
+                int off = layout.getOffsetForHorizontal(line, x);
+
+                ClickableSpan[] link = buffer.getSpans(off, off,
+                        ClickableSpan.class);
+                Log.d("","Text Insnace of Spanned is true");
+
+                if (link.length != 0) {
+                    attemptClaimDrag();
+                    if (action == MotionEvent.ACTION_UP ) {
+                        Log.d("onTouchEvent","Linked found and launched");
+                        link[0].onClick(widget);
+                    } else if (action == MotionEvent.ACTION_DOWN) {
+                        Log.d("onTouchEvent","Action Down"+ link[0].toString());
+//                        link[0].onClick(widget);
+                        Selection.setSelection(buffer,
+                                buffer.getSpanStart(link[0]),
+                                buffer.getSpanEnd(link[0]));
+                    }
+                    return false;
+                }else{
+                    Log.d("onTouchEvent","Link Not Found");
+
+                }
+            }else{
+                Log.d("onTouchEvent","Action was not up or Down" + action);
+
+            }
+
+        }else{
+            Log.d("onTouchEvent","Text instance is no Spanned");
+
+        }
+
+        return true;
+    }
+
+    private void attemptClaimDrag() {
+        ViewParent mParent = getParent();
+        if (mParent != null) {
+            mParent.requestDisallowInterceptTouchEvent(true);
+        }
+    }
+}

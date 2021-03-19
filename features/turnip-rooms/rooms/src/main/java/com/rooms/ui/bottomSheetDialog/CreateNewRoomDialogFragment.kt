@@ -55,7 +55,7 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
 
     var selectedClubId: String? = null
 
-    lateinit var listener: CreateNewRoomListener
+    var listener: CreateNewRoomListener? = null
 
     companion object {
         fun newInstance(
@@ -79,8 +79,6 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setStyle(STYLE_NORMAL, R.style.MyBottomSheetDialogTheme)
-        if (!this::listener.isInitialized)
-            throw Exception("Initialized the CreateNewRoomListener")
     }
 
     override fun onCreateView(
@@ -140,7 +138,7 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
         }
 
         empty_club_view_cta.setOnClickListener {
-            listener.startClubCreationFlow()
+            listener?.startClubCreationFlow()
             dismiss()
         }
         create_bt.setOnClickListener {
@@ -157,7 +155,7 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
                 val name = it.toString()
                 val thumbnailType = "image"
                 val thumbnailUrl = selectedIcon
-                var clubID: String? = selectedClubId ?: null
+                val clubID: String? = selectedClubId
 
                 val createNewRoomRequest =
                     CreateNewRoom(type, name, thumbnailType, thumbnailUrl, clubID)
@@ -234,7 +232,7 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
 
 
     private fun onNewRoomCreated(room: Room) {
-        listener.onNewRoomCreated(room)
+        listener?.onNewRoomCreated(room)
         dismiss()
     }
 

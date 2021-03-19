@@ -48,16 +48,15 @@ public class LinkifiedTextView extends androidx.appcompat.widget.AppCompatTextVi
 
                 ClickableSpan[] link = buffer.getSpans(off, off,
                         ClickableSpan.class);
-                Log.d("","Text Insnace of Spanned is true");
 
                 if (link.length != 0) {
-                    attemptClaimDrag();
+//                    attemptClaimDrag();
                     if (action == MotionEvent.ACTION_UP ) {
                         Log.d("onTouchEvent","Linked found and launched");
                         link[0].onClick(widget);
                     } else if (action == MotionEvent.ACTION_DOWN) {
                         Log.d("onTouchEvent","Action Down"+ link[0].toString());
-//                        link[0].onClick(widget);
+                        link[0].onClick(widget);
                         Selection.setSelection(buffer,
                                 buffer.getSpanStart(link[0]),
                                 buffer.getSpanEnd(link[0]));
@@ -77,12 +76,13 @@ public class LinkifiedTextView extends androidx.appcompat.widget.AppCompatTextVi
 
         }
 
-        return true;
+        return false;
     }
 
     private void attemptClaimDrag() {
         ViewParent mParent = getParent();
         if (mParent != null) {
+            getParent().getParent().requestDisallowInterceptTouchEvent(true);
             mParent.requestDisallowInterceptTouchEvent(true);
         }
     }

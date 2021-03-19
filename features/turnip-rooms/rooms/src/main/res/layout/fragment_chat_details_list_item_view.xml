@@ -9,18 +9,18 @@
     android:layout_marginTop="@dimen/twelve_dp"
     android:layout_height="wrap_content"
     android:focusable="false"
-
     app:layout_constraintLeft_toLeftOf="parent"
     app:layout_constraintTop_toTopOf="parent"
-    android:clickable="false"
     android:background="@drawable/background_rounded_corner_gray_black_20dp"
-    android:padding="@dimen/sixteen_dp">
+   >
 
 
     <ImageView
         android:id="@+id/userImage"
         android:layout_width="@dimen/thirty_two_dp"
         android:layout_height="@dimen/thirty_two_dp"
+        android:layout_marginStart="@dimen/sixteen_dp"
+        android:layout_marginTop="@dimen/sixteen_dp"
         android:src="@drawable/ic_avatar"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
@@ -29,6 +29,9 @@
         android:id="@+id/userName"
         style="@style/SpaceMedium14spGreyMediumNormal"
         android:layout_width="match_parent"
+        android:layout_marginTop="@dimen/sixteen_dp"
+        android:layout_marginEnd="@dimen/sixteen_dp"
+
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/twelve_dp"
         app:layout_constraintStart_toEndOf="@id/userImage"
@@ -58,7 +61,7 @@
         app:layout_constraintTop_toTopOf="parent"
         tools:text="12:54 pm"/>-->
 
-    <com.rooms.ui.views.LinkifiedTextView
+    <TextView
         android:id="@+id/message"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -69,14 +72,30 @@
         android:layout_marginTop="@dimen/four_dp"
         app:layout_constraintHorizontal_bias="0"
         android:lineSpacingExtra="4dp"
+        android:layout_marginEnd="@dimen/sixteen_dp"
+        android:paddingBottom="@dimen/sixteen_dp"
         app:layout_constrainedWidth="true"
+        android:enabled="false"
         android:autoLink="web"
         android:maxWidth="380dp"
+        android:clickable="false"
         app:layout_constraintEnd_toEndOf="parent"
         style="@style/SpaceMedium16spWhiteNormal"
-        android:linksClickable="true"
-        tools:text="0123456789012345678"/>
-<!--        android:autoLink="web"-->
+        tools:text="01234567 89012345678 0123456789 01234 5678"/>
+
+    <LinearLayout
+        android:id="@+id/layer"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:longClickable="true"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        android:orientation="horizontal" />
+
+
+    <!--        android:autoLink="web"-->
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -4,7 +4,6 @@
     android:layout_height="wrap_content"
     xmlns:tools="http://schemas.android.com/tools"
     android:focusable="false"
-    android:clickable="false"
     android:padding="@dimen/twelve_dp"
     android:background="@drawable/background_rounded_corner_gray_black_20dp"
     android:paddingRight="@dimen/twenty_dp"
@@ -24,6 +23,8 @@
         android:layout_height="wrap_content"
         android:focusable="false"
         android:clickable="false"
+        android:id="@+id/layer"
+        android:focusableInTouchMode="false"
         android:orientation="vertical"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toEndOf="@id/userImage"
@@ -41,12 +42,13 @@
             app:layout_constraintTop_toTopOf="parent"
             tools:text="This i asdf asdf s Mme" />
 
-        <com.rooms.ui.views.LinkifiedTextView
+        <TextView
             android:id="@+id/message"
             style="@style/SpaceMedium16spWhiteNormal"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:autoLink="web"
+            android:enabled="false"
             android:maxWidth="340dp"
             android:layout_marginStart="@dimen/twelve_dp"
             app:layout_constraintStart_toEndOf="@id/userImage"

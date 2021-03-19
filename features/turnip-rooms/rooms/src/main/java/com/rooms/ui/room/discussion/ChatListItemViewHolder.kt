@@ -28,16 +28,16 @@ class ChatListItemViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView)
             )
             .into(itemView.userImage)
 
-        itemView.setOnLongClickListener {
+/*        itemView.setOnLongClickListener {
             onLongClickListener(itemView.message.text.toString())
             false
-        }
-        itemView.layer.setOnLongClickListener {
+        }*/
+        itemView.parent_view.setOnLongClickListener {
             onLongClickListener(itemView.message.text.toString())
             true
         }
 
-        itemView.layer.setOnClickListener {
+        itemView.parent_view.setOnClickListener {
             getUrl(itemView.message.text, itemView.message)
         }
 

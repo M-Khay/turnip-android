@@ -309,6 +309,7 @@ class RoomService : LifecycleService(), RoomAPIListener {
         intent.putExtra(ROOM_ID,mRoomId)
         intent.putExtra(THUMBNAIL,mThumnailUrl)
         intent.putExtra(CHANNEL_NAME,mChannelName)
+        intent.putExtra(CHANNEL_KEY,mChannelKey)
         return PendingIntent.getActivity(baseContext,0, intent,PendingIntent.FLAG_UPDATE_CURRENT)
     }
 

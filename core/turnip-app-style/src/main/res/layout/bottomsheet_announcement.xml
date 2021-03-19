@@ -10,7 +10,7 @@
         android:layout_width="@dimen/one_hundred_eighty_dp"
         android:layout_height="@dimen/forty_dp"
         android:layout_marginBottom="20dp"
-        android:background="@drawable/background_round_corder_grey_medium_14dp"
+        android:background="@drawable/background_rounded_corner_grey_medium_opacity70_16dp"
         android:fontFamily="@font/space_bold"
         android:text="@string/got_it"
         android:textColor="@color/turnipWhite"
@@ -34,7 +34,7 @@
         app:layout_constraintBottom_toTopOf="@+id/button"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        android:lineHeight="@dimen/eighteen_dp"/>
+        android:lineSpacingExtra="5.6sp"/>
 
     <TextView
         android:id="@+id/textView2"

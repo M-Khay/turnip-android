@@ -7,6 +7,8 @@ import android.util.Log
 import androidx.lifecycle.*
 import com.google.gson.Gson
 import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.crash_reporting.TurnipCrashReportingApi
+import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.db.CustomBanner
 import gg.turnip.streamer.network.remote.ApiClient
 import gg.turnip.streamer.network.remote.ResponseHandler
@@ -58,10 +60,14 @@ class StreamerOverlayWidgetViewModel(private val context: Application) : Android
     fun deleteOverlay(overlayUrl: String) {
         _showLoader.postValue(true)
         viewModelScope.launch(Dispatchers.IO) {
-            ResponseHandler(repository.deleteOverlay(overlayUrl)).handleResponse(context)?.let {
-                _clearOverlay.postValue( true)
+            try {
+                ResponseHandler(repository.deleteOverlay(overlayUrl)).handleResponse(context)?.let {
+                    _clearOverlay.postValue(true)
+                }
+            }catch (e :Exception){
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)?.logExceptionWithMessage(e,"API : /api/v1/streams/overlays/")
             }
-            _showLoader.postValue(false)
+                _showLoader.postValue(false)
         }
     }
 
@@ -71,10 +77,15 @@ class StreamerOverlayWidgetViewModel(private val context: Application) : Android
     fun fetchOverlayInfo() {
         _showLoader.postValue(true)
         viewModelScope.launch(Dispatchers.IO) {
-            ResponseHandler(repository.getOverlayInfo()).handleResponse(context)?.let {
-             //TODO: handle API failure
-                infobarUploadUrl = it.data.uploadUrl
-                _showLoader.postValue(false)
+            try {
+                ResponseHandler(repository.getOverlayInfo()).handleResponse(context)?.let {
+                    //TODO: handle API failure
+                    infobarUploadUrl = it.data.uploadUrl
+                    _showLoader.postValue(false)
+                }
+            }catch (e: java.lang.Exception) {
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : /api/v1/streams/overlays")
             }
         }
     }

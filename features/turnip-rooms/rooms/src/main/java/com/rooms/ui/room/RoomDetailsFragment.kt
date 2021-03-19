@@ -125,12 +125,21 @@ class RoomDetailsFragment : BaseNavFragment() {
 
     private fun populateMembers() {
         if (mRooMembersViewAdapter == null) {
+
+            val muteState : MutableMap<Int,Boolean> = mutableMapOf()
+            val volumeState : MutableMap<Int,Int> = mutableMapOf()
+
+            viewModel.roomStatusEvent.value?.let {
+                muteState.putAll(it.userAudioState)
+                volumeState.putAll(it.userAudioVolume)
+            }
+
             val isHost: Boolean = roomInfo?.host ?: false
             mRooMembersViewAdapter = RoomMembersViewAdapter(
                 requireContext(),
                 getMembersList(),
-                mutableMapOf(),
-                mutableMapOf(),
+                muteState,
+                volumeState,
                 getUID(),
                 if (isHost) object : RoomMembersViewAdapter.RoomMemberEventListener {
                     override fun onUserProfileClick(

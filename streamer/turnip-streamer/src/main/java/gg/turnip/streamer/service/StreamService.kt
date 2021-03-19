@@ -7,7 +7,10 @@ import android.content.Intent
 import android.content.Intent.FILL_IN_DATA
 import android.content.res.Configuration
 import android.media.projection.MediaProjectionManager
-import android.os.*
+import android.os.Build
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
 import android.view.OrientationEventListener
 import android.widget.Toast
 import androidx.core.app.NotificationCompat
@@ -15,6 +18,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.LifecycleService
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.Observer
+import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
@@ -45,9 +49,10 @@ import gg.turnip.streamer.ui.overlay.expanded.bitrateSlider.DEFAULT_SELECTED_BIT
 import gg.turnip.streamer.ui.restart.StreamerRestartActivity
 import gg.turnip.streamer.ui.streamSetup.streamView.InfoBarBitmapPool
 import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.Constants.Analytics.END_STREAM_DIALOG
 import gg.turnip.streamer.utils.Log
-import gg.turnip.streamer.utils.TurnipUncaughtExceptionHandler
 import gg.turnip.streamer.utils.Prefs
+import gg.turnip.streamer.utils.TurnipUncaughtExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -96,19 +101,22 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
     private var retryDialog: AlertDialog? = null
     private var notificationBuilder: NotificationCompat.Builder? = null
 
-    private var currentVideoStreamBitrate : MutableLiveData<Long?> = MutableLiveData(null)
-    private var frameDropData : MutableLiveData<Long> = MutableLiveData(0)
+    private var currentVideoStreamBitrate: MutableLiveData<Long?> = MutableLiveData(null)
+    private var frameDropData: MutableLiveData<Long> = MutableLiveData(0)
+
     //don't show bad internet toast for first 1 minute
-    private var frameDropWarningTimestamp : Long = System.currentTimeMillis() + 20*1000 - FRAME_DROP_WARNING_TOAST_INTERVAL
-    private val handler: Thread.UncaughtExceptionHandler  = Thread.getDefaultUncaughtExceptionHandler()
+    private var frameDropWarningTimestamp: Long =
+        System.currentTimeMillis() + 20 * 1000 - FRAME_DROP_WARNING_TOAST_INTERVAL
+    private val handler: Thread.UncaughtExceptionHandler =
+        Thread.getDefaultUncaughtExceptionHandler()
 
     override fun onCreate() {
-            Thread.setDefaultUncaughtExceptionHandler(
-                TurnipUncaughtExceptionHandler(
-                    application,
-                    this
-                )
+        Thread.setDefaultUncaughtExceptionHandler(
+            TurnipUncaughtExceptionHandler(
+                application,
+                this
             )
+        )
         super.onCreate()
         Log.d(TAG, "in service onCreate")
         overlayManager = OverlayManager(
@@ -169,12 +177,13 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                 }
 
                 override fun getSelectedResolution(): Resolution.ResolutionValue {
-                        return Resolution.getResolutionValueForStreamQuality(
-                            captureIntentData?.getStringExtra(
-                                STREAM_QUALITY
-                            )
+                    return Resolution.getResolutionValueForStreamQuality(
+                        captureIntentData?.getStringExtra(
+                            STREAM_QUALITY
                         )
+                    )
                 }
+
                 override fun onNewBitrateSelected(newBitrate: Int) {
                     streamManager.changeVideoBitrateOnFly(newBitrate)
                 }
@@ -183,6 +192,9 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
 
                 override fun getFrameDropData() = frameDropData
 
+                override fun showStopStreamDialog() {
+                    stopStreamConfirmationDialog()
+                }
             },
             internalAudioPercentage = DEFAULT_INTERNAL_AUDIO_PERCENTAGE,
             selectedBitrateFactor = DEFAULT_SELECTED_BITRATE_FACTOR
@@ -356,7 +368,6 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
     }
 
 
-
     private fun getProjectionDimensions() = resources.displayMetrics.run {
         val resolution = Resolution.streamResolution(
             this.widthPixels, this.heightPixels, captureIntentData?.getStringExtra(
@@ -465,9 +476,9 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                     }
                 }
             )
-        } catch (e : IllegalStateException) {
+        } catch (e: IllegalStateException) {
             // Happens when screen capture is already in progress pre Q, just catching the exception should work.
-            Log.e(TAG,e.localizedMessage ?: "",e)
+            Log.e(TAG, e.localizedMessage ?: "", e)
         }
     }
 
@@ -498,12 +509,25 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
             .setPositiveButton(android.R.string.yes,
                 DialogInterface.OnClickListener { dialog, which ->
                     overlayManager?.toggleStreamPlay()
+                    stopCapture(streamRunning)
                 }) // A null listener allows the button to dismiss the dialog and take no further action.
             .setNegativeButton(android.R.string.no, null)
             .create()
-        alertDialog!!.window!!.setType(OverlayManager.getAlertWindowFlag())
-        if (!alertDialog!!.isShowing) alertDialog!!.show()
-
+        alertDialog?.apply {
+            window?.setType(OverlayManager.getAlertWindowFlag())
+            if (!isShowing) {
+                TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)
+                    ?.track(
+                        this@StreamService,
+                        END_STREAM_DIALOG,
+                        Property(
+                            Constants.Analytics.Property.IS_STREAMING,
+                            streamRunning.toString()
+                        )
+                    )
+                show()
+            }
+        }
     }
 
     private fun showRetryDialog() {
@@ -513,12 +537,13 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
             .setPositiveButton(this.getString(R.string.stream_retry_dialog_retry_button),
                 DialogInterface.OnClickListener { dialog, which ->
                     if (streamRunning)
-                        streamManager.reconnect(5)
+                        streamManager.reconnect(10)
                 })
             .setNegativeButton(
                 this.getString(R.string.stream_retry_dialog_stop_button),
                 DialogInterface.OnClickListener { dialog, which ->
                     overlayManager?.toggleStreamPlay()
+                    stopCapture(streamRunning)
                 })
             .create()
         retryDialog!!.window!!.setType(OverlayManager.getAlertWindowFlag())
@@ -581,7 +606,8 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
             putExtra(STREAM_INTERNAL_AUDIO_PERCENTAGE, streamManager?.getInternalAudioPercentage())
             putExtra(STREAM_BITRATE, streamManager?.getCurrentVideoBitrate())
             putExtra(STREAM_ACTIVE, activeStream)
-            i.fillIn(this, FILL_IN_DATA) }
+            i.fillIn(this, FILL_IN_DATA)
+        }
         i.putExtra(STREAM_CRASHED, true)
         i.flags = Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NEW_TASK
         this.startActivity(i)
@@ -641,19 +667,41 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
 
     private fun endStream(isStreamEnd: Boolean) {
         coroutineScope.launch(ApiConstant.context) {
-            captureIntentData?.getStringExtra(STREAM_ID)?.let {
-                ResponseHandler(repository.endStream(it)).handleResponse(this@StreamService)
-                stopServiceNotification(isStreamEnd)
-            } ?: stopServiceNotification(isStreamEnd)
+            try {
+                captureIntentData?.getStringExtra(STREAM_ID)?.let {
+                    TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)?.track(
+                        this@StreamService,
+                        Constants.Analytics.END_STREAM_API_CALL,
+                        Property(
+                            Constants.Analytics.Property.STREAM_ID,
+                            captureIntentData?.getStringExtra(STREAM_ID) ?: "Not Present"
+                        )
+                    )
+                    ResponseHandler(repository.endStream(it)).handleResponse(this@StreamService)
+                    stopServiceNotification(isStreamEnd)
+                } ?: stopServiceNotification(isStreamEnd)
+            } catch (e: java.lang.Exception) {
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(
+                        e,
+                        "API :api/v1/streams/{streamId}/end"
+                    )
+
+            }
         }
     }
 
     private fun cancelStream(isStreamEnd: Boolean) {
         coroutineScope.launch(ApiConstant.context) {
-            captureIntentData?.getStringExtra(STREAM_ID)?.let {
-                ResponseHandler(repository.cancelStream(it)).handleResponse(this@StreamService)
-                stopServiceNotification(isStreamEnd)
-            } ?: stopServiceNotification(isStreamEnd)
+            try {
+                captureIntentData?.getStringExtra(STREAM_ID)?.let {
+                    ResponseHandler(repository.cancelStream(it)).handleResponse(this@StreamService)
+                    stopServiceNotification(isStreamEnd)
+                } ?: stopServiceNotification(isStreamEnd)
+            }catch (e : java.lang.Exception){
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)?.logExceptionWithMessage(e,"API : api/v1/streams/{streamId}/cancel")
+
+            }
         }
     }
 
@@ -689,7 +737,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                     showRetryDialog()
                 }
             } else {
-            AnalyticsApiImpl.track(this, Constants.Analytics.STREAM_FAILED)
+                AnalyticsApiImpl.track(this, Constants.Analytics.STREAM_FAILED)
 //                sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STOPPED.action))
 //                mainHandler.post {
 //                    Toast.makeText(this, "RTMP connection Failed", Toast.LENGTH_LONG).show()
@@ -700,7 +748,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         Log.e("Turnip Stream", "Streaming failed")
     }
 
-    override fun onNewBitrateRtmp(bitrate: Long, isVideo : Boolean) {
+    override fun onNewBitrateRtmp(bitrate: Long, isVideo: Boolean) {
         Log.d("NewBitRateBeing ::  ", "$bitrate")
         if (isVideo)
             currentVideoStreamBitrate.postValue(bitrate)
@@ -726,8 +774,8 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
     }
 
     private fun showFrameDropWarning() {
-            android.util.Log.d(TAG, "showFrameDropWarning: ")
-            frameDropWarningTimestamp = System.currentTimeMillis()
-            Toast.makeText(this, getString(R.string.frame_drop_warning), Toast.LENGTH_LONG).show()
+        android.util.Log.d(TAG, "showFrameDropWarning: ")
+        frameDropWarningTimestamp = System.currentTimeMillis()
+        Toast.makeText(this, getString(R.string.frame_drop_warning), Toast.LENGTH_LONG).show()
     }
 }

@@ -147,7 +147,7 @@ public class VideoEncoder extends BaseEncoder implements GetCameraData, BaseEnco
       }
       Log.i(TAG, "prepared");
       return true;
-    } catch (IOException | IllegalStateException | IllegalArgumentException e) {
+    } catch (IOException | IllegalStateException e) {
       Log.e(TAG, "Create VideoEncoder failed.", e);
       return false;
     }

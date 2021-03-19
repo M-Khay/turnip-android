@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
@@ -11,19 +12,19 @@ import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.navGraphViewModels
 import com.bumptech.glide.Glide
+import com.turnipstyle.bottomsheet.AnnouncementBottomSheet
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.BaseNavFragment
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.service.StreamService
-import gg.turnip.streamer.utils.AuthUtils
-import gg.turnip.streamer.utils.Constants
-import gg.turnip.streamer.utils.Prefs
-import gg.turnip.streamer.utils.ServiceTools
+import gg.turnip.streamer.utils.*
+import gg.turnip.streamer.utils.Constants.STREAM_ANNOUNCEMENT
 import kotlinx.android.synthetic.main.fragment_game_start_stream.*
 
 class StreamGameStartFragment : BaseNavFragment() {
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -62,8 +63,8 @@ class StreamGameStartFragment : BaseNavFragment() {
         requireActivity().window.statusBarColor =
             ContextCompat.getColor(requireContext(), R.color.color150)
 
-        Glide.with(requireContext()).load(R.drawable.homepage_header)
-            .into(ivBottom)
+/*        Glide.with(requireContext()).load(R.drawable.homepage_header)
+            .into(ivBottom)*/
 
         btnSetupStream.setOnClickListener {
             if (findNavController().currentDestination?.id == R.id.StreamGameStartFragment)
@@ -91,5 +92,31 @@ class StreamGameStartFragment : BaseNavFragment() {
         if (AuthUtils.isUserTokenPresent()) {
             sharedViewModel.meData(AuthUtils.getAccessToken())
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        checkForAnnouncements()
+    }
+
+    private fun checkForAnnouncements() {
+        val announcement = StreamerRemoteConfig.getString(KEY_STREAM_ANNOUNCEMENT)
+        announcement?.let {
+            if (it.isNotEmpty()) {
+                stream_announcement.visibility = View.VISIBLE
+                stream_announcement.findViewById<TextView>(R.id.announcement_text).text = announcement
+                stream_announcement.setOnClickListener { showAnnouncementBottomSheet(announcement) }
+
+                if (Prefs.getString(STREAM_ANNOUNCEMENT) != it) {
+                    Prefs.putString(STREAM_ANNOUNCEMENT,it)
+                    showAnnouncementBottomSheet(it)
+                }
+            }
+        }
+    }
+
+    private fun showAnnouncementBottomSheet(announcement: String) {
+        val dialog = AnnouncementBottomSheet.newInstance(announcement)
+        dialog.show(childFragmentManager, "stream_announcement_bottom_sheet")
     }
 }

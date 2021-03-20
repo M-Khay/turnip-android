@@ -22,21 +22,6 @@
 
 
     <TextView
-        android:id="@+id/bottom_sheet_title"
-        style="@style/Space22spWhiteBold"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/twenty_four_dp"
-        android:letterSpacing="0.02"
-        android:lineSpacingExtra="2.8sp"
-        android:text="@string/create_a_club_title"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/bottom_sheet_handle" />
-
-
-
-    <TextView
         android:id="@+id/create_room_title"
         style="@style/Space20spWhiteBold"
         android:layout_width="wrap_content"
@@ -44,10 +29,10 @@
         android:layout_marginTop="@dimen/thirty_two_dp"
         android:letterSpacing="0.02"
         android:lineSpacingExtra="2.8sp"
-        android:text="@string/name_your_club_title"
+        android:text="@string/club_about_text"
         android:textSize="@dimen/sixteen_sp"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/bottom_sheet_title" />
+        app:layout_constraintTop_toBottomOf="@id/bottom_sheet_handle"  />
 
 
     <com.google.android.material.textfield.TextInputEditText
@@ -98,20 +83,31 @@
         />
 
 
-    <androidx.appcompat.widget.AppCompatButton
+
+    <LinearLayout
         android:id="@+id/create_bt"
-        style="@style/Space18spWhiteBold"
         android:layout_width="match_parent"
         android:layout_height="@dimen/forty_eight_dp"
-        android:layout_toEndOf="@+id/btnBack"
         android:gravity="center"
-        android:layout_marginTop="@dimen/twelve_dp"
-        app:layout_constraintBottom_toBottomOf="parent"
         android:background="@drawable/background_round_corner_accent_20_dp"
-        android:text="@string/create_a_club_button_text"
-        android:textAllCaps="false"
-        android:layout_marginBottom="@dimen/sixteen_dp"
-        />
+        app:layout_constraintBottom_toBottomOf="parent"
+        android:layout_marginTop="@dimen/twelve_dp">
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/create"
+            style="@style/Space18spWhiteBold"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/forty_eight_dp"
+            android:layout_toEndOf="@+id/btnBack"
+            android:background="@color/transparent"
+            android:gravity="center"
+            android:layout_gravity="center_horizontal"
+            android:drawableEnd="@drawable/ic_enter_room"
+            android:text="@string/create_a_club_button_text"
+            android:textAllCaps="false"
+            android:layout_marginBottom="@dimen/sixteen_dp"
+            />
+    </LinearLayout>
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -46,6 +46,7 @@ class ChatDetailsFragment : Fragment() {
     private fun wireListener() {
         submit_btn.setOnClickListener {
             if (!TextUtils.isEmpty(chat_text.text)) {
+
                 val messageData = Bundle()
                 messageData.putString(RoomService.MESSAGE_KEY, chat_text.text.toString())
                 requireActivity().startService(Intent(context, RoomService::class.java).apply {
@@ -78,9 +79,14 @@ class ChatDetailsFragment : Fragment() {
         TurnipRoomDatabaseClient.instance.chatMessageDao().getAllMessages()
             .observe(viewLifecycleOwner, Observer<List<ChatMessages>>() {
                 if (it.isNotEmpty()) {
+                    empty_chat_state.visibility = View.GONE
+                    chat.visibility = View.VISIBLE
                     chatsListAdapter?.updateChatList(it)
 
                     chat.smoothScrollToPosition(it.size - 1)
+                }else{
+                        empty_chat_state.visibility = View.VISIBLE
+                        chat.visibility = View.GONE
                 }
             })
     }

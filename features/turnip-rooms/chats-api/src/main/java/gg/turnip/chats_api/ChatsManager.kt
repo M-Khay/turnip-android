@@ -6,15 +6,21 @@ import com.google.gson.Gson
 import gg.turnip.chats_api.data.Message
 import gg.turnip.chats_api.data.RtmMessageBean
 import gg.turnip.chats_api.data.UserInfo
-import gg.turnip.chats_api.listener.*
+import gg.turnip.chats_api.listener.ChatsApiListener
 import gg.turnip.chats_api.listener.RtmChannelListener
 import gg.turnip.chats_api.listener.RtmClientListener
+import gg.turnip.crash_reporting.TurnipCrashReportingApi
+import gg.turnip.platform.TurnipPlatformApiImpl
 import io.agora.rtm.*
 
 
-const val APP_ID = "827ae7f1d13b438c8e3ba51d5db386ba"
+val APP_ID: String =  if (BuildConfig.DEBUG) "827ae7f1d13b438c8e3ba51d5db386ba" else "0192de18ed5449848a2e407a38749122"
 
-class ChatsManager(context: Context, val chatsApiListener: ChatsApiListener, val agoraUid: String) :
+class ChatsManager(
+    val context: Context,
+    val chatsApiListener: ChatsApiListener,
+    val agoraUid: String
+) :
     ChatsManagerApi {
 
     private val LOG_TAG = "AGORA_DISCUSSION_SDK"
@@ -42,7 +48,7 @@ class ChatsManager(context: Context, val chatsApiListener: ChatsApiListener, val
 
     }
 
-    override fun loginAndJoinChannel(channelName: String, rtmToken: String) {
+    override fun loginAndJoinChannel(channelName: String, rtmToken: String?) {
         if (mIsLoggedIn) {
             joinChannel(channelName)
         } else {
@@ -54,7 +60,13 @@ class ChatsManager(context: Context, val chatsApiListener: ChatsApiListener, val
                 }
 
                 override fun onFailure(errorInfo: ErrorInfo) {
+                    TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                        ?.logExceptionWithMessage(
+                            java.lang.Exception("RTMLoginError"),
+                            "${errorInfo.errorDescription}"
+                        )
                     Log.i(LOG_TAG, "login failed: " + errorInfo.errorDescription)
+                    loginAndJoinChannel(channelName, null)
                 }
             })
         }
@@ -64,8 +76,8 @@ class ChatsManager(context: Context, val chatsApiListener: ChatsApiListener, val
         // step 1: Create a channel
         if (mIsChannelJoined) {
             leaveAndReleaseChannel()
-            chatsApiListener.clearLastChannelChats()
         }
+        chatsApiListener.clearLastChannelChats()
         mRtmChannel = mRtmClient.createChannel(channelName, mRtmChannelListener)
         // TODO remove null check
         if (mRtmChannel == null) {
@@ -113,6 +125,7 @@ class ChatsManager(context: Context, val chatsApiListener: ChatsApiListener, val
     override fun leaveAndReleaseChannel() {
         if (mRtmChannel != null) {
             mIsChannelJoined = false
+            mIsLoggedIn = false
             mRtmChannel?.leave(null)
             mRtmChannel?.release()
             mRtmChannel = null

@@ -20,7 +20,7 @@ import androidx.lifecycle.LifecycleService
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
-import com.google.gson.Gson
+import com.example.turnip.rooms_api.BuildConfig
 import com.rooms.appState.PusherEventListener
 import com.rooms.database.ChatMessages
 import com.rooms.database.TurnipRoomDatabaseClient
@@ -39,7 +39,6 @@ import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Constants.LAST_NAME
 import gg.turnip.streamer.utils.Constants.PROFILE_PIC
 import gg.turnip.streamer.utils.Constants.ROOM_UID
-import gg.turnip.streamer.utils.Constants.USER_ID
 import gg.turnip.streamer.utils.Prefs
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.disposables.Disposable
@@ -48,6 +47,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlin.coroutines.CoroutineContext
+
 
 
 class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
@@ -103,9 +103,12 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
         super.onCreate()
         Log.d(TAG, "onCreate: ")
         mRoomManager = RoomManager(this, this)
-        mChatsManager =  ChatsManager(this, this, Prefs.getInt(ROOM_UID).toString())
-        mChatsManager?.setUserAttributes(Prefs.getString(Constants.FIRST_NAME), Prefs.getString(LAST_NAME),Prefs.getString(
-            PROFILE_PIC))
+        mChatsManager = ChatsManager(this, this, Prefs.getInt(ROOM_UID).toString())
+        mChatsManager?.setUserAttributes(
+            Prefs.getString(Constants.FIRST_NAME), Prefs.getString(LAST_NAME), Prefs.getString(
+                PROFILE_PIC
+            )
+        )
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             prepareNotificationChannel()
         }
@@ -166,7 +169,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
                 val data = intent.extras
                 if (data != null) {
                     val receivedMessage = data.getString(MESSAGE_KEY, "")
-                    sendChatMessage(Message(receivedMessage,System.currentTimeMillis()))
+                    sendChatMessage(Message(receivedMessage, System.currentTimeMillis()))
                 }
             }
         }
@@ -206,7 +209,8 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
             mChatsManager?.loginAndJoinChannel(
                 mChannelName, rtmToken
             )
-            val userName = Prefs.getString(Constants.FIRST_NAME) + Prefs.getString(Constants.LAST_NAME)
+            val userName =
+                Prefs.getString(Constants.FIRST_NAME) + Prefs.getString(Constants.LAST_NAME)
             val profilePic = Prefs.getString(Constants.PROFILE_PIC)
             //mChatsManager?.setUserAttributes(userName, profilePic)
         }
@@ -366,13 +370,15 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
         }
 
     }
-    private fun pendingIntentAppForeground() : PendingIntent? {
-        val intent = Intent(applicationContext, Class.forName("gg.turnip.android.ui.home.HomeActivity"))
-        intent.putExtra(ROOM_ID,mRoomId)
-        intent.putExtra(THUMBNAIL,mThumnailUrl)
-        intent.putExtra(CHANNEL_NAME,mChannelName)
-        intent.putExtra(CHANNEL_KEY,mChannelKey)
-        return PendingIntent.getActivity(baseContext,0, intent,PendingIntent.FLAG_UPDATE_CURRENT)
+
+    private fun pendingIntentAppForeground(): PendingIntent? {
+        val intent =
+            Intent(applicationContext, Class.forName("gg.turnip.android.ui.home.HomeActivity"))
+        intent.putExtra(ROOM_ID, mRoomId)
+        intent.putExtra(THUMBNAIL, mThumnailUrl)
+        intent.putExtra(CHANNEL_NAME, mChannelName)
+        intent.putExtra(CHANNEL_KEY, mChannelKey)
+        return PendingIntent.getActivity(baseContext, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT)
     }
 
     override fun onChannelJoinSuccess(metadata: String) {

@@ -80,6 +80,8 @@ public class MicrophoneManager {
   private boolean retryMicAccess = true;
   private boolean retryLimiterRunning = false;
 
+  private long restartRecorderTimeStamp = 0;
+
 //  private PCMDataFileWriter micFileWriter = new PCMDataFileWriter("turnip_mic_record");
 //  private PCMDataFileWriter internalFileWriter = new PCMDataFileWriter("turnip_internal_record");
 
@@ -194,6 +196,20 @@ public class MicrophoneManager {
     } /*else createMicrophone(sampleRate, isStereo, false, false);*/
   }
 
+
+  private boolean shouldRestartRecorder() {
+    boolean shouldRestart = false;
+    long currentTimeStamp = System.currentTimeMillis();
+    if (restartRecorderTimeStamp == 0) {
+      restartRecorderTimeStamp = currentTimeStamp;
+      shouldRestart = true;
+    } else if ((currentTimeStamp - restartRecorderTimeStamp) == 1000) {
+      restartRecorderTimeStamp = currentTimeStamp;
+      shouldRestart = true;
+    }
+    return shouldRestart;
+  }
+
   private void attachAudioRecordingCallback() {
 //    AudioManager audioManager = (AudioManager)context.getSystemService(Context.AUDIO_SERVICE);
     if (audioRecord != null && Build.VERSION.SDK_INT >= 29) {
@@ -203,7 +219,7 @@ public class MicrophoneManager {
           super.onRecordingConfigChanged(configs);
           for (AudioRecordingConfiguration config : configs
           ) {
-            if (config.isClientSilenced() && retryMicAccess) {
+            if (config.isClientSilenced() && retryMicAccess && shouldRestartRecorder()) {
               retryLimiter();
               Log.e(TAG, "Silenced");
               restartRecorder(setToCamCorder ? CAMCORDER : source);
@@ -312,14 +328,19 @@ public class MicrophoneManager {
   private void init() {
     if (audioRecord != null) {
       attachAudioRecordingCallback();
-      audioRecord.startRecording();
-
-      if (audioRecord.getState() != AudioRecord.STATE_INITIALIZED) {
-        Log.i(TAG, "Mic recording didn't started");
-        initInternal();
+      try {
+        audioRecord.startRecording();
+        if (audioRecord.getState() != AudioRecord.STATE_INITIALIZED) {
+          Log.i(TAG, "Mic recording didn't started");
+          initInternal();
 //        startInternal();
-      }
+        }
 
+      } catch (IllegalStateException e) {
+        e.printStackTrace();
+        audioRecord.release();
+        audioRecord = null;
+      }
       running = true;
       Log.i(TAG, "Microphone started");
     } else {
@@ -379,7 +400,10 @@ public class MicrophoneManager {
    */
   private Frame read() {
     pcmBuffer.rewind();
-    int size = audioRecord.read(pcmBuffer, pcmBuffer.remaining());
+    int size = 0;
+    if (audioRecord != null) {
+      size = audioRecord.read(pcmBuffer, pcmBuffer.remaining());
+    }
     if (size <= 0) {
       return new Frame(pcmBufferMuted, 0, BUFFER_SIZE);
     }

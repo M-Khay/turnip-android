@@ -1,11 +1,11 @@
-package com.rooms.ui.room
+package com.rooms.ui.room.details
 
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
-import android.os.Handler
+import android.os.Parcelable
 import android.text.TextUtils
 import android.util.Log
 import android.view.LayoutInflater
@@ -16,11 +16,7 @@ import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
-import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.GridLayoutManager
-import com.bumptech.glide.Glide
-import com.bumptech.glide.load.resource.bitmap.CenterCrop
-import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.FragmentRoomDetailsBinding
 import com.rooms.network.data.pusher.RoomPusherEvent
@@ -33,12 +29,17 @@ import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.bottomSheetDialog.AudioSource
 import com.rooms.ui.bottomSheetDialog.ChangeAudioSourceDialogFragment
 import com.rooms.ui.main.RoomSharedViewModel
+import com.rooms.ui.room.RoomUserOptionsDialog
+import com.rooms.ui.room.container.RoomDetailsContainerFragment
+import com.rooms.ui.room.container.RoomDetailsContainerFragmentDirections
+import com.rooms.ui.room.container.RoomDetailsContainerViewModel
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Prefs
+import kotlinx.android.parcel.Parcelize
 import kotlinx.android.synthetic.main.empty_audio_room_ghost_view.*
 import kotlinx.android.synthetic.main.error_tryagain_state_rooms.*
 import kotlinx.android.synthetic.main.fragment_room_details.*
@@ -47,20 +48,36 @@ import kotlinx.android.synthetic.main.view_room_details_controls.view.*
 
 private const val PERMISSIONS_REQUEST_CODE = 2121
 
+@Parcelize
+data class RoomDetailsArgs(
+    val channelName: String,
+    val channelKey: String,
+    val roomID: String,
+    val thumbnail: String,
+    val token: String
+) : Parcelable
+
+private const val ROOM_DETAILS_ARGS = "ROOM_DETIALS_ARGS"
+
 class RoomDetailsFragment : BaseNavFragment() {
 
     private val viewModel: RoomDetailsViewModel by viewModels()
     private val sharedViewModel: RoomSharedViewModel by viewModels(ownerProducer = { requireActivity() })
+    private val roomContainerViewModel: RoomDetailsContainerViewModel by viewModels(ownerProducer = { requireParentFragment() })
 
-    private val args: RoomDetailsFragmentArgs by navArgs()
+    private var args: RoomDetailsArgs? = null
     private var roomInfo: RoomInfo? = null
+    private var rtmToken: String? = null
     private lateinit var binding: FragmentRoomDetailsBinding
     private var micEnabled = true
 
     private var mRooMembersViewAdapter: RoomMembersViewAdapter? = null
     private var isJoined = false
-    private var delayedFetch: Boolean = false
 
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        args = arguments?.getParcelable(ROOM_DETAILS_ARGS)
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -73,37 +90,23 @@ class RoomDetailsFragment : BaseNavFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        Log.d(TAG, "onViewCreated: ${args.roomID}")
         mRooMembersViewAdapter = null
         wireObservers()
         initView()
         viewModel.onCreate()
-        scheduleFetchDetails()
-
-        binding.backIcon.setOnClickListener { onBackPressed() }
+//        scheduleFetchDetails()
         empty_room_invite_button.setOnClickListener {
             inviteUsingLink()
         }
     }
 
     private fun initView() {
-        binding.memberCount.text = "0"
-        binding.channelName.text = args.channelName
-        Glide.with(this).load(args.thumbnail)
-            .transform(CenterCrop(), RoundedCorners(28))
-            .error(
-                Glide.with(this).load(R.drawable.ic_placeholder_room_club)
-                    .transform(CenterCrop(), RoundedCorners(28))
-            )
-            .into(binding.profileIcon)
         initControlsView()
         binding.membersView.layoutManager = GridLayoutManager(requireContext(), 3)
     }
 
     private fun updateMembersView() {
-        binding.memberCount.text = roomInfo?.memberCount.toString()
-        binding.channelName.text = roomInfo?.name
-        binding.clubName.text = roomInfo?.club?.name
+        (parentFragment as RoomDetailsContainerFragment).updateHeaderView(roomInfo)
         if (roomInfo?.memberCount ?: 0 > 0) {
             //member's list
             roomInfo?.let {
@@ -177,7 +180,7 @@ class RoomDetailsFragment : BaseNavFragment() {
 
 
     private fun wireObservers() {
-        viewModel.roomDetails.observe(
+        roomContainerViewModel.roomDetails.observe(
             viewLifecycleOwner,
             Observer<StatefulResult<RoomDetailsResponse>> { state ->
                 when (state) {
@@ -190,6 +193,7 @@ class RoomDetailsFragment : BaseNavFragment() {
                         binding.errorView.visibility = View.GONE
                         binding.roomDetailsContainer.visibility = View.VISIBLE
                         if (roomInfo != null) {
+                            rtmToken = roomInfo?.rtmToken
                             joinUpdateChannel(viewModel.roomStatusEvent.value)
                             updateMembersView()
 
@@ -221,9 +225,9 @@ class RoomDetailsFragment : BaseNavFragment() {
 
     private fun onSettingsClicked() {
         roomInfo?.let {
-            delayedFetch = true
+            roomContainerViewModel.delayedFetch = true
             findNavController().navigate(
-                RoomDetailsFragmentDirections.actionRoomDetailsFragmentToRoomSettingsFragment(
+                RoomDetailsContainerFragmentDirections.actionRoomDetailsContainerFragmentToRoomSettingsFragment(
                     it._id,
                     it.name,
                     it.thumbnailUrl,
@@ -247,7 +251,7 @@ class RoomDetailsFragment : BaseNavFragment() {
     private fun onApiError() {
         binding.errorView.visibility = View.VISIBLE
         binding.roomDetailsContainer.visibility = View.GONE
-        try_again_btn.setOnClickListener { fetchRoomDetails() }
+        try_again_btn.setOnClickListener { roomContainerViewModel.fetchRoomDetails(args?.roomID,requireActivity()) }
     }
 
     private fun joinUpdateChannel(event: RoomEvent?) {
@@ -260,7 +264,7 @@ class RoomDetailsFragment : BaseNavFragment() {
 
     private fun updateView(info: RoomEvent?) {
         if (info != null) {
-            if (!info.isJoined && isJoined && info.channelKey == args.channelKey) {
+            if (!info.isJoined && isJoined && info.channelKey == args?.channelKey) {
                 onBackPressed()
                 return
             } else {
@@ -278,20 +282,7 @@ class RoomDetailsFragment : BaseNavFragment() {
         }
     }
 
-    private fun scheduleFetchDetails() {
-        if (delayedFetch) {
-            delayedFetch = false
-            Handler().postDelayed({ fetchRoomDetails() }, 500)
-        } else {
-            fetchRoomDetails()
-        }
-    }
 
-    private fun fetchRoomDetails() {
-        if (isAdded) {
-            viewModel.getRoomDetails(args.roomID, requireActivity())
-        }
-    }
 
     private fun initControlsView() {
         binding.controlsView.mic_control.isActivated = true
@@ -306,7 +297,7 @@ class RoomDetailsFragment : BaseNavFragment() {
 
     private fun onLeaveChannelClick() {
         requireActivity().startService(Intent(context, RoomService::class.java).apply {
-            action = RoomService.Action.LEAVE_ROOM.name
+            action = RoomService.RoomAction.LEAVE_ROOM.name
         })
     }
 
@@ -334,15 +325,15 @@ class RoomDetailsFragment : BaseNavFragment() {
                 when (audioSource) {
                     AudioSource.SPEAKER -> {
                         binding.controlsView.speaker_control.setImageResource(R.drawable.ic_audio_speaker_enabled)
-                        RoomService.Action.SPEAKER_ON.name
+                        RoomService.RoomAction.SPEAKER_ON.name
                     }
                     AudioSource.PHONE -> {
                         binding.controlsView.speaker_control.setImageResource(R.drawable.ic_audio_phone_enabled)
-                        RoomService.Action.SPEAKER_OFF.name
+                        RoomService.RoomAction.SPEAKER_OFF.name
                     }
                     AudioSource.AUDIO_OFF -> {
                         binding.controlsView.speaker_control.setImageResource(R.drawable.ic_audio_off_enabled)
-                        RoomService.Action.REMOTE_AUDIO_OFF.name
+                        RoomService.RoomAction.REMOTE_AUDIO_OFF.name
                     }
                 }
         })
@@ -351,7 +342,7 @@ class RoomDetailsFragment : BaseNavFragment() {
     private fun toggleMic() {
         requireActivity().startService(Intent(context, RoomService::class.java).apply {
             action =
-                if (micEnabled) RoomService.Action.MUTE_MIC.name else RoomService.Action.ENABLE_MIC.name
+                if (micEnabled) RoomService.RoomAction.MUTE_MIC.name else RoomService.RoomAction.ENABLE_MIC.name
         })
         micEnabled = !micEnabled
         binding.controlsView.mic_control.isActivated = micEnabled
@@ -359,14 +350,15 @@ class RoomDetailsFragment : BaseNavFragment() {
 
     private fun joinChannel() {
         val channelData = Bundle()
-        channelData.putString(RoomService.AUTH_TOKEN, args.token)
-        channelData.putString(RoomService.CHANNEL_KEY, args.channelKey)
-        channelData.putString(RoomService.ROOM_ID, args.roomID)
+        channelData.putString(RoomService.AUTH_TOKEN, args?.token)
+        channelData.putString(RoomService.CHANNEL_KEY, args?.channelKey)
+        channelData.putString(RoomService.ROOM_ID, args?.roomID)
         channelData.putInt(RoomService.UID, getUID())
-        channelData.putString(RoomService.CHANNEL_NAME, args.channelName)
-        channelData.putString(RoomService.THUMBNAIL, args.thumbnail)
+        channelData.putString(RoomService.CHANNEL_NAME, args?.channelName)
+        channelData.putString(RoomService.THUMBNAIL, args?.thumbnail)
+        channelData.putString(RoomService.RTM_TOKEN, rtmToken)
         requireActivity().startService(Intent(context, RoomService::class.java).apply {
-            action = RoomService.Action.JOIN_ROOM.name
+            action = RoomService.RoomAction.JOIN_ROOM.name
         }.putExtras(channelData))
     }
 
@@ -418,6 +410,13 @@ class RoomDetailsFragment : BaseNavFragment() {
 
     companion object {
         const val TAG = "RoomsDetailsFragment"
+
+        fun newInstance(roomDetailsArgs: RoomDetailsArgs?) = RoomDetailsFragment().apply {
+            roomInfo = null
+            arguments = Bundle().apply {
+                putParcelable(ROOM_DETAILS_ARGS, roomDetailsArgs)
+            }
+        }
     }
 
 }

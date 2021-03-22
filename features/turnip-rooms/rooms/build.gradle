@@ -47,6 +47,7 @@ dependencies {
     implementation 'androidx.appcompat:appcompat:1.2.0'
 
     implementation project(':features:turnip-rooms:rooms-api')
+    implementation project(':features:turnip-rooms:chats-api')
     implementation project(':core:turnip-performance-monitoring')
     implementation project(':core:turnip-crash-reporting')
     implementation project(':core:turnip-realtime')

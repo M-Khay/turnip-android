@@ -456,7 +456,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
     private fun gotoInvitedRoom(data: JoinRoomResponse) {
 
         val action =
-            RoomsListFragmentDirections.actionRoomsListFragmentToRoomDetailsFragment(
+            RoomsListFragmentDirections.actionRoomsListFragmentToRoomDetailsContainerFragment(
                 data.data._id,
                 data.data.name,
                 data.data.token,
@@ -477,7 +477,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
 
     fun launchRoomDetails(roomSelected: RoomSelected) {
         val action =
-            RoomsListFragmentDirections.actionRoomsListFragmentToRoomDetailsFragment(
+            RoomsListFragmentDirections.actionRoomsListFragmentToRoomDetailsContainerFragment(
                 roomSelected._id,
                 roomSelected.name,
                 roomSelected.token,

@@ -1,4 +1,4 @@
-package com.rooms.ui.room
+package com.rooms.ui.room.details
 
 import android.app.Activity
 import android.app.Application
@@ -6,7 +6,6 @@ import android.content.Context
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.Observer
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RoomMembersResponse
 import com.rooms.network.data.roomsettings.UpdateRoomInfoRequest
@@ -33,9 +32,9 @@ class RoomDetailsViewModel(context: Application) : AndroidViewModel(context) {
     private val coroutineContext: CoroutineContext get() = Job() + Dispatchers.Default
     private val scope = CoroutineScope(coroutineContext)
 
-    private val _roomDetails: MutableLiveData<StatefulResult<RoomDetailsResponse>> =
-        MutableLiveData()
-    val roomDetails: LiveData<StatefulResult<RoomDetailsResponse>> get() = _roomDetails
+//    private val _roomDetails: MutableLiveData<StatefulResult<RoomDetailsResponse>> =
+//        MutableLiveData()
+//    val roomDetails: LiveData<StatefulResult<RoomDetailsResponse>> get() = _roomDetails
 
     private val _roomMembers: MutableLiveData<StatefulResult<RoomMembersResponse>> =
         MutableLiveData()
@@ -81,17 +80,17 @@ class RoomDetailsViewModel(context: Application) : AndroidViewModel(context) {
         roomStatusEvent.postValue(it)
     }
 
-    fun getRoomDetails(roomId: String, activity: Activity) {
-        scope.launch(ApiConstant.context) {
-            val data =
-                StatefulResponseHandler(_roomDetails) {
-                    repository.getRoomDetails(roomId)
-                }.handleResponse(
-                    activity
-                )
-            Log.d("RoomsDetailsResponse", data.toString())
-        }
-    }
+//    fun getRoomDetails(roomId: String?, activity: Activity) {
+//        scope.launch(ApiConstant.context) {
+//            val data =
+//                StatefulResponseHandler(_roomDetails) {
+//                    repository.getRoomDetails(roomId)
+//                }.handleResponse(
+//                    activity
+//                )
+//            Log.d("RoomsDetailsResponse", data.toString())
+//        }
+//    }
 
     fun fetchMemberList(roomId: String, context: Context) {
         scope.launch(ApiConstant.context) {

@@ -8,6 +8,7 @@ import android.widget.ImageView
 import androidx.fragment.app.DialogFragment
 import com.example.rooms_ui.R
 import com.rooms.network.data.roomdetails.RoomMemberInfo
+import com.rooms.ui.room.details.RoomDetailsFragment
 
 class RoomUserOptionsDialog(
     val user: RoomMemberInfo,

@@ -19,7 +19,8 @@ data class RoomInfo(
     val host: Boolean,
     val inviteDynamicLink: String,
     var members: MutableList<RoomMemberInfo>,
-    val club : ClubDetails
+    val club : ClubDetails,
+    val rtmToken:String
 ) {
     fun updateData(payload: RoomEventMetadata?) {
         payload?.let {

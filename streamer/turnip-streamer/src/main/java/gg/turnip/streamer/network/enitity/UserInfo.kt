@@ -10,8 +10,9 @@ data class UserInfo(
     val id: String,
     val name: UserName,
     val email: String,
-    val agoraUid : Int
-) {
+    val agoraUid : Int,
+    val profilePicUrl: String
+    ) {
     companion object {
 
         fun getUserInfo(data: MeData): UserInfo {
@@ -20,7 +21,8 @@ data class UserInfo(
                 data._id ?: "",
                 UserName(data.firstName ?: "", data.lastName ?: ""),
                 data.email ?: "",
-                data.agoraUid ?: 0
+                data.agoraUid ?: 0,
+                data.profilePicUrl ?: ""
             )
         }
     }

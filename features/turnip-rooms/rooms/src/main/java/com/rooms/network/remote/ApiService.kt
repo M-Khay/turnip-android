@@ -46,7 +46,7 @@ interface ApiService {
 
     @GET(ApiConstant.ROOM_DETAILS)
     suspend fun getRoomDetails(
-        @Path("roomId") roomId: String
+        @Path("roomId") roomId: String?
     ): Response<RoomDetailsResponse>
 
     @GET(ApiConstant.ROOM_MEMBER_LIST)

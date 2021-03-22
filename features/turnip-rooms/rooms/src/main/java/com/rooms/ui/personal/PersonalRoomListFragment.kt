@@ -15,8 +15,6 @@ import com.rooms.network.data.pusher.RoomPusherEvent
 import com.rooms.network.data.roomList.PersonalRoomListResponse
 import com.rooms.network.data.roomList.Room
 import com.rooms.network.data.roomhome.Club
-import com.rooms.service.event.RoomEvent
-import com.rooms.service.event.RoomRxBus
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.bottomSheetDialog.CreateNewRoomDialogFragment
 import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationDialogFragment
@@ -177,7 +175,7 @@ class PersonalRoomListFragment : BaseNavFragment(), RoomListAdapter.RoomListItem
 
     fun launchRoomDetails(roomSelected: RoomSelected) {
         val action =
-            PersonalRoomListFragmentDirections.actionPersonalRoomListFragmentToRoomDetailsFragment(
+            PersonalRoomListFragmentDirections.actionPersonalRoomListFragmentToRoomDetailsContainerFragment(
                 roomSelected._id,
                 roomSelected.name,
                 roomSelected.token,

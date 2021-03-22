@@ -1,4 +1,4 @@
-package com.rooms.ui.room
+package com.rooms.ui.room.details
 
 import android.content.Context
 import android.util.Log

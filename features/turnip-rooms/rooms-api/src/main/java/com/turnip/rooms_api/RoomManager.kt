@@ -2,6 +2,7 @@ package com.turnip.rooms_api
 
 import android.content.Context
 import android.util.Log
+import com.example.turnip.rooms_api.BuildConfig
 import com.turnip.rooms_api.handler.AgoraEventHandler
 import com.turnip.rooms_api.handler.EventHandler
 import com.turnip.rooms_api.listener.RoomAPIListener
@@ -12,8 +13,8 @@ import io.agora.rtc.IRtcEngineEventHandler
 import io.agora.rtc.RtcEngine
 import java.util.*
 
-const val APP_ID = "827ae7f1d13b438c8e3ba51d5db386ba"
 const val SOUND_OUTPUT_LEVEL = 125
+val APP_ID: String =  if (BuildConfig.DEBUG) "827ae7f1d13b438c8e3ba51d5db386ba" else "0192de18ed5449848a2e407a38749122"
 
 private const val SAMPLES_PER_CALL = 1024
 const val DEFAULT_SAMPLE_RATE = 44100

@@ -109,7 +109,7 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
             personal_room_tv.isSelected = true
             club_room_tv.isSelected = false
             select_club_container.visibility = View.GONE
-            create_bt.text = resources.getString(R.string.create_personal_room_button_text)
+            create.text = resources.getString(R.string.create_personal_room_button_text)
             no_owned_club_view.visibility = View.GONE
             selectedClubId  = null
             create_bt.visibility= View.VISIBLE
@@ -128,7 +128,7 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
                 Glide.with(requireContext()).load(ownedClubList[0].thumbnailUrl)
                     .into(selected_club_iv)
             }
-            create_bt.text = resources.getString(R.string.create_club_room_button_text)
+            create.text = resources.getString(R.string.create_club_room_button_text)
             personal_room_tv.isSelected = false
             club_room_tv.isSelected = true
         }
@@ -184,9 +184,8 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
     private fun showCreateRoomInsideClubFlow() {
         room_category_container.visibility = View.GONE
         select_club_container.visibility = View.GONE
-        bottom_sheet_title.text = resources.getString(R.string.create_a_club_room_title)
         create_room_title.text = resources.getString(R.string.name_your_room_text)
-        create_bt.text = resources.getString(R.string.create_club_room_button_text)
+        create.text = resources.getString(R.string.create_club_room_button_text)
 
     }
 

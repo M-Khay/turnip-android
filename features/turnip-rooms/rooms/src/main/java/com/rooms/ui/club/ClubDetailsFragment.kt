@@ -278,7 +278,7 @@ class ClubDetailsFragment : BaseNavFragment(),
 
     fun launchRoomDetails(roomSelected: RoomSelected) {
         val action =
-            ClubDetailsFragmentDirections.actionClubDetailsFragmentToRoomDetailsFragment(
+            ClubDetailsFragmentDirections.actionClubDetailsFragmentToRoomDetailsContainerFragment(
                 roomSelected._id,
                 roomSelected.name,
                 roomSelected.token,

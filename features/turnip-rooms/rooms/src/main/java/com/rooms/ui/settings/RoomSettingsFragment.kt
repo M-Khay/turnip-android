@@ -11,7 +11,7 @@ import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import com.example.rooms_ui.R
 import com.rooms.ui.BaseNavFragment
-import com.rooms.ui.room.RoomDetailsViewModel
+import com.rooms.ui.room.details.RoomDetailsViewModel
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
@@ -22,7 +22,6 @@ import androidx.navigation.fragment.navArgs
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
-import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.service.RoomService
 
@@ -123,7 +122,7 @@ class RoomSettingsFragment : BaseNavFragment() {
     private fun onDeleteRoomSuccess() {
         findNavController().popBackStack(R.id.roomsListFragment, false)
         requireActivity().startService(Intent(context, RoomService::class.java).apply {
-            action = RoomService.Action.LEAVE_ROOM.name
+            action = RoomService.RoomAction.LEAVE_ROOM.name
         })
     }
 

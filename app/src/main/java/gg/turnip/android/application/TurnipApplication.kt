@@ -72,5 +72,4 @@ class TurnipApplication : Application() {
         AnalyticsApiImpl.register(this)
     }
 
-
 }

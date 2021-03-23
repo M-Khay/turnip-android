@@ -63,6 +63,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
     private lateinit var mChannelName: String
     private lateinit var mThumnailUrl: String
     private lateinit var mRoomId: String
+    private var mJoinMuted : Boolean = false
     private var imageBitmap: Bitmap? = null
     private var expandedNotification = true
     private var pusherEventDisposable: Disposable? = null
@@ -82,6 +83,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
         const val RTM_TOKEN = "RTM_TOKEN"
         const val MESSAGE_KEY = "MESSAGE_KEY"
         const val UID = "UID"
+        const val JOIN_CHANNEL_MUTED = "JOIN_CHANNEL_MUTED"
     }
 
     enum class RoomAction {
@@ -157,8 +159,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
                 updateNotification()
             }
             RoomAction.MUTE_MIC.name -> {
-                mRoomManager?.muteMic()
-                updateNotification()
+                muteMic()
             }
             RoomAction.ENABLE_MIC.name -> {
                 mRoomManager?.unMuteMic()
@@ -179,6 +180,11 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
         return result
     }
 
+    private fun muteMic() {
+        mRoomManager?.muteMic()
+        updateNotification()
+    }
+
     private fun leaveChatChannel() {
         scope.launch {
             TurnipRoomDatabaseClient.instance.chatMessageDao().deleteAll()
@@ -193,6 +199,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
             mChannelName = data.getString(CHANNEL_NAME, "")
             mThumnailUrl = data.getString(THUMBNAIL, "")
             mRoomId = data.getString(ROOM_ID, "")
+            mJoinMuted = data.getBoolean(JOIN_CHANNEL_MUTED,false)
             mRoomManager?.joinChannel(
                 mChannelKey, data.getString(
                     AUTH_TOKEN, ""
@@ -390,6 +397,9 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
         fireRoomEvent(true, userConfigUpdate = false)
         showNotification()
         setUpRawPlaybackAudio()
+        if (mJoinMuted) {
+            muteMic()
+        }
     }
 
     private fun setUpRawPlaybackAudio() {

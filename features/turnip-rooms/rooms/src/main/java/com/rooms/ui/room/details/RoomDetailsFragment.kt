@@ -357,10 +357,14 @@ class RoomDetailsFragment : BaseNavFragment() {
         channelData.putString(RoomService.CHANNEL_NAME, args?.channelName)
         channelData.putString(RoomService.THUMBNAIL, args?.thumbnail)
         channelData.putString(RoomService.RTM_TOKEN, rtmToken)
+        channelData.putBoolean(RoomService.JOIN_CHANNEL_MUTED,shouldJoinMuted())
         requireActivity().startService(Intent(context, RoomService::class.java).apply {
             action = RoomService.RoomAction.JOIN_ROOM.name
         }.putExtras(channelData))
     }
+
+
+    fun shouldJoinMuted() = roomInfo?.joinMuted ?: true
 
     private fun getUID() = Prefs.getInt(Constants.ROOM_UID, 0)
 

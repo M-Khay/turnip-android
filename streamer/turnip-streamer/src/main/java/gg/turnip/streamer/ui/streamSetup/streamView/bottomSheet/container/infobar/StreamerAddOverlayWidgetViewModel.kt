@@ -23,10 +23,15 @@ class StreamerAddOverlayWidgetViewModel : ViewModel() {
 
     private val listOfInfoBar: List<InfoBar>
         get() = listOf(
-                InfoBar("", 637.49f, 26.5f, infoList, InfoBarType.TYPE4),
-                InfoBar("", 637.49f, 26.5f, infoList, InfoBarType.TYPE5),
-                InfoBar("", 637.49f, 26.5f, infoList, InfoBarType.TYPE6),
-                InfoBar(
+            InfoBar("", 637.49f, 26.5f, infoList, InfoBarType.TYPE7),
+            InfoBar("", 637.49f, 26.5f, infoList, InfoBarType.TYPE8),
+            InfoBar("", 637.49f, 26.5f, infoList, InfoBarType.TYPE9),
+            InfoBar("", 637.49f, 26.5f, infoList, InfoBarType.TYPE10),
+
+            InfoBar("", 637.49f, 26.5f, infoList, InfoBarType.TYPE4),
+            InfoBar("", 637.49f, 26.5f, infoList, InfoBarType.TYPE5),
+            InfoBar("", 637.49f, 26.5f, infoList, InfoBarType.TYPE6),
+            InfoBar(
                         "",
                         637.49f,
                         26.5f,
@@ -169,6 +174,10 @@ class StreamerAddOverlayWidgetViewModel : ViewModel() {
                 InfoBarType.TYPE4 -> R.drawable.infobar_widget_4
                 InfoBarType.TYPE5 -> R.drawable.infobar_widget_5
                 InfoBarType.TYPE6 -> R.drawable.infobar_widget_6
+                InfoBarType.TYPE7 -> R.drawable.infobar_widget_7
+                InfoBarType.TYPE8 -> R.drawable.infobar_widget_8
+                InfoBarType.TYPE9 -> R.drawable.infobar_widget_9
+                InfoBarType.TYPE10 -> R.drawable.infobar_widget_10
             }
 
             val list = mutableListOf<InfoBarBanner>()

@@ -108,19 +108,25 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
 //        audio_lobby_text.isSelected = false
 //    }
 
-    fun highlightSelectedPageHeader(selectedPage :Int){
-        for(i in 0..2){
-            if(i==selectedPage){
+    fun highlightSelectedPageHeader(selectedPage: Int) {
+        for (i in 0..2) {
+            if (i == selectedPage) {
                 highlighterList[i].isEnabled = true
                 textList[i].isSelected = true
-            }else{
+                if (i == 0) {
+                    // if the first page of view pager is selected don't show header.
+                    header.visibility = View.INVISIBLE
+                } else {
+                    header.visibility = View.VISIBLE
+                }
+            } else {
                 highlighterList[i].isEnabled = false
                 textList[i].isSelected = false
             }
         }
     }
 
-    fun setupNavigatonHeaderWithViewPager(){
+    fun setupNavigatonHeaderWithViewPager() {
         chat.setOnClickListener {
             viewPager.currentItem = 2
 
@@ -130,14 +136,14 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
         }
 
         room_detail.setOnClickListener {
-            viewPager.currentItem=0
+            viewPager.currentItem = 0
         }
-        highlighterList.add(0,room_detail_highlighter)
-        highlighterList.add(1,audio_lobby_highlighter)
-        highlighterList.add(2,chat_highlighter)
+        highlighterList.add(0, room_detail_highlighter)
+        highlighterList.add(1, audio_lobby_highlighter)
+        highlighterList.add(2, chat_highlighter)
 
-        textList.add(0,room_detail_text)
-        textList.add(1,audio_lobby_text)
-        textList.add(2,chat_text)
+        textList.add(0, room_detail_text)
+        textList.add(1, audio_lobby_text)
+        textList.add(2, chat_text)
     }
 }

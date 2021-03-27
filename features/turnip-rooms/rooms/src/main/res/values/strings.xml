@@ -95,11 +95,30 @@
     <string name="members">Members</string>
     <string name="owner">%s (Owner)</string>
 
+    <string name="leave_club">Leave Club?</string>
+    <string name="confirm_leave_club">On leaving the club, you will loose access to all the club rooms as well.</string>
+    <string name="leave_club_cta">Leave Club</string>
+    <string name="permissions_description">In order to live stream, please allow ‘Turnip’ access to audio. \n Don’t worry, you can turn off your audio before going live.</string>
+    <string name="audio_lobby_text">Audio Lobby</string>
+    <string name="room_details_text">Room Details</string>
+    <string name="chat_text">Chat</string>
+    <string name="event_start_Text">Event Starts</string>
+    <string name="win_prize_text">Win Prizes Worth</string>
+    <string name="whats_happening_text">What’s going to happen?</string>
+    <string name="add_details_text">Add Details</string>
+    <string name="edit_details_text">Edit Details</string>
+
+    <string name="tell_us_more_text">Tell us more...</string>
+    <string name="club_info_description_details">Describe the event, add rules, etc.</string>
+    <string name="when_text">When will it happen</string>
+    <string name="prize_money_text">Prize Money ( ₹ )</string>
+    <string name="add_text">Add</string>
+    <string name="maybe_later_text">Maybe Later</string>
+        <string name="prize_money_title">Prize Money ( ₹ )</string>
+
 
     <string name="no_chats_yet_text">No chats yet</string>
     <string name="empty_chat_details_text">Empty is scary! Drop a 👋 hi, or talk about your 😻 cat and turnip the 🔥 heat.</string>
-    <!-- TODO: Remove or change this placeholder text -->
-    <string name="hello_blank_fragment">Hello blank fragment</string>
 
 
 </resources>

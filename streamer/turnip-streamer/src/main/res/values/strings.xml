@@ -220,16 +220,4 @@
     <string name="create_a_club_hint_text">Enter club name</string>
 
 
-    <string name="leave_club">Leave Club?</string>
-    <string name="confirm_leave_club">On leaving the club, you will loose access to all the club rooms as well.</string>
-    <string name="leave_club_cta">Leave Club</string>
-    <string name="permissions_description">In order to live stream, please allow ‘Turnip’ access to audio. \n Don’t worry, you can turn off your audio before going live.</string>
-    <string name="audio_lobby_text">Audio Lobby</string>
-    <string name="room_details_text">Room Details</string>
-    <string name="chat_text">Chat</string>
-    <string name="event_start_Text">Event Starts</string>
-    <string name="win_prize_text">Win Prizes Worth</string>
-    <string name="whats_happening_text">What’s going to happen?</string>
-    <string name="add_details_text">Add Details</string>
-    <string name="edit_details_text">Edit Details</string>
 </resources>

@@ -20,7 +20,8 @@ data class RoomInfo(
     val inviteDynamicLink: String,
     var members: MutableList<RoomMemberInfo>,
     val club : ClubDetails,
-    val rtmToken:String
+    val rtmToken:String,
+    val roomDetails: RoomDetails
 ) {
     fun updateData(payload: RoomEventMetadata?) {
         payload?.let {
@@ -47,3 +48,6 @@ data class RoomMemberInfo(
     val host: Boolean,
     val active : Boolean
 ) : Parcelable
+
+@Keep
+data class RoomDetails(val description: String, val eventDate:String,val prizeMoney:Int)

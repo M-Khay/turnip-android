@@ -17,4 +17,10 @@
         <item name="android:fontFamily">@font/space_semibold</item>
         <item name="android:textSize">@dimen/sixteen_sp</item>
     </style>
+
+
+    <style name="datePickerTheme" parent="@android:style/Widget.Material.Light.DatePicker">
+        <item name="colorAccent">@color/colorAccent</item>
+        <item name="android:headerBackground">@color/colorAccent</item>
+    </style>
 </resources>

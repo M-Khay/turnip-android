@@ -4,15 +4,11 @@ import android.net.Uri
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import gg.turnip.streamer.R
 import gg.turnip.streamer.db.CustomBanner
-import gg.turnip.streamer.db.StreamerDatabaseClient
 import gg.turnip.streamer.ui.streamSetup.streamView.*
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Prefs
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 
 class StreamerAddOverlayWidgetViewModel : ViewModel() {
 
@@ -176,8 +172,8 @@ class StreamerAddOverlayWidgetViewModel : ViewModel() {
                 InfoBarType.TYPE6 -> R.drawable.infobar_widget_6
                 InfoBarType.TYPE7 -> R.drawable.infobar_widget_7
                 InfoBarType.TYPE8 -> R.drawable.infobar_widget_8
-                InfoBarType.TYPE9 -> R.drawable.infobar_widget_9
-                InfoBarType.TYPE10 -> R.drawable.infobar_widget_10
+                InfoBarType.TYPE9 -> R.drawable.infobar_widget_10
+                InfoBarType.TYPE10 -> R.drawable.infobar_widget_9
             }
 
             val list = mutableListOf<InfoBarBanner>()

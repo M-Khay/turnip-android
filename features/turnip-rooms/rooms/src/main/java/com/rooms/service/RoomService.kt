@@ -40,8 +40,17 @@ import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.disposables.Disposable
 import gg.turnip.api.StreamerApi
 import gg.turnip.platform.TurnipPlatformApiImpl
+import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.Constants.LAST_NAME
+import gg.turnip.streamer.utils.Constants.PROFILE_PIC
+import gg.turnip.streamer.utils.Constants.ROOM_UID
+import gg.turnip.streamer.utils.Prefs
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import java.lang.StringBuilder
-
+import kotlin.coroutines.CoroutineContext
 
 
 class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {

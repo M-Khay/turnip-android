@@ -39,6 +39,8 @@ android {
 
 dependencies {
     implementation project(path: ':streamer:turnip-streamer')
+    implementation project(path: ':streamer:turnip-streamer-api')
+
     kapt("com.squareup.moshi:moshi-kotlin-codegen:1.9.3")
 
     implementation fileTree(dir: "libs", include: ["*.jar"])
@@ -56,6 +58,7 @@ dependencies {
     implementation project(':core:turnip-platform')
     implementation project(':core:turnip-app-style')
     implementation project(':core:remote-configs')
+    implementation project(':core:turnip-audio')
 
 
     implementation "androidx.activity:activity-ktx:1.1.0"

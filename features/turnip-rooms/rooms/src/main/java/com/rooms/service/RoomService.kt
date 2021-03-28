@@ -20,6 +20,7 @@ import androidx.lifecycle.LifecycleService
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
+import com.example.turnip_audio.TurnipAudioApi
 import com.example.turnip.rooms_api.BuildConfig
 import com.rooms.appState.PusherEventListener
 import com.rooms.database.ChatMessages
@@ -35,18 +36,11 @@ import gg.turnip.chats_api.data.Message
 import gg.turnip.chats_api.data.UserInfo
 import gg.turnip.chats_api.listener.ChatsApiListener
 import gg.turnip.realtime.EventType
-import gg.turnip.streamer.utils.Constants
-import gg.turnip.streamer.utils.Constants.LAST_NAME
-import gg.turnip.streamer.utils.Constants.PROFILE_PIC
-import gg.turnip.streamer.utils.Constants.ROOM_UID
-import gg.turnip.streamer.utils.Prefs
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.disposables.Disposable
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.launch
-import kotlin.coroutines.CoroutineContext
+import gg.turnip.api.StreamerApi
+import gg.turnip.platform.TurnipPlatformApiImpl
+import java.lang.StringBuilder
 
 
 
@@ -265,6 +259,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
 
 
     private fun killService() {
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipAudioApi::class.java)?.removeAudioSource()
         stopForeground(true)
         stopSelf()
     }
@@ -385,6 +380,15 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
         Log.d(TAG, "onChannelJoinSuccess: ")
         fireRoomEvent(true, userConfigUpdate = false)
         showNotification()
+        setUpRawPlaybackAudio()
+    }
+
+    private fun setUpRawPlaybackAudio() {
+        val bufferData = mRoomManager?.getByteBuffer()
+        bufferData?.let {
+            TurnipPlatformApiImpl.getApp().getAPI(TurnipAudioApi::class.java)?.addAudioSourceBuffer(it)
+        }
+
     }
 
     override fun onLeaveChannel(elapsed: Int, leftChannel: String?) {

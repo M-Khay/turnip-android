@@ -122,6 +122,7 @@ dependencies {
     implementation project(':auth:turnip-auth')
     implementation project(':core:turnip-app-style')
     implementation project(':core:remote-configs')
+    implementation project(':core:turnip-audio')
 
     implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:$rootProject.kotlinVersion"
     implementation 'androidx.appcompat:appcompat:1.1.0'

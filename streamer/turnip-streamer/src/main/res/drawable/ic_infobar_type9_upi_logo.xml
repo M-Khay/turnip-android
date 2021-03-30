@@ -1,0 +1,8 @@
+<vector android:autoMirrored="true" android:height="14dp"
+    android:viewportHeight="14" android:viewportWidth="14"
+    android:width="14dp" xmlns:android="http://schemas.android.com/apk/res/android">
+    <path android:fillColor="#FF88DB" android:pathData="M7,7m-7,0a7,7 0,1 1,14 0a7,7 0,1 1,-14 0"/>
+    <path android:fillColor="#fff" android:pathData="M7,7m-6,0a6,6 0,1 1,12 0a6,6 0,1 1,-12 0"/>
+    <path android:fillColor="#0080FF" android:pathData="M9.654,8.688h-0.536L9.862,6h0.536l-0.744,2.688zM9.375,6.084c-0.037,-0.051 -0.094,-0.077 -0.173,-0.077H6.26l-0.145,0.527H8.79l-0.156,0.563H6.493v-0.001h-0.535L5.514,8.7h0.535l0.298,-1.077h2.408c0.075,0 0.146,-0.025 0.212,-0.077 0.066,-0.05 0.11,-0.114 0.13,-0.19l0.298,-1.076c0.023,-0.08 0.016,-0.146 -0.02,-0.197zM5.202,8.52c-0.03,0.106 -0.127,0.18 -0.237,0.18H2.204c-0.076,0 -0.132,-0.025 -0.169,-0.077 -0.036,-0.05 -0.045,-0.114 -0.023,-0.19l0.674,-2.426h0.535L2.62,8.174h2.143l0.601,-2.167H5.9L5.202,8.52zM11.323,6.005L12,7.352l-1.424,1.347 0.747,-2.694z"/>
+    <path android:fillColor="#0080FF" android:pathData="M10.847,6.005l0.677,1.347L10.1,8.7l0.748,-2.694z"/>
+</vector>

@@ -4,15 +4,11 @@ import android.net.Uri
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import gg.turnip.streamer.R
 import gg.turnip.streamer.db.CustomBanner
-import gg.turnip.streamer.db.StreamerDatabaseClient
 import gg.turnip.streamer.ui.streamSetup.streamView.*
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Prefs
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 
 class StreamerAddOverlayWidgetViewModel : ViewModel() {
 
@@ -23,10 +19,15 @@ class StreamerAddOverlayWidgetViewModel : ViewModel() {
 
     private val listOfInfoBar: List<InfoBar>
         get() = listOf(
-                InfoBar("", 637.49f, 26.5f, infoList, InfoBarType.TYPE4),
-                InfoBar("", 637.49f, 26.5f, infoList, InfoBarType.TYPE5),
-                InfoBar("", 637.49f, 26.5f, infoList, InfoBarType.TYPE6),
-                InfoBar(
+            InfoBar("", 637.49f, 26.5f, infoList, InfoBarType.TYPE7),
+            InfoBar("", 637.49f, 26.5f, infoList, InfoBarType.TYPE8),
+            InfoBar("", 637.49f, 26.5f, infoList, InfoBarType.TYPE9),
+            InfoBar("", 637.49f, 26.5f, infoList, InfoBarType.TYPE10),
+
+            InfoBar("", 637.49f, 26.5f, infoList, InfoBarType.TYPE4),
+            InfoBar("", 637.49f, 26.5f, infoList, InfoBarType.TYPE5),
+            InfoBar("", 637.49f, 26.5f, infoList, InfoBarType.TYPE6),
+            InfoBar(
                         "",
                         637.49f,
                         26.5f,
@@ -169,6 +170,10 @@ class StreamerAddOverlayWidgetViewModel : ViewModel() {
                 InfoBarType.TYPE4 -> R.drawable.infobar_widget_4
                 InfoBarType.TYPE5 -> R.drawable.infobar_widget_5
                 InfoBarType.TYPE6 -> R.drawable.infobar_widget_6
+                InfoBarType.TYPE7 -> R.drawable.infobar_widget_7
+                InfoBarType.TYPE8 -> R.drawable.infobar_widget_8
+                InfoBarType.TYPE9 -> R.drawable.infobar_widget_9
+                InfoBarType.TYPE10 -> R.drawable.infobar_widget_10
             }
 
             val list = mutableListOf<InfoBarBanner>()

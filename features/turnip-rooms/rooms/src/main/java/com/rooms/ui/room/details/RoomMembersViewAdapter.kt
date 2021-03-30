@@ -41,15 +41,12 @@ class RoomMembersViewAdapter(
     fun updateAudioInfo(muteInfo: Map<Int, Boolean>, volumeInfo: Map<Int, Int>) {
         val currentAudioStatus : MutableMap<Int, Int> = mutableMapOf()
         currentAudioStatus.putAll(audioVolumeInfo)
-        with(muteStatusInfo) {
-            clear()
-            putAll(muteInfo)
-        }
-        with(audioVolumeInfo) {
-            clear()
-            putAll(volumeInfo)
-        }
 
+        muteStatusInfo.clear()
+        muteStatusInfo.putAll(muteInfo)
+
+        audioVolumeInfo.clear()
+        audioVolumeInfo.putAll(volumeInfo)
         notifyDataSetChanged()
     }
 

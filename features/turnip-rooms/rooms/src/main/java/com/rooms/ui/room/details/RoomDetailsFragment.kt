@@ -25,6 +25,7 @@ import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.network.data.roomdetails.RoomMemberInfo
 import com.rooms.service.RoomService
 import com.rooms.service.event.RoomEvent
+import com.rooms.service.event.RoomRxBus
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.bottomSheetDialog.AudioSource
 import com.rooms.ui.bottomSheetDialog.ChangeAudioSourceDialogFragment
@@ -282,10 +283,9 @@ class RoomDetailsFragment : BaseNavFragment() {
         }
     }
 
-
-
     private fun initControlsView() {
-        binding.controlsView.mic_control.isActivated = true
+        val event = RoomRxBus.getLatestValue()
+        binding.controlsView.mic_control.isActivated = if (event is RoomEvent) event.micOn else true
         binding.controlsView.mic_control.setOnClickListener { toggleMic() }
         binding.controlsView.leave.setOnClickListener { onLeaveChannelClick() }
         binding.controlsView.speaker_control.setOnClickListener {
@@ -357,10 +357,14 @@ class RoomDetailsFragment : BaseNavFragment() {
         channelData.putString(RoomService.CHANNEL_NAME, args?.channelName)
         channelData.putString(RoomService.THUMBNAIL, args?.thumbnail)
         channelData.putString(RoomService.RTM_TOKEN, rtmToken)
+        channelData.putBoolean(RoomService.JOIN_CHANNEL_MUTED,shouldJoinMuted())
         requireActivity().startService(Intent(context, RoomService::class.java).apply {
             action = RoomService.RoomAction.JOIN_ROOM.name
         }.putExtras(channelData))
     }
+
+
+    fun shouldJoinMuted() = roomInfo?.joinMuted ?: true
 
     private fun getUID() = Prefs.getInt(Constants.ROOM_UID, 0)
 

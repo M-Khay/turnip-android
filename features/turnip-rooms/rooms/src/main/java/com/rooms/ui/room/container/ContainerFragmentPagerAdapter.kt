@@ -26,6 +26,7 @@ class ContainerFragmentPagerAdapter(fragment: Fragment) : FragmentStateAdapter(f
         return RoomDetailsFragment()
     }
 
+
     fun setRoomDetailsArgs(roomDetailsArgs: RoomDetailsArgs) {
         mRoomDetailsArgs = roomDetailsArgs
     }

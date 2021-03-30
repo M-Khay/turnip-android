@@ -33,6 +33,7 @@
         android:layout_marginTop="@dimen/ten_dp"
         android:gravity="top"
         android:hint="Enter Amount"
+        android:inputType="number"
         android:padding="@dimen/twelve_dp"
         android:textColorHint="@color/turnipGreyMedium"
         android:textCursorDrawable="@drawable/custom_cursor"
@@ -40,6 +41,7 @@
         app:layout_constraintTop_toBottomOf="@id/title_tv" />
 
     <TextView
+        android:id="@+id/save"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:padding="@dimen/twelve_dp"

@@ -1,9 +1,9 @@
 package com.rooms.ui.room.info
 
 import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
-import android.os.StrictMode
+import android.text.TextUtils
+import android.text.method.ScrollingMovementMethod
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -17,17 +17,20 @@ import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.bottomSheetDialog.AddOrEditRoomInfoDialogFragment
+import com.rooms.ui.bottomSheetDialog.AddOrEditRoomInfoViewModel
+import com.rooms.ui.bottomSheetDialog.DateTimeUtil
 import com.rooms.ui.room.container.RoomDetailsContainerViewModel
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import kotlinx.android.synthetic.main.fragment_room_info.*
 import kotlinx.android.synthetic.main.room_info_actions_view.*
-import java.net.URL
 
 
 class RoomInfoFragment : BaseNavFragment() {
     private val roomContainerViewModel: RoomDetailsContainerViewModel by viewModels(ownerProducer = { requireParentFragment() })
+    val addOrEditRoomInfoViewModel: AddOrEditRoomInfoViewModel by viewModels()
+
     private var roomInfo: RoomInfo? = null
 
     override fun onCreateView(
@@ -59,6 +62,20 @@ class RoomInfoFragment : BaseNavFragment() {
                     }
                 }
             })
+
+        addOrEditRoomInfoViewModel.addOrEditRoomInfo.observe(
+            viewLifecycleOwner,
+            Observer<StatefulResult<RoomDetailsResponse>> { state ->
+                when (state) {
+                    is Loading -> {
+
+                    }
+                    is Success<RoomDetailsResponse> -> {
+                        roomInfo = state.data.data
+                        setupRoomInfoView()
+                    }
+                }
+            })
     }
 
     private fun setupRoomInfoView() {
@@ -66,6 +83,8 @@ class RoomInfoFragment : BaseNavFragment() {
             add_edit_details.visibility = View.VISIBLE
         }
         roomInfo?.club?.name?.let {
+            club_header_container.visibility = View.VISIBLE
+
             club_name.visibility = View.VISIBLE
             club_name.text = it
         }
@@ -95,18 +114,20 @@ class RoomInfoFragment : BaseNavFragment() {
             room_name.text = it
         }
 
-        roomInfo?.roomDetails?.eventDate?.let {
-            event_details_container.visibility = View.VISIBLE
-            event_time_tv.text = it
+        roomInfo?.details?.eventTime?.let {
+            event_time_container.visibility = View.VISIBLE
+            event_time_tv.text = DateTimeUtil.getFormattedDateTime(it)
+            event_time_tv.movementMethod = ScrollingMovementMethod()
 
         }
-        roomInfo?.roomDetails?.prizeMoney?.let {
+        roomInfo?.details?.prizeMoney?.let {
             event_price_container.visibility = View.VISIBLE
-            event_price_tv.text = it.toString()
+            event_price_tv.text = "₹ $it"
         }
 
-        roomInfo?.roomDetails?.description?.let {
+        roomInfo?.details?.description?.let {
             event_details_container.visibility = View.VISIBLE
+            event_details_tv.text = it
             add_edit_details.text = resources.getString(R.string.edit_details_text)
         }
     }
@@ -114,11 +135,11 @@ class RoomInfoFragment : BaseNavFragment() {
     fun wireListeners() {
         add_edit_details.setOnClickListener {
             // open bottom sheet from here.
-            AddOrEditRoomInfoDialogFragment.newInstance(roomInfo?.name, roomInfo?._id)
+            AddOrEditRoomInfoDialogFragment.newInstance(roomInfo)
                 .show(childFragmentManager, tag)
         }
         share.setOnClickListener {
-            // open share sheet here.
+            inviteUsingLink()
         }
         share_whatsapp.setOnClickListener {
             shareOnWhatsapp()
@@ -126,38 +147,28 @@ class RoomInfoFragment : BaseNavFragment() {
     }
 
     private fun shareOnWhatsapp() {
-//        val whatsAppMessage: String = message.getText().toString()
-        val builder: StrictMode.VmPolicy.Builder = StrictMode.VmPolicy.Builder()
-        StrictMode.setVmPolicy(builder.build())
-//        FileProvider.getUriForFile(
-//            requireActivity(),
-//            BuildConfig.APPLICATION_ID + ".provider",
-//            createImageFile()
-//        );
-//        //You can read the image from external drove too
-//        val uri: Uri =
-//            Uri.parse(Prefs.getString(Constants.CUSTOM_BANNER_URI))
-//        val uri =
-//            Uri.parse("android.resource://com.code2care.example.whatsappintegrationexample/drawable/mona")
-        val url = URL("https://homepages.cae.wisc.edu/~ece533/images/baboon.png")
-        val uri = Uri.parse(url.toString())
-        val resourceScheme = "res"
-//        val uri  = Uri.parse("android.resource://gg.turnip.android/" + R.drawable.audio_room_footer_image);
-
-
         val intent = Intent().apply {
             action = Intent.ACTION_SEND
             setPackage("com.whatsapp")
             type = "text/plain";
-            putExtra(Intent.EXTRA_TITLE, "whatsAppMessage")
-            putExtra(Intent.EXTRA_TEXT, "whatsAppMessage")
-            putExtra(Intent.EXTRA_STREAM, uri)
-            type = "image/*"
-            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            putExtra(Intent.EXTRA_TEXT, "Join ${roomInfo?.name} @ ${roomInfo?.inviteDynamicLink}")
         }
         startActivity(intent)
     }
 
+
+    private fun inviteUsingLink() {
+        if (!TextUtils.isEmpty(roomInfo?.inviteDynamicLink)) {
+            val shareRoomInviteLink = Intent(Intent.ACTION_SEND)
+            shareRoomInviteLink.type = "text/*"
+            shareRoomInviteLink.putExtra(
+                Intent.EXTRA_TEXT,
+                "Join ${roomInfo?.name} @ ${roomInfo?.inviteDynamicLink}"
+            )
+            val intent = Intent.createChooser(shareRoomInviteLink, "Invite Friends to your room")
+            startActivity(intent)
+        }
+    }
 
     companion object {
         @JvmStatic

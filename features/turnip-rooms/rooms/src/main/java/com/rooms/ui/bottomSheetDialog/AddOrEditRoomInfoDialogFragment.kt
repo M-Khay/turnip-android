@@ -13,17 +13,26 @@ import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.rooms.network.data.editroom.AddOrEditRoomInfo
 import com.rooms.network.data.editroom.EditRoomInfoRequest
 import com.rooms.network.data.roomdetails.RoomDetails
+import com.rooms.network.data.roomdetails.RoomDetailsResponse
+import com.rooms.network.data.roomdetails.RoomInfo
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Log
 import kotlinx.android.synthetic.main.bottomsheet_add_or_edit_room_info.*
+import java.text.SimpleDateFormat
 import java.util.*
 
-class AddOrEditRoomInfoDialogFragment : BottomSheetDialogFragment() {
-    val ROOM_NAME = "room_name"
-    val ROOM_ID = "room_id"
+
+class AddOrEditRoomInfoDialogFragment : BottomSheetDialogFragment(),
+    EnterPrizeMoneyDialogFragment.PrizeMoneyDialogFragmentListener {
+    val ROOM_INFO = "room_info"
     val addOrEditRoomInfoViewModel: AddOrEditRoomInfoViewModel by viewModels({ requireParentFragment() })
+
+    var selectedMonth = 0
+    var selectedYear = 0
+    var selectedDay = 0
+    var selectedDate: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -41,24 +50,49 @@ class AddOrEditRoomInfoDialogFragment : BottomSheetDialogFragment() {
         super.onViewCreated(view, savedInstanceState)
         wireListeners()
         wireObservers()
+        setupView()
+    }
+
+    private fun setupView() {
+        val roomInfo = arguments?.getParcelable<RoomInfo>(ROOM_INFO)
+        roomInfo?.details?.description?.let {
+            description_et.setText(it)
+        }
+
+        roomInfo?.details?.eventTime?.let {
+            selectedDate = DateTimeUtil.getDateTimeInUTC(it)
+            time_value.text = DateTimeUtil.getFormattedDateTime(it) ?: "Add"
+        }
+
+
+        roomInfo?.details?.prizeMoney?.let {
+            prize_value.text = it.toString()
+        }
+
     }
 
     private fun wireListeners() {
         add_details.setOnClickListener {
-            val roomName = arguments?.getString(ROOM_NAME)
-            val roomId = arguments?.getString(ROOM_ID)
-//            val prizeMoney =   prize_value.toString().toInt()
+            val roomInfo = arguments?.getParcelable<RoomInfo>(ROOM_INFO)
+            val roomName = roomInfo?.name
+            val roomId = roomInfo?._id
+            var prizeMoney: Int? = null
+//            var fetchedEventTime = DateTimeUtil.getFormattedDateTime(roomInfo?.details?.eventTime)
+            if (prize_value.text.toString().equals("Add").not()) {
+                prizeMoney = prize_value.text.toString().toInt()
+            }
             if (validateInput() && !roomName.isNullOrEmpty() && roomId != null) {
                 val roomDetails = RoomDetails(
-                    description_et.text.toString(),
-                    time_value.text.toString(),
-                    2
+                    description_et?.text?.toString(),
+                    selectedDate,
+                    prizeMoney
                 )
                 val editRoomInfoRequest = AddOrEditRoomInfo("Room", roomName, roomDetails)
                 addOrEditRoomInfoViewModel.addOrEditRoomInfo(
                     EditRoomInfoRequest(editRoomInfoRequest),
                     roomId
                 )
+                dismiss()
             }
         }
 
@@ -66,11 +100,16 @@ class AddOrEditRoomInfoDialogFragment : BottomSheetDialogFragment() {
             dismiss()
         }
         event_time_container.setOnClickListener {
-          openDatePickerDialog()
+            openDatePickerDialog()
         }
         event_prize_container.setOnClickListener {
-
+            openPrizeMoneyDialog()
         }
+    }
+
+    private fun openPrizeMoneyDialog() {
+        EnterPrizeMoneyDialogFragment.newInstance(this)
+            .show(childFragmentManager, tag)
     }
 
     private fun openDatePickerDialog() {
@@ -82,7 +121,10 @@ class AddOrEditRoomInfoDialogFragment : BottomSheetDialogFragment() {
         val datePickerDialog = DatePickerDialog(
             requireContext(),
             { _, year, month, day ->
-                Log.d("Time Picker","$year $month $day")
+                Log.d("Time Picker", "$month $day")
+                selectedMonth = month
+                selectedDay = day
+                selectedYear = year
                 openTimePickerDialog()
             },
             mYear,
@@ -91,6 +133,7 @@ class AddOrEditRoomInfoDialogFragment : BottomSheetDialogFragment() {
         )
         datePickerDialog.show()
     }
+    // yyyy-MM-dd'T'HH:mm:ssZZZZZ
 
     private fun openTimePickerDialog() {
         val calendar = Calendar.getInstance();
@@ -98,8 +141,26 @@ class AddOrEditRoomInfoDialogFragment : BottomSheetDialogFragment() {
         val mMinute = calendar.get(Calendar.MINUTE);
         val timePickerDialog = TimePickerDialog(
             requireContext(),
-            { view, hourOfDay, minute ->
-                Log.d("Time Picker","$hourOfDay:$minute")
+            { _, hourOfDay, minute ->
+                Log.d("Time Picker", "$hourOfDay:$minute")
+                val date = DateTimeUtil.date[selectedDay]
+                val month = DateTimeUtil.month[selectedMonth]
+                val time: String =
+                    if (minute > 0) {
+                        if (hourOfDay < 12) "$hourOfDay:$minute am" else "${hourOfDay - 12}:$minute pm"
+                    } else {
+                        if (hourOfDay < 12) "$hourOfDay am" else "${hourOfDay - 12} pm"
+                    }
+                time_value.text = " $date $month | $time"
+
+                val sdf = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssZ", Locale.UK)
+                val cal = Calendar.getInstance()
+
+                cal.set(2021, selectedMonth, selectedDay, hourOfDay, minute, 0)
+                selectedDate = sdf.format(
+                    cal.time
+                )
+
             }, mHour, mMinute, false
         )
         timePickerDialog.show()
@@ -112,26 +173,28 @@ class AddOrEditRoomInfoDialogFragment : BottomSheetDialogFragment() {
     private fun wireObservers() {
         addOrEditRoomInfoViewModel.addOrEditRoomInfo.observe(
             viewLifecycleOwner,
-            Observer<StatefulResult<Any>> { state ->
+            Observer<StatefulResult<RoomDetailsResponse>> { state ->
                 when (state) {
                     is Loading -> {
 
                     }
-                    is Success<Any> -> {
-                        dismiss()
+                    is Success<RoomDetailsResponse> -> {
                     }
                 }
             })
     }
 
     companion object {
-        fun newInstance(roomName: String?, id: String?): AddOrEditRoomInfoDialogFragment =
+        fun newInstance(roomInfo: RoomInfo?): AddOrEditRoomInfoDialogFragment =
             AddOrEditRoomInfoDialogFragment().apply {
                 arguments = Bundle().apply {
-                    putString(ROOM_NAME, roomName)
-                    putString(ROOM_ID, id)
+                    putParcelable(ROOM_INFO, roomInfo)
                 }
             }
+    }
+
+    override fun enteredAmount(amount: String) {
+        prize_value.text = amount
     }
 
 

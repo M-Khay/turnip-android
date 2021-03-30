@@ -7,15 +7,20 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.Observer
 import androidx.navigation.fragment.navArgs
 import androidx.viewpager2.widget.ViewPager2
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
+import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.room.details.RoomDetailsArgs
+import gg.turnip.streamer.network.remote.StatefulResult
+import gg.turnip.streamer.network.remote.Success
+import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.fragment_room_details_container.*
 
 class RoomDetailsContainerFragment : BaseNavFragment() {
@@ -51,6 +56,7 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
         )
 
         viewPager.adapter = adapter
+        viewPager.offscreenPageLimit = adapter.itemCount - 1
         viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
             override fun onPageSelected(position: Int) {
                 super.onPageSelected(position)
@@ -65,6 +71,23 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
         setupNavigatonHeaderWithViewPager()
         initFragmentHeaderView()
         fetchRoomDetails()
+        wireObserver()
+    }
+
+    private fun wireObserver() {
+        roomContainerViewModel.roomDetails.observe(
+            viewLifecycleOwner,
+            Observer<StatefulResult<RoomDetailsResponse>> { state ->
+                when (state) {
+                    is Success<RoomDetailsResponse> -> {
+                        if(Prefs.getBoolean(navigationArgs.roomID,false)){
+                            viewPager.currentItem = 1
+                        }else {
+                            Prefs.putBoolean(navigationArgs.roomID, true)
+                        }
+                    }
+                }
+            })
 
     }
 
@@ -81,6 +104,7 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
     }
 
     private fun fetchRoomDetails() {
+
         if (isAdded) {
             roomContainerViewModel.getRoomDetails(navigationArgs.roomID, requireActivity())
         }

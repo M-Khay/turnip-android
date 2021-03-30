@@ -35,7 +35,7 @@
         app:layout_constraintHorizontal_bias="0.5"
         app:layout_constraintStart_toEndOf="@+id/add_edit_details"
         app:layout_constraintTop_toTopOf="parent"
-        app:srcCompat="@drawable/ic_placeholder_room_club" />
+        app:srcCompat="@drawable/ic_share_on_whatsapp" />
 
     <ImageView
         android:id="@+id/share"
@@ -47,5 +47,5 @@
         app:layout_constraintHorizontal_bias="0.5"
         app:layout_constraintStart_toEndOf="@+id/share_whatsapp"
         app:layout_constraintTop_toTopOf="parent"
-        app:srcCompat="@drawable/ic_placeholder_room_club" />
+        app:srcCompat="@drawable/ic_share" />
 </androidx.constraintlayout.widget.ConstraintLayout>

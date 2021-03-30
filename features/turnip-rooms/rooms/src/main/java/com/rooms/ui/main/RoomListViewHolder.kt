@@ -214,7 +214,7 @@ class AllRoomsViewHolder(
                     RoomSelected(
                         roomData._id,
                         roomData.agoraChannel,
-                        roomData.token ?: "",
+                        roomData.token,
                         roomData.name,
                         roomData.thumbnailUrl
                     )

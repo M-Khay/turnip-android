@@ -81,7 +81,7 @@ class AddOrEditRoomInfoDialogFragment : BottomSheetDialogFragment(),
             if (prize_value.text.toString().equals("Add").not()) {
                 prizeMoney = prize_value.text.toString().toInt()
             }
-            if (validateInput() && !roomName.isNullOrEmpty() && roomId != null) {
+            if (!roomName.isNullOrEmpty() && roomId != null) {
                 val roomDetails = RoomDetails(
                     description_et?.text?.toString(),
                     selectedDate,
@@ -146,10 +146,12 @@ class AddOrEditRoomInfoDialogFragment : BottomSheetDialogFragment(),
                 val date = DateTimeUtil.date[selectedDay]
                 val month = DateTimeUtil.month[selectedMonth]
                 val time: String =
-                    if (minute > 0) {
-                        if (hourOfDay < 12) "$hourOfDay:$minute am" else "${hourOfDay - 12}:$minute pm"
+                    if (minute > 9) {
+                        if (hourOfDay < 12) "$hourOfDay:$minute am" else if (hourOfDay == 12) "${hourOfDay}:$minute pm" else "${hourOfDay - 12}:$minute pm"
+                    } else if (minute>0) {
+                        if (hourOfDay < 12) "$hourOfDay:0$minute am" else if (hourOfDay == 12) "${hourOfDay}:0$minute pm" else "${hourOfDay - 12}:0$minute pm"
                     } else {
-                        if (hourOfDay < 12) "$hourOfDay am" else "${hourOfDay - 12} pm"
+                        if (hourOfDay <= 12) "$hourOfDay am" else "${hourOfDay - 12} pm"
                     }
                 time_value.text = " $date $month | $time"
 
@@ -166,9 +168,9 @@ class AddOrEditRoomInfoDialogFragment : BottomSheetDialogFragment(),
         timePickerDialog.show()
     }
 
-    private fun validateInput(): Boolean {
-        return description_et.text?.isNotEmpty() ?: false
-    }
+//    private fun validateInput(): Boolean {
+//        return description_et.text?.isNotEmpty() ?: false
+//    }
 
     private fun wireObservers() {
         addOrEditRoomInfoViewModel.addOrEditRoomInfo.observe(

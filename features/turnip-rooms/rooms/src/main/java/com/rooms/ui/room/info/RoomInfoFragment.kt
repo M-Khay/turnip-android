@@ -23,6 +23,7 @@ import com.rooms.ui.room.container.RoomDetailsContainerViewModel
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
+import gg.turnip.streamer.utils.Log
 import kotlinx.android.synthetic.main.fragment_room_info.*
 import kotlinx.android.synthetic.main.room_info_actions_view.*
 
@@ -118,17 +119,22 @@ class RoomInfoFragment : BaseNavFragment() {
             event_time_container.visibility = View.VISIBLE
             event_time_tv.text = DateTimeUtil.getFormattedDateTime(it)
             event_time_tv.movementMethod = ScrollingMovementMethod()
+            add_edit_details.text = resources.getString(R.string.edit_details_text)
 
         }
         roomInfo?.details?.prizeMoney?.let {
             event_price_container.visibility = View.VISIBLE
             event_price_tv.text = "₹ $it"
+            add_edit_details.text = resources.getString(R.string.edit_details_text)
+
         }
 
         roomInfo?.details?.description?.let {
-            event_details_container.visibility = View.VISIBLE
-            event_details_tv.text = it
-            add_edit_details.text = resources.getString(R.string.edit_details_text)
+            if (it.isNotEmpty()) {
+                event_details_container.visibility = View.VISIBLE
+                event_details_tv.text = it
+                add_edit_details.text = resources.getString(R.string.edit_details_text)
+            }
         }
     }
 
@@ -142,7 +148,11 @@ class RoomInfoFragment : BaseNavFragment() {
             inviteUsingLink()
         }
         share_whatsapp.setOnClickListener {
-            shareOnWhatsapp()
+            try {
+                shareOnWhatsapp()
+            }catch (e: Exception ){
+                Log.d("Error while sharing", e.localizedMessage)
+            }
         }
     }
 

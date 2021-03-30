@@ -72,11 +72,11 @@ object DateTimeUtil {
                 val minute = formattedTime.substring(3, 5).toInt()
                 var time: String =
                     if (minute > 9) {
-                        if (hour < 12) "$hour:$minute am" else "${hour - 12}:$minute pm"
+                        if (hour < 12) "$hour:$minute am" else if(hour==12)"${hour}:$minute pm"  else "${hour - 12}:$minute pm"
                     }else if(minute>0) {
-                        if (hour < 12) "$hour:0$minute am" else "${hour - 12}:0$minute pm"
+                        if (hour < 12) "$hour:0$minute am"  else if(hour==12)"${hour}:0$minute pm" else "${hour - 12}:0$minute pm"
                     }else {
-                        if (hour < 12) "$hour am" else "${hour - 12} pm"
+                        if (hour < 12) "$hour am" else if(hour==12)"$hour pm" else "${hour - 12} pm"
                     }
                 val readableTimeStamp = " $date $month | $time"
                 return readableTimeStamp

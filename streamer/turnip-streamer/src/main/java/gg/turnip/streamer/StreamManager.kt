@@ -324,7 +324,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
         glInterface?.setFilter(0, if (enable) shieldModeFilter else blankFilter)
     }
 
-    override fun reconnect(retries: Int?, reason: String = null): Boolean {
+    override fun reconnect(retries: Int?, reason: String?): Boolean {
         resetVideoEncoder()
         retries?.let { rtmpPublisher.setRetries(it) }
         reason?.let {
@@ -485,7 +485,7 @@ interface StreamAction {
     fun shieldMode(enabled: Boolean)
     fun muteCamera()
     fun startCamera(cameraManager: TurnipCameraManager?)
-    fun reconnect(retries: Int?, reason: String = null): Boolean
+    fun reconnect(retries: Int?, reason: String? = null): Boolean
     fun closeConnection()
     fun changeInternalAudioPercentage(percentage: Int)
 }

@@ -188,9 +188,6 @@ object Constants {
         const val STREAM_DISCONNECTED = "Stream Disconnected"
         const val STREAM_FAILED = "Stream Failed"
         const val STREAM_RETRY = "Stream Retry"
-        const val STREAM_RETRY_DIALOG_SHOWN = "Stream Retry dialog shown"
-        const val STREAM_RETRY_DIALOG_RECONNECT = "Stream Retry dialog reconnect"
-        const val STREAM_RETRY_DIALOG_STOP = "Stream Retry dialog stop"
 
         const val MIC_RETRY_LIMITER_INITIATED = "MIC retry limiter initiated"
         const val MIC_RETRY_LIMITER_LIMIT_REACHED = "MIC retry limiter limit reached"
@@ -213,6 +210,11 @@ object Constants {
 
         const val END_STREAM_DIALOG = "End Stream Dialog Shown"
         const val END_STREAM_API_CALL = "End Stream Api Called"
+
+        const val STREAM_RETRY_DIALOG_TO_BE_SHOWN = "Stream retry pop-up to be shown"
+        const val STREAM_RETRY_DIALOG_SHOWN = "Stream retry pop-up shown"
+        const val STREAM_RETRY_DIALOG_RECONNECT = "Stream Retry dialog reconnect"
+        const val STREAM_RETRY_DIALOG_STOP = "Stream Retry dialog stop"
     }
 
     object Links {

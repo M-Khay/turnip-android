@@ -10,6 +10,7 @@ import android.media.AudioRecordingConfiguration;
 import android.media.MediaRecorder;
 import android.media.projection.MediaProjection;
 import android.os.Build;
+import android.os.Environment;
 import android.os.Handler;
 import android.os.HandlerThread;
 
@@ -91,7 +92,7 @@ public class MicrophoneManager {
   private long restartRecorderTimeStamp = 0;
 
 //  private PCMDataFileWriter micFileWriter = new PCMDataFileWriter("turnip_mic_record");
-//  private PCMDataFileWriter internalFileWriter = new PCMDataFileWriter("turnip_internal_record");
+//  private PCMDataFileWriter internalFileWriter = null;
 
   public MicrophoneManager(GetMicrophoneData getMicrophoneData, Context context) {
     this.getMicrophoneData = getMicrophoneData;
@@ -158,6 +159,8 @@ public class MicrophoneManager {
                 .addMatchingUsage(AudioAttributes.USAGE_GAME)
                 .addMatchingUsage(AudioAttributes.USAGE_MEDIA)
                 .addMatchingUsage(AudioAttributes.USAGE_UNKNOWN)
+                .addMatchingUsage(AudioAttributes.USAGE_VOICE_COMMUNICATION)
+                .addMatchingUsage(AudioAttributes.USAGE_VOICE_COMMUNICATION_SIGNALLING)
                 .build(), sampleRate, isStereo);
       } catch (UnsupportedOperationException e) {
         e.printStackTrace();
@@ -235,7 +238,7 @@ public class MicrophoneManager {
     if (restartRecorderTimeStamp == 0) {
       restartRecorderTimeStamp = currentTimeStamp;
       shouldRestart = true;
-    } else if ((currentTimeStamp - restartRecorderTimeStamp) == 1000) {
+    } else if ((currentTimeStamp - restartRecorderTimeStamp) >= 1000) {
       restartRecorderTimeStamp = currentTimeStamp;
       shouldRestart = true;
     }
@@ -313,7 +316,7 @@ public class MicrophoneManager {
     handlerThread.start();
     Handler handler = new Handler(handlerThread.getLooper());
 
-    if (Build.VERSION.SDK_INT >= 29) {
+    if (Build.VERSION.SDK_INT >= 29 && shouldRestartRecorder()) {
       AudioRecordingConfiguration config = audioRecord.getActiveRecordingConfiguration();
       if (config != null && config.isClientSilenced() && !muted) {
         Log.e(TAG, "Setting Source to CAMCORDER");
@@ -379,7 +382,7 @@ public class MicrophoneManager {
 
   private void init() {
     if (audioRecord != null) {
-      attachAudioRecordingCallback();
+//      attachAudioRecordingCallback();
       try {
         audioRecord.startRecording();
         if (audioRecord.getState() != AudioRecord.STATE_INITIALIZED) {
@@ -472,6 +475,11 @@ public class MicrophoneManager {
     if (size <= 0) {
       return new Frame(pcmBufferMuted, 0, BUFFER_SIZE);
     }
+
+   /* if (internalFileWriter == null) {
+      internalFileWriter = new PCMDataFileWriter("turnip_internal_record", this.context.getApplicationContext().getExternalFilesDir(Environment.DIRECTORY_MUSIC).getAbsolutePath());
+    }
+    internalFileWriter.write(internalPcmBuffer.array());*/
     return new Frame(customAudioEffect.process(internalPcmBuffer.array()),internalPcmBuffer.arrayOffset(), size);
   }
 

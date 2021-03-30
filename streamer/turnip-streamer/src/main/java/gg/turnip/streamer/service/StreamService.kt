@@ -50,6 +50,11 @@ import gg.turnip.streamer.ui.restart.StreamerRestartActivity
 import gg.turnip.streamer.ui.streamSetup.streamView.InfoBarBitmapPool
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Constants.Analytics.END_STREAM_DIALOG
+import gg.turnip.streamer.utils.Constants.Analytics.Property.REASON
+import gg.turnip.streamer.utils.Constants.Analytics.Property.STREAM_RUNNING
+import gg.turnip.streamer.utils.Constants.Analytics.STREAM_RETRY_DIALOG_RECONNECT
+import gg.turnip.streamer.utils.Constants.Analytics.STREAM_RETRY_DIALOG_SHOWN
+import gg.turnip.streamer.utils.Constants.Analytics.STREAM_RETRY_DIALOG_STOP
 import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.Prefs
 import gg.turnip.streamer.utils.TurnipUncaughtExceptionHandler
@@ -536,18 +541,31 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
             .setCancelable(false)
             .setPositiveButton(this.getString(R.string.stream_retry_dialog_retry_button),
                 DialogInterface.OnClickListener { dialog, which ->
+                    TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)
+                        ?.track(
+                            this, STREAM_RETRY_DIALOG_RECONNECT, Property(
+                                STREAM_RUNNING,
+                                "$streamRunning"
+                            )
+                        )
                     if (streamRunning)
                         streamManager.reconnect(10)
                 })
             .setNegativeButton(
                 this.getString(R.string.stream_retry_dialog_stop_button),
                 DialogInterface.OnClickListener { dialog, which ->
+                    TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)
+                        ?.track(this, STREAM_RETRY_DIALOG_STOP)
                     overlayManager?.toggleStreamPlay()
                     stopCapture(streamRunning)
                 })
             .create()
         retryDialog!!.window!!.setType(OverlayManager.getAlertWindowFlag())
-        if (!retryDialog!!.isShowing) retryDialog!!.show()
+        if (!retryDialog!!.isShowing) {
+            retryDialog!!.show()
+            TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)
+                ?.track(this, STREAM_RETRY_DIALOG_SHOWN)
+        }
     }
 
     private fun getPendingIntent() =
@@ -733,11 +751,12 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
             if (streamRunning || captureIntentData?.getBooleanExtra(STREAM_ACTIVE, false) == true) {
                 overlayManager?.streamOffline()
 
-                if (!streamManager.reconnect(null)) {
+                if (!streamManager.reconnect(null, reason)) {
                     showRetryDialog()
                 }
             } else {
-                AnalyticsApiImpl.track(this, Constants.Analytics.STREAM_FAILED)
+                AnalyticsApiImpl.track(this, Constants.Analytics.STREAM_FAILED, Property(
+                    REASON, reason))
 //                sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STOPPED.action))
 //                mainHandler.post {
 //                    Toast.makeText(this, "RTMP connection Failed", Toast.LENGTH_LONG).show()

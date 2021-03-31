@@ -3,6 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="@dimen/eighty_dp"
+    xmlns:tools="http://schemas.android.com/tools"
     android:background="@drawable/background_rounded_corners_top_left_and_right_gray_black_20dp">
 
     <TextView
@@ -13,11 +14,10 @@
         android:background="@drawable/background_rounded_corner_white_20dp"
         android:gravity="center"
         android:paddingStart="@dimen/twenty_four_dp"
-        android:paddingTop="@dimen/twelve_dp"
         android:paddingEnd="@dimen/twenty_four_dp"
-        android:paddingBottom="@dimen/twelve_dp"
         android:visibility="gone"
         android:text="@string/add_details_text"
+        tools:visibility ="visible"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toStartOf="@+id/share_whatsapp"
         app:layout_constraintHorizontal_bias="0.5"

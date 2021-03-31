@@ -3,6 +3,8 @@ package com.rooms.ui.bottomSheetDialog
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -34,6 +36,7 @@ class AddOrEditRoomInfoDialogFragment : BottomSheetDialogFragment(),
     var selectedDay = 0
     var selectedDate: String? = null
 
+    var roomInfo: RoomInfo? = null
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setStyle(STYLE_NORMAL, R.style.MyBottomSheetDialogTheme)
@@ -48,36 +51,36 @@ class AddOrEditRoomInfoDialogFragment : BottomSheetDialogFragment(),
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        roomInfo = arguments?.getParcelable<RoomInfo>(ROOM_INFO)
+        setupView()
         wireListeners()
         wireObservers()
-        setupView()
     }
 
     private fun setupView() {
-        val roomInfo = arguments?.getParcelable<RoomInfo>(ROOM_INFO)
         roomInfo?.details?.description?.let {
             description_et.setText(it)
         }
 
         roomInfo?.details?.eventTime?.let {
             selectedDate = DateTimeUtil.getDateTimeInUTC(it)
+            time_value.isSelected = true
             time_value.text = DateTimeUtil.getFormattedDateTime(it) ?: "Add"
         }
 
 
         roomInfo?.details?.prizeMoney?.let {
             prize_value.text = it.toString()
+            prize_value.isSelected = true
         }
 
     }
 
     private fun wireListeners() {
         add_details.setOnClickListener {
-            val roomInfo = arguments?.getParcelable<RoomInfo>(ROOM_INFO)
             val roomName = roomInfo?.name
             val roomId = roomInfo?._id
             var prizeMoney: Int? = null
-//            var fetchedEventTime = DateTimeUtil.getFormattedDateTime(roomInfo?.details?.eventTime)
             if (prize_value.text.toString().equals("Add").not()) {
                 prizeMoney = prize_value.text.toString().toInt()
             }
@@ -105,6 +108,9 @@ class AddOrEditRoomInfoDialogFragment : BottomSheetDialogFragment(),
         event_prize_container.setOnClickListener {
             openPrizeMoneyDialog()
         }
+        time_value.addTextChangedListener(textWatcher)
+        prize_value.addTextChangedListener(textWatcher)
+        description_et.addTextChangedListener(textWatcher)
     }
 
     private fun openPrizeMoneyDialog() {
@@ -131,6 +137,7 @@ class AddOrEditRoomInfoDialogFragment : BottomSheetDialogFragment(),
             mMonth,
             mDay
         )
+        datePickerDialog.datePicker.minDate = System.currentTimeMillis()
         datePickerDialog.show()
     }
     // yyyy-MM-dd'T'HH:mm:ssZZZZZ
@@ -148,12 +155,13 @@ class AddOrEditRoomInfoDialogFragment : BottomSheetDialogFragment(),
                 val time: String =
                     if (minute > 9) {
                         if (hourOfDay < 12) "$hourOfDay:$minute am" else if (hourOfDay == 12) "${hourOfDay}:$minute pm" else "${hourOfDay - 12}:$minute pm"
-                    } else if (minute>0) {
+                    } else if (minute > 0) {
                         if (hourOfDay < 12) "$hourOfDay:0$minute am" else if (hourOfDay == 12) "${hourOfDay}:0$minute pm" else "${hourOfDay - 12}:0$minute pm"
                     } else {
                         if (hourOfDay <= 12) "$hourOfDay am" else "${hourOfDay - 12} pm"
                     }
                 time_value.text = " $date $month | $time"
+                time_value.isSelected = true
 
                 val sdf = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssZ", Locale.UK)
                 val cal = Calendar.getInstance()
@@ -181,6 +189,7 @@ class AddOrEditRoomInfoDialogFragment : BottomSheetDialogFragment(),
 
                     }
                     is Success<RoomDetailsResponse> -> {
+
                     }
                 }
             })
@@ -197,6 +206,27 @@ class AddOrEditRoomInfoDialogFragment : BottomSheetDialogFragment(),
 
     override fun enteredAmount(amount: String) {
         prize_value.text = amount
+        prize_value.isSelected = true
+
+    }
+
+    private val textWatcher = object : TextWatcher {
+        override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {
+        }
+
+        override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+            add_details.isSelected =
+                (roomInfo?.details?.description != description_et.text.toString() ||
+                        roomInfo?.details?.prizeMoney.toString() != prize_value.text.toString() ||
+                        DateTimeUtil.getFormattedDateTime(roomInfo?.details?.eventTime) != time_value.text.toString()
+                        )
+            add_details.isClickable = add_details.isSelected
+        }
+
+        override fun afterTextChanged(s: Editable?) {
+
+        }
+
     }
 
 

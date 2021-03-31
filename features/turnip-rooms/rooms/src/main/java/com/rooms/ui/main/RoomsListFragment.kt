@@ -461,38 +461,40 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
                 data.data.name,
                 data.data.token,
                 data.data.agoraChannel,
-                data.data.thumbnailUrl
+                data.data.thumbnailUrl,
+                false
             )
         findNavController().navigate(action)
     }
 
-    override fun onRoomSelected(roomSelected: RoomSelected?) {
+    override fun onRoomSelected(roomSelected: RoomSelected?, isNewleyCreatedRoom: Boolean) {
         if (roomSelected == null || TextUtils.isEmpty(roomSelected.token)) {
             initiateLogin()
         } else if (isInAnotherRoom(roomSelected.agoraChannel)) {
-            showSwitchChannelDialog(roomSelected)
+            showSwitchChannelDialog(roomSelected,isNewleyCreatedRoom)
         } else
-            launchRoomDetails(roomSelected)
+            launchRoomDetails(roomSelected,isNewleyCreatedRoom)
     }
 
-    fun launchRoomDetails(roomSelected: RoomSelected) {
+    fun launchRoomDetails(roomSelected: RoomSelected,isNewleyCreatedRoom: Boolean) {
         val action =
             RoomsListFragmentDirections.actionRoomsListFragmentToRoomDetailsContainerFragment(
                 roomSelected._id,
                 roomSelected.name,
                 roomSelected.token,
                 roomSelected.agoraChannel,
-                roomSelected.thumbnail_url
+                roomSelected.thumbnail_url,
+                isNewleyCreatedRoom
             )
         findNavController().navigate(action)
 
     }
 
-    private fun showSwitchChannelDialog(roomSelected: RoomSelected) {
+    private fun showSwitchChannelDialog(roomSelected: RoomSelected, isNewleyCreatedRoom: Boolean) {
         val dialog = RoomSwitchConfirmationDialogFragment.newInstance(roomSelected,
             object : RoomSwitchConfirmationListener {
                 override fun onConfirmed(roomSelected: RoomSelected) {
-                    launchRoomDetails(roomSelected)
+                    launchRoomDetails(roomSelected,isNewleyCreatedRoom)
                 }
             })
         dialog.show(childFragmentManager, "room_switch_confirmation")
@@ -587,7 +589,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
     }
 
     override fun onNewRoomCreated(room: Room) {
-        onRoomSelected(RoomSelected(room._id,room.agoraChannel,room.token,room.name,room.thumbnailUrl))
+        onRoomSelected(RoomSelected(room._id,room.agoraChannel,room.token,room.name,room.thumbnailUrl),true)
     }
 
     override fun startClubCreationFlow() {

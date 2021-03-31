@@ -15,11 +15,12 @@ class ContainerFragmentPagerAdapter(fragment: Fragment) : FragmentStateAdapter(f
         return CARD_ITEM_SIZE
     }
 
-    var mRoomDetailsArgs : RoomDetailsArgs? = null
+    var mRoomDetailsArgs: RoomDetailsArgs? = null
+    var mRoomInfoArgs: Boolean? = null
 
     override fun createFragment(position: Int): Fragment {
         when (position) {
-            0 -> return RoomInfoFragment()
+            0 -> return RoomInfoFragment.newInstance(mRoomInfoArgs ?: false)
             1 -> return RoomDetailsFragment.newInstance(mRoomDetailsArgs)
             2 -> return ChatDetailsFragment()
         }
@@ -29,5 +30,9 @@ class ContainerFragmentPagerAdapter(fragment: Fragment) : FragmentStateAdapter(f
 
     fun setRoomDetailsArgs(roomDetailsArgs: RoomDetailsArgs) {
         mRoomDetailsArgs = roomDetailsArgs
+    }
+
+    fun setRoomInfoArgs(isNewleyCreatedRoom: Boolean) {
+        mRoomInfoArgs = isNewleyCreatedRoom
     }
 }

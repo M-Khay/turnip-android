@@ -1,11 +1,15 @@
 package com.rooms.ui.bottomSheetDialog
 
+import android.content.Context
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.InputMethodManager
+import android.widget.EditText
 import com.example.rooms_ui.R
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import com.google.android.material.textfield.TextInputEditText
 import kotlinx.android.synthetic.main.bottomsheet_add_or_edit_room_info.*
 import kotlinx.android.synthetic.main.bottomsheet_enter_prize_amount.*
 
@@ -37,12 +41,23 @@ class EnterPrizeMoneyDialogFragment : BottomSheetDialogFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        context?.showKeyboard(price_et)
         save.setOnClickListener {
             if(price_et.text.isNullOrEmpty().not()){
                 mListener?.enteredAmount(price_et.text.toString())
             }
             dismiss()
         }
+    }
+
+    private fun Context.showKeyboard(editText: TextInputEditText) {
+        val inputMethodManager: InputMethodManager =
+            getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+        inputMethodManager.toggleSoftInputFromWindow(
+            editText.applicationWindowToken,
+            InputMethodManager.SHOW_IMPLICIT, 0
+        )
+        editText.requestFocus()
     }
 
 

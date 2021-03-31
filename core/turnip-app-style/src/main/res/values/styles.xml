@@ -316,6 +316,8 @@
         <item name="android:fontFamily">@font/space_bold</item>
     </style>
 
+
+
     <style name="SpaceSemiBold16spTitleColorNormal" parent="@android:style/TextAppearance">
         <item name="android:textColor">@color/colorTitleText</item>
         <item name="android:layout_height">wrap_content</item>

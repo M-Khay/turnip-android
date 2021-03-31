@@ -28,6 +28,8 @@ import kotlinx.android.synthetic.main.fragment_room_info.*
 import kotlinx.android.synthetic.main.room_info_actions_view.*
 
 
+private const val NEWLEY_CREATED_ROOM = "newley_created_room"
+
 class RoomInfoFragment : BaseNavFragment() {
     private val roomContainerViewModel: RoomDetailsContainerViewModel by viewModels(ownerProducer = { requireParentFragment() })
     val addOrEditRoomInfoViewModel: AddOrEditRoomInfoViewModel by viewModels()
@@ -46,6 +48,8 @@ class RoomInfoFragment : BaseNavFragment() {
         super.onViewCreated(view, savedInstanceState)
         wireObserver()
         wireListeners()
+
+
     }
 
     private fun wireObserver() {
@@ -80,6 +84,12 @@ class RoomInfoFragment : BaseNavFragment() {
     }
 
     private fun setupRoomInfoView() {
+        // show bottom sheet to fill in room info, only after the first time room is created and user is visiting that room
+        if(arguments?.getBoolean(NEWLEY_CREATED_ROOM) == true){
+            arguments?.putBoolean(NEWLEY_CREATED_ROOM, false)
+            AddOrEditRoomInfoDialogFragment.newInstance(roomInfo)
+                .show(childFragmentManager, tag)
+        }
         if (roomInfo?.host == true) {
             add_edit_details.visibility = View.VISIBLE
         }
@@ -150,7 +160,7 @@ class RoomInfoFragment : BaseNavFragment() {
         share_whatsapp.setOnClickListener {
             try {
                 shareOnWhatsapp()
-            }catch (e: Exception ){
+            } catch (e: Exception) {
                 Log.d("Error while sharing", e.localizedMessage)
             }
         }
@@ -182,6 +192,10 @@ class RoomInfoFragment : BaseNavFragment() {
 
     companion object {
         @JvmStatic
-        fun newInstance() = RoomInfoFragment()
+        fun newInstance(isNewleyCreatedRoom: Boolean) = RoomInfoFragment().apply {
+            arguments = Bundle().apply {
+                putBoolean(NEWLEY_CREATED_ROOM,isNewleyCreatedRoom)
+            }
+        }
     }
 }

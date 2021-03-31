@@ -22,7 +22,7 @@ class AddOrEditRoomInfoViewModel(private val context: Application) : AndroidView
     private val scope = CoroutineScope(coroutineContext)
 
     //update room info
-    private val _addOrEditRoomInfo: MutableLiveData<StatefulResult<RoomDetailsResponse>> =
+    val _addOrEditRoomInfo: MutableLiveData<StatefulResult<RoomDetailsResponse>> =
         MutableLiveData()
     val addOrEditRoomInfo: LiveData<StatefulResult<RoomDetailsResponse>> get() = _addOrEditRoomInfo
 

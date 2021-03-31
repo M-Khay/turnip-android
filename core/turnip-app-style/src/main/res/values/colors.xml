@@ -16,7 +16,6 @@
     <color name="turnip_white">#ffffff</color>
     <color name="turnipWhite">#ffffff</color>
     <color name="turnip_grey_med">#8b98a4</color>
-
     <color name="color150">#17202a</color>
     <color name="color250">#0C0D0E</color>
     <color name="color350">#131418</color>
@@ -48,6 +47,7 @@
     <color name="colorTimerRedBackground">#e03e3e</color>
     <color name="colorTimerText">#FBE4E4</color>
     <color name="grey_med">#8b98a4</color>
+    <color name="grey_med_opacity_20">#338b98a4</color>
     <color name="green_live_indicator">#6fcf97</color>
     <color name="lightGreen">#6fcf97</color>
 

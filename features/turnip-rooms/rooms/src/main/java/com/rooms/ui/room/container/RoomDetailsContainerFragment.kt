@@ -55,6 +55,7 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
             )
         )
 
+        adapter.setRoomInfoArgs(navigationArgs.isNewelyCreatedRoom)
         viewPager.adapter = adapter
         viewPager.offscreenPageLimit = adapter.itemCount - 1
         viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
@@ -82,6 +83,7 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
                     is Success<RoomDetailsResponse> -> {
                         if(Prefs.getBoolean(navigationArgs.roomID,false)){
                             viewPager.currentItem = 1
+
                         }else {
                             Prefs.putBoolean(navigationArgs.roomID, true)
                         }

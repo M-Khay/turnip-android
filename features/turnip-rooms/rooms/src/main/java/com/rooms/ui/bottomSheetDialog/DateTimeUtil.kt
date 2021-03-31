@@ -78,7 +78,9 @@ object DateTimeUtil {
                     }else {
                         if (hour < 12) "$hour am" else if(hour==12)"$hour pm" else "${hour - 12} pm"
                     }
-                val readableTimeStamp = " $date $month | $time"
+                val readableTimeStamp = "$date $month | $time"
+                Log.d("timezzzz ","H$readableTimeStamp")
+
                 return readableTimeStamp
             }
 

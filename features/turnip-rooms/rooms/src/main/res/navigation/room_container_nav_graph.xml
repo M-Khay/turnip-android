@@ -142,9 +142,13 @@
         <argument
             android:name="thumbnail"
             app:argType="string"/>
+        <argument
+            android:name="isNewelyCreatedRoom"
+            app:argType="boolean" />
         <action
             android:id="@+id/action_roomDetailsContainerFragment_to_roomSettingsFragment"
             app:destination="@id/roomSettingsFragment" />
+
 
     </fragment>
 

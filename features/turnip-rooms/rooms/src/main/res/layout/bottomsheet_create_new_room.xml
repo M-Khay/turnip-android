@@ -192,6 +192,8 @@
             style="@style/Space18spWhiteBold"
             android:layout_width="wrap_content"
             android:layout_height="@dimen/forty_eight_dp"
+            android:clickable="false"
+            android:focusable="false"
             android:layout_toEndOf="@+id/btnBack"
             android:gravity="center"
             android:layout_gravity="center_horizontal"

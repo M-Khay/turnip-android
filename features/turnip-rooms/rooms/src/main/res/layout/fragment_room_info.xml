@@ -102,7 +102,7 @@
 
         <TextView
             android:id="@+id/event_start_tv"
-            style="@style/SpaceBold16spGreyMediumNormal"
+            style="@style/SpaceSemiBold16spGreyMediumNormal"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/twelve_dp"
@@ -119,7 +119,7 @@
             android:layout_marginTop="@dimen/two_dp"
             app:layout_constraintStart_toEndOf="@id/event_time_iv"
             app:layout_constraintTop_toBottomOf="@id/event_start_tv"
-            tools:text="@string/event_start_Text" />
+            tools:text="30" />
     </androidx.constraintlayout.widget.ConstraintLayout>
 
     <androidx.constraintlayout.widget.ConstraintLayout
@@ -143,7 +143,7 @@
 
         <TextView
             android:id="@+id/event_price_header_tv"
-            style="@style/SpaceBold16spGreyMediumNormal"
+            style="@style/SpaceSemiBold16spGreyMediumNormal"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/twelve_dp"
@@ -168,8 +168,6 @@
         android:id="@+id/event_details_container"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:paddingStart="@dimen/sixteen_dp"
-        android:paddingEnd="@dimen/sixteen_dp"
         android:visibility="gone"
         app:layout_constraintBottom_toTopOf="@id/controls_view"
         app:layout_constraintTop_toBottomOf="@id/event_price_container"
@@ -180,7 +178,7 @@
             android:layout_width="match_parent"
             android:layout_height="@dimen/one_dp"
             android:layout_marginTop="@dimen/twenty_four_dp"
-            android:background="@color/grey_med"
+            android:background="@color/grey_med_opacity_20"
             app:layout_constraintTop_toTopOf="parent" />
 
         <TextView
@@ -188,13 +186,15 @@
             style="@style/SpaceBold16spGreyMediumNormal"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/twenty_four_dp"
+            android:layout_marginTop="@dimen/twenty_four_dp" android:paddingStart="@dimen/sixteen_dp"
+            android:paddingEnd="@dimen/sixteen_dp"
             android:text="@string/whats_happening_text"
             app:layout_constraintTop_toTopOf="@id/seperator" />
 
         <ScrollView
             android:layout_width="match_parent"
-            android:layout_height="0dp"
+            android:layout_height="0dp" android:paddingStart="@dimen/sixteen_dp"
+            android:paddingEnd="@dimen/sixteen_dp"
             android:layout_marginBottom="@dimen/eight_dp"
             android:layout_marginTop="@dimen/eight_dp"
             app:layout_constraintBottom_toBottomOf="parent"

@@ -29,7 +29,6 @@
         android:letterSpacing="0.02"
         android:lineSpacingExtra="2.8sp"
         android:text="@string/tell_us_more_text"
-        android:textSize="@dimen/sixteen_sp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/bottom_sheet_handle" />
@@ -37,7 +36,7 @@
 
     <TextView
         android:id="@+id/description_title"
-        style="@style/SpaceMedium14spGreyMediumNormal"
+        style="@style/SpaceBold16spGreyMediumNormal"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/thirty_two_dp"
@@ -56,7 +55,7 @@
         android:gravity="top"
         android:inputType="textMultiLine"
         android:maxLines="10"
-        android:hint="@string/create_a_club_hint_text"
+        android:hint="@string/club_info_description_details"
         android:padding="@dimen/twelve_dp"
         android:textColorHint="@color/turnipGreyMedium"
         android:textCursorDrawable="@drawable/custom_cursor"
@@ -96,6 +95,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/add_text"
+            android:textColor="@drawable/selector_text_color_turnip_grey_med_and_white"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
@@ -133,6 +133,7 @@
             style="@style/SpaceSemiBold16spGreyMediumNormal"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:textColor="@drawable/selector_text_color_turnip_grey_med_and_white"
             android:text="@string/add_text"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
@@ -165,7 +166,8 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/forty_eight_dp"
-        android:background="@drawable/background_rounded_corners_gray_black_16dp"
+        android:textColor="@drawable/selector_text_color_turnip_grey_darkest_and_grey_medium"
+        android:background="@drawable/selector_bg_white_gray_black_rounded_corners_16dp"
         android:paddingStart="@dimen/thirty_six_dp"
         android:paddingTop="@dimen/twelve_dp"
         android:paddingEnd="@dimen/thirty_six_dp"

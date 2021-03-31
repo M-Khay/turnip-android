@@ -266,34 +266,35 @@ class ClubDetailsFragment : BaseNavFragment(),
         }
     }
 
-    override fun onRoomSelected(roomSelected: RoomSelected?) {
+    override fun onRoomSelected(roomSelected: RoomSelected?, isNewleCreatedRoom: Boolean) {
         roomSelected?.let {
             if (RoomCommonUtils.isInAnotherRoom(roomSelected.agoraChannel)) {
-                showSwitchChannelDialog(roomSelected)
+                showSwitchChannelDialog(roomSelected ,isNewleCreatedRoom)
             } else
-                launchRoomDetails(roomSelected)
+                launchRoomDetails(roomSelected, isNewleCreatedRoom)
         }
     }
 
 
-    fun launchRoomDetails(roomSelected: RoomSelected) {
+    fun launchRoomDetails(roomSelected: RoomSelected,  isNewleyCreatedRoom: Boolean) {
         val action =
             ClubDetailsFragmentDirections.actionClubDetailsFragmentToRoomDetailsContainerFragment(
                 roomSelected._id,
                 roomSelected.name,
                 roomSelected.token,
                 roomSelected.agoraChannel,
-                roomSelected.thumbnail_url
+                roomSelected.thumbnail_url,
+                isNewleyCreatedRoom
             )
         findNavController().navigate(action)
 
     }
 
-    private fun showSwitchChannelDialog(roomSelected: RoomSelected) {
+    private fun showSwitchChannelDialog(roomSelected: RoomSelected, isNewleyCreatedRoom: Boolean) {
         val dialog = RoomSwitchConfirmationDialogFragment.newInstance(roomSelected,
             object : RoomSwitchConfirmationListener {
                 override fun onConfirmed(roomSelected: RoomSelected) {
-                    launchRoomDetails(roomSelected)
+                    launchRoomDetails(roomSelected,isNewleyCreatedRoom)
                 }
             })
         dialog.show(childFragmentManager, "room_switch_confirmation")
@@ -342,7 +343,8 @@ class ClubDetailsFragment : BaseNavFragment(),
                 room.token,
                 room.name,
                 room.thumbnailUrl
-            )
+            ),
+            isNewleCreatedRoom = true
         )
     }
 

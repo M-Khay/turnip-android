@@ -10,6 +10,8 @@ import android.media.MediaFormat
 import android.os.HandlerThread
 import android.view.Surface
 import android.view.WindowManager
+import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.analytics.Property
 import gg.turnip.streamer.camera.TurnipCameraManager
 import gg.turnip.streamer.encoder.video.Resolution
 import gg.turnip.streamer.encoder2.audio.AudioEncoder
@@ -30,6 +32,8 @@ import gg.turnip.streamer.recorder.MediaMP4Recorder
 import gg.turnip.streamer.screenCapture.ScreenCaptureManager
 import gg.turnip.streamer.ui.streamSetup.streamView.InfoBarBitmapPool
 import gg.turnip.streamer.ui.streamSetup.streamView.OverlayBannerType
+import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.Constants.Analytics.Property.RETRY_RESET
 import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.PermissionHelper
 import net.ossrs.rtmp.ConnectCheckerRtmp
@@ -320,9 +324,18 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
         glInterface?.setFilter(0, if (enable) shieldModeFilter else blankFilter)
     }
 
-    override fun reconnect(retries: Int?): Boolean {
+    override fun reconnect(retries: Int?, reason: String?): Boolean {
         resetVideoEncoder()
         retries?.let { rtmpPublisher.setRetries(it) }
+        reason?.let {
+            AnalyticsApiImpl.track(context,
+                Constants.Analytics.STREAM_RETRY,
+                listOf<Property>(Property(
+                    Constants.Analytics.Property.REASON, reason
+                ),
+                    Property(RETRY_RESET, "${retries?.also { true } ?: false}")
+                ))
+        }
         return rtmpPublisher.reconnect()
     }
 
@@ -472,7 +485,7 @@ interface StreamAction {
     fun shieldMode(enabled: Boolean)
     fun muteCamera()
     fun startCamera(cameraManager: TurnipCameraManager?)
-    fun reconnect(retries: Int?): Boolean
+    fun reconnect(retries: Int?, reason: String? = null): Boolean
     fun closeConnection()
     fun changeInternalAudioPercentage(percentage: Int)
 }

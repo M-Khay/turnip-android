@@ -22,7 +22,8 @@ data class RoomInfo(
     var members: MutableList<RoomMemberInfo>,
     val club : ClubDetails,
     val rtmToken:String,
-    val details: RoomDetails
+    val details: RoomDetails,
+    val joinMuted : Boolean
 ) : Parcelable {
     fun updateData(payload: RoomEventMetadata?) {
         payload?.let {

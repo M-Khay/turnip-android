@@ -74,6 +74,7 @@
     <string name="now_owned_club_title">No owned club</string>
     <string name="now_owned_club_sub_title">You don’t own a club yet. Start a new club to create a club room</string>
     <string name="create_a_club_button_text">Start</string>
+    <string name="no_club_owned_start_button_text">Start a club</string>
 
     <string name="create_club_room_button_text">Start</string>
     <string name="create_personal_room_button_text">Start</string>

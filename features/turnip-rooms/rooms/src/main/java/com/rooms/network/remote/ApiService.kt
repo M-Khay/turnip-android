@@ -3,6 +3,7 @@ package com.rooms.network.remote
 import com.rooms.network.data.clubdetail.ClubDetails
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
 import com.rooms.network.data.createroom.CreateRoomResponse
+import com.rooms.network.data.editroom.EditRoomInfoRequest
 import com.rooms.network.data.roomhome.RoomsHomeResponse
 import com.rooms.network.data.roomInvite.JoinRoomResponse
 import com.rooms.network.data.roomInvite.RoomInviteResponse
@@ -111,6 +112,9 @@ interface ApiService {
 
     @PATCH(ApiConstant.UPDATE_ROOM_DETAILS)
     suspend fun updateRoomDetails( @Path("roomId") roomId : String, @Body updateRoomInfoRequest: UpdateRoomInfoRequest): Response<Any>
+
+    @PATCH(ApiConstant.UPDATE_ROOM_DETAILS)
+    suspend fun addOrEditRoomInfo( @Path("roomId") roomId : String, @Body editRoomInfoRequest: EditRoomInfoRequest): Response<RoomDetailsResponse>
 
     @PATCH(ApiConstant.UPDATE_CLUB_DETAILS)
     suspend fun updateClubDetails( @Path("clubId") roomId : String, @Body updateRoomInfoRequest: UpdateRoomInfoRequest): Response<Any>

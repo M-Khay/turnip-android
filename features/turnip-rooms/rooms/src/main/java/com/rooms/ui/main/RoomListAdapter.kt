@@ -14,7 +14,7 @@ class RoomListAdapter(
 ) :
     RecyclerView.Adapter<BaseViewHolder>() {
     interface RoomListItemSelectedListener {
-        fun onRoomSelected(roomSelected: RoomSelected?)
+        fun onRoomSelected(roomSelected: RoomSelected?,isNewleyCreatedRoom: Boolean)
         fun onShareButtonClicked(roomName: String, inviteDynamicLink: String)
     }
 
@@ -40,7 +40,7 @@ class RoomListAdapter(
                 LayoutInflater.from(context)
                     .inflate(R.layout.fragment_room_list_my_room_item, parent, false)
             ) {
-                roomListItemSelectedListener.onRoomSelected(it)
+                roomListItemSelectedListener.onRoomSelected(it,false)
             }
             RoomType.OTHER_ROOMS.value -> holder = OtherRoomsViewHolder(
                 LayoutInflater.from(context).inflate(
@@ -49,7 +49,7 @@ class RoomListAdapter(
                     false
                 )
             ) {
-                roomListItemSelectedListener.onRoomSelected(it)
+                roomListItemSelectedListener.onRoomSelected(it,false)
             }
             RoomType.HEADER.value -> holder = RoomsHeadViewHolder(
                 LayoutInflater.from(context).inflate(
@@ -69,7 +69,7 @@ class RoomListAdapter(
                 LayoutInflater.from(context)
                     .inflate(R.layout.fragment_room_list_all_room_item, parent, false),
                 {
-                    roomListItemSelectedListener.onRoomSelected(it)
+                    roomListItemSelectedListener.onRoomSelected(it,false)
                 }, { name, inviteDynamicLink ->
                     roomListItemSelectedListener.onShareButtonClicked(name, inviteDynamicLink)
                 })
@@ -77,7 +77,7 @@ class RoomListAdapter(
                 LayoutInflater.from(context)
                     .inflate(R.layout.fragment_room_list_all_room_without_club_item, parent, false),
                 {
-                    roomListItemSelectedListener.onRoomSelected(it)
+                    roomListItemSelectedListener.onRoomSelected(it,false)
                 }, { name, inviteDynamicLink ->
                     roomListItemSelectedListener.onShareButtonClicked(name, inviteDynamicLink)
                 })

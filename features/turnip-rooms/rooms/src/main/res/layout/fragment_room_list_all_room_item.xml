@@ -131,7 +131,7 @@
         android:visibility="gone"
         tool:visibility="visible"
         app:layout_constraintTop_toBottomOf="@id/event_price_container"
-        android:layout_marginTop="@dimen/eight_dp"
+        android:layout_marginTop="@dimen/four_dp"
         android:layout_marginStart="@dimen/sixteen_dp">
         <ImageView
             android:id="@+id/event_time_iv"

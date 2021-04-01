@@ -72,14 +72,14 @@ object DateTimeUtil {
                 val minute = formattedTime.substring(3, 5).toInt()
                 var time: String =
                     if (minute > 9) {
-                        if (hour < 12) "$hour:$minute am" else if(hour==12)"${hour}:$minute pm"  else "${hour - 12}:$minute pm"
-                    }else if(minute>0) {
-                        if (hour < 12) "$hour:0$minute am"  else if(hour==12)"${hour}:0$minute pm" else "${hour - 12}:0$minute pm"
-                    }else {
-                        if (hour < 12) "$hour am" else if(hour==12)"$hour pm" else "${hour - 12} pm"
+                        if (hour < 12) "$hour:$minute am" else if (hour == 12) "${hour}:$minute pm" else "${hour - 12}:$minute pm"
+                    } else if (minute > 0) {
+                        if (hour < 12) "$hour:0$minute am" else if (hour == 12) "${hour}:0$minute pm" else "${hour - 12}:0$minute pm"
+                    } else {
+                        if (hour < 12) "$hour am" else if (hour == 12) "$hour pm" else "${hour - 12} pm"
                     }
                 val readableTimeStamp = "$date $month | $time"
-                Log.d("timezzzz ","H$readableTimeStamp")
+                Log.d("timezzzz ", "H$readableTimeStamp")
 
                 return readableTimeStamp
             }
@@ -91,10 +91,14 @@ object DateTimeUtil {
         return null
     }
 
-    fun getDateTimeInUTC(epochTime: String):String{
-
-        val sdf = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssZ", Locale.UK)
-        val netDate = Date(epochTime.toLong() * 1000)
-        return sdf.format(netDate)
+    fun getDateTimeInUTC(epochTime: String): String {
+        try {
+            val sdf = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssZ", Locale.UK)
+            val netDate = Date(epochTime.toLong() * 1000)
+            return sdf.format(netDate)
+        } catch (e: Exception) {
+            Log.d("Exception", e.localizedMessage)
+        }
+        return epochTime
     }
 }

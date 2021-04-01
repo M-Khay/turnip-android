@@ -12,9 +12,10 @@ import com.example.rooms_ui.R
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.rooms.network.data.roomdetails.RoomMemberInfo
 import com.rooms.ui.club.setting.ClubMembersFragment
+import com.rooms.util.RoomCommonUtils
 import kotlinx.android.synthetic.main.bottomsheet_club_member_options.*
 
-class ClubOptionsBottomSheet(private val member: RoomMemberInfo, private val isAdmin : Boolean) : BottomSheetDialogFragment() {
+class ClubOptionsBottomSheet(private val member: RoomMemberInfo, private val isOwner : Boolean) : BottomSheetDialogFragment() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -32,11 +33,16 @@ class ClubOptionsBottomSheet(private val member: RoomMemberInfo, private val isA
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        if (member.publisher) {
-            makeAdmin.visibility = View.GONE
-            removeAdmin.visibility = View.VISIBLE
+        if (isOwner) {
+            if (RoomCommonUtils.isAdminOrOwner(member.role)) {
+                makeAdmin.visibility = View.GONE
+                removeAdmin.visibility = View.VISIBLE
+            } else {
+                makeAdmin.visibility = View.VISIBLE
+                removeAdmin.visibility = View.GONE
+            }
         } else {
-            makeAdmin.visibility = View.VISIBLE
+            makeAdmin.visibility = View.GONE
             removeAdmin.visibility = View.GONE
         }
 
@@ -70,8 +76,8 @@ class ClubOptionsBottomSheet(private val member: RoomMemberInfo, private val isA
     }
 
     companion object {
-        fun newInstance(member : RoomMemberInfo, isAdmin: Boolean ) : ClubOptionsBottomSheet{
-            return ClubOptionsBottomSheet(member, isAdmin)
+        fun newInstance(member : RoomMemberInfo, isOwner: Boolean ) : ClubOptionsBottomSheet{
+            return ClubOptionsBottomSheet(member, isOwner)
         }
     }
 }

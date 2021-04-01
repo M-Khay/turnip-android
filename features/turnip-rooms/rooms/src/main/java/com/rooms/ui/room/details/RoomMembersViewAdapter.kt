@@ -15,6 +15,7 @@ import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
 import com.rooms.network.data.roomdetails.RoomMemberInfo
+import com.rooms.util.RoomCommonUtils
 import kotlinx.android.synthetic.main.item_room_details_member.view.*
 
 private const val SOUND_THRESHOLD_FOR_SPEECH_INDICATOR = 10
@@ -124,10 +125,7 @@ class RoomMembersViewAdapter(
         ) {
             if (view.tag != member.agoraUid) {
                 view.tag = member.agoraUid
-                view.name.text = if (member.host) context.resources.getString(
-                    R.string.room_details_host_name,
-                    member.firstName
-                ) else member.firstName
+                view.name.text = RoomCommonUtils.getRoomDisplayName(context,member.role,member.firstName)
 
                 Glide.with(context).load(member.profilePicUrl)
                     .error(

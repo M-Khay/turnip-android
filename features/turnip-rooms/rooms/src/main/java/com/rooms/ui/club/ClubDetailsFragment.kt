@@ -131,7 +131,7 @@ class ClubDetailsFragment : BaseNavFragment(),
 
     fun navigateToClubMembers() {
         clubDetails?.let {
-            findNavController().navigate(ClubDetailsFragmentDirections.actionClubDetailsFragmentToClubMembersFragment(it._id))
+            findNavController().navigate(ClubDetailsFragmentDirections.actionClubDetailsFragmentToClubMembersFragment(it._id,it.owner))
         }
     }
 

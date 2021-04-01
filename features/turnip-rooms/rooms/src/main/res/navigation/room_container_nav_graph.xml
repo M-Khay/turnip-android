@@ -119,6 +119,10 @@
             android:name="clubId"
             app:argType="string" />
 
+        <argument
+            android:name="isOwner"
+            app:argType="boolean"/>
+
     </fragment>
     <fragment
         android:id="@+id/roomDetailsContainerFragment"

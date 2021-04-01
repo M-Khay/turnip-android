@@ -20,6 +20,7 @@ import com.rooms.ui.club.ClubDetailsViewModel
 import com.rooms.ui.settings.ClubOptionsBottomSheet
 import com.rooms.ui.settings.RemoveUserBottomSheet
 import com.rooms.ui.settings.RoomSettingsFragment
+import com.rooms.util.RoomCommonUtils
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
@@ -102,7 +103,7 @@ class ClubMembersFragment : BaseNavFragment() {
 
                     ClubMembersAdapter.ClubMemberEventListener{
                     override fun onOptionsClicked(user: RoomMemberInfo) {
-                        val dialog = ClubOptionsBottomSheet.newInstance(user,user.publisher)
+                        val dialog = ClubOptionsBottomSheet.newInstance(user,args.isOwner)
                         dialog.show(childFragmentManager, "club_option_bottom_sheet")
                     }
                 }

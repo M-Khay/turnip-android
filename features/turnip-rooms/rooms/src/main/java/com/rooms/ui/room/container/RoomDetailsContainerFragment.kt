@@ -57,7 +57,6 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
 
         adapter.setRoomInfoArgs(navigationArgs.isNewelyCreatedRoom)
         viewPager.adapter = adapter
-        viewPager.offscreenPageLimit = adapter.itemCount - 1
         viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
             override fun onPageSelected(position: Int) {
                 super.onPageSelected(position)

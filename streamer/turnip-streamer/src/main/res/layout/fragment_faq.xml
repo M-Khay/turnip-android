@@ -60,6 +60,7 @@
             style="@style/AppTextViewStyleRegular"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:autoLink="web"
             android:layout_below="@id/secondQuestion"
             android:layout_marginTop="@dimen/twelve_dp"
             android:text="@string/faq_answer_two" />
@@ -97,6 +98,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_below="@id/fourthdQuestion"
+            android:autoLink="web"
             android:layout_marginTop="@dimen/twelve_dp"
             android:text="@string/faq_answer_four" />
 

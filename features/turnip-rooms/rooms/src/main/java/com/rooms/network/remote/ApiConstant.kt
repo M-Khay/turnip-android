@@ -35,6 +35,8 @@ object ApiConstant {
     const val DELETE_CLUB = "/api/v1/clubs/{clubId}"
     const val LEAVE_CLUB = "/api/v1/clubs/{clubId}/leave"
 
+    const val CLUB_ROLE = "/api/v1/clubs/{clubId}/members/{memberId}/roles"
+
 
     const val GOOGLE_AUTH = "api/v1/oauth/callback/google"
     const val FACEBOOK_AUTH = "api/v1/oauth/callback/facebook"

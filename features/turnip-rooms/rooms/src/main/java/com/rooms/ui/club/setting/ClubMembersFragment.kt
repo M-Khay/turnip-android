@@ -11,11 +11,14 @@ import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rooms_ui.R
+import com.rooms.network.data.clubsettings.UpdateClubDetailsRequest
+import com.rooms.network.data.clubsettings.UpdateClubRoleBody
 import com.rooms.network.data.roomdetails.RoomMemberInfo
 import com.rooms.network.data.roomdetails.RoomMembersList
 import com.rooms.network.data.roomdetails.RoomMembersResponse
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.club.ClubDetailsViewModel
+import com.rooms.ui.settings.ClubOptionsBottomSheet
 import com.rooms.ui.settings.RemoveUserBottomSheet
 import com.rooms.ui.settings.RoomSettingsFragment
 import gg.turnip.streamer.network.remote.Failed
@@ -99,9 +102,9 @@ class ClubMembersFragment : BaseNavFragment() {
                 requireContext(), members, object :
 
                     ClubMembersAdapter.ClubMemberEventListener{
-                    override fun onRemoveMember(user: RoomMemberInfo) {
-                        val dialog = RemoveUserBottomSheet.newInstance(user,false)
-                        dialog.show(childFragmentManager, "remove_user_bottom_sheet")
+                    override fun onOptionsClicked(user: RoomMemberInfo) {
+                        val dialog = ClubOptionsBottomSheet.newInstance(user,user.publisher)
+                        dialog.show(childFragmentManager, "club_option_bottom_sheet")
                     }
                 }
             )
@@ -113,6 +116,10 @@ class ClubMembersFragment : BaseNavFragment() {
 
     fun removeMemberFromRoom(userId: String) {
         viewModel.removeMember(args.clubId,userId,requireContext())
+    }
+
+    fun updateUserRole(userId: String, makeAdmin : Boolean) {
+        viewModel.updateRole(args.clubId,userId,UpdateClubDetailsRequest(UpdateClubRoleBody(if (makeAdmin) "admin" else "")))
     }
 
     private fun getMemberList(): MutableList<RoomMemberInfo> {

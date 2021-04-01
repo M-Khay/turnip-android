@@ -118,6 +118,7 @@
         <argument
             android:name="clubId"
             app:argType="string" />
+
     </fragment>
     <fragment
         android:id="@+id/roomDetailsContainerFragment"

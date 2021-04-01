@@ -41,7 +41,7 @@ class ClubMembersAdapter(
     }
 
     interface ClubMemberEventListener {
-        fun onRemoveMember(user: RoomMemberInfo)
+        fun onOptionsClicked(user: RoomMemberInfo)
     }
 
     class ClubMemberViewHolder(val view: View,val context: Context,
@@ -61,7 +61,7 @@ class ClubMembersAdapter(
                 } else {
                     view.tvUserName.text =  data.firstName
                     view.remove.setOnClickListener {
-                        listener.onRemoveMember(user = data)
+                        listener.onOptionsClicked(user = data)
                     }
                 }
                 Glide.with(context).load(data.profilePicUrl)

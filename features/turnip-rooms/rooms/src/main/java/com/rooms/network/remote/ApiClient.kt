@@ -3,6 +3,7 @@ package com.rooms.network.remote
 import android.content.Context
 import com.example.rooms_ui.BuildConfig
 import com.facebook.stetho.okhttp3.StethoInterceptor
+import com.rooms.network.data.clubsettings.UpdateClubDetailsRequest
 import com.rooms.network.data.editroom.EditRoomInfoRequest
 import com.rooms.network.data.roomsettings.UpdateRoomInfoRequest
 import com.rooms.network.remote.data.CreateNewClubRequest
@@ -13,6 +14,7 @@ import gg.turnip.streamer.utils.AuthUtils
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
+import retrofit2.Response
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
@@ -123,6 +125,8 @@ class ApiClient(context: Context) {
         apiService.muteUserInRoom(roomId, userId)
 
     suspend fun leaveClub(clubId: String) = apiService.leaveClub(clubId)
+
+    suspend fun makeUserAsAdmin(clubId : String, memberId: String, updateClubRequest : UpdateClubDetailsRequest) = apiService.editUserClubRole(clubId,memberId,updateClubRequest)
 
 }
 

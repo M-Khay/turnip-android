@@ -23,8 +23,10 @@ data class RoomInfo(
     val club : ClubDetails,
     val rtmToken:String,
     val details: RoomDetails,
-    val joinMuted : Boolean
+    val joinMuted : Boolean,
+    var permissions: List<String>
 ) : Parcelable {
+
     fun updateData(payload: RoomEventMetadata?) {
         payload?.let {
             memberCount = it.memberCount
@@ -35,6 +37,10 @@ data class RoomInfo(
             audienceCount = it.audienceCount
             publisherCount = it.publisherCount
         }
+    }
+
+    fun isModerator() : Boolean{
+        return permissions.isNotEmpty()
     }
 }
 

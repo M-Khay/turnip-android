@@ -138,16 +138,18 @@ class RoomMembersViewAdapter(
                     .transform(CenterCrop(), RoundedCorners(96))
                     .into(view.profile_icon)
 
-                if (!member.host) {
-                    view.person_view.setOnClickListener {
-                        val originalPos = IntArray(2)
-                        view.name.getLocationInWindow(originalPos)
-                        val viewPeekLeft : Boolean= position%3 != 2
-                        val x = originalPos[0] + if (viewPeekLeft) view.name.width/2 else -view.width/4
-                        val y = originalPos[1] - 16
-                        Log.d(TAG, "setData: position : $position isLeft : $viewPeekLeft")
-                        onItemClick(member,x,y,viewPeekLeft,isMuted)
-                    }
+
+            }
+
+            if (!member.host) {
+                view.person_view.setOnClickListener {
+                    val originalPos = IntArray(2)
+                    view.name.getLocationInWindow(originalPos)
+                    val viewPeekLeft : Boolean= position%3 != 2
+                    val x = originalPos[0] + if (viewPeekLeft) view.name.width/2 else -view.width/4
+                    val y = originalPos[1] - 16
+                    Log.d(TAG, "setData: position : $position isLeft : $viewPeekLeft")
+                    onItemClick(member,x,y,viewPeekLeft,isMuted)
                 }
             }
 

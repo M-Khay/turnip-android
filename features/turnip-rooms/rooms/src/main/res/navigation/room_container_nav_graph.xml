@@ -116,6 +116,10 @@
         android:label="ClubMembersFragment" >
 
         <argument
+            android:name="memberId"
+            app:argType="string"/>
+
+        <argument
             android:name="clubId"
             app:argType="string" />
 

@@ -34,6 +34,7 @@ import com.rooms.ui.room.RoomUserOptionsDialog
 import com.rooms.ui.room.container.RoomDetailsContainerFragment
 import com.rooms.ui.room.container.RoomDetailsContainerFragmentDirections
 import com.rooms.ui.room.container.RoomDetailsContainerViewModel
+import com.rooms.util.RoomCommonUtils
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
@@ -138,14 +139,14 @@ class RoomDetailsFragment : BaseNavFragment() {
                 volumeState.putAll(it.userAudioVolume)
             }
 
-            val isHost: Boolean = roomInfo?.host ?: false
+            val allowUserActions: Boolean = RoomCommonUtils.allowMuteUser(roomInfo?.permissions)
             mRooMembersViewAdapter = RoomMembersViewAdapter(
                 requireContext(),
                 getMembersList(),
                 muteState,
                 volumeState,
                 getUID(),
-                if (isHost) object : RoomMembersViewAdapter.RoomMemberEventListener {
+                if (allowUserActions) object : RoomMembersViewAdapter.RoomMemberEventListener {
                     override fun onUserProfileClick(
                         user: RoomMemberInfo,
                         xPos: Int,

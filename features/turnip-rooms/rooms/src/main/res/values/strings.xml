@@ -124,6 +124,7 @@
     <string name="make_club_admin">Make Club Admin</string>
     <string name="remove_club_admin">Dismiss as admin</string>
     <string name="edit_club_details">Edit Club Details</string>
+    <string name="exit_club_permanently">Exit Club Permanently</string>
 
 
 </resources>

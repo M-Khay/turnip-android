@@ -20,6 +20,7 @@
             android:layout_height="@dimen/thirty_six_dp"
             android:layout_marginStart="16dp"
             android:layout_marginTop="32dp"
+            android:layout_marginBottom="@dimen/forty_dp"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             tools:srcCompat="@tools:sample/avatars" />
@@ -59,8 +60,8 @@
             android:gravity="center_vertical">
 
             <ImageView
-                android:layout_width="@dimen/sixteen_dp"
-                android:layout_height="@dimen/sixteen_dp"
+                android:layout_width="@dimen/eighteen_dp"
+                android:layout_height="@dimen/eighteen_dp"
                 android:src="@drawable/ic_admin"/>
 
             <TextView
@@ -76,7 +77,7 @@
             android:id="@+id/removeAdmin"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/sixteen_dp"
+            android:layout_marginTop="@dimen/twenty_four_dp"
             app:layout_constraintStart_toStartOf="@+id/makeAdmin"
             app:layout_constraintTop_toBottomOf="@+id/makeAdmin"
             android:orientation="horizontal"
@@ -109,8 +110,8 @@
             android:gravity="center_vertical">
 
             <ImageView
-                android:layout_width="@dimen/sixteen_dp"
-                android:layout_height="@dimen/sixteen_dp"
+                android:layout_width="@dimen/eighteen_dp"
+                android:layout_height="@dimen/eighteen_dp"
                 android:src="@drawable/ic_minus"
                 android:tint="@color/grey_med"/>
 

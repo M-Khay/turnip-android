@@ -99,7 +99,7 @@ class ClubMembersFragment : BaseNavFragment() {
         val members = getMemberList()
         if (mMembersViewAdapter == null) {
             mMembersViewAdapter = ClubMembersAdapter(
-                requireContext(), members, object :
+                requireContext(), members,args.isOwner,object :
 
                     ClubMembersAdapter.ClubMemberEventListener{
                     override fun onOptionsClicked(user: RoomMemberInfo) {

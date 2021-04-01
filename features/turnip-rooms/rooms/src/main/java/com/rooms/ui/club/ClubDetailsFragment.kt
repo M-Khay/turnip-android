@@ -119,7 +119,7 @@ class ClubDetailsFragment : BaseNavFragment(),
         }
     }
 
-    private fun leaveClubCTA() {
+    fun leaveClubCTA() {
         val dialog = LeaveClubDialogFragment.newInstance()
         dialog.show(childFragmentManager, "leave_club_bottom_sheet")
     }
@@ -131,7 +131,7 @@ class ClubDetailsFragment : BaseNavFragment(),
 
     fun navigateToClubMembers() {
         clubDetails?.let {
-            findNavController().navigate(ClubDetailsFragmentDirections.actionClubDetailsFragmentToClubMembersFragment(it._id,it.owner))
+            findNavController().navigate(ClubDetailsFragmentDirections.actionClubDetailsFragmentToClubMembersFragment(it.userId,it._id,it.owner))
         }
     }
 
@@ -303,14 +303,12 @@ class ClubDetailsFragment : BaseNavFragment(),
 
     private fun initClubDetailsView() {
         clubDetails?.let {
-            if (!(it.owner)) {
+            if (it.owner) {
+                addNewRoomToClub.visibility = View.VISIBLE
+                empty_ghost_view_cta.visibility = View.VISIBLE
+            } else {
                 addNewRoomToClub.visibility = View.GONE
                 empty_ghost_view_cta.visibility = View.GONE
-            } else {
-                //setting.setImageResource(R.drawable.ic_setting_with_gray_backgound)
-                addNewRoomToClub.visibility = View.VISIBLE
-                exit_club.visibility = View.GONE
-                empty_ghost_view_cta.visibility = View.VISIBLE
             }
             Glide.with(requireContext()).load(it.thumbnailUrl).fitCenter()
                 .into(clubImage as ImageView)

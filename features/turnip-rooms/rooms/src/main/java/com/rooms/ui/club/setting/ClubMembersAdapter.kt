@@ -17,6 +17,7 @@ import kotlinx.android.synthetic.main.item_members_list_view.view.*
 class ClubMembersAdapter(
     val context: Context,
     private var membersList: MutableList<RoomMemberInfo>,
+    private var isOwner : Boolean,
     private val eventListener: ClubMemberEventListener
 ) :
     RecyclerView.Adapter<BaseViewHolder>() {
@@ -24,7 +25,7 @@ class ClubMembersAdapter(
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): BaseViewHolder {
         val itemView = LayoutInflater.from(parent.context)
             .inflate(R.layout.item_members_list_view, parent, false)
-        return ClubMemberViewHolder(itemView,  context, eventListener)
+        return ClubMemberViewHolder(itemView,  context, isOwner ,eventListener)
     }
 
     override fun onBindViewHolder(holder: BaseViewHolder, position: Int) {
@@ -46,6 +47,7 @@ class ClubMembersAdapter(
     }
 
     class ClubMemberViewHolder(val view: View,val context: Context,
+                               val isOwner : Boolean,
                                private val listener : ClubMemberEventListener
     ) :
         BaseViewHolder(view) {
@@ -57,7 +59,7 @@ class ClubMembersAdapter(
                 view.speaker_state.visibility = View.GONE
 
                 view.tvUserName.text =  RoomCommonUtils.getRoomDisplayName(context,data.role,data.firstName)
-                if (data.host) {
+                if (RoomCommonUtils.isOwner(data.role) || (!isOwner && RoomCommonUtils.isAdmin(data.role))) {
                     view.remove.visibility = View.GONE
                 } else {
                     view.remove.setOnClickListener {

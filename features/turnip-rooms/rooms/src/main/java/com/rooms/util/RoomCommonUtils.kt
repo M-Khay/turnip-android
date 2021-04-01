@@ -34,12 +34,16 @@ object RoomCommonUtils {
         return  roomList
     }
 
+    fun showClubMemberList(permissions : List<String>) : Boolean {
+        return permissions.firstOrNull { it == "fetchMember_club" } != null
+    }
+
     fun hasEditClubPermissions(permissions : List<String>) : Boolean {
         return permissions.firstOrNull { it == "edit_club" } != null
     }
 
     fun isAdminOrOwner(role: String): Boolean {
-        return role == "admin" || role == "owner"
+        return isAdmin(role) || isOwner(role)
     }
 
     fun hasChangeClubRolePermission(permissions : List<String>) : Boolean {
@@ -48,6 +52,10 @@ object RoomCommonUtils {
 
     fun isAdmin(role: String): Boolean {
         return role == "admin"
+    }
+
+    fun isOwner(role: String): Boolean {
+        return role == "owner"
     }
 
     fun getRoomDisplayName(context: Context, role : String, firstName : String) : String {
@@ -62,5 +70,10 @@ object RoomCommonUtils {
             )
             else -> firstName
         }
+    }
+
+    fun allowMuteUser(permissions: List<String>?): Boolean {
+        if (permissions.isNullOrEmpty()) return false
+        return permissions.firstOrNull { it == "muteMember_room" } != null
     }
 }

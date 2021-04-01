@@ -41,7 +41,8 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="24dp"
-        app:layout_constraintStart_toStartOf="@+id/edit_icon"
+        app:layout_constraintStart_toStartOf="parent"
+        android:layout_marginStart="16dp"
         app:layout_constraintTop_toBottomOf="@+id/edit_icon"
         app:srcCompat="@drawable/ic_people" />
 
@@ -60,7 +61,8 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="24dp"
-        app:layout_constraintStart_toStartOf="@+id/members_icon"
+        app:layout_constraintStart_toStartOf="parent"
+        android:layout_marginStart="16dp"
         app:layout_constraintTop_toBottomOf="@+id/members_icon"
         app:srcCompat="@drawable/ic_share_transparent_bg" />
 
@@ -80,7 +82,8 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="24dp"
-        app:layout_constraintStart_toStartOf="@+id/share_icon"
+        app:layout_constraintStart_toStartOf="parent"
+        android:layout_marginStart="16dp"
         app:layout_constraintTop_toBottomOf="@+id/share_icon"
         app:srcCompat="@drawable/ic_delete" />
 
@@ -94,6 +97,28 @@
         app:layout_constraintStart_toEndOf="@+id/delete_icon"
         app:layout_constraintTop_toTopOf="@+id/delete_icon"
         style="@style/SpaceSemiBold16spWhiteNormal"/>
+
+        <ImageView
+            android:id="@+id/leave_icon"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            app:layout_constraintStart_toStartOf="parent"
+            android:layout_marginStart="16dp"
+            app:layout_constraintTop_toBottomOf="@+id/share_icon"
+            app:srcCompat="@drawable/ic_exit"
+            android:tint="@color/grey_med"/>
+
+        <TextView
+            android:id="@+id/leave_club"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:text="@string/exit_club_permanently"
+            app:layout_constraintBottom_toBottomOf="@+id/leave_icon"
+            app:layout_constraintStart_toEndOf="@+id/leave_icon"
+            app:layout_constraintTop_toTopOf="@+id/leave_icon"
+            style="@style/SpaceSemiBold16spWhiteNormal"/>
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

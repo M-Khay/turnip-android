@@ -31,4 +31,8 @@ object RoomCommonUtils {
         }
         return  roomList
     }
+
+    fun hasEditClubPermissions(permissions : List<String>) : Boolean {
+        return permissions.firstOrNull { it == "edit_club" } != null
+    }
 }

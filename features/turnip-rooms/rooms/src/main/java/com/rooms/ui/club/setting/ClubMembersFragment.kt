@@ -12,7 +12,6 @@ import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rooms_ui.R
 import com.rooms.network.data.clubsettings.UpdateClubDetailsRequest
-import com.rooms.network.data.clubsettings.UpdateClubRoleBody
 import com.rooms.network.data.roomdetails.RoomMemberInfo
 import com.rooms.network.data.roomdetails.RoomMembersList
 import com.rooms.network.data.roomdetails.RoomMembersResponse
@@ -119,7 +118,7 @@ class ClubMembersFragment : BaseNavFragment() {
     }
 
     fun updateUserRole(userId: String, makeAdmin : Boolean) {
-        viewModel.updateRole(args.clubId,userId,UpdateClubDetailsRequest(UpdateClubRoleBody(if (makeAdmin) "admin" else "")))
+        viewModel.updateRole(args.clubId,userId,UpdateClubDetailsRequest(if (makeAdmin) "admin" else ""))
     }
 
     private fun getMemberList(): MutableList<RoomMemberInfo> {

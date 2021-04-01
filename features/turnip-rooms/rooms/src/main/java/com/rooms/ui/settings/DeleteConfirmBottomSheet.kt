@@ -8,6 +8,7 @@ import android.widget.TextView
 import androidx.appcompat.widget.AppCompatButton
 import com.example.rooms_ui.R
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import com.rooms.ui.club.ClubDetailsFragment
 import com.rooms.ui.club.setting.ClubSettingsFragment
 
 class DeleteConfirmBottomSheet(private val isDeleteRoom : Boolean) : BottomSheetDialogFragment() {
@@ -37,7 +38,7 @@ class DeleteConfirmBottomSheet(private val isDeleteRoom : Boolean) : BottomSheet
             if (isDeleteRoom) {
                 (parentFragment as? RoomSettingsFragment)?.deleteRoom()
             } else {
-                (parentFragment as? ClubSettingsFragment)?.deleteClub()
+                (parentFragment as? ClubDetailsFragment)?.deleteClub()
             }
             dismiss()
         }

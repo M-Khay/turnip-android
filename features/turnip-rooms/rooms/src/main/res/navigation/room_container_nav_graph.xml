@@ -44,6 +44,9 @@
         <action
             android:id="@+id/action_clubDetailsFragment_to_roomDetailsContainerFragment"
             app:destination="@id/roomDetailsContainerFragment" />
+        <action
+            android:id="@+id/action_clubDetailsFragment_to_clubMembersFragment"
+            app:destination="@id/clubMembersFragment" />
 
     </fragment>
     <fragment
@@ -105,9 +108,6 @@
         android:id="@+id/clubSettingsFragment"
         android:name="com.rooms.ui.club.setting.ClubSettingsFragment"
         android:label="ClubSettingsFragment" >
-        <action
-            android:id="@+id/action_clubSettingsFragment_to_clubMembersFragment"
-            app:destination="@id/clubMembersFragment" />
     </fragment>
 
     <fragment

@@ -122,6 +122,7 @@
     <string name="empty_chat_details_text">Empty is scary! Drop a 👋 hi, or talk about your 😻 cat and turnip the 🔥 heat.</string>
     <string name="make_club_admin">Make Club Admin</string>
     <string name="remove_club_admin">Dismiss as admin</string>
+    <string name="edit_club_details">Edit Club Details</string>
 
 
 </resources>

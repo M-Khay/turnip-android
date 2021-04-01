@@ -13,7 +13,6 @@ import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.rooms.network.data.roomdetails.RoomMemberInfo
 import com.rooms.ui.club.setting.ClubMembersFragment
 import kotlinx.android.synthetic.main.bottomsheet_club_member_options.*
-import kotlinx.android.synthetic.main.item_members_list_view.view.*
 
 class ClubOptionsBottomSheet(private val member: RoomMemberInfo, private val isAdmin : Boolean) : BottomSheetDialogFragment() {
 

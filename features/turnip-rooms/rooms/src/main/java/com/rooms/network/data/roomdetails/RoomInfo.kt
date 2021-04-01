@@ -54,7 +54,8 @@ data class RoomMemberInfo(
     val agoraUid: Int,
     val publisher: Boolean,
     val host: Boolean,
-    val active : Boolean
+    val active : Boolean,
+    val role : String
 ) : Parcelable
 
 @Keep

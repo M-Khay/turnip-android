@@ -126,7 +126,4 @@ interface ApiService {
     @POST(ApiConstant.CLUB_ROLE)
     suspend fun editUserClubRole( @Path("clubId") clubId: String, @Path("memberId")  memberId: String,
                                   @Body updateClubRequest : UpdateClubDetailsRequest): Response<Any>
-
-
-
 }

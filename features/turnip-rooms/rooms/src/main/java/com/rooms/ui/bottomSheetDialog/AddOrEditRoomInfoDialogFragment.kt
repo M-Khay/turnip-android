@@ -54,7 +54,6 @@ class AddOrEditRoomInfoDialogFragment : BottomSheetDialogFragment(),
         roomInfo = arguments?.getParcelable<RoomInfo>(ROOM_INFO)
         setupView()
         wireListeners()
-        wireObservers()
     }
 
     private fun setupView() {
@@ -176,24 +175,6 @@ class AddOrEditRoomInfoDialogFragment : BottomSheetDialogFragment(),
         timePickerDialog.show()
     }
 
-//    private fun validateInput(): Boolean {
-//        return description_et.text?.isNotEmpty() ?: false
-//    }
-
-    private fun wireObservers() {
-        addOrEditRoomInfoViewModel.addOrEditRoomInfo.observe(
-            viewLifecycleOwner,
-            Observer<StatefulResult<RoomDetailsResponse>> { state ->
-                when (state) {
-                    is Loading -> {
-
-                    }
-                    is Success<RoomDetailsResponse> -> {
-
-                    }
-                }
-            })
-    }
 
     companion object {
         fun newInstance(roomInfo: RoomInfo?): AddOrEditRoomInfoDialogFragment =

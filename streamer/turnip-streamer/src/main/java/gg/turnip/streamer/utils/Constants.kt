@@ -21,6 +21,7 @@ object Constants {
     const val YOUTUBE_AUTH_TOKEN = "youtube_auth_token"
     const val IS_FIRST_TIME_USER = "isFirstTimeUser"
     const val SHOULD_OPEN_INFOBAR_SETTINGS = "shouldOpenInfoBarSetting"
+    const val STREAM_LIVE = "Stream Live"
 
     val YT_LOGIN_API: String
         get() = if (BuildConfig.DEBUG) "https://accounts.google.com/o/oauth2/v2/auth?access_type=offline&scope=https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fyoutube%20https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.email%20https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.profile&response_type=code&client_id=980128397010-p88ejh3u65bv4qs7gcqelp04024ve1p9.apps.googleusercontent.com&redirect_uri=https%3A%2F%2Ffortnite.turnip.gg%2Fapi%2Fv1%2Foauth%2Fredirect%2Fgoogle&prompt=consent" else
@@ -176,6 +177,7 @@ object Constants {
             const val REASON = "Reason"
             const val RETRY_RESET = "Retry_reset"
             const val STREAM_RUNNING = "Stream Running"
+            const val STREAM_CRASH_EXCEPTION = "Exception"
         }
 
         const val STREAM_EXCEPTION_CAUGHT = "stream exception caught"

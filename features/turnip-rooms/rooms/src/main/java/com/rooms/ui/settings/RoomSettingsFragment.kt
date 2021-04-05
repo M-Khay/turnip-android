@@ -29,7 +29,6 @@ class RoomSettingsFragment : BaseNavFragment() {
 
     private val viewModel: RoomDetailsViewModel by viewModels()
     private val args : RoomSettingsFragmentArgs by navArgs()
-    private var roomInfo: RoomInfo? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,

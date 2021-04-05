@@ -199,7 +199,7 @@ class AddOrEditRoomInfoDialogFragment : BottomSheetDialogFragment(),
         fun newInstance(roomInfo: RoomInfo?): AddOrEditRoomInfoDialogFragment =
             AddOrEditRoomInfoDialogFragment().apply {
                 arguments = Bundle().apply {
-                    putParcelable(ROOM_INFO, roomInfo)
+                    putSerializable(ROOM_INFO, roomInfo)
                 }
             }
     }

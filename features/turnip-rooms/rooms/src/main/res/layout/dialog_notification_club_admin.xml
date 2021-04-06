@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/turnipGreyBlack"
+    android:elevation="@dimen/four_dp"
+    app:cardCornerRadius="@dimen/sixteen_dp"
+    app:layout_constraintCircleRadius="@dimen/sixteen_dp">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:layout_constraintCircleRadius="@dimen/sixteen_dp">
+
+        <TextView
+            android:id="@+id/title"
+            style="@style/Space16spWhiteBold"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/sixteen_dp"
+            android:text="@string/you_are_now_a_club_admin"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <LinearLayout
+            android:id="@+id/bottom"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/forty_eight_dp"
+            android:layout_margin="@dimen/sixteen_dp"
+            android:orientation="horizontal"
+
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/title">
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/got_it_cta"
+                android:layout_width="wrap_content"
+                android:layout_height="@dimen/forty_eight_dp"
+                android:layout_marginRight="@dimen/ten_dp"
+                android:layout_weight="1"
+                android:background="@drawable/background_rounded_corner_grey_medium_opacity70_16dp"
+                android:fontFamily="@font/space_bold"
+                android:gravity="center"
+                android:text="@string/got_it"
+                android:textAllCaps="false"
+                android:textColor="@color/turnipWhite"
+                android:textSize="@dimen/sixteen_sp" />
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/learn_cta"
+                android:layout_width="wrap_content"
+                android:layout_height="@dimen/forty_eight_dp"
+                android:layout_marginLeft="@dimen/ten_dp"
+                android:layout_weight="1"
+                android:background="@drawable/background_round_corner_accent_16dp"
+                android:fontFamily="@font/space_bold"
+                android:gravity="center"
+                android:text="@string/learn_more"
+                android:textAllCaps="false"
+                android:textColor="@color/turnipWhite"
+                android:textSize="@dimen/sixteen_sp" />
+        </LinearLayout>
+
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+</com.google.android.material.card.MaterialCardView>

@@ -72,6 +72,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
     companion object {
         const val EXTRA_RESULT_CODE = "SCREEN_CAPTURE_RESULT_CODE"
         const val STREAM_CRASHED = "STREAM_CRASHED"
+        const val STREAM_CRASH_MESSAGE = "STREAM_CRASH_MESSAGE"
         val TAG = StreamService::class.java.name
         var streamRunning = false
         var endStreamDone = false
@@ -613,7 +614,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
 
     }
 
-    fun streamCrashed() {
+    fun streamCrashed(crashMessage: String?) {
         val activeStream = streamRunning
         stopCapturingAndProcessing()
 
@@ -629,6 +630,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
             i.fillIn(this, FILL_IN_DATA)
         }
         i.putExtra(STREAM_CRASHED, true)
+        i.putExtra(STREAM_CRASH_MESSAGE, crashMessage ?: "No exception message")
         i.flags = Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NEW_TASK
         this.startActivity(i)
 
@@ -731,6 +733,10 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STARTED.action))
         streamRunning = true
         updateNotificationToInformStreamLive()
+        TurnipPlatformApiImpl.getApp()
+            .getAPI<TurnipCrashReportingApi>(TurnipCrashReportingApi::class.java)?.setCustomKey(
+                Pair(Constants.STREAM_LIVE, streamRunning.toString())
+            )
         mainHandler.post {
             overlayManager?.streamStarted()
             AnalyticsApiImpl.setScreen(

@@ -119,7 +119,7 @@ class ClubMembersFragment : BaseNavFragment() {
     }
 
     fun updateUserRole(userId: String, makeAdmin : Boolean) {
-        viewModel.updateRole(args.clubId,userId,UpdateClubDetailsRequest(if (makeAdmin) "admin" else ""))
+        viewModel.updateRole(args.clubId,userId,UpdateClubDetailsRequest(if (makeAdmin) "admin" else "user"))
     }
 
     private fun getMemberList(): MutableList<RoomMemberInfo> {

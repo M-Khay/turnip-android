@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="@dimen/thirty_two_dp"
+    android:background="@drawable/top_left_right_corners_round_color150"
+    android:paddingLeft="@dimen/sixteen_dp"
+    android:paddingTop="@dimen/eight_dp"
+    android:paddingRight="@dimen/sixteen_dp"
+    android:paddingBottom="@dimen/sixteen_dp">
+
+
+    <include
+        android:id="@+id/handle"
+        layout="@layout/bottomsheet_handle"
+        android:layout_width="@dimen/twenty_four_dp"
+        android:layout_height="@dimen/four_dp"
+        android:layout_centerHorizontal="true"
+        android:layout_marginBottom="24dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <TextView
+        android:id="@+id/tvTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_below="@+id/handle"
+        android:layout_centerInParent="true"
+        android:layout_marginTop="24dp"
+        android:fontFamily="@font/space_bold"
+        android:text="@string/you_are_now_a_club_admin"
+        android:textColor="@color/colorWhite"
+        android:textSize="@dimen/twenty_four_sp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/handle" />
+
+    <TextView
+        android:id="@+id/tvDesc"
+        style="@style/SpaceMedium16spGreyMediumNormal"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_below="@+id/tvTitle"
+        android:layout_marginStart="@dimen/sixteen_dp"
+        android:layout_marginTop="@dimen/thirty_two_dp"
+        android:gravity="center_vertical"
+        android:text="@string/as_an_admin_you_can_now"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/tvTitle" />
+
+    <TextView
+        android:id="@+id/create_tv"
+        style="@style/SpaceMedium16spGreyMediumNormal"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/twelve_dp"
+        android:layout_marginTop="@dimen/twelve_dp"
+        android:drawableStart="@drawable/ic_club_room_count"
+        android:drawablePadding="@dimen/twelve_dp"
+        android:lineSpacingExtra="5.6sp"
+        android:text="@string/create_and_delete_rooms"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/tvDesc" />
+
+    <TextView
+        android:id="@+id/mod_tv"
+        style="@style/SpaceMedium16spGreyMediumNormal"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/twelve_dp"
+        android:layout_marginTop="@dimen/twelve_dp"
+        android:drawableStart="@drawable/ic_minus"
+        android:drawablePadding="@dimen/twelve_dp"
+        android:drawableTint="@color/grey_med"
+        android:lineSpacingExtra="5.6sp"
+        android:text="@string/remove_members_for_bad_behaviour"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/create_tv"
+        android:layout_marginBottom="@dimen/twenty_dp" />
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -121,6 +121,11 @@
 
     <string name="no_chats_yet_text">No chats yet</string>
     <string name="empty_chat_details_text">Empty is scary! Drop a 👋 hi, or talk about your 😻 cat and turnip the 🔥 heat.</string>
+    <string name="you_are_now_a_club_admin">You are now a club admin 🔥</string>
+    <string name="as_an_admin_you_can_now">As an admin, you can now:</string>
+    <string name="create_and_delete_rooms">Create and delete rooms</string>
+    <string name="remove_members_for_bad_behaviour">Remove members for bad behaviour</string>
+    <string name="learn_more">Learn More</string>
     <string name="make_club_admin">Make Club Admin</string>
     <string name="remove_club_admin">Dismiss as admin</string>
     <string name="edit_club_details">Edit Club Details</string>

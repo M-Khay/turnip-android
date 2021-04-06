@@ -118,7 +118,8 @@ class RoomContainerFragment : Fragment(), ActivityCompat.OnRequestPermissionsRes
                             intent.getStringExtra(RoomService.CHANNEL_NAME) ?: "",
                             "",
                             intent.getStringExtra(RoomService.CHANNEL_KEY) ?:"",
-                            intent.getStringExtra(RoomService.THUMBNAIL) ?: ""
+                            intent.getStringExtra(RoomService.THUMBNAIL) ?: "",
+                            false
                         )
                     mNavController.navigate(action)
                     return true

@@ -44,7 +44,7 @@ class SelectLanguageAdapter(
             languageSelected(languageList[position])
 
             if (checkedPosition != position) {
-                notifyItemChanged(checkedPosition)
+//                notifyItemChanged(checkedPosition)
                 checkedPosition = position
             }
 
@@ -54,7 +54,7 @@ class SelectLanguageAdapter(
                 holder.rbLanguage.isActivated = true
                 languageSelected(languageList[position])
                 if (checkedPosition != position) {
-                    notifyItemChanged(checkedPosition)
+//                    notifyItemChanged(checkedPosition)
                     checkedPosition = position
                 }
             }

@@ -61,6 +61,73 @@
         android:paddingBottom="@dimen/twelve_dp"
         app:layout_constraintTop_toTopOf="parent" />
 
+    <LinearLayout
+        android:id="@+id/event_price_container"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:visibility="gone"
+        tool:visibility="visible"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/room_image"
+        android:layout_marginTop="@dimen/sixteen_dp"
+        android:layout_marginStart="@dimen/sixteen_dp">
+        <ImageView
+            android:id="@+id/event_prize_iv"
+            android:layout_width="16dp"
+            android:layout_height="22dp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/room_image"
+            android:src="@drawable/ic_event_prize_money"
+            />
+
+        <TextView
+            android:id="@+id/event_prize_tv"
+            android:layout_gravity="center"
+
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/eight_dp"
+            app:layout_constraintStart_toEndOf="@id/event_prize_iv"
+            app:layout_constraintTop_toBottomOf="@id/room_image"
+            style="@style/SpaceMedium14spTurnipWhite"
+            tool:text="500"
+            />
+    </LinearLayout>
+
+
+    <LinearLayout
+        android:id="@+id/event_time_container"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:layout_constraintStart_toStartOf="parent"
+        android:visibility="gone"
+        tool:visibility="visible"
+        app:layout_constraintTop_toBottomOf="@id/event_price_container"
+        android:layout_marginTop="@dimen/eight_dp"
+        android:layout_marginStart="@dimen/sixteen_dp">
+        <ImageView
+            android:id="@+id/event_time_iv"
+            android:layout_width="16dp"
+            android:layout_height="22dp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/room_image"
+            android:src="@drawable/ic_event_time"
+            />
+
+        <TextView
+            android:id="@+id/event_time_tv"
+            android:layout_gravity="center"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:layout_constraintStart_toEndOf="@id/event_prize_iv"
+            app:layout_constraintTop_toBottomOf="@id/room_image"
+            style="@style/SpaceMedium14spTurnipWhite"
+            tool:text="23rd March | 2015"
+            android:layout_marginStart="@dimen/eight_dp" />
+    </LinearLayout>
+
+
+
     <TextView
         android:id="@+id/room_member_count"
         style="@style/SpaceMedium16spGreyMediumNormal"
@@ -70,7 +137,7 @@
         android:layout_marginTop="@dimen/twenty_eight_dp"
         android:lineSpacingExtra="4.8sp"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/room_image"
+        app:layout_constraintTop_toBottomOf="@id/event_time_container"
         tool:text="you and 16 Other Inside." />
 
 
@@ -81,13 +148,12 @@
         android:layout_marginLeft="@dimen/sixteen_dp"
         android:layout_marginTop="@dimen/twenty_two_dp"
         android:layout_marginRight="@dimen/twenty_dp"
-        android:layout_marginBottom="@dimen/twenty_dp"
         android:background="@drawable/background_round_corder_grey_medium_14dp"
         android:paddingTop="@dimen/eight_dp"
         android:paddingBottom="@dimen/eight_dp"
         android:src="@drawable/ic_enter_room"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/room_image"
+        app:layout_constraintBottom_toBottomOf="parent"
 
         />
 

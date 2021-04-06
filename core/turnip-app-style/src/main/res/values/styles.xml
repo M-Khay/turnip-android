@@ -7,6 +7,8 @@
         <item name="colorPrimary">@color/colorPrimary</item>
         <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
         <item name="colorAccent">@color/colorAccent</item>
+
+
     </style>
 
     <style name="AppTheme.NoActionBar">
@@ -265,7 +267,7 @@
         <item name="android:fontFamily">@font/space_medium</item>
     </style>
 
-    <style name="SpaceSemiBold14spWhiteNormal"  parent="@android:style/Widget.EditText">
+    <style name="SpaceSemiBold14spWhiteNormal" parent="@android:style/Widget.EditText">
         <item name="android:textColor">@color/turnipWhite</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_width">wrap_content</item>
@@ -281,6 +283,7 @@
         <item name="android:textSize">@dimen/sixteen_sp</item>
         <item name="android:fontFamily">@font/space_semibold</item>
     </style>
+
     <style name="SpaceSemiBold12spGreyMediumNormal" parent="@android:style/TextAppearance">
         <item name="android:textColor">@color/turnipGreyMedium</item>
         <item name="android:layout_height">wrap_content</item>
@@ -296,16 +299,27 @@
         <item name="android:textSize">@dimen/eighteen_sp</item>
         <item name="android:fontFamily">@font/space_semibold</item>
     </style>
-   <style name="SpaceSemiBold16spGreyMediumNormal" parent="@android:style/TextAppearance">
-       <item name="android:textColor">@color/turnipGreyMedium</item>
+
+    <style name="SpaceSemiBold16spGreyMediumNormal" parent="@android:style/TextAppearance">
+        <item name="android:textColor">@color/turnipGreyMedium</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_width">wrap_content</item>
         <item name="android:textSize">@dimen/sixteen_sp</item>
         <item name="android:fontFamily">@font/space_semibold</item>
     </style>
 
+    <style name="SpaceBold16spGreyMediumNormal" parent="@android:style/TextAppearance">
+        <item name="android:textColor">@color/turnipGreyMedium</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:textSize">@dimen/sixteen_sp</item>
+        <item name="android:fontFamily">@font/space_bold</item>
+    </style>
+
+
+
     <style name="SpaceSemiBold16spTitleColorNormal" parent="@android:style/TextAppearance">
-       <item name="android:textColor">@color/colorTitleText</item>
+        <item name="android:textColor">@color/colorTitleText</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_width">wrap_content</item>
         <item name="android:textSize">@dimen/sixteen_sp</item>
@@ -344,6 +358,7 @@
         <item name="android:textSize">@dimen/twelve_sp</item>
         <item name="android:fontFamily">@font/space_medium</item>
     </style>
+
     <style name="SpaceMedium14spGreyDarkestNormal" parent="@android:style/TextAppearance">
         <item name="android:textColor">@color/turnipGreyDarkest</item>
         <item name="android:layout_height">wrap_content</item>
@@ -360,6 +375,23 @@
         <item name="android:textStyle">bold</item>
         <item name="android:fontFamily">@font/space_medium</item>
     </style>
+
+    <style name="SpaceMedium14spTurnipWhite" parent="@android:style/TextAppearance">
+        <item name="android:textColor">@color/turnipWhite</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:textSize">@dimen/fourteen_sp</item>
+        <item name="android:fontFamily">@font/space_medium</item>
+    </style>
+
+    <style name="SpaceBold18spGreyDarkest" parent="@android:style/TextAppearance">
+        <item name="android:textColor">@color/turnipGreyDarkest</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:textSize">@dimen/eighteen_sp</item>
+        <item name="android:fontFamily">@font/space_bold</item>
+    </style>
+
     <style name="SpaceMedium16spWhiteNormal" parent="@android:style/TextAppearance">
         <item name="android:textColor">@color/turnipWhite</item>
         <item name="android:layout_height">wrap_content</item>
@@ -376,6 +408,7 @@
         <item name="android:textSize">@dimen/sixteen_sp</item>
         <item name="android:textStyle">bold</item>
     </style>
+
     <style name="SpaceMedium16spAccentBold" parent="@android:style/TextAppearance">
         <item name="android:textColor">@color/colorSelected</item>
         <item name="android:layout_height">wrap_content</item>
@@ -400,6 +433,7 @@
         <item name="android:textSize">@dimen/fourteen_sp</item>
         <item name="android:fontFamily">@font/rubik_regular</item>
     </style>
+
     <style name="Rubik12spGreyMediumNormal" parent="@android:style/TextAppearance">
         <item name="android:textColor">@color/turnipGreyMedium</item>
         <item name="android:layout_height">wrap_content</item>
@@ -407,6 +441,7 @@
         <item name="android:textSize">@dimen/twelve_sp</item>
         <item name="android:fontFamily">@font/rubik_regular</item>
     </style>
+
     <style name="Rubik12spWhiteNormal" parent="@android:style/TextAppearance">
         <item name="android:textColor">@color/turnipWhite</item>
         <item name="android:layout_height">wrap_content</item>
@@ -422,6 +457,7 @@
         <item name="android:textSize">@dimen/fourteen_sp</item>
         <item name="android:fontFamily">@font/rubik_semibold</item>
     </style>
+
     <style name="Space12spWhiteBold" parent="@android:style/TextAppearance">
         <item name="android:textColor">@color/turnipWhite</item>
         <item name="android:layout_height">wrap_content</item>
@@ -447,11 +483,28 @@
         <item name="android:fontFamily">@font/space_bold</item>
     </style>
 
+    <style name="SpaceBold14spGreyDarkest" parent="@android:style/TextAppearance">
+        <item name="android:textColor">@color/turnipGreyDarkest</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:textSize">@dimen/fourteen_sp</item>
+        <item name="android:fontFamily">@font/space_bold</item>
+    </style>
+
     <style name="SpaceBold16spWhiteNormal" parent="@android:style/TextAppearance">
         <item name="android:textColor">@color/turnipWhite</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_width">wrap_content</item>
         <item name="android:textSize">@dimen/sixteen_sp</item>
+        <item name="android:fontFamily">@font/space_bold</item>
+    </style>
+
+    <style name="SpaceBold20spWhiteBold" parent="@android:style/TextAppearance">
+        <item name="android:textColor">@color/turnipWhite</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">@dimen/twenty_sp</item>
         <item name="android:fontFamily">@font/space_bold</item>
     </style>
 
@@ -464,6 +517,14 @@
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_width">wrap_content</item>
         <item name="android:textStyle">bold</item>
+        <item name="android:textSize">@dimen/fourteen_sp</item>
+        <item name="android:fontFamily">@font/space_regular</item>
+    </style>
+
+    <style name="Space14spWhiteRegular" parent="@android:style/TextAppearance">
+        <item name="android:textColor">@color/turnipWhite</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">wrap_content</item>
         <item name="android:textSize">@dimen/fourteen_sp</item>
         <item name="android:fontFamily">@font/space_regular</item>
     </style>
@@ -580,8 +641,38 @@
 
         <!--this attribute gives makes the change in the text and icon color of the FAB-->
         <item name="colorOnSecondary">@android:color/white</item>
-
     </style>
 
+    <style name="myCustomThemeForNormalFab2" parent="">
+
+        <!--for the extended FAB the cornerFamily is given the value as the cut-->
+        <item name="colorSecondary">@android:color/holo_green_dark</item>
+
+        <!--this attribute gives makes the change in the text and icon color of the FAB-->
+        <item name="colorOnSecondary">@android:color/white</item>
+    </style>
+
+    <style name="DatePickerTheme" parent="android:Theme.Material.Light.Dialog">
+        <item name="colorAccent">@color/colorAccent</item>
+        <item name="android:colorAccent">@color/colorAccent</item>
+        <item name="android:buttonBarPositiveButtonStyle">@style/DatePickerButtonStyle</item>
+        <item name="android:buttonBarNegativeButtonStyle">@style/DatePickerButtonStyle</item>
+        <item name="android:datePickerStyle">@style/TurnipDatePickerStyle</item>
+    </style>
+
+    <style name="DatePickerButtonStyle" parent="android:Widget.Material.Button.Borderless">
+        <item name="android:textColor">@color/colorAccent</item>
+    </style>
+
+    <style name="TurnipDatePickerStyle" parent="@android:style/Widget.Material.Light.DatePicker">
+        <item name="colorAccent">@color/colorAccent</item>
+        <item name="android:colorAccent">@color/colorAccent</item>
+        <item name="android:headerBackground">@color/colorAccent</item>
+        <!--        <item name="selector"></item>-->
+    </style>
+
+    <style name="DialogTheme" parent="Theme.AppCompat.Light.Dialog">
+        <item name="colorAccent">@color/colorAccent</item>
+    </style>
 
 </resources>

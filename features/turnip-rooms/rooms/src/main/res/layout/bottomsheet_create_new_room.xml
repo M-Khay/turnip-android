@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/background_rounded_corners_gray_darkest_20dp"
+    android:background="@drawable/bottomsheet_background_with_highlighted_header"
     android:paddingLeft="@dimen/sixteen_dp"
     android:paddingRight="@dimen/sixteen_dp">
 
@@ -192,6 +192,8 @@
             style="@style/Space18spWhiteBold"
             android:layout_width="wrap_content"
             android:layout_height="@dimen/forty_eight_dp"
+            android:clickable="false"
+            android:focusable="false"
             android:layout_toEndOf="@+id/btnBack"
             android:gravity="center"
             android:layout_gravity="center_horizontal"

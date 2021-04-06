@@ -1,27 +1,36 @@
 package com.rooms.ui.room.container
 
 import android.os.Bundle
-import android.os.Handler
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.TextView
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.Observer
 import androidx.navigation.fragment.navArgs
 import androidx.viewpager2.widget.ViewPager2
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
+import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.room.details.RoomDetailsArgs
+import gg.turnip.streamer.network.remote.StatefulResult
+import gg.turnip.streamer.network.remote.Success
+import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.fragment_room_details_container.*
 
 class RoomDetailsContainerFragment : BaseNavFragment() {
 
-    val navArgs: RoomDetailsContainerFragmentArgs by navArgs()
+    val navigationArgs: RoomDetailsContainerFragmentArgs by navArgs()
 
     private val roomContainerViewModel: RoomDetailsContainerViewModel by viewModels(ownerProducer = { this })
+
+    private val highlighterList = mutableListOf<ImageView>()
+    private val textList = mutableListOf<TextView>()
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -38,44 +47,55 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
         val adapter = ContainerFragmentPagerAdapter(this)
         adapter.setRoomDetailsArgs(
             RoomDetailsArgs(
-                navArgs.channelName,
-                navArgs.channelKey,
-                navArgs.roomID,
-                navArgs.thumbnail,
-                navArgs.token
+                navigationArgs.channelName,
+                navigationArgs.channelKey,
+                navigationArgs.roomID,
+                navigationArgs.thumbnail,
+                navigationArgs.token
             )
         )
 
+        adapter.setRoomInfoArgs(navigationArgs.isNewelyCreatedRoom)
         viewPager.adapter = adapter
         viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
             override fun onPageSelected(position: Int) {
                 super.onPageSelected(position)
                 when (position) {
-                    0 -> showAudioLobbyView()
-                    1 -> showChatView()
+                    0 -> highlightSelectedPageHeader(0)
+                    1 -> highlightSelectedPageHeader(1)
+                    2 -> highlightSelectedPageHeader(2)
                 }
-
             }
-
         })
-        initHeaderView()
 
-        chat.setOnClickListener {
-            viewPager.currentItem = 1
-
-        }
-        audio_lobby.setOnClickListener {
-            viewPager.currentItem = 0
-        }
-
+        setupNavigatonHeaderWithViewPager()
+        initFragmentHeaderView()
         fetchRoomDetails()
+        wireObserver()
+    }
+
+    private fun wireObserver() {
+        roomContainerViewModel.roomDetails.observe(
+            viewLifecycleOwner,
+            Observer<StatefulResult<RoomDetailsResponse>> { state ->
+                when (state) {
+                    is Success<RoomDetailsResponse> -> {
+                        if(Prefs.getBoolean(navigationArgs.roomID,false)){
+                            viewPager.currentItem = 1
+
+                        }else {
+                            Prefs.putBoolean(navigationArgs.roomID, true)
+                        }
+                    }
+                }
+            })
 
     }
 
-    private fun initHeaderView() {
+    private fun initFragmentHeaderView() {
         member_count.text = "0"
-        channel_name.text = navArgs.channelName
-        Glide.with(this).load(navArgs.thumbnail)
+        channel_name.text = navigationArgs.channelName
+        Glide.with(this).load(navigationArgs.thumbnail)
             .transform(CenterCrop(), RoundedCorners(28))
             .error(
                 Glide.with(this).load(R.drawable.ic_placeholder_room_club)
@@ -85,8 +105,9 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
     }
 
     private fun fetchRoomDetails() {
+
         if (isAdded) {
-            roomContainerViewModel.getRoomDetails(navArgs.roomID, requireActivity())
+            roomContainerViewModel.getRoomDetails(navigationArgs.roomID, requireActivity())
         }
     }
 
@@ -97,19 +118,57 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
         club_name.text = roomInfo?.club?.name
     }
 
-    fun showAudioLobbyView() {
-        chat_highlighter.isEnabled = false
-        chat_text.isSelected = false
-        audio_lobby_highlighter.isEnabled = true
-        audio_lobby_text.isSelected = true
+
+//    fun showAudioLobbyView() {
+//        chat_highlighter.isEnabled = false
+//        chat_text.isSelected = false
+//        audio_lobby_highlighter.isEnabled = true
+//        audio_lobby_text.isSelected = true
+//    }
+//
+//    fun showChatView() {
+//        chat_highlighter.isEnabled = true
+//        chat_text.isSelected = true
+//        audio_lobby_highlighter.isEnabled = false
+//        audio_lobby_text.isSelected = false
+//    }
+
+    fun highlightSelectedPageHeader(selectedPage: Int) {
+        for (i in 0..2) {
+            if (i == selectedPage) {
+                highlighterList[i].isEnabled = true
+                textList[i].isSelected = true
+                if (i == 0) {
+                    // if the first page of view pager is selected don't show header.
+                    header.visibility = View.INVISIBLE
+                } else {
+                    header.visibility = View.VISIBLE
+                }
+            } else {
+                highlighterList[i].isEnabled = false
+                textList[i].isSelected = false
+            }
+        }
     }
 
-    fun showChatView() {
-        chat_highlighter.isEnabled = true
-        chat_text.isSelected = true
-        audio_lobby_highlighter.isEnabled = false
-        audio_lobby_text.isSelected = false
+    fun setupNavigatonHeaderWithViewPager() {
+        chat.setOnClickListener {
+            viewPager.currentItem = 2
+
+        }
+        audio_lobby.setOnClickListener {
+            viewPager.currentItem = 1
+        }
+
+        room_detail.setOnClickListener {
+            viewPager.currentItem = 0
+        }
+        highlighterList.add(0, room_detail_highlighter)
+        highlighterList.add(1, audio_lobby_highlighter)
+        highlighterList.add(2, chat_highlighter)
+
+        textList.add(0, room_detail_text)
+        textList.add(1, audio_lobby_text)
+        textList.add(2, chat_text)
     }
-
-
 }

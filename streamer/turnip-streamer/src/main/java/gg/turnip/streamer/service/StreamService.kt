@@ -55,6 +55,8 @@ import gg.turnip.streamer.utils.Constants.Analytics.Property.STREAM_RUNNING
 import gg.turnip.streamer.utils.Constants.Analytics.STREAM_RETRY_DIALOG_RECONNECT
 import gg.turnip.streamer.utils.Constants.Analytics.STREAM_RETRY_DIALOG_SHOWN
 import gg.turnip.streamer.utils.Constants.Analytics.STREAM_RETRY_DIALOG_STOP
+import gg.turnip.streamer.utils.Constants.Analytics.STREAM_SERVICE_CREATED
+import gg.turnip.streamer.utils.Constants.Analytics.STREAM_SERVICE_DESTROYED
 import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.Prefs
 import gg.turnip.streamer.utils.TurnipUncaughtExceptionHandler
@@ -125,6 +127,8 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         )
         super.onCreate()
         Log.d(TAG, "in service onCreate")
+        TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)
+            ?.track(this, STREAM_SERVICE_CREATED)
         overlayManager = OverlayManager(
             this,
             this,
@@ -805,5 +809,10 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         android.util.Log.d(TAG, "showFrameDropWarning: ")
         frameDropWarningTimestamp = System.currentTimeMillis()
         Toast.makeText(this, getString(R.string.frame_drop_warning), Toast.LENGTH_LONG).show()
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)?.track(this, STREAM_SERVICE_DESTROYED)
     }
 }

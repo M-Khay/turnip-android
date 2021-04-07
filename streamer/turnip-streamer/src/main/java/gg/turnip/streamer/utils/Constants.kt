@@ -217,6 +217,9 @@ object Constants {
         const val STREAM_RETRY_DIALOG_SHOWN = "Stream retry pop-up shown"
         const val STREAM_RETRY_DIALOG_RECONNECT = "Stream Retry dialog reconnect"
         const val STREAM_RETRY_DIALOG_STOP = "Stream Retry dialog stop"
+
+        const val STREAM_SERVICE_CREATED = "Stream Service Created"
+        const val STREAM_SERVICE_DESTROYED = "Stream Service Destroyed"
     }
 
     object Links {

@@ -52,6 +52,9 @@ import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Constants.Analytics.END_STREAM_DIALOG
 import gg.turnip.streamer.utils.Constants.Analytics.Property.REASON
 import gg.turnip.streamer.utils.Constants.Analytics.Property.STREAM_RUNNING
+import gg.turnip.streamer.utils.Constants.Analytics.STREAM_NOTIFICATION_CHANGE_CANCELING
+import gg.turnip.streamer.utils.Constants.Analytics.STREAM_NOTIFICATION_CHANGE_ENDING
+import gg.turnip.streamer.utils.Constants.Analytics.STREAM_NOTIFICATION_CHANGE_LIVE
 import gg.turnip.streamer.utils.Constants.Analytics.STREAM_RETRY_DIALOG_RECONNECT
 import gg.turnip.streamer.utils.Constants.Analytics.STREAM_RETRY_DIALOG_SHOWN
 import gg.turnip.streamer.utils.Constants.Analytics.STREAM_RETRY_DIALOG_STOP
@@ -660,6 +663,8 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
 
     private fun updateNotificationToInformCapturingStopped() {
         notificationBuilder?.let {
+            TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)
+                ?.track(this, STREAM_NOTIFICATION_CHANGE_ENDING)
             it.setContentTitle("Screen Sharing Stopped")
                 .setContentText("Please wait while we try ending the stream")
 
@@ -671,6 +676,8 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
 
     private fun updateNotificationToInformCapturingCancel() {
         notificationBuilder?.let {
+            TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)
+                ?.track(this, STREAM_NOTIFICATION_CHANGE_CANCELING)
             it.setContentTitle("Screen Sharing Stopped")
                 .setContentText("Please wait while we try cancelling the stream")
 
@@ -682,6 +689,8 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
 
     private fun updateNotificationToInformStreamLive() {
         notificationBuilder?.let {
+            TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)
+                ?.track(this, STREAM_NOTIFICATION_CHANGE_LIVE)
             it.setContentTitle("You are currently live")
                 .setContentText("Tap here to stop streaming")
 

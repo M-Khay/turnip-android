@@ -214,10 +214,15 @@ class ClubDetailsFragment : BaseNavFragment(),
         event?.payload?.let { eventMetadata ->
 
                 if (event.eventType == EventType.CLUB_ROLE_CHANGE.eventName) {
-                    if (eventMetadata._id == clubDetails?._id && eventMetadata.role == "admin") {
-                        showClubAdminSheet()
+                    if (eventMetadata._id == clubDetails?._id ) {
+                        if (eventMetadata.role == "admin") {
+                            showClubAdminSheet()
+                        } else {
+                            Log.d(TAG, "removed from admin")
+                        }
+                        scheduleFetchClubDetails()
                     } else {
-                        Log.d(TAG, "removed from admin")
+                        //do nothing , as changed role for other club
                     }
                 } else {
 
@@ -244,7 +249,6 @@ class ClubDetailsFragment : BaseNavFragment(),
                     }
 
                 }
-
 
         }
 

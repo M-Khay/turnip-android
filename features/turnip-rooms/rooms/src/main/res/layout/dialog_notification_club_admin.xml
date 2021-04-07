@@ -7,10 +7,10 @@
     <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/turnipGreyBlack"
         android:elevation="@dimen/four_dp"
         app:cardCornerRadius="@dimen/sixteen_dp"
-        app:layout_constraintCircleRadius="@dimen/sixteen_dp">
+        app:layout_constraintCircleRadius="@dimen/sixteen_dp"
+        android:background="@color/turnipGreyBlack">
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"

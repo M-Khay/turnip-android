@@ -228,6 +228,10 @@ object Constants {
         const val STREAM_MANAGER_STOPPING = "Stream Manager Stopping"
 
         const val LOW_MEMORY = "Low Memory"
+
+        const val REMOVING_BUBBLE = "Removing bubble"
+        const val SHOWING_BUBBLE = "Showing bubble"
+        const val BUBBLE_NOT_VISIBLE = "Bubble not visible"
     }
 
     object Links {

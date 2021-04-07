@@ -10,8 +10,10 @@ import android.media.MediaFormat
 import android.os.HandlerThread
 import android.view.Surface
 import android.view.WindowManager
+import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
+import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.camera.TurnipCameraManager
 import gg.turnip.streamer.encoder.video.Resolution
 import gg.turnip.streamer.encoder2.audio.AudioEncoder
@@ -34,6 +36,7 @@ import gg.turnip.streamer.ui.streamSetup.streamView.InfoBarBitmapPool
 import gg.turnip.streamer.ui.streamSetup.streamView.OverlayBannerType
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Constants.Analytics.Property.RETRY_RESET
+import gg.turnip.streamer.utils.Constants.Analytics.STREAM_MANAGER_STOPPING
 import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.PermissionHelper
 import net.ossrs.rtmp.ConnectCheckerRtmp
@@ -380,6 +383,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     @Override
     override fun stopStreaming(): String? {
         streaming = false
+        TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)?.track(context, STREAM_MANAGER_STOPPING)
         if (microphoneManager.isRunning) microphoneManager.stop(true)
         videoEncoder2.stop()
         audioEncoder2.stop()

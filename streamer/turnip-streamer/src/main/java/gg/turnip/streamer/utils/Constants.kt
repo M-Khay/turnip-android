@@ -217,6 +217,17 @@ object Constants {
         const val STREAM_RETRY_DIALOG_SHOWN = "Stream retry pop-up shown"
         const val STREAM_RETRY_DIALOG_RECONNECT = "Stream Retry dialog reconnect"
         const val STREAM_RETRY_DIALOG_STOP = "Stream Retry dialog stop"
+
+        const val STREAM_SERVICE_CREATED = "Stream Service Created"
+        const val STREAM_SERVICE_DESTROYED = "Stream Service Destroyed"
+
+        const val STREAM_NOTIFICATION_CHANGE_ENDING = "Stream Notification Change Ending"
+        const val STREAM_NOTIFICATION_CHANGE_CANCELING = "Stream Notification Change Canceling"
+        const val STREAM_NOTIFICATION_CHANGE_LIVE = "Stream Notification Change Live"
+
+        const val STREAM_MANAGER_STOPPING = "Stream Manager Stopping"
+
+        const val LOW_MEMORY = "Low Memory"
     }
 
     object Links {

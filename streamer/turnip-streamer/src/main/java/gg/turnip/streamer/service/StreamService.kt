@@ -52,9 +52,14 @@ import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Constants.Analytics.END_STREAM_DIALOG
 import gg.turnip.streamer.utils.Constants.Analytics.Property.REASON
 import gg.turnip.streamer.utils.Constants.Analytics.Property.STREAM_RUNNING
+import gg.turnip.streamer.utils.Constants.Analytics.STREAM_NOTIFICATION_CHANGE_CANCELING
+import gg.turnip.streamer.utils.Constants.Analytics.STREAM_NOTIFICATION_CHANGE_ENDING
+import gg.turnip.streamer.utils.Constants.Analytics.STREAM_NOTIFICATION_CHANGE_LIVE
 import gg.turnip.streamer.utils.Constants.Analytics.STREAM_RETRY_DIALOG_RECONNECT
 import gg.turnip.streamer.utils.Constants.Analytics.STREAM_RETRY_DIALOG_SHOWN
 import gg.turnip.streamer.utils.Constants.Analytics.STREAM_RETRY_DIALOG_STOP
+import gg.turnip.streamer.utils.Constants.Analytics.STREAM_SERVICE_CREATED
+import gg.turnip.streamer.utils.Constants.Analytics.STREAM_SERVICE_DESTROYED
 import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.Prefs
 import gg.turnip.streamer.utils.TurnipUncaughtExceptionHandler
@@ -125,6 +130,8 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         )
         super.onCreate()
         Log.d(TAG, "in service onCreate")
+        TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)
+            ?.track(this, STREAM_SERVICE_CREATED)
         overlayManager = OverlayManager(
             this,
             this,
@@ -217,7 +224,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
             getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
         prepareNotificationChannel()
         showNotification()
-        wireObserver();
+        wireObserver()
     }
 
     private fun wireObserver() {
@@ -656,6 +663,8 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
 
     private fun updateNotificationToInformCapturingStopped() {
         notificationBuilder?.let {
+            TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)
+                ?.track(this, STREAM_NOTIFICATION_CHANGE_ENDING)
             it.setContentTitle("Screen Sharing Stopped")
                 .setContentText("Please wait while we try ending the stream")
 
@@ -667,6 +676,8 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
 
     private fun updateNotificationToInformCapturingCancel() {
         notificationBuilder?.let {
+            TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)
+                ?.track(this, STREAM_NOTIFICATION_CHANGE_CANCELING)
             it.setContentTitle("Screen Sharing Stopped")
                 .setContentText("Please wait while we try cancelling the stream")
 
@@ -678,6 +689,8 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
 
     private fun updateNotificationToInformStreamLive() {
         notificationBuilder?.let {
+            TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)
+                ?.track(this, STREAM_NOTIFICATION_CHANGE_LIVE)
             it.setContentTitle("You are currently live")
                 .setContentText("Tap here to stop streaming")
 
@@ -805,5 +818,10 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         android.util.Log.d(TAG, "showFrameDropWarning: ")
         frameDropWarningTimestamp = System.currentTimeMillis()
         Toast.makeText(this, getString(R.string.frame_drop_warning), Toast.LENGTH_LONG).show()
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)?.track(this, STREAM_SERVICE_DESTROYED)
     }
 }

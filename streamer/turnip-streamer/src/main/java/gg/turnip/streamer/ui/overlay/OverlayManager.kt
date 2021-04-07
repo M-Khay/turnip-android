@@ -29,8 +29,10 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.Observer
+import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
+import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.R
 import gg.turnip.streamer.encoder.video.Resolution
 import gg.turnip.streamer.ui.overlay.expanded.ExpandedOverlay
@@ -38,6 +40,9 @@ import gg.turnip.streamer.ui.overlay.expanded.ExpandedPortraitOverlay
 import gg.turnip.streamer.ui.overlay.expanded.footer.OverlayFooterPanelViewModel
 import gg.turnip.streamer.utils.Config
 import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.Constants.Analytics.BUBBLE_NOT_VISIBLE
+import gg.turnip.streamer.utils.Constants.Analytics.REMOVING_BUBBLE
+import gg.turnip.streamer.utils.Constants.Analytics.SHOWING_BUBBLE
 import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.Prefs
 import gg.turnip.streamer.utils.ui.InfoTooltip
@@ -309,6 +314,7 @@ class OverlayManager(
     }
 
     fun setUpBubbleView(layoutId: Int) {
+        TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)?.track(context, SHOWING_BUBBLE)
         floatingView = LayoutInflater.from(context).inflate(layoutId, null)
         textureView = floatingView?.findViewById(R.id.camera_preview) as TextureView
         camera_view_container = floatingView?.findViewById(R.id.camera_view_container) as CardView
@@ -744,9 +750,10 @@ class OverlayManager(
 
     fun removeView() {
         floatingView?.run {
+            TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)?.track(context, REMOVING_BUBBLE)
             windowManager.removeView(this)
             floatingView = null
-        }
+        } ?: TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)?.track(context, BUBBLE_NOT_VISIBLE)
             expandedOverlay?.removeView()
             expandedPortraitOverlay?.removeView()
         turnipToastInfoView?.run {

@@ -226,6 +226,8 @@ object Constants {
         const val STREAM_NOTIFICATION_CHANGE_LIVE = "Stream Notification Change Live"
 
         const val STREAM_MANAGER_STOPPING = "Stream Manager Stopping"
+
+        const val LOW_MEMORY = "Low Memory"
     }
 
     object Links {

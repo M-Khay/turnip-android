@@ -224,7 +224,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
             getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
         prepareNotificationChannel()
         showNotification()
-        wireObserver();
+        wireObserver()
     }
 
     private fun wireObserver() {

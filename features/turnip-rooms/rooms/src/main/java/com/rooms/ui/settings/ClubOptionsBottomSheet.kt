@@ -14,6 +14,7 @@ import com.rooms.network.data.roomdetails.RoomMemberInfo
 import com.rooms.ui.club.setting.ClubMembersFragment
 import com.rooms.util.RoomCommonUtils
 import kotlinx.android.synthetic.main.bottomsheet_club_member_options.*
+import kotlinx.android.synthetic.main.item_members_list_view.view.*
 
 class ClubOptionsBottomSheet(private val member: RoomMemberInfo, private val isOwner : Boolean) : BottomSheetDialogFragment() {
 
@@ -49,11 +50,10 @@ class ClubOptionsBottomSheet(private val member: RoomMemberInfo, private val isO
         tvUserName.text = member.firstName
 
         Glide.with(requireContext()).load(member.profilePicUrl)
-            .error(
-                Glide.with(requireContext()).load(R.drawable.room_member_placeholder)
+            .error(Glide.with(requireContext()).load(R.drawable.room_member_placeholder)
                 .transform(CenterCrop(), RoundedCorners(48)))
             .transform(CenterCrop(), RoundedCorners(48))
-            .into(display_pic)
+            .into(view.display_pic)
 
         wireListeners()
     }

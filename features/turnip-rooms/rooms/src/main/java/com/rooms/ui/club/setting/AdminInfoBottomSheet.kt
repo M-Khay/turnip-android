@@ -8,7 +8,7 @@ import com.example.rooms_ui.R
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.rooms.network.data.roomdetails.RoomMemberInfo
 
-class AdminInfoBottomSheet(private val member: RoomMemberInfo, private val removeFromRoom : Boolean) : BottomSheetDialogFragment() {
+class AdminInfoBottomSheet() : BottomSheetDialogFragment() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -28,8 +28,8 @@ class AdminInfoBottomSheet(private val member: RoomMemberInfo, private val remov
     }
 
     companion object {
-        fun newInstance(member : RoomMemberInfo, removeFromRoom: Boolean ) : AdminInfoBottomSheet{
-            return AdminInfoBottomSheet(member, removeFromRoom)
+        fun newInstance() : AdminInfoBottomSheet{
+            return AdminInfoBottomSheet()
         }
     }
 }

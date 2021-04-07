@@ -245,6 +245,9 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
                     showToastMessage("You were muted in $mChannelName by the host")
                     mRoomManager?.muteMic()
                 }
+                EventType.CLUB_ROLE_CHANGE.eventName -> {
+                    //
+                }
                 else -> {
                     // do nothing
                 }

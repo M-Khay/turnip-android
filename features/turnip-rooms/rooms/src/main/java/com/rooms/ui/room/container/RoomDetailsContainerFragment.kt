@@ -119,20 +119,6 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
     }
 
 
-//    fun showAudioLobbyView() {
-//        chat_highlighter.isEnabled = false
-//        chat_text.isSelected = false
-//        audio_lobby_highlighter.isEnabled = true
-//        audio_lobby_text.isSelected = true
-//    }
-//
-//    fun showChatView() {
-//        chat_highlighter.isEnabled = true
-//        chat_text.isSelected = true
-//        audio_lobby_highlighter.isEnabled = false
-//        audio_lobby_text.isSelected = false
-//    }
-
     fun highlightSelectedPageHeader(selectedPage: Int) {
         for (i in 0..2) {
             if (i == selectedPage) {

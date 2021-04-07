@@ -5,6 +5,7 @@ import androidx.annotation.Keep
 import com.rooms.network.data.clubdetail.ClubDetails
 import com.rooms.network.data.pusher.RoomEventMetadata
 import kotlinx.android.parcel.Parcelize
+import java.io.Serializable
 
 @Keep
 @Parcelize
@@ -24,7 +25,7 @@ data class RoomInfo(
     val rtmToken:String,
     val details: RoomDetails,
     val joinMuted : Boolean
-) : Parcelable {
+) : Parcelable , Serializable{
     fun updateData(payload: RoomEventMetadata?) {
         payload?.let {
             memberCount = it.memberCount
@@ -49,9 +50,9 @@ data class RoomMemberInfo(
     val publisher: Boolean,
     val host: Boolean,
     val active : Boolean
-) : Parcelable
+) : Parcelable,Serializable
 
 @Keep
 @Parcelize
 data class RoomDetails(val description: String?, val eventTime:String?,val prizeMoney:Int?) :
-    Parcelable
+    Parcelable, Serializable

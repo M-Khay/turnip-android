@@ -15,11 +15,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.rooms.network.data.editroom.AddOrEditRoomInfo
 import com.rooms.network.data.editroom.EditRoomInfoRequest
 import com.rooms.network.data.roomdetails.RoomDetails
-import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RoomInfo
-import gg.turnip.streamer.network.remote.Loading
-import gg.turnip.streamer.network.remote.StatefulResult
-import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Log
 import kotlinx.android.synthetic.main.bottomsheet_add_or_edit_room_info.*
 import java.text.SimpleDateFormat
@@ -51,10 +47,9 @@ class AddOrEditRoomInfoDialogFragment : BottomSheetDialogFragment(),
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        roomInfo = arguments?.getParcelable<RoomInfo>(ROOM_INFO)
+        roomInfo = arguments?.getSerializable(ROOM_INFO) as RoomInfo
         setupView()
         wireListeners()
-        wireObservers()
     }
 
     private fun setupView() {
@@ -176,30 +171,12 @@ class AddOrEditRoomInfoDialogFragment : BottomSheetDialogFragment(),
         timePickerDialog.show()
     }
 
-//    private fun validateInput(): Boolean {
-//        return description_et.text?.isNotEmpty() ?: false
-//    }
-
-    private fun wireObservers() {
-        addOrEditRoomInfoViewModel.addOrEditRoomInfo.observe(
-            viewLifecycleOwner,
-            Observer<StatefulResult<RoomDetailsResponse>> { state ->
-                when (state) {
-                    is Loading -> {
-
-                    }
-                    is Success<RoomDetailsResponse> -> {
-
-                    }
-                }
-            })
-    }
 
     companion object {
         fun newInstance(roomInfo: RoomInfo?): AddOrEditRoomInfoDialogFragment =
             AddOrEditRoomInfoDialogFragment().apply {
                 arguments = Bundle().apply {
-                    putParcelable(ROOM_INFO, roomInfo)
+                    putSerializable(ROOM_INFO, roomInfo)
                 }
             }
     }

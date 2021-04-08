@@ -1,6 +1,7 @@
 package com.rooms.util
 
 import android.content.Context
+import android.widget.TextView
 import com.example.rooms_ui.R
 import com.rooms.network.data.roomList.Room
 import com.rooms.service.event.RoomEvent
@@ -58,8 +59,9 @@ object RoomCommonUtils {
         return role == "owner"
     }
 
-    fun getRoomDisplayName(context: Context, role : String, firstName : String) : String {
-        return when (role) {
+    //to set display name for a user in room/club, make sure to add drawablePadding of 4 or as required to textview
+    fun getRoomDisplayName(context: Context, role : String, firstName : String, textView: TextView)  {
+        val text =  when (role) {
             "owner" -> context.resources.getString(
                 R.string.room_details_host_name,
                 firstName
@@ -70,6 +72,8 @@ object RoomCommonUtils {
             )
             else -> firstName
         }
+        textView.text = text
+        textView.setCompoundDrawablesWithIntrinsicBounds(0,0, if(role == "admin") R.drawable.ic_room_admin else 0,0)
     }
 
     fun allowMuteUser(permissions: List<String>?): Boolean {

@@ -47,7 +47,7 @@ class ClubOptionsBottomSheet(private val member: RoomMemberInfo, private val isO
             removeAdmin.visibility = View.GONE
         }
 
-        tvUserName.text = member.firstName
+        RoomCommonUtils.getRoomDisplayName(requireContext(),member.role,member.firstName,tvUserName)
 
         Glide.with(requireContext()).load(member.profilePicUrl)
             .error(Glide.with(requireContext()).load(R.drawable.room_member_placeholder)

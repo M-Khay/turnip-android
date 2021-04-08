@@ -31,14 +31,14 @@
         android:fontFamily="@font/space_bold"
         android:text="@string/you_are_now_a_club_admin"
         android:textColor="@color/colorWhite"
-        android:textSize="@dimen/twenty_four_sp"
+        android:textSize="@dimen/sixteen_sp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/handle" />
 
     <TextView
         android:id="@+id/tvDesc"
-        style="@style/SpaceMedium16spGreyMediumNormal"
+        style="@style/SpaceMedium14spGreyMediumNormal"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_below="@+id/tvTitle"
@@ -69,7 +69,7 @@
 
         <TextView
             android:id="@+id/create_tv"
-            style="@style/SpaceMedium14spGreyMediumNormal"
+            style="@style/Space14spWhiteRegular"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:lineSpacingExtra="5.6sp"
@@ -98,7 +98,7 @@
 
         <TextView
             android:id="@+id/mod_tv"
-            style="@style/SpaceMedium16spGreyMediumNormal"
+            style="@style/Space14spWhiteRegular"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:lineSpacingExtra="5.6sp"

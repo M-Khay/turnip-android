@@ -12,14 +12,14 @@
         android:layout_height="wrap_content"
         android:background="@drawable/background_rounded_corners_gray_darkest_20dp"
         app:layout_constraintBottom_toBottomOf="parent"
-        android:paddingBottom="@dimen/twenty_dp">
+        android:paddingBottom="@dimen/twenty_four_dp">
 
         <ImageView
             android:id="@+id/display_pic"
             android:layout_width="@dimen/thirty_six_dp"
             android:layout_height="@dimen/thirty_six_dp"
             android:layout_marginStart="16dp"
-            android:layout_marginTop="32dp"
+            android:layout_marginTop="@dimen/thirty_six_dp"
             android:layout_marginBottom="@dimen/forty_dp"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
@@ -31,7 +31,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
-            android:text="Chintu"
+            android:gravity="center_vertical"
+            android:drawablePadding="@dimen/four_dp"
             app:layout_constraintBottom_toBottomOf="@+id/display_pic"
             app:layout_constraintStart_toEndOf="@+id/display_pic"
             app:layout_constraintTop_toTopOf="@+id/display_pic" />
@@ -53,7 +54,7 @@
             android:id="@+id/makeAdmin"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
+            android:layout_marginTop="@dimen/thirty_two_dp"
             app:layout_constraintStart_toStartOf="@+id/display_pic"
             app:layout_constraintTop_toBottomOf="@+id/display_pic"
             android:orientation="horizontal"
@@ -102,8 +103,8 @@
             android:id="@+id/removeFromClub"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/sixteen_dp"
-            android:layout_marginBottom="@dimen/twenty_dp"
+            android:layout_marginTop="@dimen/twenty_four_dp"
+            android:layout_marginBottom="@dimen/twenty_four_dp"
             app:layout_constraintStart_toStartOf="@+id/removeAdmin"
             app:layout_constraintTop_toBottomOf="@+id/removeAdmin"
             android:orientation="horizontal"

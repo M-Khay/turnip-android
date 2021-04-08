@@ -4,18 +4,18 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content">
 
-    <com.google.android.material.card.MaterialCardView
+    <androidx.cardview.widget.CardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:elevation="@dimen/four_dp"
         app:cardCornerRadius="@dimen/sixteen_dp"
-        app:layout_constraintCircleRadius="@dimen/sixteen_dp"
-        android:background="@color/turnipGreyBlack">
+        app:layout_constraintCircleRadius="@dimen/sixteen_dp">
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:layout_constraintCircleRadius="@dimen/sixteen_dp">
+            app:layout_constraintCircleRadius="@dimen/sixteen_dp"
+            android:background="@color/turnipGreyBlack">
 
             <TextView
                 android:id="@+id/title"
@@ -30,8 +30,8 @@
 
             <LinearLayout
                 android:id="@+id/bottom"
-                android:layout_width="0dp"
-                android:layout_height="@dimen/forty_eight_dp"
+                android:layout_width="wrap_content"
+                android:layout_height="@dimen/forty_dp"
                 android:layout_margin="@dimen/sixteen_dp"
                 android:orientation="horizontal"
 
@@ -43,13 +43,15 @@
                 <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/got_it_cta"
                     android:layout_width="wrap_content"
-                    android:layout_height="@dimen/forty_eight_dp"
-                    android:layout_marginRight="@dimen/ten_dp"
+                    android:layout_height="@dimen/forty_dp"
+                    android:layout_marginEnd="@dimen/sixteen_dp"
                     android:layout_weight="1"
                     android:background="@drawable/background_rounded_corner_grey_medium_opacity70_16dp"
                     android:fontFamily="@font/space_bold"
                     android:gravity="center"
                     android:text="@string/got_it"
+                    android:paddingStart="@dimen/twenty_four_dp"
+                    android:paddingEnd="@dimen/twenty_four_dp"
                     android:textAllCaps="false"
                     android:textColor="@color/turnipWhite"
                     android:textSize="@dimen/sixteen_sp" />
@@ -57,13 +59,14 @@
                 <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/learn_cta"
                     android:layout_width="wrap_content"
-                    android:layout_height="@dimen/forty_eight_dp"
-                    android:layout_marginLeft="@dimen/ten_dp"
+                    android:layout_height="@dimen/forty_dp"
                     android:layout_weight="1"
                     android:background="@drawable/background_round_corner_accent_16dp"
                     android:fontFamily="@font/space_bold"
                     android:gravity="center"
                     android:text="@string/learn_more"
+                    android:paddingStart="@dimen/twenty_four_dp"
+                    android:paddingEnd="@dimen/twenty_four_dp"
                     android:textAllCaps="false"
                     android:textColor="@color/turnipWhite"
                     android:textSize="@dimen/sixteen_sp" />
@@ -72,7 +75,7 @@
 
         </androidx.constraintlayout.widget.ConstraintLayout>
 
-    </com.google.android.material.card.MaterialCardView>
+    </androidx.cardview.widget.CardView>
 
 </RelativeLayout>
 

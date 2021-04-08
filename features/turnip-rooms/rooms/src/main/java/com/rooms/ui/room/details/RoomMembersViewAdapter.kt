@@ -125,7 +125,7 @@ class RoomMembersViewAdapter(
         ) {
             if (view.tag != member.agoraUid) {
                 view.tag = member.agoraUid
-                view.name.text = RoomCommonUtils.getRoomDisplayName(context,member.role,member.firstName)
+                RoomCommonUtils.getRoomDisplayName(context,member.role,member.firstName,view.name)
 
                 Glide.with(context).load(member.profilePicUrl)
                     .error(

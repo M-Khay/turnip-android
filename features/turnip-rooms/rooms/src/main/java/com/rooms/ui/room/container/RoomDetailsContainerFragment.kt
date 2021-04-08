@@ -57,7 +57,6 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
 
         adapter.setRoomInfoArgs(navigationArgs.isNewelyCreatedRoom)
         viewPager.adapter = adapter
-        viewPager.offscreenPageLimit = adapter.itemCount - 1
         viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
             override fun onPageSelected(position: Int) {
                 super.onPageSelected(position)
@@ -119,20 +118,6 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
         club_name.text = roomInfo?.club?.name
     }
 
-
-//    fun showAudioLobbyView() {
-//        chat_highlighter.isEnabled = false
-//        chat_text.isSelected = false
-//        audio_lobby_highlighter.isEnabled = true
-//        audio_lobby_text.isSelected = true
-//    }
-//
-//    fun showChatView() {
-//        chat_highlighter.isEnabled = true
-//        chat_text.isSelected = true
-//        audio_lobby_highlighter.isEnabled = false
-//        audio_lobby_text.isSelected = false
-//    }
 
     fun highlightSelectedPageHeader(selectedPage: Int) {
         for (i in 0..2) {

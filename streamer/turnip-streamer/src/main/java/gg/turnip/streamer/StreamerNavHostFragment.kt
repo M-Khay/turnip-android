@@ -27,6 +27,7 @@ import gg.turnip.app.update.AppUpdateApi
 import gg.turnip.app.update.DownloadState
 import gg.turnip.app.update.UpdateType
 import gg.turnip.auth.helper.YoutubeBrandSignInHelper
+import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipActivity
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.screenCapture.ScreenCaptureBroadcastReceiver
@@ -90,6 +91,10 @@ class StreamerNavHostFragment: Fragment(), ActivityCompat.OnRequestPermissionsRe
         super.onCreate(savedInstanceState)
 //        val navHostFragment = requireActivity().supportFragmentManager.findFragmentById(R.id.nav_graph) as NavHostFragment
 //        val navController = navHostFragment.navController
+        TurnipPlatformApiImpl.getApp()
+            .getAPI<TurnipCrashReportingApi>(TurnipCrashReportingApi::class.java)?.setCustomKey(
+                Pair(Constants.STREAM_LIVE, (!StreamService.endStreamDone).toString())
+            )
     }
 
 //    override fun getLayoutRes(): Int = R.layout.fragment_streamer_navhost

@@ -22,7 +22,7 @@ class TurnipUncaughtExceptionHandler(val application: Application, val service: 
 
         try {
             AnalyticsApiImpl.track(service, STREAM_EXCEPTION_CAUGHT)
-            service.streamCrashed()
+            service.streamCrashed(e.message)
         } finally {
             crashlyticsExceptionHandler?.let {
                 Thread.setDefaultUncaughtExceptionHandler(it)

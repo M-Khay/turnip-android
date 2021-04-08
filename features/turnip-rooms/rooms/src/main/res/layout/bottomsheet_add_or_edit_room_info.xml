@@ -48,7 +48,7 @@
 
     <com.google.android.material.textfield.TextInputEditText
         android:id="@+id/description_et"
-        style="@style/EditTextBackgroundGrayBlack12SpaceMedium18sp"
+        style="@style/EditTextBackgroundGrayBlack12SpaceMedium16sp"
         android:layout_width="0dp"
         android:layout_height="@dimen/one_hundred_eighty_dp"
         android:layout_marginTop="@dimen/ten_dp"
@@ -134,6 +134,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/add_text"
+            android:maxLength="8"
             android:textColor="@drawable/selector_text_color_turnip_grey_med_and_white"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"

@@ -148,9 +148,7 @@ class ClubDetailsFragment : BaseNavFragment(),
         viewModel.clubDetails.observe(viewLifecycleOwner, clubDetailsObserver)
 
         sharedViewModel.pusherRoomEvent.observe(viewLifecycleOwner, Observer {
-            if (it.hasBeenHandled.not()) {
                 onPusherRoomEvent(it.getContentIfNotHandled())
-            }
         })
 
         viewModel.leaveClubResponse.observe(viewLifecycleOwner, Observer { state ->

@@ -221,9 +221,7 @@ class RoomDetailsFragment : BaseNavFragment() {
             updateView(it)
         })
         sharedViewModel.pusherRoomEvent.observe(viewLifecycleOwner, Observer {
-            if (!it.hasBeenHandled.not()) {
                 onPusherRoomEvent(it.getContentIfNotHandled())
-            }
         })
     }
 

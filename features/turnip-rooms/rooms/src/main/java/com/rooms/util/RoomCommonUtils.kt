@@ -73,9 +73,7 @@ object RoomCommonUtils {
             else -> firstName
         }
         textView.text = text
-        if (role == "admin") {
-            textView.setCompoundDrawablesWithIntrinsicBounds(0,0,R.drawable.ic_room_admin,0)
-        }
+        textView.setCompoundDrawablesWithIntrinsicBounds(0,0, if(role == "admin") R.drawable.ic_room_admin else 0,0)
 
     }
 

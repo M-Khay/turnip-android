@@ -49,35 +49,61 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/tvTitle" />
 
-    <TextView
-        android:id="@+id/create_tv"
-        style="@style/SpaceMedium16spGreyMediumNormal"
+    <LinearLayout
+        android:id="@+id/create_info"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/twelve_dp"
         android:layout_marginTop="@dimen/twelve_dp"
-        android:drawableStart="@drawable/ic_club_room_count"
-        android:drawablePadding="@dimen/twelve_dp"
-        android:lineSpacingExtra="5.6sp"
-        android:text="@string/create_and_delete_rooms"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/tvDesc" />
+        app:layout_constraintTop_toBottomOf="@id/tvDesc">
 
-    <TextView
-        android:id="@+id/mod_tv"
-        style="@style/SpaceMedium16spGreyMediumNormal"
+        <ImageView
+            android:layout_width="@dimen/sixteen_dp"
+            android:layout_height="@dimen/sixteen_dp"
+            android:layout_marginRight="@dimen/twelve_dp"
+            android:padding="@dimen/zero_dp"
+            android:src="@drawable/ic_club_room_count" />
+
+        <TextView
+            android:id="@+id/create_tv"
+            style="@style/SpaceMedium14spGreyMediumNormal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:lineSpacingExtra="5.6sp"
+            android:text="@string/create_and_delete_rooms" />
+    </LinearLayout>
+
+
+    <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/twelve_dp"
         android:layout_marginTop="@dimen/twelve_dp"
-        android:drawableStart="@drawable/ic_minus"
-        android:drawablePadding="@dimen/twelve_dp"
-        android:drawableTint="@color/grey_med"
-        android:lineSpacingExtra="5.6sp"
-        android:text="@string/remove_members_for_bad_behaviour"
+        android:layout_marginBottom="@dimen/twenty_dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/create_tv"
-        android:layout_marginBottom="@dimen/twenty_dp" />
+        app:layout_constraintTop_toBottomOf="@id/create_info">
+
+        <ImageView
+            android:layout_width="@dimen/sixteen_dp"
+            android:layout_height="@dimen/sixteen_dp"
+            android:layout_marginRight="@dimen/twelve_dp"
+            android:padding="@dimen/zero_dp"
+            android:src="@drawable/ic_minus"
+            android:tint="@color/grey_med" />
+
+        <TextView
+            android:id="@+id/mod_tv"
+            style="@style/SpaceMedium16spGreyMediumNormal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:lineSpacingExtra="5.6sp"
+            android:text="@string/remove_members_for_bad_behaviour" />
+    </LinearLayout>
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>

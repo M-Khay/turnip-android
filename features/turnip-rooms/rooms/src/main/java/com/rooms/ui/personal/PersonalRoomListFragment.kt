@@ -72,7 +72,9 @@ class PersonalRoomListFragment : BaseNavFragment(), RoomListAdapter.RoomListItem
 
     private fun wireObservers() {
         sharedViewModel.pusherRoomEvent.observe(viewLifecycleOwner, Observer {
-            onPusherRoomEvent(it)
+            if (it.hasBeenHandled.not()) {
+                onPusherRoomEvent(it.getContentIfNotHandled())
+            }
         })
 
         viewModel.personalRoomList.observe(viewLifecycleOwner, personalRoomListObserver)

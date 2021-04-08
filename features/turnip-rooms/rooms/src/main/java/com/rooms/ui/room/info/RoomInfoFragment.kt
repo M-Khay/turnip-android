@@ -20,6 +20,7 @@ import com.rooms.ui.bottomSheetDialog.AddOrEditRoomInfoDialogFragment
 import com.rooms.ui.bottomSheetDialog.AddOrEditRoomInfoViewModel
 import com.rooms.ui.bottomSheetDialog.DateTimeUtil
 import com.rooms.ui.room.container.RoomDetailsContainerViewModel
+import com.rooms.util.RoomCommonUtils
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
@@ -90,7 +91,7 @@ class RoomInfoFragment : BaseNavFragment() {
             AddOrEditRoomInfoDialogFragment.newInstance(roomInfo)
                 .show(childFragmentManager, tag)
         }
-        if (roomInfo?.host == true) {
+        if (RoomCommonUtils.hasEditRoomPermissions(roomInfo?.permissions ?: arrayListOf() )) {
             add_edit_details.visibility = View.VISIBLE
         }
         roomInfo?.club?.name?.let {

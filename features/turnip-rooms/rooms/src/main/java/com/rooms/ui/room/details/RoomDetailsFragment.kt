@@ -202,7 +202,7 @@ class RoomDetailsFragment : BaseNavFragment() {
                             binding.controlsView.invite.visibility = View.VISIBLE
                             binding.controlsView.invite.setOnClickListener { onInviteClicked() }
 
-                            if (roomInfo?.host == true) {
+                            if (RoomCommonUtils.hasEditRoomPermissions(roomInfo!!.permissions)) {
                                 binding.controlsView.settings.visibility = View.VISIBLE
                                 binding.controlsView.settings.setOnClickListener { onSettingsClicked() }
                             }
@@ -221,7 +221,9 @@ class RoomDetailsFragment : BaseNavFragment() {
             updateView(it)
         })
         sharedViewModel.pusherRoomEvent.observe(viewLifecycleOwner, Observer {
-            onPusherRoomEvent(it)
+            if (!it.hasBeenHandled.not()) {
+                onPusherRoomEvent(it.getContentIfNotHandled())
+            }
         })
     }
 

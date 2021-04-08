@@ -19,17 +19,17 @@ class ClubAdminDialogFragment : DialogFragment() {
         return inflater.inflate(R.layout.dialog_notification_club_admin, container, false)
     }
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        setStyle(STYLE_NO_FRAME, R.style.DialogTheme )
-    }
-
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
         dialog?.window?.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
         dialog?.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-        dialog?.window?.setGravity(Gravity.TOP)
+
+        dialog?.window?.let {
+            it.setGravity(Gravity.TOP)
+            val params: WindowManager.LayoutParams = it.attributes
+            it.attributes = params
+        }
 
         got_it_cta.setOnClickListener {
             dismiss()

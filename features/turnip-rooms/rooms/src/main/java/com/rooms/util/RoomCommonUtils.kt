@@ -80,4 +80,9 @@ object RoomCommonUtils {
     fun hasCreateRoomPermissions(permissions: List<String>): Boolean {
         if (permissions.isNullOrEmpty()) return false
         return permissions.firstOrNull { it == "create_room" } != null    }
+
+    fun hasEditRoomPermissions(permissions: List<String>): Boolean {
+        if (permissions.isNullOrEmpty()) return false
+        return permissions.firstOrNull { it == "edit_room" } != null    }
+
 }

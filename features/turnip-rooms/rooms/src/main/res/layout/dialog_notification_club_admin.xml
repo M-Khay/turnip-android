@@ -25,6 +25,8 @@
                 android:layout_marginTop="@dimen/sixteen_dp"
                 android:text="@string/you_are_now_a_club_admin"
                 app:layout_constraintEnd_toEndOf="parent"
+                android:drawableEnd="@drawable/ic_room_admin"
+                android:drawablePadding="@dimen/four_dp"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent" />
 

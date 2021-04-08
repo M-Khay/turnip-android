@@ -59,7 +59,7 @@ object RoomCommonUtils {
         return role == "owner"
     }
 
-    //to set display name for a user in room/club, make sure to add drawablePadding of 4 or as required to textview
+    //to set display name for a user in room/club
     fun getRoomDisplayName(context: Context, role : String, firstName : String, textView: TextView)  {
         val text =  when (role) {
             "owner" -> context.resources.getString(
@@ -73,7 +73,10 @@ object RoomCommonUtils {
             else -> firstName
         }
         textView.text = text
-        textView.setCompoundDrawablesWithIntrinsicBounds(0,0, if(role == "admin") R.drawable.ic_room_admin else 0,0)
+        if (role == "admin") {
+            textView.setCompoundDrawablesWithIntrinsicBounds(0,0,R.drawable.ic_room_admin,0)
+        }
+
     }
 
     fun allowMuteUser(permissions: List<String>?): Boolean {

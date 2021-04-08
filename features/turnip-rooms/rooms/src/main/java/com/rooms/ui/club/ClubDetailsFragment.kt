@@ -452,9 +452,4 @@ class ClubDetailsFragment : BaseNavFragment(),
         }
 
     }
-
-    override fun onStart() {
-        super.onStart()
-        showClubAdminSheet()
-    }
 }

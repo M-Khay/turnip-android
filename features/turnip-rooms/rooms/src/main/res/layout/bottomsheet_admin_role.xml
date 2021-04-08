@@ -3,11 +3,10 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="@dimen/thirty_two_dp"
     android:background="@drawable/top_left_right_corners_round_color150"
-    android:paddingLeft="@dimen/sixteen_dp"
     android:paddingTop="@dimen/eight_dp"
-    android:paddingRight="@dimen/sixteen_dp"
+    android:paddingEnd="@dimen/sixteen_dp"
+    android:paddingStart="@dimen/sixteen_dp"
     android:paddingBottom="@dimen/sixteen_dp">
 
 
@@ -30,7 +29,9 @@
         android:layout_marginTop="24dp"
         android:fontFamily="@font/space_bold"
         android:text="@string/you_are_now_a_club_admin"
+        android:drawableEnd="@drawable/ic_room_admin"
         android:textColor="@color/colorWhite"
+        android:drawablePadding="@dimen/four_dp"
         android:textSize="@dimen/sixteen_sp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -42,7 +43,6 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_below="@+id/tvTitle"
-        android:layout_marginStart="@dimen/sixteen_dp"
         android:layout_marginTop="@dimen/thirty_two_dp"
         android:gravity="center_vertical"
         android:text="@string/as_an_admin_you_can_now"
@@ -53,7 +53,6 @@
         android:id="@+id/create_info"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/twelve_dp"
         android:layout_marginTop="@dimen/twelve_dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
@@ -80,7 +79,6 @@
     <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/twelve_dp"
         android:layout_marginTop="@dimen/twelve_dp"
         android:layout_marginBottom="@dimen/twenty_dp"
         android:gravity="center_vertical"

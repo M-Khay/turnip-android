@@ -317,6 +317,15 @@
     </style>
 
 
+    <style name="SpaceBold16spGrayDarkest" parent="@android:style/TextAppearance">
+        <item name="android:textColor">@color/turnipGreyDarkest</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:textSize">@dimen/sixteen_sp</item>
+        <item name="android:fontFamily">@font/space_bold</item>
+    </style>
+
+
 
     <style name="SpaceSemiBold16spTitleColorNormal" parent="@android:style/TextAppearance">
         <item name="android:textColor">@color/colorTitleText</item>
@@ -485,6 +494,13 @@
 
     <style name="SpaceBold14spGreyDarkest" parent="@android:style/TextAppearance">
         <item name="android:textColor">@color/turnipGreyDarkest</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:textSize">@dimen/fourteen_sp</item>
+        <item name="android:fontFamily">@font/space_bold</item>
+    </style>
+    <style name="SpaceBold14spTurnipGrayMedium" parent="@android:style/TextAppearance">
+        <item name="android:textColor">@color/turnipGreyMedium</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_width">wrap_content</item>
         <item name="android:textSize">@dimen/fourteen_sp</item>

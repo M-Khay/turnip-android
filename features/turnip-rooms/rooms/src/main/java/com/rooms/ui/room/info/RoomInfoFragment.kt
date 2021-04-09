@@ -16,9 +16,8 @@ import com.example.rooms_ui.R
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.ui.BaseNavFragment
-import com.rooms.ui.bottomSheetDialog.AddOrEditRoomInfoDialogFragment
-import com.rooms.ui.bottomSheetDialog.AddOrEditRoomInfoViewModel
 import com.rooms.ui.bottomSheetDialog.DateTimeUtil
+import com.rooms.ui.bottomSheetDialog.RoomInformationContainerDialogFragment
 import com.rooms.ui.room.container.RoomDetailsContainerViewModel
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
@@ -87,8 +86,8 @@ class RoomInfoFragment : BaseNavFragment() {
         // show bottom sheet to fill in room info, only after the first time room is created and user is visiting that room
         if(arguments?.getBoolean(NEWLEY_CREATED_ROOM) == true){
             arguments?.putBoolean(NEWLEY_CREATED_ROOM, false)
-            AddOrEditRoomInfoDialogFragment.newInstance(roomInfo)
-                .show(childFragmentManager, tag)
+//            AddOrEditRoomInfoDialogFragment.newInstance(roomInfo)
+//                .show(childFragmentManager, tag)
         }
         if (roomInfo?.host == true) {
             add_edit_details.visibility = View.VISIBLE
@@ -151,19 +150,20 @@ class RoomInfoFragment : BaseNavFragment() {
     fun wireListeners() {
         add_edit_details.setOnClickListener {
             // open bottom sheet from here.
-            AddOrEditRoomInfoDialogFragment.newInstance(roomInfo)
-                .show(childFragmentManager, tag)
+//            AddOrEditRoomInfoDialogFragment.newInstance(roomInfo)
+//                .show(childFragmentManager, tag)
+            RoomInformationContainerDialogFragment().show(childFragmentManager,tag)
         }
-        share.setOnClickListener {
-            inviteUsingLink()
-        }
-        share_whatsapp.setOnClickListener {
-            try {
-                shareOnWhatsapp()
-            } catch (e: Exception) {
-                Log.d("Error while sharing", e.localizedMessage)
-            }
-        }
+//        share.setOnClickListener {
+//            inviteUsingLink()
+//        }
+//        share_whatsapp.setOnClickListener {
+//            try {
+//                shareOnWhatsapp()
+//            } catch (e: Exception) {
+//                Log.d("Error while sharing", e.localizedMessage)
+//            }
+//        }
     }
 
     private fun shareOnWhatsapp() {

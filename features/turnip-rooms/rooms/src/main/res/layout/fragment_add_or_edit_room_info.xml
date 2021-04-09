@@ -4,46 +4,19 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/bottomsheet_background_with_highlighted_header"
+    android:background="@color/turnipGreyDarkest"
     android:padding="@dimen/sixteen_dp">
-
-    <include
-        android:id="@+id/bottom_sheet_handle"
-        layout="@layout/bottomsheet_handle"
-        android:layout_width="@dimen/twenty_four_dp"
-        android:layout_height="@dimen/four_dp"
-        android:layout_marginTop="@dimen/eight_dp"
-        android:layout_marginEnd="16dp"
-        android:layout_marginBottom="40dp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:srcCompat="@drawable/ic_close_icon" />
-
-    <TextView
-        android:id="@+id/title"
-        style="@style/SpaceBold20spWhiteBold"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/twenty_four_dp"
-        android:letterSpacing="0.02"
-        android:lineSpacingExtra="2.8sp"
-        android:text="@string/tell_us_more_text"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/bottom_sheet_handle" />
-
 
     <TextView
         android:id="@+id/description_title"
         style="@style/SpaceBold16spGreyMediumNormal"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/thirty_two_dp"
+        android:layout_marginTop="@dimen/twenty_four_dp"
         android:lineSpacingExtra="5.6sp"
         android:text="@string/whats_happening_text"
         app:layout_constraintLeft_toLeftOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/title" />
+        app:layout_constraintTop_toTopOf="parent" />
 
 
     <com.google.android.material.textfield.TextInputEditText

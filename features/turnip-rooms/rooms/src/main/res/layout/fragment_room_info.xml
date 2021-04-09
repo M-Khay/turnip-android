@@ -15,7 +15,7 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <androidx.constraintlayout.widget.ConstraintLayout
+   <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/club_header_container"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -81,15 +81,27 @@
         tools:visibility="visible" />
 
 
+
+    <include
+        android:id="@+id/registrationState"
+        android:layout_width="match_parent"
+        android:visibility="gone"
+        tools:visibility="visible"
+        android:layout_marginStart="@dimen/sixteen_dp"
+        android:layout_marginEnd="@dimen/sixteen_dp"
+        android:layout_height="wrap_content"
+        app:layout_constraintTop_toBottomOf="@id/room_name"
+        layout="@layout/room_registration_state_view"/>
+
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/event_time_container"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/thirty_two_dp"
+        android:layout_marginTop="@dimen/twenty_four_dp"
         android:paddingStart="@dimen/sixteen_dp"
         android:paddingEnd="@dimen/sixteen_dp"
         android:visibility="gone"
-        app:layout_constraintTop_toBottomOf="@id/room_name"
+        app:layout_constraintTop_toBottomOf="@id/registrationState"
         tools:visibility="visible">
 
         <ImageView

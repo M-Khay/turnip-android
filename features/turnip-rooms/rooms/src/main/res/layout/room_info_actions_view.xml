@@ -19,33 +19,59 @@
         android:text="@string/add_details_text"
         tools:visibility ="visible"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toStartOf="@+id/share_whatsapp"
-        app:layout_constraintHorizontal_bias="0.5"
-        app:layout_constraintHorizontal_chainStyle="packed"
-        app:layout_constraintStart_toStartOf="parent"
+        android:layout_marginEnd="@dimen/sixteen_dp"
+        app:layout_constraintEnd_toStartOf="@id/more_options"
         app:layout_constraintTop_toTopOf="parent" />
 
     <ImageView
-        android:id="@+id/share_whatsapp"
-        android:layout_width="@dimen/forty_dp"
-        android:layout_height="@dimen/forty_dp"
-        android:layout_marginStart="@dimen/sixteen_dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toStartOf="@+id/share"
-        app:layout_constraintHorizontal_bias="0.5"
-        app:layout_constraintStart_toEndOf="@+id/add_edit_details"
-        app:layout_constraintTop_toTopOf="parent"
-        app:srcCompat="@drawable/ic_share_on_whatsapp" />
-
-    <ImageView
-        android:id="@+id/share"
-        android:layout_width="@dimen/forty_dp"
-        android:layout_height="@dimen/forty_dp"
-        android:layout_marginStart="@dimen/sixteen_dp"
-        app:layout_constraintBottom_toBottomOf="parent"
+        android:id="@+id/more_options"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.5"
-        app:layout_constraintStart_toEndOf="@+id/share_whatsapp"
+        app:srcCompat="@drawable/ic_more_options"
         app:layout_constraintTop_toTopOf="parent"
-        app:srcCompat="@drawable/ic_share" />
+        app:layout_constraintBottom_toBottomOf="parent"
+        android:layout_marginEnd="@dimen/sixteen_dp"/>
+
+    <TextView
+        android:id="@+id/register"
+        style="@style/SpaceBold14spGreyDarkest"
+        android:layout_width="wrap_content"
+        android:layout_height="@dimen/forty_dp"
+        android:background="@drawable/background_round_corner_accent_20_dp"
+        android:gravity="center"
+        android:paddingStart="@dimen/twenty_four_dp"
+        android:paddingEnd="@dimen/twenty_four_dp"
+        android:visibility="gone"
+        android:text="@string/register_text"
+        android:drawableRight="@drawable/ic_enter_room"
+        android:drawablePadding="@dimen/eight_dp"
+        tools:visibility ="visible"
+        app:layout_constraintBottom_toBottomOf="parent"
+        android:layout_marginEnd="@dimen/sixteen_dp"
+        app:layout_constraintEnd_toStartOf="@id/more_options"
+        app:layout_constraintTop_toTopOf="parent" />
+<!--    <ImageView-->
+<!--        android:id="@+id/share_whatsapp"-->
+<!--        android:layout_width="@dimen/forty_dp"-->
+<!--        android:layout_height="@dimen/forty_dp"-->
+<!--        android:layout_marginStart="@dimen/sixteen_dp"-->
+<!--        app:layout_constraintBottom_toBottomOf="parent"-->
+<!--        app:layout_constraintEnd_toStartOf="@+id/share"-->
+<!--        app:layout_constraintHorizontal_bias="0.5"-->
+<!--        app:layout_constraintStart_toEndOf="@+id/add_edit_details"-->
+<!--        app:layout_constraintTop_toTopOf="parent"-->
+<!--        app:srcCompat="@drawable/ic_share_on_whatsapp" />-->
+
+<!--    <ImageView-->
+<!--        android:id="@+id/share"-->
+<!--        android:layout_width="@dimen/forty_dp"-->
+<!--        android:layout_height="@dimen/forty_dp"-->
+<!--        android:layout_marginStart="@dimen/sixteen_dp"-->
+<!--        app:layout_constraintBottom_toBottomOf="parent"-->
+<!--        app:layout_constraintEnd_toEndOf="parent"-->
+<!--        app:layout_constraintHorizontal_bias="0.5"-->
+<!--        app:layout_constraintStart_toEndOf="@+id/share_whatsapp"-->
+<!--        app:layout_constraintTop_toTopOf="parent"-->
+<!--        app:srcCompat="@drawable/ic_share" />-->
 </androidx.constraintlayout.widget.ConstraintLayout>

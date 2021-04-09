@@ -82,7 +82,6 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
                     is Success<RoomDetailsResponse> -> {
                         if(Prefs.getBoolean(navigationArgs.roomID,false)){
                             viewPager.currentItem = 1
-
                         }else {
                             Prefs.putBoolean(navigationArgs.roomID, true)
                         }
@@ -138,23 +137,23 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
     }
 
     fun setupNavigatonHeaderWithViewPager() {
-        chat.setOnClickListener {
+        payments.setOnClickListener {
             viewPager.currentItem = 2
 
         }
-        audio_lobby.setOnClickListener {
+        registration.setOnClickListener {
             viewPager.currentItem = 1
         }
 
-        room_detail.setOnClickListener {
+        basic_info.setOnClickListener {
             viewPager.currentItem = 0
         }
         highlighterList.add(0, room_detail_highlighter)
-        highlighterList.add(1, audio_lobby_highlighter)
-        highlighterList.add(2, chat_highlighter)
+        highlighterList.add(1, registration_highlighter)
+        highlighterList.add(2, payments_highlighter)
 
-        textList.add(0, room_detail_text)
-        textList.add(1, audio_lobby_text)
-        textList.add(2, chat_text)
+        textList.add(0, basic_info_text)
+        textList.add(1, registration_text)
+        textList.add(2, payments_text)
     }
 }

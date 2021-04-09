@@ -35,6 +35,7 @@ import com.rooms.ui.bottomSheetDialog.*
 import com.rooms.ui.signInDialog.SignInDialogFragment
 import com.rooms.util.Constants.ROOM_ANNOUNCEMENT
 import com.rooms.util.KEY_ROOM_ANNOUNCEMENT
+import com.rooms.util.KEY_ROOM_ANNOUNCEMENT_TITLE
 import com.rooms.util.RoomRemoteConfigHelper
 import com.turnipstyle.bottomsheet.AnnouncementBottomSheet
 import gg.turnip.analytics.AnalyticsApiImpl
@@ -142,22 +143,24 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
 
     private fun checkForAnnouncements() {
         val announcement = RoomRemoteConfigHelper.getString(KEY_ROOM_ANNOUNCEMENT)
+        val announcementTitle = RoomRemoteConfigHelper.getString(KEY_ROOM_ANNOUNCEMENT_TITLE)
+
         announcement?.let {
             if (it.isNotEmpty()) {
                 room_announcement.visibility = View.VISIBLE
                 room_announcement.findViewById<TextView>(R.id.announcement_text).text = announcement
-                room_announcement.setOnClickListener { showAnnouncementBottomSheet(announcement) }
+                room_announcement.setOnClickListener { showAnnouncementBottomSheet(announcement, announcementTitle) }
 
                 if (Prefs.getString(ROOM_ANNOUNCEMENT) != it) {
                     Prefs.putString(ROOM_ANNOUNCEMENT, it)
-                    showAnnouncementBottomSheet(it)
+                    showAnnouncementBottomSheet(it,announcementTitle)
                 }
             }
         }
     }
 
-    private fun showAnnouncementBottomSheet(announcement: String) {
-        val dialog = AnnouncementBottomSheet.newInstance(announcement)
+    private fun showAnnouncementBottomSheet(announcement: String, announcementTitle: String?) {
+        val dialog = AnnouncementBottomSheet.newInstance(announcement,announcementTitle)
         dialog.show(childFragmentManager, "room_announcement_bottom_sheet")
     }
 

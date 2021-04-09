@@ -11,7 +11,7 @@ import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 
-class AnnouncementBottomSheet(val announcementText : String) : BottomSheetDialogFragment() {
+class AnnouncementBottomSheet(val announcementText : String, val announcementTitle : String?) : BottomSheetDialogFragment() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -35,12 +35,13 @@ class AnnouncementBottomSheet(val announcementText : String) : BottomSheetDialog
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         view.findViewById<TextView>(R.id.announcement_text).text = announcementText
+        view.findViewById<TextView>(R.id.announcement_title).text = announcementTitle ?: getString(R.string.attention)
         view.findViewById<View>(R.id.button).setOnClickListener { dismiss() }
     }
 
     companion object {
-        fun newInstance(announcementText: String) : AnnouncementBottomSheet{
-            return AnnouncementBottomSheet(announcementText)
+        fun newInstance(announcementText: String, announcementTitle : String?) : AnnouncementBottomSheet{
+            return AnnouncementBottomSheet(announcementText,announcementTitle)
         }
     }
 

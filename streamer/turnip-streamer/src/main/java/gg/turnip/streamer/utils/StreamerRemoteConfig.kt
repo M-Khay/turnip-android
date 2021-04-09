@@ -19,3 +19,4 @@ object StreamerRemoteConfig {
 }
 
 const val KEY_STREAM_ANNOUNCEMENT = "stream_announcement"
+const val KEY_STREAM_ANNOUNCEMENT_TITLE = "stream_announcement_title"

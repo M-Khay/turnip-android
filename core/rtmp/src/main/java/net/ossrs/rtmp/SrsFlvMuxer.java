@@ -243,6 +243,10 @@ public class SrsFlvMuxer {
     return validReason && reTries > 0;
   }
 
+  public void forceReconnect() {
+    publisher.reconnect();
+  }
+
   public boolean reConnect(final long delay) {
     if(reTries == 0) {
       return false;

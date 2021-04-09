@@ -71,13 +71,24 @@
             app:layout_constraintStart_toEndOf="@+id/screenshare_icon" />
 
         <ImageView
+            android:id="@+id/reconnect"
+            android:layout_width="@dimen/forty_two_dp"
+            android:layout_height="@dimen/forty_two_dp"
+            android:layout_gravity="center"
+            android:layout_marginStart="@dimen/ten_dp"
+            android:src="@drawable/ic_shield_mode_off"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toEndOf="@+id/bitrate_icon"
+            app:layout_goneMarginStart="@dimen/ten_dp" />
+
+        <ImageView
             android:id="@+id/stream_icon"
             android:layout_width="@dimen/forty_two_dp"
             android:layout_height="@dimen/forty_two_dp"
             android:layout_marginStart="@dimen/ten_dp"
             android:src="@drawable/stop_stream"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toEndOf="@+id/bitrate_icon" />
+            app:layout_constraintStart_toEndOf="@+id/reconnect" />
 
 
         <TextView

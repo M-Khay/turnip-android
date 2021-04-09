@@ -57,7 +57,8 @@ class OverlayFooterPanelViewModel(
         SCREENSHARE_ON,
         SCREENSHARE_OFF,
         STOP_STREAM,
-        START_STREAM
+        START_STREAM,
+        FORCE_RECONNECT
     }
 
     fun getInternalAudioPercentage() = internalAudioPercentage
@@ -86,6 +87,9 @@ class OverlayFooterPanelViewModel(
         screenShareOn = !screenShareOn
     }
 
+    fun forceReconnect() {
+        _controllerEvent.postValue(Controller.FORCE_RECONNECT)
+    }
 
     fun toggleStream() {
         _controllerEvent.postValue(if (streamOn()) Controller.STOP_STREAM else Controller.START_STREAM)

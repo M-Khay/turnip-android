@@ -82,6 +82,12 @@ class OverlayFooterPanel(
             setupView()
             coolDownFrameAlert(true)
         }
+        view.reconnect.setOnClickListener {
+            viewModel.forceReconnect()
+            // stop camera and mic
+            setupView()
+            coolDownFrameAlert(true)
+        }
         view.bitrate_icon.setOnClickListener {
             // show bit rate view.
             toggleBitrateControlBarVisibility()

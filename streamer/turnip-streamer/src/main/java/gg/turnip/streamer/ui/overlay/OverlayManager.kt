@@ -103,6 +103,7 @@ class OverlayManager(
         fun getCurrentStreamVideoBitrate(): LiveData<Long?>
         fun getFrameDropData(): LiveData<Long>
         fun showStopStreamDialog()
+        fun forceReconnect()
     }
 
     private val viewModel = OverlaySharedViewModel()
@@ -253,6 +254,9 @@ class OverlayManager(
                     )
 
                     stopStreamConfirmationDialog()
+                }
+                OverlayFooterPanelViewModel.Controller.FORCE_RECONNECT -> {
+                    listener?.forceReconnect()
                 }
             }
         })

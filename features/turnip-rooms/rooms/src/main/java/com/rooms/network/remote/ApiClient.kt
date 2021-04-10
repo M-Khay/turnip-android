@@ -58,7 +58,7 @@ class ApiClient(context: Context) {
                 }
 //                addInterceptor(ConnectivityAwareClient(context))
             }
-        return Retrofit.Builder().baseUrl(if (BuildConfig.DEBUG && false) devUrl else prodUrl)
+        return Retrofit.Builder().baseUrl(if (BuildConfig.DEBUG) devUrl else prodUrl)
             .addConverterFactory(GsonConverterFactory.create())
             .client(client.build())
             .build()

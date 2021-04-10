@@ -13,6 +13,7 @@ import androidx.navigation.fragment.findNavController
 import androidx.navigation.navGraphViewModels
 import com.bumptech.glide.Glide
 import com.turnipstyle.bottomsheet.AnnouncementBottomSheet
+import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.BaseNavFragment
@@ -109,6 +110,9 @@ class StreamGameStartFragment : BaseNavFragment() {
                 stream_announcement.findViewById<TextView>(R.id.announcement_text).text = announcement
                 stream_announcement.setOnClickListener { showAnnouncementBottomSheet(announcement,announcementTitle) }
 
+                TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)?.track(requireContext(),
+                    Constants.Analytics.DRAW_ANNOUNCEMENT
+                )
                 if (Prefs.getString(STREAM_ANNOUNCEMENT) != it) {
                     Prefs.putString(STREAM_ANNOUNCEMENT,it)
                     showAnnouncementBottomSheet(it,announcementTitle)
@@ -118,6 +122,9 @@ class StreamGameStartFragment : BaseNavFragment() {
     }
 
     private fun showAnnouncementBottomSheet(announcement: String, announcementTitle : String?) {
+        TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)?.track(requireContext(),
+            Constants.Analytics.OPEN_ANNOUNCEMENT
+        )
         val dialog = AnnouncementBottomSheet.newInstance(announcement,announcementTitle)
         dialog.show(childFragmentManager, "stream_announcement_bottom_sheet")
     }

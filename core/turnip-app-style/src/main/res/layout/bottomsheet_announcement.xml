@@ -34,7 +34,8 @@
         app:layout_constraintBottom_toTopOf="@+id/button"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        android:lineSpacingExtra="5.6sp"/>
+        android:lineSpacingExtra="5.6sp"
+        android:autoLink="all"/>
 
     <TextView
         android:id="@+id/announcement_title"

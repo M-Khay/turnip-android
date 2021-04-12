@@ -357,7 +357,6 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
                 Property("Custom Banner", "Click Remove CustomBanner")
             )
             customBannerTooltipHelper?.dismiss()
-//            sharedViewModel.infobarModel.deleteCustomOverlayUri()
             removeInfoBar()
         }
 
@@ -423,7 +422,6 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
         info_bar.visibility = View.GONE
         sharedViewModel.infoBarSet = false
         viewModel.overlayUpdated = false
-//        sharedViewModel.infobarModel.clearOverlay()
         InfoBarBitmapPool.bitmap = null
         sharedViewModel.infobarModel.overlayUrl?.let { viewModel.deleteOverlay(it) }
     }
@@ -552,7 +550,6 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
                 else {
                     sharedViewModel.infobarModel.getOverlayURI()
                         ?.let { uri ->
-//                            sharedViewModel.infobarModel.setCustomOverlayUri()
                             if (sharedViewModel.infobarModel.isCustomOverlay) viewModel.drawCustomBanner(
                                 CustomBanner(uri.toString())
                             ) else viewModel.getDefaultInfoBar()?.let { infoBar ->

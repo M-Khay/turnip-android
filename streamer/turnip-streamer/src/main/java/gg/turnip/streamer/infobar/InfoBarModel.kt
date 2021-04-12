@@ -57,20 +57,7 @@ class InfoBarModel(val apiClient: ApiClient, val context: Context) {
         }
     }
 
-//    fun setCustomOverlayUri() {
-//        if (isCustomOverlay) {
-//            Prefs.putString(Constants.CUSTOM_BANNER_URI, overlayFile.toURI().toString())
-//        }
-//    }
-
-    fun deleteCustomOverlayUri() {
-        if (isCustomOverlay) {
-            Prefs.putString(Constants.CUSTOM_BANNER_URI, "")
-        }
-    }
-
     private fun writeOverlayToDisc(body: ResponseBody) {
-//        clearOverlay()
         if (overlayFile.exists()) {
             overlayFile.delete()
         }
@@ -91,7 +78,6 @@ class InfoBarModel(val apiClient: ApiClient, val context: Context) {
 
      fun writeOverlayToDisc(overlay: Bitmap): File? {
         var file: File? = null
-//        clearOverlay()
          if (overlayFile.exists()) {
              overlayFile.delete()
          }
@@ -106,20 +92,8 @@ class InfoBarModel(val apiClient: ApiClient, val context: Context) {
                 ?.logException(e)
             null
         }
-//         Prefs.putString(Constants.CUSTOM_BANNER_URI, file?.toUri().toString())
-
          return file
     }
-//
-//    /**
-//     * Removes the Overlay stored on the device
-//     */
-//    fun clearOverlay() {
-//        if (overlayFile.exists()) {
-//            overlayFile.delete()
-//            Prefs.putString(Constants.CUSTOM_BANNER_URI, "")
-//        }
-//    }
 
     /**
      * Returns the URI mapping to Overlay stored in Apps internal Storage

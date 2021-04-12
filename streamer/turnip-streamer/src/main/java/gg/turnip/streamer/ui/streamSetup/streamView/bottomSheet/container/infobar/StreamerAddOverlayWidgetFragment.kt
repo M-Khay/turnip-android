@@ -65,7 +65,7 @@ class StreamerAddOverlayWidgetFragment : Fragment(),
         viewModel.selectedImageURI.observe(viewLifecycleOwner, Observer {
             it?.run {
                 if (ImageUtil.validateOverlayImageProperties(this, requireContext())) {
-                    viewModel.saveCustomBanner(this)
+                    viewModel.saveCustomBanner(this,requireContext())
                     bottomSheetViewModel.setSelectedCustomBanner(CustomBanner(it.toString()))
                 } else {
                     Config.showErrorBottomSheetWithCallback(

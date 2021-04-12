@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.os.Environment
+import androidx.core.net.toUri
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
@@ -24,12 +25,13 @@ class InfoBarModel(val apiClient: ApiClient, val context: Context) {
             DOWNLOAD_SUCCESS,
             DOWNLOAD_FAILURE
         }
+
     }
 
     var isCustomOverlay: Boolean = false
     var overlayUrl: String? = null
 
-    private val overlayFile =
+    val overlayFile =
         File(context.getExternalFilesDir(Environment.DIRECTORY_PICTURES), "turnip_overlay.png")
     private val _overlayDownloadState =
         MutableLiveData<DownloadState>(DownloadState.DOWNLOAD_SUCCESS)
@@ -68,7 +70,10 @@ class InfoBarModel(val apiClient: ApiClient, val context: Context) {
     }
 
     private fun writeOverlayToDisc(body: ResponseBody) {
-        clearOverlay()
+//        clearOverlay()
+        if (overlayFile.exists()) {
+            overlayFile.delete()
+        }
         val inputStream = body.byteStream()
         val fileOut = FileOutputStream(overlayFile)
         fileOut.use { output ->
@@ -79,13 +84,17 @@ class InfoBarModel(val apiClient: ApiClient, val context: Context) {
             }
             output.flush()
         }
+        Prefs.putString(Constants.CUSTOM_BANNER_URI, overlayFile.toUri().toString())
+
         _overlayDownloadState.postValue(DownloadState.DOWNLOAD_SUCCESS)
     }
 
-    private fun writeOverlayToDisc(overlay: Bitmap): File? {
+     fun writeOverlayToDisc(overlay: Bitmap): File? {
         var file: File? = null
-        clearOverlay()
-
+//        clearOverlay()
+         if (overlayFile.exists()) {
+             overlayFile.delete()
+         }
         file = try {
             val fileOut = FileOutputStream(overlayFile)
             overlay.compress(Bitmap.CompressFormat.PNG, 100, fileOut)
@@ -97,17 +106,20 @@ class InfoBarModel(val apiClient: ApiClient, val context: Context) {
                 ?.logException(e)
             null
         }
-        return file
-    }
+//         Prefs.putString(Constants.CUSTOM_BANNER_URI, file?.toUri().toString())
 
-    /**
-     * Removes the Overlay stored on the device
-     */
-    fun clearOverlay() {
-        if (overlayFile.exists()) {
-            overlayFile.delete()
-        }
+         return file
     }
+//
+//    /**
+//     * Removes the Overlay stored on the device
+//     */
+//    fun clearOverlay() {
+//        if (overlayFile.exists()) {
+//            overlayFile.delete()
+//            Prefs.putString(Constants.CUSTOM_BANNER_URI, "")
+//        }
+//    }
 
     /**
      * Returns the URI mapping to Overlay stored in Apps internal Storage

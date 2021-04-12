@@ -423,7 +423,7 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
         info_bar.visibility = View.GONE
         sharedViewModel.infoBarSet = false
         viewModel.overlayUpdated = false
-        sharedViewModel.infobarModel.clearOverlay()
+//        sharedViewModel.infobarModel.clearOverlay()
         InfoBarBitmapPool.bitmap = null
         sharedViewModel.infobarModel.overlayUrl?.let { viewModel.deleteOverlay(it) }
     }

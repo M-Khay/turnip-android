@@ -151,7 +151,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
         announcement?.let {
             if (it.isNotEmpty()) {
                 room_announcement.visibility = View.VISIBLE
-                room_announcement.findViewById<TextView>(R.id.announcement_text).text = announcement
+                room_announcement.findViewById<TextView>(R.id.announcement_text).text = announcementTitle
                 room_announcement.setOnClickListener { showAnnouncementBottomSheet(announcement, announcementTitle) }
 
                 TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)?.track(requireContext(),

@@ -55,9 +55,15 @@ class InfoBarModel(val apiClient: ApiClient, val context: Context) {
         }
     }
 
-    fun setCustomOverlayUri() {
+//    fun setCustomOverlayUri() {
+//        if (isCustomOverlay) {
+//            Prefs.putString(Constants.CUSTOM_BANNER_URI, overlayFile.toURI().toString())
+//        }
+//    }
+
+    fun deleteCustomOverlayUri() {
         if (isCustomOverlay) {
-            Prefs.putString(Constants.CUSTOM_BANNER_URI, overlayFile.toURI().toString())
+            Prefs.putString(Constants.CUSTOM_BANNER_URI, "")
         }
     }
 

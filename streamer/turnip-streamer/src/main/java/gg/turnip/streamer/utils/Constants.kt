@@ -232,6 +232,9 @@ object Constants {
         const val REMOVING_BUBBLE = "Removing bubble"
         const val SHOWING_BUBBLE = "Showing bubble"
         const val BUBBLE_NOT_VISIBLE = "Bubble not visible"
+        const val OPEN_ANNOUNCEMENT = "Opened Announcement BottomSheet Stream"
+        const val DRAW_ANNOUNCEMENT = "Created Announcement View for Stream"
+
     }
 
     object Links {

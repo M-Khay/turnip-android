@@ -711,13 +711,13 @@ class OverlayManager(
     override fun onClick(v: View?) {
         when (v?.id) {
             R.id.camera_control -> toggleCamera()
-
             R.id.mic_control -> toggleMic()
             R.id.stream_control -> toggleStreamPlay()
         }
     }
 
     private fun connectingStream() {
+        viewModel.setStreamStatus(OverlaySharedViewModel.StreamStatus.CONNECTING)
         play?.visibility = View.GONE
         progressBar?.visibility = View.VISIBLE
     }
@@ -731,10 +731,11 @@ class OverlayManager(
         play?.visibility = View.GONE
         live?.background = context.getDrawable(R.drawable.overlay_live_background)
         live?.visibility = View.VISIBLE
-        viewModel.setStreamStatus(true)
+        viewModel.setStreamStatus(OverlaySharedViewModel.StreamStatus.LIVE)
     }
 
     fun streamOffline() {
+        viewModel.setStreamStatus(OverlaySharedViewModel.StreamStatus.OFFLINE)
         if(progressBar?.isVisible == false){
             AnalyticsApiImpl.track(context, Constants.Analytics.STREAM_DISCONNECTED)
         }
@@ -748,7 +749,7 @@ class OverlayManager(
         progressBar?.visibility = View.GONE
         live?.visibility = View.GONE
         play?.visibility = View.VISIBLE
-        viewModel.setStreamStatus(false)
+        viewModel.setStreamStatus(OverlaySharedViewModel.StreamStatus.OFFLINE)
         disabledDND()
     }
 

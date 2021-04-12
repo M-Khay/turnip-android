@@ -68,7 +68,6 @@ class ExpandedOverlay(
     private var effects = ArrayList<EffectsOverlayModel>()
     private var footerPanel: OverlayFooterPanel? = null
     private var frameDropCoolDownTime: Long = 0
-
     init {
         realTimeApi.connect()
         wireObserver()
@@ -175,6 +174,9 @@ class ExpandedOverlay(
     private fun initializeViews(overlayView: View?) {
         overlayView?.run {
 
+            if(is_first_time_overlay_opened) {
+                coachmark_reconnect_stream.visibility = View.VISIBLE
+            }
             fun hideFrameDropAlert(coolDown: Boolean) {
                 adjust_bitrate_info.visibility = View.GONE
                 if (coolDown) frameDropCoolDownTime =
@@ -188,7 +190,8 @@ class ExpandedOverlay(
                         lifecycleOwner,
                         viewModel.overlayFooterPanelViewModel,
                         selectedResolution,
-                        ::hideFrameDropAlert
+                        ::hideFrameDropAlert,
+                        sharedViewModel
                     )
             }
 
@@ -283,6 +286,7 @@ class ExpandedOverlay(
                 windowManager.removeView(this)
                 overlayView = null
             }
+            is_first_time_overlay_opened = false
         }
     }
 

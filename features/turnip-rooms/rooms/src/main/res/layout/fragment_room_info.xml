@@ -89,6 +89,7 @@
         tools:visibility="visible"
         android:layout_marginStart="@dimen/sixteen_dp"
         android:layout_marginEnd="@dimen/sixteen_dp"
+        android:layout_marginTop="@dimen/thirty_two_dp"
         android:layout_height="wrap_content"
         app:layout_constraintTop_toBottomOf="@id/room_name"
         layout="@layout/room_registration_state_view"/>
@@ -175,6 +176,47 @@
             tools:text="@string/event_start_Text" />
     </androidx.constraintlayout.widget.ConstraintLayout>
 
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/event_slot_container"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/twenty_four_dp"
+        android:paddingStart="@dimen/sixteen_dp"
+        android:paddingEnd="@dimen/sixteen_dp"
+        android:visibility="gone"
+        app:layout_constraintTop_toBottomOf="@id/event_price_container"
+        tools:visibility="visible">
+
+        <ImageView
+            android:id="@+id/event_slot_iv"
+            android:layout_width="@dimen/eighteen_dp"
+            android:layout_height="@dimen/twenty_four_dp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:srcCompat="@drawable/ic_event_slot" />
+
+        <TextView
+            android:id="@+id/event_slot_header_tv"
+            style="@style/SpaceSemiBold16spGreyMediumNormal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/twelve_dp"
+            android:text="@string/slot_left_text"
+            app:layout_constraintStart_toEndOf="@id/event_slot_iv"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <TextView
+            android:id="@+id/event_slot_tv"
+            style="@style/SpaceBold16spWhiteNormal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/twelve_dp"
+            android:layout_marginTop="@dimen/two_dp"
+            app:layout_constraintStart_toEndOf="@id/event_slot_iv"
+            app:layout_constraintTop_toBottomOf="@id/event_slot_header_tv"
+            tools:text="22/34" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/event_details_container"
@@ -182,7 +224,7 @@
         android:layout_height="0dp"
         android:visibility="gone"
         app:layout_constraintBottom_toTopOf="@id/controls_view"
-        app:layout_constraintTop_toBottomOf="@id/event_price_container"
+        app:layout_constraintTop_toBottomOf="@id/event_slot_container"
         tools:visibility="visible">
 
         <ImageView

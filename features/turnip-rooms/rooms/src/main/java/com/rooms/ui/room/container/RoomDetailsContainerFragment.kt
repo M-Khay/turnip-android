@@ -8,6 +8,7 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
+import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.viewpager2.widget.ViewPager2
 import com.bumptech.glide.Glide
@@ -22,6 +23,7 @@ import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.fragment_room_details_container.*
+import kotlinx.android.synthetic.main.room_register_bottom_view.*
 
 class RoomDetailsContainerFragment : BaseNavFragment() {
 
@@ -72,6 +74,13 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
         initFragmentHeaderView()
         fetchRoomDetails()
         wireObserver()
+        wireListeners()
+    }
+
+    private fun wireListeners() {
+        register.setOnClickListener {
+            findNavController().navigate(R.id.action_roomDetailsContainerFragment_to_RoomRegistrationFragment)
+        }
     }
 
     private fun wireObserver() {

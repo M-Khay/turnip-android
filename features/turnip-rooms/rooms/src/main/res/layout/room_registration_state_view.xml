@@ -3,10 +3,12 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
+    android:layout_height="wrap_content"
     android:paddingStart="@dimen/twelve_dp"
     android:paddingTop="@dimen/twelve_dp"
+    android:id="@+id/container"
     android:paddingEnd="@dimen/sixteen_dp"
+    android:background="@drawable/background_rounded_corners_turnip_light_yellow_20dp"
     android:paddingBottom="@dimen/twelve_dp">
 
     <ImageView

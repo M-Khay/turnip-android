@@ -1,6 +1,5 @@
 package com.rooms.ui.room.info
 
-import android.app.Dialog
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View

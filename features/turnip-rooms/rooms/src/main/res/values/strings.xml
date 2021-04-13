@@ -105,6 +105,7 @@
     <string name="chat_text">Chat</string>
     <string name="event_start_Text">Event Starts</string>
     <string name="win_prize_text">Win Prizes Worth</string>
+    <string name="slot_left_text">Total Slots Left</string>
     <string name="whats_happening_text">What’s going to happen?</string>
     <string name="add_details_text">Add Details</string>
     <string name="edit_details_text">Edit Details</string>
@@ -115,12 +116,13 @@
     <string name="prize_money_text">Prize Money ( ₹ )</string>
     <string name="add_text">Add</string>
     <string name="maybe_later_text">Maybe Later</string>
-        <string name="prize_money_title">Prize Money ( ₹ )</string>
+    <string name="prize_money_title">Prize Money ( ₹ )</string>
 
     <string name="basic_info_text">Basic Info.</string>
     <string name="registrations_text">Registrations</string>
     <string name="register_text">Register</string>
     <string name="payments_text">Payments</string>
+    <string name="register_now_text">Register Now</string>
 
     <string name="no_chats_yet_text">No chats yet</string>
     <string name="user_registered_title">Congrats! You are in</string>
@@ -139,5 +141,11 @@
     <string name="total_slots_title">🎰 Total Slots</string>
     <string name="enter_number_text">Enter Number</string>
     <string name="total_slots_desc">💡 Once a participant registers, a slot is filled. You can increase the slots manually later.</string>
+    <string name="entry_fee_text">Entry Fee</string>
+    <string name="name_text">Entry Fee</string>
+    <string name="email_id_text">Entry Fee</string>
+    <string name="phone_number_text">Entry Fee</string>
+    <string name="Discord__text">Entry Fee</string>
+
 
 </resources>

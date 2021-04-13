@@ -127,8 +127,12 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
         when (intent?.action) {
 
             RoomAction.JOIN_ROOM.name -> {
+                if (mRoomManager?.isChannelAlreadyJoined() == true) {
+                    imageBitmap = null
+                }
                 joinAudioChannel(intent)
                 joinChatChannel(intent)
+
             }
             RoomAction.LEAVE_ROOM.name -> {
                 result = Service.START_NOT_STICKY

@@ -5,7 +5,7 @@
     android:layout_height="wrap_content"
     android:background="@drawable/top_left_right_corners_round_color150">
 
-    <androidx.appcompat.widget.AppCompatButton
+    <TextView
         android:id="@+id/button"
         android:layout_width="@dimen/one_hundred_eighty_dp"
         android:layout_height="@dimen/forty_dp"
@@ -14,7 +14,7 @@
         android:fontFamily="@font/space_bold"
         android:text="@string/got_it"
         android:textColor="@color/turnipWhite"
-        android:textSize="@dimen/sixteen_sp"
+        android:textSize="@dimen/fourteen_sp"
         android:gravity="center"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"

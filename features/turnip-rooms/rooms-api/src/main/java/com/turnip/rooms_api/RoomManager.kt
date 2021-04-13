@@ -172,7 +172,11 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
             CHANNEL_COUNT
         )*/
         if (mIsChannelJoined) {
-            initiateLeaveChannel(mChannelKey)
+            if (mChannelKey != channelKey) {
+                initiateLeaveChannel(mChannelKey)
+            } else {
+                return
+            }
         }
         mChannelKey = channelKey
         mUID = uid
@@ -378,6 +382,8 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
     }
 
     fun getByteBuffer() = mByteQueue
+
+    fun isChannelAlreadyJoined() : Boolean = mIsChannelJoined
 
     companion object {
         const val TAG = "RoomManager"

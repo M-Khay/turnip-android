@@ -17,6 +17,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.ui.room.container.RoomDetailsContainerViewModel
+import com.rooms.ui.room.info.AddOrEditRoomInfoFragment
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
@@ -37,6 +38,7 @@ class RoomInformationContainerDialogFragment : BottomSheetDialogFragment() {
 
     private val highlighterList = mutableListOf<ImageView>()
     private val textList = mutableListOf<TextView>()
+    var roomInfo: RoomInfo? = null
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -51,9 +53,12 @@ class RoomInformationContainerDialogFragment : BottomSheetDialogFragment() {
         return inflater.inflate(R.layout.bottomsheet_room_info_container, container, false)
     }
 
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        val adapter = InformationContainerFragmentPagerAdapter(this)
+
+        roomInfo = arguments?.getParcelable<RoomInfo>(ROOM_INFO)
+        val adapter = InformationContainerFragmentPagerAdapter(this, arguments?.getParcelable<RoomInfo>(ROOM_INFO))
         viewPager.adapter = adapter
         viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
             override fun onPageSelected(position: Int) {
@@ -103,5 +108,14 @@ class RoomInformationContainerDialogFragment : BottomSheetDialogFragment() {
             }
         }
     }
+    val ROOM_INFO = "room_info"
 
+    companion object {
+        fun newInstance(roomInfo: RoomInfo?): RoomInformationContainerDialogFragment =
+            RoomInformationContainerDialogFragment().apply {
+                arguments = Bundle().apply {
+                    putSerializable(ROOM_INFO, roomInfo)
+                }
+            }
+    }
 }

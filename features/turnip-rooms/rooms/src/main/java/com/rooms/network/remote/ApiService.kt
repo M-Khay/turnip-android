@@ -1,18 +1,17 @@
 package com.rooms.network.remote
 
-import com.rooms.network.data.clubdetail.ClubDetails
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
 import com.rooms.network.data.createroom.CreateRoomResponse
 import com.rooms.network.data.editroom.EditRoomInfoRequest
+import com.rooms.network.data.registration.CreateRoomRegistrationRequest
+import com.rooms.network.data.registration.AllRegistrationFieldsResponse
 import com.rooms.network.data.roomhome.RoomsHomeResponse
 import com.rooms.network.data.roomInvite.JoinRoomResponse
 import com.rooms.network.data.roomInvite.RoomInviteResponse
 import com.rooms.network.data.roomList.PersonalRoomListResponse
-import com.rooms.network.data.roomList.Room
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomList.RoomsListResponse
 import com.rooms.network.data.roomdetails.RoomMembersResponse
-import com.rooms.network.data.roomhome.Club
 import com.rooms.network.data.roomsettings.UpdateRoomInfoRequest
 import com.rooms.network.remote.data.*
 import retrofit2.Response
@@ -121,5 +120,14 @@ interface ApiService {
 
     @POST(ApiConstant.LEAVE_CLUB)
     suspend fun leaveClub( @Path("clubId") clubId: String): Response<Any>
+
+    @POST(ApiConstant.CREATE_ROOM_REGISTRATION)
+    suspend fun createRoomRegistration(
+        @Path("roomId") roomId:String?,
+        @Body createRoomRegistrationRequest: CreateRoomRegistrationRequest
+    ): Response<RoomDetailsResponse>
+
+    @GET(ApiConstant.REGISTRATION_FIELDS)
+    suspend fun getAllRegistrationFields(): Response<AllRegistrationFieldsResponse>
 
 }

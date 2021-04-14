@@ -5,33 +5,38 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.example.rooms_ui.R
-import kotlinx.android.synthetic.main.registration_unselected_param_list_item_view.view.*
+import com.rooms.network.data.roomdetails.Fields
+import kotlinx.android.synthetic.main.registration_selected_param_list_item_view.view.*
 
 class RegistrationSelectedItemAdapter(
-private val items: List<RegistrationItem>,
-private val listener: RegistrationItemClickListener
+    private val items: Set<Fields>,
+    private val listener: RegistrationItemClickListener
 ) : RecyclerView.Adapter<RegistrationSelectedItemAdapter.BaseViewHolder>() {
 
-
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RegistrationSelectedItemAdapter.BaseViewHolder {
+    override fun onCreateViewHolder(
+        parent: ViewGroup,
+        viewType: Int
+    ): BaseViewHolder {
         val itemView = LayoutInflater.from(parent.context)
             .inflate(R.layout.registration_selected_param_list_item_view, parent, false)
-        return RegistrationSelectedItemAdapter.BaseViewHolder(itemView)
+        return BaseViewHolder(itemView)
     }
 
     override fun onBindViewHolder(holder: BaseViewHolder, position: Int) {
-        holder.setData(items[position])
+        holder.setData(items.elementAt(position))
         holder.view.setOnClickListener {
-            listener.onItemClicked(items[position], false)
+            listener.onItemClicked(items.elementAt(position), false)
         }
     }
 
     override fun getItemCount(): Int {
         return items.size
     }
+
     class BaseViewHolder(val view: View) : RecyclerView.ViewHolder(view) {
-        fun setData(data: RegistrationItem) {
-            view.name.text = data.value
+        fun setData(data: Fields) {
+            view.name.text = data.name
+            view.isMandatoryCB.isChecked = data.isRequired
         }
     }
 

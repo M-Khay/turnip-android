@@ -158,6 +158,11 @@
     <fragment
         android:id="@+id/RoomRegistrationFragment"
         android:name="com.rooms.ui.room.RoomRegistrationFragment"
-        android:label="RoomRegistrationFragment" />
+        android:label="RoomRegistrationFragment" >
+        <argument
+            android:name="registrationDetails"
+            app:argType="com.rooms.network.data.roomdetails.RegistrationDetails"
+            app:nullable="true" />
+    </fragment>
 
 </navigation>

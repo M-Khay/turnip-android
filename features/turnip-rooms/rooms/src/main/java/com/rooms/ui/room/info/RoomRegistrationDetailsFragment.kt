@@ -5,17 +5,36 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
+import androidx.lifecycle.Observer
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rooms_ui.R
-import com.rooms.ui.room.info.adapter.RegistrationItem
+import com.rooms.network.data.registration.AllRegistrationFieldsResponse
+import com.rooms.network.data.registration.CreateRoomRegistrationRequest
+import com.rooms.network.data.roomdetails.Fields
+import com.rooms.network.data.roomdetails.RegistrationTemplate
+import com.rooms.network.data.roomdetails.RoomDetailsResponse
+import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.ui.room.info.adapter.RegistrationItemClickListener
 import com.rooms.ui.room.info.adapter.RegistrationSelectedItemAdapter
 import com.rooms.ui.room.info.adapter.RegistrationUnselectedItemAdapter
+import gg.turnip.streamer.network.remote.Failed
+import gg.turnip.streamer.network.remote.Loading
+import gg.turnip.streamer.network.remote.StatefulResult
+import gg.turnip.streamer.network.remote.Success
+import gg.turnip.streamer.utils.Log
 import kotlinx.android.synthetic.main.fragment_add_or_edit_registration.*
 
 class RoomRegistrationDetailsFragment : Fragment(), RegistrationItemClickListener {
 
+    val ROOM_INFO = "room_info"
+    var roomInfo: RoomInfo? = null
+
+    val viewModel: RoomRegistrationDetailsViewModel by viewModels()
+    val allRegistrationItems = mutableSetOf<Fields>()
+    val usedRegistrationItems = mutableSetOf<Fields>()
+    val unUsedRegistrationItems = mutableSetOf<Fields>()
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -25,26 +44,73 @@ class RoomRegistrationDetailsFragment : Fragment(), RegistrationItemClickListene
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        val layoutManager = GridLayoutManager(requireContext(), 2)
-        unselectedRegistrationItem.layoutManager = layoutManager
+        viewModel.getAllRegistrationFields(requireContext())
+        unselectedRegistrationItem.layoutManager = GridLayoutManager(requireContext(), 2)
         selectedRegistrationItem.layoutManager = LinearLayoutManager(requireContext())
 
-        val allRegistrationItems = mutableListOf<RegistrationItem>()
-        val usedRegistrationItems = mutableListOf<RegistrationItem>()
-//        allRegistrationItems.add(RegistrationItem("name","Name",false))
-//        allRegistrationItems.add(RegistrationItem("phone","Phone Number",false))
-        allRegistrationItems.add(RegistrationItem("email", "Email Address", false))
-        allRegistrationItems.add(RegistrationItem("discord", "Discord Id", false))
-
-        usedRegistrationItems.add(RegistrationItem("name", "Name", false))
-        usedRegistrationItems.add(RegistrationItem("phone", "Phone Number", false))
-
-        unselectedRegistrationItem.adapter =
-            RegistrationUnselectedItemAdapter(allRegistrationItems, this)
-        selectedRegistrationItem.adapter =
-            RegistrationSelectedItemAdapter(allRegistrationItems, this)
+        roomInfo = arguments?.getParcelable<RoomInfo>(ROOM_INFO)
 
         wireListeners()
+        wireObservers()
+
+    }
+
+    private fun setupView() {
+
+        if (roomInfo?.registrationDetails?.isNotEmpty() == true &&
+            roomInfo?.registrationDetails?.get(0)?.registrationTemplate?.fields?.isNotEmpty() == true) {
+            roomInfo?.registrationDetails?.get(0)?.registrationTemplate?.fields?.forEach {
+                usedRegistrationItems.add(it)
+            }
+        }else{
+            for (i in 0..1){
+                usedRegistrationItems.add(allRegistrationItems.elementAt(i))
+            }
+        }
+        unselectedRegistrationItem.adapter =
+            RegistrationUnselectedItemAdapter(
+                allRegistrationItems.subtract(usedRegistrationItems), this
+            )
+        selectedRegistrationItem.adapter =
+            RegistrationSelectedItemAdapter(
+                usedRegistrationItems, this
+            )
+
+    }
+
+    private fun wireObservers() {
+        viewModel.roomDetails.observe(
+            viewLifecycleOwner,
+            Observer<StatefulResult<RoomDetailsResponse>> { state ->
+                when (state) {
+                    is Success<RoomDetailsResponse> -> {
+                        Log.d("RoomRegistration", state.data.toString())
+                    }
+                    is Failed -> {
+                        Log.d("RoomRegistration", "FAILED")
+                    }
+                }
+            })
+
+        viewModel.allRegistrationFields.observe(
+            viewLifecycleOwner,
+            Observer<StatefulResult<AllRegistrationFieldsResponse>> { state ->
+                when (state) {
+                    is Success<AllRegistrationFieldsResponse> -> {
+                        Log.d("RegistrationField", state.data.toString())
+                        state.data.data.registrationTemplate?.fields?.forEach {
+                            allRegistrationItems.add(it)
+                        }
+                        setupView()
+                    }
+                    is Loading -> {
+
+                    }
+                    is Failed -> {
+                        Log.d("RoomRegistration", "FAILED")
+                    }
+                }
+            })
 
     }
 
@@ -56,11 +122,53 @@ class RoomRegistrationDetailsFragment : Fragment(), RegistrationItemClickListene
             slot_details_view.visibility = if (isChecked) View.VISIBLE else View.GONE
 
         }
+
+        done.setOnClickListener {
+            val limitedInventory = slotSwitch.isChecked
+            val registrationRequired = registrationSwitch.isChecked
+            val price = 0
+            var totalInventory: Int? = null
+            val fields = mutableListOf<Fields>()
+            var registrationTemplate: RegistrationTemplate? = null
+            if (registrationRequired) {
+                usedRegistrationItems.forEach {
+                    fields.add(it)
+                }
+                registrationTemplate = RegistrationTemplate(fields)
+
+            }
+            if (limitedInventory) {
+                totalInventory = slot_et.text.toString().toInt()
+            }
+            val createRoomRegistrationRequest = CreateRoomRegistrationRequest(
+                limitedInventory,
+                totalInventory,
+                price,
+                registrationRequired,
+                registrationTemplate
+
+            )
+            viewModel.createRoomRegistration(
+                roomInfo?._id,
+                createRoomRegistrationRequest,
+                requireContext()
+            )
+
+
+        }
     }
 
 
-    override fun onItemClicked(registrationItem: RegistrationItem, selected: Boolean) {
+    override fun onItemClicked(registrationItem: Fields, selected: Boolean) {
 
     }
 
+    companion object {
+        fun newInstance(roomInfo: RoomInfo?): RoomRegistrationDetailsFragment =
+            RoomRegistrationDetailsFragment().apply {
+                arguments = Bundle().apply {
+                    putSerializable(ROOM_INFO, roomInfo)
+                }
+            }
+    }
 }

@@ -27,7 +27,7 @@ data class RoomInfo(
     val details: RoomDetails,
     val joinMuted: Boolean,
     @SerializedName("items")
-    val registrationDetails: MutableList<RegistrationDetails>
+    val registrationDetails: MutableList<RegistrationDetails>?
 ) : Parcelable, Serializable {
     fun updateData(payload: RoomEventMetadata?) {
         payload?.let {
@@ -89,7 +89,7 @@ data class RegistrationTemplate(val fields: MutableList<Fields>) : Parcelable, S
 @Keep
 @Parcelize
 data class Fields(
-    val values: String,
+    val values: List<String>,
     val name: String,
     val inputType: String,
     val isRequired: Boolean

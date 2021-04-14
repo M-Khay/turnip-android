@@ -172,7 +172,7 @@
     </androidx.constraintlayout.widget.ConstraintLayout>
 
     <TextView
-        android:id="@+id/add_details"
+        android:id="@+id/done"
         style="@style/SpaceBold14spWhiteNormal"
         android:layout_width="156dp"
         android:layout_height="wrap_content"
@@ -183,8 +183,7 @@
         android:paddingTop="@dimen/twelve_dp"
         android:paddingEnd="@dimen/thirty_six_dp"
         android:paddingBottom="@dimen/twelve_dp"
-        android:text="@string/add_text"
-        android:textColor="@drawable/selector_text_color_turnip_grey_darkest_and_grey_medium"
+        android:text="@string/done_text"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"

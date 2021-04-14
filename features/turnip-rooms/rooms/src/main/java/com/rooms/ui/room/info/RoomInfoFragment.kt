@@ -84,24 +84,24 @@ class RoomInfoFragment : BaseNavFragment() {
 
     private fun setupRoomInfoView() {
         // show bottom sheet to fill in room info, only after the first time room is created and user is visiting that room
-        if(arguments?.getBoolean(NEWLY_CREATED_ROOM) == true){
+        if (arguments?.getBoolean(NEWLY_CREATED_ROOM) == true) {
             arguments?.putBoolean(NEWLY_CREATED_ROOM, false)
 //            AddOrEditRoomInfoDialogFragment.newInstance(roomInfo)
 //                .show(childFragmentManager, tag)
         }
         if (roomInfo?.host == true) {
             add_edit_details.visibility = View.VISIBLE
-        }else{
-            if(roomInfo?.registrationDetails?.get(0)?.registrationRequired == true){
+        } else {
+            if (roomInfo?.registrationDetails?.isNotEmpty() == true && roomInfo?.registrationDetails?.get(0)?.registrationRequired == true) {
                 // show view as per registration state.
-                when(roomInfo?.registrationDetails?.get(0)?.state){
-                    RegistrationState.FULL.value->{
+                when (roomInfo?.registrationDetails?.get(0)?.state) {
+                    RegistrationState.FULL.value -> {
 
                     }
-                    RegistrationState.INACTIVE.value->{
+                    RegistrationState.INACTIVE.value -> {
 
                     }
-                    RegistrationState.REGISTERED.value->{
+                    RegistrationState.REGISTERED.value -> {
 
                     }
 
@@ -169,7 +169,7 @@ class RoomInfoFragment : BaseNavFragment() {
             // open bottom sheet from here.
 //            AddOrEditRoomInfoDialogFragment.newInstance(roomInfo)
 //                .show(childFragmentManager, tag)
-            RoomInformationContainerDialogFragment().show(childFragmentManager,tag)
+            RoomInformationContainerDialogFragment.newInstance(roomInfo).show(childFragmentManager, tag)
         }
 //        share.setOnClickListener {
 //            inviteUsingLink()
@@ -211,7 +211,7 @@ class RoomInfoFragment : BaseNavFragment() {
         @JvmStatic
         fun newInstance(isNewleyCreatedRoom: Boolean) = RoomInfoFragment().apply {
             arguments = Bundle().apply {
-                putBoolean(NEWLY_CREATED_ROOM,isNewleyCreatedRoom)
+                putBoolean(NEWLY_CREATED_ROOM, isNewleyCreatedRoom)
             }
         }
     }

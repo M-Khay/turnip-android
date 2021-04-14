@@ -44,6 +44,7 @@ class AddOrEditRoomInfoFragment : Fragment(),
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        roomInfo = arguments?.getParcelable<RoomInfo>(ROOM_INFO)
         setupView()
         wireListeners()
     }

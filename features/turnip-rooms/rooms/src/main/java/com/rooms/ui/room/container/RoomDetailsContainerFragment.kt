@@ -22,9 +22,9 @@ import com.rooms.ui.room.details.RoomDetailsArgs
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Prefs
+import kotlinx.android.synthetic.main.bottomview_room_register.*
 import kotlinx.android.synthetic.main.fragment_room_details_container.*
 import kotlinx.android.synthetic.main.room_info_actions_view.*
-import kotlinx.android.synthetic.main.room_register_bottom_view.*
 
 class RoomDetailsContainerFragment : BaseNavFragment() {
 

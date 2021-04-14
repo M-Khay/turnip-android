@@ -41,10 +41,10 @@ import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.parcel.Parcelize
+import kotlinx.android.synthetic.main.bottomview_room_details_control.view.*
 import kotlinx.android.synthetic.main.empty_audio_room_ghost_view.*
 import kotlinx.android.synthetic.main.error_tryagain_state_rooms.*
 import kotlinx.android.synthetic.main.fragment_room_details.*
-import kotlinx.android.synthetic.main.view_room_details_controls.view.*
 
 
 private const val PERMISSIONS_REQUEST_CODE = 2121
@@ -194,7 +194,7 @@ class RoomDetailsFragment : BaseNavFragment() {
                         binding.errorView.visibility = View.GONE
                         binding.roomDetailsContainer.visibility = View.VISIBLE
                         if (roomInfo != null) {
-                            if(roomInfo?.host != true && roomInfo?.registrationDetails?.get(0)?.registrationRequired  == true && roomInfo?.registrationDetails?.get(0)?.state != "registered" ){
+                            if(roomInfo?.host != true && roomInfo?.registrationDetails?.isNotEmpty() == true&&  roomInfo?.registrationDetails?.get(0)?.registrationRequired  == true && roomInfo?.registrationDetails?.get(0)?.state != "registered" ){
                                 locked_state_view.visibility = View.VISIBLE
                             }else {
                                 rtmToken = roomInfo?.rtmToken

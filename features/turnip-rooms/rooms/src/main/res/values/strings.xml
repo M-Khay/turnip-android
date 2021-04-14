@@ -147,5 +147,9 @@
     <string name="chat_locked_title">Chat is locked</string>
     <string name="chat_locked_desc">Register for the event first to get access to the chat area</string>
 
+    <string name="proceed_to_pay_text">Proceed to Pay</string>
+    <string name="proceed_to_pay_subtitle_text">You will be redirected to a secured payment gateway</string>
+    <string name="payment_warning_text">🚨 Please note: once a payment is made, it cannot be cancelled or refunded.</string>
+    <string name="done_text">Done</string>
 
 </resources>

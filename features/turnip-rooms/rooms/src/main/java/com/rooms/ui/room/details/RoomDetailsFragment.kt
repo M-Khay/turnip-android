@@ -194,16 +194,21 @@ class RoomDetailsFragment : BaseNavFragment() {
                         binding.errorView.visibility = View.GONE
                         binding.roomDetailsContainer.visibility = View.VISIBLE
                         if (roomInfo != null) {
-                            rtmToken = roomInfo?.rtmToken
-                            joinUpdateChannel(viewModel.roomStatusEvent.value)
-                            updateMembersView()
+                            if(roomInfo?.host != true && roomInfo?.registrationDetails?.get(0)?.registrationRequired  == true && roomInfo?.registrationDetails?.get(0)?.state != "registered" ){
+                                locked_state_view.visibility = View.VISIBLE
+                            }else {
+                                rtmToken = roomInfo?.rtmToken
+                                joinUpdateChannel(viewModel.roomStatusEvent.value)
+                                updateMembersView()
 
-                            binding.controlsView.invite.visibility = View.VISIBLE
-                            binding.controlsView.invite.setOnClickListener { onInviteClicked() }
+                                locked_state_view.visibility = View.GONE
+                                binding.controlsView.invite.visibility = View.VISIBLE
+                                binding.controlsView.invite.setOnClickListener { onInviteClicked() }
 
-                            if (roomInfo?.host == true) {
-                                binding.controlsView.settings.visibility = View.VISIBLE
-                                binding.controlsView.settings.setOnClickListener { onSettingsClicked() }
+                                if (roomInfo?.host == true) {
+                                    binding.controlsView.settings.visibility = View.VISIBLE
+                                    binding.controlsView.settings.setOnClickListener { onSettingsClicked() }
+                                }
                             }
                         }
                     }

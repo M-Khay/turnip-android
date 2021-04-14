@@ -1,14 +1,25 @@
 package com.rooms.ui.bottomSheetDialog
 
+import android.app.Dialog
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.fragment.app.viewModels
+import androidx.lifecycle.Observer
 import androidx.viewpager2.widget.ViewPager2
 import com.example.rooms_ui.R
+import com.google.android.material.bottomsheet.BottomSheetBehavior
+import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import com.rooms.network.data.roomdetails.RoomDetailsResponse
+import com.rooms.network.data.roomdetails.RoomInfo
+import com.rooms.ui.room.container.RoomDetailsContainerViewModel
+import gg.turnip.streamer.network.remote.Loading
+import gg.turnip.streamer.network.remote.StatefulResult
+import gg.turnip.streamer.network.remote.Success
 import kotlinx.android.synthetic.main.bottomsheet_room_info_container.*
 import kotlinx.android.synthetic.main.bottomsheet_room_info_container.basic_info
 import kotlinx.android.synthetic.main.bottomsheet_room_info_container.basic_info_text
@@ -19,10 +30,14 @@ import kotlinx.android.synthetic.main.bottomsheet_room_info_container.registrati
 import kotlinx.android.synthetic.main.bottomsheet_room_info_container.registration_highlighter
 import kotlinx.android.synthetic.main.bottomsheet_room_info_container.registration_text
 import kotlinx.android.synthetic.main.bottomsheet_room_info_container.viewPager
+import kotlinx.android.synthetic.main.fragment_room_info.*
+import kotlinx.android.synthetic.main.room_info_actions_view.*
 
 class RoomInformationContainerDialogFragment : BottomSheetDialogFragment() {
+
     private val highlighterList = mutableListOf<ImageView>()
     private val textList = mutableListOf<TextView>()
+
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -45,29 +60,17 @@ class RoomInformationContainerDialogFragment : BottomSheetDialogFragment() {
                 super.onPageSelected(position)
                 when (position) {
                     0 -> highlightSelectedPageHeader(0)
-                    1 -> {
-                        highlightSelectedPageHeader(1)
-
-                    }
+                    1 -> highlightSelectedPageHeader(1)
                     2 -> highlightSelectedPageHeader(2)
                 }
             }
         })
         setupNavigatonHeaderWithViewPager()
-
-
     }
 
 
-//    fun expandDialog(){
-//            val dialog = it as BottomSheetDialog
-//            val bottomSheet = dialog.findViewById<View>(R.id.design_bottom_sheet)
-//            bottomSheet?.let { sheet ->
-//                dialog.behavior.peekHeight = sheet.height
-//                sheet.parent.parent.requestLayout()
-//            }
-//        }
-//    }
+
+
     fun setupNavigatonHeaderWithViewPager() {
         payments.setOnClickListener {
             viewPager.currentItem = 2

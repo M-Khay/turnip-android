@@ -2,6 +2,7 @@ package com.rooms.network.data.roomdetails
 
 import android.os.Parcelable
 import androidx.annotation.Keep
+import com.google.gson.annotations.SerializedName
 import com.rooms.network.data.clubdetail.ClubDetails
 import com.rooms.network.data.pusher.RoomEventMetadata
 import kotlinx.android.parcel.Parcelize
@@ -21,11 +22,13 @@ data class RoomInfo(
     val host: Boolean,
     val inviteDynamicLink: String,
     var members: MutableList<RoomMemberInfo>,
-    val club : ClubDetails,
-    val rtmToken:String,
+    val club: ClubDetails,
+    val rtmToken: String,
     val details: RoomDetails,
-    val joinMuted : Boolean
-) : Parcelable , Serializable{
+    val joinMuted: Boolean,
+    @SerializedName("items")
+    val registrationDetails: MutableList<RegistrationDetails>
+) : Parcelable, Serializable {
     fun updateData(payload: RoomEventMetadata?) {
         payload?.let {
             memberCount = it.memberCount
@@ -49,10 +52,55 @@ data class RoomMemberInfo(
     val agoraUid: Int,
     val publisher: Boolean,
     val host: Boolean,
-    val active : Boolean
-) : Parcelable,Serializable
+    val active: Boolean
+) : Parcelable, Serializable
 
 @Keep
 @Parcelize
-data class RoomDetails(val description: String?, val eventTime:String?,val prizeMoney:Int?) :
+data class RoomDetails(val description: String?, val eventTime: String?, val prizeMoney: Int?) :
     Parcelable, Serializable
+
+@Keep
+@Parcelize
+data class RegistrationDetails(
+    val registrationTemplate: RegistrationTemplate,
+    val inventoryBought: Int,
+    val price: Float,
+    val commissionPercent: Float,
+    val type: String,
+    val _id: String,
+    val limitedInventory: Boolean,
+    val totalInventory: Int,
+    val registrationRequired: Boolean,
+    val createdBy: String,
+    val state: String,
+    val parentId: String,
+    val parentType : String,
+    val createdAt : String,
+    val updatedAt: String,
+    val __v : Int
+) : Parcelable, Serializable
+
+@Keep
+@Parcelize
+data class RegistrationTemplate(val fields: MutableList<Fields>) : Parcelable, Serializable
+
+
+@Keep
+@Parcelize
+data class Fields(
+    val values: String,
+    val name: String,
+    val inputType: String,
+    val isRequired: Boolean
+) : Parcelable, Serializable
+
+//TODO
+// to be changed after confirm with backend team
+enum class RegistrationState(val value: String){
+    ACTIVE("active"),
+    INACTIVE("inactive"),
+    REGISTERED("registered"),
+    FULL("full")
+}
+

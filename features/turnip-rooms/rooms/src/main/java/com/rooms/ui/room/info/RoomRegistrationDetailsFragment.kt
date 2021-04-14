@@ -14,7 +14,7 @@ import com.rooms.ui.room.info.adapter.RegistrationSelectedItemAdapter
 import com.rooms.ui.room.info.adapter.RegistrationUnselectedItemAdapter
 import kotlinx.android.synthetic.main.fragment_add_or_edit_registration.*
 
-class RoomRegistrationDetailsFragment: Fragment(), RegistrationItemClickListener {
+class RoomRegistrationDetailsFragment : Fragment(), RegistrationItemClickListener {
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -33,20 +33,34 @@ class RoomRegistrationDetailsFragment: Fragment(), RegistrationItemClickListener
         val usedRegistrationItems = mutableListOf<RegistrationItem>()
 //        allRegistrationItems.add(RegistrationItem("name","Name",false))
 //        allRegistrationItems.add(RegistrationItem("phone","Phone Number",false))
-        allRegistrationItems.add(RegistrationItem("email","Email Address",false))
-        allRegistrationItems.add(RegistrationItem("discord","Discord Id",false))
+        allRegistrationItems.add(RegistrationItem("email", "Email Address", false))
+        allRegistrationItems.add(RegistrationItem("discord", "Discord Id", false))
 
-        usedRegistrationItems.add(RegistrationItem("name","Name",false))
-        usedRegistrationItems.add(RegistrationItem("phone","Phone Number",false))
+        usedRegistrationItems.add(RegistrationItem("name", "Name", false))
+        usedRegistrationItems.add(RegistrationItem("phone", "Phone Number", false))
 
-        unselectedRegistrationItem.adapter = RegistrationUnselectedItemAdapter(allRegistrationItems,this)
-        selectedRegistrationItem.adapter = RegistrationSelectedItemAdapter(allRegistrationItems,this)
+        unselectedRegistrationItem.adapter =
+            RegistrationUnselectedItemAdapter(allRegistrationItems, this)
+        selectedRegistrationItem.adapter =
+            RegistrationSelectedItemAdapter(allRegistrationItems, this)
 
+        wireListeners()
 
+    }
+
+    private fun wireListeners() {
+        registrationSwitch.setOnCheckedChangeListener { _, isChecked ->
+            registration_details_view.visibility = if (isChecked) View.VISIBLE else View.GONE
+        }
+        slotSwitch.setOnCheckedChangeListener { _, isChecked ->
+            slot_details_view.visibility = if (isChecked) View.VISIBLE else View.GONE
+
+        }
     }
 
 
     override fun onItemClicked(registrationItem: RegistrationItem, selected: Boolean) {
+
     }
 
 }

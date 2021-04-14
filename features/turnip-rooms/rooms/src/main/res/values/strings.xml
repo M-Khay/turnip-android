@@ -140,12 +140,12 @@
     <string name="limited_slots_checked_desc">Enter the max. capacity you want in the event</string>
     <string name="total_slots_title">🎰 Total Slots</string>
     <string name="enter_number_text">Enter Number</string>
-    <string name="total_slots_desc">💡 Once a participant registers, a slot is filled. You can increase the slots manually later.</string>
     <string name="entry_fee_text">Entry Fee</string>
-    <string name="name_text">Entry Fee</string>
-    <string name="email_id_text">Entry Fee</string>
-    <string name="phone_number_text">Entry Fee</string>
-    <string name="Discord__text">Entry Fee</string>
+    <string name="total_slots_desc">💡 Once a participant registers, a slot is filled. You can increase the slots manually later.</string>
+    <string name="audio_locked_title">Audio Lobby is locked</string>
+    <string name="audio_locked_desc">Register for the event first to get access to the audio lobby</string>
+    <string name="chat_locked_title">Chat is locked</string>
+    <string name="chat_locked_desc">Register for the event first to get access to the chat area</string>
 
 
 </resources>

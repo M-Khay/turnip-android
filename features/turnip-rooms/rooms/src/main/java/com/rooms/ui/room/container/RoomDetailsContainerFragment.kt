@@ -23,6 +23,7 @@ import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.fragment_room_details_container.*
+import kotlinx.android.synthetic.main.room_info_actions_view.*
 import kotlinx.android.synthetic.main.room_register_bottom_view.*
 
 class RoomDetailsContainerFragment : BaseNavFragment() {
@@ -33,6 +34,8 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
 
     private val highlighterList = mutableListOf<ImageView>()
     private val textList = mutableListOf<TextView>()
+
+    private var roomInfo: RoomInfo? = null
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -94,12 +97,19 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
                         }else {
                             Prefs.putBoolean(navigationArgs.roomID, true)
                         }
+                        roomInfo = state.data.data
+                        setupView()
                     }
                 }
             })
-
     }
 
+
+    private fun setupView() {
+        if (roomInfo?.host == false) {
+            room_registration_view.visibility = View.VISIBLE
+        }
+    }
     private fun initFragmentHeaderView() {
         member_count.text = "0"
         channel_name.text = navigationArgs.channelName

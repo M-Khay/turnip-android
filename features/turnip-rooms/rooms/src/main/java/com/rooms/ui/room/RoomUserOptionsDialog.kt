@@ -8,7 +8,7 @@ import android.widget.ImageView
 import androidx.fragment.app.DialogFragment
 import com.example.rooms_ui.R
 import com.rooms.network.data.roomdetails.RoomMemberInfo
-import com.rooms.ui.room.details.RoomDetailsFragment
+import com.rooms.ui.room.details.RoomAudioLobbyFragment
 
 class RoomUserOptionsDialog(
     val user: RoomMemberInfo,
@@ -43,12 +43,12 @@ class RoomUserOptionsDialog(
         muteImageView.isActivated = isMuted.not()
         muteImageView.setOnClickListener {
             if (isMuted.not()) {
-                (parentFragment as? RoomDetailsFragment)?.muteUser(userId = user.id)
+                (parentFragment as? RoomAudioLobbyFragment)?.muteUser(userId = user.id)
             }
             dismiss()
         }
         view.findViewById<ImageView>(R.id.kick_user).setOnClickListener {
-            (parentFragment as? RoomDetailsFragment)?.kickUser(userId = user.id)
+            (parentFragment as? RoomAudioLobbyFragment)?.kickUser(userId = user.id)
             dismiss()
         }
     }

@@ -60,7 +60,7 @@ data class RoomDetailsArgs(
 
 private const val ROOM_DETAILS_ARGS = "ROOM_DETIALS_ARGS"
 
-class RoomDetailsFragment : BaseNavFragment() {
+class RoomAudioLobbyFragment : BaseNavFragment() {
 
     private val viewModel: RoomDetailsViewModel by viewModels()
     private val sharedViewModel: RoomSharedViewModel by viewModels(ownerProducer = { requireActivity() })
@@ -420,7 +420,7 @@ class RoomDetailsFragment : BaseNavFragment() {
     companion object {
         const val TAG = "RoomsDetailsFragment"
 
-        fun newInstance(roomDetailsArgs: RoomDetailsArgs?) = RoomDetailsFragment().apply {
+        fun newInstance(roomDetailsArgs: RoomDetailsArgs?) = RoomAudioLobbyFragment().apply {
             roomInfo = null
             arguments = Bundle().apply {
                 putParcelable(ROOM_DETAILS_ARGS, roomDetailsArgs)

@@ -24,7 +24,6 @@ import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.bottomview_room_register.*
 import kotlinx.android.synthetic.main.fragment_room_details_container.*
-import kotlinx.android.synthetic.main.room_info_actions_view.*
 
 class RoomDetailsContainerFragment : BaseNavFragment() {
 
@@ -82,7 +81,11 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
 
     private fun wireListeners() {
         register.setOnClickListener {
-            findNavController().navigate(R.id.action_roomDetailsContainerFragment_to_RoomRegistrationFragment)
+            findNavController().navigate(
+                RoomDetailsContainerFragmentDirections.actionRoomDetailsContainerFragmentToRoomRegistrationFragment(
+                    roomInfo?.registrationDetails?.get(0)
+                )
+            )
         }
     }
 
@@ -92,9 +95,9 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
             Observer<StatefulResult<RoomDetailsResponse>> { state ->
                 when (state) {
                     is Success<RoomDetailsResponse> -> {
-                        if(Prefs.getBoolean(navigationArgs.roomID,false)){
+                        if (Prefs.getBoolean(navigationArgs.roomID, false)) {
                             viewPager.currentItem = 1
-                        }else {
+                        } else {
                             Prefs.putBoolean(navigationArgs.roomID, true)
                         }
                         roomInfo = state.data.data
@@ -110,6 +113,7 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
             room_registration_view.visibility = View.VISIBLE
         }
     }
+
     private fun initFragmentHeaderView() {
         member_count.text = "0"
         channel_name.text = navigationArgs.channelName

@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
@@ -11,6 +12,7 @@ import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rooms_ui.R
 import com.rooms.network.data.registration.AllRegistrationFieldsResponse
+import com.rooms.network.data.registration.CreateRoomRegistration
 import com.rooms.network.data.registration.CreateRoomRegistrationRequest
 import com.rooms.network.data.roomdetails.Fields
 import com.rooms.network.data.roomdetails.RegistrationTemplate
@@ -34,7 +36,8 @@ class RoomRegistrationDetailsFragment : Fragment(), RegistrationItemClickListene
     val viewModel: RoomRegistrationDetailsViewModel by viewModels()
     val allRegistrationItems = mutableSetOf<Fields>()
     val usedRegistrationItems = mutableSetOf<Fields>()
-    val unUsedRegistrationItems = mutableSetOf<Fields>()
+    var unUsedRegistrationItems = mutableSetOf<Fields>()
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -58,18 +61,23 @@ class RoomRegistrationDetailsFragment : Fragment(), RegistrationItemClickListene
     private fun setupView() {
 
         if (roomInfo?.registrationDetails?.isNotEmpty() == true &&
-            roomInfo?.registrationDetails?.get(0)?.registrationTemplate?.fields?.isNotEmpty() == true) {
+            roomInfo?.registrationDetails?.get(0)?.registrationTemplate?.fields?.isNotEmpty() == true
+        ) {
             roomInfo?.registrationDetails?.get(0)?.registrationTemplate?.fields?.forEach {
                 usedRegistrationItems.add(it)
             }
-        }else{
-            for (i in 0..1){
+        } else {
+            for (i in 0..1) {
                 usedRegistrationItems.add(allRegistrationItems.elementAt(i))
             }
         }
+        unUsedRegistrationItems =
+            allRegistrationItems.minus(usedRegistrationItems) {
+                it.name
+            }.toMutableSet()
         unselectedRegistrationItem.adapter =
             RegistrationUnselectedItemAdapter(
-                allRegistrationItems.subtract(usedRegistrationItems), this
+                unUsedRegistrationItems, this
             )
         selectedRegistrationItem.adapter =
             RegistrationSelectedItemAdapter(
@@ -124,43 +132,71 @@ class RoomRegistrationDetailsFragment : Fragment(), RegistrationItemClickListene
         }
 
         done.setOnClickListener {
-            val limitedInventory = slotSwitch.isChecked
-            val registrationRequired = registrationSwitch.isChecked
-            val price = 0
-            var totalInventory: Int? = null
-            val fields = mutableListOf<Fields>()
-            var registrationTemplate: RegistrationTemplate? = null
-            if (registrationRequired) {
-                usedRegistrationItems.forEach {
-                    fields.add(it)
+            if (validateInput()) {
+                val limitedInventory = slotSwitch.isChecked
+                val registrationRequired = registrationSwitch.isChecked
+                val price = 0
+                var totalInventory: Int? = null
+                val fields = mutableListOf<Fields>()
+                var registrationTemplate: RegistrationTemplate? = null
+                if (registrationRequired) {
+                    usedRegistrationItems.forEach {
+                        fields.add(it)
+                    }
+                    registrationTemplate = RegistrationTemplate(fields)
                 }
-                registrationTemplate = RegistrationTemplate(fields)
+                if (limitedInventory) {
+                    totalInventory = slot_et.text.toString().toInt()
+                }
+                val createRoomRegistrationRequest = CreateRoomRegistrationRequest(
+                    CreateRoomRegistration(
+                        limitedInventory,
+                        totalInventory,
+                        price,
+                        registrationRequired,
+                        registrationTemplate
+                    )
+                )
+                viewModel.createRoomRegistration(
+                    roomInfo?._id,
+                    createRoomRegistrationRequest,
+                    requireContext()
+                )
 
             }
-            if (limitedInventory) {
-                totalInventory = slot_et.text.toString().toInt()
-            }
-            val createRoomRegistrationRequest = CreateRoomRegistrationRequest(
-                limitedInventory,
-                totalInventory,
-                price,
-                registrationRequired,
-                registrationTemplate
-
-            )
-            viewModel.createRoomRegistration(
-                roomInfo?._id,
-                createRoomRegistrationRequest,
-                requireContext()
-            )
-
 
         }
     }
 
+    private fun validateInput(): Boolean {
+        if (slotSwitch.isChecked && slot_et.text.toString().isNullOrEmpty()) {
+            Toast.makeText(context, "Please enter total slots", Toast.LENGTH_SHORT).show()
+            return false
+        }
+        if (registrationSwitch.isChecked && usedRegistrationItems.size == 0) {
+            Toast.makeText(
+                context,
+                "Please select at least on registration field",
+                Toast.LENGTH_SHORT
+            ).show()
+            return false
+        }
+        return true
+    }
+
 
     override fun onItemClicked(registrationItem: Fields, selected: Boolean) {
-
+        if (selected) {
+            unUsedRegistrationItems.remove(registrationItem)
+            usedRegistrationItems.add(registrationItem)
+            selectedRegistrationItem.adapter?.notifyDataSetChanged()
+            unselectedRegistrationItem.adapter?.notifyDataSetChanged()
+        } else {
+            usedRegistrationItems.remove(registrationItem)
+            unUsedRegistrationItems.add(registrationItem)
+            selectedRegistrationItem.adapter?.notifyDataSetChanged()
+            unselectedRegistrationItem.adapter?.notifyDataSetChanged()
+        }
     }
 
     companion object {
@@ -171,4 +207,7 @@ class RoomRegistrationDetailsFragment : Fragment(), RegistrationItemClickListene
                 }
             }
     }
+
+    fun <T, R> Collection<T>.minus(elements: Collection<T>, selector: (T) -> R?) =
+        filter { t -> elements.none { selector(it) == selector(t) } }
 }

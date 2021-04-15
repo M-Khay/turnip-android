@@ -19,7 +19,7 @@ import com.rooms.service.RoomService
 import kotlinx.android.synthetic.main.fragment_chat_details.*
 
 
-class ChatDetailsFragment : Fragment() {
+class RoomChatFragment : Fragment() {
 
     private var chatsListAdapter : ChatsListAdapter? = null
 
@@ -94,7 +94,7 @@ class ChatDetailsFragment : Fragment() {
     companion object {
         @JvmStatic
         fun newInstance() =
-            ChatDetailsFragment()
+            RoomChatFragment()
     }
 
     fun hideSoftKeyboard() {

@@ -4,7 +4,7 @@
     android:layout_height="match_parent"
     android:background="@color/turnipGreyDarkest"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    tools:context="com.rooms.ui.room.discussion.ChatDetailsFragment">
+    tools:context="com.rooms.ui.room.discussion.RoomChatFragment">
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/payments"

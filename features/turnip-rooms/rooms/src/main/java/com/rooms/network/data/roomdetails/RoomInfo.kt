@@ -85,14 +85,13 @@ data class RegistrationDetails(
 @Parcelize
 data class RegistrationTemplate(val fields: MutableList<Fields>) : Parcelable, Serializable
 
-
 @Keep
 @Parcelize
 data class Fields(
     val values: List<String>,
     val name: String,
     val inputType: String,
-    val isRequired: Boolean
+    var isRequired: Boolean
 ) : Parcelable, Serializable
 
 //TODO

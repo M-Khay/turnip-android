@@ -1,0 +1,109 @@
+package com.rooms.ui.room.registration
+
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.fragment.app.viewModels
+import androidx.lifecycle.Observer
+import androidx.navigation.fragment.navArgs
+import com.example.rooms_ui.R
+import com.google.android.material.textfield.TextInputEditText
+import com.rooms.network.data.registration.DoRoomRegistrationRequest
+import com.rooms.network.data.registration.RegistrationFields
+import com.rooms.network.data.registration.UserRegistrationDetails
+import com.rooms.network.data.roomdetails.Fields
+import com.rooms.ui.BaseNavFragment
+import gg.turnip.streamer.network.remote.Failed
+import gg.turnip.streamer.network.remote.Loading
+import gg.turnip.streamer.network.remote.Success
+import gg.turnip.streamer.utils.Log
+import kotlinx.android.synthetic.main.bottomview_proceed_to_pay.*
+
+class RoomRegistrationFragment : BaseNavFragment() {
+    val arguments: RoomRegistrationFragmentArgs by navArgs()
+    private val registrationFieldViewList = mutableListOf<View>()
+    private var registrationFields: MutableList<Fields>? = null
+    var itemId: String? = null
+    val viewModel: RoomRegistrationViewModel by viewModels()
+
+    private val userEnteredFields = mutableListOf<RegistrationFields>()
+
+    override fun onCreateView(
+        inflater: LayoutInflater, container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View? {
+        val view = inflater.inflate(R.layout.fragment_room_registration, container, false)
+        val parentContainer = view.findViewById<LinearLayout>(R.id.field_container)
+        registrationFields = arguments.registrationDetails?.registrationTemplate?.fields
+        itemId = arguments.registrationDetails?._id
+
+        registrationFields?.forEachIndexed { index, field ->
+            registrationFieldViewList.add(
+                inflater.inflate(
+                    R.layout.room_registration_item_view,
+                    container,
+                    false
+                )
+            )
+            registrationFieldViewList[index].findViewById<TextView>(R.id.field_title).text =
+                field.name
+            parentContainer.addView(registrationFieldViewList[index])
+        }
+
+
+        return view
+    }
+
+    private fun wireListener() {
+        proceedToPay.setOnClickListener {
+            if (validateInput() && itemId.isNullOrEmpty().not()) {
+                val doRoomRegistrationRequest = DoRoomRegistrationRequest(
+                    itemId ?: "", // since itemId check is already done before entering this block.
+                    UserRegistrationDetails(userEnteredFields)
+                )
+                viewModel.doRoomRegistration(doRoomRegistrationRequest, requireContext())
+            }
+        }
+    }
+
+    private fun validateInput(): Boolean {
+        registrationFieldViewList.forEachIndexed { index, view ->
+            val field = registrationFields?.get(index)
+            val enteredValue =
+                view.findViewById<TextInputEditText>(R.id.field_value).text.toString()
+            if (field?.isRequired == true && enteredValue.isEmpty()
+            ) {
+                return false
+            }
+            userEnteredFields.add(RegistrationFields(field?.name, enteredValue))
+        }
+        return true
+    }
+
+    private fun wireObserver() {
+        viewModel.roomRegistrationResponse.observe(viewLifecycleOwner, Observer {
+            when (it) {
+                is Success<Any> -> {
+                    Log.d("RoomRegistration", "success")
+                }
+
+                is Loading -> {
+                    Log.d("RoomRegistration", "Loading")
+                }
+
+                is Failed -> {
+                    Log.d("RoomRegistration", "Failed")
+                }
+            }
+        })
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        wireObserver()
+        wireListener()
+    }
+}

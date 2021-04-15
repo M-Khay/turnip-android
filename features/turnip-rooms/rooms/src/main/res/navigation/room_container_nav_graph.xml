@@ -157,7 +157,7 @@
 
     <fragment
         android:id="@+id/RoomRegistrationFragment"
-        android:name="com.rooms.ui.room.RoomRegistrationFragment"
+        android:name="com.rooms.ui.room.registration.RoomRegistrationFragment"
         android:label="RoomRegistrationFragment" >
         <argument
             android:name="registrationDetails"

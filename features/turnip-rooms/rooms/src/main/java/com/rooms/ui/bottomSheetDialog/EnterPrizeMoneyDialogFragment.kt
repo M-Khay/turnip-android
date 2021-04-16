@@ -1,16 +1,17 @@
 package com.rooms.ui.bottomSheetDialog
 
+import android.app.Dialog
 import android.content.Context
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
-import android.widget.EditText
 import com.example.rooms_ui.R
+import com.google.android.material.bottomsheet.BottomSheetBehavior
+import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.android.material.textfield.TextInputEditText
-import kotlinx.android.synthetic.main.bottomsheet_add_or_edit_room_info.*
 import kotlinx.android.synthetic.main.bottomsheet_enter_prize_amount.*
 
 class EnterPrizeMoneyDialogFragment : BottomSheetDialogFragment() {
@@ -59,6 +60,8 @@ class EnterPrizeMoneyDialogFragment : BottomSheetDialogFragment() {
         )
         editText.requestFocus()
     }
+
+
 
 
 }

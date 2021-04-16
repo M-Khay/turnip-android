@@ -1,0 +1,63 @@
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/turnipGreyDarkest"
+    android:paddingStart="@dimen/sixteen_dp"
+    android:paddingTop="@dimen/sixteen_dp"
+    android:paddingEnd="@dimen/sixteen_dp"
+    tools:context="com.rooms.ui.room.registration.RoomRegistrationFragment">
+
+    <ImageView
+        android:id="@+id/back_icon"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:srcCompat="@drawable/back_grey" />
+
+    <TextView
+        android:id="@+id/title"
+        style="@style/SpaceBold20spWhiteBold"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/sixteen_dp"
+        android:letterSpacing="0.05"
+        android:text="@string/register_now_text"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/back_icon" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginBottom="@dimen/twelve_dp"
+        app:layout_constraintBottom_toTopOf="@id/payment_warning"
+        app:layout_constraintTop_toBottomOf="@id/title">
+
+        <LinearLayout
+            android:id="@+id/field_container"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            app:layout_constraintTop_toBottomOf="@id/title" />
+    </ScrollView>
+
+    <TextView
+        android:id="@+id/payment_warning"
+        style="@style/Rubik12spGreyMediumNormal"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/twelve_dp"
+        android:text="@string/payment_warning_text"
+        app:layout_constraintBottom_toTopOf="@id/pay_bottomview"/>
+
+    <include
+        android:id="@+id/pay_bottomview"
+        layout="@layout/bottomview_proceed_to_pay"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:layout_constraintBottom_toBottomOf="parent" />
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>

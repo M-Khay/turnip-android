@@ -105,6 +105,7 @@
     <string name="chat_text">Chat</string>
     <string name="event_start_Text">Event Starts</string>
     <string name="win_prize_text">Win Prizes Worth</string>
+    <string name="slot_left_text">Total Slots Left</string>
     <string name="whats_happening_text">What’s going to happen?</string>
     <string name="add_details_text">Add Details</string>
     <string name="edit_details_text">Edit Details</string>
@@ -115,11 +116,40 @@
     <string name="prize_money_text">Prize Money ( ₹ )</string>
     <string name="add_text">Add</string>
     <string name="maybe_later_text">Maybe Later</string>
-        <string name="prize_money_title">Prize Money ( ₹ )</string>
+    <string name="prize_money_title">Prize Money ( ₹ )</string>
 
+    <string name="basic_info_text">Basic Info.</string>
+    <string name="registrations_text">Registrations</string>
+    <string name="register_text">Register</string>
+    <string name="payments_text">Payments</string>
+    <string name="register_now_text">Register Now</string>
 
     <string name="no_chats_yet_text">No chats yet</string>
+    <string name="user_registered_title">Congrats! You are in</string>
+    <string name="user_registered_sub_title">You can now access the audio lobby and chat areas.</string>
     <string name="empty_chat_details_text">Empty is scary! Drop a 👋 hi, or talk about your 😻 cat and turnip the 🔥 heat.</string>
 
+
+    <string name="require_registration_title">Requires Registration</string>
+    <string name="require_registration__unchecked_desc">On selecting, you have to select the details you want from participants</string>
+    <string name="require_registration__checked_desc">Select the details you want from participants during registration</string>
+    <string name="mandatory_text">Is this Mandatory?</string>
+    <string name="end_registration_title">💡 You can end registrations anytime later.</string>
+    <string name="limited_slots_title">Limited Slots</string>
+    <string name="limited_slots_uncheck_desc">On selecting, you have to enter the max. capacity you want in the event</string>
+    <string name="limited_slots_checked_desc">Enter the max. capacity you want in the event</string>
+    <string name="total_slots_title">🎰 Total Slots</string>
+    <string name="enter_number_text">Enter Number</string>
+    <string name="entry_fee_text">Entry Fee</string>
+    <string name="total_slots_desc">💡 Once a participant registers, a slot is filled. You can increase the slots manually later.</string>
+    <string name="audio_locked_title">Audio Lobby is locked</string>
+    <string name="audio_locked_desc">Register for the event first to get access to the audio lobby</string>
+    <string name="chat_locked_title">Chat is locked</string>
+    <string name="chat_locked_desc">Register for the event first to get access to the chat area</string>
+
+    <string name="proceed_to_pay_text">Proceed to Pay</string>
+    <string name="proceed_to_pay_subtitle_text">You will be redirected to a secured payment gateway</string>
+    <string name="payment_warning_text">🚨 Please note: once a payment is made, it cannot be cancelled or refunded.</string>
+    <string name="done_text">Done</string>
 
 </resources>

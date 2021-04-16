@@ -23,7 +23,7 @@ class OverlaySidePanel(val view: View, private val listener: OverlaySidePanelCli
 
     init {
         view.apply {
-            chat.setOnClickListener(this@OverlaySidePanel)
+            payments.setOnClickListener(this@OverlaySidePanel)
             subscribers.setOnClickListener(this@OverlaySidePanel)
             donations.setOnClickListener(this@OverlaySidePanel)
             effects.setOnClickListener(this@OverlaySidePanel)
@@ -33,7 +33,7 @@ class OverlaySidePanel(val view: View, private val listener: OverlaySidePanelCli
     fun pushOverlayPanelObject(listPanelObject: List<OverlayPanel>) {
         listPanelObject.forEach { panelObject ->
             when (panelObject) {
-                is ChatOverlayPanel -> panelMap[R.id.chat] = panelObject
+                is ChatOverlayPanel -> panelMap[R.id.payments] = panelObject
                 is SubscribersOverlayPanel -> panelMap[R.id.subscribers] = panelObject
                 is DonationOverlayPanel -> panelMap[R.id.donations] = panelObject
                 is EffectsOverlayPanel -> panelMap[R.id.effects] = panelObject
@@ -44,7 +44,7 @@ class OverlaySidePanel(val view: View, private val listener: OverlaySidePanelCli
     private fun updateSelectedPanelButton(selectedViewId: Int) {
         fun getBackgroundView(id: Int): Int =
             when (id) {
-                R.id.chat -> R.id.chat_background
+                R.id.payments -> R.id.chat_background
                 R.id.subscribers -> R.id.subscribers_background
                 R.id.donations -> R.id.donations_background
                 R.id.effects -> R.id.effects_background
@@ -53,14 +53,14 @@ class OverlaySidePanel(val view: View, private val listener: OverlaySidePanelCli
 
         fun getTextView(id: Int): Int =
             when (id) {
-                R.id.chat -> R.id.tvChats
+                R.id.payments -> R.id.tvChats
                 R.id.subscribers -> R.id.tvSubscribers
                 R.id.donations -> R.id.tvDonations
                 R.id.effects -> R.id.tvEffects
                 else -> -1
             }
 
-        val listOfIds = listOf<Int>(R.id.chat, R.id.subscribers, R.id.donations, R.id.effects)
+        val listOfIds = listOf<Int>(R.id.payments, R.id.subscribers, R.id.donations, R.id.effects)
         listOfIds.forEach {
             val backgroundViewId = getBackgroundView(it)
             val textViewId = getTextView(it)
@@ -86,8 +86,8 @@ class OverlaySidePanel(val view: View, private val listener: OverlaySidePanelCli
     override fun onClick(v: View?) {
         v?.let {
             when (v.id) {
-                R.id.chat -> {
-                    listener.changePanelView(panelMap[R.id.chat])
+                R.id.payments -> {
+                    listener.changePanelView(panelMap[R.id.payments])
                     AnalyticsApiImpl.setScreen(
                         v.context, Constants.STREAMING, Constants.PROP_CHAT_SCREEN
                     )

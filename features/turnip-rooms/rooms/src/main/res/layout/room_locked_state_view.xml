@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/turnip_grey_darkest">
+
+        <ImageView
+            android:id="@+id/ivLocked"
+            android:layout_width="@dimen/one_hundred_sixty_dp"
+            android:layout_height="@dimen/one_hundred_sixty_dp"
+            android:layout_marginTop="@dimen/one_hundred_eighty_dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:srcCompat="@drawable/ic_audio_lobby_locked" />
+
+
+        <TextView
+            android:id="@+id/tvLockedTitle"
+            style="@style/Space20spWhiteBold"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="@string/audio_locked_title"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/ivLocked" />
+
+        <TextView
+            android:id="@+id/tvLockedDescription"
+            style="@style/SpaceMedium14spGreyMediumNormal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="30dp"
+            android:layout_marginTop="16dp"
+            android:layout_marginEnd="30dp"
+            android:gravity="center"
+            android:text="@string/audio_locked_desc"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/tvLockedTitle" />
+
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+

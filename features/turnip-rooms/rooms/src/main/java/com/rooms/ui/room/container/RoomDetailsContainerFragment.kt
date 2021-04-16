@@ -8,6 +8,7 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
+import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.viewpager2.widget.ViewPager2
 import com.bumptech.glide.Glide
@@ -21,6 +22,7 @@ import com.rooms.ui.room.details.RoomDetailsArgs
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Prefs
+import kotlinx.android.synthetic.main.bottomview_room_register.*
 import kotlinx.android.synthetic.main.fragment_room_details_container.*
 
 class RoomDetailsContainerFragment : BaseNavFragment() {
@@ -31,6 +33,8 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
 
     private val highlighterList = mutableListOf<ImageView>()
     private val textList = mutableListOf<TextView>()
+
+    private var roomInfo: RoomInfo? = null
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -72,6 +76,17 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
         initFragmentHeaderView()
         fetchRoomDetails()
         wireObserver()
+        wireListeners()
+    }
+
+    private fun wireListeners() {
+        register.setOnClickListener {
+            findNavController().navigate(
+                RoomDetailsContainerFragmentDirections.actionRoomDetailsContainerFragmentToRoomRegistrationFragment(
+                    roomInfo?.registrationDetails?.get(0)
+                )
+            )
+        }
     }
 
     private fun wireObserver() {
@@ -80,16 +95,23 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
             Observer<StatefulResult<RoomDetailsResponse>> { state ->
                 when (state) {
                     is Success<RoomDetailsResponse> -> {
-                        if(Prefs.getBoolean(navigationArgs.roomID,false)){
+                        if (Prefs.getBoolean(navigationArgs.roomID, false)) {
                             viewPager.currentItem = 1
-
-                        }else {
+                        } else {
                             Prefs.putBoolean(navigationArgs.roomID, true)
                         }
+                        roomInfo = state.data.data
+                        setupView()
                     }
                 }
             })
+    }
 
+
+    private fun setupView() {
+        if (roomInfo?.host == false) {
+            room_registration_view.visibility = View.VISIBLE
+        }
     }
 
     private fun initFragmentHeaderView() {
@@ -138,23 +160,23 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
     }
 
     fun setupNavigatonHeaderWithViewPager() {
-        chat.setOnClickListener {
+        payments.setOnClickListener {
             viewPager.currentItem = 2
 
         }
-        audio_lobby.setOnClickListener {
+        registration.setOnClickListener {
             viewPager.currentItem = 1
         }
 
-        room_detail.setOnClickListener {
+        basic_info.setOnClickListener {
             viewPager.currentItem = 0
         }
         highlighterList.add(0, room_detail_highlighter)
-        highlighterList.add(1, audio_lobby_highlighter)
-        highlighterList.add(2, chat_highlighter)
+        highlighterList.add(1, registration_highlighter)
+        highlighterList.add(2, payments_highlighter)
 
-        textList.add(0, room_detail_text)
-        textList.add(1, audio_lobby_text)
-        textList.add(2, chat_text)
+        textList.add(0, basic_info_text)
+        textList.add(1, registration_text)
+        textList.add(2, payments_text)
     }
 }

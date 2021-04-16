@@ -13,22 +13,21 @@ import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
+import com.rooms.network.data.roomdetails.RegistrationState
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.ui.BaseNavFragment
-import com.rooms.ui.bottomSheetDialog.AddOrEditRoomInfoDialogFragment
-import com.rooms.ui.bottomSheetDialog.AddOrEditRoomInfoViewModel
 import com.rooms.ui.bottomSheetDialog.DateTimeUtil
+import com.rooms.ui.bottomSheetDialog.RoomInformationContainerDialogFragment
 import com.rooms.ui.room.container.RoomDetailsContainerViewModel
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
-import gg.turnip.streamer.utils.Log
 import kotlinx.android.synthetic.main.fragment_room_info.*
 import kotlinx.android.synthetic.main.room_info_actions_view.*
 
 
-private const val NEWLEY_CREATED_ROOM = "newley_created_room"
+private const val NEWLY_CREATED_ROOM = "newly_created_room"
 
 class RoomInfoFragment : BaseNavFragment() {
     private val roomContainerViewModel: RoomDetailsContainerViewModel by viewModels(ownerProducer = { requireParentFragment() })
@@ -85,13 +84,30 @@ class RoomInfoFragment : BaseNavFragment() {
 
     private fun setupRoomInfoView() {
         // show bottom sheet to fill in room info, only after the first time room is created and user is visiting that room
-        if(arguments?.getBoolean(NEWLEY_CREATED_ROOM) == true){
-            arguments?.putBoolean(NEWLEY_CREATED_ROOM, false)
-            AddOrEditRoomInfoDialogFragment.newInstance(roomInfo)
-                .show(childFragmentManager, tag)
+        if (arguments?.getBoolean(NEWLY_CREATED_ROOM) == true) {
+            arguments?.putBoolean(NEWLY_CREATED_ROOM, false)
+//            AddOrEditRoomInfoDialogFragment.newInstance(roomInfo)
+//                .show(childFragmentManager, tag)
         }
         if (roomInfo?.host == true) {
             add_edit_details.visibility = View.VISIBLE
+        } else {
+            if (roomInfo?.registrationDetails?.isNotEmpty() == true && roomInfo?.registrationDetails?.get(0)?.registrationRequired == true) {
+                // show view as per registration state.
+                when (roomInfo?.registrationDetails?.get(0)?.state) {
+                    RegistrationState.FULL.value -> {
+
+                    }
+                    RegistrationState.INACTIVE.value -> {
+
+                    }
+                    RegistrationState.REGISTERED.value -> {
+
+                    }
+
+
+                }
+            }
         }
         roomInfo?.club?.name?.let {
             club_header_container.visibility = View.VISIBLE
@@ -151,19 +167,20 @@ class RoomInfoFragment : BaseNavFragment() {
     fun wireListeners() {
         add_edit_details.setOnClickListener {
             // open bottom sheet from here.
-            AddOrEditRoomInfoDialogFragment.newInstance(roomInfo)
-                .show(childFragmentManager, tag)
+//            AddOrEditRoomInfoDialogFragment.newInstance(roomInfo)
+//                .show(childFragmentManager, tag)
+            RoomInformationContainerDialogFragment.newInstance(roomInfo).show(childFragmentManager, tag)
         }
-        share.setOnClickListener {
-            inviteUsingLink()
-        }
-        share_whatsapp.setOnClickListener {
-            try {
-                shareOnWhatsapp()
-            } catch (e: Exception) {
-                Log.d("Error while sharing", e.localizedMessage)
-            }
-        }
+//        share.setOnClickListener {
+//            inviteUsingLink()
+//        }
+//        share_whatsapp.setOnClickListener {
+//            try {
+//                shareOnWhatsapp()
+//            } catch (e: Exception) {
+//                Log.d("Error while sharing", e.localizedMessage)
+//            }
+//        }
     }
 
     private fun shareOnWhatsapp() {
@@ -194,7 +211,7 @@ class RoomInfoFragment : BaseNavFragment() {
         @JvmStatic
         fun newInstance(isNewleyCreatedRoom: Boolean) = RoomInfoFragment().apply {
             arguments = Bundle().apply {
-                putBoolean(NEWLEY_CREATED_ROOM,isNewleyCreatedRoom)
+                putBoolean(NEWLY_CREATED_ROOM, isNewleyCreatedRoom)
             }
         }
     }

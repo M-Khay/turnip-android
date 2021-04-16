@@ -4,10 +4,10 @@
     android:layout_height="match_parent"
     android:background="@color/turnipGreyDarkest"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    tools:context="com.rooms.ui.room.discussion.ChatDetailsFragment">
+    tools:context="com.rooms.ui.room.discussion.RoomChatFragment">
 
     <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/chat"
+        android:id="@+id/payments"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_marginStart="@dimen/sixteen_dp"
@@ -62,7 +62,7 @@
             app:layout_constraintRight_toRightOf="parent" />
 
         <EditText
-            android:id="@+id/chat_text"
+            android:id="@+id/payments_text"
             android:hint="Type a Message"
             android:layout_width="0dp"
             android:layout_height="match_parent"

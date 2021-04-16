@@ -96,10 +96,14 @@ class RoomRegistrationFragment : BaseNavFragment() {
     private fun wireObserver() {
         viewModel.roomRegistrationResponse.observe(viewLifecycleOwner, Observer {
             when (it) {
-                is Success<Any> -> {
+                is Success<DoRegistrationResponse> -> {
                     Log.d("RoomRegistration", "success")
-                    loading_view.visibility = View.GONE
-                    requireActivity().onBackPressed()
+                    if (it.data.data.payment != null) {
+                        launchPayments(it.data.data)
+                    } else {
+                        loading_view.visibility = View.GONE
+                        requireActivity().onBackPressed()
+                    }
                 }
 
                 is Loading -> {
@@ -121,7 +125,6 @@ class RoomRegistrationFragment : BaseNavFragment() {
             RoomPaymentsUtil.initiatePayments(requireContext(),it.razorpayOrderId, data.price, it.razorPayApiKey)
             return
         }
-
         // if no payments
     }
 

@@ -34,8 +34,8 @@ class TurnipPaymentsActivity : AppCompatActivity(), PaymentResultListener {
         checkout.setKeyID(apiKey)
         try {
             val options = JSONObject()
-            options.put("name", "Razorpay Corp")
-            options.put("description", "Demoing Charges")
+            options.put("name", "Turnip ")
+            options.put("description", "Buy entry to room")
             //You can omit the image option to fetch the image from dashboard
             options.put("image", "https://s3.amazonaws.com/rzp-mobile/images/rzp.png")
             options.put("theme.color", "#3399cc")
@@ -58,11 +58,13 @@ class TurnipPaymentsActivity : AppCompatActivity(), PaymentResultListener {
     }
 
     override fun onPaymentSuccess(p0: String?) {
-        TODO("Not yet implemented")
+        Toast.makeText(baseContext,"Payment Successful",Toast.LENGTH_SHORT).show()
+        finish()
     }
 
     override fun onPaymentError(p0: Int, p1: String?) {
-        TODO("Not yet implemented")
+        Toast.makeText(baseContext,"Payment Failed",Toast.LENGTH_SHORT).show()
+        finish()
     }
 
     companion object {

@@ -107,7 +107,7 @@ class StreamGameStartFragment : BaseNavFragment() {
         announcement?.let {
             if (it.isNotEmpty()) {
                 stream_announcement.visibility = View.VISIBLE
-                stream_announcement.findViewById<TextView>(R.id.announcement_text).text = announcement
+                stream_announcement.findViewById<TextView>(R.id.announcement_text).text = announcementTitle
                 stream_announcement.setOnClickListener { showAnnouncementBottomSheet(announcement,announcementTitle) }
 
                 TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)?.track(requireContext(),

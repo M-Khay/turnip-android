@@ -7,7 +7,9 @@ class TurnipRealTimeApiImpl : TurnipRealTimeApi {
     var pusherManager: PusherManager? = null
 
     override fun connect() {
-        pusherManager = PusherManager()
+        if (pusherManager == null) {
+            pusherManager = PusherManager()
+        }
     }
 
     private fun getChannelType(channelName: String): ChannelType =

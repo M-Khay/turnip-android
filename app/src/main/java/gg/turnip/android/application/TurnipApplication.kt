@@ -29,6 +29,7 @@ import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.realtime.TurnipRealTimeApiImpl
 import gg.turnip.streamer.db.StreamerDatabaseClient
 import gg.turnip.streamer.impl.StreamerApiImpl
+import gg.turnip.streamer.utils.Constants.Analytics.LOW_MEMORY
 import gg.turnip.streamer.utils.Prefs
 
 
@@ -72,4 +73,8 @@ class TurnipApplication : Application() {
         AnalyticsApiImpl.register(this)
     }
 
+    override fun onLowMemory() {
+        super.onLowMemory()
+        TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)?.track(this, LOW_MEMORY)
+    }
 }

@@ -20,12 +20,14 @@ data class RoomInfo(
     var audienceCount: Int,
     var publisherCount: Int,
     val host: Boolean,
+    val roomEntryAllowed: Boolean,
     val inviteDynamicLink: String,
     var members: MutableList<RoomMemberInfo>,
     val club: ClubDetails,
     val rtmToken: String,
     val details: RoomDetails,
     val joinMuted: Boolean,
+    val hasRegistration : Boolean,
     @SerializedName("items")
     val registrationDetails: MutableList<RegistrationDetails>?
 ) : Parcelable, Serializable {
@@ -100,6 +102,6 @@ enum class RegistrationState(val value: String){
     ACTIVE("active"),
     INACTIVE("inactive"),
     REGISTERED("registered"),
-    FULL("full")
+    SOLD_OUT("soldOut")
 }
 

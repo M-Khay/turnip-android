@@ -1,40 +1,20 @@
 package com.rooms.ui.bottomSheetDialog
 
-import android.app.Dialog
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
-import androidx.fragment.app.viewModels
-import androidx.lifecycle.Observer
 import androidx.viewpager2.widget.ViewPager2
 import com.example.rooms_ui.R
-import com.google.android.material.bottomsheet.BottomSheetBehavior
-import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RoomInfo
-import com.rooms.ui.room.container.RoomDetailsContainerViewModel
-import com.rooms.ui.room.info.AddOrEditRoomInfoFragment
-import gg.turnip.streamer.network.remote.Loading
-import gg.turnip.streamer.network.remote.StatefulResult
-import gg.turnip.streamer.network.remote.Success
+import com.rooms.ui.room.info.ContainerFragmentListener
 import kotlinx.android.synthetic.main.bottomsheet_room_info_container.*
-import kotlinx.android.synthetic.main.bottomsheet_room_info_container.basic_info
-import kotlinx.android.synthetic.main.bottomsheet_room_info_container.basic_info_text
-import kotlinx.android.synthetic.main.bottomsheet_room_info_container.payments
-import kotlinx.android.synthetic.main.bottomsheet_room_info_container.payments_highlighter
-import kotlinx.android.synthetic.main.bottomsheet_room_info_container.payments_text
-import kotlinx.android.synthetic.main.bottomsheet_room_info_container.registration
-import kotlinx.android.synthetic.main.bottomsheet_room_info_container.registration_highlighter
-import kotlinx.android.synthetic.main.bottomsheet_room_info_container.registration_text
-import kotlinx.android.synthetic.main.bottomsheet_room_info_container.viewPager
-import kotlinx.android.synthetic.main.fragment_room_info.*
-import kotlinx.android.synthetic.main.room_info_actions_view.*
 
-class RoomInformationContainerDialogFragment : BottomSheetDialogFragment() {
+class RoomInformationContainerDialogFragment : BottomSheetDialogFragment(),
+    ContainerFragmentListener {
 
     private val highlighterList = mutableListOf<ImageView>()
     private val textList = mutableListOf<TextView>()
@@ -58,7 +38,11 @@ class RoomInformationContainerDialogFragment : BottomSheetDialogFragment() {
         super.onViewCreated(view, savedInstanceState)
 
         roomInfo = arguments?.getParcelable<RoomInfo>(ROOM_INFO)
-        val adapter = InformationContainerFragmentPagerAdapter(this, arguments?.getParcelable<RoomInfo>(ROOM_INFO))
+        val adapter = InformationContainerFragmentPagerAdapter(
+            this,
+            arguments?.getParcelable<RoomInfo>(ROOM_INFO),
+            this
+        )
         viewPager.adapter = adapter
         viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
             override fun onPageSelected(position: Int) {
@@ -72,8 +56,6 @@ class RoomInformationContainerDialogFragment : BottomSheetDialogFragment() {
         })
         setupNavigatonHeaderWithViewPager()
     }
-
-
 
 
     fun setupNavigatonHeaderWithViewPager() {
@@ -108,6 +90,7 @@ class RoomInformationContainerDialogFragment : BottomSheetDialogFragment() {
             }
         }
     }
+
     val ROOM_INFO = "room_info"
 
     companion object {
@@ -117,5 +100,9 @@ class RoomInformationContainerDialogFragment : BottomSheetDialogFragment() {
                     putSerializable(ROOM_INFO, roomInfo)
                 }
             }
+    }
+
+    override fun onDoneClicked() {
+        dismiss()
     }
 }

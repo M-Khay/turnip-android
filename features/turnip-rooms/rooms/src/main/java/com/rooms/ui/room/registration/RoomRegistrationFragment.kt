@@ -6,6 +6,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.navArgs
@@ -21,6 +22,7 @@ import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Log
 import kotlinx.android.synthetic.main.bottomview_proceed_to_pay.*
+import kotlinx.android.synthetic.main.fragment_room_registration.*
 
 class RoomRegistrationFragment : BaseNavFragment() {
     val arguments: RoomRegistrationFragmentArgs by navArgs()
@@ -49,7 +51,11 @@ class RoomRegistrationFragment : BaseNavFragment() {
                 )
             )
             registrationFieldViewList[index].findViewById<TextView>(R.id.field_title).text =
-                field.name
+                if (field.isRequired) {
+                    field.name
+                } else {
+                    field.name + " (optional)"
+                }
             parentContainer.addView(registrationFieldViewList[index])
         }
 
@@ -66,6 +72,10 @@ class RoomRegistrationFragment : BaseNavFragment() {
                 )
                 viewModel.doRoomRegistration(doRoomRegistrationRequest, requireContext())
             }
+        }
+
+        back_icon.setOnClickListener {
+            requireActivity().onBackPressed()
         }
     }
 
@@ -88,13 +98,18 @@ class RoomRegistrationFragment : BaseNavFragment() {
             when (it) {
                 is Success<Any> -> {
                     Log.d("RoomRegistration", "success")
+                    loading_view.visibility = View.GONE
+                    requireActivity().onBackPressed()
                 }
 
                 is Loading -> {
+                    loading_view.visibility = View.VISIBLE
                     Log.d("RoomRegistration", "Loading")
                 }
 
                 is Failed -> {
+                    loading_view.visibility = View.GONE
+                    Toast.makeText(requireContext(),"Something went wrong, try again alter", Toast.LENGTH_SHORT).show()
                     Log.d("RoomRegistration", "Failed")
                 }
             }

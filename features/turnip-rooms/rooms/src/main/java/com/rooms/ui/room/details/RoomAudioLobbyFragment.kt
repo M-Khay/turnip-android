@@ -18,7 +18,7 @@ import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.GridLayoutManager
 import com.example.rooms_ui.R
-import com.example.rooms_ui.databinding.FragmentRoomDetailsBinding
+import com.example.rooms_ui.databinding.FragmentRoomAudioLobbyBinding
 import com.rooms.network.data.pusher.RoomPusherEvent
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RoomInfo
@@ -43,8 +43,8 @@ import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.parcel.Parcelize
 import kotlinx.android.synthetic.main.bottomview_room_details_control.view.*
 import kotlinx.android.synthetic.main.empty_audio_room_ghost_view.*
-import kotlinx.android.synthetic.main.error_tryagain_state_rooms.*
-import kotlinx.android.synthetic.main.fragment_room_details.*
+import kotlinx.android.synthetic.main.error_tryagain_room_details.*
+import kotlinx.android.synthetic.main.fragment_room_audio_lobby.*
 
 
 private const val PERMISSIONS_REQUEST_CODE = 2121
@@ -69,7 +69,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     private var args: RoomDetailsArgs? = null
     private var roomInfo: RoomInfo? = null
     private var rtmToken: String? = null
-    private lateinit var binding: FragmentRoomDetailsBinding
+    private lateinit var binding: FragmentRoomAudioLobbyBinding
     private var micEnabled = true
 
     private var mRooMembersViewAdapter: RoomMembersViewAdapter? = null
@@ -85,7 +85,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         savedInstanceState: Bundle?
     ): View {
         binding =
-            DataBindingUtil.inflate(inflater, R.layout.fragment_room_details, container, false)
+            DataBindingUtil.inflate(inflater, R.layout.fragment_room_audio_lobby, container, false)
         return binding.root
     }
 
@@ -130,8 +130,8 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     private fun populateMembers() {
         if (mRooMembersViewAdapter == null) {
 
-            val muteState : MutableMap<Int,Boolean> = mutableMapOf()
-            val volumeState : MutableMap<Int,Int> = mutableMapOf()
+            val muteState: MutableMap<Int, Boolean> = mutableMapOf()
+            val volumeState: MutableMap<Int, Int> = mutableMapOf()
 
             viewModel.roomStatusEvent.value?.let {
                 muteState.putAll(it.userAudioState)
@@ -194,9 +194,10 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                         binding.errorView.visibility = View.GONE
                         binding.roomDetailsContainer.visibility = View.VISIBLE
                         if (roomInfo != null) {
-                            if(roomInfo?.host != true && roomInfo?.registrationDetails?.isNotEmpty() == true&&  roomInfo?.registrationDetails?.get(0)?.registrationRequired  == true && roomInfo?.registrationDetails?.get(0)?.state != "registered" ){
+//                            if(roomInfo?.host != true && roomInfo?.registrationDetails?.isNotEmpty() == true&&  roomInfo?.registrationDetails?.get(0)?.registrationRequired  == true && roomInfo?.registrationDetails?.get(0)?.state != "registered" ){
+                            if (roomInfo?.roomEntryAllowed == false && roomInfo?.host == false ) {
                                 locked_state_view.visibility = View.VISIBLE
-                            }else {
+                            } else {
                                 rtmToken = roomInfo?.rtmToken
                                 joinUpdateChannel(viewModel.roomStatusEvent.value)
                                 updateMembersView()
@@ -221,10 +222,12 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                 }
             })
 
-        viewModel.roomStatusEvent.observe(viewLifecycleOwner, Observer {
+        viewModel.roomStatusEvent.observe(viewLifecycleOwner, Observer
+        {
             updateView(it)
         })
-        sharedViewModel.pusherRoomEvent.observe(viewLifecycleOwner, Observer {
+        sharedViewModel.pusherRoomEvent.observe(viewLifecycleOwner, Observer
+        {
             onPusherRoomEvent(it)
         })
     }
@@ -257,7 +260,12 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     private fun onApiError() {
         binding.errorView.visibility = View.VISIBLE
         binding.roomDetailsContainer.visibility = View.GONE
-        try_again_btn.setOnClickListener { roomContainerViewModel.fetchRoomDetails(args?.roomID,requireActivity()) }
+        try_again_btn.setOnClickListener {
+            roomContainerViewModel.fetchRoomDetails(
+                args?.roomID,
+                requireActivity()
+            )
+        }
     }
 
     private fun joinUpdateChannel(event: RoomEvent?) {
@@ -362,7 +370,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         channelData.putString(RoomService.CHANNEL_NAME, args?.channelName)
         channelData.putString(RoomService.THUMBNAIL, args?.thumbnail)
         channelData.putString(RoomService.RTM_TOKEN, rtmToken)
-        channelData.putBoolean(RoomService.JOIN_CHANNEL_MUTED,shouldJoinMuted())
+        channelData.putBoolean(RoomService.JOIN_CHANNEL_MUTED, shouldJoinMuted())
         requireActivity().startService(Intent(context, RoomService::class.java).apply {
             action = RoomService.RoomAction.JOIN_ROOM.name
         }.putExtras(channelData))

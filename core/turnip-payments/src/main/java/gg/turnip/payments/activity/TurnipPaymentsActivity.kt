@@ -7,20 +7,27 @@ import com.razorpay.Checkout
 import com.razorpay.PaymentResultListener
 import org.json.JSONObject
 
+const val ORDER_ID = "order_id"
+const val AMOUNT = "amount"
+
 class TurnipPaymentsActivity : AppCompatActivity(), PaymentResultListener {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
         Checkout.preload(applicationContext)
+
+        initPayment()
     }
 
-    override fun onStart() {
-        super.onStart()
-        startPayment()
+    private fun initPayment() {
+        val orderId: String? = intent.getStringExtra(ORDER_ID)
+        val amount : Int = intent.getIntExtra(AMOUNT,0)
+        orderId?.let {
+            startPayment(it,amount.toString())
+        }
     }
 
-    private fun startPayment() {
+    private fun startPayment(orderId : String,amount : String) {
         val checkout = Checkout()
         checkout.setKeyID("")
         try {
@@ -31,12 +38,12 @@ class TurnipPaymentsActivity : AppCompatActivity(), PaymentResultListener {
             options.put("image", "https://s3.amazonaws.com/rzp-mobile/images/rzp.png")
             options.put("theme.color", "#3399cc")
             options.put("currency", "INR")
-            options.put("order_id", "order_DBJOWzybf0sJbb")
-            options.put("amount", "50000")//pass amount in currency subunits
+            options.put("order_id", orderId)
+            options.put("amount", amount)//pass amount in currency subunits
             val retryObj = JSONObject()
             retryObj.put("enabled", true)
             retryObj.put("max_count", 2)
-            options.put("retry", retryObj);
+            options.put("retry", retryObj)
             val prefill = JSONObject()
             prefill.put("email", "mukesh.kumar@turnip.gg")
             prefill.put("contact", "9876543210")
@@ -54,6 +61,10 @@ class TurnipPaymentsActivity : AppCompatActivity(), PaymentResultListener {
 
     override fun onPaymentError(p0: Int, p1: String?) {
         TODO("Not yet implemented")
+    }
+
+    companion object {
+        const val TAG = "TurnipPaymentsActivity"
     }
 
 }

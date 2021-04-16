@@ -5,6 +5,7 @@ import com.rooms.network.data.createroom.CreateRoomResponse
 import com.rooms.network.data.editroom.EditRoomInfoRequest
 import com.rooms.network.data.registration.CreateRoomRegistrationRequest
 import com.rooms.network.data.registration.AllRegistrationFieldsResponse
+import com.rooms.network.data.registration.DoRegistrationResponse
 import com.rooms.network.data.registration.DoRoomRegistrationRequest
 import com.rooms.network.data.roomhome.RoomsHomeResponse
 import com.rooms.network.data.roomInvite.JoinRoomResponse
@@ -134,6 +135,6 @@ interface ApiService {
     @POST(ApiConstant.CREATE_ORDER)
     suspend fun doRoomRegistration(
         @Body roomRegistrationRequest: DoRoomRegistrationRequest
-    ): Response<Any>
+    ): Response<DoRegistrationResponse>
 
 }

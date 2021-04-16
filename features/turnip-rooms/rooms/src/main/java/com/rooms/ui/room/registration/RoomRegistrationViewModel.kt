@@ -5,6 +5,7 @@ import android.content.Context
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import com.rooms.network.data.registration.DoRegistrationResponse
 import com.rooms.network.data.registration.DoRoomRegistrationRequest
 import com.rooms.network.remote.ApiClient
 import com.rooms.network.remote.ApiConstant
@@ -17,16 +18,16 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlin.coroutines.CoroutineContext
 
-class RoomRegistrationViewModel(context : Application):AndroidViewModel(context) {
+class RoomRegistrationViewModel(val context : Application):AndroidViewModel(context) {
     private val parentJob = SupervisorJob()
     private val coroutineContext: CoroutineContext get() = parentJob + Dispatchers.Default
     private val scope = CoroutineScope(coroutineContext)
     private val repository = ApiClient(context)
 
 
-    private val _roomRegistrationResponse: MutableLiveData<StatefulResult<Any>> =
+    private val _roomRegistrationResponse: MutableLiveData<StatefulResult<DoRegistrationResponse>> =
         MutableLiveData()
-    val roomRegistrationResponse: LiveData<StatefulResult<Any>> get() = _roomRegistrationResponse
+    val roomRegistrationResponse: LiveData<StatefulResult<DoRegistrationResponse>> get() = _roomRegistrationResponse
 
     fun doRoomRegistration(
         roomRegistrationRequest: DoRoomRegistrationRequest,
@@ -42,6 +43,5 @@ class RoomRegistrationViewModel(context : Application):AndroidViewModel(context)
             Log.d("RoomsDetailsResponse", data.toString())
         }
     }
-
 
 }

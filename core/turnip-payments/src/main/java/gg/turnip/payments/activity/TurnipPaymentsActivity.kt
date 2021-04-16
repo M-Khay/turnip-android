@@ -9,6 +9,7 @@ import org.json.JSONObject
 
 const val ORDER_ID = "order_id"
 const val AMOUNT = "amount"
+const val API_KEY = "api_key"
 
 class TurnipPaymentsActivity : AppCompatActivity(), PaymentResultListener {
 
@@ -22,14 +23,15 @@ class TurnipPaymentsActivity : AppCompatActivity(), PaymentResultListener {
     private fun initPayment() {
         val orderId: String? = intent.getStringExtra(ORDER_ID)
         val amount : Int = intent.getIntExtra(AMOUNT,0)
+        val apiKey : String = intent.getStringExtra(API_KEY) ?: ""
         orderId?.let {
-            startPayment(it,amount.toString())
+            startPayment(it,amount.toString(),apiKey)
         }
     }
 
-    private fun startPayment(orderId : String,amount : String) {
+    private fun startPayment(orderId: String, amount: String, apiKey: String) {
         val checkout = Checkout()
-        checkout.setKeyID("")
+        checkout.setKeyID(apiKey)
         try {
             val options = JSONObject()
             options.put("name", "Razorpay Corp")

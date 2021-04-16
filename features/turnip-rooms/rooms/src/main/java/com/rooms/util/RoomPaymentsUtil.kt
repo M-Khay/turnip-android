@@ -8,8 +8,8 @@ object RoomPaymentsUtil {
 
     private val paymentsApi  =  TurnipPlatformApiImpl.getApp().getAPI(TurnipPaymentsApi::class.java)
 
-    fun initiatePayments(context: Context,orderId: String, amount : Int) {
-        paymentsApi?.initiatePayments(context,orderId,amount)
+    fun initiatePayments(context: Context, orderId: String, amount: Int, razorPayApiKey: String) {
+        paymentsApi?.initiatePayments(context,orderId,amount,razorPayApiKey)
     }
 
 }

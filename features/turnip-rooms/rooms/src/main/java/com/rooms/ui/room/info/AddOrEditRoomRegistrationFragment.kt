@@ -28,7 +28,7 @@ import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Log
 import kotlinx.android.synthetic.main.fragment_add_or_edit_registration.*
 
-class RoomRegistrationDetailsFragment : Fragment(), RegistrationItemClickListener {
+class AddOrEditRoomRegistrationFragment(containerFragmentListener: ContainerFragmentListener) : InfoContainerBaseFragment(containerFragmentListener), RegistrationItemClickListener {
 
     val ROOM_INFO = "room_info"
     var roomInfo: RoomInfo? = null
@@ -163,6 +163,8 @@ class RoomRegistrationDetailsFragment : Fragment(), RegistrationItemClickListene
                     requireContext()
                 )
 
+                mContainerFragmentListener.onDoneClicked()
+
             }
 
         }
@@ -200,8 +202,8 @@ class RoomRegistrationDetailsFragment : Fragment(), RegistrationItemClickListene
     }
 
     companion object {
-        fun newInstance(roomInfo: RoomInfo?): RoomRegistrationDetailsFragment =
-            RoomRegistrationDetailsFragment().apply {
+        fun newInstance(roomInfo: RoomInfo?,containerFragmentListener: ContainerFragmentListener): AddOrEditRoomRegistrationFragment =
+            AddOrEditRoomRegistrationFragment(containerFragmentListener).apply {
                 arguments = Bundle().apply {
                     putSerializable(ROOM_INFO, roomInfo)
                 }

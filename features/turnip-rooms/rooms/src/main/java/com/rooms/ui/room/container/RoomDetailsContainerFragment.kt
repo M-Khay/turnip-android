@@ -15,6 +15,7 @@ import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
+import com.rooms.network.data.roomdetails.RegistrationState
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.ui.BaseNavFragment
@@ -109,8 +110,14 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
 
 
     private fun setupView() {
-        if (roomInfo?.host == false) {
-            room_registration_view.visibility = View.VISIBLE
+        if (roomInfo?.host == false && roomInfo?.roomEntryAllowed == false) {
+            if (roomInfo?.registrationDetails?.isNotEmpty() == true) {
+                roomInfo?.registrationDetails?.get(0)?.state.equals(RegistrationState.ACTIVE.value)
+                    .let {
+                        if (it)
+                            room_registration_view.visibility = View.VISIBLE
+                    }
+            }
         }
     }
 

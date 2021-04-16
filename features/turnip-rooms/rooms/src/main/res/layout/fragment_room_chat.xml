@@ -84,6 +84,17 @@
             app:layout_constraintRight_toLeftOf="@id/submit_btn" />
 
         </androidx.constraintlayout.widget.ConstraintLayout>
+
+
     </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <include android:id="@+id/locked_state_view"
+        android:layout_width="match_parent"
+        app:layout_constraintTop_toTopOf="parent"
+        android:layout_height="0dp"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        layout="@layout/audio_chat_locked_state_view"
+        />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

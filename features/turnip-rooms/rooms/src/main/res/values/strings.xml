@@ -151,5 +151,11 @@
     <string name="proceed_to_pay_subtitle_text">You will be redirected to a secured payment gateway</string>
     <string name="payment_warning_text">🚨 Please note: once a payment is made, it cannot be cancelled or refunded.</string>
     <string name="done_text">Done</string>
+    <string name="registration_full">Oops! All slots are now full.</string>
+    <string name="registration_ended">Oops! The registrations are now closed!</string>
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="all_entries_text">View All Entries (%s)</string>
+    <string name="end_registration_text">End Registrations</string>
+
 
 </resources>

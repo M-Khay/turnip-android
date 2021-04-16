@@ -9,6 +9,7 @@
     android:paddingEnd="@dimen/sixteen_dp"
     tools:context="com.rooms.ui.room.registration.RoomRegistrationFragment">
 
+
     <ImageView
         android:id="@+id/back_icon"
         android:layout_width="40dp"
@@ -58,6 +59,19 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         app:layout_constraintBottom_toBottomOf="parent" />
+
+
+    <include
+        android:id="@+id/loading_view"
+        layout="@layout/progress_bar_with_background"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>

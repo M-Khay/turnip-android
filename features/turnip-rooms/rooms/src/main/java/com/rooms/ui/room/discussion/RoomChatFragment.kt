@@ -10,37 +10,54 @@ import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
 import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rooms_ui.R
 import com.rooms.database.ChatMessages
 import com.rooms.database.TurnipRoomDatabaseClient
+import com.rooms.network.data.roomdetails.RoomDetailsResponse
+import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.service.RoomService
-import kotlinx.android.synthetic.main.fragment_chat_details.*
+import com.rooms.ui.room.container.RoomDetailsContainerViewModel
+import gg.turnip.streamer.network.remote.StatefulResult
+import gg.turnip.streamer.network.remote.Success
+import kotlinx.android.synthetic.main.fragment_room_chat.*
 
 
 class RoomChatFragment : Fragment() {
 
-    private var chatsListAdapter : ChatsListAdapter? = null
+    private var chatsListAdapter: ChatsListAdapter? = null
+    private val roomContainerViewModel: RoomDetailsContainerViewModel by viewModels(ownerProducer = { requireParentFragment() })
+    private var roomInfo: RoomInfo? = null
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
         // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_chat_details, container, false)
+        return inflater.inflate(R.layout.fragment_room_chat, container, false)
 
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        chatsListAdapter = ChatsListAdapter(emptyList<ChatMessages>().toMutableList(),requireContext())
+        chatsListAdapter =
+            ChatsListAdapter(emptyList<ChatMessages>().toMutableList(), requireContext())
         payments.layoutManager =
             LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
         payments.adapter = chatsListAdapter
         setupObserver()
         wireListener()
 
+    }
+
+    private fun setupView() {
+        if (roomInfo?.roomEntryAllowed == false && roomInfo?.host == false) {
+            locked_state_view.visibility = View.VISIBLE
+        } else {
+            locked_state_view.visibility = View.GONE
+        }
     }
 
     private fun wireListener() {
@@ -84,9 +101,20 @@ class RoomChatFragment : Fragment() {
                     chatsListAdapter?.updateChatList(it)
 
                     payments.smoothScrollToPosition(it.size - 1)
-                }else{
-                        empty_chat_state.visibility = View.VISIBLE
-                        payments.visibility = View.GONE
+                } else {
+                    empty_chat_state.visibility = View.VISIBLE
+                    payments.visibility = View.GONE
+                }
+            })
+
+        roomContainerViewModel.roomDetails.observe(
+            viewLifecycleOwner,
+            Observer<StatefulResult<RoomDetailsResponse>> { state ->
+                when (state) {
+                    is Success<RoomDetailsResponse> -> {
+                        roomInfo = state.data.data
+                        setupView()
+                    }
                 }
             })
     }

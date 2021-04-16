@@ -13,25 +13,32 @@ import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
+import com.rooms.network.data.registration.EndRegistrationRequest
+import com.rooms.network.data.registration.RegistrationStateRequest
 import com.rooms.network.data.roomdetails.RegistrationState
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.bottomSheetDialog.DateTimeUtil
+import com.rooms.ui.bottomSheetDialog.RoomInfoMoreOptionsDialogFragment
 import com.rooms.ui.bottomSheetDialog.RoomInformationContainerDialogFragment
 import com.rooms.ui.room.container.RoomDetailsContainerViewModel
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import kotlinx.android.synthetic.main.fragment_room_info.*
+import kotlinx.android.synthetic.main.registration_state_view.*
 import kotlinx.android.synthetic.main.room_info_actions_view.*
 
 
 private const val NEWLY_CREATED_ROOM = "newly_created_room"
 
-class RoomInfoFragment : BaseNavFragment() {
+class RoomInfoFragment : BaseNavFragment(),
+    RoomInfoMoreOptionsDialogFragment.MoreOptionsCallbackListener {
     private val roomContainerViewModel: RoomDetailsContainerViewModel by viewModels(ownerProducer = { requireParentFragment() })
     val addOrEditRoomInfoViewModel: AddOrEditRoomInfoViewModel by viewModels()
+    val roomInfoViewModel: RoomInfoViewModel by viewModels()
+
 
     private var roomInfo: RoomInfo? = null
 
@@ -82,33 +89,67 @@ class RoomInfoFragment : BaseNavFragment() {
             })
     }
 
+    private fun showRegistrationState(state: RegistrationState) {
+        when (state) {
+            RegistrationState.SOLD_OUT -> {
+                userRegistered.visibility = View.GONE
+                registrationStateContainer.visibility = View.VISIBLE
+                title.text = resources.getString(R.string.registration_full)
+                icon.setImageResource(R.drawable.ic_registration_full)
+            }
+            RegistrationState.INACTIVE -> {
+                registrationStateContainer.visibility = View.VISIBLE
+                title.text = resources.getString(R.string.registration_ended)
+                icon.setImageResource(R.drawable.ic_registration_ended)
+                userRegistered.visibility = View.GONE
+            }
+
+            RegistrationState.REGISTERED -> {
+                userRegistered.visibility = View.VISIBLE
+                registrationStateContainer.visibility = View.GONE
+            }
+        }
+    }
+
     private fun setupRoomInfoView() {
         // show bottom sheet to fill in room info, only after the first time room is created and user is visiting that room
         if (arguments?.getBoolean(NEWLY_CREATED_ROOM) == true) {
             arguments?.putBoolean(NEWLY_CREATED_ROOM, false)
-//            AddOrEditRoomInfoDialogFragment.newInstance(roomInfo)
-//                .show(childFragmentManager, tag)
+            RoomInformationContainerDialogFragment.newInstance(roomInfo)
+                .show(childFragmentManager, tag)
         }
+
         if (roomInfo?.host == true) {
-            add_edit_details.visibility = View.VISIBLE
-        } else {
-            if (roomInfo?.registrationDetails?.isNotEmpty() == true && roomInfo?.registrationDetails?.get(0)?.registrationRequired == true) {
+            controls_view.visibility = View.VISIBLE
+        }
+        if (roomInfo?.registrationDetails?.isNotEmpty() == true) {
+            // not sure if we really need to check registraitonRequired
+//            if (roomInfo?.registrationDetails?.get(0)?.registrationRequired == true) {
                 // show view as per registration state.
                 when (roomInfo?.registrationDetails?.get(0)?.state) {
-                    RegistrationState.FULL.value -> {
-
+                    RegistrationState.SOLD_OUT.value -> {
+                        showRegistrationState(RegistrationState.SOLD_OUT)
                     }
                     RegistrationState.INACTIVE.value -> {
-
-                    }
-                    RegistrationState.REGISTERED.value -> {
-
+                        showRegistrationState(RegistrationState.INACTIVE)
                     }
 
+//                }
 
+            }
+            roomInfo?.registrationDetails?.get(0)?.let {
+                if (it.limitedInventory) {
+                    event_slot_container.visibility = View.VISIBLE
+                    event_slot_tv.text = "${it.inventoryBought} / ${it.totalInventory}"
                 }
             }
+
+            if(roomInfo?.hasRegistration== true && roomInfo?.roomEntryAllowed== true){
+                showRegistrationState(RegistrationState.REGISTERED)
+            }
+
         }
+
         roomInfo?.club?.name?.let {
             club_header_container.visibility = View.VISIBLE
 
@@ -155,6 +196,7 @@ class RoomInfoFragment : BaseNavFragment() {
 
         }
 
+
         roomInfo?.details?.description?.let {
             if (it.isNotEmpty()) {
                 event_details_container.visibility = View.VISIBLE
@@ -169,7 +211,12 @@ class RoomInfoFragment : BaseNavFragment() {
             // open bottom sheet from here.
 //            AddOrEditRoomInfoDialogFragment.newInstance(roomInfo)
 //                .show(childFragmentManager, tag)
-            RoomInformationContainerDialogFragment.newInstance(roomInfo).show(childFragmentManager, tag)
+            RoomInformationContainerDialogFragment.newInstance(roomInfo)
+                .show(childFragmentManager, tag)
+        }
+
+        more_options.setOnClickListener {
+            RoomInfoMoreOptionsDialogFragment.newInstance(this).show(childFragmentManager, tag)
         }
 //        share.setOnClickListener {
 //            inviteUsingLink()
@@ -214,5 +261,18 @@ class RoomInfoFragment : BaseNavFragment() {
                 putBoolean(NEWLY_CREATED_ROOM, isNewleyCreatedRoom)
             }
         }
+    }
+
+    override fun endRegistration() {
+        roomInfoViewModel.endRoomRegistration(
+            EndRegistrationRequest(
+                RegistrationStateRequest(
+                    RegistrationState.INACTIVE.value
+                )
+            ), roomInfo?._id ?: " ", requireContext()
+        )
+    }
+
+    override fun showAllEntries() {
     }
 }

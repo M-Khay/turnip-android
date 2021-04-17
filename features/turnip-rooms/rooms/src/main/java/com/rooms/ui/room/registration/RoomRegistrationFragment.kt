@@ -98,11 +98,12 @@ class RoomRegistrationFragment : BaseNavFragment() {
             when (it) {
                 is Success<DoRegistrationResponse> -> {
                     Log.d("RoomRegistration", "success")
+                    loading_view.visibility = View.GONE
+
+                    requireActivity().onBackPressed()
+
                     if (it.data.data.payment != null) {
                         launchPayments(it.data.data)
-                    } else {
-                        loading_view.visibility = View.GONE
-                        requireActivity().onBackPressed()
                     }
                 }
 
@@ -125,7 +126,6 @@ class RoomRegistrationFragment : BaseNavFragment() {
             RoomPaymentsUtil.initiatePayments(requireContext(),it.razorpayOrderId, data.price, it.razorPayApiKey)
             return
         }
-        // if no payments
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {

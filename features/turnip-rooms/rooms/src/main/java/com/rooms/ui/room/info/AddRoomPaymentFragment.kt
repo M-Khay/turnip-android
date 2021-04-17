@@ -1,70 +1,130 @@
 package com.rooms.ui.room.info
 
 import android.os.Bundle
-import androidx.fragment.app.Fragment
+import android.text.Editable
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.fragment.app.viewModels
+import androidx.lifecycle.Observer
 import com.example.rooms_ui.R
+import com.rooms.network.data.registration.AllRegistrationFieldsResponse
+import com.rooms.network.data.roomdetails.Fields
+import com.rooms.network.data.roomdetails.RoomDetailsResponse
+import com.rooms.network.data.roomdetails.RoomInfo
+import com.rooms.ui.room.info.adapter.RegistrationItemClickListener
+import gg.turnip.streamer.network.remote.Failed
+import gg.turnip.streamer.network.remote.Loading
+import gg.turnip.streamer.network.remote.StatefulResult
+import gg.turnip.streamer.network.remote.Success
 import kotlinx.android.synthetic.main.fragment_add_room_payment.*
 
-// TODO: Rename parameter arguments, choose names that match
-// the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
-private const val ARG_PARAM1 = "param1"
-private const val ARG_PARAM2 = "param2"
+class AddRoomPaymentFragment(containerFragmentListener: ContainerFragmentListener) : InfoContainerBaseFragment(containerFragmentListener), RegistrationItemClickListener {
 
-/**
- * A simple [Fragment] subclass.
- * Use the [AddRoomPaymentFragment.newInstance] factory method to
- * create an instance of this fragment.
- */
-class AddRoomPaymentFragment : Fragment() {
+    val ROOM_INFO = "room_info"
+    var roomInfo: RoomInfo? = null
 
-    // TODO: Rename and change types of parameters
-    private var param1: String? = null
-    private var param2: String? = null
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        arguments?.let {
-            param1 = it.getString(ARG_PARAM1)
-            param2 = it.getString(ARG_PARAM2)
-        }
-    }
+    val viewModel: RoomRegistrationDetailsViewModel by viewModels()
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        // Inflate the layout for this fragment
         return inflater.inflate(R.layout.fragment_add_room_payment, container, false)
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        paymentSwitch.setOnCheckedChangeListener { _, isChecked ->
-            payment_details_container.visibility = if (isChecked) View.VISIBLE else View.GONE
+        //viewModel.getAllRegistrationFields(requireContext())
+
+        roomInfo = arguments?.getParcelable(ROOM_INFO)
+
+        roomInfo?.let {
+            setupView(it)
+        }
+        wireListeners()
+        wireObservers()
+    }
+
+    private fun setupView(roomInfo: RoomInfo) {
+        val price = roomInfo.registrationDetails?.get(0)?.price
+        price?.let {
+            if (it > 0 ) {
+                payment_details_container.visibility = View.VISIBLE
+                paymentSwitch.isChecked = true
+                amount_et.setText(it.toInt().toString())
+            }
         }
     }
 
+    private fun wireObservers() {
+        viewModel.roomDetails.observe(
+            viewLifecycleOwner,
+            Observer<StatefulResult<RoomDetailsResponse>> { state ->
+                when (state) {
+                    is Success<RoomDetailsResponse> -> {
+                        Log.d("RoomRegistration", state.data.toString())
+                    }
+                    is Failed -> {
+                        Log.d("RoomRegistration", "FAILED")
+                    }
+                }
+            })
+/*
+        viewModel.allRegistrationFields.observe(
+            viewLifecycleOwner,
+            Observer<StatefulResult<AllRegistrationFieldsResponse>> { state ->
+                when (state) {
+                    is Success<AllRegistrationFieldsResponse> -> {
+                        Log.d("RegistrationField", state.data.toString())
+                        state.data.data.registrationTemplate?.fields?.forEach {
+                            //allRegistrationItems.add(it)
+                        }
+                        //setupView()
+                    }
+                    is Loading -> {
+
+                    }
+                    is Failed -> {
+                        Log.d("RoomRegistration", "FAILED")
+                    }
+                }
+            })*/
+
+    }
+
+    private fun wireListeners() {
+        paymentSwitch.setOnCheckedChangeListener { _, isChecked ->
+            payment_details_container.visibility = if (isChecked) View.VISIBLE else View.GONE
+        }
+
+        done.setOnClickListener {
+            if (paymentSwitch.isActivated) {
+                updatePriceInfo(amount_et.text.toString())
+            } else {
+                updatePriceInfo(0.toString())
+            }
+            }
+
+        }
+
     companion object {
-        /**
-         * Use this factory method to create a new instance of
-         * this fragment using the provided parameters.
-         *
-         * @param param1 Parameter 1.
-         * @param param2 Parameter 2.
-         * @return A new instance of fragment AddRoomPaymentFragment.
-         */
-        // TODO: Rename and change types and number of parameters
-        @JvmStatic
-        fun newInstance(param1: String, param2: String) =
-            AddRoomPaymentFragment().apply {
+        fun newInstance(roomInfo: RoomInfo?,containerFragmentListener: ContainerFragmentListener): AddRoomPaymentFragment =
+            AddRoomPaymentFragment(containerFragmentListener).apply {
                 arguments = Bundle().apply {
-                    putString(ARG_PARAM1, param1)
-                    putString(ARG_PARAM2, param2)
+                    putSerializable(ROOM_INFO, roomInfo)
                 }
             }
+    }
+
+    private fun updatePriceInfo(amount : String) {
+        mContainerFragmentListener.onDoneClicked()
+    }
+
+
+    override fun onItemClicked(registrationItem: Fields, selected: Boolean) {
+        //
     }
 }

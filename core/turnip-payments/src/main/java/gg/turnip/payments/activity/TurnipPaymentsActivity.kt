@@ -1,5 +1,6 @@
 package gg.turnip.payments.activity
 
+import android.app.Activity
 import android.os.Bundle
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
@@ -10,6 +11,7 @@ import org.json.JSONObject
 const val ORDER_ID = "order_id"
 const val AMOUNT = "amount"
 const val API_KEY = "api_key"
+const val EMAIL = "email"
 
 class TurnipPaymentsActivity : AppCompatActivity(), PaymentResultListener {
 
@@ -24,12 +26,13 @@ class TurnipPaymentsActivity : AppCompatActivity(), PaymentResultListener {
         val orderId: String? = intent.getStringExtra(ORDER_ID)
         val amount : Int = intent.getIntExtra(AMOUNT,0)
         val apiKey : String = intent.getStringExtra(API_KEY) ?: ""
+        val email = intent.getStringExtra(EMAIL)
         orderId?.let {
-            startPayment(it,amount.toString(),apiKey)
+            startPayment(it,amount.toString(),apiKey,email)
         }
     }
 
-    private fun startPayment(orderId: String, amount: String, apiKey: String) {
+    private fun startPayment(orderId: String, amount: String, apiKey: String, email: String?) {
         val checkout = Checkout()
         checkout.setKeyID(apiKey)
         try {
@@ -47,8 +50,11 @@ class TurnipPaymentsActivity : AppCompatActivity(), PaymentResultListener {
             retryObj.put("max_count", 2)
             options.put("retry", retryObj)
             val prefill = JSONObject()
-            prefill.put("email", "mukesh.kumar@turnip.gg")
-            prefill.put("contact", "9876543210")
+            email?.let {
+                prefill.put("email", it)
+
+            }
+            //prefill.put("contact", "9876543210")
             options.put("prefill", prefill)
             checkout.open(this, options)
         } catch (e: Exception) {
@@ -59,11 +65,13 @@ class TurnipPaymentsActivity : AppCompatActivity(), PaymentResultListener {
 
     override fun onPaymentSuccess(p0: String?) {
         Toast.makeText(baseContext,"Payment Successful",Toast.LENGTH_SHORT).show()
+        setResult(Activity.RESULT_OK)
         finish()
     }
 
     override fun onPaymentError(p0: Int, p1: String?) {
         Toast.makeText(baseContext,"Payment Failed",Toast.LENGTH_SHORT).show()
+        setResult(Activity.RESULT_CANCELED)
         finish()
     }
 

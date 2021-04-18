@@ -66,7 +66,7 @@ class ChatsManager(
                             "${errorInfo.errorDescription}"
                         )
                     Log.i(LOG_TAG, "login failed: " + errorInfo.errorDescription)
-                    loginAndJoinChannel(channelName, null)
+                    //loginAndJoinChannel(channelName, null)
                 }
             })
         }

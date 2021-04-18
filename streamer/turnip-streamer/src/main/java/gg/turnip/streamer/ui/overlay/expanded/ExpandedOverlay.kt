@@ -11,6 +11,7 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.Observer
 import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.*
 import gg.turnip.streamer.R
 import gg.turnip.streamer.encoder.video.Resolution
@@ -53,7 +54,7 @@ class ExpandedOverlay(
     }
 
     private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
-    private val realTimeApi = TurnipRealTimeApiImpl()
+    private val realTimeApi = TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
 
     private var TAG: String = ExpandedOverlay::class.java.simpleName
     private var overlayVisible: Boolean = false
@@ -70,7 +71,7 @@ class ExpandedOverlay(
     private var frameDropCoolDownTime: Long = 0
 
     init {
-        realTimeApi.connect()
+        realTimeApi?.connect()
         wireObserver()
     }
 
@@ -140,7 +141,7 @@ class ExpandedOverlay(
                 EventType.STATS
             )
         )
-        realTimeApi.subscribe(subscribe, object : TurnipRealTimeEventListener {
+        realTimeApi?.subscribe(subscribe, object : TurnipRealTimeEventListener {
             override fun onEvent(channelType: ChannelType, eventType: EventType, data: String) {
                 Log.d(
                     "Pusher Event",

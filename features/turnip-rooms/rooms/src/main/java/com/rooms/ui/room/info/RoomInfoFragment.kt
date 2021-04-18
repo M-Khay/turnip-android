@@ -93,11 +93,13 @@ class RoomInfoFragment : BaseNavFragment(),
         when (state) {
             RegistrationState.SOLD_OUT -> {
                 userRegistered.visibility = View.GONE
+                registrationState.visibility = View.VISIBLE
                 registrationStateContainer.visibility = View.VISIBLE
                 title.text = resources.getString(R.string.registration_full)
                 icon.setImageResource(R.drawable.ic_registration_full)
             }
             RegistrationState.INACTIVE -> {
+                registrationState.visibility = View.VISIBLE
                 registrationStateContainer.visibility = View.VISIBLE
                 title.text = resources.getString(R.string.registration_ended)
                 icon.setImageResource(R.drawable.ic_registration_ended)
@@ -105,6 +107,7 @@ class RoomInfoFragment : BaseNavFragment(),
             }
 
             RegistrationState.REGISTERED -> {
+                registrationState.visibility = View.VISIBLE
                 userRegistered.visibility = View.VISIBLE
                 registrationStateContainer.visibility = View.GONE
             }

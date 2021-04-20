@@ -145,7 +145,7 @@ class AddOrEditRoomRegistrationFragment(containerFragmentListener: ContainerFrag
             if (validateInput()) {
                 val limitedInventory = slotSwitch.isChecked
                 val registrationRequired = registrationSwitch.isChecked
-                val price = 1
+                val price = 0
                 var totalInventory: Int? = null
                 val fields = mutableListOf<Fields>()
                 var registrationTemplate: RegistrationTemplate? = null

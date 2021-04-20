@@ -3,11 +3,7 @@ package com.rooms.network.remote
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
 import com.rooms.network.data.createroom.CreateRoomResponse
 import com.rooms.network.data.editroom.EditRoomInfoRequest
-import com.rooms.network.data.registration.CreateRoomRegistrationRequest
-import com.rooms.network.data.registration.AllRegistrationFieldsResponse
-import com.rooms.network.data.registration.DoRegistrationResponse
-import com.rooms.network.data.registration.DoRoomRegistrationRequest
-import com.rooms.network.data.registration.EndRegistrationRequest
+import com.rooms.network.data.registration.*
 import com.rooms.network.data.roomhome.RoomsHomeResponse
 import com.rooms.network.data.roomInvite.JoinRoomResponse
 import com.rooms.network.data.roomInvite.RoomInviteResponse
@@ -142,6 +138,12 @@ interface ApiService {
     suspend fun endRoomRegistration(
         @Path("roomId") roomId: String,
         @Body endRoomRegistrationRequest: EndRegistrationRequest
+    ): Response<Any>
+
+    @POST(ApiConstant.CREATE_ROOM_REGISTRATION)
+    suspend fun updateRoomPrice(
+        @Path("roomId") roomId: String,
+        @Body updateRequest: UpdateItemPriceRequest
     ): Response<Any>
 
 }

@@ -7,6 +7,7 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.rooms.network.data.registration.AllRegistrationFieldsResponse
 import com.rooms.network.data.registration.CreateRoomRegistrationRequest
+import com.rooms.network.data.registration.UpdateItemPriceRequest
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.remote.ApiClient
 import com.rooms.network.remote.ApiConstant
@@ -30,6 +31,10 @@ class RoomRegistrationDetailsViewModel(context: Application) : AndroidViewModel(
     private val _roomDetails: MutableLiveData<StatefulResult<RoomDetailsResponse>> =
         MutableLiveData()
     val roomDetails: LiveData<StatefulResult<RoomDetailsResponse>> get() = _roomDetails
+
+    private val _roomPriceUpdate: MutableLiveData<StatefulResult<Any>> =
+        MutableLiveData()
+    val roomPriceUpdate: LiveData<StatefulResult<Any>> get() = _roomPriceUpdate
 
     fun createRoomRegistration(
         roomId: String?,
@@ -59,4 +64,21 @@ class RoomRegistrationDetailsViewModel(context: Application) : AndroidViewModel(
             Log.d("AllRegistrationFields", data.toString())
         }
     }
+
+    fun updateRoomPrice(
+        roomId: String,
+        request: UpdateItemPriceRequest,
+        context: Context
+    ) {
+        scope.launch(ApiConstant.context) {
+            val data =
+                StatefulResponseHandler(_roomPriceUpdate) {
+                    repository.updateRoomPrice(roomId, request)
+                }.handleResponse(
+                    context
+                )
+            Log.d("RoomsDetailsResponse", data.toString())
+        }
+    }
+
 }

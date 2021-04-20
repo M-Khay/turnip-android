@@ -1,7 +1,6 @@
 package com.rooms.ui.room.info
 
 import android.os.Bundle
-import android.text.Editable
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
@@ -9,18 +8,19 @@ import android.view.ViewGroup
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import com.example.rooms_ui.R
-import com.rooms.network.data.registration.AllRegistrationFieldsResponse
+import com.rooms.network.data.registration.PriceUpdate
+import com.rooms.network.data.registration.UpdateItemPriceRequest
 import com.rooms.network.data.roomdetails.Fields
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.ui.room.info.adapter.RegistrationItemClickListener
 import gg.turnip.streamer.network.remote.Failed
-import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import kotlinx.android.synthetic.main.fragment_add_room_payment.*
 
-class AddRoomPaymentFragment(containerFragmentListener: ContainerFragmentListener) : InfoContainerBaseFragment(containerFragmentListener), RegistrationItemClickListener {
+class AddRoomPaymentFragment(containerFragmentListener: ContainerFragmentListener) :
+    InfoContainerBaseFragment(containerFragmentListener), RegistrationItemClickListener {
 
     val ROOM_INFO = "room_info"
     var roomInfo: RoomInfo? = null
@@ -51,7 +51,7 @@ class AddRoomPaymentFragment(containerFragmentListener: ContainerFragmentListene
     private fun setupView(roomInfo: RoomInfo) {
         val price = roomInfo.registrationDetails?.get(0)?.price
         price?.let {
-            if (it > 0 ) {
+            if (it > 0) {
                 payment_details_container.visibility = View.VISIBLE
                 paymentSwitch.isChecked = true
                 amount_et.setText(it.toInt().toString())
@@ -72,26 +72,16 @@ class AddRoomPaymentFragment(containerFragmentListener: ContainerFragmentListene
                     }
                 }
             })
-/*
-        viewModel.allRegistrationFields.observe(
-            viewLifecycleOwner,
-            Observer<StatefulResult<AllRegistrationFieldsResponse>> { state ->
-                when (state) {
-                    is Success<AllRegistrationFieldsResponse> -> {
-                        Log.d("RegistrationField", state.data.toString())
-                        state.data.data.registrationTemplate?.fields?.forEach {
-                            //allRegistrationItems.add(it)
-                        }
-                        //setupView()
-                    }
-                    is Loading -> {
 
-                    }
-                    is Failed -> {
-                        Log.d("RoomRegistration", "FAILED")
-                    }
-                }
-            })*/
+        viewModel.roomPriceUpdate.observe(viewLifecycleOwner, Observer { state ->
+            if (state is Success<Any>) {
+                Log.d(TAG, "room update Success")
+                mContainerFragmentListener.onDoneClicked()
+            } else if (state is Failed) {
+                Log.d(TAG, "room update failed")
+                mContainerFragmentListener.onDoneClicked()
+            }
+        })
 
     }
 
@@ -101,17 +91,22 @@ class AddRoomPaymentFragment(containerFragmentListener: ContainerFragmentListene
         }
 
         done.setOnClickListener {
-            if (paymentSwitch.isActivated) {
+            if (paymentSwitch.isChecked) {
                 updatePriceInfo(amount_et.text.toString())
             } else {
                 updatePriceInfo(0.toString())
             }
-            }
-
         }
 
+    }
+
     companion object {
-        fun newInstance(roomInfo: RoomInfo?,containerFragmentListener: ContainerFragmentListener): AddRoomPaymentFragment =
+        const val TAG = "AddRoomPaymentFragment"
+
+        fun newInstance(
+            roomInfo: RoomInfo?,
+            containerFragmentListener: ContainerFragmentListener
+        ): AddRoomPaymentFragment =
             AddRoomPaymentFragment(containerFragmentListener).apply {
                 arguments = Bundle().apply {
                     putSerializable(ROOM_INFO, roomInfo)
@@ -119,8 +114,12 @@ class AddRoomPaymentFragment(containerFragmentListener: ContainerFragmentListene
             }
     }
 
-    private fun updatePriceInfo(amount : String) {
-        mContainerFragmentListener.onDoneClicked()
+    private fun updatePriceInfo(amount: String) {
+        viewModel.updateRoomPrice(
+            roomInfo?._id!!,
+            UpdateItemPriceRequest(PriceUpdate(amount)),
+            requireContext()
+        )
     }
 
 

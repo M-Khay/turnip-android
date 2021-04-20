@@ -20,6 +20,7 @@ import androidx.recyclerview.widget.GridLayoutManager
 import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.FragmentRoomAudioLobbyBinding
 import com.rooms.network.data.pusher.RoomPusherEvent
+import com.rooms.network.data.roomdetails.RegistrationState
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.network.data.roomdetails.RoomMemberInfo
@@ -195,21 +196,27 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                         binding.roomDetailsContainer.visibility = View.VISIBLE
                         if (roomInfo != null) {
 //                            if(roomInfo?.host != true && roomInfo?.registrationDetails?.isNotEmpty() == true&&  roomInfo?.registrationDetails?.get(0)?.registrationRequired  == true && roomInfo?.registrationDetails?.get(0)?.state != "registered" ){
-                            if (roomInfo?.roomEntryAllowed == false && roomInfo?.host == false ) {
-                                locked_state_view.visibility = View.VISIBLE
+                            if (roomInfo?.roomEntryAllowed == false && roomInfo?.host == false) {
+                                // if payment or registration is required,
+                                // show locked view
+                                roomInfo?.registrationDetails?.isNotEmpty()?.let {
+                                    if (it) {
+                                        roomInfo?.registrationDetails?.get(0)?.run {
+                                            if (registrationRequired || price > 0)
+                                                locked_state_view.visibility = View.VISIBLE
+                                            else if (limitedInventory && this.state != RegistrationState.ACTIVE.value) {
+                                                joinAudioLobby()
+                                            } else {
+                                                locked_state_view.visibility = View.VISIBLE
+                                            }
+                                        }
+                                    }
+                                }
+                                // else if roomEntryAllowed is false due to limited slot entry do nothing.
+                                // we already make a background API call to buy a slot. follow regular room entry flow.
                             } else {
                                 rtmToken = roomInfo?.rtmToken
-                                joinUpdateChannel(viewModel.roomStatusEvent.value)
-                                updateMembersView()
 
-                                locked_state_view.visibility = View.GONE
-                                binding.controlsView.invite.visibility = View.VISIBLE
-                                binding.controlsView.invite.setOnClickListener { onInviteClicked() }
-
-                                if (roomInfo?.host == true) {
-                                    binding.controlsView.settings.visibility = View.VISIBLE
-                                    binding.controlsView.settings.setOnClickListener { onSettingsClicked() }
-                                }
                             }
                         }
                     }
@@ -230,6 +237,20 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         {
             onPusherRoomEvent(it)
         })
+    }
+
+    private fun joinAudioLobby() {
+        joinUpdateChannel(viewModel.roomStatusEvent.value)
+        updateMembersView()
+
+        locked_state_view.visibility = View.GONE
+        binding.controlsView.invite.visibility = View.VISIBLE
+        binding.controlsView.invite.setOnClickListener { onInviteClicked() }
+
+        if (roomInfo?.host == true) {
+            binding.controlsView.settings.visibility = View.VISIBLE
+            binding.controlsView.settings.setOnClickListener { onSettingsClicked() }
+        }
     }
 
     private fun onSettingsClicked() {
@@ -292,13 +313,17 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                     changeAudioSource(audioSource)
                 }
             }
-            mRooMembersViewAdapter?.updateAudioInfo(info.userAudioState, info.userAudioVolume)
+            mRooMembersViewAdapter?.updateAudioInfo(
+                info.userAudioState,
+                info.userAudioVolume
+            )
         }
     }
 
     private fun initControlsView() {
         val event = RoomRxBus.getLatestValue()
-        binding.controlsView.mic_control.isActivated = if (event is RoomEvent) event.micOn else true
+        binding.controlsView.mic_control.isActivated =
+            if (event is RoomEvent) event.micOn else true
         binding.controlsView.mic_control.setOnClickListener { toggleMic() }
         binding.controlsView.leave.setOnClickListener { onLeaveChannelClick() }
         binding.controlsView.speaker_control.setOnClickListener {
@@ -326,7 +351,8 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                 Intent.EXTRA_TEXT,
                 "Join ${roomInfo?.name} @ ${roomInfo?.inviteDynamicLink}"
             )
-            val intent = Intent.createChooser(shareRoomInviteLink, "Invite Friends to your room")
+            val intent =
+                Intent.createChooser(shareRoomInviteLink, "Invite Friends to your room")
             startActivity(intent)
         }
     }
@@ -389,7 +415,10 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
             ) != PackageManager.PERMISSION_GRANTED
         ) {
             micEnabled = false
-            requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), PERMISSIONS_REQUEST_CODE)
+            requestPermissions(
+                arrayOf(Manifest.permission.RECORD_AUDIO),
+                PERMISSIONS_REQUEST_CODE
+            )
             return false
         }
         return true
@@ -428,12 +457,13 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     companion object {
         const val TAG = "RoomsDetailsFragment"
 
-        fun newInstance(roomDetailsArgs: RoomDetailsArgs?) = RoomAudioLobbyFragment().apply {
-            roomInfo = null
-            arguments = Bundle().apply {
-                putParcelable(ROOM_DETAILS_ARGS, roomDetailsArgs)
+        fun newInstance(roomDetailsArgs: RoomDetailsArgs?) =
+            RoomAudioLobbyFragment().apply {
+                roomInfo = null
+                arguments = Bundle().apply {
+                    putParcelable(ROOM_DETAILS_ARGS, roomDetailsArgs)
+                }
             }
-        }
     }
 
 }

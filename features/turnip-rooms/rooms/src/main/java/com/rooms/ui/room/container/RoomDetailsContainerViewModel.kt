@@ -51,4 +51,5 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
             Log.d("RoomsDetailsResponse", data.toString())
         }
     }
+
 }

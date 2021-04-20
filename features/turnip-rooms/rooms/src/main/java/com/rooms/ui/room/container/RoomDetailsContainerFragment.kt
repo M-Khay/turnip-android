@@ -15,11 +15,13 @@ import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
+import com.rooms.network.data.registration.DoRoomRegistrationRequest
 import com.rooms.network.data.roomdetails.RegistrationState
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.room.details.RoomDetailsArgs
+import com.rooms.ui.room.registration.RoomRegistrationViewModel
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Prefs
@@ -31,6 +33,7 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
     val navigationArgs: RoomDetailsContainerFragmentArgs by navArgs()
 
     private val roomContainerViewModel: RoomDetailsContainerViewModel by viewModels(ownerProducer = { this })
+    val roomRegistrationViewModel: RoomRegistrationViewModel by viewModels({ this })
 
     private val highlighterList = mutableListOf<ImageView>()
     private val textList = mutableListOf<TextView>()
@@ -112,11 +115,25 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
     private fun setupView() {
         if (roomInfo?.host == false && roomInfo?.roomEntryAllowed == false) {
             if (roomInfo?.registrationDetails?.isNotEmpty() == true) {
-                roomInfo?.registrationDetails?.get(0)?.state.equals(RegistrationState.ACTIVE.value)
-                    .let {
-                        if (it)
-                            room_registration_view.visibility = View.VISIBLE
-                    }
+                roomInfo?.registrationDetails?.get(0)?.let { registrationDetails ->
+                    (registrationDetails.state == RegistrationState.ACTIVE.value)
+                        .let {
+                            // room entry is not allowed, cuz it either requires registration or requires a payment or both
+                            if (it) {
+                                // add payment check here
+                                if (registrationDetails.registrationRequired)
+                                    room_registration_view.visibility = View.VISIBLE
+                                // or if payment is require show payment wala view.x
+                                else {
+                                    // room entry was not allowed, cuz it of limited slots, so make a backgorund api call.
+                                    val roomRegistrationRequest = DoRoomRegistrationRequest(registrationDetails._id,null)
+                                    roomRegistrationViewModel.doRoomRegistration(roomRegistrationRequest,requireContext())
+                                }
+
+                            }
+
+                        }
+                }
             }
         }
     }

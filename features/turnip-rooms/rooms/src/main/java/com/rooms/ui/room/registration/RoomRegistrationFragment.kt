@@ -29,7 +29,7 @@ class RoomRegistrationFragment : BaseNavFragment() {
     private val registrationFieldViewList = mutableListOf<View>()
     private var registrationFields: MutableList<Fields>? = null
     var itemId: String? = null
-    val viewModel: RoomRegistrationViewModel by viewModels()
+    val viewModel: RoomRegistrationViewModel by viewModels({ requireParentFragment() })
 
     private val userEnteredFields = mutableListOf<RegistrationFields>()
 
@@ -109,7 +109,11 @@ class RoomRegistrationFragment : BaseNavFragment() {
 
                 is Failed -> {
                     loading_view.visibility = View.GONE
-                    Toast.makeText(requireContext(),"Something went wrong, try again alter", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(
+                        requireContext(),
+                        "Something went wrong, try again alter",
+                        Toast.LENGTH_SHORT
+                    ).show()
                     Log.d("RoomRegistration", "Failed")
                 }
             }

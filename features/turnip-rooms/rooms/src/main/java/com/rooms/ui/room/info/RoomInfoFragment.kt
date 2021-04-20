@@ -126,7 +126,6 @@ class RoomInfoFragment : BaseNavFragment(),
             controls_view.visibility = View.VISIBLE
         }
         if (roomInfo?.registrationDetails?.isNotEmpty() == true) {
-            // not sure if we really need to check registraitonRequired
 //            if (roomInfo?.registrationDetails?.get(0)?.registrationRequired == true) {
                 // show view as per registration state.
                 when (roomInfo?.registrationDetails?.get(0)?.state) {
@@ -140,15 +139,16 @@ class RoomInfoFragment : BaseNavFragment(),
 //                }
 
             }
+            // check the room registration state first and then check if the user has registered or not,
+            // otherwise the UI breaks in some corner cases
+            if(roomInfo?.hasRegistration== true && roomInfo?.roomEntryAllowed== true){
+                showRegistrationState(RegistrationState.REGISTERED)
+            }
             roomInfo?.registrationDetails?.get(0)?.let {
                 if (it.limitedInventory) {
                     event_slot_container.visibility = View.VISIBLE
                     event_slot_tv.text = "${it.inventoryBought} / ${it.totalInventory}"
                 }
-            }
-
-            if(roomInfo?.hasRegistration== true && roomInfo?.roomEntryAllowed== true){
-                showRegistrationState(RegistrationState.REGISTERED)
             }
 
         }

@@ -5,7 +5,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
-import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.recyclerview.widget.GridLayoutManager
@@ -28,7 +27,8 @@ import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Log
 import kotlinx.android.synthetic.main.fragment_add_or_edit_registration.*
 
-class AddOrEditRoomRegistrationFragment(containerFragmentListener: ContainerFragmentListener) : InfoContainerBaseFragment(containerFragmentListener), RegistrationItemClickListener {
+class AddOrEditRoomRegistrationFragment(containerFragmentListener: ContainerFragmentListener) :
+    InfoContainerBaseFragment(containerFragmentListener), RegistrationItemClickListener {
 
     val ROOM_INFO = "room_info"
     var roomInfo: RoomInfo? = null
@@ -63,9 +63,19 @@ class AddOrEditRoomRegistrationFragment(containerFragmentListener: ContainerFrag
         if (roomInfo?.registrationDetails?.isNotEmpty() == true &&
             roomInfo?.registrationDetails?.get(0)?.registrationTemplate?.fields?.isNotEmpty() == true
         ) {
-            roomInfo?.registrationDetails?.get(0)?.registrationTemplate?.fields?.forEach {
-                usedRegistrationItems.add(it)
+            roomInfo?.registrationDetails?.get(0)?.let {
+
+                it.registrationTemplate?.fields?.forEach {
+                    usedRegistrationItems.add(it)
+                }
+                registrationSwitch.isChecked = it.registrationRequired
+                if (it.limitedInventory) {
+                    slotSwitch.isChecked = it.limitedInventory
+                    slot_et.setText(it.totalInventory.toString())
+
+                }
             }
+
         } else {
             for (i in 0..1) {
                 usedRegistrationItems.add(allRegistrationItems.elementAt(i))
@@ -202,7 +212,10 @@ class AddOrEditRoomRegistrationFragment(containerFragmentListener: ContainerFrag
     }
 
     companion object {
-        fun newInstance(roomInfo: RoomInfo?,containerFragmentListener: ContainerFragmentListener): AddOrEditRoomRegistrationFragment =
+        fun newInstance(
+            roomInfo: RoomInfo?,
+            containerFragmentListener: ContainerFragmentListener
+        ): AddOrEditRoomRegistrationFragment =
             AddOrEditRoomRegistrationFragment(containerFragmentListener).apply {
                 arguments = Bundle().apply {
                     putSerializable(ROOM_INFO, roomInfo)

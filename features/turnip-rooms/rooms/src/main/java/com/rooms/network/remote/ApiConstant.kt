@@ -39,7 +39,6 @@ object ApiConstant {
     const val CREATE_ORDER = "api/v1/order"
     const val REGISTRATION_FIELDS = "api/v1/rooms/registrationDefault"
 
-
     const val GOOGLE_AUTH = "api/v1/oauth/callback/google"
     const val FACEBOOK_AUTH = "api/v1/oauth/callback/facebook"
 

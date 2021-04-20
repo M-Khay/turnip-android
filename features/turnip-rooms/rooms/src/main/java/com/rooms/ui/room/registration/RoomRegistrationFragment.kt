@@ -12,11 +12,10 @@ import androidx.lifecycle.Observer
 import androidx.navigation.fragment.navArgs
 import com.example.rooms_ui.R
 import com.google.android.material.textfield.TextInputEditText
-import com.rooms.network.data.registration.DoRoomRegistrationRequest
-import com.rooms.network.data.registration.RegistrationFields
-import com.rooms.network.data.registration.UserRegistrationDetails
+import com.rooms.network.data.registration.*
 import com.rooms.network.data.roomdetails.Fields
 import com.rooms.ui.BaseNavFragment
+import com.rooms.util.RoomPaymentsUtil
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success
@@ -66,11 +65,12 @@ class RoomRegistrationFragment : BaseNavFragment() {
     private fun wireListener() {
         proceedToPay.setOnClickListener {
             if (validateInput() && itemId.isNullOrEmpty().not()) {
-                val doRoomRegistrationRequest = DoRoomRegistrationRequest(
-                    itemId ?: "", // since itemId check is already done before entering this block.
-                    UserRegistrationDetails(userEnteredFields)
-                )
-                viewModel.doRoomRegistration(doRoomRegistrationRequest, requireContext())
+                    val doRoomRegistrationRequest = DoRoomRegistrationRequest(
+                        itemId
+                            ?: "", // since itemId check is already done before entering this block.
+                        UserRegistrationDetails(userEnteredFields)
+                    )
+                    viewModel.doRoomRegistration(doRoomRegistrationRequest, requireContext())
             }
         }
 
@@ -96,10 +96,15 @@ class RoomRegistrationFragment : BaseNavFragment() {
     private fun wireObserver() {
         viewModel.roomRegistrationResponse.observe(viewLifecycleOwner, Observer {
             when (it) {
-                is Success<Any> -> {
+                is Success<DoRegistrationResponse> -> {
                     Log.d("RoomRegistration", "success")
                     loading_view.visibility = View.GONE
+
                     requireActivity().onBackPressed()
+
+                    if (it.data.data.payment != null) {
+                        launchPayments(it.data.data)
+                    }
                 }
 
                 is Loading -> {
@@ -118,6 +123,13 @@ class RoomRegistrationFragment : BaseNavFragment() {
                 }
             }
         })
+    }
+
+    private fun launchPayments(data: RegistrationResponseData) {
+        data.payment?.let {
+            RoomPaymentsUtil.initiatePayments(requireContext(),it.razorpayOrderId, data.price, it.razorPayApiKey)
+            return
+        }
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {

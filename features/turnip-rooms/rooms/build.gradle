@@ -59,7 +59,7 @@ dependencies {
     implementation project(':core:turnip-app-style')
     implementation project(':core:remote-configs')
     implementation project(':core:turnip-audio')
-
+    implementation project(':core:turnip-payments')
 
     implementation "androidx.activity:activity-ktx:1.1.0"
     implementation 'androidx.appcompat:appcompat:1.1.0'

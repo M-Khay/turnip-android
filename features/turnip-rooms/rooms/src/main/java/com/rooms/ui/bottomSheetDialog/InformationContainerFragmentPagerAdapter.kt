@@ -20,7 +20,7 @@ class InformationContainerFragmentPagerAdapter(fragment: Fragment, val roomInfo:
         when (position) {
             0 -> return AddOrEditRoomInfoFragment.newInstance(roomInfo,listener)
             1 -> return AddOrEditRoomRegistrationFragment.newInstance(roomInfo,listener)
-            2 -> return AddRoomPaymentFragment()
+            2 -> return AddRoomPaymentFragment.newInstance(roomInfo,listener)
         }
         return AddOrEditRoomInfoFragment.newInstance(roomInfo,listener)
     }

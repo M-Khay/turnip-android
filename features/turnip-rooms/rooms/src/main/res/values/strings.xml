@@ -156,6 +156,10 @@
     <!-- TODO: Remove or change this placeholder text -->
     <string name="all_entries_text">View All Entries (%s)</string>
     <string name="end_registration_text">End Registrations</string>
+    <string name="will_you_be_charging_for_this">Will you be charging for this?</string>
+    <string name="enter_the_entry_amount_in_inr">Enter the entry amount in INR</string>
+    <string name="entry_amount">💳 Entry Amount ( ₹ )</string>
+    <string name="payment_hint">💡 Once payments start coming in, you can only edit the amount anytime later.</string>
 
 
 </resources>

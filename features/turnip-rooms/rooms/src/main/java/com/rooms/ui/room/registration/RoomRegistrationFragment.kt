@@ -39,6 +39,7 @@ class RoomRegistrationFragment : BaseNavFragment() {
         val view = inflater.inflate(R.layout.fragment_room_registration, container, false)
         val parentContainer = view.findViewById<LinearLayout>(R.id.field_container)
         registrationFields = arguments.registrationDetails?.registrationTemplate?.fields
+
         itemId = arguments.registrationDetails?._id
 
         registrationFields?.forEachIndexed { index, field ->
@@ -57,26 +58,32 @@ class RoomRegistrationFragment : BaseNavFragment() {
                 }
             parentContainer.addView(registrationFieldViewList[index])
         }
+        if (arguments.registrationDetails?.registrationRequired == false){
+            doRoomRegistration()
+        }
 
-
-        return view
+            return view
     }
 
     private fun wireListener() {
         proceedToPay.setOnClickListener {
             if (validateInput() && itemId.isNullOrEmpty().not()) {
-                    val doRoomRegistrationRequest = DoRoomRegistrationRequest(
-                        itemId
-                            ?: "", // since itemId check is already done before entering this block.
-                        UserRegistrationDetails(userEnteredFields)
-                    )
-                    viewModel.doRoomRegistration(doRoomRegistrationRequest, requireContext())
+              doRoomRegistration()
             }
         }
 
         back_icon.setOnClickListener {
             requireActivity().onBackPressed()
         }
+    }
+
+    private fun doRoomRegistration() {
+        val doRoomRegistrationRequest = DoRoomRegistrationRequest(
+            itemId
+                ?: "", // since itemId check is already done before entering this block.
+            UserRegistrationDetails(userEnteredFields)
+        )
+        viewModel.doRoomRegistration(doRoomRegistrationRequest, requireContext())
     }
 
     private fun validateInput(): Boolean {
@@ -99,10 +106,9 @@ class RoomRegistrationFragment : BaseNavFragment() {
                 is Success<DoRegistrationResponse> -> {
                     Log.d("RoomRegistration", "success")
                     loading_view.visibility = View.GONE
-
                     requireActivity().onBackPressed()
 
-                    if (it.data.data.payment != null) {
+                    if (!it.data.data.isComplete) {
                         launchPayments(it.data.data)
                     }
                 }
@@ -127,7 +133,12 @@ class RoomRegistrationFragment : BaseNavFragment() {
 
     private fun launchPayments(data: RegistrationResponseData) {
         data.payment?.let {
-            RoomPaymentsUtil.initiatePayments(requireContext(),it.razorpayOrderId, data.price, it.razorPayApiKey)
+            RoomPaymentsUtil.initiatePayments(
+                requireContext(),
+                it.razorpayOrderId,
+                data.price,
+                it.razorPayApiKey
+            )
             return
         }
     }

@@ -7,6 +7,7 @@
     android:orientation="vertical">
 
 
+
     <ImageView
         android:id="@+id/back_icon"
         android:layout_width="40dp"
@@ -220,5 +221,14 @@
         app:layout_constraintStart_toStartOf="parent" />
 
 
+    <include
+        android:id="@+id/loading_view"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        layout="@layout/progress_bar_with_background"
+        android:visibility="gone"
+        app:layout_constraintTop_toBottomOf="@id/payments"
+        app:layout_constraintBottom_toTopOf="@id/room_registration_view"
+     />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

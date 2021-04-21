@@ -6,6 +6,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
+import android.widget.Toast
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
@@ -15,6 +16,7 @@ import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
+import com.rooms.network.data.registration.DoRegistrationResponse
 import com.rooms.network.data.registration.DoRoomRegistrationRequest
 import com.rooms.network.data.roomdetails.RegistrationState
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
@@ -22,11 +24,15 @@ import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.room.details.RoomDetailsArgs
 import com.rooms.ui.room.registration.RoomRegistrationViewModel
+import gg.turnip.streamer.network.remote.Failed
+import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
+import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.bottomview_room_register.*
 import kotlinx.android.synthetic.main.fragment_room_details_container.*
+import kotlinx.android.synthetic.main.fragment_room_details_container.back_icon
 
 class RoomDetailsContainerFragment : BaseNavFragment() {
 
@@ -78,9 +84,13 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
 
         setupNavigatonHeaderWithViewPager()
         initFragmentHeaderView()
-        fetchRoomDetails()
         wireObserver()
         wireListeners()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        fetchRoomDetails()
     }
 
     private fun wireListeners() {
@@ -106,9 +116,34 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
                         }
                         roomInfo = state.data.data
                         setupView()
+                        loading_view.visibility =View.GONE
+
+                    }
+                    is Loading->{
+                        loading_view.visibility =View.VISIBLE
+                    }
+                    is Failed ->{
+                        loading_view.visibility =View.VISIBLE
+
                     }
                 }
             })
+
+        roomRegistrationViewModel.roomRegistrationResponse.observe(viewLifecycleOwner, Observer {
+            when (it) {
+                is Success<DoRegistrationResponse> -> {
+                  fetchRoomDetails()
+                }
+
+                is Loading -> {
+
+                }
+
+                is Failed -> {
+
+                }
+            }
+        })
     }
 
 
@@ -124,8 +159,11 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
                                 if (registrationDetails.registrationRequired)
                                     room_registration_view.visibility = View.VISIBLE
                                 // or if payment is require show payment wala view.x
-                                else {
-                                    // room entry was not allowed, cuz it of limited slots, so make a backgorund api call.
+                                else if(registrationDetails.price>0)
+                                    room_registration_view.visibility = View.VISIBLE
+                                else{
+                                    // room entry was not allowed, cuz it of limited slots, so make a background api call.
+                                    room_registration_view.visibility = View.GONE
                                     val roomRegistrationRequest = DoRoomRegistrationRequest(registrationDetails._id,null)
                                     roomRegistrationViewModel.doRoomRegistration(roomRegistrationRequest,requireContext())
                                 }
@@ -135,6 +173,8 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
                         }
                 }
             }
+        }else{
+            room_registration_view.visibility = View.GONE
         }
     }
 
@@ -151,7 +191,6 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
     }
 
     private fun fetchRoomDetails() {
-
         if (isAdded) {
             roomContainerViewModel.getRoomDetails(navigationArgs.roomID, requireActivity())
         }

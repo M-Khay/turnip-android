@@ -28,7 +28,7 @@ class RoomRegistrationDetailsViewModel(context: Application) : AndroidViewModel(
         MutableLiveData()
     val allRegistrationFields: LiveData<StatefulResult<AllRegistrationFieldsResponse>> get() = _allRegistrationFields
 
-    private val _roomDetails: MutableLiveData<StatefulResult<RoomDetailsResponse>> =
+     val _roomDetails: MutableLiveData<StatefulResult<RoomDetailsResponse>> =
         MutableLiveData()
     val roomDetails: LiveData<StatefulResult<RoomDetailsResponse>> get() = _roomDetails
 

@@ -60,18 +60,6 @@ class AddRoomPaymentFragment(containerFragmentListener: ContainerFragmentListene
     }
 
     private fun wireObservers() {
-        viewModel.roomDetails.observe(
-            viewLifecycleOwner,
-            Observer<StatefulResult<RoomDetailsResponse>> { state ->
-                when (state) {
-                    is Success<RoomDetailsResponse> -> {
-                        Log.d("RoomRegistration", state.data.toString())
-                    }
-                    is Failed -> {
-                        Log.d("RoomRegistration", "FAILED")
-                    }
-                }
-            })
 
         viewModel.roomPriceUpdate.observe(viewLifecycleOwner, Observer { state ->
             if (state is Success<Any>) {

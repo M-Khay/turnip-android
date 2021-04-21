@@ -23,9 +23,11 @@ import com.rooms.ui.bottomSheetDialog.DateTimeUtil
 import com.rooms.ui.bottomSheetDialog.RoomInfoMoreOptionsDialogFragment
 import com.rooms.ui.bottomSheetDialog.RoomInformationContainerDialogFragment
 import com.rooms.ui.room.container.RoomDetailsContainerViewModel
+import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
+import gg.turnip.streamer.utils.Log
 import kotlinx.android.synthetic.main.fragment_room_info.*
 import kotlinx.android.synthetic.main.registration_state_view.*
 import kotlinx.android.synthetic.main.room_info_actions_view.*
@@ -36,7 +38,8 @@ private const val NEWLY_CREATED_ROOM = "newly_created_room"
 class RoomInfoFragment : BaseNavFragment(),
     RoomInfoMoreOptionsDialogFragment.MoreOptionsCallbackListener {
     private val roomContainerViewModel: RoomDetailsContainerViewModel by viewModels(ownerProducer = { requireParentFragment() })
-    val addOrEditRoomInfoViewModel: AddOrEditRoomInfoViewModel by viewModels()
+    val addOrEditRoomInfoViewModel: AddOrEditRoomInfoViewModel by viewModels({ this })
+    val roomRegistrationDetailsViewModel: RoomRegistrationDetailsViewModel by viewModels({this})
     val roomInfoViewModel: RoomInfoViewModel by viewModels()
 
 
@@ -87,6 +90,23 @@ class RoomInfoFragment : BaseNavFragment(),
                     }
                 }
             })
+
+        roomRegistrationDetailsViewModel.roomDetails.observe(
+            viewLifecycleOwner,
+            Observer<StatefulResult<RoomDetailsResponse>> { state ->
+                when (state) {
+                    is Success<RoomDetailsResponse> -> {
+                        roomInfo = state.data.data
+                        setupRoomInfoView()
+                        // To be replaced with Livedata that is consumed onlhy once.
+                        Log.d("RoomRegistration", state.data.toString())
+                    }
+                    is Failed -> {
+                        Log.d("RoomRegistration", "FAILED")
+                    }
+                }
+            })
+
     }
 
     private fun showRegistrationState(state: RegistrationState) {
@@ -127,21 +147,21 @@ class RoomInfoFragment : BaseNavFragment(),
         }
         if (roomInfo?.registrationDetails?.isNotEmpty() == true) {
 //            if (roomInfo?.registrationDetails?.get(0)?.registrationRequired == true) {
-                // show view as per registration state.
-                when (roomInfo?.registrationDetails?.get(0)?.state) {
-                    RegistrationState.SOLD_OUT.value -> {
-                        showRegistrationState(RegistrationState.SOLD_OUT)
-                    }
-                    RegistrationState.INACTIVE.value -> {
-                        showRegistrationState(RegistrationState.INACTIVE)
-                    }
+            // show view as per registration state.
+            when (roomInfo?.registrationDetails?.get(0)?.state) {
+                RegistrationState.SOLD_OUT.value -> {
+                    showRegistrationState(RegistrationState.SOLD_OUT)
+                }
+                RegistrationState.INACTIVE.value -> {
+                    showRegistrationState(RegistrationState.INACTIVE)
+                }
 
 //                }
 
             }
             // check the room registration state first and then check if the user has registered or not,
             // otherwise the UI breaks in some corner cases
-            if(roomInfo?.hasRegistration== true && roomInfo?.roomEntryAllowed== true){
+            if (roomInfo?.hasRegistration == true && roomInfo?.roomEntryAllowed == true && roomInfo?.host == false) {
                 showRegistrationState(RegistrationState.REGISTERED)
             }
             roomInfo?.registrationDetails?.get(0)?.let {

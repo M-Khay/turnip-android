@@ -216,6 +216,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                                 // we already make a background API call to buy a slot. follow regular room entry flow.
                             } else {
                                 rtmToken = roomInfo?.rtmToken
+                                joinAudioLobby()
 
                             }
                         }
@@ -240,10 +241,9 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     }
 
     private fun joinAudioLobby() {
+        locked_state_view.visibility = View.GONE
         joinUpdateChannel(viewModel.roomStatusEvent.value)
         updateMembersView()
-
-        locked_state_view.visibility = View.GONE
         binding.controlsView.invite.visibility = View.VISIBLE
         binding.controlsView.invite.setOnClickListener { onInviteClicked() }
 

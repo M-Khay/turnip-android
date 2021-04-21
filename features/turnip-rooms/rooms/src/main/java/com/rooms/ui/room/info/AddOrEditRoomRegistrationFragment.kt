@@ -33,7 +33,7 @@ class AddOrEditRoomRegistrationFragment(containerFragmentListener: ContainerFrag
     val ROOM_INFO = "room_info"
     var roomInfo: RoomInfo? = null
 
-    val viewModel: RoomRegistrationDetailsViewModel by viewModels()
+    val viewModel: RoomRegistrationDetailsViewModel by viewModels({ requireParentFragment().requireParentFragment() })
     val allRegistrationItems = mutableSetOf<Fields>()
     val usedRegistrationItems = mutableSetOf<Fields>()
     var unUsedRegistrationItems = mutableSetOf<Fields>()
@@ -65,10 +65,15 @@ class AddOrEditRoomRegistrationFragment(containerFragmentListener: ContainerFrag
         ) {
             roomInfo?.registrationDetails?.get(0)?.let {
 
-                it.registrationTemplate?.fields?.forEach {
+                it.registrationTemplate.fields.forEach {
                     usedRegistrationItems.add(it)
                 }
                 registrationSwitch.isChecked = it.registrationRequired
+                if (it.limitedInventory) {
+                    slotSwitch.isChecked = it.limitedInventory
+                    slot_et.setText(it.totalInventory.toString())
+                }
+
                 if (it.limitedInventory) {
                     slotSwitch.isChecked = it.limitedInventory
                     slot_et.setText(it.totalInventory.toString())
@@ -102,10 +107,18 @@ class AddOrEditRoomRegistrationFragment(containerFragmentListener: ContainerFrag
             Observer<StatefulResult<RoomDetailsResponse>> { state ->
                 when (state) {
                     is Success<RoomDetailsResponse> -> {
-                        Log.d("RoomRegistration", state.data.toString())
+                        Log.d("RoomRegistrationSuccess", state.data.toString())
+                        if (state.data.data != null)
+                            mContainerFragmentListener.onDoneClicked()
+                        viewModel._roomDetails.value = null
                     }
                     is Failed -> {
-                        Log.d("RoomRegistration", "FAILED")
+                        Log.d("RoomRegistrationFailed", "FAILED")
+                        Toast.makeText(
+                            requireContext(),
+                            "Something went wrong, Please try again.",
+                            Toast.LENGTH_SHORT
+                        ).show()
                     }
                 }
             })
@@ -173,7 +186,6 @@ class AddOrEditRoomRegistrationFragment(containerFragmentListener: ContainerFrag
                     requireContext()
                 )
 
-                mContainerFragmentListener.onDoneClicked()
 
             }
 

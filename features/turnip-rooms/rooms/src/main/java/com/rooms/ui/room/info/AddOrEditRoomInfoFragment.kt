@@ -26,7 +26,7 @@ class AddOrEditRoomInfoFragment(containerFragmentListener: ContainerFragmentList
     InfoContainerBaseFragment(containerFragmentListener),
     EnterPrizeMoneyDialogFragment.PrizeMoneyDialogFragmentListener {
     val ROOM_INFO = "room_info"
-    val addOrEditRoomInfoViewModel: AddOrEditRoomInfoViewModel by viewModels({ requireParentFragment() })
+    val addOrEditRoomInfoViewModel: AddOrEditRoomInfoViewModel by viewModels({ requireParentFragment().requireParentFragment() })
 
     var selectedMonth = 0
     var selectedYear = 0

@@ -13,7 +13,7 @@ import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.ui.room.info.ContainerFragmentListener
 import kotlinx.android.synthetic.main.bottomsheet_room_info_container.*
 
-class RoomInformationContainerDialogFragment : BottomSheetDialogFragment(),
+class RoomInfoContainerDialogFragment : BottomSheetDialogFragment(),
     ContainerFragmentListener {
 
     private val highlighterList = mutableListOf<ImageView>()
@@ -37,10 +37,10 @@ class RoomInformationContainerDialogFragment : BottomSheetDialogFragment(),
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        roomInfo = arguments?.getParcelable<RoomInfo>(ROOM_INFO)
-        val adapter = InformationContainerFragmentPagerAdapter(
+        roomInfo = arguments?.getParcelable(ROOM_INFO)
+        val adapter = InfoContainerFragmentPagerAdapter(
             this,
-            arguments?.getParcelable<RoomInfo>(ROOM_INFO),
+            arguments?.getParcelable(ROOM_INFO),
             this
         )
         viewPager.adapter = adapter
@@ -94,8 +94,8 @@ class RoomInformationContainerDialogFragment : BottomSheetDialogFragment(),
     val ROOM_INFO = "room_info"
 
     companion object {
-        fun newInstance(roomInfo: RoomInfo?): RoomInformationContainerDialogFragment =
-            RoomInformationContainerDialogFragment().apply {
+        fun newInstance(roomInfo: RoomInfo?): RoomInfoContainerDialogFragment =
+            RoomInfoContainerDialogFragment().apply {
                 arguments = Bundle().apply {
                     putSerializable(ROOM_INFO, roomInfo)
                 }

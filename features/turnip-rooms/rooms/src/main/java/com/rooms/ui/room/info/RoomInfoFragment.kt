@@ -1,8 +1,6 @@
 package com.rooms.ui.room.info
 
-import android.content.Intent
 import android.os.Bundle
-import android.text.TextUtils
 import android.text.method.ScrollingMovementMethod
 import android.view.LayoutInflater
 import android.view.View
@@ -20,8 +18,8 @@ import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.bottomSheetDialog.DateTimeUtil
+import com.rooms.ui.bottomSheetDialog.RoomInfoContainerDialogFragment
 import com.rooms.ui.bottomSheetDialog.RoomInfoMoreOptionsDialogFragment
-import com.rooms.ui.bottomSheetDialog.RoomInformationContainerDialogFragment
 import com.rooms.ui.room.container.RoomDetailsContainerViewModel
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
@@ -39,7 +37,7 @@ class RoomInfoFragment : BaseNavFragment(),
     RoomInfoMoreOptionsDialogFragment.MoreOptionsCallbackListener {
     private val roomContainerViewModel: RoomDetailsContainerViewModel by viewModels(ownerProducer = { requireParentFragment() })
     val addOrEditRoomInfoViewModel: AddOrEditRoomInfoViewModel by viewModels({ this })
-    val roomRegistrationDetailsViewModel: RoomRegistrationDetailsViewModel by viewModels({this})
+    val roomRegistrationDetailsViewModel: RoomRegistrationDetailsViewModel by viewModels({ this })
     val roomInfoViewModel: RoomInfoViewModel by viewModels()
 
 
@@ -106,6 +104,21 @@ class RoomInfoFragment : BaseNavFragment(),
                     }
                 }
             })
+        roomInfoViewModel.roomDetails.observe(
+            viewLifecycleOwner,
+            Observer<StatefulResult<RoomDetailsResponse>> { state ->
+                when (state) {
+                    is Success<RoomDetailsResponse> -> {
+                        roomInfo = state.data.data
+                        setupRoomInfoView()
+                        // To be replaced with Livedata that is consumed onlhy once.
+                        Log.d("RoomRegistration", state.data.toString())
+                    }
+                    is Failed -> {
+                        Log.d("RoomRegistration", "FAILED")
+                    }
+                }
+            })
 
     }
 
@@ -138,7 +151,7 @@ class RoomInfoFragment : BaseNavFragment(),
         // show bottom sheet to fill in room info, only after the first time room is created and user is visiting that room
         if (arguments?.getBoolean(NEWLY_CREATED_ROOM) == true) {
             arguments?.putBoolean(NEWLY_CREATED_ROOM, false)
-            RoomInformationContainerDialogFragment.newInstance(roomInfo)
+            RoomInfoContainerDialogFragment.newInstance(roomInfo)
                 .show(childFragmentManager, tag)
         }
 
@@ -146,7 +159,6 @@ class RoomInfoFragment : BaseNavFragment(),
             controls_view.visibility = View.VISIBLE
         }
         if (roomInfo?.registrationDetails?.isNotEmpty() == true) {
-//            if (roomInfo?.registrationDetails?.get(0)?.registrationRequired == true) {
             // show view as per registration state.
             when (roomInfo?.registrationDetails?.get(0)?.state) {
                 RegistrationState.SOLD_OUT.value -> {
@@ -155,11 +167,8 @@ class RoomInfoFragment : BaseNavFragment(),
                 RegistrationState.INACTIVE.value -> {
                     showRegistrationState(RegistrationState.INACTIVE)
                 }
-
-//                }
-
             }
-            // check the room registration state first and then check if the user has registered or not,
+            // check the room registration state before checking if the user has registered or not,
             // otherwise the UI breaks in some corner cases
             if (roomInfo?.hasRegistration == true && roomInfo?.roomEntryAllowed == true && roomInfo?.host == false) {
                 showRegistrationState(RegistrationState.REGISTERED)
@@ -170,7 +179,10 @@ class RoomInfoFragment : BaseNavFragment(),
                     event_slot_tv.text = "${it.inventoryBought} / ${it.totalInventory}"
                 }
             }
-
+            more_options.visibility = View.VISIBLE
+        } else {
+            // No Registration exists, show UI accordingly.
+            more_options.visibility = View.GONE
         }
 
         roomInfo?.club?.name?.let {
@@ -231,49 +243,14 @@ class RoomInfoFragment : BaseNavFragment(),
 
     fun wireListeners() {
         add_edit_details.setOnClickListener {
-            // open bottom sheet from here.
-//            AddOrEditRoomInfoDialogFragment.newInstance(roomInfo)
-//                .show(childFragmentManager, tag)
-            RoomInformationContainerDialogFragment.newInstance(roomInfo)
+            RoomInfoContainerDialogFragment.newInstance(roomInfo)
                 .show(childFragmentManager, tag)
         }
-
         more_options.setOnClickListener {
-            RoomInfoMoreOptionsDialogFragment.newInstance(this).show(childFragmentManager, tag)
-        }
-//        share.setOnClickListener {
-//            inviteUsingLink()
-//        }
-//        share_whatsapp.setOnClickListener {
-//            try {
-//                shareOnWhatsapp()
-//            } catch (e: Exception) {
-//                Log.d("Error while sharing", e.localizedMessage)
-//            }
-//        }
-    }
-
-    private fun shareOnWhatsapp() {
-        val intent = Intent().apply {
-            action = Intent.ACTION_SEND
-            setPackage("com.whatsapp")
-            type = "text/plain";
-            putExtra(Intent.EXTRA_TEXT, "Join ${roomInfo?.name} @ ${roomInfo?.inviteDynamicLink}")
-        }
-        startActivity(intent)
-    }
-
-
-    private fun inviteUsingLink() {
-        if (!TextUtils.isEmpty(roomInfo?.inviteDynamicLink)) {
-            val shareRoomInviteLink = Intent(Intent.ACTION_SEND)
-            shareRoomInviteLink.type = "text/*"
-            shareRoomInviteLink.putExtra(
-                Intent.EXTRA_TEXT,
-                "Join ${roomInfo?.name} @ ${roomInfo?.inviteDynamicLink}"
-            )
-            val intent = Intent.createChooser(shareRoomInviteLink, "Invite Friends to your room")
-            startActivity(intent)
+            RoomInfoMoreOptionsDialogFragment.newInstance(
+                this,
+                roomInfo?.registrationDetails?.get(0)?.state
+            ).show(childFragmentManager, tag)
         }
     }
 

@@ -23,13 +23,14 @@ class RoomInfoViewModel(context : Application) :AndroidViewModel(context){
     private val scope = CoroutineScope(coroutineContext)
     private val repository = ApiClient(context)
 
-    private val _endRegistration: MutableLiveData<StatefulResult<Any>> =
+    val _roomDetails: MutableLiveData<StatefulResult<RoomDetailsResponse>> =
         MutableLiveData()
-    val endRegistration: LiveData<StatefulResult<Any>> get() = _endRegistration
+    val roomDetails: LiveData<StatefulResult<RoomDetailsResponse>> get() = _roomDetails
+
 
     fun endRoomRegistration(endRegistrationRequest: EndRegistrationRequest,roomId: String, context: Context){
         scope.launch(ApiConstant.context) {
-            StatefulResponseHandler(_endRegistration) {
+            StatefulResponseHandler(_roomDetails) {
                 repository.endRoomRegistration(endRegistrationRequest,roomId)
             }.handleResponse(
                 context

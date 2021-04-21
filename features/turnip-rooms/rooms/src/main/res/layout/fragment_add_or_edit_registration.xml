@@ -3,11 +3,22 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    xmlns:tool="http://schemas.android.com/tools"
     android:background="@color/turnipGreyDarkest">
+
+    <include android:id="@+id/registration_closed_view"
+        app:layout_constraintTop_toTopOf="parent"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        layout="@layout/registration_closed_view"
+        android:visibility="gone"
+        tool:visibility="visible"
+        android:layout_marginTop="@dimen/twelve_dp"/>
 
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
+        android:id="@+id/registration_view_container"
         app:layout_constraintTop_toTopOf="parent"
         android:layout_marginBottom="@dimen/sixteen_dp"
         app:layout_constraintBottom_toTopOf="@id/done">

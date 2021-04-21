@@ -138,7 +138,7 @@ interface ApiService {
     suspend fun endRoomRegistration(
         @Path("roomId") roomId: String,
         @Body endRoomRegistrationRequest: EndRegistrationRequest
-    ): Response<Any>
+    ): Response<RoomDetailsResponse>
 
     @POST(ApiConstant.CREATE_ROOM_REGISTRATION)
     suspend fun updateRoomPrice(

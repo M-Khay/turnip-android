@@ -156,10 +156,18 @@
     <!-- TODO: Remove or change this placeholder text -->
     <string name="all_entries_text">View All Entries (%s)</string>
     <string name="end_registration_text">End Registrations</string>
+    <string name="end_registration_with_elipses_text">End Registrations...</string>
     <string name="will_you_be_charging_for_this">Will you be charging for this?</string>
     <string name="enter_the_entry_amount_in_inr">Enter the entry amount in INR</string>
     <string name="entry_amount">💳 Entry Amount ( ₹ )</string>
     <string name="payment_hint">💡 Once payments start coming in, you can only edit the amount anytime later.</string>
-
+    <string name="cancel_text">Cancel</string>
+    <string name="disable_button_text">Yes, Disable</string>
+    <string name="end_now_text">End Now</string>
+    <string name="end_registration_desc_text">On ending, participants won’t be able to register and you cannot restart the registrations again.</string>
+    <string name="registration_closed_title">Registrations Closed</string>
+    <string name="registration_closed_desc">Once ended, registrations cannot be started again</string>
+   <string name="disable_registration_title">Disable Registrations?</string>
+    <string name="disable_registration_desc">On turning off registrations, people with the link can still pay to access the audio and chat lobbies. Are you sure?</string>
 
 </resources>

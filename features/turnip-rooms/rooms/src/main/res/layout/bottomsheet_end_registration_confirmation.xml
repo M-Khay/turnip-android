@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/background_rounded_corners_gray_darkest_20dp"
+    android:paddingStart="@dimen/twenty_two_dp"
+    android:paddingTop="@dimen/twenty_four_dp"
+    android:paddingEnd="@dimen/twenty_two_dp"
+    android:paddingBottom="@dimen/twenty_dp">
+
+    <TextView
+        android:id="@+id/title"
+        style="@style/SpaceBold20spWhiteBold"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/end_registration_with_elipses_text"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <TextView
+        android:id="@+id/description"
+        style="@style/SpaceMedium14spGreyMediumNormal"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/twelve_dp"
+        android:lineHeight="19.6sp"
+        android:text="@string/end_registration_desc_text"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/title" />
+
+    <TextView
+        android:id="@+id/negative_tv"
+        style="@style/SpaceBold14spWhiteNormal"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/forty_eight_dp"
+        android:background="@drawable/background_rounded_corner_grey_medium_opacity70_16dp"
+        android:paddingStart="@dimen/twenty_four_dp"
+        android:paddingTop="@dimen/twelve_dp"
+        android:paddingEnd="@dimen/twenty_four_dp"
+        android:paddingBottom="@dimen/twelve_dp"
+        android:text="@string/cancel_text"
+        app:layout_constraintEnd_toStartOf="@+id/positive_tv"
+        app:layout_constraintHorizontal_bias="0.5"
+        app:layout_constraintHorizontal_chainStyle="packed"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/description" />
+
+    <TextView
+        android:id="@+id/positive_tv"
+        style="@style/SpaceBold14spWhiteNormal"
+        android:layout_width="wrap_content"
+        android:layout_marginStart="@dimen/twenty_four_dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/forty_eight_dp"
+        android:background="@drawable/background_rounded_corners_red_16_dp"
+        android:paddingStart="@dimen/twenty_four_dp"
+        android:paddingTop="@dimen/twelve_dp"
+        android:paddingEnd="@dimen/twenty_four_dp"
+        android:paddingBottom="@dimen/twelve_dp"
+        android:text="@string/end_now_text"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.5"
+        app:layout_constraintStart_toEndOf="@+id/negative_tv"
+        app:layout_constraintTop_toBottomOf="@id/description" />
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -13,10 +13,8 @@ import com.example.rooms_ui.R
 import com.rooms.network.data.registration.AllRegistrationFieldsResponse
 import com.rooms.network.data.registration.CreateRoomRegistration
 import com.rooms.network.data.registration.CreateRoomRegistrationRequest
-import com.rooms.network.data.roomdetails.Fields
-import com.rooms.network.data.roomdetails.RegistrationTemplate
-import com.rooms.network.data.roomdetails.RoomDetailsResponse
-import com.rooms.network.data.roomdetails.RoomInfo
+import com.rooms.network.data.roomdetails.*
+import com.rooms.ui.bottomSheetDialog.ConfirmationDialogFragment
 import com.rooms.ui.room.info.adapter.RegistrationItemClickListener
 import com.rooms.ui.room.info.adapter.RegistrationSelectedItemAdapter
 import com.rooms.ui.room.info.adapter.RegistrationUnselectedItemAdapter
@@ -28,7 +26,8 @@ import gg.turnip.streamer.utils.Log
 import kotlinx.android.synthetic.main.fragment_add_or_edit_registration.*
 
 class AddOrEditRoomRegistrationFragment(containerFragmentListener: ContainerFragmentListener) :
-    InfoContainerBaseFragment(containerFragmentListener), RegistrationItemClickListener {
+    InfoContainerBaseFragment(containerFragmentListener), RegistrationItemClickListener,
+    ConfirmationDialogFragment.PositiveNegativeConfirmationListener {
 
     val ROOM_INFO = "room_info"
     var roomInfo: RoomInfo? = null
@@ -60,27 +59,24 @@ class AddOrEditRoomRegistrationFragment(containerFragmentListener: ContainerFrag
 
     private fun setupView() {
 
-        if (roomInfo?.registrationDetails?.isNotEmpty() == true &&
-            roomInfo?.registrationDetails?.get(0)?.registrationTemplate?.fields?.isNotEmpty() == true
-        ) {
+        if (roomInfo?.registrationDetails?.isNotEmpty() == true) {
             roomInfo?.registrationDetails?.get(0)?.let {
-
-                it.registrationTemplate.fields.forEach {
-                    usedRegistrationItems.add(it)
+                if (it.state == RegistrationState.INACTIVE.value) {
+                    registration_closed_view.visibility = View.VISIBLE
+                    registration_view_container.visibility = View.GONE
+                    return
+                }
+                if (it.registrationTemplate.fields.isNotEmpty()) {
+                    it.registrationTemplate.fields.forEach {
+                        usedRegistrationItems.add(it)
+                    }
                 }
                 registrationSwitch.isChecked = it.registrationRequired
                 if (it.limitedInventory) {
                     slotSwitch.isChecked = it.limitedInventory
                     slot_et.setText(it.totalInventory.toString())
                 }
-
-                if (it.limitedInventory) {
-                    slotSwitch.isChecked = it.limitedInventory
-                    slot_et.setText(it.totalInventory.toString())
-
-                }
             }
-
         } else {
             for (i in 0..1) {
                 usedRegistrationItems.add(allRegistrationItems.elementAt(i))
@@ -148,6 +144,16 @@ class AddOrEditRoomRegistrationFragment(containerFragmentListener: ContainerFrag
     private fun wireListeners() {
         registrationSwitch.setOnCheckedChangeListener { _, isChecked ->
             registration_details_view.visibility = if (isChecked) View.VISIBLE else View.GONE
+            if (!isChecked) {
+                val data = ConfirmationDialogFragment.ConfirmationDialogData(
+                    resources.getString(R.string.disable_registration_title),
+                    resources.getString(R.string.disable_registration_desc),
+                    resources.getString(R.string.disable_button_text),
+                    resources.getString(R.string.cancel_text)
+                )
+                ConfirmationDialogFragment.newInstance(this, data)
+                    .show(childFragmentManager, tag)
+            }
         }
         slotSwitch.setOnCheckedChangeListener { _, isChecked ->
             slot_details_view.visibility = if (isChecked) View.VISIBLE else View.GONE
@@ -237,4 +243,12 @@ class AddOrEditRoomRegistrationFragment(containerFragmentListener: ContainerFrag
 
     fun <T, R> Collection<T>.minus(elements: Collection<T>, selector: (T) -> R?) =
         filter { t -> elements.none { selector(it) == selector(t) } }
+
+    override fun onPositiveButtonClicked() {
+
+    }
+
+    override fun onNegativeButtonClicked() {
+        registrationSwitch.isChecked = true
+    }
 }

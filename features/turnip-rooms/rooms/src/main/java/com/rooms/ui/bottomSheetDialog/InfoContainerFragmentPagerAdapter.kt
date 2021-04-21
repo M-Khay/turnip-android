@@ -8,7 +8,7 @@ import com.rooms.ui.room.info.AddOrEditRoomRegistrationFragment
 import com.rooms.ui.room.info.AddRoomPaymentFragment
 import com.rooms.ui.room.info.ContainerFragmentListener
 
-class InformationContainerFragmentPagerAdapter(fragment: Fragment, val roomInfo: RoomInfo?,val  listener: ContainerFragmentListener) :
+class InfoContainerFragmentPagerAdapter(fragment: Fragment, val roomInfo: RoomInfo?, val  listener: ContainerFragmentListener) :
     FragmentStateAdapter(fragment) {
     private val ITEM_SIZE = 3
 

@@ -169,5 +169,6 @@
     <string name="registration_closed_desc">Once ended, registrations cannot be started again</string>
    <string name="disable_registration_title">Disable Registrations?</string>
     <string name="disable_registration_desc">On turning off registrations, people with the link can still pay to access the audio and chat lobbies. Are you sure?</string>
+    <string name="entry_amount_text">₹ %d</string>
 
 </resources>

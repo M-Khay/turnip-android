@@ -25,7 +25,7 @@ class RoomRegistrationViewModel(val context : Application):AndroidViewModel(cont
     private val repository = ApiClient(context)
 
 
-    private val _roomRegistrationResponse: MutableLiveData<StatefulResult<DoRegistrationResponse>> =
+    val _roomRegistrationResponse: MutableLiveData<StatefulResult<DoRegistrationResponse>> =
         MutableLiveData()
     val roomRegistrationResponse: LiveData<StatefulResult<DoRegistrationResponse>> get() = _roomRegistrationResponse
 

@@ -58,17 +58,19 @@ class RoomRegistrationFragment : BaseNavFragment() {
                 }
             parentContainer.addView(registrationFieldViewList[index])
         }
-        if (arguments.registrationDetails?.registrationRequired == false){
+
+        if (arguments.registrationDetails?.registrationRequired == false) {
             doRoomRegistration()
         }
 
-            return view
+        return view
     }
+
 
     private fun wireListener() {
         proceedToPay.setOnClickListener {
             if (validateInput() && itemId.isNullOrEmpty().not()) {
-              doRoomRegistration()
+                doRoomRegistration()
             }
         }
 
@@ -105,11 +107,14 @@ class RoomRegistrationFragment : BaseNavFragment() {
             when (it) {
                 is Success<DoRegistrationResponse> -> {
                     Log.d("RoomRegistration", "success")
-                    loading_view.visibility = View.GONE
-                    requireActivity().onBackPressed()
+                    if (it != null) {
+                        loading_view.visibility = View.GONE
+                        requireActivity().onBackPressed()
 
-                    if (!it.data.data.isComplete) {
-                        launchPayments(it.data.data)
+                        if (!it.data.data.isComplete) {
+                            launchPayments(it.data.data)
+                        }
+                        viewModel._roomRegistrationResponse.value = null
                     }
                 }
 
@@ -147,5 +152,9 @@ class RoomRegistrationFragment : BaseNavFragment() {
         super.onViewCreated(view, savedInstanceState)
         wireObserver()
         wireListener()
+        if(arguments.registrationDetails?.price?.toInt() == 0){
+            proceedToPay.text = "Register"
+        }
+
     }
 }

@@ -159,27 +159,40 @@ class RoomInfoFragment : BaseNavFragment(),
             controls_view.visibility = View.VISIBLE
         }
         if (roomInfo?.registrationDetails?.isNotEmpty() == true) {
-            // show view as per registration state.
-            when (roomInfo?.registrationDetails?.get(0)?.state) {
-                RegistrationState.SOLD_OUT.value -> {
-                    showRegistrationState(RegistrationState.SOLD_OUT)
+            roomInfo?.registrationDetails?.get(0)?.let { registrationDetails ->
+
+                // show view as per registration state.
+                when (registrationDetails.state) {
+                    RegistrationState.SOLD_OUT.value -> {
+                        showRegistrationState(RegistrationState.SOLD_OUT)
+                    }
+                    RegistrationState.INACTIVE.value -> {
+                        showRegistrationState(RegistrationState.INACTIVE)
+                    }
                 }
-                RegistrationState.INACTIVE.value -> {
-                    showRegistrationState(RegistrationState.INACTIVE)
+
+                // check the room registration state before checking if the user has registered or not,
+                // otherwise the UI breaks in some corner cases
+                if (roomInfo?.hasRegistration == true && roomInfo?.roomEntryAllowed == true && roomInfo?.host == false) {
+                    showRegistrationState(RegistrationState.REGISTERED)
                 }
-            }
-            // check the room registration state before checking if the user has registered or not,
-            // otherwise the UI breaks in some corner cases
-            if (roomInfo?.hasRegistration == true && roomInfo?.roomEntryAllowed == true && roomInfo?.host == false) {
-                showRegistrationState(RegistrationState.REGISTERED)
-            }
-            roomInfo?.registrationDetails?.get(0)?.let {
-                if (it.limitedInventory) {
+                if (registrationDetails.limitedInventory) {
                     event_slot_container.visibility = View.VISIBLE
-                    event_slot_tv.text = "${it.inventoryBought} / ${it.totalInventory}"
+                    event_slot_tv.text =
+                        "${registrationDetails.inventoryBought} / ${registrationDetails.totalInventory}"
+                }
+
+                more_options.visibility = View.VISIBLE
+                if (registrationDetails.price > 0) {
+                    paymentDetails.visibility = View.VISIBLE
+                    entryFeeTV.text =
+                        resources.getString(
+                            R.string.entry_amount_text,
+                            registrationDetails.price.toInt()
+                        )
                 }
             }
-            more_options.visibility = View.VISIBLE
+
         } else {
             // No Registration exists, show UI accordingly.
             more_options.visibility = View.GONE

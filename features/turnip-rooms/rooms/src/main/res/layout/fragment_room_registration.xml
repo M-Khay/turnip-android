@@ -4,9 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/turnipGreyDarkest"
-    android:paddingStart="@dimen/sixteen_dp"
-    android:paddingTop="@dimen/sixteen_dp"
-    android:paddingEnd="@dimen/sixteen_dp"
+
     tools:context="com.rooms.ui.room.registration.RoomRegistrationFragment">
 
 
@@ -14,6 +12,8 @@
         android:id="@+id/back_icon"
         android:layout_width="40dp"
         android:layout_height="40dp"
+        android:layout_marginStart="@dimen/sixteen_dp"
+        android:layout_marginTop="@dimen/sixteen_dp"
         app:layout_constraintLeft_toLeftOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         app:srcCompat="@drawable/back_grey" />
@@ -24,6 +24,8 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/sixteen_dp"
+        android:layout_marginStart="@dimen/sixteen_dp"
+
         android:letterSpacing="0.05"
         android:text="@string/register_now_text"
         app:layout_constraintStart_toStartOf="parent"
@@ -40,6 +42,8 @@
             android:id="@+id/field_container"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/sixteen_dp"
+            android:layout_marginEnd="@dimen/sixteen_dp"
             android:orientation="vertical"
             app:layout_constraintTop_toBottomOf="@id/title" />
     </ScrollView>
@@ -50,6 +54,9 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="@dimen/twelve_dp"
+        android:layout_marginStart="@dimen/sixteen_dp"
+        android:layout_marginEnd="@dimen/sixteen_dp"
+
         android:text="@string/payment_warning_text"
         app:layout_constraintBottom_toTopOf="@id/pay_bottomview"/>
 

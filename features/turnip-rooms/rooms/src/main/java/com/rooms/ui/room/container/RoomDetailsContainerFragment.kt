@@ -6,7 +6,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
-import android.widget.Toast
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
@@ -16,8 +15,8 @@ import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
-import com.rooms.network.data.registration.DoRegistrationResponse
 import com.rooms.network.data.registration.DoRoomRegistrationRequest
+import com.rooms.network.data.roomdetails.RegistrationDetails
 import com.rooms.network.data.roomdetails.RegistrationState
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RoomInfo
@@ -28,11 +27,10 @@ import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
-import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.bottomview_room_register.*
+import kotlinx.android.synthetic.main.bottomview_room_register.paymentContainer
 import kotlinx.android.synthetic.main.fragment_room_details_container.*
-import kotlinx.android.synthetic.main.fragment_room_details_container.back_icon
 
 class RoomDetailsContainerFragment : BaseNavFragment() {
 
@@ -111,39 +109,37 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
                     is Success<RoomDetailsResponse> -> {
                         if (Prefs.getBoolean(navigationArgs.roomID, false)) {
                             viewPager.currentItem = 1
-                        } else {
-                            Prefs.putBoolean(navigationArgs.roomID, true)
                         }
                         roomInfo = state.data.data
                         setupView()
-                        loading_view.visibility =View.GONE
+                        loading_view.visibility = View.GONE
 
                     }
-                    is Loading->{
-                        loading_view.visibility =View.VISIBLE
+                    is Loading -> {
+                        loading_view.visibility = View.VISIBLE
                     }
-                    is Failed ->{
-                        loading_view.visibility =View.VISIBLE
+                    is Failed -> {
+                        loading_view.visibility = View.VISIBLE
 
                     }
                 }
             })
 
-        roomRegistrationViewModel.roomRegistrationResponse.observe(viewLifecycleOwner, Observer {
-            when (it) {
-                is Success<DoRegistrationResponse> -> {
-                  fetchRoomDetails()
-                }
-
-                is Loading -> {
-
-                }
-
-                is Failed -> {
-
-                }
-            }
-        })
+//        roomRegistrationViewModel.roomRegistrationResponse.observe(viewLifecycleOwner, Observer {
+//            when (it) {
+//                is Success<DoRegistrationResponse> -> {
+//                    fetchRoomDetails()
+//                }
+//
+//                is Loading -> {
+//
+//                }
+//
+//                is Failed -> {
+//
+//                }
+//            }
+//        })
     }
 
 
@@ -156,16 +152,16 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
                             // room entry is not allowed, cuz it either requires registration or requires a payment or both
                             if (it) {
                                 // add payment check here
-                                if (registrationDetails.registrationRequired)
-                                    room_registration_view.visibility = View.VISIBLE
-                                // or if payment is require show payment wala view.x
-                                else if(registrationDetails.price>0)
-                                    room_registration_view.visibility = View.VISIBLE
-                                else{
-                                    // room entry was not allowed, cuz it of limited slots, so make a background api call.
+                                if (registrationDetails.registrationRequired || registrationDetails.price > 0) {
+                                    setupRegisterOrPaymentBottomView(registrationDetails)
+                                } else { // room entry was not allowed, cuz it of limited slots, so make a background api call.
                                     room_registration_view.visibility = View.GONE
-                                    val roomRegistrationRequest = DoRoomRegistrationRequest(registrationDetails._id,null)
-                                    roomRegistrationViewModel.doRoomRegistration(roomRegistrationRequest,requireContext())
+                                    val roomRegistrationRequest =
+                                        DoRoomRegistrationRequest(registrationDetails._id, null)
+                                    roomRegistrationViewModel.doRoomRegistration(
+                                        roomRegistrationRequest,
+                                        requireContext()
+                                    )
                                 }
 
                             }
@@ -173,8 +169,26 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
                         }
                 }
             }
-        }else{
+        } else {
             room_registration_view.visibility = View.GONE
+        }
+    }
+
+    private fun setupRegisterOrPaymentBottomView(registrationDetails: RegistrationDetails) {
+        room_registration_view.visibility = View.VISIBLE
+        if (registrationDetails.registrationRequired) {
+            if (registrationDetails.price > 0) {
+                paymentContainer.visibility = View.VISIBLE
+                entryFee.text =
+                    resources.getString(R.string.entry_amount_text, registrationDetails.price.toInt())
+
+            }
+            // or if payment is require show payment wala view.x
+        } else if (registrationDetails.price > 0) {
+            entryFee.text =
+                resources.getString(R.string.entry_amount_text, registrationDetails.price.toInt())
+            register.text= "Proceed to pay"
+            paymentContainer.visibility = View.VISIBLE
         }
     }
 
@@ -241,5 +255,11 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
         textList.add(0, basic_info_text)
         textList.add(1, registration_text)
         textList.add(2, payments_text)
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        Prefs.putBoolean(navigationArgs.roomID, true)
+
     }
 }

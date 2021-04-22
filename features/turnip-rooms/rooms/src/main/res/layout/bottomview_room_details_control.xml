@@ -38,16 +38,7 @@
         app:srcCompat="@drawable/room_invite"
         android:visibility="gone"/>
 
-    <ImageView
-        android:id="@+id/settings"
-        android:layout_width="@dimen/forty_dp"
-        android:layout_height="@dimen/forty_dp"
-        android:layout_marginStart="@dimen/sixteen_dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toEndOf="@+id/invite"
-        app:layout_constraintTop_toTopOf="parent"
-        app:srcCompat="@drawable/ic_setting_with_gray_backgound"
-        android:visibility="gone"/>
+
 
     <TextView
         android:id="@+id/leave"

@@ -15,6 +15,7 @@ import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
+import com.rooms.network.data.registration.DoRegistrationResponse
 import com.rooms.network.data.registration.DoRoomRegistrationRequest
 import com.rooms.network.data.roomdetails.RegistrationDetails
 import com.rooms.network.data.roomdetails.RegistrationState
@@ -22,7 +23,6 @@ import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.room.details.RoomDetailsArgs
-import com.rooms.ui.room.registration.RoomRegistrationViewModel
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
@@ -37,7 +37,7 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
     val navigationArgs: RoomDetailsContainerFragmentArgs by navArgs()
 
     private val roomContainerViewModel: RoomDetailsContainerViewModel by viewModels(ownerProducer = { this })
-    val roomRegistrationViewModel: RoomRegistrationViewModel by viewModels({ this })
+
 
     private val highlighterList = mutableListOf<ImageView>()
     private val textList = mutableListOf<TextView>()
@@ -125,21 +125,21 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
                 }
             })
 
-//        roomRegistrationViewModel.roomRegistrationResponse.observe(viewLifecycleOwner, Observer {
-//            when (it) {
-//                is Success<DoRegistrationResponse> -> {
-//                    fetchRoomDetails()
-//                }
-//
-//                is Loading -> {
-//
-//                }
-//
-//                is Failed -> {
-//
-//                }
-//            }
-//        })
+        roomContainerViewModel.roomRegistrationResponse.observe(viewLifecycleOwner, Observer {
+            when (it) {
+                is Success<DoRegistrationResponse> -> {
+                    fetchRoomDetails()
+                }
+
+                is Loading -> {
+
+                }
+
+                is Failed -> {
+
+                }
+            }
+        })
     }
 
 
@@ -158,7 +158,7 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
                                     room_registration_view.visibility = View.GONE
                                     val roomRegistrationRequest =
                                         DoRoomRegistrationRequest(registrationDetails._id, null)
-                                    roomRegistrationViewModel.doRoomRegistration(
+                                    roomContainerViewModel.doRoomRegistration(
                                         roomRegistrationRequest,
                                         requireContext()
                                     )
@@ -172,8 +172,26 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
         } else {
             room_registration_view.visibility = View.GONE
         }
+
+        if (roomInfo?.host == true) {
+            settings.visibility = View.VISIBLE
+            settings.setOnClickListener { onSettingsClicked() }
+        }
     }
 
+    private fun onSettingsClicked() {
+        roomInfo?.let {
+            roomContainerViewModel.delayedFetch = true
+            findNavController().navigate(
+                RoomDetailsContainerFragmentDirections.actionRoomDetailsContainerFragmentToRoomSettingsFragment(
+                    it._id,
+                    it.name,
+                    it.thumbnailUrl,
+                    it.inviteDynamicLink
+                )
+            )
+        }
+    }
     private fun setupRegisterOrPaymentBottomView(registrationDetails: RegistrationDetails) {
         room_registration_view.visibility = View.VISIBLE
         if (registrationDetails.registrationRequired) {

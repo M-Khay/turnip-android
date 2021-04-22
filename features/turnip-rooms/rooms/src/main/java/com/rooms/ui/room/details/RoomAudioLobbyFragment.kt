@@ -247,25 +247,10 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         binding.controlsView.invite.visibility = View.VISIBLE
         binding.controlsView.invite.setOnClickListener { onInviteClicked() }
 
-        if (roomInfo?.host == true) {
-            binding.controlsView.settings.visibility = View.VISIBLE
-            binding.controlsView.settings.setOnClickListener { onSettingsClicked() }
-        }
+
     }
 
-    private fun onSettingsClicked() {
-        roomInfo?.let {
-            roomContainerViewModel.delayedFetch = true
-            findNavController().navigate(
-                RoomDetailsContainerFragmentDirections.actionRoomDetailsContainerFragmentToRoomSettingsFragment(
-                    it._id,
-                    it.name,
-                    it.thumbnailUrl,
-                    it.inviteDynamicLink
-                )
-            )
-        }
-    }
+
 
     private fun onPusherRoomEvent(event: RoomPusherEvent?) {
         event?.let {

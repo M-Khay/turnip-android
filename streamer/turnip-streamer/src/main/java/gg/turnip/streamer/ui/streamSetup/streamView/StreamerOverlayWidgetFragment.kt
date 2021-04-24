@@ -422,7 +422,6 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
         info_bar.visibility = View.GONE
         sharedViewModel.infoBarSet = false
         viewModel.overlayUpdated = false
-        sharedViewModel.infobarModel.clearOverlay()
         InfoBarBitmapPool.bitmap = null
         sharedViewModel.infobarModel.overlayUrl?.let { viewModel.deleteOverlay(it) }
     }
@@ -549,7 +548,6 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
                 if (it == InfoBarModel.Companion.DownloadState.DOWNLOADING || viewModel.showLoader.value == true)
                     View.VISIBLE
                 else {
-                    sharedViewModel.infobarModel.setCustomOverlayUri()
                     sharedViewModel.infobarModel.getOverlayURI()
                         ?.let { uri ->
                             if (sharedViewModel.infobarModel.isCustomOverlay) viewModel.drawCustomBanner(

@@ -5,20 +5,21 @@ import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import com.rooms.network.data.pusher.RoomPusherEvent
 import com.rooms.util.Constants
+import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.*
 import gg.turnip.streamer.utils.Prefs
 import io.reactivex.rxjava3.subjects.PublishSubject
 
 object PusherEventListener {
 
-    private var realTimeApi = TurnipRealTimeApiImpl()
+    private val realTimeApi = TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
     private var subscribedChannels = mutableListOf<String>()
     private val gson = Gson()
 
     private val roomPusherEvent =  PublishSubject.create<RoomPusherEvent>()
 
     init {
-        realTimeApi.connect()
+        realTimeApi?.connect()
     }
 
     fun getPusherEventObservable(): PublishSubject<RoomPusherEvent> = roomPusherEvent
@@ -30,7 +31,7 @@ object PusherEventListener {
             val eventsList = listOf(EventType.JOIN_ROOM, EventType.LEAVE_ROOM, EventType.EMPTY_ROOM, EventType.KICK_ROOM, EventType.MUTE_ROOM)
             channelToSubscribe.forEach {
                 val subscribe = Subscribe(it, eventsList)
-                realTimeApi.subscribe(subscribe, object : TurnipRealTimeEventListener {
+                realTimeApi?.subscribe(subscribe, object : TurnipRealTimeEventListener {
                     override fun onEvent(
                         channelType: ChannelType,
                         eventType: EventType,

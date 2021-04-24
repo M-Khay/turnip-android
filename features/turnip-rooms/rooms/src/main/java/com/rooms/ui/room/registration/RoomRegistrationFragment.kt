@@ -1,6 +1,7 @@
 package com.rooms.ui.room.registration
 
 import android.os.Bundle
+import android.text.TextUtils
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -13,6 +14,7 @@ import androidx.navigation.fragment.navArgs
 import com.example.rooms_ui.R
 import com.google.android.material.textfield.TextInputEditText
 import com.rooms.network.data.registration.*
+import com.rooms.network.data.roomdetails.FieldName
 import com.rooms.network.data.roomdetails.Fields
 import com.rooms.ui.BaseNavFragment
 import com.rooms.util.RoomPaymentsUtil
@@ -93,8 +95,29 @@ class RoomRegistrationFragment : BaseNavFragment() {
             val field = registrationFields?.get(index)
             val enteredValue =
                 view.findViewById<TextInputEditText>(R.id.field_value).text.toString()
-            if (field?.isRequired == true && enteredValue.isEmpty()
-            ) {
+            if (field?.name == FieldName.EMAIL.value) {
+                if (enteredValue.isNotEmpty() && !enteredValue.isEmailValid()) {
+                    Toast.makeText(
+                        requireContext(),
+                        "Please enter a valid Email",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                    return false
+                }
+            }
+            if (field?.name == FieldName.PHONE.value) {
+                if (enteredValue.isNotEmpty() && !enteredValue.isValidPhoneNumber()) {
+                    Toast.makeText(
+                        requireContext(),
+                        "Please enter a valid Phone number",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                    return false
+                }
+            }
+            if (field?.isRequired == true && enteredValue.isEmpty()) {
+                Toast.makeText(requireContext(), "Please enter ${field.name}", Toast.LENGTH_SHORT)
+                    .show()
                 return false
             }
             userEnteredFields.add(RegistrationFields(field?.name, enteredValue))
@@ -110,19 +133,16 @@ class RoomRegistrationFragment : BaseNavFragment() {
                     if (it != null) {
                         loading_view.visibility = View.GONE
                         requireActivity().onBackPressed()
-
                         if (!it.data.data.isComplete) {
                             launchPayments(it.data.data)
                         }
                         viewModel._roomRegistrationResponse.value = null
                     }
                 }
-
                 is Loading -> {
                     loading_view.visibility = View.VISIBLE
                     Log.d("RoomRegistration", "Loading")
                 }
-
                 is Failed -> {
                     loading_view.visibility = View.GONE
                     Toast.makeText(
@@ -152,9 +172,19 @@ class RoomRegistrationFragment : BaseNavFragment() {
         super.onViewCreated(view, savedInstanceState)
         wireObserver()
         wireListener()
-        if(arguments.registrationDetails?.price?.toInt() == 0){
+        if (arguments.registrationDetails?.price?.toInt() == 0) {
             proceedToPay.text = "Register"
         }
 
+    }
+
+    fun String.isEmailValid(): Boolean {
+        return !TextUtils.isEmpty(this) && android.util.Patterns.EMAIL_ADDRESS.matcher(this)
+            .matches()
+    }
+
+    fun String.isValidPhoneNumber(): Boolean {
+        return !TextUtils.isEmpty(this) && android.util.Patterns.PHONE.matcher(this)
+            .matches() && this.length == 10
     }
 }

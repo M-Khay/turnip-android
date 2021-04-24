@@ -29,7 +29,6 @@ import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.bottomview_room_register.*
-import kotlinx.android.synthetic.main.bottomview_room_register.paymentContainer
 import kotlinx.android.synthetic.main.fragment_room_details_container.*
 
 class RoomDetailsContainerFragment : BaseNavFragment() {
@@ -160,8 +159,7 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
                                         DoRoomRegistrationRequest(registrationDetails._id, null)
                                     roomContainerViewModel.doRoomRegistration(
                                         roomRegistrationRequest,
-                                        requireContext()
-                                    )
+                                        requireContext())
                                 }
 
                             }
@@ -192,20 +190,24 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
             )
         }
     }
+
     private fun setupRegisterOrPaymentBottomView(registrationDetails: RegistrationDetails) {
         room_registration_view.visibility = View.VISIBLE
         if (registrationDetails.registrationRequired) {
             if (registrationDetails.price > 0) {
                 paymentContainer.visibility = View.VISIBLE
                 entryFee.text =
-                    resources.getString(R.string.entry_amount_text, registrationDetails.price.toInt())
+                    resources.getString(
+                        R.string.entry_amount_text,
+                        registrationDetails.price.toInt()
+                    )
 
             }
             // or if payment is require show payment wala view.x
         } else if (registrationDetails.price > 0) {
             entryFee.text =
                 resources.getString(R.string.entry_amount_text, registrationDetails.price.toInt())
-            register.text= "Proceed to pay"
+            register.text = "Proceed to pay"
             paymentContainer.visibility = View.VISIBLE
         }
     }
@@ -257,7 +259,6 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
     fun setupNavigatonHeaderWithViewPager() {
         payments.setOnClickListener {
             viewPager.currentItem = 2
-
         }
         registration.setOnClickListener {
             viewPager.currentItem = 1
@@ -266,6 +267,7 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
         basic_info.setOnClickListener {
             viewPager.currentItem = 0
         }
+
         highlighterList.add(0, room_detail_highlighter)
         highlighterList.add(1, registration_highlighter)
         highlighterList.add(2, payments_highlighter)
@@ -277,7 +279,7 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
 
     override fun onDestroy() {
         super.onDestroy()
-        Prefs.putBoolean(navigationArgs.roomID, true)
-
+        if (roomInfo?.roomEntryAllowed == true)
+            Prefs.putBoolean(navigationArgs.roomID, true)
     }
 }

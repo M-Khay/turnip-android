@@ -5,17 +5,16 @@ import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import com.example.rooms_ui.R
 import com.rooms.network.data.registration.PriceUpdate
 import com.rooms.network.data.registration.UpdateItemPriceRequest
-import com.rooms.network.data.roomdetails.Fields
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.ui.room.info.adapter.RegistrationItemClickListener
 import gg.turnip.streamer.network.remote.Failed
-import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import kotlinx.android.synthetic.main.fragment_add_room_payment.*
 
@@ -25,7 +24,7 @@ class AddRoomPaymentFragment(containerFragmentListener: ContainerFragmentListene
     val ROOM_INFO = "room_info"
     var roomInfo: RoomInfo? = null
 
-    val viewModel: RoomRegistrationDetailsViewModel by viewModels()
+    val viewModel: RoomRegistrationDetailsViewModel by viewModels({requireParentFragment().requireParentFragment()})
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -61,8 +60,8 @@ class AddRoomPaymentFragment(containerFragmentListener: ContainerFragmentListene
 
     private fun wireObservers() {
 
-        viewModel.roomPriceUpdate.observe(viewLifecycleOwner, Observer { state ->
-            if (state is Success<Any>) {
+        viewModel.roomDetails.observe(viewLifecycleOwner, Observer { state ->
+            if (state is Success<RoomDetailsResponse>) {
                 Log.d(TAG, "room update Success")
                 mContainerFragmentListener.onDoneClicked()
             } else if (state is Failed) {
@@ -80,6 +79,10 @@ class AddRoomPaymentFragment(containerFragmentListener: ContainerFragmentListene
 
         done.setOnClickListener {
             if (paymentSwitch.isChecked) {
+                if (amount_et.text.isNullOrEmpty() || amount_et.text.toString().toInt() == 0){
+                    Toast.makeText(requireContext(),"Please enter price amount.",Toast.LENGTH_SHORT).show()
+                    return@setOnClickListener
+                }
                 updatePriceInfo(amount_et.text.toString())
             } else {
                 updatePriceInfo(0.toString())
@@ -90,7 +93,6 @@ class AddRoomPaymentFragment(containerFragmentListener: ContainerFragmentListene
 
     companion object {
         const val TAG = "AddRoomPaymentFragment"
-
         fun newInstance(
             roomInfo: RoomInfo?,
             containerFragmentListener: ContainerFragmentListener
@@ -111,7 +113,7 @@ class AddRoomPaymentFragment(containerFragmentListener: ContainerFragmentListene
     }
 
 
-    override fun onItemClicked(registrationItem: Fields, selected: Boolean) {
+    override fun onItemClicked(position: Int, selected: Boolean) {
         //
     }
 }

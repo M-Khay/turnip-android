@@ -9,7 +9,7 @@ import com.rooms.network.data.roomdetails.Fields
 import kotlinx.android.synthetic.main.registration_selected_param_list_item_view.view.*
 
 class RegistrationSelectedItemAdapter(
-    private val items: MutableSet<Fields>,
+    private val items: List<Fields>,
     private val listener: RegistrationItemClickListener
 ) : RecyclerView.Adapter<RegistrationSelectedItemAdapter.BaseViewHolder>() {
 
@@ -25,7 +25,8 @@ class RegistrationSelectedItemAdapter(
     override fun onBindViewHolder(holder: BaseViewHolder, position: Int) {
         holder.setData(items.elementAt(position))
         holder.view.name.setOnClickListener {
-            listener.onItemClicked(items.elementAt(position), false)
+            listener.onItemClicked(position, false)
+            notifyDataSetChanged()
         }
         holder.view.isMandatoryCB.setOnCheckedChangeListener { buttonView, isChecked ->
             items.elementAt(position).isRequired = isChecked

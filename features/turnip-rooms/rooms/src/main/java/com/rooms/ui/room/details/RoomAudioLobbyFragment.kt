@@ -188,10 +188,6 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                 when (state) {
                     is Success<RoomDetailsResponse> -> {
                         roomInfo = state.data.data
-                        Log.d(
-                            TAG,
-                            "RoomDetailsResponse members : ${roomInfo?.memberCount} name : ${roomInfo?.name}"
-                        )
                         binding.errorView.visibility = View.GONE
                         binding.roomDetailsContainer.visibility = View.VISIBLE
                         if (roomInfo != null) {
@@ -204,11 +200,6 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                                         roomInfo?.registrationDetails?.get(0)?.run {
                                             if (registrationRequired || price > 0)
                                                 locked_state_view.visibility = View.VISIBLE
-//                                            else if (limitedInventory && this.state != RegistrationState.ACTIVE.value) {
-//                                                joinAudioLobby()
-//                                            } else {
-//                                                locked_state_view.visibility = View.VISIBLE
-//                                            }
                                         }
                                     }
                                 }
@@ -249,8 +240,6 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
 
 
     }
-
-
 
     private fun onPusherRoomEvent(event: RoomPusherEvent?) {
         event?.let {

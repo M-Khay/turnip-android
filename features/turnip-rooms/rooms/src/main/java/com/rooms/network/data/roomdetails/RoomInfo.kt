@@ -27,7 +27,7 @@ data class RoomInfo(
     val rtmToken: String,
     val details: RoomDetails,
     val joinMuted: Boolean,
-    val hasRegistration : Boolean,
+    val hasRegistration: Boolean,
     @SerializedName("items")
     val registrationDetails: MutableList<RegistrationDetails>?
 ) : Parcelable, Serializable {
@@ -77,10 +77,10 @@ data class RegistrationDetails(
     val createdBy: String,
     val state: String,
     val parentId: String,
-    val parentType : String,
-    val createdAt : String,
+    val parentType: String,
+    val createdAt: String,
     val updatedAt: String,
-    val __v : Int
+    val __v: Int
 ) : Parcelable, Serializable
 
 @Keep
@@ -94,14 +94,31 @@ data class Fields(
     val name: String,
     val inputType: String,
     var isRequired: Boolean
-) : Parcelable, Serializable
+
+) : Parcelable, Serializable {
+    override fun equals(other: Any?): Boolean {
+        return when (other) {
+            is Fields -> {
+                this.name == other.name
+            }
+            else -> false
+        }
+    }
+}
 
 //TODO
 // to be changed after confirm with backend team
-enum class RegistrationState(val value: String){
+enum class RegistrationState(val value: String) {
     ACTIVE("active"),
     INACTIVE("inactive"),
     REGISTERED("registered"),
     SOLD_OUT("soldOut")
 }
 
+enum class FieldName(val value: String) {
+    NAME("Name"),
+    EMAIL("Email ID"),
+    PHONE("Phone Number"),
+    DISCORD("Discord Tag/ID")
+
+}

@@ -10,7 +10,7 @@ import kotlinx.android.synthetic.main.registration_unselected_param_list_item_vi
 
 
 class RegistrationUnselectedItemAdapter(
-    private val items: Set<Fields>,
+    private val items: List<Fields>,
     private val listener: RegistrationItemClickListener
 ) : RecyclerView.Adapter<RegistrationUnselectedItemAdapter.BaseViewHolder>() {
 
@@ -24,7 +24,8 @@ class RegistrationUnselectedItemAdapter(
     override fun onBindViewHolder(holder: BaseViewHolder, position: Int) {
         holder.setData(items.elementAt(position))
         holder.view.setOnClickListener {
-            listener.onItemClicked(items.elementAt(position), true)
+            listener.onItemClicked(position, true)
+            notifyDataSetChanged()
         }
     }
 
@@ -40,5 +41,5 @@ class RegistrationUnselectedItemAdapter(
 }
 
 interface RegistrationItemClickListener {
-    fun onItemClicked(registrationItem: Fields, selected: Boolean)
+    fun onItemClicked(position: Int, selected: Boolean)
 }

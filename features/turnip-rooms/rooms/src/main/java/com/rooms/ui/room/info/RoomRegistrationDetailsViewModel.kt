@@ -32,9 +32,9 @@ class RoomRegistrationDetailsViewModel(context: Application) : AndroidViewModel(
         MutableLiveData()
     val roomDetails: LiveData<StatefulResult<RoomDetailsResponse>> get() = _roomDetails
 
-    private val _roomPriceUpdate: MutableLiveData<StatefulResult<Any>> =
+    private val _roomPriceUpdate: MutableLiveData<StatefulResult<RoomDetailsResponse>> =
         MutableLiveData()
-    val roomPriceUpdate: LiveData<StatefulResult<Any>> get() = _roomPriceUpdate
+    val roomPriceUpdate: LiveData<StatefulResult<RoomDetailsResponse>> get() = _roomPriceUpdate
 
     fun createRoomRegistration(
         roomId: String?,
@@ -72,7 +72,7 @@ class RoomRegistrationDetailsViewModel(context: Application) : AndroidViewModel(
     ) {
         scope.launch(ApiConstant.context) {
             val data =
-                StatefulResponseHandler(_roomPriceUpdate) {
+                StatefulResponseHandler(_roomDetails) {
                     repository.updateRoomPrice(roomId, request)
                 }.handleResponse(
                     context

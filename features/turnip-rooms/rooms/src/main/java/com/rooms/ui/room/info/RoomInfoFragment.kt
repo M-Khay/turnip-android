@@ -179,10 +179,9 @@ class RoomInfoFragment : BaseNavFragment(),
                 if (registrationDetails.limitedInventory) {
                     event_slot_container.visibility = View.VISIBLE
                     event_slot_tv.text =
-                        "${registrationDetails.inventoryBought} / ${registrationDetails.totalInventory}"
+                        "${registrationDetails.totalInventory - registrationDetails.inventoryBought} / ${registrationDetails.totalInventory}"
                 }
 
-                more_options.visibility = View.VISIBLE
                 if (registrationDetails.price > 0) {
                     paymentDetails.visibility = View.VISIBLE
                     entryFeeTV.text =
@@ -191,10 +190,14 @@ class RoomInfoFragment : BaseNavFragment(),
                             registrationDetails.price.toInt()
                         )
                 }
+                more_options.visibility = View.VISIBLE
+                add_edit_details.text  = resources.getString(R.string.edit_details_text)
+
             }
 
         } else {
             // No Registration exists, show UI accordingly.
+            add_edit_details.text  = resources.getString(R.string.add_details_text)
             more_options.visibility = View.GONE
         }
 
@@ -243,7 +246,6 @@ class RoomInfoFragment : BaseNavFragment(),
             add_edit_details.text = resources.getString(R.string.edit_details_text)
 
         }
-
 
         roomInfo?.details?.description?.let {
             if (it.isNotEmpty()) {

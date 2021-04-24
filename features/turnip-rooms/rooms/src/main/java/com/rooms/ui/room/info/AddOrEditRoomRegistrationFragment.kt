@@ -33,9 +33,9 @@ class AddOrEditRoomRegistrationFragment(containerFragmentListener: ContainerFrag
     var roomInfo: RoomInfo? = null
 
     val viewModel: RoomRegistrationDetailsViewModel by viewModels({ requireParentFragment().requireParentFragment() })
-    val allRegistrationItems = mutableSetOf<Fields>()
-    val usedRegistrationItems = mutableSetOf<Fields>()
-    var unUsedRegistrationItems = mutableSetOf<Fields>()
+    val allRegistrationItems = mutableListOf<Fields>()
+    val usedRegistrationItems = mutableListOf<Fields>()
+    val unUsedRegistrationItems = mutableListOf<Fields>()
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -59,6 +59,8 @@ class AddOrEditRoomRegistrationFragment(containerFragmentListener: ContainerFrag
 
     private fun setupView() {
 
+        unUsedRegistrationItems.clear()
+        usedRegistrationItems.clear()
         if (roomInfo?.registrationDetails?.isNotEmpty() == true) {
             roomInfo?.registrationDetails?.get(0)?.let {
                 if (it.state == RegistrationState.INACTIVE.value) {
@@ -66,12 +68,12 @@ class AddOrEditRoomRegistrationFragment(containerFragmentListener: ContainerFrag
                     registration_view_container.visibility = View.GONE
                     return
                 }
+                registrationSwitch.isChecked = it.registrationRequired
                 if (it.registrationTemplate.fields.isNotEmpty()) {
                     it.registrationTemplate.fields.forEach {
                         usedRegistrationItems.add(it)
                     }
                 }
-                registrationSwitch.isChecked = it.registrationRequired
                 if (it.limitedInventory) {
                     slotSwitch.isChecked = it.limitedInventory
                     slot_et.setText(it.totalInventory.toString())
@@ -82,10 +84,8 @@ class AddOrEditRoomRegistrationFragment(containerFragmentListener: ContainerFrag
                 usedRegistrationItems.add(allRegistrationItems.elementAt(i))
             }
         }
-        unUsedRegistrationItems =
-            allRegistrationItems.minus(usedRegistrationItems) {
-                it.name
-            }.toMutableSet()
+        unUsedRegistrationItems.addAll(
+            allRegistrationItems.minus(usedRegistrationItems) { it.name })
         unselectedRegistrationItem.adapter =
             RegistrationUnselectedItemAdapter(
                 unUsedRegistrationItems, this
@@ -125,6 +125,7 @@ class AddOrEditRoomRegistrationFragment(containerFragmentListener: ContainerFrag
                 when (state) {
                     is Success<AllRegistrationFieldsResponse> -> {
                         Log.d("RegistrationField", state.data.toString())
+                        allRegistrationItems.clear()
                         state.data.data.registrationTemplate?.fields?.forEach {
                             allRegistrationItems.add(it)
                         }
@@ -157,14 +158,13 @@ class AddOrEditRoomRegistrationFragment(containerFragmentListener: ContainerFrag
         }
         slotSwitch.setOnCheckedChangeListener { _, isChecked ->
             slot_details_view.visibility = if (isChecked) View.VISIBLE else View.GONE
-
         }
 
         done.setOnClickListener {
             if (validateInput()) {
                 val limitedInventory = slotSwitch.isChecked
                 val registrationRequired = registrationSwitch.isChecked
-                val price = 0
+                val price =  roomInfo?.registrationDetails?.get(0)?.price?.toInt() ?: 0
                 var totalInventory: Int? = null
                 val fields = mutableListOf<Fields>()
                 var registrationTemplate: RegistrationTemplate? = null
@@ -215,15 +215,17 @@ class AddOrEditRoomRegistrationFragment(containerFragmentListener: ContainerFrag
     }
 
 
-    override fun onItemClicked(registrationItem: Fields, selected: Boolean) {
+    override fun onItemClicked(position: Int, selected: Boolean) {
         if (selected) {
-            unUsedRegistrationItems.remove(registrationItem)
-            usedRegistrationItems.add(registrationItem)
+            val item = unUsedRegistrationItems.elementAt(position)
+            unUsedRegistrationItems.removeAt(position)
+            usedRegistrationItems.add(item)
             selectedRegistrationItem.adapter?.notifyDataSetChanged()
             unselectedRegistrationItem.adapter?.notifyDataSetChanged()
         } else {
-            usedRegistrationItems.remove(registrationItem)
-            unUsedRegistrationItems.add(registrationItem)
+            val item = usedRegistrationItems.elementAt(position)
+            usedRegistrationItems.removeAt(position)
+            unUsedRegistrationItems.add(item)
             selectedRegistrationItem.adapter?.notifyDataSetChanged()
             unselectedRegistrationItem.adapter?.notifyDataSetChanged()
         }

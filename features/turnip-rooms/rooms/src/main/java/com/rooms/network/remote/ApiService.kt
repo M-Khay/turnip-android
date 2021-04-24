@@ -144,6 +144,6 @@ interface ApiService {
     suspend fun updateRoomPrice(
         @Path("roomId") roomId: String,
         @Body updateRequest: UpdateItemPriceRequest
-    ): Response<Any>
+    ): Response<RoomDetailsResponse>
 
 }

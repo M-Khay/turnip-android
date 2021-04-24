@@ -192,7 +192,7 @@ class ExpandedPortraitOverlay(
             }
             findViewById<ImageView>(R.id.ivReconnect)?.apply {
                 Glide.with(overlayView.context)
-                    .load(if (overlayView.stream_reconnect_panel.isVisible) R.drawable.ic_reconnect_selected else R.drawable.ic_reconnect_selected)
+                    .load(if (overlayView.stream_reconnect_panel.isVisible) R.drawable.ic_reconnect_selected else R.drawable.ic_reconnect_unselected)
                     .into(this)
             }
 

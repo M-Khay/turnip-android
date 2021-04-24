@@ -163,10 +163,9 @@
     <!-- Reconnect Stream -->
     <string name="reconnect_title">Reconnect Stream</string>
     <string name="reconnect_text">Reconnect</string>
-    <string name="reconnect_description">If you are facing non-stop buffering on YouTube, Reconnect the stream. This might solve your issue if it is a YouTube error. </string>
+    <string name="reconnect_description">If you are facing non-stop buffering on YouTube, reconnect the stream. This might solve your issue. </string>
 
-
-
+    <!-- FAQ -->
     <string name="faqs">FAQs</string>
     <string name="discord_support">Chat With Us on Discord</string>
     <string name="audio_issues">Audio related issues?</string>

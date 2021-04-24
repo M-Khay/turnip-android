@@ -65,7 +65,7 @@ class OverlayFooterPanel(
             .into(view.bitrate_icon)
 
         Glide.with(view.context)
-            .load(if (view.stream_reconnect_panel.isVisible) R.drawable.ic_reconnect_selected else R.drawable.ic_reconnect_selected)
+            .load(if (view.stream_reconnect_panel.isVisible) R.drawable.ic_reconnect_selected else R.drawable.ic_reconnect_unselected)
             .into(view.ivReconnect)
 
         // screen cast option

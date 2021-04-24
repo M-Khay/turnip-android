@@ -86,7 +86,7 @@
             android:layout_height="@dimen/forty_two_dp"
             android:layout_gravity="center"
             android:layout_marginStart="@dimen/ten_dp"
-            android:src="@drawable/ic_reconnect_selected"
+            android:src="@drawable/ic_reconnect_unselected"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toEndOf="@+id/bitrate_icon"
             app:layout_goneMarginStart="@dimen/ten_dp" />

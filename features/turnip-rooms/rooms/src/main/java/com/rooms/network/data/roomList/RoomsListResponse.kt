@@ -2,6 +2,8 @@ package com.rooms.network.data.roomList
 
 import android.os.Parcelable
 import androidx.annotation.Keep
+import com.google.gson.annotations.SerializedName
+import com.rooms.network.data.roomdetails.RegistrationDetails
 import com.rooms.network.data.roomdetails.RoomDetails
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RoomMemberInfo
@@ -45,7 +47,9 @@ data class Room(
     var joined: Boolean,
     val club : Club?,
     val score : Int?,
-    val details: RoomDetails?
+    val details: RoomDetails?,
+    @SerializedName("items")
+    val registrationDetails: MutableList<RegistrationDetails>?
 ) : Parcelable
 
 

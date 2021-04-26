@@ -74,7 +74,14 @@ class AddRoomPaymentFragment(containerFragmentListener: ContainerFragmentListene
 
     private fun wireListeners() {
         paymentSwitch.setOnCheckedChangeListener { _, isChecked ->
-            payment_details_container.visibility = if (isChecked) View.VISIBLE else View.GONE
+            if (isChecked) {
+                payment_details_container.visibility = View.VISIBLE
+                paySubtitle.text = resources.getString(R.string.payment_enable_subtitle)
+
+            } else {
+                payment_details_container.visibility = View.GONE
+                paySubtitle.text = resources.getString(R.string.payment_disable_subtitle)
+            }
         }
 
         done.setOnClickListener {

@@ -20,10 +20,12 @@
     <TextView
         android:id="@+id/paySubtitle"
         style="@style/Rubik14spGreyMediumNormal"
-        android:layout_width="wrap_content"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/four_dp"
-        android:text="@string/enter_the_entry_amount_in_inr"
+        app:layout_constraintEnd_toStartOf="@id/paymentSwitch"
+        android:layout_marginEnd="@dimen/sixteen_dp"
+        android:text="@string/payment_disable_subtitle"
         app:layout_constraintStart_toStartOf="@id/pay_tile"
         app:layout_constraintTop_toBottomOf="@id/pay_tile" />
 
@@ -52,12 +54,13 @@
         android:layout_marginTop="@dimen/twenty_four_dp"
         android:layout_marginEnd="@dimen/sixteen_dp"
         android:visibility="gone"
+        tools:visibility="visible"
         app:layout_constraintStart_toStartOf="@+id/paySubtitle"
         app:layout_constraintTop_toBottomOf="@+id/paySubtitle">
 
         <TextView
             android:id="@+id/enter_placeholder"
-            style="@style/Rubik16spGreyMediumNormal"
+            style="@style/SpaceBold14spTurnipGrayMedium"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/entry_amount"

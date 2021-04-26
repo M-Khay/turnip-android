@@ -27,15 +27,25 @@
         android:layout_marginTop="@dimen/thirty_two_dp"
         android:layout_height="wrap_content">
 
+        <ImageView
+            android:id="@+id/title_iv"
+            android:layout_width="@dimen/fourteen_dp"
+            android:layout_height="@dimen/fourteen_dp"
+            app:srcCompat="@drawable/ic_basic_info_title"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            android:layout_marginTop="@dimen/two_dp"/>
+
         <TextView
             android:id="@+id/basic_info_text"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintStart_toEndOf="@id/title_iv"
             app:layout_constraintTop_toTopOf="parent"
             android:text="@string/basic_info_text"
+            android:layout_marginStart="@dimen/four_dp"
             android:textColor="@drawable/selector_text_color_white_70_opacity_white"
-            style="@style/SpaceBold16spWhiteNormal" />
+            style="@style/SpaceBold14spWhiteNormal" />
 
         <ImageView
             android:id="@+id/basic_info_highlighter"
@@ -59,15 +69,24 @@
         android:layout_marginTop="@dimen/thirty_two_dp"
         android:layout_height="wrap_content">
 
+        <ImageView
+            android:id="@+id/registration_iv"
+            android:layout_width="@dimen/fourteen_dp"
+            android:layout_height="@dimen/fourteen_dp"
+            app:srcCompat="@drawable/ic_registration_title"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            android:layout_marginTop="@dimen/two_dp"/>
         <TextView
             android:id="@+id/registration_text"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            app:layout_constraintStart_toStartOf="parent"
+            android:layout_marginStart="@dimen/four_dp"
+            app:layout_constraintStart_toEndOf="@id/registration_iv"
             app:layout_constraintTop_toTopOf="parent"
-            android:text="@string/registrations_text"
+            android:text="@string/registrations_title_text"
             android:textColor="@drawable/selector_text_color_white_70_opacity_white"
-            style="@style/SpaceBold16spWhiteNormal" />
+            style="@style/SpaceBold14spWhiteNormal" />
 
         <ImageView
             android:id="@+id/registration_highlighter"
@@ -90,15 +109,25 @@
         android:layout_marginTop="@dimen/thirty_two_dp"
         android:layout_height="wrap_content">
 
+
+        <ImageView
+            android:id="@+id/payments_iv"
+            android:layout_width="@dimen/fourteen_dp"
+            android:layout_height="@dimen/fourteen_dp"
+            app:srcCompat="@drawable/ic_payments_title"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            android:layout_marginTop="@dimen/two_dp"/>
         <TextView
             android:id="@+id/payments_text"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintStart_toEndOf="@id/payments_iv"
             app:layout_constraintTop_toTopOf="parent"
             android:text="@string/payments_text"
+            android:layout_marginStart="@dimen/four_dp"
             android:textColor="@drawable/selector_text_color_white_70_opacity_white"
-            style="@style/SpaceBold16spWhiteNormal"
+            style="@style/SpaceBold14spWhiteNormal"
             />
 
         <ImageView

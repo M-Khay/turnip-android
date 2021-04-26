@@ -34,7 +34,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/sixteen_dp"
             android:layout_marginTop="@dimen/thirty_two_dp"
-            android:text="@string/registrations_text"
+            android:text="@string/require_registration_text"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
@@ -111,7 +111,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/sixteen_dp"
-            android:layout_marginTop="@dimen/thirty_two_dp"
+            android:layout_marginTop="@dimen/twenty_four_dp"
             android:text="@string/limited_slots_title"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/seperator" />
@@ -154,7 +154,6 @@
             android:layout_marginStart="@dimen/sixteen_dp"
             android:layout_marginTop="@dimen/twenty_four_dp"
             android:layout_marginEnd="@dimen/sixteen_dp"
-
             android:visibility="gone"
             app:layout_constraintTop_toBottomOf="@id/slotSubtitle">
 

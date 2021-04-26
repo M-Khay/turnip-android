@@ -153,7 +153,7 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
                                 // add payment check here
                                 if (registrationDetails.registrationRequired || registrationDetails.price > 0) {
                                     setupRegisterOrPaymentBottomView(registrationDetails)
-                                } else { // room entry was not allowed, cuz it of limited slots, so make a background api call.
+                                } else if(registrationDetails.limitedInventory){ // room entry was not allowed, cuz it of limited slots, so make a background api call.
                                     room_registration_view.visibility = View.GONE
                                     val roomRegistrationRequest =
                                         DoRoomRegistrationRequest(registrationDetails._id, null)

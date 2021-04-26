@@ -144,6 +144,11 @@ class RoomInfoFragment : BaseNavFragment(),
                 userRegistered.visibility = View.VISIBLE
                 registrationStateContainer.visibility = View.GONE
             }
+            else -> {
+                // when room does not have any state left don't show anything.
+                userRegistered.visibility = View.GONE
+                registrationState.visibility = View.GONE
+            }
         }
     }
 
@@ -169,6 +174,10 @@ class RoomInfoFragment : BaseNavFragment(),
                     RegistrationState.INACTIVE.value -> {
                         showRegistrationState(RegistrationState.INACTIVE)
                     }
+                    RegistrationState.ACTIVE.value -> {
+                        showRegistrationState(RegistrationState.ACTIVE)
+                    }
+
                 }
 
                 // check the room registration state before checking if the user has registered or not,
@@ -180,6 +189,8 @@ class RoomInfoFragment : BaseNavFragment(),
                     event_slot_container.visibility = View.VISIBLE
                     event_slot_tv.text =
                         "${registrationDetails.totalInventory - registrationDetails.inventoryBought} / ${registrationDetails.totalInventory}"
+                }else{
+                    event_slot_container.visibility = View.GONE
                 }
 
                 if (registrationDetails.price > 0) {
@@ -189,6 +200,8 @@ class RoomInfoFragment : BaseNavFragment(),
                             R.string.entry_amount_text,
                             registrationDetails.price.toInt()
                         )
+                }else{
+                    paymentDetails.visibility = View.GONE
                 }
                 more_options.visibility = View.VISIBLE
                 add_edit_details.text  = resources.getString(R.string.edit_details_text)
@@ -197,8 +210,11 @@ class RoomInfoFragment : BaseNavFragment(),
 
         } else {
             // No Registration exists, show UI accordingly.
-            add_edit_details.text  = resources.getString(R.string.add_details_text)
+            event_slot_container.visibility = View.GONE
+            paymentDetails.visibility = View.GONE
             more_options.visibility = View.GONE
+            showRegistrationState(RegistrationState.ACTIVE)
+            add_edit_details.text  = resources.getString(R.string.add_details_text)
         }
 
         roomInfo?.club?.name?.let {

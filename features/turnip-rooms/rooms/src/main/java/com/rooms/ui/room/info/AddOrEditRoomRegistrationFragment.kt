@@ -84,6 +84,7 @@ class AddOrEditRoomRegistrationFragment(containerFragmentListener: ContainerFrag
                 usedRegistrationItems.add(allRegistrationItems.elementAt(i))
             }
         }
+
         unUsedRegistrationItems.addAll(
             allRegistrationItems.minus(usedRegistrationItems) { it.name })
         unselectedRegistrationItem.adapter =
@@ -126,9 +127,11 @@ class AddOrEditRoomRegistrationFragment(containerFragmentListener: ContainerFrag
                     is Success<AllRegistrationFieldsResponse> -> {
                         Log.d("RegistrationField", state.data.toString())
                         allRegistrationItems.clear()
-                        state.data.data.registrationTemplate?.fields?.forEach {
-                            allRegistrationItems.add(it)
+                        state.data.data.registrationTemplate?.fields?.forEachIndexed { index, field ->
+                            field.index = index
+                            allRegistrationItems.add(field)
                         }
+                        allRegistrationItems.sortBy { it.index }
                         setupView()
                     }
                     is Loading -> {
@@ -144,7 +147,6 @@ class AddOrEditRoomRegistrationFragment(containerFragmentListener: ContainerFrag
 
     private fun wireListeners() {
         registrationSwitch.setOnCheckedChangeListener { _, isChecked ->
-            registration_details_view.visibility = if (isChecked) View.VISIBLE else View.GONE
             if (!isChecked) {
                 val data = ConfirmationDialogFragment.ConfirmationDialogData(
                     resources.getString(R.string.disable_registration_title),
@@ -152,9 +154,12 @@ class AddOrEditRoomRegistrationFragment(containerFragmentListener: ContainerFrag
                     resources.getString(R.string.disable_button_text),
                     resources.getString(R.string.cancel_text)
                 )
-                ConfirmationDialogFragment.newInstance(this, data)
-                    .show(childFragmentManager, tag)
-            }
+                val confirmationDialogFragment = ConfirmationDialogFragment.newInstance(this, data)
+                confirmationDialogFragment.isCancelable = false
+//                        confirmationDialogFragment.h = false
+                confirmationDialogFragment.show(childFragmentManager, tag)
+            } else
+                registration_details_view.visibility = if (isChecked) View.VISIBLE else View.GONE
         }
         slotSwitch.setOnCheckedChangeListener { _, isChecked ->
             slot_details_view.visibility = if (isChecked) View.VISIBLE else View.GONE
@@ -164,7 +169,7 @@ class AddOrEditRoomRegistrationFragment(containerFragmentListener: ContainerFrag
             if (validateInput()) {
                 val limitedInventory = slotSwitch.isChecked
                 val registrationRequired = registrationSwitch.isChecked
-                val price =  roomInfo?.registrationDetails?.get(0)?.price?.toInt() ?: 0
+                val price = roomInfo?.registrationDetails?.get(0)?.price?.toInt() ?: 0
                 var totalInventory: Int? = null
                 val fields = mutableListOf<Fields>()
                 var registrationTemplate: RegistrationTemplate? = null
@@ -219,13 +224,17 @@ class AddOrEditRoomRegistrationFragment(containerFragmentListener: ContainerFrag
         if (selected) {
             val item = unUsedRegistrationItems.elementAt(position)
             unUsedRegistrationItems.removeAt(position)
+            unUsedRegistrationItems.sortBy { it.index }
             usedRegistrationItems.add(item)
+            usedRegistrationItems.sortBy { it.index }
             selectedRegistrationItem.adapter?.notifyDataSetChanged()
             unselectedRegistrationItem.adapter?.notifyDataSetChanged()
         } else {
             val item = usedRegistrationItems.elementAt(position)
             usedRegistrationItems.removeAt(position)
+            usedRegistrationItems.sortBy { it.index }
             unUsedRegistrationItems.add(item)
+            unUsedRegistrationItems.sortBy { it.index }
             selectedRegistrationItem.adapter?.notifyDataSetChanged()
             unselectedRegistrationItem.adapter?.notifyDataSetChanged()
         }
@@ -247,10 +256,15 @@ class AddOrEditRoomRegistrationFragment(containerFragmentListener: ContainerFrag
         filter { t -> elements.none { selector(it) == selector(t) } }
 
     override fun onPositiveButtonClicked() {
+        registrationSwitch.isChecked = false
+        registration_details_view.visibility = View.GONE
+
 
     }
 
     override fun onNegativeButtonClicked() {
         registrationSwitch.isChecked = true
+        registration_details_view.visibility = View.VISIBLE
+
     }
 }

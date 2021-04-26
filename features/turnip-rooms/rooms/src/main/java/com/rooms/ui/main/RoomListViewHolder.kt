@@ -12,7 +12,6 @@ import com.rooms.network.data.roomList.Room
 import com.rooms.ui.bottomSheetDialog.DateTimeUtil
 import kotlinx.android.synthetic.main.fragment_room_list_all_room_item.view.*
 import kotlinx.android.synthetic.main.fragment_room_list_all_room_item.view.event_price_container
-import kotlinx.android.synthetic.main.fragment_room_list_all_room_item.view.event_prize_iv
 import kotlinx.android.synthetic.main.fragment_room_list_all_room_item.view.event_prize_tv
 import kotlinx.android.synthetic.main.fragment_room_list_all_room_item.view.event_time_container
 import kotlinx.android.synthetic.main.fragment_room_list_all_room_item.view.event_time_tv
@@ -25,6 +24,8 @@ import kotlinx.android.synthetic.main.fragment_room_list_my_room_item.view.room_
 import kotlinx.android.synthetic.main.fragment_room_list_my_room_item.view.room_member_count
 import kotlinx.android.synthetic.main.fragment_room_list_my_room_item.view.room_name
 import java.util.*
+import kotlinx.android.synthetic.main.fragment_room_list_all_room_item.view.event_registration_container as event_registration_container1
+import kotlinx.android.synthetic.main.fragment_room_list_all_room_without_club_item.view.registration_fee_tv as registration_fee_tv1
 
 
 data class RoomSelected(
@@ -41,9 +42,7 @@ class MyRoomsViewHolder(
 ) : BaseViewHolder(itemView) {
     override fun bind(data: Any?) {
         data?.let { data ->
-
             val data = data as Room
-
             Glide.with(itemView.context).load(data.thumbnailUrl)
                 .transform(CenterCrop(), RoundedCorners(48))
                 .into(itemView.room_image)
@@ -220,19 +219,26 @@ class AllRoomsViewHolder(
             View.VISIBLE else itemView.room_joined_indicator.visibility = View.GONE
         itemView.event_price_container.visibility = View.GONE
         itemView.event_price_container.visibility = View.GONE
-        if (data.details?.prizeMoney != null) {
+        data.details?.prizeMoney?.let{
             itemView.event_price_container.visibility = View.VISIBLE
-            itemView.event_prize_iv.setImageResource(R.drawable.ic_event_prize_money)
             itemView.event_prize_tv.text = data.details.prizeMoney.toString()
-            data.details?.eventTime?.let {
-                itemView.event_time_container.visibility = View.VISIBLE
-                itemView.event_time_tv.text =  DateTimeUtil.getFormattedDateTime(it)
+        }
+        data.details?.eventTime?.let {
+            itemView.event_time_container.visibility = View.VISIBLE
+            itemView.event_time_tv.text = DateTimeUtil.getFormattedDateTime(it)
+        }
+
+        data.registrationDetails?.get(0)?.let {
+
+            if (it.limitedInventory) {
+                itemView.room_member_count.text =
+                    "${it.totalInventory - it.inventoryBought}/${it.totalInventory} slots left"
             }
-        } else {
-            data.details?.eventTime?.let {
-                itemView.event_price_container.visibility = View.VISIBLE
-                itemView.event_prize_tv.text =  DateTimeUtil.getFormattedDateTime(it)
-                itemView.event_prize_iv.setImageResource(R.drawable.ic_event_time)
+
+            if (it.price > 0) {
+                itemView.event_registration_container.visibility = View.VISIBLE
+                itemView.registration_fee_tv.text =
+                    itemView.context.resources.getString((R.string.entry_amount_text), it.price.toInt())
             }
 
         }
@@ -297,20 +303,29 @@ class AllRoomsWithoutClubViewHolder(
         itemView.event_price_container.visibility = View.GONE
         itemView.event_time_container.visibility = View.GONE
 
-        if (data.details?.prizeMoney != null) {
-            itemView.event_prize_iv.setImageResource(R.drawable.ic_event_prize_money)
+        data.details?.prizeMoney?.let {
             itemView.event_prize_tv.text = data.details.prizeMoney.toString()
             itemView.event_price_container.visibility = View.VISIBLE
-            data.details?.eventTime?.let {
-                itemView.event_time_tv.text = DateTimeUtil.getFormattedDateTime(it)
-                itemView.event_time_container.visibility = View.VISIBLE
+        }
+        data.details?.eventTime?.let {
+            itemView.event_time_tv.text = DateTimeUtil.getFormattedDateTime(it)
+            itemView.event_time_container.visibility = View.VISIBLE
+        }
+
+
+        data.registrationDetails?.get(0)?.let {
+
+            if (it.limitedInventory) {
+                itemView.room_member_count.text =
+                    "${it.totalInventory - it.inventoryBought}/${it.totalInventory} slots left"
             }
-        } else {
-            data.details?.eventTime?.let {
-                itemView.event_price_container.visibility = View.VISIBLE
-                itemView.event_prize_tv.text = DateTimeUtil.getFormattedDateTime(it)
-                itemView.event_prize_iv.setImageResource(R.drawable.ic_event_time)
+
+            if (it.price > 0) {
+                itemView.event_registration_container.visibility = View.VISIBLE
+                itemView.registration_fee_tv.text =
+                    itemView.context.resources.getString((R.string.entry_amount_text), it.price.toInt())
             }
+
         }
 
         itemView.setOnClickListener {

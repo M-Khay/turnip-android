@@ -8,7 +8,7 @@ import android.view.ViewGroup
 import com.example.rooms_ui.R
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import kotlinx.android.parcel.Parcelize
-import kotlinx.android.synthetic.main.bottomsheet_end_registration_confirmation.*
+import kotlinx.android.synthetic.main.bottomsheet_confirmation_fragment.*
 
 class ConfirmationDialogFragment : BottomSheetDialogFragment() {
     private val DATA = "data"
@@ -52,7 +52,7 @@ class ConfirmationDialogFragment : BottomSheetDialogFragment() {
         savedInstanceState: Bundle?
     ): View? {
         return inflater.inflate(
-            R.layout.bottomsheet_end_registration_confirmation,
+            R.layout.bottomsheet_confirmation_fragment,
             container,
             false
         )

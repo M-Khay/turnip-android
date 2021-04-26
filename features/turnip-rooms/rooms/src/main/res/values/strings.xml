@@ -119,7 +119,8 @@
     <string name="prize_money_title">Prize Money ( ₹ )</string>
 
     <string name="basic_info_text">Basic Info.</string>
-    <string name="registrations_text">Registrations</string>
+    <string name="registrations_title_text">Registrations</string>
+    <string name="require_registration_text">Requires Registration</string>
     <string name="register_text">Register</string>
     <string name="payments_text">Payments</string>
     <string name="register_now_text">Register Now</string>
@@ -158,9 +159,10 @@
     <string name="end_registration_text">End Registrations</string>
     <string name="end_registration_with_elipses_text">End Registrations...</string>
     <string name="will_you_be_charging_for_this">Will you be charging for this?</string>
-    <string name="enter_the_entry_amount_in_inr">Enter the entry amount in INR</string>
+    <string name="payment_enable_subtitle">Enter the entry amount in INR</string>
+    <string name="payment_disable_subtitle">On selecting, you have to enter the entry amount in INR</string>
     <string name="entry_amount">💳 Entry Amount ( ₹ )</string>
-    <string name="payment_hint">💡 Once payments start coming in, you can only edit the amount anytime later.</string>
+    <string name="payment_hint">💡 Once payments start coming in, you can edit the amount anytime later.</string>
     <string name="cancel_text">Cancel</string>
     <string name="disable_button_text">Yes, Disable</string>
     <string name="end_now_text">End Now</string>

@@ -93,8 +93,8 @@ data class Fields(
     val values: List<String>,
     val name: String,
     val inputType: String,
-    var isRequired: Boolean
-
+    var isRequired: Boolean,
+    var index: Int
 ) : Parcelable, Serializable {
     override fun equals(other: Any?): Boolean {
         return when (other) {

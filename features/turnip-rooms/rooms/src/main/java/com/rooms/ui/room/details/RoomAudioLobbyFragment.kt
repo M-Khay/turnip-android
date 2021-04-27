@@ -15,12 +15,10 @@ import androidx.core.content.ContextCompat
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
-import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.GridLayoutManager
 import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.FragmentRoomAudioLobbyBinding
 import com.rooms.network.data.pusher.RoomPusherEvent
-import com.rooms.network.data.roomdetails.RegistrationState
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.network.data.roomdetails.RoomMemberInfo
@@ -33,7 +31,6 @@ import com.rooms.ui.bottomSheetDialog.ChangeAudioSourceDialogFragment
 import com.rooms.ui.main.RoomSharedViewModel
 import com.rooms.ui.room.RoomUserOptionsDialog
 import com.rooms.ui.room.container.RoomDetailsContainerFragment
-import com.rooms.ui.room.container.RoomDetailsContainerFragmentDirections
 import com.rooms.ui.room.container.RoomDetailsContainerViewModel
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
@@ -191,24 +188,21 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                         binding.errorView.visibility = View.GONE
                         binding.roomDetailsContainer.visibility = View.VISIBLE
                         if (roomInfo != null) {
-//                            if(roomInfo?.host != true && roomInfo?.registrationDetails?.isNotEmpty() == true&&  roomInfo?.registrationDetails?.get(0)?.registrationRequired  == true && roomInfo?.registrationDetails?.get(0)?.state != "registered" ){
                             if (roomInfo?.roomEntryAllowed == false && roomInfo?.host == false) {
                                 // if payment or registration is required,
                                 // show locked view
-                                roomInfo?.registrationDetails?.isNotEmpty()?.let {
-                                    if (it) {
-                                        roomInfo?.registrationDetails?.get(0)?.run {
-                                            if (registrationRequired || price > 0)
-                                                locked_state_view.visibility = View.VISIBLE
-                                        }
+                                if (roomInfo?.hasRegistration == true) {
+                                    roomInfo?.registrationDetails?.get(0)?.run {
+                                        if (registrationRequired || price > 0)
+                                            locked_state_view.visibility = View.VISIBLE
                                     }
                                 }
                                 // else if roomEntryAllowed is false due to limited slot entry do nothing.
-                                // we already make a background API call to buy a slot. follow regular room entry flow.
+                                // we already make a background API call to buy a slot. And updated data will be available if
+                                // room slot is bought successfully.and the below else case will get executed.
                             } else {
                                 rtmToken = roomInfo?.rtmToken
                                 joinAudioLobby()
-
                             }
                         }
                     }

@@ -61,25 +61,27 @@ class AddOrEditRoomRegistrationFragment(containerFragmentListener: ContainerFrag
 
         unUsedRegistrationItems.clear()
         usedRegistrationItems.clear()
-        if (roomInfo?.registrationDetails?.isNotEmpty() == true) {
-            roomInfo?.registrationDetails?.get(0)?.let {
-                if (it.state == RegistrationState.INACTIVE.value) {
-                    registration_closed_view.visibility = View.VISIBLE
-                    registration_view_container.visibility = View.GONE
-                    return
-                }
-                registrationSwitch.isChecked = it.registrationRequired
-                if (it.registrationTemplate.fields.isNotEmpty()) {
-                    it.registrationTemplate.fields.forEach {
+        roomInfo?.registrationDetails?.getOrNull(0)?.let {
+            if (it.state == RegistrationState.INACTIVE.value) {
+                registration_closed_view.visibility = View.VISIBLE
+                registration_view_container.visibility = View.GONE
+                return
+            }
+            registrationSwitch.isChecked = it.registrationRequired
+            if (it.registrationTemplate.fields.isNotEmpty()) {
+                it.registrationTemplate.fields.forEach {
+                    getFieldItemWithIdexFrom(it)?.let {
                         usedRegistrationItems.add(it)
                     }
                 }
-                if (it.limitedInventory) {
-                    slotSwitch.isChecked = it.limitedInventory
-                    slot_et.setText(it.totalInventory.toString())
-                }
             }
-        } else {
+            if (it.limitedInventory) {
+                slotSwitch.isChecked = it.limitedInventory
+                slot_et.setText(it.totalInventory.toString())
+            }
+        }
+
+        if (usedRegistrationItems.isEmpty()) {
             for (i in 0..1) {
                 usedRegistrationItems.add(allRegistrationItems.elementAt(i))
             }
@@ -96,6 +98,16 @@ class AddOrEditRoomRegistrationFragment(containerFragmentListener: ContainerFrag
                 usedRegistrationItems, this
             )
 
+    }
+
+    private fun getFieldItemWithIdexFrom(field: Fields): Fields? {
+        allRegistrationItems.forEach {
+            if (it.name == field.name) {
+                field.index = it.index
+                return field
+            }
+        }
+        return null
     }
 
     private fun wireObservers() {
@@ -156,7 +168,6 @@ class AddOrEditRoomRegistrationFragment(containerFragmentListener: ContainerFrag
                 )
                 val confirmationDialogFragment = ConfirmationDialogFragment.newInstance(this, data)
                 confirmationDialogFragment.isCancelable = false
-//                        confirmationDialogFragment.h = false
                 confirmationDialogFragment.show(childFragmentManager, tag)
             } else
                 registration_details_view.visibility = if (isChecked) View.VISIBLE else View.GONE
@@ -166,6 +177,11 @@ class AddOrEditRoomRegistrationFragment(containerFragmentListener: ContainerFrag
         }
 
         done.setOnClickListener {
+            // if state is inactive, just dismiss the bottom sheet.
+            if (roomInfo?.registrationDetails?.getOrNull(0)?.state == RegistrationState.INACTIVE.value) {
+                mContainerFragmentListener.onDoneClicked()
+                return@setOnClickListener
+            }
             if (validateInput()) {
                 val limitedInventory = slotSwitch.isChecked
                 val registrationRequired = registrationSwitch.isChecked
@@ -215,6 +231,15 @@ class AddOrEditRoomRegistrationFragment(containerFragmentListener: ContainerFrag
                 Toast.LENGTH_SHORT
             ).show()
             return false
+        }
+        if (registrationSwitch.isChecked.not() && slotSwitch.isChecked.not() && roomInfo?.hasRegistration == false) {
+            Toast.makeText(
+                context,
+                "Please enable registration's or slot's. TODO. As shivansh what should happen in this case;",
+                Toast.LENGTH_LONG
+            ).show()
+            return false
+
         }
         return true
     }

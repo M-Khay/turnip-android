@@ -173,4 +173,7 @@
     <string name="disable_registration_desc">On turning off registrations, people with the link can still pay to access the audio and chat lobbies. Are you sure?</string>
     <string name="entry_amount_text">₹ %d</string>
 
+    <string name="cannot_edit_payment_title">Cannot edit payments!</string>
+    <string name="cannot_edit_payment_subtitle">Once registrations are ended, you cannot edit the payment amount.</string>
+
 </resources>

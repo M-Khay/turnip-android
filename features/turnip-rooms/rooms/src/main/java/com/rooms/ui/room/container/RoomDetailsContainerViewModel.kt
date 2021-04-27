@@ -7,7 +7,6 @@ import android.os.Handler
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.viewModelScope
 import com.rooms.network.data.registration.DoRegistrationResponse
 import com.rooms.network.data.registration.DoRoomRegistrationRequest
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
@@ -41,26 +40,27 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
 
     fun doRoomRegistration(
         roomRegistrationRequest: DoRoomRegistrationRequest,
-        context: Context
-    ) {
+        context: Context) {
         scope.launch(com.rooms.network.remote.ApiConstant.context) {
             val data =
                 StatefulResponseHandler(_roomRegistrationResponse) {
-                    repository.doRoomRegistration( roomRegistrationRequest)
+                    repository.doRoomRegistration(roomRegistrationRequest)
                 }.handleResponse(
                     context
                 )
             Log.d("RoomsDetailsResponse", data.toString())
         }
     }
+
     fun getRoomDetails(roomId: String?, activity: Activity) {
         if (delayedFetch) {
             delayedFetch = false
-            Handler().postDelayed({ fetchRoomDetails(roomId,activity) }, 500)
+            Handler().postDelayed({ fetchRoomDetails(roomId, activity) }, 500)
         } else {
             fetchRoomDetails(roomId, activity)
         }
     }
+
     fun fetchRoomDetails(roomId: String?, activity: Activity) {
         scope.launch(ApiConstant.context) {
             val data =

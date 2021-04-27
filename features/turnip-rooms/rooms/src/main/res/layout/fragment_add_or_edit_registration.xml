@@ -13,7 +13,7 @@
         layout="@layout/registration_closed_view"
         android:visibility="gone"
         tool:visibility="visible"
-        android:layout_marginTop="@dimen/twelve_dp"/>
+        android:layout_marginTop="@dimen/thirty_two_dp"/>
 
     <ScrollView
         android:layout_width="match_parent"

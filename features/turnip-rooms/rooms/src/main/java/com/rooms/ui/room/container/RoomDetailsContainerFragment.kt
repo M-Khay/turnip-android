@@ -35,9 +35,8 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
 
     val navigationArgs: RoomDetailsContainerFragmentArgs by navArgs()
 
-    private val roomContainerViewModel: RoomDetailsContainerViewModel by viewModels(ownerProducer = { this })
-
-
+    private val roomDetailsContainerViewModel: RoomDetailsContainerViewModel by viewModels(
+        ownerProducer = { this })
     private val highlighterList = mutableListOf<ImageView>()
     private val textList = mutableListOf<TextView>()
 
@@ -101,7 +100,7 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
     }
 
     private fun wireObserver() {
-        roomContainerViewModel.roomDetails.observe(
+        roomDetailsContainerViewModel.roomDetails.observe(
             viewLifecycleOwner,
             Observer<StatefulResult<RoomDetailsResponse>> { state ->
                 when (state) {
@@ -112,60 +111,48 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
                         roomInfo = state.data.data
                         setupView()
                         loading_view.visibility = View.GONE
-
                     }
                     is Loading -> {
                         loading_view.visibility = View.VISIBLE
                     }
                     is Failed -> {
-                        loading_view.visibility = View.VISIBLE
-
+                        loading_view.visibility = View.GONE
                     }
                 }
             })
 
-        roomContainerViewModel.roomRegistrationResponse.observe(viewLifecycleOwner, Observer {
-            when (it) {
-                is Success<DoRegistrationResponse> -> {
-                    fetchRoomDetails()
+        roomDetailsContainerViewModel.roomRegistrationResponse.observe(
+            viewLifecycleOwner,
+            Observer {
+                when (it) {
+                    is Success<DoRegistrationResponse> -> {
+                        fetchRoomDetails()
+                    }
+                    is Loading -> {
+                    }
+                    is Failed -> {
+                    }
                 }
-
-                is Loading -> {
-
-                }
-
-                is Failed -> {
-
-                }
-            }
-        })
+            })
     }
 
 
     private fun setupView() {
         if (roomInfo?.host == false && roomInfo?.roomEntryAllowed == false) {
-            if (roomInfo?.registrationDetails?.isNotEmpty() == true) {
-                roomInfo?.registrationDetails?.get(0)?.let { registrationDetails ->
-                    (registrationDetails.state == RegistrationState.ACTIVE.value)
-                        .let {
-                            // room entry is not allowed, cuz it either requires registration or requires a payment or both
-                            if (it) {
-                                // add payment check here
-                                if (registrationDetails.registrationRequired || registrationDetails.price > 0) {
-                                    setupRegisterOrPaymentBottomView(registrationDetails)
-                                } else if(registrationDetails.limitedInventory){ // room entry was not allowed, cuz it of limited slots, so make a background api call.
-                                    room_registration_view.visibility = View.GONE
-                                    val roomRegistrationRequest =
-                                        DoRoomRegistrationRequest(registrationDetails._id, null)
-                                    roomContainerViewModel.doRoomRegistration(
-                                        roomRegistrationRequest,
-                                        requireContext())
-                                }
-
-                            }
-
-                        }
-                }
+            roomInfo?.registrationDetails?.getOrNull(0)?.let { registrationDetails ->
+                if (registrationDetails.state == RegistrationState.ACTIVE.value)
+                    if (registrationDetails.registrationRequired || registrationDetails.price > 0) {
+                        setupRegisterOrPaymentBottomView(registrationDetails)
+                    } else if (registrationDetails.limitedInventory) {
+                        // room entry was not allowed, cuz it of limited slots, so make a background api call.
+                        room_registration_view.visibility = View.GONE
+                        val roomRegistrationRequest =
+                            DoRoomRegistrationRequest(registrationDetails._id, null)
+                        roomDetailsContainerViewModel.doRoomRegistration(
+                            roomRegistrationRequest,
+                            requireContext()
+                        )
+                    }
             }
         } else {
             room_registration_view.visibility = View.GONE
@@ -179,7 +166,7 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
 
     private fun onSettingsClicked() {
         roomInfo?.let {
-            roomContainerViewModel.delayedFetch = true
+            roomDetailsContainerViewModel.delayedFetch = true
             findNavController().navigate(
                 RoomDetailsContainerFragmentDirections.actionRoomDetailsContainerFragmentToRoomSettingsFragment(
                     it._id,
@@ -226,7 +213,7 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
 
     private fun fetchRoomDetails() {
         if (isAdded) {
-            roomContainerViewModel.getRoomDetails(navigationArgs.roomID, requireActivity())
+            roomDetailsContainerViewModel.getRoomDetails(navigationArgs.roomID, requireActivity())
         }
     }
 

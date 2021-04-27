@@ -9,7 +9,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:background="@drawable/background_rounded_corners_turnip_pink_20dp">
     <ImageView
-        android:id="@+id/registeredIcon"
+        android:id="@+id/icon"
         android:layout_width="@dimen/thirty_two_dp"
         android:layout_height="@dimen/thirty_two_dp"
         app:layout_constraintStart_toStartOf="parent"
@@ -17,13 +17,13 @@
         android:src="@drawable/ic_user_registered" />
 
     <TextView
-        android:id="@+id/registeredTitle"
+        android:id="@+id/title"
         style="@style/SpaceBold16spGrayDarkest"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/twelve_dp"
         android:letterSpacing="0.1"
-        app:layout_constraintStart_toEndOf="@id/registeredIcon"
+        app:layout_constraintStart_toEndOf="@id/icon"
         app:layout_constraintTop_toTopOf="parent"
         android:text="@string/registration_closed_title" />
 
@@ -36,8 +36,8 @@
         android:layout_marginTop="@dimen/two_dp"
         android:layout_marginEnd="@dimen/sixteen_dp"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toEndOf="@id/registeredIcon"
-        app:layout_constraintTop_toBottomOf="@id/registeredTitle"
+        app:layout_constraintStart_toEndOf="@id/icon"
+        app:layout_constraintTop_toBottomOf="@id/title"
         android:text="@string/registration_closed_desc" />
 
 

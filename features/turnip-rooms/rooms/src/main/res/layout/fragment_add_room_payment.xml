@@ -6,6 +6,20 @@
     android:background="@color/turnipGreyDarkest"
     tools:context="com.rooms.ui.room.info.AddRoomPaymentFragment">
 
+    <include android:id="@+id/registration_closed_view"
+        app:layout_constraintTop_toTopOf="parent"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        layout="@layout/registration_closed_view"
+        android:visibility="gone"
+        tools:visibility="visible"
+        android:layout_marginTop="@dimen/thirty_two_dp"/>
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:id="@+id/payment_container_view"
+        app:layout_constraintTop_toTopOf="parent">
     <TextView
         android:id="@+id/pay_tile"
         style="@style/SpaceBold16spWhiteNormal"
@@ -116,4 +130,5 @@
         app:layout_constraintHorizontal_bias="0.5"
         app:layout_constraintStart_toStartOf="parent" />
 
+    </androidx.constraintlayout.widget.ConstraintLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

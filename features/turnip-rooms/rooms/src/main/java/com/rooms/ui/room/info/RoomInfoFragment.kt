@@ -104,6 +104,7 @@ class RoomInfoFragment : BaseNavFragment(),
                     }
                 }
             })
+
         roomInfoViewModel.roomDetails.observe(
             viewLifecycleOwner,
             Observer<StatefulResult<RoomDetailsResponse>> { state ->
@@ -163,9 +164,8 @@ class RoomInfoFragment : BaseNavFragment(),
         if (roomInfo?.host == true) {
             controls_view.visibility = View.VISIBLE
         }
-        if (roomInfo?.registrationDetails?.isNotEmpty() == true) {
-            roomInfo?.registrationDetails?.get(0)?.let { registrationDetails ->
-
+        if (roomInfo?.hasRegistration == true) {
+            roomInfo?.registrationDetails?.getOrNull(0)?.let { registrationDetails ->
                 // show view as per registration state.
                 when (registrationDetails.state) {
                     RegistrationState.SOLD_OUT.value -> {
@@ -179,20 +179,21 @@ class RoomInfoFragment : BaseNavFragment(),
                     }
 
                 }
-
                 // check the room registration state before checking if the user has registered or not,
                 // otherwise the UI breaks in some corner cases
                 if (roomInfo?.hasRegistration == true && roomInfo?.roomEntryAllowed == true && roomInfo?.host == false) {
                     showRegistrationState(RegistrationState.REGISTERED)
                 }
+                // slot view
                 if (registrationDetails.limitedInventory) {
                     event_slot_container.visibility = View.VISIBLE
                     event_slot_tv.text =
                         "${registrationDetails.totalInventory - registrationDetails.inventoryBought} / ${registrationDetails.totalInventory}"
-                }else{
+                } else {
                     event_slot_container.visibility = View.GONE
                 }
 
+                // entry price view
                 if (registrationDetails.price > 0) {
                     paymentDetails.visibility = View.VISIBLE
                     entryFeeTV.text =
@@ -200,21 +201,21 @@ class RoomInfoFragment : BaseNavFragment(),
                             R.string.entry_amount_text,
                             registrationDetails.price.toInt()
                         )
-                }else{
+                } else {
                     paymentDetails.visibility = View.GONE
                 }
+
+                // only visible if the user is host, since the entire view is invisible to non host users.
                 more_options.visibility = View.VISIBLE
-                add_edit_details.text  = resources.getString(R.string.edit_details_text)
-
+                add_edit_details.text = resources.getString(R.string.edit_details_text)
             }
-
         } else {
-            // No Registration exists, show UI accordingly.
+            // No type of registration exists, show UI accordingly.
             event_slot_container.visibility = View.GONE
             paymentDetails.visibility = View.GONE
             more_options.visibility = View.GONE
             showRegistrationState(RegistrationState.ACTIVE)
-            add_edit_details.text  = resources.getString(R.string.add_details_text)
+            add_edit_details.text = resources.getString(R.string.add_details_text)
         }
 
         roomInfo?.club?.name?.let {

@@ -74,7 +74,7 @@ class ConfirmationDialogFragment : BottomSheetDialogFragment() {
 
     private fun initView(data: ConfirmationDialogData?) {
         data?.let {
-            title.text = data.title
+            userRegisteredStatetitle.text = data.title
             description.text = data.description
             positive_tv.text = data.positiveButtonText
             negative_tv.text = data.negativeButtonText

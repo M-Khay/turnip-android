@@ -19,7 +19,7 @@
         app:srcCompat="@drawable/back_grey" />
 
     <TextView
-        android:id="@+id/title"
+        android:id="@+id/userRegisteredStatetitle"
         style="@style/SpaceBold20spWhiteBold"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -36,7 +36,7 @@
         android:layout_height="0dp"
         android:layout_marginBottom="@dimen/twelve_dp"
         app:layout_constraintBottom_toTopOf="@id/payment_warning"
-        app:layout_constraintTop_toBottomOf="@id/title">
+        app:layout_constraintTop_toBottomOf="@id/userRegisteredStatetitle">
 
         <LinearLayout
             android:id="@+id/field_container"
@@ -45,7 +45,7 @@
             android:layout_marginStart="@dimen/sixteen_dp"
             android:layout_marginEnd="@dimen/sixteen_dp"
             android:orientation="vertical"
-            app:layout_constraintTop_toBottomOf="@id/title" />
+            app:layout_constraintTop_toBottomOf="@id/userRegisteredStatetitle" />
     </ScrollView>
 
     <TextView

@@ -56,8 +56,8 @@ class AddRoomPaymentFragment(containerFragmentListener: ContainerFragmentListene
         registrationDetails?.get(0)?.let {
             if (it.state == RegistrationState.INACTIVE.value) {
                 registration_closed_view.visibility = View.VISIBLE
-                registration_closed_view.title.text = resources.getString(R.string.cannot_edit_payment_title)
-                registration_closed_view.subTitle.text = resources.getString(R.string.cannot_edit_payment_subtitle)
+                registration_closed_view.userRegisteredStatetitle.text = resources.getString(R.string.cannot_edit_payment_title)
+                registration_closed_view.userRegisteredStateSubTitle.text = resources.getString(R.string.cannot_edit_payment_subtitle)
                 payment_container_view.visibility = View.GONE
                 return
             }

@@ -24,8 +24,8 @@ import kotlinx.android.synthetic.main.fragment_room_list_my_room_item.view.room_
 import kotlinx.android.synthetic.main.fragment_room_list_my_room_item.view.room_member_count
 import kotlinx.android.synthetic.main.fragment_room_list_my_room_item.view.room_name
 import java.util.*
-import kotlinx.android.synthetic.main.fragment_room_list_all_room_item.view.event_registration_container as event_registration_container1
-import kotlinx.android.synthetic.main.fragment_room_list_all_room_without_club_item.view.registration_fee_tv as registration_fee_tv1
+import kotlinx.android.synthetic.main.fragment_room_list_all_room_item.view.registration_fee_tv as registration_fee_tv1
+import kotlinx.android.synthetic.main.fragment_room_list_all_room_without_club_item.view.event_registration_container as event_registration_container1
 
 
 data class RoomSelected(
@@ -354,7 +354,7 @@ class RoomsHeadViewHolder(
 ) : BaseViewHolder(itemView) {
     override fun bind(data: Any?) {
         val data = data as String
-        itemView.title.text = data
+        itemView.userRegisteredStatetitle.text = data
     }
 }
 

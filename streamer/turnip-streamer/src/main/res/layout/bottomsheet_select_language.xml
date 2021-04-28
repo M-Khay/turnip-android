@@ -18,7 +18,7 @@
         app:layout_constraintRight_toRightOf="parent" />
 
     <TextView
-        android:id="@+id/title"
+        android:id="@+id/userRegisteredStatetitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/twenty_four_dp"
@@ -37,7 +37,7 @@
         android:layout_marginTop="@dimen/twelve_dp"
         android:layout_height="wrap_content"
         android:paddingBottom="@dimen/twelve_dp"
-        app:layout_constraintTop_toBottomOf="@id/title"
-        android:layout_below="@+id/title" />
+        app:layout_constraintTop_toBottomOf="@id/userRegisteredStatetitle"
+        android:layout_below="@+id/userRegisteredStatetitle" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

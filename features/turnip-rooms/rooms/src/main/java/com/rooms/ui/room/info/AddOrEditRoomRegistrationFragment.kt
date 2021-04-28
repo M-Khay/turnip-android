@@ -178,7 +178,13 @@ class AddOrEditRoomRegistrationFragment(containerFragmentListener: ContainerFrag
 
         done.setOnClickListener {
             // if state is inactive, just dismiss the bottom sheet.
-            if (roomInfo?.registrationDetails?.getOrNull(0)?.state == RegistrationState.INACTIVE.value) {
+            val registrationItem = roomInfo?.registrationDetails?.getOrNull(0)
+            if (registrationItem?.state == RegistrationState.INACTIVE.value) {
+                mContainerFragmentListener.onDoneClicked()
+                return@setOnClickListener
+            }
+
+            if (registrationSwitch.isChecked.not() && slotSwitch.isChecked.not() && roomInfo?.hasRegistration == false) {
                 mContainerFragmentListener.onDoneClicked()
                 return@setOnClickListener
             }
@@ -232,15 +238,7 @@ class AddOrEditRoomRegistrationFragment(containerFragmentListener: ContainerFrag
             ).show()
             return false
         }
-        if (registrationSwitch.isChecked.not() && slotSwitch.isChecked.not() && roomInfo?.hasRegistration == false) {
-            Toast.makeText(
-                context,
-                "Please enable registration's or slot's. TODO. As shivansh what should happen in this case;",
-                Toast.LENGTH_LONG
-            ).show()
-            return false
 
-        }
         return true
     }
 

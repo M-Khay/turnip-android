@@ -126,28 +126,28 @@ class RoomInfoFragment : BaseNavFragment(),
     private fun showRegistrationState(state: RegistrationState) {
         when (state) {
             RegistrationState.SOLD_OUT -> {
-                userRegistered.visibility = View.GONE
                 registrationState.visibility = View.VISIBLE
-                registrationStateContainer.visibility = View.VISIBLE
-                title.text = resources.getString(R.string.registration_full)
-                icon.setImageResource(R.drawable.ic_registration_full)
+                userRegisteredStateContainer.visibility = View.GONE
+                roomRegistrationStateContainer.visibility = View.VISIBLE
+                roomRegistrationStateTitle.text = resources.getString(R.string.registration_full)
+                roomRegistrationStateIcon.setImageResource(R.drawable.ic_registration_full)
             }
             RegistrationState.INACTIVE -> {
                 registrationState.visibility = View.VISIBLE
-                registrationStateContainer.visibility = View.VISIBLE
-                title.text = resources.getString(R.string.registration_ended)
-                icon.setImageResource(R.drawable.ic_registration_ended)
-                userRegistered.visibility = View.GONE
+                userRegisteredStateContainer.visibility = View.GONE
+                roomRegistrationStateContainer.visibility = View.VISIBLE
+                roomRegistrationStateTitle.text = resources.getString(R.string.registration_ended)
+                roomRegistrationStateIcon.setImageResource(R.drawable.ic_registration_ended)
             }
 
             RegistrationState.REGISTERED -> {
                 registrationState.visibility = View.VISIBLE
-                userRegistered.visibility = View.VISIBLE
-                registrationStateContainer.visibility = View.GONE
+                userRegisteredStateContainer.visibility = View.VISIBLE
+                roomRegistrationStateContainer.visibility = View.GONE
             }
             else -> {
                 // when room does not have any state left don't show anything.
-                userRegistered.visibility = View.GONE
+                userRegisteredStateContainer.visibility = View.GONE
                 registrationState.visibility = View.GONE
             }
         }

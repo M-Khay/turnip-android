@@ -12,7 +12,7 @@
     android:paddingBottom="@dimen/twelve_dp">
 
     <ImageView
-        android:id="@+id/icon"
+        android:id="@+id/userRegisteredStateIcon"
         android:layout_width="@dimen/sixteen_dp"
         android:layout_height="@dimen/sixteen_dp"
         app:layout_constraintStart_toStartOf="parent"
@@ -21,13 +21,13 @@
         tools:src="@drawable/ic_registration_ended" />
 
     <TextView
-        android:id="@+id/title"
+        android:id="@+id/userRegisteredStatetitle"
         style="@style/SpaceSemiBold14spGreyDarkest"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/twelve_dp"
         android:letterSpacing="0.1"
-        app:layout_constraintStart_toEndOf="@id/icon"
+        app:layout_constraintStart_toEndOf="@id/userRegisteredStateIcon"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toBottomOf="parent"
         tools:text="@string/registration_ended" />

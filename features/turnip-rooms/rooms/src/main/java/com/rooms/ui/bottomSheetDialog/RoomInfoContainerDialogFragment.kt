@@ -59,17 +59,19 @@ class RoomInfoContainerDialogFragment : BottomSheetDialogFragment(),
 
 
     fun setupNavigatonHeaderWithViewPager() {
-        payments.setOnClickListener {
-            viewPager.currentItem = 2
-
+        basic_info.setOnClickListener {
+            viewPager.currentItem = 0
         }
+
         registration.setOnClickListener {
             viewPager.currentItem = 1
         }
 
-        basic_info.setOnClickListener {
-            viewPager.currentItem = 0
+        payments.setOnClickListener {
+            viewPager.currentItem = 2
+
         }
+
         highlighterList.add(0, basic_info_highlighter)
         highlighterList.add(1, registration_highlighter)
         highlighterList.add(2, payments_highlighter)

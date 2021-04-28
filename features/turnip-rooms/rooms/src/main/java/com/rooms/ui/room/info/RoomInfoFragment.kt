@@ -281,7 +281,8 @@ class RoomInfoFragment : BaseNavFragment(),
         more_options.setOnClickListener {
             RoomInfoMoreOptionsDialogFragment.newInstance(
                 this,
-                roomInfo?.registrationDetails?.get(0)?.state
+                roomInfo?.registrationDetails?.get(0)?.state,
+                roomInfo?.registrationDetails?.get(0)?.inventoryBought
             ).show(childFragmentManager, tag)
         }
     }

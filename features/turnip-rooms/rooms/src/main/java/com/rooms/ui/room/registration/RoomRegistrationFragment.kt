@@ -10,6 +10,9 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
+import androidx.navigation.NavController
+import androidx.navigation.fragment.NavHostFragment
+import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import com.example.rooms_ui.R
 import com.google.android.material.textfield.TextInputEditText
@@ -31,6 +34,7 @@ class RoomRegistrationFragment : BaseNavFragment() {
     private var registrationFields: MutableList<Fields>? = null
     var itemId: String? = null
     val viewModel: RoomRegistrationViewModel by viewModels({ requireParentFragment() })
+    private  var mNavController: NavController? = null
 
     private val userEnteredFields = mutableListOf<RegistrationFields>()
 
@@ -40,9 +44,10 @@ class RoomRegistrationFragment : BaseNavFragment() {
     ): View? {
         val view = inflater.inflate(R.layout.fragment_room_registration, container, false)
         val parentContainer = view.findViewById<LinearLayout>(R.id.field_container)
-        registrationFields = arguments.registrationDetails?.registrationTemplate?.fields
 
+        registrationFields = arguments.registrationDetails?.registrationTemplate?.fields
         itemId = arguments.registrationDetails?._id
+
 
         registrationFields?.forEachIndexed { index, field ->
             registrationFieldViewList.add(
@@ -77,7 +82,8 @@ class RoomRegistrationFragment : BaseNavFragment() {
         }
 
         back_icon.setOnClickListener {
-            requireActivity().onBackPressed()
+            onBackPressed()
+
         }
     }
 
@@ -132,7 +138,9 @@ class RoomRegistrationFragment : BaseNavFragment() {
                     Log.d("RoomRegistration", "success")
                     if (it != null) {
                         loading_view.visibility = View.GONE
-                        requireActivity().onBackPressed()
+
+                      onBackPressed()
+
                         if (!it.data.data.isComplete) {
                             launchPayments(it.data.data)
                         }

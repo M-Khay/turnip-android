@@ -65,7 +65,7 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
         scope.launch(ApiConstant.context) {
             val data =
                 StatefulResponseHandler(_roomDetails) {
-                    repository.getRoomDetails(roomId)
+                    repository.getRoomDetails(roomId+"w3")
                 }.handleResponse(
                     activity
                 )

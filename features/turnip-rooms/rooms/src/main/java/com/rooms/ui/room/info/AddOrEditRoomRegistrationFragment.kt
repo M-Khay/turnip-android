@@ -159,7 +159,7 @@ class AddOrEditRoomRegistrationFragment(containerFragmentListener: ContainerFrag
 
     private fun wireListeners() {
         registrationSwitch.setOnCheckedChangeListener { _, isChecked ->
-            if (!isChecked) {
+            if (!isChecked && roomInfo?.registrationDetails?.getOrNull(0)?.registrationRequired == true) {
                 val data = ConfirmationDialogFragment.ConfirmationDialogData(
                     resources.getString(R.string.disable_registration_title),
                     resources.getString(R.string.disable_registration_desc),

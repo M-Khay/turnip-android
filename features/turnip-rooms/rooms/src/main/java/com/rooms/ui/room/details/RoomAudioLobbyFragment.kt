@@ -188,7 +188,8 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                         binding.errorView.visibility = View.GONE
                         binding.roomDetailsContainer.visibility = View.VISIBLE
                         if (roomInfo != null) {
-                            if (roomInfo?.roomEntryAllowed == false && roomInfo?.host == false) {
+//                            if (roomInfo?.roomEntryAllowed == false && roomInfo?.host == false) {
+                                if (roomInfo?.roomEntryAllowed == false) {
                                 // if payment or registration is required,
                                 // show locked view
                                 if (roomInfo?.hasRegistration == true) {

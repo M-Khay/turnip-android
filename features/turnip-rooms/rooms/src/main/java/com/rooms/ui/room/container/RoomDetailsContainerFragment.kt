@@ -138,7 +138,8 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
 
 
     private fun setupView() {
-        if (roomInfo?.host == false && roomInfo?.roomEntryAllowed == false) {
+
+        if (roomInfo?.roomEntryAllowed == false) {
             roomInfo?.registrationDetails?.getOrNull(0)?.let { registrationDetails ->
                 if (registrationDetails.state == RegistrationState.ACTIVE.value)
                     if (registrationDetails.registrationRequired || registrationDetails.price > 0) {

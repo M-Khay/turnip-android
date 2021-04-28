@@ -155,7 +155,9 @@
     <string name="registration_full">Oops! All slots are now full.</string>
     <string name="registration_ended">Oops! The registrations are now closed!</string>
     <!-- TODO: Remove or change this placeholder text -->
-    <string name="all_entries_text">View All Entries (%s)</string>
+    <string name="all_entries_text">View All Entries</string>
+    <string name="all_entries_text_with_count">View All Entries (%d)</string>
+    <string name="view_all_entries_toast_message">To get details of your registrants, please contact the Turnip team or email us at hello@turnip.gg</string>
     <string name="end_registration_text">End Registrations</string>
     <string name="end_registration_with_elipses_text">End Registrations...</string>
     <string name="will_you_be_charging_for_this">Will you be charging for this?</string>

@@ -53,7 +53,7 @@ class RoomChatFragment : Fragment() {
     }
 
     private fun setupView() {
-        if (roomInfo?.roomEntryAllowed == false && roomInfo?.host == false) {
+        if ( roomInfo?.roomEntryAllowed == false) {
             locked_state_view.visibility = View.VISIBLE
         } else {
             locked_state_view.visibility = View.GONE

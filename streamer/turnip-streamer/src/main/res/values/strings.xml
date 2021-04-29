@@ -160,7 +160,12 @@
     <string name="faq_question_five">Facing issues when Streaming with Turnip and using Discord?</string>
     <string name="faq_answer_five">● If you are facing problems like voice not going to discord teammates, voice not going to stream, or teammates not heard on stream, try Turnip Audio Rooms instead\n\n\n● Talk to teammates on Turnip Audio Rooms and Stream at same time. No mic issues. Plus viewers can also hear your teammates sound.\n\n\n● Note: Do not switch on the game mic while using Turnip Audio Rooms.</string>
 
+    <!-- Reconnect Stream -->
+    <string name="reconnect_title">Reconnect Stream</string>
+    <string name="reconnect_text">Reconnect</string>
+    <string name="reconnect_description">If you are facing non-stop buffering on YouTube, reconnect the stream. This might solve your issue. </string>
 
+    <!-- FAQ -->
     <string name="faqs">FAQs</string>
     <string name="discord_support">Chat With Us on Discord</string>
     <string name="audio_issues">Audio related issues?</string>

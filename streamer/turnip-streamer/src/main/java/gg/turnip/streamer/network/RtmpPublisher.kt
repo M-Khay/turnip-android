@@ -31,6 +31,10 @@ class RtmpPublisher(connectCheckerRtp: ConnectCheckerRtmp, muxerListener: FLVMux
         srsFlvMuxer.stop()
     }
 
+    fun forceReconnect() {
+        srsFlvMuxer.forceReconnect()
+    }
+
     fun reconnect(): Boolean {
         return srsFlvMuxer.reConnect(1000)
     }

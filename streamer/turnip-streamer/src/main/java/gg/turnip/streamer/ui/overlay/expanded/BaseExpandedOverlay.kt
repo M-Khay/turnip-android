@@ -18,10 +18,11 @@ abstract class BaseExpandedOverlay(
     protected val selectedResolution: Resolution.ResolutionValue?,
     streamOn: () -> Boolean
 ) : OverlaySidePanel.OverlaySidePanelClickListener {
+    var is_first_time_overlay_opened = true
 
     private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
 
-     val viewModel = ExpandedOverlayViewModel(
+    val viewModel = ExpandedOverlayViewModel(
         micOn,
         cameraOn,
         screenShareOn,
@@ -31,11 +32,19 @@ abstract class BaseExpandedOverlay(
     )
 
     fun updateInternalAudioPercentage(percentage: Int) {
-        viewModel.updateState(ExpandedOverlayUpdateStateEvent.UpdateInternalAudioFactorExpanded(percentage))
+        viewModel.updateState(
+            ExpandedOverlayUpdateStateEvent.UpdateInternalAudioFactorExpanded(
+                percentage
+            )
+        )
     }
 
     fun updateBitrateFactor(bitrate: Int) {
-        viewModel.updateState(ExpandedOverlayUpdateStateEvent.UpdateSelectorBitrateFactorExpanded(bitrate))
+        viewModel.updateState(
+            ExpandedOverlayUpdateStateEvent.UpdateSelectorBitrateFactorExpanded(
+                bitrate
+            )
+        )
     }
 
 }

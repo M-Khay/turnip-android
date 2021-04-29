@@ -208,6 +208,10 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                 override fun showStopStreamDialog() {
                     stopStreamConfirmationDialog()
                 }
+
+                override fun forceReconnect() {
+                    streamManager.forceReconnect()
+                }
             },
             internalAudioPercentage = DEFAULT_INTERNAL_AUDIO_PERCENTAGE,
             selectedBitrateFactor = DEFAULT_SELECTED_BITRATE_FACTOR

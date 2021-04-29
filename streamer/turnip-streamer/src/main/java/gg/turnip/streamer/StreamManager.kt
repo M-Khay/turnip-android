@@ -470,6 +470,10 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
 
     fun getCurrentVideoBitrate(): Int = videoEncoder2.bitRate
 
+    fun forceReconnect() {
+        rtmpPublisher.forceReconnect()
+    }
+
     companion object {
         const val TAG = "StreamManager"
     }

@@ -34,6 +34,7 @@
         android:layout_height="wrap_content"
         android:layout_below="@+id/tvErrorTitle"
         android:gravity="center"
+        android:autoLink="web"
         android:layout_marginBottom="@dimen/thirty_two_dp"
         android:fontFamily="@font/rubik_regular"
         android:textColor="@color/colorTextTitle"

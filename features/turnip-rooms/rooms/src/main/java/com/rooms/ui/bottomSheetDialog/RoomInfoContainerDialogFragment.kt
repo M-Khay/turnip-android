@@ -6,11 +6,17 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.fragment.app.Fragment
 import androidx.viewpager2.widget.ViewPager2
 import com.example.rooms_ui.R
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.rooms.network.data.roomdetails.RoomInfo
+import com.rooms.ui.room.info.AddOrEditRoomInfoFragment
+import com.rooms.ui.room.info.AddOrEditRoomRegistrationFragment
+import com.rooms.ui.room.info.AddRoomPaymentFragment
 import com.rooms.ui.room.info.ContainerFragmentListener
+import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.bottomsheet_room_info_container.*
 
 class RoomInfoContainerDialogFragment : BottomSheetDialogFragment(),
@@ -19,7 +25,7 @@ class RoomInfoContainerDialogFragment : BottomSheetDialogFragment(),
     private val highlighterList = mutableListOf<ImageView>()
     private val textList = mutableListOf<TextView>()
     var roomInfo: RoomInfo? = null
-
+    var registrationFeature = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -38,10 +44,24 @@ class RoomInfoContainerDialogFragment : BottomSheetDialogFragment(),
         super.onViewCreated(view, savedInstanceState)
 
         roomInfo = arguments?.getParcelable(ROOM_INFO)
+        registrationFeature = Prefs.getBoolean(Constants.FEATURE_REGISTRATION)
+
+        val bottomsheetFragmentList = mutableListOf<Fragment>()
+        if (registrationFeature) {
+            bottomsheetFragmentList.add(AddOrEditRoomInfoFragment.newInstance(roomInfo, this))
+            bottomsheetFragmentList.add(
+                AddOrEditRoomRegistrationFragment.newInstance(
+                    roomInfo,
+                    this
+                )
+            )
+            bottomsheetFragmentList.add(AddRoomPaymentFragment.newInstance(roomInfo, this))
+        } else {
+            bottomsheetFragmentList.add(AddOrEditRoomInfoFragment.newInstance(roomInfo, this))
+        }
         val adapter = InfoContainerFragmentPagerAdapter(
             this,
-            arguments?.getParcelable(ROOM_INFO),
-            this
+            bottomsheetFragmentList
         )
         viewPager.adapter = adapter
         viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
@@ -59,6 +79,13 @@ class RoomInfoContainerDialogFragment : BottomSheetDialogFragment(),
 
 
     fun setupNavigatonHeaderWithViewPager() {
+        if (registrationFeature) {
+            registration.visibility = View.VISIBLE
+            payments.visibility = View.VISIBLE
+        } else {
+            registration.visibility = View.GONE
+            payments.visibility = View.GONE
+        }
         basic_info.setOnClickListener {
             viewPager.currentItem = 0
         }
@@ -69,7 +96,6 @@ class RoomInfoContainerDialogFragment : BottomSheetDialogFragment(),
 
         payments.setOnClickListener {
             viewPager.currentItem = 2
-
         }
 
         highlighterList.add(0, basic_info_highlighter)

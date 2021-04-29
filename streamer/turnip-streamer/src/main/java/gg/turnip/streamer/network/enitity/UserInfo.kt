@@ -1,5 +1,6 @@
 package gg.turnip.streamer.network.enitity
 
+import gg.turnip.streamer.ui.streamSetup.gameSelect.FeatureFlags
 import gg.turnip.streamer.ui.streamSetup.gameSelect.MeData
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerGoogleAuthResponseXData
 import gg.turnip.streamer.utils.Constants
@@ -11,7 +12,8 @@ data class UserInfo(
     val name: UserName,
     val email: String,
     val agoraUid : Int,
-    val profilePicUrl: String
+    val profilePicUrl: String,
+    val featureFlags: FeatureFlags?
     ) {
     companion object {
 
@@ -22,7 +24,8 @@ data class UserInfo(
                 UserName(data.firstName ?: "", data.lastName ?: ""),
                 data.email ?: "",
                 data.agoraUid ?: 0,
-                data.profilePicUrl ?: ""
+                data.profilePicUrl ?: "",
+                data.featureFlags
             )
         }
     }

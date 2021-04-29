@@ -1,7 +1,9 @@
 package gg.turnip.streamer.ui.streamSetup.gameSelect
 
+import android.os.Parcelable
 import gg.turnip.streamer.network.enitity.UserInfo
 import gg.turnip.streamer.network.enitity.UserName
+import kotlinx.android.parcel.Parcelize
 
 
 data class StreamMeDataResponse(
@@ -25,10 +27,14 @@ data class MeData(
     val type: String?,
     val updatedAt: String?,
     val newUser: Boolean,
+    val featureFlags:FeatureFlags?,
     val socialInfo: SocialInfo?,
     val agoraUid: Int?,
     val customOverlay: Boolean?
 )
+
+@Parcelize
+data class FeatureFlags(val registration: Boolean):Parcelable
 
 data class SocialInfo(
     val paytm: String?,

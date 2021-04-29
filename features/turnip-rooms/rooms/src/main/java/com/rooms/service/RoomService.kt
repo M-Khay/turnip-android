@@ -21,7 +21,6 @@ import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
 import com.example.turnip_audio.TurnipAudioApi
-import com.example.turnip.rooms_api.BuildConfig
 import com.rooms.appState.PusherEventListener
 import com.rooms.database.ChatMessages
 import com.rooms.database.TurnipRoomDatabaseClient
@@ -35,21 +34,19 @@ import gg.turnip.chats_api.ChatsManagerApi
 import gg.turnip.chats_api.data.Message
 import gg.turnip.chats_api.data.UserInfo
 import gg.turnip.chats_api.listener.ChatsApiListener
-import gg.turnip.realtime.EventType
-import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
-import io.reactivex.rxjava3.disposables.Disposable
-import gg.turnip.api.StreamerApi
 import gg.turnip.platform.TurnipPlatformApiImpl
+import gg.turnip.realtime.EventType
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Constants.LAST_NAME
 import gg.turnip.streamer.utils.Constants.PROFILE_PIC
 import gg.turnip.streamer.utils.Constants.ROOM_UID
 import gg.turnip.streamer.utils.Prefs
+import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
+import io.reactivex.rxjava3.disposables.Disposable
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import java.lang.StringBuilder
 import kotlin.coroutines.CoroutineContext
 
 
@@ -63,7 +60,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
     private lateinit var mChannelName: String
     private lateinit var mThumnailUrl: String
     private lateinit var mRoomId: String
-    private var mJoinMuted : Boolean = false
+    private var mJoinMuted: Boolean = false
     private var imageBitmap: Bitmap? = null
     private var expandedNotification = true
     private var pusherEventDisposable: Disposable? = null
@@ -203,7 +200,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
             mChannelName = data.getString(CHANNEL_NAME, "")
             mThumnailUrl = data.getString(THUMBNAIL, "")
             mRoomId = data.getString(ROOM_ID, "")
-            mJoinMuted = data.getBoolean(JOIN_CHANNEL_MUTED,false)
+            mJoinMuted = data.getBoolean(JOIN_CHANNEL_MUTED, false)
             mRoomManager?.joinChannel(
                 mChannelKey, data.getString(
                     AUTH_TOKEN, ""
@@ -241,7 +238,10 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
         pusherEvent?.let {
             when (it.eventType) {
                 EventType.KICK_ROOM.eventName -> {
-                    showToastMessage("You were removed from $mChannelName by the host")
+                    Log.d("KickEVENT ", it.payload?.toast ?: "Toast mesage was null")
+                    showToastMessage(
+                        it.payload?.toast ?: "You were removed from $mChannelName by the host"
+                    )
                     mRoomManager?.leaveChannel()
                     leaveChatChannel()
                 }
@@ -409,7 +409,8 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
     private fun setUpRawPlaybackAudio() {
         val bufferData = mRoomManager?.getByteBuffer()
         bufferData?.let {
-            TurnipPlatformApiImpl.getApp().getAPI(TurnipAudioApi::class.java)?.addAudioSourceBuffer(it)
+            TurnipPlatformApiImpl.getApp().getAPI(TurnipAudioApi::class.java)
+                ?.addAudioSourceBuffer(it)
         }
 
     }

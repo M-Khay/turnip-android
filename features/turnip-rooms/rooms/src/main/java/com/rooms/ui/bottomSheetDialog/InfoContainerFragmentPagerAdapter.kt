@@ -8,21 +8,20 @@ import com.rooms.ui.room.info.AddOrEditRoomRegistrationFragment
 import com.rooms.ui.room.info.AddRoomPaymentFragment
 import com.rooms.ui.room.info.ContainerFragmentListener
 
-class InfoContainerFragmentPagerAdapter(fragment: Fragment, val roomInfo: RoomInfo?, val  listener: ContainerFragmentListener) :
+class InfoContainerFragmentPagerAdapter(fragment: Fragment, val fragmentList: List<Fragment>) :
     FragmentStateAdapter(fragment) {
-    private val ITEM_SIZE = 3
 
     override fun getItemCount(): Int {
-        return ITEM_SIZE
+        return fragmentList.size
     }
 
     override fun createFragment(position: Int): Fragment {
         when (position) {
-            0 -> return AddOrEditRoomInfoFragment.newInstance(roomInfo,listener)
-            1 -> return AddOrEditRoomRegistrationFragment.newInstance(roomInfo,listener)
-            2 -> return AddRoomPaymentFragment.newInstance(roomInfo,listener)
+            0 -> return fragmentList[position]
+            1 -> return fragmentList[position]
+            2 -> return fragmentList[position]
         }
-        return AddOrEditRoomInfoFragment.newInstance(roomInfo,listener)
+        return fragmentList[0]
     }
 
 

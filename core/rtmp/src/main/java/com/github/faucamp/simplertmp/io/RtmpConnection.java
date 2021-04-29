@@ -82,10 +82,15 @@ public class RtmpConnection implements RtmpPublisher {
   private boolean onAuth = false;
   private String netConnectionDescription;
   private BitrateManager bitrateManager;
+  private boolean reconnectRequired = false;
 
   public RtmpConnection(ConnectCheckerRtmp connectCheckerRtmp) {
     this.connectCheckerRtmp = connectCheckerRtmp;
     bitrateManager = new BitrateManager(connectCheckerRtmp);
+  }
+
+  public void reconnect() {
+    reconnectRequired = true;
   }
 
   private void handshake(InputStream in, OutputStream out) throws IOException {
@@ -471,6 +476,10 @@ public class RtmpConnection implements RtmpPublisher {
 
   private void sendRtmpPacket(RtmpPacket rtmpPacket) {
     try {
+      if (reconnectRequired) {
+        reconnectRequired = false;
+        throw new IOException("Manual reconnect");
+      }
       ChunkStreamInfo chunkStreamInfo =
           rtmpSessionInfo.getChunkStreamInfo(rtmpPacket.getHeader().getChunkStreamId());
       chunkStreamInfo.setPrevHeaderTx(rtmpPacket.getHeader());

@@ -32,7 +32,7 @@
             android:id="@+id/title_iv"
             android:layout_width="@dimen/fourteen_dp"
             android:layout_height="@dimen/fourteen_dp"
-            app:srcCompat="@drawable/ic_basic_info_title"
+            app:srcCompat="@drawable/selector_basic_info_icon"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             android:layout_marginTop="@dimen/two_dp"/>
@@ -56,8 +56,7 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toBottomOf="@id/basic_info_text"
-            android:src="@drawable/heading_underline_selector"
-            />
+            android:src="@drawable/heading_underline_selector" />
     </androidx.constraintlayout.widget.ConstraintLayout>
 
 
@@ -76,7 +75,7 @@
             android:id="@+id/registration_iv"
             android:layout_width="@dimen/fourteen_dp"
             android:layout_height="@dimen/fourteen_dp"
-            app:srcCompat="@drawable/ic_registration_title"
+            app:srcCompat="@drawable/selector_registration_icon"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             android:layout_marginTop="@dimen/two_dp"/>
@@ -99,8 +98,7 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toBottomOf="@id/registration_text"
-            android:src="@drawable/heading_underline_selector"
-            />
+            android:src="@drawable/heading_underline_selector" />
     </androidx.constraintlayout.widget.ConstraintLayout>
 
     <androidx.constraintlayout.widget.ConstraintLayout
@@ -119,7 +117,8 @@
             android:id="@+id/payments_iv"
             android:layout_width="@dimen/fourteen_dp"
             android:layout_height="@dimen/fourteen_dp"
-            app:srcCompat="@drawable/ic_payments_title"
+
+            app:srcCompat="@drawable/selector_payment_icon"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             android:layout_marginTop="@dimen/two_dp"/>

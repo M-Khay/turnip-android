@@ -108,6 +108,7 @@ data class Fields(
 
 //TODO
 // to be changed after confirm with backend team
+@Keep
 enum class RegistrationState(val value: String) {
     ACTIVE("active"),
     INACTIVE("inactive"),
@@ -115,6 +116,7 @@ enum class RegistrationState(val value: String) {
     SOLD_OUT("soldOut")
 }
 
+@Keep
 enum class FieldName(val value: String) {
     NAME("Name"),
     EMAIL("Email ID"),

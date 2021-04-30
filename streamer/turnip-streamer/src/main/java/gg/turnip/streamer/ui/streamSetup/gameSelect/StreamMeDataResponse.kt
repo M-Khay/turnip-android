@@ -1,6 +1,7 @@
 package gg.turnip.streamer.ui.streamSetup.gameSelect
 
 import android.os.Parcelable
+import androidx.annotation.Keep
 import gg.turnip.streamer.network.enitity.UserInfo
 import gg.turnip.streamer.network.enitity.UserName
 import kotlinx.android.parcel.Parcelize
@@ -33,6 +34,7 @@ data class MeData(
     val customOverlay: Boolean?
 )
 
+@Keep
 @Parcelize
 data class FeatureFlags(val registration: Boolean):Parcelable
 

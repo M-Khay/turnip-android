@@ -30,6 +30,7 @@
         android:inputType="textMultiLine"
         android:maxLines="10"
         android:padding="@dimen/twelve_dp"
+        android:autoLink="web"
         android:textColorHint="@color/turnipGreyMedium"
         android:textCursorDrawable="@drawable/custom_cursor"
         app:layout_constraintEnd_toEndOf="parent"

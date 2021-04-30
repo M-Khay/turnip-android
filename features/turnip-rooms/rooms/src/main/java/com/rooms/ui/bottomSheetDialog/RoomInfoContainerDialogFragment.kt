@@ -23,6 +23,7 @@ class RoomInfoContainerDialogFragment : BottomSheetDialogFragment(),
     ContainerFragmentListener {
 
     private val highlighterList = mutableListOf<ImageView>()
+    private val iconList = mutableListOf<ImageView>()
     private val textList = mutableListOf<TextView>()
     var roomInfo: RoomInfo? = null
     var registrationFeature = false
@@ -102,6 +103,10 @@ class RoomInfoContainerDialogFragment : BottomSheetDialogFragment(),
         highlighterList.add(1, registration_highlighter)
         highlighterList.add(2, payments_highlighter)
 
+        iconList.add(0, title_iv)
+        iconList.add(1, registration_iv)
+        iconList.add(2, payments_iv)
+
         textList.add(0, basic_info_text)
         textList.add(1, registration_text)
         textList.add(2, payments_text)
@@ -110,9 +115,11 @@ class RoomInfoContainerDialogFragment : BottomSheetDialogFragment(),
     fun highlightSelectedPageHeader(selectedPage: Int) {
         for (i in 0..2) {
             if (i == selectedPage) {
+                iconList[i].isEnabled = true
                 highlighterList[i].isEnabled = true
                 textList[i].isSelected = true
             } else {
+                iconList[i].isEnabled = false
                 highlighterList[i].isEnabled = false
                 textList[i].isSelected = false
             }

@@ -1,4 +1,4 @@
-package com.rooms.ui.bottomSheetDialog
+package com.rooms.ui.room.info
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel

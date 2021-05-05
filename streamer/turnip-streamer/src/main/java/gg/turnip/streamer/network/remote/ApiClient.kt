@@ -8,6 +8,9 @@ import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamDescParam
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerFBAuthParam
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerGoogleAuthParam
 import gg.turnip.streamer.utils.AuthUtils
+import gg.turnip.streamer.utils.Config
+import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.Prefs
 import okhttp3.*
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Response
@@ -46,6 +49,9 @@ class ApiClient(context: Context) {
                         val original = chain.request()
                         val requestBuilder = original.newBuilder()
                             .method(original.method(), original.body())
+                            .addHeader("OS", android.os.Build.VERSION.RELEASE)
+                            .addHeader("App-Version", Config.getVersionAndBuildNumber(context).first)
+                            .addHeader("Build-Number", Config.getVersionAndBuildNumber(context).second)
                         if (AuthUtils.isUserTokenPresent() && isAuthenticatedRequest(original.url().toString())) {
                             requestBuilder.addHeader(
                                 "Authorization", "Bearer ${AuthUtils.getAccessToken()}"

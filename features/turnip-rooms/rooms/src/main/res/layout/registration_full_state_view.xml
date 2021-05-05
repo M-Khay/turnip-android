@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingStart="@dimen/twelve_dp"
+    android:paddingTop="@dimen/twelve_dp"
+    android:id="@+id/container"
+    android:paddingEnd="@dimen/sixteen_dp"
+    android:background="@drawable/background_rounded_corners_turnip_pink_20dp"
+    android:paddingBottom="@dimen/twelve_dp">
+
+    <ImageView
+        android:id="@+id/userRegisteredStateIcon"
+        android:layout_width="@dimen/sixteen_dp"
+        android:layout_height="@dimen/sixteen_dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        tools:src="@drawable/ic_registration_ended" />
+
+    <TextView
+        android:id="@+id/userRegisteredStatetitle"
+        style="@style/SpaceSemiBold14spGreyDarkest"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/twelve_dp"
+        android:letterSpacing="0.1"
+        app:layout_constraintStart_toEndOf="@id/userRegisteredStateIcon"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        tools:text="@string/registration_ended" />
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>

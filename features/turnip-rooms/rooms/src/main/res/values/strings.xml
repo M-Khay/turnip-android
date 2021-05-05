@@ -105,6 +105,7 @@
     <string name="chat_text">Chat</string>
     <string name="event_start_Text">Event Starts</string>
     <string name="win_prize_text">Win Prizes Worth</string>
+    <string name="slot_left_text">Total Slots Left</string>
     <string name="whats_happening_text">What’s going to happen?</string>
     <string name="add_details_text">Add Details</string>
     <string name="edit_details_text">Edit Details</string>
@@ -115,11 +116,66 @@
     <string name="prize_money_text">Prize Money ( ₹ )</string>
     <string name="add_text">Add</string>
     <string name="maybe_later_text">Maybe Later</string>
-        <string name="prize_money_title">Prize Money ( ₹ )</string>
+    <string name="prize_money_title">Prize Money ( ₹ )</string>
 
+    <string name="basic_info_text">Basic Info.</string>
+    <string name="registrations_title_text">Registrations</string>
+    <string name="require_registration_text">Requires Registration</string>
+    <string name="register_text">Register</string>
+    <string name="payments_text">Payments</string>
+    <string name="register_now_text">Register Now</string>
 
     <string name="no_chats_yet_text">No chats yet</string>
+    <string name="user_registered_title">Congrats! You are in</string>
+    <string name="user_registered_sub_title">You can now access the audio lobby and chat areas.</string>
     <string name="empty_chat_details_text">Empty is scary! Drop a 👋 hi, or talk about your 😻 cat and turnip the 🔥 heat.</string>
 
+
+    <string name="require_registration_title">Requires Registration</string>
+    <string name="require_registration__unchecked_desc">On selecting, you have to select the details you want from participants</string>
+    <string name="require_registration__checked_desc">Select the details you want from participants during registration</string>
+    <string name="mandatory_text">Is this Mandatory?</string>
+    <string name="end_registration_title">💡 You can end registrations anytime later.</string>
+    <string name="limited_slots_title">Limited Slots</string>
+    <string name="limited_slots_uncheck_desc">On selecting, you have to enter the max. capacity you want in the event</string>
+    <string name="limited_slots_checked_desc">Enter the max. capacity you want in the event</string>
+    <string name="total_slots_title">🎰 Total Slots</string>
+    <string name="enter_number_text">Enter Number</string>
+    <string name="entry_fee_text">Entry Fee</string>
+    <string name="total_slots_desc">💡 Once a participant registers, a slot is filled. You can increase the slots manually later.</string>
+    <string name="audio_locked_title">Audio Lobby is locked</string>
+    <string name="audio_locked_desc">Register for the event first to get access to the audio lobby</string>
+    <string name="chat_locked_title">Chat is locked</string>
+    <string name="chat_locked_desc">Register for the event first to get access to the chat area</string>
+
+    <string name="proceed_to_pay_text">Proceed to Pay</string>
+    <string name="proceed_to_pay_subtitle_text">You will be redirected to a secured payment gateway</string>
+    <string name="payment_warning_text">🚨 Please note: once a payment is made, it cannot be cancelled or refunded.</string>
+    <string name="done_text">Done</string>
+    <string name="registration_full">Oops! All slots are now full.</string>
+    <string name="registration_ended">Oops! The registrations are now closed!</string>
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="all_entries_text">View All Entries</string>
+    <string name="all_entries_text_with_count">View All Entries (%d)</string>
+    <string name="view_all_entries_toast_message">To get details of your registrants, please contact the Turnip team or email us at hello@turnip.gg</string>
+    <string name="end_registration_text">End Registrations</string>
+    <string name="end_registration_with_elipses_text">End Registrations...</string>
+    <string name="will_you_be_charging_for_this">Will you be charging for this?</string>
+    <string name="payment_enable_subtitle">Enter the entry amount in INR</string>
+    <string name="payment_disable_subtitle">On selecting, you have to enter the entry amount in INR</string>
+    <string name="entry_amount">💳 Entry Amount ( ₹ )</string>
+    <string name="payment_hint">💡 Once payments start coming in, you can edit the amount anytime later.</string>
+    <string name="cancel_text">Cancel</string>
+    <string name="disable_button_text">Yes, Disable</string>
+    <string name="end_now_text">End Now</string>
+    <string name="end_registration_desc_text">On ending, participants won’t be able to register and you cannot restart the registrations again.</string>
+    <string name="registration_closed_title">Registrations Closed</string>
+    <string name="registration_closed_desc">Once ended, registrations cannot be started again</string>
+   <string name="disable_registration_title">Disable Registrations?</string>
+    <string name="disable_registration_desc">On turning off registrations, people with the link can still pay to access the audio and chat lobbies. Are you sure?</string>
+    <string name="entry_amount_text">₹ %d</string>
+
+    <string name="cannot_edit_payment_title">Cannot edit payments!</string>
+    <string name="cannot_edit_payment_subtitle">Once registrations are ended, you cannot edit the payment amount.</string>
 
 </resources>

@@ -7,7 +7,7 @@ import android.view.ViewGroup
 import androidx.core.content.ContextCompat
 import com.example.rooms_ui.R
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import com.rooms.ui.room.details.RoomDetailsFragment
+import com.rooms.ui.room.details.RoomAudioLobbyFragment
 import kotlinx.android.synthetic.main.bottomsheet_change_audio_channel.*
 
 
@@ -73,7 +73,7 @@ class ChangeAudioSourceDialogFragment : BottomSheetDialogFragment() {
     }
 
     private fun changeAudioSource(audioSource: AudioSource) {
-        (parentFragment as? RoomDetailsFragment)?.changeAudioSource(audioSource)
+        (parentFragment as? RoomAudioLobbyFragment)?.changeAudioSource(audioSource)
         dismiss()
     }
 

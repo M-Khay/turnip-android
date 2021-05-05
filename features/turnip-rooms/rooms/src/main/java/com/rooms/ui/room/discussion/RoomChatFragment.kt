@@ -10,53 +10,70 @@ import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
 import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rooms_ui.R
 import com.rooms.database.ChatMessages
 import com.rooms.database.TurnipRoomDatabaseClient
+import com.rooms.network.data.roomdetails.RoomDetailsResponse
+import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.service.RoomService
-import kotlinx.android.synthetic.main.fragment_chat_details.*
+import com.rooms.ui.room.container.RoomDetailsContainerViewModel
+import gg.turnip.streamer.network.remote.StatefulResult
+import gg.turnip.streamer.network.remote.Success
+import kotlinx.android.synthetic.main.fragment_room_chat.*
 
 
-class ChatDetailsFragment : Fragment() {
+class RoomChatFragment : Fragment() {
 
-    private var chatsListAdapter : ChatsListAdapter? = null
+    private var chatsListAdapter: ChatsListAdapter? = null
+    private val roomContainerViewModel: RoomDetailsContainerViewModel by viewModels(ownerProducer = { requireParentFragment() })
+    private var roomInfo: RoomInfo? = null
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
         // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_chat_details, container, false)
+        return inflater.inflate(R.layout.fragment_room_chat, container, false)
 
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        chatsListAdapter = ChatsListAdapter(emptyList<ChatMessages>().toMutableList(),requireContext())
-        chat.layoutManager =
+        chatsListAdapter =
+            ChatsListAdapter(emptyList<ChatMessages>().toMutableList(), requireContext())
+        payments.layoutManager =
             LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
-        chat.adapter = chatsListAdapter
+        payments.adapter = chatsListAdapter
         setupObserver()
         wireListener()
 
     }
 
+    private fun setupView() {
+        if ( roomInfo?.roomEntryAllowed == false) {
+            locked_state_view.visibility = View.VISIBLE
+        } else {
+            locked_state_view.visibility = View.GONE
+        }
+    }
+
     private fun wireListener() {
         submit_btn.setOnClickListener {
-            if (!TextUtils.isEmpty(chat_text.text)) {
+            if (!TextUtils.isEmpty(payments_text.text)) {
 
                 val messageData = Bundle()
-                messageData.putString(RoomService.MESSAGE_KEY, chat_text.text.toString())
+                messageData.putString(RoomService.MESSAGE_KEY, payments_text.text.toString())
                 requireActivity().startService(Intent(context, RoomService::class.java).apply {
                     action = RoomService.ChatAction.SEND_MESSAGE.name
                 }.putExtras(messageData))
-                chat_text.text.clear()
+                payments_text.text.clear()
                 hideSoftKeyboard()
             }
         }
-        chat_text.addTextChangedListener {
+        payments_text.addTextChangedListener {
             if (it.isNullOrEmpty()) {
                 toggleSendButton(false)
             } else {
@@ -80,13 +97,24 @@ class ChatDetailsFragment : Fragment() {
             .observe(viewLifecycleOwner, Observer<List<ChatMessages>>() {
                 if (it.isNotEmpty()) {
                     empty_chat_state.visibility = View.GONE
-                    chat.visibility = View.VISIBLE
+                    payments.visibility = View.VISIBLE
                     chatsListAdapter?.updateChatList(it)
 
-                    chat.smoothScrollToPosition(it.size - 1)
-                }else{
-                        empty_chat_state.visibility = View.VISIBLE
-                        chat.visibility = View.GONE
+                    payments.smoothScrollToPosition(it.size - 1)
+                } else {
+                    empty_chat_state.visibility = View.VISIBLE
+                    payments.visibility = View.GONE
+                }
+            })
+
+        roomContainerViewModel.roomDetails.observe(
+            viewLifecycleOwner,
+            Observer<StatefulResult<RoomDetailsResponse>> { state ->
+                when (state) {
+                    is Success<RoomDetailsResponse> -> {
+                        roomInfo = state.data.data
+                        setupView()
+                    }
                 }
             })
     }
@@ -94,7 +122,7 @@ class ChatDetailsFragment : Fragment() {
     companion object {
         @JvmStatic
         fun newInstance() =
-            ChatDetailsFragment()
+            RoomChatFragment()
     }
 
     fun hideSoftKeyboard() {

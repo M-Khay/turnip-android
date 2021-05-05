@@ -4,12 +4,17 @@ import android.content.Context
 import com.example.rooms_ui.BuildConfig
 import com.facebook.stetho.okhttp3.StethoInterceptor
 import com.rooms.network.data.editroom.EditRoomInfoRequest
+import com.rooms.network.data.registration.CreateRoomRegistrationRequest
+import com.rooms.network.data.registration.DoRoomRegistrationRequest
+import com.rooms.network.data.registration.EndRegistrationRequest
+import com.rooms.network.data.registration.UpdateItemPriceRequest
 import com.rooms.network.data.roomsettings.UpdateRoomInfoRequest
 import com.rooms.network.remote.data.CreateNewClubRequest
 import com.rooms.network.remote.data.CreateNewRoomRequest
 import com.rooms.network.remote.data.FacebookAuthParam
 import com.rooms.network.remote.data.GoogleAuthParam
 import gg.turnip.streamer.utils.AuthUtils
+import gg.turnip.streamer.utils.Config
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
@@ -21,8 +26,8 @@ class ApiClient(context: Context) {
     private lateinit var apiService: ApiService
 
     // private var testUrl = "https://7998ad8b-adbf-479c-a259-bd951a33c8bf.mock.pstmn.io/"
-    private var prodUrl = "https://asphalt.turnip.gg"
-    private var devUrl = "https://fortnite.turnip.gg"
+    private var baseUrl =
+        if (gg.turnip.streamer.BuildConfig.DEBUG) "https://fortnite.turnip.gg/" else "https://asphalt.turnip.gg"
 
 
     init {
@@ -33,6 +38,7 @@ class ApiClient(context: Context) {
     private fun initRetrofit(context: Context): Retrofit {
         val interceptor = HttpLoggingInterceptor().apply {
             level = HttpLoggingInterceptor.Level.BODY
+
         }
         val client = OkHttpClient.Builder()
             .connectTimeout(10000, TimeUnit.SECONDS) //10 sec - test
@@ -44,6 +50,15 @@ class ApiClient(context: Context) {
                         val original = chain.request()
                         val requestBuilder = original.newBuilder()
                             .method(original.method(), original.body())
+                            .addHeader("OS", android.os.Build.VERSION.RELEASE)
+                            .addHeader(
+                                "App-Version",
+                                Config.getVersionAndBuildNumber(context).first
+                            )
+                            .addHeader(
+                                "Build-Number",
+                                Config.getVersionAndBuildNumber(context).second
+                            )
                         if (AuthUtils.isUserTokenPresent()) {
                             requestBuilder.addHeader(
                                 "Authorization", "Bearer ${AuthUtils.getAccessToken()}"
@@ -58,7 +73,7 @@ class ApiClient(context: Context) {
                 }
 //                addInterceptor(ConnectivityAwareClient(context))
             }
-        return Retrofit.Builder().baseUrl(if (BuildConfig.DEBUG) devUrl else prodUrl)
+        return Retrofit.Builder().baseUrl(baseUrl)
             .addConverterFactory(GsonConverterFactory.create())
             .client(client.build())
             .build()
@@ -123,6 +138,22 @@ class ApiClient(context: Context) {
         apiService.muteUserInRoom(roomId, userId)
 
     suspend fun leaveClub(clubId: String) = apiService.leaveClub(clubId)
+    suspend fun createRoomRegistration(
+        roomId: String?,
+        createRoomRegistrationRequest: CreateRoomRegistrationRequest
+    ) = apiService.createRoomRegistration(roomId, createRoomRegistrationRequest)
+
+    suspend fun getAllRegistrationFields() = apiService.getAllRegistrationFields()
+    suspend fun doRoomRegistration(roomRegistrationRequest: DoRoomRegistrationRequest) =
+        apiService.doRoomRegistration(roomRegistrationRequest)
+
+    suspend fun endRoomRegistration(
+        endRegistrationRequest: EndRegistrationRequest,
+        roomId: String
+    ) = apiService.endRoomRegistration(roomId, endRegistrationRequest)
+
+    suspend fun updateRoomPrice(roomId: String, request: UpdateItemPriceRequest) =
+        apiService.updateRoomPrice(roomId, request)
 
 }
 

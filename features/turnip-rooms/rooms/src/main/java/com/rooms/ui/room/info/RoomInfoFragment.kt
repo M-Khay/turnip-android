@@ -1,8 +1,6 @@
 package com.rooms.ui.room.info
 
-import android.content.Intent
 import android.os.Bundle
-import android.text.TextUtils
 import android.text.method.ScrollingMovementMethod
 import android.view.LayoutInflater
 import android.view.View
@@ -13,26 +11,35 @@ import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
+import com.rooms.network.data.registration.EndRegistrationRequest
+import com.rooms.network.data.registration.RegistrationStateRequest
+import com.rooms.network.data.roomdetails.RegistrationState
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.ui.BaseNavFragment
-import com.rooms.ui.bottomSheetDialog.AddOrEditRoomInfoDialogFragment
-import com.rooms.ui.bottomSheetDialog.AddOrEditRoomInfoViewModel
 import com.rooms.ui.bottomSheetDialog.DateTimeUtil
+import com.rooms.ui.bottomSheetDialog.RoomInfoContainerDialogFragment
+import com.rooms.ui.bottomSheetDialog.RoomInfoMoreOptionsDialogFragment
 import com.rooms.ui.room.container.RoomDetailsContainerViewModel
+import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Log
 import kotlinx.android.synthetic.main.fragment_room_info.*
+import kotlinx.android.synthetic.main.registration_state_view.*
 import kotlinx.android.synthetic.main.room_info_actions_view.*
 
 
-private const val NEWLEY_CREATED_ROOM = "newley_created_room"
+private const val NEWLY_CREATED_ROOM = "newly_created_room"
 
-class RoomInfoFragment : BaseNavFragment() {
+class RoomInfoFragment : BaseNavFragment(),
+    RoomInfoMoreOptionsDialogFragment.MoreOptionsCallbackListener {
     private val roomContainerViewModel: RoomDetailsContainerViewModel by viewModels(ownerProducer = { requireParentFragment() })
-    val addOrEditRoomInfoViewModel: AddOrEditRoomInfoViewModel by viewModels()
+    val addOrEditRoomInfoViewModel: AddOrEditRoomInfoViewModel by viewModels({ this })
+    val roomRegistrationDetailsViewModel: RoomRegistrationDetailsViewModel by viewModels({ this })
+    val roomInfoViewModel: RoomInfoViewModel by viewModels()
+
 
     private var roomInfo: RoomInfo? = null
 
@@ -81,18 +88,136 @@ class RoomInfoFragment : BaseNavFragment() {
                     }
                 }
             })
+
+        roomRegistrationDetailsViewModel.roomDetails.observe(
+            viewLifecycleOwner,
+            Observer<StatefulResult<RoomDetailsResponse>> { state ->
+                when (state) {
+                    is Success<RoomDetailsResponse> -> {
+                        roomInfo = state.data.data
+                        setupRoomInfoView()
+                        // To be replaced with Livedata that is consumed onlhy once.
+                        Log.d("RoomRegistration", state.data.toString())
+                    }
+                    is Failed -> {
+                        Log.d("RoomRegistration", "FAILED")
+                    }
+                }
+            })
+
+        roomInfoViewModel.roomDetails.observe(
+            viewLifecycleOwner,
+            Observer<StatefulResult<RoomDetailsResponse>> { state ->
+                when (state) {
+                    is Success<RoomDetailsResponse> -> {
+                        roomInfo = state.data.data
+                        setupRoomInfoView()
+                        // To be replaced with Livedata that is consumed onlhy once.
+                        Log.d("RoomRegistration", state.data.toString())
+                    }
+                    is Failed -> {
+                        Log.d("RoomRegistration", "FAILED")
+                    }
+                }
+            })
+
+    }
+
+    private fun showRegistrationState(state: RegistrationState) {
+        when (state) {
+            RegistrationState.SOLD_OUT -> {
+                registrationState.visibility = View.VISIBLE
+                userRegisteredStateContainer.visibility = View.GONE
+                roomRegistrationStateContainer.visibility = View.VISIBLE
+                roomRegistrationStateTitle.text = resources.getString(R.string.registration_full)
+                roomRegistrationStateIcon.setImageResource(R.drawable.ic_registration_full)
+            }
+            RegistrationState.INACTIVE -> {
+                registrationState.visibility = View.VISIBLE
+                userRegisteredStateContainer.visibility = View.GONE
+                roomRegistrationStateContainer.visibility = View.VISIBLE
+                roomRegistrationStateTitle.text = resources.getString(R.string.registration_ended)
+                roomRegistrationStateIcon.setImageResource(R.drawable.ic_registration_ended)
+            }
+
+            RegistrationState.REGISTERED -> {
+                registrationState.visibility = View.VISIBLE
+                userRegisteredStateContainer.visibility = View.VISIBLE
+                roomRegistrationStateContainer.visibility = View.GONE
+            }
+            else -> {
+                // when room does not have any state left don't show anything.
+                userRegisteredStateContainer.visibility = View.GONE
+                registrationState.visibility = View.GONE
+            }
+        }
     }
 
     private fun setupRoomInfoView() {
         // show bottom sheet to fill in room info, only after the first time room is created and user is visiting that room
-        if(arguments?.getBoolean(NEWLEY_CREATED_ROOM) == true){
-            arguments?.putBoolean(NEWLEY_CREATED_ROOM, false)
-            AddOrEditRoomInfoDialogFragment.newInstance(roomInfo)
+        if (arguments?.getBoolean(NEWLY_CREATED_ROOM) == true) {
+            arguments?.putBoolean(NEWLY_CREATED_ROOM, false)
+            RoomInfoContainerDialogFragment.newInstance(roomInfo)
                 .show(childFragmentManager, tag)
         }
+
         if (roomInfo?.host == true) {
-            add_edit_details.visibility = View.VISIBLE
+            controls_view.visibility = View.VISIBLE
         }
+        if (roomInfo?.hasRegistration == true) {
+            roomInfo?.registrationDetails?.getOrNull(0)?.let { registrationDetails ->
+                // show view as per registration state.
+                when (registrationDetails.state) {
+                    RegistrationState.SOLD_OUT.value -> {
+                        showRegistrationState(RegistrationState.SOLD_OUT)
+                    }
+                    RegistrationState.INACTIVE.value -> {
+                        showRegistrationState(RegistrationState.INACTIVE)
+                    }
+                    RegistrationState.ACTIVE.value -> {
+                        showRegistrationState(RegistrationState.ACTIVE)
+                    }
+
+                }
+                // check the room registration state before checking if the user has registered or not,
+                // otherwise the UI breaks in some corner cases
+                if (roomInfo?.hasRegistration == true && roomInfo?.roomEntryAllowed == true && roomInfo?.host == false) {
+                    showRegistrationState(RegistrationState.REGISTERED)
+                }
+                // slot view
+                if (registrationDetails.limitedInventory) {
+                    event_slot_container.visibility = View.VISIBLE
+                    event_slot_tv.text =
+                        "${registrationDetails.totalInventory - registrationDetails.inventoryBought} / ${registrationDetails.totalInventory}"
+                } else {
+                    event_slot_container.visibility = View.GONE
+                }
+
+                // entry price view
+                if (registrationDetails.price > 0) {
+                    paymentDetails.visibility = View.VISIBLE
+                    entryFeeTV.text =
+                        resources.getString(
+                            R.string.entry_amount_text,
+                            registrationDetails.price.toInt()
+                        )
+                } else {
+                    paymentDetails.visibility = View.GONE
+                }
+
+                // only visible if the user is host, since the entire view is invisible to non host users.
+                more_options.visibility = View.VISIBLE
+                add_edit_details.text = resources.getString(R.string.edit_details_text)
+            }
+        } else {
+            // No type of registration exists, show UI accordingly.
+            event_slot_container.visibility = View.GONE
+            paymentDetails.visibility = View.GONE
+            more_options.visibility = View.GONE
+            showRegistrationState(RegistrationState.ACTIVE)
+            add_edit_details.text = resources.getString(R.string.add_details_text)
+        }
+
         roomInfo?.club?.name?.let {
             club_header_container.visibility = View.VISIBLE
 
@@ -150,43 +275,15 @@ class RoomInfoFragment : BaseNavFragment() {
 
     fun wireListeners() {
         add_edit_details.setOnClickListener {
-            // open bottom sheet from here.
-            AddOrEditRoomInfoDialogFragment.newInstance(roomInfo)
+            RoomInfoContainerDialogFragment.newInstance(roomInfo)
                 .show(childFragmentManager, tag)
         }
-        share.setOnClickListener {
-            inviteUsingLink()
-        }
-        share_whatsapp.setOnClickListener {
-            try {
-                shareOnWhatsapp()
-            } catch (e: Exception) {
-                Log.d("Error while sharing", e.localizedMessage)
-            }
-        }
-    }
-
-    private fun shareOnWhatsapp() {
-        val intent = Intent().apply {
-            action = Intent.ACTION_SEND
-            setPackage("com.whatsapp")
-            type = "text/plain";
-            putExtra(Intent.EXTRA_TEXT, "Join ${roomInfo?.name} @ ${roomInfo?.inviteDynamicLink}")
-        }
-        startActivity(intent)
-    }
-
-
-    private fun inviteUsingLink() {
-        if (!TextUtils.isEmpty(roomInfo?.inviteDynamicLink)) {
-            val shareRoomInviteLink = Intent(Intent.ACTION_SEND)
-            shareRoomInviteLink.type = "text/*"
-            shareRoomInviteLink.putExtra(
-                Intent.EXTRA_TEXT,
-                "Join ${roomInfo?.name} @ ${roomInfo?.inviteDynamicLink}"
-            )
-            val intent = Intent.createChooser(shareRoomInviteLink, "Invite Friends to your room")
-            startActivity(intent)
+        more_options.setOnClickListener {
+            RoomInfoMoreOptionsDialogFragment.newInstance(
+                this,
+                roomInfo?.registrationDetails?.get(0)?.state,
+                roomInfo?.registrationDetails?.get(0)?.inventoryBought
+            ).show(childFragmentManager, tag)
         }
     }
 
@@ -194,8 +291,21 @@ class RoomInfoFragment : BaseNavFragment() {
         @JvmStatic
         fun newInstance(isNewleyCreatedRoom: Boolean) = RoomInfoFragment().apply {
             arguments = Bundle().apply {
-                putBoolean(NEWLEY_CREATED_ROOM,isNewleyCreatedRoom)
+                putBoolean(NEWLY_CREATED_ROOM, isNewleyCreatedRoom)
             }
         }
+    }
+
+    override fun endRegistration() {
+        roomInfoViewModel.endRoomRegistration(
+            EndRegistrationRequest(
+                RegistrationStateRequest(
+                    RegistrationState.INACTIVE.value
+                )
+            ), roomInfo?._id ?: " ", requireContext()
+        )
+    }
+
+    override fun showAllEntries() {
     }
 }

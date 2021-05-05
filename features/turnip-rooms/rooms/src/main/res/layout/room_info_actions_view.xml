@@ -1,51 +1,100 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="@dimen/eighty_dp"
-    xmlns:tools="http://schemas.android.com/tools"
     android:background="@drawable/background_rounded_corners_top_left_and_right_gray_black_20dp">
+
+    <androidx.constraintlayout.widget.ConstraintLayout xmlns:tools="http://schemas.android.com/tools"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:visibility="gone"
+        android:id="@+id/paymentDetails"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        android:layout_marginStart="@dimen/sixteen_dp"
+        tools:visibility="visible">
+
+        <ImageView
+            android:id="@+id/ivPayment"
+            android:layout_width="@dimen/sixteen_dp"
+            android:layout_height="@dimen/sixteen_dp"
+            android:layout_marginTop="@dimen/two_dp"
+            android:src="@drawable/ic_registration_fee"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <TextView
+            android:id="@+id/entryTitle"
+            style="@style/SpaceSemiBold14spGreyMediumNormal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/twelve_dp"
+            android:text="@string/entry_fee_text"
+            app:layout_constraintStart_toEndOf="@id/ivPayment"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <TextView
+            android:id="@+id/entryFeeTV"
+            style="@style/SpaceBold16spWhiteNormal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/twelve_dp"
+            android:layout_marginTop="@dimen/two_dp"
+            app:layout_constraintStart_toEndOf="@id/ivPayment"
+            app:layout_constraintTop_toBottomOf="@id/entryTitle"
+            tools:text="Rs 100" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
     <TextView
         android:id="@+id/add_edit_details"
         style="@style/SpaceBold14spGreyDarkest"
         android:layout_width="wrap_content"
         android:layout_height="@dimen/forty_dp"
+        android:layout_marginEnd="@dimen/sixteen_dp"
         android:background="@drawable/background_rounded_corner_white_20dp"
         android:gravity="center"
         android:paddingStart="@dimen/twenty_four_dp"
         android:paddingEnd="@dimen/twenty_four_dp"
-        android:visibility="gone"
         android:text="@string/add_details_text"
-        tools:visibility ="visible"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toStartOf="@+id/share_whatsapp"
-        app:layout_constraintHorizontal_bias="0.5"
-        app:layout_constraintHorizontal_chainStyle="packed"
-        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/more_options"
         app:layout_constraintTop_toTopOf="parent" />
 
     <ImageView
-        android:id="@+id/share_whatsapp"
-        android:layout_width="@dimen/forty_dp"
-        android:layout_height="@dimen/forty_dp"
-        android:layout_marginStart="@dimen/sixteen_dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toStartOf="@+id/share"
-        app:layout_constraintHorizontal_bias="0.5"
-        app:layout_constraintStart_toEndOf="@+id/add_edit_details"
-        app:layout_constraintTop_toTopOf="parent"
-        app:srcCompat="@drawable/ic_share_on_whatsapp" />
-
-    <ImageView
-        android:id="@+id/share"
-        android:layout_width="@dimen/forty_dp"
-        android:layout_height="@dimen/forty_dp"
-        android:layout_marginStart="@dimen/sixteen_dp"
+        android:id="@+id/more_options"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="@dimen/sixteen_dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.5"
-        app:layout_constraintStart_toEndOf="@+id/share_whatsapp"
         app:layout_constraintTop_toTopOf="parent"
-        app:srcCompat="@drawable/ic_share" />
+        app:srcCompat="@drawable/ic_more_options" />
+
+
+    <!--    <ImageView-->
+    <!--        android:id="@+id/share_whatsapp"-->
+    <!--        android:layout_width="@dimen/forty_dp"-->
+    <!--        android:layout_height="@dimen/forty_dp"-->
+    <!--        android:layout_marginStart="@dimen/sixteen_dp"-->
+    <!--        app:layout_constraintBottom_toBottomOf="parent"-->
+    <!--        app:layout_constraintEnd_toStartOf="@+id/share"-->
+    <!--        app:layout_constraintHorizontal_bias="0.5"-->
+    <!--        app:layout_constraintStart_toEndOf="@+id/add_edit_details"-->
+    <!--        app:layout_constraintTop_toTopOf="parent"-->
+    <!--        app:srcCompat="@drawable/ic_share_on_whatsapp" />-->
+
+    <!--    <ImageView-->
+    <!--        android:id="@+id/share"-->
+    <!--        android:layout_width="@dimen/forty_dp"-->
+    <!--        android:layout_height="@dimen/forty_dp"-->
+    <!--        android:layout_marginStart="@dimen/sixteen_dp"-->
+    <!--        app:layout_constraintBottom_toBottomOf="parent"-->
+    <!--        app:layout_constraintEnd_toEndOf="parent"-->
+    <!--        app:layout_constraintHorizontal_bias="0.5"-->
+    <!--        app:layout_constraintStart_toEndOf="@+id/share_whatsapp"-->
+    <!--        app:layout_constraintTop_toTopOf="parent"-->
+    <!--        app:srcCompat="@drawable/ic_share" />-->
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -8,29 +8,39 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
+import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.viewpager2.widget.ViewPager2
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
+import com.rooms.network.data.registration.DoRegistrationResponse
+import com.rooms.network.data.registration.DoRoomRegistrationRequest
+import com.rooms.network.data.roomdetails.RegistrationDetails
+import com.rooms.network.data.roomdetails.RegistrationState
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.room.details.RoomDetailsArgs
+import gg.turnip.streamer.network.remote.Failed
+import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Prefs
+import kotlinx.android.synthetic.main.bottomview_room_register.*
 import kotlinx.android.synthetic.main.fragment_room_details_container.*
 
 class RoomDetailsContainerFragment : BaseNavFragment() {
 
     val navigationArgs: RoomDetailsContainerFragmentArgs by navArgs()
 
-    private val roomContainerViewModel: RoomDetailsContainerViewModel by viewModels(ownerProducer = { this })
-
+    private val roomDetailsContainerViewModel: RoomDetailsContainerViewModel by viewModels(
+        ownerProducer = { this })
     private val highlighterList = mutableListOf<ImageView>()
     private val textList = mutableListOf<TextView>()
+
+    private var roomInfo: RoomInfo? = null
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -70,26 +80,124 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
 
         setupNavigatonHeaderWithViewPager()
         initFragmentHeaderView()
-        fetchRoomDetails()
         wireObserver()
+        wireListeners()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        fetchRoomDetails()
+    }
+
+    private fun wireListeners() {
+        register.setOnClickListener {
+            findNavController().navigate(
+                RoomDetailsContainerFragmentDirections.actionRoomDetailsContainerFragmentToRoomRegistrationFragment(
+                    roomInfo?.registrationDetails?.get(0)
+                )
+            )
+        }
     }
 
     private fun wireObserver() {
-        roomContainerViewModel.roomDetails.observe(
+        roomDetailsContainerViewModel.roomDetails.observe(
             viewLifecycleOwner,
             Observer<StatefulResult<RoomDetailsResponse>> { state ->
                 when (state) {
                     is Success<RoomDetailsResponse> -> {
-                        if(Prefs.getBoolean(navigationArgs.roomID,false)){
+                        if (Prefs.getBoolean(navigationArgs.roomID, false)) {
                             viewPager.currentItem = 1
-
-                        }else {
-                            Prefs.putBoolean(navigationArgs.roomID, true)
                         }
+                        roomInfo = state.data.data
+                        setupView()
+                        loading_view.visibility = View.GONE
+                    }
+                    is Loading -> {
+                        loading_view.visibility = View.VISIBLE
+                    }
+                    is Failed -> {
+                        loading_view.visibility = View.GONE
                     }
                 }
             })
 
+        roomDetailsContainerViewModel.roomRegistrationResponse.observe(
+            viewLifecycleOwner,
+            Observer {
+                when (it) {
+                    is Success<DoRegistrationResponse> -> {
+                        fetchRoomDetails()
+                    }
+                    is Loading -> {
+                    }
+                    is Failed -> {
+                    }
+                }
+            })
+    }
+
+
+    private fun setupView() {
+
+        if (roomInfo?.roomEntryAllowed == false) {
+            roomInfo?.registrationDetails?.getOrNull(0)?.let { registrationDetails ->
+                if (registrationDetails.state == RegistrationState.ACTIVE.value)
+                    if (registrationDetails.registrationRequired || registrationDetails.price > 0) {
+                        setupRegisterOrPaymentBottomView(registrationDetails)
+                    } else if (registrationDetails.limitedInventory) {
+                        // room entry was not allowed, cuz it of limited slots, so make a background api call.
+                        room_registration_view.visibility = View.GONE
+                        val roomRegistrationRequest =
+                            DoRoomRegistrationRequest(registrationDetails._id, null)
+                        roomDetailsContainerViewModel.doRoomRegistration(
+                            roomRegistrationRequest,
+                            requireContext()
+                        )
+                    }
+            }
+        } else {
+            room_registration_view.visibility = View.GONE
+        }
+
+        if (roomInfo?.host == true) {
+            settings.visibility = View.VISIBLE
+            settings.setOnClickListener { onSettingsClicked() }
+        }
+    }
+
+    private fun onSettingsClicked() {
+        roomInfo?.let {
+            roomDetailsContainerViewModel.delayedFetch = true
+            findNavController().navigate(
+                RoomDetailsContainerFragmentDirections.actionRoomDetailsContainerFragmentToRoomSettingsFragment(
+                    it._id,
+                    it.name,
+                    it.thumbnailUrl,
+                    it.inviteDynamicLink
+                )
+            )
+        }
+    }
+
+    private fun setupRegisterOrPaymentBottomView(registrationDetails: RegistrationDetails) {
+        room_registration_view.visibility = View.VISIBLE
+        if (registrationDetails.registrationRequired) {
+            if (registrationDetails.price > 0) {
+                paymentContainer.visibility = View.VISIBLE
+                entryFee.text =
+                    resources.getString(
+                        R.string.entry_amount_text,
+                        registrationDetails.price.toInt()
+                    )
+
+            }
+            // or if payment is require show payment wala view.x
+        } else if (registrationDetails.price > 0) {
+            entryFee.text =
+                resources.getString(R.string.entry_amount_text, registrationDetails.price.toInt())
+            register.text = "Proceed to pay"
+            paymentContainer.visibility = View.VISIBLE
+        }
     }
 
     private fun initFragmentHeaderView() {
@@ -105,9 +213,8 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
     }
 
     private fun fetchRoomDetails() {
-
         if (isAdded) {
-            roomContainerViewModel.getRoomDetails(navigationArgs.roomID, requireActivity())
+            roomDetailsContainerViewModel.getRoomDetails(navigationArgs.roomID, requireActivity())
         }
     }
 
@@ -138,23 +245,29 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
     }
 
     fun setupNavigatonHeaderWithViewPager() {
-        chat.setOnClickListener {
+        payments.setOnClickListener {
             viewPager.currentItem = 2
-
         }
-        audio_lobby.setOnClickListener {
+        registration.setOnClickListener {
             viewPager.currentItem = 1
         }
 
-        room_detail.setOnClickListener {
+        basic_info.setOnClickListener {
             viewPager.currentItem = 0
         }
-        highlighterList.add(0, room_detail_highlighter)
-        highlighterList.add(1, audio_lobby_highlighter)
-        highlighterList.add(2, chat_highlighter)
 
-        textList.add(0, room_detail_text)
-        textList.add(1, audio_lobby_text)
-        textList.add(2, chat_text)
+        highlighterList.add(0, room_detail_highlighter)
+        highlighterList.add(1, registration_highlighter)
+        highlighterList.add(2, payments_highlighter)
+
+        textList.add(0, basic_info_text)
+        textList.add(1, registration_text)
+        textList.add(2, payments_text)
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        if (roomInfo?.roomEntryAllowed == true)
+            Prefs.putBoolean(navigationArgs.roomID, true)
     }
 }

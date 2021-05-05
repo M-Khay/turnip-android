@@ -1,4 +1,4 @@
-package com.rooms.ui.bottomSheetDialog
+package com.rooms.ui.room.info
 
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
@@ -9,23 +9,24 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.viewModels
-import androidx.lifecycle.Observer
 import com.example.rooms_ui.R
-import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.rooms.network.data.editroom.AddOrEditRoomInfo
 import com.rooms.network.data.editroom.EditRoomInfoRequest
 import com.rooms.network.data.roomdetails.RoomDetails
 import com.rooms.network.data.roomdetails.RoomInfo
+import com.rooms.ui.bottomSheetDialog.DateTimeUtil
+import com.rooms.ui.bottomSheetDialog.EnterPrizeMoneyDialogFragment
 import gg.turnip.streamer.utils.Log
-import kotlinx.android.synthetic.main.bottomsheet_add_or_edit_room_info.*
+import kotlinx.android.synthetic.main.fragment_add_or_edit_room_info.*
 import java.text.SimpleDateFormat
 import java.util.*
 
 
-class AddOrEditRoomInfoDialogFragment : BottomSheetDialogFragment(),
+class AddOrEditRoomInfoFragment(containerFragmentListener: ContainerFragmentListener) :
+    InfoContainerBaseFragment(containerFragmentListener),
     EnterPrizeMoneyDialogFragment.PrizeMoneyDialogFragmentListener {
     val ROOM_INFO = "room_info"
-    val addOrEditRoomInfoViewModel: AddOrEditRoomInfoViewModel by viewModels({ requireParentFragment() })
+    val addOrEditRoomInfoViewModel: AddOrEditRoomInfoViewModel by viewModels({ requireParentFragment().requireParentFragment() })
 
     var selectedMonth = 0
     var selectedYear = 0
@@ -33,21 +34,17 @@ class AddOrEditRoomInfoDialogFragment : BottomSheetDialogFragment(),
     var selectedDate: String? = null
 
     var roomInfo: RoomInfo? = null
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        setStyle(STYLE_NORMAL, R.style.MyBottomSheetDialogTheme)
-    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        return inflater.inflate(R.layout.bottomsheet_add_or_edit_room_info, container, false)
+        return inflater.inflate(R.layout.fragment_add_or_edit_room_info, container, false)
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        roomInfo = arguments?.getSerializable(ROOM_INFO) as RoomInfo
+        roomInfo = arguments?.getParcelable<RoomInfo>(ROOM_INFO)
         setupView()
         wireListeners()
     }
@@ -72,7 +69,7 @@ class AddOrEditRoomInfoDialogFragment : BottomSheetDialogFragment(),
     }
 
     private fun wireListeners() {
-        add_details.setOnClickListener {
+        done.setOnClickListener {
             val roomName = roomInfo?.name
             val roomId = roomInfo?._id
             var prizeMoney: Int? = null
@@ -90,13 +87,11 @@ class AddOrEditRoomInfoDialogFragment : BottomSheetDialogFragment(),
                     EditRoomInfoRequest(editRoomInfoRequest),
                     roomId
                 )
-                dismiss()
+                mContainerFragmentListener.onDoneClicked()
             }
         }
 
-        add_details_later.setOnClickListener {
-            dismiss()
-        }
+
         event_time_container.setOnClickListener {
             openDatePickerDialog()
         }
@@ -173,8 +168,8 @@ class AddOrEditRoomInfoDialogFragment : BottomSheetDialogFragment(),
 
 
     companion object {
-        fun newInstance(roomInfo: RoomInfo?): AddOrEditRoomInfoDialogFragment =
-            AddOrEditRoomInfoDialogFragment().apply {
+        fun newInstance(roomInfo: RoomInfo?,containerFragmentListener: ContainerFragmentListener): AddOrEditRoomInfoFragment =
+            AddOrEditRoomInfoFragment(containerFragmentListener).apply {
                 arguments = Bundle().apply {
                     putSerializable(ROOM_INFO, roomInfo)
                 }
@@ -192,12 +187,12 @@ class AddOrEditRoomInfoDialogFragment : BottomSheetDialogFragment(),
         }
 
         override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-            add_details.isSelected =
+            done.isSelected =
                 (roomInfo?.details?.description != description_et.text.toString() ||
                         roomInfo?.details?.prizeMoney.toString() != prize_value.text.toString() ||
                         DateTimeUtil.getFormattedDateTime(roomInfo?.details?.eventTime) != time_value.text.toString()
                         )
-            add_details.isClickable = add_details.isSelected
+            done.isClickable = done.isSelected
         }
 
         override fun afterTextChanged(s: Editable?) {

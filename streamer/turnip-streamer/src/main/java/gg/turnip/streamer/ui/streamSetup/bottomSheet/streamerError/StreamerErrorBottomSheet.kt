@@ -24,7 +24,6 @@ import java.lang.Exception
 class StreamerErrorBottomSheet : BottomSheetDialogFragment() {
     var actionButtonClickListener: (() -> Unit)? = null
 
-    //private val viewModel: StreamQualityViewModel by viewModels()
     private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
     private var externalCTA : ErrorCTA? = null
 

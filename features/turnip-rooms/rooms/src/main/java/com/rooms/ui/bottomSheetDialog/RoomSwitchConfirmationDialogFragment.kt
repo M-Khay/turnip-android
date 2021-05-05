@@ -39,7 +39,7 @@ class RoomSwitchConfirmationDialogFragment(
 
         val event = getCurrentChannelInfo()
         if (event != null && event is RoomEvent) {
-            view.title.text = getString(R.string.leave_room_of, event.channelName)
+            view.userRegisteredStatetitle.text = getString(R.string.leave_room_of, event.channelName)
             val glideOptions = RequestOptions().fitCenter().circleCrop()
             Glide.with(requireContext()).load(event.channelThumbnail).apply(glideOptions)
                 .into(view.image_owner)

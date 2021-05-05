@@ -4,7 +4,6 @@ import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import gg.turnip.streamer.R
 import kotlinx.android.synthetic.main.game_selection_active.view.*
@@ -54,12 +53,12 @@ class BaseViewHolder(val view : View, val context: Context) : RecyclerView.ViewH
         if (isActive) {
             if (data.isImage) {
                 view.selection_image.visibility = View.VISIBLE
-                view.title.visibility = View.GONE
+                view.userRegisteredStatetitle.visibility = View.GONE
                 view.selection_image.setImageResource(data.activeDrawable ?: 0)
             } else {
-                view.title.text = data.contentText
+                view.userRegisteredStatetitle.text = data.contentText
                 view.selection_image.visibility = View.GONE
-                view.title.visibility = View.VISIBLE
+                view.userRegisteredStatetitle.visibility = View.VISIBLE
             }
             view.subtitle.text = data.descText
         } else {

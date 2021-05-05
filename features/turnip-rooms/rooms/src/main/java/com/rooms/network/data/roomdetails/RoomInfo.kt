@@ -26,10 +26,12 @@ data class RoomInfo(
     val club: ClubDetails,
     val rtmToken: String,
     val details: RoomDetails,
-    val joinMuted: Boolean,
     val hasRegistration: Boolean,
     @SerializedName("items")
-    val registrationDetails: MutableList<RegistrationDetails>?
+    val registrationDetails: MutableList<RegistrationDetails>?,
+    val joinMuted : Boolean,
+    var permissions: List<String>,
+    val role :String
 ) : Parcelable, Serializable {
     fun updateData(payload: RoomEventMetadata?) {
         payload?.let {
@@ -54,8 +56,9 @@ data class RoomMemberInfo(
     val agoraUid: Int,
     val publisher: Boolean,
     val host: Boolean,
-    val active: Boolean
-) : Parcelable, Serializable
+    val active : Boolean,
+    val role : String
+) : Parcelable,Serializable
 
 @Keep
 @Parcelize

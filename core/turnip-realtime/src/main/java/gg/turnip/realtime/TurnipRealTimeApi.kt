@@ -21,7 +21,8 @@ enum class EventType(val eventName: String) {
     LEAVE_ROOM("room.leave"),
     EMPTY_ROOM("room.empty"),
     KICK_ROOM("room.kick"),
-    MUTE_ROOM("room.mute")
+    MUTE_ROOM("room.mute"),
+    CLUB_ROLE_CHANGE("club.changeRole")
 
 }
 

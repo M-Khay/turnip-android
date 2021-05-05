@@ -44,6 +44,9 @@
         <action
             android:id="@+id/action_clubDetailsFragment_to_roomDetailsContainerFragment"
             app:destination="@id/roomDetailsContainerFragment" />
+        <action
+            android:id="@+id/action_clubDetailsFragment_to_clubMembersFragment"
+            app:destination="@id/clubMembersFragment" />
 
     </fragment>
     <fragment
@@ -88,6 +91,13 @@
         <action
             android:id="@+id/action_roomSettingsFragment_to_roomMembersFragment"
             app:destination="@id/roomMembersFragment" />
+        <argument
+            android:name="permissionList"
+            app:argType="string[]"
+            app:nullable="true" />
+        <argument
+            android:name="isOwner"
+            app:argType="boolean" />
     </fragment>
 
     <fragment
@@ -98,6 +108,9 @@
         <argument
             android:name="roomId"
             app:argType="string" />
+        <argument
+            android:name="isOwner"
+            app:argType="boolean" />
 
     </fragment>
 
@@ -105,9 +118,6 @@
         android:id="@+id/clubSettingsFragment"
         android:name="com.rooms.ui.club.setting.ClubSettingsFragment"
         android:label="ClubSettingsFragment" >
-        <action
-            android:id="@+id/action_clubSettingsFragment_to_clubMembersFragment"
-            app:destination="@id/clubMembersFragment" />
     </fragment>
 
     <fragment
@@ -116,8 +126,17 @@
         android:label="ClubMembersFragment" >
 
         <argument
+            android:name="memberId"
+            app:argType="string"/>
+
+        <argument
             android:name="clubId"
             app:argType="string" />
+
+        <argument
+            android:name="isOwner"
+            app:argType="boolean"/>
+
     </fragment>
     <fragment
         android:id="@+id/roomDetailsContainerFragment"

@@ -275,7 +275,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
                 }
             })
         sharedViewModel.pusherRoomEvent.observe(viewLifecycleOwner, Observer {
-            onPusherRoomEvent(it)
+                onPusherRoomEvent(it.getContentIfNotHandled())
         })
     }
 

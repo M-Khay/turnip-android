@@ -26,5 +26,12 @@ data class ClubDetails(
     val rooms: List<Room>,
     var memberCount: Int,
     var roomCount: Int,
-    var owner: Boolean
-) : Parcelable
+    var owner: Boolean,
+    var permissions: List<String>
+) : Parcelable {
+
+    fun isModerator() : Boolean{
+        return permissions.isNotEmpty()
+    }
+
+}

@@ -11,13 +11,16 @@ import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rooms_ui.R
+import com.rooms.network.data.clubsettings.UpdateClubDetailsRequest
 import com.rooms.network.data.roomdetails.RoomMemberInfo
 import com.rooms.network.data.roomdetails.RoomMembersList
 import com.rooms.network.data.roomdetails.RoomMembersResponse
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.club.ClubDetailsViewModel
+import com.rooms.ui.settings.ClubOptionsBottomSheet
 import com.rooms.ui.settings.RemoveUserBottomSheet
 import com.rooms.ui.settings.RoomSettingsFragment
+import com.rooms.util.RoomCommonUtils
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
@@ -96,12 +99,12 @@ class ClubMembersFragment : BaseNavFragment() {
         val members = getMemberList()
         if (mMembersViewAdapter == null) {
             mMembersViewAdapter = ClubMembersAdapter(
-                requireContext(), members, object :
+                requireContext(), members,args.isOwner,object :
 
                     ClubMembersAdapter.ClubMemberEventListener{
-                    override fun onRemoveMember(user: RoomMemberInfo) {
-                        val dialog = RemoveUserBottomSheet.newInstance(user,false)
-                        dialog.show(childFragmentManager, "remove_user_bottom_sheet")
+                    override fun onOptionsClicked(user: RoomMemberInfo) {
+                        val dialog = ClubOptionsBottomSheet.newInstance(user,args.isOwner)
+                        dialog.show(childFragmentManager, "club_option_bottom_sheet")
                     }
                 }
             )
@@ -113,6 +116,10 @@ class ClubMembersFragment : BaseNavFragment() {
 
     fun removeMemberFromRoom(userId: String) {
         viewModel.removeMember(args.clubId,userId,requireContext())
+    }
+
+    fun updateUserRole(userId: String, makeAdmin : Boolean) {
+        viewModel.updateRole(args.clubId,userId,UpdateClubDetailsRequest(if (makeAdmin) "admin" else "user"))
     }
 
     private fun getMemberList(): MutableList<RoomMemberInfo> {

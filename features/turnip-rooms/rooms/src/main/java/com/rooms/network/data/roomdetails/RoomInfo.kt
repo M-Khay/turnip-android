@@ -1,15 +1,12 @@
 package com.rooms.network.data.roomdetails
 
-import android.os.Parcelable
 import androidx.annotation.Keep
 import com.google.gson.annotations.SerializedName
 import com.rooms.network.data.clubdetail.ClubDetails
 import com.rooms.network.data.pusher.RoomEventMetadata
-import kotlinx.android.parcel.Parcelize
 import java.io.Serializable
 
 @Keep
-@Parcelize
 data class RoomInfo(
     val _id: String,
     val name: String,
@@ -32,7 +29,7 @@ data class RoomInfo(
     val joinMuted : Boolean,
     var permissions: List<String>,
     val role :String
-) : Parcelable, Serializable {
+) : Serializable {
     fun updateData(payload: RoomEventMetadata?) {
         payload?.let {
             memberCount = it.memberCount
@@ -47,7 +44,6 @@ data class RoomInfo(
 }
 
 @Keep
-@Parcelize
 data class RoomMemberInfo(
     val id: String,
     val firstName: String,
@@ -58,15 +54,13 @@ data class RoomMemberInfo(
     val host: Boolean,
     val active : Boolean,
     val role : String
-) : Parcelable,Serializable
+) : Serializable
 
 @Keep
-@Parcelize
 data class RoomDetails(val description: String?, val eventTime: String?, val prizeMoney: Int?) :
-    Parcelable, Serializable
+    Serializable
 
 @Keep
-@Parcelize
 data class RegistrationDetails(
     val registrationTemplate: RegistrationTemplate,
     val inventoryBought: Int,
@@ -84,21 +78,19 @@ data class RegistrationDetails(
     val createdAt: String,
     val updatedAt: String,
     val __v: Int
-) : Parcelable, Serializable
+) : Serializable
 
 @Keep
-@Parcelize
-data class RegistrationTemplate(val fields: MutableList<Fields>) : Parcelable, Serializable
+data class RegistrationTemplate(val fields: MutableList<Fields>) : Serializable
 
 @Keep
-@Parcelize
 data class Fields(
     val values: List<String>,
     val name: String,
     val inputType: String,
     var isRequired: Boolean,
-    var index: Int
-) : Parcelable, Serializable {
+    var index: Int = 0
+) : Serializable {
     override fun equals(other: Any?): Boolean {
         return when (other) {
             is Fields -> {
@@ -109,8 +101,6 @@ data class Fields(
     }
 }
 
-//TODO
-// to be changed after confirm with backend team
 @Keep
 enum class RegistrationState(val value: String) {
     ACTIVE("active"),

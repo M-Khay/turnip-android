@@ -44,7 +44,9 @@ class RoomInfoContainerDialogFragment : BottomSheetDialogFragment(),
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        roomInfo = arguments?.getParcelable(ROOM_INFO)
+        roomInfo = arguments?.getSerializable(ROOM_INFO)?.let {
+           it as RoomInfo
+        }
         registrationFeature = Prefs.getBoolean(Constants.FEATURE_REGISTRATION)
 
         val bottomsheetFragmentList = mutableListOf<Fragment>()

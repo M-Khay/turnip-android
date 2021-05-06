@@ -78,6 +78,7 @@
         android:layout_marginEnd="@dimen/sixteen_dp"
         android:layout_marginStart="@dimen/sixteen_dp"
         android:drawablePadding="@dimen/eight_dp"
+        android:visibility="gone"
         android:gravity="center_vertical"
         android:drawableEnd="@drawable/ic_chevron_forward"/>
 
@@ -131,6 +132,7 @@
         android:drawableStart="@drawable/ic_delete"
         style="@style/Space16spWhiteBold"
         android:drawablePadding="@dimen/eight_dp"
+        android:visibility="gone"
         android:gravity="center_vertical"
         android:layout_marginTop="@dimen/twenty_four_dp"/>
 

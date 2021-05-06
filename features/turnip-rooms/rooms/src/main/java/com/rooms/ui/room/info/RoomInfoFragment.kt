@@ -21,6 +21,7 @@ import com.rooms.ui.bottomSheetDialog.DateTimeUtil
 import com.rooms.ui.bottomSheetDialog.RoomInfoContainerDialogFragment
 import com.rooms.ui.bottomSheetDialog.RoomInfoMoreOptionsDialogFragment
 import com.rooms.ui.room.container.RoomDetailsContainerViewModel
+import com.rooms.util.RoomCommonUtils
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
@@ -160,8 +161,9 @@ class RoomInfoFragment : BaseNavFragment(),
             RoomInfoContainerDialogFragment.newInstance(roomInfo)
                 .show(childFragmentManager, tag)
         }
+//<<<<<<< HEAD
 
-        if (roomInfo?.host == true) {
+        if (RoomCommonUtils.hasEditRoomPermissions(roomInfo?.permissions ?: arrayListOf() )) {
             controls_view.visibility = View.VISIBLE
         }
         if (roomInfo?.hasRegistration == true) {
@@ -181,7 +183,7 @@ class RoomInfoFragment : BaseNavFragment(),
                 }
                 // check the room registration state before checking if the user has registered or not,
                 // otherwise the UI breaks in some corner cases
-                if (roomInfo?.hasRegistration == true && roomInfo?.roomEntryAllowed == true && roomInfo?.host == false) {
+                if (roomInfo?.hasRegistration == true && roomInfo?.roomEntryAllowed == true && RoomCommonUtils.isAdminOrOwner(roomInfo?.role?:"").not()) {
                     showRegistrationState(RegistrationState.REGISTERED)
                 }
                 // slot view
@@ -216,6 +218,10 @@ class RoomInfoFragment : BaseNavFragment(),
             more_options.visibility = View.GONE
             showRegistrationState(RegistrationState.ACTIVE)
             add_edit_details.text = resources.getString(R.string.add_details_text)
+//=======
+//        if () {
+//            add_edit_details.visibility = View.VISIBLE
+//>>>>>>> origin/task/room_admin_roles
         }
 
         roomInfo?.club?.name?.let {

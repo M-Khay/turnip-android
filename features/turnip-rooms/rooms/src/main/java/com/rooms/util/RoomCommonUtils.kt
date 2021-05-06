@@ -1,5 +1,8 @@
 package com.rooms.util
 
+import android.content.Context
+import android.widget.TextView
+import com.example.rooms_ui.R
 import com.rooms.network.data.roomList.Room
 import com.rooms.service.event.RoomEvent
 import com.rooms.service.event.RoomRxBus
@@ -32,5 +35,67 @@ object RoomCommonUtils {
         return  roomList
     }
 
+    fun showClubMemberList(permissions : List<String>) : Boolean {
+        return permissions.firstOrNull { it == "fetchMember_club" } != null
+    }
+
+    fun hasEditClubPermissions(permissions : List<String>) : Boolean {
+        return permissions.firstOrNull { it == "edit_club" } != null
+    }
+
+    fun isAdminOrOwner(role: String): Boolean {
+        return isAdmin(role) || isOwner(role)
+    }
+
+    fun hasChangeClubRolePermission(permissions : List<String>) : Boolean {
+        return permissions.firstOrNull { it == "changeRole_club" } != null
+    }
+
+    fun isAdmin(role: String): Boolean {
+        return role == "admin"
+    }
+
+    fun isOwner(role: String): Boolean {
+        return role == "owner"
+    }
+
+    //to set display name for a user in room/club
+    fun getRoomDisplayName(context: Context, role : String, firstName : String, textView: TextView)  {
+        val text =  when (role) {
+            "owner" -> context.resources.getString(
+                R.string.room_details_host_name,
+                firstName
+            )
+            "admin" -> context.resources.getString(
+                R.string.room_details_admin_name,
+                firstName
+            )
+            else -> firstName
+        }
+        textView.text = text
+        textView.setCompoundDrawablesWithIntrinsicBounds(0,0, if(role == "admin") R.drawable.ic_room_admin else 0,0)
+
+    }
+
+    fun allowMuteUser(permissions: List<String>?): Boolean {
+        if (permissions.isNullOrEmpty()) return false
+        return permissions.firstOrNull { it == "muteMember_room" } != null
+    }
+
+    fun hasCreateRoomPermissions(permissions: List<String>): Boolean {
+        if (permissions.isNullOrEmpty()) return false
+        return permissions.firstOrNull { it == "create_room" } != null    }
+
+    fun hasEditRoomPermissions(permissions: List<String>): Boolean {
+        if (permissions.isNullOrEmpty()) return false
+        return permissions.firstOrNull { it == "edit_room" } != null    }
+
+    fun hasDeleteRoomPermission(permissions: List<String>): Boolean {
+        if (permissions.isNullOrEmpty()) return false
+        return permissions.firstOrNull { it == "delete_room" } != null    }
+
+    fun hasFetchMemberPermission(permissions: List<String>): Boolean {
+        if (permissions.isNullOrEmpty()) return false
+        return permissions.firstOrNull { it == "fetchMember_room" } != null    }
 
 }

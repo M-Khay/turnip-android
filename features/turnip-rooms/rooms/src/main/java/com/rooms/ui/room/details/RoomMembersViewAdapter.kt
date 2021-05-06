@@ -15,6 +15,7 @@ import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
 import com.rooms.network.data.roomdetails.RoomMemberInfo
+import com.rooms.util.RoomCommonUtils
 import kotlinx.android.synthetic.main.item_room_details_member.view.*
 
 private const val SOUND_THRESHOLD_FOR_SPEECH_INDICATOR = 10
@@ -124,10 +125,7 @@ class RoomMembersViewAdapter(
         ) {
             if (view.tag != member.agoraUid) {
                 view.tag = member.agoraUid
-                view.name.text = if (member.host) context.resources.getString(
-                    R.string.room_details_host_name,
-                    member.firstName
-                ) else member.firstName
+                RoomCommonUtils.getRoomDisplayName(context,member.role,member.firstName,view.name)
 
                 Glide.with(context).load(member.profilePicUrl)
                     .error(
@@ -140,16 +138,18 @@ class RoomMembersViewAdapter(
                     .transform(CenterCrop(), RoundedCorners(96))
                     .into(view.profile_icon)
 
-                if (!member.host) {
-                    view.person_view.setOnClickListener {
-                        val originalPos = IntArray(2)
-                        view.name.getLocationInWindow(originalPos)
-                        val viewPeekLeft : Boolean= position%3 != 2
-                        val x = originalPos[0] + if (viewPeekLeft) view.name.width/2 else -view.width/4
-                        val y = originalPos[1] - 16
-                        Log.d(TAG, "setData: position : $position isLeft : $viewPeekLeft")
-                        onItemClick(member,x,y,viewPeekLeft,isMuted)
-                    }
+
+            }
+
+            if (!member.host) {
+                view.person_view.setOnClickListener {
+                    val originalPos = IntArray(2)
+                    view.name.getLocationInWindow(originalPos)
+                    val viewPeekLeft : Boolean= position%3 != 2
+                    val x = originalPos[0] + if (viewPeekLeft) view.name.width/2 else -view.width/4
+                    val y = originalPos[1] - 16
+                    Log.d(TAG, "setData: position : $position isLeft : $viewPeekLeft")
+                    onItemClick(member,x,y,viewPeekLeft,isMuted)
                 }
             }
 

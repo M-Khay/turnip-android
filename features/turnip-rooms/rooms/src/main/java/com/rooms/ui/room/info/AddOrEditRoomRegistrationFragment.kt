@@ -50,7 +50,9 @@ class AddOrEditRoomRegistrationFragment(containerFragmentListener: ContainerFrag
         unselectedRegistrationItem.layoutManager = GridLayoutManager(requireContext(), 2)
         selectedRegistrationItem.layoutManager = LinearLayoutManager(requireContext())
 
-        roomInfo = arguments?.getParcelable<RoomInfo>(ROOM_INFO)
+        roomInfo = arguments?.getSerializable(ROOM_INFO)?.let {
+            it as RoomInfo
+        }
 
         wireListeners()
         wireObservers()

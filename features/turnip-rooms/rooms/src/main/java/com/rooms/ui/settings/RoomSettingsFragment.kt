@@ -8,34 +8,34 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
+import androidx.navigation.fragment.navArgs
+import com.bumptech.glide.Glide
+import com.bumptech.glide.load.resource.bitmap.CenterCrop
+import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
+import com.rooms.service.RoomService
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.room.details.RoomDetailsViewModel
+import com.rooms.util.RoomCommonUtils
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import kotlinx.android.synthetic.main.fragment_room_settings.*
-import androidx.lifecycle.Observer
-import androidx.navigation.fragment.navArgs
-import com.bumptech.glide.Glide
-import com.bumptech.glide.load.resource.bitmap.CenterCrop
-import com.bumptech.glide.load.resource.bitmap.RoundedCorners
-import com.rooms.network.data.roomdetails.RoomInfo
-import com.rooms.service.RoomService
 
 class RoomSettingsFragment : BaseNavFragment() {
 
     private val viewModel: RoomDetailsViewModel by viewModels()
-    private val args : RoomSettingsFragmentArgs by navArgs()
+    private val args: RoomSettingsFragmentArgs by navArgs()
 
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        return inflater.inflate(R.layout.fragment_room_settings,container,false)
+        return inflater.inflate(R.layout.fragment_room_settings, container, false)
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -43,10 +43,21 @@ class RoomSettingsFragment : BaseNavFragment() {
         populateRoomData()
         wireObservers()
         initListeners()
+        setupView()
+    }
+
+    private fun setupView() {
+        if (RoomCommonUtils.hasDeleteRoomPermission(args.permissionList?.toList() ?: arrayListOf() )) {
+            delete_room.visibility = View.VISIBLE
+        }
+        if (RoomCommonUtils.hasFetchMemberPermission(args.permissionList?.toList() ?: arrayListOf() )) {
+            members.visibility = View.VISIBLE
+        }
     }
 
     private fun initListeners() {
         back_icon.setOnClickListener { findNavController().popBackStack() }
+
         delete_room.setOnClickListener {
             val dialog = DeleteConfirmBottomSheet.newInstance(isDeleteRoom = true)
             dialog.show(childFragmentManager, "delete_room_bottom_sheet")
@@ -56,7 +67,12 @@ class RoomSettingsFragment : BaseNavFragment() {
         }
 
         members.setOnClickListener {
-            findNavController().navigate(RoomSettingsFragmentDirections.actionRoomSettingsFragmentToRoomMembersFragment(args.roomId))
+            findNavController().navigate(
+                RoomSettingsFragmentDirections.actionRoomSettingsFragmentToRoomMembersFragment(
+                    args.roomId,
+                    args.isOwner
+                )
+            )
         }
         profile_icon.setOnClickListener {
             onProfileIconClicked()
@@ -70,7 +86,12 @@ class RoomSettingsFragment : BaseNavFragment() {
 
     private fun updateRoomName(text: CharSequence?) {
         text?.let { name ->
-            viewModel.updateRoomDetails(args.roomId, requireContext(), name.toString(), args.thumbnail ?: "")
+            viewModel.updateRoomDetails(
+                args.roomId,
+                requireContext(),
+                name.toString(),
+                args.thumbnail ?: ""
+            )
         }
     }
 
@@ -79,7 +100,7 @@ class RoomSettingsFragment : BaseNavFragment() {
     }
 
     fun deleteRoom() {
-            viewModel.deleteRoom(args.roomId, requireActivity())
+        viewModel.deleteRoom(args.roomId, requireActivity())
     }
 
     private fun wireObservers() {
@@ -95,7 +116,7 @@ class RoomSettingsFragment : BaseNavFragment() {
                         Log.d(TAG, "room delete Loading ")
                     }
                     is Failed -> {
-                        Log.d(TAG,"room delete api failed")
+                        Log.d(TAG, "room delete api failed")
                     }
                 }
             })
@@ -105,13 +126,13 @@ class RoomSettingsFragment : BaseNavFragment() {
             Observer<StatefulResult<Any>> { state ->
                 when (state) {
                     is Success<Any> -> {
-                       // do nothing
+                        // do nothing
                     }
                     is Loading -> {
                         Log.d(TAG, "room delete Loading ")
                     }
                     is Failed -> {
-                        Log.d(TAG,"room delete api failed")
+                        Log.d(TAG, "room delete api failed")
                     }
                 }
             })
@@ -139,10 +160,10 @@ class RoomSettingsFragment : BaseNavFragment() {
     }
 
     private fun populateRoomData() {
-                room_name.text = args.roomName
-                Glide.with(this).load(args.thumbnail)
-                    .transform( CenterCrop(), RoundedCorners(96))
-                    .into(room_image)
+        room_name.text = args.roomName
+        Glide.with(this).load(args.thumbnail)
+            .transform(CenterCrop(), RoundedCorners(96))
+            .into(room_image)
     }
 
     companion object {

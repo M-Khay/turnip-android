@@ -32,6 +32,7 @@ import com.rooms.ui.main.RoomSharedViewModel
 import com.rooms.ui.room.RoomUserOptionsDialog
 import com.rooms.ui.room.container.RoomDetailsContainerFragment
 import com.rooms.ui.room.container.RoomDetailsContainerViewModel
+import com.rooms.util.RoomCommonUtils
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
@@ -136,14 +137,14 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                 volumeState.putAll(it.userAudioVolume)
             }
 
-            val isHost: Boolean = roomInfo?.host ?: false
+            val allowUserActions: Boolean = RoomCommonUtils.allowMuteUser(roomInfo?.permissions)
             mRooMembersViewAdapter = RoomMembersViewAdapter(
                 requireContext(),
                 getMembersList(),
                 muteState,
                 volumeState,
                 getUID(),
-                if (isHost) object : RoomMembersViewAdapter.RoomMemberEventListener {
+                if (allowUserActions) object : RoomMembersViewAdapter.RoomMemberEventListener {
                     override fun onUserProfileClick(
                         user: RoomMemberInfo,
                         xPos: Int,
@@ -188,6 +189,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                         binding.errorView.visibility = View.GONE
                         binding.roomDetailsContainer.visibility = View.VISIBLE
                         if (roomInfo != null) {
+//<<<<<<< HEAD:features/turnip-rooms/rooms/src/main/java/com/rooms/ui/room/details/RoomAudioLobbyFragment.kt
 //                            if (roomInfo?.roomEntryAllowed == false && roomInfo?.host == false) {
                                 if (roomInfo?.roomEntryAllowed == false) {
                                 // if payment or registration is required,
@@ -204,6 +206,18 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                             } else {
                                 rtmToken = roomInfo?.rtmToken
                                 joinAudioLobby()
+//=======
+//                            rtmToken = roomInfo?.rtmToken
+//                            joinUpdateChannel(viewModel.roomStatusEvent.value)
+//                            updateMembersView()
+//
+//                            binding.controlsView.invite.visibility = View.VISIBLE
+//                            binding.controlsView.invite.setOnClickListener { onInviteClicked() }
+//
+//                            if (RoomCommonUtils.hasEditRoomPermissions(roomInfo!!.permissions)) {
+//                                binding.controlsView.settings.visibility = View.VISIBLE
+//                                binding.controlsView.settings.setOnClickListener { onSettingsClicked() }
+//>>>>>>> origin/task/room_admin_roles:features/turnip-rooms/rooms/src/main/java/com/rooms/ui/room/details/RoomDetailsFragment.kt
                             }
                         }
                     }
@@ -220,9 +234,14 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         {
             updateView(it)
         })
-        sharedViewModel.pusherRoomEvent.observe(viewLifecycleOwner, Observer
-        {
-            onPusherRoomEvent(it)
+//<<<<<<< HEAD:features/turnip-rooms/rooms/src/main/java/com/rooms/ui/room/details/RoomAudioLobbyFragment.kt
+//        sharedViewModel.pusherRoomEvent.observe(viewLifecycleOwner, Observer
+//        {
+//            onPusherRoomEvent(it)
+//=======
+        sharedViewModel.pusherRoomEvent.observe(viewLifecycleOwner, Observer {
+                onPusherRoomEvent(it.getContentIfNotHandled())
+//>>>>>>> origin/task/room_admin_roles:features/turnip-rooms/rooms/src/main/java/com/rooms/ui/room/details/RoomDetailsFragment.kt
         })
     }
 

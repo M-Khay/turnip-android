@@ -8,4 +8,4 @@ data class RoomPusherEvent(val eventType : String,val id : String,val timestamp 
 
 @Keep
 data class RoomEventMetadata(val _id :String,val name : String, val memberCount : Int,val audienceCount : Int,
-                             val publisherCount : Int,val members : List<RoomMemberInfo>?, val score : Int?, val clubScore : Int?, val clubId : String?,val toast: String)
+                             val publisherCount : Int,val members : List<RoomMemberInfo>?, val score : Int?, val clubScore : Int?, val clubId : String?, val role : String,val toast: String)

@@ -23,6 +23,7 @@ import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.room.details.RoomDetailsArgs
+import com.rooms.util.RoomCommonUtils
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
@@ -30,6 +31,9 @@ import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.bottomview_room_register.*
 import kotlinx.android.synthetic.main.fragment_room_details_container.*
+import kotlinx.android.synthetic.main.fragment_room_details_container.club_name
+import kotlinx.android.synthetic.main.fragment_room_details_container.loading_view
+import kotlinx.android.synthetic.main.fragment_room_info.*
 
 class RoomDetailsContainerFragment : BaseNavFragment() {
 
@@ -139,7 +143,8 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
 
     private fun setupView() {
 
-        if (roomInfo?.roomEntryAllowed == false) {
+        //1. Apart from roomEntryAllowed, we should also check if it Admin or Owner.
+        if (roomInfo?.roomEntryAllowed == false ) {
             roomInfo?.registrationDetails?.getOrNull(0)?.let { registrationDetails ->
                 if (registrationDetails.state == RegistrationState.ACTIVE.value)
                     if (registrationDetails.registrationRequired || registrationDetails.price > 0) {
@@ -159,7 +164,8 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
             room_registration_view.visibility = View.GONE
         }
 
-        if (roomInfo?.host == true) {
+        if (RoomCommonUtils.hasEditRoomPermissions(roomInfo?.permissions ?: arrayListOf() )) {
+//        if (roomInfo?.host == true) {
             settings.visibility = View.VISIBLE
             settings.setOnClickListener { onSettingsClicked() }
         }
@@ -173,7 +179,9 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
                     it._id,
                     it.name,
                     it.thumbnailUrl,
-                    it.inviteDynamicLink
+                    it.inviteDynamicLink,
+                    it.permissions.toTypedArray(),
+                    RoomCommonUtils.isOwner(it.role)
                 )
             )
         }

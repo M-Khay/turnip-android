@@ -7,7 +7,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
-import com.rooms.network.data.roomdetails.RoomDetailsResponse
+import com.rooms.network.data.clubsettings.UpdateClubDetailsRequest
 import com.rooms.network.data.roomdetails.RoomMembersResponse
 import com.rooms.network.data.roomsettings.UpdateRoomInfoRequest
 import com.rooms.network.data.roomsettings.UpdateRoomRequestBody
@@ -129,6 +129,18 @@ class ClubDetailsViewModel(val context: Application) : AndroidViewModel(context)
                     context
                 )
             Log.d("updateRoomDetails", data.toString())
+        }
+    }
+
+    fun updateRole(clubId: String, userId: String, request: UpdateClubDetailsRequest) {
+        scope.launch(ApiConstant.context) {
+            val data =
+                StatefulResponseHandler(_memberRemoveResponse) {
+                    repository.makeUserAsAdmin(clubId,userId,request)
+                }.handleResponse(
+                    context
+                )
+            Log.d("updateRole", data.toString())
         }
     }
 }

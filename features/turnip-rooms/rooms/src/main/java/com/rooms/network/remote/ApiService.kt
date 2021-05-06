@@ -1,6 +1,7 @@
 package com.rooms.network.remote
 
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
+import com.rooms.network.data.clubsettings.UpdateClubDetailsRequest
 import com.rooms.network.data.createroom.CreateRoomResponse
 import com.rooms.network.data.editroom.EditRoomInfoRequest
 import com.rooms.network.data.registration.*
@@ -146,4 +147,7 @@ interface ApiService {
         @Body updateRequest: UpdateItemPriceRequest
     ): Response<RoomDetailsResponse>
 
+    @POST(ApiConstant.CLUB_ROLE)
+    suspend fun editUserClubRole( @Path("clubId") clubId: String, @Path("memberId")  memberId: String,
+                                  @Body updateClubRequest : UpdateClubDetailsRequest): Response<Any>
 }

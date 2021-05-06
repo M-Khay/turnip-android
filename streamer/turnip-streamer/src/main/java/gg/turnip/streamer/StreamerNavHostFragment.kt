@@ -40,9 +40,10 @@ import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerSetupGame
 import gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container.infobar.StreamerAddOverlayWidgetViewModel
 import gg.turnip.streamer.utils.*
 
-class StreamerNavHostFragment: Fragment(), ActivityCompat.OnRequestPermissionsResultCallback {
+class StreamerNavHostFragment : Fragment(), ActivityCompat.OnRequestPermissionsResultCallback {
 
-//    private val viewModel: StreamerSharedViewModel by navGraphViewModels(R.id.nav_graph)
+
+    //    private val viewModel: StreamerSharedViewModel by navGraphViewModels(R.id.nav_graph)
     private val viewModel: StreamerSharedViewModel by activityViewModels()
 
     private var isCapturing = false
@@ -87,18 +88,6 @@ class StreamerNavHostFragment: Fragment(), ActivityCompat.OnRequestPermissionsRe
     private var updateChecked = false
     private val broadcastReceiver = ScreenCaptureBroadcastReceiver(handler)
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-//        val navHostFragment = requireActivity().supportFragmentManager.findFragmentById(R.id.nav_graph) as NavHostFragment
-//        val navController = navHostFragment.navController
-        TurnipPlatformApiImpl.getApp()
-            .getAPI<TurnipCrashReportingApi>(TurnipCrashReportingApi::class.java)?.setCustomKey(
-                Pair(Constants.STREAM_LIVE, (!StreamService.endStreamDone).toString())
-            )
-    }
-
-//    override fun getLayoutRes(): Int = R.layout.fragment_streamer_navhost
-
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -109,13 +98,19 @@ class StreamerNavHostFragment: Fragment(), ActivityCompat.OnRequestPermissionsRe
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        val navHostFragment = childFragmentManager.findFragmentById(R.id.streamer_nav_host_fragment) as NavHostFragment? ?: return
+        val navHostFragment =
+            childFragmentManager.findFragmentById(R.id.streamer_nav_host_fragment) as NavHostFragment?
+                ?: return
 
         val navController = navHostFragment.navController
 
         viewModel.speedCheck()
         wireObserver()
         wireNavControllerListener(navController)
+        TurnipPlatformApiImpl.getApp()
+            .getAPI<TurnipCrashReportingApi>(TurnipCrashReportingApi::class.java)?.setCustomKey(
+                Pair(Constants.STREAM_LIVE, (!StreamService.endStreamDone).toString())
+            )
     }
 
     private fun wireNavControllerListener(navController: NavController) {
@@ -251,7 +246,8 @@ class StreamerNavHostFragment: Fragment(), ActivityCompat.OnRequestPermissionsRe
                         viewModel.dataIntentForScreenCapture = data!!
                     }
                     else -> Config.showErrorBottomSheet(
-                        ErrorParam("Error", "Capture permission denied", "OK",null), requireActivity()
+                        ErrorParam("Error", "Capture permission denied", "OK", null),
+                        requireActivity()
                     ) /*Toast.makeText(
                         this,
                        ,

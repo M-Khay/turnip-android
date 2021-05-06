@@ -42,7 +42,9 @@ class AddRoomPaymentFragment(containerFragmentListener: ContainerFragmentListene
 
         //viewModel.getAllRegistrationFields(requireContext())
 
-        roomInfo = arguments?.getParcelable(ROOM_INFO)
+        roomInfo = arguments?.getSerializable(ROOM_INFO)?.let {
+            it as RoomInfo
+        }
 
         roomInfo?.let {
             setupView(it)

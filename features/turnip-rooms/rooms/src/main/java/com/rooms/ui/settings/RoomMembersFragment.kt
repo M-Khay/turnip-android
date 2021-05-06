@@ -95,13 +95,14 @@ class RoomMembersFragment : BaseNavFragment() {
 
     private fun populateData() {
         populateMembers()
+
     }
 
     private fun populateMembers() {
         val members = getMemberList()
         if (mMembersViewAdapter == null) {
             mMembersViewAdapter = MembersListAdapter(
-                requireContext(), members.first,members.second,mutableMapOf(), object :
+                requireContext(), args.isOwner,members.first,members.second,mutableMapOf(), object :
 
                     MembersListAdapter.MemberListEventListener{
                     override fun onRemoveMember(user: RoomMemberInfo) {

@@ -1,12 +1,12 @@
 package gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay
 
-import gg.turnip.streamer.utils.Config
 import android.content.Context
 import androidx.annotation.VisibleForTesting
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.squareup.moshi.Moshi
 import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayViewModel
+import gg.turnip.streamer.utils.Config
 
 class ChatOverlayViewModel(moshi: Moshi) : OverlayViewModel {
     private val chatModelList = mutableListOf<ChatOverlayModel>()
@@ -16,6 +16,13 @@ class ChatOverlayViewModel(moshi: Moshi) : OverlayViewModel {
     private val _chatEvents = MutableLiveData<List<ChatOverlayModel>>()
 
     private val adapter = moshi.adapter(ChatEntity::class.java)
+
+
+    var showChatPopup: Boolean = true
+
+    fun toggleShowChatPopup() {
+        showChatPopup = !showChatPopup
+    }
 
     override fun setupInitialValue() {
         _chatEvents.postValue(chatModelList)
@@ -38,14 +45,16 @@ class ChatOverlayViewModel(moshi: Moshi) : OverlayViewModel {
                 )
             )
             _chatEvents.postValue(chatModelList)
-            showChatToast(it.user?.name ?: "", it.payload?.message?.text?: "", context)
+            showChatToast(it.user?.name ?: "", it.payload?.message?.text ?: "", context)
         }
     }
 
     @VisibleForTesting
     fun getEntity(data: String): ChatEntity? = adapter.fromJson(data)
 
+    // 1. This is where we show toast message
     private fun showChatToast(username: String, text: String, context: Context) {
-        Config.showCustomToastWhileStreaming("$username: $text", context)
+        if (showChatPopup)
+            Config.showCustomToastWhileStreaming("$username: $text", context)
     }
 }

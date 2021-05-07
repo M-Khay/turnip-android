@@ -231,5 +231,7 @@
     <string name="create_a_room_hint_text">Enter room name</string>
     <string name="create_a_club_hint_text">Enter club name</string>
 
+    <string name="chat_alert_box_text">Chat alert box</string>
+
 
 </resources>

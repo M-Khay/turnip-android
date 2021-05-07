@@ -122,6 +122,9 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         Thread.getDefaultUncaughtExceptionHandler()
 
     override fun onCreate() {
+        prepareNotificationChannel()
+        showNotification()
+
         Thread.setDefaultUncaughtExceptionHandler(
             TurnipUncaughtExceptionHandler(
                 application,
@@ -226,8 +229,6 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         }
         mediaProjectionManager =
             getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
-        prepareNotificationChannel()
-        showNotification()
         wireObserver()
     }
 

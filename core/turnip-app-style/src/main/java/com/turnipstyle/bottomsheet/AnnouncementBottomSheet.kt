@@ -6,6 +6,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.core.text.htmlEncode
 import com.example.turnip_app_style.R
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
@@ -34,7 +35,8 @@ class AnnouncementBottomSheet(val announcementText : String, val announcementTit
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        view.findViewById<TextView>(R.id.announcement_text).text = announcementText
+        val text = announcementText.replace("newLine","\n")
+        view.findViewById<TextView>(R.id.announcement_text).text = text
         view.findViewById<TextView>(R.id.announcement_title).text = announcementTitle ?: getString(R.string.attention)
         view.findViewById<View>(R.id.button).setOnClickListener { dismiss() }
     }

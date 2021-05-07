@@ -93,7 +93,7 @@ class StreamerNavHostFragment : Fragment(), ActivityCompat.OnRequestPermissionsR
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        return return inflater.inflate(R.layout.fragment_streamer_navhost, container, false)
+        return inflater.inflate(R.layout.fragment_streamer_navhost, container, false)
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {

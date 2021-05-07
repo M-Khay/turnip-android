@@ -7,6 +7,7 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.RelativeLayout
 import android.widget.TextView
+import androidx.appcompat.widget.SwitchCompat
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.Observer
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -27,7 +28,8 @@ class ChatOverlayPanel(
     private var parentLayout: FrameLayout? = null
     private var fadeEdgeLayout: FadingEdgeLayout? = null
     private var recyclerView: RecyclerView? = null
-    private var emptyState: View? = null
+    private var chatAlertSwitchCompat: SwitchCompat? = null
+    private var overlayChatControllerView: View? = null
     private var chatCount = 0
 
     init {
@@ -40,18 +42,18 @@ class ChatOverlayPanel(
             when {
                 chatCount > 0 -> {
                     fadeEdgeLayout!!.visibility = View.VISIBLE
-                  /*  if (chatCount == 6) recyclerView?.apply {
-                        isVerticalFadingEdgeEnabled = true
-                        setFadingEdgeLength(Config.changeDPtoPixels(150F, this.context))
-                    }*/
+                    /*  if (chatCount == 6) recyclerView?.apply {
+                          isVerticalFadingEdgeEnabled = true
+                          setFadingEdgeLength(Config.changeDPtoPixels(150F, this.context))
+                      }*/
 
-                    emptyState!!.findViewById<RelativeLayout>(R.id.emptyState).visibility =
+                    overlayChatControllerView!!.findViewById<RelativeLayout>(R.id.emptyState).visibility =
                         View.GONE
                 }
                 else -> {
 
                     fadeEdgeLayout!!.visibility = View.GONE
-                    emptyState!!.findViewById<RelativeLayout>(R.id.emptyState).visibility =
+                    overlayChatControllerView!!.findViewById<RelativeLayout>(R.id.emptyState).visibility =
                         View.VISIBLE
 
                 }
@@ -75,13 +77,13 @@ class ChatOverlayPanel(
             parentLayout = FrameLayout(context)
             fadeEdgeLayout = FadingEdgeLayout(context) // to create a fade effect for recyclerview
             fadeEdgeLayout?.apply {
-                 val param = ViewGroup.LayoutParams(
+                val param = ViewGroup.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.MATCH_PARENT
                 )
                 layoutParams = param
                 setFadeEdges(true, false, false, false)
-                setFadeSizes(Config.changeDPtoPixels(180f,this.context), 0, 0, 0)
+                setFadeSizes(Config.changeDPtoPixels(180f, this.context), 0, 0, 0)
             }
 
             var params = parentLayout!!.layoutParams
@@ -117,9 +119,9 @@ class ChatOverlayPanel(
                 }
             }
 
-            emptyState = LayoutInflater.from(context)
-                .inflate(R.layout.overlay_emptystate, null)
-            emptyState?.apply {
+            overlayChatControllerView = LayoutInflater.from(context)
+                .inflate(R.layout.overlay_chat_controllers_view, null)
+            overlayChatControllerView?.apply {
                 this.findViewById<ImageView>(R.id.ivEmptyState).apply {
                     this.setImageResource(R.drawable.ic_chat_emptystate)
                 }
@@ -129,20 +131,32 @@ class ChatOverlayPanel(
                 visibility = View.VISIBLE
                 findViewById<RelativeLayout>(R.id.emptyState).visibility = View.VISIBLE
                 findViewById<TextView>(R.id.tvTitle).text = resources.getString(R.string.all_chats)
+                findViewById<TextView>(R.id.tvToggleChatPopup).visibility= View.VISIBLE
+                chatAlertSwitchCompat = findViewById<SwitchCompat>(R.id.switchToggleChatPopup)
+                chatAlertSwitchCompat?.visibility= View.VISIBLE
+                chatAlertSwitchCompat?.isChecked = chatViewModel.showChatPopup
             }
             // emptyState!!.findViewById<RelativeLayout>(R.id.emptyState).visibility=View.VISIBLE
             fadeEdgeLayout!!.visibility = View.GONE
             fadeEdgeLayout!!.addView(recyclerView)
             parentLayout!!.addView(fadeEdgeLayout)
-            parentLayout!!.addView(emptyState)
+            parentLayout!!.addView(overlayChatControllerView)
 
         }
         return parentLayout!!
     }
 
     override fun getView(): View {
-        wireObserver()
         chatViewModel.setupInitialValue()
-        return fillContent(view)
+        val view =  fillContent(view)
+        wireObserver()
+        wireListener()
+        return view
+    }
+
+    private fun wireListener() {
+        chatAlertSwitchCompat?.setOnCheckedChangeListener { _, _ ->
+            chatViewModel.toggleShowChatPopup()
+        }
     }
 }

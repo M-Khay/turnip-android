@@ -120,11 +120,7 @@ class AddRoomPaymentFragment(containerFragmentListener: ContainerFragmentListene
             } else if (roomInfo?.hasRegistration == true) {
                 updatePriceInfo(0.toString())
             } else {
-                Toast.makeText(
-                    requireContext(),
-                    "Please enable payment's tab if you want to add payments. Ask shivansh what do we do in this case",
-                    Toast.LENGTH_LONG
-                ).show()
+               mContainerFragmentListener.onDoneClicked()
             }
         }
 

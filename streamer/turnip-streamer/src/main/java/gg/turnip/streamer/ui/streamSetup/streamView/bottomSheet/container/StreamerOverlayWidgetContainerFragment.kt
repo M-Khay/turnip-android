@@ -7,7 +7,6 @@ import android.view.ViewGroup
 import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
-import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.navGraphViewModels
 import com.google.android.material.tabs.TabLayoutMediator
@@ -41,7 +40,7 @@ class StreamAddOverlayWidgetContainerFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val shouldOpenInfoBarSetting = arguments?.run {
-                getBoolean(Constants.SHOULD_OPEN_INFOBAR_SETTINGS, false)
+            getBoolean(Constants.SHOULD_OPEN_INFOBAR_SETTINGS, false)
         } ?: false
         if (shouldOpenInfoBarSetting) {
             //when user will click setting from the tooltip - infobar details should open
@@ -59,16 +58,18 @@ class StreamAddOverlayWidgetContainerFragment : Fragment() {
                     this
                 )
             TabLayoutMediator(view.tab_layout, view.view_pager) { tab, position ->
+                tab.view.isClickable = false
+                tab.view.isEnabled = false
                 tab.text = when (position) {
                     0 -> resources.getString(R.string.tab_layout_add_overlay_title)
                     else -> resources.getString(R.string.tab_layout_widget_title)
                 }
             }.attach()
+
         }
 
 
     }
-
 
 
     companion object {

@@ -176,7 +176,7 @@ class MembersListAdapter(
         BaseViewHolder(view) {
         override fun bind(data: Any?) {
             if (data is Int) {
-                view.list_tag.text = if(isActive) "Active ($data)" else "Others ($data)"
+                view.list_tag.text = if(isActive) "Active ($data)" else "Members ($data)"
             }
         }
     }

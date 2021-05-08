@@ -7,6 +7,7 @@ import android.hardware.display.DisplayManager
 import android.hardware.display.VirtualDisplay
 import android.media.projection.MediaProjection
 import android.media.projection.MediaProjectionManager
+import android.os.Build
 import android.os.Handler
 import android.view.Surface
 import androidx.fragment.app.Fragment
@@ -64,7 +65,7 @@ class ScreenCaptureManager(
             surface, callback, handler
         )
 
-        vDisplay?.resize(streamWidth,streamHeight, density)
+        vDisplay?.resize(streamWidth, streamHeight, density)
         listener?.captureStarted()
     }
 
@@ -120,11 +121,17 @@ class ScreenCaptureManager(
                 action = StreamService.Action.STOP_CAPTURE.name
             })
 
-        fun stopServiceBeforeLive(context: Context, classType: Class<Activity>) =
-            context.startService(Intent(context, StreamService::class.java).apply {
+        fun stopServiceBeforeLive(context: Context, classType: Class<Activity>) {
+            val intent = Intent(context, StreamService::class.java).apply {
                 action = StreamService.Action.STOP_CAPTURE_BEFORE_LIVE.name
                 putExtra(STARTING_ACTIVITY, classType)
-            })
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                context.startForegroundService(intent)
+            } else {
+                context.startService(intent)
+            }
+        }
     }
 
     interface ScreenCaptureListener {

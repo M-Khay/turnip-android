@@ -230,28 +230,31 @@ class ExpandedOverlay(
         listener.repositionBubble()
         val displayMetrics = context.resources.displayMetrics
         val overlayWidth = (displayMetrics.widthPixels * expandedUIScreenPercentage).toInt()
-        overlayView =
-            LayoutInflater.from(context).inflate(R.layout.streamer_overlay_expanded_ui, null)
-        initializeViews(overlayView)
+        if (overlayView == null) {
+            overlayView =
+                LayoutInflater.from(context).inflate(R.layout.streamer_overlay_expanded_ui, null)
+            initializeViews(overlayView)
 
-        overlayUIView = overlayView?.ui_view
-        overlayView?.setOnTouchListener(object : View.OnTouchListener {
-            override fun onTouch(v: View?, event: MotionEvent?): Boolean {
-                event?.let {
-                    if (it.action == MotionEvent.ACTION_UP) {
-                        removeExpandedUI()
+
+            overlayUIView = overlayView?.ui_view
+            overlayView?.setOnTouchListener(object : View.OnTouchListener {
+                override fun onTouch(v: View?, event: MotionEvent?): Boolean {
+                    event?.let {
+                        if (it.action == MotionEvent.ACTION_UP) {
+                            removeExpandedUI()
+                        }
                     }
+                    return true
                 }
-                return true
-            }
-        })
+            })
 
-        val listOfOverlays = ArrayList<OverlayPanel>()
-        chatOverlayPanel?.let { listOfOverlays.add(it) }
-        subscribersOverlayPanel?.let { listOfOverlays.add(it) }
-        effectsOverlayPanel?.let { listOfOverlays.add(it) }
-        donationOverlayPanel?.let { listOfOverlays.add(it) }
-        overlaySidePanel?.pushOverlayPanelObject(listOfOverlays)
+            val listOfOverlays = ArrayList<OverlayPanel>()
+            chatOverlayPanel?.let { listOfOverlays.add(it) }
+            subscribersOverlayPanel?.let { listOfOverlays.add(it) }
+            effectsOverlayPanel?.let { listOfOverlays.add(it) }
+            donationOverlayPanel?.let { listOfOverlays.add(it) }
+            overlaySidePanel?.pushOverlayPanelObject(listOfOverlays)
+        }
 
         var flag: Int = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY;
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
@@ -285,7 +288,7 @@ class ExpandedOverlay(
             overlayVisible = false
             overlayView?.run {
                 windowManager.removeView(this)
-                overlayView = null
+//                overlayView = null
             }
             is_first_time_overlay_opened = false
         }

@@ -7,12 +7,13 @@
     android:padding="@dimen/sixteen_dp">
 
     <TextView
-        android:id="@+id/textView6"
+        android:id="@+id/add_note_text"
         style="@style/SpaceMedium16spGreyMediumNormal"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/eight_dp"
         android:text="@string/add_note"
+        android:textStyle="bold"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
@@ -27,7 +28,7 @@
         android:padding="@dimen/twelve_dp"
         android:textCursorDrawable="@drawable/custom_cursor"
         app:layout_constraintLeft_toLeftOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/textView6"
+        app:layout_constraintTop_toBottomOf="@id/add_note_text"
         android:capitalize="sentences">
         <requestFocus/>
     </com.google.android.material.textfield.TextInputEditText>

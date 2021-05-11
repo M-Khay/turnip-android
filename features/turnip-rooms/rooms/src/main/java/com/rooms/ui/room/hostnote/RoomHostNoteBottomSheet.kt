@@ -38,8 +38,11 @@ class RoomHostNoteBottomSheet(val presetText: String?) : BottomSheetDialogFragme
         }
 
         presetText?.let {
+
             message_note.setText("")
             message_note.append(it)
+            add_note_text.text = getString(R.string.edit_note)
+            add_note_button.text = getString(R.string.save)
         }
     }
 

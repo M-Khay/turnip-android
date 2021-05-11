@@ -193,5 +193,6 @@
     <string name="pinned_note">Pinned Note</string>
     <string name="remove_pinned_note">Remove Pinned Note?</string>
     <string name="confirm_remove_note">Are you sure you want to remove the note?</string>
+    <string name="edit_note">Edit Note</string>
 
 </resources>

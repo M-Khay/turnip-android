@@ -20,9 +20,13 @@ import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.service.RoomService
 import com.rooms.ui.room.container.RoomDetailsContainerViewModel
+import com.rooms.ui.room.hostnote.RemoveHostNoteBottomSheet
+import com.rooms.ui.room.hostnote.RoomHostNoteBottomSheet
+import com.rooms.util.RoomCommonUtils
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import kotlinx.android.synthetic.main.fragment_room_chat.*
+import kotlinx.android.synthetic.main.room_chat_pinned.*
 
 
 class RoomChatFragment : Fragment() {
@@ -58,6 +62,17 @@ class RoomChatFragment : Fragment() {
         } else {
             locked_state_view.visibility = View.GONE
         }
+        roomInfo?.let {
+            if (RoomCommonUtils.hasEditRoomPermissions(it.permissions)) {
+                pin_place.visibility = View.VISIBLE
+            }
+
+            if(it.hostNote.isNullOrEmpty().not()) {
+                pin_chat.visibility = View.VISIBLE
+                pinned_note_text.text = it.hostNote
+                pin_place.isActivated = true
+            }
+        }
     }
 
     private fun wireListener() {
@@ -81,6 +96,23 @@ class RoomChatFragment : Fragment() {
             }
         }
 
+        pin_place.setOnClickListener {
+            if (pin_place.isActivated) {
+                onRemovePinnedNoteClicked()
+            } else {
+                RoomHostNoteBottomSheet.newInstance().show(childFragmentManager,"room_host_note_bottomSheet")
+            }
+        }
+
+        close_button.setOnClickListener {
+            onRemovePinnedNoteClicked()
+        }
+
+
+    }
+
+    private fun onRemovePinnedNoteClicked() {
+        RemoveHostNoteBottomSheet.newInstance().show(childFragmentManager,"remove_host_note_bottomSheet")
     }
 
     private fun toggleSendButton(enable: Boolean) {
@@ -125,11 +157,17 @@ class RoomChatFragment : Fragment() {
             RoomChatFragment()
     }
 
-    fun hideSoftKeyboard() {
+    private fun hideSoftKeyboard() {
         view?.let { v ->
             val imm =
                 activity?.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager // or context
             imm.hideSoftInputFromWindow(v.windowToken, 0)
+        }
+    }
+
+    fun addTextNoteFromHost(text: String) {
+        roomInfo?._id?.let {
+            roomContainerViewModel.updateNoteFromHost(requireContext(),text, it)
         }
     }
 }

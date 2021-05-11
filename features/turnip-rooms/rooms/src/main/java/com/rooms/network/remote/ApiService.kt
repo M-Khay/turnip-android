@@ -4,6 +4,7 @@ import com.rooms.network.data.clubdetail.ClubDetailsResponse
 import com.rooms.network.data.clubsettings.UpdateClubDetailsRequest
 import com.rooms.network.data.createroom.CreateRoomResponse
 import com.rooms.network.data.editroom.EditRoomInfoRequest
+import com.rooms.network.data.editroom.UpdateHostNote
 import com.rooms.network.data.registration.*
 import com.rooms.network.data.roomhome.RoomsHomeResponse
 import com.rooms.network.data.roomInvite.JoinRoomResponse
@@ -150,4 +151,7 @@ interface ApiService {
     @POST(ApiConstant.CLUB_ROLE)
     suspend fun editUserClubRole( @Path("clubId") clubId: String, @Path("memberId")  memberId: String,
                                   @Body updateClubRequest : UpdateClubDetailsRequest): Response<Any>
+
+    @PATCH(ApiConstant.UPDATE_ROOM_DETAILS)
+    suspend fun updateHostNote( @Path("roomId") roomId : String, @Body hostNote: UpdateHostNote) : Response<Any>
 }

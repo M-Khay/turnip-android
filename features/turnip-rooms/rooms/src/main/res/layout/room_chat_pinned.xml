@@ -51,7 +51,8 @@
             android:layout_height="@dimen/eighteen_dp"
             android:src="@drawable/ic_close_circle_black"
             app:layout_constraintEnd_toEndOf="@id/pinned_note_text"
-            app:layout_constraintTop_toTopOf="@id/textView14"/>
+            app:layout_constraintTop_toTopOf="@id/textView14"
+            android:visibility="gone"/>
 
         <ImageView
             android:layout_width="@dimen/eighteen_dp"

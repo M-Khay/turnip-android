@@ -67,6 +67,7 @@ class RoomChatFragment : Fragment() {
             if (RoomCommonUtils.hasEditRoomPermissions(it.permissions)) {
                 pin_place.visibility = View.VISIBLE
                 close_button.visibility = View.VISIBLE
+                edit_button.visibility = View.VISIBLE
             }
 
             if(it.hostNote.isNullOrEmpty().not()) {

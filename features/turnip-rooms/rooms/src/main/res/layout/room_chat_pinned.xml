@@ -54,7 +54,7 @@ Ask questions and I’ll answer"
             android:src="@drawable/ic_close_circle_black"
             app:layout_constraintEnd_toEndOf="@id/pinned_note_text"
             app:layout_constraintTop_toTopOf="@id/textView14"
-            />
+            android:visibility="gone" />
 
         <ImageView
             android:id="@+id/edit_button"
@@ -63,7 +63,8 @@ Ask questions and I’ll answer"
             android:layout_marginRight="@dimen/twelve_dp"
             android:src="@drawable/ic_edit_circle"
             app:layout_constraintTop_toTopOf="@id/textView14"
-            app:layout_constraintRight_toLeftOf="@id/close_button"/>
+            app:layout_constraintRight_toLeftOf="@id/close_button"
+            android:visibility="gone"/>
 
         <ImageView
             android:layout_width="@dimen/eighteen_dp"

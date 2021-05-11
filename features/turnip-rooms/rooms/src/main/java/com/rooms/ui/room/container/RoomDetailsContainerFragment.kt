@@ -87,10 +87,6 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
         initFragmentHeaderView()
         wireObserver()
         wireListeners()
-    }
-
-    override fun onStart() {
-        super.onStart()
 
         Handler().postDelayed({
             if (isAdded) {
@@ -98,7 +94,6 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
                     viewPager.currentItem = 1
                 }            }
         }, 200)
-
     }
 
     override fun onResume() {

@@ -10,7 +10,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.rooms.ui.room.discussion.RoomChatFragment
 import kotlinx.android.synthetic.main.bottomsheet_host_note.*
 
-class RoomHostNoteBottomSheet : BottomSheetDialogFragment() {
+class RoomHostNoteBottomSheet(val presetText: String?) : BottomSheetDialogFragment() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -36,11 +36,16 @@ class RoomHostNoteBottomSheet : BottomSheetDialogFragment() {
             (parentFragment as? RoomChatFragment)?.addTextNoteFromHost(message_note.text.toString())
             dismiss()
         }
+
+        presetText?.let {
+            message_note.setText("")
+            message_note.append(it)
+        }
     }
 
     companion object {
-        fun newInstance() : RoomHostNoteBottomSheet {
-            return RoomHostNoteBottomSheet()
+        fun newInstance(presetText : String?) : RoomHostNoteBottomSheet {
+            return RoomHostNoteBottomSheet(presetText)
         }
     }
 

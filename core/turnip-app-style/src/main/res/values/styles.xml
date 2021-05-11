@@ -49,19 +49,28 @@
         <item name="android:textSize">@dimen/sixteen_sp</item>
     </style>
 
-    <style name="EditTextGrayBlack12SpaceMedium16spVertical" parent="@android:style/Widget.EditText">
-        <item name="android:scrollbars">vertical</item>
-        <item name="android:scrollHorizontally">false</item>
+    <style name="SpaceSemiBold16spWhiteNormal" parent="@android:style/TextAppearance">
+        <item name="android:textColor">@color/turnipWhite</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:textSize">@dimen/sixteen_sp</item>
+        <item name="android:fontFamily">@font/space_semibold</item>
+    </style>
+
+    <style name="EditTextGrayBlack12SpaceMedium16spVertical" parent="@android:style/TextAppearance">
         <item name="android:background">@drawable/background_rounded_corners_gray_black_12dp</item>
         <item name="android:textColor">@color/colorTitleText</item>
         <item name="android:paddingLeft">@dimen/twelve_dp</item>
         <item name="android:paddingRight">@dimen/twelve_dp</item>
-        <item name="android:inputType">textCapWords</item>
         <item name="android:lineSpacingExtra">6.4sp</item>
         <item name="android:layout_width">match_parent</item>
         <item name="android:letterSpacing">.02</item>
         <item name="android:fontFamily">@font/space_semibold</item>
         <item name="android:textSize">@dimen/sixteen_sp</item>
+        <item name="android:maxLines">5</item>
+        <item name="android:scrollHorizontally">false</item>
+        <item name="android:imeOptions">flagNoFullscreen|actionDone</item>
+        <item name="android:textColorHint">@color/turnipGreyMedium</item>
     </style>
 
     <style name="EditTextBackgroundGrayBlack12SpaceMedium18sp" parent="@android:style/Widget.EditText">
@@ -291,14 +300,6 @@
         <item name="colorControlActivated">@color/colorAccent</item>
     </style>
 
-    <style name="SpaceSemiBold16spWhiteNormal" parent="@android:style/TextAppearance">
-        <item name="android:textColor">@color/turnipWhite</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_width">wrap_content</item>
-        <item name="android:textSize">@dimen/sixteen_sp</item>
-        <item name="android:fontFamily">@font/space_semibold</item>
-    </style>
-
     <style name="SpaceSemiBold12spGreyMediumNormal" parent="@android:style/TextAppearance">
         <item name="android:textColor">@color/turnipGreyMedium</item>
         <item name="android:layout_height">wrap_content</item>
@@ -404,6 +405,7 @@
         <item name="android:layout_width">wrap_content</item>
         <item name="android:textSize">@dimen/fourteen_sp</item>
         <item name="android:fontFamily">@font/space_medium</item>
+        <item name="android:lineHeight">@dimen/twenty_sp</item>
     </style>
 
     <style name="SpaceMedium14spGreyDarkestBold" parent="@android:style/TextAppearance">

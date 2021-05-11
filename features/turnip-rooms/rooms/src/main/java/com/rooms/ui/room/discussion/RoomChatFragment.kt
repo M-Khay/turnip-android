@@ -105,12 +105,16 @@ class RoomChatFragment : Fragment() {
             if (pin_place.isActivated) {
                 onRemovePinnedNoteClicked()
             } else {
-                RoomHostNoteBottomSheet.newInstance().show(childFragmentManager,"room_host_note_bottomSheet")
+                RoomHostNoteBottomSheet.newInstance(null).show(childFragmentManager,"room_host_note_bottomSheet")
             }
         }
 
         close_button.setOnClickListener {
             onRemovePinnedNoteClicked()
+        }
+
+        edit_button.setOnClickListener {
+            RoomHostNoteBottomSheet.newInstance(pinned_note_text.text.toString()).show(childFragmentManager,"room_host_note_bottomSheet")
         }
 
 

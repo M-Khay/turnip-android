@@ -25,10 +25,12 @@
         android:hint="@string/hint_enter_message_here"
         android:minHeight="@dimen/one_hundred_twenty_dp"
         android:padding="@dimen/twelve_dp"
-        android:textColorHint="@color/turnipGreyMedium"
         android:textCursorDrawable="@drawable/custom_cursor"
         app:layout_constraintLeft_toLeftOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/textView6" />
+        app:layout_constraintTop_toBottomOf="@id/textView6"
+        android:capitalize="sentences">
+        <requestFocus/>
+    </com.google.android.material.textfield.TextInputEditText>
 
     <TextView
         android:id="@+id/textView13"

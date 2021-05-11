@@ -63,7 +63,7 @@
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="@dimen/forty_dp"
             android:background="@drawable/background_rounded_corners_gray_darkest_20dp"
             android:paddingLeft="@dimen/four_dp"
             android:paddingRight="@dimen/four_dp"

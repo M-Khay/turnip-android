@@ -23,6 +23,7 @@ import com.rooms.ui.room.container.RoomDetailsContainerViewModel
 import com.rooms.ui.room.hostnote.RemoveHostNoteBottomSheet
 import com.rooms.ui.room.hostnote.RoomHostNoteBottomSheet
 import com.rooms.util.RoomCommonUtils
+import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import kotlinx.android.synthetic.main.fragment_room_chat.*
@@ -71,6 +72,9 @@ class RoomChatFragment : Fragment() {
                 pin_chat.visibility = View.VISIBLE
                 pinned_note_text.text = it.hostNote
                 pin_place.isActivated = true
+            } else {
+                pin_chat.visibility = View.GONE
+                pin_place.isActivated = false
             }
         }
     }
@@ -149,6 +153,17 @@ class RoomChatFragment : Fragment() {
                     }
                 }
             })
+
+        roomContainerViewModel.hostNote.observe(viewLifecycleOwner, Observer {
+            when(it) {
+                is Success<Any> -> {
+                    roomContainerViewModel.fetchRoomDetails(roomInfo!!._id,requireActivity())
+                }
+                else -> {
+                    // do nothing
+                }
+            }
+        })
     }
 
     companion object {

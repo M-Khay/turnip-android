@@ -34,6 +34,7 @@ class RoomHostNoteBottomSheet : BottomSheetDialogFragment() {
 
         add_note_button.setOnClickListener {
             (parentFragment as? RoomChatFragment)?.addTextNoteFromHost(message_note.text.toString())
+            dismiss()
         }
     }
 

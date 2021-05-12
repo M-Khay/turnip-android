@@ -182,6 +182,16 @@
             android:name="registrationDetails"
             app:argType="com.rooms.network.data.roomdetails.RegistrationDetails"
             app:nullable="true" />
+        <action
+            android:id="@+id/action_RoomRegistrationFragment_to_roomRegistrationDetailsFragment"
+            app:destination="@id/roomRegistrationDetailsFragment"
+            app:popUpTo="@id/RoomRegistrationFragment" />
     </fragment>
+
+    <fragment
+        android:id="@+id/roomRegistrationDetailsFragment"
+        android:name="com.rooms.ui.room.info.RoomRegistrationDetailsFragment"
+        android:label="RoomRegistrationDetailsFragment" />
+
 
 </navigation>

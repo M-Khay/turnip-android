@@ -73,6 +73,9 @@ class RoomChatFragment : Fragment() {
             if(it.hostNote.isNullOrEmpty().not()) {
                 pin_chat.visibility = View.VISIBLE
                 pinned_note_text.text = it.hostNote
+                pinned_note_text.post {
+                    expand_note.visibility = if (pinned_note_text.lineCount > 1) View.VISIBLE else View.GONE
+                }
                 pin_place.isActivated = true
             } else {
                 pin_chat.visibility = View.GONE
@@ -118,6 +121,15 @@ class RoomChatFragment : Fragment() {
             RoomHostNoteBottomSheet.newInstance(pinned_note_text.text.toString()).show(childFragmentManager,"room_host_note_bottomSheet")
         }
 
+        expand_note.setOnClickListener {
+            if (expand_note.rotation.toInt() == 0) {
+                expand_note.rotation = 180f
+                pinned_note_text.maxLines = 2
+            } else {
+                expand_note.rotation = 0f
+                pinned_note_text.maxLines = Int.MAX_VALUE
+            }
+        }
 
     }
 

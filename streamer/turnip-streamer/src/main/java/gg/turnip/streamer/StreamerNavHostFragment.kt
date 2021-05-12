@@ -97,7 +97,7 @@ class StreamerNavHostFragment : Fragment(), ActivityCompat.OnRequestPermissionsR
                 StreamService::class.java
             )
         )
-            !StreamService.endStreamDone
+            StreamService.streamRunning
         else false
         TurnipPlatformApiImpl.getApp()
             .getAPI<TurnipCrashReportingApi>(TurnipCrashReportingApi::class.java)?.setCustomKey(
@@ -126,10 +126,6 @@ class StreamerNavHostFragment : Fragment(), ActivityCompat.OnRequestPermissionsR
         viewModel.speedCheck()
         wireObserver()
         wireNavControllerListener(navController)
-        TurnipPlatformApiImpl.getApp()
-            .getAPI<TurnipCrashReportingApi>(TurnipCrashReportingApi::class.java)?.setCustomKey(
-                Pair(Constants.STREAM_LIVE, (!StreamService.endStreamDone).toString())
-            )
     }
 
     private fun wireNavControllerListener(navController: NavController) {

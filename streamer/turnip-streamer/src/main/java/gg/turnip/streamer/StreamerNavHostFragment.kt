@@ -88,6 +88,25 @@ class StreamerNavHostFragment : Fragment(), ActivityCompat.OnRequestPermissionsR
     private var updateChecked = false
     private val broadcastReceiver = ScreenCaptureBroadcastReceiver(handler)
 
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        //        val navHostFragment = requireActivity().supportFragmentManager.findFragmentById(R.id.nav_graph) as NavHostFragment
+//        val navController = navHostFragment.navController
+        fun isStreaming() = if (ServiceTools.isServiceRunning(
+                requireContext(),
+                StreamService::class.java
+            )
+        )
+            !StreamService.endStreamDone
+        else false
+        TurnipPlatformApiImpl.getApp()
+            .getAPI<TurnipCrashReportingApi>(TurnipCrashReportingApi::class.java)?.setCustomKey(
+                Pair(Constants.STREAM_LIVE, isStreaming().toString())
+            )
+    }
+
+//    override fun getLayoutRes(): Int = R.layout.fragment_streamer_navhost
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,

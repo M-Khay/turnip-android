@@ -314,7 +314,7 @@ class ExpandedPortraitOverlay(
         listener.repositionBubble()
         val displayMetrics = context.resources.displayMetrics
         val overlayWidth = (displayMetrics.widthPixels * expandedUIScreenPercentage).toInt()
-        if (overlayView != null) {
+        if (overlayView == null) {
             overlayView =
                 LayoutInflater.from(context)
                     .inflate(R.layout.streamer_overlay_expended_potrait_ui, null)

@@ -151,11 +151,22 @@
             android:text="v 1.1.14"
         />
 
+        <TextView
+            android:id="@+id/userID"
+            style="@style/Space18spGreyLightBold"
+            android:layout_below="@+id/tvVersion"
+            android:layout_centerHorizontal="true"
+            android:layout_marginBottom="@dimen/twelve_dp"
+            android:padding="@dimen/two_dp"
+            android:text="v 1.1.14"
+            android:textIsSelectable="true"
+            />
+
         <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btnLogout"
             android:layout_width="match_parent"
             android:layout_height="@dimen/forty_eight_dp"
-            android:layout_below="@+id/tvVersion"
+            android:layout_below="@+id/userID"
             android:layout_marginTop="@dimen/zero_dp"
             android:background="@drawable/background_rounded_corners_gray_black_20dp"
             android:fontFamily="@font/space_bold"

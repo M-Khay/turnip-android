@@ -1,9 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<TextView xmlns:android="http://schemas.android.com/apk/res/android"
-    style="@style/SpaceMedium12spGreyMediumNormal"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
-    android:text="name"
-    android:padding="@dimen/eight_dp">
+    android:background="@color/turnipGreyDarkest">
 
-</TextView>
+    <TextView
+        android:id="@+id/header_title"
+        style="@style/SpaceMedium12spGreyMediumNormal"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_margin="@dimen/one_dp"
+        android:padding="@dimen/eight_dp"
+        android:text="name"
+        android:background="@color/turnipGreyBlack">
+
+    </TextView>
+</LinearLayout>

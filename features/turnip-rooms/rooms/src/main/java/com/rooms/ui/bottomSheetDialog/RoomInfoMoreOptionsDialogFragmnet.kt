@@ -5,9 +5,12 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.navigation.fragment.findNavController
 import com.example.rooms_ui.R
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.rooms.network.data.roomdetails.RegistrationState
+import com.rooms.ui.room.container.RoomDetailsContainerFragmentDirections
+import com.rooms.ui.room.info.RoomInfoFragment
 import kotlinx.android.synthetic.main.bottomsheet_room_info_more_options.*
 
 class RoomInfoMoreOptionsDialogFragment : BottomSheetDialogFragment(),
@@ -63,11 +66,12 @@ class RoomInfoMoreOptionsDialogFragment : BottomSheetDialogFragment(),
         }
 
         all_entries.setOnClickListener {
-            Toast.makeText(
+/*            Toast.makeText(
                 requireContext(),
                 resources.getString(R.string.view_all_entries_toast_message),
                 Toast.LENGTH_SHORT
-            ).show()
+            ).show()*/
+            (parentFragment as? RoomInfoFragment)?.launchRoomRegistrationDetails()
             dismiss()
         }
 

@@ -7,6 +7,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
+import androidx.navigation.fragment.findNavController
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
@@ -20,6 +21,7 @@ import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.bottomSheetDialog.DateTimeUtil
 import com.rooms.ui.bottomSheetDialog.RoomInfoContainerDialogFragment
 import com.rooms.ui.bottomSheetDialog.RoomInfoMoreOptionsDialogFragment
+import com.rooms.ui.room.container.RoomDetailsContainerFragmentDirections
 import com.rooms.ui.room.container.RoomDetailsContainerViewModel
 import com.rooms.util.RoomCommonUtils
 import gg.turnip.streamer.network.remote.Failed
@@ -313,5 +315,11 @@ class RoomInfoFragment : BaseNavFragment(),
     }
 
     override fun showAllEntries() {
+    }
+
+    fun launchRoomRegistrationDetails() {
+        roomInfo?._id?.let {
+            findNavController().navigate(RoomDetailsContainerFragmentDirections.actionRoomDetailsContainerFragmentToRoomRegistrationDetailsFragment(it))
+        }
     }
 }

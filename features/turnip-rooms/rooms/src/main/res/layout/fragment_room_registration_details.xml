@@ -1,14 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/turnipGreyDarkest"
     android:padding="@dimen/sixteen_dp">
 
     <ImageView
-        android:id="@+id/imageView4"
+        android:id="@+id/back_icon"
         android:layout_width="@dimen/forty_dp"
         android:layout_height="@dimen/forty_dp"
         app:layout_constraintStart_toStartOf="parent"
@@ -16,24 +15,39 @@
         app:srcCompat="@drawable/back_grey" />
 
     <TextView
-        style="@style/Space20spWhiteBold"
         android:id="@+id/textView6"
+        style="@style/Space20spWhiteBold"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
         android:gravity="center"
         android:text="@string/response_summary"
-        app:layout_constraintStart_toStartOf="@+id/imageView4"
-        app:layout_constraintTop_toBottomOf="@+id/imageView4" />
+        app:layout_constraintStart_toStartOf="@+id/back_icon"
+        app:layout_constraintTop_toBottomOf="@+id/back_icon" />
 
-    <TableLayout
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        app:layout_constraintTop_toBottomOf="@id/textView6"
-        app:layout_constraintStart_toStartOf="@id/textView6"
+    <ScrollView
+        android:id="@+id/layout"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:fillViewport="true"
+        android:scrollbarStyle="outsideInset"
         android:layout_marginTop="@dimen/thirty_two_dp"
-        android:background="@color/turnipGreyBlack"
-        android:gravity="center">
+        android:scrollbars="vertical"
+        app:layout_constraintTop_toBottomOf="@id/textView6"
+        app:layout_constraintBottom_toBottomOf="parent">
 
-    </TableLayout>
+        <HorizontalScrollView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dip">
+
+            <TableLayout
+                android:id="@+id/registration_table"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@color/turnipGreyBlack"
+                android:gravity="center" />
+
+        </HorizontalScrollView>
+    </ScrollView>
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -29,7 +29,7 @@ object PusherEventListener {
         if (channelToSubscribe.isNotEmpty()) {
             subscribedChannels.addAll(channelToSubscribe)
             val eventsList = listOf(EventType.JOIN_ROOM, EventType.LEAVE_ROOM, EventType.EMPTY_ROOM, EventType.KICK_ROOM, EventType.MUTE_ROOM,
-                EventType.CLUB_ROLE_CHANGE
+                EventType.CLUB_ROLE_CHANGE,EventType.UPDATE_PUBLISHER
             )
             channelToSubscribe.forEach {
                 val subscribe = Subscribe(it, eventsList)

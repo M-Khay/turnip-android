@@ -6,6 +6,7 @@ import android.content.Context
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import com.rooms.network.data.editroom.EditAudioLobbySettingsRequest
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RoomMembersResponse
 import com.rooms.network.data.roomsettings.UpdateRoomInfoRequest
@@ -24,6 +25,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import okhttp3.ResponseBody
 import kotlin.coroutines.CoroutineContext
 
 class RoomDetailsViewModel(context: Application) : AndroidViewModel(context) {
@@ -32,9 +34,9 @@ class RoomDetailsViewModel(context: Application) : AndroidViewModel(context) {
     private val coroutineContext: CoroutineContext get() = Job() + Dispatchers.Default
     private val scope = CoroutineScope(coroutineContext)
 
-//    private val _roomDetails: MutableLiveData<StatefulResult<RoomDetailsResponse>> =
-//        MutableLiveData()
-//    val roomDetails: LiveData<StatefulResult<RoomDetailsResponse>> get() = _roomDetails
+    private val _audioLobbySetting: MutableLiveData<StatefulResult<ResponseBody>> =
+        MutableLiveData()
+    val audioLobbySetting: LiveData<StatefulResult<ResponseBody>> get() = _audioLobbySetting
 
     private val _roomMembers: MutableLiveData<StatefulResult<RoomMembersResponse>> =
         MutableLiveData()
@@ -155,6 +157,18 @@ class RoomDetailsViewModel(context: Application) : AndroidViewModel(context) {
             val data =
                 StatefulResponseHandler(_roomDetailsUpdateResponse) {
                     repository.updateRoomDetails(roomId,UpdateRoomInfoRequest(UpdateRoomRequestBody("Room", roomName,thumbnail)))
+                }.handleResponse(
+                    context
+                )
+            Log.d(TAG, data.toString())
+        }
+    }
+
+    fun editAudioLobbySettings(roomId: String,context: Context, editAudioLobbySettingsRequest : EditAudioLobbySettingsRequest) {
+        scope.launch(ApiConstant.context) {
+            val data =
+                StatefulResponseHandler(_audioLobbySetting) {
+                    repository.editAudioLobbySettings(roomId,editAudioLobbySettingsRequest)
                 }.handleResponse(
                     context
                 )

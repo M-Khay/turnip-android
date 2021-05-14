@@ -1,8 +1,10 @@
 package com.rooms.network.remote
 
+import com.rooms.network.data.audioLobby.ChangeUserAudioLobbyRoleRequest
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
 import com.rooms.network.data.clubsettings.UpdateClubDetailsRequest
 import com.rooms.network.data.createroom.CreateRoomResponse
+import com.rooms.network.data.editroom.EditAudioLobbySettingsRequest
 import com.rooms.network.data.editroom.EditRoomInfoRequest
 import com.rooms.network.data.registration.*
 import com.rooms.network.data.roomhome.RoomsHomeResponse
@@ -14,6 +16,7 @@ import com.rooms.network.data.roomList.RoomsListResponse
 import com.rooms.network.data.roomdetails.RoomMembersResponse
 import com.rooms.network.data.roomsettings.UpdateRoomInfoRequest
 import com.rooms.network.remote.data.*
+import okhttp3.ResponseBody
 import retrofit2.Response
 import retrofit2.http.*
 
@@ -27,7 +30,6 @@ interface ApiService {
 
     @GET(ApiConstant.PERSONAL_ROOMS_LIST)
     suspend fun getPersonalRoomList(): Response<PersonalRoomListResponse>
-
 
     @GET(ApiConstant.INVITE_DETAILS)
     suspend fun getInvitedRoomDetails(
@@ -115,6 +117,9 @@ interface ApiService {
     @PATCH(ApiConstant.UPDATE_ROOM_DETAILS)
     suspend fun addOrEditRoomInfo( @Path("roomId") roomId : String, @Body editRoomInfoRequest: EditRoomInfoRequest): Response<RoomDetailsResponse>
 
+    @PATCH(ApiConstant.UPDATE_ROOM_DETAILS)
+    suspend fun editAudioLobbySettings(@Path("roomId") roomId : String, @Body editRoomRequest: EditAudioLobbySettingsRequest): Response<ResponseBody>
+
     @PATCH(ApiConstant.UPDATE_CLUB_DETAILS)
     suspend fun updateClubDetails( @Path("clubId") roomId : String, @Body updateRoomInfoRequest: UpdateRoomInfoRequest): Response<Any>
 
@@ -150,4 +155,11 @@ interface ApiService {
     @POST(ApiConstant.CLUB_ROLE)
     suspend fun editUserClubRole( @Path("clubId") clubId: String, @Path("memberId")  memberId: String,
                                   @Body updateClubRequest : UpdateClubDetailsRequest): Response<Any>
+
+
+    @POST(ApiConstant.AUDIO_ROOM_ROLE)
+    suspend fun changeUserAudioLobbyRole( @Path("roomId") clubId: String, @Path("memberId")  memberId: String,
+                                  @Body changeUserAudioLobbyRequest : ChangeUserAudioLobbyRoleRequest): Response<ResponseBody>
+
+
 }

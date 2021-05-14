@@ -22,8 +22,8 @@ enum class EventType(val eventName: String) {
     EMPTY_ROOM("room.empty"),
     KICK_ROOM("room.kick"),
     MUTE_ROOM("room.mute"),
-    CLUB_ROLE_CHANGE("club.changeRole")
-
+    CLUB_ROLE_CHANGE("club.changeRole"),
+    UPDATE_PUBLISHER("room.updatePublisher")
 }
 
 enum class ChannelType(val channelName: String) {

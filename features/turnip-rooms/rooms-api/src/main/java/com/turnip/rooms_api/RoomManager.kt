@@ -36,6 +36,7 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
     private lateinit var mChannelKey : String
     private val mByteQueue : Queue<ByteArray> = LinkedList<ByteArray>()
 
+
     //private val fileWriter = PCMDataFileWriter(context, "room")
 
     init {
@@ -155,8 +156,8 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
         }
     }
 
-    fun joinChannel(channelKey: String, token: String, uid: Int) {
-        mRtcEngine?.setClientRole(CLIENT_ROLE_BROADCASTER)
+    fun joinChannel(channelKey: String, token: String, uid: Int, clientRole : Int ) {
+        mRtcEngine?.setClientRole(clientRole)
         // Notify the Rtc Engine that we want to use external
         // audio sources, instead of creating a recorder inside
         // the engine.
@@ -386,6 +387,9 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
     fun isChannelAlreadyJoined() : Boolean = mIsChannelJoined
 
     companion object {
+        const val AGORA_CLIENT_ROLE_BROADCASTER = CLIENT_ROLE_BROADCASTER
+        const val AGORA_CLIENT_ROLE_AUDIENCE = CLIENT_ROLE_AUDIENCE
+
         const val TAG = "RoomManager"
     }
 }

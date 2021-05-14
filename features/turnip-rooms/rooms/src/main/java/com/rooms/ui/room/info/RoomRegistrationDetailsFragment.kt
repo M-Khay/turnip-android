@@ -5,7 +5,6 @@ import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.LinearLayout
 import android.widget.TableRow
 import android.widget.TextView
 import androidx.fragment.app.viewModels
@@ -50,7 +49,9 @@ class RoomRegistrationDetailsFragment : BaseNavFragment() {
         roomContainerViewModel.roomRegistrationDetails.observe(viewLifecycleOwner, Observer {
             when(it) {
                 is Success<RoomRegistrationResponseDetails> -> {
-                    populateView(it.data.data)
+                    it.data.data?.let {
+                        populateView(it)
+                    }
                 }
                 is Loading -> {
                     //do nothing
@@ -64,6 +65,9 @@ class RoomRegistrationDetailsFragment : BaseNavFragment() {
     }
 
     private fun populateView(registrationResponse: RegistrationResponse) {
+        if (registrationResponse.headers.isNullOrEmpty() || registrationResponse.values == null) {
+            return
+        }
 
         registration_table.removeAllViews()
 
@@ -96,9 +100,6 @@ class RoomRegistrationDetailsFragment : BaseNavFragment() {
             }
             registration_table.addView(valueRow)
         }
-
-
-
     }
 
     private fun initListeners() {

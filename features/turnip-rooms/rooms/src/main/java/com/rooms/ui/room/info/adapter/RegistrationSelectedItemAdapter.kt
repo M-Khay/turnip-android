@@ -28,9 +28,6 @@ class RegistrationSelectedItemAdapter(
         val item = items.elementAt(position)
         holder.setData(item)
         holder.view.name.setOnClickListener {
-            if (isNameField(item.name)) {
-                return@setOnClickListener
-            }
             listener.onItemClicked(position, false)
             notifyDataSetChanged()
         }
@@ -42,6 +39,8 @@ class RegistrationSelectedItemAdapter(
             holder.view.name.setCompoundDrawablesRelativeWithIntrinsicBounds(0,0,0,0)
             holder.view.isMandatoryCB.visibility = View.GONE
             holder.view.isMandatoryTV.text = context.getString(R.string.this_is_mandatory)
+            holder.view.name.isEnabled = false
+            holder.view.isMandatoryCB.isChecked = true
         }
 
     }

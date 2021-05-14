@@ -82,7 +82,6 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, V
         tvVersion.text = Config.getVersion(requireActivity())
         tvFAQ.visibility = if (showFaqSection()) View.VISIBLE else View.GONE
         loading_view.visibility = View.GONE
-        userID.text = Prefs.getString(Constants.USER_ID)
 
 
     }

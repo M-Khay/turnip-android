@@ -11,6 +11,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
+import android.widget.ScrollView
 import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -19,6 +20,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rooms_ui.R
 import com.rooms.database.ChatMessages
 import com.rooms.database.TurnipRoomDatabaseClient
+import com.rooms.network.data.roomList.Room
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.service.RoomService
@@ -152,6 +154,8 @@ class RoomChatFragment : Fragment() {
     private fun collapsePinnedNote() {
         expand_note.rotation = 0f
         pinned_note_text.maxLines = 2
+        pinned_note_scroll.scrollTo(0,0)
+
     }
 
     private fun onRemovePinnedNoteClicked() {

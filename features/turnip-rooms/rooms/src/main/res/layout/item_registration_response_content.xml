@@ -12,7 +12,8 @@
         android:layout_margin="@dimen/one_dp"
         android:background="@color/turnipGreyBlack"
         android:padding="@dimen/eight_dp"
-        android:text="value">
+        android:text="value"
+        android:textIsSelectable="true">
 
     </TextView>
 </LinearLayout>

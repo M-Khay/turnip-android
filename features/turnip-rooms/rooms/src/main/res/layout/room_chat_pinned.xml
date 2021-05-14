@@ -30,31 +30,42 @@
             app:layout_constraintStart_toEndOf="@+id/imageView2"
             app:layout_constraintTop_toTopOf="@+id/imageView2" />
 
-        <TextView
-            android:id="@+id/pinned_note_text"
-            style="@style/SpaceMedium14spGreyDarkestNormal"
+        <ScrollView
+            android:id="@+id/pinned_note_scroll"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/twelve_dp"
-            android:layout_marginEnd="12dp"
-            android:layout_marginBottom="@dimen/twelve_dp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="@+id/textView14"
             app:layout_constraintTop_toBottomOf="@+id/textView14"
+            android:scrollbars="vertical"
+            android:layout_marginTop="@dimen/twelve_dp"
+            android:layout_marginEnd="12dp"
+            android:layout_marginBottom="@dimen/twelve_dp"
+            android:maxHeight="@dimen/two_hundred_sixteen_dp">
+
+        <TextView
+            android:id="@+id/pinned_note_text"
+            style="@style/SpaceMedium14spGreyDarkestNormal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
             android:autoLink="all"
             android:textIsSelectable="true"
+            android:text="this is some text to test it out thats all"
             android:ellipsize="end"
             android:maxHeight="@dimen/two_hundred_sixteen_dp"
             android:scrollbars="vertical"
             android:scrollbarThumbVertical="@color/grey_med"/>
+
+        </ScrollView>
+
 
         <ImageView
             android:id="@+id/close_button"
             android:layout_width="@dimen/twenty_four_dp"
             android:layout_height="@dimen/twenty_four_dp"
             android:src="@drawable/ic_close_circle_black"
-            app:layout_constraintEnd_toEndOf="@id/pinned_note_text"
+            app:layout_constraintEnd_toEndOf="@id/pinned_note_scroll"
             app:layout_constraintTop_toTopOf="@id/textView14"
             android:visibility="gone"/>
 

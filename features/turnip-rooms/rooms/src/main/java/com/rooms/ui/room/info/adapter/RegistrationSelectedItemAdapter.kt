@@ -1,5 +1,6 @@
 package com.rooms.ui.room.info.adapter
 
+import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -10,7 +11,8 @@ import kotlinx.android.synthetic.main.registration_selected_param_list_item_view
 
 class RegistrationSelectedItemAdapter(
     private val items: List<Fields>,
-    private val listener: RegistrationItemClickListener
+    private val listener: RegistrationItemClickListener,
+    private val context: Context
 ) : RecyclerView.Adapter<RegistrationSelectedItemAdapter.BaseViewHolder>() {
 
     override fun onCreateViewHolder(
@@ -23,14 +25,29 @@ class RegistrationSelectedItemAdapter(
     }
 
     override fun onBindViewHolder(holder: BaseViewHolder, position: Int) {
-        holder.setData(items.elementAt(position))
+        val item = items.elementAt(position)
+        holder.setData(item)
         holder.view.name.setOnClickListener {
+            if (isNameField(item.name)) {
+                return@setOnClickListener
+            }
             listener.onItemClicked(position, false)
             notifyDataSetChanged()
         }
         holder.view.isMandatoryCB.setOnCheckedChangeListener { buttonView, isChecked ->
-            items.elementAt(position).isRequired = isChecked
+            item.isRequired = isChecked
         }
+
+        if (isNameField(item.name)) {
+            holder.view.name.setCompoundDrawablesRelativeWithIntrinsicBounds(0,0,0,0)
+            holder.view.isMandatoryCB.visibility = View.GONE
+            holder.view.isMandatoryTV.text = context.getString(R.string.this_is_mandatory)
+        }
+
+    }
+
+    private fun isNameField(fieldKey : String) : Boolean {
+        return fieldKey == "Name"
     }
 
     override fun getItemCount(): Int {

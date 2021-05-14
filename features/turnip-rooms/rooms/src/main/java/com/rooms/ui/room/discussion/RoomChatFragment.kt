@@ -4,7 +4,10 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.text.TextUtils
+import android.text.method.ScrollingMovementMethod
+import android.util.Log
 import android.view.LayoutInflater
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
@@ -23,7 +26,6 @@ import com.rooms.ui.room.container.RoomDetailsContainerViewModel
 import com.rooms.ui.room.hostnote.RemoveHostNoteBottomSheet
 import com.rooms.ui.room.hostnote.RoomHostNoteBottomSheet
 import com.rooms.util.RoomCommonUtils
-import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import kotlinx.android.synthetic.main.fragment_room_chat.*
@@ -73,9 +75,10 @@ class RoomChatFragment : Fragment() {
             if(it.hostNote.isNullOrEmpty().not()) {
                 pin_chat.visibility = View.VISIBLE
                 pinned_note_text.text = it.hostNote
-                pinned_note_text.post {
-                    expand_note.visibility = if (pinned_note_text.lineCount > 1) View.VISIBLE else View.GONE
-                }
+                pinned_note_text.postDelayed ({
+                    Log.d(TAG, "setupView: no of lines " + pinned_note_text.lineCount  + " text ${pinned_note_text.text}" )
+                    expand_note.visibility = if (pinned_note_text.lineCount > 2) View.VISIBLE else View.GONE
+                        },200)
                 pin_place.isActivated = true
             } else {
                 pin_chat.visibility = View.GONE
@@ -105,6 +108,7 @@ class RoomChatFragment : Fragment() {
             }
         }
 
+
         pin_place.setOnClickListener {
             if (pin_place.isActivated) {
                 onRemovePinnedNoteClicked()
@@ -122,15 +126,32 @@ class RoomChatFragment : Fragment() {
         }
 
         expand_note.setOnClickListener {
-            if (expand_note.rotation.toInt() == 0) {
-                expand_note.rotation = 180f
-                pinned_note_text.maxLines = 2
+            if (expand_note.rotation.toInt() == 180) {
+                collapsePinnedNote()
             } else {
-                expand_note.rotation = 0f
+                expand_note.rotation = 180f
                 pinned_note_text.maxLines = Int.MAX_VALUE
+                pinned_note_text.maxHeight = RoomCommonUtils.dpToPixel(216,requireContext())
             }
         }
 
+        payments_text.setOnTouchListener { v, event ->
+            when (event.action) {
+                MotionEvent.ACTION_DOWN -> {
+                    collapsePinnedNote()
+                }
+                MotionEvent.ACTION_UP -> v.performClick()
+                else -> {
+                }
+            }
+            return@setOnTouchListener false
+        }
+
+    }
+
+    private fun collapsePinnedNote() {
+        expand_note.rotation = 0f
+        pinned_note_text.maxLines = 2
     }
 
     private fun onRemovePinnedNoteClicked() {
@@ -188,6 +209,8 @@ class RoomChatFragment : Fragment() {
         @JvmStatic
         fun newInstance() =
             RoomChatFragment()
+
+        const val TAG = "RoomChatFragment"
     }
 
     private fun hideSoftKeyboard() {

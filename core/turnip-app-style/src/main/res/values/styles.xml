@@ -569,6 +569,10 @@
         <item name="android:gravity">center</item>
     </style>
 
+    <style name="Space14spGreyBlack" parent="Space12spGreyBlack">
+        <item name="android:textSize">@dimen/fourteen_sp</item>
+    </style>
+
     <style name="Space14spWhiteBold" parent="@android:style/TextAppearance">
         <item name="android:textColor">@color/turnipWhite</item>
         <item name="android:layout_height">wrap_content</item>

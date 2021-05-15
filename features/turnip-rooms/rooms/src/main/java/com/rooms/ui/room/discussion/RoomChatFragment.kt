@@ -78,9 +78,11 @@ class RoomChatFragment : Fragment() {
                 pin_chat.visibility = View.VISIBLE
                 pinned_note_text.text = it.hostNote
                 pinned_note_text.postDelayed ({
-                    Log.d(TAG, "setupView: no of lines " + pinned_note_text.lineCount  + " text ${pinned_note_text.text}" )
-                    expand_note.visibility = if (pinned_note_text.lineCount > 2) View.VISIBLE else View.GONE
-                        },200)
+                    if (isAdded) {
+                        Log.d(TAG, "setupView: no of lines " + pinned_note_text.lineCount  + " text ${pinned_note_text.text}" )
+                        expand_note.visibility = if (pinned_note_text.lineCount > 2) View.VISIBLE else View.GONE
+                    }
+                                              },200)
                 pin_place.isActivated = true
             } else {
                 pin_chat.visibility = View.GONE

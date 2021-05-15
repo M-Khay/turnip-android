@@ -187,5 +187,12 @@
 
     <string name="cannot_edit_payment_title">Cannot edit payments!</string>
     <string name="cannot_edit_payment_subtitle">Once registrations are ended, you cannot edit the payment amount.</string>
+    <string name="you_can_edit_or_remove_the_note_anytime">💡 You can edit or remove the pinned note anytime.</string>
+    <string name="add_note">Add Note</string>
+    <string name="hint_enter_message_here">Enter message here...</string>
+    <string name="pinned_note">Pinned Note</string>
+    <string name="remove_pinned_note">Remove Pinned Note?</string>
+    <string name="confirm_remove_note">Are you sure you want to remove the note?</string>
+    <string name="edit_note">Edit Note</string>
 
 </resources>

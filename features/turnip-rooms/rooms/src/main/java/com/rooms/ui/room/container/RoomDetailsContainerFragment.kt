@@ -1,6 +1,7 @@
 package com.rooms.ui.room.container
 
 import android.os.Bundle
+import android.os.Handler
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -86,6 +87,13 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
         initFragmentHeaderView()
         wireObserver()
         wireListeners()
+
+        Handler().postDelayed({
+            if (isAdded) {
+                if (Prefs.getBoolean(navigationArgs.roomID, false)) {
+                    viewPager.currentItem = 1
+                }            }
+        }, 200)
     }
 
     override fun onResume() {
@@ -109,9 +117,6 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
             Observer<StatefulResult<RoomDetailsResponse>> { state ->
                 when (state) {
                     is Success<RoomDetailsResponse> -> {
-                        if (Prefs.getBoolean(navigationArgs.roomID, false)) {
-                            viewPager.currentItem = 1
-                        }
                         roomInfo = state.data.data
                         setupView()
                         loading_view.visibility = View.GONE

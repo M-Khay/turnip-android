@@ -5,6 +5,7 @@ import com.example.rooms_ui.BuildConfig
 import com.facebook.stetho.okhttp3.StethoInterceptor
 import com.rooms.network.data.clubsettings.UpdateClubDetailsRequest
 import com.rooms.network.data.editroom.EditRoomInfoRequest
+import com.rooms.network.data.editroom.UpdateHostNote
 import com.rooms.network.data.registration.CreateRoomRegistrationRequest
 import com.rooms.network.data.registration.DoRoomRegistrationRequest
 import com.rooms.network.data.registration.EndRegistrationRequest
@@ -158,6 +159,8 @@ class ApiClient(context: Context) {
         apiService.updateRoomPrice(roomId, request)
 
     suspend fun makeUserAsAdmin(clubId : String, memberId: String, updateClubRequest : UpdateClubDetailsRequest) = apiService.editUserClubRole(clubId,memberId,updateClubRequest)
+
+    suspend fun updateHostNote(roomId: String,note : UpdateHostNote) = apiService.updateHostNote(roomId,note)
 
 }
 

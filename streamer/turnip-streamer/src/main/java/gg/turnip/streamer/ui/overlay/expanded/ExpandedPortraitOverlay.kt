@@ -314,21 +314,23 @@ class ExpandedPortraitOverlay(
         listener.repositionBubble()
         val displayMetrics = context.resources.displayMetrics
         val overlayWidth = (displayMetrics.widthPixels * expandedUIScreenPercentage).toInt()
-        overlayView =
-            LayoutInflater.from(context)
-                .inflate(R.layout.streamer_overlay_expended_potrait_ui, null)
-        initializeViews(overlayView)
+        if (overlayView == null) {
+            overlayView =
+                LayoutInflater.from(context)
+                    .inflate(R.layout.streamer_overlay_expended_potrait_ui, null)
+            initializeViews(overlayView)
 
-        overlayView?.setOnTouchListener(object : View.OnTouchListener {
-            override fun onTouch(v: View?, event: MotionEvent?): Boolean {
-                event?.let {
-                    if (it.action == MotionEvent.ACTION_UP) {
-                        removeExpandedUI()
+            overlayView?.setOnTouchListener(object : View.OnTouchListener {
+                override fun onTouch(v: View?, event: MotionEvent?): Boolean {
+                    event?.let {
+                        if (it.action == MotionEvent.ACTION_UP) {
+                            removeExpandedUI()
+                        }
                     }
+                    return true
                 }
-                return true
-            }
-        })
+            })
+        }
 
         var flag: Int = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY;
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
@@ -362,7 +364,7 @@ class ExpandedPortraitOverlay(
             overlayVisible = false
             overlayView?.run {
                 windowManager.removeView(this)
-                overlayView = null
+//                overlayView = null
             }
             is_first_time_overlay_opened = false
 

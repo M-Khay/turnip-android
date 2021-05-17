@@ -1,6 +1,7 @@
 package com.rooms.util
 
 import android.content.Context
+import android.util.TypedValue
 import android.widget.TextView
 import com.example.rooms_ui.R
 import com.rooms.network.data.roomList.Room
@@ -57,6 +58,13 @@ object RoomCommonUtils {
 
     fun isOwner(role: String): Boolean {
         return role == "owner"
+    }
+
+    fun dpToPixel(dp : Int, context: Context) : Int {
+        return TypedValue.applyDimension(
+            TypedValue.COMPLEX_UNIT_DIP,
+            dp.toFloat(),
+            context.resources.displayMetrics).toInt()
     }
 
     //to set display name for a user in room/club

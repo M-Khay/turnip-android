@@ -162,6 +162,8 @@ class ApiClient(context: Context) {
 
     suspend fun updateHostNote(roomId: String,note : UpdateHostNote) = apiService.updateHostNote(roomId,note)
 
+    suspend fun getRoomRegistrationEntries(roomId: String) = apiService.getRoomRegistrationEntries(roomId)
+
 }
 
 

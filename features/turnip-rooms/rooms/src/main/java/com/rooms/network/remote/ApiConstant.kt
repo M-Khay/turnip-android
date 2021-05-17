@@ -44,6 +44,8 @@ object ApiConstant {
     const val GOOGLE_AUTH = "api/v1/oauth/callback/google"
     const val FACEBOOK_AUTH = "api/v1/oauth/callback/facebook"
 
+    const val ROOM_REGISTRATION_DETAILS = "/api/v1/rooms/{roomId}/registration/responses"
+
 
     val context = Dispatchers.IO + CoroutineExceptionHandler { _, t ->
         t.printStackTrace()

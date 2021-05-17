@@ -97,7 +97,7 @@ class AddOrEditRoomRegistrationFragment(containerFragmentListener: ContainerFrag
             )
         selectedRegistrationItem.adapter =
             RegistrationSelectedItemAdapter(
-                usedRegistrationItems, this
+                usedRegistrationItems, this, requireContext()
             )
 
     }

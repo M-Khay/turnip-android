@@ -18,13 +18,13 @@ private const val SOUND_THRESHOLD_FOR_SPEECH_INDICATOR = 10
 class RoomMembersViewAdapter(
     val context: Context, private val members: MutableList<RoomMembersInfoWithViewType>,
     private val muteStatusInfo: MutableMap<Int, Boolean>,
-     val audioVolumeInfo: MutableMap<Int, Int>,
+    val audioVolumeInfo: MutableMap<Int, Int>,
     private val hostUid: Int,
     private val listener: RoomMemberEventListener?
 ) : RecyclerView.Adapter<BaseViewHolder>() {
 
     val mItemSpeakingAnimation = getItemAnimation()
-
+    private var hasAudience: Boolean = false
 
     fun updateAudioInfo(muteInfo: Map<Int, Boolean>, volumeInfo: Map<Int, Int>) {
         with(muteStatusInfo) {
@@ -58,10 +58,11 @@ class RoomMembersViewAdapter(
         memberList.filter { it.publisher }.forEach {
             members.add(RoomMembersInfoWithViewType(RoomMemberViewType.PUBLISHER, it))
         }
-        members.add(RoomMembersInfoWithViewType(RoomMemberViewType.AUDIENCE_HEADER, null))
-        memberList.filter { !it.publisher }.forEach {
-            members.add(RoomMembersInfoWithViewType(RoomMemberViewType.AUDIENCE, it))
-
+        if (hasAudience) {
+            members.add(RoomMembersInfoWithViewType(RoomMemberViewType.AUDIENCE_HEADER, null))
+            memberList.filter { !it.publisher }.forEach {
+                members.add(RoomMembersInfoWithViewType(RoomMemberViewType.AUDIENCE, it))
+            }
         }
         notifyDataSetChanged()
     }
@@ -165,6 +166,9 @@ class RoomMembersViewAdapter(
         const val TAG = "RoomMembersViewAdapter"
     }
 
+    fun toggleAudienceSection(isEnabled: Boolean?) {
+        hasAudience = isEnabled ?: false
+    }
 }
 
 

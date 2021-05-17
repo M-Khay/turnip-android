@@ -254,6 +254,14 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
                 EventType.CLUB_ROLE_CHANGE.eventName -> {
                     //
                 }
+                EventType.UPDATE_PUBLISHER.eventName->{
+                    mRoomManager?.changeUserRole(
+                        if(it.payload?.publisher == true)
+                            RoomManager.AGORA_CLIENT_ROLE_BROADCASTER
+                        else
+                            RoomManager.AGORA_CLIENT_ROLE_AUDIENCE
+                    )
+                }
                 else -> {
                     // do nothing
                 }
@@ -457,6 +465,9 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
         fireRoomEvent(isJoined = true, userConfigUpdate = false)
     }
 
+    override fun onUserRoleChanged() {
+        // Fire Room EVent
+    }
     private fun fireRoomEvent(
         isJoined: Boolean,
         userConfigUpdate: Boolean,

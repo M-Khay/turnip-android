@@ -19,6 +19,7 @@ import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.GridLayoutManager.SpanSizeLookup
 import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.FragmentRoomAudioLobbyBinding
+import com.rooms.network.data.audioLobby.ChangeUserAudioLobbyRoleRequest
 import com.rooms.network.data.editroom.EditAudioLobbySettings
 import com.rooms.network.data.editroom.EditAudioLobbySettingsRequest
 import com.rooms.network.data.pusher.RoomPusherEvent
@@ -29,6 +30,7 @@ import com.rooms.service.RoomService
 import com.rooms.service.event.RoomEvent
 import com.rooms.service.event.RoomRxBus
 import com.rooms.ui.BaseNavFragment
+import com.rooms.ui.bottomSheetDialog.AudioLobbyMemberOptionDialogFragment
 import com.rooms.ui.bottomSheetDialog.AudioSource
 import com.rooms.ui.bottomSheetDialog.ChangeAudioRoomSettingsDialogFragment
 import com.rooms.ui.bottomSheetDialog.ChangeAudioSourceDialogFragment
@@ -49,7 +51,6 @@ import kotlinx.android.synthetic.main.bottomview_room_details_control.view.*
 import kotlinx.android.synthetic.main.empty_audio_room_ghost_view.*
 import kotlinx.android.synthetic.main.error_tryagain_room_details.*
 import kotlinx.android.synthetic.main.fragment_room_audio_lobby.*
-import okhttp3.ResponseBody
 
 
 private const val PERMISSIONS_REQUEST_CODE = 2121
@@ -67,7 +68,7 @@ private const val ROOM_DETAILS_ARGS = "ROOM_DETIALS_ARGS"
 
 class RoomAudioLobbyFragment : BaseNavFragment() {
 
-    private val viewModel: RoomDetailsViewModel by viewModels()
+    private val viewModel: RoomAudioLobbyViewModel by viewModels()
     private val sharedViewModel: RoomSharedViewModel by viewModels(ownerProducer = { requireActivity() })
     private val roomContainerViewModel: RoomDetailsContainerViewModel by viewModels(ownerProducer = { requireParentFragment() })
 
@@ -132,6 +133,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                     empty_room_invite_view.visibility = View.GONE
                 } else {
                     empty_room_invite_view.visibility = View.VISIBLE
+                    empty_room_invite_view.visibility = View.GONE
                     if (it.host) {
                         empty_room_invite_button.visibility = View.VISIBLE
                         empty_room_invite_image.setImageResource(R.drawable.owner_invite_icon)
@@ -174,10 +176,13 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                     }
 
                 } else null
+
             )
+            mRooMembersViewAdapter?.toggleAudienceSection(roomInfo?.hasAudience)
             mRooMembersViewAdapter?.updateMembersView(getMembersList())
             binding.membersView.adapter = mRooMembersViewAdapter
         } else {
+            mRooMembersViewAdapter?.toggleAudienceSection(roomInfo?.hasAudience)
             mRooMembersViewAdapter?.updateMembersView(getMembersList())
         }
     }
@@ -191,6 +196,11 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     ) {
         RoomUserOptionsDialog.newInstance(user, xPos, yPos, peekLeft, isMuted)
             .show(childFragmentManager, tag)
+
+        AudioLobbyMemberOptionDialogFragment(user, roomInfo?.hasAudience ?: false, isMuted).show(
+            childFragmentManager,
+            tag
+        )
     }
 
     private fun getMembersList(): MutableList<RoomMemberInfo> {
@@ -243,12 +253,13 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         })
         sharedViewModel.pusherRoomEvent.observe(viewLifecycleOwner, Observer {
             onPusherRoomEvent(it.getContentIfNotHandled())
-        })
 
+        })
         viewModel.audioLobbySetting.observe(viewLifecycleOwner, Observer { state ->
             when (state) {
-                is Success<ResponseBody> -> {
+                is Success<RoomDetailsResponse> -> {
                     loading_view.visibility = View.GONE
+                    roomContainerViewModel.updateRoomDetails(state.data)
                 }
                 is Loading -> {
                     loading_view.visibility = View.VISIBLE
@@ -275,6 +286,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                 if (!it.payload?.members.isNullOrEmpty()) {
                     roomInfo?.updateData(it.payload)
                     updateMembersView()
+                    updateControlView()
                 }
             }
         }
@@ -345,7 +357,15 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                     }
                 }
             }
+            binding.controlsView.mic_control.visibility =
+                if (roomInfo.publisher) View.VISIBLE else View.GONE
         }
+    }
+
+    private fun updateControlView() {
+        binding.controlsView.mic_control.visibility =
+            if (roomInfo?.publisher == true) View.VISIBLE else View.GONE
+
     }
 
     private val audioRoomSettingListener = object :
@@ -442,7 +462,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
 
     fun clientRole(): Int {
         roomInfo?.let {
-            if (RoomCommonUtils.isAdminOrOwner(it.role) || it.hasAudience.not()) {
+            if (RoomCommonUtils.isAdminOrOwner(it.role) || it.hasAudience.not() || roomInfo?.publisher == true) {
                 return RoomManager.AGORA_CLIENT_ROLE_BROADCASTER
             }
             if (it.hasAudience)
@@ -480,6 +500,17 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     fun muteUser(userId: String) {
         roomInfo?.let {
             viewModel.muteMember(it._id, userId, requireContext())
+        }
+    }
+
+    fun changeUserRole(userId: String, isPublisher: Boolean) {
+        roomInfo?.let {
+            viewModel.changeMemberRole(
+                it._id,
+                userId,
+                ChangeUserAudioLobbyRoleRequest(isPublisher),
+                requireContext()
+            )
         }
     }
 

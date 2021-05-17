@@ -10,6 +10,7 @@ import com.turnip.rooms_api.util.AudioUtil
 import io.agora.rtc.Constants.*
 import io.agora.rtc.IAudioFrameObserver
 import io.agora.rtc.IRtcEngineEventHandler
+import io.agora.rtc.RtcChannel
 import io.agora.rtc.RtcEngine
 import java.util.*
 
@@ -263,12 +264,20 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
 
     fun onTerminate() {
         //fileWriter.close()
-        removeEventHandler(this)
+        removeEventHandler(
+            this)
         RtcEngine.destroy()
+    }
+
+    fun changeUserRole(role : Int){
+        mRtcEngine?.setClientRole(role)
+
+        roomAPIListener?.onUserRoleChanged()
     }
 
     override fun onLeaveChannel(stats: IRtcEngineEventHandler.RtcStats?) {
         mIsChannelJoined = false
+
         val leftChannel = leaveChannelQueue.poll()
         Log.d(TAG, "onLeaveChannel: $leftChannel")
         roomAPIListener?.onLeaveChannel(stats?.totalDuration ?: -1, leftChannel)

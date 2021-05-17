@@ -10,15 +10,19 @@ import kotlinx.android.synthetic.main.bottomsheet_change_audio_room_settings.*
 
 const val HAS_AUDIENCE = "has_audience"
 
-class ChangeAudioRoomSettingsDialogFragment : BottomSheetDialogFragment()  {
+class ChangeAudioRoomSettingsDialogFragment : BottomSheetDialogFragment() {
 
     interface AudioRoomSettingListener {
         fun onDoneClicked(boolean: Boolean)
     }
 
-    var audioRoomSettingListener : AudioRoomSettingListener? = null
+    var audioRoomSettingListener: AudioRoomSettingListener? = null
+
     companion object {
-        fun newInstance(hasAudience: Boolean, mAudioRoomSettingListener: AudioRoomSettingListener): ChangeAudioRoomSettingsDialogFragment =
+        fun newInstance(
+            hasAudience: Boolean,
+            mAudioRoomSettingListener: AudioRoomSettingListener
+        ): ChangeAudioRoomSettingsDialogFragment =
             ChangeAudioRoomSettingsDialogFragment().apply {
                 arguments = Bundle().apply {
                     putBoolean(HAS_AUDIENCE, hasAudience)
@@ -43,12 +47,13 @@ class ChangeAudioRoomSettingsDialogFragment : BottomSheetDialogFragment()  {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         enableAudienceSwitch.setOnCheckedChangeListener { _, isChecked ->
-            if(isChecked){
+            if (isChecked) {
                 infoContainer.visibility = View.VISIBLE
-            }else{
+            } else {
                 infoContainer.visibility = View.GONE
             }
         }
+        enableAudienceSwitch.isChecked = arguments?.getBoolean(HAS_AUDIENCE, false) ?: false
 
         done.setOnClickListener {
             audioRoomSettingListener?.onDoneClicked(enableAudienceSwitch.isChecked)

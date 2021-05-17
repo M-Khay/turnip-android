@@ -13,6 +13,8 @@
         android:layout_height="@dimen/forty_dp"
         android:layout_marginStart="20dp"
         app:layout_constraintBottom_toBottomOf="parent"
+        tools:visibility="visible"
+        android:visibility="gone"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         app:srcCompat="@drawable/room_mic_contols_bg" />
@@ -46,6 +48,7 @@
         android:layout_marginStart="@dimen/sixteen_dp"
         app:layout_constraintStart_toEndOf="@+id/invite"
         app:layout_constraintTop_toTopOf="parent"
+
         app:layout_constraintBottom_toBottomOf="parent"
         app:srcCompat="@drawable/ic_setting_with_gray_backgound"
         android:visibility="gone"

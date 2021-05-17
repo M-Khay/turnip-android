@@ -194,8 +194,8 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         peekLeft: Boolean,
         isMuted: Boolean
     ) {
-        RoomUserOptionsDialog.newInstance(user, xPos, yPos, peekLeft, isMuted)
-            .show(childFragmentManager, tag)
+//        RoomUserOptionsDialog.newInstance(user, xPos, yPos, peekLeft, isMuted)
+//            .show(childFragmentManager, tag)
 
         AudioLobbyMemberOptionDialogFragment(user, roomInfo?.hasAudience ?: false, isMuted).show(
             childFragmentManager,

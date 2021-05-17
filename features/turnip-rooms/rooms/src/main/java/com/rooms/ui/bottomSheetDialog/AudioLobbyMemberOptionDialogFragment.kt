@@ -4,13 +4,18 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import com.bumptech.glide.Glide
 import com.example.rooms_ui.R
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.rooms.network.data.roomdetails.RoomMemberInfo
+import com.rooms.ui.room.details.RoomAudioLobbyFragment
+import kotlinx.android.synthetic.main.bottomsheet_audio_room_member_option.*
 
-class AudioLobbyMemberOptionDialogFragment(val user: RoomMemberInfo,
-                                           val hasAudience : Boolean,
-                                           val isMuted: Boolean) : BottomSheetDialogFragment() {
+class AudioLobbyMemberOptionDialogFragment(
+    val user: RoomMemberInfo,
+    val hasAudience: Boolean,
+    val isMuted: Boolean
+) : BottomSheetDialogFragment() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -22,17 +27,58 @@ class AudioLobbyMemberOptionDialogFragment(val user: RoomMemberInfo,
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        return inflater.inflate(R.layout.bottomsheet_change_audio_room_settings, container, false)
+        return inflater.inflate(R.layout.bottomsheet_audio_room_member_option, container, false)
     }
 
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         setupView()
+        wireListeners()
+    }
+
+    private fun wireListeners() {
+        mute_action_container.setOnClickListener {
+            if (isMuted.not()) {
+                (parentFragment as? RoomAudioLobbyFragment)?.muteUser(
+                    userId = user.id)
+            }
+        }
+
+        role_container.setOnClickListener {
+            (parentFragment as? RoomAudioLobbyFragment)?.changeUserRole(
+                userId = user.id,
+                isPublisher = user.publisher.not()
+            )
+            dismiss()
+        }
+
+        remove_container.setOnClickListener {
+            (parentFragment as? RoomAudioLobbyFragment)?.kickUser(userId = user.id)
+            dismiss()
+
+        }
 
     }
 
     private fun setupView() {
+        Glide.with(requireContext()).load(user.profilePicUrl)
+            .into(user_image)
+        user_name.text = user.firstName
+
+        if (hasAudience) {
+            role_container.visibility = View.VISIBLE
+            if (user.publisher) {
+                mute_action_container.visibility = View.VISIBLE
+                role_text.text = resources.getString(R.string.move_audience_text)
+            } else {
+                mute_action_container.visibility = View.GONE
+                role_text.text = resources.getString(R.string.move_publisher_text)
+            }
+        } else {
+            role_container.visibility = View.GONE
+            mute_action_container.visibility = View.VISIBLE
+        }
 
     }
 }

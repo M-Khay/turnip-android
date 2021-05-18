@@ -66,7 +66,7 @@ open class PublisherViewHolder(
 
             Glide.with(context).load(member.profilePicUrl)
                 .error(
-                    Glide.with(context).load(R.drawable.room_member_placeholder).transform(
+                    Glide.with(context).load(R.drawable.ic_placeholder_room_club).transform(
                         CenterCrop(), RoundedCorners(
                             96
                         )
@@ -151,7 +151,7 @@ class AudienceViewHolder(
 
             Glide.with(context).load(member.profilePicUrl)
                 .error(
-                    Glide.with(context).load(R.drawable.room_member_placeholder).transform(
+                    Glide.with(context).load(R.drawable.ic_placeholder_room_club).transform(
                         CenterCrop(), RoundedCorners(
                             60
                         )
@@ -159,7 +159,6 @@ class AudienceViewHolder(
                 )
                 .transform(CenterCrop(), RoundedCorners(60))
                 .into(view.profile_icon_audience)
-
 
         }
 

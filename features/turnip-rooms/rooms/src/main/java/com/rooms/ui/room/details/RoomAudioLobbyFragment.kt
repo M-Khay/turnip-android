@@ -134,7 +134,6 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                     empty_room_invite_view.visibility = View.GONE
                 } else {
                     empty_room_invite_view.visibility = View.VISIBLE
-                    empty_room_invite_view.visibility = View.GONE
                     if (it.host) {
                         empty_room_invite_button.visibility = View.VISIBLE
                         empty_room_invite_image.setImageResource(R.drawable.owner_invite_icon)

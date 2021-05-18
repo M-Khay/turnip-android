@@ -25,6 +25,7 @@ class RoomMembersViewAdapter(
 
     val mItemSpeakingAnimation = getItemAnimation()
     private var hasAudience: Boolean = false
+    private var audienceCount : Int? = null
 
     fun updateAudioInfo(muteInfo: Map<Int, Boolean>, volumeInfo: Map<Int, Int>) {
         with(muteStatusInfo) {
@@ -63,7 +64,9 @@ class RoomMembersViewAdapter(
             memberList.filter { !it.publisher }.forEach {
                 members.add(RoomMembersInfoWithViewType(RoomMemberViewType.AUDIENCE, it))
             }
+            audienceCount =   memberList.filter { !it.publisher }.size
         }
+
         notifyDataSetChanged()
     }
 
@@ -75,6 +78,8 @@ class RoomMembersViewAdapter(
     fun isMuted(id: Int): Boolean {
         return muteStatusInfo.containsKey(id) && muteStatusInfo[id] ?: false
     }
+
+    fun getAudienceCount() = audienceCount
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): BaseViewHolder {
         var holder: BaseViewHolder? = null
@@ -91,7 +96,7 @@ class RoomMembersViewAdapter(
                 holder = HeaderViewHolder(
                     LayoutInflater.from(parent.context).inflate(
                         R.layout.item_audio_lobby_header_view, parent, false
-                    )
+                    ) ,this
                 )
             }
 
@@ -116,11 +121,11 @@ class RoomMembersViewAdapter(
 
     override fun onBindViewHolder(holder: BaseViewHolder, position: Int) {
         val data = members[position]
-        data.data?.let {
+//        data.data?.let {
             holder.bind(
                 data.data
             )
-        }
+//        }
     }
 
     fun isSpeaking(agoraUid: Int, volumeInfo: MutableMap<Int, Int>): Boolean {

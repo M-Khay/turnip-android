@@ -108,14 +108,15 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
 
     private fun initView() {
         initControlsView()
-        val layoutManager = GridLayoutManager(requireContext(), 3)
+        val layoutManager = GridLayoutManager(requireContext(), 12)
         binding.membersView.layoutManager = layoutManager
 
         layoutManager.spanSizeLookup = object : SpanSizeLookup() {
             override fun getSpanSize(position: Int): Int {
                 return when (mRooMembersViewAdapter?.getItemViewType(position)) {
-                    RoomMemberViewType.PUBLISHER.value -> 1
-                    RoomMemberViewType.AUDIENCE_HEADER.value -> 3
+                    RoomMemberViewType.PUBLISHER.value -> 4
+                    RoomMemberViewType.AUDIENCE_HEADER.value -> 12
+                    RoomMemberViewType.AUDIENCE.value -> 3
                     else -> 1
                 }
             }
@@ -192,10 +193,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         xPos: Int,
         yPos: Int,
         peekLeft: Boolean,
-        isMuted: Boolean
-    ) {
-//        RoomUserOptionsDialog.newInstance(user, xPos, yPos, peekLeft, isMuted)
-//            .show(childFragmentManager, tag)
+        isMuted: Boolean) {
 
         AudioLobbyMemberOptionDialogFragment(user, roomInfo?.hasAudience ?: false, isMuted).show(
             childFragmentManager,

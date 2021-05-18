@@ -5,6 +5,8 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import com.bumptech.glide.Glide
+import com.bumptech.glide.load.resource.bitmap.CenterCrop
+import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.rooms.network.data.roomdetails.RoomMemberInfo
@@ -65,6 +67,7 @@ class AudioLobbyMemberOptionDialogFragment(
 
     private fun setupView() {
         Glide.with(requireContext()).load(user.profilePicUrl)
+            .transform(CenterCrop(), RoundedCorners(40))
             .into(user_image)
         user_name.text = user.firstName
 

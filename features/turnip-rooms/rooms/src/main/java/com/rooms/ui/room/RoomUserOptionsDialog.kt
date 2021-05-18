@@ -42,11 +42,10 @@ class RoomUserOptionsDialog(
         val muteImageView = view.findViewById<ImageView>(R.id.mute_user)
         muteImageView.isActivated = isMuted.not()
         muteImageView.setOnClickListener {
-//            if (isMuted.not()) {
-                (parentFragment as? RoomAudioLobbyFragment)?.changeUserRole(userId = user.id,
-                    isPublisher = user.publisher.not()
+            if (isMuted.not()) {
+                (parentFragment as? RoomAudioLobbyFragment)?.muteUser(userId = user.id
                 )
-//            }
+            }
             dismiss()
         }
         view.findViewById<ImageView>(R.id.kick_user).setOnClickListener {

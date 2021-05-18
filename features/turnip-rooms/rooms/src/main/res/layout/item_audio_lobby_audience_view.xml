@@ -69,7 +69,6 @@
         android:layout_marginStart="4dp"
         android:layout_marginBottom="4dp"
         app:srcCompat="@drawable/ic_room_mic_disabled_gray_dark_background"
-        android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="@+id/person_view_audience"
         app:layout_constraintStart_toStartOf="@+id/person_view_audience" />
 

@@ -11,8 +11,10 @@ import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
 import com.rooms.network.data.roomdetails.RoomMemberInfo
 import com.rooms.util.RoomCommonUtils
-import kotlinx.android.synthetic.main.item_audio_lobby_publisher_view.view.*
 import kotlinx.android.synthetic.main.item_audio_lobby_audience_view.view.*
+import kotlinx.android.synthetic.main.item_audio_lobby_publisher_view.view.*
+import kotlinx.android.synthetic.main.item_audio_lobby_publisher_view.view.*
+import kotlinx.android.synthetic.main.item_audio_lobby_header_view.view.*
 
 
 abstract class BaseViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
@@ -113,7 +115,7 @@ class AudienceViewHolder(
         user: RoomMemberInfo,
         x: Int, y: Int, left: Boolean, isMuted: Boolean
     ) -> Unit
-) :BaseViewHolder(view) {
+) : BaseViewHolder(view) {
     override fun bind(data: Any?) {
         val roomMemberInfo = data as RoomMemberInfo
 
@@ -151,11 +153,11 @@ class AudienceViewHolder(
                 .error(
                     Glide.with(context).load(R.drawable.room_member_placeholder).transform(
                         CenterCrop(), RoundedCorners(
-                            96
+                            60
                         )
                     )
                 )
-                .transform(CenterCrop(), RoundedCorners(96))
+                .transform(CenterCrop(), RoundedCorners(60))
                 .into(view.profile_icon_audience)
 
 
@@ -177,7 +179,8 @@ class AudienceViewHolder(
             }
         }
 
-        view.user_mute_state_audience.visibility = if (isMuted) View.VISIBLE else View.GONE
+        // Audience is always in mute state
+        view.user_mute_state_audience.visibility = View.VISIBLE
         if (isSpeaking) {
             if (view.speech_indicator_audienece.visibility == View.GONE) {
                 view.speech_indicator_audienece.visibility = View.VISIBLE
@@ -189,9 +192,11 @@ class AudienceViewHolder(
     }
 }
 
-class HeaderViewHolder(val view : View):BaseViewHolder(view) {
+class HeaderViewHolder(
+    val view: View, private val roomMembersViewAdapter: RoomMembersViewAdapter
+) : BaseViewHolder(view) {
 
     override fun bind(data: Any?) {
-
+        view.audience_header.text = "Audience (${roomMembersViewAdapter.getAudienceCount()})"
     }
 }

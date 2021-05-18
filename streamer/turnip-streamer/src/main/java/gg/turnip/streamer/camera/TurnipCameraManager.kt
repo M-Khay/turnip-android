@@ -237,10 +237,11 @@ class TurnipCameraManager(
                 previewSize?.let { texture.setDefaultBufferSize(it.width, it.height) }
                 previewSurface = Surface(texture)
             }
-            previewSurface?.let {
-                Handler(Looper.getMainLooper()).postDelayed(Runnable {
-                    bindSurfaceToCamera(listOf(it, surface))
-                }, 300)
+            previewSurface?.let { try {
+                bindSurfaceToCamera(listOf(it, surface))
+            } catch (e: Exception) {
+                Log.e(TAG, e.message)
+            }
             }
         } else {
             startCamera()

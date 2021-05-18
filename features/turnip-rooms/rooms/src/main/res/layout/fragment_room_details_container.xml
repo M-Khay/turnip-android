@@ -245,4 +245,13 @@
         app:layout_constraintBottom_toTopOf="@id/room_registration_view"
      />
 
+    <include
+        android:id="@+id/notification_view"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:visibility="gone"
+        layout="@layout/internal_notification_view"
+        />
+
+
 </androidx.constraintlayout.widget.ConstraintLayout>

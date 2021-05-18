@@ -38,6 +38,7 @@
         app:layout_constraintStart_toEndOf="@+id/speaker_control"
         app:layout_constraintTop_toTopOf="parent"
         app:srcCompat="@drawable/room_invite"
+        tools:visibility="visible"
         android:visibility="gone"/>
 
     <ImageView
@@ -48,7 +49,6 @@
         android:layout_marginStart="@dimen/sixteen_dp"
         app:layout_constraintStart_toEndOf="@+id/invite"
         app:layout_constraintTop_toTopOf="parent"
-
         app:layout_constraintBottom_toBottomOf="parent"
         app:srcCompat="@drawable/ic_setting_with_gray_backgound"
         android:visibility="gone"

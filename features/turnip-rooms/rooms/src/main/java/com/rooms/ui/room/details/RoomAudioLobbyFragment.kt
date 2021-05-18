@@ -351,7 +351,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                     visibility = View.VISIBLE
                     setOnClickListener {
                         ChangeAudioRoomSettingsDialogFragment.newInstance(
-                            roomInfo.hasAudience,
+                            roomInfo.hasAudience, roomInfo.memberCount,
                             audioRoomSettingListener
                         ).show(childFragmentManager, this@RoomAudioLobbyFragment.tag)
                     }

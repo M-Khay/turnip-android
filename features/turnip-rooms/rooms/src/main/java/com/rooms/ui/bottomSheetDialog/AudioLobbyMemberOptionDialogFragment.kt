@@ -43,6 +43,8 @@ class AudioLobbyMemberOptionDialogFragment(
                 (parentFragment as? RoomAudioLobbyFragment)?.muteUser(
                     userId = user.id)
             }
+            dismiss()
+
         }
 
         role_container.setOnClickListener {

@@ -200,6 +200,8 @@
     <string name="move_audience_text">Move back to audience</string>
     <string name="mute_text">Mute</string>
     <string name="move_publisher_text">Make a speaker</string>
+    <string name="publisher_notification_text">You are added as a speaker. You can now unmute yourself and speak. </string>
+    <string name="audience_notification_text">You were muted by the room owner</string>
 
 
 </resources>

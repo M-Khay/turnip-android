@@ -11,6 +11,7 @@ import android.hardware.camera2.*
 import android.media.MediaRecorder
 import android.os.Handler
 import android.os.HandlerThread
+import android.os.Looper
 import gg.turnip.streamer.utils.Log
 import android.util.Size
 import android.view.Surface
@@ -237,7 +238,9 @@ class TurnipCameraManager(
                 previewSurface = Surface(texture)
             }
             previewSurface?.let {
-                bindSurfaceToCamera(listOf(it, surface))
+                Handler(Looper.getMainLooper()).postDelayed(Runnable {
+                    bindSurfaceToCamera(listOf(it, surface))
+                }, 300)
             }
         } else {
             startCamera()

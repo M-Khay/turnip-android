@@ -71,19 +71,27 @@ class AudioLobbyMemberOptionDialogFragment(
             .into(user_image)
         user_name.text = user.firstName
 
+
         if (hasAudience) {
             role_container.visibility = View.VISIBLE
             if (user.publisher) {
                 mute_action_container.visibility = View.VISIBLE
                 role_text.text = resources.getString(R.string.move_audience_text)
             } else {
+
                 mute_action_container.visibility = View.GONE
+                role_image.setImageDrawable(resources.getDrawable(R.drawable.ic_publisher))
                 role_text.text = resources.getString(R.string.move_publisher_text)
             }
         } else {
             role_container.visibility = View.GONE
             mute_action_container.visibility = View.VISIBLE
         }
+
+        if(isMuted){
+            mute_action_container.visibility = View.GONE
+        }
+
 
     }
 }

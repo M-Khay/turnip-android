@@ -32,10 +32,9 @@ import com.rooms.service.event.RoomRxBus
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.bottomSheetDialog.AudioLobbyMemberOptionDialogFragment
 import com.rooms.ui.bottomSheetDialog.AudioSource
-import com.rooms.ui.bottomSheetDialog.ChangeAudioRoomSettingsDialogFragment
+import com.rooms.ui.bottomSheetDialog.ChangeAudioLobbySettingsDialogFragment
 import com.rooms.ui.bottomSheetDialog.ChangeAudioSourceDialogFragment
 import com.rooms.ui.main.RoomSharedViewModel
-import com.rooms.ui.room.RoomUserOptionsDialog
 import com.rooms.ui.room.container.RoomDetailsContainerFragment
 import com.rooms.ui.room.container.RoomDetailsContainerViewModel
 import com.rooms.util.RoomCommonUtils
@@ -347,7 +346,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                 binding.controlsView.audio_room_settings.apply {
                     visibility = View.VISIBLE
                     setOnClickListener {
-                        ChangeAudioRoomSettingsDialogFragment.newInstance(
+                        ChangeAudioLobbySettingsDialogFragment.newInstance(
                             roomInfo.hasAudience, roomInfo.memberCount,
                             audioRoomSettingListener
                         ).show(childFragmentManager, this@RoomAudioLobbyFragment.tag)
@@ -366,7 +365,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     }
 
     private val audioRoomSettingListener = object :
-        ChangeAudioRoomSettingsDialogFragment.AudioRoomSettingListener {
+        ChangeAudioLobbySettingsDialogFragment.AudioRoomSettingListener {
         override fun onDoneClicked(audienceEnabled: Boolean) {
             roomInfo?.let {
                 if (audienceEnabled != it.hasAudience) {

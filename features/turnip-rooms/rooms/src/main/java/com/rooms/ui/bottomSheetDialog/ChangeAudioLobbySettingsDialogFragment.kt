@@ -12,7 +12,7 @@ import kotlinx.android.synthetic.main.bottomsheet_change_audio_room_settings.*
 const val HAS_AUDIENCE = "has_audience"
 const val MEMBER_COUNT = "member_count"
 
-class ChangeAudioRoomSettingsDialogFragment : BottomSheetDialogFragment() {
+class ChangeAudioLobbySettingsDialogFragment : BottomSheetDialogFragment() {
 
     interface AudioRoomSettingListener {
         fun onDoneClicked(boolean: Boolean)
@@ -26,8 +26,8 @@ class ChangeAudioRoomSettingsDialogFragment : BottomSheetDialogFragment() {
             hasAudience: Boolean,
             memberCount: Int,
             mAudioRoomSettingListener: AudioRoomSettingListener
-        ): ChangeAudioRoomSettingsDialogFragment =
-            ChangeAudioRoomSettingsDialogFragment().apply {
+        ): ChangeAudioLobbySettingsDialogFragment =
+            ChangeAudioLobbySettingsDialogFragment().apply {
                 arguments = Bundle().apply {
                     putBoolean(HAS_AUDIENCE, hasAudience)
                     putInt(MEMBER_COUNT, memberCount)

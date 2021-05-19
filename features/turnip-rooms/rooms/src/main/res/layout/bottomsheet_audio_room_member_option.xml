@@ -8,7 +8,7 @@
     android:paddingStart="@dimen/sixteen_dp"
     android:paddingTop="@dimen/eight_dp"
     android:paddingEnd="@dimen/sixteen_dp"
-    android:paddingBottom="@dimen/sixteen_dp">
+    android:paddingBottom="@dimen/twenty_four_dp">
 
     <include
         android:id="@+id/handle"

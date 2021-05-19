@@ -80,6 +80,7 @@
         android:id="@+id/infoContainer"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/twenty_four_dp"
+        android:visibility="gone"
         app:layout_constraintTop_toBottomOf="@id/tvSubTitle">
 
         <LinearLayout
@@ -119,7 +120,6 @@
             android:layout_marginEnd="@dimen/twenty_four_dp"
             android:layout_marginBottom="@dimen/twenty_dp"
             android:gravity="center_vertical"
-
             android:orientation="horizontal"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/info1">
@@ -130,7 +130,7 @@
                 android:layout_marginRight="@dimen/twelve_dp"
                 android:padding="@dimen/zero_dp"
                 app:srcCompat="@drawable/ic_bulb"
-                app:tint="@color/grey_med" />
+                />
 
             <TextView
                 style="@style/Space14spWhiteRegular"
@@ -159,7 +159,7 @@
                 android:layout_marginRight="@dimen/twelve_dp"
                 android:padding="@dimen/zero_dp"
                 app:srcCompat="@drawable/ic_bulb"
-                app:tint="@color/grey_med" />
+                 />
 
             <TextView
                 style="@style/Space14spWhiteRegular"

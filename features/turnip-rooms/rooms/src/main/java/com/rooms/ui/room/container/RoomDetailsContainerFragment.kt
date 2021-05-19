@@ -92,6 +92,13 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
         wireObserver()
         wireListeners()
         subscribeToPusherEvent()
+
+        Handler().postDelayed({
+            if (isAdded) {
+                if (Prefs.getBoolean(navigationArgs.roomID, false)) {
+                    viewPager.currentItem = 1
+                }            }
+        }, 200)
     }
 
     private fun subscribeToPusherEvent() {
@@ -162,9 +169,6 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
             Observer<StatefulResult<RoomDetailsResponse>> { state ->
                 when (state) {
                     is Success<RoomDetailsResponse> -> {
-                        if (Prefs.getBoolean(navigationArgs.roomID, false)) {
-                            viewPager.currentItem = 1
-                        }
                         roomInfo = state.data.data
                         setupView()
                         loading_view.visibility = View.GONE

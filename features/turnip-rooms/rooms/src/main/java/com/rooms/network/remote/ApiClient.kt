@@ -7,6 +7,7 @@ import com.rooms.network.data.audioLobby.ChangeUserAudioLobbyRoleRequest
 import com.rooms.network.data.clubsettings.UpdateClubDetailsRequest
 import com.rooms.network.data.editroom.EditAudioLobbySettingsRequest
 import com.rooms.network.data.editroom.EditRoomInfoRequest
+import com.rooms.network.data.editroom.UpdateHostNote
 import com.rooms.network.data.registration.CreateRoomRegistrationRequest
 import com.rooms.network.data.registration.DoRoomRegistrationRequest
 import com.rooms.network.data.registration.EndRegistrationRequest
@@ -164,6 +165,8 @@ class ApiClient(context: Context) {
     suspend fun makeUserAsAdmin(clubId : String, memberId: String, updateClubRequest : UpdateClubDetailsRequest) = apiService.editUserClubRole(clubId,memberId,updateClubRequest)
     suspend fun changeUserAudioLobbyRole(roomId : String, memberId: String, changeUserAudioLobbyRoleRequest: ChangeUserAudioLobbyRoleRequest) = apiService.changeUserAudioLobbyRole(roomId,memberId,changeUserAudioLobbyRoleRequest)
 
+
+    suspend fun updateHostNote(roomId: String,note : UpdateHostNote) = apiService.updateHostNote(roomId,note)
 
 }
 

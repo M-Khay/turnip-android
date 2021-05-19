@@ -1,0 +1,6 @@
+<vector android:autoMirrored="true" android:height="18dp"
+    android:viewportHeight="18" android:viewportWidth="18"
+    android:width="18dp" xmlns:android="http://schemas.android.com/apk/res/android">
+    <path android:fillColor="#27323D" android:pathData="M9,0L9,0A9,9 0,0 1,18 9L18,9A9,9 0,0 1,9 18L9,18A9,9 0,0 1,0 9L0,9A9,9 0,0 1,9 0z"/>
+    <path android:fillColor="#fff" android:pathData="M5.543,10.895c-0.188,0.187 -0.293,0.442 -0.293,0.707v1.148h1.148c0.265,0 0.52,-0.105 0.707,-0.293l3.608,-3.608c0.39,-0.39 0.39,-1.023 0,-1.414l-0.148,-0.148c-0.39,-0.39 -1.024,-0.39 -1.414,0l-3.608,3.608zM12.628,6.935c0.163,-0.163 0.163,-0.426 0,-0.588l-0.975,-0.975c-0.162,-0.163 -0.425,-0.163 -0.587,0l-0.055,0.055c-0.391,0.39 -0.391,1.024 0,1.414l0.148,0.148c0.39,0.391 1.023,0.391 1.414,0l0.055,-0.055z"/>
+</vector>

@@ -30,7 +30,8 @@ data class RoomInfo(
     var permissions: List<String>,
     val role :String,
     val hasAudience: Boolean,
-    var publisher: Boolean
+    var publisher: Boolean,
+    val hostNote : String?
 ) : Serializable {
 
     fun updateData(payload: RoomEventMetadata?) {

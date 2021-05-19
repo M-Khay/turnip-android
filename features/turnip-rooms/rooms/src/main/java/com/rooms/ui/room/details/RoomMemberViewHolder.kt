@@ -92,6 +92,10 @@ open class PublisherViewHolder(
                 )
                 onItemClick(member, x, y, viewPeekLeft, isMuted)
             }
+        }else{
+            view.person_view.setOnClickListener {
+
+            }
         }
 
         view.user_mute_state.visibility = if (isMuted) View.VISIBLE else View.GONE
@@ -162,7 +166,7 @@ class AudienceViewHolder(
 
         }
 
-        if (!member.host) {
+        if(!member.host) {
             view.person_view_audience.setOnClickListener {
                 val originalPos = IntArray(2)
                 view.name_audience.getLocationInWindow(originalPos)

@@ -261,6 +261,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
                         else
                             RoomManager.AGORA_CLIENT_ROLE_AUDIENCE
                     )
+                    mRoomManager?.muteMic()
                 }
                 else -> {
                     // do nothing

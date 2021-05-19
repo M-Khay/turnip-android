@@ -15,7 +15,7 @@ import com.rooms.network.data.roomdetails.RoomMemberInfo
 
 private const val SOUND_THRESHOLD_FOR_SPEECH_INDICATOR = 10
 
-class RoomMembersViewAdapter(
+class RoomMembersViewAdapter    (
     val context: Context, private val members: MutableList<RoomMembersInfoWithViewType>,
     private val muteStatusInfo: MutableMap<Int, Boolean>,
     val audioVolumeInfo: MutableMap<Int, Int>,

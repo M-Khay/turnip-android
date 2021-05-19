@@ -47,7 +47,6 @@
         android:background="@drawable/background_rounded_corners_top_left_and_right_gray_black_20dp"
         android:paddingLeft="@dimen/sixteen_dp"
         android:paddingTop="@dimen/sixteen_dp"
-        android:paddingRight="@dimen/sixteen_dp"
         android:paddingBottom="@dimen/sixteen_dp"
         app:layout_constraintBottom_toBottomOf="parent">
 
@@ -59,6 +58,7 @@
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="@id/reply_in_chat"
             app:layout_constraintTop_toTopOf="parent"
+            android:layout_marginRight="@dimen/sixteen_dp"
             android:visibility="gone"/>
 
         <androidx.constraintlayout.widget.ConstraintLayout

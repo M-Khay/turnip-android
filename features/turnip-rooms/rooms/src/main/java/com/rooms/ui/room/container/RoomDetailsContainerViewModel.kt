@@ -11,6 +11,7 @@ import com.rooms.network.data.editroom.HostNoteData
 import com.rooms.network.data.editroom.UpdateHostNote
 import com.rooms.network.data.registration.DoRegistrationResponse
 import com.rooms.network.data.registration.DoRoomRegistrationRequest
+import com.rooms.network.data.registration.RoomRegistrationResponseDetails
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.remote.ApiClient
 import gg.turnip.streamer.network.remote.ApiConstant
@@ -44,6 +45,10 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
     private val _hostNote: MutableLiveData<StatefulResult<Any>> =
         MutableLiveData()
     val hostNote: LiveData<StatefulResult<Any>> get() = _hostNote
+
+    private val _roomRegistrationDetails: MutableLiveData<StatefulResult<RoomRegistrationResponseDetails>> =
+        MutableLiveData()
+    val roomRegistrationDetails: LiveData<StatefulResult<RoomRegistrationResponseDetails>> get() = _roomRegistrationDetails
 
     fun doRoomRegistration(
         roomRegistrationRequest: DoRoomRegistrationRequest,
@@ -94,6 +99,18 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
                     context
                 )
             Log.d("HostNoteResponse", data.toString())
+        }
+    }
+
+    fun getRoomRegistrationDetails(context: Context, roomId: String) {
+        scope.launch(ApiConstant.context) {
+            val data =
+                StatefulResponseHandler(_roomRegistrationDetails) {
+                    repository.getRoomRegistrationEntries(roomId)
+                }.handleResponse(
+                    context
+                )
+            Log.d("RoomRegistrationResponse", data.toString())
         }
     }
 

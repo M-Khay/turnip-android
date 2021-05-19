@@ -164,4 +164,7 @@ interface ApiService {
 
     @PATCH(ApiConstant.UPDATE_ROOM_DETAILS)
     suspend fun updateHostNote( @Path("roomId") roomId : String, @Body hostNote: UpdateHostNote) : Response<Any>
+
+    @GET(ApiConstant.ROOM_REGISTRATION_DETAILS)
+    suspend fun getRoomRegistrationEntries( @Path("roomId") roomId : String): Response<RoomRegistrationResponseDetails>
 }

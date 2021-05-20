@@ -176,10 +176,9 @@
 
             <TextView
                 android:id="@+id/submit"
-                style="@style/SpaceBold16spWhiteNormal"
+                style="@style/ButtonStateWhiteGreyTextWhiteAccentBGBG16"
                 android:layout_width="wrap_content"
                 android:layout_height="match_parent"
-                android:background="@drawable/background_rounded_corner_grey_medium_opacity70_16dp"
                 android:gravity="center"
                 android:text="Submit"
                 android:layout_weight="1"
@@ -190,6 +189,42 @@
 
 
         </androidx.constraintlayout.widget.ConstraintLayout>
+
+    </LinearLayout>
+
+    <RelativeLayout
+        android:id="@+id/success_view"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone">
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="#000000"
+            android:alpha="0.8"/>
+
+        <include
+            layout="@layout/view_kyc_completed"
+            android:id="@+id/kyc_success_layout"
+            android:layout_centerInParent="true"
+            android:layout_height="wrap_content"
+            android:layout_width="match_parent"/>
+
+    </RelativeLayout>
+
+
+    <LinearLayout
+        android:id="@+id/progress_bar"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:visibility="gone">
+
+    <ProgressBar
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center" />
 
     </LinearLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

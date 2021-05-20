@@ -15,4 +15,5 @@
     <string name="kyc_start_accepting_payments">You can now start accepting payments in your rooms. Go ahead and run kickass events.</string>
     <string name="payments">Payments</string>
     <string name="streaming_accounts">Streaming Accounts</string>
+    <string name="ok_got_it">OK, got it</string>
 </resources>

@@ -125,7 +125,7 @@
             android:layout_marginTop="@dimen/ten_dp"
             android:gravity="top"
             android:hint="Enter IFSC Code"
-            android:inputType="numberPassword"
+            android:inputType="textCapCharacters"
             android:padding="@dimen/twelve_dp"
             android:textColorHint="@color/turnipGreyMedium"
             android:textCursorDrawable="@drawable/custom_cursor"

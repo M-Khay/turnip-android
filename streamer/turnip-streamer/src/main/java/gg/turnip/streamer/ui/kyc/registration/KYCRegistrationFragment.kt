@@ -4,14 +4,20 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.view.WindowManager
+import android.widget.TextView
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
 import com.turnipstyle.UiUtil
 import gg.turnip.streamer.BaseNavFragment
 import gg.turnip.streamer.R
+import gg.turnip.streamer.network.data.kyc.KYCMetaData
+import gg.turnip.streamer.network.remote.Loading
+import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.ui.kyc.KYCViewModel
+import gg.turnip.streamer.utils.Log
 import kotlinx.android.synthetic.main.fragment_kyc_registration_form.*
+import kotlinx.android.synthetic.main.view_form_kyc_bank_details.*
 import kotlinx.android.synthetic.main.view_form_kyc_personal_details.*
 import net.yslibrary.android.keyboardvisibilityevent.KeyboardVisibilityEvent
 import net.yslibrary.android.keyboardvisibilityevent.KeyboardVisibilityEventListener
@@ -19,13 +25,7 @@ import net.yslibrary.android.keyboardvisibilityevent.KeyboardVisibilityEventList
 
 class KYCRegistrationFragment : BaseNavFragment() {
 
-    private val viewModel: KYCViewModel by viewModels(ownerProducer = { requireParentFragment() })
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        activity?.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN)
-    }
-
+    private val viewModel: KYCViewModel by viewModels()
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -38,6 +38,13 @@ class KYCRegistrationFragment : BaseNavFragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        initListeners()
+        updateStepView(false)
+        wireObservers()
+
+    }
+
+    internal fun initListeners() {
         back_icon.setOnClickListener {
             findNavController().popBackStack()
         }
@@ -45,18 +52,29 @@ class KYCRegistrationFragment : BaseNavFragment() {
         next_button.setOnClickListener {
 
             if (validatePersonalInfo(true)) {
-
                 submit_container.visibility = View.VISIBLE
                 next_button.visibility = View.GONE
                 personal_details_view.visibility = View.GONE
                 bank_details_view.visibility = View.VISIBLE
-
                 updateStepView(true)
             }
 
         }
 
         submit_container.setOnClickListener {
+            if (validateBankInfo(true)) {
+                registerUserForKYC(
+                    KYCMetaData(
+                        pan_value.text.toString(),
+                        name_value.text.toString(),
+                        phone_value.text.toString(),
+                        dob_value.text.toString(),
+                        acc_name_value.text.toString(),
+                        account_value.text.toString(),
+                        value_ifsc.text.toString()
+                    )
+                )
+            }
 
         }
 
@@ -70,20 +88,73 @@ class KYCRegistrationFragment : BaseNavFragment() {
             updateStepView(false)
 
         }
-        updateStepView(false)
+    }
 
-
+    private fun wireObservers() {
         KeyboardVisibilityEvent.setEventListener(
             requireActivity(),
             viewLifecycleOwner,
             object : KeyboardVisibilityEventListener {
                 override fun onVisibilityChanged(isOpen: Boolean) {
                     if (isOpen.not()) {
+                        bottom_view.visibility = View.VISIBLE
                         next_button.isEnabled = validatePersonalInfo(false)
+                        val isBankInfoValid = validateBankInfo(false)
+                        submit.isEnabled = isBankInfoValid
+                        submit.isSelected = isBankInfoValid
+                    } else {
+                        bottom_view.visibility = View.GONE
                     }
                 }
             })
 
+        viewModel.registrationResponse.observe(viewLifecycleOwner, Observer {
+            when(it) {
+                is Success<Any> -> {
+                    progress_bar.visibility = View.GONE
+                    onRegistrationSuccessful()
+                }
+                is Error -> {
+                    progress_bar.visibility = View.GONE
+                    Log.d(TAG,"kyc api failed")
+                }
+                is Loading -> {
+                    progress_bar.visibility = View.VISIBLE
+                    Log.d(TAG, "api loading")
+                }
+                else -> {
+                    progress_bar.visibility = View.GONE
+                }
+            }
+        })
+    }
+
+    private fun onRegistrationSuccessful() {
+        success_view.visibility = View.VISIBLE
+        success_view.findViewById<TextView>(R.id.ok_button).setOnClickListener {
+            findNavController().popBackStack()
+        }
+    }
+
+    private fun registerUserForKYC(meta : KYCMetaData) {
+        viewModel.registerUserForKYC(meta)
+    }
+
+    private fun validateBankInfo(showError: Boolean): Boolean {
+        return UiUtil.editTextEmptyValidation(
+            acc_name_value,
+            showError
+        ) && UiUtil.editTextMinLengthValidation(account_value, 8, showError)
+                && UiUtil.editTextEmptyValidation(
+            account_value_re,
+            showError
+        ) && UiUtil.editTextMinLengthValidation(value_ifsc, 11, showError)
+                && UiUtil.editTextMatchValidation(
+            account_value.text.toString(),
+            account_value_re,
+            showError,
+            getString(R.string.account_number_not_match)
+        )
     }
 
     private fun validatePersonalInfo(showError: Boolean): Boolean {
@@ -96,7 +167,7 @@ class KYCRegistrationFragment : BaseNavFragment() {
             phone_value,
             10,
             showError
-        ) && UiUtil.editTextMinAgeValidation(dob_value, 18, "dd/MM/yyyy", showError)
+        ) && UiUtil.editTextMinAgeValidation(dob_value, 18, "dd/MM/yyyy", true)
     }
 
     private fun updateStepView(isAccountView: Boolean) {
@@ -108,11 +179,6 @@ class KYCRegistrationFragment : BaseNavFragment() {
         step2.isSelected = isAccountView
         account_info.isSelected = isAccountView
 
-    }
-
-    override fun onDestroy() {
-        super.onDestroy()
-        activity?.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
     }
 
 

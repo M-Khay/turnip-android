@@ -89,6 +89,17 @@ object UiUtil {
         return null
     }
 
+    fun editTextMatchValidation(textToMatch : String, editText: EditText, showError: Boolean, errorText: String?): Boolean {
+        val text : String = editText.text.toString()
+        if (text != textToMatch) {
+            if (showError) {
+                editText.error = errorText ?: ""
+            }
+            return false
+        }
+        return true
+    }
+
 }
 
 

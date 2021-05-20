@@ -4,6 +4,8 @@ import android.content.Context
 import com.facebook.stetho.okhttp3.StethoInterceptor
 import gg.turnip.streamer.BuildConfig
 import gg.turnip.streamer.network.data.CreateStreamRequest
+import gg.turnip.streamer.network.data.kyc.KYCMetaData
+import gg.turnip.streamer.network.data.kyc.KYCRegistrationRequest
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamDescParam
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerFBAuthParam
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerGoogleAuthParam
@@ -22,7 +24,7 @@ import java.util.concurrent.TimeUnit
 class ApiClient(context: Context) {
     private lateinit var apiService: ApiService
    // private var testUrl = "https://7998ad8b-adbf-479c-a259-bd951a33c8bf.mock.pstmn.io/"
-    private var baseUrl = if (BuildConfig.DEBUG && false)"https://fortnite.turnip.gg/" else "https://asphalt.turnip.gg"
+    private var baseUrl = if (BuildConfig.DEBUG)"https://fortnite.turnip.gg/" else "https://asphalt.turnip.gg"
 
     init {
         val retrofit = initRetrofit(context)
@@ -110,4 +112,8 @@ class ApiClient(context: Context) {
     suspend fun getThumbnailInfo() = apiService.getThumbnailInfo()
     suspend fun deleteThumbnail(thumbnailUrl : String) = apiService.deleteThumbnail(thumbnailUrl)
     suspend fun deleteOverlay(overlayUrl : String) = apiService.deleteOverlay(overlayUrl)
+
+    suspend fun registerForKYC(request: KYCMetaData) = apiService.registerForKYC(request)
+
+    suspend fun getKYCData() = apiService.getKYCData()
 }

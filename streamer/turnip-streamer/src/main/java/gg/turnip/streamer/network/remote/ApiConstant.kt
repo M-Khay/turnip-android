@@ -23,6 +23,9 @@ object ApiConstant {
     const val GET_THUMBNAIL_INFO = "/api/v1/streams/thumbnails"
     const val DELETE_THUMBNAIL = "/api/v1/streams/thumbnails/"
 
+    //kyc
+    const val REGISTER_KYC = "/api/v1/users/kyc"
+
     val context = Dispatchers.IO + CoroutineExceptionHandler { _, t ->
         t.printStackTrace()
     }

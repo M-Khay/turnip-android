@@ -3,7 +3,6 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@color/turnipGreyDarkest"
     android:padding="@dimen/sixteen_dp">
 
     <ImageView
@@ -43,7 +42,7 @@
         android:lineSpacingExtra="5.6sp"/>
 
     <TextView
-        android:id="@+id/launch_kyc"
+        android:id="@+id/ok_button"
         style="@style/SpaceMedium14spGreyDarkestBold"
         android:layout_width="@dimen/one_hundred_eighty_dp"
         android:layout_height="wrap_content"
@@ -51,7 +50,7 @@
         android:background="@drawable/background_rounded_corner_white_16dp"
         android:gravity="center"
         android:padding="@dimen/twelve_dp"
-        android:text="@string/go_to_kyc"
+        android:text="@string/ok_got_it"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/textView2" />

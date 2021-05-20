@@ -125,17 +125,17 @@
         android:gravity="end">
 
         <TextView
+            style="@style/ButtonStateWhiteGreyTextDarkestBGBG16"
             android:id="@+id/next_button"
-            style="@style/SpaceMedium16spGreyDarkestBold"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/next"
             android:paddingTop="@dimen/twelve_dp"
             android:paddingBottom="@dimen/twelve_dp"
             android:gravity="center"
+            android:enabled="false"
             android:paddingLeft="@dimen/sixty_dp"
-            android:paddingRight="@dimen/sixty_dp"
-            android:background="@drawable/background_rounded_corner_white_16dp"/>
+            android:paddingRight="@dimen/sixty_dp" />
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/submit_container"

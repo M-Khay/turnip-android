@@ -77,6 +77,9 @@
             app:destination="@id/FAQFragment"
             app:enterAnim="@anim/nav_default_enter_anim"
             app:exitAnim="@anim/nav_default_exit_anim" />
+        <action
+            android:id="@+id/action_ProfileFragment_to_KYCRegistrationFragment"
+            app:destination="@id/KYCRegistrationFragment" />
     </fragment>
 
     <fragment
@@ -181,6 +184,12 @@
         android:name="gg.turnip.streamer.FAQFragment"
         android:label="fragment_faq"
         tools:layout="@layout/fragment_faq" />
+
+    <fragment
+        android:id="@+id/KYCRegistrationFragment"
+        android:name="gg.turnip.streamer.ui.kyc.registration.KYCRegistrationFragment"
+        android:label="KYCRegistrationFragment"
+        tools:layout="@layout/fragment_kyc_registration_form"/>
 
 
 </navigation>

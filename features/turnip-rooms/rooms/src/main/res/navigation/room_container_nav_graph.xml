@@ -28,7 +28,9 @@
     <fragment
         android:id="@+id/ProfileFragment"
         android:name="gg.turnip.streamer.ui.user.ProfileFragment"
-        android:label="ProfileFragment" />
+        android:label="ProfileFragment"
+        tools:layout="@layout/fragment_profile">
+</fragment>
 
     <fragment
         android:id="@+id/clubDetailsFragment"
@@ -200,6 +202,12 @@
             app:argType="string"
             app:nullable="false"/>
     </fragment>
+
+    <fragment
+        android:id="@+id/KYCRegistrationFragment"
+        android:name="gg.turnip.streamer.ui.kyc.registration.KYCRegistrationFragment"
+        android:label="KYCRegisterFragment"
+        tools:layout="@layout/fragment_kyc_registration_form"/>
 
 
 </navigation>

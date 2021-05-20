@@ -5,4 +5,14 @@
 
     <string name="got_it">Got it</string>
     <string name="attention">Attention!</string>
+    <string name="no_payments_to_show_yet">No payments to show, yet!</string>
+    <string name="conduct_event_to_start_payment">Conduct a paid event to start seeing the payments collected.</string>
+    <string name="view_kyc_details">View KYC Details</string>
+    <string name="update_kyc_first">Update KYC First!</string>
+    <string name="go_to_kyc">Go to KYC</string>
+    <string name="you_cannot_add_payments_kyc">You cannot add payments until your KYC is completed. Do it now!</string>
+    <string name="kyc_registration_successful">KYC Registration Successful</string>
+    <string name="kyc_start_accepting_payments">You can now start accepting payments in your rooms. Go ahead and run kickass events.</string>
+    <string name="payments">Payments</string>
+    <string name="streaming_accounts">Streaming Accounts</string>
 </resources>

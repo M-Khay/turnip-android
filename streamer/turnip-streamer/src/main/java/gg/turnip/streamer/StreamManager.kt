@@ -8,12 +8,15 @@ import android.graphics.Color
 import android.graphics.drawable.BitmapDrawable
 import android.media.MediaCodec
 import android.media.MediaFormat
-import android.os.Build
 import android.os.HandlerThread
 import android.view.Surface
 import android.view.WindowManager
 import android.widget.Toast
 import gg.turnip.streamer.StreamerActivity.Companion.launch
+import gg.turnip.analytics.AnalyticsApi
+import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.analytics.Property
+import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.camera.TurnipCameraManager
 import gg.turnip.streamer.donation.DonationBitmapGenerator
 import gg.turnip.streamer.donation.DonationEffect
@@ -38,6 +41,9 @@ import gg.turnip.streamer.screenCapture.ScreenCaptureManager
 import gg.turnip.streamer.ui.streamSetup.streamView.Font
 import gg.turnip.streamer.ui.streamSetup.streamView.InfoBarBitmapPool
 import gg.turnip.streamer.ui.streamSetup.streamView.OverlayBannerType
+import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.Constants.Analytics.Property.RETRY_RESET
+import gg.turnip.streamer.utils.Constants.Analytics.STREAM_MANAGER_STOPPING
 import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.PermissionHelper
 import kotlinx.coroutines.Dispatchers
@@ -70,11 +76,13 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     private val microphoneManager: MicrophoneManager = MicrophoneManager(microphoneData, context)
 
     private var glInterface: OffScreenGlThread? = OffScreenGlThread(context)
-    private var muteCamera: Boolean = false
-    private var muteMic: Boolean = false
+    var muteCamera: Boolean = false
+        private set
+    var muteMic: Boolean = false
+        private set
     private var shieldModeOn: Boolean = false
     private var donationEffectOn: Boolean = false
-    private var internalAudioPercentage : Int = 100
+    private var internalAudioPercentage: Int = 100
     private var surfaceFilterRender: SurfaceFilterRender? = null
     private var cameraManager: TurnipCameraManager? = null
 
@@ -84,10 +92,12 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     private var currentStreamMode: STREAMING_MODE = STREAMING_MODE.LITE
 
     private val donationQueue = LinkedBlockingQueue<DonationEffect>()
+    private var bitmap: Bitmap? = null
 
     private enum class STREAMING_MODE {
         // LITE mode means only screen is streamed no info bar/camera
         LITE,
+
         // HEAVY mode means either info bar/camera is on while streaming
         HEAVY
     }
@@ -204,7 +214,8 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
             0,
             dimensions.density
         ) &&
-                prepareAudio(128 * 1024, 44100,
+                prepareAudio(
+                    128 * 1024, 44100,
                     isStereo = true,
                     echoCanceler = true,
                     noiseSuppressor = true
@@ -223,7 +234,11 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
             audioEncoder2.start()
 
             //Always start assuming it as LITE mode
-            screenCaptureManager?.capture(videoEncoder2.inputSurface, videoEncoder2.width, videoEncoder2.height)
+            screenCaptureManager?.capture(
+                videoEncoder2.inputSurface,
+                videoEncoder2.width,
+                videoEncoder2.height
+            )
             if (!muteCamera) {
                 startCamera(cameraManager)
             }
@@ -232,13 +247,13 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
             microphoneManager.start()
             if (muteMic) microphoneManager.mute()
 //            recordStream()
-            rtmpPublisher.connect(rtmpUrl, videoEncoder2.width, videoEncoder2.height, 5)
+            rtmpPublisher.connect(rtmpUrl, videoEncoder2.width, videoEncoder2.height, 10)
         }
         return streaming
     }
 
     private fun getCurrentStreamMode(): STREAMING_MODE {
-       return if(!muteCamera || shieldModeOn || donationEffectOn) STREAMING_MODE.HEAVY else STREAMING_MODE.LITE
+        return if (!muteCamera || shieldModeOn || donationEffectOn) STREAMING_MODE.HEAVY else STREAMING_MODE.LITE
     }
 
     private fun attachInfoBar() {
@@ -293,7 +308,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
             }
 
             glInterface?.surface?.let { screenCaptureManager?.changeOutputSurface(it) }
-        } else if(currentStreamMode == STREAMING_MODE.HEAVY && getCurrentStreamMode() == STREAMING_MODE.LITE) {
+        } else if (currentStreamMode == STREAMING_MODE.HEAVY && getCurrentStreamMode() == STREAMING_MODE.LITE) {
             currentStreamMode = getCurrentStreamMode()
             screenCaptureManager?.freeOutputSurface()
             glInterface?.removeMediaCodecSurface()
@@ -315,38 +330,33 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     }
 
     override fun shieldMode(enable: Boolean) {
-
-
         applyDonation(getDonationEffect())
 
         /*shieldModeOn = enable
         enableOrDisableOpenGL()
-        *//*shieldModeFilter?.apply {
-            setImage(
-                BitmapFactory.decodeResource(
-                    context.resources,
-                    R.drawable.shield_mode_static_image
-                )
-            )
-        }*//*
-        val bitmap = getDonationGenerator().donationBitmap()//scaleKeepingAspect(getDonationGenerator().donationBitmap(), videoEncoder2.width)
 
-        donationFilter.apply {
-            setImage(bitmap)
-            setDefaultScale(videoEncoder2.width, videoEncoder2.height)
-            setPosition(TranslateTo.CENTER)
+        if (enable) {
+            bitmap = BitmapFactory.decodeResource(
+                context.resources,
+                R.drawable.shield_mode_static_image)
+            
+            shieldModeFilter.apply {
+                setImage(bitmap)
+                setPosition(TranslateTo.TOP_LEFT)
+            }
+        } else {
+            bitmap?.recycle()
+            bitmap = null
         }
 
-        if (!enable) {
-            donationFilter?.release()
-            donationFilter = ImageAnimationObjectFilterRender()
-        }
-        glInterface?.setFilter(0, if (enable) donationFilter else blankFilter)*/
+        glInterface?.setFilter(0, if (enable) shieldModeFilter else blankFilter)*/
     }
 
     fun applyDonation(donationEffect: DonationEffect) {
         donationQueue.add(donationEffect)
-        if (!donationEffectOn) { showDonationEffect() }
+        if (!donationEffectOn) {
+            showDonationEffect()
+        }
     }
 
     private fun showDonationEffect() {
@@ -384,7 +394,8 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
         }
     }
 
-    private fun getDonationGenerator(): DonationBitmapGenerator = DonationBitmapGenerator(context, getDonationEffect())
+    private fun getDonationGenerator(): DonationBitmapGenerator =
+        DonationBitmapGenerator(context, getDonationEffect())
 
 
     private fun getDonationEffect(): DonationEffect = DonationEffect(
@@ -397,9 +408,19 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
         100f
     )
 
-    override fun reconnect(retries: Int?): Boolean {
+
+    override fun reconnect(retries: Int?, reason: String?): Boolean {
         resetVideoEncoder()
         retries?.let { rtmpPublisher.setRetries(it) }
+        reason?.let {
+            AnalyticsApiImpl.track(context,
+                Constants.Analytics.STREAM_RETRY,
+                listOf<Property>(Property(
+                    Constants.Analytics.Property.REASON, reason
+                ),
+                    Property(RETRY_RESET, "${retries?.also { true } ?: false}")
+                ))
+        }
         return rtmpPublisher.reconnect()
     }
 
@@ -408,8 +429,10 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     }
 
     override fun changeInternalAudioPercentage(percentage: Int) {
-        microphoneManager.setInternalAudioPercentage(percentage)
+        microphoneManager.internalAudioPercentage = percentage
     }
+
+    fun getInternalAudioPercentage(): Int = microphoneManager.internalAudioPercentage
 
     private fun resetVideoEncoder() {
         when (getCurrentStreamMode()) {
@@ -442,6 +465,8 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     @Override
     override fun stopStreaming(): String? {
         streaming = false
+        TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)
+            ?.track(context, STREAM_MANAGER_STOPPING)
         if (microphoneManager.isRunning) microphoneManager.stop(true)
         videoEncoder2.stop()
         audioEncoder2.stop()
@@ -526,6 +551,12 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
         videoEncoder2.setVideoBitrateOnFly(newBitrate)
     }
 
+    fun getCurrentVideoBitrate(): Int = videoEncoder2.bitRate
+
+    fun forceReconnect() {
+        rtmpPublisher.forceReconnect()
+    }
+
     companion object {
         const val TAG = "StreamManager"
     }
@@ -545,7 +576,7 @@ interface StreamAction {
     fun shieldMode(enabled: Boolean)
     fun muteCamera()
     fun startCamera(cameraManager: TurnipCameraManager?)
-    fun reconnect(retries: Int?): Boolean
+    fun reconnect(retries: Int?, reason: String? = null): Boolean
     fun closeConnection()
     fun changeInternalAudioPercentage(percentage: Int)
 }

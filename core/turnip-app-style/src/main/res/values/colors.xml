@@ -7,15 +7,17 @@
     <color name="turnipGreyMedium">#8b98a4</color>
     <color name="turnipGreyMediumOpacity70">#b38b98a4</color>
     <color name="turnipBlackOpacity70">#b3000000</color>
+    <color name="turnipWhiteOpacity70">#b3ffffff</color>
     <color name="colorAccent">#7d72fa</color>
     <color name="turnipGreyLight">#e0e4e9</color>
     <color name="textRed">#EB5757</color>
     <color name="turnip_grey_darkest">#17202a</color>
     <color name="turnipGreyDarkest">#17202a</color>
+    <color name="turnipLightYellow">#fff6d3</color>
+    <color name="turnipPink">#ffd6d3</color>
     <color name="turnip_white">#ffffff</color>
     <color name="turnipWhite">#ffffff</color>
     <color name="turnip_grey_med">#8b98a4</color>
-
     <color name="color150">#17202a</color>
     <color name="color250">#0C0D0E</color>
     <color name="color350">#131418</color>
@@ -47,6 +49,7 @@
     <color name="colorTimerRedBackground">#e03e3e</color>
     <color name="colorTimerText">#FBE4E4</color>
     <color name="grey_med">#8b98a4</color>
+    <color name="grey_med_opacity_20">#338b98a4</color>
     <color name="green_live_indicator">#6fcf97</color>
     <color name="lightGreen">#6fcf97</color>
 

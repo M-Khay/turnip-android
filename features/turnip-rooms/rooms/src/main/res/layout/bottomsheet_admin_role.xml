@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/top_left_right_corners_round_color150"
+    android:paddingTop="@dimen/eight_dp"
+    android:paddingEnd="@dimen/sixteen_dp"
+    android:paddingStart="@dimen/sixteen_dp"
+    android:paddingBottom="@dimen/sixteen_dp">
+
+
+    <include
+        android:id="@+id/handle"
+        layout="@layout/bottomsheet_handle"
+        android:layout_width="@dimen/twenty_four_dp"
+        android:layout_height="@dimen/four_dp"
+        android:layout_centerHorizontal="true"
+        android:layout_marginBottom="24dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <TextView
+        android:id="@+id/tvTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_below="@+id/handle"
+        android:layout_centerInParent="true"
+        android:layout_marginTop="24dp"
+        android:fontFamily="@font/space_bold"
+        android:text="@string/you_are_now_a_club_admin"
+        android:drawableEnd="@drawable/ic_room_admin"
+        android:textColor="@color/colorWhite"
+        android:drawablePadding="@dimen/four_dp"
+        android:textSize="@dimen/sixteen_sp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/handle" />
+
+    <TextView
+        android:id="@+id/tvDesc"
+        style="@style/SpaceMedium14spGreyMediumNormal"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_below="@+id/tvTitle"
+        android:layout_marginTop="@dimen/thirty_two_dp"
+        android:gravity="center_vertical"
+        android:text="@string/as_an_admin_you_can_now"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/tvTitle" />
+
+    <LinearLayout
+        android:id="@+id/create_info"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/twelve_dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/tvDesc">
+
+        <ImageView
+            android:layout_width="@dimen/sixteen_dp"
+            android:layout_height="@dimen/sixteen_dp"
+            android:layout_marginRight="@dimen/twelve_dp"
+            android:padding="@dimen/zero_dp"
+            android:src="@drawable/ic_club_room_count" />
+
+        <TextView
+            android:id="@+id/create_tv"
+            style="@style/Space14spWhiteRegular"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:lineSpacingExtra="5.6sp"
+            android:text="@string/create_and_delete_rooms" />
+    </LinearLayout>
+
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/twelve_dp"
+        android:layout_marginBottom="@dimen/twenty_dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/create_info">
+
+        <ImageView
+            android:layout_width="@dimen/sixteen_dp"
+            android:layout_height="@dimen/sixteen_dp"
+            android:layout_marginRight="@dimen/twelve_dp"
+            android:padding="@dimen/zero_dp"
+            android:src="@drawable/ic_minus"
+            android:tint="@color/grey_med" />
+
+        <TextView
+            android:id="@+id/mod_tv"
+            style="@style/Space14spWhiteRegular"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:lineSpacingExtra="5.6sp"
+            android:text="@string/remove_members_for_bad_behaviour" />
+    </LinearLayout>
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>

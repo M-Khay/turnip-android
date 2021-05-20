@@ -2,6 +2,10 @@ package gg.turnip.android.application
 
 import android.app.Application
 import android.content.ContextWrapper
+import com.example.remote_configs.impl.TurnipRemoteConfigsApi
+import com.example.remote_configs.impl.TurnipRemoteConfigsImpl
+import com.example.turnip_audio.TurnipAudioApi
+import com.example.turnip_audio.TurnipAudioImpl
 import com.facebook.stetho.Stetho
 import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.impl.TurnipRoomAPI
@@ -16,6 +20,8 @@ import gg.turnip.app.update.AppUpdateApi
 import gg.turnip.app.update.AppUpdateApiImpl
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.crash_reporting.TurnipCrashReportingApiImpl
+import gg.turnip.payments.api.TurnipPaymentsApi
+import gg.turnip.payments.api.TurnipPaymentsImpl
 import gg.turnip.performance.monitoring.TurnipPerformanceMonitoringApi
 import gg.turnip.performance.monitoring.TurnipPerformanceMonitoringApiImpl
 import gg.turnip.permission.handler.TurnipPermissionApi
@@ -25,6 +31,7 @@ import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.realtime.TurnipRealTimeApiImpl
 import gg.turnip.streamer.db.StreamerDatabaseClient
 import gg.turnip.streamer.impl.StreamerApiImpl
+import gg.turnip.streamer.utils.Constants.Analytics.LOW_MEMORY
 import gg.turnip.streamer.utils.Prefs
 
 
@@ -42,7 +49,11 @@ class TurnipApplication : Application() {
                 setUpModuleAPI(AttributionApi::class.java, AttributionApiImpl(applicationContext))
                 setUpModuleAPI(TurnipRoomAPI::class.java,TurnipRoomAPIImpl())
                 setUpModuleAPI(TurnipPermissionApi::class.java, TurnipPermissionApiImpl())
+                setUpModuleAPI(TurnipRemoteConfigsApi::class.java, TurnipRemoteConfigsImpl())
+                setUpModuleAPI(TurnipAudioApi::class.java, TurnipAudioImpl())
+                setUpModuleAPI(TurnipPaymentsApi::class.java, TurnipPaymentsImpl())
         }
+
         if (BuildConfig.DEBUG) Stetho.initializeWithDefaults(this)
 
         //need to refactor it accordingly
@@ -65,5 +76,8 @@ class TurnipApplication : Application() {
         AnalyticsApiImpl.register(this)
     }
 
-
+    override fun onLowMemory() {
+        super.onLowMemory()
+        TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)?.track(this, LOW_MEMORY)
+    }
 }

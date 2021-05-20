@@ -26,22 +26,19 @@ class OverlaySharedViewModel {
 
     enum class StreamStatus {
         LIVE,
-        OFFLINE
+        OFFLINE,
+        CONNECTING
     }
 
     fun handleEvent(event: OverlayFooterPanelViewModel.Controller) {
         _controllerEvent.postValue(event)
     }
 
-    fun setStreamStatus(streaming: Boolean) {
-        if (streaming) {
-            _streamStatus.postValue(StreamStatus.LIVE)
-        } else {
-            _streamStatus.postValue(StreamStatus.OFFLINE)
-        }
+    fun setStreamStatus(streamStatus: StreamStatus) {
+            _streamStatus.postValue(streamStatus)
     }
 
-    fun getInernalAudioObservable() = internalAudioPercentage
+    fun getInternalAudioObservable() = internalAudioPercentage
 
     fun showElapsedTime(chronometer: Chronometer) {
         try {

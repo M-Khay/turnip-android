@@ -243,6 +243,10 @@ public class SrsFlvMuxer {
     return validReason && reTries > 0;
   }
 
+  public void forceReconnect() {
+    publisher.reconnect();
+  }
+
   public boolean reConnect(final long delay) {
     if(reTries == 0) {
       return false;
@@ -1024,8 +1028,8 @@ public class SrsFlvMuxer {
       isPpsSpsSend = true;
       // the timestamp in rtmp message header is dts.
       writeRtmpPacket(SrsCodecFlvTag.Video, pts, frame_type, avc_packet_type, video_tag);
-      Log.i(TAG, String.format("flv: h264 sps/pps sent, sps=%dB, pps=%dB", Sps.array().length,
-          Pps.array().length));
+      /*Log.i(TAG, String.format("flv: h264 sps/pps sent, sps=%dB, pps=%dB", Sps.array().length,
+          Pps.array().length));*/
     }
 
     private void writeH264IpbFrame(ArrayList<SrsFlvFrameBytes> frames, int frame_type, int dts) {

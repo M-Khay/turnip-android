@@ -1,0 +1,135 @@
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/turnipGreyDarkest"
+    tools:context="com.rooms.ui.room.info.AddRoomPaymentFragment">
+
+    <include android:id="@+id/registration_closed_view"
+        app:layout_constraintTop_toTopOf="parent"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        layout="@layout/registration_closed_view"
+        android:visibility="gone"
+        tools:visibility="visible"
+        android:layout_marginTop="@dimen/thirty_two_dp"/>
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:id="@+id/payment_container_view"
+        app:layout_constraintTop_toTopOf="parent">
+    <TextView
+        android:id="@+id/pay_tile"
+        style="@style/SpaceBold16spWhiteNormal"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/sixteen_dp"
+        android:layout_marginTop="@dimen/thirty_two_dp"
+        android:text="@string/will_you_be_charging_for_this"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <TextView
+        android:id="@+id/paySubtitle"
+        style="@style/Rubik14spGreyMediumNormal"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/four_dp"
+        app:layout_constraintEnd_toStartOf="@id/paymentSwitch"
+        android:layout_marginEnd="@dimen/sixteen_dp"
+        android:text="@string/payment_disable_subtitle"
+        app:layout_constraintStart_toStartOf="@id/pay_tile"
+        app:layout_constraintTop_toBottomOf="@id/pay_tile" />
+
+    <androidx.appcompat.widget.SwitchCompat
+        android:id="@+id/paymentSwitch"
+        android:layout_width="@dimen/forty_two_dp"
+        android:layout_height="@dimen/twenty_four_dp"
+        android:layout_alignParentEnd="true"
+        android:layout_centerVertical="true"
+        android:layout_marginTop="@dimen/thirty_two_dp"
+        android:layout_marginEnd="@dimen/sixteen_dp"
+        android:background="@drawable/toggle_switch_background_selector"
+        android:checked="false"
+        android:gravity="center"
+        android:theme="@style/Theme.AppCompat"
+        android:thumb="@null"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:track="@null" />
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/payment_details_container"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/sixteen_dp"
+        android:layout_marginTop="@dimen/twenty_four_dp"
+        android:layout_marginEnd="@dimen/sixteen_dp"
+        android:visibility="gone"
+        tools:visibility="visible"
+        app:layout_constraintStart_toStartOf="@+id/paySubtitle"
+        app:layout_constraintTop_toBottomOf="@+id/paySubtitle">
+
+        <TextView
+            android:id="@+id/enter_placeholder"
+            style="@style/SpaceBold14spTurnipGrayMedium"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/entry_amount"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/amount_et"
+            style="@style/EditTextBackgroundGrayBlack12SpaceMedium18sp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/ten_dp"
+            android:gravity="center_vertical"
+            android:hint="Minimum amount ₹1 "
+            android:inputType="number"
+            android:maxLength="8"
+            android:padding="@dimen/twelve_dp"
+            android:textColorHint="@color/turnipGreyMedium"
+            android:textCursorDrawable="@drawable/custom_cursor"
+            app:layout_constraintStart_toStartOf="@+id/enter_placeholder"
+            app:layout_constraintTop_toBottomOf="@id/enter_placeholder" />
+
+        <TextView
+            android:id="@+id/pay_hint"
+            style="@style/SpaceMedium14spGreyMediumNormal"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/twelve_dp"
+            android:lineHeight="@dimen/twenty_sp"
+            android:text="@string/payment_hint"
+            app:layout_constraintEnd_toEndOf="@id/amount_et"
+            app:layout_constraintStart_toStartOf="@id/amount_et"
+            app:layout_constraintTop_toBottomOf="@+id/amount_et" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+
+    <TextView
+        android:id="@+id/done"
+        style="@style/SpaceBold14spWhiteNormal"
+        android:layout_width="156dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/forty_eight_dp"
+        android:layout_marginBottom="@dimen/sixteen_dp"
+        android:background="@drawable/background_rounded_corner_white_16dp"
+        android:gravity="center"
+        android:paddingStart="@dimen/thirty_six_dp"
+        android:paddingTop="@dimen/twelve_dp"
+        android:paddingEnd="@dimen/thirty_six_dp"
+        android:paddingBottom="@dimen/twelve_dp"
+        android:text="@string/done_text"
+        android:textColor="@color/turnipGreyDarkest"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.5"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

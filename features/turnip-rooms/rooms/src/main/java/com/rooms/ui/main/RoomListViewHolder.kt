@@ -9,7 +9,14 @@ import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
 import com.rooms.network.data.roomList.OtherRooms
 import com.rooms.network.data.roomList.Room
+import com.rooms.ui.bottomSheetDialog.DateTimeUtil
+import kotlinx.android.synthetic.main.fragment_room_list_all_room_item.view.*
+import kotlinx.android.synthetic.main.fragment_room_list_all_room_item.view.event_price_container
+import kotlinx.android.synthetic.main.fragment_room_list_all_room_item.view.event_prize_tv
+import kotlinx.android.synthetic.main.fragment_room_list_all_room_item.view.event_time_container
+import kotlinx.android.synthetic.main.fragment_room_list_all_room_item.view.event_time_tv
 import kotlinx.android.synthetic.main.fragment_room_list_all_room_without_club_item.view.*
+import kotlinx.android.synthetic.main.fragment_room_list_all_room_without_club_item.view.add_members
 import kotlinx.android.synthetic.main.fragment_room_list_header_item.view.*
 import kotlinx.android.synthetic.main.fragment_room_list_my_room_item.view.*
 import kotlinx.android.synthetic.main.fragment_room_list_my_room_item.view.room_image
@@ -17,6 +24,8 @@ import kotlinx.android.synthetic.main.fragment_room_list_my_room_item.view.room_
 import kotlinx.android.synthetic.main.fragment_room_list_my_room_item.view.room_member_count
 import kotlinx.android.synthetic.main.fragment_room_list_my_room_item.view.room_name
 import java.util.*
+import kotlinx.android.synthetic.main.fragment_room_list_all_room_item.view.registration_fee_tv as registration_fee_tv1
+import kotlinx.android.synthetic.main.fragment_room_list_all_room_without_club_item.view.event_registration_container as event_registration_container1
 
 
 data class RoomSelected(
@@ -33,9 +42,7 @@ class MyRoomsViewHolder(
 ) : BaseViewHolder(itemView) {
     override fun bind(data: Any?) {
         data?.let { data ->
-
             val data = data as Room
-
             Glide.with(itemView.context).load(data.thumbnailUrl)
                 .transform(CenterCrop(), RoundedCorners(48))
                 .into(itemView.room_image)
@@ -100,6 +107,8 @@ class MyRoomsViewHolder(
 
             itemView.room_joined_indicator.visibility =
                 if (data.joined) View.VISIBLE else View.GONE
+
+
         }
 
         itemView.setOnClickListener {
@@ -176,8 +185,10 @@ class AllRoomsViewHolder(
 
         Glide.with(itemView.context).load(data.thumbnailUrl)
             .transform(CenterCrop(), RoundedCorners(48))
-            .error(Glide.with(itemView.context).load(R.drawable.ic_placeholder_room_club)
-                .transform(CenterCrop(), RoundedCorners(48)))
+            .error(
+                Glide.with(itemView.context).load(R.drawable.ic_placeholder_room_club)
+                    .transform(CenterCrop(), RoundedCorners(48))
+            )
             .into(itemView.room_image)
 
         val roomName =
@@ -206,7 +217,31 @@ class AllRoomsViewHolder(
 
         if (data.joined) itemView.room_joined_indicator.visibility =
             View.VISIBLE else itemView.room_joined_indicator.visibility = View.GONE
+        itemView.event_price_container.visibility = View.GONE
+        itemView.event_price_container.visibility = View.GONE
+        data.details?.prizeMoney?.let{
+            itemView.event_price_container.visibility = View.VISIBLE
+            itemView.event_prize_tv.text = data.details.prizeMoney.toString()
+        }
+        data.details?.eventTime?.let {
+            itemView.event_time_container.visibility = View.VISIBLE
+            itemView.event_time_tv.text = DateTimeUtil.getFormattedDateTime(it)
+        }
 
+        data.registrationDetails?.get(0)?.let {
+
+            if (it.limitedInventory) {
+                itemView.room_member_count.text =
+                    "${it.totalInventory - it.inventoryBought}/${it.totalInventory} slots left"
+            }
+
+            if (it.price > 0) {
+                itemView.event_registration_container.visibility = View.VISIBLE
+                itemView.registration_fee_tv.text =
+                    itemView.context.resources.getString((R.string.entry_amount_text), it.price.toInt())
+            }
+
+        }
         itemView.setOnClickListener {
             data?.let {
                 val roomData = data as Room
@@ -214,7 +249,7 @@ class AllRoomsViewHolder(
                     RoomSelected(
                         roomData._id,
                         roomData.agoraChannel,
-                        roomData.token ?: "",
+                        roomData.token,
                         roomData.name,
                         roomData.thumbnailUrl
                     )
@@ -238,8 +273,10 @@ class AllRoomsWithoutClubViewHolder(
 
         Glide.with(itemView.context).load(data.thumbnailUrl)
             .transform(CenterCrop(), RoundedCorners(48))
-            .error(Glide.with(itemView.context).load(R.drawable.ic_placeholder_room_club)
-                .transform(CenterCrop(), RoundedCorners(48)))
+            .error(
+                Glide.with(itemView.context).load(R.drawable.ic_placeholder_room_club)
+                    .transform(CenterCrop(), RoundedCorners(48))
+            )
             .into(itemView.room_image)
 
 
@@ -263,6 +300,33 @@ class AllRoomsWithoutClubViewHolder(
 
         if (data.joined) itemView.room_joined_indicator.visibility =
             View.VISIBLE else itemView.room_joined_indicator.visibility = View.GONE
+        itemView.event_price_container.visibility = View.GONE
+        itemView.event_time_container.visibility = View.GONE
+
+        data.details?.prizeMoney?.let {
+            itemView.event_prize_tv.text = data.details.prizeMoney.toString()
+            itemView.event_price_container.visibility = View.VISIBLE
+        }
+        data.details?.eventTime?.let {
+            itemView.event_time_tv.text = DateTimeUtil.getFormattedDateTime(it)
+            itemView.event_time_container.visibility = View.VISIBLE
+        }
+
+
+        data.registrationDetails?.get(0)?.let {
+
+            if (it.limitedInventory) {
+                itemView.room_member_count.text =
+                    "${it.totalInventory - it.inventoryBought}/${it.totalInventory} slots left"
+            }
+
+            if (it.price > 0) {
+                itemView.event_registration_container.visibility = View.VISIBLE
+                itemView.registration_fee_tv.text =
+                    itemView.context.resources.getString((R.string.entry_amount_text), it.price.toInt())
+            }
+
+        }
 
         itemView.setOnClickListener {
             data?.let {
@@ -285,26 +349,12 @@ class AllRoomsWithoutClubViewHolder(
 }
 
 
-class CreateNewRoomViewHolder(
-    itemView: View,
-    val itemSelectedListener: (roomSelected: RoomSelected) -> Unit
-) : BaseViewHolder(itemView) {
-    override fun bind(data: Any?) {
-        itemView.setOnClickListener {
-            // TODO,
-            // temporary hack to distinguish between room card click and create new room card click
-            itemSelectedListener(RoomSelected("", "", "", "", ""))
-        }
-    }
-}
-
-
 class RoomsHeadViewHolder(
     itemView: View
 ) : BaseViewHolder(itemView) {
     override fun bind(data: Any?) {
         val data = data as String
-        itemView.title.text = data
+        itemView.userRegisteredStatetitle.text = data
     }
 }
 

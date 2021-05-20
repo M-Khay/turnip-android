@@ -13,51 +13,22 @@
             android:id="@+id/action_roomsListFragment_to_profileFragment"
             app:destination="@id/ProfileFragment" />
         <action
-            android:id="@+id/action_roomsListFragment_to_RoomDetailsFragment"
-            app:destination="@id/RoomDetailsFragment"
-            app:launchSingleTop="true" />
-        <action
             android:id="@+id/action_roomsListFragment_to_clubDetailsFragment"
             app:destination="@id/clubDetailsFragment" />
         <action
             android:id="@+id/action_roomsListFragment_to_personalRoomListFragment"
             app:destination="@id/personalRoomListFragment" />
+        <action
+            android:id="@+id/action_roomsListFragment_to_roomDetailsContainerFragment"
+            app:destination="@id/roomDetailsContainerFragment"
+            app:launchSingleTop="true" />
+
     </fragment>
 
     <fragment
         android:id="@+id/ProfileFragment"
         android:name="gg.turnip.streamer.ui.user.ProfileFragment"
         android:label="ProfileFragment" />
-
-    <fragment
-        android:id="@+id/RoomDetailsFragment"
-        android:name="com.rooms.ui.room.RoomDetailsFragment"
-        android:label="RoomDetailsFragment">
-
-        <argument
-            android:name="roomID"
-            app:argType="string" />
-
-        <argument
-            android:name="channelName"
-            app:argType="string"  />
-        <argument
-            android:name="token"
-            app:argType="string"/>
-
-        <argument
-            android:name="channelKey"
-            app:argType="string"/>
-
-        <argument
-            android:name="thumbnail"
-            app:argType="string"/>
-
-        <action
-            android:id="@+id/action_RoomDetailsFragment_to_roomSettingsFragment"
-            app:destination="@id/roomSettingsFragment" />
-
-    </fragment>
 
     <fragment
         android:id="@+id/clubDetailsFragment"
@@ -68,11 +39,14 @@
             android:name="roomId"
             app:argType="string" />
         <action
-            android:id="@+id/action_clubDetailsFragment_to_RoomDetailsFragment"
-            app:destination="@id/RoomDetailsFragment" />
-        <action
             android:id="@+id/action_clubDetailsFragment_to_clubSettingsFragment"
             app:destination="@id/clubSettingsFragment" />
+        <action
+            android:id="@+id/action_clubDetailsFragment_to_roomDetailsContainerFragment"
+            app:destination="@id/roomDetailsContainerFragment" />
+        <action
+            android:id="@+id/action_clubDetailsFragment_to_clubMembersFragment"
+            app:destination="@id/clubMembersFragment" />
 
     </fragment>
     <fragment
@@ -83,12 +57,12 @@
         <argument
             android:name="personalRoomList"
             app:argType="com.rooms.network.data.roomList.Room[]" />
-        <action
-            android:id="@+id/action_personalRoomListFragment_to_RoomDetailsFragment"
-            app:destination="@id/RoomDetailsFragment" />
         <argument
             android:name="ownedClubList"
             app:argType="com.rooms.network.data.roomhome.Club[]" />
+        <action
+            android:id="@+id/action_personalRoomListFragment_to_roomDetailsContainerFragment"
+            app:destination="@id/roomDetailsContainerFragment" />
     </fragment>
 
     <fragment
@@ -117,6 +91,13 @@
         <action
             android:id="@+id/action_roomSettingsFragment_to_roomMembersFragment"
             app:destination="@id/roomMembersFragment" />
+        <argument
+            android:name="permissionList"
+            app:argType="string[]"
+            app:nullable="true" />
+        <argument
+            android:name="isOwner"
+            app:argType="boolean" />
     </fragment>
 
     <fragment
@@ -127,6 +108,9 @@
         <argument
             android:name="roomId"
             app:argType="string" />
+        <argument
+            android:name="isOwner"
+            app:argType="boolean" />
 
     </fragment>
 
@@ -134,9 +118,6 @@
         android:id="@+id/clubSettingsFragment"
         android:name="com.rooms.ui.club.setting.ClubSettingsFragment"
         android:label="ClubSettingsFragment" >
-        <action
-            android:id="@+id/action_clubSettingsFragment_to_clubMembersFragment"
-            app:destination="@id/clubMembersFragment" />
     </fragment>
 
     <fragment
@@ -145,8 +126,80 @@
         android:label="ClubMembersFragment" >
 
         <argument
+            android:name="memberId"
+            app:argType="string"/>
+
+        <argument
             android:name="clubId"
             app:argType="string" />
+
+        <argument
+            android:name="isOwner"
+            app:argType="boolean"/>
+
     </fragment>
+    <fragment
+        android:id="@+id/roomDetailsContainerFragment"
+        android:name="com.rooms.ui.room.container.RoomDetailsContainerFragment"
+        android:label="RoomDetailsContainerFragment" >
+
+        <argument
+            android:name="roomID"
+            app:argType="string" />
+
+        <argument
+            android:name="channelName"
+            app:argType="string"  />
+        <argument
+            android:name="token"
+            app:argType="string"/>
+
+        <argument
+            android:name="channelKey"
+            app:argType="string"/>
+
+        <argument
+            android:name="thumbnail"
+            app:argType="string"/>
+        <argument
+            android:name="isNewelyCreatedRoom"
+            app:argType="boolean" />
+        <action
+            android:id="@+id/action_roomDetailsContainerFragment_to_roomSettingsFragment"
+            app:destination="@id/roomSettingsFragment" />
+        <action
+            android:id="@+id/action_roomDetailsContainerFragment_to_RoomRegistrationFragment"
+            app:destination="@id/RoomRegistrationFragment" />
+        <action
+            android:id="@+id/action_roomDetailsContainerFragment_to_roomRegistrationDetailsFragment"
+            app:destination="@id/roomRegistrationDetailsFragment" />
+
+
+    </fragment>
+
+    <fragment
+        android:id="@+id/RoomRegistrationFragment"
+        android:name="com.rooms.ui.room.registration.RoomRegistrationFragment"
+        android:label="RoomRegistrationFragment" >
+        <argument
+            android:name="registrationDetails"
+            app:argType="com.rooms.network.data.roomdetails.RegistrationDetails"
+            app:nullable="true" />
+        <action
+            android:id="@+id/action_RoomRegistrationFragment_to_roomRegistrationDetailsFragment"
+            app:destination="@id/roomRegistrationDetailsFragment"
+            app:popUpTo="@id/RoomRegistrationFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/roomRegistrationDetailsFragment"
+        android:name="com.rooms.ui.room.info.RoomRegistrationDetailsFragment"
+        android:label="RoomRegistrationDetailsFragment" >
+        <argument
+            android:name="roomId"
+            app:argType="string"
+            app:nullable="false"/>
+    </fragment>
+
 
 </navigation>

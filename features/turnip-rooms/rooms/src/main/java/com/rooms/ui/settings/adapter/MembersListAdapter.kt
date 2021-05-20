@@ -12,15 +12,18 @@ import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
 import com.rooms.network.data.roomdetails.RoomMemberInfo
 import com.rooms.ui.main.BaseViewHolder
+import com.rooms.util.RoomCommonUtils
 import kotlinx.android.synthetic.main.item_member_tag.view.*
 import kotlinx.android.synthetic.main.item_members_list_view.view.*
 
 class MembersListAdapter(
     val context: Context,
+    private val isOwner: Boolean,
     private var activeMemberList: MutableList<RoomMemberInfo>,
     private var inactiveMemberList: MutableList<RoomMemberInfo>,
     private val muteStatusInfo: MutableMap<Int, Boolean>,
     private val eventListener : MemberListEventListener
+
 ) : RecyclerView.Adapter<BaseViewHolder>() {
 
 
@@ -33,7 +36,7 @@ class MembersListAdapter(
             ViewType.ACTIVE_MEMBER.value -> {
                 val itemView = LayoutInflater.from(parent.context)
                     .inflate(R.layout.item_members_list_view, parent, false)
-                return MemberViewHolder(itemView, true, context, eventListener, ::isMuted)
+                return MemberViewHolder(itemView, true, context, isOwner, eventListener, ::isMuted)
             }
             ViewType.HOST.value -> {
                 val itemView = LayoutInflater.from(parent.context)
@@ -53,7 +56,7 @@ class MembersListAdapter(
             else -> {
                 val itemView = LayoutInflater.from(parent.context)
                     .inflate(R.layout.item_members_list_view, parent, false)
-                return MemberViewHolder(itemView, false, context, eventListener, ::isMuted)
+                return MemberViewHolder(itemView, false, context, isOwner,eventListener, ::isMuted)
             }
 
         }
@@ -126,15 +129,26 @@ class MembersListAdapter(
         INACTIVE_MEMBER(4)
     }
 
-    class MemberViewHolder(val view: View, val isActive: Boolean, val context: Context,
+    class MemberViewHolder(val view: View, val isActive: Boolean, val context: Context,val  isOwner: Boolean,
                            private val listener : MemberListEventListener, val isMuted : (id : Int) -> Boolean) :
         BaseViewHolder(view) {
 
         override fun bind(data: Any?) {
+
             if (data is RoomMemberInfo) {
-                view.remove.setOnClickListener {
-                    listener.onRemoveMember(user = data)
+
+                if (RoomCommonUtils.isOwner(data.role) || (!isOwner && RoomCommonUtils.isAdmin(data.role))) {
+                    view.remove.visibility = View.GONE
+                } else {
+                    view.remove.setOnClickListener {
+//                        listener.onOptionsClicked(user = data)
+                        listener.onRemoveMember(user = data)
+
+                    }
                 }
+//                view.remove.setOnClickListener {
+//                    listener.onRemoveMember(user = data)
+//                }
                 if (isActive) {
                     val isMicEnabled = !isMuted(data.agoraUid)
                     view.speaker_state.isActivated = isMicEnabled
@@ -162,7 +176,7 @@ class MembersListAdapter(
         BaseViewHolder(view) {
         override fun bind(data: Any?) {
             if (data is Int) {
-                view.list_tag.text = if(isActive) "Active ($data)" else "Others ($data)"
+                view.list_tag.text = if(isActive) "Active ($data)" else "Members ($data)"
             }
         }
     }

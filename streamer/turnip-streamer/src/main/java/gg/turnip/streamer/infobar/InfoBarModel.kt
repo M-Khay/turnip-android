@@ -4,10 +4,10 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.os.Environment
+import androidx.core.net.toUri
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
-import gg.turnip.platform.TurnipPlatformApi
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.ApiClient
 import gg.turnip.streamer.network.remote.ResponseHandler
@@ -25,13 +25,16 @@ class InfoBarModel(val apiClient: ApiClient, val context: Context) {
             DOWNLOAD_SUCCESS,
             DOWNLOAD_FAILURE
         }
+
     }
+
     var isCustomOverlay: Boolean = false
     var overlayUrl: String? = null
 
-    private val overlayFile =
+    val overlayFile =
         File(context.getExternalFilesDir(Environment.DIRECTORY_PICTURES), "turnip_overlay.png")
-    private val _overlayDownloadState = MutableLiveData<DownloadState>(DownloadState.DOWNLOAD_SUCCESS)
+    private val _overlayDownloadState =
+        MutableLiveData<DownloadState>(DownloadState.DOWNLOAD_SUCCESS)
     private val _uploadInProgress = MutableLiveData<Boolean>(false)
 
     val overlayDownloadState: LiveData<DownloadState>
@@ -41,39 +44,43 @@ class InfoBarModel(val apiClient: ApiClient, val context: Context) {
 
     suspend fun downloadOverlay() {
         overlayUrl?.let {
-            _overlayDownloadState.postValue(DownloadState.DOWNLOADING)
-            ResponseHandler(apiClient.downloadOverlay(it)).handleResponse(context)?.let {
-                writeOverlayToDisc(it)
-            } ?: _overlayDownloadState.postValue(DownloadState.DOWNLOAD_FAILURE)
-            //TODO: show user that download failed
-        }
-    }
-    fun setCustomOverlayUri() {
-        if (isCustomOverlay) {
-            Prefs.putString(Constants.CUSTOM_BANNER_URI, overlayFile.toURI().toString())
+            try {
+                _overlayDownloadState.postValue(DownloadState.DOWNLOADING)
+                ResponseHandler(apiClient.downloadOverlay(it)).handleResponse(context)?.let {
+                    writeOverlayToDisc(it)
+                } ?: _overlayDownloadState.postValue(DownloadState.DOWNLOAD_FAILURE)
+                //TODO: show user that download failed
+            }catch (e: java.lang.Exception) {
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : Download Overlaay $overlayUrl")
+            }
         }
     }
 
     private fun writeOverlayToDisc(body: ResponseBody) {
-        clearOverlay()
+        if (overlayFile.exists()) {
+            overlayFile.delete()
+        }
         val inputStream = body.byteStream()
         val fileOut = FileOutputStream(overlayFile)
-        fileOut.use {
-            output ->
-            val buffer = ByteArray(4 *1024)
+        fileOut.use { output ->
+            val buffer = ByteArray(4 * 1024)
             var read: Int
             while (inputStream.read(buffer).also { read = it } != -1) {
                 output.write(buffer, 0, read)
             }
             output.flush()
         }
+        Prefs.putString(Constants.CUSTOM_BANNER_URI, overlayFile.toUri().toString())
+
         _overlayDownloadState.postValue(DownloadState.DOWNLOAD_SUCCESS)
     }
 
-    private fun writeOverlayToDisc(overlay: Bitmap): File? {
+     fun writeOverlayToDisc(overlay: Bitmap): File? {
         var file: File? = null
-        clearOverlay()
-
+         if (overlayFile.exists()) {
+             overlayFile.delete()
+         }
         file = try {
             val fileOut = FileOutputStream(overlayFile)
             overlay.compress(Bitmap.CompressFormat.PNG, 100, fileOut)
@@ -81,19 +88,11 @@ class InfoBarModel(val apiClient: ApiClient, val context: Context) {
             fileOut.close()
             overlayFile
         } catch (e: Exception) {
-            TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)?.logException(e)
+            TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                ?.logException(e)
             null
         }
-        return file
-    }
-
-    /**
-     * Removes the Overlay stored on the device
-     */
-    fun clearOverlay() {
-        if(overlayFile.exists()) {
-            overlayFile.delete()
-        }
+         return file
     }
 
     /**
@@ -113,9 +112,14 @@ class InfoBarModel(val apiClient: ApiClient, val context: Context) {
     suspend fun uploadOverlay(url: String, bitmap: Bitmap) {
         _uploadInProgress.postValue(true)
         writeOverlayToDisc(bitmap)?.let {
-            ResponseHandler(apiClient.uploadImage(url, it)).handleResponse(context)?.let {
-                //TODO: upload successfull
-                overlayUrl = url
+            try {
+                ResponseHandler(apiClient.uploadImage(url, it)).handleResponse(context)?.let {
+                    //TODO: upload successfull
+                    overlayUrl = url
+                }
+            } catch (e: java.lang.Exception) {
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : Upload Image $url")
             }
         }
         _uploadInProgress.postValue(false)

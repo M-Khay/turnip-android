@@ -16,7 +16,6 @@ import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayPanel
 import gg.turnip.streamer.utils.Config
 import gg.turnip.streamer.utils.ui.FadingEdgeLayout
-import java.lang.Exception
 
 class SubscribersOverlayPanel(
     private val view: FrameLayout,
@@ -113,7 +112,7 @@ class SubscribersOverlayPanel(
             }
             emptyState =
                 LayoutInflater.from(context)
-                    .inflate(R.layout.overlay_emptystate, null)
+                    .inflate(R.layout.overlay_chat_controllers_view, null)
             emptyState?.apply {
                 this.findViewById<ImageView>(R.id.ivEmptyState).apply {
                     setImageResource(R.drawable.ic_subscribers_emptystate)

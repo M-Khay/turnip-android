@@ -1,17 +1,18 @@
 package com.rooms.network.remote
 
-import com.rooms.network.data.clubdetail.ClubDetails
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
+import com.rooms.network.data.clubsettings.UpdateClubDetailsRequest
 import com.rooms.network.data.createroom.CreateRoomResponse
+import com.rooms.network.data.editroom.EditRoomInfoRequest
+import com.rooms.network.data.editroom.UpdateHostNote
+import com.rooms.network.data.registration.*
 import com.rooms.network.data.roomhome.RoomsHomeResponse
 import com.rooms.network.data.roomInvite.JoinRoomResponse
 import com.rooms.network.data.roomInvite.RoomInviteResponse
 import com.rooms.network.data.roomList.PersonalRoomListResponse
-import com.rooms.network.data.roomList.Room
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomList.RoomsListResponse
 import com.rooms.network.data.roomdetails.RoomMembersResponse
-import com.rooms.network.data.roomhome.Club
 import com.rooms.network.data.roomsettings.UpdateRoomInfoRequest
 import com.rooms.network.remote.data.*
 import retrofit2.Response
@@ -46,7 +47,7 @@ interface ApiService {
 
     @GET(ApiConstant.ROOM_DETAILS)
     suspend fun getRoomDetails(
-        @Path("roomId") roomId: String
+        @Path("roomId") roomId: String?
     ): Response<RoomDetailsResponse>
 
     @GET(ApiConstant.ROOM_MEMBER_LIST)
@@ -112,10 +113,48 @@ interface ApiService {
     @PATCH(ApiConstant.UPDATE_ROOM_DETAILS)
     suspend fun updateRoomDetails( @Path("roomId") roomId : String, @Body updateRoomInfoRequest: UpdateRoomInfoRequest): Response<Any>
 
+    @PATCH(ApiConstant.UPDATE_ROOM_DETAILS)
+    suspend fun addOrEditRoomInfo( @Path("roomId") roomId : String, @Body editRoomInfoRequest: EditRoomInfoRequest): Response<RoomDetailsResponse>
+
     @PATCH(ApiConstant.UPDATE_CLUB_DETAILS)
     suspend fun updateClubDetails( @Path("clubId") roomId : String, @Body updateRoomInfoRequest: UpdateRoomInfoRequest): Response<Any>
 
     @POST(ApiConstant.LEAVE_CLUB)
     suspend fun leaveClub( @Path("clubId") clubId: String): Response<Any>
 
+    @POST(ApiConstant.CREATE_ROOM_REGISTRATION)
+    suspend fun createRoomRegistration(
+        @Path("roomId") roomId:String?,
+        @Body createRoomRegistrationRequest: CreateRoomRegistrationRequest
+    ): Response<RoomDetailsResponse>
+
+    @GET(ApiConstant.REGISTRATION_FIELDS)
+    suspend fun getAllRegistrationFields(): Response<AllRegistrationFieldsResponse>
+
+    @POST(ApiConstant.CREATE_ORDER)
+    suspend fun doRoomRegistration(
+        @Body roomRegistrationRequest: DoRoomRegistrationRequest
+    ): Response<DoRegistrationResponse>
+
+    @POST(ApiConstant.CREATE_ROOM_REGISTRATION)
+    suspend fun endRoomRegistration(
+        @Path("roomId") roomId: String,
+        @Body endRoomRegistrationRequest: EndRegistrationRequest
+    ): Response<RoomDetailsResponse>
+
+    @POST(ApiConstant.CREATE_ROOM_REGISTRATION)
+    suspend fun updateRoomPrice(
+        @Path("roomId") roomId: String,
+        @Body updateRequest: UpdateItemPriceRequest
+    ): Response<RoomDetailsResponse>
+
+    @POST(ApiConstant.CLUB_ROLE)
+    suspend fun editUserClubRole( @Path("clubId") clubId: String, @Path("memberId")  memberId: String,
+                                  @Body updateClubRequest : UpdateClubDetailsRequest): Response<Any>
+
+    @PATCH(ApiConstant.UPDATE_ROOM_DETAILS)
+    suspend fun updateHostNote( @Path("roomId") roomId : String, @Body hostNote: UpdateHostNote) : Response<Any>
+
+    @GET(ApiConstant.ROOM_REGISTRATION_DETAILS)
+    suspend fun getRoomRegistrationEntries( @Path("roomId") roomId : String): Response<RoomRegistrationResponseDetails>
 }

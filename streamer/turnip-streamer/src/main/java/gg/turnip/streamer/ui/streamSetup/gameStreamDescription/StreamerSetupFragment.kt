@@ -20,7 +20,6 @@ import gg.turnip.analytics.Property
 import gg.turnip.auth.helper.FbConnectHelper
 import gg.turnip.auth.helper.YoutubeBrandSignInHelper
 import gg.turnip.streamer.BaseNavFragment
-import gg.turnip.streamer.BuildConfig
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
@@ -87,8 +86,8 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
             }
 
             R.id.rlYtLaout -> {
-                switchYoutube.isPressed = true
-                switchYoutube.performClick()
+                registrationSwitch.isPressed = true
+                registrationSwitch.performClick()
                 /*  onClickSwitchYt(switchYoutube.isChecked)
                   if (v.id != R.id.switchYoutube) switchYoutube.isChecked = !switchYoutube.isChecked*/
             }
@@ -171,7 +170,7 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
             onClickSwitchFb(isChecked)
         }
 
-        switchYoutube.setOnCheckedChangeListener { buttonView, isChecked ->
+        registrationSwitch.setOnCheckedChangeListener { buttonView, isChecked ->
             if (!buttonView.isPressed) {
                 return@setOnCheckedChangeListener
             }
@@ -300,7 +299,7 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
                     )
                     showYouTubeChannel(it[0])
                 } else {
-                    if (switchYoutube.isChecked) showChannelSelectionDialog(
+                    if (registrationSwitch.isChecked) showChannelSelectionDialog(
                         StreamerSharedViewModel.StreamingPlatform.YOUTUBE
                     )
                 }
@@ -374,7 +373,7 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
                             StreamerSharedViewModel.StreamingPlatform.YOUTUBE
                         ) == null
                     ) {
-                        switchYoutube.isChecked = false
+                        registrationSwitch.isChecked = false
                         sharedViewModel.selectedStreamingPlatform.remove(StreamerSharedViewModel.StreamingPlatform.YOUTUBE)
                         sharedViewModel.isYtSelected.postValue(false)
                     } else {
@@ -452,7 +451,7 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
         sharedViewModel.isChromeCustomTabClosed.observe(viewLifecycleOwner, Observer {
             if (viewLifecycleOwner.lifecycle
                     .currentState == Lifecycle.State.RESUMED
-            ) switchYoutube.isChecked = it
+            ) registrationSwitch.isChecked = it
 
         })
         sharedViewModel.selectedStreamQuality.observe(viewLifecycleOwner, Observer {

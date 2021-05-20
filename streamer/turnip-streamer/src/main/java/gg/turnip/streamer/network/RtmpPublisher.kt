@@ -15,6 +15,8 @@ class RtmpPublisher(connectCheckerRtp: ConnectCheckerRtmp, muxerListener: FLVMux
 
     private val srsFlvMuxer = SrsFlvMuxer(connectCheckerRtp,muxerListener)
 
+    fun isConnected(): Boolean = srsFlvMuxer.isConnected
+
     fun connect(url: String, width: Int, height: Int, retries: Int) {
         srsFlvMuxer.setVideoResolution(width, height)
         setRetries(retries)
@@ -27,6 +29,10 @@ class RtmpPublisher(connectCheckerRtp: ConnectCheckerRtmp, muxerListener: FLVMux
 
     fun close() {
         srsFlvMuxer.stop()
+    }
+
+    fun forceReconnect() {
+        srsFlvMuxer.forceReconnect()
     }
 
     fun reconnect(): Boolean {

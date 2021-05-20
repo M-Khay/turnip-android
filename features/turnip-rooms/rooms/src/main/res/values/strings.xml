@@ -28,7 +28,8 @@
     <string name="room_switch_warning">You can only join one room at a time. On \n entering the new room, you will be removed \n from this room.</string>
     <string name="room_continue">Continue</string>
     <string name="leave_room_of">Leave %s?</string>
-    <string name="room_details_host_name">%s 📌</string>
+    <string name="room_details_host_name">%s 👑</string>
+    <string name="room_details_admin_name">%s</string>
     <string name="tap_to_return_to_room">Tap to return to your room</string>
     <string name="empty_audio_room_invite_text">There is no one else here. Come back later or invite people from the link.</string>
     <string name="empty_audio_room_owner_invite_text">It’s just us here. Go ahead and invite your other friends :(.</string>
@@ -56,25 +57,28 @@
     <string name="personal_text">Personal</string>
     <string name="personal_room_text">Personal Rooms</string>
     <string name="club_room_text">Club Room</string>
-    <string name="create_a_room_title">Create a room</string>
+    <string name="create_a_room_title">Start a room</string>
     <string name="name_your_room_title">Name your Room</string>
     <string name="set_room_icon_title">Set a Room Icon</string>
     <string name="create_room_info_text">Personal rooms are private by default</string>
     <string name="create_room_inside_club_info_text">You can edit the room details anytime later</string>
+    <string name="room_about_text">What’s this room about?</string>
 
     <string name="create_a_club_title">Start a club</string>
     <string name="create_a_club_room_title">Create a club room</string>
-    <string name="name_your_room_text">Name your Room</string>
+    <string name="name_your_room_text">What’s this room about?</string>
     <string name="name_your_club_title">Club Name</string>
     <string name="set_club_icon_title">Set a Club Icon</string>
     <string name="create_club_info_text">Clubs are always private. You can invite people after the club is created.</string>
+    <string name="club_about_text">What’s this club about?</string>
 
     <string name="now_owned_club_title">No owned club</string>
     <string name="now_owned_club_sub_title">You don’t own a club yet. Start a new club to create a club room</string>
-    <string name="create_a_club_button_text">Create a Club</string>
+    <string name="create_a_club_button_text">Start</string>
+    <string name="no_club_owned_start_button_text">Start a club</string>
 
-    <string name="create_club_room_button_text">Create Club Room</string>
-    <string name="create_personal_room_button_text">Create Personal Room</string>
+    <string name="create_club_room_button_text">Start</string>
+    <string name="create_personal_room_button_text">Start</string>
     <string name="create_personal_room_text">Create a personal room</string>
     <string name="create_a_new_room">Create a New Room</string>
     <string name="club_name">Club Name</string>
@@ -93,5 +97,104 @@
     <string name="members">Members</string>
     <string name="owner">%s (Owner)</string>
 
+    <string name="leave_club">Leave Club?</string>
+    <string name="confirm_leave_club">On leaving the club, you will loose access to all the club rooms as well.</string>
+    <string name="leave_club_cta">Leave Club</string>
+    <string name="permissions_description">In order to live stream, please allow ‘Turnip’ access to audio. \n Don’t worry, you can turn off your audio before going live.</string>
+    <string name="audio_lobby_text">Audio Lobby</string>
+    <string name="room_details_text">Room Details</string>
+    <string name="chat_text">Chat</string>
+    <string name="event_start_Text">Event Starts</string>
+    <string name="win_prize_text">Win Prizes Worth</string>
+    <string name="slot_left_text">Total Slots Left</string>
+    <string name="whats_happening_text">What’s going to happen?</string>
+    <string name="add_details_text">Add Details</string>
+    <string name="edit_details_text">Edit Details</string>
+
+    <string name="tell_us_more_text">Tell us more...</string>
+    <string name="club_info_description_details">Describe the event, add rules, etc.</string>
+    <string name="when_text">When will it happen</string>
+    <string name="prize_money_text">Prize Money ( ₹ )</string>
+    <string name="add_text">Add</string>
+    <string name="maybe_later_text">Maybe Later</string>
+    <string name="prize_money_title">Prize Money ( ₹ )</string>
+
+    <string name="basic_info_text">Basic Info.</string>
+    <string name="registrations_title_text">Registrations</string>
+    <string name="require_registration_text">Requires Registration</string>
+    <string name="register_text">Register</string>
+    <string name="payments_text">Payments</string>
+    <string name="register_now_text">Register Now</string>
+
+    <string name="no_chats_yet_text">No chats yet</string>
+    <string name="user_registered_title">Congrats! You are in</string>
+    <string name="user_registered_sub_title">You can now access the audio lobby and chat areas.</string>
+    <string name="empty_chat_details_text">Empty is scary! Drop a 👋 hi, or talk about your 😻 cat and turnip the 🔥 heat.</string>
+    <string name="you_are_now_a_club_admin">You are now a club admin</string>
+    <string name="as_an_admin_you_can_now">As an admin, you can now:</string>
+    <string name="create_and_delete_rooms">Create and delete rooms</string>
+    <string name="remove_members_for_bad_behaviour">Remove members for bad behaviour</string>
+    <string name="learn_more">Learn More</string>
+    <string name="make_club_admin">Make Club Admin</string>
+    <string name="remove_club_admin">Dismiss as admin</string>
+    <string name="edit_club_details">Edit Club Details</string>
+    <string name="exit_club_permanently">Exit Club Permanently</string>
+
+
+    <string name="require_registration_title">Requires Registration</string>
+    <string name="require_registration__unchecked_desc">On selecting, you have to select the details you want from participants</string>
+    <string name="require_registration__checked_desc">Select the details you want from participants during registration</string>
+    <string name="mandatory_text">Is this Mandatory?</string>
+    <string name="end_registration_title">💡 You can end registrations anytime later.</string>
+    <string name="limited_slots_title">Limited Slots</string>
+    <string name="limited_slots_uncheck_desc">On selecting, you have to enter the max. capacity you want in the event</string>
+    <string name="limited_slots_checked_desc">Enter the max. capacity you want in the event</string>
+    <string name="total_slots_title">🎰 Total Slots</string>
+    <string name="enter_number_text">Enter Number</string>
+    <string name="entry_fee_text">Entry Fee</string>
+    <string name="total_slots_desc">💡 Once a participant registers, a slot is filled. You can increase the slots manually later.</string>
+    <string name="audio_locked_title">Audio Lobby is locked</string>
+    <string name="audio_locked_desc">Register for the event first to get access to the audio lobby</string>
+    <string name="chat_locked_title">Chat is locked</string>
+    <string name="chat_locked_desc">Register for the event first to get access to the chat area</string>
+
+    <string name="proceed_to_pay_text">Proceed to Pay</string>
+    <string name="proceed_to_pay_subtitle_text">You will be redirected to a secured payment gateway</string>
+    <string name="payment_warning_text">🚨 Please note: once a payment is made, it cannot be cancelled or refunded.</string>
+    <string name="done_text">Done</string>
+    <string name="registration_full">Oops! All slots are now full.</string>
+    <string name="registration_ended">Oops! The registrations are now closed!</string>
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="all_entries_text">View All Entries</string>
+    <string name="all_entries_text_with_count">View All Entries (%d)</string>
+    <string name="view_all_entries_toast_message">To get details of your registrants, please contact the Turnip team or email us at hello@turnip.gg</string>
+    <string name="end_registration_text">End Registrations</string>
+    <string name="end_registration_with_elipses_text">End Registrations...</string>
+    <string name="will_you_be_charging_for_this">Will you be charging for this?</string>
+    <string name="payment_enable_subtitle">Enter the entry amount in INR</string>
+    <string name="payment_disable_subtitle">On selecting, you have to enter the entry amount in INR</string>
+    <string name="entry_amount">💳 Entry Amount ( ₹ )</string>
+    <string name="payment_hint">💡 Once payments start coming in, you can edit the amount anytime later.</string>
+    <string name="cancel_text">Cancel</string>
+    <string name="disable_button_text">Yes, Disable</string>
+    <string name="end_now_text">End Now</string>
+    <string name="end_registration_desc_text">On ending, participants won’t be able to register and you cannot restart the registrations again.</string>
+    <string name="registration_closed_title">Registrations Closed</string>
+    <string name="registration_closed_desc">Once ended, registrations cannot be started again</string>
+   <string name="disable_registration_title">Disable Registrations?</string>
+    <string name="disable_registration_desc">On turning off registrations, people with the link can still pay to access the audio and chat lobbies. Are you sure?</string>
+    <string name="entry_amount_text">₹ %d</string>
+
+    <string name="cannot_edit_payment_title">Cannot edit payments!</string>
+    <string name="cannot_edit_payment_subtitle">Once registrations are ended, you cannot edit the payment amount.</string>
+    <string name="you_can_edit_or_remove_the_note_anytime">💡 You can edit or remove the pinned note anytime.</string>
+    <string name="add_note">Add Note</string>
+    <string name="hint_enter_message_here">Enter message here...</string>
+    <string name="pinned_note">Pinned Note</string>
+    <string name="remove_pinned_note">Remove Pinned Note?</string>
+    <string name="confirm_remove_note">Are you sure you want to remove the note?</string>
+    <string name="edit_note">Edit Note</string>
+    <string name="response_summary">Response Summary</string>
+    <string name="this_is_mandatory">This field is Mandatory</string>
 
 </resources>

@@ -14,7 +14,7 @@ import com.example.rooms_ui.R
 import com.rooms.network.data.roomdetails.*
 import com.rooms.service.event.RoomEvent
 import com.rooms.ui.BaseNavFragment
-import com.rooms.ui.room.RoomDetailsViewModel
+import com.rooms.ui.room.details.RoomDetailsViewModel
 import com.rooms.ui.settings.adapter.MembersListAdapter
 import com.rooms.ui.settings.adapter.MuteUserBottomSheet
 import gg.turnip.streamer.network.remote.Failed
@@ -95,13 +95,14 @@ class RoomMembersFragment : BaseNavFragment() {
 
     private fun populateData() {
         populateMembers()
+
     }
 
     private fun populateMembers() {
         val members = getMemberList()
         if (mMembersViewAdapter == null) {
             mMembersViewAdapter = MembersListAdapter(
-                requireContext(), members.first,members.second,mutableMapOf(), object :
+                requireContext(), args.isOwner,members.first,members.second,mutableMapOf(), object :
 
                     MembersListAdapter.MemberListEventListener{
                     override fun onRemoveMember(user: RoomMemberInfo) {

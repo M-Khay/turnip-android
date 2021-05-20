@@ -15,11 +15,13 @@ object Constants {
     const val USER_ID = "user_id"
     const val FIRST_NAME = "first_name"
     const val LAST_NAME = "last_name"
+    const val PROFILE_PIC = "profile_pic_url"
     const val EMAILID = "email"
     const val FB_AUTH_TOKEN = "fb_auth_token"
     const val YOUTUBE_AUTH_TOKEN = "youtube_auth_token"
     const val IS_FIRST_TIME_USER = "isFirstTimeUser"
     const val SHOULD_OPEN_INFOBAR_SETTINGS = "shouldOpenInfoBarSetting"
+    const val STREAM_LIVE = "Stream Live"
 
     val YT_LOGIN_API: String
         get() = if (BuildConfig.DEBUG) "https://accounts.google.com/o/oauth2/v2/auth?access_type=offline&scope=https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fyoutube%20https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.email%20https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.profile&response_type=code&client_id=980128397010-p88ejh3u65bv4qs7gcqelp04024ve1p9.apps.googleusercontent.com&redirect_uri=https%3A%2F%2Ffortnite.turnip.gg%2Fapi%2Fv1%2Foauth%2Fredirect%2Fgoogle&prompt=consent" else
@@ -64,6 +66,8 @@ object Constants {
     const val PROP_EFFECTS_SCREEN = "Effects Screen"
     const val SUBSCRIBERS_SCREEN = "subscribers_screen"
     const val PROP_SUBSCRIBERS_SCREEN = "Subscriber Screen"
+
+    const val STREAM_ANNOUNCEMENT = "stream_announcement"
 
     const val GAME = "game"
     const val MOOD = "mood"
@@ -161,11 +165,21 @@ object Constants {
     const val DID_APP_ENABLE_DND = "did_app_enable_dnd"
     const val CUSTOM_BANNER_URI = "custom_banner_uri"
     const val ROOM_UID = "agoraUid"
+    const val FEATURE_REGISTRATION = "FEATURE_REGISTRATION"
     // increment this number everytime you want to show onboarding screen/screen's for a new feature.
     const val NEW_FEATURE_NUMBER = "2"
 
     object Analytics {
         const val FAQ: String = "faq"
+
+        object Property {
+            const val IS_STREAMING = "Is Streaming: "
+            const val STREAM_ID = "Stream Id: "
+            const val REASON = "Reason"
+            const val RETRY_RESET = "Retry_reset"
+            const val STREAM_RUNNING = "Stream Running"
+            const val STREAM_CRASH_EXCEPTION = "Exception"
+        }
 
         const val STREAM_EXCEPTION_CAUGHT = "stream exception caught"
         const val SHOW_STREAM_CRASH_RETRY_DIALOG = "show stream crash retry dialog"
@@ -173,6 +187,10 @@ object Constants {
         const val STREAM_CRASH_RECONNECTING = "stream crash reconnecting"
         const val STREAM_CRASH_RECONNECTED = "stream crash reconnected"
         const val STREAM_CRASH_CANCEL = "stream crash cancel"
+        const val STREAM_CONNECTED = "Stream Connected"
+        const val STREAM_DISCONNECTED = "Stream Disconnected"
+        const val STREAM_FAILED = "Stream Failed"
+        const val STREAM_RETRY = "Stream Retry"
 
         const val MIC_RETRY_LIMITER_INITIATED = "MIC retry limiter initiated"
         const val MIC_RETRY_LIMITER_LIMIT_REACHED = "MIC retry limiter limit reached"
@@ -184,6 +202,40 @@ object Constants {
         const val VIDEO_INPUT_BUFFER_AVAILABLE_AGAIN = "Video Input Buffer Available Again"
         const val VIDEO_INPUT_BUFFER_NOT_AVAILABLE = "Video Input Buffer Not Available"
         const val VIDEO_INPUT_BUFFER_NOT_AVAILABLE_FLUSH = "Video Input Buffer Not Available Flush"
+
+        const val UNABLE_TO_INITIALIZE_INTERNAL_AUDIO = "Unable to initialize internal audio"
+        const val MEDIA_CODEC_EXCEPTION = "media codec exception"
+        const val CODEC_ILLEGAL_STATE_EXCEPTION = "illegal state codec exception"
+
+        const val VIDEO_BITRATE = "Video bitrate: "
+        const val VIDEO_ENCODER_RESET = "Video encoder reset"
+        const val AUDIO_ENCODER_START = "Audio encoder start"
+
+        const val END_STREAM_DIALOG = "End Stream Dialog Shown"
+        const val END_STREAM_API_CALL = "End Stream Api Called"
+
+        const val STREAM_RETRY_DIALOG_TO_BE_SHOWN = "Stream retry pop-up to be shown"
+        const val STREAM_RETRY_DIALOG_SHOWN = "Stream retry pop-up shown"
+        const val STREAM_RETRY_DIALOG_RECONNECT = "Stream Retry dialog reconnect"
+        const val STREAM_RETRY_DIALOG_STOP = "Stream Retry dialog stop"
+
+        const val STREAM_SERVICE_CREATED = "Stream Service Created"
+        const val STREAM_SERVICE_DESTROYED = "Stream Service Destroyed"
+
+        const val STREAM_NOTIFICATION_CHANGE_ENDING = "Stream Notification Change Ending"
+        const val STREAM_NOTIFICATION_CHANGE_CANCELING = "Stream Notification Change Canceling"
+        const val STREAM_NOTIFICATION_CHANGE_LIVE = "Stream Notification Change Live"
+
+        const val STREAM_MANAGER_STOPPING = "Stream Manager Stopping"
+
+        const val LOW_MEMORY = "Low Memory"
+
+        const val REMOVING_BUBBLE = "Removing bubble"
+        const val SHOWING_BUBBLE = "Showing bubble"
+        const val BUBBLE_NOT_VISIBLE = "Bubble not visible"
+        const val OPEN_ANNOUNCEMENT = "Opened Announcement BottomSheet Stream"
+        const val DRAW_ANNOUNCEMENT = "Created Announcement View for Stream"
+
     }
 
     object Links {

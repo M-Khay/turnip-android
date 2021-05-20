@@ -26,8 +26,13 @@ import com.rooms.ui.bottomSheetDialog.CreateNewRoomDialogFragment
 import com.rooms.ui.bottomSheetDialog.LeaveClubDialogFragment
 import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationDialogFragment
 import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationListener
+import com.rooms.ui.club.dialog.ClubOptionsDialog
+import com.rooms.ui.club.setting.ClubAdminDialogFragment
 import com.rooms.ui.main.*
+import com.rooms.ui.settings.DeleteConfirmBottomSheet
+import com.rooms.ui.settings.RoomSettingsFragment
 import com.rooms.util.RoomCommonUtils
+import gg.turnip.realtime.EventType
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
@@ -49,6 +54,7 @@ class ClubDetailsFragment : BaseNavFragment(),
     private var delayedFetch: Boolean = false
     private var updatedRoomList: MutableList<Room>? = null
     private var leaveClub: Boolean = false
+    private var deletedClub = false
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -68,7 +74,7 @@ class ClubDetailsFragment : BaseNavFragment(),
         back_icon.setOnClickListener {
             onBackPressed()
         }
-        addMemeber.setOnClickListener {
+        share_room.setOnClickListener {
             if (!TextUtils.isEmpty(clubDetails?.inviteDynamicLink)) {
                 val shareRoomInviteLink = Intent(Intent.ACTION_SEND)
                 shareRoomInviteLink.type = "text/*"
@@ -106,18 +112,35 @@ class ClubDetailsFragment : BaseNavFragment(),
         }
         setting.setOnClickListener {
             clubDetails?.let {
-                if (it.owner) {
-                    delayedFetch = true
-                    findNavController().navigate(ClubDetailsFragmentDirections.actionClubDetailsFragmentToClubSettingsFragment())
-                } else {
-                    val dialog = LeaveClubDialogFragment.newInstance()
-                    dialog.show(childFragmentManager, "leave_club_bottom_sheet")
-                }
+                ClubOptionsDialog.newInstance(it.permissions, it.memberCount)
+                    .show(childFragmentManager, tag)
             }
         }
 
-        addMemeber.setOnClickListener {
+        share_room.setOnClickListener {
             shareClubLink()
+        }
+    }
+
+    fun leaveClubCTA() {
+        val dialog = LeaveClubDialogFragment.newInstance()
+        dialog.show(childFragmentManager, "leave_club_bottom_sheet")
+    }
+
+    fun navigateToSettings() {
+        delayedFetch = true
+        findNavController().navigate(ClubDetailsFragmentDirections.actionClubDetailsFragmentToClubSettingsFragment())
+    }
+
+    fun navigateToClubMembers() {
+        clubDetails?.let {
+            findNavController().navigate(
+                ClubDetailsFragmentDirections.actionClubDetailsFragmentToClubMembersFragment(
+                    it.userId,
+                    it._id,
+                    it.owner
+                )
+            )
         }
     }
 
@@ -125,7 +148,7 @@ class ClubDetailsFragment : BaseNavFragment(),
         viewModel.clubDetails.observe(viewLifecycleOwner, clubDetailsObserver)
 
         sharedViewModel.pusherRoomEvent.observe(viewLifecycleOwner, Observer {
-            onPusherRoomEvent(it)
+                onPusherRoomEvent(it.getContentIfNotHandled())
         })
 
         viewModel.leaveClubResponse.observe(viewLifecycleOwner, Observer { state ->
@@ -142,32 +165,96 @@ class ClubDetailsFragment : BaseNavFragment(),
                 }
             }
         })
-    }
 
-    private fun onPusherRoomEvent(event: RoomPusherEvent?) {
-        clubDetails?.let { clubDetails ->
 
-            var itemIndex = -1
-            var roomInfo: Room? = null
-            event?.payload?.let { eventMetadata ->
-                clubDetails.rooms.forEachIndexed { index, room ->
-                    if (eventMetadata._id == room._id) {
-                        itemIndex = index
-                        roomInfo = room
+        viewModel.clubDeleteResponse.observe(
+            viewLifecycleOwner,
+            Observer<StatefulResult<Any>> { state ->
+                when (state) {
+                    is Success<Any> -> {
+                        if (deletedClub) {
+                            onDeleteClubSuccess()
+                        }
+                    }
+                    is Loading -> {
+                        Log.d(RoomSettingsFragment.TAG, "club delete Loading ")
+                    }
+                    is Failed -> {
+                        Log.d(RoomSettingsFragment.TAG, "club delete api failed")
                     }
                 }
-                if (itemIndex > -1 && updatedRoomList != null && roomInfo != null) {
-                    updatedRoomList!![itemIndex] =
-                        roomInfo!!.copy(
-                            members = eventMetadata.members,
-                            memberCount = eventMetadata.memberCount,
-                            score = eventMetadata.score
-                        )
-                    updatedRoomList?.sortByDescending { it.score }
-                    populateRoomList()
-                }
-            }
+            })
+    }
+
+    private fun onDeleteClubSuccess() {
+        findNavController().popBackStack(R.id.roomsListFragment, false)
+    }
+
+    fun onDeleteClicked() {
+        val dialog = DeleteConfirmBottomSheet.newInstance(false)
+        dialog.show(childFragmentManager, "delete_room_bottom_sheet")
+    }
+
+    fun inviteUsingLink() {
+        if (!TextUtils.isEmpty(clubDetails?.inviteDynamicLink)) {
+            val shareRoomInviteLink = Intent(Intent.ACTION_SEND)
+            shareRoomInviteLink.type = "text/*"
+            shareRoomInviteLink.putExtra(
+                Intent.EXTRA_TEXT,
+                "Join ${clubDetails?.name} @ ${clubDetails?.inviteDynamicLink}"
+            )
+            val intent = Intent.createChooser(shareRoomInviteLink, "Invite Friends to your club")
+            startActivity(intent)
         }
+    }
+
+
+    private fun onPusherRoomEvent(event: RoomPusherEvent?) {
+        event?.payload?.let { eventMetadata ->
+
+                if (event.eventType == EventType.CLUB_ROLE_CHANGE.eventName) {
+                    if (eventMetadata._id == clubDetails?._id ) {
+                        if (eventMetadata.role == "admin") {
+                            showClubAdminSheet()
+                        } else {
+                            Log.d(TAG, "removed from admin")
+                        }
+                        scheduleFetchClubDetails()
+                    } else {
+                        //do nothing , as changed role for other club
+                    }
+                } else {
+
+                    clubDetails?.let { clubDetails ->
+                        var itemIndex = -1
+                        var roomInfo: Room? = null
+                        clubDetails.rooms.forEachIndexed { index, room ->
+                            if (eventMetadata._id == room._id) {
+                                itemIndex = index
+                                roomInfo = room
+                            }
+                        }
+                        if (itemIndex > -1 && updatedRoomList != null && roomInfo != null) {
+                            updatedRoomList!![itemIndex] =
+                                roomInfo!!.copy(
+                                    members = eventMetadata.members,
+                                    memberCount = eventMetadata.memberCount,
+                                    score = eventMetadata.score
+                                )
+                            updatedRoomList?.sortByDescending { it.score }
+                            populateRoomList()
+                        }
+
+                    }
+
+                }
+
+        }
+
+    }
+
+    private fun showClubAdminSheet() {
+        ClubAdminDialogFragment.newInstance().show(childFragmentManager, tag)
     }
 
     private fun scheduleFetchClubDetails() {
@@ -247,15 +334,12 @@ class ClubDetailsFragment : BaseNavFragment(),
 
     private fun initClubDetailsView() {
         clubDetails?.let {
-            if (!(it.owner)) {
-                addNewRoomToClub.visibility = View.GONE
-                setting.setImageResource(R.drawable.ic_exit_club)
-                empty_ghost_view_cta.visibility = View.GONE
-            } else {
-                setting.setImageResource(R.drawable.ic_setting_with_gray_backgound)
+            if (RoomCommonUtils.hasCreateRoomPermissions(it.permissions)) {
                 addNewRoomToClub.visibility = View.VISIBLE
-                exit_club.visibility = View.GONE
                 empty_ghost_view_cta.visibility = View.VISIBLE
+            } else {
+                addNewRoomToClub.visibility = View.GONE
+                empty_ghost_view_cta.visibility = View.GONE
             }
             Glide.with(requireContext()).load(it.thumbnailUrl).fitCenter()
                 .into(clubImage as ImageView)
@@ -266,34 +350,35 @@ class ClubDetailsFragment : BaseNavFragment(),
         }
     }
 
-    override fun onRoomSelected(roomSelected: RoomSelected?) {
+    override fun onRoomSelected(roomSelected: RoomSelected?, isNewleCreatedRoom: Boolean) {
         roomSelected?.let {
             if (RoomCommonUtils.isInAnotherRoom(roomSelected.agoraChannel)) {
-                showSwitchChannelDialog(roomSelected)
+                showSwitchChannelDialog(roomSelected, isNewleCreatedRoom)
             } else
-                launchRoomDetails(roomSelected)
+                launchRoomDetails(roomSelected, isNewleCreatedRoom)
         }
     }
 
 
-    fun launchRoomDetails(roomSelected: RoomSelected) {
+    fun launchRoomDetails(roomSelected: RoomSelected, isNewleyCreatedRoom: Boolean) {
         val action =
-            ClubDetailsFragmentDirections.actionClubDetailsFragmentToRoomDetailsFragment(
+            ClubDetailsFragmentDirections.actionClubDetailsFragmentToRoomDetailsContainerFragment(
                 roomSelected._id,
                 roomSelected.name,
                 roomSelected.token,
                 roomSelected.agoraChannel,
-                roomSelected.thumbnail_url
+                roomSelected.thumbnail_url,
+                isNewleyCreatedRoom
             )
         findNavController().navigate(action)
 
     }
 
-    private fun showSwitchChannelDialog(roomSelected: RoomSelected) {
+    private fun showSwitchChannelDialog(roomSelected: RoomSelected, isNewleyCreatedRoom: Boolean) {
         val dialog = RoomSwitchConfirmationDialogFragment.newInstance(roomSelected,
             object : RoomSwitchConfirmationListener {
                 override fun onConfirmed(roomSelected: RoomSelected) {
-                    launchRoomDetails(roomSelected)
+                    launchRoomDetails(roomSelected, isNewleyCreatedRoom)
                 }
             })
         dialog.show(childFragmentManager, "room_switch_confirmation")
@@ -342,12 +427,20 @@ class ClubDetailsFragment : BaseNavFragment(),
                 room.token,
                 room.name,
                 room.thumbnailUrl
-            )
+            ),
+            isNewleCreatedRoom = true
         )
     }
 
     override fun startClubCreationFlow() {
         // Not required.
+    }
+
+    fun deleteClub() {
+        clubDetails?.let {
+            deletedClub = true
+            viewModel.deleteClub(it._id, requireActivity())
+        }
     }
 
     fun onConfirmedLeaveClub() {

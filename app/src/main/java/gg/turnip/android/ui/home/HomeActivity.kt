@@ -111,8 +111,10 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         Prefs.putString(Constants.USER_ID, userId)
         Prefs.putString(Constants.FIRST_NAME, userData.firstName ?: "")
         Prefs.putString(Constants.LAST_NAME, userData.lastName ?: "")
+        Prefs.putString(Constants.PROFILE_PIC, userData.profilePicUrl ?: "")
         Prefs.putString(Constants.EMAIL, userData.email ?: "")
         Prefs.putInt(Constants.ROOM_UID, userData.agoraUid ?: 0)
+        Prefs.putBoolean(Constants.FEATURE_REGISTRATION, userData.featureFlags?.registration?:false)
         TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
             ?.setUserId(userId)
         TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)?.setCustomKey(
@@ -153,15 +155,16 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
                                 onNewIntent(intent)
                             }
                     }
-                    else -> {}
+                    else -> {
+                    }
                 }
             }
         }
     }
 
 
-
-    private fun isFromRoomNotification(intent: Intent)  = intent.getStringExtra(RoomService.ROOM_ID)?.isEmpty() == false
+    private fun isFromRoomNotification(intent: Intent) =
+        intent.getStringExtra(RoomService.ROOM_ID)?.isEmpty() == false
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
@@ -178,7 +181,7 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         }
     }
 
-    private fun hideShowLoader(show : Boolean) {
+    private fun hideShowLoader(show: Boolean) {
         homeProgressBar.visibility = if (show) View.VISIBLE else View.GONE
     }
 

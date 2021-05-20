@@ -1,0 +1,299 @@
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/turnip_grey_darkest"
+    tools:context="com.rooms.ui.room.info.RoomInfoFragment">
+
+    <include
+        android:id="@+id/loading_view"
+        layout="@layout/progress_bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="@dimen/ten_dp"
+        android:layout_marginBottom="@dimen/eight_dp"
+        android:paddingStart="@dimen/sixteen_dp"
+        android:paddingEnd="@dimen/sixteen_dp"
+        app:layout_constraintBottom_toTopOf="@id/controls_view"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:layout_constraintBottom_toTopOf="@id/controls_view"
+            app:layout_constraintTop_toTopOf="parent">
+
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/club_header_container"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/thirty_two_dp"
+                android:visibility="gone"
+                app:layout_constraintTop_toTopOf="parent"
+                tools:visibility="visible">
+
+                <ImageView
+                    android:id="@+id/club_icon"
+                    android:layout_width="@dimen/sixteen_dp"
+                    android:layout_height="@dimen/sixteen_dp"
+                    android:visibility="gone"
+                    app:layout_constraintEnd_toStartOf="@+id/club_name"
+                    app:layout_constraintHorizontal_bias="0.5"
+                    app:layout_constraintHorizontal_chainStyle="packed"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
+                    tools:src="@drawable/ic_placeholder_room_club"
+                    tools:visibility="visible" />
+
+                <TextView
+                    android:id="@+id/club_name"
+                    style="@style/SpaceMedium14spGreyMediumNormal"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/four_dp"
+                    android:gravity="center"
+                    android:maxWidth="@dimen/one_hundred_sixty_dp"
+                    android:singleLine="true"
+                    android:visibility="gone"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintHorizontal_bias="0.5"
+                    app:layout_constraintStart_toEndOf="@+id/club_icon"
+                    app:layout_constraintTop_toTopOf="parent"
+                    tools:text="Club Name"
+                    tools:visibility="visible" />
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+            <ImageView
+                android:id="@+id/room_icon"
+                android:layout_width="@dimen/eighty_eight_dp"
+                android:layout_height="@dimen/eighty_eight_dp"
+                android:layout_marginTop="@dimen/twenty_four_dp"
+                android:visibility="gone"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/club_header_container"
+                tools:src="@drawable/ic_placeholder_room_club"
+                tools:visibility="visible" />
+
+            <TextView
+                android:id="@+id/room_name"
+                style="@style/SpaceBold20spWhiteBold"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/twenty_dp"
+                android:visibility="gone"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/room_icon"
+                tools:text="Room NAme"
+                tools:visibility="visible" />
+
+
+            <include
+                android:id="@+id/registrationState"
+                layout="@layout/registration_state_view"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/sixteen_dp"
+                android:layout_marginTop="@dimen/thirty_two_dp"
+                android:layout_marginEnd="@dimen/sixteen_dp"
+                android:visibility="gone"
+                app:layout_constraintTop_toBottomOf="@id/room_name"
+                tools:visibility="visible" />
+
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/event_time_container"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/twenty_four_dp"
+                android:paddingStart="@dimen/sixteen_dp"
+                android:paddingEnd="@dimen/sixteen_dp"
+                android:visibility="gone"
+                app:layout_constraintTop_toBottomOf="@id/registrationState"
+                tools:visibility="visible">
+
+                <ImageView
+                    android:id="@+id/event_time_iv"
+                    android:layout_width="@dimen/eighteen_dp"
+                    android:layout_height="@dimen/twenty_four_dp"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:srcCompat="@drawable/ic_event_time" />
+
+                <TextView
+                    android:id="@+id/event_start_tv"
+                    style="@style/SpaceSemiBold16spGreyMediumNormal"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/twelve_dp"
+                    android:text="@string/event_start_Text"
+                    app:layout_constraintStart_toEndOf="@id/event_time_iv"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+                <TextView
+                    android:id="@+id/event_time_tv"
+                    style="@style/SpaceBold16spWhiteNormal"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/twelve_dp"
+                    android:layout_marginTop="@dimen/two_dp"
+                    app:layout_constraintStart_toEndOf="@id/event_time_iv"
+                    app:layout_constraintTop_toBottomOf="@id/event_start_tv"
+                    tools:text="30" />
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/event_price_container"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/twenty_four_dp"
+                android:paddingStart="@dimen/sixteen_dp"
+                android:paddingEnd="@dimen/sixteen_dp"
+                android:visibility="gone"
+                app:layout_constraintTop_toBottomOf="@id/event_time_container"
+                tools:visibility="visible">
+
+                <ImageView
+                    android:id="@+id/event_price_iv"
+                    android:layout_width="@dimen/eighteen_dp"
+                    android:layout_height="@dimen/twenty_four_dp"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:srcCompat="@drawable/ic_event_prize_money" />
+
+                <TextView
+                    android:id="@+id/event_price_header_tv"
+                    style="@style/SpaceSemiBold16spGreyMediumNormal"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/twelve_dp"
+                    android:text="@string/win_prize_text"
+                    app:layout_constraintStart_toEndOf="@id/event_price_iv"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+                <TextView
+                    android:id="@+id/event_price_tv"
+                    style="@style/SpaceBold16spWhiteNormal"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/twelve_dp"
+                    android:layout_marginTop="@dimen/two_dp"
+                    app:layout_constraintStart_toEndOf="@id/event_price_iv"
+                    app:layout_constraintTop_toBottomOf="@id/event_price_header_tv"
+                    tools:text="@string/event_start_Text" />
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/event_slot_container"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/twenty_four_dp"
+                android:paddingStart="@dimen/sixteen_dp"
+                android:paddingEnd="@dimen/sixteen_dp"
+                android:visibility="gone"
+                app:layout_constraintTop_toBottomOf="@id/event_price_container"
+                tools:visibility="visible">
+
+                <ImageView
+                    android:id="@+id/event_slot_iv"
+                    android:layout_width="@dimen/eighteen_dp"
+                    android:layout_height="@dimen/twenty_four_dp"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:srcCompat="@drawable/ic_event_slot" />
+
+                <TextView
+                    android:id="@+id/event_slot_header_tv"
+                    style="@style/SpaceSemiBold16spGreyMediumNormal"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/twelve_dp"
+                    android:text="@string/slot_left_text"
+                    app:layout_constraintStart_toEndOf="@id/event_slot_iv"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+                <TextView
+                    android:id="@+id/event_slot_tv"
+                    style="@style/SpaceBold16spWhiteNormal"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/twelve_dp"
+                    android:layout_marginTop="@dimen/two_dp"
+                    app:layout_constraintStart_toEndOf="@id/event_slot_iv"
+                    app:layout_constraintTop_toBottomOf="@id/event_slot_header_tv"
+                    tools:text="22/34" />
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/event_details_container"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:visibility="gone"
+                app:layout_constraintBottom_toTopOf="@id/controls_view"
+                app:layout_constraintTop_toBottomOf="@id/event_slot_container"
+                tools:visibility="visible">
+
+                <ImageView
+                    android:id="@+id/seperator"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/one_dp"
+                    android:layout_marginTop="@dimen/twenty_four_dp"
+                    android:background="@color/grey_med_opacity_20"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+                <TextView
+                    android:id="@+id/event_details_title"
+                    style="@style/SpaceBold16spGreyMediumNormal"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/twenty_four_dp"
+                    android:paddingStart="@dimen/sixteen_dp"
+                    android:paddingEnd="@dimen/sixteen_dp"
+                    android:text="@string/whats_happening_text"
+                    app:layout_constraintTop_toTopOf="@id/seperator" />
+
+
+                <TextView
+                    android:id="@+id/event_details_tv"
+                    style="@style/Space14spWhiteRegular"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="@dimen/eight_dp"
+                    android:ellipsize="end"
+                    android:lineSpacingExtra="6sp"
+                    android:layout_marginTop="@dimen/ten_dp"
+                    android:paddingStart="@dimen/sixteen_dp"
+                    android:paddingEnd="@dimen/sixteen_dp"
+                    android:paddingBottom="@dimen/twelve_dp"
+                    android:scrollbars="vertical"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/event_details_title"
+                    tools:text="heah sdaf ashf hasf asdhf asdhf asd sadf asdf asdf asdf asdf asdfasdf asd" />
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+    </ScrollView>
+
+    <include
+        android:id="@+id/controls_view"
+        layout="@layout/room_info_actions_view"
+        android:layout_width="0dp"
+        android:layout_height="80dp"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

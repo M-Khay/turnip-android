@@ -29,6 +29,7 @@ class StreamOverlayWidgetBottomSheetFragment : BottomSheetDialogFragment() {
         setStyle(STYLE_NORMAL, R.style.BottomSheetDialog)
     }
 
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -94,9 +95,11 @@ class StreamOverlayWidgetBottomSheetFragment : BottomSheetDialogFragment() {
 
                 val behavior = BottomSheetBehavior.from(this)
                 behavior.isFitToContents = true
-                /*  val metrics = resources.displayMetrics
+                 /*
+                  val metrics = resources.displayMetrics
                   behavior.peekHeight = metrics.heightPixels / 2
-                  behavior.state = BottomSheetBehavior.STATE_HALF_EXPANDED*/
+                  behavior.state = BottomSheetBehavior.STATE_HALF_EXPANDED
+                  */
                 behavior.halfExpandedRatio = 0.6f
 //                BottomSheetBehavior.from(this).state = BottomSheetBehavior.STATE_EXPANDED
             }

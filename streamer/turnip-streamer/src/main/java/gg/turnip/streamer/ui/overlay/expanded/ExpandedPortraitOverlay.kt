@@ -20,40 +20,50 @@ import gg.turnip.streamer.ui.overlay.OverlaySharedViewModel
 import gg.turnip.streamer.ui.overlay.expanded.audioSlider.AudioSliderView
 import gg.turnip.streamer.ui.overlay.expanded.bitrateSlider.BitrateSliderView
 import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayPanel
+import gg.turnip.streamer.ui.overlay.expanded.streamReconnect.StreamReconnectView
 import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.Log
+import kotlinx.android.synthetic.main.streamer_overlay_expanded_footer_ui.view.*
 import kotlinx.android.synthetic.main.streamer_overlay_expanded_footer_ui.view.audio_slider
 import kotlinx.android.synthetic.main.streamer_overlay_expanded_ui.view.*
 import kotlinx.android.synthetic.main.streamer_overlay_expended_potrait_ui.view.*
+import kotlinx.android.synthetic.main.streamer_overlay_expended_potrait_ui.view.adjust_bitrate_info
+import kotlinx.android.synthetic.main.streamer_overlay_expended_potrait_ui.view.bitrate_slider
+import kotlinx.android.synthetic.main.streamer_overlay_expended_potrait_ui.view.coachmark_reconnect_stream
+import kotlinx.android.synthetic.main.streamer_overlay_expended_potrait_ui.view.stream_reconnect_panel
 
 
 class ExpandedPortraitOverlay(
-    val context: Context,
-    private val lifecycleOwner: LifecycleOwner,
+    context: Context,
+    lifecycleOwner: LifecycleOwner,
     private val listener: ExpandedPortraitOverlayListener,
-    private val sharedViewModel: OverlaySharedViewModel,
+    sharedViewModel: OverlaySharedViewModel,
     micOn: Boolean,
     cameraOn: Boolean,
     screenShareOn: Boolean,
     internalAudioFactor: Int,
     selectedBitrateFactor: Int,
-    private val selectedResolution: Resolution.ResolutionValue?,
+    selectedResolution: Resolution.ResolutionValue?,
     streamOn: () -> Boolean
 ) :
-    OverlaySidePanel.OverlaySidePanelClickListener {
+    BaseExpandedOverlay(
+        context,
+        lifecycleOwner,
+        sharedViewModel,
+        micOn,
+        cameraOn,
+        screenShareOn,
+        internalAudioFactor,
+        selectedBitrateFactor,
+        selectedResolution,
+        streamOn
+    ) {
 
     interface ExpandedPortraitOverlayListener {
         fun repositionBubble()
     }
 
     private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
-    private val viewModel = ExpandedOverlayViewModel(
-        micOn,
-        cameraOn,
-        screenShareOn,
-        streamOn,
-        internalAudioFactor,
-        selectedBitrateFactor
-    )
 
     private var TAG: String = ExpandedPortraitOverlay::class.java.simpleName
     private var overlayVisible: Boolean = false
@@ -62,9 +72,10 @@ class ExpandedPortraitOverlay(
 
     private var audioSlider: AudioSliderView? = null
     private var bitrateSlider: BitrateSliderView? = null
+    private var streamReconnectView: StreamReconnectView? = null
 
     private var showAudioControls = false
-    private var frameDropCoolDownTime : Long = 0
+    private var frameDropCoolDownTime: Long = 0
 
     init {
 
@@ -82,7 +93,13 @@ class ExpandedPortraitOverlay(
 
         viewModel.overlayFooterPanelViewModel.getInternalAudioPercentage().observe(lifecycleOwner,
             Observer {
-                sharedViewModel.setInternalAudioPercentage(it)
+                Log.e(
+                    "Internal Audio EO",
+                    "Audio ${this::class.java.canonicalName} to ${it.content}"
+                )
+                it.getContentIfNotHandled()?.let { percentage ->
+                    sharedViewModel.setInternalAudioPercentage(percentage)
+                }
             })
 
         viewModel.overlayFooterPanelViewModel.getSelectedBitrate().observe(lifecycleOwner,
@@ -173,6 +190,11 @@ class ExpandedPortraitOverlay(
                     .load(if (overlayView.bitrate_slider.isVisible) R.drawable.ic_bitrate_selected else R.drawable.ic_bitrate_unselected)
                     .into(this)
             }
+            findViewById<ImageView>(R.id.ivReconnect)?.apply {
+                Glide.with(overlayView.context)
+                    .load(if (overlayView.stream_reconnect_panel.isVisible) R.drawable.ic_reconnect_selected else R.drawable.ic_reconnect_unselected)
+                    .into(this)
+            }
 
 
         }
@@ -182,6 +204,9 @@ class ExpandedPortraitOverlay(
     private fun initializeViews(overlayView: View?) {
         overlayView?.apply {
 
+            if (is_first_time_overlay_opened)
+                coachmark_reconnect_stream.visibility = View.VISIBLE
+
             audioSlider = AudioSliderView(overlayView, viewModel.overlayFooterPanelViewModel)
 
             bitrateSlider = BitrateSliderView(
@@ -190,10 +215,19 @@ class ExpandedPortraitOverlay(
                 selectedResolution
             )
 
+
             fun hideFrameDropAlert(coolDown: Boolean) {
                 adjust_bitrate_info.visibility = View.GONE
-                if (coolDown) frameDropCoolDownTime = System.currentTimeMillis() + FRAME_DROP_ALERT_COOLDOWN
+                if (coolDown) frameDropCoolDownTime =
+                    System.currentTimeMillis() + FRAME_DROP_ALERT_COOLDOWN
             }
+            streamReconnectView = StreamReconnectView(
+                overlayView,
+                viewModel.overlayFooterPanelViewModel,
+                ::hideFrameDropAlert,
+                sharedViewModel,
+                lifecycleOwner
+            )
 
             findViewById<ImageView>(R.id.ivCamera)?.setOnClickListener {
                 viewModel.overlayFooterPanelViewModel.toggleCamera()
@@ -224,6 +258,10 @@ class ExpandedPortraitOverlay(
                     onMicClicked()
                 }
             }
+            findViewById<ImageView>(R.id.ivReconnect).setOnClickListener {
+                toggleStreamReconnectPanelVisibility()
+                configureViews(this)
+            }
 
             findViewById<Chronometer>(R.id.streamTime).apply {
                 sharedViewModel.showElapsedTime(this)
@@ -232,7 +270,8 @@ class ExpandedPortraitOverlay(
 
             viewModel.frameDropData?.observe(lifecycleOwner, Observer { dropRate ->
                 adjust_bitrate_info.visibility = if (dropRate > FRAME_DROP_ALERT_THRESHOLD &&
-                    System.currentTimeMillis() > frameDropCoolDownTime) View.VISIBLE else View.GONE
+                    System.currentTimeMillis() > frameDropCoolDownTime
+                ) View.VISIBLE else View.GONE
             })
 
 
@@ -253,7 +292,7 @@ class ExpandedPortraitOverlay(
         overlayView?.audio_slider?.visibility = if (showAudioControls) View.VISIBLE else View.GONE
     }
 
-    private fun hideBitrateViewIfVisible(view : View) {
+    private fun hideBitrateViewIfVisible(view: View) {
         if (view.visibility == View.VISIBLE) toggleBitrateControlBarVisibility()
         configureViews(overlayView)
     }
@@ -263,25 +302,35 @@ class ExpandedPortraitOverlay(
             if (overlayView!!.bitrate_slider.isVisible) View.GONE else View.VISIBLE
     }
 
+    private fun toggleStreamReconnectPanelVisibility() {
+        overlayView?.coachmark_reconnect_stream?.visibility = View.GONE
+
+        overlayView?.stream_reconnect_panel?.visibility =
+            if (overlayView?.stream_reconnect_panel?.isVisible == true) View.GONE else View.VISIBLE
+    }
+
     private fun drawExpandedUI() {
         overlayVisible = true
         listener.repositionBubble()
         val displayMetrics = context.resources.displayMetrics
         val overlayWidth = (displayMetrics.widthPixels * expandedUIScreenPercentage).toInt()
-        overlayView =
-            LayoutInflater.from(context).inflate(R.layout.streamer_overlay_expended_potrait_ui, null)
-        initializeViews(overlayView)
+        if (overlayView == null) {
+            overlayView =
+                LayoutInflater.from(context)
+                    .inflate(R.layout.streamer_overlay_expended_potrait_ui, null)
+            initializeViews(overlayView)
 
-        overlayView?.setOnTouchListener(object : View.OnTouchListener {
-            override fun onTouch(v: View?, event: MotionEvent?): Boolean {
-                event?.let {
-                    if (it.action == MotionEvent.ACTION_UP) {
-                        removeExpandedUI()
+            overlayView?.setOnTouchListener(object : View.OnTouchListener {
+                override fun onTouch(v: View?, event: MotionEvent?): Boolean {
+                    event?.let {
+                        if (it.action == MotionEvent.ACTION_UP) {
+                            removeExpandedUI()
+                        }
                     }
+                    return true
                 }
-                return true
-            }
-        })
+            })
+        }
 
         var flag: Int = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY;
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
@@ -315,12 +364,14 @@ class ExpandedPortraitOverlay(
             overlayVisible = false
             overlayView?.run {
                 windowManager.removeView(this)
-                overlayView = null
+//                overlayView = null
             }
+            is_first_time_overlay_opened = false
+
         }
     }
 
-    fun resetViews(){
+    fun resetViews() {
         bitrateSlider?.resetView()
     }
 }

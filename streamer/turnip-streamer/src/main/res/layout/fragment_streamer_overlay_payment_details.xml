@@ -46,7 +46,7 @@
             android:textSize="@dimen/fourteen_sp" />
 
         <TextView
-            android:id="@+id/title"
+            android:id="@+id/userRegisteredStatetitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_centerHorizontal="true"

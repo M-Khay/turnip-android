@@ -1,0 +1,21 @@
+package com.rooms.util
+
+import com.example.remote_configs.TurnipRemoteConfigs
+import com.example.remote_configs.impl.TurnipRemoteConfigsApi
+import gg.turnip.platform.TurnipPlatformApiImpl
+
+object RoomRemoteConfigHelper {
+
+    private val remoteConfigs : TurnipRemoteConfigs? = TurnipPlatformApiImpl.getApp().getAPI(TurnipRemoteConfigsApi::class.java)?.getConfigs()
+
+    fun getBoolean(key:String) : Boolean? = remoteConfigs?.getBoolean(key)
+
+    fun getString(key: String) : String? = remoteConfigs?.getString(key)
+
+    fun getLong(key: String) : Long? = remoteConfigs?.getLong(key)
+
+    fun getDouble(key: String) : Double? = remoteConfigs?.getDouble(key)
+}
+
+const val KEY_ROOM_ANNOUNCEMENT = "room_announcement"
+const val KEY_ROOM_ANNOUNCEMENT_TITLE = "room_announcement_title"

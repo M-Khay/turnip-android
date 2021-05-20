@@ -20,7 +20,7 @@
             android:layout_marginBottom="@dimen/twenty_four_dp" />
 
         <TextView
-            android:id="@+id/title"
+            android:id="@+id/userRegisteredStatetitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_below="@+id/handle"
@@ -34,7 +34,7 @@
             android:id="@+id/emptyState"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_below="@id/title"
+            android:layout_below="@id/userRegisteredStatetitle"
             android:layout_centerInParent="true"
             android:fontFamily="@font/space_bold"
             android:text="@string/no_more_games"
@@ -46,7 +46,7 @@
             android:id="@+id/rvMoreGames"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_below="@+id/title" />
+            android:layout_below="@+id/userRegisteredStatetitle" />
 
         <RelativeLayout
             android:id="@+id/rlMore"

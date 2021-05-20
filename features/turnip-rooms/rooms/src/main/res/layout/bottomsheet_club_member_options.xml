@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/child_container"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/background_rounded_corners_gray_darkest_20dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        android:paddingBottom="@dimen/twenty_four_dp">
+
+        <ImageView
+            android:id="@+id/display_pic"
+            android:layout_width="@dimen/thirty_six_dp"
+            android:layout_height="@dimen/thirty_six_dp"
+            android:layout_marginStart="16dp"
+            android:layout_marginTop="@dimen/thirty_six_dp"
+            android:layout_marginBottom="@dimen/forty_dp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:srcCompat="@tools:sample/avatars" />
+
+        <TextView
+            android:id="@+id/tvUserName"
+            style="@style/Space16spWhiteBold"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:gravity="center_vertical"
+            android:drawablePadding="@dimen/four_dp"
+            app:layout_constraintBottom_toBottomOf="@+id/display_pic"
+            app:layout_constraintStart_toEndOf="@+id/display_pic"
+            app:layout_constraintTop_toTopOf="@+id/display_pic" />
+
+        <include
+            android:id="@+id/close_button"
+            layout="@layout/bottomsheet_handle"
+            android:layout_width="@dimen/twenty_four_dp"
+            android:layout_height="@dimen/four_dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginEnd="16dp"
+            android:layout_marginBottom="40dp"
+            android:src="@drawable/ic_close_icon"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <LinearLayout
+            android:id="@+id/makeAdmin"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/thirty_two_dp"
+            app:layout_constraintStart_toStartOf="@+id/display_pic"
+            app:layout_constraintTop_toBottomOf="@+id/display_pic"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <ImageView
+                android:layout_width="@dimen/eighteen_dp"
+                android:layout_height="@dimen/eighteen_dp"
+                android:src="@drawable/ic_admin"/>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                style="@style/Space16spWhiteBold"
+                android:layout_marginLeft="@dimen/twelve_dp"
+                android:text="@string/make_club_admin"/>
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/removeAdmin"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/twenty_four_dp"
+            app:layout_constraintStart_toStartOf="@+id/makeAdmin"
+            app:layout_constraintTop_toBottomOf="@+id/makeAdmin"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:visibility="gone">
+
+            <ImageView
+                android:layout_width="@dimen/sixteen_dp"
+                android:layout_height="@dimen/sixteen_dp"
+                android:src="@drawable/ic_admin_remove"/>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                style="@style/Space16spWhiteBold"
+                android:layout_marginLeft="@dimen/twelve_dp"
+                android:text="@string/remove_club_admin"/>
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/removeFromClub"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/twenty_four_dp"
+            android:layout_marginBottom="@dimen/twenty_four_dp"
+            app:layout_constraintStart_toStartOf="@+id/removeAdmin"
+            app:layout_constraintTop_toBottomOf="@+id/removeAdmin"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <ImageView
+                android:layout_width="@dimen/eighteen_dp"
+                android:layout_height="@dimen/eighteen_dp"
+                android:src="@drawable/ic_minus"
+                android:tint="@color/grey_med"/>
+
+            <TextView
+                style="@style/Space16spWhiteBold"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="@dimen/twelve_dp"
+                android:gravity="center"
+                android:text="Remove from club"/>
+        </LinearLayout>
+
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

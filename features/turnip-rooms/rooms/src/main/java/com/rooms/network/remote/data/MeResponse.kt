@@ -1,6 +1,7 @@
 package com.rooms.network.remote.data
 
 import androidx.annotation.Keep
+import gg.turnip.streamer.ui.streamSetup.gameSelect.FeatureFlags
 
 @Keep
 data class MeResponse(
@@ -24,8 +25,9 @@ data class MeData(
     val updatedAt: String?,
     val newUser: Boolean,
     val socialInfo: SocialInfo?,
-    val agoraUid : Int?
-)
+    val agoraUid : Int?,
+    val featureFlags: FeatureFlags?
+    )
 
 @Keep
 data class SocialInfo(

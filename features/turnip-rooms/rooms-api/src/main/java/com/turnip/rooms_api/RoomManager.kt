@@ -2,17 +2,23 @@ package com.turnip.rooms_api
 
 import android.content.Context
 import android.util.Log
+import com.example.turnip.rooms_api.BuildConfig
 import com.turnip.rooms_api.handler.AgoraEventHandler
 import com.turnip.rooms_api.handler.EventHandler
 import com.turnip.rooms_api.listener.RoomAPIListener
-import io.agora.rtc.Constants
+import com.turnip.rooms_api.util.AudioUtil
 import io.agora.rtc.Constants.*
+import io.agora.rtc.IAudioFrameObserver
 import io.agora.rtc.IRtcEngineEventHandler
 import io.agora.rtc.RtcEngine
 import java.util.*
 
-const val APP_ID = "827ae7f1d13b438c8e3ba51d5db386ba"
 const val SOUND_OUTPUT_LEVEL = 125
+val APP_ID: String =  if (BuildConfig.DEBUG) "827ae7f1d13b438c8e3ba51d5db386ba" else "0192de18ed5449848a2e407a38749122"
+
+private const val SAMPLES_PER_CALL = 1024
+const val DEFAULT_SAMPLE_RATE = 44100
+const val DEFAULT_CHANNEL_COUNT = 1
 
 class RoomManager(private val context: Context, private val roomAPIListener: RoomAPIListener?) : EventHandler {
 
@@ -28,6 +34,9 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
     private var mUID = 0
     private val leaveChannelQueue : Queue<String> = LinkedList<String>()
     private lateinit var mChannelKey : String
+    private val mByteQueue : Queue<ByteArray> = LinkedList<ByteArray>()
+
+    //private val fileWriter = PCMDataFileWriter(context, "room")
 
     init {
         try {
@@ -46,9 +55,103 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
             mRtcEngine?.setAudioProfile(AUDIO_PROFILE_DEFAULT, AUDIO_SCENARIO_GAME_STREAMING)
 
             registerEventHandler(this)
+            mRtcEngine?.setRecordingAudioFrameParameters(
+                DEFAULT_SAMPLE_RATE, DEFAULT_CHANNEL_COUNT, RAW_AUDIO_FRAME_OP_MODE_READ_ONLY,
+                SAMPLES_PER_CALL
+            )
+            mRtcEngine?.setPlaybackAudioFrameParameters(
+                DEFAULT_SAMPLE_RATE, DEFAULT_CHANNEL_COUNT, RAW_AUDIO_FRAME_OP_MODE_READ_ONLY,
+                SAMPLES_PER_CALL
+            )
+            mRtcEngine?.setMixedAudioFrameParameters(DEFAULT_SAMPLE_RATE, SAMPLES_PER_CALL)
+
+
+            mRtcEngine?.registerAudioFrameObserver(object : IAudioFrameObserver {
+
+                override fun onRecordFrame(
+                    bytes: ByteArray,
+                    numOfSamples: Int,
+                    bytesPerSample: Int,
+                    channels: Int,
+                    samplesPerSec: Int
+                ): Boolean {
+                    return true
+                }
+
+                override fun onPlaybackFrame(
+                    bytes: ByteArray,
+                    numOfSamples: Int,
+                    bytesPerSample: Int,
+                    channels: Int,
+                    samplesPerSec: Int
+                ): Boolean {
+                    return true
+                }
+
+                override fun onPlaybackFrameBeforeMixing(
+                    samples: ByteArray?,
+                    numOfSamples: Int,
+                    bytesPerSample: Int,
+                    channels: Int,
+                    samplesPerSec: Int,
+                    uid: Int
+                ): Boolean {
+                    return true
+                }
+
+                override fun onMixedFrame(
+                    samples: ByteArray?,
+                    numOfSamples: Int,
+                    bytesPerSample: Int,
+                    channels: Int,
+                    samplesPerSec: Int
+                ): Boolean {
+
+
+                    if (mByteQueue.size > 10) {
+                        Log.d(TAG, "onRecordFrame: Queue cleared")
+                        mByteQueue.clear()
+                    }
+                    if (mMicOn || isRemoteAudioOn()) {
+                        onRawAudioReceived(samples)
+                    }
+
+                    Log.d(
+                        TAG,
+                        "onMixedFrame: bytes ${samples?.size} numOfSamples $numOfSamples bytesPerSample" +
+                                " $bytesPerSample channels $channels samplesPerSec $samplesPerSec"
+                    )
+                    return true
+                }
+
+                override fun isMultipleChannelFrameWanted(): Boolean {
+                    return true
+                }
+
+                override fun onPlaybackFrameBeforeMixingEx(
+                    samples: ByteArray?,
+                    numOfSamples: Int,
+                    bytesPerSample: Int,
+                    channels: Int,
+                    samplesPerSec: Int,
+                    uid: Int,
+                    channelId: String?
+                ): Boolean {
+                    return true
+                }
+
+            })
             // mRtcEngine?.setLogFile(FileUtil.initializeLogFile(this))
         } catch (e: Exception) {
             e.printStackTrace()
+        }
+    }
+
+    private fun onRawAudioReceived(samples: ByteArray?) {
+        val data = AudioUtil.convertMonoToStereo(samples)
+        data?.let {
+            //fileWriter.write(it)
+            mByteQueue.offer(it)
         }
     }
 
@@ -69,7 +172,11 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
             CHANNEL_COUNT
         )*/
         if (mIsChannelJoined) {
-            initiateLeaveChannel(mChannelKey)
+            if (mChannelKey != channelKey) {
+                initiateLeaveChannel(mChannelKey)
+            } else {
+                return
+            }
         }
         mChannelKey = channelKey
         mUID = uid
@@ -80,11 +187,11 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
         if (mIsChannelJoined) {
             initiateLeaveChannel(mChannelKey)
         } else {
-            roomAPIListener?.onLeaveChannel(0,null)
+            roomAPIListener?.onLeaveChannel(0, null)
         }
     }
 
-    private fun initiateLeaveChannel(channelToLeave : String) {
+    private fun initiateLeaveChannel(channelToLeave: String) {
         leaveChannelQueue.offer(channelToLeave)
         mRtcEngine?.leaveChannel()
     }
@@ -154,6 +261,7 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
     }
 
     fun onTerminate() {
+        //fileWriter.close()
         removeEventHandler(this)
         RtcEngine.destroy()
     }
@@ -172,7 +280,6 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
         Log.d(TAG, "onJoinChannelSuccess: ")
         mIsChannelJoined = true
         roomAPIListener?.onChannelJoinSuccess("channel: $channel elapsed Time: $elapsed:")
-
     }
 
     override fun onUserOffline(uid: Int, reason: Int) {
@@ -238,6 +345,7 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
             userAudioVolume.clear()
             return
         }
+
         audioVolumeInfos.forEach {
             userAudioVolume[it.uid] = it.volume
             Log.d(
@@ -264,7 +372,6 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
         }
     }
 
-
     fun getAudioState() = userAudioState
 
     fun getAudioVolume() = userAudioVolume
@@ -273,6 +380,10 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
         mMicOn = true
         mSpeakerOn = true
     }
+
+    fun getByteBuffer() = mByteQueue
+
+    fun isChannelAlreadyJoined() : Boolean = mIsChannelJoined
 
     companion object {
         const val TAG = "RoomManager"

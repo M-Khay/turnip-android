@@ -172,7 +172,7 @@ fun setBitmapToView(context: Context, view: View, infoBar: InfoBar?) {
         }
 
         when (infoBarType) {
-            InfoBarType.TYPE1, InfoBarType.TYPE2, InfoBarType.TYPE5, InfoBarType.TYPE6 -> textView.setTextColor(
+            InfoBarType.TYPE1, InfoBarType.TYPE2, InfoBarType.TYPE5, InfoBarType.TYPE6,InfoBarType.TYPE7,InfoBarType.TYPE8,InfoBarType.TYPE9,InfoBarType.TYPE10 -> textView.setTextColor(
                 Color.WHITE
             )
             InfoBarType.TYPE3, InfoBarType.TYPE4 -> textView.setTextColor(Color.BLACK)
@@ -341,6 +341,106 @@ fun setBitmapToView(context: Context, view: View, infoBar: InfoBar?) {
                     R.drawable.ic_infobar_type6_upi_logo
                 )
             }
+
+            InfoBarType.TYPE7 -> {
+                view.updatePadding(top = padding(9), bottom = padding(9))
+                view.background = ContextCompat.getDrawable(context, R.drawable.infobar_type7_bg)
+                view.rupee_icon.background = ContextCompat.getDrawable(
+                    context,
+                    R.drawable.ic_infobar_type7_rupee_logo
+                )
+                view.instagram_icon.background = ContextCompat.getDrawable(
+                    context,
+                    R.drawable.ic_infobar_type7_instagram_logo
+                )
+                view.facebook_icon.background = ContextCompat.getDrawable(
+                    context,
+                    R.drawable.ic_infobar_type7_facebook_logo
+                )
+                view.twitter_icon.background = ContextCompat.getDrawable(
+                    context,
+                    R.drawable.ic_infobar_type7_twitter_logo
+                )
+                view.upi_icon.background = ContextCompat.getDrawable(
+                    context,
+                    R.drawable.ic_infobar_type7_upi_logo
+                )
+            }
+
+            InfoBarType.TYPE8 -> {
+                view.updatePadding(top = padding(9), bottom = padding(9))
+                view.background = ContextCompat.getDrawable(context, R.drawable.infobar_type8_bg)
+                view.rupee_icon.background = ContextCompat.getDrawable(
+                    context,
+                    R.drawable.ic_infobar_type8_rupee_logo
+                )
+                view.instagram_icon.background = ContextCompat.getDrawable(
+                    context,
+                    R.drawable.ic_infobar_type8_instagram_logo
+                )
+                view.facebook_icon.background = ContextCompat.getDrawable(
+                    context,
+                    R.drawable.ic_infobar_type8_facebook_logo
+                )
+                view.twitter_icon.background = ContextCompat.getDrawable(
+                    context,
+                    R.drawable.ic_infobar_type8_twitter_logo
+                )
+                view.upi_icon.background = ContextCompat.getDrawable(
+                    context,
+                    R.drawable.ic_infobar_type8_upi_logo
+                )
+            }
+
+            InfoBarType.TYPE9 -> {
+                view.updatePadding(top = padding(9), bottom = padding(9))
+                view.background = ContextCompat.getDrawable(context, R.drawable.infobar_type9_bg)
+                view.rupee_icon.background = ContextCompat.getDrawable(
+                    context,
+                    R.drawable.ic_infobar_type9_rupee_logo
+                )
+                view.instagram_icon.background = ContextCompat.getDrawable(
+                    context,
+                    R.drawable.ic_infobar_type9_instagram_logo
+                )
+                view.facebook_icon.background = ContextCompat.getDrawable(
+                    context,
+                    R.drawable.ic_infobar_type9_facebook_logo
+                )
+                view.twitter_icon.background = ContextCompat.getDrawable(
+                    context,
+                    R.drawable.ic_infobar_type9_twitter_logo
+                )
+                view.upi_icon.background = ContextCompat.getDrawable(
+                    context,
+                    R.drawable.ic_infobar_type9_upi_logo
+                )
+            }
+
+            InfoBarType.TYPE10 -> {
+                view.updatePadding(top = padding(9), bottom = padding(9))
+                view.background = ContextCompat.getDrawable(context, R.drawable.infobar_type10_bg)
+                view.rupee_icon.background = ContextCompat.getDrawable(
+                    context,
+                    R.drawable.ic_infobar_type10_rupee_logo
+                )
+                view.instagram_icon.background = ContextCompat.getDrawable(
+                    context,
+                    R.drawable.ic_infobar_type10_instagram_logo
+                )
+                view.facebook_icon.background = ContextCompat.getDrawable(
+                    context,
+                    R.drawable.ic_infobar_type10_facebook_logo
+                )
+                view.twitter_icon.background = ContextCompat.getDrawable(
+                    context,
+                    R.drawable.ic_infobar_type10_twitter_logo
+                )
+                view.upi_icon.background = ContextCompat.getDrawable(
+                    context,
+                    R.drawable.ic_infobar_type10_upi_logo
+                )
+            }
         }
         it.userInfoList.forEach { userInfo ->
             when (userInfo.type) {
@@ -462,7 +562,11 @@ enum class InfoBarType {
     TYPE3,
     TYPE4,
     TYPE5,
-    TYPE6
+    TYPE6,
+    TYPE7,
+    TYPE8,
+    TYPE9,
+    TYPE10
 }
 
 data class UserInfo(val logo: Logo, val text: Text, val type: UserInfoType)

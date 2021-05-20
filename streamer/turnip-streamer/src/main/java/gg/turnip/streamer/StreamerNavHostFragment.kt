@@ -27,6 +27,7 @@ import gg.turnip.app.update.AppUpdateApi
 import gg.turnip.app.update.DownloadState
 import gg.turnip.app.update.UpdateType
 import gg.turnip.auth.helper.YoutubeBrandSignInHelper
+import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipActivity
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.screenCapture.ScreenCaptureBroadcastReceiver
@@ -39,9 +40,10 @@ import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerSetupGame
 import gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container.infobar.StreamerAddOverlayWidgetViewModel
 import gg.turnip.streamer.utils.*
 
-class StreamerNavHostFragment: Fragment(), ActivityCompat.OnRequestPermissionsResultCallback {
+class StreamerNavHostFragment : Fragment(), ActivityCompat.OnRequestPermissionsResultCallback {
 
-//    private val viewModel: StreamerSharedViewModel by navGraphViewModels(R.id.nav_graph)
+
+    //    private val viewModel: StreamerSharedViewModel by navGraphViewModels(R.id.nav_graph)
     private val viewModel: StreamerSharedViewModel by activityViewModels()
 
     private var isCapturing = false
@@ -88,8 +90,19 @@ class StreamerNavHostFragment: Fragment(), ActivityCompat.OnRequestPermissionsRe
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-//        val navHostFragment = requireActivity().supportFragmentManager.findFragmentById(R.id.nav_graph) as NavHostFragment
+        //        val navHostFragment = requireActivity().supportFragmentManager.findFragmentById(R.id.nav_graph) as NavHostFragment
 //        val navController = navHostFragment.navController
+        fun isStreaming() = if (ServiceTools.isServiceRunning(
+                requireContext(),
+                StreamService::class.java
+            )
+        )
+            StreamService.streamRunning
+        else false
+        TurnipPlatformApiImpl.getApp()
+            .getAPI<TurnipCrashReportingApi>(TurnipCrashReportingApi::class.java)?.setCustomKey(
+                Pair(Constants.STREAM_LIVE, isStreaming().toString())
+            )
     }
 
 //    override fun getLayoutRes(): Int = R.layout.fragment_streamer_navhost
@@ -99,12 +112,14 @@ class StreamerNavHostFragment: Fragment(), ActivityCompat.OnRequestPermissionsRe
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        return return inflater.inflate(R.layout.fragment_streamer_navhost, container, false)
+        return inflater.inflate(R.layout.fragment_streamer_navhost, container, false)
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        val navHostFragment = childFragmentManager.findFragmentById(R.id.streamer_nav_host_fragment) as NavHostFragment? ?: return
+        val navHostFragment =
+            childFragmentManager.findFragmentById(R.id.streamer_nav_host_fragment) as NavHostFragment?
+                ?: return
 
         val navController = navHostFragment.navController
 
@@ -188,9 +203,14 @@ class StreamerNavHostFragment: Fragment(), ActivityCompat.OnRequestPermissionsRe
         })
     }
 
+
+    override fun onPause() {
+        super.onPause()
+        requireContext().unregisterReceiver(broadcastReceiver)
+    }
+
     override fun onDestroy() {
         super.onDestroy()
-        requireContext().unregisterReceiver(broadcastReceiver)
         TurnipPlatformApiImpl.getApp()
             .getAPI<AppUpdateApi>(AppUpdateApi::class.java)?.unRegisterFlexibleUpdateListener()
     }
@@ -241,7 +261,8 @@ class StreamerNavHostFragment: Fragment(), ActivityCompat.OnRequestPermissionsRe
                         viewModel.dataIntentForScreenCapture = data!!
                     }
                     else -> Config.showErrorBottomSheet(
-                        ErrorParam("Error", "Capture permission denied", "OK",null), requireActivity()
+                        ErrorParam("Error", "Capture permission denied", "OK", null),
+                        requireActivity()
                     ) /*Toast.makeText(
                         this,
                        ,
@@ -328,6 +349,10 @@ class StreamerNavHostFragment: Fragment(), ActivityCompat.OnRequestPermissionsRe
         const val STREAM_ID = "stream_id"
         const val STREAM_QUALITY = "stream_quality"
         const val STREAM_CAMERA = "stream_camera"
+        const val STREAM_TIMER = "stream_timer"
+        const val STREAM_INTERNAL_AUDIO_PERCENTAGE = "internal_audio_percentage"
+        const val STREAM_BITRATE = "stream_bitrate"
+        const val STREAM_ACTIVE = "stream_active"
         const val STREAM_AUDIO = "stream_audio"
         const val STARTING_ACTIVITY = "starting_activity"
 

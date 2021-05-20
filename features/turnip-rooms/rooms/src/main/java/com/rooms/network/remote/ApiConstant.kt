@@ -35,9 +35,16 @@ object ApiConstant {
     const val DELETE_CLUB = "/api/v1/clubs/{clubId}"
     const val LEAVE_CLUB = "/api/v1/clubs/{clubId}/leave"
 
+    const val CREATE_ROOM_REGISTRATION = "api/v1/rooms/{roomId}/registration"
+    const val CREATE_ORDER = "api/v1/order/"
+    const val REGISTRATION_FIELDS = "api/v1/rooms/registrationDefault"
+    const val CLUB_ROLE = "/api/v1/clubs/{clubId}/members/{memberId}/roles"
+
 
     const val GOOGLE_AUTH = "api/v1/oauth/callback/google"
     const val FACEBOOK_AUTH = "api/v1/oauth/callback/facebook"
+
+    const val ROOM_REGISTRATION_DETAILS = "/api/v1/rooms/{roomId}/registration/responses"
 
 
     val context = Dispatchers.IO + CoroutineExceptionHandler { _, t ->

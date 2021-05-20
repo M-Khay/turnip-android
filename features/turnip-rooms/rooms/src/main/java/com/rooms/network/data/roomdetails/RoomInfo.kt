@@ -1,10 +1,10 @@
 package com.rooms.network.data.roomdetails
 
-import android.os.Parcelable
 import androidx.annotation.Keep
+import com.google.gson.annotations.SerializedName
 import com.rooms.network.data.clubdetail.ClubDetails
 import com.rooms.network.data.pusher.RoomEventMetadata
-import kotlinx.android.parcel.Parcelize
+import java.io.Serializable
 
 @Keep
 data class RoomInfo(
@@ -17,10 +17,20 @@ data class RoomInfo(
     var audienceCount: Int,
     var publisherCount: Int,
     val host: Boolean,
+    val roomEntryAllowed: Boolean,
     val inviteDynamicLink: String,
     var members: MutableList<RoomMemberInfo>,
-    val club : ClubDetails
-) {
+    val club: ClubDetails,
+    val rtmToken: String,
+    val details: RoomDetails,
+    val hasRegistration: Boolean,
+    @SerializedName("items")
+    val registrationDetails: MutableList<RegistrationDetails>?,
+    val joinMuted : Boolean,
+    var permissions: List<String>,
+    val role :String,
+    val hostNote : String?
+) : Serializable {
     fun updateData(payload: RoomEventMetadata?) {
         payload?.let {
             memberCount = it.memberCount
@@ -35,7 +45,6 @@ data class RoomInfo(
 }
 
 @Keep
-@Parcelize
 data class RoomMemberInfo(
     val id: String,
     val firstName: String,
@@ -44,5 +53,68 @@ data class RoomMemberInfo(
     val agoraUid: Int,
     val publisher: Boolean,
     val host: Boolean,
-    val active : Boolean
-) : Parcelable
+    val active : Boolean,
+    val role : String
+) : Serializable
+
+@Keep
+data class RoomDetails(val description: String?, val eventTime: String?, val prizeMoney: Int?) :
+    Serializable
+
+@Keep
+data class RegistrationDetails(
+    val registrationTemplate: RegistrationTemplate,
+    val inventoryBought: Int,
+    val price: Float,
+    val commissionPercent: Float,
+    val type: String,
+    val _id: String,
+    val limitedInventory: Boolean,
+    val totalInventory: Int,
+    val registrationRequired: Boolean,
+    val createdBy: String,
+    val state: String,
+    val parentId: String,
+    val parentType: String,
+    val createdAt: String,
+    val updatedAt: String,
+    val __v: Int
+) : Serializable
+
+@Keep
+data class RegistrationTemplate(val fields: MutableList<Fields>) : Serializable
+
+@Keep
+data class Fields(
+    val values: List<String>,
+    val name: String,
+    val inputType: String,
+    var isRequired: Boolean,
+    var index: Int = 0
+) : Serializable {
+    override fun equals(other: Any?): Boolean {
+        return when (other) {
+            is Fields -> {
+                this.name == other.name
+            }
+            else -> false
+        }
+    }
+}
+
+@Keep
+enum class RegistrationState(val value: String) {
+    ACTIVE("active"),
+    INACTIVE("inactive"),
+    REGISTERED("registered"),
+    SOLD_OUT("soldOut")
+}
+
+@Keep
+enum class FieldName(val value: String) {
+    NAME("Name"),
+    EMAIL("Email ID"),
+    PHONE("Phone Number"),
+    DISCORD("Discord Tag/ID")
+
+}

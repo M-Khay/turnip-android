@@ -1,0 +1,457 @@
+package com.rooms.ui.room.details
+
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import android.os.Bundle
+import android.os.Parcelable
+import android.text.TextUtils
+import android.util.Log
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import androidx.core.content.ContextCompat
+import androidx.databinding.DataBindingUtil
+import androidx.fragment.app.viewModels
+import androidx.lifecycle.Observer
+import androidx.recyclerview.widget.GridLayoutManager
+import com.example.rooms_ui.R
+import com.example.rooms_ui.databinding.FragmentRoomAudioLobbyBinding
+import com.rooms.network.data.pusher.RoomPusherEvent
+import com.rooms.network.data.roomdetails.RoomDetailsResponse
+import com.rooms.network.data.roomdetails.RoomInfo
+import com.rooms.network.data.roomdetails.RoomMemberInfo
+import com.rooms.service.RoomService
+import com.rooms.service.event.RoomEvent
+import com.rooms.service.event.RoomRxBus
+import com.rooms.ui.BaseNavFragment
+import com.rooms.ui.bottomSheetDialog.AudioSource
+import com.rooms.ui.bottomSheetDialog.ChangeAudioSourceDialogFragment
+import com.rooms.ui.main.RoomSharedViewModel
+import com.rooms.ui.room.RoomUserOptionsDialog
+import com.rooms.ui.room.container.RoomDetailsContainerFragment
+import com.rooms.ui.room.container.RoomDetailsContainerViewModel
+import com.rooms.util.RoomCommonUtils
+import gg.turnip.streamer.network.remote.Failed
+import gg.turnip.streamer.network.remote.Loading
+import gg.turnip.streamer.network.remote.StatefulResult
+import gg.turnip.streamer.network.remote.Success
+import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.Prefs
+import kotlinx.android.parcel.Parcelize
+import kotlinx.android.synthetic.main.bottomview_room_details_control.view.*
+import kotlinx.android.synthetic.main.empty_audio_room_ghost_view.*
+import kotlinx.android.synthetic.main.error_tryagain_room_details.*
+import kotlinx.android.synthetic.main.fragment_room_audio_lobby.*
+
+
+private const val PERMISSIONS_REQUEST_CODE = 2121
+
+@Parcelize
+data class RoomDetailsArgs(
+    val channelName: String,
+    val channelKey: String,
+    val roomID: String,
+    val thumbnail: String,
+    val token: String
+) : Parcelable
+
+private const val ROOM_DETAILS_ARGS = "ROOM_DETIALS_ARGS"
+
+class RoomAudioLobbyFragment : BaseNavFragment() {
+
+    private val viewModel: RoomDetailsViewModel by viewModels()
+    private val sharedViewModel: RoomSharedViewModel by viewModels(ownerProducer = { requireActivity() })
+    private val roomContainerViewModel: RoomDetailsContainerViewModel by viewModels(ownerProducer = { requireParentFragment() })
+
+    private var args: RoomDetailsArgs? = null
+    private var roomInfo: RoomInfo? = null
+    private var rtmToken: String? = null
+    private lateinit var binding: FragmentRoomAudioLobbyBinding
+    private var micEnabled = true
+
+    private var mRooMembersViewAdapter: RoomMembersViewAdapter? = null
+    private var isJoined = false
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        args = arguments?.getParcelable(ROOM_DETAILS_ARGS)
+    }
+
+    override fun onCreateView(
+        inflater: LayoutInflater, container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
+        binding =
+            DataBindingUtil.inflate(inflater, R.layout.fragment_room_audio_lobby, container, false)
+        return binding.root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        mRooMembersViewAdapter = null
+        wireObservers()
+        initView()
+        viewModel.onCreate()
+//        scheduleFetchDetails()
+        empty_room_invite_button.setOnClickListener {
+            inviteUsingLink()
+        }
+    }
+
+    private fun initView() {
+        initControlsView()
+        binding.membersView.layoutManager = GridLayoutManager(requireContext(), 3)
+    }
+
+    private fun updateMembersView() {
+        (parentFragment as RoomDetailsContainerFragment).updateHeaderView(roomInfo)
+        if (roomInfo?.memberCount ?: 0 > 0) {
+            //member's list
+            roomInfo?.let {
+                if (it.memberCount > 1) {
+                    empty_room_invite_view.visibility = View.GONE
+                } else {
+                    empty_room_invite_view.visibility = View.VISIBLE
+                    if (it.host) {
+                        empty_room_invite_button.visibility = View.VISIBLE
+                        empty_room_invite_image.setImageResource(R.drawable.owner_invite_icon)
+                        empty_room_invite_text.text =
+                            resources.getString(R.string.empty_audio_room_owner_invite_text)
+                    }
+                }
+            }
+            populateMembers()
+        }
+    }
+
+    private fun populateMembers() {
+        if (mRooMembersViewAdapter == null) {
+
+            val muteState: MutableMap<Int, Boolean> = mutableMapOf()
+            val volumeState: MutableMap<Int, Int> = mutableMapOf()
+
+            viewModel.roomStatusEvent.value?.let {
+                muteState.putAll(it.userAudioState)
+                volumeState.putAll(it.userAudioVolume)
+            }
+
+            val allowUserActions: Boolean = RoomCommonUtils.allowMuteUser(roomInfo?.permissions)
+            mRooMembersViewAdapter = RoomMembersViewAdapter(
+                requireContext(),
+                getMembersList(),
+                muteState,
+                volumeState,
+                getUID(),
+                if (allowUserActions) object : RoomMembersViewAdapter.RoomMemberEventListener {
+                    override fun onUserProfileClick(
+                        user: RoomMemberInfo,
+                        xPos: Int,
+                        yPos: Int,
+                        peekLeft: Boolean,
+                        isMuted: Boolean
+                    ) {
+                        onUserImageTap(user, xPos, yPos, peekLeft, isMuted)
+                    }
+
+                } else null
+            )
+            binding.membersView.adapter = mRooMembersViewAdapter
+        } else {
+            mRooMembersViewAdapter?.updateMembersView(getMembersList())
+        }
+    }
+
+    private fun onUserImageTap(
+        user: RoomMemberInfo,
+        xPos: Int,
+        yPos: Int,
+        peekLeft: Boolean,
+        isMuted: Boolean
+    ) {
+        RoomUserOptionsDialog.newInstance(user, xPos, yPos, peekLeft, isMuted)
+            .show(childFragmentManager, tag)
+    }
+
+    private fun getMembersList(): MutableList<RoomMemberInfo> {
+        return roomInfo?.members ?: mutableListOf()
+    }
+
+
+    private fun wireObservers() {
+        roomContainerViewModel.roomDetails.observe(
+            viewLifecycleOwner,
+            Observer<StatefulResult<RoomDetailsResponse>> { state ->
+                when (state) {
+                    is Success<RoomDetailsResponse> -> {
+                        roomInfo = state.data.data
+                        binding.errorView.visibility = View.GONE
+                        binding.roomDetailsContainer.visibility = View.VISIBLE
+                        if (roomInfo != null) {
+//<<<<<<< HEAD:features/turnip-rooms/rooms/src/main/java/com/rooms/ui/room/details/RoomAudioLobbyFragment.kt
+//                            if (roomInfo?.roomEntryAllowed == false && roomInfo?.host == false) {
+                                if (roomInfo?.roomEntryAllowed == false) {
+                                // if payment or registration is required,
+                                // show locked view
+                                if (roomInfo?.hasRegistration == true) {
+                                    roomInfo?.registrationDetails?.get(0)?.run {
+                                        if (registrationRequired || price > 0)
+                                            locked_state_view.visibility = View.VISIBLE
+                                    }
+                                }
+                                // else if roomEntryAllowed is false due to limited slot entry do nothing.
+                                // we already make a background API call to buy a slot. And updated data will be available if
+                                // room slot is bought successfully.and the below else case will get executed.
+                            } else {
+                                rtmToken = roomInfo?.rtmToken
+                                joinAudioLobby()
+//=======
+//                            rtmToken = roomInfo?.rtmToken
+//                            joinUpdateChannel(viewModel.roomStatusEvent.value)
+//                            updateMembersView()
+//
+//                            binding.controlsView.invite.visibility = View.VISIBLE
+//                            binding.controlsView.invite.setOnClickListener { onInviteClicked() }
+//
+//                            if (RoomCommonUtils.hasEditRoomPermissions(roomInfo!!.permissions)) {
+//                                binding.controlsView.settings.visibility = View.VISIBLE
+//                                binding.controlsView.settings.setOnClickListener { onSettingsClicked() }
+//>>>>>>> origin/task/room_admin_roles:features/turnip-rooms/rooms/src/main/java/com/rooms/ui/room/details/RoomDetailsFragment.kt
+                            }
+                        }
+                    }
+                    is Loading -> {
+                        Log.d(TAG, "room details Loading ")
+                    }
+                    is Failed -> {
+                        onApiError()
+                    }
+                }
+            })
+
+        viewModel.roomStatusEvent.observe(viewLifecycleOwner, Observer
+        {
+            updateView(it)
+        })
+//<<<<<<< HEAD:features/turnip-rooms/rooms/src/main/java/com/rooms/ui/room/details/RoomAudioLobbyFragment.kt
+//        sharedViewModel.pusherRoomEvent.observe(viewLifecycleOwner, Observer
+//        {
+//            onPusherRoomEvent(it)
+//=======
+        sharedViewModel.pusherRoomEvent.observe(viewLifecycleOwner, Observer {
+                onPusherRoomEvent(it.getContentIfNotHandled())
+//>>>>>>> origin/task/room_admin_roles:features/turnip-rooms/rooms/src/main/java/com/rooms/ui/room/details/RoomDetailsFragment.kt
+        })
+    }
+
+    private fun joinAudioLobby() {
+        locked_state_view.visibility = View.GONE
+        joinUpdateChannel(viewModel.roomStatusEvent.value)
+        updateMembersView()
+        binding.controlsView.invite.visibility = View.VISIBLE
+        binding.controlsView.invite.setOnClickListener { onInviteClicked() }
+
+
+    }
+
+    private fun onPusherRoomEvent(event: RoomPusherEvent?) {
+        event?.let {
+            if (it.payload?._id == roomInfo?._id) {
+                if (!it.payload?.members.isNullOrEmpty()) {
+                    roomInfo?.updateData(it.payload)
+                    updateMembersView()
+                }
+            }
+        }
+    }
+
+    private fun onApiError() {
+        binding.errorView.visibility = View.VISIBLE
+        binding.roomDetailsContainer.visibility = View.GONE
+        try_again_btn.setOnClickListener {
+            roomContainerViewModel.fetchRoomDetails(
+                args?.roomID,
+                requireActivity()
+            )
+        }
+    }
+
+    private fun joinUpdateChannel(event: RoomEvent?) {
+        if (checkAudioPermission() && (event == null || !event.isJoined || event.channelKey != roomInfo?.agoraChannel)) {
+            sharedViewModel.subscribeToSavedRoomChannels()
+            joinChannel()
+        }
+        binding.controlsView.visibility = View.VISIBLE
+    }
+
+    private fun updateView(info: RoomEvent?) {
+        if (info != null) {
+            if (!info.isJoined && isJoined && info.channelKey == args?.channelKey) {
+                onBackPressed()
+                return
+            } else {
+                isJoined = true
+            }
+            if (info.userConfigUpdate) {
+                binding.controlsView.mic_control.isActivated = info.micOn
+                val audioSource =
+                    if (!info.remoteAudioOn) AudioSource.AUDIO_OFF else if (info.speakerOn) AudioSource.SPEAKER else AudioSource.PHONE
+                if (audioSource != viewModel.audioSource) {
+                    changeAudioSource(audioSource)
+                }
+            }
+            mRooMembersViewAdapter?.updateAudioInfo(
+                info.userAudioState,
+                info.userAudioVolume
+            )
+        }
+    }
+
+    private fun initControlsView() {
+        val event = RoomRxBus.getLatestValue()
+        binding.controlsView.mic_control.isActivated =
+            if (event is RoomEvent) event.micOn else true
+        binding.controlsView.mic_control.setOnClickListener { toggleMic() }
+        binding.controlsView.leave.setOnClickListener { onLeaveChannelClick() }
+        binding.controlsView.speaker_control.setOnClickListener {
+            ChangeAudioSourceDialogFragment.newInstance(viewModel.audioSource).show(
+                childFragmentManager, tag
+            )
+        }
+    }
+
+    private fun onLeaveChannelClick() {
+        requireActivity().startService(Intent(context, RoomService::class.java).apply {
+            action = RoomService.RoomAction.LEAVE_ROOM.name
+        })
+    }
+
+    private fun onInviteClicked() {
+        inviteUsingLink()
+    }
+
+    private fun inviteUsingLink() {
+        if (!TextUtils.isEmpty(roomInfo?.inviteDynamicLink)) {
+            val shareRoomInviteLink = Intent(Intent.ACTION_SEND)
+            shareRoomInviteLink.type = "text/*"
+            shareRoomInviteLink.putExtra(
+                Intent.EXTRA_TEXT,
+                "Join ${roomInfo?.name} @ ${roomInfo?.inviteDynamicLink}"
+            )
+            val intent =
+                Intent.createChooser(shareRoomInviteLink, "Invite Friends to your room")
+            startActivity(intent)
+        }
+    }
+
+    fun changeAudioSource(audioSource: AudioSource) {
+        viewModel.audioSourceChanged(audioSource)
+        requireActivity().startService(Intent(context, RoomService::class.java).apply {
+            action =
+                when (audioSource) {
+                    AudioSource.SPEAKER -> {
+                        binding.controlsView.speaker_control.setImageResource(R.drawable.ic_audio_speaker_enabled)
+                        RoomService.RoomAction.SPEAKER_ON.name
+                    }
+                    AudioSource.PHONE -> {
+                        binding.controlsView.speaker_control.setImageResource(R.drawable.ic_audio_phone_enabled)
+                        RoomService.RoomAction.SPEAKER_OFF.name
+                    }
+                    AudioSource.AUDIO_OFF -> {
+                        binding.controlsView.speaker_control.setImageResource(R.drawable.ic_audio_off_enabled)
+                        RoomService.RoomAction.REMOTE_AUDIO_OFF.name
+                    }
+                }
+        })
+    }
+
+    private fun toggleMic() {
+        requireActivity().startService(Intent(context, RoomService::class.java).apply {
+            action =
+                if (micEnabled) RoomService.RoomAction.MUTE_MIC.name else RoomService.RoomAction.ENABLE_MIC.name
+        })
+        micEnabled = !micEnabled
+        binding.controlsView.mic_control.isActivated = micEnabled
+    }
+
+    private fun joinChannel() {
+        val channelData = Bundle()
+        channelData.putString(RoomService.AUTH_TOKEN, args?.token)
+        channelData.putString(RoomService.CHANNEL_KEY, args?.channelKey)
+        channelData.putString(RoomService.ROOM_ID, args?.roomID)
+        channelData.putInt(RoomService.UID, getUID())
+        channelData.putString(RoomService.CHANNEL_NAME, args?.channelName)
+        channelData.putString(RoomService.THUMBNAIL, args?.thumbnail)
+        channelData.putString(RoomService.RTM_TOKEN, rtmToken)
+        channelData.putBoolean(RoomService.JOIN_CHANNEL_MUTED, shouldJoinMuted())
+        requireActivity().startService(Intent(context, RoomService::class.java).apply {
+            action = RoomService.RoomAction.JOIN_ROOM.name
+        }.putExtras(channelData))
+    }
+
+
+    fun shouldJoinMuted() = roomInfo?.joinMuted ?: true
+
+    private fun getUID() = Prefs.getInt(Constants.ROOM_UID, 0)
+
+    private fun checkAudioPermission(): Boolean {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M &&
+            ContextCompat.checkSelfPermission(
+                requireContext(),
+                Manifest.permission.RECORD_AUDIO
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            micEnabled = false
+            requestPermissions(
+                arrayOf(Manifest.permission.RECORD_AUDIO),
+                PERMISSIONS_REQUEST_CODE
+            )
+            return false
+        }
+        return true
+    }
+
+    fun kickUser(userId: String) {
+        roomInfo?.let {
+            viewModel.removeMember(it._id, userId, requireContext())
+        }
+    }
+
+    fun muteUser(userId: String) {
+        roomInfo?.let {
+            viewModel.muteMember(it._id, userId, requireContext())
+        }
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == PERMISSIONS_REQUEST_CODE && grantResults.isNotEmpty()
+            && grantResults[0] == PackageManager.PERMISSION_GRANTED && !micEnabled
+        ) {
+            joinChannel()
+        }
+    }
+
+    override fun onDestroy() {
+        viewModel.onDestroy()
+        super.onDestroy()
+    }
+
+    companion object {
+        const val TAG = "RoomsDetailsFragment"
+
+        fun newInstance(roomDetailsArgs: RoomDetailsArgs?) =
+            RoomAudioLobbyFragment().apply {
+                roomInfo = null
+                arguments = Bundle().apply {
+                    putParcelable(ROOM_DETAILS_ARGS, roomDetailsArgs)
+                }
+            }
+    }
+
+}

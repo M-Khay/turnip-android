@@ -55,7 +55,7 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
 
     var selectedClubId: String? = null
 
-    lateinit var listener: CreateNewRoomListener
+    var listener: CreateNewRoomListener? = null
 
     companion object {
         fun newInstance(
@@ -79,8 +79,6 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setStyle(STYLE_NORMAL, R.style.MyBottomSheetDialogTheme)
-        if (!this::listener.isInitialized)
-            throw Exception("Initialized the CreateNewRoomListener")
     }
 
     override fun onCreateView(
@@ -111,7 +109,7 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
             personal_room_tv.isSelected = true
             club_room_tv.isSelected = false
             select_club_container.visibility = View.GONE
-            create_bt.text = resources.getString(R.string.create_personal_room_button_text)
+            create.text = resources.getString(R.string.create_personal_room_button_text)
             no_owned_club_view.visibility = View.GONE
             selectedClubId  = null
             create_bt.visibility= View.VISIBLE
@@ -130,7 +128,7 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
                 Glide.with(requireContext()).load(ownedClubList[0].thumbnailUrl)
                     .into(selected_club_iv)
             }
-            create_bt.text = resources.getString(R.string.create_club_room_button_text)
+            create.text = resources.getString(R.string.create_club_room_button_text)
             personal_room_tv.isSelected = false
             club_room_tv.isSelected = true
         }
@@ -140,7 +138,7 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
         }
 
         empty_club_view_cta.setOnClickListener {
-            listener.startClubCreationFlow()
+            listener?.startClubCreationFlow()
             dismiss()
         }
         create_bt.setOnClickListener {
@@ -157,7 +155,7 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
                 val name = it.toString()
                 val thumbnailType = "image"
                 val thumbnailUrl = selectedIcon
-                var clubID: String? = selectedClubId ?: null
+                val clubID: String? = selectedClubId
 
                 val createNewRoomRequest =
                     CreateNewRoom(type, name, thumbnailType, thumbnailUrl, clubID)
@@ -186,9 +184,8 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
     private fun showCreateRoomInsideClubFlow() {
         room_category_container.visibility = View.GONE
         select_club_container.visibility = View.GONE
-        bottom_sheet_title.text = resources.getString(R.string.create_a_club_room_title)
         create_room_title.text = resources.getString(R.string.name_your_room_text)
-        create_bt.text = resources.getString(R.string.create_club_room_button_text)
+        create.text = resources.getString(R.string.create_club_room_button_text)
 
     }
 
@@ -234,10 +231,7 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
 
 
     private fun onNewRoomCreated(room: Room) {
-//        (parentFragment as? RoomsListFragment)?.onLoginStateChanged()
-//        (parentFragment as? ClubDetailsFragment)?.refreshRoomList()
-//        (parentFragment as? PersonalRoomListFragment)?.refreshRoomList()
-        listener.onNewRoomCreated(room)
+        listener?.onNewRoomCreated(room)
         dismiss()
     }
 

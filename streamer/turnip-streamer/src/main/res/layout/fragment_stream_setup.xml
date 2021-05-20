@@ -173,7 +173,7 @@
 
 
                     <androidx.appcompat.widget.SwitchCompat
-                        android:id="@+id/switchYoutube"
+                        android:id="@+id/registrationSwitch"
                         android:layout_width="@dimen/forty_two_dp"
                         android:layout_height="@dimen/twenty_four_dp"
                         android:layout_alignParentEnd="true"

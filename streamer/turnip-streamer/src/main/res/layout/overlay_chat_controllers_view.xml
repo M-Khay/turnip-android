@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <TextView
+        android:id="@+id/tvTitle"
+        style="@style/AppTextViewStyle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/space_bold" />
+
+
+    <TextView
+        android:id="@+id/tvToggleChatPopup"
+        style="@style/Rubik12spGreyMediumNormal"
+        android:layout_width="wrap_content"
+        android:text="@string/chat_alert_box_text"
+        android:layout_marginEnd="@dimen/eight_dp"
+        android:visibility="gone"
+        android:layout_marginTop="@dimen/two_dp"
+        android:layout_toLeftOf="@id/switchToggleChatPopup"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/space_bold" />
+
+
+    <androidx.appcompat.widget.SwitchCompat
+        android:id="@+id/switchToggleChatPopup"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentEnd="true"
+        android:visibility="gone"
+        android:checked="true"
+        android:gravity="top"
+        android:button="@drawable/toggle_switch_16dp_background_selector"
+        android:theme="@style/Theme.AppCompat"
+        android:thumb="@null"
+        app:track="@null" />
+
+    <RelativeLayout
+        android:id="@+id/emptyState"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_centerInParent="true"
+        android:padding="@dimen/sixteen_dp">
+
+        <ImageView
+            android:id="@+id/ivEmptyState"
+            android:layout_width="@dimen/eighty_eight_dp"
+            android:layout_height="@dimen/eighty_eight_dp"
+            android:layout_centerHorizontal="true"
+            android:layout_marginBottom="@dimen/sixteen_dp" />
+
+        <TextView
+            android:id="@+id/tvEmptyState"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_below="@+id/ivEmptyState"
+            android:layout_centerHorizontal="true"
+            android:fontFamily="@font/space_bold"
+            android:textColor="@color/colorWhite"
+            android:textSize="@dimen/fourteen_sp" />
+    </RelativeLayout>
+
+</RelativeLayout>

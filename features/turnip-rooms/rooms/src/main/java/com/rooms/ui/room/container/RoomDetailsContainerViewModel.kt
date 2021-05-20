@@ -1,0 +1,111 @@
+package com.rooms.ui.room.container
+
+import android.app.Activity
+import android.app.Application
+import android.content.Context
+import android.os.Handler
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
+import com.rooms.network.data.editroom.HostNoteData
+import com.rooms.network.data.editroom.UpdateHostNote
+import com.rooms.network.data.registration.DoRegistrationResponse
+import com.rooms.network.data.registration.DoRoomRegistrationRequest
+import com.rooms.network.data.registration.RoomRegistrationResponseDetails
+import com.rooms.network.data.roomdetails.RoomDetailsResponse
+import com.rooms.network.remote.ApiClient
+import gg.turnip.streamer.network.remote.ApiConstant
+import gg.turnip.streamer.network.remote.StatefulResponseHandler
+import gg.turnip.streamer.network.remote.StatefulResult
+import gg.turnip.streamer.utils.Log
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlin.coroutines.CoroutineContext
+
+class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel(context) {
+
+    private val repository = ApiClient(context)
+    private val coroutineContext: CoroutineContext get() = Job() + Dispatchers.Default
+    private val scope = CoroutineScope(coroutineContext)
+
+    private val _roomDetails: MutableLiveData<StatefulResult<RoomDetailsResponse>> =
+        MutableLiveData()
+    val roomDetails: LiveData<StatefulResult<RoomDetailsResponse>> get() = _roomDetails
+
+    var delayedFetch: Boolean = false
+
+
+    val _roomRegistrationResponse: MutableLiveData<StatefulResult<DoRegistrationResponse>> =
+        MutableLiveData()
+    val roomRegistrationResponse: LiveData<StatefulResult<DoRegistrationResponse>> get() = _roomRegistrationResponse
+
+    private val _hostNote: MutableLiveData<StatefulResult<Any>> =
+        MutableLiveData()
+    val hostNote: LiveData<StatefulResult<Any>> get() = _hostNote
+
+    private val _roomRegistrationDetails: MutableLiveData<StatefulResult<RoomRegistrationResponseDetails>> =
+        MutableLiveData()
+    val roomRegistrationDetails: LiveData<StatefulResult<RoomRegistrationResponseDetails>> get() = _roomRegistrationDetails
+
+    fun doRoomRegistration(
+        roomRegistrationRequest: DoRoomRegistrationRequest,
+        context: Context) {
+        scope.launch(com.rooms.network.remote.ApiConstant.context) {
+            val data =
+                StatefulResponseHandler(_roomRegistrationResponse) {
+                    repository.doRoomRegistration(roomRegistrationRequest)
+                }.handleResponse(
+                    context
+                )
+            Log.d("RoomsDetailsResponse", data.toString())
+        }
+    }
+
+    fun getRoomDetails(roomId: String?, activity: Activity) {
+        if (delayedFetch) {
+            delayedFetch = false
+            Handler().postDelayed({ fetchRoomDetails(roomId, activity) }, 500)
+        } else {
+            fetchRoomDetails(roomId, activity)
+        }
+    }
+
+    fun fetchRoomDetails(roomId: String?, activity: Activity) {
+        scope.launch(ApiConstant.context) {
+            val data =
+                StatefulResponseHandler(_roomDetails) {
+                    repository.getRoomDetails(roomId)
+                }.handleResponse(
+                    activity
+                )
+            Log.d("RoomsDetailsResponse", data.toString())
+        }
+    }
+
+    fun updateNoteFromHost(context: Context, text: String, roomId: String) {
+        scope.launch(ApiConstant.context) {
+            val data =
+                StatefulResponseHandler(_hostNote) {
+                    repository.updateHostNote(roomId, UpdateHostNote(HostNoteData(text)))
+                }.handleResponse(
+                    context
+                )
+            Log.d("HostNoteResponse", data.toString())
+        }
+    }
+
+    fun getRoomRegistrationDetails(context: Context, roomId: String) {
+        scope.launch(ApiConstant.context) {
+            val data =
+                StatefulResponseHandler(_roomRegistrationDetails) {
+                    repository.getRoomRegistrationEntries(roomId)
+                }.handleResponse(
+                    context
+                )
+            Log.d("RoomRegistrationResponse", data.toString())
+        }
+    }
+
+}

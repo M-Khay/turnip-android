@@ -68,7 +68,6 @@ class CreateNewClubDialogFragment : BottomSheetDialogFragment() {
         }
         create_bt.setOnClickListener {
             create_bt.isEnabled = false
-
             create_bt.isClickable = false
             room_or_club_name_et.text?.let {
                 if (it.isEmpty()) {
@@ -124,7 +123,6 @@ class CreateNewClubDialogFragment : BottomSheetDialogFragment() {
     private val createNewClubObserver = Observer<StatefulResult<ClubDetailsResponse>> { state ->
         when (state) {
             is Success<ClubDetailsResponse> -> {
-
                 onNewClubCreated(ClubSelected(state.data.data._id))
                     createNewClubOrRoomViewModel.resetCreateNewClubState()
             }

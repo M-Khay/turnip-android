@@ -69,6 +69,7 @@
                 app:layout_constraintTop_toTopOf="parent"
                 android:layout_height="0dp"
                 tools:visibility="gone"
+                android:visibility="gone"
                 app:layout_constraintBottom_toBottomOf="parent"
                 layout="@layout/audio_lobby_locked_state_view"
                 />
@@ -83,6 +84,16 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 />
+
+            <include
+                android:id="@+id/entering_room"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                layout="@layout/entering_room_view"
+                app:layout_constraintEnd_toEndOf="parent"/>
         </androidx.constraintlayout.widget.ConstraintLayout>
 
 

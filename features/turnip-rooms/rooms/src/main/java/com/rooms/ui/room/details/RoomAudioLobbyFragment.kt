@@ -127,6 +127,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     private fun updateMembersView() {
         (parentFragment as RoomDetailsContainerFragment).updateHeaderView(roomInfo)
         if (roomInfo?.memberCount ?: 0 > 0) {
+            entering_room.visibility = View.GONE
             //member's list
             roomInfo?.let {
                 if (it.memberCount > 1) {
@@ -235,6 +236,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                         }
                     }
                     is Loading -> {
+                        entering_room.visibility = View.VISIBLE
                         Log.d(TAG, "room details Loading ")
                     }
                     is Failed -> {

@@ -6,16 +6,13 @@ import gg.turnip.streamer.network.data.CreateStreamResponse
 import gg.turnip.streamer.network.data.TurnipResponse
 import gg.turnip.streamer.network.data.kyc.KYCDetailsResponse
 import gg.turnip.streamer.network.data.kyc.KYCMetaData
-import gg.turnip.streamer.network.data.kyc.KYCRegistrationRequest
 import gg.turnip.streamer.network.data.thumbnail.GetThumbnailInfoResponse
 import gg.turnip.streamer.ui.streamSetup.gameSelect.GameSetupStreamOptionsResponse
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamDescParam
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamMeDataResponse
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.*
-import okhttp3.MultipartBody
 import okhttp3.RequestBody
 import okhttp3.ResponseBody
-import retrofit2.Call
 import retrofit2.Response
 import retrofit2.http.*
 

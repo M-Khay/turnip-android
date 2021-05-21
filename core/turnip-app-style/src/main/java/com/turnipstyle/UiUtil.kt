@@ -2,6 +2,7 @@ package com.turnipstyle
 
 import android.util.Log
 import android.widget.EditText
+import java.text.DateFormat
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -98,6 +99,18 @@ object UiUtil {
             return false
         }
         return true
+    }
+
+    fun changeDateFormat(dateToFormat : String, currentFormat : String, newFormat : String) : String {
+        try {
+            val originalFormat: DateFormat = SimpleDateFormat(currentFormat, Locale.ENGLISH)
+            val targetFormat: DateFormat = SimpleDateFormat(newFormat, Locale.ENGLISH)
+            val date = originalFormat.parse(dateToFormat)
+            return targetFormat.format(date!!)
+        } catch (e :Exception) {
+            Log.e(TAG, "changeDateFormat: ", e)
+        }
+        return dateToFormat
     }
 
 }

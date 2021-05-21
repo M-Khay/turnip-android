@@ -10,6 +10,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
+import com.google.gson.Gson
 import fr.bmartel.speedtest.SpeedTestReport
 import fr.bmartel.speedtest.SpeedTestSocket
 import fr.bmartel.speedtest.inter.ISpeedTestListener
@@ -632,11 +633,11 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
         Prefs.putString(Constants.PROFILE_PIC, userData.profilePicUrl)
         Prefs.putString(Constants.EMAIL, userData.email)
         Prefs.putInt(Constants.ROOM_UID, userData.agoraUid)
-        Prefs.putString(Constants.KYC_STATUS,userData.kycStatus ?: "")
         Prefs.putBoolean(
             Constants.FEATURE_REGISTRATION,
             userData.featureFlags?.registration ?: false
         )
+        storeKYCData(userData)
 
         TurnipPlatformApiImpl.getApp()
             .getAPI<TurnipCrashReportingApi>(TurnipCrashReportingApi::class.java)
@@ -653,6 +654,16 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
             .getAPI<TurnipCrashReportingApi>(TurnipCrashReportingApi::class.java)?.setCustomKey(
                 Pair(Constants.EMAIL, userData.email)
             )
+    }
+
+    private fun storeKYCData(userData: UserInfo) {
+        try {
+            Prefs.putString(Constants.KYC_STATUS, userData.kycStatus ?: "")
+            val kycDetails = Gson().toJson(userData.kycDetails)
+            Prefs.putString(Constants.KYC_DETAILS, kycDetails)
+        } catch (e : Exception) {
+            Log.e(TAG, "storeKYCData: ", e)
+        }
     }
 
     var loginWithFB = MutableLiveData<Boolean>()

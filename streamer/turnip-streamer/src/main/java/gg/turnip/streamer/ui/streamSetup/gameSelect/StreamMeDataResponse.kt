@@ -32,8 +32,14 @@ data class MeData(
     val socialInfo: SocialInfo?,
     val agoraUid: Int?,
     val customOverlay: Boolean?,
-    val kycStatus: String?
+    val kycStatus: String?,
+    val kycDetails : KYCInfo?
+
 )
+
+@Keep
+data class KYCInfo(val pan : String,val panName : String,val phone : String, val dob : String,
+                   val name : String, val bankAccount : String,val ifsc : String )
 
 @Keep
 @Parcelize

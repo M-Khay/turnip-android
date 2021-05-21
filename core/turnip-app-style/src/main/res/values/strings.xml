@@ -16,4 +16,5 @@
     <string name="payments">Payments</string>
     <string name="streaming_accounts">Streaming Accounts</string>
     <string name="ok_got_it">OK, got it</string>
+    <string name="something_went_wrong">Something went wrong!</string>
 </resources>

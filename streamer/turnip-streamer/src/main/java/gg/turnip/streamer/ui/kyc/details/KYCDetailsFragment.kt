@@ -1,21 +1,26 @@
 package gg.turnip.streamer.ui.kyc.details
 
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
+import com.google.gson.Gson
+import com.turnipstyle.UiUtil
 import gg.turnip.streamer.BaseNavFragment
 import gg.turnip.streamer.R
 import gg.turnip.streamer.network.data.kyc.KYCData
-import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.ui.kyc.KYCViewModel
+import gg.turnip.streamer.ui.streamSetup.gameSelect.KYCInfo
+import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.fragment_kyc_details.*
 import kotlinx.android.synthetic.main.fragment_kyc_details.back_icon
-import kotlinx.android.synthetic.main.fragment_kyc_registration_form.*
 
 class KYCDetailsFragment : BaseNavFragment() {
 
@@ -36,29 +41,33 @@ class KYCDetailsFragment : BaseNavFragment() {
             findNavController().popBackStack()
         }
 
-        wireObservers()
-        viewModel.fetchKYCDetails()
+        val details = Prefs.getString(Constants.KYC_DETAILS,"")
+        if (details.isNullOrEmpty()) {
+            Toast.makeText(context,getString(com.example.turnip_app_style.R.string.something_went_wrong),Toast.LENGTH_SHORT).show()
+        } else {
+            populateResponse(details)
+        }
+
+
     }
 
-    private fun wireObservers() {
-        viewModel.fetchKYCDetails.observe(viewLifecycleOwner, Observer {
-            when(it) {
-                is Success -> {
-                    populateResponse(it.data.data)
-                }
-                else -> {
-                    //do nothing
-                }
-            }
-        })
+
+    private fun populateResponse(kycData: String) {
+        try {
+            val data : KYCInfo = Gson().fromJson(kycData,KYCInfo::class.java)
+            value_dob.text = UiUtil.changeDateFormat(data.dob.substring(0,10),"yyyy-dd-MM","dd/MM/yyyy")
+            value_bank.text = data.bankAccount
+            value_ifsc.text = data.ifsc
+            value_name.text = data.name
+            value_phone.text = data.phone
+            value_pan.text = data.pan
+        } catch (e : Exception) {
+            Log.e(TAG, "populateResponse: ",e)
+        }
     }
 
-    private fun populateResponse(data: KYCData) {
-        value_dob.text = data.dob
-        value_bank.text = data.bankAccount
-        value_ifsc.text = data.ifsc
-        value_name.text = data.accountName
-        value_phone.text = data.phone
-        value_pan.text = data.pan
+    companion object {
+        const val TAG = "KYCDetailsFragment"
     }
+
 }

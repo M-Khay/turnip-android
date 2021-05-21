@@ -12,7 +12,6 @@ import androidx.appcompat.widget.AppCompatButton
 import androidx.fragment.app.FragmentActivity
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Observer
-import androidx.navigation.NavDirections
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -35,11 +34,9 @@ import gg.turnip.streamer.utils.Config
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.fragment_profile.*
-import kotlinx.android.synthetic.main.fragment_profile.view.*
 import kotlinx.android.synthetic.main.view_profile_content.*
 import kotlinx.android.synthetic.main.view_profile_content.view.*
 import kotlinx.android.synthetic.main.view_profile_tabs.*
-
 
 class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, View.OnClickListener {
 
@@ -68,14 +65,6 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, V
         configureFBLayout(requireActivity(), view)
         wireObserver(requireActivity(), view)
 
-        /**
-         * request for medata and save it to shared viewmodel
-         * */
-        if (AuthUtils.isUserTokenPresent()) {
-            sharedViewModel.meData(AuthUtils.getAccessToken())
-            showLogoutButton()
-        }
-
         btnLogout.setOnClickListener(this)
         tvWriteToUs.setOnClickListener(this)
         tvFeedback.setOnClickListener(this)
@@ -92,6 +81,17 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, V
         setUpTabsView()
         onTabSelected(true)
 
+    }
+
+    override fun onStart() {
+        super.onStart()
+        /**
+         * request for medata and save it to shared viewmodel
+         * */
+        if (AuthUtils.isUserTokenPresent()) {
+            sharedViewModel.meData(AuthUtils.getAccessToken())
+            showLogoutButton()
+        }
     }
 
     private fun setUpTabsView() {

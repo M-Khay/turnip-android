@@ -44,7 +44,7 @@ class KYCRegistrationFragment : BaseNavFragment() {
 
     }
 
-     private fun initListeners() {
+    private fun initListeners() {
         back_icon.setOnClickListener {
             findNavController().popBackStack()
         }
@@ -109,14 +109,14 @@ class KYCRegistrationFragment : BaseNavFragment() {
             })
 
         viewModel.registrationResponse.observe(viewLifecycleOwner, Observer {
-            when(it) {
+            when (it) {
                 is Success<Any> -> {
                     progress_bar.visibility = View.GONE
                     onRegistrationSuccessful()
                 }
                 is Error -> {
                     progress_bar.visibility = View.GONE
-                    Log.d(TAG,"kyc api failed")
+                    Log.d(TAG, "kyc api failed")
                 }
                 is Loading -> {
                     progress_bar.visibility = View.VISIBLE
@@ -136,13 +136,14 @@ class KYCRegistrationFragment : BaseNavFragment() {
         }
     }
 
-    private fun registerUserForKYC(meta : KYCMetaData) {
+    private fun registerUserForKYC(meta: KYCMetaData) {
         viewModel.registerUserForKYC(meta)
     }
 
     private fun validateBankInfo(showError: Boolean): Boolean {
-        return UiUtil.editTextEmptyValidation(
+        return UiUtil.editTextMinLengthValidation(
             acc_name_value,
+            4,
             showError
         ) && UiUtil.editTextMinLengthValidation(account_value, 8, showError)
                 && UiUtil.editTextEmptyValidation(
@@ -162,7 +163,7 @@ class KYCRegistrationFragment : BaseNavFragment() {
             pan_value,
             10,
             showError
-        ) && UiUtil.editTextEmptyValidation(name_value, showError)
+        ) && UiUtil.editTextMinLengthValidation(name_value, 4, showError)
                 && UiUtil.editTextMinLengthValidation(
             phone_value,
             10,

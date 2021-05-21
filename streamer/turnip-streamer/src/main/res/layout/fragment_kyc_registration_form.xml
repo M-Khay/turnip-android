@@ -102,6 +102,7 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:orientation="vertical"
+        android:layout_marginTop="@dimen/twelve_dp"
         app:layout_constraintTop_toBottomOf="@id/presonal_info_text"
         app:layout_constraintBottom_toTopOf="@+id/bottom_view">
 

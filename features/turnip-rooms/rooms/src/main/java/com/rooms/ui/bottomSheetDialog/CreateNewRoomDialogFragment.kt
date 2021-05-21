@@ -142,6 +142,8 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
             dismiss()
         }
         create_bt.setOnClickListener {
+             create_bt.isClickable = false
+
             room_or_club_name_et.text?.let {
                 if (it.isEmpty()) {
                     Toast.makeText(
@@ -217,13 +219,17 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
     private val createNewRoomObserver = Observer<StatefulResult<CreateRoomResponse>> { state ->
         when (state) {
             is Success<CreateRoomResponse> -> {
+                 create_bt.isClickable = true
+
                 onNewRoomCreated(state.data.data)
                 createNewClubOrRoomViewModel.resetCreateNewRoomState()
             }
             is Loading -> {
+                 create_bt.isClickable = true
 
             }
             is Failed -> {
+                 create_bt.isClickable = true
 
             }
         }

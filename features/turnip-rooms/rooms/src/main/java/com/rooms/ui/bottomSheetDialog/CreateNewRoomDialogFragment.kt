@@ -142,6 +142,7 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
             dismiss()
         }
         create_bt.setOnClickListener {
+            create_bt.isEnabled = false
              create_bt.isClickable = false
 
             room_or_club_name_et.text?.let {
@@ -225,11 +226,9 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
                 createNewClubOrRoomViewModel.resetCreateNewRoomState()
             }
             is Loading -> {
-                 create_bt.isClickable = true
 
             }
             is Failed -> {
-                 create_bt.isClickable = true
 
             }
         }

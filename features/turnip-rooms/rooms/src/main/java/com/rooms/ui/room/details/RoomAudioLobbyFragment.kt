@@ -63,7 +63,7 @@ data class RoomDetailsArgs(
     val token: String
 ) : Parcelable
 
-private const val ROOM_DETAILS_ARGS = "ROOM_DETIALS_ARGS"
+const val ROOM_DETAILS_ARGS = "ROOM_DETIALS_ARGS"
 
 class RoomAudioLobbyFragment : BaseNavFragment() {
 

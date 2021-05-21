@@ -25,6 +25,9 @@ import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.service.RoomService
 import com.rooms.ui.room.container.RoomDetailsContainerViewModel
+import com.rooms.ui.room.details.ROOM_DETAILS_ARGS
+import com.rooms.ui.room.details.RoomAudioLobbyFragment
+import com.rooms.ui.room.details.RoomDetailsArgs
 import com.rooms.ui.room.hostnote.RemoveHostNoteBottomSheet
 import com.rooms.ui.room.hostnote.RoomHostNoteBottomSheet
 import com.rooms.util.RoomCommonUtils
@@ -34,11 +37,14 @@ import kotlinx.android.synthetic.main.fragment_room_chat.*
 import kotlinx.android.synthetic.main.room_chat_pinned.*
 
 
+
 class RoomChatFragment : Fragment() {
 
     private var chatsListAdapter: ChatsListAdapter? = null
     private val roomContainerViewModel: RoomDetailsContainerViewModel by viewModels(ownerProducer = { requireParentFragment() })
     private var roomInfo: RoomInfo? = null
+    private var args: RoomDetailsArgs? = null
+    private val chatList = mutableListOf<ChatMessages>()
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -174,13 +180,13 @@ class RoomChatFragment : Fragment() {
 
 
     private fun setupObserver() {
-        TurnipRoomDatabaseClient.instance.chatMessageDao().getAllMessages()
+        args = arguments?.getParcelable(ROOM_DETAILS_ARGS)
+        TurnipRoomDatabaseClient.instance.chatMessageDao().getAllMessages(args?.roomID?:"")
             .observe(viewLifecycleOwner, Observer<List<ChatMessages>>() {
                 if (it.isNotEmpty()) {
                     empty_chat_state.visibility = View.GONE
                     payments.visibility = View.VISIBLE
                     chatsListAdapter?.updateChatList(it)
-
                     payments.smoothScrollToPosition(it.size - 1)
                 } else {
                     empty_chat_state.visibility = View.VISIBLE
@@ -212,11 +218,15 @@ class RoomChatFragment : Fragment() {
     }
 
     companion object {
-        @JvmStatic
-        fun newInstance() =
-            RoomChatFragment()
-
         const val TAG = "RoomChatFragment"
+
+        @JvmStatic
+        fun newInstance(roomDetailsArgs: RoomDetailsArgs?) =
+            RoomChatFragment().apply {
+                arguments = Bundle().apply {
+                    putParcelable(ROOM_DETAILS_ARGS, roomDetailsArgs)
+                }
+            }
     }
 
     private fun hideSoftKeyboard() {

@@ -4,6 +4,7 @@ import gg.turnip.streamer.infobar.GetOverlayInfoResponse
 import gg.turnip.streamer.network.data.CreateStreamRequest
 import gg.turnip.streamer.network.data.CreateStreamResponse
 import gg.turnip.streamer.network.data.TurnipResponse
+import gg.turnip.streamer.network.data.kyc.KYCDetailsResponse
 import gg.turnip.streamer.network.data.kyc.KYCMetaData
 import gg.turnip.streamer.network.data.kyc.KYCRegistrationRequest
 import gg.turnip.streamer.network.data.thumbnail.GetThumbnailInfoResponse
@@ -105,7 +106,7 @@ interface ApiService {
         @Body request : KYCMetaData
     ): Response<ResponseBody>
 
-    @GET
-    suspend fun getKYCData(): Response<Any>
+    @GET(ApiConstant.REGISTER_KYC)
+    suspend fun getKYCData(): Response<KYCDetailsResponse>
 
 }

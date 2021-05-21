@@ -209,5 +209,11 @@
         android:label="KYCRegisterFragment"
         tools:layout="@layout/fragment_kyc_registration_form"/>
 
+    <fragment
+        android:id="@+id/KYCDetailsFragment"
+        android:name="gg.turnip.streamer.ui.kyc.details.KYCDetailsFragment"
+        android:label="KYCDetailsFragment"
+        tools:layout="@layout/fragment_kyc_details"/>
+
 
 </navigation>

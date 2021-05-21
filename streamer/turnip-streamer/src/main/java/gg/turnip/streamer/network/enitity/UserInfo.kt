@@ -13,7 +13,8 @@ data class UserInfo(
     val email: String,
     val agoraUid : Int,
     val profilePicUrl: String,
-    val featureFlags: FeatureFlags?
+    val featureFlags: FeatureFlags?,
+    val kycStatus : String?
     ) {
     companion object {
 
@@ -25,7 +26,8 @@ data class UserInfo(
                 data.email ?: "",
                 data.agoraUid ?: 0,
                 data.profilePicUrl ?: "",
-                data.featureFlags
+                data.featureFlags,
+                data.kycStatus
             )
         }
     }

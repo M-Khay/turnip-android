@@ -632,6 +632,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
         Prefs.putString(Constants.PROFILE_PIC, userData.profilePicUrl)
         Prefs.putString(Constants.EMAIL, userData.email)
         Prefs.putInt(Constants.ROOM_UID, userData.agoraUid)
+        Prefs.putString(Constants.KYC_STATUS,userData.kycStatus ?: "")
         Prefs.putBoolean(
             Constants.FEATURE_REGISTRATION,
             userData.featureFlags?.registration ?: false

@@ -31,7 +31,8 @@ data class MeData(
     val featureFlags:FeatureFlags?,
     val socialInfo: SocialInfo?,
     val agoraUid: Int?,
-    val customOverlay: Boolean?
+    val customOverlay: Boolean?,
+    val kycStatus: String?
 )
 
 @Keep

@@ -2,6 +2,7 @@ package gg.turnip.android.ui.home
 
 import android.content.Intent
 import android.os.Bundle
+import android.service.autofill.UserData
 import android.view.View
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
@@ -114,6 +115,7 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         Prefs.putString(Constants.PROFILE_PIC, userData.profilePicUrl ?: "")
         Prefs.putString(Constants.EMAIL, userData.email ?: "")
         Prefs.putInt(Constants.ROOM_UID, userData.agoraUid ?: 0)
+        Prefs.putString(Constants.KYC_STATUS,userData.kycStatus ?: "")
         Prefs.putBoolean(Constants.FEATURE_REGISTRATION, userData.featureFlags?.registration?:false)
         TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
             ?.setUserId(userId)

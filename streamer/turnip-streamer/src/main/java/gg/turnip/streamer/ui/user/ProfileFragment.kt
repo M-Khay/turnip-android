@@ -133,7 +133,14 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, V
     }
 
     private fun inflateKYCView() {
-        if (true) {
+        val status = Prefs.getString(Constants.KYC_STATUS,"")
+        if (status == "completed") {
+            kyc_info_viewstub.layoutResource = R.layout.view_kyc_complete_no_payment
+            kyc_info_viewstub.inflate()
+            view?.findViewById<TextView>(R.id.launch_kyc_details)?.setOnClickListener {
+                findNavController().navigate(R.id.KYCDetailsFragment)
+            }
+        } else {
             kyc_info_viewstub.layoutResource = R.layout.view_update_kyc
             kyc_info_viewstub.inflate()
             view?.findViewById<TextView>(R.id.launch_kyc)?.setOnClickListener {

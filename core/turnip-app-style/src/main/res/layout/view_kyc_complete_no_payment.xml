@@ -43,7 +43,7 @@
         app:layout_constraintTop_toBottomOf="@+id/textView" />
 
     <TextView
-        android:id="@+id/launch_kyc"
+        android:id="@+id/launch_kyc_details"
         style="@style/Space14spWhiteBold"
         android:layout_width="@dimen/one_hundred_eighty_dp"
         android:layout_height="wrap_content"

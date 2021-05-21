@@ -44,7 +44,7 @@ class KYCRegistrationFragment : BaseNavFragment() {
 
     }
 
-    internal fun initListeners() {
+     private fun initListeners() {
         back_icon.setOnClickListener {
             findNavController().popBackStack()
         }

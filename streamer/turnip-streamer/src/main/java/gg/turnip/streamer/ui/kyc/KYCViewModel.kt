@@ -5,6 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import gg.turnip.streamer.network.data.kyc.KYCDetailsResponse
 import gg.turnip.streamer.network.data.kyc.KYCMetaData
 import gg.turnip.streamer.network.remote.ApiClient
 import gg.turnip.streamer.network.remote.ApiConstant
@@ -28,6 +29,10 @@ class KYCViewModel(val context: Application) : AndroidViewModel(context) {
         MutableLiveData()
     val registrationResponse: LiveData<StatefulResult<ResponseBody>> get() = _registrationResponse
 
+    private val _fetchDetailsResponse: MutableLiveData<StatefulResult<KYCDetailsResponse>> =
+        MutableLiveData()
+    val fetchKYCDetails: LiveData<StatefulResult<KYCDetailsResponse>> get() = _fetchDetailsResponse
+
     fun registerUserForKYC(meta: KYCMetaData) {
         scope.launch(ApiConstant.context) {
             val data =
@@ -37,6 +42,18 @@ class KYCViewModel(val context: Application) : AndroidViewModel(context) {
                     context
                 )
             Log.d("registerUserForKYC", data.toString())
+        }
+    }
+
+    fun fetchKYCDetails() {
+        scope.launch(ApiConstant.context) {
+            val data =
+                StatefulResponseHandler(_fetchDetailsResponse) {
+                    repository.getKYCData()
+                }.handleResponse(
+                    context
+                )
+            Log.d("fetchKYCDetails", data.toString())
         }
     }
 

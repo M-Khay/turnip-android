@@ -105,8 +105,9 @@
         app:layout_constraintTop_toBottomOf="@id/presonal_info_text"
         app:layout_constraintBottom_toTopOf="@+id/bottom_view">
 
-        <include layout="@layout/view_form_kyc_personal_details"
-            android:id="@+id/personal_details_view"/>
+        <include
+            android:id="@+id/personal_details_view"
+            layout="@layout/view_form_kyc_personal_details" />
 
         <include layout="@layout/view_form_kyc_bank_details"
             android:id="@+id/bank_details_view"

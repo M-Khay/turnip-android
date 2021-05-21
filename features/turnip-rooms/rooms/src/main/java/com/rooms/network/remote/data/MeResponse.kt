@@ -26,8 +26,9 @@ data class MeData(
     val newUser: Boolean,
     val socialInfo: SocialInfo?,
     val agoraUid : Int?,
-    val featureFlags: FeatureFlags?
-    )
+    val featureFlags: FeatureFlags?,
+    val kycStatus : String?
+)
 
 @Keep
 data class SocialInfo(

@@ -56,10 +56,7 @@ class AddRoomPaymentFragment(containerFragmentListener: ContainerFragmentListene
     }
 
     private fun setupView(roomInfo: RoomInfo) {
-
-        // kyc done
-        if (false) {
-
+        if (roomInfo.kycStatus == "completed") {
             view_stub.layoutResource = R.layout.view_set_up_payments
             view_stub.inflate()
 

@@ -24,6 +24,8 @@ android {
         versionName "1.0"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+
+        buildConfigField 'String', 'IP_LOCAL_SERVER', "\"${InetAddress.localHost.hostAddress}\""
     }
 
     dataBinding {
@@ -40,8 +42,11 @@ android {
             //minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
+        local {
+            initWith debug
+            matchingFallbacks = ['debug', 'release']
+        }
     }
-
 }
 
 dependencies {

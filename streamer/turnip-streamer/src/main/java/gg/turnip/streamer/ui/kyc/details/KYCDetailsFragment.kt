@@ -47,15 +47,13 @@ class KYCDetailsFragment : BaseNavFragment() {
         } else {
             populateResponse(details)
         }
-
-
     }
 
 
     private fun populateResponse(kycData: String) {
         try {
             val data : KYCInfo = Gson().fromJson(kycData,KYCInfo::class.java)
-            value_dob.text = UiUtil.changeDateFormat(data.dob.substring(0,10),"yyyy-dd-MM","dd/MM/yyyy")
+            value_dob.text = UiUtil.changeDateFormat(data.dob.substring(0,10),"yyyy-MM-dd","dd/MM/yyyy")
             value_bank.text = data.bankAccount
             value_ifsc.text = data.ifsc
             value_name.text = data.name

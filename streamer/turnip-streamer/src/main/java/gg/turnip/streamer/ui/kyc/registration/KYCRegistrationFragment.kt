@@ -1,10 +1,14 @@
 package gg.turnip.streamer.ui.kyc.registration
 
 import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.core.widget.doOnTextChanged
+import androidx.databinding.adapters.TextViewBindingAdapter
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
@@ -98,8 +102,8 @@ class KYCRegistrationFragment : BaseNavFragment() {
                 override fun onVisibilityChanged(isOpen: Boolean) {
                     if (isOpen.not()) {
                         bottom_view.visibility = View.VISIBLE
-                        next_button.isEnabled = validatePersonalInfo(false)
-                        val isBankInfoValid = validateBankInfo(false)
+                        next_button.isEnabled = validatePersonalInfo(true)
+                        val isBankInfoValid = validateBankInfo(true)
                         submit.isEnabled = isBankInfoValid
                         submit.isSelected = isBankInfoValid
                     } else {
@@ -127,6 +131,14 @@ class KYCRegistrationFragment : BaseNavFragment() {
                 }
             }
         })
+
+        dob_value.doOnTextChanged { text, _, _, count ->
+            if ((text?.length == 2 || text?.length ==5 ) && count > 0) {
+                val newText = "$text/"
+                dob_value.setText(newText)
+                dob_value.setSelection(newText.length)
+            }
+        }
     }
 
     private fun onRegistrationSuccessful() {
@@ -168,7 +180,7 @@ class KYCRegistrationFragment : BaseNavFragment() {
             phone_value,
             10,
             showError
-        ) && UiUtil.editTextMinAgeValidation(dob_value, 18, "dd/MM/yyyy", true)
+        ) && UiUtil.editTextMinAgeValidation(dob_value, 18, "dd/MM/yyyy", showError)
     }
 
     private fun updateStepView(isAccountView: Boolean) {

@@ -17,6 +17,9 @@ object UiUtil {
         showError: Boolean
     ): Boolean {
         val ageText = editText.text.toString()
+        if (ageText.isEmpty() && showError) {
+            editText.error = "Date is mandatory"
+        }
         val age = getAgeForFormat(ageText, format)
         if (ageText.length != format.length || age == null) {
             if (showError) {

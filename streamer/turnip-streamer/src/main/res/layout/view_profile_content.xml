@@ -30,17 +30,19 @@
             android:layout_height="wrap_content"/>
     </LinearLayout>
 
-        <LinearLayout
+        <FrameLayout
             android:id="@+id/kyc_info"
             android:layout_width="match_parent"
             android:layout_height="wrap_content">
 
-            <ViewStub
-                android:id="@+id/kyc_info_viewstub"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"/>
+            <include layout="@layout/view_kyc_complete_no_payment"
+                android:id="@+id/no_payments_view"
+                android:visibility="invisible"/>
+            <include layout="@layout/view_update_kyc"
+                android:id="@+id/updateKYC"
+                android:visibility="invisible"/>
 
-        </LinearLayout>
+        </FrameLayout>
 
 
     </com.turnipstyle.adapter.TurnipWrapContentViewPager>

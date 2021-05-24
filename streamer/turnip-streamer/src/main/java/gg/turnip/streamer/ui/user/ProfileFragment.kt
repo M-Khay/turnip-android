@@ -61,9 +61,8 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, V
             Constants.PROP_PROFILE
         )
 
-        configureYTLayout(requireActivity(), view)
-        configureFBLayout(requireActivity(), view)
-        wireObserver(requireActivity(), view)
+        onMeDataUpdated(view)
+        wireObserver(view)
 
         btnLogout.setOnClickListener(this)
         tvWriteToUs.setOnClickListener(this)
@@ -102,15 +101,10 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, V
         payment_info.setOnClickListener {
             onTabSelected(false)
         }
-        setUpKYCView()
-
-    }
-
-    private fun setUpKYCView() {
-        inflateKYCView()
 
 
         profile_tab_switcher.adapter  = ProfileContentAdapter()
+
         profile_tab_switcher.addOnPageChangeListener(object : ViewPager.OnPageChangeListener {
 
             override fun onPageScrolled(
@@ -130,19 +124,23 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, V
             }
 
         })
+
     }
 
-    private fun inflateKYCView() {
+    private fun updateKYCView() {
         val status = Prefs.getString(Constants.KYC_STATUS,"")
-        if (status == "completed") {
-            kyc_info_viewstub.layoutResource = R.layout.view_kyc_complete_no_payment
-            kyc_info_viewstub.inflate()
+        if (AuthUtils.isUserTokenPresent().not()) {
+            no_payments_view.visibility = View.INVISIBLE
+            updateKYC.visibility = View.INVISIBLE
+        } else if (status == "completed") {
+            no_payments_view.visibility = View.VISIBLE
+            updateKYC.visibility = View.INVISIBLE
             view?.findViewById<TextView>(R.id.launch_kyc_details)?.setOnClickListener {
                 findNavController().navigate(R.id.KYCDetailsFragment)
             }
         } else {
-            kyc_info_viewstub.layoutResource = R.layout.view_update_kyc
-            kyc_info_viewstub.inflate()
+            no_payments_view.visibility = View.INVISIBLE
+            updateKYC.visibility = View.VISIBLE
             view?.findViewById<TextView>(R.id.launch_kyc)?.setOnClickListener {
                 findNavController().navigate(R.id.KYCRegistrationFragment)
             }
@@ -168,7 +166,7 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, V
         }
     }
 
-    private fun wireObserver(activity: FragmentActivity, view: View) {
+    private fun wireObserver(view: View) {
         sharedViewModel.googleAuthToken.observe(viewLifecycleOwner, Observer {
             loading_view.visibility = View.VISIBLE
 
@@ -180,9 +178,7 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, V
 
             if (it != null) {
                 it.data.streamingAccounts?.let { it1 -> sharedViewModel.processStreamingAccounts(it1) }
-                configureYTLayout(activity, view)
-                configureFBLayout(activity, view)
-                showLogoutButton()
+                onMeDataUpdated( view)
             } else {
                 sharedViewModel.selectedStreamingPlatform.remove(StreamerSharedViewModel.StreamingPlatform.YOUTUBE)
             }
@@ -204,9 +200,7 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, V
                             it1
                         )
                     }
-                    configureYTLayout(activity, view)
-                    configureFBLayout(activity, view)
-                    showLogoutButton()
+                    onMeDataUpdated(view)
                 } else {
                     sharedViewModel.selectedStreamingPlatform.remove(StreamerSharedViewModel.StreamingPlatform.FACEBOOK)
                 }
@@ -222,13 +216,22 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, V
             Observer {
 
                 if (it != null) {
-                    configureYTLayout(activity, view)
-                    configureFBLayout(activity, view)
+                    onMeDataUpdated(view)
                 }
 
             })
 
 
+    }
+
+    private fun onMeDataUpdated(
+        view: View
+    ) {
+        configureYTLayout(requireActivity(), view)
+        configureFBLayout(requireActivity(), view)
+        showLogoutButton()
+        updateKYCView()
+        profile_tab_switcher.adapter?.notifyDataSetChanged()
     }
 
     private fun configureYTLayout(activity: FragmentActivity, view: View) {
@@ -419,7 +422,7 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, V
                 sharedViewModel.clearStreamingAccounts()
                 sharedViewModel.fbAuthResponse.postValue(null)
                 sharedViewModel.googleAuthResponse.postValue(null)
-                requireActivity().onBackPressed()
+                findNavController().popBackStack()
             }
 
             R.id.tvWriteToUs -> Config.sendEmail(
@@ -446,13 +449,13 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, V
 
             R.id.tvConnectToDiscord -> Config.openLink(requireActivity(), Constants.Links.DISCORD)
 
-            R.id.ivBack -> requireActivity().onBackPressed()
+            R.id.ivBack -> findNavController().popBackStack()
         }
     }
 
     private fun isStreamModule() = requireParentFragment().requireParentFragment() is StreamerNavHostFragment
 
     private fun showLogoutButton(){
-        btnLogout.visibility = View.VISIBLE
+        btnLogout.visibility = if (AuthUtils.isUserTokenPresent()) View.VISIBLE else View.GONE
     }
 }

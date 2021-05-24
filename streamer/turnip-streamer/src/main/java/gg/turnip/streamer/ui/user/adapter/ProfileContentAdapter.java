@@ -1,7 +1,6 @@
 package gg.turnip.streamer.ui.user.adapter;
 
 import android.view.View;
-import android.view.View.MeasureSpec;
 import android.view.ViewGroup;
 
 import androidx.viewpager.widget.PagerAdapter;
@@ -26,6 +25,7 @@ public class ProfileContentAdapter extends PagerAdapter {
         }
         return collection.findViewById(resId);
     }
+
 
     @Override
     public int getCount() {

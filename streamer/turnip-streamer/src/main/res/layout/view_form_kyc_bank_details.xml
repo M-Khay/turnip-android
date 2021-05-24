@@ -129,6 +129,7 @@
             android:hint="Enter IFSC Code"
             android:inputType="textCapCharacters"
             android:padding="@dimen/twelve_dp"
+            android:maxLength="11"
             android:textColorHint="@color/turnipGreyMedium"
             android:textCursorDrawable="@drawable/custom_cursor"
             app:layout_constraintLeft_toLeftOf="parent"

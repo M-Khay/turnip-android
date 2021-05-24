@@ -156,12 +156,13 @@ class KYCRegistrationFragment : BaseNavFragment() {
         return UiUtil.editTextMinLengthValidation(
             acc_name_value,
             4,
-            showError
-        ) && UiUtil.editTextMinLengthValidation(account_value, 8, showError)
+            showError,
+            getString(R.string.name_pan_4_digit_error)
+        ) && UiUtil.editTextMinLengthValidation(account_value, 8, showError,getString(R.string.account_8_digit_error))
                 && UiUtil.editTextEmptyValidation(
             account_value_re,
             showError
-        ) && UiUtil.editTextMinLengthValidation(value_ifsc, 11, showError)
+        ) && UiUtil.editTextIFSCValidation(value_ifsc, showError,requireContext())
                 && UiUtil.editTextMatchValidation(
             account_value.text.toString(),
             account_value_re,
@@ -171,16 +172,17 @@ class KYCRegistrationFragment : BaseNavFragment() {
     }
 
     private fun validatePersonalInfo(showError: Boolean): Boolean {
-        return UiUtil.editTextMinLengthValidation(
+        return UiUtil.editTextPanCardValidation(
             pan_value,
-            10,
-            showError
-        ) && UiUtil.editTextMinLengthValidation(name_value, 4, showError)
+            showError,
+            requireContext()
+        ) && UiUtil.editTextMinLengthValidation(name_value, 4, showError,getString(R.string.name_pan_4_digit_error))
                 && UiUtil.editTextMinLengthValidation(
             phone_value,
             10,
-            showError
-        ) && UiUtil.editTextMinAgeValidation(dob_value, 18, "dd/MM/yyyy", showError)
+            showError,
+            getString(R.string.phone_10_digit_error)
+        ) && UiUtil.editTextMinAgeValidation(dob_value, 18, "dd/MM/yyyy", showError,getString(R.string.age_18_error))
     }
 
     private fun updateStepView(isAccountView: Boolean) {

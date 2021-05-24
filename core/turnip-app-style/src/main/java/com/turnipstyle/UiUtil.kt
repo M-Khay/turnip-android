@@ -1,20 +1,26 @@
 package com.turnipstyle
 
+import android.content.Context
 import android.util.Log
 import android.widget.EditText
+import com.example.turnip_app_style.R
 import java.text.DateFormat
 import java.text.SimpleDateFormat
 import java.util.*
+import java.util.regex.Pattern
 
 object UiUtil {
 
     const val TAG = "UiUtil"
+    const val REGEX_PAN_CARD = "[A-Z]{5}[0-9]{4}[A-Z]{1}"
+    const val REGEX_IFSC = "^[A-Z]{4}0[A-Z0-9]{6}\$"
 
     fun editTextMinAgeValidation(
         editText: EditText,
         minAge: Int,
         format: String,
-        showError: Boolean
+        showError: Boolean,
+        ageError : String?
     ): Boolean {
         val ageText = editText.text.toString()
         if (ageText.isEmpty() && showError) {
@@ -23,14 +29,14 @@ object UiUtil {
         val age = getAgeForFormat(ageText, format)
         if (ageText.length != format.length || age == null) {
             if (showError) {
-                editText.error = "Date format not valid"
+                editText.error = "Date format is invalid"
             }
             return false
         }
 
         if (age < minAge) {
             if (showError) {
-                editText.error = "Min age criteria not met"
+                editText.error = ageError ?: "Min age criteria not met"
             }
             return false
         }
@@ -40,11 +46,12 @@ object UiUtil {
     fun editTextMinLengthValidation(
         editText: EditText,
         minLength: Int,
-        showError: Boolean
+        showError: Boolean,
+        errorText: String?
     ): Boolean {
         if (editText.text.length < minLength) {
             if (showError) {
-                editText.error = "Min characters should be $minLength"
+                editText.error = errorText
             }
             return false
         }
@@ -114,6 +121,40 @@ object UiUtil {
             Log.e(TAG, "changeDateFormat: ", e)
         }
         return dateToFormat
+    }
+
+    fun editTextPanCardValidation(et : EditText, showError: Boolean, context: Context) : Boolean {
+        val text = et.text
+        if (text.length != 10) {
+            if (showError) {
+                et.error = context.getString(R.string.pan_card_digit_error)
+            }
+            return false
+        }
+        if (Pattern.compile(REGEX_PAN_CARD).matcher(text).matches().not()) {
+            if (showError) {
+                et.error = context.getString(R.string.pan_card_invalid)
+            }
+            return false
+        }
+        return true
+    }
+
+    fun editTextIFSCValidation(et: EditText,showError: Boolean,context: Context) : Boolean {
+        val text = et.text
+        if (text.length != 11) {
+            if (showError) {
+                et.error = context.getString(R.string.ifsc_digit_error)
+            }
+            return false
+        }
+        if (Pattern.compile(REGEX_IFSC).matcher(text).matches().not()) {
+            if (showError) {
+                et.error = context.getString(R.string.ifsc_invalid)
+            }
+            return false
+        }
+        return true
     }
 
 }

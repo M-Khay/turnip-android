@@ -50,7 +50,7 @@
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/pan_value"
-            style="@style/EditTextBackgroundGrayBlack12SpaceMedium18sp"
+            style="@style/EditTextBGGrayBlack12Space18spW208"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/ten_dp"
             android:gravity="top"
@@ -111,7 +111,7 @@
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/phone_value"
-            style="@style/EditTextBackgroundGrayBlack12SpaceMedium18sp"
+            style="@style/EditTextBGGrayBlack12Space18spW208"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/ten_dp"
             android:gravity="top"
@@ -136,7 +136,7 @@
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/dob_value"
-            style="@style/EditTextBackgroundGrayBlack12SpaceMedium18sp"
+            style="@style/EditTextBGGrayBlack12Space18spW208"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/ten_dp"
             android:ems="10"

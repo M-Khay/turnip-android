@@ -21,4 +21,6 @@
     <string name="pan_card_invalid">Pan No. format is invalid</string>
     <string name="ifsc_digit_error">IFSC should be 11 digit</string>
     <string name="ifsc_invalid">IFSC code is invalid</string>
+    <string name="login_with_facebook">Login with Facebook</string>
+    <string name="login_with_gmail">Login with Gmail</string>
 </resources>

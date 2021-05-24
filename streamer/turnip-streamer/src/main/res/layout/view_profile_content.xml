@@ -42,6 +42,10 @@
                 android:id="@+id/updateKYC"
                 android:visibility="invisible"/>
 
+            <include layout="@layout/view_login_to_see_payments"
+                android:id="@+id/no_login_payments"
+                android:visibility="invisible"/>
+
         </FrameLayout>
 
 

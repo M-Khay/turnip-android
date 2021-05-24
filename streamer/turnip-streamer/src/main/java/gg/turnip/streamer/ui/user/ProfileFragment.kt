@@ -7,6 +7,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
+import android.widget.RelativeLayout
 import android.widget.TextView
 import androidx.appcompat.widget.AppCompatButton
 import androidx.fragment.app.FragmentActivity
@@ -132,8 +133,18 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, V
         if (AuthUtils.isUserTokenPresent().not()) {
             no_payments_view.visibility = View.INVISIBLE
             updateKYC.visibility = View.INVISIBLE
+            no_login_payments.visibility = View.VISIBLE
+            view?.findViewById<RelativeLayout>(R.id.google_sign_in)?.setOnClickListener {
+                loginWithYoutube()
+            }
+            view?.findViewById<RelativeLayout>(R.id.fb_sign_in)?.setOnClickListener {
+                loginWithFacebook()
+            }
+
+
         } else if (status == "completed") {
             no_payments_view.visibility = View.VISIBLE
+            no_login_payments.visibility = View.INVISIBLE
             updateKYC.visibility = View.INVISIBLE
             view?.findViewById<TextView>(R.id.launch_kyc_details)?.setOnClickListener {
                 findNavController().navigate(R.id.KYCDetailsFragment)
@@ -141,6 +152,8 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, V
         } else {
             no_payments_view.visibility = View.INVISIBLE
             updateKYC.visibility = View.VISIBLE
+            no_login_payments.visibility = View.INVISIBLE
+
             view?.findViewById<TextView>(R.id.launch_kyc)?.setOnClickListener {
                 findNavController().navigate(R.id.KYCRegistrationFragment)
             }

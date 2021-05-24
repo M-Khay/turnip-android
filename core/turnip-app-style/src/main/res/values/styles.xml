@@ -90,6 +90,10 @@
         <item name="android:textSize">@dimen/eighteen_sp</item>
     </style>
 
+    <style name="EditTextBGGrayBlack12Space18spW208" parent="EditTextBackgroundGrayBlack12SpaceMedium18sp">
+        <item name="android:layout_width">208dp</item>
+    </style>
+
     <style name="AppTextViewTitleStyle" parent="@android:style/TextAppearance">
         <item name="android:textColor">@color/colorTextTitle</item>
         <item name="android:layout_height">wrap_content</item>

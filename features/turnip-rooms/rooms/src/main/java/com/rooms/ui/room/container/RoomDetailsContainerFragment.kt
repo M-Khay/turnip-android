@@ -50,6 +50,7 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
     private val textList = mutableListOf<TextView>()
 
     private var roomInfo: RoomInfo? = null
+    private var badgeCounter = 0
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -82,7 +83,10 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
                 when (position) {
                     0 -> highlightSelectedPageHeader(0)
                     1 -> highlightSelectedPageHeader(1)
-                    2 -> highlightSelectedPageHeader(2)
+                    2 -> {
+                        resetAndHideChatBadge()
+                        highlightSelectedPageHeader(2)
+                    }
                 }
             }
         })
@@ -199,15 +203,13 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
 
 
     private fun setupView() {
-
-        //1. Apart from roomEntryAllowed, we should also check if it Admin or Owner.
         if (roomInfo?.roomEntryAllowed == false) {
             roomInfo?.registrationDetails?.getOrNull(0)?.let { registrationDetails ->
                 if (registrationDetails.state == RegistrationState.ACTIVE.value)
                     if (registrationDetails.registrationRequired || registrationDetails.price > 0) {
                         setupRegisterOrPaymentBottomView(registrationDetails)
                     } else if (registrationDetails.limitedInventory) {
-                        // room entry was not allowed, cuz it of limited slots, so make a background api call.
+                        // room entry was not allowed, cuz of its limited slots, so make a background api call.
                         room_registration_view.visibility = View.GONE
                         val roomRegistrationRequest =
                             DoRoomRegistrationRequest(registrationDetails._id, null)
@@ -222,7 +224,6 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
         }
 
         if (RoomCommonUtils.hasEditRoomPermissions(roomInfo?.permissions ?: arrayListOf())) {
-//        if (roomInfo?.host == true) {
             settings.visibility = View.VISIBLE
             settings.setOnClickListener { onSettingsClicked() }
         }
@@ -290,6 +291,17 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
         club_name.text = roomInfo?.club?.name
     }
 
+    fun showChatBadge(){
+            badgeCounter++
+            chat_badge.text = "$badgeCounter"
+            chat_badge.visibility = View.VISIBLE
+    }
+
+    fun resetAndHideChatBadge(){
+        badgeCounter = 0
+        chat_badge.visibility = View.GONE
+    }
+
 
     fun highlightSelectedPageHeader(selectedPage: Int) {
         for (i in 0..2) {
@@ -327,7 +339,7 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
 
         textList.add(0, basic_info_text)
         textList.add(1, registration_text)
-        textList.add(2, payments_text)
+        textList.add(2, chat_text_header)
     }
 
     override fun onDestroy() {

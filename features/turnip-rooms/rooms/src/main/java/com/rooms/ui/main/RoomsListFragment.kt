@@ -21,6 +21,7 @@ import com.rooms.appState.AppEventListener
 import com.rooms.appState.UserStateManager
 import com.rooms.database.ClubIcons
 import com.rooms.database.RoomIcons
+import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
 import com.rooms.network.data.pusher.RoomPusherEvent
 import com.rooms.network.data.roomInvite.JoinRoomResponse
@@ -52,6 +53,7 @@ import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.error_tryagain_state_rooms.*
 import kotlinx.android.synthetic.main.fragment_rooms_list.*
+import kotlinx.coroutines.launch
 
 class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelectedListener,
     ClubListAdapter.ClubListItemSelectedListener,
@@ -505,7 +507,6 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
                     isNewleyCreatedRoom
                 )
             findNavController().navigate(action)
-
         }
     }
 
@@ -514,11 +515,17 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
             object : RoomSwitchConfirmationListener {
                 override fun onConfirmed(roomSelected: RoomSelected) {
                     launchRoomDetails(roomSelected, isNewleyCreatedRoom)
+
                 }
             })
         dialog.show(childFragmentManager, "room_switch_confirmation")
     }
 
+    private fun clearChatsData(){
+//        scope.launch {
+//            TurnipRoomDatabaseClient.instance.chatMessageDao().deleteAll()
+//        }
+    }
     private fun initiateLogin() {
         val loginDialog = SignInDialogFragment.newInstance()
         loginDialog.show(childFragmentManager, "login_fragment")

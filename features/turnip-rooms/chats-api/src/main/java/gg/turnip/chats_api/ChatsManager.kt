@@ -78,7 +78,6 @@ class ChatsManager(
         if (mIsChannelJoined) {
             leaveAndReleaseChannel()
         }
-        chatsApiListener.clearLastChannelChats()
         mRtmChannel = mRtmClient.createChannel(channelName, mRtmChannelListener)
         // TODO remove null check
         if (mRtmChannel == null) {

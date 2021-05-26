@@ -27,6 +27,7 @@ import com.rooms.network.data.pusher.RoomPusherEvent
 import com.rooms.network.data.roomInvite.JoinRoomResponse
 import com.rooms.network.data.roomInvite.RoomInviteResponse
 import com.rooms.network.data.roomList.Room
+import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.network.data.roomhome.Club
 import com.rooms.network.data.roomhome.RoomsHomeResponse
 import com.rooms.service.event.RoomEvent
@@ -43,6 +44,8 @@ import com.rooms.util.RoomRemoteConfigHelper
 import com.turnipstyle.bottomsheet.AnnouncementBottomSheet
 import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.in_app_notification.InAppNotificationApi
+import gg.turnip.platform.App
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
@@ -447,6 +450,13 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
         UserStateManager.registerAppStateListener(this)
 //        viewModel.getRoomsList(requireActivity())
         viewModel.getRoomsHomeList(requireActivity())
+        getCurrentJoinedRoomInfo()?.let {
+            App.getAPI(InAppNotificationApi::class.java)?.showInAppHeaderNotification(
+                if(it.micOn) R.drawable.ic_mic else R.drawable.ic_mic_mute,
+                it.channelName,"9")
+
+        }
+
         checkForAnnouncements()
     }
 
@@ -547,6 +557,16 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
         }
         return false
     }
+
+
+    private fun getCurrentJoinedRoomInfo(): RoomEvent? {
+        val roomEvent = RoomRxBus.getLatestValue()
+        if (roomEvent != null && roomEvent is RoomEvent && roomEvent.isJoined) {
+            return roomEvent
+        }
+        return null
+    }
+
 
     override fun onLoginStateChanged() {
         //refresh logic

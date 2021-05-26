@@ -124,6 +124,9 @@ dependencies {
     implementation project(':core:remote-configs')
     implementation project(':core:turnip-audio')
     implementation project(':core:turnip-payments')
+    implementation project(':features:turnip-rooms:rooms')
+    implementation project(':core:in-app-notification')
+
 
     implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:$rootProject.kotlinVersion"
     implementation 'androidx.appcompat:appcompat:1.1.0'
@@ -154,7 +157,6 @@ dependencies {
     implementation 'com.google.firebase:firebase-analytics-ktx'
     implementation 'com.google.firebase:firebase-messaging'
 
-    implementation project(':features:turnip-rooms:rooms')
 
     implementation "androidx.viewpager2:viewpager2:1.0.0"
     implementation 'com.google.android.material:material:1.2.0-alpha01'

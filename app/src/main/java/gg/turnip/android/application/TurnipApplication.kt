@@ -20,6 +20,8 @@ import gg.turnip.app.update.AppUpdateApi
 import gg.turnip.app.update.AppUpdateApiImpl
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.crash_reporting.TurnipCrashReportingApiImpl
+import gg.turnip.in_app_notification.InAppNotificationApi
+import gg.turnip.in_app_notification.InAppNotificationApiImpl
 import gg.turnip.payments.api.TurnipPaymentsApi
 import gg.turnip.payments.api.TurnipPaymentsImpl
 import gg.turnip.performance.monitoring.TurnipPerformanceMonitoringApi
@@ -52,6 +54,7 @@ class TurnipApplication : Application() {
                 setUpModuleAPI(TurnipRemoteConfigsApi::class.java, TurnipRemoteConfigsImpl())
                 setUpModuleAPI(TurnipAudioApi::class.java, TurnipAudioImpl())
                 setUpModuleAPI(TurnipPaymentsApi::class.java, TurnipPaymentsImpl())
+                setUpModuleAPI(InAppNotificationApi::class.java, InAppNotificationApiImpl())
         }
 
         if (BuildConfig.DEBUG) Stetho.initializeWithDefaults(this)

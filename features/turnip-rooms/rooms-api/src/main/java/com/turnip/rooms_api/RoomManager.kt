@@ -10,6 +10,7 @@ import com.turnip.rooms_api.util.AudioUtil
 import io.agora.rtc.Constants.*
 import io.agora.rtc.IAudioFrameObserver
 import io.agora.rtc.IRtcEngineEventHandler
+import io.agora.rtc.RtcChannel
 import io.agora.rtc.RtcEngine
 import java.util.*
 
@@ -35,6 +36,7 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
     private val leaveChannelQueue : Queue<String> = LinkedList<String>()
     private lateinit var mChannelKey : String
     private val mByteQueue : Queue<ByteArray> = LinkedList<ByteArray>()
+
 
     //private val fileWriter = PCMDataFileWriter(context, "room")
 
@@ -155,8 +157,8 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
         }
     }
 
-    fun joinChannel(channelKey: String, token: String, uid: Int) {
-        mRtcEngine?.setClientRole(CLIENT_ROLE_BROADCASTER)
+    fun joinChannel(channelKey: String, token: String, uid: Int, clientRole : Int ) {
+        mRtcEngine?.setClientRole(clientRole)
         // Notify the Rtc Engine that we want to use external
         // audio sources, instead of creating a recorder inside
         // the engine.
@@ -262,12 +264,20 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
 
     fun onTerminate() {
         //fileWriter.close()
-        removeEventHandler(this)
+        removeEventHandler(
+            this)
         RtcEngine.destroy()
+    }
+
+    fun changeUserRole(role : Int){
+        mRtcEngine?.setClientRole(role)
+
+        roomAPIListener?.onUserRoleChanged()
     }
 
     override fun onLeaveChannel(stats: IRtcEngineEventHandler.RtcStats?) {
         mIsChannelJoined = false
+
         val leftChannel = leaveChannelQueue.poll()
         Log.d(TAG, "onLeaveChannel: $leftChannel")
         roomAPIListener?.onLeaveChannel(stats?.totalDuration ?: -1, leftChannel)
@@ -386,6 +396,9 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
     fun isChannelAlreadyJoined() : Boolean = mIsChannelJoined
 
     companion object {
+        const val AGORA_CLIENT_ROLE_BROADCASTER = CLIENT_ROLE_BROADCASTER
+        const val AGORA_CLIENT_ROLE_AUDIENCE = CLIENT_ROLE_AUDIENCE
+
         const val TAG = "RoomManager"
     }
 }

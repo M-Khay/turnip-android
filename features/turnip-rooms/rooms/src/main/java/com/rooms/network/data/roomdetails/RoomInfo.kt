@@ -29,8 +29,11 @@ data class RoomInfo(
     val joinMuted : Boolean,
     var permissions: List<String>,
     val role :String,
+    val hasAudience: Boolean,
+    var publisher: Boolean,
     val hostNote : String?
 ) : Serializable {
+
     fun updateData(payload: RoomEventMetadata?) {
         payload?.let {
             memberCount = it.memberCount
@@ -40,6 +43,7 @@ data class RoomInfo(
             }
             audienceCount = it.audienceCount
             publisherCount = it.publisherCount
+            publisher = it.publisher
         }
     }
 }

@@ -15,6 +15,8 @@ import com.bumptech.glide.Glide
 import com.turnipstyle.bottomsheet.AnnouncementBottomSheet
 import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.in_app_notification.InAppNotificationApi
+import gg.turnip.platform.App
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.BaseNavFragment
 import gg.turnip.streamer.R
@@ -98,7 +100,9 @@ class StreamGameStartFragment : BaseNavFragment() {
     override fun onResume() {
         super.onResume()
         checkForAnnouncements()
+        App.getAPI(InAppNotificationApi::class.java)?.showInAppHeaderNotification()
     }
+
 
     private fun checkForAnnouncements() {
         val announcement = StreamerRemoteConfig.getString(KEY_STREAM_ANNOUNCEMENT)

@@ -30,10 +30,12 @@ import com.rooms.network.data.roomList.Room
 import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.network.data.roomhome.Club
 import com.rooms.network.data.roomhome.RoomsHomeResponse
+import com.rooms.service.RoomService
 import com.rooms.service.event.RoomEvent
 import com.rooms.service.event.RoomRxBus
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.bottomSheetDialog.*
+import com.rooms.ui.notification.InsideRoomHeaderNotificationView
 import com.rooms.ui.signInDialog.SignInDialogFragment
 import com.rooms.util.Analytics.DRAW_ANNOUNCEMENT
 import com.rooms.util.Analytics.OPEN_ANNOUNCEMENT
@@ -276,6 +278,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
                             it()
                             pendingInviteFunction = null
                         }
+                        setupInAppHeaderNotification()
                     }
                 }
             })
@@ -450,14 +453,28 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
         UserStateManager.registerAppStateListener(this)
 //        viewModel.getRoomsList(requireActivity())
         viewModel.getRoomsHomeList(requireActivity())
-        getCurrentJoinedRoomInfo()?.let {
-            App.getAPI(InAppNotificationApi::class.java)?.showInAppHeaderNotification(
-                if(it.micOn) R.drawable.ic_mic else R.drawable.ic_mic_mute,
-                it.channelName,"9")
+        setupInAppHeaderNotification()
+        checkForAnnouncements()
+    }
 
+    private fun setupInAppHeaderNotification() {
+        val currentlyJoinedRoomInfo  = getCurrentJoinedRoomInfo()
+        val currentJoinedChannel  = getCurrentlyJoinedChannel()
+        var room : Room? = null
+        userUpdatedRoomList.forEach {
+            if(currentJoinedChannel == it.agoraChannel){
+                room = it
+            }
+        }
+        if(currentlyJoinedRoomInfo!=null){
+            val insideRoomNotificationView =  InsideRoomHeaderNotificationView(requireContext(),room,findNavController())
+            val view = insideRoomNotificationView.getView(currentlyJoinedRoomInfo)
+            App.getAPI(InAppNotificationApi::class.java)?.setupInAppHeaderNotification(view)
+            App.getAPI(InAppNotificationApi::class.java)?.showInAppHeaderNotification()
+        }else{
+            App.getAPI(InAppNotificationApi::class.java)?.hideInAppHeaderNotification()
         }
 
-        checkForAnnouncements()
     }
 
     override fun onPause() {
@@ -524,11 +541,17 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
         val dialog = RoomSwitchConfirmationDialogFragment.newInstance(roomSelected,
             object : RoomSwitchConfirmationListener {
                 override fun onConfirmed(roomSelected: RoomSelected) {
+                    leavePreviouslyJoinedRoom()
                     launchRoomDetails(roomSelected, isNewleyCreatedRoom)
-
                 }
             })
         dialog.show(childFragmentManager, "room_switch_confirmation")
+    }
+
+    private fun leavePreviouslyJoinedRoom() {
+        requireActivity().startService(Intent(context, RoomService::class.java).apply {
+            action = RoomService.RoomAction.LEAVE_ROOM.name
+        })
     }
 
     private fun clearChatsData(){

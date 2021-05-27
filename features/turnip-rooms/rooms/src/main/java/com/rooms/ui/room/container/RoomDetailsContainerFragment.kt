@@ -28,6 +28,8 @@ import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.room.details.RoomDetailsArgs
 import com.rooms.util.RoomCommonUtils
+import gg.turnip.in_app_notification.InAppNotificationApi
+import gg.turnip.platform.App
 import gg.turnip.realtime.EventType
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
@@ -63,7 +65,7 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         back_icon.setOnClickListener { onBackPressed() }
-
+        roomDetailsContainerViewModel.onCreate()
         val adapter = ContainerFragmentPagerAdapter(this)
         adapter.setRoomDetailsArgs(
             RoomDetailsArgs(
@@ -101,9 +103,11 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
             if (isAdded) {
                 if (Prefs.getBoolean(navigationArgs.roomID, false)) {
                     viewPager.currentItem = 1
-                }            }
+                }
+            }
         }, 200)
     }
+
 
     private fun subscribeToPusherEvent() {
         var pusherEventDisposable = PusherEventListener.getPusherEventObservable()
@@ -155,6 +159,11 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
     override fun onResume() {
         super.onResume()
         fetchRoomDetails()
+//        App.getAPI(InAppNotificationApi::class.java)?.hideInAppHeaderNotification()
+//        Handler(Looper.getMainLooper()).postDelayed({
+//            App.getAPI(InAppNotificationApi::class.java)?.hideInAppHeaderNotification()
+//        },1000)
+
     }
 
     private fun wireListeners() {
@@ -291,13 +300,13 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
         club_name.text = roomInfo?.club?.name
     }
 
-    fun showChatBadge(){
-            badgeCounter++
-            chat_badge.text = "$badgeCounter"
-            chat_badge.visibility = View.VISIBLE
+    fun showChatBadge() {
+        badgeCounter++
+        chat_badge.text = "$badgeCounter"
+        chat_badge.visibility = View.VISIBLE
     }
 
-    fun resetAndHideChatBadge(){
+    fun resetAndHideChatBadge() {
         badgeCounter = 0
         chat_badge.visibility = View.GONE
     }

@@ -39,6 +39,8 @@ import com.rooms.ui.room.container.RoomDetailsContainerFragment
 import com.rooms.ui.room.container.RoomDetailsContainerViewModel
 import com.rooms.util.RoomCommonUtils
 import com.turnip.rooms_api.RoomManager
+import gg.turnip.in_app_notification.InAppNotificationApi
+import gg.turnip.platform.App
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
@@ -103,6 +105,11 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         empty_room_invite_button.setOnClickListener {
             inviteUsingLink()
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        App.getAPI(InAppNotificationApi::class.java)?.hideInAppHeaderNotification()
     }
 
     private fun initView() {

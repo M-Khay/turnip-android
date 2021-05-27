@@ -1,5 +1,6 @@
 package gg.turnip.in_app_notification
 
+import android.view.View
 import androidx.fragment.app.Fragment
 import gg.turnip.in_app_notification.ui.InAppFloatingNotificationFragment
 import gg.turnip.in_app_notification.ui.InAppHeaderNotificationFragment
@@ -17,13 +18,18 @@ class InAppNotificationApiImpl:InAppNotificationApi {
         return inAppFloatingNotificationFragment
     }
 
-    override fun showInAppHeaderNotification(icon:Int,text1: String, text2:String) {
-       inAppHeaderNotificationFragment.showHeader(icon,text1,text2)
+    override fun setupInAppHeaderNotification(view: View?) {
+       inAppHeaderNotificationFragment.setupHeaderView(view)
+    }
+
+    override fun showInAppHeaderNotification() {
+       inAppHeaderNotificationFragment.showHeader()
     }
 
     override fun hideInAppHeaderNotification() {
         inAppHeaderNotificationFragment.hideHeader()
     }
+
 
     override fun updateInAppHeaderNotification() {
 

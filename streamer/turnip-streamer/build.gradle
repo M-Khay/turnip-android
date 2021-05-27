@@ -61,6 +61,8 @@ dependencies {
     implementation project(':core:turnip-permission-handler')
     implementation project(':core:remote-configs')
     implementation project(':core:turnip-audio')
+    implementation project(':core:in-app-notification')
+
 
     implementation fileTree(dir: 'libs', include: ['*.jar'])
     implementation "androidx.activity:activity-ktx:1.1.0"

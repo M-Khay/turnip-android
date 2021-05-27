@@ -24,6 +24,8 @@ import com.rooms.network.data.roomList.Room
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.service.RoomService
+import com.rooms.service.event.RoomEvent
+import com.rooms.service.event.RoomRxBus
 import com.rooms.ui.room.container.RoomDetailsContainerFragment
 import com.rooms.ui.room.container.RoomDetailsContainerViewModel
 import com.rooms.ui.room.details.ROOM_DETAILS_ARGS
@@ -32,6 +34,8 @@ import com.rooms.ui.room.details.RoomDetailsArgs
 import com.rooms.ui.room.hostnote.RemoveHostNoteBottomSheet
 import com.rooms.ui.room.hostnote.RoomHostNoteBottomSheet
 import com.rooms.util.RoomCommonUtils
+import gg.turnip.in_app_notification.InAppNotificationApi
+import gg.turnip.platform.App
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import kotlinx.android.synthetic.main.fragment_room_chat.*
@@ -250,4 +254,8 @@ class RoomChatFragment : Fragment() {
             roomContainerViewModel.updateNoteFromHost(requireContext(),text, it)
         }
     }
+
+
+
+
 }

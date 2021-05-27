@@ -18,6 +18,14 @@ object RoomCommonUtils {
         return ""
     }
 
+    fun getCurrentJoinedRoomInfo(): RoomEvent? {
+        val roomEvent = RoomRxBus.getLatestValue()
+        if (roomEvent != null && roomEvent is RoomEvent && roomEvent.isJoined) {
+            return roomEvent
+        }
+        return null
+    }
+
     // check if user has already joined any other channel currently
     fun isInAnotherRoom(channel: String): Boolean {
         val roomEvent = RoomRxBus.getLatestValue()

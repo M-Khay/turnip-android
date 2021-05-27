@@ -14,6 +14,8 @@ import com.rooms.network.data.registration.DoRoomRegistrationRequest
 import com.rooms.network.data.registration.RoomRegistrationResponseDetails
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.remote.ApiClient
+import com.rooms.service.event.RoomEvent
+import com.rooms.service.event.RoomRxBus
 import gg.turnip.streamer.network.remote.ApiConstant
 import gg.turnip.streamer.network.remote.StatefulResponseHandler
 import gg.turnip.streamer.network.remote.StatefulResult
@@ -49,6 +51,13 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
     private val _roomRegistrationDetails: MutableLiveData<StatefulResult<RoomRegistrationResponseDetails>> =
         MutableLiveData()
     val roomRegistrationDetails: LiveData<StatefulResult<RoomRegistrationResponseDetails>> get() = _roomRegistrationDetails
+
+    val roomStatusEvent: MutableLiveData<RoomEvent> = MutableLiveData()
+
+
+    fun onCreate() {
+        listenForRoomEvents()
+    }
 
     fun doRoomRegistration(
         roomRegistrationRequest: DoRoomRegistrationRequest,
@@ -112,6 +121,16 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
                 )
             Log.d("RoomRegistrationResponse", data.toString())
         }
+    }
+
+    private fun listenForRoomEvents() {
+        RoomRxBus.listen(RoomEvent::class.java).subscribe {
+            onNewRoomEvent(it)
+        }
+    }
+
+    private fun onNewRoomEvent(it: RoomEvent) {
+        roomStatusEvent.postValue(it)
     }
 
 }

@@ -357,6 +357,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
                 getPendingIntentForAction(RoomAction.LEAVE_ROOM.name)
             )
         )
+
         addAction(
             NotificationCompat.Action(
                 null,

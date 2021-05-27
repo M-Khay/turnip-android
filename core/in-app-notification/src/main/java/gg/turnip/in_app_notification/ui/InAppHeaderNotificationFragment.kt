@@ -33,11 +33,19 @@ class InAppHeaderNotificationFragment : Fragment() {
         header_notification_container.visibility = View.GONE
     }
 
+    fun showHeader() {
+        header_notification_container.visibility = View.VISIBLE
+    }
+
+    fun setupHeaderView(view: View?) {
+        header_notification_container.addView(view)
+    }
+
     fun showHeader(icon: Int, text1: String, text2: String) {
         header_notification_container.visibility = View.VISIBLE
-        notification_icon_iv.setImageResource(icon)
-        notification_text_1.text = text1
-        notification_text_2.text = text2
+//        notification_icon_iv.setImageResource(icon)
+//        notification_text_1.text = text1
+//        notification_text_2.text = text2
 
 
     }

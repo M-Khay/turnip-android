@@ -22,7 +22,12 @@ import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.auth.helper.FbConnectHelper
 import gg.turnip.auth.helper.YoutubeBrandSignInHelper
-import gg.turnip.streamer.*
+import gg.turnip.in_app_notification.InAppNotificationApi
+import gg.turnip.platform.App
+import gg.turnip.streamer.BaseNavFragment
+import gg.turnip.streamer.R
+import gg.turnip.streamer.StreamerNavHostFragment
+import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamerError.ErrorParam
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamingAccount
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerFBAuthParam
@@ -35,7 +40,8 @@ import kotlinx.android.synthetic.main.fragment_profile.*
 import kotlinx.android.synthetic.main.fragment_profile.view.*
 
 
-class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, View.OnClickListener {
+class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
+    View.OnClickListener {
 
     private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
     private var fbConnectHelper = FbConnectHelper(this, this)
@@ -132,9 +138,6 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, V
 
             })
 
-
-
-
         sharedViewModel.meDataResponse.observe(
             viewLifecycleOwner,
             Observer {
@@ -147,6 +150,11 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, V
             })
 
 
+    }
+
+    override fun onResume() {
+        super.onResume()
+        App.getAPI(InAppNotificationApi::class.java)?.hideInAppHeaderNotification()
     }
 
     private fun configureYTLayout(activity: FragmentActivity, view: View) {
@@ -316,7 +324,7 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, V
 
     override fun OnFbError(errorMessage: String?) {
         Config.showErrorBottomSheet(
-            ErrorParam("Facebook Error", errorMessage.toString(), "OK",null),
+            ErrorParam("Facebook Error", errorMessage.toString(), "OK", null),
             requireActivity()
         )
         sharedViewModel.isFbSelected.postValue(false)
@@ -368,9 +376,10 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, V
         }
     }
 
-    private fun showFaqSection() = requireParentFragment().requireParentFragment() is StreamerNavHostFragment
+    private fun showFaqSection() =
+        requireParentFragment().requireParentFragment() is StreamerNavHostFragment
 
-    private fun showLogoutButton(){
+    private fun showLogoutButton() {
         btnLogout.visibility = View.VISIBLE
     }
 }

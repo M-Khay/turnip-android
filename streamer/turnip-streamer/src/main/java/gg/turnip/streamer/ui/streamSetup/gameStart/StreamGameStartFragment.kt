@@ -15,6 +15,8 @@ import com.bumptech.glide.Glide
 import com.turnipstyle.bottomsheet.AnnouncementBottomSheet
 import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.in_app_notification.InAppNotificationApi
+import gg.turnip.platform.App
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.BaseNavFragment
 import gg.turnip.streamer.R
@@ -22,6 +24,7 @@ import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.service.StreamService
 import gg.turnip.streamer.utils.*
 import gg.turnip.streamer.utils.Constants.STREAM_ANNOUNCEMENT
+import gg.turnip.tunrip_rooms_api.RoomsApi
 import kotlinx.android.synthetic.main.fragment_game_start_stream.*
 
 class StreamGameStartFragment : BaseNavFragment() {
@@ -98,7 +101,12 @@ class StreamGameStartFragment : BaseNavFragment() {
     override fun onResume() {
         super.onResume()
         checkForAnnouncements()
+        if (App.getAPI(RoomsApi::class.java)?.isCurrentlyInAnyRooms() == true)
+            App.getAPI(InAppNotificationApi::class.java)?.showInAppHeaderNotification()
+        else
+            App.getAPI(InAppNotificationApi::class.java)?.hideInAppHeaderNotification()
     }
+
 
     private fun checkForAnnouncements() {
         val announcement = StreamerRemoteConfig.getString(KEY_STREAM_ANNOUNCEMENT)

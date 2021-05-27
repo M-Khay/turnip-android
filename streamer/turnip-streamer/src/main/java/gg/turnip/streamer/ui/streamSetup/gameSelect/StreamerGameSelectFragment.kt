@@ -19,6 +19,8 @@ import com.bumptech.glide.request.target.CustomTarget
 import com.bumptech.glide.request.transition.Transition
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
+import gg.turnip.in_app_notification.InAppNotificationApi
+import gg.turnip.platform.App
 import gg.turnip.streamer.BaseNavFragment
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
@@ -47,7 +49,7 @@ class StreamerGameSelectFragment : BaseNavFragment() {
         StreamMoreGamesDialog()
     private val dialogGameNotInstalled =
         StreamGameInstallDialog()
-    private lateinit var  dialogSelectLanguage : StreamSelectLanguageDialog
+    private lateinit var dialogSelectLanguage: StreamSelectLanguageDialog
 
     private var streamerGameListAdapter: StreamerGameListAdapter? = null
 
@@ -71,6 +73,12 @@ class StreamerGameSelectFragment : BaseNavFragment() {
 
         configureUI()
         wireListeners()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        App.getAPI(InAppNotificationApi::class.java)?.hideInAppHeaderNotification()
+
     }
 
     private fun configureUI() {
@@ -115,7 +123,8 @@ class StreamerGameSelectFragment : BaseNavFragment() {
 
         languageOptions.setOnClickListener {
             dialogSelectLanguage.show(
-                childFragmentManager, tag)
+                childFragmentManager, tag
+            )
         }
         btnBack.setOnClickListener {
             requireActivity().onBackPressed()
@@ -184,7 +193,7 @@ class StreamerGameSelectFragment : BaseNavFragment() {
             }
         })
 
-        sharedViewModel.selectedLanguage.observe(viewLifecycleOwner,Observer<Languages>{
+        sharedViewModel.selectedLanguage.observe(viewLifecycleOwner, Observer<Languages> {
             languageOptions.text = it.language
             streamDescParam.language = it.language
             AnalyticsApiImpl.track(

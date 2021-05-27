@@ -17,6 +17,8 @@ import com.rooms.network.data.registration.RegistrationStateRequest
 import com.rooms.network.data.roomdetails.RegistrationState
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RoomInfo
+import com.rooms.service.event.RoomEvent
+import com.rooms.service.event.RoomRxBus
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.bottomSheetDialog.DateTimeUtil
 import com.rooms.ui.bottomSheetDialog.RoomInfoContainerDialogFragment
@@ -24,6 +26,8 @@ import com.rooms.ui.bottomSheetDialog.RoomInfoMoreOptionsDialogFragment
 import com.rooms.ui.room.container.RoomDetailsContainerFragmentDirections
 import com.rooms.ui.room.container.RoomDetailsContainerViewModel
 import com.rooms.util.RoomCommonUtils
+import gg.turnip.in_app_notification.InAppNotificationApi
+import gg.turnip.platform.App
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
@@ -58,11 +62,12 @@ class RoomInfoFragment : BaseNavFragment(),
         super.onViewCreated(view, savedInstanceState)
         wireObserver()
         wireListeners()
-
-
     }
 
+
     private fun wireObserver() {
+
+
         roomContainerViewModel.roomDetails.observe(
             viewLifecycleOwner,
             Observer<StatefulResult<RoomDetailsResponse>> { state ->
@@ -165,7 +170,7 @@ class RoomInfoFragment : BaseNavFragment(),
         }
 //<<<<<<< HEAD
 
-        if (RoomCommonUtils.hasEditRoomPermissions(roomInfo?.permissions ?: arrayListOf() )) {
+        if (RoomCommonUtils.hasEditRoomPermissions(roomInfo?.permissions ?: arrayListOf())) {
             controls_view.visibility = View.VISIBLE
         }
         if (roomInfo?.hasRegistration == true) {
@@ -185,7 +190,10 @@ class RoomInfoFragment : BaseNavFragment(),
                 }
                 // check the room registration state before checking if the user has registered or not,
                 // otherwise the UI breaks in some corner cases
-                if (roomInfo?.hasRegistration == true && roomInfo?.roomEntryAllowed == true && RoomCommonUtils.isAdminOrOwner(roomInfo?.role?:"").not()) {
+                if (roomInfo?.hasRegistration == true && roomInfo?.roomEntryAllowed == true && RoomCommonUtils.isAdminOrOwner(
+                        roomInfo?.role ?: ""
+                    ).not()
+                ) {
                     showRegistrationState(RegistrationState.REGISTERED)
                 }
                 // slot view
@@ -319,7 +327,13 @@ class RoomInfoFragment : BaseNavFragment(),
 
     fun launchRoomRegistrationDetails() {
         roomInfo?._id?.let {
-            findNavController().navigate(RoomDetailsContainerFragmentDirections.actionRoomDetailsContainerFragmentToRoomRegistrationDetailsFragment(it))
+            findNavController().navigate(
+                RoomDetailsContainerFragmentDirections.actionRoomDetailsContainerFragmentToRoomRegistrationDetailsFragment(
+                    it
+                )
+            )
         }
     }
+
+
 }

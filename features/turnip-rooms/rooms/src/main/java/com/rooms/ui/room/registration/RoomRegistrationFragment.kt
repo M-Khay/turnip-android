@@ -182,6 +182,9 @@ class RoomRegistrationFragment : BaseNavFragment() {
         wireListener()
         if (arguments.registrationDetails?.price?.toInt() == 0) {
             proceedToPay.text = "Register"
+            payment_subtitle.visibility = View.GONE
+            payment_warning.visibility = View.GONE
+
         }
 
     }

@@ -21,17 +21,21 @@ import com.rooms.appState.AppEventListener
 import com.rooms.appState.UserStateManager
 import com.rooms.database.ClubIcons
 import com.rooms.database.RoomIcons
+import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
 import com.rooms.network.data.pusher.RoomPusherEvent
 import com.rooms.network.data.roomInvite.JoinRoomResponse
 import com.rooms.network.data.roomInvite.RoomInviteResponse
 import com.rooms.network.data.roomList.Room
+import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.network.data.roomhome.Club
 import com.rooms.network.data.roomhome.RoomsHomeResponse
+import com.rooms.service.RoomService
 import com.rooms.service.event.RoomEvent
 import com.rooms.service.event.RoomRxBus
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.bottomSheetDialog.*
+import com.rooms.ui.notification.InsideRoomHeaderNotificationView
 import com.rooms.ui.signInDialog.SignInDialogFragment
 import com.rooms.util.Analytics.DRAW_ANNOUNCEMENT
 import com.rooms.util.Analytics.OPEN_ANNOUNCEMENT
@@ -42,6 +46,8 @@ import com.rooms.util.RoomRemoteConfigHelper
 import com.turnipstyle.bottomsheet.AnnouncementBottomSheet
 import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.in_app_notification.InAppNotificationApi
+import gg.turnip.platform.App
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
@@ -52,6 +58,7 @@ import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.error_tryagain_state_rooms.*
 import kotlinx.android.synthetic.main.fragment_rooms_list.*
+import kotlinx.coroutines.launch
 
 class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelectedListener,
     ClubListAdapter.ClubListItemSelectedListener,
@@ -271,6 +278,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
                             it()
                             pendingInviteFunction = null
                         }
+                        setupInAppHeaderNotification()
                     }
                 }
             })
@@ -445,7 +453,28 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
         UserStateManager.registerAppStateListener(this)
 //        viewModel.getRoomsList(requireActivity())
         viewModel.getRoomsHomeList(requireActivity())
+        setupInAppHeaderNotification()
         checkForAnnouncements()
+    }
+
+    private fun setupInAppHeaderNotification() {
+        val currentlyJoinedRoomInfo  = getCurrentJoinedRoomInfo()
+        val currentJoinedChannel  = getCurrentlyJoinedChannel()
+        var room : Room? = null
+        userUpdatedRoomList.forEach {
+            if(currentJoinedChannel == it.agoraChannel){
+                room = it
+            }
+        }
+        if(currentlyJoinedRoomInfo!=null){
+            val insideRoomNotificationView =  InsideRoomHeaderNotificationView(requireContext(),room,findNavController())
+            val view = insideRoomNotificationView.getView(currentlyJoinedRoomInfo)
+            App.getAPI(InAppNotificationApi::class.java)?.setupInAppHeaderNotification(view)
+            App.getAPI(InAppNotificationApi::class.java)?.showInAppHeaderNotification()
+        }else{
+            App.getAPI(InAppNotificationApi::class.java)?.hideInAppHeaderNotification()
+        }
+
     }
 
     override fun onPause() {
@@ -505,7 +534,6 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
                     isNewleyCreatedRoom
                 )
             findNavController().navigate(action)
-
         }
     }
 
@@ -513,12 +541,24 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
         val dialog = RoomSwitchConfirmationDialogFragment.newInstance(roomSelected,
             object : RoomSwitchConfirmationListener {
                 override fun onConfirmed(roomSelected: RoomSelected) {
+                    leavePreviouslyJoinedRoom()
                     launchRoomDetails(roomSelected, isNewleyCreatedRoom)
                 }
             })
         dialog.show(childFragmentManager, "room_switch_confirmation")
     }
 
+    private fun leavePreviouslyJoinedRoom() {
+        requireActivity().startService(Intent(context, RoomService::class.java).apply {
+            action = RoomService.RoomAction.LEAVE_ROOM.name
+        })
+    }
+
+    private fun clearChatsData(){
+//        scope.launch {
+//            TurnipRoomDatabaseClient.instance.chatMessageDao().deleteAll()
+//        }
+    }
     private fun initiateLogin() {
         val loginDialog = SignInDialogFragment.newInstance()
         loginDialog.show(childFragmentManager, "login_fragment")
@@ -540,6 +580,16 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
         }
         return false
     }
+
+
+    private fun getCurrentJoinedRoomInfo(): RoomEvent? {
+        val roomEvent = RoomRxBus.getLatestValue()
+        if (roomEvent != null && roomEvent is RoomEvent && roomEvent.isJoined) {
+            return roomEvent
+        }
+        return null
+    }
+
 
     override fun onLoginStateChanged() {
         //refresh logic

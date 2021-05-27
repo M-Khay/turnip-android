@@ -28,6 +28,7 @@ import com.rooms.network.data.pusher.RoomPusherEvent
 import com.rooms.service.event.RoomEvent
 import com.rooms.service.event.RoomRxBus
 import com.turnip.rooms_api.RoomManager
+import com.turnip.rooms_api.RoomManager.Companion.AGORA_CLIENT_ROLE_AUDIENCE
 import com.turnip.rooms_api.listener.RoomAPIListener
 import gg.turnip.chats_api.ChatsManager
 import gg.turnip.chats_api.ChatsManagerApi
@@ -81,6 +82,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
         const val MESSAGE_KEY = "MESSAGE_KEY"
         const val UID = "UID"
         const val JOIN_CHANNEL_MUTED = "JOIN_CHANNEL_MUTED"
+        const val CLIENT_ROLE = "CLIENT_ROLE"
     }
 
     enum class RoomAction {
@@ -202,9 +204,9 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
             mRoomId = data.getString(ROOM_ID, "")
             mJoinMuted = data.getBoolean(JOIN_CHANNEL_MUTED, false)
             mRoomManager?.joinChannel(
-                mChannelKey, data.getString(
-                    AUTH_TOKEN, ""
-                ), data.getInt(UID, 0)
+                mChannelKey, data.getString(AUTH_TOKEN, ""),
+                data.getInt(UID, 0),
+                data.getInt(CLIENT_ROLE, AGORA_CLIENT_ROLE_AUDIENCE)
             )
             subscribeToPusherEvent()
         }
@@ -214,16 +216,11 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
 
         val data = intent.extras
         if (data != null) {
-
             val mChannelName = data.getString(ROOM_ID, "")
             val rtmToken = data.getString(RTM_TOKEN, "")
             mChatsManager?.loginAndJoinChannel(
                 mChannelName, rtmToken
             )
-            val userName =
-                Prefs.getString(Constants.FIRST_NAME) + Prefs.getString(Constants.LAST_NAME)
-            val profilePic = Prefs.getString(Constants.PROFILE_PIC)
-            //mChatsManager?.setUserAttributes(userName, profilePic)
         }
     }
 
@@ -251,6 +248,15 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
                 }
                 EventType.CLUB_ROLE_CHANGE.eventName -> {
                     //
+                }
+                EventType.UPDATE_PUBLISHER.eventName->{
+                    mRoomManager?.changeUserRole(
+                        if(it.payload?.publisher == true)
+                            RoomManager.AGORA_CLIENT_ROLE_BROADCASTER
+                        else
+                            RoomManager.AGORA_CLIENT_ROLE_AUDIENCE
+                    )
+                    mRoomManager?.muteMic()
                 }
                 else -> {
                     // do nothing
@@ -351,6 +357,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
                 getPendingIntentForAction(RoomAction.LEAVE_ROOM.name)
             )
         )
+
         addAction(
             NotificationCompat.Action(
                 null,
@@ -455,6 +462,9 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
         fireRoomEvent(isJoined = true, userConfigUpdate = true)
     }
 
+    override fun onUserRoleChanged() {
+        // Fire Room EVent
+    }
     private fun fireRoomEvent(
         isJoined: Boolean,
         userConfigUpdate: Boolean,
@@ -491,6 +501,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
         TurnipRoomDatabaseClient.instance.chatMessageDao().insertNewMessage(
             ChatMessages(
                 id = 0,
+                roomId = mRoomId,
                 message = message?.text,
                 timeStamp = message?.timeStamp,
                 profilePic = userInfo?.thumbnailImage,
@@ -514,6 +525,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
                 TurnipRoomDatabaseClient.instance.chatMessageDao().insertNewMessage(
                     ChatMessages(
                         id = 0,
+                        roomId = mRoomId,
                         message = message.text,
                         timeStamp = message.timeStamp,
                         profilePic = userInfo?.thumbnailImage,

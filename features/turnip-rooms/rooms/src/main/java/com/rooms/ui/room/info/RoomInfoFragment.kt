@@ -66,13 +66,6 @@ class RoomInfoFragment : BaseNavFragment(),
 
 
     private fun wireObserver() {
-        roomContainerViewModel.roomStatusEvent.observe(
-            viewLifecycleOwner,
-            Observer<RoomEvent> { roomEvent ->
-                if (roomEvent != null && roomEvent is RoomEvent && roomEvent.isJoined.not()) {
-                    App.getAPI(InAppNotificationApi::class.java)?.hideInAppHeaderNotification()
-                }
-            })
 
 
         roomContainerViewModel.roomDetails.observe(

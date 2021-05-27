@@ -159,7 +159,7 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
     override fun onResume() {
         super.onResume()
         fetchRoomDetails()
-//        App.getAPI(InAppNotificationApi::class.java)?.hideInAppHeaderNotification()
+        App.getAPI(InAppNotificationApi::class.java)?.hideInAppHeaderNotification()
 //        Handler(Looper.getMainLooper()).postDelayed({
 //            App.getAPI(InAppNotificationApi::class.java)?.hideInAppHeaderNotification()
 //        },1000)

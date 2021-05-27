@@ -17,7 +17,7 @@ class InsideRoomHeaderNotificationView(
     val navController: NavController
 ) {
     var mView: View? = null
-    var room:Room? = mRoom
+    var room: Room? = mRoom
 
     fun getView(roomEvent: RoomEvent): View? {
         mView = View.inflate(context, R.layout.inside_room_header_notification_view, null)
@@ -36,50 +36,16 @@ class InsideRoomHeaderNotificationView(
     }
 
     private fun wireListeners() {
-        mView?.setOnClickListener {
-            it.visibility = View.GONE
+        mView?.setOnClickListener { view ->
             room?.let {
-//                when (navController.currentDestination?.id) {
-
+                view.visibility = View.GONE
                 val intent =
                     Intent(context, Class.forName("gg.turnip.android.ui.home.HomeActivity"))
                 intent.putExtra(RoomService.ROOM_ID, room?._id)
                 intent.putExtra(RoomService.THUMBNAIL, room?.thumbnailUrl)
                 intent.putExtra(RoomService.CHANNEL_NAME, room?.name)
                 intent.putExtra(RoomService.CHANNEL_KEY, room?.agoraChannel)
-//                        return PendingIntent.getActivity(baseContext, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT)
                 context.startActivity(intent)
-//                    R.id.roomsListFragment -> {
-//                        val action =
-//                            RoomsListFragmentDirections.actionRoomsListFragmentToRoomDetailsContainerFragment(
-//                                room._id,
-//                                room.name,
-//                                room.token,
-//                                room.agoraChannel,
-//                                room.thumbnailUrl,
-//                                false
-//                            )
-//                        navController.navigate(action)
-//                    }
-//                    R.id.clubDetailsFragment -> {
-//                        val action =
-//                            ClubDetailsFragmentDirections.actionClubDetailsFragmentToRoomDetailsContainerFragment(
-//                                room._id,
-//                                room.name,
-//                                room.token,
-//                                room.agoraChannel,
-//                                room.thumbnailUrl,
-//                                false
-//                            )
-//                        navController.navigate(action)
-//                    }
-//                    R.id.streamGameStartFragment -> {
-//
-//
-//                    }
-//
-//                }
-
             }
         }
     }

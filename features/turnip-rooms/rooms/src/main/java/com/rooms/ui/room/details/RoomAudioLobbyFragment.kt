@@ -107,10 +107,6 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         }
     }
 
-    override fun onResume() {
-        super.onResume()
-        App.getAPI(InAppNotificationApi::class.java)?.hideInAppHeaderNotification()
-    }
 
     private fun initView() {
         initControlsView()

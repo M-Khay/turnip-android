@@ -1,3 +1,4 @@
+include ':features:tunrip-rooms-api'
 include ':core:in-app-notification'
 include ':features:turnip-rooms:chats-api'
 include ':core:turnip-app-style'

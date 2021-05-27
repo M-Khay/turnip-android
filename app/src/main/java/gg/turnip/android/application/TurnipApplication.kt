@@ -35,6 +35,7 @@ import gg.turnip.streamer.db.StreamerDatabaseClient
 import gg.turnip.streamer.impl.StreamerApiImpl
 import gg.turnip.streamer.utils.Constants.Analytics.LOW_MEMORY
 import gg.turnip.streamer.utils.Prefs
+import gg.turnip.tunrip_rooms_api.RoomsApi
 
 
 class TurnipApplication : Application() {
@@ -50,6 +51,7 @@ class TurnipApplication : Application() {
                 setUpModuleAPI<TurnipPerformanceMonitoringApi>(TurnipPerformanceMonitoringApi::class.java, TurnipPerformanceMonitoringApiImpl())
                 setUpModuleAPI(AttributionApi::class.java, AttributionApiImpl(applicationContext))
                 setUpModuleAPI(TurnipRoomAPI::class.java,TurnipRoomAPIImpl())
+                setUpModuleAPI(RoomsApi::class.java,TurnipRoomAPIImpl())
                 setUpModuleAPI(TurnipPermissionApi::class.java, TurnipPermissionApiImpl())
                 setUpModuleAPI(TurnipRemoteConfigsApi::class.java, TurnipRemoteConfigsImpl())
                 setUpModuleAPI(TurnipAudioApi::class.java, TurnipAudioImpl())

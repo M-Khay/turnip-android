@@ -46,6 +46,7 @@ android {
 
 dependencies {
 
+    implementation project(path: ':features:tunrip-rooms-api')
     kapt("com.squareup.moshi:moshi-kotlin-codegen:1.9.3")
 
     implementation project(':streamer:turnip-streamer-api')

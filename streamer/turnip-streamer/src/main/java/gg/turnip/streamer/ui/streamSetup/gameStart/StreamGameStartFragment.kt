@@ -24,6 +24,7 @@ import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.service.StreamService
 import gg.turnip.streamer.utils.*
 import gg.turnip.streamer.utils.Constants.STREAM_ANNOUNCEMENT
+import gg.turnip.tunrip_rooms_api.RoomsApi
 import kotlinx.android.synthetic.main.fragment_game_start_stream.*
 
 class StreamGameStartFragment : BaseNavFragment() {
@@ -100,7 +101,10 @@ class StreamGameStartFragment : BaseNavFragment() {
     override fun onResume() {
         super.onResume()
         checkForAnnouncements()
-        App.getAPI(InAppNotificationApi::class.java)?.showInAppHeaderNotification()
+        if (App.getAPI(RoomsApi::class.java)?.isCurrentlyInAnyRooms() == true)
+            App.getAPI(InAppNotificationApi::class.java)?.showInAppHeaderNotification()
+        else
+            App.getAPI(InAppNotificationApi::class.java)?.hideInAppHeaderNotification()
     }
 
 

@@ -59,6 +59,7 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
         savedInstanceState: Bundle?
     ): View? {
         // Inflate the layout for this fragment
+        App.getAPI(InAppNotificationApi::class.java)?.hideInAppHeaderNotification()
         return inflater.inflate(R.layout.fragment_room_details_container, container, false)
     }
 
@@ -159,7 +160,6 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
     override fun onResume() {
         super.onResume()
         fetchRoomDetails()
-        App.getAPI(InAppNotificationApi::class.java)?.hideInAppHeaderNotification()
 //        Handler(Looper.getMainLooper()).postDelayed({
 //            App.getAPI(InAppNotificationApi::class.java)?.hideInAppHeaderNotification()
 //        },1000)

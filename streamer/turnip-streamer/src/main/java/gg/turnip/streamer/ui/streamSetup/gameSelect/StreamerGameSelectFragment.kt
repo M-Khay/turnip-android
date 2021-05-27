@@ -49,7 +49,7 @@ class StreamerGameSelectFragment : BaseNavFragment() {
         StreamMoreGamesDialog()
     private val dialogGameNotInstalled =
         StreamGameInstallDialog()
-    private lateinit var  dialogSelectLanguage : StreamSelectLanguageDialog
+    private lateinit var dialogSelectLanguage: StreamSelectLanguageDialog
 
     private var streamerGameListAdapter: StreamerGameListAdapter? = null
 
@@ -80,6 +80,7 @@ class StreamerGameSelectFragment : BaseNavFragment() {
         App.getAPI(InAppNotificationApi::class.java)?.hideInAppHeaderNotification()
 
     }
+
     private fun configureUI() {
         requireActivity().window.statusBarColor =
             ContextCompat.getColor(requireContext(), R.color.color150)
@@ -122,7 +123,8 @@ class StreamerGameSelectFragment : BaseNavFragment() {
 
         languageOptions.setOnClickListener {
             dialogSelectLanguage.show(
-                childFragmentManager, tag)
+                childFragmentManager, tag
+            )
         }
         btnBack.setOnClickListener {
             requireActivity().onBackPressed()
@@ -191,7 +193,7 @@ class StreamerGameSelectFragment : BaseNavFragment() {
             }
         })
 
-        sharedViewModel.selectedLanguage.observe(viewLifecycleOwner,Observer<Languages>{
+        sharedViewModel.selectedLanguage.observe(viewLifecycleOwner, Observer<Languages> {
             languageOptions.text = it.language
             streamDescParam.language = it.language
             AnalyticsApiImpl.track(

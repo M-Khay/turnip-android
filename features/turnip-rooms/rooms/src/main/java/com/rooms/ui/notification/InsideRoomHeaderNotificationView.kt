@@ -38,7 +38,7 @@ class InsideRoomHeaderNotificationView(
     private fun wireListeners() {
         mView?.setOnClickListener { view ->
             room?.let {
-                view.visibility = View.GONE
+//                view.visibility = View.GONE
                 val intent =
                     Intent(context, Class.forName("gg.turnip.android.ui.home.HomeActivity"))
                 intent.putExtra(RoomService.ROOM_ID, room?._id)

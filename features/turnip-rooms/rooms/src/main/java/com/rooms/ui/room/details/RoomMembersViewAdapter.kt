@@ -57,6 +57,10 @@ class RoomMembersViewAdapter(
 
     fun updateMembersView(memberList: List<RoomMemberInfo>) {
         Log.d(TAG, "updateMembersView: notify members count ${memberList.size}")
+        with(members) {
+            clear()
+            addAll(memberList)
+        }
         notifyDataSetChanged()
     }
 

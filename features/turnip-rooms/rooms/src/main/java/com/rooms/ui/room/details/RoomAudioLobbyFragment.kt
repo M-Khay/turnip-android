@@ -94,10 +94,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         wireObservers()
         initView()
         viewModel.onCreate()
-//        scheduleFetchDetails()
-        empty_room_invite_button.setOnClickListener {
-            inviteUsingLink()
-        }
+        empty_room_invite_button.setOnClickListener { inviteUsingLink() }
     }
 
     private fun initView() {
@@ -133,8 +130,10 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
             val volumeState: MutableMap<Int, Int> = mutableMapOf()
 
             viewModel.roomStatusEvent.value?.let {
-                muteState.putAll(it.userAudioState)
-                volumeState.putAll(it.userAudioVolume)
+                if (it.channelKey == args?.channelKey) {
+                    muteState.putAll(it.userAudioState)
+                    volumeState.putAll(it.userAudioVolume)
+                }
             }
 
             val allowUserActions: Boolean = RoomCommonUtils.allowMuteUser(roomInfo?.permissions)
@@ -175,7 +174,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     }
 
     private fun getMembersList(): MutableList<RoomMemberInfo> {
-        return roomInfo?.members ?: mutableListOf()
+        return roomInfo?.members?.toMutableList() ?: mutableListOf()
     }
 
 
@@ -189,8 +188,6 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                         binding.errorView.visibility = View.GONE
                         binding.roomDetailsContainer.visibility = View.VISIBLE
                         if (roomInfo != null) {
-//<<<<<<< HEAD:features/turnip-rooms/rooms/src/main/java/com/rooms/ui/room/details/RoomAudioLobbyFragment.kt
-//                            if (roomInfo?.roomEntryAllowed == false && roomInfo?.host == false) {
                                 if (roomInfo?.roomEntryAllowed == false) {
                                 // if payment or registration is required,
                                 // show locked view
@@ -206,18 +203,6 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                             } else {
                                 rtmToken = roomInfo?.rtmToken
                                 joinAudioLobby()
-//=======
-//                            rtmToken = roomInfo?.rtmToken
-//                            joinUpdateChannel(viewModel.roomStatusEvent.value)
-//                            updateMembersView()
-//
-//                            binding.controlsView.invite.visibility = View.VISIBLE
-//                            binding.controlsView.invite.setOnClickListener { onInviteClicked() }
-//
-//                            if (RoomCommonUtils.hasEditRoomPermissions(roomInfo!!.permissions)) {
-//                                binding.controlsView.settings.visibility = View.VISIBLE
-//                                binding.controlsView.settings.setOnClickListener { onSettingsClicked() }
-//>>>>>>> origin/task/room_admin_roles:features/turnip-rooms/rooms/src/main/java/com/rooms/ui/room/details/RoomDetailsFragment.kt
                             }
                         }
                     }
@@ -234,14 +219,9 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         {
             updateView(it)
         })
-//<<<<<<< HEAD:features/turnip-rooms/rooms/src/main/java/com/rooms/ui/room/details/RoomAudioLobbyFragment.kt
-//        sharedViewModel.pusherRoomEvent.observe(viewLifecycleOwner, Observer
-//        {
-//            onPusherRoomEvent(it)
-//=======
+
         sharedViewModel.pusherRoomEvent.observe(viewLifecycleOwner, Observer {
                 onPusherRoomEvent(it.getContentIfNotHandled())
-//>>>>>>> origin/task/room_admin_roles:features/turnip-rooms/rooms/src/main/java/com/rooms/ui/room/details/RoomDetailsFragment.kt
         })
     }
 
@@ -258,7 +238,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     private fun onPusherRoomEvent(event: RoomPusherEvent?) {
         event?.let {
             if (it.payload?._id == roomInfo?._id) {
-                if (!it.payload?.members.isNullOrEmpty()) {
+                if (it.payload?.members.isNullOrEmpty().not()) {
                     roomInfo?.updateData(it.payload)
                     updateMembersView()
                 }
@@ -311,7 +291,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     private fun initControlsView() {
         val event = RoomRxBus.getLatestValue()
         binding.controlsView.mic_control.isActivated =
-            if (event is RoomEvent) event.micOn else true
+            if (event is RoomEvent && event.channelKey == args?.channelKey) event.micOn else false
         binding.controlsView.mic_control.setOnClickListener { toggleMic() }
         binding.controlsView.leave.setOnClickListener { onLeaveChannelClick() }
         binding.controlsView.speaker_control.setOnClickListener {

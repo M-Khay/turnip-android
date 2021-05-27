@@ -350,7 +350,7 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
             userAudioVolume[it.uid] = it.volume
             Log.d(
                 TAG,
-                "onAudioVolumeIndicationUser: uid : ${it.uid} user sound : ${it.volume} total sound $totalSound"
+                "#### onAudioVolumeIndicationUser: uid : ${it.uid} user sound : ${it.volume} total sound $totalSound"
             )
         }
 
@@ -365,7 +365,7 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
         if (reason == 5 || reason == 6) {
             Log.d(
                 TAG,
-                "onRemoteAudioStateChanged: uid: $uid state: $state reason $reason elapsed $elapsed"
+                "#### onRemoteAudioStateChanged: uid: $uid state: $state reason $reason elapsed $elapsed"
             )
             userAudioState[uid] = state == 0
             roomAPIListener?.onUserMuteStateChanged(uid, state)

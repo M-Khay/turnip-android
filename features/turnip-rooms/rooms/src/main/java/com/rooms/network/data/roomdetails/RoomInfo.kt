@@ -52,6 +52,15 @@ data class RoomInfo(
             members.addAll(membersAll)
         }
     }
+
+    fun addMember(member : RoomMemberInfo) {
+        if (members.isNullOrEmpty()) {
+            members = listOf(member).toMutableList()
+        } else {
+            members.add(member)
+        }
+        memberCount++
+    }
 }
 
 @Keep

@@ -39,6 +39,7 @@ import com.rooms.ui.room.container.RoomDetailsContainerFragment
 import com.rooms.ui.room.container.RoomDetailsContainerViewModel
 import com.rooms.util.RoomCommonUtils
 import com.rooms.util.RoomPrefsUtil
+import com.rooms.util.RoomPrefsUtil.getUID
 import com.turnip.rooms_api.RoomManager
 import gg.turnip.in_app_notification.InAppNotificationApi
 import gg.turnip.platform.App
@@ -319,32 +320,33 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
 
     private fun updateView(eventInfo: RoomEvent?) {
         Log.d(TAG, "#### updateView:")
-        eventInfo?.let {
+        eventInfo?.let { roomEvent ->
 
-            if (!it.isJoined && isJoined && it.channelKey == args?.channelKey) {
+            if (!roomEvent.isJoined && isJoined && roomEvent.channelKey == args?.channelKey) {
                 onBackPressed()
                 return
             } else {
                 isJoined = true
             }
-            if (it.userConfigUpdate) {
-                binding.controlsView.mic_control.isActivated = it.micOn
+            if (roomEvent.userConfigUpdate) {
+                binding.controlsView.mic_control.isActivated = roomEvent.micOn
                 val audioSource =
-                    if (!it.remoteAudioOn) AudioSource.AUDIO_OFF else if (it.speakerOn) AudioSource.SPEAKER else AudioSource.PHONE
+                    if (!roomEvent.remoteAudioOn) AudioSource.AUDIO_OFF else if (roomEvent.speakerOn) AudioSource.SPEAKER else AudioSource.PHONE
                 if (audioSource != viewModel.audioSource) {
                     changeAudioSource(audioSource)
                 }
             }
             mRooMembersViewAdapter?.updateAudioInfo(
-                it.userAudioState,
-                it.userAudioVolume
+                roomEvent.userAudioState,
+                roomEvent.userAudioVolume
             )
 
             //hack to add self first
-            if (roomInfo?.members?.isEmpty() == true) {
+            val uid = getUID()
+
+            if (roomInfo?.members?.isEmpty() == true || roomInfo?.members?.find { it.agoraUid == uid } == null) {
                 roomInfo?.let { roomInfo ->
-                    roomInfo.updateMembers(
-                        listOf(
+                    roomInfo.addMember(
                             RoomMemberInfo(
                                 roomInfo._id,
                                 RoomPrefsUtil.getUserFirstName(),
@@ -356,7 +358,6 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                                 true,
                                 roomInfo.role
                             )
-                        )
                     )
                     Log.d(TAG, " #### added to list: ")
 
@@ -504,8 +505,6 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
 
         return RoomManager.AGORA_CLIENT_ROLE_BROADCASTER
     }
-
-    private fun getUID() = Prefs.getInt(Constants.ROOM_UID, 0)
 
     private fun checkAudioPermission(): Boolean {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M &&

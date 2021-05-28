@@ -290,7 +290,7 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
             requireContext(), Constants.TRACK_CLICK_ADD_ACCOUNT,
             Property(Constants.PROP_PLATFORM, "youtube")
         )
-        val youtubeBrandSignInHelper = YoutubeBrandSignInHelper.instance!!
+        val youtubeBrandSignInHelper = YoutubeBrandSignInHelper.instance
         youtubeBrandSignInHelper.initialize(
             requireParentFragment().requireParentFragment(),
             Constants.YT_LOGIN_API

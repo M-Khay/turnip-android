@@ -38,6 +38,7 @@ import com.rooms.ui.main.RoomSharedViewModel
 import com.rooms.ui.room.container.RoomDetailsContainerFragment
 import com.rooms.ui.room.container.RoomDetailsContainerViewModel
 import com.rooms.util.RoomCommonUtils
+import com.rooms.util.RoomPrefsUtil
 import com.turnip.rooms_api.RoomManager
 import gg.turnip.in_app_notification.InAppNotificationApi
 import gg.turnip.platform.App
@@ -52,6 +53,7 @@ import kotlinx.android.synthetic.main.bottomview_room_details_control.view.*
 import kotlinx.android.synthetic.main.empty_audio_room_ghost_view.*
 import kotlinx.android.synthetic.main.error_tryagain_room_details.*
 import kotlinx.android.synthetic.main.fragment_room_audio_lobby.*
+import kotlin.collections.isNullOrEmpty as isNullOrEmpty1
 
 
 private const val PERMISSIONS_REQUEST_CODE = 2121
@@ -77,7 +79,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     private var roomInfo: RoomInfo? = null
     private var rtmToken: String? = null
     private lateinit var binding: FragmentRoomAudioLobbyBinding
-    private var micEnabled = true
+    private var micEnabled = false
 
     private var mRooMembersViewAdapter: RoomMembersViewAdapter? = null
     private var isJoined = false
@@ -128,8 +130,9 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     }
 
     private fun updateMembersView() {
+        Log.d(TAG, " #### updateMembersView: ")
         (parentFragment as RoomDetailsContainerFragment).updateHeaderView(roomInfo)
-        if (roomInfo?.memberCount ?: 0 > 0) {
+        if (roomInfo?.members?.isNotEmpty() == true) {
             entering_room.visibility = View.GONE
             //member's list
             roomInfo?.let {
@@ -283,18 +286,6 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
 
     }
 
-    private fun onPusherRoomEvent(event: RoomPusherEvent?) {
-        event?.let {
-            if (it.payload?._id == roomInfo?._id) {
-                if (it.payload?.members.isNullOrEmpty().not()) {
-                    roomInfo?.updateData(it.payload)
-                    updateMembersView()
-                    updateControlView()
-                }
-            }
-        }
-    }
-
     private fun onApiError() {
         binding.errorView.visibility = View.VISIBLE
         binding.roomDetailsContainer.visibility = View.GONE
@@ -314,27 +305,66 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         binding.controlsView.visibility = View.VISIBLE
     }
 
-    private fun updateView(info: RoomEvent?) {
-        if (info != null) {
-            if (!info.isJoined && isJoined && info.channelKey == args?.channelKey) {
+    private fun onPusherRoomEvent(event: RoomPusherEvent?) {
+        event?.let {
+            if (it.payload?._id == roomInfo?._id) {
+                if (it.payload?.members.isNullOrEmpty1().not()) {
+                    roomInfo?.updateData(it.payload)
+                    updateMembersView()
+                    updateControlView()
+                }
+            }
+        }
+    }
+
+    private fun updateView(eventInfo: RoomEvent?) {
+        Log.d(TAG, "#### updateView:")
+        eventInfo?.let {
+
+            if (!it.isJoined && isJoined && it.channelKey == args?.channelKey) {
                 onBackPressed()
                 return
             } else {
                 isJoined = true
             }
-            if (info.userConfigUpdate) {
-                binding.controlsView.mic_control.isActivated = info.micOn
+            if (it.userConfigUpdate) {
+                binding.controlsView.mic_control.isActivated = it.micOn
                 val audioSource =
-                    if (!info.remoteAudioOn) AudioSource.AUDIO_OFF else if (info.speakerOn) AudioSource.SPEAKER else AudioSource.PHONE
+                    if (!it.remoteAudioOn) AudioSource.AUDIO_OFF else if (it.speakerOn) AudioSource.SPEAKER else AudioSource.PHONE
                 if (audioSource != viewModel.audioSource) {
                     changeAudioSource(audioSource)
                 }
             }
             mRooMembersViewAdapter?.updateAudioInfo(
-                info.userAudioState,
-                info.userAudioVolume
+                it.userAudioState,
+                it.userAudioVolume
             )
+
+            //hack to add self first
+            if (roomInfo?.members?.isEmpty() == true) {
+                roomInfo?.let { roomInfo ->
+                    roomInfo.updateMembers(
+                        listOf(
+                            RoomMemberInfo(
+                                roomInfo._id,
+                                RoomPrefsUtil.getUserFirstName(),
+                                RoomPrefsUtil.getUserLastName(),
+                                RoomPrefsUtil.getProfileUrl(),
+                                getUID(),
+                                roomInfo.publisher || !roomInfo.hasAudience,
+                                roomInfo.host,
+                                true,
+                                roomInfo.role
+                            )
+                        )
+                    )
+                    Log.d(TAG, " #### added to list: ")
+
+                    updateMembersView()
+                }
+            }
         }
+
     }
 
     private fun initControlsView() {
@@ -361,7 +391,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                 }
             }
             binding.controlsView.mic_control.visibility =
-                if (roomInfo.publisher) View.VISIBLE else View.GONE
+                if (roomInfo.publisher || !roomInfo.hasAudience) View.VISIBLE else View.GONE
         }
     }
 
@@ -484,7 +514,6 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                 Manifest.permission.RECORD_AUDIO
             ) != PackageManager.PERMISSION_GRANTED
         ) {
-            micEnabled = false
             requestPermissions(
                 arrayOf(Manifest.permission.RECORD_AUDIO),
                 PERMISSIONS_REQUEST_CODE
@@ -524,7 +553,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == PERMISSIONS_REQUEST_CODE && grantResults.isNotEmpty()
-            && grantResults[0] == PackageManager.PERMISSION_GRANTED && !micEnabled
+            && grantResults[0] == PackageManager.PERMISSION_GRANTED
         ) {
             joinChannel()
         }

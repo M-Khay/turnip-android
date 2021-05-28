@@ -94,7 +94,9 @@ data class Fields(
     val name: String,
     val inputType: String,
     var isRequired: Boolean,
-    var index: Int = 0
+    var index: Int = 0,
+    val placeholder : String?,
+    val lastUsedValue:String?
 ) : Serializable {
     override fun equals(other: Any?): Boolean {
         return when (other) {
@@ -120,5 +122,10 @@ enum class FieldName(val value: String) {
     EMAIL("Email ID"),
     PHONE("Phone Number"),
     DISCORD("Discord Tag/ID")
+}
 
+@Keep
+enum class FieldType(val value: String){
+    TEXT("text"),
+    TEXT_AREA("textArea")
 }

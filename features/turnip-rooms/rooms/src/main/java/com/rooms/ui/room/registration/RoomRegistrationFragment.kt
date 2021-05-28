@@ -11,13 +11,12 @@ import android.widget.Toast
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.navigation.NavController
-import androidx.navigation.fragment.NavHostFragment
-import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import com.example.rooms_ui.R
 import com.google.android.material.textfield.TextInputEditText
 import com.rooms.network.data.registration.*
 import com.rooms.network.data.roomdetails.FieldName
+import com.rooms.network.data.roomdetails.FieldType
 import com.rooms.network.data.roomdetails.Fields
 import com.rooms.ui.BaseNavFragment
 import com.rooms.util.RoomPaymentsUtil
@@ -34,7 +33,7 @@ class RoomRegistrationFragment : BaseNavFragment() {
     private var registrationFields: MutableList<Fields>? = null
     var itemId: String? = null
     val viewModel: RoomRegistrationViewModel by viewModels({ requireParentFragment() })
-    private  var mNavController: NavController? = null
+    private var mNavController: NavController? = null
 
     private val userEnteredFields = mutableListOf<RegistrationFields>()
 
@@ -50,19 +49,28 @@ class RoomRegistrationFragment : BaseNavFragment() {
 
 
         registrationFields?.forEachIndexed { index, field ->
-            registrationFieldViewList.add(
-                inflater.inflate(
-                    R.layout.room_registration_item_view,
-                    container,
-                    false
-                )
-            )
-            registrationFieldViewList[index].findViewById<TextView>(R.id.field_title).text =
-                if (field.isRequired) {
-                    field.name
-                } else {
-                    field.name + " (optional)"
+
+            when (field.inputType) {
+                FieldType.TEXT.value -> {
+                    val view = inflater.inflate(
+                        R.layout.room_registration_item_view_text,
+                        container,
+                        false
+                    )
+                    registrationFieldViewList.add(view)
+                    bindView(view, field)
                 }
+                FieldType.TEXT_AREA.value -> {
+                    val view = inflater.inflate(
+                        R.layout.room_registration_item_view_long,
+                        container,
+                        false
+                    )
+                    registrationFieldViewList.add(view)
+                    bindView(view, field)
+                }
+
+            }
             parentContainer.addView(registrationFieldViewList[index])
         }
 
@@ -71,6 +79,24 @@ class RoomRegistrationFragment : BaseNavFragment() {
         }
 
         return view
+    }
+
+    private fun bindView(view: View?, field: Fields) {
+        view?.findViewById<TextView>(R.id.field_title)?.text =
+            if (field.isRequired) {
+                field.name
+            } else {
+                field.name + " (optional)"
+            }
+
+        if (field.placeholder.isNullOrEmpty().not()) {
+            view?.findViewById<TextInputEditText>(R.id.field_value)?.hint = field.placeholder
+        }
+
+        if (field.lastUsedValue.isNullOrEmpty().not()) {
+            view?.findViewById<TextInputEditText>(R.id.field_value)?.setText(field.lastUsedValue)
+        }
+
     }
 
 
@@ -139,7 +165,7 @@ class RoomRegistrationFragment : BaseNavFragment() {
                     if (it != null) {
                         loading_view.visibility = View.GONE
 
-                      onBackPressed()
+                        onBackPressed()
 
                         if (!it.data.data.isComplete) {
                             launchPayments(it.data.data)

@@ -37,14 +37,29 @@ data class RoomInfo(
     fun updateData(payload: RoomEventMetadata?) {
         payload?.let {
             memberCount = it.memberCount
-            members.clear()
-            it.members?.let {
-                members.addAll(it)
+            it.members?.let { list ->
+                updateMembers(list)
             }
             audienceCount = it.audienceCount
             publisherCount = it.publisherCount
             publisher = it.publisher
         }
+    }
+
+    fun updateMembers(roomMembers : List<RoomMemberInfo>) {
+        members.clear()
+        roomMembers.let { membersAll ->
+            members.addAll(membersAll)
+        }
+    }
+
+    fun addMember(member : RoomMemberInfo) {
+        if (members.isNullOrEmpty()) {
+            members = listOf(member).toMutableList()
+        } else {
+            members.add(member)
+        }
+        memberCount++
     }
 }
 

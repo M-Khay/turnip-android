@@ -1,0 +1,13 @@
+package com.rooms.util
+
+import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.Prefs
+
+object RoomPrefsUtil {
+
+    fun getUserFirstName() = Prefs.getString(Constants.FIRST_NAME)
+    fun getUserLastName() = Prefs.getString(Constants.LAST_NAME)
+    fun getProfileUrl() = Prefs.getString(Constants.PROFILE_PIC)
+    fun getUID() = Prefs.getInt(Constants.ROOM_UID, 0)
+
+}

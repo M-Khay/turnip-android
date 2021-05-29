@@ -454,12 +454,12 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
 
     override fun onUserMuteStateChanged(uid: Int, state: Int) {
         Log.d(TAG, "onUserMuteStateChanged: uid $uid state $state")
-        fireRoomEvent(true, userConfigUpdate = false)
+        fireRoomEvent(true, userConfigUpdate = true)
     }
 
     override fun onSpeakerInfoChanged() {
         Log.d(TAG, "onSpeakerInfoChanged: ")
-        fireRoomEvent(isJoined = true, userConfigUpdate = false)
+        fireRoomEvent(isJoined = true, userConfigUpdate = true)
     }
 
     override fun onUserRoleChanged() {

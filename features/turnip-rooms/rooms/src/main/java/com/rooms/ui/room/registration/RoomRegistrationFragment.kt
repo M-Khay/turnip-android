@@ -3,6 +3,7 @@ package com.rooms.ui.room.registration
 import android.os.Bundle
 import android.text.TextUtils
 import android.view.LayoutInflater
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
@@ -33,7 +34,6 @@ class RoomRegistrationFragment : BaseNavFragment() {
     private var registrationFields: MutableList<Fields>? = null
     var itemId: String? = null
     val viewModel: RoomRegistrationViewModel by viewModels({ requireParentFragment() })
-    private var mNavController: NavController? = null
 
     private val userEnteredFields = mutableListOf<RegistrationFields>()
 
@@ -82,7 +82,9 @@ class RoomRegistrationFragment : BaseNavFragment() {
     }
 
     private fun bindView(view: View?, field: Fields) {
-        view?.findViewById<TextView>(R.id.field_title)?.text =
+        val titleField =  view?.findViewById<TextView>(R.id.field_title)
+        val valueField  =    view?.findViewById<TextInputEditText>(R.id.field_value)
+        titleField?.text =
             if (field.isRequired) {
                 field.name
             } else {
@@ -90,13 +92,30 @@ class RoomRegistrationFragment : BaseNavFragment() {
             }
 
         if (field.placeholder.isNullOrEmpty().not()) {
-            view?.findViewById<TextInputEditText>(R.id.field_value)?.hint = field.placeholder
+            valueField?.hint = field.placeholder
         }
 
         if (field.lastUsedValue.isNullOrEmpty().not()) {
-            view?.findViewById<TextInputEditText>(R.id.field_value)?.setText(field.lastUsedValue)
+            valueField?.setText(field.lastUsedValue)
         }
 
+        valueField?.setOnTouchListener(object : View.OnTouchListener {
+            override fun onTouch(v: View?, event: MotionEvent?): Boolean {
+                event?.let {
+                    if (valueField.hasFocus()) {
+                        v?.parent?.requestDisallowInterceptTouchEvent(true)
+                        when (event.action and MotionEvent.ACTION_MASK) {
+                            MotionEvent.ACTION_SCROLL -> {
+                                v?.getParent()
+                                    ?.requestDisallowInterceptTouchEvent(false)
+                                return true
+                            }
+                        }
+                    }
+                }
+                return false;
+            }
+        })
     }
 
 

@@ -25,6 +25,8 @@
         android:gravity="top|left"
         android:inputType="textMultiLine"
         android:maxLines="10"
+        android:overScrollMode="always"
+        android:scrollbarStyle="insideInset"
         android:minLines="4"
         android:layout_marginTop="@dimen/ten_dp"
         android:padding="@dimen/twelve_dp"

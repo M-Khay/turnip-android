@@ -43,7 +43,8 @@ class RoomUserOptionsDialog(
         muteImageView.isActivated = isMuted.not()
         muteImageView.setOnClickListener {
             if (isMuted.not()) {
-                (parentFragment as? RoomAudioLobbyFragment)?.muteUser(userId = user.id)
+                (parentFragment as? RoomAudioLobbyFragment)?.muteUser(userId = user.id
+                )
             }
             dismiss()
         }

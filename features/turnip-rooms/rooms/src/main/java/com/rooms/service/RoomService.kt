@@ -28,6 +28,7 @@ import com.rooms.network.data.pusher.RoomPusherEvent
 import com.rooms.service.event.RoomEvent
 import com.rooms.service.event.RoomRxBus
 import com.turnip.rooms_api.RoomManager
+import com.turnip.rooms_api.RoomManager.Companion.AGORA_CLIENT_ROLE_AUDIENCE
 import com.turnip.rooms_api.listener.RoomAPIListener
 import gg.turnip.chats_api.ChatsManager
 import gg.turnip.chats_api.ChatsManagerApi
@@ -81,6 +82,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
         const val MESSAGE_KEY = "MESSAGE_KEY"
         const val UID = "UID"
         const val JOIN_CHANNEL_MUTED = "JOIN_CHANNEL_MUTED"
+        const val CLIENT_ROLE = "CLIENT_ROLE"
     }
 
     enum class RoomAction {
@@ -202,9 +204,9 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
             mRoomId = data.getString(ROOM_ID, "")
             mJoinMuted = data.getBoolean(JOIN_CHANNEL_MUTED, false)
             mRoomManager?.joinChannel(
-                mChannelKey, data.getString(
-                    AUTH_TOKEN, ""
-                ), data.getInt(UID, 0)
+                mChannelKey, data.getString(AUTH_TOKEN, ""),
+                data.getInt(UID, 0),
+                data.getInt(CLIENT_ROLE, AGORA_CLIENT_ROLE_AUDIENCE)
             )
             subscribeToPusherEvent()
         }
@@ -251,6 +253,15 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
                 }
                 EventType.CLUB_ROLE_CHANGE.eventName -> {
                     //
+                }
+                EventType.UPDATE_PUBLISHER.eventName->{
+                    mRoomManager?.changeUserRole(
+                        if(it.payload?.publisher == true)
+                            RoomManager.AGORA_CLIENT_ROLE_BROADCASTER
+                        else
+                            RoomManager.AGORA_CLIENT_ROLE_AUDIENCE
+                    )
+                    mRoomManager?.muteMic()
                 }
                 else -> {
                     // do nothing
@@ -455,6 +466,9 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
         fireRoomEvent(isJoined = true, userConfigUpdate = false)
     }
 
+    override fun onUserRoleChanged() {
+        // Fire Room EVent
+    }
     private fun fireRoomEvent(
         isJoined: Boolean,
         userConfigUpdate: Boolean,

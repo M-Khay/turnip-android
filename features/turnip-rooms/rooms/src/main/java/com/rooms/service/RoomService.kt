@@ -216,16 +216,11 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
 
         val data = intent.extras
         if (data != null) {
-
             val mChannelName = data.getString(ROOM_ID, "")
             val rtmToken = data.getString(RTM_TOKEN, "")
             mChatsManager?.loginAndJoinChannel(
                 mChannelName, rtmToken
             )
-            val userName =
-                Prefs.getString(Constants.FIRST_NAME) + Prefs.getString(Constants.LAST_NAME)
-            val profilePic = Prefs.getString(Constants.PROFILE_PIC)
-            //mChatsManager?.setUserAttributes(userName, profilePic)
         }
     }
 
@@ -362,6 +357,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
                 getPendingIntentForAction(RoomAction.LEAVE_ROOM.name)
             )
         )
+
         addAction(
             NotificationCompat.Action(
                 null,
@@ -458,12 +454,12 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
 
     override fun onUserMuteStateChanged(uid: Int, state: Int) {
         Log.d(TAG, "onUserMuteStateChanged: uid $uid state $state")
-        fireRoomEvent(true, userConfigUpdate = false)
+        fireRoomEvent(true, userConfigUpdate = true)
     }
 
     override fun onSpeakerInfoChanged() {
         Log.d(TAG, "onSpeakerInfoChanged: ")
-        fireRoomEvent(isJoined = true, userConfigUpdate = false)
+        fireRoomEvent(isJoined = true, userConfigUpdate = true)
     }
 
     override fun onUserRoleChanged() {
@@ -505,6 +501,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
         TurnipRoomDatabaseClient.instance.chatMessageDao().insertNewMessage(
             ChatMessages(
                 id = 0,
+                roomId = mRoomId,
                 message = message?.text,
                 timeStamp = message?.timeStamp,
                 profilePic = userInfo?.thumbnailImage,
@@ -528,6 +525,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
                 TurnipRoomDatabaseClient.instance.chatMessageDao().insertNewMessage(
                     ChatMessages(
                         id = 0,
+                        roomId = mRoomId,
                         message = message.text,
                         timeStamp = message.timeStamp,
                         profilePic = userInfo?.thumbnailImage,

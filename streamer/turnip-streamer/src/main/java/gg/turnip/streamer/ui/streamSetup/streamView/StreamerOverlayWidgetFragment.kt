@@ -29,7 +29,9 @@ import com.skydoves.balloon.balloon
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
+import gg.turnip.in_app_notification.InAppNotificationApi
 import gg.turnip.permission.handler.TurnipPermissionApi
+import gg.turnip.platform.App
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.BaseNavFragment
 import gg.turnip.streamer.R
@@ -168,6 +170,7 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
 
     override fun onResume() {
         super.onResume()
+        App.getAPI(InAppNotificationApi::class.java)?.hideInAppHeaderNotification()
         if (!firstLoad) {
             cameraManager?.startCamera()
         }

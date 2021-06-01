@@ -40,6 +40,7 @@ android {
 dependencies {
     implementation project(path: ':streamer:turnip-streamer')
     implementation project(path: ':streamer:turnip-streamer-api')
+    implementation project(path: ':features:tunrip-rooms-api')
 
     kapt("com.squareup.moshi:moshi-kotlin-codegen:1.9.3")
 
@@ -60,8 +61,10 @@ dependencies {
     implementation project(':core:remote-configs')
     implementation project(':core:turnip-audio')
     implementation project(':core:turnip-payments')
+    implementation project(':core:in-app-notification')
 
-    implementation "androidx.activity:activity-ktx:1.1.0"
+
+            implementation "androidx.activity:activity-ktx:1.1.0"
     implementation "androidx.appcompat:appcompat:$appcompat_version"
     implementation "androidx.core:core-ktx:$androidx_core_version"
     implementation "androidx.constraintlayout:constraintlayout:$constraint_layout_version"

@@ -142,6 +142,9 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
             dismiss()
         }
         create_bt.setOnClickListener {
+            create_bt.isEnabled = false
+            create_bt.isClickable = false
+
             room_or_club_name_et.text?.let {
                 if (it.isEmpty()) {
                     Toast.makeText(

@@ -66,6 +66,7 @@ class ChatsManager(
                             "${errorInfo.errorDescription}"
                         )
                     Log.i(LOG_TAG, "login failed: " + errorInfo.errorDescription)
+                    joinChannel(channelName)
                     //loginAndJoinChannel(channelName, null)
                 }
             })
@@ -77,7 +78,6 @@ class ChatsManager(
         if (mIsChannelJoined) {
             leaveAndReleaseChannel()
         }
-        chatsApiListener.clearLastChannelChats()
         mRtmChannel = mRtmClient.createChannel(channelName, mRtmChannelListener)
         // TODO remove null check
         if (mRtmChannel == null) {

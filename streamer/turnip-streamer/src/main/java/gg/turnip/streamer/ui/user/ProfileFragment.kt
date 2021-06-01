@@ -21,6 +21,7 @@ import com.facebook.GraphResponse
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.auth.helper.FbConnectHelper
+import gg.turnip.auth.helper.TwitchBrandSignInHelper
 import gg.turnip.auth.helper.YoutubeBrandSignInHelper
 import gg.turnip.in_app_notification.InAppNotificationApi
 import gg.turnip.platform.App
@@ -254,8 +255,8 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
                 }
         }
 
-        view.yt.findViewById<AppCompatButton>(R.id.btnAddAccount).setOnClickListener {
-            loginWithYoutube()
+        view.twitch.findViewById<AppCompatButton>(R.id.btnAddAccount).setOnClickListener {
+            loginWithTwitch()
         }
     }
 
@@ -368,8 +369,8 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
             }
         }
         twitchChannelList.adapter = twitchChannelAdapter
-
     }
+
     private fun loginWithYoutube() {
         AnalyticsApiImpl.track(
             requireContext(), Constants.TRACK_CLICK_ADD_ACCOUNT,
@@ -379,6 +380,18 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
         youtubeBrandSignInHelper.initialize(
             requireParentFragment().requireParentFragment(),
             Constants.YT_LOGIN_API
+        )
+    }
+
+    private fun loginWithTwitch() {
+        AnalyticsApiImpl.track(
+            requireContext(), Constants.TRACK_CLICK_ADD_ACCOUNT,
+            Property(Constants.PROP_PLATFORM, "twitch")
+        )
+        val twitchBrandSignInHelper = TwitchBrandSignInHelper.instance
+        twitchBrandSignInHelper.initialize(
+            requireParentFragment().requireParentFragment(),
+            Constants.TWITCH_LOGIN_API
         )
     }
 

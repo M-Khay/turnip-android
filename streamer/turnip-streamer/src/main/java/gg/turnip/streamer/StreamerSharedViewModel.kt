@@ -34,7 +34,6 @@ import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamQuality.StreamQuality
 import gg.turnip.streamer.ui.streamSetup.gameSelect.*
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerFBAuthParam
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerGoogleAuthParam
-import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerTwitchAuthParam
 import gg.turnip.streamer.utils.*
 import gg.turnip.streamer.utils.Config
 import kotlinx.coroutines.CoroutineScope
@@ -61,8 +60,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     enum class StreamingPlatform {
         DEFAULT,
         YOUTUBE,
-        FACEBOOK,
-        TWITCH
+        FACEBOOK
     }
 
     private val parentJob = Job()
@@ -88,7 +86,6 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     var featuredGames = ArrayList<Games>()
     var moreGames = ArrayList<Games>()
     var googleAuthResponse = MutableLiveData<StreamMeDataResponse?>()
-    var twitchAuthResponse = MutableLiveData<StreamMeDataResponse?>()
     var fbAuthResponse = MutableLiveData<StreamMeDataResponse?>()
 
     //medata
@@ -183,7 +180,6 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
 
     //Auth token of Google and FB
     var isFbSelected = MutableLiveData<Boolean>()
-    var istwitchSelected = MutableLiveData<Boolean>()
     var isYtSelected = MutableLiveData<Boolean>()
     var isChromeCustomTabClosed = MutableLiveData<Boolean>()
 
@@ -208,7 +204,6 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
 
 
     var googleAuthToken = MutableLiveData<String>()
-    var twitchAuthToken = MutableLiveData<String>()
     var fbAuthToken = MutableLiveData<String>()
     var uploadSpeedInKbps: Int? = null
     private val speedTestSocket = SpeedTestSocket().apply {
@@ -239,7 +234,6 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     private fun getPlatform(platform: String): StreamingPlatform = when (platform) {
         "youtube" -> StreamingPlatform.YOUTUBE
         "facebook" -> StreamingPlatform.FACEBOOK
-        "twitch"-> StreamingPlatform.TWITCH
         else -> StreamingPlatform.DEFAULT
     }
 
@@ -527,31 +521,6 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
         }
     }
 
-
-    fun twitchAuth(twitchAuthParam: StreamerTwitchAuthParam, activity: FragmentActivity) {
-        viewModelScope.launch(ApiConstant.context) {
-            try {
-                val data =
-                    ResponseHandler(repository.twitchAuth(twitchAuthParam)).handleResponse(
-                        activity
-                    )
-                twitchAuthResponse.postValue(data)
-
-                if (data != null) {
-                    setAnalyticsIdentifier(data)
-                    Prefs.putString(Constants.ACCESS_TOKEN, data.data.accessToken)
-                    storeInfoBarDataToDB(SocialInfo.getSocialInfo(data.data))
-                    storeUserDataToPreference(UserInfo.getUserInfo(data.data))
-                    setUpOverlayInfo(data)
-                }
-            } catch (e: Exception) {
-                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
-                    ?.logExceptionWithMessage(e, "API : api/v1/oauth/callback/twitch")
-
-            }
-        }
-    }
-
     private fun setUpOverlayInfo(response: StreamMeDataResponse) {
         response.data.customOverlay?.let { infobarModel.isCustomOverlay = it }
         response.data.overlayUrl?.let {
@@ -687,7 +656,6 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
 
     var loginWithFB = MutableLiveData<Boolean>()
     var loginWithYt = MutableLiveData<Boolean>()
-    var loginWithTwitch = MutableLiveData<Boolean>()
 
 
 }

@@ -18,8 +18,6 @@
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_above="@id/footer"
-        android:layout_marginBottom="@dimen/sixteen_dp"
         android:layout_below="@+id/btnBack">
 
         <RelativeLayout
@@ -370,122 +368,10 @@
                 </RelativeLayout>
             </RelativeLayout>
 
-            <RelativeLayout
-                android:id="@+id/rlTwitchDetails"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_below="@+id/rlFbDetails"
-                android:layout_marginBottom="@dimen/sixteen_dp"
-                android:background="@drawable/background_rounded_corners_gray_black_12dp">
-
-                <RelativeLayout
-
-                    android:id="@+id/rlTwitchLayout"
-                    android:layout_width="match_parent"
-                    android:layout_height="@dimen/sixty_dp">
-
-                    <gg.turnip.streamer.utils.ui.CircleImageView
-                        android:id="@+id/ivTwitch"
-                        android:layout_width="@dimen/twenty_eight_dp"
-                        android:layout_height="@dimen/twenty_eight_dp"
-                        android:layout_centerVertical="true"
-                        android:layout_marginStart="@dimen/twelve_dp"
-                        android:src="@drawable/ic_twitch" />
-
-                    <TextView
-                        style="@style/AppTextViewStyle"
-                        android:layout_centerVertical="true"
-                        android:layout_marginStart="@dimen/eight_dp"
-                        android:layout_toEndOf="@+id/ivTwitch"
-                        android:text="@string/twitch"
-                        android:textSize="@dimen/eighteen_sp" />
-
-                    <androidx.appcompat.widget.SwitchCompat
-                        android:id="@+id/switchTwitch"
-                        android:layout_width="@dimen/forty_two_dp"
-                        android:layout_height="@dimen/twenty_four_dp"
-                        android:layout_alignParentEnd="true"
-                        android:layout_centerVertical="true"
-                        android:layout_marginEnd="@dimen/twelve_dp"
-                        android:background="@drawable/toggle_switch_background_selector"
-                        android:checked="false"
-                        android:gravity="center"
-                        android:theme="@style/Theme.AppCompat"
-                        android:thumb="@null"
-                        app:track="@null" />
-                </RelativeLayout>
-
-
-                <RelativeLayout
-                    android:id="@+id/rlTwitchChannel"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_below="@+id/rlTwitchLayout"
-                    android:visibility="gone"
-                    tools:visibility="visible">
-
-                    <View
-                        android:id="@+id/viewTwtichSeperator"
-                        android:layout_width="match_parent"
-                        android:layout_height="@dimen/one_dp"
-                        android:background="@color/color150" />
-
-                    <gg.turnip.streamer.utils.ui.CircleImageView
-                        android:id="@+id/ivTwitchChannel"
-                        android:layout_width="@dimen/twenty_four_dp"
-                        android:layout_height="@dimen/twenty_four_dp"
-                        android:layout_marginStart="@dimen/twelve_dp"
-                        android:layout_marginTop="@dimen/twenty_dp"
-                        android:src="@color/colorPlaceholder" />
-
-                    <TextView
-                        android:id="@+id/tvTwitchChannelName"
-                        style="@style/AppTextViewHeadlineStyle"
-                        android:layout_marginLeft="@dimen/eight_dp"
-                        android:layout_marginTop="@dimen/sixteen_dp"
-                        android:layout_marginBottom="@dimen/four_dp"
-                        android:layout_toEndOf="@id/ivTwitchChannel"
-                        android:fontFamily="@font/space_semibold"
-                        android:textColor="@color/colorWhite"
-                        tools:text="Channel 1" />
-
-                    <ImageView
-                        android:id="@+id/ivTwitchMore"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_alignParentRight="true"
-                        android:layout_margin="@dimen/sixteen_dp"
-                        android:src="@drawable/ic_down" />
-
-                    <TextView
-                        android:id="@+id/tvTwitchSubscribers"
-                        style="@style/AppTextViewTitleStyle"
-                        android:layout_below="@+id/tvTwitchChannelName"
-                        android:layout_marginLeft="@dimen/eight_dp"
-                        android:layout_toEndOf="@+id/ivTwitchChannel"
-                        android:paddingLeft="@dimen/twelve_dp"
-                        android:paddingTop="@dimen/two_dp"
-                        android:paddingRight="@dimen/twelve_dp"
-                        android:paddingBottom="@dimen/two_dp"
-                        tools:text="234 subscribers" />
-
-                    <TextView
-                        android:id="@+id/tvTwitchViewers"
-                        style="@style/AppTextViewTitleStyle"
-                        android:layout_below="@+id/tvTwitchChannelName"
-                        android:layout_toRightOf="@+id/tvTwitchSubscribers"
-                        android:paddingLeft="@dimen/twelve_dp"
-                        android:paddingTop="@dimen/two_dp"
-                        android:paddingRight="@dimen/twelve_dp"
-                        android:paddingBottom="@dimen/two_dp"
-                        tools:text=" · 23 viewers" />
-                </RelativeLayout>
-            </RelativeLayout>
-
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_below="@+id/rlTwitchDetails"
+                android:layout_below="@+id/rlFbDetails"
                 android:lineSpacingExtra="4.8sp"
                 style="@style/Rubik14spGreyMediumNormal"
                 android:text="@string/stream_setup_note" />
@@ -494,7 +380,6 @@
     </androidx.core.widget.NestedScrollView>
 
     <include
-        android:id="@+id/footer"
         layout="@layout/stream_setup_footer_layout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

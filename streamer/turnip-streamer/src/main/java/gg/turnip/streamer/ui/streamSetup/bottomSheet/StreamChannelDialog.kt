@@ -34,7 +34,6 @@ class StreamChannelDialog : BottomSheetDialogFragment() {
             when (it) {
                 StreamerSharedViewModel.StreamingPlatform.YOUTUBE.name -> StreamerSharedViewModel.StreamingPlatform.YOUTUBE
                 StreamerSharedViewModel.StreamingPlatform.FACEBOOK.name -> StreamerSharedViewModel.StreamingPlatform.FACEBOOK
-                StreamerSharedViewModel.StreamingPlatform.TWITCH.name -> StreamerSharedViewModel.StreamingPlatform.TWITCH
                 else -> StreamerSharedViewModel.StreamingPlatform.DEFAULT
             }
         }
@@ -74,9 +73,6 @@ class StreamChannelDialog : BottomSheetDialogFragment() {
                 StreamerSharedViewModel.StreamingPlatform.FACEBOOK -> {
                     sharedViewModel.loginWithFB.postValue(true)
                 }
-                StreamerSharedViewModel.StreamingPlatform.TWITCH -> {
-                    sharedViewModel.loginWithTwitch.postValue(true)
-                }
 
             }
             dismiss()
@@ -100,14 +96,6 @@ class StreamChannelDialog : BottomSheetDialogFragment() {
                 AnalyticsApiImpl.track(
                     requireContext(),
                     Constants.OPEN_FACEBOOK_BOTTOMSHEET
-                )
-            }
-            StreamerSharedViewModel.StreamingPlatform.TWITCH -> {
-                channelTitle.text = resources.getString(R.string.stream_channel_title_twitch)
-                channelInfo.text = resources.getString(R.string.stream_channel_info_twitch)
-                AnalyticsApiImpl.track(
-                    requireContext(),
-                    Constants.OPEN_TWITCH_BOTTOMSHEET
                 )
             }
         }
@@ -140,7 +128,6 @@ class StreamChannelDialog : BottomSheetDialogFragment() {
                                 when (platform) {
                                     StreamerSharedViewModel.StreamingPlatform.FACEBOOK -> Constants.SELECT_FACEBOOK_ACCOUNT
                                     StreamerSharedViewModel.StreamingPlatform.YOUTUBE -> Constants.SELECT_YOUTUBE_ACCOUNT
-                                    StreamerSharedViewModel.StreamingPlatform.TWITCH -> Constants.SELECT_YOUTUBE_ACCOUNT
                                     else -> "--"
                                 }
                                 ,

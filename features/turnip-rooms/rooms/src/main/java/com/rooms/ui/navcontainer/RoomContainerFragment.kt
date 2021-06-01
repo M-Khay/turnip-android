@@ -21,7 +21,9 @@ import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamerError.ErrorParam
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerGoogleAuthParam
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerSetupGameDescriptionViewModel
+import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerTwitchAuthParam
 import gg.turnip.streamer.utils.Config
+import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.PermissionHelper
 
@@ -83,25 +85,49 @@ class RoomContainerFragment : Fragment(), ActivityCompat.OnRequestPermissionsRes
             return
         }
         val code = intent?.data?.getQueryParameter("code")
-        if (code != null) {
-            Log.e("Code", code)
-            viewModel.googleAuth(StreamerGoogleAuthParam(code), requireActivity())
-            viewModel.googleAuthToken.postValue(code)
-            viewModel.selectedStreamingPlatform.add(StreamerSharedViewModel.StreamingPlatform.YOUTUBE)
-            viewModel.isChromeCustomTabClosed.postValue(true)
-
-        } else {
-            val error = intent?.data?.getQueryParameter("error")
-            viewModel.isChromeCustomTabClosed.postValue(false)
-            if (error != null) Config.showErrorBottomSheet(
-                ErrorParam(
-                    "Youtube Error",
-                    error,
-                    "OK",
-                    null
-                ), requireActivity()
-            )
+        when(intent?.data?.path){
+            Constants.TWITCH_URI_PATH->{
+                if (code != null) {
+                    Log.e("Code", code)
+                    viewModel.twitchAuth(StreamerTwitchAuthParam(code), requireActivity())
+                    viewModel.twitchAuthToken.postValue(code)
+                    viewModel.selectedStreamingPlatform.add(StreamerSharedViewModel.StreamingPlatform.TWITCH)
+                    viewModel.isChromeCustomTabClosed.postValue(true)
+                } else {
+                    val error = intent.data?.getQueryParameter("error")
+                    viewModel.isChromeCustomTabClosed.postValue(false)
+                    if (error != null) Config.showErrorBottomSheet(
+                        ErrorParam(
+                            "Twitch Error",
+                            error,
+                            "OK",
+                            null
+                        ), requireActivity()
+                    )
+                }
+            }
+            Constants.YT_URI_PATH->{
+                if (code != null) {
+                    Log.e("Code", code)
+                    viewModel.googleAuth(StreamerGoogleAuthParam(code), requireActivity())
+                    viewModel.googleAuthToken.postValue(code)
+                    viewModel.selectedStreamingPlatform.add(StreamerSharedViewModel.StreamingPlatform.YOUTUBE)
+                    viewModel.isChromeCustomTabClosed.postValue(true)
+                } else {
+                    val error = intent.data?.getQueryParameter("error")
+                    viewModel.isChromeCustomTabClosed.postValue(false)
+                    if (error != null) Config.showErrorBottomSheet(
+                        ErrorParam(
+                            "Youtube Error",
+                            error,
+                            "OK",
+                            null
+                        ), requireActivity()
+                    )
+                }
+            }
         }
+
     }
 
     private fun isFromRoomNotification(intent: Intent?): Boolean {

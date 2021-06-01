@@ -17,6 +17,7 @@ import android.widget.Toast
 import androidx.annotation.RequiresApi
 import androidx.core.app.NotificationCompat
 import androidx.lifecycle.LifecycleService
+import androidx.lifecycle.MutableLiveData
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
@@ -43,10 +44,9 @@ import gg.turnip.streamer.utils.Constants.ROOM_UID
 import gg.turnip.streamer.utils.Prefs
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.disposables.Disposable
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.*
+import kotlinx.coroutines.Dispatchers.IO
+import kotlinx.coroutines.Dispatchers.Main
 import kotlin.coroutines.CoroutineContext
 
 
@@ -67,6 +67,8 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
 
     private val coroutineContext: CoroutineContext get() = Job() + Dispatchers.Default
     private val scope = CoroutineScope(coroutineContext)
+    private val speakerNameLiveData : MutableLiveData<String> = MutableLiveData()
+
 
     companion object {
         const val TAG = "RoomService"
@@ -106,14 +108,17 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
         Log.d(TAG, "onCreate: ")
         mRoomManager = RoomManager(this, this)
         mChatsManager = ChatsManager(this, this, Prefs.getInt(ROOM_UID).toString())
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            prepareNotificationChannel()
+        }
+    }
+
+    private fun setChatUserAttributes() {
         mChatsManager?.setUserAttributes(
             Prefs.getString(Constants.FIRST_NAME), Prefs.getString(LAST_NAME), Prefs.getString(
                 PROFILE_PIC
             )
         )
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            prepareNotificationChannel()
-        }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -455,6 +460,22 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
         fireRoomEvent(isJoined = true, userConfigUpdate = false)
     }
 
+    override fun onProminentSpeakerChanged(uId: Int, volume: Int) {
+        if (uId == 0) {
+            speakerNameLiveData.postValue("Host")
+        } else {
+            CoroutineScope(Main).launch {
+                withContext(IO) {
+                    Log.d(TAG, "onProminentSpeakerChanged: calling")
+                    val userName = mChatsManager?.getUserAttributesForUser(uId)
+                    Log.d(TAG, "onProminentSpeakerChanged: $userName")
+                    speakerNameLiveData.postValue(userName)
+                }
+            }
+        }
+
+    }
+
     private fun fireRoomEvent(
         isJoined: Boolean,
         userConfigUpdate: Boolean,
@@ -506,7 +527,11 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
         }
     }
 
-    fun sendChatMessage(message: Message?) {
+    override fun onChatLoginSuccess() {
+        setChatUserAttributes()
+    }
+
+    private fun sendChatMessage(message: Message?) {
         message?.let {
             mChatsManager?.sendChannelMessage(it)
             val userInfo = mChatsManager?.getUserAttributes()

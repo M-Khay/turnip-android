@@ -12,9 +12,15 @@ import gg.turnip.chats_api.listener.RtmClientListener
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
 import io.agora.rtm.*
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers.IO
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.async
+import kotlinx.coroutines.withContext
+import kotlin.coroutines.coroutineContext
 
 
-val APP_ID: String =  if (BuildConfig.DEBUG) "827ae7f1d13b438c8e3ba51d5db386ba" else "0192de18ed5449848a2e407a38749122"
+val APP_ID: String =  if (BuildConfig.DEBUG && false) "827ae7f1d13b438c8e3ba51d5db386ba" else "0192de18ed5449848a2e407a38749122"
 
 class ChatsManager(
     val context: Context,
@@ -91,6 +97,7 @@ class ChatsManager(
                 override fun onSuccess(responseInfo: Void?) {
                     Log.i(LOG_TAG, "join channel success")
                     mIsChannelJoined = true
+                    chatsApiListener.onChatLoginSuccess()
                 }
 
                 override fun onFailure(errorInfo: ErrorInfo) {
@@ -157,6 +164,35 @@ class ChatsManager(
     override fun getUserAttributes(): UserInfo? {
         return mUserInfo
     }
+
+    override suspend fun getUserAttributesForUser(uid : Int) : String {
+        var name =  "Host."
+
+        Log.d(LOG_TAG, "getUserAttributesForUser: before await")
+        CoroutineScope(IO).async {
+            mRtmClient.getUserAttributes(
+                uid.toString(),
+                object : ResultCallback<List<RtmAttribute>> {
+                    override fun onSuccess(p0: List<RtmAttribute>?) {
+
+                        val nameParams = p0?.firstOrNull { it.key == "first_name" }
+                        nameParams?.let {
+                            name = it.value
+                        }
+                        Log.d(LOG_TAG, "onSuccess: $name")
+                    }
+
+                    override fun onFailure(p0: ErrorInfo?) {
+                        Log.d(LOG_TAG, "getUserAttributesForUser onFailure: ${p0.toString()}")
+                        name = "..."
+                    }
+                })
+        }.await()
+        Log.d(LOG_TAG, "getUserAttributesForUser: after await")
+        return name
+    }
+
+
 
 
 }

@@ -11,4 +11,5 @@ interface ChatsManagerApi {
     fun sendChannelMessage(message: Message)
     fun getUserAttributes(): UserInfo?
     fun setUserAttributes(firstName: String, lastName:String, profilePicUrl: String)
+    suspend fun getUserAttributesForUser(uid: Int): String
 }

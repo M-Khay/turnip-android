@@ -20,6 +20,7 @@ import android.provider.Settings
 import android.view.*
 import android.view.WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
 import android.view.animation.AnimationUtils
+import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.annotation.RequiresApi
@@ -29,6 +30,10 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.Observer
+import com.bumptech.glide.Glide
+import com.bumptech.glide.load.resource.bitmap.CenterCrop
+import com.bumptech.glide.load.resource.bitmap.RoundedCorners
+import com.example.turnip_audio.TurnipAudioApi
 import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
@@ -116,10 +121,11 @@ class OverlayManager(
     private var live: View? = null
     private var play: View? = null
     private var audio: View? = null
-    private var logo: View? = null
+    private var logo: ImageView? = null
     private var cameraControl: View? = null
     private var micControl: View? = null
     private var streamControl: View? = null
+    private var speakerName : TextView? = null
     private val windowManager = context.getSystemService(WINDOW_SERVICE) as WindowManager
 
     private var alertDialog: AlertDialog? = null
@@ -327,6 +333,7 @@ class OverlayManager(
         toolTipView = floatingView?.findViewById(R.id.toolTipView)
         audio = floatingView?.findViewById(R.id.audio_icon)
         logo = floatingView?.findViewById(R.id.turnip_logo)
+        speakerName = floatingView?.findViewById(R.id.speaker_name)
         play = floatingView?.findViewById(R.id.play_button)
         //Add the view to the window.
 
@@ -367,6 +374,8 @@ class OverlayManager(
 
 
         showBubbleToolTip(textureView!!)
+
+        populateBubbleSpeakerView()
 
         floatingView?.setOnTouchListener(object : View.OnTouchListener {
             private var initialX = 0
@@ -480,6 +489,42 @@ class OverlayManager(
 
         AnalyticsApiImpl.setScreen(
             context, Constants.STREAMING, Constants.PROP_START_STREAMING
+        )
+    }
+
+    private fun populateBubbleSpeakerView() {
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipAudioApi::class.java)?.getSpeakerLiveData()?.observe(
+            lifecycleOwner, Observer {
+                val name : String = it.first
+                val profilePic : String = it.second
+                if (name.isNotEmpty()) {
+                    if (speakerName?.text != name) {
+                        speakerName?.text = name
+                        speakerName?.visibility = View.VISIBLE
+                    }
+                } else {
+                    if (micOn){
+                        speakerName?.text = "You"
+                        speakerName?.visibility = View.VISIBLE
+                    } else {
+                        speakerName?.visibility = View.GONE
+                    }
+                }
+                logo?.let { iv ->
+                    if (profilePic.isNotEmpty() && iv.tag != profilePic) {
+                        Glide.with(context).load(profilePic)
+                            .error(Glide.with(context).load(R.drawable.turnip_bubble_logo)
+                                .transform(CenterCrop(), RoundedCorners(48)))
+                            .transform(CenterCrop(), RoundedCorners(48))
+                            .into(iv)
+                        iv.tag = profilePic
+                    } else {
+                        iv.setImageResource(R.drawable.turnip_bubble_logo)
+                        iv.tag = ""
+                    }
+                }
+
+            }
         )
     }
 

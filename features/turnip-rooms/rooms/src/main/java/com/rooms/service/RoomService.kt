@@ -67,7 +67,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
 
     private val coroutineContext: CoroutineContext get() = Job() + Dispatchers.Default
     private val scope = CoroutineScope(coroutineContext)
-    private val speakerNameLiveData : MutableLiveData<String> = MutableLiveData()
+    private val speakerNameLiveData : MutableLiveData<Pair<String,String>> = MutableLiveData()
 
 
     companion object {
@@ -420,7 +420,8 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
             TurnipPlatformApiImpl.getApp().getAPI(TurnipAudioApi::class.java)
                 ?.addAudioSourceBuffer(it)
         }
-
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipAudioApi::class.java)
+            ?.addSpeakerLiveData(speakerNameLiveData)
     }
 
     override fun onLeaveChannel(elapsed: Int, leftChannel: String?) {
@@ -461,19 +462,18 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
     }
 
     override fun onProminentSpeakerChanged(uId: Int, volume: Int) {
-        if (uId == 0) {
-            speakerNameLiveData.postValue("Host")
+        if (0 == uId) {
+            speakerNameLiveData.postValue(Pair("",""))
+            Log.d(TAG, "onProminentSpeakerChanged: self")
         } else {
             CoroutineScope(Main).launch {
                 withContext(IO) {
-                    Log.d(TAG, "onProminentSpeakerChanged: calling")
-                    val userName = mChatsManager?.getUserAttributesForUser(uId)
-                    Log.d(TAG, "onProminentSpeakerChanged: $userName")
-                    speakerNameLiveData.postValue(userName)
+                    val userInfo = mChatsManager?.getUserAttributesForUser(uId)
+                    Log.d(TAG, "onProminentSpeakerChanged: ${userInfo?.first}  pic : ${userInfo?.second}")
+                    speakerNameLiveData.postValue(userInfo)
                 }
             }
         }
-
     }
 
     private fun fireRoomEvent(

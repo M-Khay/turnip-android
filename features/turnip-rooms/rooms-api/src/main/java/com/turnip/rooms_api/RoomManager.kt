@@ -359,21 +359,27 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
         if (oldData != userAudioVolume) {
             roomAPIListener?.onSpeakerInfoChanged()
 
-            var maxVolumeUser = -1
-            var maxVolume = 0
-
-                userAudioVolume.forEach { (key, value) ->
-                if (value > maxVolume) {
-                    maxVolumeUser = key
-                    maxVolume = value
-                }
-            }
-            if (maxVolumeUser != -1) {
-                roomAPIListener?.onProminentSpeakerChanged(maxVolumeUser,maxVolume)
-            }
+            computeProminentSpeaker()
 
         }
 
+    }
+
+    private fun computeProminentSpeaker() {
+        var maxVolumeUser = -1
+        var maxVolume = 0
+
+        userAudioVolume.forEach { (key, value) ->
+            if (value > maxVolume) {
+                maxVolumeUser = key
+                maxVolume = value
+            }
+        }
+        if (maxVolumeUser != -1 && maxVolume > 0 && userAudioState[maxVolumeUser] != false) {
+            roomAPIListener?.onProminentSpeakerChanged(maxVolumeUser, maxVolume)
+        } else {
+            roomAPIListener?.onProminentSpeakerChanged(0, 0)
+        }
     }
 
     override fun onRemoteAudioStateChanged(uid: Int, state: Int, reason: Int, elapsed: Int) {
@@ -385,6 +391,7 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
             )
             userAudioState[uid] = state == 0
             roomAPIListener?.onUserMuteStateChanged(uid, state)
+            computeProminentSpeaker()
         }
     }
 

@@ -116,7 +116,8 @@
         android:gravity="center"
         android:paddingLeft="4dp"
         android:paddingRight="4dp"
-        android:text="@string/live" android:visibility="gone"
+        android:text="@string/live"
+        android:visibility="gone"
         android:textColor="@color/colorTimerText"
         android:textSize="12sp"
         android:translationY="@dimen/four_dp"
@@ -133,6 +134,19 @@
         android:translationZ="10dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent" />
+
+    <TextView
+        android:id="@+id/speaker_name"
+        style="@style/Space10spWhiteBold"
+        android:layout_width="40dp"
+        android:layout_height="12dp"
+        android:text="Speaker"
+        android:gravity="center"
+        android:elevation="2dp"
+        android:ellipsize="end"
+        app:layout_constraintStart_toEndOf="@id/audio_icon"
+        app:layout_constraintTop_toTopOf="@id/audio_icon"
+        android:background="@drawable/button_grey_bg_rounded_16"/>
 
     <View
         android:id="@+id/toolTipView"

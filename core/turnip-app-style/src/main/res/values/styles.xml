@@ -508,6 +508,10 @@
         <item name="android:fontFamily">@font/space_regular</item>
     </style>
 
+    <style name="Space10spWhiteBold" parent="Space12spWhiteBold">
+        <item name="android:textSize">@dimen/ten_sp</item>
+    </style>
+
     <style name="SpaceBold12spWhiteNormal" parent="@android:style/TextAppearance">
         <item name="android:textColor">@color/turnipWhite</item>
         <item name="android:layout_height">wrap_content</item>

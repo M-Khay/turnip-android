@@ -14,10 +14,10 @@ import gg.turnip.platform.TurnipPlatformApiImpl
 import io.agora.rtm.*
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers.IO
-import kotlinx.coroutines.GlobalScope
-import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlin.coroutines.coroutineContext
+import java.util.concurrent.CancellationException
 
 
 val APP_ID: String =  if (BuildConfig.DEBUG && false) "827ae7f1d13b438c8e3ba51d5db386ba" else "0192de18ed5449848a2e407a38749122"
@@ -165,11 +165,12 @@ class ChatsManager(
         return mUserInfo
     }
 
-    override suspend fun getUserAttributesForUser(uid : Int) : String {
-        var name =  "Host."
+    override suspend fun getUserAttributesForUser(uid: Int): Pair<String,String> {
+        var name = ""
+        var profile = ""
 
-        Log.d(LOG_TAG, "getUserAttributesForUser: before await")
-        CoroutineScope(IO).async {
+        Log.d(LOG_TAG, "getUserAttributesForUser:  before await")
+        val cor = CoroutineScope(IO).launch {
             mRtmClient.getUserAttributes(
                 uid.toString(),
                 object : ResultCallback<List<RtmAttribute>> {
@@ -179,20 +180,22 @@ class ChatsManager(
                         nameParams?.let {
                             name = it.value
                         }
-                        Log.d(LOG_TAG, "onSuccess: $name")
+                        val profileParams = p0?.firstOrNull { it.key == "profile_pic_url" }
+                        profileParams?.let {
+                            profile = it.value
+                        }
+                        Log.d(LOG_TAG, "onSuccess : $name  response size ${p0?.size}")
                     }
 
                     override fun onFailure(p0: ErrorInfo?) {
-                        Log.d(LOG_TAG, "getUserAttributesForUser onFailure: ${p0.toString()}")
-                        name = "..."
+                        Log.d(LOG_TAG, "getUserAttributesForUser onFailure : ${p0.toString()}")
+                        name = ""
                     }
                 })
-        }.await()
-        Log.d(LOG_TAG, "getUserAttributesForUser: after await")
-        return name
+        }
+        delay(400)
+        cor.cancel(CancellationException("expired after max time limit passed"))
+        Log.d(LOG_TAG, "getUserAttributesForUser : after await ")
+        return Pair(name,profile)
     }
-
-
-
-
 }

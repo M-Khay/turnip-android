@@ -385,9 +385,11 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
                 maxVolume = value
             }
         }
-        if (maxVolumeUser != -1 && maxVolume > 0 && userAudioState[maxVolumeUser] != false) {
+        if (maxVolumeUser != -1 && maxVolume > 0 && (userAudioState[maxVolumeUser] != true)) {
+            Log.d(TAG, "computeProminentSpeaker: true $maxVolumeUser vol $maxVolume userAudioState[maxVolumeUser] ${userAudioState[maxVolumeUser]}")
             roomAPIListener?.onProminentSpeakerChanged(maxVolumeUser, maxVolume)
         } else {
+            Log.d(TAG, "computeProminentSpeaker: false $maxVolumeUser vol $maxVolume userAudioState[maxVolumeUser] ${userAudioState[maxVolumeUser]}")
             roomAPIListener?.onProminentSpeakerChanged(0, 0)
         }
     }

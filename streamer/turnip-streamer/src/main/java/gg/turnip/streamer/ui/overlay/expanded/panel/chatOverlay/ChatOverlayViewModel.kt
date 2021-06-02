@@ -52,7 +52,6 @@ class ChatOverlayViewModel(moshi: Moshi) : OverlayViewModel {
     @VisibleForTesting
     fun getEntity(data: String): ChatEntity? = adapter.fromJson(data)
 
-    // 1. This is where we show toast message
     private fun showChatToast(username: String, text: String, context: Context) {
         if (showChatPopup)
             Config.showCustomToastWhileStreaming("$username: $text", context)

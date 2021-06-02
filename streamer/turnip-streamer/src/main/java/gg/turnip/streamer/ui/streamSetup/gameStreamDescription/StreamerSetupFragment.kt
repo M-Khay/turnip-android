@@ -417,6 +417,12 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
                         sharedViewModel.getSelectedChannel(it)
                     )
                 }
+                StreamerSharedViewModel.StreamingPlatform.TWITCH -> {
+                    /***/
+                    showTwitchChannel(
+                        sharedViewModel.getSelectedChannel(it)
+                    )
+                }
             }
         })
 
@@ -530,8 +536,8 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
             /**
              * show/hide next button
              * */
-            if (it != null && sharedViewModel.isFbSelected.value != null) {
-                if (it || sharedViewModel.isFbSelected.value == true) {
+           it?.let{
+                if (it || sharedViewModel.isFbSelected.value == true || sharedViewModel.istwitchSelected.value == true) {
                     enableNextButton(true)
                 } else {
                     enableNextButton(false)
@@ -543,20 +549,21 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
             /**
              * show/hide next button
              * */
-            if (it != null && sharedViewModel.isYtSelected.value != null) {
-                if (it || sharedViewModel.isYtSelected.value == true) {
-                    enableNextButton(true)
+
+            it?.let {
+                if (it || sharedViewModel.isYtSelected.value == true || sharedViewModel.istwitchSelected.value == true) {
                 } else {
                     enableNextButton(false)
                 }
+                    enableNextButton(true)
             }
         })
         sharedViewModel.istwitchSelected.observe(viewLifecycleOwner, Observer {
             /**
              * show/hide next button
              * */
-            if (it != null && sharedViewModel.istwitchSelected.value != null) {
-                if (it || sharedViewModel.istwitchSelected.value == true) {
+            it?.let{
+                if (it || sharedViewModel.isFbSelected.value == true || sharedViewModel.isYtSelected.value == true) {
                     enableNextButton(true)
                 } else {
                     enableNextButton(false)
@@ -564,12 +571,12 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
             }
         })
 
-        sharedViewModel.isChromeCustomTabClosed.observe(viewLifecycleOwner, Observer {
-            if (viewLifecycleOwner.lifecycle
-                    .currentState == Lifecycle.State.RESUMED
-            ) registrationSwitch.isChecked = it
-
-        })
+//        sharedViewModel.isChromeCustomTabClosed.observe(viewLifecycleOwner, Observer {
+//            if (viewLifecycleOwner.lifecycle
+//                    .currentState == Lifecycle.State.RESUMED
+//            ) registrationSwitch.isChecked = it
+//
+//        })
         sharedViewModel.selectedStreamQuality.observe(viewLifecycleOwner, Observer {
             /**
              * show/hide next button
@@ -755,7 +762,7 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
                     ?: 0
             ivTwitchMore.visibility = /*if (channelsCount > 1)*/ View.VISIBLE /*else View.GONE*/
         } else {
-            ivTwitchMore.visibility = View.GONE
+            rlTwitchChannel.visibility = View.GONE
         }
     }
 

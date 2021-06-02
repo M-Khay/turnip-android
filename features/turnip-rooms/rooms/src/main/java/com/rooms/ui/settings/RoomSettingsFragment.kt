@@ -17,7 +17,7 @@ import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
 import com.rooms.service.RoomService
 import com.rooms.ui.BaseNavFragment
-import com.rooms.ui.room.details.RoomDetailsViewModel
+import com.rooms.ui.room.details.RoomAudioLobbyViewModel
 import com.rooms.util.RoomCommonUtils
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
@@ -27,7 +27,7 @@ import kotlinx.android.synthetic.main.fragment_room_settings.*
 
 class RoomSettingsFragment : BaseNavFragment() {
 
-    private val viewModel: RoomDetailsViewModel by viewModels()
+    private val viewModel: RoomAudioLobbyViewModel by viewModels()
     private val args: RoomSettingsFragmentArgs by navArgs()
 
     override fun onCreateView(

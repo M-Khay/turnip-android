@@ -14,9 +14,12 @@ import com.rooms.network.data.registration.DoRoomRegistrationRequest
 import com.rooms.network.data.registration.RoomRegistrationResponseDetails
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.remote.ApiClient
+import com.rooms.service.event.RoomEvent
+import com.rooms.service.event.RoomRxBus
 import gg.turnip.streamer.network.remote.ApiConstant
 import gg.turnip.streamer.network.remote.StatefulResponseHandler
 import gg.turnip.streamer.network.remote.StatefulResult
+import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Log
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -49,9 +52,17 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
         MutableLiveData()
     val roomRegistrationDetails: LiveData<StatefulResult<RoomRegistrationResponseDetails>> get() = _roomRegistrationDetails
 
+    val roomStatusEvent: MutableLiveData<RoomEvent> = MutableLiveData()
+
+
+    fun onCreate() {
+        listenForRoomEvents()
+    }
+
     fun doRoomRegistration(
         roomRegistrationRequest: DoRoomRegistrationRequest,
-        context: Context) {
+        context: Context
+    ) {
         scope.launch(com.rooms.network.remote.ApiConstant.context) {
             val data =
                 StatefulResponseHandler(_roomRegistrationResponse) {
@@ -84,6 +95,10 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
         }
     }
 
+    fun updateRoomDetails(roomDetailsResponse: RoomDetailsResponse) {
+        _roomDetails.value = Success<RoomDetailsResponse>(roomDetailsResponse, false)
+    }
+
     fun updateNoteFromHost(context: Context, text: String, roomId: String) {
         scope.launch(ApiConstant.context) {
             val data =
@@ -106,6 +121,16 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
                 )
             Log.d("RoomRegistrationResponse", data.toString())
         }
+    }
+
+    private fun listenForRoomEvents() {
+        RoomRxBus.listen(RoomEvent::class.java).subscribe {
+            onNewRoomEvent(it)
+        }
+    }
+
+    private fun onNewRoomEvent(it: RoomEvent) {
+        roomStatusEvent.postValue(it)
     }
 
 }

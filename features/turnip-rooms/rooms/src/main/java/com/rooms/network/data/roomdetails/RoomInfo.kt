@@ -29,18 +29,37 @@ data class RoomInfo(
     val joinMuted : Boolean,
     var permissions: List<String>,
     val role :String,
+    val hasAudience: Boolean,
+    var publisher: Boolean,
     val hostNote : String?
 ) : Serializable {
+
     fun updateData(payload: RoomEventMetadata?) {
         payload?.let {
             memberCount = it.memberCount
-            members.clear()
-            it.members?.let {
-                members.addAll(it)
+            it.members?.let { list ->
+                updateMembers(list)
             }
             audienceCount = it.audienceCount
             publisherCount = it.publisherCount
+            publisher = it.publisher
         }
+    }
+
+    fun updateMembers(roomMembers : List<RoomMemberInfo>) {
+        members.clear()
+        roomMembers.let { membersAll ->
+            members.addAll(membersAll)
+        }
+    }
+
+    fun addMember(member : RoomMemberInfo) {
+        if (members.isNullOrEmpty()) {
+            members = listOf(member).toMutableList()
+        } else {
+            members.add(member)
+        }
+        memberCount++
     }
 }
 
@@ -90,7 +109,9 @@ data class Fields(
     val name: String,
     val inputType: String,
     var isRequired: Boolean,
-    var index: Int = 0
+    var index: Int = 0,
+    val placeholder : String?,
+    val lastUsedValue:String?
 ) : Serializable {
     override fun equals(other: Any?): Boolean {
         return when (other) {
@@ -116,5 +137,10 @@ enum class FieldName(val value: String) {
     EMAIL("Email ID"),
     PHONE("Phone Number"),
     DISCORD("Discord Tag/ID")
+}
 
+@Keep
+enum class FieldType(val value: String){
+    TEXT("text"),
+    TEXT_AREA("textArea")
 }

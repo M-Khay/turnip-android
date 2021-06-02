@@ -20,8 +20,11 @@ import com.rooms.ui.bottomSheetDialog.CreateNewRoomDialogFragment
 import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationDialogFragment
 import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationListener
 import com.rooms.ui.main.*
+import com.rooms.ui.notification.InsideRoomHeaderNotificationView
 import com.rooms.util.RoomCommonUtils
 import com.rooms.util.RoomCommonUtils.isInAnotherRoom
+import gg.turnip.in_app_notification.InAppNotificationApi
+import gg.turnip.platform.App
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
@@ -68,6 +71,34 @@ class PersonalRoomListFragment : BaseNavFragment(), RoomListAdapter.RoomListItem
         }
 
         wireObservers()
+    }
+
+
+        override fun onResume() {
+            super.onResume()
+         setupInAppHeaderNotification()
+        }
+
+    private fun setupInAppHeaderNotification() {
+        val currentlyJoinedRoomInfo = RoomCommonUtils.getCurrentJoinedRoomInfo()
+        val currentJoinedChannel = RoomCommonUtils.getCurrentlyJoinedChannel()
+        var room: Room? = null
+        personalRoomList?.forEach {
+            if (currentJoinedChannel == it.agoraChannel) {
+                room = it
+            }
+        }
+        if (currentlyJoinedRoomInfo != null) {
+            val insideRoomNotificationView =
+                InsideRoomHeaderNotificationView(requireContext(), room, findNavController())
+            val view = insideRoomNotificationView.getView(currentlyJoinedRoomInfo)
+            room?.let {
+                App.getAPI(InAppNotificationApi::class.java)?.setupInAppHeaderNotification(view)
+            }
+            App.getAPI(InAppNotificationApi::class.java)?.showInAppHeaderNotification()
+        } else {
+            App.getAPI(InAppNotificationApi::class.java)?.hideInAppHeaderNotification()
+        }
     }
 
     private fun wireObservers() {

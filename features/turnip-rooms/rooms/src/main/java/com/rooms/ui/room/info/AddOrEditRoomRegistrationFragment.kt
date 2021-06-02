@@ -84,9 +84,9 @@ class AddOrEditRoomRegistrationFragment(containerFragmentListener: ContainerFrag
         }
 
         if (usedRegistrationItems.isEmpty()) {
-            for (i in 0..1) {
-                usedRegistrationItems.add(allRegistrationItems.elementAt(i))
-            }
+//            for (i in 0..1) {
+                usedRegistrationItems.add(allRegistrationItems.elementAt(0))
+//            }
         }
 
         unUsedRegistrationItems.addAll(

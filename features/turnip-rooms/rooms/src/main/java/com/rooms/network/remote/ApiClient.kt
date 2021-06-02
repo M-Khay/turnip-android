@@ -3,7 +3,9 @@ package com.rooms.network.remote
 import android.content.Context
 import com.example.rooms_ui.BuildConfig
 import com.facebook.stetho.okhttp3.StethoInterceptor
+import com.rooms.network.data.audioLobby.ChangeUserAudioLobbyRoleRequest
 import com.rooms.network.data.clubsettings.UpdateClubDetailsRequest
+import com.rooms.network.data.editroom.EditAudioLobbySettingsRequest
 import com.rooms.network.data.editroom.EditRoomInfoRequest
 import com.rooms.network.data.editroom.UpdateHostNote
 import com.rooms.network.data.registration.CreateRoomRegistrationRequest
@@ -20,7 +22,6 @@ import gg.turnip.streamer.utils.Config
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
-import retrofit2.Response
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
@@ -150,6 +151,9 @@ class ApiClient(context: Context) {
     suspend fun doRoomRegistration(roomRegistrationRequest: DoRoomRegistrationRequest) =
         apiService.doRoomRegistration(roomRegistrationRequest)
 
+    suspend fun editAudioLobbySettings(roomId: String, editAudioLobbySettingsRequest: EditAudioLobbySettingsRequest) =
+        apiService.editAudioLobbySettings(roomId, editAudioLobbySettingsRequest)
+
     suspend fun endRoomRegistration(
         endRegistrationRequest: EndRegistrationRequest,
         roomId: String
@@ -159,6 +163,8 @@ class ApiClient(context: Context) {
         apiService.updateRoomPrice(roomId, request)
 
     suspend fun makeUserAsAdmin(clubId : String, memberId: String, updateClubRequest : UpdateClubDetailsRequest) = apiService.editUserClubRole(clubId,memberId,updateClubRequest)
+    suspend fun changeUserAudioLobbyRole(roomId : String, memberId: String, changeUserAudioLobbyRoleRequest: ChangeUserAudioLobbyRoleRequest) = apiService.changeUserAudioLobbyRole(roomId,memberId,changeUserAudioLobbyRoleRequest)
+
 
     suspend fun updateHostNote(roomId: String,note : UpdateHostNote) = apiService.updateHostNote(roomId,note)
 

@@ -2,6 +2,7 @@ package com.rooms.ui.room.container
 
 import android.os.Bundle
 import android.os.Handler
+import android.os.Looper
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -16,6 +17,8 @@ import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
+import com.rooms.appState.PusherEventListener
+import com.rooms.network.data.pusher.RoomPusherEvent
 import com.rooms.network.data.registration.DoRegistrationResponse
 import com.rooms.network.data.registration.DoRoomRegistrationRequest
 import com.rooms.network.data.roomdetails.RegistrationDetails
@@ -25,16 +28,19 @@ import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.room.details.RoomDetailsArgs
 import com.rooms.util.RoomCommonUtils
+import gg.turnip.in_app_notification.InAppNotificationApi
+import gg.turnip.platform.App
+import gg.turnip.realtime.EventType
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
+import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.Prefs
+import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import kotlinx.android.synthetic.main.bottomview_room_register.*
 import kotlinx.android.synthetic.main.fragment_room_details_container.*
-import kotlinx.android.synthetic.main.fragment_room_details_container.club_name
-import kotlinx.android.synthetic.main.fragment_room_details_container.loading_view
-import kotlinx.android.synthetic.main.fragment_room_info.*
+import kotlinx.android.synthetic.main.internal_notification_view.*
 
 class RoomDetailsContainerFragment : BaseNavFragment() {
 
@@ -46,19 +52,21 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
     private val textList = mutableListOf<TextView>()
 
     private var roomInfo: RoomInfo? = null
+    private var badgeCounter = 0
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
         // Inflate the layout for this fragment
+        App.getAPI(InAppNotificationApi::class.java)?.hideInAppHeaderNotification()
         return inflater.inflate(R.layout.fragment_room_details_container, container, false)
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         back_icon.setOnClickListener { onBackPressed() }
-
+        roomDetailsContainerViewModel.onCreate()
         val adapter = ContainerFragmentPagerAdapter(this)
         adapter.setRoomDetailsArgs(
             RoomDetailsArgs(
@@ -78,7 +86,10 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
                 when (position) {
                     0 -> highlightSelectedPageHeader(0)
                     1 -> highlightSelectedPageHeader(1)
-                    2 -> highlightSelectedPageHeader(2)
+                    2 -> {
+                        resetAndHideChatBadge()
+                        highlightSelectedPageHeader(2)
+                    }
                 }
             }
         })
@@ -87,18 +98,72 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
         initFragmentHeaderView()
         wireObserver()
         wireListeners()
+        subscribeToPusherEvent()
 
         Handler().postDelayed({
             if (isAdded) {
                 if (Prefs.getBoolean(navigationArgs.roomID, false)) {
                     viewPager.currentItem = 1
-                }            }
+                }
+            }
         }, 200)
     }
+
+
+    private fun subscribeToPusherEvent() {
+        var pusherEventDisposable = PusherEventListener.getPusherEventObservable()
+            .subscribeOn(AndroidSchedulers.mainThread()).subscribe {
+                onPusherEvent(it)
+            }
+    }
+
+    private fun onPusherEvent(pusherEvent: RoomPusherEvent?) {
+        pusherEvent?.let {
+            when (it.eventType) {
+                EventType.UPDATE_PUBLISHER.eventName -> {
+                    Log.d("RoleSwitched", " ${it}")
+                    if (it.payload?.publisher == true) {
+                        activity?.runOnUiThread {
+                            showInternalNotificationView(
+                                it.payload.toast,
+                                R.color.green_internal_notification_background
+                            )
+                        }
+                    } else {
+                        activity?.runOnUiThread {
+                            showInternalNotificationView(
+                                it.payload?.toast,
+                                R.color.turnipPink
+                            )
+                        }
+                        Log.d("RoleSwitched", " ${it}")
+                    }
+                }
+
+                else -> {
+                    // do Nothing
+                }
+            }
+        }
+    }
+
+    private fun showInternalNotificationView(text: String?, backgroundColor: Int) {
+        notification_text.text = text
+        notification_text.setBackgroundColor(resources.getColor(backgroundColor))
+        notification_view.visibility = View.VISIBLE
+        Handler(Looper.getMainLooper()).postDelayed({
+            notification_view.visibility = View.GONE
+        }, 5000)
+    }
+
 
     override fun onResume() {
         super.onResume()
         fetchRoomDetails()
+//        Handler(Looper.getMainLooper()).postDelayed({
+//            App.getAPI(InAppNotificationApi::class.java)?.hideInAppHeaderNotification()
+//        },1000)
+
     }
 
     private fun wireListeners() {
@@ -147,15 +212,13 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
 
 
     private fun setupView() {
-
-        //1. Apart from roomEntryAllowed, we should also check if it Admin or Owner.
-        if (roomInfo?.roomEntryAllowed == false ) {
+        if (roomInfo?.roomEntryAllowed == false) {
             roomInfo?.registrationDetails?.getOrNull(0)?.let { registrationDetails ->
                 if (registrationDetails.state == RegistrationState.ACTIVE.value)
                     if (registrationDetails.registrationRequired || registrationDetails.price > 0) {
                         setupRegisterOrPaymentBottomView(registrationDetails)
                     } else if (registrationDetails.limitedInventory) {
-                        // room entry was not allowed, cuz it of limited slots, so make a background api call.
+                        // room entry was not allowed, cuz of its limited slots, so make a background api call.
                         room_registration_view.visibility = View.GONE
                         val roomRegistrationRequest =
                             DoRoomRegistrationRequest(registrationDetails._id, null)
@@ -169,8 +232,7 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
             room_registration_view.visibility = View.GONE
         }
 
-        if (RoomCommonUtils.hasEditRoomPermissions(roomInfo?.permissions ?: arrayListOf() )) {
-//        if (roomInfo?.host == true) {
+        if (RoomCommonUtils.hasEditRoomPermissions(roomInfo?.permissions ?: arrayListOf())) {
             settings.visibility = View.VISIBLE
             settings.setOnClickListener { onSettingsClicked() }
         }
@@ -238,6 +300,17 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
         club_name.text = roomInfo?.club?.name
     }
 
+    fun showChatBadge() {
+        badgeCounter++
+        chat_badge.text = "$badgeCounter"
+        chat_badge.visibility = View.VISIBLE
+    }
+
+    fun resetAndHideChatBadge() {
+        badgeCounter = 0
+        chat_badge.visibility = View.GONE
+    }
+
 
     fun highlightSelectedPageHeader(selectedPage: Int) {
         for (i in 0..2) {
@@ -275,7 +348,7 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
 
         textList.add(0, basic_info_text)
         textList.add(1, registration_text)
-        textList.add(2, payments_text)
+        textList.add(2, chat_text_header)
     }
 
     override fun onDestroy() {

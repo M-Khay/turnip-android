@@ -26,6 +26,7 @@ import androidx.navigation.fragment.NavHostFragment
 import gg.turnip.app.update.AppUpdateApi
 import gg.turnip.app.update.DownloadState
 import gg.turnip.app.update.UpdateType
+import gg.turnip.auth.helper.TwitchBrandSignInHelper
 import gg.turnip.auth.helper.YoutubeBrandSignInHelper
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipActivity
@@ -238,10 +239,10 @@ class StreamerNavHostFragment : Fragment(), ActivityCompat.OnRequestPermissionsR
                     viewModel.twitchAuth(StreamerTwitchAuthParam(code), requireActivity())
                     viewModel.twitchAuthToken.postValue(code)
                     viewModel.selectedStreamingPlatform.add(StreamerSharedViewModel.StreamingPlatform.TWITCH)
-                    viewModel.isChromeCustomTabClosed.postValue(true)
+                    viewModel.isChromeCustomTabClosed.postValue(Pair(StreamerSharedViewModel.StreamingPlatform.TWITCH,true))
                 } else {
                     val error = intent.data?.getQueryParameter("error")
-                    viewModel.isChromeCustomTabClosed.postValue(false)
+                    viewModel.isChromeCustomTabClosed.postValue(Pair(StreamerSharedViewModel.StreamingPlatform.TWITCH,false))
                     if (error != null) Config.showErrorBottomSheet(
                         ErrorParam(
                             "Twitch Error",
@@ -258,10 +259,10 @@ class StreamerNavHostFragment : Fragment(), ActivityCompat.OnRequestPermissionsR
                     viewModel.googleAuth(StreamerGoogleAuthParam(code), requireActivity())
                     viewModel.googleAuthToken.postValue(code)
                     viewModel.selectedStreamingPlatform.add(StreamerSharedViewModel.StreamingPlatform.YOUTUBE)
-                    viewModel.isChromeCustomTabClosed.postValue(true)
+                    viewModel.isChromeCustomTabClosed.postValue(Pair(StreamerSharedViewModel.StreamingPlatform.YOUTUBE,true))
                 } else {
                     val error = intent.data?.getQueryParameter("error")
-                    viewModel.isChromeCustomTabClosed.postValue(false)
+                    viewModel.isChromeCustomTabClosed.postValue(Pair(StreamerSharedViewModel.StreamingPlatform.YOUTUBE,false))
                     if (error != null) Config.showErrorBottomSheet(
                         ErrorParam(
                             "Youtube Error",
@@ -299,9 +300,13 @@ class StreamerNavHostFragment : Fragment(), ActivityCompat.OnRequestPermissionsR
                 viewModel.overlayPermission(true)
             }
 
-            YoutubeBrandSignInHelper.CHROME_CUSTOM_TAB_REQUEST_CODE -> {//check if chrome custom tab is closed without selecting any acc
-                viewModel.isChromeCustomTabClosed.postValue(false)
+            YoutubeBrandSignInHelper.CHROME_CUSTOM_TAB_YOUTUBE_REQUEST_CODE -> {//check if chrome custom tab is closed without selecting any acc
+                viewModel.isChromeCustomTabClosed.postValue(Pair(StreamerSharedViewModel.StreamingPlatform.YOUTUBE,false))
             }
+            TwitchBrandSignInHelper.CHROME_CUSTOM_TAB_TWITCH_REQUEST_CODE -> {//check if chrome custom tab is closed without selecting any acc
+                viewModel.isChromeCustomTabClosed.postValue(Pair(StreamerSharedViewModel.StreamingPlatform.TWITCH,false))
+            }
+
 
             APP_UPDATE_REQUEST_CODE -> TurnipPlatformApiImpl.getApp()
                 .getAPI<AppUpdateApi>(AppUpdateApi::class.java)

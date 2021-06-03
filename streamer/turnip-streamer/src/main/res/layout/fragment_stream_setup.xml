@@ -393,12 +393,26 @@
                         android:src="@drawable/ic_twitch" />
 
                     <TextView
+                        android:id="@+id/tvTwitch"
                         style="@style/AppTextViewStyle"
                         android:layout_centerVertical="true"
                         android:layout_marginStart="@dimen/eight_dp"
                         android:layout_toEndOf="@+id/ivTwitch"
                         android:text="@string/twitch"
                         android:textSize="@dimen/eighteen_sp" />
+                    <TextView
+                        android:id="@+id/tvNewHighlighter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_toEndOf="@id/tvTwitch"
+                        android:text="@string/new_text"
+                        style="@style/SpaceBold10spWhiteNormal"
+                        android:layout_centerVertical="true"
+                        android:layout_marginStart="@dimen/eight_dp"
+                        android:background="@drawable/background_rounded_corner_light_red_eight_dp"
+                        android:paddingStart="@dimen/four_dp"
+                        android:paddingEnd="@dimen/four_dp"/>
+
 
                     <androidx.appcompat.widget.SwitchCompat
                         android:id="@+id/switchTwitch"

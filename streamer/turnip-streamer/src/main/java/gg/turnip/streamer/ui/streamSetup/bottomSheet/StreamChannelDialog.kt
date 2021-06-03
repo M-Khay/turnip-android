@@ -140,7 +140,7 @@ class StreamChannelDialog : BottomSheetDialogFragment() {
                                 when (platform) {
                                     StreamerSharedViewModel.StreamingPlatform.FACEBOOK -> Constants.SELECT_FACEBOOK_ACCOUNT
                                     StreamerSharedViewModel.StreamingPlatform.YOUTUBE -> Constants.SELECT_YOUTUBE_ACCOUNT
-                                    StreamerSharedViewModel.StreamingPlatform.TWITCH -> Constants.SELECT_YOUTUBE_ACCOUNT
+                                    StreamerSharedViewModel.StreamingPlatform.TWITCH -> Constants.SELECT_TWITCH_ACCOUNT
                                     else -> "--"
                                 }
                                 ,

@@ -27,7 +27,7 @@ class TwitchBrandSignInHelper {
                 customTabsIntent.intent.setPackage(it)
                 fragment.startActivityForResult(
                     customTabsIntent.intent,
-                    CHROME_CUSTOM_TAB_REQUEST_CODE,
+                    CHROME_CUSTOM_TAB_TWITCH_REQUEST_CODE,
                     customTabsIntent.startAnimationBundle
                 )
             } ?: // If no package was found, show a Toast message.
@@ -39,7 +39,7 @@ class TwitchBrandSignInHelper {
     companion object {
         private const val TAG = "TwitchBrandSignInHelper"
         private var sInstance: TwitchBrandSignInHelper? = null
-        val CHROME_CUSTOM_TAB_REQUEST_CODE = 1111
+        val CHROME_CUSTOM_TAB_TWITCH_REQUEST_CODE = 1113
 
         val instance: TwitchBrandSignInHelper
             get() {

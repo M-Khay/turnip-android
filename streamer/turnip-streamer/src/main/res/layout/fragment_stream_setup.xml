@@ -264,7 +264,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_below="@+id/rlYoutubeDetails"
-                android:layout_marginBottom="@dimen/sixteen_dp"
+                android:layout_marginBottom="@dimen/twelve_dp"
                 android:background="@drawable/background_rounded_corners_gray_black_12dp">
 
                 <RelativeLayout
@@ -410,8 +410,10 @@
                         android:layout_centerVertical="true"
                         android:layout_marginStart="@dimen/eight_dp"
                         android:background="@drawable/background_rounded_corner_light_red_eight_dp"
-                        android:paddingStart="@dimen/four_dp"
-                        android:paddingEnd="@dimen/four_dp"/>
+                        android:paddingBottom="@dimen/two_dp"
+                        android:paddingTop="@dimen/two_dp"
+                        android:paddingStart="@dimen/eight_dp"
+                        android:paddingEnd="@dimen/eight_dp"/>
 
 
                     <androidx.appcompat.widget.SwitchCompat
@@ -481,7 +483,7 @@
                         android:paddingTop="@dimen/two_dp"
                         android:paddingRight="@dimen/twelve_dp"
                         android:paddingBottom="@dimen/two_dp"
-                        tools:text="234 subscribers" />
+                        tools:text="0 subscribers" />
 
                     <TextView
                         android:id="@+id/tvTwitchViewers"

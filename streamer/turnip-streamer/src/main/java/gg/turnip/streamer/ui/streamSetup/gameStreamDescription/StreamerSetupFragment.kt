@@ -696,7 +696,7 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
             enableTwitchView(true)
             tvTwitchChannelName.text = it.title
             tvTwitchSubscribers.text =
-                it.statistics?.subscriberCount.toString() + " subscribers" + " · " + it.statistics?.viewCount.toString() + " views"
+                it.statistics?.subscriberCount.toString().trim() + " subscribers" + " · " + it.statistics?.viewCount.toString() + " views"
             if (it.thumbnailUrl != null) Glide.with(requireContext()).load(it.thumbnailUrl)
                 .into(ivTwitchChannel)
         } ?: enableTwitchView(false)

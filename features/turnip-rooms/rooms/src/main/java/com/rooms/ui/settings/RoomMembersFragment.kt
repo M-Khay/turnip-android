@@ -14,7 +14,7 @@ import com.example.rooms_ui.R
 import com.rooms.network.data.roomdetails.*
 import com.rooms.service.event.RoomEvent
 import com.rooms.ui.BaseNavFragment
-import com.rooms.ui.room.details.RoomDetailsViewModel
+import com.rooms.ui.room.details.RoomAudioLobbyViewModel
 import com.rooms.ui.settings.adapter.MembersListAdapter
 import com.rooms.ui.settings.adapter.MuteUserBottomSheet
 import gg.turnip.streamer.network.remote.Failed
@@ -23,10 +23,11 @@ import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import kotlinx.android.synthetic.main.fragment_room_members.*
 import kotlinx.android.synthetic.main.fragment_room_members.back_icon
+import okhttp3.ResponseBody
 
 class RoomMembersFragment : BaseNavFragment() {
 
-    private val viewModel: RoomDetailsViewModel by viewModels()
+    private val viewModel: RoomAudioLobbyViewModel by viewModels()
     private var mMembersViewAdapter: MembersListAdapter? = null
     private var roomMembers : RoomMembersList? = null
     private val args : RoomMembersFragmentArgs by navArgs()
@@ -77,6 +78,23 @@ class RoomMembersFragment : BaseNavFragment() {
                     }
                     is Loading -> {
                         Log.d(RoomSettingsFragment.TAG, "member remove Loading ")
+                    }
+                    is Failed -> {
+                        Log.d(RoomSettingsFragment.TAG,"error api failed")
+                    }
+                }
+            })
+
+
+        viewModel.memberRoleChangeResponse.observe(
+            viewLifecycleOwner,
+            Observer<StatefulResult<ResponseBody>> { state ->
+                when (state) {
+                    is Success<ResponseBody> -> {
+                        viewModel.fetchMemberList(args.roomId,requireContext())
+                    }
+                    is Loading -> {
+                        Log.d(RoomSettingsFragment.TAG, "member role change Loading ")
                     }
                     is Failed -> {
                         Log.d(RoomSettingsFragment.TAG,"error api failed")

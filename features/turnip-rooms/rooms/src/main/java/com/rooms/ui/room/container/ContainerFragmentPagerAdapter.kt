@@ -22,7 +22,7 @@ class ContainerFragmentPagerAdapter(fragment: Fragment) : FragmentStateAdapter(f
         when (position) {
             0 -> return RoomInfoFragment.newInstance(mRoomInfoArgs ?: false)
             1 -> return RoomAudioLobbyFragment.newInstance(mRoomDetailsArgs)
-            2 -> return RoomChatFragment()
+            2 -> return RoomChatFragment.newInstance(mRoomDetailsArgs)
         }
         return RoomAudioLobbyFragment()
     }

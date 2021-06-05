@@ -9,6 +9,9 @@ data class ChatMessages (
     @PrimaryKey(autoGenerate = true)
     val id : Int,
 
+    @ColumnInfo(name="roomId")
+    val roomId : String?,
+
     @ColumnInfo(name = "message")
     val message : String?,
 

@@ -6,6 +6,8 @@ import android.content.Context
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import com.rooms.network.data.audioLobby.ChangeUserAudioLobbyRoleRequest
+import com.rooms.network.data.editroom.EditAudioLobbySettingsRequest
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RoomMembersResponse
 import com.rooms.network.data.roomsettings.UpdateRoomInfoRequest
@@ -24,17 +26,18 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import okhttp3.ResponseBody
 import kotlin.coroutines.CoroutineContext
 
-class RoomDetailsViewModel(context: Application) : AndroidViewModel(context) {
+class RoomAudioLobbyViewModel(context: Application) : AndroidViewModel(context) {
 
     private val repository = ApiClient(context)
     private val coroutineContext: CoroutineContext get() = Job() + Dispatchers.Default
     private val scope = CoroutineScope(coroutineContext)
 
-//    private val _roomDetails: MutableLiveData<StatefulResult<RoomDetailsResponse>> =
-//        MutableLiveData()
-//    val roomDetails: LiveData<StatefulResult<RoomDetailsResponse>> get() = _roomDetails
+    private val _audioLobbySetting: MutableLiveData<StatefulResult<RoomDetailsResponse>> =
+        MutableLiveData()
+    val audioLobbySetting: LiveData<StatefulResult<RoomDetailsResponse>> get() = _audioLobbySetting
 
     private val _roomMembers: MutableLiveData<StatefulResult<RoomMembersResponse>> =
         MutableLiveData()
@@ -48,6 +51,11 @@ class RoomDetailsViewModel(context: Application) : AndroidViewModel(context) {
     private val _memberRemoveResponse: MutableLiveData<StatefulResult<Any>> =
         MutableLiveData()
     val memberRemoveResponse: LiveData<StatefulResult<Any>> get() = _memberRemoveResponse
+
+    //member role change
+    private val _memberRoleChangeResponse: MutableLiveData<StatefulResult<ResponseBody>> =
+        MutableLiveData()
+    val memberRoleChangeResponse: LiveData<StatefulResult<ResponseBody>> get() = _memberRoleChangeResponse
 
     //update room info
     private val _roomDetailsUpdateResponse: MutableLiveData<StatefulResult<Any>> =
@@ -150,11 +158,35 @@ class RoomDetailsViewModel(context: Application) : AndroidViewModel(context) {
         }
     }
 
+    fun changeMemberRole(roomId: String, userId: String, changeUserAudioLobbyRoleRequest: ChangeUserAudioLobbyRoleRequest,context: Context) {
+        scope.launch(ApiConstant.context) {
+            val data =
+                StatefulResponseHandler(_memberRoleChangeResponse) {
+                    repository.changeUserAudioLobbyRole(roomId,userId,changeUserAudioLobbyRoleRequest)
+                }.handleResponse(
+                    context
+                )
+            Log.d(TAG, data.toString())
+        }
+    }
+
     fun updateRoomDetails(roomId: String,context: Context, roomName : String, thumbnail : String) {
         scope.launch(ApiConstant.context) {
             val data =
                 StatefulResponseHandler(_roomDetailsUpdateResponse) {
                     repository.updateRoomDetails(roomId,UpdateRoomInfoRequest(UpdateRoomRequestBody("Room", roomName,thumbnail)))
+                }.handleResponse(
+                    context
+                )
+            Log.d(TAG, data.toString())
+        }
+    }
+
+    fun editAudioLobbySettings(roomId: String,context: Context, editAudioLobbySettingsRequest : EditAudioLobbySettingsRequest) {
+        scope.launch(ApiConstant.context) {
+            val data =
+                StatefulResponseHandler(_audioLobbySetting) {
+                    repository.editAudioLobbySettings(roomId,editAudioLobbySettingsRequest)
                 }.handleResponse(
                     context
                 )

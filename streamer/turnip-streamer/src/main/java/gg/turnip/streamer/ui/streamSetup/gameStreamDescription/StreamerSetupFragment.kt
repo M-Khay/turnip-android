@@ -19,6 +19,8 @@ import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.auth.helper.FbConnectHelper
 import gg.turnip.auth.helper.YoutubeBrandSignInHelper
+import gg.turnip.in_app_notification.InAppNotificationApi
+import gg.turnip.platform.App
 import gg.turnip.streamer.BaseNavFragment
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
@@ -56,6 +58,11 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
         return inflater.inflate(R.layout.fragment_stream_setup, container, false)
     }
 
+    override fun onResume() {
+        super.onResume()
+        App.getAPI(InAppNotificationApi::class.java)?.hideInAppHeaderNotification()
+
+    }
 
     override fun onClick(v: View?) {
         when (v?.id) {

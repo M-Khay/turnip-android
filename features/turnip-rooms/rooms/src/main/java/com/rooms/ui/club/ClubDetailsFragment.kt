@@ -29,9 +29,12 @@ import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationListener
 import com.rooms.ui.club.dialog.ClubOptionsDialog
 import com.rooms.ui.club.setting.ClubAdminDialogFragment
 import com.rooms.ui.main.*
+import com.rooms.ui.notification.InsideRoomHeaderNotificationView
 import com.rooms.ui.settings.DeleteConfirmBottomSheet
 import com.rooms.ui.settings.RoomSettingsFragment
 import com.rooms.util.RoomCommonUtils
+import gg.turnip.in_app_notification.InAppNotificationApi
+import gg.turnip.platform.App
 import gg.turnip.realtime.EventType
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
@@ -148,7 +151,7 @@ class ClubDetailsFragment : BaseNavFragment(),
         viewModel.clubDetails.observe(viewLifecycleOwner, clubDetailsObserver)
 
         sharedViewModel.pusherRoomEvent.observe(viewLifecycleOwner, Observer {
-                onPusherRoomEvent(it.getContentIfNotHandled())
+            onPusherRoomEvent(it.getContentIfNotHandled())
         })
 
         viewModel.leaveClubResponse.observe(viewLifecycleOwner, Observer { state ->
@@ -212,42 +215,42 @@ class ClubDetailsFragment : BaseNavFragment(),
     private fun onPusherRoomEvent(event: RoomPusherEvent?) {
         event?.payload?.let { eventMetadata ->
 
-                if (event.eventType == EventType.CLUB_ROLE_CHANGE.eventName) {
-                    if (eventMetadata._id == clubDetails?._id ) {
-                        if (eventMetadata.role == "admin") {
-                            showClubAdminSheet()
-                        } else {
-                            Log.d(TAG, "removed from admin")
-                        }
-                        scheduleFetchClubDetails()
+            if (event.eventType == EventType.CLUB_ROLE_CHANGE.eventName) {
+                if (eventMetadata._id == clubDetails?._id) {
+                    if (eventMetadata.role == "admin") {
+                        showClubAdminSheet()
                     } else {
-                        //do nothing , as changed role for other club
+                        Log.d(TAG, "removed from admin")
                     }
+                    scheduleFetchClubDetails()
                 } else {
+                    //do nothing , as changed role for other club
+                }
+            } else {
 
-                    clubDetails?.let { clubDetails ->
-                        var itemIndex = -1
-                        var roomInfo: Room? = null
-                        clubDetails.rooms.forEachIndexed { index, room ->
-                            if (eventMetadata._id == room._id) {
-                                itemIndex = index
-                                roomInfo = room
-                            }
+                clubDetails?.let { clubDetails ->
+                    var itemIndex = -1
+                    var roomInfo: Room? = null
+                    clubDetails.rooms.forEachIndexed { index, room ->
+                        if (eventMetadata._id == room._id) {
+                            itemIndex = index
+                            roomInfo = room
                         }
-                        if (itemIndex > -1 && updatedRoomList != null && roomInfo != null) {
-                            updatedRoomList!![itemIndex] =
-                                roomInfo!!.copy(
-                                    members = eventMetadata.members,
-                                    memberCount = eventMetadata.memberCount,
-                                    score = eventMetadata.score
-                                )
-                            updatedRoomList?.sortByDescending { it.score }
-                            populateRoomList()
-                        }
-
+                    }
+                    if (itemIndex > -1 && updatedRoomList != null && roomInfo != null) {
+                        updatedRoomList!![itemIndex] =
+                            roomInfo!!.copy(
+                                members = eventMetadata.members,
+                                memberCount = eventMetadata.memberCount,
+                                score = eventMetadata.score
+                            )
+                        updatedRoomList?.sortByDescending { it.score }
+                        populateRoomList()
                     }
 
                 }
+
+            }
 
         }
 
@@ -450,4 +453,29 @@ class ClubDetailsFragment : BaseNavFragment(),
         }
 
     }
+
+    override fun onResume() {
+        super.onResume()
+        val currentlyJoinedRoomInfo = RoomCommonUtils.getCurrentJoinedRoomInfo()
+        val currentJoinedChannel = RoomCommonUtils.getCurrentlyJoinedChannel()
+        var room: Room? = null
+        updatedRoomList?.forEach {
+            if (currentJoinedChannel == it.agoraChannel) {
+                room = it
+            }
+        }
+        if (currentlyJoinedRoomInfo != null) {
+            val insideRoomNotificationView =
+                InsideRoomHeaderNotificationView(requireContext(), room, findNavController())
+            val view = insideRoomNotificationView.getView(currentlyJoinedRoomInfo)
+            room?.let {
+                App.getAPI(InAppNotificationApi::class.java)?.setupInAppHeaderNotification(view)
+            }
+            App.getAPI(InAppNotificationApi::class.java)?.showInAppHeaderNotification()
+        } else {
+            App.getAPI(InAppNotificationApi::class.java)?.hideInAppHeaderNotification()
+        }
+    }
+
+
 }

@@ -24,7 +24,12 @@ import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.auth.helper.FbConnectHelper
 import gg.turnip.auth.helper.YoutubeBrandSignInHelper
-import gg.turnip.streamer.*
+import gg.turnip.in_app_notification.InAppNotificationApi
+import gg.turnip.platform.App
+import gg.turnip.streamer.BaseNavFragment
+import gg.turnip.streamer.R
+import gg.turnip.streamer.StreamerNavHostFragment
+import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamerError.ErrorParam
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamingAccount
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerFBAuthParam
@@ -247,6 +252,11 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, V
         profile_tab_switcher.adapter?.notifyDataSetChanged()
     }
 
+    override fun onResume() {
+        super.onResume()
+        App.getAPI(InAppNotificationApi::class.java)?.hideInAppHeaderNotification()
+    }
+
     private fun configureYTLayout(activity: FragmentActivity, view: View) {
         view.yt.apply {
             Glide.with(view.context).load(R.drawable.ic_youtube).centerCrop()
@@ -380,7 +390,7 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, V
             requireContext(), Constants.TRACK_CLICK_ADD_ACCOUNT,
             Property(Constants.PROP_PLATFORM, "youtube")
         )
-        val youtubeBrandSignInHelper = YoutubeBrandSignInHelper.instance!!
+        val youtubeBrandSignInHelper = YoutubeBrandSignInHelper.instance
         youtubeBrandSignInHelper.initialize(
             requireParentFragment().requireParentFragment(),
             Constants.YT_LOGIN_API
@@ -414,7 +424,7 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, V
 
     override fun OnFbError(errorMessage: String?) {
         Config.showErrorBottomSheet(
-            ErrorParam("Facebook Error", errorMessage.toString(), "OK",null),
+            ErrorParam("Facebook Error", errorMessage.toString(), "OK", null),
             requireActivity()
         )
         sharedViewModel.isFbSelected.postValue(false)

@@ -24,6 +24,8 @@ android {
         versionName "1.0"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+
+        buildConfigField 'String', 'IP_LOCAL_SERVER', "\"${InetAddress.localHost.hostAddress}\""
     }
 
     dataBinding {
@@ -40,12 +42,16 @@ android {
             //minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
+        local {
+            initWith debug
+            matchingFallbacks = ['debug', 'release']
+        }
     }
-
 }
 
 dependencies {
 
+    implementation project(path: ':features:tunrip-rooms-api')
     kapt("com.squareup.moshi:moshi-kotlin-codegen:1.9.3")
 
     implementation project(':streamer:turnip-streamer-api')
@@ -61,6 +67,8 @@ dependencies {
     implementation project(':core:turnip-permission-handler')
     implementation project(':core:remote-configs')
     implementation project(':core:turnip-audio')
+    implementation project(':core:in-app-notification')
+
 
     implementation fileTree(dir: 'libs', include: ['*.jar'])
     implementation "androidx.activity:activity-ktx:1.1.0"

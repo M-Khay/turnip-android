@@ -21,6 +21,8 @@ import gg.turnip.android.`attribution-partner`.AttributionApi
 import gg.turnip.api.StreamerApi
 import gg.turnip.auth.helper.activity.SignInActivity
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
+import gg.turnip.in_app_notification.InAppNotificationApi
+import gg.turnip.in_app_notification.ui.InAppHeaderNotificationFragment
 import gg.turnip.platform.App
 import gg.turnip.platform.TurnipActivity
 import gg.turnip.platform.TurnipPlatformApiImpl
@@ -78,6 +80,37 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
             }, 100)
         }
 
+        setUpInAppHeaderNotificationView()
+        setUpInAppFloatingNotificationView()
+
+    }
+
+    private fun setUpInAppHeaderNotificationView() {
+        val fragmentTransaction = supportFragmentManager.beginTransaction()
+        val inAppHeaderNotificationFragment =
+            App.getAPI(InAppNotificationApi::class.java)?.getInAppHeaderNotificationFragment()
+        inAppHeaderNotificationFragment?.let {
+            fragmentTransaction.add(
+                R.id.in_app_header_notification_container,
+                it
+            )
+            fragmentTransaction.commit()
+        }
+
+    }
+
+    private fun setUpInAppFloatingNotificationView() {
+        val fragmentTransaction = supportFragmentManager.beginTransaction()
+        val inAppFloatingNotificationFragment =
+            App.getAPI(InAppNotificationApi::class.java)?.getInAppFloatingNotificationFragment()
+        inAppFloatingNotificationFragment?.let {
+            fragmentTransaction.add(
+                R.id.in_app_floating_notification_container,
+                it
+            )
+            fragmentTransaction.commit()
+        }
+
     }
 
     override fun toggleBottomNavigationViewVisibility(visibility: Boolean) {
@@ -119,7 +152,10 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         Prefs.putString(Constants.EMAIL, userData.email ?: "")
         Prefs.putInt(Constants.ROOM_UID, userData.agoraUid ?: 0)
         storeKYCData(userData)
-        Prefs.putBoolean(Constants.FEATURE_REGISTRATION, userData.featureFlags?.registration?:false)
+        Prefs.putBoolean(
+            Constants.FEATURE_REGISTRATION,
+            userData.featureFlags?.registration ?: false
+        )
         TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
             ?.setUserId(userId)
         TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)?.setCustomKey(
@@ -149,7 +185,7 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
             if (isFromRoomNotification(intent)) {
                 viewPager.currentItem = 0
                 bottomNavigationMenu.selectedItemId = R.id.navigation_room
-
+                App.getAPI(InAppNotificationApi::class.java)?.hideInAppHeaderNotification()
                 supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem)?.run {
                     this as RoomContainerFragment
                     onNewIntent(intent)

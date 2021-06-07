@@ -20,6 +20,8 @@ import gg.turnip.app.update.AppUpdateApi
 import gg.turnip.app.update.AppUpdateApiImpl
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.crash_reporting.TurnipCrashReportingApiImpl
+import gg.turnip.in_app_notification.InAppNotificationApi
+import gg.turnip.in_app_notification.InAppNotificationApiImpl
 import gg.turnip.payments.api.TurnipPaymentsApi
 import gg.turnip.payments.api.TurnipPaymentsImpl
 import gg.turnip.performance.monitoring.TurnipPerformanceMonitoringApi
@@ -33,6 +35,7 @@ import gg.turnip.streamer.db.StreamerDatabaseClient
 import gg.turnip.streamer.impl.StreamerApiImpl
 import gg.turnip.streamer.utils.Constants.Analytics.LOW_MEMORY
 import gg.turnip.streamer.utils.Prefs
+import gg.turnip.tunrip_rooms_api.RoomsApi
 
 
 class TurnipApplication : Application() {
@@ -48,10 +51,12 @@ class TurnipApplication : Application() {
                 setUpModuleAPI<TurnipPerformanceMonitoringApi>(TurnipPerformanceMonitoringApi::class.java, TurnipPerformanceMonitoringApiImpl())
                 setUpModuleAPI(AttributionApi::class.java, AttributionApiImpl(applicationContext))
                 setUpModuleAPI(TurnipRoomAPI::class.java,TurnipRoomAPIImpl())
+                setUpModuleAPI(RoomsApi::class.java,TurnipRoomAPIImpl())
                 setUpModuleAPI(TurnipPermissionApi::class.java, TurnipPermissionApiImpl())
                 setUpModuleAPI(TurnipRemoteConfigsApi::class.java, TurnipRemoteConfigsImpl())
                 setUpModuleAPI(TurnipAudioApi::class.java, TurnipAudioImpl())
                 setUpModuleAPI(TurnipPaymentsApi::class.java, TurnipPaymentsImpl())
+                setUpModuleAPI(InAppNotificationApi::class.java, InAppNotificationApiImpl())
         }
 
         if (BuildConfig.DEBUG) Stetho.initializeWithDefaults(this)

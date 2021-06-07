@@ -5,22 +5,22 @@ import android.content.Intent
 import android.os.Build
 import com.google.android.gms.tasks.OnSuccessListener
 import com.google.firebase.dynamiclinks.PendingDynamicLinkData
-import com.rooms.appState.AppEventListener
 import com.rooms.appState.UserStateManager
 import com.rooms.service.RoomService
 import com.rooms.ui.main.RoomsListFragment
-import java.util.*
+import com.rooms.util.RoomCommonUtils
+import gg.turnip.tunrip_rooms_api.RoomsApi
 
 
-class TurnipRoomAPIImpl : TurnipRoomAPI {
+class TurnipRoomAPIImpl : TurnipRoomAPI, RoomsApi {
 
 
     override fun launchService(context: Context?) {
         context?.let {
-            if (Build.VERSION.SDK_INT>=Build.VERSION_CODES.O) {
-                context.startForegroundService(Intent(context,RoomService::class.java))
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                context.startForegroundService(Intent(context, RoomService::class.java))
             } else {
-                context.startService(Intent(context,RoomService::class.java))
+                context.startService(Intent(context, RoomService::class.java))
             }
         }
     }
@@ -34,9 +34,15 @@ class TurnipRoomAPIImpl : TurnipRoomAPI {
     }
 
 
-
     override fun onLoginStateChanged() {
         UserStateManager.onLoginStateChanged()
+    }
+
+    override fun isCurrentlyInAnyRooms(): Boolean {
+        RoomCommonUtils.getCurrentJoinedRoomInfo()?.let {
+            return true
+        }
+        return false
     }
 
 }

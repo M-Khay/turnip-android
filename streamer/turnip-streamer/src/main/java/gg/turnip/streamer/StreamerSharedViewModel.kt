@@ -24,10 +24,9 @@ import gg.turnip.streamer.db.StreamerDatabaseClient
 import gg.turnip.streamer.encoder.video.Resolution
 import gg.turnip.streamer.infobar.InfoBarModel
 import gg.turnip.streamer.network.data.*
+import gg.turnip.streamer.network.data.kyc.EarningsResponse
 import gg.turnip.streamer.network.enitity.UserInfo
-import gg.turnip.streamer.network.remote.ApiClient
-import gg.turnip.streamer.network.remote.ApiConstant
-import gg.turnip.streamer.network.remote.ResponseHandler
+import gg.turnip.streamer.network.remote.*
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.StreamChannelDialog
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.selectLanguage.StreamSelectLanguageDialog
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamQuality.StreamQualityDialog
@@ -93,6 +92,8 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     var meDataResponse = MutableLiveData<StreamMeDataResponse>()
     var stopStreamService = MutableLiveData<Boolean>()
     val infobarModel = InfoBarModel(repository, context)
+
+    var earningResponse = MutableLiveData<StatefulResult<EarningsResponse>>()
 
     fun setMoreGamesIntersectionWithInstalledApps() {
         moreGames.clear()
@@ -663,6 +664,18 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
             Prefs.putString(Constants.KYC_DETAILS, kycDetails)
         } catch (e : Exception) {
             Log.e(TAG, "storeKYCData: ", e)
+        }
+    }
+
+    fun fetchEarningDetails() {
+        scope.launch(ApiConstant.context) {
+            val data =
+                StatefulResponseHandler(earningResponse) {
+                    repository.getEarnings()
+                }.handleResponse(
+                    context
+                )
+            Log.d("fetchEarningDetails", data.toString())
         }
     }
 

@@ -1,6 +1,9 @@
 package gg.turnip.streamer.ui.user
 
 import android.content.Intent
+import android.graphics.Color
+import android.graphics.LinearGradient
+import android.graphics.Shader
 import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -10,6 +13,7 @@ import android.widget.ImageView
 import android.widget.RelativeLayout
 import android.widget.TextView
 import androidx.appcompat.widget.AppCompatButton
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Observer
@@ -30,6 +34,8 @@ import gg.turnip.streamer.BaseNavFragment
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerNavHostFragment
 import gg.turnip.streamer.StreamerSharedViewModel
+import gg.turnip.streamer.network.data.kyc.EarningsResponse
+import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamerError.ErrorParam
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamingAccount
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerFBAuthParam
@@ -146,13 +152,12 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, V
                 loginWithFacebook()
             }
 
-
         } else if (status == "completed") {
-            no_payments_view.visibility = View.VISIBLE
+            sharedViewModel.fetchEarningDetails()
             no_login_payments.visibility = View.INVISIBLE
             updateKYC.visibility = View.INVISIBLE
             view?.findViewById<TextView>(R.id.launch_kyc_details)?.setOnClickListener {
-                findNavController().navigate(R.id.KYCDetailsFragment)
+                launchKYCDetails()
             }
         } else {
             no_payments_view.visibility = View.INVISIBLE
@@ -163,6 +168,10 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, V
                 findNavController().navigate(R.id.KYCRegistrationFragment)
             }
         }
+    }
+
+    private fun launchKYCDetails() {
+        findNavController().navigate(R.id.KYCDetailsFragment)
     }
 
 
@@ -238,6 +247,29 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, V
                 }
 
             })
+
+        sharedViewModel.earningResponse.observe(viewLifecycleOwner, Observer {
+            if (it is Success<EarningsResponse>) {
+                view_kyc_payments.visibility = View.VISIBLE
+                val earningTextView = view_kyc_payments.findViewById<TextView>(R.id.earning_amount)
+                val earningText = it.data.data.totalAmount.toString()
+                earningTextView.text = earningText
+                val width = earningTextView.paint.measureText(earningText)
+                earningTextView.paint.shader = LinearGradient(0f, 0f, width, earningTextView.textSize,
+                    intArrayOf(ContextCompat.getColor(requireContext(),R.color.gradient_start_yellow),
+                        ContextCompat.getColor(requireContext(),R.color.gradient_end_blue)),
+                    floatArrayOf(0f, 1f),
+                    Shader.TileMode.CLAMP
+                )
+                view_kyc_payments.findViewById<TextView>(R.id.settlement_amount).text = it.data.data.settledAmount.toString()
+                view_kyc_payments.findViewById<View>(R.id.launch_kyc_details).setOnClickListener {
+                    launchKYCDetails()
+                }
+
+            } else {
+                no_payments_view.visibility = View.VISIBLE
+            }
+        })
 
 
     }

@@ -612,6 +612,10 @@
         <item name="android:fontFamily">@font/space_regular</item>
     </style>
 
+    <style name="Space24spWhiteBold" parent="Space16spWhiteBold">
+        <item name="android:textSize">@dimen/twenty_four_sp</item>
+    </style>
+
 
     <style name="Space20spWhiteBold" parent="@android:style/TextAppearance">
         <item name="android:textColor">@color/turnip_white</item>

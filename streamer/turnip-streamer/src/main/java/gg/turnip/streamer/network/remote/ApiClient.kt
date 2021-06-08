@@ -115,4 +115,7 @@ class ApiClient(context: Context) {
     suspend fun registerForKYC(request: KYCMetaData) = apiService.registerForKYC(request)
 
     suspend fun getKYCData() = apiService.getKYCData()
+
+    suspend fun getEarnings() = apiService.getEarnings()
+
 }

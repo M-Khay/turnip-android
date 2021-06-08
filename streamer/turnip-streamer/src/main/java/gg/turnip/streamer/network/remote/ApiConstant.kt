@@ -23,6 +23,8 @@ object ApiConstant {
     const val GET_THUMBNAIL_INFO = "/api/v1/streams/thumbnails"
     const val DELETE_THUMBNAIL = "/api/v1/streams/thumbnails/"
 
+    const val USER_EARNINGS = "/api/v1/users/earning"
+
     //kyc
     const val REGISTER_KYC = "/api/v1/users/kyc"
 

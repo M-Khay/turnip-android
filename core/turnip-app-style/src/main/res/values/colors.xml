@@ -53,7 +53,9 @@
     <color name="green_live_indicator">#6fcf97</color>
     <color name="lightGreen">#6fcf97</color>
     <color name="green_internal_notification_background">#cafbd4</color>
-
-
+    <color name="yellow_amount">#EBD182</color>
+    
+    <color name="gradient_start_yellow">#FCDF70</color>
+    <color name="gradient_end_blue">#7D72FA</color>
 
 </resources>

@@ -137,10 +137,10 @@ class AddRoomPaymentFragment(containerFragmentListener: ContainerFragmentListene
             }
 
             if (paymentSwitch.isChecked) {
-                if (amount_et.text.isNullOrEmpty() || amount_et.text.toString().toInt() == 0) {
+                if (amount_et.text.isNullOrEmpty() || amount_et.text.toString().toInt() < 2) {
                     Toast.makeText(
                         requireContext(),
-                        "Please enter price amount.",
+                        "Price Should be minimum ₹2",
                         Toast.LENGTH_SHORT
                     ).show()
                     return@setOnClickListener

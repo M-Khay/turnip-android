@@ -508,8 +508,8 @@
         <item name="android:fontFamily">@font/space_regular</item>
     </style>
 
-    <style name="Space10spWhiteBold" parent="Space12spWhiteBold">
-        <item name="android:textSize">@dimen/ten_sp</item>
+    <style name="Space9spWhiteBold" parent="Space12spWhiteBold">
+        <item name="android:textSize">@dimen/nine_sp</item>
     </style>
 
     <style name="SpaceBold12spWhiteNormal" parent="@android:style/TextAppearance">

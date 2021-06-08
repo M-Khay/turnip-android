@@ -21,6 +21,7 @@ import android.view.*
 import android.view.WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
 import android.view.animation.AnimationUtils
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.annotation.RequiresApi
@@ -125,7 +126,7 @@ class OverlayManager(
     private var cameraControl: View? = null
     private var micControl: View? = null
     private var streamControl: View? = null
-    private var speakerName : TextView? = null
+    private var speakerContainer : LinearLayout? = null
     private val windowManager = context.getSystemService(WINDOW_SERVICE) as WindowManager
 
     private var alertDialog: AlertDialog? = null
@@ -333,7 +334,7 @@ class OverlayManager(
         toolTipView = floatingView?.findViewById(R.id.toolTipView)
         audio = floatingView?.findViewById(R.id.audio_icon)
         logo = floatingView?.findViewById(R.id.turnip_logo)
-        speakerName = floatingView?.findViewById(R.id.speaker_name)
+        speakerContainer = floatingView?.findViewById(R.id.speaker_container)
         play = floatingView?.findViewById(R.id.play_button)
         //Add the view to the window.
 
@@ -493,11 +494,22 @@ class OverlayManager(
     }
 
     private fun populateBubbleSpeakerView() {
+        val speakerName = floatingView?.findViewById<TextView>(R.id.speaker_name)
+        val memberCount = floatingView?.findViewById<TextView>(R.id.member_count)
+
         TurnipPlatformApiImpl.getApp().getAPI(TurnipAudioApi::class.java)?.getSpeakerLiveData()?.observe(
             lifecycleOwner, Observer {
-                val name : String = it.first
-                val profilePic : String = it.second
-                if (name.isNotEmpty()) {
+                if (it == null) {
+                    speakerContainer?.visibility = View.GONE
+                    logo?.setImageResource(R.drawable.turnip_bubble_logo)
+                    logo?.tag = ""
+                    return@Observer
+                } else {
+                    speakerContainer?.visibility = View.VISIBLE
+                }
+                val name : String? = it.name
+                val profilePic : String? = it.displayPic
+                if (name.isNullOrEmpty().not()) {
                     if (speakerName?.text != name) {
                         speakerName?.text = name
                         speakerName?.visibility = View.VISIBLE
@@ -507,11 +519,11 @@ class OverlayManager(
                         speakerName?.text = "You"
                         speakerName?.visibility = View.VISIBLE
                     } else {
-                        speakerName?.visibility = View.GONE
+                        //speakerName?.visibility = View.GONE
                     }
                 }
                 logo?.let { iv ->
-                    if (profilePic.isNotEmpty() && iv.tag != profilePic) {
+                    if (profilePic.isNullOrEmpty().not() && iv.tag != profilePic) {
                         Glide.with(context).load(profilePic)
                             .error(Glide.with(context).load(R.drawable.turnip_bubble_logo)
                                 .transform(CenterCrop(), RoundedCorners(48)))
@@ -523,6 +535,8 @@ class OverlayManager(
                         iv.tag = ""
                     }
                 }
+
+                memberCount?.text = it.memberCount.toString()
 
             }
         )

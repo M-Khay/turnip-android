@@ -38,6 +38,7 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
     private val leaveChannelQueue : Queue<String> = LinkedList<String>()
     private lateinit var mChannelKey : String
     private val mByteQueue : Queue<ByteArray> = LinkedList<ByteArray>()
+    private var memberCount  = 0
 
 
     //private val fileWriter = PCMDataFileWriter(context, "room")
@@ -292,6 +293,7 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
         Log.d(TAG, "onJoinChannelSuccess: ")
         mIsChannelJoined = true
         roomAPIListener?.onChannelJoinSuccess("channel: $channel elapsed Time: $elapsed:")
+        memberCount++
     }
 
     override fun onUserOffline(uid: Int, reason: Int) {
@@ -302,12 +304,14 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
             2 -> "USER_OFFLINE_BECOME_AUDIENCE"
             else -> "UNKNOWN_REASON"
         }
+        memberCount--
         roomAPIListener?.onUserOffline(uid, reasonForOffline)
     }
 
     override fun onUserJoined(uid: Int, elapsed: Int) {
         Log.d(TAG, "onUserJoined: ")
         roomAPIListener?.onUserJoined(uid, elapsed)
+        memberCount++
     }
 
     override fun onAudioRouteChanged(route: Int) {
@@ -426,4 +430,6 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
 
         const val TAG = "RoomManager"
     }
+
+    fun getMemberCount() : Int = memberCount
 }

@@ -22,6 +22,7 @@ import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
 import com.example.turnip_audio.TurnipAudioApi
+import com.example.turnip_audio.data.SpeakerData
 import com.rooms.appState.PusherEventListener
 import com.rooms.database.ChatMessages
 import com.rooms.database.TurnipRoomDatabaseClient
@@ -68,7 +69,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
 
     private val coroutineContext: CoroutineContext get() = Job() + Dispatchers.Default
     private val scope = CoroutineScope(coroutineContext)
-    private val speakerNameLiveData : MutableLiveData<Pair<String,String>> = MutableLiveData()
+    private val speakerNameLiveData : MutableLiveData<SpeakerData> = MutableLiveData()
 
 
     companion object {
@@ -294,6 +295,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
 
     private fun killService() {
         TurnipPlatformApiImpl.getApp().getAPI(TurnipAudioApi::class.java)?.removeAudioSource()
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipAudioApi::class.java)?.removeSpeakerLiveData()
         stopForeground(true)
         stopSelf()
     }
@@ -474,14 +476,14 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
 
     override fun onProminentSpeakerChanged(uId: Int, volume: Int) {
         if (0 == uId) {
-            speakerNameLiveData.postValue(Pair("",""))
+            speakerNameLiveData.postValue(SpeakerData("","",mRoomManager!!.getMemberCount()))
             Log.d(TAG, "onProminentSpeakerChanged: self")
         } else {
             CoroutineScope(Main).launch {
                 withContext(IO) {
                     val userInfo = mChatsManager?.getUserAttributesForUser(uId)
                     Log.d(TAG, "onProminentSpeakerChanged: ${userInfo?.first}  pic : ${userInfo?.second}")
-                    speakerNameLiveData.postValue(userInfo)
+                    speakerNameLiveData.postValue(SpeakerData(userInfo?.first,userInfo?.second,mRoomManager!!.getMemberCount()))
                 }
             }
         }

@@ -1,6 +1,7 @@
 package com.example.turnip_audio
 
 import androidx.lifecycle.MutableLiveData
+import com.example.turnip_audio.data.SpeakerData
 import java.util.*
 
 interface TurnipAudioApi {
@@ -9,9 +10,9 @@ interface TurnipAudioApi {
     fun registerAudioSourceListener(listener : AudioSourceListener)
     fun removeAudioSource()
     fun removeAudioSourceListener(listener: AudioSourceListener)
-    fun addSpeakerLiveData(liveData: MutableLiveData<Pair<String,String>>)
+    fun addSpeakerLiveData(liveData: MutableLiveData<SpeakerData>)
     fun removeSpeakerLiveData()
-    fun getSpeakerLiveData() : MutableLiveData<Pair<String,String>>?
+    fun getSpeakerLiveData() : MutableLiveData<SpeakerData>?
 }
 
 interface AudioSourceListener {

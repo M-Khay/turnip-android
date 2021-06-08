@@ -1,13 +1,14 @@
 package com.example.turnip_audio
 
 import androidx.lifecycle.MutableLiveData
+import com.example.turnip_audio.data.SpeakerData
 import java.util.*
 
 class TurnipAudioImpl : TurnipAudioApi {
 
     private var mExternalAudioBuffer: Queue<ByteArray>? = null
     private var listeners: MutableList<AudioSourceListener> = mutableListOf()
-    private var speakerData : MutableLiveData<Pair<String,String>>? = null
+    private var speakerData : MutableLiveData<SpeakerData>? = null
 
     override fun addAudioSourceBuffer(buffer: Queue<ByteArray>) {
         mExternalAudioBuffer = buffer
@@ -42,11 +43,12 @@ class TurnipAudioImpl : TurnipAudioApi {
         }
     }
 
-    override fun addSpeakerLiveData(liveData: MutableLiveData<Pair<String, String>>) {
+    override fun addSpeakerLiveData(liveData: MutableLiveData<SpeakerData>) {
         speakerData = liveData
     }
 
     override fun removeSpeakerLiveData() {
+        speakerData?.postValue(null)
         speakerData = null
     }
 

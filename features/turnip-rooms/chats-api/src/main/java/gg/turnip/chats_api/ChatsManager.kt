@@ -37,9 +37,8 @@ class ChatsManager(
     private var mRtmChannel: RtmChannel? = null
     private var mIsChannelJoined = false
     private var mIsLoggedIn = false
-
-
     private var mUserInfo: UserInfo? = null
+    private val speakerInformation : MutableMap<Int,Pair<String,String>>  = mutableMapOf()
 
     init {
         try {
@@ -166,9 +165,13 @@ class ChatsManager(
     }
 
     override suspend fun getUserAttributesForUser(uid: Int): Pair<String,String> {
+
+        if (speakerInformation[uid] != null) {
+            return speakerInformation[uid]!!
+        }
+
         var name = ""
         var profile = ""
-
         Log.d(LOG_TAG, "getUserAttributesForUser:  before await")
         val cor = CoroutineScope(IO).launch {
             mRtmClient.getUserAttributes(
@@ -196,6 +199,9 @@ class ChatsManager(
         delay(400)
         cor.cancel(CancellationException("expired after max time limit passed"))
         Log.d(LOG_TAG, "getUserAttributesForUser : after await ")
-        return Pair(name,profile)
+
+        val info = Pair(name,profile)
+        speakerInformation[uid] = info
+        return info
     }
 }

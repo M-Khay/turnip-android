@@ -1,7 +1,6 @@
 package gg.turnip.streamer.ui.user
 
 import android.content.Intent
-import android.graphics.Color
 import android.graphics.LinearGradient
 import android.graphics.Shader
 import android.net.Uri
@@ -252,13 +251,23 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, V
             if (it is Success<EarningsResponse>) {
                 view_kyc_payments.visibility = View.VISIBLE
                 val earningTextView = view_kyc_payments.findViewById<TextView>(R.id.earning_amount)
-                val earningText = it.data.data.totalAmount.toString()
+
+                val values = it.data.data.totalAmount.toString().split(".")
+                val earningText = values[0]
                 earningTextView.text = earningText
+
+                if (values.size == 2) {
+                    val decimalTextView  = view_kyc_payments.findViewById<TextView>(R.id.earning_amount_decimal)
+                    decimalTextView.text = ".".plus(values[1])
+                    decimalTextView.visibility = View.VISIBLE
+                }
+
                 val width = earningTextView.paint.measureText(earningText)
-                earningTextView.paint.shader = LinearGradient(0f, 0f, width, earningTextView.textSize,
+                val height = earningTextView.lineHeight.toFloat()
+                earningTextView.paint.shader = LinearGradient(0f, 0f, width, height,
                     intArrayOf(ContextCompat.getColor(requireContext(),R.color.gradient_start_yellow),
                         ContextCompat.getColor(requireContext(),R.color.gradient_end_blue)),
-                    floatArrayOf(0f, 1f),
+                    null,
                     Shader.TileMode.CLAMP
                 )
                 view_kyc_payments.findViewById<TextView>(R.id.settlement_amount).text = it.data.data.settledAmount.toString()

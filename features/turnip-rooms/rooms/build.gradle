@@ -25,6 +25,10 @@ android {
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
+        local {
+            initWith debug
+            matchingFallbacks = ['debug', 'release']
+        }
     }
 
     kotlinOptions {

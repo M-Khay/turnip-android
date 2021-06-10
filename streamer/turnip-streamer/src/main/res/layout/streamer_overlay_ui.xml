@@ -36,9 +36,7 @@
         android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toEndOf="@+id/camera_view_container"
-        app:layout_constraintTop_toTopOf="parent"
-
-        />
+        app:layout_constraintTop_toTopOf="parent"/>
 
 
     <androidx.cardview.widget.CardView
@@ -53,7 +51,9 @@
         app:cardCornerRadius="30dp"
         app:cardPreventCornerOverlap="false"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        android:layout_marginBottom="@dimen/four_dp">
 
         <FrameLayout android:id="@+id/bubbleFrameLayout"
             android:layout_width="match_parent"
@@ -111,18 +111,18 @@
         android:layout_width="wrap_content"
         android:layout_height="match_parent"
         android:layout_gravity="center"
-        android:layout_marginStart="35dp"
+        android:layout_marginStart="30dp"
         android:background="@drawable/overlay_live_background"
-        android:fontFamily="@font/space_semibold"
+        android:fontFamily="@font/space_bold"
         android:gravity="center"
         android:paddingLeft="4dp"
         android:paddingRight="4dp"
         android:text="@string/live"
-        android:visibility="gone"
         android:textColor="@color/colorTimerText"
-        android:textSize="12sp"
+        android:textSize="10sp"
         android:translationY="@dimen/four_dp"
         android:translationZ="10dp"
+        android:visibility="gone"
         app:layout_constraintStart_toStartOf="parent" />
 
 
@@ -142,24 +142,23 @@
         android:layout_height="@dimen/fourteen_dp"
         android:orientation="horizontal"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        android:layout_marginStart="@dimen/sixteen_dp"
-        android:layout_marginBottom="@dimen/two_dp"
+        app:layout_constraintStart_toEndOf="@id/audio_icon"
+        android:layout_marginStart="@dimen/two_dp"
         android:background="@drawable/button_grey_bg_rounded_16"
-        android:elevation="2dp"
-        android:gravity="center_vertical"
-        android:visibility="gone">
+        android:translationZ="@dimen/twelve_dp"
+        android:gravity="center_vertical">
 
         <TextView
             android:id="@+id/speaker_name"
-            style="@style/Space9spWhiteBold"
+            style="@style/Space10spWhiteBold"
             android:layout_width="wrap_content"
             android:layout_height="match_parent"
-            tools:text="something"
+            tools:text="somesdsdsdsdsdds"
             android:paddingStart="@dimen/four_dp"
             android:paddingEnd="@dimen/four_dp"
+            android:maxLines="1"
             android:gravity="center"
-            android:maxWidth="@dimen/fifty_four_dp"
+            android:maxWidth="@dimen/forty_eight_dp"
             android:ellipsize="end" />
 
         <View
@@ -169,7 +168,7 @@
 
         <TextView
             android:id="@+id/member_count"
-            style="@style/Space9spWhiteBold"
+            style="@style/Space10spWhiteBold"
             android:layout_width="wrap_content"
             android:layout_height="match_parent"
             android:paddingStart="@dimen/four_dp"

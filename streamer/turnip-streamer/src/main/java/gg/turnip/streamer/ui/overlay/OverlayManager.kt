@@ -228,7 +228,10 @@ class OverlayManager(
         logo?.let {
             it.setImageResource(R.drawable.turnip_bubble_logo)
             it.tag = ""
+            it.alpha = 1f
         }
+        speakerNameTV?.text= ""
+        speakerNameTV?.alpha = 1f
 
     }
 

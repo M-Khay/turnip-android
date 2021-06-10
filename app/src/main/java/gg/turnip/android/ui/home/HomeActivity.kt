@@ -90,7 +90,7 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         val inAppHeaderNotificationFragment =
             App.getAPI(InAppNotificationApi::class.java)?.getInAppHeaderNotificationFragment()
         inAppHeaderNotificationFragment?.let {
-            fragmentTransaction.add(
+            fragmentTransaction.replace(
                 R.id.in_app_header_notification_container,
                 it
             )
@@ -104,7 +104,7 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         val inAppFloatingNotificationFragment =
             App.getAPI(InAppNotificationApi::class.java)?.getInAppFloatingNotificationFragment()
         inAppFloatingNotificationFragment?.let {
-            fragmentTransaction.add(
+            fragmentTransaction.replace(
                 R.id.in_app_floating_notification_container,
                 it
             )

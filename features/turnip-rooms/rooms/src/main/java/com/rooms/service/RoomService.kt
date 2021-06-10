@@ -476,14 +476,14 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
 
     override fun onProminentSpeakerChanged(uId: Int, volume: Int) {
         if (0 == uId) {
-            speakerNameLiveData.postValue(SpeakerData("","",mRoomManager!!.getMemberCount()))
+            speakerNameLiveData.postValue(SpeakerData("","",volume,mRoomManager!!.getMemberCount()))
             Log.d(TAG, "onProminentSpeakerChanged: self")
         } else {
             CoroutineScope(Main).launch {
                 withContext(IO) {
                     val userInfo = mChatsManager?.getUserAttributesForUser(uId)
                     Log.d(TAG, "onProminentSpeakerChanged: ${userInfo?.first}  pic : ${userInfo?.second}")
-                    speakerNameLiveData.postValue(SpeakerData(userInfo?.first,userInfo?.second,mRoomManager!!.getMemberCount()))
+                    speakerNameLiveData.postValue(SpeakerData(userInfo?.first,userInfo?.second,volume,mRoomManager!!.getMemberCount()))
                 }
             }
         }

@@ -192,7 +192,7 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
         if (mIsChannelJoined) {
             initiateLeaveChannel(mChannelKey)
         } else {
-            roomAPIListener?.onLeaveChannel(0, null)
+            roomAPIListener?.onLeaveChannel(0, mChannelKey)
         }
     }
 
@@ -247,6 +247,7 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
         mRtcEngine?.muteLocalAudioStream(true)
         userAudioState[mUID] = true
         roomAPIListener?.onAudioSpeakerStateChanged()
+        computeProminentSpeaker()
     }
 
     fun unMuteMic() {
@@ -255,6 +256,7 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
         userAudioState[mUID] = false
         mRtcEngine?.muteLocalAudioStream(false)
         roomAPIListener?.onAudioSpeakerStateChanged()
+        computeProminentSpeaker()
     }
 
     private fun registerEventHandler(handler: EventHandler?) {
@@ -372,7 +374,6 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
 
         if (oldData != userAudioVolume) {
             roomAPIListener?.onSpeakerInfoChanged()
-
             computeProminentSpeaker()
 
         }
@@ -389,12 +390,12 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
                 maxVolume = value
             }
         }
-        if (maxVolumeUser != -1 && maxVolume > 0 && (userAudioState[maxVolumeUser] != true)) {
+        if (maxVolumeUser != -1 && maxVolume > 20 && (userAudioState[maxVolumeUser] != true)) {
             Log.d(TAG, "computeProminentSpeaker: true $maxVolumeUser vol $maxVolume userAudioState[maxVolumeUser] ${userAudioState[maxVolumeUser]}")
             roomAPIListener?.onProminentSpeakerChanged(maxVolumeUser, maxVolume)
         } else {
             Log.d(TAG, "computeProminentSpeaker: false $maxVolumeUser vol $maxVolume userAudioState[maxVolumeUser] ${userAudioState[maxVolumeUser]}")
-            roomAPIListener?.onProminentSpeakerChanged(0, 0)
+            roomAPIListener?.onProminentSpeakerChanged(-1, maxVolume)
         }
     }
 

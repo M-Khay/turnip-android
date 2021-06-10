@@ -201,7 +201,9 @@ class ChatsManager(
         Log.d(LOG_TAG, "getUserAttributesForUser : after await ")
 
         val info = Pair(name,profile)
-        speakerInformation[uid] = info
+        if (name.isNullOrEmpty().not()) {
+            speakerInformation[uid] = info
+        }
         return info
     }
 }

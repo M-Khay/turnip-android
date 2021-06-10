@@ -30,11 +30,14 @@ import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.Observer
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
+import com.example.turnip_audio.AudioSpeakerListener
 import com.example.turnip_audio.TurnipAudioApi
+import com.example.turnip_audio.data.SpeakerData
 import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
@@ -52,6 +55,9 @@ import gg.turnip.streamer.utils.Constants.Analytics.SHOWING_BUBBLE
 import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.Prefs
 import gg.turnip.streamer.utils.ui.InfoTooltip
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.launch
 
 class OverlayManager(
     val context: Context,
@@ -127,6 +133,8 @@ class OverlayManager(
     private var micControl: View? = null
     private var streamControl: View? = null
     private var speakerContainer : LinearLayout? = null
+    var speakerNameTV : TextView? = null
+    var memberCountTV : TextView? = null
     private val windowManager = context.getSystemService(WINDOW_SERVICE) as WindowManager
 
     private var alertDialog: AlertDialog? = null
@@ -155,6 +163,73 @@ class OverlayManager(
 
     init {
         viewModel.setInternalAudioPercentage(internalAudioPercentage)
+    }
+
+    private val speakerListener = object : AudioSpeakerListener {
+        override fun onAudioSpeakerSourceAdded(liveData: MutableLiveData<SpeakerData>) {
+            speakerContainer?.visibility = View.VISIBLE
+            observeExternalSpeakerInfo(liveData)
+        }
+
+        override fun onAudioSpeakerRemoved(speakerData: MutableLiveData<SpeakerData>?) {
+            GlobalScope.launch(Dispatchers.Main) {
+                speakerData?.removeObserver(speakerObserver)
+                speakerContainer?.visibility = View.GONE
+                setSpeakerDefaultState()
+            }
+        }
+    }
+
+    private val speakerObserver = Observer<SpeakerData?> {
+        if (it == null) {
+            setSpeakerDefaultState()
+            return@Observer
+        }
+        if (it.volume < 20) {
+            logo?.alpha = 0.7f
+            speakerNameTV?.alpha = 0.7f
+            return@Observer
+        } else {
+            logo?.alpha = 1f
+            speakerNameTV?.alpha = 1f
+        }
+
+        val name: String? = it.name
+        if (name.isNullOrEmpty().not()) {
+            if (speakerNameTV?.text != name) {
+                speakerNameTV?.text = name
+            }
+        }
+        val profilePic: String? = it.displayPic
+
+        logo?.let { iv ->
+            if (iv.tag != profilePic) {
+                if (profilePic.isNullOrEmpty()) {
+                    setSpeakerDefaultState()
+                } else {
+                    Glide.with(context).load(profilePic)
+                        .error(
+                            Glide.with(context).load(R.drawable.turnip_bubble_logo)
+                                .transform(CenterCrop(), RoundedCorners(48))
+                        )
+                        .transform(CenterCrop(), RoundedCorners(48))
+                        .into(iv)
+                    iv.tag = profilePic
+                }
+
+            }
+        }
+
+        memberCountTV?.text = it.memberCount.toString()
+
+    }
+
+    private fun setSpeakerDefaultState() {
+        logo?.let {
+            it.setImageResource(R.drawable.turnip_bubble_logo)
+            it.tag = ""
+        }
+
     }
 
     private fun turnipToastInfoViewParams(flag: Int) = WindowManager.LayoutParams(
@@ -376,7 +451,7 @@ class OverlayManager(
 
         showBubbleToolTip(textureView!!)
 
-        populateBubbleSpeakerView()
+        listenForExternalSpeakerDetail()
 
         floatingView?.setOnTouchListener(object : View.OnTouchListener {
             private var initialX = 0
@@ -493,52 +568,16 @@ class OverlayManager(
         )
     }
 
-    private fun populateBubbleSpeakerView() {
-        val speakerName = floatingView?.findViewById<TextView>(R.id.speaker_name)
-        val memberCount = floatingView?.findViewById<TextView>(R.id.member_count)
+    private fun listenForExternalSpeakerDetail() {
+        memberCountTV = floatingView?.findViewById(R.id.member_count)
+        speakerNameTV = floatingView?.findViewById(R.id.speaker_name)
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipAudioApi::class.java)
+            ?.registerAudioSpeakerListener(speakerListener)
+    }
 
-        TurnipPlatformApiImpl.getApp().getAPI(TurnipAudioApi::class.java)?.getSpeakerLiveData()?.observe(
-            lifecycleOwner, Observer {
-                if (it == null) {
-                    speakerContainer?.visibility = View.GONE
-                    logo?.setImageResource(R.drawable.turnip_bubble_logo)
-                    logo?.tag = ""
-                    return@Observer
-                } else {
-                    speakerContainer?.visibility = View.VISIBLE
-                }
-                val name : String? = it.name
-                val profilePic : String? = it.displayPic
-                if (name.isNullOrEmpty().not()) {
-                    if (speakerName?.text != name) {
-                        speakerName?.text = name
-                        speakerName?.visibility = View.VISIBLE
-                    }
-                } else {
-                    if (micOn){
-                        speakerName?.text = "You"
-                        speakerName?.visibility = View.VISIBLE
-                    } else {
-                        //speakerName?.visibility = View.GONE
-                    }
-                }
-                logo?.let { iv ->
-                    if (profilePic.isNullOrEmpty().not() && iv.tag != profilePic) {
-                        Glide.with(context).load(profilePic)
-                            .error(Glide.with(context).load(R.drawable.turnip_bubble_logo)
-                                .transform(CenterCrop(), RoundedCorners(48)))
-                            .transform(CenterCrop(), RoundedCorners(48))
-                            .into(iv)
-                        iv.tag = profilePic
-                    } else {
-                        iv.setImageResource(R.drawable.turnip_bubble_logo)
-                        iv.tag = ""
-                    }
-                }
-
-                memberCount?.text = it.memberCount.toString()
-
-            }
+    fun observeExternalSpeakerInfo(liveData: MutableLiveData<SpeakerData>) {
+        liveData.observe(
+            lifecycleOwner, speakerObserver
         )
     }
 
@@ -901,6 +940,9 @@ class OverlayManager(
         expandedOverlay?.resetViews()
         expandedPortraitOverlay?.removeView()
         expandedPortraitOverlay?.resetViews()
+
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipAudioApi::class.java)
+            ?.removeAudioSpeakerListener(speakerListener)
         //  listener?.stopServiceBeforeGoingLive()
     }
 

@@ -1,5 +1,6 @@
 package com.example.turnip_audio
 
+import android.util.Log
 import androidx.lifecycle.MutableLiveData
 import com.example.turnip_audio.data.SpeakerData
 import java.util.*
@@ -9,6 +10,8 @@ class TurnipAudioImpl : TurnipAudioApi {
     private var mExternalAudioBuffer: Queue<ByteArray>? = null
     private var listeners: MutableList<AudioSourceListener> = mutableListOf()
     private var speakerData : MutableLiveData<SpeakerData>? = null
+    private var speakerListeners: MutableList<AudioSpeakerListener> = mutableListOf()
+
 
     override fun addAudioSourceBuffer(buffer: Queue<ByteArray>) {
         mExternalAudioBuffer = buffer
@@ -45,13 +48,42 @@ class TurnipAudioImpl : TurnipAudioApi {
 
     override fun addSpeakerLiveData(liveData: MutableLiveData<SpeakerData>) {
         speakerData = liveData
+        notifySpeakerListeners(false)
     }
 
     override fun removeSpeakerLiveData() {
-        speakerData?.postValue(null)
-        speakerData = null
+        notifySpeakerListeners(true)
+        Log.d(TAG, "removeSpeakerLiveData: ")
     }
 
-    override fun getSpeakerLiveData() = speakerData
+    override fun registerAudioSpeakerListener(listener: AudioSpeakerListener) {
+        speakerListeners.add(listener)
+        notifySpeakerListeners(speakerData == null)
+        Log.d(TAG, "registerAudioSpeakerListener: ")
+    }
+
+    private fun notifySpeakerListeners(isRemoved : Boolean) {
+        speakerListeners.forEach { listener ->
+            if (isRemoved) {
+                listener.onAudioSpeakerRemoved(speakerData)
+            } else if (speakerData != null){
+                listener.onAudioSpeakerSourceAdded(speakerData!!)
+            }
+        }
+        Log.d(TAG, "notifySpeakerListeners: ")
+    }
+
+    override fun removeAudioSpeakerListener(listener: AudioSpeakerListener) {
+        speakerListeners.forEachIndexed { index, sourceListener ->
+            if (sourceListener == listener) {
+                speakerListeners.removeAt(index)
+            }
+        }
+    }
+
+    companion object {
+        const val TAG = "TurnipAudioApiImpl"
+    }
+
 
 }

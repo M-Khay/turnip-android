@@ -12,10 +12,16 @@ interface TurnipAudioApi {
     fun removeAudioSourceListener(listener: AudioSourceListener)
     fun addSpeakerLiveData(liveData: MutableLiveData<SpeakerData>)
     fun removeSpeakerLiveData()
-    fun getSpeakerLiveData() : MutableLiveData<SpeakerData>?
+    fun registerAudioSpeakerListener(listener: AudioSpeakerListener)
+    fun removeAudioSpeakerListener(listener: AudioSpeakerListener)
 }
 
 interface AudioSourceListener {
     fun onAudioBufferAdded(buffer: Queue<ByteArray>)
     fun onAudioBufferRemoved()
+}
+
+interface AudioSpeakerListener {
+    fun onAudioSpeakerSourceAdded(liveData: MutableLiveData<SpeakerData>)
+    fun onAudioSpeakerRemoved(speakerData: MutableLiveData<SpeakerData>?)
 }

@@ -69,7 +69,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
 
     private val coroutineContext: CoroutineContext get() = Job() + Dispatchers.Default
     private val scope = CoroutineScope(coroutineContext)
-    private val speakerNameLiveData : MutableLiveData<SpeakerData> = MutableLiveData()
+    private var speakerNameLiveData : MutableLiveData<SpeakerData>? = MutableLiveData()
 
 
     companion object {
@@ -144,12 +144,6 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
                 leaveChatChannel()
                 mRoomManager?.leaveChannel()
 
-            }
-            RoomAction.STOP_SERVICE.name -> {
-                result = Service.START_NOT_STICKY
-                mRoomManager?.leaveChannel()
-                leaveChatChannel()
-                killService()
             }
             RoomAction.SPEAKER_ON.name -> {
                 mRoomManager?.setAudioSourceToSpeaker()
@@ -296,6 +290,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
     private fun killService() {
         TurnipPlatformApiImpl.getApp().getAPI(TurnipAudioApi::class.java)?.removeAudioSource()
         TurnipPlatformApiImpl.getApp().getAPI(TurnipAudioApi::class.java)?.removeSpeakerLiveData()
+        speakerNameLiveData = null
         stopForeground(true)
         stopSelf()
     }
@@ -429,8 +424,10 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
             TurnipPlatformApiImpl.getApp().getAPI(TurnipAudioApi::class.java)
                 ?.addAudioSourceBuffer(it)
         }
-        TurnipPlatformApiImpl.getApp().getAPI(TurnipAudioApi::class.java)
-            ?.addSpeakerLiveData(speakerNameLiveData)
+        speakerNameLiveData?.let {
+            TurnipPlatformApiImpl.getApp().getAPI(TurnipAudioApi::class.java)
+                ?.addSpeakerLiveData(it)
+        }
     }
 
     override fun onLeaveChannel(elapsed: Int, leftChannel: String?) {
@@ -476,14 +473,16 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
 
     override fun onProminentSpeakerChanged(uId: Int, volume: Int) {
         if (0 == uId) {
-            speakerNameLiveData.postValue(SpeakerData("","",volume,mRoomManager!!.getMemberCount()))
+            speakerNameLiveData?.postValue(SpeakerData("You","",volume,mRoomManager!!.getMemberCount()))
             Log.d(TAG, "onProminentSpeakerChanged: self")
-        } else {
+        } else if (-1 == uId) {
+            speakerNameLiveData?.postValue(SpeakerData("","",volume,mRoomManager!!.getMemberCount()))
+        }else {
             CoroutineScope(Main).launch {
                 withContext(IO) {
                     val userInfo = mChatsManager?.getUserAttributesForUser(uId)
                     Log.d(TAG, "onProminentSpeakerChanged: ${userInfo?.first}  pic : ${userInfo?.second}")
-                    speakerNameLiveData.postValue(SpeakerData(userInfo?.first,userInfo?.second,volume,mRoomManager!!.getMemberCount()))
+                    speakerNameLiveData?.postValue(SpeakerData(userInfo?.first,userInfo?.second,volume,mRoomManager!!.getMemberCount()))
                 }
             }
         }

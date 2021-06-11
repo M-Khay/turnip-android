@@ -129,12 +129,14 @@ object UiUtil {
             if (showError) {
                 et.error = context.getString(R.string.pan_card_digit_error)
             }
+            et.requestFocus()
             return false
         }
         if (Pattern.compile(REGEX_PAN_CARD).matcher(text).matches().not()) {
             if (showError) {
                 et.error = context.getString(R.string.pan_card_invalid)
             }
+            et.requestFocus()
             return false
         }
         return true

@@ -6,7 +6,7 @@ import android.view.View
 import android.view.ViewGroup
 import com.example.rooms_ui.R
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import com.rooms.ui.room.discussion.RoomChatFragment
+import com.rooms.ui.room.chat.RoomChatFragment
 import kotlinx.android.synthetic.main.bottomsheet_remove_pinned_note.*
 
 class RemoveHostNoteBottomSheet : BottomSheetDialogFragment() {

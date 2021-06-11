@@ -90,7 +90,10 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
                         resetAndHideChatBadge()
                         highlightSelectedPageHeader(2)
                     }
-                }
+                    3 -> {
+                        highlightSelectedPageHeader(3)
+                    }
+                    }
             }
         })
 
@@ -313,7 +316,7 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
 
 
     fun highlightSelectedPageHeader(selectedPage: Int) {
-        for (i in 0..2) {
+        for (i in 0..3) {
             if (i == selectedPage) {
                 highlighterList[i].isEnabled = true
                 textList[i].isSelected = true
@@ -331,6 +334,11 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
     }
 
     fun setupNavigatonHeaderWithViewPager() {
+
+        donations.setOnClickListener {
+            viewPager.currentItem = 3
+        }
+
         payments.setOnClickListener {
             viewPager.currentItem = 2
         }
@@ -342,13 +350,16 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
             viewPager.currentItem = 0
         }
 
+
         highlighterList.add(0, room_detail_highlighter)
         highlighterList.add(1, registration_highlighter)
         highlighterList.add(2, payments_highlighter)
+        highlighterList.add(3, donation_highlighter)
 
         textList.add(0, basic_info_text)
         textList.add(1, registration_text)
         textList.add(2, chat_text_header)
+        textList.add(3, donation_text_header)
     }
 
     override fun onDestroy() {

@@ -121,10 +121,21 @@
         app:layout_constraintStart_toEndOf="@+id/dot" />
     </androidx.constraintlayout.widget.ConstraintLayout>
 
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:id="@+id/view_pager_header"
+        android:scrollbars="none"
+        app:layout_constraintTop_toBottomOf="@id/header">
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/basic_info"
         android:layout_width="wrap_content"
-        app:layout_constraintTop_toBottomOf="@id/header"
+        app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         android:layout_marginStart="@dimen/thirty_two_dp"
         android:layout_marginTop="@dimen/thirty_two_dp"
@@ -152,11 +163,10 @@
             />
     </androidx.constraintlayout.widget.ConstraintLayout>
 
-
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/registration"
         android:layout_width="wrap_content"
-        app:layout_constraintTop_toBottomOf="@id/header"
+        app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toEndOf="@id/basic_info"
         android:layout_marginStart="@dimen/twenty_four_dp"
         android:layout_marginTop="@dimen/thirty_two_dp"
@@ -187,7 +197,7 @@
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="wrap_content"
         android:id="@+id/payments"
-        app:layout_constraintTop_toBottomOf="@id/header"
+        app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toEndOf="@id/registration"
         android:layout_marginStart="@dimen/twenty_four_dp"
         android:layout_marginTop="@dimen/thirty_two_dp"
@@ -231,10 +241,48 @@
             android:src="@drawable/heading_underline_selector"
             />
     </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="wrap_content"
+        android:id="@+id/donations"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@id/payments"
+        android:layout_marginStart="@dimen/twenty_four_dp"
+        android:layout_marginEnd="@dimen/thirty_two_dp"
+        android:layout_marginTop="@dimen/thirty_two_dp"
+        android:layout_height="wrap_content">
+
+        <TextView
+            android:id="@+id/donation_text_header"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            android:text="@string/donations"
+            android:textColor="@drawable/selector_text_color_white_70_opacity_white"
+            style="@style/SpaceBold16spWhiteNormal"
+            />
+
+
+        <ImageView
+            android:id="@+id/donation_highlighter"
+            android:layout_width="0dp"
+            android:layout_height="2dp"
+            android:layout_marginTop="@dimen/four_dp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/donation_text_header"
+            android:src="@drawable/heading_underline_selector"
+            />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+    </HorizontalScrollView>
     <androidx.viewpager2.widget.ViewPager2
         android:id="@+id/viewPager"
         android:layout_width="match_parent"
-        app:layout_constraintTop_toBottomOf="@id/payments"
+        app:layout_constraintTop_toBottomOf="@id/view_pager_header"
         android:layout_height="0dp"
         app:layout_constraintBottom_toTopOf="@id/room_registration_view"
         android:layout_weight="1" />
@@ -257,7 +305,7 @@
         android:layout_height="0dp"
         layout="@layout/progress_bar_with_background"
         android:visibility="gone"
-        app:layout_constraintTop_toBottomOf="@id/payments"
+        app:layout_constraintTop_toBottomOf="@id/view_pager_header"
         app:layout_constraintBottom_toTopOf="@id/room_registration_view"
      />
 

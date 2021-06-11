@@ -181,7 +181,7 @@
     <string name="end_registration_desc_text">On ending, participants won’t be able to register and you cannot restart the registrations again.</string>
     <string name="registration_closed_title">Registrations Closed</string>
     <string name="registration_closed_desc">Once ended, registrations cannot be started again</string>
-   <string name="disable_registration_title">Disable Registrations?</string>
+    <string name="disable_registration_title">Disable Registrations?</string>
     <string name="disable_registration_desc">On turning off registrations, people with the link can still pay to access the audio and chat lobbies. Are you sure?</string>
     <string name="entry_amount_text">₹ %d</string>
 
@@ -211,6 +211,12 @@
     <string name="move_publisher_text">Make a speaker</string>
     <string name="publisher_notification_text">You are added as a speaker. You can now unmute yourself and speak. </string>
     <string name="audience_notification_text">You were muted by the room owner</string>
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="hello_blank_fragment">Hello blank fragment</string>
 
+
+    <string name="donate_title_text">Donate a Sticker</string>
+    <string name="donate_subtitle_text">Support your favourite creator by selecting a sticker to donate</string>
+    <string name="donated_stickers_text">Donated stickers will also be shown on stream when the streamer goes live.</string>
 
 </resources>

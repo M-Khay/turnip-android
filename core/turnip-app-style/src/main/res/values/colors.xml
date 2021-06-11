@@ -47,6 +47,7 @@
     <color name="colorPlaceholder">#a59ef0</color>
     <color name="colorTransparentPrimaryTextBackground">#b328333f</color>
     <color name="colorTimerRedBackground">#e03e3e</color>
+    <color name="colorLightRed">#eb5757</color>
     <color name="colorTimerText">#FBE4E4</color>
     <color name="grey_med">#8b98a4</color>
     <color name="grey_med_opacity_20">#338b98a4</color>

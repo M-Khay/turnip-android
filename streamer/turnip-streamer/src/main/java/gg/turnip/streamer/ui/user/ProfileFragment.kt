@@ -26,6 +26,7 @@ import com.facebook.GraphResponse
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.auth.helper.FbConnectHelper
+import gg.turnip.auth.helper.TwitchBrandSignInHelper
 import gg.turnip.auth.helper.YoutubeBrandSignInHelper
 import gg.turnip.in_app_notification.InAppNotificationApi
 import gg.turnip.platform.App
@@ -45,8 +46,10 @@ import gg.turnip.streamer.utils.Config
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.fragment_profile.*
+import kotlinx.android.synthetic.main.fragment_profile.view.*
 import kotlinx.android.synthetic.main.view_profile_content.*
 import kotlinx.android.synthetic.main.view_profile_content.view.*
+import kotlinx.android.synthetic.main.view_profile_content.view.yt
 import kotlinx.android.synthetic.main.view_profile_tabs.*
 
 class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, View.OnClickListener {
@@ -71,9 +74,16 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, V
             Constants.PROFILE,
             Constants.PROP_PROFILE
         )
-
         onMeDataUpdated(view)
         wireObserver(view)
+
+        /**
+         * request for medata and save it to shared viewmodel
+         * */
+        if (AuthUtils.isUserTokenPresent()) {
+            sharedViewModel.meData(AuthUtils.getAccessToken())
+            showLogoutButton()
+        }
 
         btnLogout.setOnClickListener(this)
         tvWriteToUs.setOnClickListener(this)
@@ -204,12 +214,14 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, V
 
             if (it != null) {
                 it.data.streamingAccounts?.let { it1 -> sharedViewModel.processStreamingAccounts(it1) }
+
                 onMeDataUpdated( view)
             } else {
                 sharedViewModel.selectedStreamingPlatform.remove(StreamerSharedViewModel.StreamingPlatform.YOUTUBE)
             }
             loading_view.visibility = View.GONE
         })
+
 
 
 
@@ -233,6 +245,19 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, V
                 loading_view.visibility = View.GONE
 
             })
+
+        sharedViewModel.twitchAuthResponse.observe(viewLifecycleOwner, Observer {
+            /**
+             * Twitch Channel UI
+             * */
+
+            if (it != null) {
+                it.data.streamingAccounts?.let { it1 -> sharedViewModel.processStreamingAccounts(it1) }
+            } else {
+                sharedViewModel.selectedStreamingPlatform.remove(StreamerSharedViewModel.StreamingPlatform.TWITCH)
+            }
+            loading_view.visibility = View.GONE
+        })
 
 
 
@@ -288,6 +313,7 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, V
     ) {
         configureYTLayout(requireActivity(), view)
         configureFBLayout(requireActivity(), view)
+        configureTwitchLayout(requireActivity(),view)
         showLogoutButton()
         updateKYCView()
         profile_tab_switcher.adapter?.notifyDataSetChanged()
@@ -334,6 +360,44 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, V
 
         view.yt.findViewById<AppCompatButton>(R.id.btnAddAccount).setOnClickListener {
             loginWithYoutube()
+        }
+    }
+
+    private fun configureTwitchLayout(activity: FragmentActivity, view: View) {
+        view.twitch.apply {
+            Glide.with(view.context).load(R.drawable.ic_twitch).centerCrop()
+                .into(findViewById<ImageView>(R.id.ivStreamingPlatform))
+            findViewById<TextView>(R.id.tvStreamingPlatform).text =
+                view.context.resources.getString(R.string.twitch)
+            sharedViewModel.getAccountsForPlatform(StreamerSharedViewModel.StreamingPlatform.TWITCH)
+                .apply {
+
+                    findViewById<RecyclerView>(R.id.recyclerViewForChannels).visibility =
+                        View.GONE
+                    findViewById<TextView>(R.id.tvEmptyState).visibility = View.VISIBLE
+                    findViewById<AppCompatButton>(R.id.btnAddAccount).text =
+                        "Add Account"
+                    findViewById<View>(R.id.viewSeparator).visibility = View.VISIBLE
+                    if (AuthUtils.isUserTokenPresent()) {
+                        this?.let {
+                            findViewById<RecyclerView>(R.id.recyclerViewForChannels).visibility =
+                                View.VISIBLE
+                            findViewById<TextView>(R.id.tvEmptyState).visibility = View.GONE
+                            findViewById<AppCompatButton>(R.id.btnAddAccount).text =
+                                "Add Another Account"
+                            findViewById<View>(R.id.viewSeparator).visibility = View.GONE
+                            setTwitchChannelsList(
+                                activity,
+                                view,
+                                it
+                            )
+                        }
+                    }
+                }
+        }
+
+        view.twitch.findViewById<AppCompatButton>(R.id.btnAddAccount).setOnClickListener {
+            loginWithTwitch()
         }
     }
 
@@ -426,6 +490,28 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, V
         fbChannelList.adapter = ytChannelAdapter
     }
 
+    private fun setTwitchChannelsList(
+        activity: FragmentActivity,
+        view: View,
+        list: List<StreamingAccount>
+    ) {
+        val twitchChannelList = view.twitch.findViewById<RecyclerView>(R.id.recyclerViewForChannels)
+        twitchChannelList!!.layoutManager = LinearLayoutManager(
+            requireContext()
+        )
+        twitchChannelList.itemAnimator = null
+        val twitchChannelAdapter = ChannelAdapter(view.context, list) {
+            it.title?.let { it1 ->
+                StreamRemoveChannelBottomsheet.newInstance(
+                    it._id, it1
+                ).run {
+                    show(activity.supportFragmentManager, tag)
+                }
+            }
+        }
+        twitchChannelList.adapter = twitchChannelAdapter
+    }
+
     private fun loginWithYoutube() {
         AnalyticsApiImpl.track(
             requireContext(), Constants.TRACK_CLICK_ADD_ACCOUNT,
@@ -435,6 +521,18 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, V
         youtubeBrandSignInHelper.initialize(
             requireParentFragment().requireParentFragment(),
             Constants.YT_LOGIN_API
+        )
+    }
+
+    private fun loginWithTwitch() {
+        AnalyticsApiImpl.track(
+            requireContext(), Constants.TRACK_CLICK_ADD_ACCOUNT,
+            Property(Constants.PROP_PLATFORM, "twitch")
+        )
+        val twitchBrandSignInHelper = TwitchBrandSignInHelper.instance
+        twitchBrandSignInHelper.initialize(
+            requireParentFragment().requireParentFragment(),
+            Constants.TWITCH_LOGIN_API
         )
     }
 

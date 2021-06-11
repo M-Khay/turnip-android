@@ -28,6 +28,13 @@
             layout="@layout/input_streaming_accounts"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"/>
+
+        <include
+            android:id="@+id/twitch"
+            layout="@layout/input_streaming_accounts"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
     </LinearLayout>
 
         <FrameLayout

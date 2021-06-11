@@ -80,62 +80,60 @@
             android:drawablePadding="@dimen/eight_dp"
             android:letterSpacing="0.02"
             android:lineSpacingExtra="6.4sp"
-            android:text="@string/faqs"
-            />
+            android:text="@string/faqs" />
 
         <TextView
             android:id="@+id/tvConnectToDiscord"
             style="@style/Space16spWhiteBold"
             android:layout_below="@+id/tvFAQ"
-            android:letterSpacing="0.02"
-            android:lineSpacingExtra="6.4sp"
             android:layout_marginBottom="@dimen/twenty_four_dp"
             android:drawableLeft="@drawable/ic_discord"
             android:drawablePadding="@dimen/eight_dp"
+            android:letterSpacing="0.02"
+            android:lineSpacingExtra="6.4sp"
             android:text="@string/discord_support"
             android:textSize="@dimen/sixteen_sp" />
 
         <TextView
             android:id="@+id/tvWriteToUs"
-            android:letterSpacing="0.02"
-            android:lineSpacingExtra="6.4sp"
             style="@style/Space16spWhiteBold"
             android:layout_below="@+id/tvConnectToDiscord"
             android:layout_marginBottom="@dimen/twenty_four_dp"
             android:drawableLeft="@drawable/ic_email"
             android:drawablePadding="@dimen/eight_dp"
-            android:text="@string/write_to_us"
-            />
+            android:letterSpacing="0.02"
+            android:lineSpacingExtra="6.4sp"
+            android:text="@string/write_to_us" />
 
         <TextView
             android:id="@+id/tvFeedback"
             style="@style/Space16spWhiteBold"
-            android:letterSpacing="0.02"
-            android:lineSpacingExtra="6.4sp"
             android:layout_below="@+id/tvWriteToUs"
+            android:layout_marginBottom="@dimen/twenty_four_dp"
             android:drawableLeft="@drawable/ic_feedback"
             android:drawablePadding="@dimen/eight_dp"
-            android:layout_marginBottom="@dimen/twenty_four_dp"
+            android:letterSpacing="0.02"
+            android:lineSpacingExtra="6.4sp"
             android:text="@string/give_feedback"
             android:textSize="@dimen/sixteen_sp" />
 
         <TextView
             android:id="@+id/tvTermsConditions"
             style="@style/Space16spWhiteBold"
-            android:letterSpacing="0.02"
-            android:lineSpacingExtra="6.4sp"
             android:layout_below="@+id/tvFeedback"
             android:layout_marginBottom="@dimen/twenty_four_dp"
+            android:letterSpacing="0.02"
+            android:lineSpacingExtra="6.4sp"
             android:text="@string/terms_amp_conditions"
             android:textSize="@dimen/sixteen_sp" />
 
         <TextView
             android:id="@+id/tvPrivacy"
-            android:letterSpacing="0.02"
-            android:lineSpacingExtra="6.4sp"
             style="@style/Space16spWhiteBold"
             android:layout_below="@+id/tvTermsConditions"
             android:layout_marginBottom="@dimen/twenty_four_dp"
+            android:letterSpacing="0.02"
+            android:lineSpacingExtra="6.4sp"
             android:text="@string/privacy"
             android:textSize="@dimen/sixteen_sp" />
 
@@ -147,8 +145,7 @@
             android:layout_centerHorizontal="true"
             android:layout_marginBottom="@dimen/twelve_dp"
             android:padding="@dimen/two_dp"
-            android:text="v 1.1.14"
-        />
+            android:text="v 1.1.14" />
 
         <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btnLogout"
@@ -161,17 +158,17 @@
             android:gravity="center"
             android:text="@string/logout"
             android:textAllCaps="false"
-            android:visibility="gone"
             android:textColor="@color/colorTextTitle"
             android:textSize="@dimen/sixteen_sp"
-           />
+            android:visibility="gone" />
+
         <include
             android:id="@+id/loading_view"
             layout="@layout/progress_bar"
-            android:layout_centerInParent="true"
             android:layout_width="match_parent"
-            android:visibility="gone"
-            android:layout_height="wrap_content"/>
+            android:layout_height="wrap_content"
+            android:layout_centerInParent="true"
+            android:visibility="gone" />
     </RelativeLayout>
 
 

@@ -6,12 +6,11 @@ import gg.turnip.streamer.BuildConfig
 import gg.turnip.streamer.network.data.CreateStreamRequest
 import gg.turnip.streamer.network.data.kyc.KYCMetaData
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamDescParam
+import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerTwitchAuthParam
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerFBAuthParam
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerGoogleAuthParam
 import gg.turnip.streamer.utils.AuthUtils
 import gg.turnip.streamer.utils.Config
-import gg.turnip.streamer.utils.Constants
-import gg.turnip.streamer.utils.Prefs
 import okhttp3.*
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Response
@@ -89,6 +88,9 @@ class ApiClient(context: Context) {
     suspend fun liveStream(streamId: String) = apiService.liveStream(streamId)
     suspend fun googleAuth(streamerGoogleAuthParam: StreamerGoogleAuthParam) =
         apiService.googleAuth(streamerGoogleAuthParam)
+
+    suspend fun twitchAuth(twitchAuthParam: StreamerTwitchAuthParam) =
+        apiService.twitchAuth(twitchAuthParam)
 
     suspend fun faceBookAuth(streamerFBAuthParam: StreamerFBAuthParam) =
         apiService.facebookAuth(streamerFBAuthParam)

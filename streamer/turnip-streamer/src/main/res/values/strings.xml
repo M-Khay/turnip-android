@@ -47,6 +47,7 @@
     <string name="stream_details_label">Stream Details</string>
     <string name="youtube">Youtube</string>
     <string name="facebook">Facebook</string>
+    <string name="twitch">Twitch</string>
     <string name="stream_quality_label">Stream Quality</string>
     <string name="stream_quality_info">Select a lower stream quality if you have a slow internet connection or if you want to conserve data.</string>
     <string name="_240p">240p</string>
@@ -81,6 +82,8 @@
 
     <string name="stream_channel_title_facebook">Facebook Pages</string>
     <string name="stream_channel_info_facebook">Select the page that you want to stream on Facebook.</string>
+    <string name="stream_channel_title_twitch">Twitch Channel</string>
+    <string name="stream_channel_info_twitch">Select the channel that you want to stream on Twitch</string>
     <string name="select_a_game_add_your_stream_accounts_and_start_streaming">Select a game, add your stream accounts, and start streaming.</string>
     <string name="setup_stream">Setup Stream</string>
     <string name="live_stream_ended">Live Stream Ended</string>
@@ -232,6 +235,7 @@
     <string name="create_a_club_hint_text">Enter club name</string>
 
     <string name="chat_alert_box_text">Chat alert box</string>
+    <string name="new_text">NEW</string>
     <string name="account_number_not_match">A/c No. does not match</string>
     <string name="age_18_error">Age cannot be less than 18 years</string>
     <string name="account_8_digit_error">A/c No. should be minimum 8 digit</string>

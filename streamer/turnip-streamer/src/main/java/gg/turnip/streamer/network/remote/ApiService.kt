@@ -49,6 +49,11 @@ interface ApiService {
         @Body streamerGoogleAuthParam: StreamerGoogleAuthParam
     ): Response<StreamMeDataResponse>
 
+    @POST(ApiConstant.TWITCH_AUTH)
+    suspend fun twitchAuth(
+        @Body twitchAuthParam: StreamerTwitchAuthParam
+    ): Response<StreamMeDataResponse>
+
     @POST(ApiConstant.FACEBOOK_AUTH)
     suspend fun facebookAuth(
         @Body streamerFBAuthParam: StreamerFBAuthParam

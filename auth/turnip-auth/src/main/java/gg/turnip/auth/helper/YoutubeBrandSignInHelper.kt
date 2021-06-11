@@ -30,7 +30,7 @@ class YoutubeBrandSignInHelper {
                 customTabsIntent.intent.setPackage(it)
                 fragment.startActivityForResult(
                     customTabsIntent.intent,
-                    CHROME_CUSTOM_TAB_REQUEST_CODE,
+                    CHROME_CUSTOM_TAB_YOUTUBE_REQUEST_CODE,
                     customTabsIntent.startAnimationBundle
                 )
             } ?: // If no package was found, show a Toast message.
@@ -46,7 +46,7 @@ class YoutubeBrandSignInHelper {
     companion object {
         private const val TAG = "YoutubeBrandSignInHelper"
         private var sInstance: YoutubeBrandSignInHelper? = null
-        val CHROME_CUSTOM_TAB_REQUEST_CODE = 1111
+        val CHROME_CUSTOM_TAB_YOUTUBE_REQUEST_CODE = 1111
 
         val instance: YoutubeBrandSignInHelper
             get() {

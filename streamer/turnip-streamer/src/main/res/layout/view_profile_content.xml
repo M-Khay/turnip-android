@@ -27,7 +27,8 @@
             android:id="@+id/fb"
             layout="@layout/input_streaming_accounts"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"/>
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/twelve_dp"/>
 
         <include
             android:id="@+id/twitch"

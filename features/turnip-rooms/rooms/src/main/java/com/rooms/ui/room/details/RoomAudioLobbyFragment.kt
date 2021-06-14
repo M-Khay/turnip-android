@@ -391,15 +391,19 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                     }
                 }
             }
-            binding.controlsView.mic_control.visibility =
-                if (roomInfo.publisher || !roomInfo.hasAudience) View.VISIBLE else View.GONE
+            updateMicControlVisibility(roomInfo)
         }
     }
 
-    private fun updateControlView() {
+    private fun updateMicControlVisibility(roomInfo: RoomInfo) {
         binding.controlsView.mic_control.visibility =
-            if (roomInfo?.publisher == true) View.VISIBLE else View.GONE
+            if (roomInfo.publisher || !roomInfo.hasAudience) View.VISIBLE else View.GONE
+    }
 
+    private fun updateControlView() {
+        roomInfo?.let {
+            updateMicControlVisibility(it)
+        }
     }
 
     private val audioRoomSettingListener = object :

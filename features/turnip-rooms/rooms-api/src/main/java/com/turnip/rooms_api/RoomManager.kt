@@ -70,6 +70,7 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
             )
             mRtcEngine?.setMixedAudioFrameParameters(DEFAULT_SAMPLE_RATE, SAMPLES_PER_CALL)
 
+            mRtcEngine?.setParameters("{che.audio.opensl: true}")
 
             mRtcEngine?.registerAudioFrameObserver(object : IAudioFrameObserver {
 

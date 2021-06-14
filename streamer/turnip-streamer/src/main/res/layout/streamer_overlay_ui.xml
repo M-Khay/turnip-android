@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content">
 
@@ -35,9 +36,7 @@
         android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toEndOf="@+id/camera_view_container"
-        app:layout_constraintTop_toTopOf="parent"
-
-        />
+        app:layout_constraintTop_toTopOf="parent"/>
 
 
     <androidx.cardview.widget.CardView
@@ -52,7 +51,9 @@
         app:cardCornerRadius="30dp"
         app:cardPreventCornerOverlap="false"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        android:layout_marginBottom="@dimen/four_dp">
 
         <FrameLayout android:id="@+id/bubbleFrameLayout"
             android:layout_width="match_parent"
@@ -110,17 +111,18 @@
         android:layout_width="wrap_content"
         android:layout_height="match_parent"
         android:layout_gravity="center"
-        android:layout_marginStart="35dp"
+        android:layout_marginStart="30dp"
         android:background="@drawable/overlay_live_background"
-        android:fontFamily="@font/space_semibold"
+        android:fontFamily="@font/space_bold"
         android:gravity="center"
         android:paddingLeft="4dp"
         android:paddingRight="4dp"
-        android:text="@string/live" android:visibility="gone"
+        android:text="@string/live"
         android:textColor="@color/colorTimerText"
-        android:textSize="12sp"
+        android:textSize="10sp"
         android:translationY="@dimen/four_dp"
         android:translationZ="10dp"
+        android:visibility="gone"
         app:layout_constraintStart_toStartOf="parent" />
 
 
@@ -133,6 +135,56 @@
         android:translationZ="10dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent" />
+
+    <LinearLayout
+        android:id="@+id/speaker_container"
+        android:layout_width="0dp"
+        android:layout_height="@dimen/fourteen_dp"
+        android:orientation="horizontal"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toEndOf="@id/audio_icon"
+        android:layout_marginStart="@dimen/two_dp"
+        android:background="@drawable/button_grey_bg_rounded_16"
+        android:translationZ="@dimen/twelve_dp"
+        android:gravity="center_vertical">
+
+        <TextView
+            android:id="@+id/speaker_name"
+            style="@style/Space10spWhiteBold"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            tools:text="somesdsdsdsdsdds"
+            android:paddingStart="@dimen/four_dp"
+            android:paddingEnd="@dimen/four_dp"
+            android:maxLines="1"
+            android:gravity="center"
+            android:maxWidth="@dimen/forty_eight_dp"
+            android:ellipsize="end" />
+
+        <View
+            android:layout_width="@dimen/one_dp"
+            android:layout_height="@dimen/eight_dp"
+            android:background="@color/grey_med"/>
+
+        <TextView
+            android:id="@+id/member_count"
+            style="@style/Space10spWhiteBold"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:paddingStart="@dimen/four_dp"
+            android:gravity="center"
+            android:paddingEnd="@dimen/four_dp"
+            tools:text="1" />
+
+        <ImageView
+            android:layout_width="@dimen/four_dp"
+            android:layout_height="@dimen/four_dp"
+            android:src="@drawable/green_round_indicator_icon_8dp"
+            android:layout_marginEnd="@dimen/four_dp"/>
+
+
+    </LinearLayout>
+
 
     <View
         android:id="@+id/toolTipView"

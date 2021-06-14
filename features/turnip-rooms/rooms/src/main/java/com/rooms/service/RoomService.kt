@@ -17,10 +17,12 @@ import android.widget.Toast
 import androidx.annotation.RequiresApi
 import androidx.core.app.NotificationCompat
 import androidx.lifecycle.LifecycleService
+import androidx.lifecycle.MutableLiveData
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
 import com.example.turnip_audio.TurnipAudioApi
+import com.example.turnip_audio.data.SpeakerData
 import com.rooms.appState.PusherEventListener
 import com.rooms.database.ChatMessages
 import com.rooms.database.TurnipRoomDatabaseClient
@@ -44,10 +46,9 @@ import gg.turnip.streamer.utils.Constants.ROOM_UID
 import gg.turnip.streamer.utils.Prefs
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.disposables.Disposable
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.*
+import kotlinx.coroutines.Dispatchers.IO
+import kotlinx.coroutines.Dispatchers.Main
 import kotlin.coroutines.CoroutineContext
 
 
@@ -68,6 +69,8 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
 
     private val coroutineContext: CoroutineContext get() = Job() + Dispatchers.Default
     private val scope = CoroutineScope(coroutineContext)
+    private var speakerNameLiveData : MutableLiveData<SpeakerData>? = MutableLiveData()
+
 
     companion object {
         const val TAG = "RoomService"
@@ -108,14 +111,17 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
         Log.d(TAG, "onCreate: ")
         mRoomManager = RoomManager(this, this)
         mChatsManager = ChatsManager(this, this, Prefs.getInt(ROOM_UID).toString())
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            prepareNotificationChannel()
+        }
+    }
+
+    private fun setChatUserAttributes() {
         mChatsManager?.setUserAttributes(
             Prefs.getString(Constants.FIRST_NAME), Prefs.getString(LAST_NAME), Prefs.getString(
                 PROFILE_PIC
             )
         )
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            prepareNotificationChannel()
-        }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -138,12 +144,6 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
                 leaveChatChannel()
                 mRoomManager?.leaveChannel()
 
-            }
-            RoomAction.STOP_SERVICE.name -> {
-                result = Service.START_NOT_STICKY
-                mRoomManager?.leaveChannel()
-                leaveChatChannel()
-                killService()
             }
             RoomAction.SPEAKER_ON.name -> {
                 mRoomManager?.setAudioSourceToSpeaker()
@@ -289,6 +289,8 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
 
     private fun killService() {
         TurnipPlatformApiImpl.getApp().getAPI(TurnipAudioApi::class.java)?.removeAudioSource()
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipAudioApi::class.java)?.removeSpeakerLiveData()
+        speakerNameLiveData = null
         stopForeground(true)
         stopSelf()
     }
@@ -422,7 +424,10 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
             TurnipPlatformApiImpl.getApp().getAPI(TurnipAudioApi::class.java)
                 ?.addAudioSourceBuffer(it)
         }
-
+        speakerNameLiveData?.let {
+            TurnipPlatformApiImpl.getApp().getAPI(TurnipAudioApi::class.java)
+                ?.addSpeakerLiveData(it)
+        }
     }
 
     override fun onLeaveChannel(elapsed: Int, leftChannel: String?) {
@@ -465,6 +470,25 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
     override fun onUserRoleChanged() {
         // Fire Room EVent
     }
+
+    override fun onProminentSpeakerChanged(uId: Int, volume: Int) {
+        if (0 == uId) {
+            speakerNameLiveData?.postValue(SpeakerData("You","",volume,mRoomManager!!.getMemberCount()))
+            Log.d(TAG, "onProminentSpeakerChanged: self")
+        } else if (-1 == uId) {
+            speakerNameLiveData?.postValue(SpeakerData("","",volume,mRoomManager!!.getMemberCount()))
+            Log.d(TAG, "onProminentSpeakerChanged: none")
+        }else {
+            CoroutineScope(Main).launch {
+                withContext(IO) {
+                    val userInfo = mChatsManager?.getUserAttributesForUser(uId)
+                    Log.d(TAG, "onProminentSpeakerChanged: ${userInfo?.first}  pic : ${userInfo?.second}")
+                    speakerNameLiveData?.postValue(SpeakerData(userInfo?.first,userInfo?.second,volume,mRoomManager!!.getMemberCount()))
+                }
+            }
+        }
+    }
+
     private fun fireRoomEvent(
         isJoined: Boolean,
         userConfigUpdate: Boolean,
@@ -517,7 +541,11 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
         }
     }
 
-    fun sendChatMessage(message: Message?) {
+    override fun onChatLoginSuccess() {
+        setChatUserAttributes()
+    }
+
+    private fun sendChatMessage(message: Message?) {
         message?.let {
             mChatsManager?.sendChannelMessage(it)
             val userInfo = mChatsManager?.getUserAttributes()

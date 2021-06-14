@@ -277,7 +277,7 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, V
                 view_kyc_payments.visibility = View.VISIBLE
                 val earningTextView = view_kyc_payments.findViewById<TextView>(R.id.earning_amount)
 
-                val values = it.data.data.totalAmount.toString().split(".")
+                val values = it.data.data.total.total.toString().split(".")
                 val earningText = values[0]
                 earningTextView.text = earningText
 
@@ -295,7 +295,7 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, V
                     null,
                     Shader.TileMode.CLAMP
                 )
-                view_kyc_payments.findViewById<TextView>(R.id.settlement_amount).text = it.data.data.settledAmount.toString()
+                view_kyc_payments.findViewById<TextView>(R.id.settlement_amount).text = it.data.data.settled.total.toString()
                 view_kyc_payments.findViewById<View>(R.id.launch_kyc_details).setOnClickListener {
                     launchKYCDetails()
                 }

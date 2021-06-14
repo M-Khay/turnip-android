@@ -477,6 +477,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
             Log.d(TAG, "onProminentSpeakerChanged: self")
         } else if (-1 == uId) {
             speakerNameLiveData?.postValue(SpeakerData("","",volume,mRoomManager!!.getMemberCount()))
+            Log.d(TAG, "onProminentSpeakerChanged: none")
         }else {
             CoroutineScope(Main).launch {
                 withContext(IO) {

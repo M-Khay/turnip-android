@@ -71,6 +71,7 @@ class OverlayManager(
 ) : View.OnClickListener, ExpandedOverlay.ExpandedOverlayListener,
     ExpandedPortraitOverlay.ExpandedPortraitOverlayListener {
     companion object {
+        const val TAG = "OverlayManager"
         const val CODE_DRAW_OVER_OTHER_APP_PERMISSION = 2084
         fun requireDrawOverlaysPermission(context: Context): Boolean =
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(context)
@@ -167,12 +168,16 @@ class OverlayManager(
 
     private val speakerListener = object : AudioSpeakerListener {
         override fun onAudioSpeakerSourceAdded(liveData: MutableLiveData<SpeakerData>) {
-            speakerContainer?.visibility = View.VISIBLE
-            observeExternalSpeakerInfo(liveData)
+            GlobalScope.launch(Dispatchers.Main) {
+                android.util.Log.d(TAG, "onAudioSpeakerSourceAdded: $liveData")
+                speakerContainer?.visibility = View.VISIBLE
+                observeExternalSpeakerInfo(liveData)
+            }
         }
 
         override fun onAudioSpeakerRemoved(speakerData: MutableLiveData<SpeakerData>?) {
             GlobalScope.launch(Dispatchers.Main) {
+                android.util.Log.d(TAG, "onAudioSpeakerSourceAdded: $speakerData")
                 speakerData?.removeObserver(speakerObserver)
                 speakerContainer?.visibility = View.GONE
                 setSpeakerDefaultState()

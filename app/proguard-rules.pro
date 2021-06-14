@@ -74,6 +74,7 @@
 -keep class gg.turnip.streamer.ui.streamSetup.streamView.UserInfo { <fields>; }
 -keep class gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerFBAuthParam { <fields>; }
 -keep class gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerGoogleAuthParam { <fields>; }
+-keep class gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerTwitchAuthParam { <fields>; }
 -keep class gg.turnip.streamer.ui.streamSetup.gameSelect.StreamMeDataResponse { <fields>; }
 -keep class gg.turnip.streamer.network.data.CreateStreamRequest { <fields>; }
 -keep class gg.turnip.streamer.network.enitity.UserInfo { <fields>; }

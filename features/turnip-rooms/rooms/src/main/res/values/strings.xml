@@ -159,6 +159,9 @@
     <string name="chat_locked_desc">Register for the event first to get access to the chat area</string>
 
     <string name="proceed_to_pay_text">Proceed to Pay</string>
+    <string name="donate_for_free">Donate for FREE </string>
+    <string name="donate_for_price">Donate for ₹%d</string>
+    <string name="proceed_to_donate_subtitle">You will be redirected to the payment gateway</string>
     <string name="proceed_to_pay_subtitle_text">You will be redirected to a secured payment gateway</string>
     <string name="payment_warning_text">🚨 Please note: once a payment is made, it cannot be cancelled or refunded.</string>
     <string name="done_text">Done</string>
@@ -216,7 +219,12 @@
 
 
     <string name="donate_title_text">Donate a Sticker</string>
+    <string name="sticker_received">Stickers Received(%d)</string>
+    <string name="donation_sent">Your Donations (%d)</string>
+    <string name="no_sticker_received">Stickers Received</string>
     <string name="donate_subtitle_text">Support your favourite creator by selecting a sticker to donate</string>
     <string name="donated_stickers_text">Donated stickers will also be shown on stream when the streamer goes live.</string>
 
+    <string name="all_sticers_text">All Stickers</string>
+    <string name="all_stickers_desc_text">Your fans can show you love and support by donating any of these stickers</string>
 </resources>

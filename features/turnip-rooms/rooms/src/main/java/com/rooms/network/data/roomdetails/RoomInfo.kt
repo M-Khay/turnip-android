@@ -97,7 +97,8 @@ data class RegistrationDetails(
     val parentType: String,
     val createdAt: String,
     val updatedAt: String,
-    val __v: Int
+    val __v: Int,
+    val imageUrl: String
 ) : Serializable
 
 @Keep
@@ -144,3 +145,11 @@ enum class FieldType(val value: String){
     TEXT("text"),
     TEXT_AREA("textArea")
 }
+
+
+@Keep
+enum class ItemType(val value: String){
+    TEXT("text"),
+    DONATION("donation")
+}
+

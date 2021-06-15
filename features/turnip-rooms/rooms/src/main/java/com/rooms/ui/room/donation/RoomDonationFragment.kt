@@ -1,0 +1,191 @@
+package com.rooms.ui.room.donation
+
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
+import androidx.lifecycle.Observer
+import androidx.recyclerview.widget.GridLayoutManager
+import com.example.rooms_ui.R
+import com.rooms.network.data.donation.GetDonationResponse
+import com.rooms.network.data.roomdetails.ItemType
+import com.rooms.network.data.roomdetails.RoomDetailsResponse
+import com.rooms.network.data.roomdetails.RoomInfo
+import com.rooms.ui.bottomSheetDialog.AllStickerBottomSheet
+import com.rooms.ui.room.container.RoomDetailsContainerViewModel
+import com.rooms.ui.room.details.ROOM_DETAILS_ARGS
+import com.rooms.ui.room.details.RoomDetailsArgs
+import com.rooms.util.RoomCommonUtils
+import gg.turnip.streamer.network.remote.Failed
+import gg.turnip.streamer.network.remote.StatefulResult
+import gg.turnip.streamer.network.remote.Success
+import kotlinx.android.synthetic.main.fragment_donation_participants.*
+
+class RoomDonationFragment : Fragment(), DonationListItemAdapter.DonationItemClickListener {
+
+    private val roomContainerViewModel: RoomDetailsContainerViewModel by viewModels(ownerProducer = { requireParentFragment() })
+    private val roomDonationViewModel: RoomDonationViewModel by viewModels()
+
+    private var roomInfo: RoomInfo? = null
+    private var donationResponse: GetDonationResponse? = null
+
+
+    override fun onCreateView(
+        inflater: LayoutInflater, container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View? {
+        // Inflate the layout for this fragment
+        return inflater.inflate(R.layout.fragment_donation_participants, container, false)
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        val donationLayoutManager = GridLayoutManager(requireContext(), 3)
+        donation_stickers_rv.layoutManager = donationLayoutManager
+        val receivedLayoutManager = GridLayoutManager(requireContext(), 3)
+        received_donation_rv.layoutManager = receivedLayoutManager
+        setupObserver()
+        wireListener()
+
+    }
+
+    private fun wireListener() {
+        all_donation_tv.setOnClickListener {
+            val donationItemList = arrayListOf<DonationItems>()
+
+            roomInfo?.let {
+                it.registrationDetails?.forEach {
+                    if (it.type == ItemType.DONATION.value) {
+                        donationItemList.add(
+                            DonationItems(
+                                it._id,
+                                it.imageUrl,
+                                it.price,
+                                it.totalInventory,
+                                it.inventoryBought
+                            )
+                        )
+                    }
+
+                }
+                AllStickerBottomSheet.newInstance(donationItemList).show(
+                    childFragmentManager, tag)
+
+            }
+        }
+    }
+
+
+    private fun setupObserver() {
+        roomContainerViewModel.roomDetails.observe(
+            viewLifecycleOwner,
+            Observer<StatefulResult<RoomDetailsResponse>> { state ->
+                when (state) {
+                    is Success<RoomDetailsResponse> -> {
+                        roomInfo = state.data.data
+                        fetchDonations()
+                    }
+
+                }
+            })
+
+        roomDonationViewModel.donationSentOrReceived.observe(viewLifecycleOwner,
+            Observer<StatefulResult<GetDonationResponse>> { state ->
+                when (state) {
+                    is Success<GetDonationResponse> -> {
+                        donationResponse = state.data
+                        setupView()
+                    }
+                    is Failed -> {
+                        donation_view_participant.visibility = View.GONE
+                        donation_view_owner.visibility = View.GONE
+                    }
+                }
+            })
+    }
+
+    private fun fetchDonations() {
+        roomInfo?.let {
+            roomDonationViewModel.getDonations(it._id, requireContext())
+        }
+    }
+
+    private fun setupView() {
+        roomInfo?.let { roomInfo ->
+            val donationItemList = mutableListOf<DonationItems>()
+            roomInfo.registrationDetails?.forEach {
+                if (it.type == ItemType.DONATION.value)
+                    donationItemList.add(
+                        DonationItems(
+                            it._id,
+                            it.imageUrl,
+                            it.price,
+                            it.totalInventory,
+                            it.inventoryBought
+                        )
+                    )
+            }
+            donationResponse?.let {
+                if (RoomCommonUtils.isAdminOrOwner(roomInfo.role)) {
+                    donation_view_participant.visibility = View.GONE
+                    if (it.data.received.isEmpty()) {
+                        donation_received_tv.text =
+                            resources.getString(R.string.no_sticker_received)
+                        all_donation_tv.visibility = View.GONE
+                        val adapter =
+                            DonationListItemAdapter(requireContext(), donationItemList, null)
+                        received_donation_rv.adapter = adapter
+
+                    } else {
+                        val donationReceivedItemList = mutableListOf<DonationReceivedItem>()
+                        donation_received_tv.text = resources.getString(
+                            R.string.sticker_received,
+                            it.data.received.size
+                        )
+                        empty_donation_container.visibility = View.GONE
+
+                        it.data.received.forEach { donationItem ->
+                            donationReceivedItemList.add(
+                                DonationReceivedItem(
+                                    donationItem._id,
+                                    donationItem.itemDetails.imageUrl,
+                                    donationItem.userDetails.name
+                                )
+                            )
+                        }
+                        val adapter = DonationReceivedListItemAdapter(
+                            requireContext(),
+                            donationReceivedItemList
+                        )
+                        received_donation_rv.adapter = adapter
+                    }
+                } else {
+                    donation_view_owner.visibility = View.GONE
+                    val adapter =
+                        DonationListItemAdapter(requireContext(), donationItemList, this)
+                    donation_stickers_rv.adapter = adapter
+                    donation_sent.text =
+                        resources.getString(R.string.donation_sent, it.data.sent.size)
+                }
+            }
+        }
+
+
+    }
+
+    companion object {
+        @JvmStatic
+        fun newInstance(roomDetailsArgs: RoomDetailsArgs?) =
+            RoomDonationFragment().apply {
+                arguments = Bundle().apply {
+                    putParcelable(ROOM_DETAILS_ARGS, roomDetailsArgs)
+                }
+            }
+    }
+
+    override fun onDonationItemClicked(donationItems: DonationItems) {
+        SendDonationFragment.newInstance(donationItems).show(childFragmentManager, tag)
+    }
+}

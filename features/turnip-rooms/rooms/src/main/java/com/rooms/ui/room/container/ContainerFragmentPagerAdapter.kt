@@ -5,7 +5,7 @@ import androidx.viewpager2.adapter.FragmentStateAdapter
 import com.rooms.ui.room.details.RoomDetailsArgs
 import com.rooms.ui.room.details.RoomAudioLobbyFragment
 import com.rooms.ui.room.chat.RoomChatFragment
-import com.rooms.ui.room.donation.DonationFragment
+import com.rooms.ui.room.donation.RoomDonationFragment
 import com.rooms.ui.room.info.RoomInfoFragment
 
 class ContainerFragmentPagerAdapter(fragment: Fragment) : FragmentStateAdapter(fragment) {
@@ -24,7 +24,7 @@ class ContainerFragmentPagerAdapter(fragment: Fragment) : FragmentStateAdapter(f
             0 -> return RoomInfoFragment.newInstance(mRoomInfoArgs ?: false)
             1 -> return RoomAudioLobbyFragment.newInstance(mRoomDetailsArgs)
             2 -> return RoomChatFragment.newInstance(mRoomDetailsArgs)
-            3 -> return DonationFragment.newInstance(mRoomDetailsArgs)
+            3 -> return RoomDonationFragment.newInstance(mRoomDetailsArgs)
         }
         return RoomAudioLobbyFragment()
     }

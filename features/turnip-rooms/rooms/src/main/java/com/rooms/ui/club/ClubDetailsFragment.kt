@@ -29,7 +29,7 @@ import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationListener
 import com.rooms.ui.club.dialog.ClubOptionsDialog
 import com.rooms.ui.club.setting.ClubAdminDialogFragment
 import com.rooms.ui.main.*
-import com.rooms.ui.notification.InsideRoomHeaderNotificationView
+import com.rooms.ui.inAppNotification.InsideRoomHeaderNotificationView
 import com.rooms.ui.settings.DeleteConfirmBottomSheet
 import com.rooms.ui.settings.RoomSettingsFragment
 import com.rooms.util.RoomCommonUtils

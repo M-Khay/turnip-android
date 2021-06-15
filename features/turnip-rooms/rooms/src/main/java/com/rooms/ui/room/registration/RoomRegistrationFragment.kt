@@ -11,7 +11,6 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
-import androidx.navigation.NavController
 import androidx.navigation.fragment.navArgs
 import com.example.rooms_ui.R
 import com.google.android.material.textfield.TextInputEditText
@@ -29,6 +28,8 @@ import kotlinx.android.synthetic.main.bottomview_proceed_to_pay.*
 import kotlinx.android.synthetic.main.fragment_room_registration.*
 
 class RoomRegistrationFragment : BaseNavFragment() {
+    private val REGISTRATION_REQUEST_CODE = 10000
+
     val arguments: RoomRegistrationFragmentArgs by navArgs()
     private val registrationFieldViewList = mutableListOf<View>()
     private var registrationFields: MutableList<Fields>? = null
@@ -82,8 +83,8 @@ class RoomRegistrationFragment : BaseNavFragment() {
     }
 
     private fun bindView(view: View?, field: Fields) {
-        val titleField =  view?.findViewById<TextView>(R.id.field_title)
-        val valueField  =    view?.findViewById<TextInputEditText>(R.id.field_value)
+        val titleField = view?.findViewById<TextView>(R.id.field_title)
+        val valueField = view?.findViewById<TextInputEditText>(R.id.field_value)
         titleField?.text =
             if (field.isRequired) {
                 field.name
@@ -212,10 +213,11 @@ class RoomRegistrationFragment : BaseNavFragment() {
     private fun launchPayments(data: RegistrationResponseData) {
         data.payment?.let {
             RoomPaymentsUtil.initiatePayments(
-                requireContext(),
+                this,
                 it.razorpayOrderId,
                 data.price,
-                it.razorPayApiKey
+                it.razorPayApiKey,
+                REGISTRATION_REQUEST_CODE
             )
             return
         }

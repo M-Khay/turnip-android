@@ -40,6 +40,7 @@ object ApiConstant {
     const val REGISTRATION_FIELDS = "api/v1/rooms/registrationDefault"
     const val CLUB_ROLE = "/api/v1/clubs/{clubId}/members/{memberId}/roles"
     const val AUDIO_ROOM_ROLE = "/api/v1/rooms/{roomId}/members/{memberId}/publisher"
+    const val GET_DONATION = "api/v1/rooms/{id}/donations"
 
 
     const val GOOGLE_AUTH = "api/v1/oauth/callback/google"

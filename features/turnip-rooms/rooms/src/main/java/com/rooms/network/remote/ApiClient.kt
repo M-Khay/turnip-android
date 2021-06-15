@@ -5,6 +5,7 @@ import com.example.rooms_ui.BuildConfig
 import com.facebook.stetho.okhttp3.StethoInterceptor
 import com.rooms.network.data.audioLobby.ChangeUserAudioLobbyRoleRequest
 import com.rooms.network.data.clubsettings.UpdateClubDetailsRequest
+import com.rooms.network.data.donation.SendDonationRequest
 import com.rooms.network.data.editroom.EditAudioLobbySettingsRequest
 import com.rooms.network.data.editroom.EditRoomInfoRequest
 import com.rooms.network.data.editroom.UpdateHostNote
@@ -150,6 +151,12 @@ class ApiClient(context: Context) {
     suspend fun getAllRegistrationFields() = apiService.getAllRegistrationFields()
     suspend fun doRoomRegistration(roomRegistrationRequest: DoRoomRegistrationRequest) =
         apiService.doRoomRegistration(roomRegistrationRequest)
+
+    suspend fun sendDonation(sendDonationRequest: SendDonationRequest) =
+        apiService.sendDonation(sendDonationRequest)
+
+    suspend fun getDonations(roomId: String) =
+        apiService.getDonations(roomId)
 
     suspend fun editAudioLobbySettings(roomId: String, editAudioLobbySettingsRequest: EditAudioLobbySettingsRequest) =
         apiService.editAudioLobbySettings(roomId, editAudioLobbySettingsRequest)

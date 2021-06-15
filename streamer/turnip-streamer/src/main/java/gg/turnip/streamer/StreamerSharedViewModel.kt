@@ -437,7 +437,6 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                     ResponseHandler(repository.getMeData(accessToken)).handleResponse(context)
                 if (data != null) {
                     data.data.streamingAccounts?.let { processStreamingAccounts(it) }
-
                     storeInfoBarDataToDB(SocialInfo.getSocialInfo(data.data))
                     storeUserDataToPreference(UserInfo.getUserInfo(data.data))
                     setUpOverlayInfo(data)

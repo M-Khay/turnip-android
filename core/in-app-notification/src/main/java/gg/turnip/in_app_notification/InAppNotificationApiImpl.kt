@@ -35,12 +35,20 @@ class InAppNotificationApiImpl:InAppNotificationApi {
 
     }
 
+    override fun setupInAppFloatingNotification(view: View?) {
+        inAppFloatingNotificationFragment.setupFloatingNotificationView(view)
+    }
+
     override fun showInAppFloatingNotification() {
-       inAppFloatingNotificationFragment.showHeader()
+       inAppFloatingNotificationFragment.showFloatingNotificationView()
+    }
+
+    override fun showInAppFloatingNotification(timeInMilli: Long) {
+        inAppFloatingNotificationFragment.showFloatingNotificationView(timeInMilli = timeInMilli)
     }
 
     override fun hideInAppFloatingNotification() {
-        inAppFloatingNotificationFragment.hideHeader()
+        inAppFloatingNotificationFragment.hideFloatNotificationView()
     }
 
     override fun updateInAppFloatingNotification() {

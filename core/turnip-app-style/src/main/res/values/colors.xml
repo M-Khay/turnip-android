@@ -7,6 +7,7 @@
     <color name="turnipGreyMedium">#8b98a4</color>
     <color name="turnipGreyMediumOpacity70">#b38b98a4</color>
     <color name="turnipBlackOpacity70">#b3000000</color>
+    <color name="turnipBlackOpacity0">#43000000</color>
     <color name="turnipWhiteOpacity70">#b3ffffff</color>
     <color name="colorAccent">#7d72fa</color>
     <color name="turnipGreyLight">#e0e4e9</color>
@@ -54,6 +55,7 @@
     <color name="green_live_indicator">#6fcf97</color>
     <color name="lightGreen">#6fcf97</color>
     <color name="green_internal_notification_background">#cafbd4</color>
+    <color name="red_internal_notification_background">#ffd6d3</color>
 
 
 

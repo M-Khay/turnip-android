@@ -193,7 +193,7 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
         if (mIsChannelJoined) {
             initiateLeaveChannel(mChannelKey)
         } else {
-            roomAPIListener?.onLeaveChannel(0, mChannelKey)
+            roomAPIListener?.onLeaveChannel(0, if (this::mChannelKey.isInitialized) mChannelKey else null)
         }
     }
 

@@ -120,4 +120,6 @@ class ApiClient(context: Context) {
 
     suspend fun getEarnings() = apiService.getEarnings()
 
+    suspend fun updateCustomRTMP() = apiService.updateCustomRTMP()
+
 }

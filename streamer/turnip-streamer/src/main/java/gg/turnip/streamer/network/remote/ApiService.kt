@@ -115,4 +115,7 @@ interface ApiService {
     @GET(ApiConstant.USER_EARNINGS)
     suspend fun getEarnings(): Response<EarningsResponse>
 
+    @POST(ApiConstant.CUSTOM_RTMP)
+    suspend fun updateCustomRTMP(): Response<Any>
+
 }

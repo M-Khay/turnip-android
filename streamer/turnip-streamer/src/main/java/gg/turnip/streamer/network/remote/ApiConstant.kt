@@ -26,6 +26,8 @@ object ApiConstant {
 
     const val USER_EARNINGS = "/api/v1/users/earnings"
 
+    const val CUSTOM_RTMP = "/api/v1/streaming_accounts/custom_rtmp"
+
     //kyc
     const val REGISTER_KYC = "/api/v1/users/kyc"
 

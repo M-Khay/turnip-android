@@ -89,6 +89,10 @@ public class Sprite {
         this.position.x = 100f - scale.x;
         this.position.y = 100f - scale.y;
         break;
+      case BOTTOM_RIGHT_DONATION:
+        this.position.x = 97f - scale.x;
+        this.position.y = 80f - scale.y;
+        break;
       default:
         break;
     }

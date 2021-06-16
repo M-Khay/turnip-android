@@ -4,7 +4,10 @@ import android.content.Context
 import android.content.res.Resources
 import android.graphics.*
 import androidx.core.content.res.ResourcesCompat
+import androidx.core.graphics.scale
 import gg.turnip.streamer.ui.streamSetup.streamView.*
+import gg.turnip.streamer.utils.Log
+import kotlin.math.sqrt
 
 /**TODO:
  * 1) Get Donation Bitmap scaled to current screen/stream resolution
@@ -16,20 +19,35 @@ import gg.turnip.streamer.ui.streamSetup.streamView.*
  */
 
 class DonationBitmapGenerator(val context: Context, val donation: DonationEffect) {
-    private val donationImage = BitmapFactory.decodeResource(
+
+    private val TAG = DonationBitmapGenerator::class.java.canonicalName
+
+    private val WIDTH_PER = 29/100f
+    private val HEIGHT_PER = 18/100f
+    private val TEXTSIZE_PER = 14/100f
+
+    /*private val donationImage = BitmapFactory.decodeResource(
         context.resources,
         donation.imageResourceId
     )
 
     private fun percentToWidth(value: Float): Float = value / donationImage.width
     private fun percentToHeight(value: Float): Float = value / donationImage.height
-
+*/
     private val paint: Paint
         get() = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             //TODO: keep text size dynamic
+            textSize = 200f
             color = Color.rgb(255, 255, 255)
             setShadowLayer(1f, 0f, 1f, Color.WHITE)
         }
+
+    private fun getTextPaint(textSize: Float): Paint =Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        //TODO: keep text size dynamic
+        this.textSize = textSize
+        color = Color.rgb(255, 255, 255)
+        setShadowLayer(1f, 0f, 1f, Color.WHITE)
+    }
 
 
     private fun getLayoutBitmap(resources: Resources, resourceId: Int, scaleToSize: Int? = null): Bitmap {
@@ -42,9 +60,60 @@ class DonationBitmapGenerator(val context: Context, val donation: DonationEffect
         return bitmap*/
     }
 
-    fun donationBitmap(): Bitmap {
+    private fun calculateInSampleSize(options: BitmapFactory.Options, reqWidth: Int, reqHeight: Int): Int {
+        // Raw height and width of image
+        val (height: Int, width: Int) = options.run { outHeight to outWidth }
+        var inSampleSize = 1
+
+        Log.d(TAG, "reqHeight: ${reqHeight} | reqWidth: ${reqWidth}")
+        if (height > reqHeight || width > reqWidth) {
+
+            val halfHeight: Int = height / 2
+            val halfWidth: Int = width / 2
+
+            // Calculate the largest inSampleSize value that is a power of 2 and keeps both
+            // height and width larger than the requested height and width.
+            Log.d(TAG, "halfHeight: ${halfHeight} | halfWidth: ${halfWidth} | inSampleSize: ${inSampleSize}")
+            while (halfHeight / inSampleSize >= reqHeight && halfWidth / inSampleSize >= reqWidth) {
+                Log.d(TAG, "halfHeight: ${halfHeight} | halfWidth: ${halfWidth} | inSampleSize: ${inSampleSize}")
+                Log.d(TAG, "reqHeight: ${reqHeight} | reqWidth: ${reqWidth} | inSampleSize: ${inSampleSize}")
+                inSampleSize *= 2
+            }
+        }
+
+        return inSampleSize
+    }
+
+    private fun decodeSampledBitmapFromResource(
+        res: Resources,
+        resId: Int,
+        reqWidth: Int,
+        reqHeight: Int
+    ): Bitmap {
+        // First decode with inJustDecodeBounds=true to check dimensions
+        return BitmapFactory.Options().run {
+            inJustDecodeBounds = true
+            BitmapFactory.decodeResource(res, resId, this)
+
+            // Calculate inSampleSize
+            inSampleSize = 1 //calculateInSampleSize(this, reqWidth, reqHeight)
+
+            // Decode bitmap with inSampleSize set
+            inJustDecodeBounds = false
+
+            BitmapFactory.decodeResource(res, resId, this)
+        }
+    }
+
+    fun donationBitmap(streamWidth: Int, streamHeight: Int): Bitmap {
+        val newImageWidth = streamWidth * WIDTH_PER
+        val newImageHeight = streamHeight * HEIGHT_PER
+
         val resources = context.resources
-        var donationBitmap = getLayoutBitmap(resources, donation.imageResourceId)
+        var donationBitmap = decodeSampledBitmapFromResource(resources, donation.imageResourceId, newImageWidth.toInt(), newImageHeight.toInt()) //getLayoutBitmap(resources, donation.imageResourceId)
+        Log.d("DonationEffect", "image width: ${donationBitmap.width} | image height: ${donationBitmap.height}")
+        donationBitmap = donationBitmap.scale(newImageWidth.toInt(), newImageHeight.toInt())
+        Log.d("DonationEffect", "image width after scale: ${donationBitmap.width} | image height after scale: ${donationBitmap.height}")
 
         var bitmapConfig = donationBitmap.config
         // set default bitmap config if none
@@ -60,14 +129,18 @@ class DonationBitmapGenerator(val context: Context, val donation: DonationEffect
         canvas.getClipBounds(bounds)
         val cHeight: Int = bounds.height()
         val cWidth: Int = bounds.width()
+
+        val textRelation = sqrt((canvas.width * canvas.height).toDouble())/250
         //set text size
-        paint.textSize = (donationBitmap.height * percentToHeight(donation.textSize))
+        Log.d("Donationeffect", "Text size ${donationBitmap.height * TEXTSIZE_PER} relation: $textRelation")
         //set Font
+        val paint = getTextPaint((donationBitmap.height.toFloat() * TEXTSIZE_PER).toFloat())
         paint.typeface = ResourcesCompat.getFont(context, donation.font.fontId)
         paint.textAlign = Paint.Align.LEFT
+//        paint.textSize = 2000F//(donationBitmap.height.toFloat() * TEXTSIZE_PER * textRelation).toFloat() //(donationBitmap.height * percentToHeight(donation.textSize))
         paint.getTextBounds(donation.text, 0, donation.text.length, bounds)
         val x: Float = cWidth / 2f - bounds.width() / 2f - bounds.left
-        val y: Float = cHeight / 2f + bounds.height() / 2f - bounds.bottom
+        val y: Float = cHeight / 2f + bounds.height() / 2f - bounds.top
         canvas.drawText(donation.text, x, y, paint)
 
         return donationBitmap
@@ -83,4 +156,26 @@ data class DonationEffect(
     val textColor: Int,
     val x: Float,
     val y: Float
-)
+) {
+    fun getEllipsizedText(): String{
+        var result = text
+        if (text.length > 28) { // 28 is the most optimal character limit to fit in donation image
+            val diff = text.length - 28
+            val regex = "(.*) just donated .*".toRegex()
+            var name = regex.find(text)?.groupValues?.get(1)
+            name?.let {
+                val nameLength = it.length
+                var removeChars = nameLength - (diff + 3)
+                if (removeChars <= 0)
+                    removeChars = 1
+                val ellipsized = it.substring(0, removeChars)
+               result = result.replace(it, "$ellipsized...")
+            }
+        }
+
+        if(result.length > 28)
+            result = result.substring(0, result.length - ((result.length - 28)+3))+"..."
+
+        return result
+    }
+}

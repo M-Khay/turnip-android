@@ -79,6 +79,7 @@ android {
             matchingFallbacks = ['debug', 'qa', 'release']
         }
         local {
+            debuggable true
             initWith debug
             matchingFallbacks = ['debug', 'release']
         }

@@ -2,6 +2,7 @@ package gg.turnip.streamer
 
 import android.Manifest
 import android.content.Context
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Color
@@ -62,6 +63,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     StreamAction, ImageAnimationObjectFilterRender.ImageAnimationObjectFilterRenderListener {
     private var streaming = false
     private var context = context
+    private var currentOrientation: Int = 90//getOrientation()
 
     private val rtmpPublisher = RtmpPublisher(connectCheckerRtmp,
         FLVMuxerListener { droppedVideoFrames ->
@@ -93,6 +95,8 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
 
     private val donationQueue = LinkedBlockingQueue<DonationEffect>()
     private var bitmap: Bitmap? = null
+
+    private var projectionDimension: ScreenCaptureManager.ProjectionDimensions? = null
 
     private enum class STREAMING_MODE {
         // LITE mode means only screen is streamed no info bar/camera
@@ -205,8 +209,10 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
         return encoderPrepared
     }
 
-    private fun prepareEncoder(dimensions: ScreenCaptureManager.ProjectionDimensions): Boolean =
-        prepareVideo(
+    private fun prepareEncoder(dimensions: ScreenCaptureManager.ProjectionDimensions): Boolean {
+        projectionDimension = dimensions
+
+        return prepareVideo(
             dimensions.width,
             dimensions.height,
             30,
@@ -220,6 +226,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
                     echoCanceler = true,
                     noiseSuppressor = true
                 )
+    }
 
     override fun startStreaming(
         rtmpUrl: String,
@@ -369,12 +376,13 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     }
 
     private fun applyDonationEffect(donationEffect: DonationEffect) {
-        val bitmap = DonationBitmapGenerator(context, donationEffect).donationBitmap()
+        //TODO: keep orientation in mind while getting donation image
+        val bitmap = DonationBitmapGenerator(context, donationEffect).donationBitmap(videoEncoder2.width, videoEncoder2.height)
         donationFilter.apply {
             resetAnimationTimer()
             setImage(bitmap)
             setDefaultScale(videoEncoder2.width, videoEncoder2.height)
-            setPosition(TranslateTo.CENTER)
+            setPosition(TranslateTo.BOTTOM_RIGHT_DONATION)
         }
         glInterface?.setFilter(0, donationFilter)
     }
@@ -399,9 +407,9 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
 
 
     private fun getDonationEffect(): DonationEffect = DonationEffect(
-        R.drawable.donation_widget_new,
+        R.drawable.donation_asset,
         Font.RUBIK_MEDIUM,
-        "Carryminati donated $10",
+        "Xeno Gamer just donated $200",
         10f,
         Color.WHITE,
         20f,
@@ -534,7 +542,8 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
         muteMic = !streamAudio
     }
 
-    fun configurationChanged() {
+    fun configurationChanged(orientation: Int = getOrientation()) {
+        this.currentOrientation = orientation
         surfaceFilterRender?.orientationChanges(getOrientation())
     }
 

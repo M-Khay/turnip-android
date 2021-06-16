@@ -131,8 +131,6 @@ public class PCMUtil {
 
         short res = (short) (buf1C + buf2C);
 
-        Log.d(TAG, "mixBuffers: res " + res + " buf1c " + buf1C + " bufc2 " + buf2C);
-
         array[i] = (byte) res;
         array[i + 1] = (byte) (res >> 8);
       }

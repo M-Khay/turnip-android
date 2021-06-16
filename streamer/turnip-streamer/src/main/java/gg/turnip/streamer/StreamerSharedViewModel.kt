@@ -20,6 +20,7 @@ import gg.turnip.analytics.Property
 import gg.turnip.analytics.Trait
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
+import gg.turnip.streamer.data.CustomRTMP
 import gg.turnip.streamer.db.StreamerDatabaseClient
 import gg.turnip.streamer.encoder.video.Resolution
 import gg.turnip.streamer.infobar.InfoBarModel
@@ -187,6 +188,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     var isFbSelected = MutableLiveData<Boolean>()
     var istwitchSelected = MutableLiveData<Boolean>()
     var isYtSelected = MutableLiveData<Boolean>()
+    var customRTMP = MutableLiveData<CustomRTMP>()
     var isChromeCustomTabClosed = MutableLiveData<Pair<StreamingPlatform,Boolean>>()
 
 

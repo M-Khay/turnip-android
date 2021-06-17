@@ -236,6 +236,11 @@
 
     <string name="chat_alert_box_text">Chat alert box</string>
     <string name="new_text">NEW</string>
+    <string name="account_number_not_match">A/c No. does not match</string>
+    <string name="age_18_error">Age cannot be less than 18 years</string>
+    <string name="account_8_digit_error">A/c No. should be minimum 8 digit</string>
+    <string name="name_pan_4_digit_error">Name should be minimum 4 characters</string>
+    <string name="phone_10_digit_error">Phone no. should be minimum 10 digits</string>
 
 
 </resources>

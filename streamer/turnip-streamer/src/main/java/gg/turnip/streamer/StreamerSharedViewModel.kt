@@ -10,6 +10,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
+import com.google.gson.Gson
 import fr.bmartel.speedtest.SpeedTestReport
 import fr.bmartel.speedtest.SpeedTestSocket
 import fr.bmartel.speedtest.inter.ISpeedTestListener
@@ -23,10 +24,9 @@ import gg.turnip.streamer.db.StreamerDatabaseClient
 import gg.turnip.streamer.encoder.video.Resolution
 import gg.turnip.streamer.infobar.InfoBarModel
 import gg.turnip.streamer.network.data.*
+import gg.turnip.streamer.network.data.kyc.EarningsResponse
 import gg.turnip.streamer.network.enitity.UserInfo
-import gg.turnip.streamer.network.remote.ApiClient
-import gg.turnip.streamer.network.remote.ApiConstant
-import gg.turnip.streamer.network.remote.ResponseHandler
+import gg.turnip.streamer.network.remote.*
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.StreamChannelDialog
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.selectLanguage.StreamSelectLanguageDialog
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamQuality.StreamQualityDialog
@@ -95,6 +95,8 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     var meDataResponse = MutableLiveData<StreamMeDataResponse>()
     var stopStreamService = MutableLiveData<Boolean>()
     val infobarModel = InfoBarModel(repository, context)
+
+    var earningResponse = MutableLiveData<StatefulResult<EarningsResponse>>()
 
     fun setMoreGamesIntersectionWithInstalledApps() {
         moreGames.clear()
@@ -667,6 +669,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
             Constants.FEATURE_REGISTRATION,
             userData.featureFlags?.registration ?: false
         )
+        storeKYCData(userData)
 
         TurnipPlatformApiImpl.getApp()
             .getAPI<TurnipCrashReportingApi>(TurnipCrashReportingApi::class.java)
@@ -683,6 +686,28 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
             .getAPI<TurnipCrashReportingApi>(TurnipCrashReportingApi::class.java)?.setCustomKey(
                 Pair(Constants.EMAIL, userData.email)
             )
+    }
+
+    private fun storeKYCData(userData: UserInfo) {
+        try {
+            Prefs.putString(Constants.KYC_STATUS, userData.kycStatus ?: "")
+            val kycDetails = Gson().toJson(userData.kycDetails)
+            Prefs.putString(Constants.KYC_DETAILS, kycDetails)
+        } catch (e : Exception) {
+            Log.e(TAG, "storeKYCData: ", e)
+        }
+    }
+
+    fun fetchEarningDetails() {
+        scope.launch(ApiConstant.context) {
+            val data =
+                StatefulResponseHandler(earningResponse) {
+                    repository.getEarnings()
+                }.handleResponse(
+                    context
+                )
+            Log.d("fetchEarningDetails", data.toString())
+        }
     }
 
     var loginWithFB = MutableLiveData<Boolean>()

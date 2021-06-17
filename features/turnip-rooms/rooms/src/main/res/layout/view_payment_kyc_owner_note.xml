@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/note"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/background_rounded_corners_turnip_light_yellow_20dp"
+    android:padding="@dimen/twelve_dp">
+
+    <ImageView
+        android:id="@+id/pin"
+        android:layout_width="@dimen/twenty_four_dp"
+        android:layout_height="@dimen/twenty_four_dp"
+        android:lineHeight="@dimen/twenty_sp"
+        android:src="@drawable/ic_warning_white"
+        android:textSize="14sp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <TextView
+        android:id="@+id/title"
+        style="@style/SpaceBold16spGrayDarkest"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/twelve_dp"
+        android:text="KYC not complete"
+        app:layout_constraintStart_toEndOf="@id/pin"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <TextView
+        style="@style/SpaceSemiBold14spGreyDarkest"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/two_dp"
+        android:alpha="0.7"
+        android:lineHeight="@dimen/twenty_sp"
+        android:lineSpacingExtra="5.6sp"
+        android:text="You cannot enable payments for this room until the club owner does KYC."
+        app:layout_constraintStart_toStartOf="@id/title"
+        app:layout_constraintTop_toBottomOf="@id/title"
+        app:layout_constraintEnd_toEndOf="parent"/>
+</androidx.constraintlayout.widget.ConstraintLayout>

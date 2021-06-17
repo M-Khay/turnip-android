@@ -2,6 +2,7 @@ package gg.turnip.android.ui.home
 
 import android.content.Intent
 import android.os.Bundle
+import android.service.autofill.UserData
 import android.view.View
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
@@ -9,6 +10,7 @@ import androidx.lifecycle.Observer
 import com.google.android.gms.tasks.OnFailureListener
 import com.google.android.gms.tasks.OnSuccessListener
 import com.google.firebase.dynamiclinks.PendingDynamicLinkData
+import com.google.gson.Gson
 import com.rooms.impl.TurnipRoomAPI
 import com.rooms.network.remote.data.MeData
 import com.rooms.network.remote.data.MeResponse
@@ -25,10 +27,12 @@ import gg.turnip.platform.App
 import gg.turnip.platform.TurnipActivity
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.StreamerNavHostFragment
+import gg.turnip.streamer.network.enitity.UserInfo
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.activity_main.*
 
@@ -147,6 +151,7 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         Prefs.putString(Constants.PROFILE_PIC, userData.profilePicUrl ?: "")
         Prefs.putString(Constants.EMAIL, userData.email ?: "")
         Prefs.putInt(Constants.ROOM_UID, userData.agoraUid ?: 0)
+        storeKYCData(userData)
         Prefs.putBoolean(
             Constants.FEATURE_REGISTRATION,
             userData.featureFlags?.registration ?: false
@@ -162,6 +167,16 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)?.setCustomKey(
             Pair(Constants.EMAIL, userData.email ?: "")
         )
+    }
+
+    private fun storeKYCData(userData: MeData) {
+        try {
+            Prefs.putString(Constants.KYC_STATUS, userData.kycStatus ?: "")
+            val kycDetails = Gson().toJson(userData.kycDetails)
+            Prefs.putString(Constants.KYC_DETAILS, kycDetails)
+        } catch (e : Exception) {
+            Log.e(TAG, "storeKYCData: ", e)
+        }
     }
 
     override fun onNewIntent(intent: Intent?) {

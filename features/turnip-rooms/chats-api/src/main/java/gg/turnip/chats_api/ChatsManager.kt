@@ -12,6 +12,12 @@ import gg.turnip.chats_api.listener.RtmClientListener
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
 import io.agora.rtm.*
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers.IO
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.util.concurrent.CancellationException
 
 
 val APP_ID: String =  if (BuildConfig.DEBUG) "827ae7f1d13b438c8e3ba51d5db386ba" else "0192de18ed5449848a2e407a38749122"
@@ -31,9 +37,8 @@ class ChatsManager(
     private var mRtmChannel: RtmChannel? = null
     private var mIsChannelJoined = false
     private var mIsLoggedIn = false
-
-
     private var mUserInfo: UserInfo? = null
+    private val speakerInformation : MutableMap<Int,Pair<String,String>>  = mutableMapOf()
 
     init {
         try {
@@ -91,6 +96,7 @@ class ChatsManager(
                 override fun onSuccess(responseInfo: Void?) {
                     Log.i(LOG_TAG, "join channel success")
                     mIsChannelJoined = true
+                    chatsApiListener.onChatLoginSuccess()
                 }
 
                 override fun onFailure(errorInfo: ErrorInfo) {
@@ -158,5 +164,46 @@ class ChatsManager(
         return mUserInfo
     }
 
+    override suspend fun getUserAttributesForUser(uid: Int): Pair<String,String> {
 
+        if (speakerInformation[uid] != null) {
+            return speakerInformation[uid]!!
+        }
+
+        var name = ""
+        var profile = ""
+        Log.d(LOG_TAG, "getUserAttributesForUser:  before await")
+        val cor = CoroutineScope(IO).launch {
+            mRtmClient.getUserAttributes(
+                uid.toString(),
+                object : ResultCallback<List<RtmAttribute>> {
+                    override fun onSuccess(p0: List<RtmAttribute>?) {
+
+                        val nameParams = p0?.firstOrNull { it.key == "first_name" }
+                        nameParams?.let {
+                            name = it.value
+                        }
+                        val profileParams = p0?.firstOrNull { it.key == "profile_pic_url" }
+                        profileParams?.let {
+                            profile = it.value
+                        }
+                        Log.d(LOG_TAG, "onSuccess : $name  response size ${p0?.size}")
+                    }
+
+                    override fun onFailure(p0: ErrorInfo?) {
+                        Log.d(LOG_TAG, "getUserAttributesForUser onFailure : ${p0.toString()}")
+                        name = ""
+                    }
+                })
+        }
+        delay(400)
+        cor.cancel(CancellationException("expired after max time limit passed"))
+        Log.d(LOG_TAG, "getUserAttributesForUser : after await ")
+
+        val info = Pair(name,profile)
+        if (name.isNullOrEmpty().not()) {
+            speakerInformation[uid] = info
+        }
+        return info
+    }
 }

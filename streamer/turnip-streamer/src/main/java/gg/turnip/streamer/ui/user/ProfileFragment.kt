@@ -1,20 +1,25 @@
 package gg.turnip.streamer.ui.user
 
 import android.content.Intent
+import android.graphics.LinearGradient
+import android.graphics.Shader
 import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
+import android.widget.RelativeLayout
 import android.widget.TextView
 import androidx.appcompat.widget.AppCompatButton
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import androidx.viewpager.widget.ViewPager
 import com.bumptech.glide.Glide
 import com.facebook.AccessToken
 import com.facebook.GraphResponse
@@ -29,9 +34,12 @@ import gg.turnip.streamer.BaseNavFragment
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerNavHostFragment
 import gg.turnip.streamer.StreamerSharedViewModel
+import gg.turnip.streamer.network.data.kyc.EarningsResponse
+import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamerError.ErrorParam
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamingAccount
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerFBAuthParam
+import gg.turnip.streamer.ui.user.adapter.ProfileContentAdapter
 import gg.turnip.streamer.ui.user.bottomsheet.StreamRemoveChannelBottomsheet
 import gg.turnip.streamer.utils.AuthUtils
 import gg.turnip.streamer.utils.Config
@@ -39,10 +47,12 @@ import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.fragment_profile.*
 import kotlinx.android.synthetic.main.fragment_profile.view.*
+import kotlinx.android.synthetic.main.view_profile_content.*
+import kotlinx.android.synthetic.main.view_profile_content.view.*
+import kotlinx.android.synthetic.main.view_profile_content.view.yt
+import kotlinx.android.synthetic.main.view_profile_tabs.*
 
-
-class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
-    View.OnClickListener {
+class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, View.OnClickListener {
 
     private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
     private var fbConnectHelper = FbConnectHelper(this, this)
@@ -64,11 +74,8 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
             Constants.PROFILE,
             Constants.PROP_PROFILE
         )
-
-        configureYTLayout(requireActivity(), view)
-        configureFBLayout(requireActivity(), view)
-        configureTwitchLayout(requireActivity(), view)
-        wireObserver(requireActivity(), view)
+        onMeDataUpdated(view)
+        wireObserver(view)
 
         /**
          * request for medata and save it to shared viewmodel
@@ -88,13 +95,114 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
         tvConnectToDiscord.setOnClickListener(this)
 
         tvVersion.text = Config.getVersion(requireActivity())
-        tvFAQ.visibility = if (showFaqSection()) View.VISIBLE else View.GONE
+        tvFAQ.visibility = if (isStreamModule()) View.VISIBLE else View.GONE
         loading_view.visibility = View.GONE
 
+        setUpTabsView()
+        onTabSelected(true)
 
     }
 
-    private fun wireObserver(activity: FragmentActivity, view: View) {
+    override fun onStart() {
+        super.onStart()
+        /**
+         * request for medata and save it to shared viewmodel
+         * */
+        if (AuthUtils.isUserTokenPresent()) {
+            sharedViewModel.meData(AuthUtils.getAccessToken())
+            showLogoutButton()
+        }
+    }
+
+    private fun setUpTabsView() {
+        stream_info.setOnClickListener {
+            onTabSelected(true)
+        }
+
+        payment_info.setOnClickListener {
+            onTabSelected(false)
+        }
+
+
+        profile_tab_switcher.adapter  = ProfileContentAdapter()
+
+        profile_tab_switcher.addOnPageChangeListener(object : ViewPager.OnPageChangeListener {
+
+            override fun onPageScrolled(
+                position: Int,
+                positionOffset: Float,
+                positionOffsetPixels: Int
+            ) {
+                //
+            }
+
+            override fun onPageSelected(position: Int) {
+                onTabSelected(position == 0)
+            }
+
+            override fun onPageScrollStateChanged(state: Int) {
+                //
+            }
+
+        })
+
+    }
+
+    private fun updateKYCView() {
+        val status = Prefs.getString(Constants.KYC_STATUS,"")
+        if (AuthUtils.isUserTokenPresent().not()) {
+            no_payments_view.visibility = View.INVISIBLE
+            updateKYC.visibility = View.INVISIBLE
+            no_login_payments.visibility = View.VISIBLE
+            view?.findViewById<RelativeLayout>(R.id.google_sign_in)?.setOnClickListener {
+                loginWithYoutube()
+            }
+            view?.findViewById<RelativeLayout>(R.id.fb_sign_in)?.setOnClickListener {
+                loginWithFacebook()
+            }
+
+        } else if (status == "completed") {
+            sharedViewModel.fetchEarningDetails()
+            no_login_payments.visibility = View.INVISIBLE
+            updateKYC.visibility = View.INVISIBLE
+            view?.findViewById<TextView>(R.id.launch_kyc_details)?.setOnClickListener {
+                launchKYCDetails()
+            }
+        } else {
+            no_payments_view.visibility = View.INVISIBLE
+            updateKYC.visibility = View.VISIBLE
+            no_login_payments.visibility = View.INVISIBLE
+
+            view?.findViewById<TextView>(R.id.launch_kyc)?.setOnClickListener {
+                findNavController().navigate(R.id.KYCRegistrationFragment)
+            }
+        }
+    }
+
+    private fun launchKYCDetails() {
+        findNavController().navigate(R.id.KYCDetailsFragment)
+    }
+
+
+    private fun onTabSelected(isAccounts : Boolean) {
+        if (isAccounts) {
+            stream_account_text.isSelected = true
+            account_highlighter.isEnabled = true
+            payment_text.isSelected = false
+            payment_highlighter.isEnabled = false
+
+            profile_tab_switcher.currentItem = 0
+
+        } else {
+            stream_account_text.isSelected = false
+            account_highlighter.isEnabled = false
+            payment_text.isSelected = true
+            payment_highlighter.isEnabled = true
+            profile_tab_switcher.currentItem = 1
+        }
+    }
+
+    private fun wireObserver(view: View) {
         sharedViewModel.googleAuthToken.observe(viewLifecycleOwner, Observer {
             loading_view.visibility = View.VISIBLE
 
@@ -106,10 +214,8 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
 
             if (it != null) {
                 it.data.streamingAccounts?.let { it1 -> sharedViewModel.processStreamingAccounts(it1) }
-                configureTwitchLayout(activity,view)
-                configureYTLayout(activity, view)
-                configureFBLayout(activity, view)
-                showLogoutButton()
+
+                onMeDataUpdated( view)
             } else {
                 sharedViewModel.selectedStreamingPlatform.remove(StreamerSharedViewModel.StreamingPlatform.YOUTUBE)
             }
@@ -132,10 +238,7 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
                             it1
                         )
                     }
-                    configureTwitchLayout(activity,view)
-                    configureYTLayout(activity, view)
-                    configureFBLayout(activity, view)
-                    showLogoutButton()
+                    onMeDataUpdated(view)
                 } else {
                     sharedViewModel.selectedStreamingPlatform.remove(StreamerSharedViewModel.StreamingPlatform.FACEBOOK)
                 }
@@ -150,10 +253,6 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
 
             if (it != null) {
                 it.data.streamingAccounts?.let { it1 -> sharedViewModel.processStreamingAccounts(it1) }
-                configureTwitchLayout(activity,view)
-                configureYTLayout(activity, view)
-                configureFBLayout(activity, view)
-                showLogoutButton()
             } else {
                 sharedViewModel.selectedStreamingPlatform.remove(StreamerSharedViewModel.StreamingPlatform.TWITCH)
             }
@@ -168,14 +267,56 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
             Observer {
 
                 if (it != null) {
-                    configureYTLayout(activity, view)
-                    configureFBLayout(activity, view)
-                    configureTwitchLayout(activity, view)
+                    onMeDataUpdated(view)
                 }
 
             })
 
+        sharedViewModel.earningResponse.observe(viewLifecycleOwner, Observer {
+            if (it is Success<EarningsResponse>) {
+                view_kyc_payments.visibility = View.VISIBLE
+                val earningTextView = view_kyc_payments.findViewById<TextView>(R.id.earning_amount)
 
+                val values = it.data.data.total.total.toString().split(".")
+                val earningText = values[0]
+                earningTextView.text = earningText
+
+                if (values.size == 2) {
+                    val decimalTextView  = view_kyc_payments.findViewById<TextView>(R.id.earning_amount_decimal)
+                    decimalTextView.text = ".".plus(values[1])
+                    decimalTextView.visibility = View.VISIBLE
+                }
+
+                val width = earningTextView.paint.measureText(earningText)
+                val height = earningTextView.lineHeight.toFloat()
+                earningTextView.paint.shader = LinearGradient(0f, 0f, width, height,
+                    intArrayOf(ContextCompat.getColor(requireContext(),R.color.gradient_start_yellow),
+                        ContextCompat.getColor(requireContext(),R.color.gradient_end_blue)),
+                    null,
+                    Shader.TileMode.CLAMP
+                )
+                view_kyc_payments.findViewById<TextView>(R.id.settlement_amount).text = it.data.data.settled.total.toString()
+                view_kyc_payments.findViewById<View>(R.id.launch_kyc_details).setOnClickListener {
+                    launchKYCDetails()
+                }
+
+            } else {
+                no_payments_view.visibility = View.VISIBLE
+            }
+        })
+
+
+    }
+
+    private fun onMeDataUpdated(
+        view: View
+    ) {
+        configureYTLayout(requireActivity(), view)
+        configureFBLayout(requireActivity(), view)
+        configureTwitchLayout(requireActivity(),view)
+        showLogoutButton()
+        updateKYCView()
+        profile_tab_switcher.adapter?.notifyDataSetChanged()
     }
 
     override fun onResume() {
@@ -443,7 +584,7 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
                 sharedViewModel.clearStreamingAccounts()
                 sharedViewModel.fbAuthResponse.postValue(null)
                 sharedViewModel.googleAuthResponse.postValue(null)
-                requireActivity().onBackPressed()
+                findNavController().popBackStack()
             }
 
             R.id.tvWriteToUs -> Config.sendEmail(
@@ -470,14 +611,13 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
 
             R.id.tvConnectToDiscord -> Config.openLink(requireActivity(), Constants.Links.DISCORD)
 
-            R.id.ivBack -> requireActivity().onBackPressed()
+            R.id.ivBack -> findNavController().popBackStack()
         }
     }
 
-    private fun showFaqSection() =
-        requireParentFragment().requireParentFragment() is StreamerNavHostFragment
+    private fun isStreamModule() = requireParentFragment().requireParentFragment() is StreamerNavHostFragment
 
-    private fun showLogoutButton() {
-        btnLogout.visibility = View.VISIBLE
+    private fun showLogoutButton(){
+        btnLogout.visibility = if (AuthUtils.isUserTokenPresent()) View.VISIBLE else View.GONE
     }
 }

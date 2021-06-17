@@ -90,6 +90,10 @@
         <item name="android:textSize">@dimen/eighteen_sp</item>
     </style>
 
+    <style name="EditTextBGGrayBlack12Space18spW208" parent="EditTextBackgroundGrayBlack12SpaceMedium18sp">
+        <item name="android:layout_width">208dp</item>
+    </style>
+
     <style name="AppTextViewTitleStyle" parent="@android:style/TextAppearance">
         <item name="android:textColor">@color/colorTextTitle</item>
         <item name="android:layout_height">wrap_content</item>
@@ -508,6 +512,10 @@
         <item name="android:fontFamily">@font/space_regular</item>
     </style>
 
+    <style name="Space10spWhiteBold" parent="Space12spWhiteBold">
+        <item name="android:textSize">@dimen/ten_sp</item>
+    </style>
+
     <style name="SpaceBold12spWhiteNormal" parent="@android:style/TextAppearance">
         <item name="android:textColor">@color/turnipWhite</item>
         <item name="android:layout_height">wrap_content</item>
@@ -615,6 +623,10 @@
         <item name="android:fontFamily">@font/space_regular</item>
     </style>
 
+    <style name="Space24spWhiteBold" parent="Space16spWhiteBold">
+        <item name="android:textSize">@dimen/twenty_four_sp</item>
+    </style>
+
 
     <style name="Space20spWhiteBold" parent="@android:style/TextAppearance">
         <item name="android:textColor">@color/turnip_white</item>
@@ -641,6 +653,14 @@
         <item name="android:textStyle">bold</item>
         <item name="android:textSize">@dimen/twelve_sp</item>
         <item name="android:fontFamily">@font/space_regular</item>
+    </style>
+
+    <style name="Space10spWhiteMedium" parent="@android:style/TextAppearance">
+        <item name="android:textColor">@color/turnipWhite</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:textSize">@dimen/ten_sp</item>
+        <item name="android:fontFamily">@font/space_medium</item>
     </style>
 
 
@@ -768,6 +788,15 @@
         <item name="android:fontFamily">@font/space_bold</item>
         <item name="android:background">@drawable/selector_button_bg_white_grey</item>
         <item name="android:textColor">@drawable/selector_button_text_black_grey_med</item>
+    </style>
+
+    <style name="ButtonStateWhiteGreyTextDarkestBGBG16" parent="ButtonWithStateWhiteTextGreyBG16">
+        <item name="android:background">@drawable/selector_button_bg_white_grey_darkest</item>
+    </style>
+
+    <style name="ButtonStateWhiteGreyTextWhiteAccentBGBG16" parent="ButtonWithStateWhiteTextGreyBG16">
+        <item name="android:background">@drawable/selector_button_bg_white_accent</item>
+        <item name="android:textColor">@drawable/selector_text_color_turnip_grey_med_and_white</item>
     </style>
 
 </resources>

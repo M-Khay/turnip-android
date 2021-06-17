@@ -146,7 +146,8 @@
         android:layout_marginStart="@dimen/two_dp"
         android:background="@drawable/button_grey_bg_rounded_16"
         android:translationZ="@dimen/twelve_dp"
-        android:gravity="center_vertical">
+        android:gravity="center_vertical"
+        android:visibility="gone">
 
         <TextView
             android:id="@+id/speaker_name"

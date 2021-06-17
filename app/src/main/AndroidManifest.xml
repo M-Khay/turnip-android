@@ -14,7 +14,8 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/AppThemeTurnip"
-        android:usesCleartextTraffic="true">
+        android:usesCleartextTraffic="true"
+        android:allowAudioPlaybackCapture = "false">
 
         <provider
             android:name=".cp.UncaughtExceptionHandlerContentProvider"

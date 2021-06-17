@@ -12,7 +12,9 @@ import android.widget.ImageView
 import android.widget.RelativeLayout
 import android.widget.TextView
 import androidx.appcompat.widget.AppCompatButton
+import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.content.ContextCompat
+import androidx.core.view.isVisible
 import androidx.fragment.app.FragmentActivity
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
@@ -278,8 +280,10 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, V
             if (it is Success<EarningsResponse>) {
                 view_kyc_payments.visibility = View.VISIBLE
                 val earningTextView = view_kyc_payments.findViewById<TextView>(R.id.earning_amount)
+                val paidEventPriceTv = view_kyc_payments.findViewById<TextView>(R.id.paid_event_price_tv)
+                val donationPriceTv = view_kyc_payments.findViewById<TextView>(R.id.donation_price_tv)
 
-                val values = it.data.data.totalAmount.toString().split(".")
+                val values = it.data.data.total.total.toString().split(".")
                 val earningText = values[0]
                 earningTextView.text = earningText
 
@@ -297,10 +301,23 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, V
                     null,
                     Shader.TileMode.CLAMP
                 )
-                view_kyc_payments.findViewById<TextView>(R.id.settlement_amount).text = it.data.data.settledAmount.toString()
+                view_kyc_payments.findViewById<TextView>(R.id.settlement_amount).text = it.data.data.settled.total.toString()
                 view_kyc_payments.findViewById<View>(R.id.launch_kyc_details).setOnClickListener {
                     launchKYCDetails()
                 }
+
+                view_kyc_payments.findViewById<ConstraintLayout>(R.id.view_breakup).setOnClickListener {
+                  toggelEarningsBreakupView()
+                }
+
+//                val paidEventPriceValue = it.data.data.total.roomEntry.toString().split(".")
+                val paidEventEarningText =it.data.data.total.roomEntry.toString()
+                paidEventPriceTv.text = paidEventEarningText
+
+
+//                val donationEventPriceValue = it.data.data.total.donation.toString().split(".")
+                val donationEventEarningText =it.data.data.total.donation.toString()
+                donationPriceTv.text = donationEventEarningText
 
             } else {
                 no_payments_view.visibility = View.VISIBLE
@@ -308,6 +325,15 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, V
         })
 
 
+    }
+
+    private fun toggelEarningsBreakupView() {
+        val breakupContainerView = view_kyc_payments.findViewById<View>(R.id.view_breakup_container)
+        if (breakupContainerView.isVisible) {
+            breakupContainerView.visibility = View.GONE
+        } else {
+            breakupContainerView.visibility = View.VISIBLE
+        }
     }
 
     private fun onMeDataUpdated(

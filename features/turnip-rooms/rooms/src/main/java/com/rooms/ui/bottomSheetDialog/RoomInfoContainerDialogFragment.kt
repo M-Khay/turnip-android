@@ -47,7 +47,7 @@ class RoomInfoContainerDialogFragment : BottomSheetDialogFragment(),
         roomInfo = arguments?.getSerializable(ROOM_INFO)?.let {
            it as RoomInfo
         }
-        registrationFeature = Prefs.getBoolean(Constants.FEATURE_REGISTRATION)
+        registrationFeature = Prefs.getBoolean(Constants.FEATURE_REGISTRATION) && roomInfo?.club != null
 
         val bottomsheetFragmentList = mutableListOf<Fragment>()
         if (registrationFeature) {

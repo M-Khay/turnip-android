@@ -4,6 +4,9 @@ import gg.turnip.streamer.infobar.GetOverlayInfoResponse
 import gg.turnip.streamer.network.data.CreateStreamRequest
 import gg.turnip.streamer.network.data.CreateStreamResponse
 import gg.turnip.streamer.network.data.TurnipResponse
+import gg.turnip.streamer.network.data.kyc.EarningsResponse
+import gg.turnip.streamer.network.data.kyc.KYCDetailsResponse
+import gg.turnip.streamer.network.data.kyc.KYCMetaData
 import gg.turnip.streamer.network.data.thumbnail.GetThumbnailInfoResponse
 import gg.turnip.streamer.ui.streamSetup.gameSelect.GameSetupStreamOptionsResponse
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamDescParam
@@ -101,8 +104,15 @@ interface ApiService {
     ): Response<ResponseBody>
 
 
-    @GET(ApiConstant.EARNING)
-    suspend fun getEarnings(
+    @POST(ApiConstant.REGISTER_KYC)
+    suspend fun registerForKYC(
+        @Body request : KYCMetaData
     ): Response<ResponseBody>
+
+    @GET(ApiConstant.REGISTER_KYC)
+    suspend fun getKYCData(): Response<KYCDetailsResponse>
+
+    @GET(ApiConstant.USER_EARNINGS)
+    suspend fun getEarnings(): Response<EarningsResponse>
 
 }

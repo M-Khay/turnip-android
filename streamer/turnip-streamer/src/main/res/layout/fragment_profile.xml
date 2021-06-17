@@ -24,48 +24,37 @@
             android:layout_height="40dp"
             android:src="@drawable/back_grey" />
 
-        <TextView
-            android:id="@+id/tvStreamAccounts"
-            style="@style/Space16spGreyLightBold"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+        <include
+            layout="@layout/view_profile_tabs"
+            android:id="@+id/profileTabs"
             android:layout_below="@+id/ivTurnip"
-            android:lineSpacingExtra="6.4sp"
-            android:text="@string/your_streaming_accounts" />
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"/>
 
         <include
-            android:id="@+id/yt"
-            layout="@layout/input_streaming_accounts"
+            android:id="@+id/profileTabContent"
+            layout="@layout/view_profile_content"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_below="@+id/tvStreamAccounts"
-            android:layout_marginTop="@dimen/ten_dp"
-            android:layout_marginBottom="@dimen/twelve_dp" />
+            android:layout_below="@+id/profileTabs"
+            android:layout_marginTop="24dp" />
 
-        <include
-            android:id="@+id/fb"
-            layout="@layout/input_streaming_accounts"
+        <View
+            android:id="@+id/separator"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_below="@+id/yt"
-            android:layout_marginBottom="@dimen/twelve_dp"
-            />
-
-        <include
-            android:id="@+id/twitch"
-            layout="@layout/input_streaming_accounts"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_below="@+id/fb"
-
-            android:layout_marginBottom="@dimen/thirty_two_dp" />
+            android:layout_height="@dimen/one_dp"
+            android:layout_below="@id/profileTabContent"
+            android:background="@color/grey_med"
+            android:layout_marginTop="@dimen/thirty_two_dp"
+            android:layout_marginBottom="@dimen/thirty_two_dp"
+            android:alpha="0.2"/>
 
         <TextView
             android:id="@+id/tvLanguage"
             style="@style/AppTextViewTitleStyle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_below="@+id/twitch"
+            android:layout_below="@+id/separator"
             android:layout_marginBottom="@dimen/ten_dp"
             android:text="@string/your_streaming_accounts"
             android:visibility="gone" />

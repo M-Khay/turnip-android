@@ -177,6 +177,8 @@ object Constants {
     const val CUSTOM_BANNER_URI = "custom_banner_uri"
     const val ROOM_UID = "agoraUid"
     const val FEATURE_REGISTRATION = "FEATURE_REGISTRATION"
+    const val KYC_STATUS = "kycStatus"
+    const val KYC_DETAILS = "kycDetails"
     // increment this number everytime you want to show onboarding screen/screen's for a new feature.
     const val NEW_FEATURE_NUMBER = "2"
 

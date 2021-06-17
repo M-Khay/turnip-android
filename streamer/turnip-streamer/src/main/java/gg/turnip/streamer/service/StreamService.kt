@@ -446,7 +446,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
 
     private fun startCapture(intent: Intent?) {
         intent?.let {
-            val rtmpUrl = it.getStringExtra(RTMP_URL)
+            val rtmpUrl = it.getRTMUrl()
             createScreenManager(it)
             streamManager.setInitialState(
                 captureIntentData?.getBooleanExtra(STREAM_CAMERA, true) ?: true,

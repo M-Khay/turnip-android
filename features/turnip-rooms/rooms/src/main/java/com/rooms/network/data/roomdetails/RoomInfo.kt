@@ -31,9 +31,9 @@ data class RoomInfo(
     val role :String,
     val hasAudience: Boolean,
     var publisher: Boolean,
-    val hostNote : String?
-) : Serializable {
-
+    val hostNote : String?,
+    val kycStatus : String?
+    ) : Serializable {
     fun updateData(payload: RoomEventMetadata?) {
         payload?.let {
             memberCount = it.memberCount

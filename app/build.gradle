@@ -78,7 +78,12 @@ android {
         qa {
             matchingFallbacks = ['debug', 'qa', 'release']
         }
+        local {
+            initWith debug
+            matchingFallbacks = ['debug', 'release']
+        }
         debug{
+            matchingFallbacks = ['debug', 'qa', 'release']
             // enable proguard locally on debug, for Unit testing.
             //shrinkResources true
             //minifyEnabled true

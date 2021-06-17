@@ -4,6 +4,7 @@ import android.content.Context
 import com.facebook.stetho.okhttp3.StethoInterceptor
 import gg.turnip.streamer.BuildConfig
 import gg.turnip.streamer.network.data.CreateStreamRequest
+import gg.turnip.streamer.network.data.CustomRTMPRequestBody
 import gg.turnip.streamer.network.data.kyc.KYCMetaData
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamDescParam
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerTwitchAuthParam
@@ -120,6 +121,6 @@ class ApiClient(context: Context) {
 
     suspend fun getEarnings() = apiService.getEarnings()
 
-    suspend fun updateCustomRTMP() = apiService.updateCustomRTMP()
+    suspend fun updateCustomRTMP(customRTMPRequestBody: CustomRTMPRequestBody) = apiService.updateCustomRTMP(customRTMPRequestBody)
 
 }

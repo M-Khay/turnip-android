@@ -881,7 +881,7 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
     }
 
     fun onCustomRTMPAdded(customRTMP: CustomRTMP) {
-        sharedViewModel.customRTMP.postValue(customRTMP)
+        sharedViewModel.updateCustomRTMP(customRTMP)
         Prefs.putString(Constants.CUSTOM_RTMP,customRTMP.toJsonString())
     }
 

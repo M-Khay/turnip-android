@@ -3,6 +3,7 @@ package gg.turnip.streamer.network.remote
 import gg.turnip.streamer.infobar.GetOverlayInfoResponse
 import gg.turnip.streamer.network.data.CreateStreamRequest
 import gg.turnip.streamer.network.data.CreateStreamResponse
+import gg.turnip.streamer.network.data.CustomRTMPRequestBody
 import gg.turnip.streamer.network.data.TurnipResponse
 import gg.turnip.streamer.network.data.kyc.EarningsResponse
 import gg.turnip.streamer.network.data.kyc.KYCDetailsResponse
@@ -116,6 +117,6 @@ interface ApiService {
     suspend fun getEarnings(): Response<EarningsResponse>
 
     @POST(ApiConstant.CUSTOM_RTMP)
-    suspend fun updateCustomRTMP(): Response<Any>
+    suspend fun updateCustomRTMP(@Body data: CustomRTMPRequestBody): Response<Any>
 
 }

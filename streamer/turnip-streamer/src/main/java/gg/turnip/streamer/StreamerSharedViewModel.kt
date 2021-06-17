@@ -94,6 +94,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
 
     //medata
     var meDataResponse = MutableLiveData<StreamMeDataResponse>()
+    var rtmpDataResponse = MutableLiveData<StatefulResult<Any>>()
     var stopStreamService = MutableLiveData<Boolean>()
     val infobarModel = InfoBarModel(repository, context)
 
@@ -709,6 +710,23 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                     context
                 )
             Log.d("fetchEarningDetails", data.toString())
+        }
+    }
+
+    fun updateCustomRTMP(data: CustomRTMP) {
+        customRTMP.postValue(data)
+        syncCustomRTMP(data)
+    }
+
+    private fun syncCustomRTMP(data: CustomRTMP) {
+        scope.launch(ApiConstant.context) {
+            val data =
+                StatefulResponseHandler(rtmpDataResponse) {
+                    repository.updateCustomRTMP(CustomRTMPRequestBody(data.url,data.key))
+                }.handleResponse(
+                    context
+                )
+            Log.d("syncCustomRTMP", data.toString())
         }
     }
 

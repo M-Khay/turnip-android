@@ -6,6 +6,8 @@ import android.content.Intent
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -13,6 +15,9 @@ import android.widget.Toast
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
+import com.bumptech.glide.Glide
+import com.bumptech.glide.load.resource.bitmap.CenterCrop
+import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
 import com.rooms.network.data.donation.SendDonationRequest
 import com.rooms.network.data.registration.DoRegistrationResponse
@@ -30,7 +35,7 @@ import kotlinx.android.synthetic.main.fragment_send_donation.*
 class SendDonationFragment : DialogFragment() {
     private val DONATION_REQUEST_CODE = 9999
     private val viewModel: SendDonationViewModel by viewModels()
-
+    var donationItem: DonationItems? = null
     override fun onStart() {
         super.onStart()
         dialog?.window?.setLayout(
@@ -58,11 +63,25 @@ class SendDonationFragment : DialogFragment() {
         super.onViewCreated(view, savedInstanceState)
         wireObserver()
         wireListeners()
+        setupView()
+    }
+
+    private fun setupView() {
+        donationItem = arguments?.getParcelable<DonationItems>(DONATION_ITEM)
+        donationItem?.let {
+            Glide.with(requireContext()).load(it.imageUrl)
+                .transform(CenterCrop(), RoundedCorners(80))
+                .into(donation_iv)
+            if (it.price > 0) {
+                proceedToPay.text =
+                    resources.getString(R.string.donate_for_price, it.price.toInt())
+                proceed_to_pay_subtitle.visibility = View.VISIBLE
+            }
+        }
     }
 
     private fun wireListeners() {
         proceedToPay.setOnClickListener {
-            val donationItem = arguments?.getParcelable<DonationItems>(DONATION_ITEM)
             donationItem?.let {
                 viewModel.sendDonation(SendDonationRequest(it._id), requireContext())
             }
@@ -116,15 +135,41 @@ class SendDonationFragment : DialogFragment() {
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        when(requestCode){
-            DONATION_REQUEST_CODE->{
-                val donationSentFloatingNotificationView= DonationSentFloatingNotification(requireContext(),resultCode == Activity.RESULT_OK)
+        when (requestCode) {
+            DONATION_REQUEST_CODE -> {
+
+                val donationSentFloatingNotificationView = DonationSentFloatingNotification(
+                    requireContext(),
+                    resultCode == Activity.RESULT_OK
+                )
                 val view = donationSentFloatingNotificationView.getView()
                 App.getAPI(InAppNotificationApi::class.java)?.setupInAppFloatingNotification(view)
                 App.getAPI(InAppNotificationApi::class.java)?.showInAppFloatingNotification(5000)
-
+                if (resultCode == Activity.RESULT_OK) {
+                    showDonationSuccessView()
+                }else{
+                    dismiss()
+                }
             }
         }
+    }
+
+    private fun showDonationSuccessView() {
+        cancel_donation.visibility = View.GONE
+        donation_iv.visibility = View.GONE
+        proceedToPay.visibility = View.GONE
+        proceed_to_pay_subtitle.visibility = View.GONE
+
+
+        donation_success_tv.visibility = View.VISIBLE
+        donation_success_subtitle_tv.visibility = View.VISIBLE
+
+        donationItem?.let {
+            donation_success_tv.text = "Yay! You donated ₹${it.price} "
+        }
+        Handler(Looper.getMainLooper()).postDelayed({
+            dismiss()
+        }, 5000)
     }
 
     companion object {

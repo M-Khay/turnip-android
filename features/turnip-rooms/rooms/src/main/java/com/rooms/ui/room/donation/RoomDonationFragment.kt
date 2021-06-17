@@ -14,11 +14,13 @@ import com.rooms.network.data.roomdetails.ItemType
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.ui.bottomSheetDialog.AllStickerBottomSheet
+import com.rooms.ui.bottomSheetDialog.YourDonationsBottomSheet
 import com.rooms.ui.room.container.RoomDetailsContainerViewModel
 import com.rooms.ui.room.details.ROOM_DETAILS_ARGS
 import com.rooms.ui.room.details.RoomDetailsArgs
 import com.rooms.util.RoomCommonUtils
 import gg.turnip.streamer.network.remote.Failed
+import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import kotlinx.android.synthetic.main.fragment_donation_participants.*
@@ -71,9 +73,32 @@ class RoomDonationFragment : Fragment(), DonationListItemAdapter.DonationItemCli
 
                 }
                 AllStickerBottomSheet.newInstance(donationItemList).show(
-                    childFragmentManager, tag)
+                    childFragmentManager, tag
+                )
 
             }
+        }
+
+        donation_sent.setOnClickListener {
+
+            val donationItemList = arrayListOf<DonationItems>()
+            donationResponse?.data?.sent?.let {
+                it.forEach {
+                    donationItemList.add(
+                        DonationItems(
+                            it.itemDetails._id,
+                            it.itemDetails.imageUrl,
+                            it.itemDetails.price.toFloat(),
+                            0,
+                            0
+                        )
+                    )
+                }
+
+                YourDonationsBottomSheet.newInstance(donationItemList)
+                    .show(childFragmentManager, tag)
+            }
+
         }
     }
 
@@ -95,10 +120,15 @@ class RoomDonationFragment : Fragment(), DonationListItemAdapter.DonationItemCli
             Observer<StatefulResult<GetDonationResponse>> { state ->
                 when (state) {
                     is Success<GetDonationResponse> -> {
+                        loading_view.visibility = View.GONE
                         donationResponse = state.data
                         setupView()
                     }
+                    is Loading -> {
+                        loading_view.visibility = View.VISIBLE
+                    }
                     is Failed -> {
+                        loading_view.visibility = View.GONE
                         donation_view_participant.visibility = View.GONE
                         donation_view_owner.visibility = View.GONE
                     }
@@ -145,6 +175,7 @@ class RoomDonationFragment : Fragment(), DonationListItemAdapter.DonationItemCli
                             it.data.received.size
                         )
                         empty_donation_container.visibility = View.GONE
+                        all_stickers_tv.visibility = View.GONE
 
                         it.data.received.forEach { donationItem ->
                             donationReceivedItemList.add(
@@ -166,6 +197,12 @@ class RoomDonationFragment : Fragment(), DonationListItemAdapter.DonationItemCli
                     val adapter =
                         DonationListItemAdapter(requireContext(), donationItemList, this)
                     donation_stickers_rv.adapter = adapter
+
+                    if(it.data.sent.isEmpty()){
+                        donation_sent.visibility =View.GONE
+                    }else{
+                        donation_sent.visibility =View.VISIBLE
+                    }
                     donation_sent.text =
                         resources.getString(R.string.donation_sent, it.data.sent.size)
                 }

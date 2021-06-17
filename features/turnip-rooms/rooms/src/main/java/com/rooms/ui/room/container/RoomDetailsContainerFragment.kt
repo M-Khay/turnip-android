@@ -26,6 +26,8 @@ import com.rooms.network.data.roomdetails.RegistrationState
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.ui.BaseNavFragment
+import com.rooms.ui.onboarding.FEATURE_NAME
+import com.rooms.ui.onboarding.ShowFeatureCoachmark
 import com.rooms.ui.room.details.RoomDetailsArgs
 import com.rooms.util.RoomCommonUtils
 import gg.turnip.in_app_notification.InAppNotificationApi
@@ -53,6 +55,7 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
 
     private var roomInfo: RoomInfo? = null
     private var badgeCounter = 0
+    private var lastSelectedPage = 0
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -110,7 +113,17 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
                 }
             }
         }, 200)
+
+        if (!ShowFeatureCoachmark().showNewFeatureCoachmark(FEATURE_NAME.FEATURE_DONATION)) {
+            donations_coachmark.visibility = View.GONE
+        }
+
+        intercept_touch.setOnTouchListener { v, event ->
+            donations_coachmark.visibility = View.GONE
+            false
+        }
     }
+
 
 
     private fun subscribeToPusherEvent() {
@@ -163,10 +176,6 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
     override fun onResume() {
         super.onResume()
         fetchRoomDetails()
-//        Handler(Looper.getMainLooper()).postDelayed({
-//            App.getAPI(InAppNotificationApi::class.java)?.hideInAppHeaderNotification()
-//        },1000)
-
     }
 
     private fun wireListeners() {
@@ -316,6 +325,9 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
 
 
     fun highlightSelectedPageHeader(selectedPage: Int) {
+        val displacement = ( selectedPage - lastSelectedPage) * 120
+        lastSelectedPage = selectedPage
+        view_pager_header.scrollBy(displacement,0)
         for (i in 0..3) {
             if (i == selectedPage) {
                 highlighterList[i].isEnabled = true
@@ -331,6 +343,10 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
                 textList[i].isSelected = false
             }
         }
+    }
+
+    private fun hideCoachmarks() {
+        donations_coachmark.visibility = View.GONE
     }
 
     fun setupNavigatonHeaderWithViewPager() {
@@ -367,4 +383,6 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
         if (roomInfo?.roomEntryAllowed == true)
             Prefs.putBoolean(navigationArgs.roomID, true)
     }
+
+
 }

@@ -7,8 +7,8 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.GridLayoutManager
 import com.example.rooms_ui.R
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import com.rooms.ui.room.donation.AllStickerListItemAdapter
 import com.rooms.ui.room.donation.DonationItems
-import com.rooms.ui.room.donation.DonationListItemAdapter
 import kotlinx.android.synthetic.main.bottomsheet_all_stickers.*
 
 class AllStickerBottomSheet : BottomSheetDialogFragment() {
@@ -32,7 +32,7 @@ class AllStickerBottomSheet : BottomSheetDialogFragment() {
         val donationItemList = arguments?.getParcelableArrayList<DonationItems>(ALL_DONATION_ITEM)
         donationItemList?.let {
             val adapter =
-                DonationListItemAdapter(requireContext(), donationItemList, null)
+                AllStickerListItemAdapter(requireContext(), donationItemList)
             donation_rv.adapter = adapter
         }
     }

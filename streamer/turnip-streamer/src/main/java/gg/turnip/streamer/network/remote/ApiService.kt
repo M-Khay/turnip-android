@@ -100,4 +100,9 @@ interface ApiService {
         @Query("overlayUrl") overlayUrl:String
     ): Response<ResponseBody>
 
+
+    @GET(ApiConstant.EARNING)
+    suspend fun getEarnings(
+    ): Response<ResponseBody>
+
 }

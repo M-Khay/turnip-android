@@ -11,6 +11,7 @@ import android.widget.TextView
 import androidx.appcompat.widget.AppCompatButton
 import androidx.fragment.app.FragmentActivity
 import androidx.fragment.app.activityViewModels
+import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -45,6 +46,7 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
     View.OnClickListener {
 
     private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
+    private val profileViewModel: ProfileViewModel by viewModels()
     private var fbConnectHelper = FbConnectHelper(this, this)
 
     override fun onCreateView(
@@ -90,7 +92,7 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
         tvVersion.text = Config.getVersion(requireActivity())
         tvFAQ.visibility = if (showFaqSection()) View.VISIBLE else View.GONE
         loading_view.visibility = View.GONE
-
+        profileViewModel.getUserEarnings()
 
     }
 
@@ -106,7 +108,7 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
 
             if (it != null) {
                 it.data.streamingAccounts?.let { it1 -> sharedViewModel.processStreamingAccounts(it1) }
-                configureTwitchLayout(activity,view)
+                configureTwitchLayout(activity, view)
                 configureYTLayout(activity, view)
                 configureFBLayout(activity, view)
                 showLogoutButton()
@@ -132,7 +134,7 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
                             it1
                         )
                     }
-                    configureTwitchLayout(activity,view)
+                    configureTwitchLayout(activity, view)
                     configureYTLayout(activity, view)
                     configureFBLayout(activity, view)
                     showLogoutButton()
@@ -150,7 +152,7 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
 
             if (it != null) {
                 it.data.streamingAccounts?.let { it1 -> sharedViewModel.processStreamingAccounts(it1) }
-                configureTwitchLayout(activity,view)
+                configureTwitchLayout(activity, view)
                 configureYTLayout(activity, view)
                 configureFBLayout(activity, view)
                 showLogoutButton()

@@ -112,4 +112,5 @@ class ApiClient(context: Context) {
     suspend fun getThumbnailInfo() = apiService.getThumbnailInfo()
     suspend fun deleteThumbnail(thumbnailUrl : String) = apiService.deleteThumbnail(thumbnailUrl)
     suspend fun deleteOverlay(overlayUrl : String) = apiService.deleteOverlay(overlayUrl)
+    suspend fun getEarnings() = apiService.getEarnings()
 }

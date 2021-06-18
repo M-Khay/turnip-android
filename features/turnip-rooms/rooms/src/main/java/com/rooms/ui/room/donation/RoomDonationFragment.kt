@@ -161,11 +161,11 @@ class RoomDonationFragment : Fragment(), DonationListItemAdapter.DonationItemCli
                 if (RoomCommonUtils.isAdminOrOwner(roomInfo.role)) {
                     donation_view_participant.visibility = View.GONE
                     if (it.data.received.isEmpty()) {
-                        donation_received_tv.text =
-                            resources.getString(R.string.no_sticker_received)
+                        donation_received_tv.visibility = View.GONE
+
                         all_donation_tv.visibility = View.GONE
                         val adapter =
-                            DonationListItemAdapter(requireContext(), donationItemList, null)
+                            AllStickerListItemAdapter(requireContext(), donationItemList)
                         received_donation_rv.adapter = adapter
 
                     } else {

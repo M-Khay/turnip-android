@@ -96,8 +96,9 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/twelve_dp"
+                android:lineHeight="20sp"
                 android:background="@color/transparent"
-                android:text="@string/donated_stickers_text"
+                android:text="@string/donated_stickers_participant_text"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toEndOf="@id/donated_iv"
                 app:layout_constraintTop_toTopOf="parent" />
@@ -143,8 +144,8 @@
 
             <ImageView
                 android:id="@+id/empty_club_iv"
-                android:layout_width="@dimen/one_hundred_sixty_dp"
-                android:layout_height="@dimen/one_hundred_sixty_dp"
+                android:layout_width="@dimen/one_hundred_twenty_dp"
+                android:layout_height="@dimen/eighty_dp"
                 app:layout_constraintLeft_toLeftOf="parent"
                 app:layout_constraintRight_toRightOf="parent"
                 android:layout_marginTop="@dimen/thirty_two_dp"
@@ -218,7 +219,7 @@
                 android:id="@+id/donated_sticker_iv"
                 android:layout_width="@dimen/fourteen_dp"
                 android:layout_height="@dimen/twenty_dp"
-                android:src="@drawable/pinned_comment"
+                android:src="@drawable/ic_fire"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent" />
 
@@ -226,6 +227,7 @@
                 style="@style/SpaceSemiBold14spGreyMediumNormal"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:lineHeight="20sp"
                 android:layout_marginStart="@dimen/twelve_dp"
                 android:background="@color/transparent"
                 android:text="@string/donated_stickers_text"

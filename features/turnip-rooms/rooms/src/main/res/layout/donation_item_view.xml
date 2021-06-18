@@ -26,7 +26,7 @@
         app:layout_constraintEnd_toEndOf="parent"
         android:layout_marginTop="@dimen/eight_dp"
         tools:text ="Free"
-        style="@style/SpaceBold14spTurnipGrayMedium"
+        style="@style/SpaceBold14spWhiteNormal"
         android:paddingStart="@dimen/eight_dp"
         android:paddingEnd="@dimen/eight_dp"
         android:paddingBottom="@dimen/three_dp"

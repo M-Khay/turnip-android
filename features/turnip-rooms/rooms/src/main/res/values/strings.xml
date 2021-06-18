@@ -223,9 +223,10 @@
     <string name="donation_sent">Your Donations (%d)</string>
     <string name="no_sticker_received">Stickers Received</string>
     <string name="donate_subtitle_text">Support your favourite creator by selecting a sticker to donate</string>
-    <string name="donated_stickers_text">Donated stickers will also be shown on stream when the streamer goes live.</string>
+    <string name="donated_stickers_text">All upcoming donations will also be shown on the stream when you go live.</string>
+    <string name="donated_stickers_participant_text">Stickers will also be shown on the owner’s stream when they go live</string>
 
-    <string name="no_stickers_text">No stickers to show, yet</string>
+    <string name="no_stickers_text">No stickers received, yet</string>
     <string name="no_sticker_desc_text">Ask your community or fans to suppot you by donating stickers ❣️</string>
 
     <string name="all_sticers_text">All Stickers</string>
@@ -233,5 +234,6 @@
     <string name="your_donations_desc_text">All your donated stickers will show up here</string>
     <string name="all_stickers_desc_text">Your fans can show you love and support by donating any of these stickers</string>
     <string name="new_text">NEW</string>
+    <string name="payment_success_tet">👏 Yay! You donated %d </string>
 
 </resources>

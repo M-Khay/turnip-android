@@ -41,6 +41,7 @@ import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.Prefs
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import kotlinx.android.synthetic.main.bottomview_room_register.*
+import kotlinx.android.synthetic.main.donation_feature_coachmark.*
 import kotlinx.android.synthetic.main.fragment_room_details_container.*
 import kotlinx.android.synthetic.main.internal_notification_view.*
 
@@ -114,9 +115,6 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
             }
         }, 200)
 
-        if (!ShowFeatureCoachmark().showNewFeatureCoachmark(FEATURE_NAME.FEATURE_DONATION)) {
-            donations_coachmark.visibility = View.GONE
-        }
 
         intercept_touch.setOnTouchListener { v, event ->
             donations_coachmark.visibility = View.GONE
@@ -224,6 +222,10 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
 
 
     private fun setupView() {
+        if (!ShowFeatureCoachmark().showNewFeatureCoachmark(FEATURE_NAME.FEATURE_DONATION)) {
+            donations_coachmark.visibility = View.GONE
+        }
+
         if (roomInfo?.roomEntryAllowed == false) {
             roomInfo?.registrationDetails?.getOrNull(0)?.let { registrationDetails ->
                 if (registrationDetails.state == RegistrationState.ACTIVE.value)
@@ -247,6 +249,10 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
         if (RoomCommonUtils.hasEditRoomPermissions(roomInfo?.permissions ?: arrayListOf())) {
             settings.visibility = View.VISIBLE
             settings.setOnClickListener { onSettingsClicked() }
+        }
+        if(RoomCommonUtils.isOwner(roomInfo?.role?:"")){
+            coachmark_title.text = "Donation Stickers"
+            coachmark_subtitle.text = "Now fans can support you by donating stickers"
         }
     }
 

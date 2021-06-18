@@ -163,9 +163,9 @@ class SendDonationFragment : DialogFragment() {
 
         donation_success_tv.visibility = View.VISIBLE
         donation_success_subtitle_tv.visibility = View.VISIBLE
-
+        donation_success_iv.visibility = View.VISIBLE
         donationItem?.let {
-            donation_success_tv.text = "Yay! You donated ₹${it.price} "
+            donation_success_tv.text = resources.getString(R.string.payment_success_tet,it.price.toInt())
         }
         Handler(Looper.getMainLooper()).postDelayed({
             dismiss()

@@ -16,6 +16,7 @@
         app:layout_constraintEnd_toEndOf="parent"
         />
 
+
     <TextView
         android:id="@+id/donation_price_tv"
         android:layout_width="wrap_content"
@@ -26,7 +27,7 @@
         app:layout_constraintEnd_toEndOf="parent"
         android:layout_marginTop="@dimen/eight_dp"
         android:text ="Donated by"
-        style="@style/SpaceBold14spTurnipGrayMedium"
+        style="@style/SpaceMedium12spGreyMediumNormal"
         android:paddingStart="@dimen/eight_dp"
         android:paddingEnd="@dimen/eight_dp"
         android:paddingBottom="@dimen/three_dp"
@@ -40,7 +41,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         android:layout_marginTop="@dimen/two_dp"
-        style="@style/SpaceMedium12spGreyMediumNormal"
+        style="@style/SpaceBold14spWhiteNormal"
         tools:text="Only 1 left"
         app:layout_constraintTop_toBottomOf="@id/donation_price_tv"/>
 

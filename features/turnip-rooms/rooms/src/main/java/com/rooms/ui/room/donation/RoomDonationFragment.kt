@@ -182,7 +182,8 @@ class RoomDonationFragment : Fragment(), DonationListItemAdapter.DonationItemCli
                                 DonationReceivedItem(
                                     donationItem._id,
                                     donationItem.itemDetails.imageUrl,
-                                    donationItem.userDetails.name
+                                    donationItem.userDetails.name,
+                                    donationItem.itemDetails.price
                                 )
                             )
                         }

@@ -24,7 +24,7 @@ class DonationReceivedListItemAdapter(
         return DonationReceivedItemViewHolder(
             LayoutInflater.from(parent.context).inflate(
                 R.layout.donation_recevied_item_view, parent, false
-            )
+            ), context
         )
     }
 
@@ -40,7 +40,7 @@ class DonationReceivedListItemAdapter(
 }
 
 class DonationReceivedItemViewHolder(
-    itemView: View
+    itemView: View, val context: Context
 ) : RecyclerView.ViewHolder(itemView) {
 
     fun bind(donationItem: DonationReceivedItem) {
@@ -50,6 +50,15 @@ class DonationReceivedItemViewHolder(
             .into(itemView.donation_iv)
 
         itemView.donater_name.text = donationItem.name
+
+        if (donationItem.price == 0) {
+            itemView.donation_price_capsule.text = "FREE"
+
+        } else {
+
+            itemView.donation_price_capsule.text =
+                context.resources.getString(R.string.entry_amount_text, donationItem.price)
+        }
 
     }
 

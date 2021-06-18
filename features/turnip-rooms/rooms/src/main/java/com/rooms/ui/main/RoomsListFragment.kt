@@ -153,12 +153,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
         fab_overlay.setOnClickListener {
             dismissFab()
         }
-        room_list_swipe_container.setOnRefreshListener(object : SwipeRefreshLayout.OnRefreshListener {
-            override fun onRefresh() {
-                fetchRoomsList()
-            }
-
-        })
+        room_list_swipe_container.setOnRefreshListener { fetchRoomsList() }
     }
 
 

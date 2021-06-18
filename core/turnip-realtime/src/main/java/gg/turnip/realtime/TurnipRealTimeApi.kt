@@ -3,6 +3,7 @@ package gg.turnip.realtime
 interface TurnipRealTimeApi {
     fun connect()
     fun subscribe(subscribe: Subscribe, eventListener: TurnipRealTimeEventListener)
+    fun unSubscribe(channelId: String);
 }
 
 interface TurnipRealTimeEventListener {

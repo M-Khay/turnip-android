@@ -594,11 +594,12 @@
                         app:layout_constraintStart_toStartOf="@id/rtmp_url"
                         app:layout_constraintTop_toBottomOf="@id/rtmp_url"
                         android:id="@+id/rtmp_key"
-                        android:layout_width="wrap_content"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         app:layout_constraintBottom_toBottomOf="parent"
                         android:layout_marginTop="@dimen/two_dp"
                         android:lineHeight="@dimen/twenty_dp"
+                        app:layout_constraintEnd_toStartOf="@id/editRTMP"
                         tools:text="gpwr-3vc4-yaz9-4fge"
                         android:layout_marginBottom="@dimen/sixteen_dp"/>
 

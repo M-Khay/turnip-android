@@ -10,6 +10,7 @@ import gg.turnip.streamer.network.data.kyc.KYCDetailsResponse
 import gg.turnip.streamer.network.data.kyc.KYCMetaData
 import gg.turnip.streamer.network.data.thumbnail.GetThumbnailInfoResponse
 import gg.turnip.streamer.ui.streamSetup.gameSelect.GameSetupStreamOptionsResponse
+import gg.turnip.streamer.ui.streamSetup.gameSelect.MeData
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamDescParam
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamMeDataResponse
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.*
@@ -117,6 +118,6 @@ interface ApiService {
     suspend fun getEarnings(): Response<EarningsResponse>
 
     @POST(ApiConstant.CUSTOM_RTMP)
-    suspend fun updateCustomRTMP(@Body data: CustomRTMPRequestBody): Response<Any>
+    suspend fun updateCustomRTMP(@Body data: CustomRTMPRequestBody): Response<StreamMeDataResponse>
 
 }

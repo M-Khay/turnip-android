@@ -24,7 +24,7 @@ object ApiConstant {
     const val GET_THUMBNAIL_INFO = "/api/v1/streams/thumbnails"
     const val DELETE_THUMBNAIL = "/api/v1/streams/thumbnails/"
 
-    const val USER_EARNINGS = "/api/v1/users/earnings"
+    const val USER_EARNINGS = "/api/v1/users/earning"
 
     const val CUSTOM_RTMP = "/api/v1/streaming_accounts/custom_rtmp"
 

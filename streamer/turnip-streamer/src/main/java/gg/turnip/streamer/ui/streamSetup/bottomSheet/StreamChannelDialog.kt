@@ -35,6 +35,7 @@ class StreamChannelDialog : BottomSheetDialogFragment() {
                 StreamerSharedViewModel.StreamingPlatform.YOUTUBE.name -> StreamerSharedViewModel.StreamingPlatform.YOUTUBE
                 StreamerSharedViewModel.StreamingPlatform.FACEBOOK.name -> StreamerSharedViewModel.StreamingPlatform.FACEBOOK
                 StreamerSharedViewModel.StreamingPlatform.TWITCH.name -> StreamerSharedViewModel.StreamingPlatform.TWITCH
+                StreamerSharedViewModel.StreamingPlatform.CUSTOM.name -> StreamerSharedViewModel.StreamingPlatform.CUSTOM
                 else -> StreamerSharedViewModel.StreamingPlatform.DEFAULT
             }
         }

@@ -34,6 +34,7 @@ import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.R
+import gg.turnip.streamer.donation.DonationEffect
 import gg.turnip.streamer.encoder.video.Resolution
 import gg.turnip.streamer.ui.overlay.expanded.ExpandedOverlay
 import gg.turnip.streamer.ui.overlay.expanded.ExpandedPortraitOverlay
@@ -104,6 +105,7 @@ class OverlayManager(
         fun getFrameDropData(): LiveData<Long>
         fun showStopStreamDialog()
         fun forceReconnect()
+        fun embedDonationEffect(donationEffect: DonationEffect)
     }
 
     private val viewModel = OverlaySharedViewModel()
@@ -185,7 +187,7 @@ class OverlayManager(
         expandedPortraitOverlay?.setActionViewsInitState(streamCamera, streamAudio, screenShare)
     }
 
-    fun subscribeEvetns(channelId: String) {
+    fun subscribeEvents(channelId: String) {
         expandedOverlay?.subscribeEvents(channelId)
     }
 
@@ -758,9 +760,18 @@ class OverlayManager(
             TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)?.track(context, REMOVING_BUBBLE)
             windowManager.removeView(this)
             floatingView = null
-        } ?: TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)?.track(context, BUBBLE_NOT_VISIBLE)
-            expandedOverlay?.removeView()
-            expandedPortraitOverlay?.removeView()
+        } ?: TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)?.track(
+            context,
+            BUBBLE_NOT_VISIBLE
+        )
+        expandedOverlay?.run {
+            removeView()
+            overlayCleanUp()
+        }
+        expandedPortraitOverlay?.run {
+            removeView()
+            overlayCleanUp()
+        }
         turnipToastInfoView?.run {
             windowManager.removeView(this)
             turnipToastInfoView = null
@@ -869,4 +880,8 @@ class OverlayManager(
     }
 
     fun getStreamStartTime(): Long = viewModel.streamStartTime
+
+    override fun applyDonationEffect(donationEffect: DonationEffect) {
+        listener?.embedDonationEffect(donationEffect)
+    }
 }

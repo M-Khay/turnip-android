@@ -374,4 +374,8 @@ class ExpandedPortraitOverlay(
     fun resetViews() {
         bitrateSlider?.resetView()
     }
+
+    override fun overlayCleanUp() {
+        TODO("Not yet implemented")
+    }
 }

@@ -1,6 +1,7 @@
 package gg.turnip.streamer.ui.overlay.expanded
 
 import android.content.Context
+import android.graphics.Color
 import android.graphics.PixelFormat
 import android.os.Build
 import android.view.*
@@ -14,16 +15,19 @@ import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.*
 import gg.turnip.streamer.R
+import gg.turnip.streamer.donation.DonationEffect
 import gg.turnip.streamer.encoder.video.Resolution
 import gg.turnip.streamer.service.FRAME_DROP_ALERT_THRESHOLD
 import gg.turnip.streamer.ui.overlay.OverlaySharedViewModel
 import gg.turnip.streamer.ui.overlay.expanded.footer.OverlayFooterPanel
 import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayPanel
 import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatOverlayPanel
+import gg.turnip.streamer.ui.overlay.expanded.panel.donationOverlay.DonationEntity
 import gg.turnip.streamer.ui.overlay.expanded.panel.donationOverlay.DonationOverlayPanel
 import gg.turnip.streamer.ui.overlay.expanded.panel.effectsOverlay.EffectsOverlayModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.effectsOverlay.EffectsOverlayPanel
 import gg.turnip.streamer.ui.overlay.expanded.panel.subscribersOverlay.SubscribersOverlayPanel
+import gg.turnip.streamer.ui.streamSetup.streamView.Font
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Log
 import kotlinx.android.synthetic.main.streamer_overlay_expanded_footer_ui.view.*
@@ -51,10 +55,10 @@ class ExpandedOverlay(
 
     interface ExpandedOverlayListener {
         fun repositionBubble()
+        fun applyDonationEffect(donationEffect: DonationEffect)
     }
 
     private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
-    private val realTimeApi = TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
 
     private var TAG: String = ExpandedOverlay::class.java.simpleName
     private var overlayVisible: Boolean = false
@@ -93,6 +97,15 @@ class ExpandedOverlay(
             Observer {
                 sharedViewModel.setSelectedBitrate(it)
             })
+
+        //TODO: Remove after testing
+        viewModel.chatViewModel.chatEvents.observe(lifecycleOwner, Observer {
+            listener.applyDonationEffect(getDonationEffect())
+        })
+
+        viewModel.donationViewModel.donationEvent.observe(lifecycleOwner, Observer { donation ->
+            listener.applyDonationEffect(prepareDonationEffect(donation))
+        })
     }
 
     fun toggleOverlayView(
@@ -125,6 +138,10 @@ class ExpandedOverlay(
             viewModel.overlayFooterPanelViewModel.micOn,
             viewModel.overlayFooterPanelViewModel.cameraOn
         )
+    }
+
+    override fun overlayCleanUp() {
+        viewModel.cleanUp()
     }
 
     fun isOverlayShown() = overlayVisible
@@ -224,6 +241,27 @@ class ExpandedOverlay(
             }
         }
     }
+
+    //TODO: update this with DonationEntity in parameter and preparing DonationEffect based on it
+    private fun getDonationEffect(): DonationEffect = DonationEffect(
+        R.drawable.donation_asset,
+        Font.RUBIK_MEDIUM,
+        "Xeno Gamer just donated $200",
+        10f,
+        Color.WHITE,
+        20f,
+        100f
+    )
+
+    private fun prepareDonationEffect(donation: DonationEntity): DonationEffect = DonationEffect(
+        R.drawable.donation_asset,
+        Font.RUBIK_MEDIUM,
+        "${donation.user?.name} just donated ${donation.payload?.donation?.currency}${donation.payload?.donation?.amountText}",
+        10f,
+        Color.WHITE,
+        20f,
+        100f
+    )
 
     private fun drawExpandedUI() {
         overlayVisible = true

@@ -87,6 +87,11 @@ public class ImageAnimationObjectFilterRender extends BaseObjectFilterRender {
     return alpha;
   }
 
+  @Override
+  public void release() {
+    super.release();
+    listener.animationCompleted();
+  }
 
   public void setImage(Bitmap bitmap) {
     ((ImageStreamObject) streamObject).load(bitmap);

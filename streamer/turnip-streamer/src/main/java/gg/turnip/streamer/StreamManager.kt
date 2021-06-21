@@ -47,10 +47,7 @@ import gg.turnip.streamer.utils.Constants.Analytics.Property.RETRY_RESET
 import gg.turnip.streamer.utils.Constants.Analytics.STREAM_MANAGER_STOPPING
 import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.PermissionHelper
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.GlobalScope
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.*
 import net.ossrs.rtmp.ConnectCheckerRtmp
 import net.ossrs.rtmp.FLVMuxerListener
 import java.nio.ByteBuffer
@@ -61,6 +58,9 @@ import kotlin.math.roundToInt
 
 class StreamManager(context: Context, private val connectCheckerRtmp: ConnectCheckerRtmp) :
     StreamAction, ImageAnimationObjectFilterRender.ImageAnimationObjectFilterRenderListener {
+
+    private val coroutineScope = CoroutineScope(Dispatchers.Default + Job())
+
     private var streaming = false
     private var context = context
     private var currentOrientation: Int = 90//getOrientation()
@@ -337,9 +337,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     }
 
     override fun shieldMode(enable: Boolean) {
-        applyDonation(getDonationEffect())
-
-        /*shieldModeOn = enable
+        shieldModeOn = enable
         enableOrDisableOpenGL()
 
         if (enable) {
@@ -356,13 +354,15 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
             bitmap = null
         }
 
-        glInterface?.setFilter(0, if (enable) shieldModeFilter else blankFilter)*/
+        glInterface?.setFilter(1, if (enable) shieldModeFilter else blankFilter)
     }
 
     fun applyDonation(donationEffect: DonationEffect) {
-        donationQueue.add(donationEffect)
-        if (!donationEffectOn) {
-            showDonationEffect()
+        if (!shieldModeOn) {
+            donationQueue.add(donationEffect)
+            if (!donationEffectOn) {
+                showDonationEffect()
+            }
         }
     }
 
@@ -376,46 +376,44 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     }
 
     private fun applyDonationEffect(donationEffect: DonationEffect) {
-        //TODO: keep orientation in mind while getting donation image
-        val bitmap = DonationBitmapGenerator(context, donationEffect).donationBitmap(videoEncoder2.width, videoEncoder2.height)
-        donationFilter.apply {
-            resetAnimationTimer()
-            setImage(bitmap)
-            setDefaultScale(videoEncoder2.width, videoEncoder2.height)
-            setPosition(TranslateTo.BOTTOM_RIGHT_DONATION)
+        coroutineScope.launch {
+            //TODO: keep orientation in mind while getting donation image
+            val bitmap = DonationBitmapGenerator(context, donationEffect).donationBitmap(
+                videoEncoder2.width,
+                videoEncoder2.height
+            )
+            donationFilter.apply {
+                resetAnimationTimer()
+                setImage(bitmap)
+                setDefaultScale(videoEncoder2.width, videoEncoder2.height)
+                setPosition(TranslateTo.BOTTOM_RIGHT_DONATION)
+            }
+            glInterface?.setFilter(0, donationFilter)
         }
-        glInterface?.setFilter(0, donationFilter)
     }
 
     override fun animationStarted() {
 //        TODO("Not yet implemented")
+        TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)
+            ?.track(context, Constants.Analytics.DONATION_EFFECT_START)
     }
 
     override fun animationCompleted() {
-        if (donationQueue.isNotEmpty()) {
+        // When shield mode is on don't show donation effect as we are using limited filters for open GL
+        if (donationQueue.isNotEmpty() && !shieldModeOn) {
             glInterface?.setFilter(0, blankFilter)
+            TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)
+                ?.track(context, Constants.Analytics.DONATION_EFFECT_COMPLETE)
             applyDonationEffect(donationQueue.remove())
         } else {
             donationEffectOn = false
-            enableOrDisableOpenGL()
             glInterface?.setFilter(0, blankFilter)
+            donationQueue.clear()
+            enableOrDisableOpenGL()
+            TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)
+                ?.track(context, Constants.Analytics.DONATION_EFFECT_END)
         }
     }
-
-    private fun getDonationGenerator(): DonationBitmapGenerator =
-        DonationBitmapGenerator(context, getDonationEffect())
-
-
-    private fun getDonationEffect(): DonationEffect = DonationEffect(
-        R.drawable.donation_asset,
-        Font.RUBIK_MEDIUM,
-        "Xeno Gamer just donated $200",
-        10f,
-        Color.WHITE,
-        20f,
-        100f
-    )
-
 
     override fun reconnect(retries: Int?, reason: String?): Boolean {
         resetVideoEncoder()
@@ -564,6 +562,10 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
 
     fun forceReconnect() {
         rtmpPublisher.forceReconnect()
+    }
+
+    fun managerDestroy() {
+        coroutineScope.cancel()
     }
 
     companion object {

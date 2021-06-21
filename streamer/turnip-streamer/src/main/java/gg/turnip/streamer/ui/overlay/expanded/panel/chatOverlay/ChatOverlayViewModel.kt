@@ -28,11 +28,11 @@ class ChatOverlayViewModel(moshi: Moshi) : OverlayViewModel {
         _chatEvents.postValue(chatModelList)
     }
 
-    override fun parseJSON(data: String) {
+    override suspend fun parseJSON(data: String) {
         TODO("Not yet implemented")
     }
 
-    override fun parseJSON(data: String, context: Context) {
+    override suspend fun parseJSON(data: String, context: Context) {
         val entity = getEntity(data)
         entity?.let {
             chatModelList.add(
@@ -46,6 +46,7 @@ class ChatOverlayViewModel(moshi: Moshi) : OverlayViewModel {
             )
             _chatEvents.postValue(chatModelList)
             showChatToast(it.user?.name ?: "", it.payload?.message?.text ?: "", context)
+            //TODO: Temporarily show donation effect
         }
     }
 

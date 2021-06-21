@@ -27,7 +27,6 @@ import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamManager
 import gg.turnip.streamer.StreamerNavHostFragment.Companion.CHANNEL_ID
-import gg.turnip.streamer.StreamerNavHostFragment.Companion.RTMP_URL
 import gg.turnip.streamer.StreamerNavHostFragment.Companion.STARTING_ACTIVITY
 import gg.turnip.streamer.StreamerNavHostFragment.Companion.STREAM_ACTIVE
 import gg.turnip.streamer.StreamerNavHostFragment.Companion.STREAM_AUDIO
@@ -39,6 +38,7 @@ import gg.turnip.streamer.StreamerNavHostFragment.Companion.STREAM_QUALITY
 import gg.turnip.streamer.StreamerNavHostFragment.Companion.STREAM_TIMER
 import gg.turnip.streamer.camera.TurnipCameraManager
 import gg.turnip.streamer.camera.ui.AutoFitTextureView
+import gg.turnip.streamer.donation.DonationEffect
 import gg.turnip.streamer.encoder.video.Resolution
 import gg.turnip.streamer.network.remote.ApiClient
 import gg.turnip.streamer.network.remote.ApiConstant
@@ -215,6 +215,10 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                 override fun forceReconnect() {
                     streamManager.forceReconnect()
                 }
+
+                override fun embedDonationEffect(donationEffect: DonationEffect) {
+                    streamManager.applyDonation(donationEffect)
+                }
             },
             internalAudioPercentage = DEFAULT_INTERNAL_AUDIO_PERCENTAGE,
             selectedBitrateFactor = DEFAULT_SELECTED_BITRATE_FACTOR
@@ -248,7 +252,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                 captureIntentData = intent
                 overlayManager?.setupOverlayExpandedView()
                 captureIntentData?.getStringExtra(CHANNEL_ID)
-                    ?.let { overlayManager?.subscribeEvetns(it) }
+                    ?.let { overlayManager?.subscribeEvents(it) }
                 overlayManager?.setActionViewsInitState(
                     captureIntentData?.getBooleanExtra(STREAM_CAMERA, true) ?: true,
                     captureIntentData?.getBooleanExtra(STREAM_AUDIO, true) ?: true,
@@ -828,5 +832,6 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
     override fun onDestroy() {
         super.onDestroy()
         TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)?.track(this, STREAM_SERVICE_DESTROYED)
+        streamManager?.managerDestroy()
     }
 }

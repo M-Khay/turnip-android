@@ -6,7 +6,6 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.squareup.moshi.Moshi
 import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayViewModel
-import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatEntity
 import gg.turnip.streamer.utils.Config
 
 class DonationOverlayViewModel(moshi: Moshi) : OverlayViewModel {
@@ -45,11 +44,11 @@ class DonationOverlayViewModel(moshi: Moshi) : OverlayViewModel {
             )
             _donationEvents.postValue(donationModelList)
             _donationEvent.postValue(it)
-            showChatToast(it, context)
+            showDonationToast(it, context)
         }
     }
 
-    private fun showChatToast(donation: DonationEntity, context: Context) {
+    private fun showDonationToast(donation: DonationEntity, context: Context) {
         val text = "${donation.user?.name ?: "Someone"} sent ${donation.payload?.donation?.currency}${donation.payload?.donation?.amountText}"
         Config.showCustomToastWhileStreaming(text, context)
     }

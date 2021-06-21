@@ -98,11 +98,6 @@ class ExpandedOverlay(
                 sharedViewModel.setSelectedBitrate(it)
             })
 
-        //TODO: Remove after testing
-        viewModel.chatViewModel.chatEvents.observe(lifecycleOwner, Observer {
-            listener.applyDonationEffect(getDonationEffect())
-        })
-
         viewModel.donationViewModel.donationEvent.observe(lifecycleOwner, Observer { donation ->
             listener.applyDonationEffect(prepareDonationEffect(donation))
         })
@@ -242,7 +237,7 @@ class ExpandedOverlay(
         }
     }
 
-    //TODO: update this with DonationEntity in parameter and preparing DonationEffect based on it
+    /*//TODO: update this with DonationEntity in parameter and preparing DonationEffect based on it
     private fun getDonationEffect(): DonationEffect = DonationEffect(
         R.drawable.donation_asset,
         Font.RUBIK_MEDIUM,
@@ -251,7 +246,7 @@ class ExpandedOverlay(
         Color.WHITE,
         20f,
         100f
-    )
+    )*/
 
     private fun prepareDonationEffect(donation: DonationEntity): DonationEffect = DonationEffect(
         R.drawable.donation_asset,

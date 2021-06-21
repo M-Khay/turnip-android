@@ -3,13 +3,12 @@ package gg.turnip.streamer.utils
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-
-
+import android.util.TypedValue
 
 
 object RandomUtils {
 
-    fun launchURLinChrome(url : String?, context: Context) {
+    fun launchURLinChrome(url: String?, context: Context) {
         url?.let {
             val browserIntent = Intent(Intent.ACTION_VIEW, Uri.parse(sanitiseURL(url)))
             context.startActivity(browserIntent)
@@ -23,3 +22,18 @@ object RandomUtils {
         return url
     }
 }
+
+fun dpToPx(dp: Float, context: Context): Int = TypedValue.applyDimension(
+    TypedValue.COMPLEX_UNIT_DIP,
+    dp,
+    context.resources.displayMetrics
+).toInt()
+
+fun spToPx(sp: Float, context: Context): Int = TypedValue.applyDimension(
+    TypedValue.COMPLEX_UNIT_SP,
+    sp,
+    context.resources.displayMetrics
+).toInt()
+
+fun dpToSp(dp: Float, context: Context): Int =
+    (dpToPx(dp, context) / context.resources.displayMetrics.scaledDensity).toInt()

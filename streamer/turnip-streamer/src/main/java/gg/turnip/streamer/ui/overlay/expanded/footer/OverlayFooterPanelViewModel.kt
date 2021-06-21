@@ -113,7 +113,7 @@ class OverlayFooterPanelViewModel(
         _currentViewers.postValue(currentViewersCount)
     }
 
-    override fun parseJSON(data: String) {
+    override suspend fun parseJSON(data: String) {
         adapter.fromJson(data)?.let {
             totalViewersCount = it.payload?.totalViewers ?: 0
             _totalViewers.postValue(it.payload?.totalViewers ?: 0)
@@ -123,7 +123,7 @@ class OverlayFooterPanelViewModel(
         }
     }
 
-    override fun parseJSON(data: String, context: Context) {
+    override suspend fun parseJSON(data: String, context: Context) {
         TODO("Not yet implemented")
     }
 }

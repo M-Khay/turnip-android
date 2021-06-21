@@ -21,7 +21,7 @@ class SubscribersOverlayViewModel(moshi: Moshi) : OverlayViewModel {
         _subscriberEvents.postValue(subscriberModelList)
     }
 
-    override fun parseJSON(data: String) {
+    override suspend fun parseJSON(data: String) {
         val entity = adapter.fromJson(data)
         entity?.let {
             subscriberModelList.add(
@@ -37,7 +37,7 @@ class SubscribersOverlayViewModel(moshi: Moshi) : OverlayViewModel {
         }
     }
 
-    override fun parseJSON(data: String, context: Context) {
+    override suspend fun parseJSON(data: String, context: Context) {
         TODO("Not yet implemented")
     }
 }

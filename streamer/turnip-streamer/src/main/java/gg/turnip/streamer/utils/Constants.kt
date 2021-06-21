@@ -252,7 +252,9 @@ object Constants {
         const val OPEN_ANNOUNCEMENT = "Opened Announcement BottomSheet Stream"
         const val DRAW_ANNOUNCEMENT = "Created Announcement View for Stream"
 
-
+        const val DONATION_EFFECT_START = "Donation effect start"
+        const val DONATION_EFFECT_COMPLETE = "Donation effect complete"
+        const val DONATION_EFFECT_END = "Donation effect end"
 
     }
 

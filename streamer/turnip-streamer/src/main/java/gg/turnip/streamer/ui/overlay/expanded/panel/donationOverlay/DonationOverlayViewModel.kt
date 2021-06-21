@@ -6,7 +6,7 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.squareup.moshi.Moshi
 import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayViewModel
-import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatEntity
+import gg.turnip.streamer.utils.Config
 
 class DonationOverlayViewModel(moshi: Moshi) : OverlayViewModel {
     private val donationModelList = mutableListOf<DonationOverlayModel>()
@@ -15,13 +15,21 @@ class DonationOverlayViewModel(moshi: Moshi) : OverlayViewModel {
         get() = _donationEvents
     private val _donationEvents = MutableLiveData<List<DonationOverlayModel>>()
 
+    val donationEvent: LiveData<DonationEntity>
+        get() = _donationEvent
+    private val _donationEvent = MutableLiveData<DonationEntity>()
+
     private val adapter = moshi.adapter(DonationEntity::class.java)
 
     override fun setupInitialValue() {
         _donationEvents.postValue(donationModelList)
     }
 
-    override fun parseJSON(data: String) {
+    override suspend fun parseJSON(data: String) {
+        TODO("Not yet implemented")
+    }
+
+    override suspend fun parseJSON(data: String, context: Context) {
         val entity = getEntity(data)
         entity?.let {
             donationModelList.add(
@@ -35,13 +43,16 @@ class DonationOverlayViewModel(moshi: Moshi) : OverlayViewModel {
                 )
             )
             _donationEvents.postValue(donationModelList)
+            _donationEvent.postValue(it)
+            showDonationToast(it, context)
         }
+    }
+
+    private fun showDonationToast(donation: DonationEntity, context: Context) {
+        val text = "${donation.user?.name ?: "Someone"} sent ${donation.payload?.donation?.currency}${donation.payload?.donation?.amountText}"
+        Config.showCustomToastWhileStreaming(text, context)
     }
 
     @VisibleForTesting
     fun getEntity(data: String): DonationEntity? = adapter.fromJson(data)
-
-    override fun parseJSON(data: String, context: Context) {
-        TODO("Not yet implemented")
-    }
 }

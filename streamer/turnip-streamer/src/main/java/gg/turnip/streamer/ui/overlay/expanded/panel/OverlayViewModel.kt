@@ -4,6 +4,6 @@ import android.content.Context
 
 interface OverlayViewModel {
     fun setupInitialValue()
-    fun parseJSON(data: String)
-    fun parseJSON(data: String, context: Context)
+    suspend fun parseJSON(data: String)
+    suspend fun parseJSON(data: String, context: Context)
 }

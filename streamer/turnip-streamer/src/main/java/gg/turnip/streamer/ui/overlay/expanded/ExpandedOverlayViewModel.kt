@@ -9,9 +9,12 @@ import gg.turnip.streamer.ui.overlay.expanded.footer.OverlayFooterPanelViewModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatOverlayViewModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.donationOverlay.DonationOverlayViewModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.subscribersOverlay.SubscribersOverlayViewModel
+import kotlinx.coroutines.*
 
 class ExpandedOverlayViewModel(micOn: Boolean, cameraOn: Boolean, screenShareOn: Boolean,streamOn: () -> Boolean,internalAudioFactor : Int, selectedBitrateFactor : Int) {
     private val moshi = Moshi.Builder().build()
+    private val coroutineScope = CoroutineScope(Dispatchers.Default+Job())
+
     val chatViewModel: ChatOverlayViewModel = ChatOverlayViewModel(moshi)
     val donationViewModel: DonationOverlayViewModel = DonationOverlayViewModel(moshi)
     val subscriberViewModel: SubscribersOverlayViewModel = SubscribersOverlayViewModel(moshi)
@@ -42,12 +45,18 @@ class ExpandedOverlayViewModel(micOn: Boolean, cameraOn: Boolean, screenShareOn:
     }
 
     fun parseJSON(channelType: ChannelType, eventType: EventType, data: String, context: Context) {
-        when (eventType) {
-            EventType.CHAT -> chatViewModel.parseJSON(data,context)
-            EventType.DONATION -> donationViewModel.parseJSON(data)
-            EventType.SUBSCRIPTION -> subscriberViewModel.parseJSON(data)
-            EventType.STATS -> overlayFooterPanelViewModel.parseJSON(data)
+        coroutineScope.launch(Dispatchers.Default) {
+            when (eventType) {
+                EventType.CHAT -> chatViewModel.parseJSON(data,context)
+                EventType.DONATION -> donationViewModel.parseJSON(data)
+                EventType.SUBSCRIPTION -> subscriberViewModel.parseJSON(data)
+                EventType.STATS -> overlayFooterPanelViewModel.parseJSON(data)
+            }
         }
+    }
+
+    fun cleanUp() {
+        coroutineScope.cancel()
     }
 }
 

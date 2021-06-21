@@ -31,6 +31,7 @@ import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.data.CustomRTMP
 import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
+import gg.turnip.streamer.ui.login.SignUpDialogFragment
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.StreamChannelDialog
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.customRTMP.AddCustomRTMPBottomSheet
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamQuality.StreamQualityDialog
@@ -353,7 +354,10 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
     private fun onClickSwitchRTMP(isChecked: Boolean) {
         when (isChecked) {
             true -> {
-                if (rtmp_url.text.isNullOrEmpty() || rtmp_key.text.isNullOrEmpty()) {
+                if (AuthUtils.isUserTokenPresent().not()) {
+                    initiateLogin()
+                    switchRTMP.isChecked = false
+                } else if (rtmp_url.text.isNullOrEmpty() || rtmp_key.text.isNullOrEmpty()) {
                     AddCustomRTMPBottomSheet.newInstance(null,null).show(childFragmentManager,"custom_rtmp_bottomsheet")
                     switchRTMP.isChecked = false
                 } else {
@@ -896,4 +900,10 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
     fun onCustomRTMPAdded(customRTMP: CustomRTMP) {
         sharedViewModel.syncCustomRTMP(customRTMP)
     }
+
+    private fun initiateLogin() {
+        val loginDialog = SignUpDialogFragment.newInstance()
+        loginDialog.show(childFragmentManager, "login_fragment")
+    }
+
 }

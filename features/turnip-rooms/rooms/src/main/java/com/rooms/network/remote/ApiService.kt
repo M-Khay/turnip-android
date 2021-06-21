@@ -167,4 +167,5 @@ interface ApiService {
 
     @GET(ApiConstant.ROOM_REGISTRATION_DETAILS)
     suspend fun getRoomRegistrationEntries( @Path("roomId") roomId : String): Response<RoomRegistrationResponseDetails>
+
 }

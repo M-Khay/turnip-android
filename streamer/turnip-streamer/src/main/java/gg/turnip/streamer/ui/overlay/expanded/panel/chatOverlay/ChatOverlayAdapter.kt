@@ -32,6 +32,7 @@ class ChatOverlayAdapter(
 
     override fun onBindViewHolder(holder: DataObjectHolder, position: Int) {
         Glide.with(context).load(chats[position].imgUrl).centerCrop()
+            .error(R.drawable.ic_turnip_profile)
             .into(holder.ivUser)
 
         holder.tvUserName.text = chats[position].userName
@@ -47,6 +48,13 @@ class ChatOverlayAdapter(
             "youtube" ->{
                 holder.ivPlatformBadge.visibility = View.VISIBLE
                 Glide.with(context).load(R.drawable.iv_yt_badge)
+                    .centerCrop()
+                    .into(holder.ivPlatformBadge)
+            }
+
+            "twitch"->{
+                holder.ivPlatformBadge.visibility = View.VISIBLE
+                Glide.with(context).load(R.drawable.ic_twitch)
                     .centerCrop()
                     .into(holder.ivPlatformBadge)
             }

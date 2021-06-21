@@ -55,7 +55,7 @@ class ClubDetailsViewModel(val context: Application) : AndroidViewModel(context)
     //leave club
     private val _leaveClubResponse: MutableLiveData<StatefulResult<Any>> =
         MutableLiveData()
-    val leaveClubResponse: LiveData<StatefulResult<Any>> get() = _memberRemoveResponse
+    val leaveClubResponse: LiveData<StatefulResult<Any>> get() = _leaveClubResponse
 
 
     fun getClubDetails(clubId: String) {

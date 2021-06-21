@@ -22,10 +22,16 @@ object Constants {
     const val IS_FIRST_TIME_USER = "isFirstTimeUser"
     const val SHOULD_OPEN_INFOBAR_SETTINGS = "shouldOpenInfoBarSetting"
     const val STREAM_LIVE = "Stream Live"
+    const val TWITCH_URI_PATH = "/twitchOauthRedirect"
+    const val YT_URI_PATH= "/googleOauthRedirect"
 
     val YT_LOGIN_API: String
         get() = if (BuildConfig.DEBUG) "https://accounts.google.com/o/oauth2/v2/auth?access_type=offline&scope=https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fyoutube%20https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.email%20https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.profile&response_type=code&client_id=980128397010-p88ejh3u65bv4qs7gcqelp04024ve1p9.apps.googleusercontent.com&redirect_uri=https%3A%2F%2Ffortnite.turnip.gg%2Fapi%2Fv1%2Foauth%2Fredirect%2Fgoogle&prompt=consent" else
         "https://accounts.google.com/o/oauth2/v2/auth?access_type=offline&scope=https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fyoutube%20https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.email%20https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.profile&response_type=code&client_id=980128397010-p88ejh3u65bv4qs7gcqelp04024ve1p9.apps.googleusercontent.com&redirect_uri=https%3A%2F%2Fasphalt.turnip.gg%2Fapi%2Fv1%2Foauth%2Fredirect%2Fgoogle&prompt=consent"
+
+    val TWITCH_LOGIN_API: String
+        get() = if (BuildConfig.DEBUG) "https://id.twitch.tv/oauth2/authorize?client_id=eell16ys90q2oaiwjdiwvp7k5onmws&redirect_uri=https://fortnite.turnip.gg/api/v1/oauth/redirect/twitch&response_type=code&scope=channel:read:stream_key%20user:read:email%20chat:read%20chat:edit%20channel:manage:broadcast&force_verify=true" else
+            "https://id.twitch.tv/oauth2/authorize?client_id=eell16ys90q2oaiwjdiwvp7k5onmws&redirect_uri=https://asphalt.turnip.gg/api/v1/oauth/redirect/twitch&response_type=code&scope=channel:read:stream_key%20user:read:email%20chat:read%20chat:edit%20channel:manage:broadcast&force_verify=true"
 
     const val TURNIP_CONTACT_EMAIL = "hello@turnip.gg"
     const val TURNIP_PRIVACY_URL = "https://turnip.gg/privacy/"
@@ -142,6 +148,7 @@ object Constants {
     const val NAME = "name"
     const val TOGGLE = "Toggle "
     const val FB = "Facebook "
+    const val TWITCH = "Twitch "
     const val YT = "Youtube "
     const val TYPE = "email"
     const val OPEN_YOUTUBE_BOTTOMSHEET = "Open Youtube bottonsheet"
@@ -150,6 +157,10 @@ object Constants {
     const val CLOSE_FACEBOOK_BOTTOMSHEET = "Close Facebook bottomsheet"
     const val OPEN_FACEBOOK_BOTTOMSHEET = "Open Facebook bottonsheet"
     const val SELECT_FACEBOOK_ACCOUNT = "Select Facebook account"
+    const val OPEN_TWITCH_BOTTOMSHEET = "Open Twitch bottonsheet"
+    const val SELECT_TWITCH_ACCOUNT = "Select Twitch account"
+    const val CLOSE_TWITCH_BOTTOMSHEET = "Close Twitch bottomsheet"
+
     const val LOGOUT = "Logout"
     const val INSALL_ATTRIBUTE = "Install Attributed"
     const val SOURCE = "source" // FB, Google
@@ -166,6 +177,8 @@ object Constants {
     const val CUSTOM_BANNER_URI = "custom_banner_uri"
     const val ROOM_UID = "agoraUid"
     const val FEATURE_REGISTRATION = "FEATURE_REGISTRATION"
+    const val KYC_STATUS = "kycStatus"
+    const val KYC_DETAILS = "kycDetails"
     // increment this number everytime you want to show onboarding screen/screen's for a new feature.
     const val NEW_FEATURE_NUMBER = "2"
 

@@ -58,7 +58,9 @@ class TurnipAudioImpl : TurnipAudioApi {
 
     override fun registerAudioSpeakerListener(listener: AudioSpeakerListener) {
         speakerListeners.add(listener)
-        notifySpeakerListeners(speakerData == null)
+        if (speakerData != null) {
+            notifySpeakerListeners(false)
+        }
         Log.d(TAG, "registerAudioSpeakerListener: ")
     }
 
@@ -69,6 +71,9 @@ class TurnipAudioImpl : TurnipAudioApi {
             } else if (speakerData != null){
                 listener.onAudioSpeakerSourceAdded(speakerData!!)
             }
+        }
+        if (isRemoved) {
+            speakerData = null
         }
         Log.d(TAG, "notifySpeakerListeners: ")
     }

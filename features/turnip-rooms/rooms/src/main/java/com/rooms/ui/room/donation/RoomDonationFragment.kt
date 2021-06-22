@@ -172,8 +172,9 @@ class RoomDonationFragment : Fragment(), DonationListItemAdapter.DonationItemCli
     private fun setupEnableDonationView() {
         enable_donation.visibility = View.VISIBLE
         if(RoomCommonUtils.isOwner(roomInfo?.role?:"").not()){
-            enable_donation_bt.visibility = View.GONE
-            enable_donation_subheading_tv.text= "Room owner has to enable this feature, for you to be able to start sending donations."
+            enable_donation_streamer_view.visibility = View.GONE
+        }else{
+            enable_donation_visitor_view.visibility = View.GONE
         }
     }
 

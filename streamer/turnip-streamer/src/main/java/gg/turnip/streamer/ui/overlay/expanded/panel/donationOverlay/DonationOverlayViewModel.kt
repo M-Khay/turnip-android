@@ -49,7 +49,7 @@ class DonationOverlayViewModel(moshi: Moshi) : OverlayViewModel {
     }
 
     private fun showDonationToast(donation: DonationEntity, context: Context) {
-        val text = "${donation.user?.name ?: "Someone"} sent ${donation.payload?.donation?.currency}${donation.payload?.donation?.amountText}"
+        val text = "${donation.user?.name ?: "Someone"} sent ${donation.payload?.donation?.amountText}"
         Config.showCustomToastWhileStreaming(text, context)
     }
 

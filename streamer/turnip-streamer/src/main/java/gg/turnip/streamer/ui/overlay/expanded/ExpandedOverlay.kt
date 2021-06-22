@@ -251,7 +251,7 @@ class ExpandedOverlay(
     private fun prepareDonationEffect(donation: DonationEntity): DonationEffect = DonationEffect(
         R.drawable.donation_asset,
         Font.RUBIK_MEDIUM,
-        "${donation.user?.name} just donated ${donation.payload?.donation?.currency}${donation.payload?.donation?.amountText}",
+        "${donation.user?.name} just donated ${donation.payload?.donation?.amountText}",
         10f,
         Color.WHITE,
         20f,

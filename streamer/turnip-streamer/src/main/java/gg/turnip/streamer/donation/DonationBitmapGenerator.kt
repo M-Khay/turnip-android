@@ -141,7 +141,7 @@ class DonationBitmapGenerator(val context: Context, val donation: DonationEffect
         paint.getTextBounds(donation.text, 0, donation.text.length, bounds)
         val x: Float = cWidth / 2f - bounds.width() / 2f - bounds.left
         val y: Float = cHeight / 2f + bounds.height() / 2f - bounds.top
-        canvas.drawText(donation.text, x, y, paint)
+        canvas.drawText(donation.getEllipsizedText(), x, y, paint)
 
         return donationBitmap
     }

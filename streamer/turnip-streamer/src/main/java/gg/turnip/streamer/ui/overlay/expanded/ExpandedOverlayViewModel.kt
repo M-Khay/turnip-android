@@ -48,7 +48,7 @@ class ExpandedOverlayViewModel(micOn: Boolean, cameraOn: Boolean, screenShareOn:
         coroutineScope.launch(Dispatchers.Default) {
             when (eventType) {
                 EventType.CHAT -> chatViewModel.parseJSON(data,context)
-                EventType.DONATION -> donationViewModel.parseJSON(data)
+                EventType.DONATION -> donationViewModel.parseJSON(data, context)
                 EventType.SUBSCRIPTION -> subscriberViewModel.parseJSON(data)
                 EventType.STATS -> overlayFooterPanelViewModel.parseJSON(data)
             }

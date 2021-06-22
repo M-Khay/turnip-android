@@ -6,6 +6,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.rooms.network.data.donation.GetDonationResponse
+import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.remote.ApiClient
 import com.rooms.network.remote.ApiConstant
 import gg.turnip.streamer.network.remote.StatefulResponseHandler
@@ -23,6 +24,10 @@ class RoomDonationViewModel(context: Application) : AndroidViewModel(context) {
     private val scope = CoroutineScope(coroutineContext)
 
 
+    private val _roomDetails: MutableLiveData<StatefulResult<RoomDetailsResponse>> =
+        MutableLiveData()
+    val roomDetails: LiveData<StatefulResult<RoomDetailsResponse>> get() = _roomDetails
+
     val _donationSentOrReceived: MutableLiveData<StatefulResult<GetDonationResponse>> =
         MutableLiveData()
     val donationSentOrReceived: LiveData<StatefulResult<GetDonationResponse>> get() = _donationSentOrReceived
@@ -32,6 +37,18 @@ class RoomDonationViewModel(context: Application) : AndroidViewModel(context) {
             val data =
                 StatefulResponseHandler(_donationSentOrReceived) {
                     repository.getDonations(roomId)
+                }.handleResponse(
+                    context
+                )
+            Log.d("GetDonationsResponse", data.toString())
+        }
+    }
+
+    fun enableDonations(roomId: String, context: Context) {
+        scope.launch(ApiConstant.context) {
+            val data =
+                StatefulResponseHandler(_roomDetails) {
+                    repository.enableDonations(roomId)
                 }.handleResponse(
                     context
                 )

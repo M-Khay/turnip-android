@@ -179,4 +179,10 @@ interface ApiService {
     suspend fun getDonations(
         @Path("id") id : String
     ): Response<GetDonationResponse>
+
+    @POST(ApiConstant.ENABLE_DONATION)
+    suspend fun enableDonation(
+        @Path("roomId") roomId : String
+    ): Response<RoomDetailsResponse>
+
 }

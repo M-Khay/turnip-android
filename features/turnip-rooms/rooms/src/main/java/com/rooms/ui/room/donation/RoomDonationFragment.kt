@@ -23,6 +23,7 @@ import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
+import kotlinx.android.synthetic.main.enable_donation_view.*
 import kotlinx.android.synthetic.main.fragment_donation_participants.*
 
 class RoomDonationFragment : Fragment(), DonationListItemAdapter.DonationItemClickListener {
@@ -100,6 +101,12 @@ class RoomDonationFragment : Fragment(), DonationListItemAdapter.DonationItemCli
             }
 
         }
+
+        enable_donation_bt.setOnClickListener {
+            roomInfo?.let {
+                roomDonationViewModel.enableDonations(it._id, requireContext())
+            }
+        }
     }
 
 
@@ -110,7 +117,10 @@ class RoomDonationFragment : Fragment(), DonationListItemAdapter.DonationItemCli
                 when (state) {
                     is Success<RoomDetailsResponse> -> {
                         roomInfo = state.data.data
-                        fetchDonations()
+                        if (roomInfo?.hasDonation == true)
+                            fetchDonations()
+                        else
+                            setupEnableDonationView()
                     }
 
                 }
@@ -134,6 +144,37 @@ class RoomDonationFragment : Fragment(), DonationListItemAdapter.DonationItemCli
                     }
                 }
             })
+
+        roomDonationViewModel.roomDetails.observe(
+            viewLifecycleOwner,
+            Observer<StatefulResult<RoomDetailsResponse>> { state ->
+                when (state) {
+                    is Success<RoomDetailsResponse> -> {
+                        roomInfo = state.data.data
+                        if (roomInfo?.hasDonation == true)
+                            fetchDonations()
+                        else
+                            setupEnableDonationView()
+                    }
+                    is Loading -> {
+                        loading_view.visibility = View.VISIBLE
+                    }
+                    is Failed -> {
+                        loading_view.visibility = View.GONE
+                        donation_view_participant.visibility = View.GONE
+                        donation_view_owner.visibility = View.GONE
+                    }
+                }
+            })
+
+    }
+
+    private fun setupEnableDonationView() {
+        enable_donation.visibility = View.VISIBLE
+        if(RoomCommonUtils.isOwner(roomInfo?.role?:"").not()){
+            enable_donation_bt.visibility = View.GONE
+            enable_donation_subheading_tv.text= "Room owner has to enable this feature, for you to be able to start sending donations."
+        }
     }
 
     private fun fetchDonations() {
@@ -143,6 +184,7 @@ class RoomDonationFragment : Fragment(), DonationListItemAdapter.DonationItemCli
     }
 
     private fun setupView() {
+        enable_donation.visibility = View.GONE
         roomInfo?.let { roomInfo ->
             val donationItemList = mutableListOf<DonationItems>()
             roomInfo.registrationDetails?.forEach {
@@ -199,10 +241,10 @@ class RoomDonationFragment : Fragment(), DonationListItemAdapter.DonationItemCli
                         DonationListItemAdapter(requireContext(), donationItemList, this)
                     donation_stickers_rv.adapter = adapter
 
-                    if(it.data.sent.isEmpty()){
-                        donation_sent.visibility =View.GONE
-                    }else{
-                        donation_sent.visibility =View.VISIBLE
+                    if (it.data.sent.isEmpty()) {
+                        donation_sent.visibility = View.GONE
+                    } else {
+                        donation_sent.visibility = View.VISIBLE
                     }
                     donation_sent.text =
                         resources.getString(R.string.donation_sent, it.data.sent.size)
@@ -224,6 +266,7 @@ class RoomDonationFragment : Fragment(), DonationListItemAdapter.DonationItemCli
     }
 
     override fun onDonationItemClicked(donationItems: DonationItems) {
-        SendDonationFragment.newInstance(donationItems).show(childFragmentManager, tag)
+        if (donationItems.totalInventory - donationItems.inventoryBought > 0)
+            SendDonationFragment.newInstance(donationItems).show(childFragmentManager, tag)
     }
 }

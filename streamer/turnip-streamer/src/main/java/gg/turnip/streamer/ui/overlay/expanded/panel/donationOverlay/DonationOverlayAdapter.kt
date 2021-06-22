@@ -52,6 +52,12 @@ class DonationOverlayAdapter(
                     .centerCrop()
                     .into(holder.ivPlatformBadge)
             }
+            "turnip" ->{
+                holder.ivPlatformBadge.visibility = View.VISIBLE
+                Glide.with(context).load(R.drawable.ic_turnip_profile)
+                    .centerCrop()
+                    .into(holder.ivPlatformBadge)
+            }
         }
 
 

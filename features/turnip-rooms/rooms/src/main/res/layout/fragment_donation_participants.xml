@@ -58,19 +58,19 @@
 
         <TextView
             android:id="@+id/donation_sent"
+            style="@style/SpaceBold14spWhiteNormal"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            app:layout_constraintTop_toBottomOf="@id/donation_stickers_rv"
-            app:layout_constraintStart_toStartOf="parent"
-            android:paddingEnd="@dimen/sixteen_dp"
+            android:layout_marginTop="@dimen/sixty_eight_dp"
+            android:background="@drawable/border_rounded_corner_white_12dp"
             android:paddingStart="@dimen/sixteen_dp"
             android:paddingTop="@dimen/eight_dp"
-            style="@style/SpaceBold14spWhiteNormal"
-            android:layout_marginTop="@dimen/sixty_eight_dp"
+            android:paddingEnd="@dimen/sixteen_dp"
             android:paddingBottom="@dimen/eight_dp"
+            android:text="Your Donations"
             app:layout_constraintEnd_toEndOf="parent"
-            android:background="@drawable/border_rounded_corner_white_12dp"
-            android:text="Your Donations"/>
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/donation_stickers_rv" />
 
 
         <androidx.constraintlayout.widget.ConstraintLayout
@@ -78,9 +78,9 @@
             android:layout_height="wrap_content"
             android:background="@drawable/background_rounded_corners_gray_black_16dp"
             android:paddingStart="@dimen/twelve_dp"
+            android:paddingTop="@dimen/twelve_dp"
             android:paddingEnd="@dimen/sixteen_dp"
             android:paddingBottom="@dimen/twelve_dp"
-            android:paddingTop="@dimen/twelve_dp"
             app:layout_constraintBottom_toBottomOf="parent">
 
             <ImageView
@@ -96,8 +96,8 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/twelve_dp"
-                android:lineHeight="20sp"
                 android:background="@color/transparent"
+                android:lineHeight="20sp"
                 android:text="@string/donated_stickers_participant_text"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toEndOf="@id/donated_iv"
@@ -115,66 +115,65 @@
 
         <TextView
             android:id="@+id/donation_received_tv"
-            android:layout_width="wrap_content"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
             style="@style/SpaceBold16spWhiteNormal"
-            android:text="@string/sticker_received"
-            android:layout_marginTop="@dimen/sixteen_dp"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            />
+            android:layout_marginTop="@dimen/sixteen_dp"
+            android:text="@string/sticker_received"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
 
         <TextView
             android:id="@+id/all_donation_tv"
+            style="@style/SpaceMedium16spAccentBold"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            app:layout_constraintEnd_toEndOf="parent"
-            android:text="All Stickers"
-            app:layout_constraintTop_toTopOf="parent"
-            android:layout_marginEnd="@dimen/sixteen_dp"
             android:layout_marginTop="@dimen/sixteen_dp"
-            style="@style/SpaceMedium16spAccentBold"
-            />
+            android:layout_marginEnd="@dimen/sixteen_dp"
+            android:text="All Stickers"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/empty_donation_container"
-            app:layout_constraintTop_toBottomOf="@id/donation_received_tv"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content">
+            android:layout_height="wrap_content"
+            app:layout_constraintTop_toBottomOf="@id/donation_received_tv">
 
             <ImageView
                 android:id="@+id/empty_club_iv"
                 android:layout_width="@dimen/one_hundred_twenty_dp"
                 android:layout_height="@dimen/eighty_dp"
+                android:layout_marginTop="@dimen/thirty_two_dp"
+                android:src="@drawable/ic_empty_donation"
                 app:layout_constraintLeft_toLeftOf="parent"
                 app:layout_constraintRight_toRightOf="parent"
-                android:layout_marginTop="@dimen/thirty_two_dp"
-                app:layout_constraintTop_toTopOf="parent"
-                android:src="@drawable/ic_empty_donation" />
+                app:layout_constraintTop_toTopOf="parent" />
 
             <TextView
                 android:id="@+id/empty_ghost_view_title"
                 style="@style/Space20spWhiteBold"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/twenty_four_dp"
+                android:lineSpacingExtra="5.6sp"
+                android:text="@string/no_stickers_text"
                 app:layout_constraintLeft_toLeftOf="parent"
                 app:layout_constraintRight_toRightOf="parent"
-                android:layout_marginTop="@dimen/twenty_four_dp"
-                app:layout_constraintTop_toBottomOf="@id/empty_club_iv"
-                android:lineSpacingExtra="5.6sp"
-                android:text="@string/no_stickers_text" />
+                app:layout_constraintTop_toBottomOf="@id/empty_club_iv" />
+
             <TextView
                 android:id="@+id/empty_ghost_view_sub_title"
                 style="@style/SpaceMedium14spGreyMediumNormal"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                app:layout_constraintLeft_toLeftOf="parent"
-                app:layout_constraintRight_toRightOf="parent"
                 android:layout_marginTop="@dimen/twelve_dp"
                 android:gravity="center"
-                app:layout_constraintTop_toBottomOf="@id/empty_ghost_view_title"
                 android:lineSpacingExtra="5.6sp"
-                android:text="@string/no_sticker_desc_text" />
+                android:text="@string/no_sticker_desc_text"
+                app:layout_constraintLeft_toLeftOf="parent"
+                app:layout_constraintRight_toRightOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/empty_ghost_view_title" />
 
 
             <ImageView
@@ -190,14 +189,13 @@
 
         <TextView
             android:id="@+id/all_stickers_tv"
-            android:layout_width="wrap_content"
-            app:layout_constraintStart_toStartOf="parent"
             style="@style/SpaceBold16spWhiteNormal"
-            android:text="All Stickers"
-            app:layout_constraintTop_toBottomOf="@id/empty_donation_container"
-            android:layout_marginTop="@dimen/twenty_four_dp"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            />
+            android:layout_marginTop="@dimen/twenty_four_dp"
+            android:text="All Stickers"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/empty_donation_container" />
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/received_donation_rv"
@@ -227,9 +225,9 @@
                 style="@style/SpaceSemiBold14spGreyMediumNormal"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:lineHeight="20sp"
                 android:layout_marginStart="@dimen/twelve_dp"
                 android:background="@color/transparent"
+                android:lineHeight="20sp"
                 android:text="@string/donated_stickers_text"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toEndOf="@id/donated_sticker_iv"
@@ -238,14 +236,23 @@
     </androidx.constraintlayout.widget.ConstraintLayout>
 
     <include
-        android:id="@+id/loading_view"
+        android:id="@+id/enable_donation"
+        layout="@layout/enable_donation_view"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        layout="@layout/progress_bar_with_background"
         android:visibility="gone"
-        app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"></include>
+
+    <include
+        android:id="@+id/loading_view"
+        layout="@layout/progress_bar_with_background"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        />
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -24,6 +24,7 @@ data class RoomInfo(
     val rtmToken: String,
     val details: RoomDetails,
     val hasRegistration: Boolean,
+    val hasDonation: Boolean,
     @SerializedName("items")
     val registrationDetails: MutableList<RegistrationDetails>?,
     val joinMuted : Boolean,
@@ -149,7 +150,7 @@ enum class FieldType(val value: String){
 
 @Keep
 enum class ItemType(val value: String){
-    TEXT("text"),
+    ROOM_ENTRY("roomEntry"),
     DONATION("donation")
 }
 

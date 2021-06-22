@@ -158,6 +158,9 @@ class ApiClient(context: Context) {
     suspend fun getDonations(roomId: String) =
         apiService.getDonations(roomId)
 
+    suspend fun enableDonations(roomId: String) =
+        apiService.enableDonation(roomId)
+
     suspend fun editAudioLobbySettings(roomId: String, editAudioLobbySettingsRequest: EditAudioLobbySettingsRequest) =
         apiService.editAudioLobbySettings(roomId, editAudioLobbySettingsRequest)
 

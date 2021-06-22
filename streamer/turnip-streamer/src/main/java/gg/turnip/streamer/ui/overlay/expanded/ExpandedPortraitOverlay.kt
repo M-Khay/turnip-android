@@ -376,6 +376,5 @@ class ExpandedPortraitOverlay(
     }
 
     override fun overlayCleanUp() {
-        TODO("Not yet implemented")
     }
 }

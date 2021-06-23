@@ -122,5 +122,6 @@ class ApiClient(context: Context) {
     suspend fun getEarnings() = apiService.getEarnings()
 
     suspend fun updateCustomRTMP(customRTMPRequestBody: CustomRTMPRequestBody) = apiService.updateCustomRTMP(customRTMPRequestBody)
+    suspend fun downloadDonationEffect(url: String) = apiService.downloadFile(url)
 
 }

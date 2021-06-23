@@ -20,4 +20,4 @@ data class DonationEntity(val eventType: String?,
 data class Payload(val message: Message?, val donation: Donation?)
 
 @JsonClass(generateAdapter = true)
-data class Donation(val amount: Double?, val currency: String?, val amountText: String?)
+data class Donation(val amount: Double?, val currency: String?, val amountText: String?, val imageUrlStream: String?)

@@ -6,6 +6,7 @@ import androidx.lifecycle.LifecycleOwner
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.streamer.encoder.video.Resolution
+import gg.turnip.streamer.network.remote.ApiClient
 import gg.turnip.streamer.ui.overlay.OverlaySharedViewModel
 
 abstract class BaseExpandedOverlay(
@@ -18,7 +19,8 @@ abstract class BaseExpandedOverlay(
     internalAudioFactor: Int,
     selectedBitrateFactor: Int,
     protected val selectedResolution: Resolution.ResolutionValue?,
-    streamOn: () -> Boolean
+    streamOn: () -> Boolean,
+    repository: ApiClient
 ) : OverlaySidePanel.OverlaySidePanelClickListener {
     var is_first_time_overlay_opened = true
 
@@ -31,7 +33,8 @@ abstract class BaseExpandedOverlay(
         screenShareOn,
         streamOn,
         internalAudioFactor,
-        selectedBitrateFactor
+        selectedBitrateFactor,
+        repository
     )
 
     fun updateInternalAudioPercentage(percentage: Int) {

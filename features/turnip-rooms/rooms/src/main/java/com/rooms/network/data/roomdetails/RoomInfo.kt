@@ -99,7 +99,8 @@ data class RegistrationDetails(
     val createdAt: String,
     val updatedAt: String,
     val __v: Int,
-    val imageUrl: String
+    val imageUrlApp: String,
+    val imageUrlStream: String
 ) : Serializable
 
 @Keep

@@ -64,7 +64,7 @@ class RoomDonationFragment : Fragment(), DonationListItemAdapter.DonationItemCli
                         donationItemList.add(
                             DonationItems(
                                 it._id,
-                                it.imageUrl,
+                                it.imageUrlApp,
                                 it.price,
                                 it.totalInventory,
                                 it.inventoryBought
@@ -88,7 +88,7 @@ class RoomDonationFragment : Fragment(), DonationListItemAdapter.DonationItemCli
                     donationItemList.add(
                         DonationItems(
                             it.itemDetails._id,
-                            it.itemDetails.imageUrl,
+                            it.itemDetails.imageUrlApp,
                             it.itemDetails.price.toFloat(),
                             0,
                             0
@@ -193,7 +193,7 @@ class RoomDonationFragment : Fragment(), DonationListItemAdapter.DonationItemCli
                     donationItemList.add(
                         DonationItems(
                             it._id,
-                            it.imageUrl,
+                            it.imageUrlApp,
                             it.price,
                             it.totalInventory,
                             it.inventoryBought
@@ -224,7 +224,7 @@ class RoomDonationFragment : Fragment(), DonationListItemAdapter.DonationItemCli
                             donationReceivedItemList.add(
                                 DonationReceivedItem(
                                     donationItem._id,
-                                    donationItem.itemDetails.imageUrl,
+                                    donationItem.itemDetails.imageUrlApp,
                                     donationItem.userDetails.name,
                                     donationItem.itemDetails.price
                                 )

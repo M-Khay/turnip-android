@@ -31,7 +31,8 @@ class DonationOverlayViewModel(moshi: Moshi) : OverlayViewModel {
                     it.user?.name ?: "",
                     it.payload?.message?.text ?: "",
                     it.payload?.donation?.amountText ?: "",
-                    it.platform ?: ""
+                    it.platform ?: "",
+                    it.payload?.donation?.imageUrlApp?: ""
                 )
             )
             _donationEvents.postValue(donationModelList)

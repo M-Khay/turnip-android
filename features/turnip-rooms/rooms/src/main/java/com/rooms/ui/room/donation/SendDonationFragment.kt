@@ -100,6 +100,8 @@ class SendDonationFragment : DialogFragment() {
                         loading_view.visibility = View.GONE
                         if (!it.data.data.isComplete) {
                             launchPayments(it.data.data)
+                        } else {
+                            showDonationSuccessView()
                         }
                         viewModel._roomRegistrationResponse.value = null
                     }
@@ -147,7 +149,7 @@ class SendDonationFragment : DialogFragment() {
                 App.getAPI(InAppNotificationApi::class.java)?.showInAppFloatingNotification(5000)
                 if (resultCode == Activity.RESULT_OK) {
                     showDonationSuccessView()
-                }else{
+                } else {
                     dismiss()
                 }
             }
@@ -165,7 +167,12 @@ class SendDonationFragment : DialogFragment() {
         donation_success_subtitle_tv.visibility = View.VISIBLE
         donation_success_iv.visibility = View.VISIBLE
         donationItem?.let {
-            donation_success_tv.text = resources.getString(R.string.payment_success_tet,it.price.toInt())
+            donation_success_tv.text =
+                if (it.price.toInt() > 0)
+                    resources.getString(R.string.payment_success_text, it.price.toInt())
+                else
+                    resources.getString(R.string.donation_success_text)
+
         }
         Handler(Looper.getMainLooper()).postDelayed({
             dismiss()

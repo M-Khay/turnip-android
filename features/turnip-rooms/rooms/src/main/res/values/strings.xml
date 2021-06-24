@@ -232,6 +232,7 @@
     <string name="your_donations_desc_text">All your donated stickers will show up here</string>
     <string name="all_stickers_desc_text">Your fans can show you love and support by donating any of these stickers</string>
     <string name="new_text">NEW</string>
-    <string name="payment_success_tet">👏 Yay! You donated %d </string>
+    <string name="payment_success_text">👏 Yay! You donated %d </string>
+    <string name="donation_success_text">👏 Yay! You donated </string>
 
 </resources>

@@ -54,7 +54,7 @@
             android:id="@+id/enable_donation_bt"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Get early access"
+            android:text="Enable"
             android:background="@drawable/background_rounded_corner_white_16dp"
             android:paddingTop="@dimen/twelve_dp"
             android:paddingBottom="@dimen/twelve_dp"

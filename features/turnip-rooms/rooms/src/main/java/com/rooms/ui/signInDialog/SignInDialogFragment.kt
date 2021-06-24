@@ -1,13 +1,10 @@
 package com.rooms.ui.signInDialog
 
 import android.content.Intent
-import android.graphics.Color
-import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ImageView
 import android.widget.RelativeLayout
 import com.example.rooms_ui.R
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
@@ -32,7 +29,6 @@ open class SignInDialogFragment : BottomSheetDialogFragment() {
         super.onViewCreated(view, savedInstanceState)
         view.findViewById<RelativeLayout>(R.id.google_sign_in).setOnClickListener { initiateGoogleLogin() }
         view.findViewById<RelativeLayout>(R.id.fb_sign_in).setOnClickListener { initiateFBLogin() }
-//        view.findViewById<ImageView>(R.id.close_button).setOnClickListener { dismissAllowingStateLoss() }
 
     }
 

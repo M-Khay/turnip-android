@@ -10,7 +10,7 @@
     <string name="view_kyc_details">View KYC Details</string>
     <string name="update_kyc_first">Update KYC First!</string>
     <string name="go_to_kyc">Go to KYC</string>
-    <string name="you_cannot_add_payments_kyc">You cannot add payments until your KYC is completed. Do it now!</string>
+    <string name="you_cannot_add_payments_kyc">Accept Donations &amp; Payments inside your Club rooms by updating your KYC. Do it now! :D</string>
     <string name="kyc_registration_successful">KYC Registration Successful</string>
     <string name="kyc_start_accepting_payments">You can now start accepting payments in your rooms. Go ahead and run kickass events.</string>
     <string name="payments">Payments</string>
@@ -23,4 +23,6 @@
     <string name="ifsc_invalid">IFSC code is invalid</string>
     <string name="login_with_facebook">Login with Facebook</string>
     <string name="login_with_gmail">Login with Gmail</string>
+    <string name="signup_with_gmail">Signup with Gmail</string>
+    <string name="signup_with_facebook">Signup with Facebook</string>
 </resources>

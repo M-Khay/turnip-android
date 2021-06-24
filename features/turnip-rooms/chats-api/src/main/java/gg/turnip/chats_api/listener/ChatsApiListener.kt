@@ -8,4 +8,5 @@ import io.agora.rtm.RtmMessage
 interface ChatsApiListener {
     fun onChatMessageReceived(rtmMessage : Message?, userInfo : UserInfo?)
     fun clearLastChannelChats()
+    fun onChatLoginSuccess()
 }

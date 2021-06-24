@@ -330,7 +330,6 @@ class StreamerGameSelectFragment : BaseNavFragment() {
             languages.indexOf(it)
         } ?: 0
         sharedViewModel.setSelectedLanguage(languages[positionToSelect])
-
     }
 
     private fun showTeamOptions(options: ArrayList<String>) {

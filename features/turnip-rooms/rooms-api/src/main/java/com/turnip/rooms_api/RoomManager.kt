@@ -2,6 +2,8 @@ package com.turnip.rooms_api
 
 import android.content.Context
 import android.util.Log
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
 import com.example.turnip.rooms_api.BuildConfig
 import com.turnip.rooms_api.handler.AgoraEventHandler
 import com.turnip.rooms_api.handler.EventHandler
@@ -36,6 +38,7 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
     private val leaveChannelQueue : Queue<String> = LinkedList<String>()
     private lateinit var mChannelKey : String
     private val mByteQueue : Queue<ByteArray> = LinkedList<ByteArray>()
+    private var memberCount  = 0
 
 
     //private val fileWriter = PCMDataFileWriter(context, "room")
@@ -54,7 +57,7 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
               is speaking in the channel.
             */
             mRtcEngine?.enableAudioVolumeIndication(300, 3, true) // 200 ms
-            mRtcEngine?.setAudioProfile(AUDIO_PROFILE_DEFAULT, AUDIO_SCENARIO_GAME_STREAMING)
+            mRtcEngine?.setAudioProfile(AUDIO_PROFILE_SPEECH_STANDARD, AUDIO_SCENARIO_DEFAULT)
 
             registerEventHandler(this)
             mRtcEngine?.setRecordingAudioFrameParameters(
@@ -67,6 +70,7 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
             )
             mRtcEngine?.setMixedAudioFrameParameters(DEFAULT_SAMPLE_RATE, SAMPLES_PER_CALL)
 
+            mRtcEngine?.setParameters("{che.audio.opensl: true}")
 
             mRtcEngine?.registerAudioFrameObserver(object : IAudioFrameObserver {
 
@@ -189,7 +193,7 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
         if (mIsChannelJoined) {
             initiateLeaveChannel(mChannelKey)
         } else {
-            roomAPIListener?.onLeaveChannel(0, null)
+            roomAPIListener?.onLeaveChannel(0, if (this::mChannelKey.isInitialized) mChannelKey else null)
         }
     }
 
@@ -244,6 +248,7 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
         mRtcEngine?.muteLocalAudioStream(true)
         userAudioState[mUID] = true
         roomAPIListener?.onAudioSpeakerStateChanged()
+        computeProminentSpeaker()
     }
 
     fun unMuteMic() {
@@ -252,6 +257,7 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
         userAudioState[mUID] = false
         mRtcEngine?.muteLocalAudioStream(false)
         roomAPIListener?.onAudioSpeakerStateChanged()
+        computeProminentSpeaker()
     }
 
     private fun registerEventHandler(handler: EventHandler?) {
@@ -290,6 +296,7 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
         Log.d(TAG, "onJoinChannelSuccess: ")
         mIsChannelJoined = true
         roomAPIListener?.onChannelJoinSuccess("channel: $channel elapsed Time: $elapsed:")
+        memberCount++
     }
 
     override fun onUserOffline(uid: Int, reason: Int) {
@@ -300,12 +307,14 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
             2 -> "USER_OFFLINE_BECOME_AUDIENCE"
             else -> "UNKNOWN_REASON"
         }
+        memberCount--
         roomAPIListener?.onUserOffline(uid, reasonForOffline)
     }
 
     override fun onUserJoined(uid: Int, elapsed: Int) {
         Log.d(TAG, "onUserJoined: ")
         roomAPIListener?.onUserJoined(uid, elapsed)
+        memberCount++
     }
 
     override fun onAudioRouteChanged(route: Int) {
@@ -366,8 +375,29 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
 
         if (oldData != userAudioVolume) {
             roomAPIListener?.onSpeakerInfoChanged()
+            computeProminentSpeaker()
+
         }
 
+    }
+
+    private fun computeProminentSpeaker() {
+        var maxVolumeUser = -1
+        var maxVolume = 0
+
+        userAudioVolume.forEach { (key, value) ->
+            if (value > maxVolume) {
+                maxVolumeUser = key
+                maxVolume = value
+            }
+        }
+        if (maxVolumeUser != -1 && maxVolume > 20 && (userAudioState[maxVolumeUser] != true)) {
+            Log.d(TAG, "computeProminentSpeaker: true $maxVolumeUser vol $maxVolume userAudioState[maxVolumeUser] ${userAudioState[maxVolumeUser]}")
+            roomAPIListener?.onProminentSpeakerChanged(maxVolumeUser, maxVolume)
+        } else {
+            Log.d(TAG, "computeProminentSpeaker: false $maxVolumeUser vol $maxVolume userAudioState[maxVolumeUser] ${userAudioState[maxVolumeUser]}")
+            roomAPIListener?.onProminentSpeakerChanged(-1, maxVolume)
+        }
     }
 
     override fun onRemoteAudioStateChanged(uid: Int, state: Int, reason: Int, elapsed: Int) {
@@ -379,6 +409,7 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
             )
             userAudioState[uid] = state == 0
             roomAPIListener?.onUserMuteStateChanged(uid, state)
+            computeProminentSpeaker()
         }
     }
 
@@ -401,4 +432,6 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
 
         const val TAG = "RoomManager"
     }
+
+    fun getMemberCount() : Int = memberCount
 }

@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -28,8 +29,11 @@ import gg.turnip.platform.App
 import gg.turnip.streamer.BaseNavFragment
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
+import gg.turnip.streamer.data.CustomRTMP
 import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
+import gg.turnip.streamer.ui.login.SignUpDialogFragment
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.StreamChannelDialog
+import gg.turnip.streamer.ui.streamSetup.bottomSheet.customRTMP.AddCustomRTMPBottomSheet
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamQuality.StreamQualityDialog
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamQuality.StreamQualityModel
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamerError.ErrorParam
@@ -63,6 +67,7 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
 
         return inflater.inflate(R.layout.fragment_stream_setup, container, false)
     }
+
 
     override fun onResume() {
         super.onResume()
@@ -125,6 +130,13 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
                 switchTwitch.performClick()
             }
 
+            R.id.rtmpSwitch  -> {
+                switchRTMP.isPressed = true
+                switchRTMP.performClick()
+                // onClickSwitchFb(switchFb.isChecked)
+                // if (v.id != R.id.switchFb) switchFb.isChecked = !switchFb.isChecked
+            }
+
             R.id.streamQualitySelector, R.id.llStreamLayout -> {
                 val dialog =
                     StreamQualityDialog.getInstance(recommendedQuality)
@@ -152,6 +164,9 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
                     isPressed = true
                     performClick()
                 }
+            R.id.editRTMP -> {
+                AddCustomRTMPBottomSheet.newInstance(rtmp_url.text.toString(),rtmp_key.text.toString()).show(childFragmentManager,"custom_rtmp_bottomSheet")
+            }
         }
     }
 
@@ -179,7 +194,6 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
         if (userSessionCounter >= 3) {
             tvNewHighlighter.visibility = View.GONE
         }
-
     }
 
     private fun wireListeners() {
@@ -194,9 +208,23 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
         rlFBChannel.setOnClickListener(this)
         rlTwitchChannel.setOnClickListener(this)
         llPrivateStreamLayout.setOnClickListener(this)
+        editRTMP.setOnClickListener(this)
 
 
         switchFb.setOnCheckedChangeListener { buttonView, isChecked ->
+            //doing this because while coming back from landscape switch listeners are automatically
+            if (!buttonView.isPressed) {
+                return@setOnCheckedChangeListener
+            }
+            AnalyticsApiImpl.track(
+                requireContext(), Constants.TOGGLE + Constants.RTMP, Property(
+                    Constants.TOGGLE.toLowerCase(), isChecked.toString()
+                )
+            )
+            onClickSwitchFb(isChecked)
+        }
+
+        switchRTMP.setOnCheckedChangeListener { buttonView, isChecked ->
             //doing this because while coming back from landscape switch listeners are automatically
             if (!buttonView.isPressed) {
                 return@setOnCheckedChangeListener
@@ -206,7 +234,7 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
                     Constants.TOGGLE.toLowerCase(), isChecked.toString()
                 )
             )
-            onClickSwitchFb(isChecked)
+            onClickSwitchRTMP(isChecked)
         }
 
         registrationSwitch.setOnCheckedChangeListener { buttonView, isChecked ->
@@ -266,8 +294,17 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
 
         enablePrivateStream(sharedViewModel.isStreamPrivate, requireActivity())
 
+        setupCustomRTMP()
+
     }
 
+    private fun setupCustomRTMP() {
+        sharedViewModel.streamingAccounts[StreamerSharedViewModel.StreamingPlatform.CUSTOM]?.let {
+            val account = it[0]
+            rtmp_url.text = account.rtmpUrl
+            rtmp_key.text = account.streamkey
+        }
+    }
 
     private fun onClickSwitchYt(isChecked: Boolean) {
         when (isChecked) {
@@ -312,6 +349,41 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
                 sharedViewModel.selectedStreamingPlatform.remove(StreamerSharedViewModel.StreamingPlatform.FACEBOOK)
             }
         }
+    }
+
+    private fun onClickSwitchRTMP(isChecked: Boolean) {
+        when (isChecked) {
+            true -> {
+                if (AuthUtils.isUserTokenPresent().not()) {
+                    initiateLogin()
+                    switchRTMP.isChecked = false
+                } else if (rtmp_url.text.isNullOrEmpty() || rtmp_key.text.isNullOrEmpty()) {
+                    AddCustomRTMPBottomSheet.newInstance(null,null).show(childFragmentManager,"custom_rtmp_bottomsheet")
+                    switchRTMP.isChecked = false
+                } else {
+                    addRTMPtoSelectedAccount()
+                }
+            }
+            false -> {
+                removeRTMPasSelectedAccount()
+            }
+        }
+        updateNextButtonState()
+    }
+
+    private fun removeRTMPasSelectedAccount() {
+        rtmpDetails.visibility = View.GONE
+        sharedViewModel.selectedStreamingPlatform.remove(StreamerSharedViewModel.StreamingPlatform.CUSTOM)
+    }
+
+    private fun addRTMPtoSelectedAccount() {
+        val rtmpAccounts = sharedViewModel.streamingAccounts[StreamerSharedViewModel.StreamingPlatform.CUSTOM]
+        sharedViewModel.selectedStreamingPlatform.add(StreamerSharedViewModel.StreamingPlatform.CUSTOM)
+        Log.d(TAG, "onClickSwitchRTMP: rtmpAccounts $rtmpAccounts")
+        if (rtmpAccounts?.size != 0) {
+            sharedViewModel.setSelectedAccount(StreamerSharedViewModel.StreamingPlatform.CUSTOM, rtmpAccounts?.get(0))
+        }
+        rtmpDetails.visibility = View.VISIBLE
     }
 
     private fun onClickSwitchTwitch(isChecked: Boolean) {
@@ -562,42 +634,25 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
             })
 
         sharedViewModel.isYtSelected.observe(viewLifecycleOwner, Observer {
-            /**
-             * show/hide next button
-             * */
-            it?.let {
-                if (it || sharedViewModel.isFbSelected.value == true || sharedViewModel.istwitchSelected.value == true) {
-                    enableNextButton(true)
-                } else {
-                    enableNextButton(false)
-                }
-            }
+            updateNextButtonState()
         })
 
         sharedViewModel.isFbSelected.observe(viewLifecycleOwner, Observer {
-            /**
-             * show/hide next button
-             * */
-
-            it?.let {
-                if (it || sharedViewModel.isYtSelected.value == true || sharedViewModel.istwitchSelected.value == true) {
-                    enableNextButton(true)
-                } else {
-                    enableNextButton(false)
-                }
-            }
+            updateNextButtonState()
         })
         sharedViewModel.istwitchSelected.observe(viewLifecycleOwner, Observer {
-            /**
-             * show/hide next button
-             * */
-            it?.let {
-                if (it || sharedViewModel.isFbSelected.value == true || sharedViewModel.isYtSelected.value == true) {
-                    enableNextButton(true)
-                } else {
-                    enableNextButton(false)
-                }
+            updateNextButtonState()
+        })
+
+        sharedViewModel.isCustomRtmpSelected.observe(viewLifecycleOwner, Observer {
+            switchRTMP.isChecked = it
+            if (it) {
+                addRTMPtoSelectedAccount()
+                setupCustomRTMP()
+            } else {
+                removeRTMPasSelectedAccount()
             }
+            updateNextButtonState()
         })
 
         sharedViewModel.isChromeCustomTabClosed.observe(viewLifecycleOwner, Observer {
@@ -650,6 +705,16 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
             })
 
     }
+
+    private fun updateNextButtonState() {
+        if (sharedViewModel.isFbSelected.value == true || sharedViewModel.istwitchSelected.value == true
+            || sharedViewModel.isYtSelected.value == true || switchRTMP.isChecked) {
+            enableNextButton(true)
+        } else {
+            enableNextButton(false)
+        }
+    }
+
 
     private fun goToNext() {
         if (findNavController().currentDestination?.id == R.id.StreamSetupFragment)
@@ -831,4 +896,14 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
         val userSessionCounter = Prefs.getInt(SHOW_NEW_BADGE, 0)
         Prefs.putInt(SHOW_NEW_BADGE, userSessionCounter + 1)
     }
+
+    fun onCustomRTMPAdded(customRTMP: CustomRTMP) {
+        sharedViewModel.syncCustomRTMP(customRTMP)
+    }
+
+    private fun initiateLogin() {
+        val loginDialog = SignUpDialogFragment.newInstance()
+        loginDialog.show(childFragmentManager, "login_fragment")
+    }
+
 }

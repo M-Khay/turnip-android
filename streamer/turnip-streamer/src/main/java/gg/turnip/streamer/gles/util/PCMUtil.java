@@ -2,9 +2,16 @@ package gg.turnip.streamer.gles.util;
 
 import android.util.Log;
 
+import androidx.annotation.NonNull;
+
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.ShortBuffer;
+
+import gg.turnip.streamer.utils.StreamerRemoteConfig;
+
+import static gg.turnip.streamer.utils.StreamerRemoteConfigKt.KEY_STREAM_INTERNAL_MIXING_FACTOR;
+import static gg.turnip.streamer.utils.StreamerRemoteConfigKt.KEY_STREAM_MIC_MIXING_FACTOR;
 
 /**
  * Created by pedro on 3/07/17.
@@ -14,6 +21,9 @@ public class PCMUtil {
   public static final float RANGE_PCM = 128.0f;
 
   private static final String  TAG = "PCMUtil";
+
+  private static final Double micMultiplierConfig = getMicMultiplier();
+  private static final Double internalAudioMultiplierConfig = getInternalAudioMultiplier();
 
   //no tested
   //see https://stackoverflow.com/questions/15652432/how-to-mix-overlay-two-mp3-audio-file-into-one-mp3-file-not-concatenate/33255658#33255658
@@ -126,12 +136,10 @@ public class PCMUtil {
         buf1B = (short) ((buf1B & 0xff) << 8);
         buf2B = (short) (buf2B & 0xff);
 
-        short buf1C = (short) (buf1A + buf1B*bufferBMultiplier );
-        short buf2C = (short) (buf2A + buf2B*bufferBMultiplier );
+        short buf1C = (short) (buf1A * micMultiplierConfig + buf1B*bufferBMultiplier* internalAudioMultiplierConfig );
+        short buf2C = (short) (buf2A * micMultiplierConfig+ buf2B*bufferBMultiplier * internalAudioMultiplierConfig);
 
         short res = (short) (buf1C + buf2C);
-
-        Log.d(TAG, "mixBuffers: res " + res + " buf1c " + buf1C + " bufc2 " + buf2C);
 
         array[i] = (byte) res;
         array[i + 1] = (byte) (res >> 8);
@@ -162,5 +170,30 @@ public class PCMUtil {
       cont += 2;
     }
     return pcmBufferStereo;
+  }
+
+
+  @NonNull
+  private static Double getMicMultiplier() {
+    Double value = StreamerRemoteConfig.INSTANCE.getDouble(KEY_STREAM_MIC_MIXING_FACTOR);
+    if (value != null && value > 0) {
+      Log.d(TAG, "getMicMultiplier: config " + value);
+      return value;
+    } else {
+      Log.d(TAG, "getMicMultiplier: default");
+      return 1.0;
+    }
+  }
+
+  @NonNull
+  private static Double getInternalAudioMultiplier() {
+    Double value = StreamerRemoteConfig.INSTANCE.getDouble(KEY_STREAM_INTERNAL_MIXING_FACTOR);
+    if (value != null && value > 0) {
+      Log.d(TAG, "getInternalAudioMultiplier: config "+value);
+      return value;
+    } else {
+      Log.d(TAG, "getInternalAudioMultiplier: default");
+      return 1.0;
+    }
   }
 }

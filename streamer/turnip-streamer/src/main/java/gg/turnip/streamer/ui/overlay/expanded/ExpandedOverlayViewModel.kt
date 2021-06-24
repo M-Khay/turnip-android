@@ -5,15 +5,19 @@ import androidx.lifecycle.LiveData
 import com.squareup.moshi.Moshi
 import gg.turnip.realtime.ChannelType
 import gg.turnip.realtime.EventType
+import gg.turnip.streamer.network.remote.ApiClient
 import gg.turnip.streamer.ui.overlay.expanded.footer.OverlayFooterPanelViewModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatOverlayViewModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.donationOverlay.DonationOverlayViewModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.subscribersOverlay.SubscribersOverlayViewModel
+import kotlinx.coroutines.*
 
-class ExpandedOverlayViewModel(micOn: Boolean, cameraOn: Boolean, screenShareOn: Boolean,streamOn: () -> Boolean,internalAudioFactor : Int, selectedBitrateFactor : Int) {
+class ExpandedOverlayViewModel(micOn: Boolean, cameraOn: Boolean, screenShareOn: Boolean,streamOn: () -> Boolean,internalAudioFactor : Int, selectedBitrateFactor : Int, repository: ApiClient) {
     private val moshi = Moshi.Builder().build()
+    private val coroutineScope = CoroutineScope(Dispatchers.Default+Job())
+
     val chatViewModel: ChatOverlayViewModel = ChatOverlayViewModel(moshi)
-    val donationViewModel: DonationOverlayViewModel = DonationOverlayViewModel(moshi)
+    val donationViewModel: DonationOverlayViewModel = DonationOverlayViewModel(repository, moshi)
     val subscriberViewModel: SubscribersOverlayViewModel = SubscribersOverlayViewModel(moshi)
     val overlayFooterPanelViewModel: OverlayFooterPanelViewModel =
         OverlayFooterPanelViewModel(
@@ -42,12 +46,18 @@ class ExpandedOverlayViewModel(micOn: Boolean, cameraOn: Boolean, screenShareOn:
     }
 
     fun parseJSON(channelType: ChannelType, eventType: EventType, data: String, context: Context) {
-        when (eventType) {
-            EventType.CHAT -> chatViewModel.parseJSON(data,context)
-            EventType.DONATION -> donationViewModel.parseJSON(data)
-            EventType.SUBSCRIPTION -> subscriberViewModel.parseJSON(data)
-            EventType.STATS -> overlayFooterPanelViewModel.parseJSON(data)
+        coroutineScope.launch(Dispatchers.Default) {
+            when (eventType) {
+                EventType.CHAT -> chatViewModel.parseJSON(data,context)
+                EventType.DONATION -> donationViewModel.parseJSON(data, context)
+                EventType.SUBSCRIPTION -> subscriberViewModel.parseJSON(data)
+                EventType.STATS -> overlayFooterPanelViewModel.parseJSON(data)
+            }
         }
+    }
+
+    fun cleanUp() {
+        coroutineScope.cancel()
     }
 }
 

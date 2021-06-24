@@ -6,14 +6,6 @@ import androidx.annotation.Keep
 data class EarningsResponse(val data: EarningDetails)
 
 
-//@Keep
-//data class EarningDetails(
-//    val settledAmount: Double,
-//    val pendingAmount: Double,
-//    val totalAmount: Double
-//)
-
-
 @Keep
 data class EarningDetails(
     val pending: PendingAmount,
@@ -21,6 +13,9 @@ data class EarningDetails(
     val total: TotalAmount
 )
 
+@Keep
 data class PendingAmount(val roomEntry: Double, val donation: Double, val total: Double)
+@Keep
 data class SettledAmount(val roomEntry: Double, val donation: Double, val total: Double)
+@Keep
 data class TotalAmount(val roomEntry: Double, val donation: Double, val total: Double)

@@ -33,19 +33,18 @@ class InAppFloatingNotificationFragment : Fragment() {
     }
 
     fun hideFloatNotificationView() {
-        floating_notification_container.visibility = View.GONE
+        floating_notification_container?.visibility = View.GONE
 
     }
 
     fun showFloatingNotificationView() {
-        floating_notification_container.visibility = View.VISIBLE
+        floating_notification_container?.visibility = View.VISIBLE
     }
 
     fun showFloatingNotificationView(timeInMilli: Long) {
-        floating_notification_container.visibility = View.VISIBLE
-
+        floating_notification_container?.visibility = View.VISIBLE
         Handler(Looper.getMainLooper()).postDelayed({
-            floating_notification_container.visibility = View.GONE
+            floating_notification_container?.visibility = View.GONE
         }, 5000)
     }
 

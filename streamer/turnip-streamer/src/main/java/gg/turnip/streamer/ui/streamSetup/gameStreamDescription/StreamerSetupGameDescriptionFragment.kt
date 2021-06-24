@@ -31,7 +31,6 @@ import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
-import gg.turnip.streamer.ui.streamSetup.gameSelect.Languages
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.bottomSheet.ThumbnailChangeRemoveBottomSheet
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.bottomSheet.ThumbnailErrorBottomSheet
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.bottomSheet.ThumbnailGuidelineBottomSheet
@@ -41,6 +40,7 @@ import gg.turnip.streamer.utils.PermissionHelper
 import kotlinx.android.synthetic.main.fragment_streamer_setup_game_description.*
 import kotlinx.android.synthetic.main.stream_setup_footer_layout.*
 import okhttp3.ResponseBody
+import java.io.FileNotFoundException
 
 
 class StreamerSetupGameDescriptionFragment : BaseNavFragment(),
@@ -234,7 +234,7 @@ class StreamerSetupGameDescriptionFragment : BaseNavFragment(),
         viewModel.gameDesc.observe(viewLifecycleOwner, Observer {
             showLoadingUI(false)
             it?.let {
-                if(it.data.lastUsedTitle.isNullOrEmpty()){
+                if (it.data.lastUsedTitle.isNullOrEmpty()) {
                     hideLastUsedOptions()
                 }
 
@@ -266,7 +266,13 @@ class StreamerSetupGameDescriptionFragment : BaseNavFragment(),
             it?.run {
                 if (ImageUtil.validateThumbnailImageProperties(this, requireContext())) {
                     sharedViewModel.thumbnailSet = true
-                    viewModel.uploadThumbnail(this)
+                    try {
+                        viewModel.uploadThumbnail(this)
+                    } catch (exception: FileNotFoundException) {
+                        val dialog =
+                            ThumbnailErrorBottomSheet.newInstance(this@StreamerSetupGameDescriptionFragment)
+                        dialog.show(requireActivity().supportFragmentManager, dialog.tag)
+                    }
                 } else {
                     val dialog =
                         ThumbnailErrorBottomSheet.newInstance(this@StreamerSetupGameDescriptionFragment)

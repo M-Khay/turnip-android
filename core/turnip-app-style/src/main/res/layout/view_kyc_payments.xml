@@ -237,13 +237,22 @@
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
+    <TextView
+        android:id="@+id/payment_cut_tv"
+        android:layout_width="match_parent"
+        android:gravity="center"
+        android:layout_height="wrap_content"
+        app:layout_constraintTop_toBottomOf="@id/settlement_container"
+        android:text="Turnip will charge a 10% fee on all payments received. Less than any other platform 🙌"
+        style="@style/SpaceMedium12spGreyMediumNormal"
+        android:layout_marginTop="@dimen/twelve_dp"/>
 
     <TextView
         android:id="@+id/launch_kyc_details"
         style="@style/Space14spWhiteBold"
         android:layout_width="@dimen/one_hundred_eighty_dp"
         android:layout_height="@dimen/thirty_two_dp"
-        android:layout_marginTop="@dimen/thirty_two_dp"
+        android:layout_marginTop="@dimen/forty_eight_dp"
         android:layout_marginBottom="@dimen/sixteen_dp"
         android:background="@drawable/border_rounded_corner_white_12dp"
         android:gravity="center"
@@ -251,5 +260,8 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/settlement_container" />
+        app:layout_constraintTop_toBottomOf="@id/payment_cut_tv" />
+
+
+
 </androidx.constraintlayout.widget.ConstraintLayout>

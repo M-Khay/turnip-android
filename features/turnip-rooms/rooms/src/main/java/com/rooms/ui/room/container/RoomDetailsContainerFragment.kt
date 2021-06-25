@@ -89,7 +89,6 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
     }
 
 
-
     private fun subscribeToPusherEvent() {
         var pusherEventDisposable = PusherEventListener.getPusherEventObservable()
             .subscribeOn(AndroidSchedulers.mainThread()).subscribe {
@@ -186,8 +185,8 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
             })
     }
 
-    private fun setupFragments(){
-        if(viewPager.adapter == null) {
+    private fun setupFragments() {
+        if (viewPager.adapter == null) {
             val roomDetailsFragmentList = mutableListOf<Fragment>()
             val mRoomDetailsArgs = RoomDetailsArgs(
                 navigationArgs.channelName,
@@ -239,14 +238,14 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
             initFragmentHeaderView()
         }
 
-        Handler().postDelayed({
-            if (isAdded) {
-                if (Prefs.getBoolean(navigationArgs.roomID, false)) {
-                    viewPager.currentItem = 1
-                }
-            }
-        }, 200)
-        
+//        Handler().postDelayed({
+//            if (isAdded) {
+        if (Prefs.getBoolean(navigationArgs.roomID, false)) {
+            viewPager.currentItem = 1
+        }
+//            }
+//        }, 200)
+
         setupView()
     }
 
@@ -275,7 +274,7 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
             settings.visibility = View.VISIBLE
             settings.setOnClickListener { onSettingsClicked() }
         }
-        if(RoomCommonUtils.isOwner(roomInfo?.role?:"")){
+        if (RoomCommonUtils.isOwner(roomInfo?.role ?: "")) {
             coachmark_title.text = "Donation Stickers"
             coachmark_subtitle.text = "Now fans can support you by donating stickers"
         }
@@ -356,9 +355,9 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
 
 
     fun highlightSelectedPageHeader(selectedPage: Int) {
-        val displacement = ( selectedPage - lastSelectedPage) * 120
+        val displacement = (selectedPage - lastSelectedPage) * 120
         lastSelectedPage = selectedPage
-        view_pager_header.scrollBy(displacement,0)
+        view_pager_header.scrollBy(displacement, 0)
         for (i in 0..3) {
             if (i == selectedPage) {
                 highlighterList[i].isEnabled = true

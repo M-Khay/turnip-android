@@ -238,12 +238,11 @@
     </androidx.constraintlayout.widget.ConstraintLayout>
 
     <TextView
-        android:id="@+id/payment_cut_tv"
+        android:id="@+id/payment_charge_tv"
         android:layout_width="match_parent"
         android:gravity="center"
         android:layout_height="wrap_content"
         app:layout_constraintTop_toBottomOf="@id/settlement_container"
-        android:text="Turnip will charge a 10% fee on all payments received. Less than any other platform 🙌"
         style="@style/SpaceMedium12spGreyMediumNormal"
         android:layout_marginTop="@dimen/twelve_dp"/>
 
@@ -260,7 +259,7 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/payment_cut_tv" />
+        app:layout_constraintTop_toBottomOf="@id/payment_charge_tv" />
 
 
 

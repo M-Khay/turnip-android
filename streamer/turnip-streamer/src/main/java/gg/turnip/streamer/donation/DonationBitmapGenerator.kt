@@ -3,8 +3,12 @@ package gg.turnip.streamer.donation
 import android.content.Context
 import android.content.res.Resources
 import android.graphics.*
+import android.net.Uri
+import android.os.Build
+import android.provider.MediaStore
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.scale
+import androidx.core.net.toUri
 import gg.turnip.streamer.ui.streamSetup.streamView.*
 import gg.turnip.streamer.utils.Log
 import kotlin.math.sqrt
@@ -105,12 +109,43 @@ class DonationBitmapGenerator(val context: Context, val donation: DonationEffect
         }
     }
 
+    private fun decodeSampledBitmapFromFile(
+       imageFileUri: Uri,
+        reqWidth: Int,
+        reqHeight: Int
+    ): Bitmap {
+        // First decode with inJustDecodeBounds=true to check dimensions
+        return BitmapFactory.Options().run {
+            inJustDecodeBounds = true
+            BitmapFactory.decodeFile(imageFileUri.path, this)
+
+            // Calculate inSampleSize
+            inSampleSize = 1 //calculateInSampleSize(this, reqWidth, reqHeight)
+
+            // Decode bitmap with inSampleSize set
+            inJustDecodeBounds = false
+
+            BitmapFactory.decodeFile(imageFileUri.path, this)
+        }
+    }
+
+
     fun donationBitmap(streamWidth: Int, streamHeight: Int): Bitmap {
         val newImageWidth = streamWidth * WIDTH_PER
         val newImageHeight = streamHeight * HEIGHT_PER
 
         val resources = context.resources
-        var donationBitmap = decodeSampledBitmapFromResource(resources, donation.imageResourceId, newImageWidth.toInt(), newImageHeight.toInt()) //getLayoutBitmap(resources, donation.imageResourceId)
+        var donationBitmap = decodeSampledBitmapFromFile(donation.imageResource, newImageWidth.toInt(), newImageHeight.toInt()) //getLayoutBitmap(resources, donation.imageResourceId)
+        /*  var donationBitmap =if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+             ImageDecoder.decodeBitmap(
+                 ImageDecoder.createSource(
+                     context.contentResolver,
+                     donation.imageResource
+                 )
+             )
+         } else {
+             MediaStore.Images.Media.getBitmap(context.contentResolver, donation.imageResource)
+         }*/
         Log.d("DonationEffect", "image width: ${donationBitmap.width} | image height: ${donationBitmap.height}")
         donationBitmap = donationBitmap.scale(newImageWidth.toInt(), newImageHeight.toInt())
         Log.d("DonationEffect", "image width after scale: ${donationBitmap.width} | image height after scale: ${donationBitmap.height}")
@@ -141,7 +176,7 @@ class DonationBitmapGenerator(val context: Context, val donation: DonationEffect
         paint.getTextBounds(donation.text, 0, donation.text.length, bounds)
         val x: Float = cWidth / 2f - bounds.width() / 2f - bounds.left
         val y: Float = cHeight / 2f + bounds.height() / 2f - bounds.top
-        canvas.drawText(donation.text, x, y, paint)
+        canvas.drawText(donation.getEllipsizedText(), x, y, paint)
 
         return donationBitmap
     }
@@ -149,7 +184,7 @@ class DonationBitmapGenerator(val context: Context, val donation: DonationEffect
 }
 
 data class DonationEffect(
-    val imageResourceId: Int,
+    val imageResource: Uri,
     val font: Font,
     val text: String,
     val textSize: Float,

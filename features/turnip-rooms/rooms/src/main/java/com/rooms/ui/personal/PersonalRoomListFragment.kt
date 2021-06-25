@@ -20,7 +20,7 @@ import com.rooms.ui.bottomSheetDialog.CreateNewRoomDialogFragment
 import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationDialogFragment
 import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationListener
 import com.rooms.ui.main.*
-import com.rooms.ui.notification.InsideRoomHeaderNotificationView
+import com.rooms.ui.inAppNotification.InsideRoomHeaderNotificationView
 import com.rooms.util.RoomCommonUtils
 import com.rooms.util.RoomCommonUtils.isInAnotherRoom
 import gg.turnip.in_app_notification.InAppNotificationApi

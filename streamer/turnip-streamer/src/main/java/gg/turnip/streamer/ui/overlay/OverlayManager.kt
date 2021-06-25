@@ -45,6 +45,7 @@ import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.R
 import gg.turnip.streamer.donation.DonationEffect
 import gg.turnip.streamer.encoder.video.Resolution
+import gg.turnip.streamer.network.remote.ApiClient
 import gg.turnip.streamer.ui.overlay.expanded.ExpandedOverlay
 import gg.turnip.streamer.ui.overlay.expanded.ExpandedPortraitOverlay
 import gg.turnip.streamer.ui.overlay.expanded.footer.OverlayFooterPanelViewModel
@@ -68,7 +69,8 @@ class OverlayManager(
     private var micOn: Boolean = true,
     private var screenShareOn: Boolean = true,
     private var internalAudioPercentage: Int,
-    private var selectedBitrateFactor: Int
+    private var selectedBitrateFactor: Int,
+    private val repository: ApiClient
 ) : View.OnClickListener, ExpandedOverlay.ExpandedOverlayListener,
     ExpandedPortraitOverlay.ExpandedPortraitOverlayListener {
     companion object {
@@ -388,7 +390,8 @@ class OverlayManager(
                 screenShareOn,
                 internalAudioPercentage,
                 selectedBitrateFactor,
-                listener?.getSelectedResolution()
+                listener?.getSelectedResolution(),
+                repository
             ) {
                 listener?.isStreaming() ?: false
             }
@@ -402,7 +405,8 @@ class OverlayManager(
                 screenShareOn,
                 internalAudioPercentage,
                 selectedBitrateFactor,
-                listener?.getSelectedResolution()
+                listener?.getSelectedResolution(),
+                repository
             ) {
                 listener?.isStreaming() ?: false
             }

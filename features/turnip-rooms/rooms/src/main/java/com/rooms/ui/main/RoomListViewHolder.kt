@@ -9,6 +9,10 @@ import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
 import com.rooms.network.data.roomList.OtherRooms
 import com.rooms.network.data.roomList.Room
+import com.rooms.network.data.roomdetails.ItemType
+import com.rooms.network.data.roomdetails.ItemType.ROOM_ENTRY
+import com.rooms.network.data.roomdetails.RegistrationDetails
+import com.rooms.network.data.roomdetails.RegistrationState
 import com.rooms.ui.bottomSheetDialog.DateTimeUtil
 import kotlinx.android.synthetic.main.fragment_room_list_all_room_item.view.*
 import kotlinx.android.synthetic.main.fragment_room_list_all_room_item.view.event_price_container
@@ -228,7 +232,14 @@ class AllRoomsViewHolder(
             itemView.event_time_tv.text = DateTimeUtil.getFormattedDateTime(it)
         }
 
-        data.registrationDetails?.get(0)?.let {
+
+        var roomEntryDetails : RegistrationDetails? = null
+        data.registrationDetails?.forEach {
+            if(it.type== ROOM_ENTRY.value)
+                roomEntryDetails = it
+        }
+
+        roomEntryDetails?.let {
 
             if (it.limitedInventory) {
                 itemView.room_member_count.text =
@@ -313,8 +324,12 @@ class AllRoomsWithoutClubViewHolder(
         }
 
 
-        data.registrationDetails?.get(0)?.let {
-
+        var roomEntryDetails : RegistrationDetails? = null
+        data.registrationDetails?.forEach {
+            if(it.type== ROOM_ENTRY.value)
+                roomEntryDetails = it
+        }
+        roomEntryDetails?.let {
             if (it.limitedInventory) {
                 itemView.room_member_count.text =
                     "${it.totalInventory - it.inventoryBought}/${it.totalInventory} slots left"

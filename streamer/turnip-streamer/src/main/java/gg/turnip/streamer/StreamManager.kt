@@ -405,7 +405,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
             TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)
                 ?.track(context, Constants.Analytics.DONATION_EFFECT_COMPLETE)
             applyDonationEffect(donationQueue.remove())
-        } else {
+        } else if (donationEffectOn){
             donationEffectOn = false
             glInterface?.setFilter(0, blankFilter)
             donationQueue.clear()

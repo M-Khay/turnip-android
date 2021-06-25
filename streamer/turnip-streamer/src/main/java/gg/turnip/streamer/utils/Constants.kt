@@ -150,6 +150,7 @@ object Constants {
     const val FB = "Facebook "
     const val TWITCH = "Twitch "
     const val YT = "Youtube "
+    const val RTMP = "Rtmp"
     const val TYPE = "email"
     const val OPEN_YOUTUBE_BOTTOMSHEET = "Open Youtube bottonsheet"
     const val SELECT_YOUTUBE_ACCOUNT = "Select Youtube account"
@@ -181,6 +182,8 @@ object Constants {
     const val KYC_DETAILS = "kycDetails"
     // increment this number everytime you want to show onboarding screen/screen's for a new feature.
     const val NEW_FEATURE_NUMBER = "2"
+    const val CUSTOM_RTMP = "custom"
+
 
     object Analytics {
         const val FAQ: String = "faq"

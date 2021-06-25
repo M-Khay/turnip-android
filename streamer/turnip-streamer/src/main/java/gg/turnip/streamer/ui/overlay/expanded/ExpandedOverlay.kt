@@ -17,6 +17,7 @@ import gg.turnip.realtime.*
 import gg.turnip.streamer.R
 import gg.turnip.streamer.donation.DonationEffect
 import gg.turnip.streamer.encoder.video.Resolution
+import gg.turnip.streamer.network.remote.ApiClient
 import gg.turnip.streamer.service.FRAME_DROP_ALERT_THRESHOLD
 import gg.turnip.streamer.ui.overlay.OverlaySharedViewModel
 import gg.turnip.streamer.ui.overlay.expanded.footer.OverlayFooterPanel
@@ -49,9 +50,10 @@ class ExpandedOverlay(
     internalAudioFactor: Int,
     selectedBitrateFactor: Int,
     selectedResolution: Resolution.ResolutionValue?,
+    repository: ApiClient,
     streamOn: () -> Boolean
 ) :
-    BaseExpandedOverlay(context, lifecycleOwner, sharedViewModel, micOn, cameraOn, screenShareOn, internalAudioFactor, selectedBitrateFactor, selectedResolution, streamOn) {
+    BaseExpandedOverlay(context, lifecycleOwner, sharedViewModel, micOn, cameraOn, screenShareOn, internalAudioFactor, selectedBitrateFactor, selectedResolution, streamOn, repository) {
 
     interface ExpandedOverlayListener {
         fun repositionBubble()
@@ -99,7 +101,7 @@ class ExpandedOverlay(
             })
 
         viewModel.donationViewModel.donationEvent.observe(lifecycleOwner, Observer { donation ->
-            listener.applyDonationEffect(prepareDonationEffect(donation))
+            donation?.let { listener.applyDonationEffect(it) }
         })
     }
 
@@ -236,27 +238,6 @@ class ExpandedOverlay(
             }
         }
     }
-
-    /*//TODO: update this with DonationEntity in parameter and preparing DonationEffect based on it
-    private fun getDonationEffect(): DonationEffect = DonationEffect(
-        R.drawable.donation_asset,
-        Font.RUBIK_MEDIUM,
-        "Xeno Gamer just donated $200",
-        10f,
-        Color.WHITE,
-        20f,
-        100f
-    )*/
-
-    private fun prepareDonationEffect(donation: DonationEntity): DonationEffect = DonationEffect(
-        R.drawable.donation_asset,
-        Font.RUBIK_MEDIUM,
-        "${donation.user?.name} just donated ${donation.payload?.donation?.currency}${donation.payload?.donation?.amountText}",
-        10f,
-        Color.WHITE,
-        20f,
-        100f
-    )
 
     private fun drawExpandedUI() {
         overlayVisible = true

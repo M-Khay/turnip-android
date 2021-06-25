@@ -4,6 +4,8 @@ import com.rooms.network.data.audioLobby.ChangeUserAudioLobbyRoleRequest
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
 import com.rooms.network.data.clubsettings.UpdateClubDetailsRequest
 import com.rooms.network.data.createroom.CreateRoomResponse
+import com.rooms.network.data.donation.GetDonationResponse
+import com.rooms.network.data.donation.SendDonationRequest
 import com.rooms.network.data.editroom.EditAudioLobbySettingsRequest
 import com.rooms.network.data.editroom.EditRoomInfoRequest
 import com.rooms.network.data.editroom.UpdateHostNote
@@ -167,5 +169,20 @@ interface ApiService {
 
     @GET(ApiConstant.ROOM_REGISTRATION_DETAILS)
     suspend fun getRoomRegistrationEntries( @Path("roomId") roomId : String): Response<RoomRegistrationResponseDetails>
+
+    @POST(ApiConstant.CREATE_ORDER)
+    suspend fun sendDonation(
+        @Body sendDonationRequest: SendDonationRequest
+    ): Response<DoRegistrationResponse>
+
+    @GET(ApiConstant.GET_DONATION)
+    suspend fun getDonations(
+        @Path("id") id : String
+    ): Response<GetDonationResponse>
+
+    @POST(ApiConstant.ENABLE_DONATION)
+    suspend fun enableDonation(
+        @Path("roomId") roomId : String
+    ): Response<RoomDetailsResponse>
 
 }

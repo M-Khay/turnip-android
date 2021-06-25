@@ -498,10 +498,128 @@
                 </RelativeLayout>
             </RelativeLayout>
 
-            <TextView
+            <RelativeLayout
+                android:id="@+id/custom_rtmp"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_below="@+id/rlTwitchDetails"
+                android:layout_marginBottom="@dimen/sixteen_dp"
+                android:background="@drawable/background_rounded_corners_gray_black_12dp">
+
+                <RelativeLayout
+
+                    android:id="@+id/rtmpSwitch"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/sixty_dp">
+
+                    <gg.turnip.streamer.utils.ui.CircleImageView
+                        android:id="@+id/ivRTMP"
+                        android:layout_width="@dimen/twenty_eight_dp"
+                        android:layout_height="@dimen/twenty_eight_dp"
+                        android:layout_centerVertical="true"
+                        android:layout_marginStart="@dimen/twelve_dp"
+                        android:src="@drawable/ic_link" />
+
+                    <TextView
+                        android:id="@+id/tvRTMP"
+                        style="@style/AppTextViewStyle"
+                        android:layout_centerVertical="true"
+                        android:layout_marginStart="@dimen/eight_dp"
+                        android:layout_toEndOf="@+id/ivRTMP"
+                        android:text="@string/custom_rtmp"
+                        android:textSize="@dimen/eighteen_sp" />
+                    <TextView
+                        android:id="@+id/newHighlighter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_toEndOf="@id/tvRTMP"
+                        android:text="@string/new_text"
+                        style="@style/SpaceBold10spWhiteNormal"
+                        android:layout_centerVertical="true"
+                        android:layout_marginStart="@dimen/eight_dp"
+                        android:background="@drawable/background_rounded_corner_light_red_eight_dp"
+                        android:paddingBottom="@dimen/two_dp"
+                        android:paddingTop="@dimen/two_dp"
+                        android:paddingStart="@dimen/eight_dp"
+                        android:paddingEnd="@dimen/eight_dp"/>
+
+
+                    <androidx.appcompat.widget.SwitchCompat
+                        android:id="@+id/switchRTMP"
+                        android:layout_width="@dimen/forty_two_dp"
+                        android:layout_height="@dimen/twenty_four_dp"
+                        android:layout_alignParentEnd="true"
+                        android:layout_centerVertical="true"
+                        android:layout_marginEnd="@dimen/twelve_dp"
+                        android:background="@drawable/toggle_switch_background_selector"
+                        android:checked="false"
+                        android:gravity="center"
+                        android:theme="@style/Theme.AppCompat"
+                        android:thumb="@null"
+                        app:track="@null" />
+                </RelativeLayout>
+
+                <View
+                    android:id="@+id/separator"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/one_dp"
+                    android:background="@color/color150"
+                    android:layout_below="@id/rtmpSwitch"/>
+
+
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:id="@+id/rtmpDetails"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_below="@+id/separator"
+                    android:visibility="gone"
+                    tools:visibility="visible">
+
+                    <TextView
+                        style="@style/SpaceMedium14spGreyMediumNormal"
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        android:id="@+id/rtmp_url"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:lineHeight="@dimen/twenty_dp"
+                        tools:text="rtmp://a.rtmp.youtube.com/live2sdsdsdsd"
+                        android:layout_marginStart="@dimen/twelve_dp"
+                        android:layout_marginTop="@dimen/sixteen_dp"
+                        app:layout_constraintEnd_toStartOf="@id/editRTMP"
+                        android:layout_marginEnd="@dimen/sixteen_dp"/>
+
+                    <TextView
+                        style="@style/SpaceMedium14spGreyMediumNormal"
+                        app:layout_constraintStart_toStartOf="@id/rtmp_url"
+                        app:layout_constraintTop_toBottomOf="@id/rtmp_url"
+                        android:id="@+id/rtmp_key"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        android:layout_marginTop="@dimen/two_dp"
+                        android:lineHeight="@dimen/twenty_dp"
+                        app:layout_constraintEnd_toStartOf="@id/editRTMP"
+                        tools:text="gpwr-3vc4-yaz9-4fge"
+                        android:layout_marginBottom="@dimen/sixteen_dp"/>
+
+                    <TextView
+                        style="@style/SpaceMedium16spAccentBold"
+                        android:text="@string/edit"
+                        android:id="@+id/editRTMP"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toTopOf="@id/rtmp_url"
+                        android:layout_marginEnd="@dimen/twelve_dp"/>
+
+                </androidx.constraintlayout.widget.ConstraintLayout>
+            </RelativeLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_below="@+id/custom_rtmp"
                 android:lineSpacingExtra="4.8sp"
                 style="@style/Rubik14spGreyMediumNormal"
                 android:text="@string/stream_setup_note" />

@@ -3,12 +3,14 @@ package gg.turnip.streamer.network.remote
 import gg.turnip.streamer.infobar.GetOverlayInfoResponse
 import gg.turnip.streamer.network.data.CreateStreamRequest
 import gg.turnip.streamer.network.data.CreateStreamResponse
+import gg.turnip.streamer.network.data.CustomRTMPRequestBody
 import gg.turnip.streamer.network.data.TurnipResponse
 import gg.turnip.streamer.network.data.kyc.EarningsResponse
 import gg.turnip.streamer.network.data.kyc.KYCDetailsResponse
 import gg.turnip.streamer.network.data.kyc.KYCMetaData
 import gg.turnip.streamer.network.data.thumbnail.GetThumbnailInfoResponse
 import gg.turnip.streamer.ui.streamSetup.gameSelect.GameSetupStreamOptionsResponse
+import gg.turnip.streamer.ui.streamSetup.gameSelect.MeData
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamDescParam
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamMeDataResponse
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.*
@@ -114,5 +116,8 @@ interface ApiService {
 
     @GET(ApiConstant.USER_EARNINGS)
     suspend fun getEarnings(): Response<EarningsResponse>
+
+    @POST(ApiConstant.CUSTOM_RTMP)
+    suspend fun updateCustomRTMP(@Body data: CustomRTMPRequestBody): Response<StreamMeDataResponse>
 
 }

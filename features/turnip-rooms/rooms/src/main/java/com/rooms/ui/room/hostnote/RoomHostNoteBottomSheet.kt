@@ -7,7 +7,7 @@ import android.view.ViewGroup
 import androidx.core.widget.doOnTextChanged
 import com.example.rooms_ui.R
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import com.rooms.ui.room.discussion.RoomChatFragment
+import com.rooms.ui.room.chat.RoomChatFragment
 import kotlinx.android.synthetic.main.bottomsheet_host_note.*
 
 class RoomHostNoteBottomSheet(val presetText: String?) : BottomSheetDialogFragment() {

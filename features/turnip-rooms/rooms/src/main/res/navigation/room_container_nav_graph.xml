@@ -175,6 +175,9 @@
         <action
             android:id="@+id/action_roomDetailsContainerFragment_to_roomRegistrationDetailsFragment"
             app:destination="@id/roomRegistrationDetailsFragment" />
+        <action
+            android:id="@+id/action_roomDetailsContainerFragment_to_sendDonationFragment"
+            app:destination="@id/sendDonationFragment" />
 
 
     </fragment>
@@ -209,6 +212,15 @@
         <action
             android:id="@+id/action_inAppHeaderNotificationFragment_to_roomDetailsContainerFragment"
             app:destination="@id/roomDetailsContainerFragment" />
+    </fragment>
+    <fragment
+        android:id="@+id/sendDonationFragment"
+        android:name="com.rooms.ui.room.donation.SendDonationFragment"
+        android:label="fragment_send_donation"
+        tools:layout="@layout/fragment_send_donation" >
+        <argument
+            android:name="donationItem"
+            app:argType="com.rooms.ui.room.donation.DonationItems" />
     </fragment>
 
     <fragment

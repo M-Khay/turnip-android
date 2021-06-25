@@ -12,7 +12,9 @@ interface InAppNotificationApi {
     fun hideInAppHeaderNotification()
     fun updateInAppHeaderNotification()
 
+    fun setupInAppFloatingNotification(view : View?)
     fun showInAppFloatingNotification()
+    fun showInAppFloatingNotification(timeInMilli: Long)
     fun updateInAppFloatingNotification()
     fun hideInAppFloatingNotification()
 }

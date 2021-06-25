@@ -3,10 +3,19 @@ package gg.turnip.streamer.network.data.kyc
 import androidx.annotation.Keep
 
 @Keep
-data class EarningsResponse(val data : EarningDetails)
+data class EarningsResponse(val data: EarningDetails)
+
 
 @Keep
-data class EarningDetails(val settled : EarningsBreakup, val pending : EarningsBreakup, val total : EarningsBreakup)
+data class EarningDetails(
+    val pending: PendingAmount,
+    val settled: SettledAmount,
+    val total: TotalAmount
+)
 
 @Keep
-data class EarningsBreakup(val roomEntry : Double, val donation : Double, val total: Double)
+data class PendingAmount(val roomEntry: Double, val donation: Double, val total: Double)
+@Keep
+data class SettledAmount(val roomEntry: Double, val donation: Double, val total: Double)
+@Keep
+data class TotalAmount(val roomEntry: Double, val donation: Double, val total: Double)

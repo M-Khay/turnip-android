@@ -221,7 +221,8 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                 }
             },
             internalAudioPercentage = DEFAULT_INTERNAL_AUDIO_PERCENTAGE,
-            selectedBitrateFactor = DEFAULT_SELECTED_BITRATE_FACTOR
+            selectedBitrateFactor = DEFAULT_SELECTED_BITRATE_FACTOR,
+            repository = this.repository
         ).apply {
             setUpBubbleView(R.layout.streamer_overlay_ui)
 

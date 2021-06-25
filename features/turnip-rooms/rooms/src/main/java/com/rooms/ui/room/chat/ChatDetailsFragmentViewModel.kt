@@ -1,4 +1,4 @@
-package com.rooms.ui.room.discussion
+package com.rooms.ui.room.chat
 
 class ChatDetailsFragmentViewModel  {
 }

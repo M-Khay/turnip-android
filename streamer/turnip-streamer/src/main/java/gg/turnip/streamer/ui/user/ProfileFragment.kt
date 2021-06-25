@@ -12,9 +12,12 @@ import android.widget.ImageView
 import android.widget.RelativeLayout
 import android.widget.TextView
 import androidx.appcompat.widget.AppCompatButton
+import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.content.ContextCompat
+import androidx.core.view.isVisible
 import androidx.fragment.app.FragmentActivity
 import androidx.fragment.app.activityViewModels
+import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -55,6 +58,7 @@ import kotlinx.android.synthetic.main.view_profile_tabs.*
 class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, View.OnClickListener {
 
     private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
+    private val profileViewModel: ProfileViewModel by viewModels()
     private var fbConnectHelper = FbConnectHelper(this, this)
 
     override fun onCreateView(
@@ -101,6 +105,7 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, V
         setUpTabsView()
         onTabSelected(true)
 
+        profileViewModel.getUserEarnings()
     }
 
     override fun onStart() {
@@ -190,7 +195,6 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, V
             account_highlighter.isEnabled = true
             payment_text.isSelected = false
             payment_highlighter.isEnabled = false
-
             profile_tab_switcher.currentItem = 0
 
         } else {
@@ -276,6 +280,8 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, V
             if (it is Success<EarningsResponse>) {
                 view_kyc_payments.visibility = View.VISIBLE
                 val earningTextView = view_kyc_payments.findViewById<TextView>(R.id.earning_amount)
+                val paidEventPriceTv = view_kyc_payments.findViewById<TextView>(R.id.paid_event_price_tv)
+                val donationPriceTv = view_kyc_payments.findViewById<TextView>(R.id.donation_price_tv)
 
                 val values = it.data.data.total.total.toString().split(".")
                 val earningText = values[0]
@@ -300,12 +306,34 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, V
                     launchKYCDetails()
                 }
 
+                view_kyc_payments.findViewById<ConstraintLayout>(R.id.view_breakup).setOnClickListener {
+                  toggelEarningsBreakupView()
+                }
+
+//                val paidEventPriceValue = it.data.data.total.roomEntry.toString().split(".")
+                val paidEventEarningText =it.data.data.total.roomEntry.toString()
+                paidEventPriceTv.text = paidEventEarningText
+
+
+//                val donationEventPriceValue = it.data.data.total.donation.toString().split(".")
+                val donationEventEarningText =it.data.data.total.donation.toString()
+                donationPriceTv.text = donationEventEarningText
+
             } else {
                 no_payments_view.visibility = View.VISIBLE
             }
         })
 
 
+    }
+
+    private fun toggelEarningsBreakupView() {
+        val breakupContainerView = view_kyc_payments.findViewById<View>(R.id.view_breakup_container)
+        if (breakupContainerView.isVisible) {
+            breakupContainerView.visibility = View.GONE
+        } else {
+            breakupContainerView.visibility = View.VISIBLE
+        }
     }
 
     private fun onMeDataUpdated(

@@ -15,6 +15,7 @@ import com.bumptech.glide.Glide
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.streamer.R
 import gg.turnip.streamer.encoder.video.Resolution
+import gg.turnip.streamer.network.remote.ApiClient
 import gg.turnip.streamer.service.FRAME_DROP_ALERT_THRESHOLD
 import gg.turnip.streamer.ui.overlay.OverlaySharedViewModel
 import gg.turnip.streamer.ui.overlay.expanded.audioSlider.AudioSliderView
@@ -44,6 +45,7 @@ class ExpandedPortraitOverlay(
     internalAudioFactor: Int,
     selectedBitrateFactor: Int,
     selectedResolution: Resolution.ResolutionValue?,
+    repository: ApiClient,
     streamOn: () -> Boolean
 ) :
     BaseExpandedOverlay(
@@ -56,7 +58,8 @@ class ExpandedPortraitOverlay(
         internalAudioFactor,
         selectedBitrateFactor,
         selectedResolution,
-        streamOn
+        streamOn,
+        repository
     ) {
 
     interface ExpandedPortraitOverlayListener {

@@ -26,6 +26,8 @@ import com.rooms.network.data.roomdetails.RegistrationState
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.ui.BaseNavFragment
+import com.rooms.ui.onboarding.FEATURE_NAME
+import com.rooms.ui.onboarding.ShowFeatureCoachmark
 import com.rooms.ui.room.details.RoomDetailsArgs
 import com.rooms.util.RoomCommonUtils
 import gg.turnip.in_app_notification.InAppNotificationApi
@@ -39,6 +41,7 @@ import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.Prefs
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import kotlinx.android.synthetic.main.bottomview_room_register.*
+import kotlinx.android.synthetic.main.donation_feature_coachmark.*
 import kotlinx.android.synthetic.main.fragment_room_details_container.*
 import kotlinx.android.synthetic.main.internal_notification_view.*
 
@@ -53,6 +56,7 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
 
     private var roomInfo: RoomInfo? = null
     private var badgeCounter = 0
+    private var lastSelectedPage = 0
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -90,7 +94,10 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
                         resetAndHideChatBadge()
                         highlightSelectedPageHeader(2)
                     }
-                }
+                    3 -> {
+                        highlightSelectedPageHeader(3)
+                    }
+                    }
             }
         })
 
@@ -107,7 +114,14 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
                 }
             }
         }, 200)
+
+
+        intercept_touch.setOnTouchListener { v, event ->
+            donations_coachmark.visibility = View.GONE
+            false
+        }
     }
+
 
 
     private fun subscribeToPusherEvent() {
@@ -160,10 +174,6 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
     override fun onResume() {
         super.onResume()
         fetchRoomDetails()
-//        Handler(Looper.getMainLooper()).postDelayed({
-//            App.getAPI(InAppNotificationApi::class.java)?.hideInAppHeaderNotification()
-//        },1000)
-
     }
 
     private fun wireListeners() {
@@ -212,6 +222,10 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
 
 
     private fun setupView() {
+        if (!ShowFeatureCoachmark().showNewFeatureCoachmark(FEATURE_NAME.FEATURE_DONATION)) {
+            donations_coachmark.visibility = View.GONE
+        }
+
         if (roomInfo?.roomEntryAllowed == false) {
             roomInfo?.registrationDetails?.getOrNull(0)?.let { registrationDetails ->
                 if (registrationDetails.state == RegistrationState.ACTIVE.value)
@@ -235,6 +249,10 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
         if (RoomCommonUtils.hasEditRoomPermissions(roomInfo?.permissions ?: arrayListOf())) {
             settings.visibility = View.VISIBLE
             settings.setOnClickListener { onSettingsClicked() }
+        }
+        if(RoomCommonUtils.isOwner(roomInfo?.role?:"")){
+            coachmark_title.text = "Donation Stickers"
+            coachmark_subtitle.text = "Now fans can support you by donating stickers"
         }
     }
 
@@ -313,7 +331,10 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
 
 
     fun highlightSelectedPageHeader(selectedPage: Int) {
-        for (i in 0..2) {
+        val displacement = ( selectedPage - lastSelectedPage) * 120
+        lastSelectedPage = selectedPage
+        view_pager_header.scrollBy(displacement,0)
+        for (i in 0..3) {
             if (i == selectedPage) {
                 highlighterList[i].isEnabled = true
                 textList[i].isSelected = true
@@ -330,7 +351,16 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
         }
     }
 
+    private fun hideCoachmarks() {
+        donations_coachmark.visibility = View.GONE
+    }
+
     fun setupNavigatonHeaderWithViewPager() {
+
+        donations.setOnClickListener {
+            viewPager.currentItem = 3
+        }
+
         payments.setOnClickListener {
             viewPager.currentItem = 2
         }
@@ -342,13 +372,16 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
             viewPager.currentItem = 0
         }
 
+
         highlighterList.add(0, room_detail_highlighter)
         highlighterList.add(1, registration_highlighter)
         highlighterList.add(2, payments_highlighter)
+        highlighterList.add(3, donation_highlighter)
 
         textList.add(0, basic_info_text)
         textList.add(1, registration_text)
         textList.add(2, chat_text_header)
+        textList.add(3, donation_text_header)
     }
 
     override fun onDestroy() {
@@ -356,4 +389,6 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
         if (roomInfo?.roomEntryAllowed == true)
             Prefs.putBoolean(navigationArgs.roomID, true)
     }
+
+
 }

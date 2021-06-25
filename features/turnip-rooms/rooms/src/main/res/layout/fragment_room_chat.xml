@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/turnipGreyDarkest"
-    tools:context="com.rooms.ui.room.discussion.RoomChatFragment">
+    tools:context="com.rooms.ui.room.chat.RoomChatFragment">
 
 
     <include

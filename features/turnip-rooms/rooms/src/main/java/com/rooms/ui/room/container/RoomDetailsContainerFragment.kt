@@ -80,13 +80,6 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
         wireListeners()
         subscribeToPusherEvent()
 
-        Handler().postDelayed({
-            if (isAdded) {
-                if (Prefs.getBoolean(navigationArgs.roomID, false)) {
-                    viewPager.currentItem = 1
-                }
-            }
-        }, 200)
 
 
         intercept_touch.setOnTouchListener { v, event ->
@@ -245,6 +238,15 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
             setupNavigatonHeaderWithViewPager()
             initFragmentHeaderView()
         }
+
+        Handler().postDelayed({
+            if (isAdded) {
+                if (Prefs.getBoolean(navigationArgs.roomID, false)) {
+                    viewPager.currentItem = 1
+                }
+            }
+        }, 200)
+        
         setupView()
     }
 

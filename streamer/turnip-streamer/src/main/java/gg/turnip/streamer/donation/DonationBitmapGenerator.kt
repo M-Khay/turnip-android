@@ -9,6 +9,7 @@ import android.provider.MediaStore
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.scale
 import androidx.core.net.toUri
+import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.streamSetup.streamView.*
 import gg.turnip.streamer.utils.Log
 import kotlin.math.sqrt
@@ -135,7 +136,7 @@ class DonationBitmapGenerator(val context: Context, val donation: DonationEffect
         val newImageHeight = streamHeight * HEIGHT_PER
 
         val resources = context.resources
-        var donationBitmap = decodeSampledBitmapFromFile(donation.imageResource, newImageWidth.toInt(), newImageHeight.toInt()) //getLayoutBitmap(resources, donation.imageResourceId)
+        var donationBitmap = donation.imageResource?.let { decodeSampledBitmapFromFile(donation.imageResource, newImageWidth.toInt(), newImageHeight.toInt()) } ?: decodeSampledBitmapFromResource(resources, R.drawable.donation_asset, newImageWidth.toInt(), newImageHeight.toInt()) //getLayoutBitmap(resources, donation.imageResourceId)
         /*  var donationBitmap =if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
              ImageDecoder.decodeBitmap(
                  ImageDecoder.createSource(
@@ -184,7 +185,7 @@ class DonationBitmapGenerator(val context: Context, val donation: DonationEffect
 }
 
 data class DonationEffect(
-    val imageResource: Uri,
+    val imageResource: Uri?,
     val font: Font,
     val text: String,
     val textSize: Float,

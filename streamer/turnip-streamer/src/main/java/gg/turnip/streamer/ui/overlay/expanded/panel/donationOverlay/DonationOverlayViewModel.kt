@@ -122,7 +122,7 @@ class DonationOverlayViewModel(val repository: ApiClient, moshi: Moshi) : Overla
     private fun showDefaultDonationEffect(donation: DonationEntity) {
         _donationEvent.postValue(
             DonationEffect(
-                Uri.parse("android.resource://your.package.here/drawable/donation_asset"),
+                null, //Uri.parse("android.resource://your.package.here/drawable/donation_asset"),
                 Font.RUBIK_MEDIUM,
                 "${donation.user?.name} donated ${donation.payload?.donation?.amountText}",
                 10f,

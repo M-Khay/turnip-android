@@ -6,10 +6,11 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.rooms.network.data.roomList.PersonalRoomListResponse
 import com.rooms.network.remote.ApiClient
+import gg.turnip.crash_reporting.TurnipCrashReportingApi
+import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.ApiConstant
 import gg.turnip.streamer.network.remote.StatefulResponseHandler
 import gg.turnip.streamer.network.remote.StatefulResult
-import gg.turnip.streamer.utils.Log
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -28,12 +29,19 @@ class PersonalRoomListViewModel(val app: Application) : AndroidViewModel(app) {
 
     fun getPersonalRoomList() {
         scope.launch(ApiConstant.context) {
-            val data =
-                StatefulResponseHandler(_personalRoomList) {
-                    repository.getPersonalRoomList()
-                }.handleResponse(
-                    app
-                )
+            try {
+                val data =
+                    StatefulResponseHandler(_personalRoomList) {
+                        repository.getPersonalRoomList()
+                    }.handleResponse(
+                        app
+                    )
+
+            } catch (e: Exception) {
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : api/v1/rooms/personal")
+
+            }
         }
     }
 }

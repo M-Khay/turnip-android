@@ -16,6 +16,8 @@ import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.remote.ApiClient
 import com.rooms.service.event.RoomEvent
 import com.rooms.service.event.RoomRxBus
+import gg.turnip.crash_reporting.TurnipCrashReportingApi
+import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.ApiConstant
 import gg.turnip.streamer.network.remote.StatefulResponseHandler
 import gg.turnip.streamer.network.remote.StatefulResult
@@ -64,6 +66,7 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
         context: Context
     ) {
         scope.launch(com.rooms.network.remote.ApiConstant.context) {
+            try{
             val data =
                 StatefulResponseHandler(_roomRegistrationResponse) {
                     repository.doRoomRegistration(roomRegistrationRequest)
@@ -71,6 +74,11 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
                     context
                 )
             Log.d("RoomsDetailsResponse", data.toString())
+            } catch (e: Exception) {
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : api/v1/order/")
+
+            }
         }
     }
 
@@ -85,13 +93,19 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
 
     fun fetchRoomDetails(roomId: String?, activity: Activity) {
         scope.launch(ApiConstant.context) {
-            val data =
-                StatefulResponseHandler(_roomDetails) {
-                    repository.getRoomDetails(roomId)
-                }.handleResponse(
-                    activity
-                )
-            Log.d("RoomsDetailsResponse", data.toString())
+            try {
+                val data =
+                    StatefulResponseHandler(_roomDetails) {
+                        repository.getRoomDetails(roomId)
+                    }.handleResponse(
+                        activity
+                    )
+                Log.d("RoomsDetailsResponse", data.toString())
+            } catch (e: Exception) {
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : api/v1/rooms/{roomId}")
+
+            }
         }
     }
 
@@ -101,6 +115,7 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
 
     fun updateNoteFromHost(context: Context, text: String, roomId: String) {
         scope.launch(ApiConstant.context) {
+            try{
             val data =
                 StatefulResponseHandler(_hostNote) {
                     repository.updateHostNote(roomId, UpdateHostNote(HostNoteData(text)))
@@ -108,11 +123,17 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
                     context
                 )
             Log.d("HostNoteResponse", data.toString())
+            } catch (e: Exception) {
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : /api/v1/rooms/{roomId}")
+
+            }
         }
     }
 
     fun getRoomRegistrationDetails(context: Context, roomId: String) {
         scope.launch(ApiConstant.context) {
+            try{
             val data =
                 StatefulResponseHandler(_roomRegistrationDetails) {
                     repository.getRoomRegistrationEntries(roomId)
@@ -120,6 +141,11 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
                     context
                 )
             Log.d("RoomRegistrationResponse", data.toString())
+            } catch (e: Exception) {
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API :/api/v1/rooms/{roomId}/registration/responses")
+
+            }
         }
     }
 

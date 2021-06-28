@@ -41,14 +41,11 @@ import com.rooms.util.RoomCommonUtils
 import com.rooms.util.RoomPrefsUtil
 import com.rooms.util.RoomPrefsUtil.getUID
 import com.turnip.rooms_api.RoomManager
-import gg.turnip.in_app_notification.InAppNotificationApi
-import gg.turnip.platform.App
+import gg.turnip.realtime.EventType
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
-import gg.turnip.streamer.utils.Constants
-import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.parcel.Parcelize
 import kotlinx.android.synthetic.main.bottomview_room_details_control.view.*
 import kotlinx.android.synthetic.main.empty_audio_room_ghost_view.*
@@ -308,13 +305,22 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
 
     private fun onPusherRoomEvent(event: RoomPusherEvent?) {
         event?.let {
-            if (it.payload?._id == roomInfo?._id) {
-                if (it.payload?.members.isNullOrEmpty1().not()) {
-                    roomInfo?.updateData(it.payload)
-                    updateMembersView()
-                    updateControlView()
+            roomInfo?.let { info ->
+
+                if (it.payload?._id == info._id) {
+                    if (it.payload.members.isNullOrEmpty1().not()) {
+                        info.updateData(it.payload)
+                        updateMembersView()
+                        updateControlView()
+                    }
+                } else if (it.payload?._id == info.club._id) {
+                    if (it.eventType == EventType.CLUB_ROLE_CHANGE.eventName && info.members.isNotEmpty()) {
+                        info.updateUserRole(it.payload.role, info.userId)
+                    }
                 }
+
             }
+
         }
     }
 

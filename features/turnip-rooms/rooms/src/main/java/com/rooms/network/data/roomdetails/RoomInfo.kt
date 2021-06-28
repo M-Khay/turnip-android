@@ -29,7 +29,7 @@ data class RoomInfo(
     val registrationDetails: MutableList<RegistrationDetails>?,
     val joinMuted : Boolean,
     var permissions: List<String>,
-    val role :String,
+    var role :String,
     val hasAudience: Boolean,
     var publisher: Boolean,
     val hostNote : String?,
@@ -44,10 +44,11 @@ data class RoomInfo(
             audienceCount = it.audienceCount
             publisherCount = it.publisherCount
             publisher = it.publisher
+            role = it.role
         }
     }
 
-    fun updateMembers(roomMembers : List<RoomMemberInfo>) {
+    private fun updateMembers(roomMembers : List<RoomMemberInfo>) {
         members.clear()
         roomMembers.let { membersAll ->
             members.addAll(membersAll)
@@ -62,6 +63,14 @@ data class RoomInfo(
         }
         memberCount++
     }
+
+    fun updateUserRole(role: String?, userId: String) {
+        members.forEach { member ->
+            if (member.id == userId) {
+                member.role = role ?: ""
+            }
+         }
+    }
 }
 
 @Keep
@@ -74,7 +83,7 @@ data class RoomMemberInfo(
     val publisher: Boolean,
     val host: Boolean,
     val active : Boolean,
-    val role : String
+    var role : String
 ) : Serializable
 
 @Keep

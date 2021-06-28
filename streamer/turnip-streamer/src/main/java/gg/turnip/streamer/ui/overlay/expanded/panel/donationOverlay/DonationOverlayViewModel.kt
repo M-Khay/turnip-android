@@ -75,12 +75,13 @@ class DonationOverlayViewModel(val repository: ApiClient, moshi: Moshi) : Overla
 
     private fun prepareDonationEffect(donation: DonationEntity, effectUri: Uri ): DonationEffect = DonationEffect(
         effectUri,
-        Font.RUBIK_MEDIUM,
-        "${donation.user?.name} donated ${donation.payload?.donation?.amountText}",
+        if (donation.platform == "turnip") Font.RUBIK_BOLD else Font.RUBIK_MEDIUM,
+        donation.payload?.donation?.donationText?: "${donation.user?.name} donated ${donation.payload?.donation?.amountText}",
         10f,
         Color.WHITE,
         20f,
-        100f
+        100f,
+        if (donation.platform == "turnip") DONATION_PLATFORM.TURNIP else DONATION_PLATFORM.YOUTUBE
     )
 
     private fun writeDonationToDisc(url: String, body: ResponseBody,context: Context, donation: DonationEntity) {
@@ -123,12 +124,13 @@ class DonationOverlayViewModel(val repository: ApiClient, moshi: Moshi) : Overla
         _donationEvent.postValue(
             DonationEffect(
                 null, //Uri.parse("android.resource://your.package.here/drawable/donation_asset"),
-                Font.RUBIK_MEDIUM,
-                "${donation.user?.name} donated ${donation.payload?.donation?.amountText}",
+                if (donation.platform == "turnip") Font.RUBIK_BOLD else Font.RUBIK_MEDIUM,
+                donation.payload?.donation?.donationText ?: "${donation.user?.name} donated ${donation.payload?.donation?.amountText}",
                 10f,
                 Color.WHITE,
                 20f,
-                100f
+                100f,
+                if (donation.platform == "turnip") DONATION_PLATFORM.TURNIP else DONATION_PLATFORM.YOUTUBE
             )
         )
     }
@@ -141,4 +143,30 @@ class DonationOverlayViewModel(val repository: ApiClient, moshi: Moshi) : Overla
 
     @VisibleForTesting
     fun getEntity(data: String): DonationEntity? = adapter.fromJson(data)
+}
+
+enum class DONATION_PLATFORM(
+    val pName: String,
+    val widthPer: Double,
+    val heightPer: Double,
+    val textPer: Double
+) {
+    TURNIP(
+        "turnip",
+        34 / 100.00,
+        40 / 100.00,
+        6.3 / 100.00
+    ),
+    YOUTUBE(
+        "youtube",
+        29 / 100.00,
+        18 / 100.00,
+        14 / 100.00
+    ),
+    FACEBOOK(
+        "facebook",
+        29 / 100.00,
+        18 / 100.00,
+        14 / 100.00
+    )
 }

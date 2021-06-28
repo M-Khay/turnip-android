@@ -9,6 +9,8 @@ import com.rooms.network.data.registration.DoRegistrationResponse
 import com.rooms.network.data.registration.DoRoomRegistrationRequest
 import com.rooms.network.remote.ApiClient
 import com.rooms.network.remote.ApiConstant
+import gg.turnip.crash_reporting.TurnipCrashReportingApi
+import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.StatefulResponseHandler
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.utils.Log
@@ -18,7 +20,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlin.coroutines.CoroutineContext
 
-class RoomRegistrationViewModel(val context : Application):AndroidViewModel(context) {
+class RoomRegistrationViewModel(val context: Application) : AndroidViewModel(context) {
     private val parentJob = SupervisorJob()
     private val coroutineContext: CoroutineContext get() = parentJob + Dispatchers.Default
     private val scope = CoroutineScope(coroutineContext)
@@ -34,13 +36,19 @@ class RoomRegistrationViewModel(val context : Application):AndroidViewModel(cont
         context: Context
     ) {
         scope.launch(ApiConstant.context) {
-            val data =
-                StatefulResponseHandler(_roomRegistrationResponse) {
-                    repository.doRoomRegistration( roomRegistrationRequest)
-                }.handleResponse(
-                    context
-                )
-            Log.d("RoomsDetailsResponse", data.toString())
+            try {
+                val data =
+                    StatefulResponseHandler(_roomRegistrationResponse) {
+                        repository.doRoomRegistration(roomRegistrationRequest)
+                    }.handleResponse(
+                        context
+                    )
+                Log.d("RoomsDetailsResponse", data.toString())
+            } catch (e: Exception) {
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : api/v1/order/")
+
+            }
         }
     }
 

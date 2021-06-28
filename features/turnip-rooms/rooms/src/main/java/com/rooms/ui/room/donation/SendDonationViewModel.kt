@@ -10,6 +10,8 @@ import com.rooms.network.data.registration.DoRegistrationResponse
 import com.rooms.network.data.registration.DoRoomRegistrationRequest
 import com.rooms.network.remote.ApiClient
 import com.rooms.network.remote.ApiConstant
+import gg.turnip.crash_reporting.TurnipCrashReportingApi
+import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.StatefulResponseHandler
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.utils.Log
@@ -34,6 +36,9 @@ class SendDonationViewModel(context: Application) : AndroidViewModel(context) {
         context: Context
     ) {
         scope.launch(ApiConstant.context) {
+            try{
+
+
             val data =
                 StatefulResponseHandler(_roomRegistrationResponse) {
                     repository.sendDonation(sendDonationRequest)
@@ -41,6 +46,11 @@ class SendDonationViewModel(context: Application) : AndroidViewModel(context) {
                     context
                 )
             Log.d("RoomsDetailsResponse", data.toString())
+            } catch (e: Exception) {
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : api/v1/order/")
+
+            }
         }
     }
 }

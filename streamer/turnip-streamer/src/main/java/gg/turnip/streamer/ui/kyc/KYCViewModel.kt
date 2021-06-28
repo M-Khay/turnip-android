@@ -4,7 +4,8 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.ViewModel
+import gg.turnip.crash_reporting.TurnipCrashReportingApi
+import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.data.kyc.KYCDetailsResponse
 import gg.turnip.streamer.network.data.kyc.KYCMetaData
 import gg.turnip.streamer.network.remote.ApiClient
@@ -35,13 +36,19 @@ class KYCViewModel(val context: Application) : AndroidViewModel(context) {
 
     fun registerUserForKYC(meta: KYCMetaData) {
         scope.launch(ApiConstant.context) {
-            val data =
-                StatefulResponseHandler(_registrationResponse) {
-                    repository.registerForKYC(meta)
-                }.handleResponse(
-                    context
-                )
-            Log.d("registerUserForKYC", data.toString())
+            try {
+                val data =
+                    StatefulResponseHandler(_registrationResponse) {
+                        repository.registerForKYC(meta)
+                    }.handleResponse(
+                        context
+                    )
+                Log.d("registerUserForKYC", data.toString())
+            } catch (e: Exception) {
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : /api/v1/users/kyc")
+
+            }
         }
     }
 

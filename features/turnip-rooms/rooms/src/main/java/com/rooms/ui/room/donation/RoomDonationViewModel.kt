@@ -9,6 +9,8 @@ import com.rooms.network.data.donation.GetDonationResponse
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.remote.ApiClient
 import com.rooms.network.remote.ApiConstant
+import gg.turnip.crash_reporting.TurnipCrashReportingApi
+import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.StatefulResponseHandler
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.utils.Log
@@ -34,6 +36,7 @@ class RoomDonationViewModel(context: Application) : AndroidViewModel(context) {
 
     fun getDonations(roomId: String, context: Context) {
         scope.launch(ApiConstant.context) {
+            try{
             val data =
                 StatefulResponseHandler(_donationSentOrReceived) {
                     repository.getDonations(roomId)
@@ -41,18 +44,28 @@ class RoomDonationViewModel(context: Application) : AndroidViewModel(context) {
                     context
                 )
             Log.d("GetDonationsResponse", data.toString())
+            } catch (e: Exception) {
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : api/v1/rooms/{id}/donations")
+
+            }
         }
     }
 
     fun enableDonations(roomId: String, context: Context) {
         scope.launch(ApiConstant.context) {
-            val data =
-                StatefulResponseHandler(_roomDetails) {
-                    repository.enableDonations(roomId)
-                }.handleResponse(
-                    context
-                )
-            Log.d("GetDonationsResponse", data.toString())
-        }
+            try {
+                val data =
+                    StatefulResponseHandler(_roomDetails) {
+                        repository.enableDonations(roomId)
+                    }.handleResponse(
+                        context
+                    )
+                Log.d("GetDonationsResponse", data.toString())
+            } catch (e: Exception) {
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : api/v1/rooms/{id}/donations")
+
+            }        }
     }
 }

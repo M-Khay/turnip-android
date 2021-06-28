@@ -17,6 +17,8 @@ import com.rooms.service.event.RoomEvent
 import com.rooms.service.event.RoomRxBus
 import com.rooms.ui.bottomSheetDialog.AUDIO_SOURCE
 import com.rooms.ui.bottomSheetDialog.AudioSource
+import gg.turnip.crash_reporting.TurnipCrashReportingApi
+import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.ApiConstant
 import gg.turnip.streamer.network.remote.StatefulResponseHandler
 import gg.turnip.streamer.network.remote.StatefulResult
@@ -102,6 +104,7 @@ class RoomAudioLobbyViewModel(context: Application) : AndroidViewModel(context) 
 
     fun fetchMemberList(roomId: String, context: Context) {
         scope.launch(ApiConstant.context) {
+            try{
             val data =
                 StatefulResponseHandler(_roomMembers) {
                     repository.getRoomMembers(roomId)
@@ -109,6 +112,11 @@ class RoomAudioLobbyViewModel(context: Application) : AndroidViewModel(context) 
                     context
                 )
             Log.d("RoomMemberList", data.toString())
+            } catch (e: Exception) {
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : /api/v1/rooms/{roomId}/members")
+
+            }
         }
     }
 
@@ -123,6 +131,7 @@ class RoomAudioLobbyViewModel(context: Application) : AndroidViewModel(context) 
 
     fun deleteRoom(roomId: String, context: Activity) {
         scope.launch(ApiConstant.context) {
+            try{
             val data =
                 StatefulResponseHandler(_roomDeleteResponse) {
                     repository.deleteRoom(roomId)
@@ -130,24 +139,36 @@ class RoomAudioLobbyViewModel(context: Application) : AndroidViewModel(context) 
                     context
                 )
             Log.d("RoomsDetailsResponse", data.toString())
+            } catch (e: Exception) {
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : /api/v1/rooms/{roomId}/members")
+
+            }
         }
     }
 
     fun removeMember(roomId: String,userId: String, context: Context) {
         scope.launch(ApiConstant.context) {
-            val data =
-                StatefulResponseHandler(_memberRemoveResponse) {
-                    repository.removeUserFromRoom(roomId,userId)
-                }.handleResponse(
-                    context
-                )
-            Log.d("RoomsDetailsResponse", data.toString())
+            try {
+                val data =
+                    StatefulResponseHandler(_memberRemoveResponse) {
+                        repository.removeUserFromRoom(roomId, userId)
+                    }.handleResponse(
+                        context
+                    )
+                Log.d("RoomsDetailsResponse", data.toString())
+            } catch (e: Exception) {
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : /api/v1/rooms/{roomId}/members/{userId}")
+
+            }
         }
     }
 
 
     fun muteMember(roomId: String, userId: String, context: Context) {
         scope.launch(ApiConstant.context) {
+            try{
             val data =
                 StatefulResponseHandler(_memberRemoveResponse) {
                     repository.muteUserInRoom(roomId,userId)
@@ -155,23 +176,39 @@ class RoomAudioLobbyViewModel(context: Application) : AndroidViewModel(context) 
                     context
                 )
             Log.d(TAG, data.toString())
+            } catch (e: Exception) {
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : /api/v1/rooms/{roomId}/members/{userId}")
+
+            }
         }
     }
 
     fun changeMemberRole(roomId: String, userId: String, changeUserAudioLobbyRoleRequest: ChangeUserAudioLobbyRoleRequest,context: Context) {
         scope.launch(ApiConstant.context) {
-            val data =
-                StatefulResponseHandler(_memberRoleChangeResponse) {
-                    repository.changeUserAudioLobbyRole(roomId,userId,changeUserAudioLobbyRoleRequest)
-                }.handleResponse(
-                    context
-                )
-            Log.d(TAG, data.toString())
+            try {
+                val data =
+                    StatefulResponseHandler(_memberRoleChangeResponse) {
+                        repository.changeUserAudioLobbyRole(
+                            roomId,
+                            userId,
+                            changeUserAudioLobbyRoleRequest
+                        )
+                    }.handleResponse(
+                        context
+                    )
+                Log.d(TAG, data.toString())
+            } catch (e: Exception) {
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : /api/v1/rooms/{roomId}/members/{memberId}/publisher")
+
+            }
         }
     }
 
     fun updateRoomDetails(roomId: String,context: Context, roomName : String, thumbnail : String) {
         scope.launch(ApiConstant.context) {
+            try{
             val data =
                 StatefulResponseHandler(_roomDetailsUpdateResponse) {
                     repository.updateRoomDetails(roomId,UpdateRoomInfoRequest(UpdateRoomRequestBody("Room", roomName,thumbnail)))
@@ -179,18 +216,31 @@ class RoomAudioLobbyViewModel(context: Application) : AndroidViewModel(context) 
                     context
                 )
             Log.d(TAG, data.toString())
+            } catch (e: Exception) {
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : /api/v1/rooms/{roomId}")
+
+            }
+
         }
     }
 
     fun editAudioLobbySettings(roomId: String,context: Context, editAudioLobbySettingsRequest : EditAudioLobbySettingsRequest) {
         scope.launch(ApiConstant.context) {
-            val data =
-                StatefulResponseHandler(_audioLobbySetting) {
-                    repository.editAudioLobbySettings(roomId,editAudioLobbySettingsRequest)
-                }.handleResponse(
-                    context
-                )
-            Log.d(TAG, data.toString())
+            try {
+                val data =
+                    StatefulResponseHandler(_audioLobbySetting) {
+                        repository.editAudioLobbySettings(roomId, editAudioLobbySettingsRequest)
+                    }.handleResponse(
+                        context
+                    )
+                Log.d(TAG, data.toString())
+
+            } catch (e: Exception) {
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : /api/v1/rooms/{roomId}")
+
+            }
         }
     }
 

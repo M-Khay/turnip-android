@@ -173,15 +173,6 @@ class DonationBitmapGenerator(val context: Context, val donation: DonationEffect
         val textRelation = sqrt((canvas.width * canvas.height).toDouble())/250
         //set text size
         Log.d("Donationeffect", "Text size ${donationBitmap.height * donation.platform.textPer} relation: $textRelation")
-        //set Font
-        val paint = getTextPaint((donationBitmap.height.toFloat() * donation.platform.textPer).toFloat())
-        paint.typeface = ResourcesCompat.getFont(context, donation.font.fontId)
-        paint.textAlign = Paint.Align.LEFT
-//        paint.textSize = 2000F//(donationBitmap.height.toFloat() * TEXTSIZE_PER * textRelation).toFloat() //(donationBitmap.height * percentToHeight(donation.textSize))
-        paint.getTextBounds(donation.text, 0, donation.text.length, bounds)
-        val x: Float = cWidth / 2f - bounds.width() / 2f - bounds.left
-        val y: Float = cHeight / 2f + bounds.height() / 2f - bounds.top
-        canvas.drawText(donation.getEllipsizedText(), x, y, paint)
 
         if (donation.platform == DONATION_PLATFORM.TURNIP) {
             val strokePaint =
@@ -196,6 +187,16 @@ class DonationBitmapGenerator(val context: Context, val donation: DonationEffect
             val sY: Float = cHeight / 2f + bounds.height() / 2f - bounds.top
             canvas.drawText(donation.getEllipsizedText(), sX, sY, strokePaint)
         }
+
+        //set Font
+        val paint = getTextPaint((donationBitmap.height.toFloat() * donation.platform.textPer).toFloat())
+        paint.typeface = ResourcesCompat.getFont(context, donation.font.fontId)
+        paint.textAlign = Paint.Align.LEFT
+//        paint.textSize = 2000F//(donationBitmap.height.toFloat() * TEXTSIZE_PER * textRelation).toFloat() //(donationBitmap.height * percentToHeight(donation.textSize))
+        paint.getTextBounds(donation.text, 0, donation.text.length, bounds)
+        val x: Float = cWidth / 2f - bounds.width() / 2f - bounds.left
+        val y: Float = cHeight / 2f + bounds.height() / 2f - bounds.top
+        canvas.drawText(donation.getEllipsizedText(), x, y, paint)
 
         return donationBitmap
     }

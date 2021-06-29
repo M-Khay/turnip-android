@@ -313,7 +313,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                         updateMembersView()
                         updateControlView()
                     }
-                } else if (it.payload?._id == info.club._id) {
+                } else if (it.payload?._id == info.club?._id) {
                     if (it.eventType == EventType.CLUB_ROLE_CHANGE.eventName) {
                         roomContainerViewModel.getRoomDetails(info._id,requireActivity())
                     }

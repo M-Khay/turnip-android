@@ -104,8 +104,6 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, V
 
         setUpTabsView()
         onTabSelected(true)
-
-        profileViewModel.getUserEarnings()
     }
 
     override fun onStart() {

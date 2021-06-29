@@ -2,7 +2,6 @@ package gg.turnip.android.ui.home
 
 import android.content.Intent
 import android.os.Bundle
-import android.service.autofill.UserData
 import android.view.View
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
@@ -18,16 +17,13 @@ import com.rooms.service.RoomService
 import com.rooms.ui.navcontainer.RoomContainerFragment
 import gg.turnip.android.R
 import gg.turnip.android.`attribution-partner`.AttributionApi
-import gg.turnip.api.StreamerApi
 import gg.turnip.auth.helper.activity.SignInActivity
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.in_app_notification.InAppNotificationApi
-import gg.turnip.in_app_notification.ui.InAppHeaderNotificationFragment
 import gg.turnip.platform.App
 import gg.turnip.platform.TurnipActivity
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.StreamerNavHostFragment
-import gg.turnip.streamer.network.enitity.UserInfo
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
@@ -67,18 +63,9 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
             false
         }
 
+        bottomNavigationMenu.selectedItemId = R.id.navigation_streamer
 
         viewPager.isUserInputEnabled = false
-        //always open streamer as primary TODO to be removed in future
-        if (true || TurnipPlatformApiImpl.getApp()
-                .getAPI(StreamerApi::class.java)?.isStreamerFlow(intent) == true
-        ) {
-            // ToDo
-            // change post delayed implementation with the new updated refreshView() method
-            viewPager.postDelayed({
-                bottomNavigationMenu.selectedItemId = R.id.navigation_streamer
-            }, 100)
-        }
 
         setUpInAppHeaderNotificationView()
         setUpInAppFloatingNotificationView()
@@ -254,6 +241,11 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         OnSuccessListener<PendingDynamicLinkData> {
             val adapter = HomeActivityAdapter(this)
             viewPager.adapter = adapter
+            if (it == null) {
+                bottomNavigationMenu.selectedItemId = R.id.navigation_streamer
+            }else{
+                bottomNavigationMenu.selectedItemId = R.id.navigation_room
+            }
             Prefs.putBoolean(Constants.IS_FIRST_TIME_USER, false)
 
         }

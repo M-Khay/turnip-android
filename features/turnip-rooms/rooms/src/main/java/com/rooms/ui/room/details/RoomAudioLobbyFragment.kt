@@ -314,8 +314,8 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                         updateControlView()
                     }
                 } else if (it.payload?._id == info.club._id) {
-                    if (it.eventType == EventType.CLUB_ROLE_CHANGE.eventName && info.members.isNotEmpty()) {
-                        info.updateUserRole(it.payload.role, info.userId)
+                    if (it.eventType == EventType.CLUB_ROLE_CHANGE.eventName) {
+                        roomContainerViewModel.getRoomDetails(info._id,requireActivity())
                     }
                 }
 

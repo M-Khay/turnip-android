@@ -10,9 +10,6 @@ import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
 import kotlinx.android.synthetic.main.all_donation_list_item.view.*
-import kotlinx.android.synthetic.main.all_donation_list_item.view.donation_iv
-import kotlinx.android.synthetic.main.all_donation_list_item.view.donation_price_capsule
-import kotlinx.android.synthetic.main.donation_recevied_item_view.view.*
 
 class AllStickerListItemAdapter (val context: Context,
                                  private val donationItems: List<DonationItems>
@@ -58,14 +55,7 @@ class AllDonationItemViewHolder(
 
         }else{
             itemView.donation_left_tv.text = " $donationItemLeft Left"
-        }
 
-        if (donationItem.price.toInt() == 0) {
-            itemView.donation_price_capsule.text = "FREE"
-
-        } else {
-            itemView.donation_price_capsule.text =
-                itemView.context.resources.getString(R.string.entry_amount_text, donationItem.price.toInt())
         }
 
     }

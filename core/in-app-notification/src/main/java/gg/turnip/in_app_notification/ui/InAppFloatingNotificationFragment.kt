@@ -1,12 +1,14 @@
 package gg.turnip.in_app_notification.ui
 
 import android.os.Bundle
-import androidx.fragment.app.Fragment
+import android.os.Handler
+import android.os.Looper
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.fragment.app.Fragment
 import gg.turnip.in_app_notification.R
-import kotlinx.android.synthetic.main.fragment_in_app_floating_notification.notification_item_view
+import kotlinx.android.synthetic.main.fragment_in_app_floating_notification.*
 
 class InAppFloatingNotificationFragment : Fragment() {
 
@@ -20,25 +22,34 @@ class InAppFloatingNotificationFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        hideHeader()
+        hideFloatNotificationView()
     }
 
     companion object {
 
         @JvmStatic
-        fun newInstance(param1: String, param2: String) =
-            InAppFloatingNotificationFragment().apply {
-                arguments = Bundle().apply {
-                }
-            }
+        fun newInstance() =
+            InAppFloatingNotificationFragment()
     }
 
-    fun hideHeader(){
-        notification_item_view.visibility = View.GONE
+    fun hideFloatNotificationView() {
+        floating_notification_container?.visibility = View.GONE
 
     }
 
-    fun showHeader(){
-        notification_item_view.visibility = View.VISIBLE
+    fun showFloatingNotificationView() {
+        floating_notification_container?.visibility = View.VISIBLE
+    }
+
+    fun showFloatingNotificationView(timeInMilli: Long) {
+        floating_notification_container?.visibility = View.VISIBLE
+        Handler(Looper.getMainLooper()).postDelayed({
+            floating_notification_container?.visibility = View.GONE
+        }, 5000)
+    }
+
+
+    fun setupFloatingNotificationView(view: View?) {
+        floating_notification_container?.addView(view)
     }
 }

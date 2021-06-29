@@ -1,10 +1,8 @@
-package com.rooms.ui.room.discussion
+package com.rooms.ui.room.chat
 
 import android.text.Spannable
 import android.text.Spanned
-import android.text.method.LinkMovementMethod
 import android.text.style.ClickableSpan
-import android.text.util.Linkify
 import android.view.View
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView

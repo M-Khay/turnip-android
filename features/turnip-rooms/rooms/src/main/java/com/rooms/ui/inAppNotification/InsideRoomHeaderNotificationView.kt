@@ -1,4 +1,4 @@
-package com.rooms.ui.notification
+package com.rooms.ui.inAppNotification
 
 import android.content.Context
 import android.content.Intent

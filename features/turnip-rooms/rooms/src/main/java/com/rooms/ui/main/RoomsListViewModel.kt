@@ -11,7 +11,6 @@ import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
 import com.rooms.network.data.roomInvite.JoinRoomResponse
 import com.rooms.network.data.roomInvite.RoomInviteResponse
-import com.rooms.network.data.roomList.RoomsListResponse
 import com.rooms.network.data.roomhome.Club
 import com.rooms.network.data.roomhome.RoomsHomeResponse
 import com.rooms.network.remote.ApiClient
@@ -47,15 +46,23 @@ class RoomsListViewModel(private val context: Application) : AndroidViewModel(co
     val joinRoomDetails: LiveData<StatefulResult<JoinRoomResponse>>
         get() = _joinRoomDetails
 
-   private val _joinClubDetails = MutableLiveData<StatefulResult<ClubDetailsResponse>>()
+    private val _joinClubDetails = MutableLiveData<StatefulResult<ClubDetailsResponse>>()
     val joinClubDetails: LiveData<StatefulResult<ClubDetailsResponse>>
         get() = _joinClubDetails
 
     fun getRoomsHomeList(activity: FragmentActivity) {
         scope.launch(ApiConstant.context) {
-            val data =
-                StatefulResponseHandler(_roomsHomeList) { repository.getRoomsHomeList() }.handleResponse(activity)
-            Log.d("RoomsListResponse", data.toString())
+            try {
+                val data =
+                    StatefulResponseHandler(_roomsHomeList) { repository.getRoomsHomeList() }.handleResponse(
+                        activity
+                    )
+                Log.d("RoomsListResponse", data.toString())
+            } catch (e: Exception) {
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : api/v1/rooms/home")
+
+            }
         }
     }
 
@@ -92,9 +99,10 @@ class RoomsListViewModel(private val context: Application) : AndroidViewModel(co
     //TODO
     // Refactor code
     // build live data pattern to get live data value only once.
-    fun clearLastInvitedClubDetails(){
-        _joinClubDetails.postValue(Failed(null,null,false))
+    fun clearLastInvitedClubDetails() {
+        _joinClubDetails.postValue(Failed(null, null, false))
     }
+
     fun saveClubIconsListInDB(clubIconsList: List<ClubIcons>) {
         scope.launch {
             roomDatabase.clubIconsDao().deleteAll()

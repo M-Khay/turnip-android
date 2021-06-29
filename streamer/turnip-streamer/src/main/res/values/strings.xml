@@ -48,6 +48,7 @@
     <string name="youtube">Youtube</string>
     <string name="facebook">Facebook</string>
     <string name="twitch">Twitch</string>
+    <string name="custom_rtmp">Custom RTMP</string>
     <string name="stream_quality_label">Stream Quality</string>
     <string name="stream_quality_info">Select a lower stream quality if you have a slow internet connection or if you want to conserve data.</string>
     <string name="_240p">240p</string>
@@ -241,6 +242,10 @@
     <string name="account_8_digit_error">A/c No. should be minimum 8 digit</string>
     <string name="name_pan_4_digit_error">Name should be minimum 4 characters</string>
     <string name="phone_10_digit_error">Phone no. should be minimum 10 digits</string>
-
+    <string name="edit">Edit</string>
+    <string name="rtmp_note"><![CDATA[💡 Chats, Subscribers & Donations from the RTMP source cannot be shown during stream.]]></string>
+    <string name="add_link">Add Link</string>
+    <string name="rtmp_url">RTMP URL</string>
+    <string name="stream_key">Stream Key</string>
 
 </resources>

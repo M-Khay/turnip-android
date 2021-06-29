@@ -32,5 +32,6 @@ enum class EventType(val eventName: String) {
 enum class ChannelType(val channelName: String) {
     DEFAULT("default"),
     YOUTUBE("youtube"),
-    FACEBOOK("facebook")
+    FACEBOOK("facebook"),
+    CUSTOM("custom")
 }

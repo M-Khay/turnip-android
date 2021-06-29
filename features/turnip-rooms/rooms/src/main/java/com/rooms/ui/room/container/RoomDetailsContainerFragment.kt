@@ -8,6 +8,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
@@ -26,7 +27,13 @@ import com.rooms.network.data.roomdetails.RegistrationState
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.ui.BaseNavFragment
+import com.rooms.ui.onboarding.FEATURE_NAME
+import com.rooms.ui.onboarding.ShowFeatureCoachmark
+import com.rooms.ui.room.chat.RoomChatFragment
+import com.rooms.ui.room.details.RoomAudioLobbyFragment
 import com.rooms.ui.room.details.RoomDetailsArgs
+import com.rooms.ui.room.donation.RoomDonationFragment
+import com.rooms.ui.room.info.RoomInfoFragment
 import com.rooms.util.RoomCommonUtils
 import gg.turnip.in_app_notification.InAppNotificationApi
 import gg.turnip.platform.App
@@ -39,6 +46,7 @@ import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.Prefs
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import kotlinx.android.synthetic.main.bottomview_room_register.*
+import kotlinx.android.synthetic.main.donation_feature_coachmark.*
 import kotlinx.android.synthetic.main.fragment_room_details_container.*
 import kotlinx.android.synthetic.main.internal_notification_view.*
 
@@ -53,6 +61,7 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
 
     private var roomInfo: RoomInfo? = null
     private var badgeCounter = 0
+    private var lastSelectedPage = 0
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -67,46 +76,16 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
         super.onViewCreated(view, savedInstanceState)
         back_icon.setOnClickListener { onBackPressed() }
         roomDetailsContainerViewModel.onCreate()
-        val adapter = ContainerFragmentPagerAdapter(this)
-        adapter.setRoomDetailsArgs(
-            RoomDetailsArgs(
-                navigationArgs.channelName,
-                navigationArgs.channelKey,
-                navigationArgs.roomID,
-                navigationArgs.thumbnail,
-                navigationArgs.token
-            )
-        )
-
-        adapter.setRoomInfoArgs(navigationArgs.isNewelyCreatedRoom)
-        viewPager.adapter = adapter
-        viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
-            override fun onPageSelected(position: Int) {
-                super.onPageSelected(position)
-                when (position) {
-                    0 -> highlightSelectedPageHeader(0)
-                    1 -> highlightSelectedPageHeader(1)
-                    2 -> {
-                        resetAndHideChatBadge()
-                        highlightSelectedPageHeader(2)
-                    }
-                }
-            }
-        })
-
-        setupNavigatonHeaderWithViewPager()
-        initFragmentHeaderView()
         wireObserver()
         wireListeners()
         subscribeToPusherEvent()
 
-        Handler().postDelayed({
-            if (isAdded) {
-                if (Prefs.getBoolean(navigationArgs.roomID, false)) {
-                    viewPager.currentItem = 1
-                }
-            }
-        }, 200)
+
+
+        intercept_touch.setOnTouchListener { v, event ->
+            donations_coachmark.visibility = View.GONE
+            false
+        }
     }
 
 
@@ -160,10 +139,6 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
     override fun onResume() {
         super.onResume()
         fetchRoomDetails()
-//        Handler(Looper.getMainLooper()).postDelayed({
-//            App.getAPI(InAppNotificationApi::class.java)?.hideInAppHeaderNotification()
-//        },1000)
-
     }
 
     private fun wireListeners() {
@@ -183,7 +158,7 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
                 when (state) {
                     is Success<RoomDetailsResponse> -> {
                         roomInfo = state.data.data
-                        setupView()
+                        setupFragments()
                         loading_view.visibility = View.GONE
                     }
                     is Loading -> {
@@ -210,6 +185,69 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
             })
     }
 
+    private fun setupFragments() {
+        if (viewPager.adapter == null) {
+            val roomDetailsFragmentList = mutableListOf<Fragment>()
+            val mRoomDetailsArgs = RoomDetailsArgs(
+                navigationArgs.channelName,
+                navigationArgs.channelKey,
+                navigationArgs.roomID,
+                navigationArgs.thumbnail,
+                navigationArgs.token
+            )
+            roomDetailsFragmentList.add(RoomInfoFragment.newInstance(navigationArgs.isNewelyCreatedRoom))
+            roomDetailsFragmentList.add(RoomAudioLobbyFragment.newInstance(mRoomDetailsArgs))
+            roomDetailsFragmentList.add(RoomChatFragment.newInstance(mRoomDetailsArgs))
+            if (roomInfo?.club != null) {
+                roomDetailsFragmentList.add(RoomDonationFragment.newInstance(mRoomDetailsArgs))
+                donations.visibility = View.VISIBLE
+                if (ShowFeatureCoachmark().showNewFeatureCoachmark(FEATURE_NAME.FEATURE_DONATION)) {
+                    donations_coachmark.visibility = View.VISIBLE
+                }
+            }
+
+            val adapter = ContainerFragmentPagerAdapter(this, roomDetailsFragmentList)
+            adapter.setRoomDetailsArgs(
+                RoomDetailsArgs(
+                    navigationArgs.channelName,
+                    navigationArgs.channelKey,
+                    navigationArgs.roomID,
+                    navigationArgs.thumbnail,
+                    navigationArgs.token
+                )
+            )
+            viewPager.adapter = adapter
+            viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
+                override fun onPageSelected(position: Int) {
+                    super.onPageSelected(position)
+                    when (position) {
+                        0 -> highlightSelectedPageHeader(0)
+                        1 -> highlightSelectedPageHeader(1)
+                        2 -> {
+                            resetAndHideChatBadge()
+                            highlightSelectedPageHeader(2)
+                        }
+                        3 -> {
+                            highlightSelectedPageHeader(3)
+                        }
+                    }
+                }
+            })
+
+            setupNavigatonHeaderWithViewPager()
+            initFragmentHeaderView()
+        }
+
+//        Handler().postDelayed({
+//            if (isAdded) {
+        if (Prefs.getBoolean(navigationArgs.roomID, false)) {
+            viewPager.currentItem = 1
+        }
+//            }
+//        }, 200)
+
+        setupView()
+    }
 
     private fun setupView() {
         if (roomInfo?.roomEntryAllowed == false) {
@@ -235,6 +273,10 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
         if (RoomCommonUtils.hasEditRoomPermissions(roomInfo?.permissions ?: arrayListOf())) {
             settings.visibility = View.VISIBLE
             settings.setOnClickListener { onSettingsClicked() }
+        }
+        if (RoomCommonUtils.isOwner(roomInfo?.role ?: "")) {
+            coachmark_title.text = "Donation Stickers"
+            coachmark_subtitle.text = "Now fans can support you by donating stickers"
         }
     }
 
@@ -313,7 +355,10 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
 
 
     fun highlightSelectedPageHeader(selectedPage: Int) {
-        for (i in 0..2) {
+        val displacement = (selectedPage - lastSelectedPage) * 120
+        lastSelectedPage = selectedPage
+        view_pager_header.scrollBy(displacement, 0)
+        for (i in 0..3) {
             if (i == selectedPage) {
                 highlighterList[i].isEnabled = true
                 textList[i].isSelected = true
@@ -330,7 +375,16 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
         }
     }
 
+    private fun hideCoachmarks() {
+        donations_coachmark.visibility = View.GONE
+    }
+
     fun setupNavigatonHeaderWithViewPager() {
+
+        donations.setOnClickListener {
+            viewPager.currentItem = 3
+        }
+
         payments.setOnClickListener {
             viewPager.currentItem = 2
         }
@@ -342,13 +396,16 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
             viewPager.currentItem = 0
         }
 
+
         highlighterList.add(0, room_detail_highlighter)
         highlighterList.add(1, registration_highlighter)
         highlighterList.add(2, payments_highlighter)
+        highlighterList.add(3, donation_highlighter)
 
         textList.add(0, basic_info_text)
         textList.add(1, registration_text)
         textList.add(2, chat_text_header)
+        textList.add(3, donation_text_header)
     }
 
     override fun onDestroy() {
@@ -356,4 +413,6 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
         if (roomInfo?.roomEntryAllowed == true)
             Prefs.putBoolean(navigationArgs.roomID, true)
     }
+
+
 }

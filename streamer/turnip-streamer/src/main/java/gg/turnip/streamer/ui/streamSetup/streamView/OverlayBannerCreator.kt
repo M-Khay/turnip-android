@@ -590,5 +590,7 @@ data class Logo(
 data class Text(val line1: Line, val line2: Line? = null)
 data class Line(var text: String?, val size: Float, val x: Float, val y: Float, val font: Font)
 enum class Font(val type: String, val fontId: Int) {
-    EXO_BOLD("space_bold", R.font.space_bold)
+    EXO_BOLD("space_bold", R.font.space_bold),
+    RUBIK_MEDIUM("rubik_medium", R.font.rubik_regular),
+    RUBIK_BOLD("rubik_bold", R.font.rubik_bold)
 }

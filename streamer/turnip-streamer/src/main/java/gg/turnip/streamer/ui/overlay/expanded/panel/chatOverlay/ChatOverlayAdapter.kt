@@ -6,8 +6,12 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
+import gg.turnip.crash_reporting.TurnipCrashReportingApi
+import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.R
 import kotlinx.android.synthetic.main.chat_overlay_item.view.*
+import java.lang.Exception
+import java.lang.NullPointerException
 
 class ChatOverlayAdapter(
     private val context: Context
@@ -31,33 +35,37 @@ class ChatOverlayAdapter(
     }
 
     override fun onBindViewHolder(holder: DataObjectHolder, position: Int) {
-        Glide.with(context).load(chats[position].imgUrl).centerCrop()
-            .error(R.drawable.ic_turnip_profile)
-            .into(holder.ivUser)
+        try {
+            Glide.with(context).load(chats[position].imgUrl).centerCrop()
+                .error(R.drawable.ic_turnip_profile)
+                .into(holder.ivUser)
 
-        holder.tvUserName.text = chats[position].userName
-        holder.tvChatText.text = chats[position].chatText
-        when (chats[position].platform) {
-            "facebook" -> {
-                holder.ivPlatformBadge.visibility = View.VISIBLE
-                Glide.with(context).load(R.drawable.ic_fb_badge)
-                    .centerCrop()
-                    .into(holder.ivPlatformBadge)
-            }
+            holder.tvUserName.text = chats[position].userName
+            holder.tvChatText.text = chats[position].chatText
+            when (chats[position].platform) {
+                "facebook" -> {
+                    holder.ivPlatformBadge.visibility = View.VISIBLE
+                    Glide.with(context).load(R.drawable.ic_fb_badge)
+                        .centerCrop()
+                        .into(holder.ivPlatformBadge)
+                }
 
-            "youtube" ->{
-                holder.ivPlatformBadge.visibility = View.VISIBLE
-                Glide.with(context).load(R.drawable.iv_yt_badge)
-                    .centerCrop()
-                    .into(holder.ivPlatformBadge)
-            }
+                "youtube" -> {
+                    holder.ivPlatformBadge.visibility = View.VISIBLE
+                    Glide.with(context).load(R.drawable.iv_yt_badge)
+                        .centerCrop()
+                        .into(holder.ivPlatformBadge)
+                }
 
-            "twitch"->{
-                holder.ivPlatformBadge.visibility = View.VISIBLE
-                Glide.with(context).load(R.drawable.ic_twitch)
-                    .centerCrop()
-                    .into(holder.ivPlatformBadge)
+                "twitch" -> {
+                    holder.ivPlatformBadge.visibility = View.VISIBLE
+                    Glide.with(context).load(R.drawable.ic_twitch)
+                        .centerCrop()
+                        .into(holder.ivPlatformBadge)
+                }
             }
+        }catch (e: Exception){
+            TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)?.logExceptionWithMessage(e,"ChatOverlayAdapter :  ${e.message} ,  ${e.stackTrace}")
         }
     }
 

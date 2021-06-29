@@ -57,7 +57,7 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
               is speaking in the channel.
             */
             mRtcEngine?.enableAudioVolumeIndication(300, 3, true) // 200 ms
-            mRtcEngine?.setAudioProfile(AUDIO_PROFILE_DEFAULT, AUDIO_SCENARIO_GAME_STREAMING)
+            mRtcEngine?.setAudioProfile(AUDIO_PROFILE_SPEECH_STANDARD, AUDIO_SCENARIO_DEFAULT)
 
             registerEventHandler(this)
             mRtcEngine?.setRecordingAudioFrameParameters(

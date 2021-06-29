@@ -6,6 +6,8 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
+import com.bumptech.glide.load.resource.bitmap.CenterCrop
+import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import gg.turnip.streamer.R
 import kotlinx.android.synthetic.main.chat_overlay_item.view.ivUser
 import kotlinx.android.synthetic.main.donation_overlay_item.view.*
@@ -31,7 +33,7 @@ class DonationOverlayAdapter(
     }
 
     override fun onBindViewHolder(holder: DataObjectHolder, position: Int) {
-        Glide.with(context).load(donations[position].imgUrl).centerCrop()
+        Glide.with(context).load(donations[position].userImageUrl).centerCrop()
             .into(holder.ivUser)
 
         holder.tvUserName.text = donations[position].userName
@@ -50,6 +52,15 @@ class DonationOverlayAdapter(
                 holder.ivPlatformBadge.visibility = View.VISIBLE
                 Glide.with(context).load(R.drawable.iv_yt_badge)
                     .centerCrop()
+                    .into(holder.ivPlatformBadge)
+            }
+            "turnip" ->{
+                Glide.with(context).load(donations[position].donationImageUrl).centerCrop()
+                    .into(holder.ivUser)
+                holder.tvUserDetail.text = "Donated a sticker on Turnip"
+                holder.ivPlatformBadge.visibility = View.VISIBLE
+                Glide.with(context).load(R.drawable.ic_turnip_profile)
+                    .transform(CenterCrop(), RoundedCorners(24))
                     .into(holder.ivPlatformBadge)
             }
         }

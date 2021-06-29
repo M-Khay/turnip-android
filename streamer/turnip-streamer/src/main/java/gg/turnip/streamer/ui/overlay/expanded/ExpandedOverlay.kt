@@ -1,6 +1,7 @@
 package gg.turnip.streamer.ui.overlay.expanded
 
 import android.content.Context
+import android.graphics.Color
 import android.graphics.PixelFormat
 import android.os.Build
 import android.view.*
@@ -14,16 +15,20 @@ import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.*
 import gg.turnip.streamer.R
+import gg.turnip.streamer.donation.DonationEffect
 import gg.turnip.streamer.encoder.video.Resolution
+import gg.turnip.streamer.network.remote.ApiClient
 import gg.turnip.streamer.service.FRAME_DROP_ALERT_THRESHOLD
 import gg.turnip.streamer.ui.overlay.OverlaySharedViewModel
 import gg.turnip.streamer.ui.overlay.expanded.footer.OverlayFooterPanel
 import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayPanel
 import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatOverlayPanel
+import gg.turnip.streamer.ui.overlay.expanded.panel.donationOverlay.DonationEntity
 import gg.turnip.streamer.ui.overlay.expanded.panel.donationOverlay.DonationOverlayPanel
 import gg.turnip.streamer.ui.overlay.expanded.panel.effectsOverlay.EffectsOverlayModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.effectsOverlay.EffectsOverlayPanel
 import gg.turnip.streamer.ui.overlay.expanded.panel.subscribersOverlay.SubscribersOverlayPanel
+import gg.turnip.streamer.ui.streamSetup.streamView.Font
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Log
 import kotlinx.android.synthetic.main.streamer_overlay_expanded_footer_ui.view.*
@@ -45,16 +50,17 @@ class ExpandedOverlay(
     internalAudioFactor: Int,
     selectedBitrateFactor: Int,
     selectedResolution: Resolution.ResolutionValue?,
+    repository: ApiClient,
     streamOn: () -> Boolean
 ) :
-    BaseExpandedOverlay(context, lifecycleOwner, sharedViewModel, micOn, cameraOn, screenShareOn, internalAudioFactor, selectedBitrateFactor, selectedResolution, streamOn) {
+    BaseExpandedOverlay(context, lifecycleOwner, sharedViewModel, micOn, cameraOn, screenShareOn, internalAudioFactor, selectedBitrateFactor, selectedResolution, streamOn, repository) {
 
     interface ExpandedOverlayListener {
         fun repositionBubble()
+        fun applyDonationEffect(donationEffect: DonationEffect)
     }
 
     private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
-    private val realTimeApi = TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
 
     private var TAG: String = ExpandedOverlay::class.java.simpleName
     private var overlayVisible: Boolean = false
@@ -93,6 +99,10 @@ class ExpandedOverlay(
             Observer {
                 sharedViewModel.setSelectedBitrate(it)
             })
+
+        viewModel.donationViewModel.donationEvent.observe(lifecycleOwner, Observer { donation ->
+            donation?.let { listener.applyDonationEffect(it) }
+        })
     }
 
     fun toggleOverlayView(
@@ -125,6 +135,10 @@ class ExpandedOverlay(
             viewModel.overlayFooterPanelViewModel.micOn,
             viewModel.overlayFooterPanelViewModel.cameraOn
         )
+    }
+
+    override fun overlayCleanUp() {
+        viewModel.cleanUp()
     }
 
     fun isOverlayShown() = overlayVisible

@@ -23,8 +23,6 @@
 
     <string name="signup_to_claim_your_audio_room">Signup to claim your audio room</string>
     <string name="signup_now">Signup now</string>
-    <string name="signup_with_gmail">Signup with Gmail</string>
-    <string name="signup_with_facebook">Signup with Facebook</string>
     <string name="room_switch_warning">You can only join one room at a time. On \n entering the new room, you will be removed \n from this room.</string>
     <string name="room_continue">Continue</string>
     <string name="leave_room_of">Leave %s?</string>
@@ -159,6 +157,9 @@
     <string name="chat_locked_desc">Register for the event first to get access to the chat area</string>
 
     <string name="proceed_to_pay_text">Proceed to Pay</string>
+    <string name="donate_for_free">Donate for FREE </string>
+    <string name="donate_for_price">Donate for ₹%d</string>
+    <string name="proceed_to_donate_subtitle">You will be redirected to the payment gateway</string>
     <string name="proceed_to_pay_subtitle_text">You will be redirected to a secured payment gateway</string>
     <string name="payment_warning_text">🚨 Please note: once a payment is made, it cannot be cancelled or refunded.</string>
     <string name="done_text">Done</string>
@@ -181,7 +182,7 @@
     <string name="end_registration_desc_text">On ending, participants won’t be able to register and you cannot restart the registrations again.</string>
     <string name="registration_closed_title">Registrations Closed</string>
     <string name="registration_closed_desc">Once ended, registrations cannot be started again</string>
-   <string name="disable_registration_title">Disable Registrations?</string>
+    <string name="disable_registration_title">Disable Registrations?</string>
     <string name="disable_registration_desc">On turning off registrations, people with the link can still pay to access the audio and chat lobbies. Are you sure?</string>
     <string name="entry_amount_text">₹ %d</string>
 
@@ -211,6 +212,27 @@
     <string name="move_publisher_text">Make a speaker</string>
     <string name="publisher_notification_text">You are added as a speaker. You can now unmute yourself and speak. </string>
     <string name="audience_notification_text">You were muted by the room owner</string>
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="hello_blank_fragment">Hello blank fragment</string>
 
+
+    <string name="donate_title_text">Donate a Sticker</string>
+    <string name="sticker_received">Stickers Received(%d)</string>
+    <string name="donation_sent">Your Donations (%d)</string>
+    <string name="no_sticker_received">Stickers Received</string>
+    <string name="donate_subtitle_text">Support your favourite creator by selecting a sticker to donate</string>
+    <string name="donated_stickers_text">Donations made while you are live-streaming will appear as stickers on the livestream</string>
+    <string name="donated_stickers_participant_text">Donation Stickers will also be visible on live-streams if the streamer is live</string>
+
+    <string name="no_stickers_text">No stickers received, yet</string>
+    <string name="no_sticker_desc_text">Ask your community or fans to suppot you by donating stickers ❣️</string>
+
+    <string name="all_sticers_text">All Stickers</string>
+    <string name="your_donations">Your Donations</string>
+    <string name="your_donations_desc_text">All your donated stickers will show up here</string>
+    <string name="all_stickers_desc_text">Your fans can show you love and support by donating any of these stickers</string>
+    <string name="new_text">NEW</string>
+    <string name="payment_success_text">👏 Yay! You donated %d </string>
+    <string name="donation_success_text">👏 Yay! You donated </string>
 
 </resources>

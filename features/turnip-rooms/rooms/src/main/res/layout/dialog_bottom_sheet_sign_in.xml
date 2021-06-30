@@ -34,6 +34,7 @@
                 android:src="@drawable/ic_fb" />
 
             <TextView
+                android:id="@+id/fb_sign_in_tv"
                 android:layout_width="wrap_content"
                 android:layout_height="@dimen/forty_eight_dp"
                 android:layout_centerInParent="true"
@@ -62,7 +63,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginBottom="12dp"
-            android:text="@string/signup_now"
+            android:text="@string/signup_to_claim_club"
             android:textColor="@color/turnip_white"
             android:textSize="@dimen/twenty_two_sp"
             android:textStyle="bold"
@@ -79,7 +80,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginBottom="48dp"
-            android:text="@string/signup_to_claim_your_audio_room"
+            android:text="@string/signup_to_claim_club_sub_heading"
             android:textColor="@color/turnip_grey_med"
             android:textSize="@dimen/sixteen_sp"
             android:fontFamily="@font/space_medium"
@@ -109,6 +110,7 @@
                 android:src="@drawable/ic_google" />
 
             <TextView
+                android:id="@+id/google_sign_in_tv"
                 android:layout_width="wrap_content"
                 android:layout_height="@dimen/forty_eight_dp"
                 android:layout_centerInParent="true"

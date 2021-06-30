@@ -28,8 +28,11 @@ class RoomListAdapter(
 
     }
 
+    override fun getItemId(position: Int): Long {
+        return super.getItemId(position)
+    }
     override fun onBindViewHolder(holder: BaseViewHolder, position: Int) {
-        holder.bind(roomList[position].data)
+            holder.bind(roomList[position].data)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): BaseViewHolder {
@@ -42,6 +45,12 @@ class RoomListAdapter(
             ) {
                 roomListItemSelectedListener.onRoomSelected(it,false)
             }
+            RoomType.MY_CLUB.value -> holder = MyRoomsViewHolder(
+                LayoutInflater.from(context)
+                    .inflate(R.layout.fragment_room_list_claim_my_club_item, parent, false)
+            ) {
+                roomListItemSelectedListener.onRoomSelected(it,false)
+            }
             RoomType.OTHER_ROOMS.value -> holder = OtherRoomsViewHolder(
                 LayoutInflater.from(context).inflate(
                     R.layout.fragment_room_list_other_room_item,
@@ -51,9 +60,16 @@ class RoomListAdapter(
             ) {
                 roomListItemSelectedListener.onRoomSelected(it,false)
             }
-            RoomType.HEADER.value -> holder = RoomsHeadViewHolder(
+            RoomType.ALL_ROOMS_HEADER.value -> holder = RoomsHeadViewHolder(
                 LayoutInflater.from(context).inflate(
                     R.layout.fragment_room_list_header_item,
+                    parent,
+                    false
+                )
+            )
+            RoomType.GET_START_HEADER.value -> holder = GetStartHeaderViewHolder(
+                LayoutInflater.from(context).inflate(
+                    R.layout.fragment_room_list_get_started_hearder_item,
                     parent,
                     false
                 )
@@ -100,9 +116,11 @@ data class RoomsListWithType(val roomType: RoomType, val data: Any?)
 @Keep
 enum class RoomType(val value: Int) {
     MY_ROOMS(0),
-    OTHER_ROOMS(1),
-    HEADER(2),
-    FOOTER(3),
-    ALL_ROOMS_WITH_CLUB(4),
-    ALL_ROOMS_WITHOUT_CLUB(5),
+    MY_CLUB(1),
+    OTHER_ROOMS(2),
+    ALL_ROOMS_HEADER(3),
+    GET_START_HEADER(4),
+    FOOTER(5),
+    ALL_ROOMS_WITH_CLUB(6),
+    ALL_ROOMS_WITHOUT_CLUB(7)
 }

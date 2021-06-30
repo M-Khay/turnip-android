@@ -437,7 +437,9 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
         if (isCurrentRoom) {
             mRoomManager?.resetDefaults()
         }
-        PusherEventListener.unSubscribeToRoomEvent(mChannelKey)
+        if (this::mChannelKey.isInitialized) {
+            PusherEventListener.unSubscribeToRoomEvent(mChannelKey)
+        }
         fireRoomEvent(false, userConfigUpdate = true, channelKey = leftChannel)
         if (isCurrentRoom) {
             killService()

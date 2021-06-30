@@ -13,6 +13,7 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.example.rooms_ui.R
 import com.example.rooms_ui.R.id.roomsListFragment
 import com.google.android.gms.tasks.OnSuccessListener
@@ -113,13 +114,18 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
             }
         }
         wireObservers()
+        initListeners()
+
+    }
+
+    private fun initListeners() {
         ivProfile.setOnClickListener {
             TurnipPlatformApiImpl
             if (findNavController().currentDestination?.id == roomsListFragment)
                 findNavController().navigate(R.id.action_roomsListFragment_to_profileFragment)
             AnalyticsApiImpl.track(requireContext(), Constants.PROFILE)
         }
-        try_again_btn.setOnClickListener { viewModel.getRoomsHomeList(requireActivity()) }
+        try_again_btn.setOnClickListener { fetchRoomsList() }
         create_fab.setOnClickListener {
             if (create_fab_option.visibility == View.VISIBLE) {
                 dismissFab()
@@ -144,7 +150,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
         fab_overlay.setOnClickListener {
             dismissFab()
         }
-
+        room_list_swipe_container.setOnRefreshListener { fetchRoomsList() }
     }
 
 
@@ -229,6 +235,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
             Observer<StatefulResult<RoomsHomeResponse>> { state ->
                 when (state) {
                     is Success<RoomsHomeResponse> -> {
+                        room_list_swipe_container.isRefreshing = false
                         Log.d("RoomsHomeResponse", state.data.toString())
                         loading_view.visibility = View.GONE
                         error_view.visibility = View.GONE
@@ -276,6 +283,11 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
                             pendingInviteFunction = null
                         }
                         setupInAppHeaderNotification()
+                    }
+                    is Loading -> {
+
+                    } else -> {
+                        room_list_swipe_container.isRefreshing = false
                     }
                 }
             })
@@ -449,7 +461,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
         super.onResume()
         UserStateManager.registerAppStateListener(this)
 //        viewModel.getRoomsList(requireActivity())
-        viewModel.getRoomsHomeList(requireActivity())
+        fetchRoomsList()
         setupInAppHeaderNotification()
         checkForAnnouncements()
     }
@@ -590,7 +602,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
 
     override fun onLoginStateChanged() {
         //refresh logic
-        viewModel.getRoomsHomeList(requireActivity())
+        fetchRoomsList()
         inviteCode?.let {
             if (isClubInvite) {
                 viewModel.joinInvitedClub(it)
@@ -600,6 +612,10 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
             inviteCode = null
         }
 
+    }
+
+    private fun fetchRoomsList() {
+        viewModel.getRoomsHomeList(requireActivity())
     }
 
     override fun onClubSelected(clubSelected: ClubSelected?) {

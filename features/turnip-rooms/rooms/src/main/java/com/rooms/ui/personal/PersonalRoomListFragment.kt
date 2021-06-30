@@ -29,6 +29,8 @@ import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import kotlinx.android.synthetic.main.fragment_personal_room_list.*
+import kotlinx.android.synthetic.main.fragment_personal_room_list.loading_view
+import kotlinx.android.synthetic.main.fragment_rooms_list.*
 import kotlinx.android.synthetic.main.fragment_rooms_list.roomList
 import kotlinx.android.synthetic.main.rooms_header_layout.*
 
@@ -76,7 +78,7 @@ class PersonalRoomListFragment : BaseNavFragment(), RoomListAdapter.RoomListItem
 
         override fun onResume() {
             super.onResume()
-         setupInAppHeaderNotification()
+            setupInAppHeaderNotification()
         }
 
     private fun setupInAppHeaderNotification() {
@@ -107,6 +109,12 @@ class PersonalRoomListFragment : BaseNavFragment(), RoomListAdapter.RoomListItem
         })
 
         viewModel.personalRoomList.observe(viewLifecycleOwner, personalRoomListObserver)
+
+        swipe_refresh.setOnRefreshListener { fetchPersonalRoomsList() }
+    }
+
+    private fun fetchPersonalRoomsList() {
+        viewModel.getPersonalRoomList()
     }
 
     private fun onPusherRoomEvent(event: RoomPusherEvent?) {
@@ -134,6 +142,7 @@ class PersonalRoomListFragment : BaseNavFragment(), RoomListAdapter.RoomListItem
         Observer<StatefulResult<PersonalRoomListResponse>> { state ->
             when (state) {
                 is Success<PersonalRoomListResponse> -> {
+                    swipe_refresh.isRefreshing = false
                     loading_view.visibility = View.GONE
                     personalRoomList.clear()
                     personalRoomList.addAll(state.data.data.rooms)
@@ -141,7 +150,9 @@ class PersonalRoomListFragment : BaseNavFragment(), RoomListAdapter.RoomListItem
                 }
                 is Loading -> {
                     loading_view.visibility = View.VISIBLE
-                }
+                } else -> {
+                    swipe_refresh.isRefreshing = false
+            }
             }
         }
 

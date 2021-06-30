@@ -409,6 +409,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
     }
 
     override fun onChannelJoinSuccess(metadata: String) {
+        PusherEventListener.subscribeToRoomEvent(mChannelKey)
         Log.d(TAG, "onChannelJoinSuccess: ")
         fireRoomEvent(true, userConfigUpdate = false)
         showNotification()
@@ -436,6 +437,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
         if (isCurrentRoom) {
             mRoomManager?.resetDefaults()
         }
+        PusherEventListener.unSubscribeToRoomEvent(mChannelKey)
         fireRoomEvent(false, userConfigUpdate = true, channelKey = leftChannel)
         if (isCurrentRoom) {
             killService()

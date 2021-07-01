@@ -62,4 +62,9 @@
     <color name="gradient_start_yellow">#FCDF70</color>
     <color name="gradient_end_blue">#7D72FA</color>
 
+
+    <color name="title_gradient_end_lightgreen">#8de3ec</color>
+    <color name="title_gradient_center_yello">#d3edb2</color>
+    <color name="title_gradient_start_lightyello">#fde897</color>
+
 </resources>

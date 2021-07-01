@@ -4,7 +4,7 @@
     <item
         android:id="@+id/navigation_room"
         android:icon="@drawable/bottom_navigation_room_icon_selector"
-        android:title="@string/my_room" />
+        android:title="@string/run_clubs" />
 
     <item
         android:id="@+id/navigation_streamer"

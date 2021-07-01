@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:paddingBottom="@dimen/twenty_four_dp"
-    android:background="@drawable/bottomsheet_background_with_highlighted_header">
+    android:background="@drawable/bottomsheet_background_with_highlighted_header_yellw_blue">
 
 
     <ImageView

@@ -178,10 +178,10 @@
         <ImageView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            app:srcCompat="@drawable/ic_add_white" />
+            app:srcCompat="@drawable/ic_add_white_solid" />
 
         <TextView
-            style="@style/SpaceBold14spWhiteNormal"
+            style="@style/SpaceBold16spWhiteNormal"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/eight_dp"

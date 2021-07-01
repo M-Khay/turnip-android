@@ -17,6 +17,7 @@
         android:layout_height="@dimen/forty_dp"
         android:layout_marginTop="@dimen/sixteen_dp"
         android:layout_marginEnd="@dimen/sixteen_dp"
+        android:visibility="gone"
         app:layout_constraintRight_toRightOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         app:srcCompat="@drawable/ic_setting_with_gray_backgound" />
@@ -30,6 +31,7 @@
         android:id="@+id/what_are_clubs"
         android:paddingTop="@dimen/ten_dp"
         android:layout_marginTop="@dimen/sixteen_dp"
+        android:visibility="gone"
         android:paddingBottom="@dimen/ten_dp"
         android:background="@drawable/background_rounded_corner_grey_darkest_wtih_border_grey_black"
         android:paddingStart="@dimen/eight_dp"

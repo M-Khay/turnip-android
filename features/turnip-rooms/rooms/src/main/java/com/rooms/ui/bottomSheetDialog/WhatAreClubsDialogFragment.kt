@@ -39,9 +39,13 @@ class WhatAreClubsDialogFragment : BottomSheetDialogFragment() {
                 Testimonail("Kush", "Helo world of testimony", 1)
             )
         )
+        got_it_tv.setOnClickListener {
+            dismiss()
+        }
 
         testimonial_rv.adapter = adapter
-        testimonial_rv.scrollTo(300,0)
+//        testimonial_rv.scrollBy(300,300)
+        testimonial_rv.smoothScrollBy(300,0)
 
     }
 }

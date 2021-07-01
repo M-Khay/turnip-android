@@ -60,13 +60,14 @@
         android:orientation="vertical"
         android:background="@drawable/background_rounded_corner_grey_darkest_wtih_border_grey_black"
         android:layout_margin="@dimen/twenty_four_dp"
-        android:paddingLeft="@dimen/sixteen_dp"
-        android:paddingRight="@dimen/sixteen_dp"
+        android:paddingLeft="@dimen/eight_dp"
+        android:paddingRight="@dimen/eight_dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintVertical_bias="0.8">
 
         <TextView
+            android:id="@+id/start_streaming_tv"
             style="@style/Space20spWhiteBold"
             android:layout_width="wrap_content"
             android:layout_height="match_parent"
@@ -81,8 +82,10 @@
             android:layout_marginTop="@dimen/twelve_dp"
             android:text="@string/select_a_game_add_your_stream_accounts_and_start_streaming"
             android:textAlignment="center"
+            android:layout_marginStart="@dimen/sixteen_dp"
+            android:layout_marginEnd="@dimen/sixteen_dp"
             android:lineSpacingExtra="5.6sp"
-            style="@style/SpaceMedium14spGreyMediumNormal" />
+            style="@style/SpaceSemiBold14spWhiteNormal" />
 
         <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btnSetupStream"
@@ -107,7 +110,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/thirty_two_dp"
-            android:background="@drawable/background_rounded_corners_gray_darkest_16dp"
+            android:background="@drawable/background_rounded_corners_gray_black_16dp"
             android:gravity="center"
             android:layout_marginBottom="@dimen/eight_dp"
             android:paddingTop="@dimen/twelve_dp"

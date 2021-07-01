@@ -2,17 +2,24 @@ package com.rooms.ui.main
 
 import android.content.Intent
 import android.content.res.ColorStateList
+import android.graphics.LinearGradient
+import android.graphics.Shader
 import android.os.Bundle
 import android.text.TextUtils
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.bumptech.glide.Glide
+import com.bumptech.glide.load.resource.bitmap.CenterCrop
+import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
 import com.example.rooms_ui.R.id.roomsListFragment
 import com.google.android.gms.tasks.OnSuccessListener
@@ -56,6 +63,7 @@ import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.error_tryagain_state_rooms.*
 import kotlinx.android.synthetic.main.fragment_rooms_list.*
+import kotlinx.android.synthetic.main.fragment_rooms_list.ivProfile
 import kotlinx.android.synthetic.main.rooms_login_signpu_view.*
 
 class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelectedListener,
@@ -67,7 +75,6 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
     private val TAG = RoomsListFragment::javaClass.name
 
     private var ownedClubList = mutableListOf<Club>()
-
     private var personalRoomList = arrayListOf<Room>()
 
     private var userUpdatedRoomList = mutableListOf<Room>()
@@ -76,7 +83,6 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
     //to be called after room-list api is completed
     private var pendingInviteFunction: (() -> Unit)? = null
 
-    private var signupForRoom : Boolean = false
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -153,8 +159,10 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
         }
 
         what_are_club_view.setOnClickListener {
-           WhatAreClubsDialogFragment().show( this@RoomsListFragment.requireParentFragment()
-               .requireParentFragment().childFragmentManager, tag)
+            WhatAreClubsDialogFragment().show(
+                this@RoomsListFragment.requireParentFragment()
+                    .requireParentFragment().childFragmentManager, tag
+            )
         }
 
         login_tv.setOnClickListener {
@@ -162,8 +170,10 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
         }
 
         what_are_clubs.setOnClickListener {
-            WhatAreClubsDialogFragment().show( this@RoomsListFragment.requireParentFragment()
-                .requireParentFragment().childFragmentManager, tag)
+            WhatAreClubsDialogFragment().show(
+                this@RoomsListFragment.requireParentFragment()
+                    .requireParentFragment().childFragmentManager, tag
+            )
         }
     }
 
@@ -362,6 +372,9 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
             } else {
 
                 if (isVisible) {
+//                    val clubOnboardingCoachmark by balloon(ClubOnboardingCoachmark::class)
+//                    clubOnboardingCoachmark?.showAlignBottom(clubListRV.findViewHolderForAdapterPosition(0)?.itemView?:clubListRV)
+
 //                    val mFancyShowCaseView = FancyShowCaseView.Builder(requireActivity())
 //                        .focusOn(clubListRV.findViewHolderForAdapterPosition(0)?.itemView?:clubListRV)
 //                        .customView(
@@ -433,7 +446,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
                 }
 
             }
-                setRoomListAdapter(roomListWithType)
+            setRoomListAdapter(roomListWithType)
         }
 
     }
@@ -443,6 +456,16 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
         what_are_clubs.visibility = View.GONE
         ivProfile.visibility = View.GONE
         create_fab.visibility = View.GONE
+
+        val width = get_started_heading_tv.paint.measureText("Get Started with clubs");
+        get_started_heading_tv.paint.shader = LinearGradient(0f, 0f, width, get_started_heading_tv.textSize,
+            intArrayOf(
+                ContextCompat.getColor(requireContext(), gg.turnip.streamer.R.color.title_gradient_start_lightyello),
+                ContextCompat.getColor(requireContext(), gg.turnip.streamer.R.color.title_gradient_end_lightgreen)),
+            null,
+            Shader.TileMode.CLAMP
+        )
+
     }
 
     private fun setRoomListAdapter(roomListWithType: MutableList<RoomsListWithType>) {
@@ -517,6 +540,14 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
         viewModel.getRoomsHomeList(requireActivity())
         setupInAppHeaderNotification()
         checkForAnnouncements()
+
+        Glide.with(requireContext()).load(Prefs.getString(Constants.PROFILE_PIC)).fitCenter()
+            .error(R.drawable.ic_setting_with_gray_backgound)
+            .transform(CenterCrop(), RoundedCorners(40))
+            .placeholder(gg.turnip.streamer.R.drawable.ic_setting_with_gray_backgound)
+            .into(ivProfile as ImageView)
+
+
     }
 
     private fun setupInAppHeaderNotification() {

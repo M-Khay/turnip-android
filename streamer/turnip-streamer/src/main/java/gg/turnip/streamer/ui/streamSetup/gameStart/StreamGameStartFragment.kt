@@ -1,17 +1,19 @@
 package gg.turnip.streamer.ui.streamSetup.gameStart
 
+import android.graphics.LinearGradient
+import android.graphics.Shader
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.content.ContextCompat
-import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
-import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
-import androidx.navigation.navGraphViewModels
 import com.bumptech.glide.Glide
+import com.bumptech.glide.load.resource.bitmap.CenterCrop
+import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.turnipstyle.bottomsheet.AnnouncementBottomSheet
 import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.analytics.AnalyticsApiImpl
@@ -51,6 +53,7 @@ class StreamGameStartFragment : BaseNavFragment() {
                 )
             }
 
+
         AnalyticsApiImpl.setScreen(
             requireContext(), Constants.HOME, Constants.PROP_HOME_SCREEN
         )
@@ -70,6 +73,14 @@ class StreamGameStartFragment : BaseNavFragment() {
 /*        Glide.with(requireContext()).load(R.drawable.homepage_header)
             .into(ivBottom)*/
 
+        val width = start_streaming_tv.paint.measureText("Start Streaming");
+        start_streaming_tv.paint.shader = LinearGradient(0f, 0f, width, start_streaming_tv.textSize,
+            intArrayOf(ContextCompat.getColor(requireContext(),R.color.title_gradient_start_lightyello),
+                ContextCompat.getColor(requireContext(),R.color.title_gradient_center_yello),
+                ContextCompat.getColor(requireContext(),R.color.title_gradient_end_lightgreen)),
+            null,
+            Shader.TileMode.CLAMP
+        )
         btnSetupStream.setOnClickListener {
             if (findNavController().currentDestination?.id == R.id.StreamGameStartFragment)
                 findNavController().navigate(R.id.action_StreamGameStartFragment_to_StreamGameSelectFragment)
@@ -78,7 +89,7 @@ class StreamGameStartFragment : BaseNavFragment() {
         }
 
         ivProfile.setOnClickListener {
-        TurnipPlatformApiImpl
+            TurnipPlatformApiImpl
             if (findNavController().currentDestination?.id == R.id.StreamGameStartFragment)
                 findNavController().navigate(R.id.action_StreamGameStartFragment_to_ProfileFragment)
             AnalyticsApiImpl.track(requireContext(), Constants.PROFILE)
@@ -105,6 +116,12 @@ class StreamGameStartFragment : BaseNavFragment() {
             App.getAPI(InAppNotificationApi::class.java)?.showInAppHeaderNotification()
         else
             App.getAPI(InAppNotificationApi::class.java)?.hideInAppHeaderNotification()
+
+        Glide.with(requireContext()).load(Prefs.getString(Constants.PROFILE_PIC))
+            .transform(CenterCrop(), RoundedCorners(40))
+            .error(R.drawable.ic_setting_with_gray_backgound)
+            .placeholder(R.drawable.ic_setting_with_gray_backgound)
+            .into(ivProfile as ImageView)
     }
 
 
@@ -115,25 +132,33 @@ class StreamGameStartFragment : BaseNavFragment() {
         announcement?.let {
             if (it.isNotEmpty()) {
                 stream_announcement.visibility = View.VISIBLE
-                stream_announcement.findViewById<TextView>(R.id.announcement_text).text = announcementTitle
-                stream_announcement.setOnClickListener { showAnnouncementBottomSheet(announcement,announcementTitle) }
+                stream_announcement.findViewById<TextView>(R.id.announcement_text).text =
+                    announcementTitle
+                stream_announcement.setOnClickListener {
+                    showAnnouncementBottomSheet(
+                        announcement,
+                        announcementTitle
+                    )
+                }
 
-                TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)?.track(requireContext(),
+                TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)?.track(
+                    requireContext(),
                     Constants.Analytics.DRAW_ANNOUNCEMENT
                 )
                 if (Prefs.getString(STREAM_ANNOUNCEMENT) != it) {
-                    Prefs.putString(STREAM_ANNOUNCEMENT,it)
-                    showAnnouncementBottomSheet(it,announcementTitle)
+                    Prefs.putString(STREAM_ANNOUNCEMENT, it)
+                    showAnnouncementBottomSheet(it, announcementTitle)
                 }
             }
         }
     }
 
-    private fun showAnnouncementBottomSheet(announcement: String, announcementTitle : String?) {
-        TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)?.track(requireContext(),
+    private fun showAnnouncementBottomSheet(announcement: String, announcementTitle: String?) {
+        TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)?.track(
+            requireContext(),
             Constants.Analytics.OPEN_ANNOUNCEMENT
         )
-        val dialog = AnnouncementBottomSheet.newInstance(announcement,announcementTitle)
+        val dialog = AnnouncementBottomSheet.newInstance(announcement, announcementTitle)
         dialog.show(childFragmentManager, "stream_announcement_bottom_sheet")
     }
 }

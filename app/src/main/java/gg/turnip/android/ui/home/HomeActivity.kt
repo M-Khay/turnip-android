@@ -14,6 +14,7 @@ import com.rooms.impl.TurnipRoomAPI
 import com.rooms.network.remote.data.MeData
 import com.rooms.network.remote.data.MeResponse
 import com.rooms.service.RoomService
+import com.rooms.ui.inAppNotification.LoginSuccessFloatingNotificationView
 import com.rooms.ui.navcontainer.RoomContainerFragment
 import gg.turnip.android.R
 import gg.turnip.android.`attribution-partner`.AttributionApi
@@ -211,6 +212,9 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode == SignInActivity.RC_SIGN_IN) {
+            if (requestCode == SignInActivity.RC_SIGN_IN && resultCode == -1)
+                showRoomClaimedFloatingNotification()
+
             val token = data?.getStringExtra(SignInActivity.ACCESS_TOKEN)
             token?.let {
                 val type = data.getStringExtra("type")
@@ -221,6 +225,13 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
                 }
             }
         }
+    }
+
+    private fun showRoomClaimedFloatingNotification() {
+        val loginSuccessFloatingNotificationView = LoginSuccessFloatingNotificationView(this)
+        val view = loginSuccessFloatingNotificationView.getView()
+        App.getAPI(InAppNotificationApi::class.java)?.setupInAppFloatingNotification(view)
+        App.getAPI(InAppNotificationApi::class.java)?.showInAppFloatingNotification(5000)
     }
 
     private fun hideShowLoader(show: Boolean) {
@@ -256,13 +267,13 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         val adapter = HomeActivityAdapter(this)
         viewPager.adapter = adapter
         if (Prefs.getBoolean(Constants.IS_FIRST_TIME_USER)) {
-           showWelcomeBottomSheet()
+            showWelcomeBottomSheet()
         }
         Prefs.putBoolean(Constants.IS_FIRST_TIME_USER, false)
     }
 
     private fun showWelcomeBottomSheet() {
-        WelcomeDialogFragment().show(supportFragmentManager,WelcomeDialogFragment().tag)
+        WelcomeDialogFragment().show(supportFragmentManager, WelcomeDialogFragment().tag)
     }
 
 

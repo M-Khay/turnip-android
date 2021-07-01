@@ -17,6 +17,8 @@ class TestimonialAdapter(private var testimonialList: List<Testimonail>) :
         )
     }
 
+
+
     override fun onBindViewHolder(holder: TestimoniaViewHolder, position: Int) {
         holder.bind(testimonialList[position])
     }
@@ -33,6 +35,7 @@ class TestimonialAdapter(private var testimonialList: List<Testimonail>) :
                 .centerCrop()
                 .into(itemView.testimony_iv)
         }
+        fun getView() = itemView
     }
 }
 

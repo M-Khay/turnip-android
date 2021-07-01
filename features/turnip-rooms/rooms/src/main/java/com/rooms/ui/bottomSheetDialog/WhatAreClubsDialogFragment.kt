@@ -41,7 +41,7 @@ class WhatAreClubsDialogFragment : BottomSheetDialogFragment() {
         )
 
         testimonial_rv.adapter = adapter
-        testimonial_rv.smoothScrollBy(200,0)
+        testimonial_rv.scrollTo(300,0)
 
     }
 }

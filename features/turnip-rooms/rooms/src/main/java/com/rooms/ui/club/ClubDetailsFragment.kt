@@ -91,17 +91,17 @@ class ClubDetailsFragment : BaseNavFragment(),
             }
         }
 
-        addNewRoomToClub.setOnClickListener {
-            CreateNewRoomDialogFragment.newInstance(
-                true,
-                null,
-                args.roomId,
-                emptyList<Club>(),
-                this
-            ).show(
-                childFragmentManager, tag
-            )
-        }
+//        addNewRoomToClub.setOnClickListener {
+//            CreateNewRoomDialogFragment.newInstance(
+//                true,
+//                null,
+//                args.roomId,
+//                emptyList<Club>(),
+//                this
+//            ).show(
+//                childFragmentManager, tag
+//            )
+//        }
         empty_ghost_view_cta.setOnClickListener {
             CreateNewRoomDialogFragment.newInstance(
                 true,

@@ -34,11 +34,14 @@ class WhatAreClubsDialogFragment : BottomSheetDialogFragment() {
             listOf<Testimonail>(
                 Testimonail("Kush", "Helo world of testimony", 1),
                 Testimonail("Kush", "Helo world of testimony", 1),
+                Testimonail("Kush", "Helo world of testimony", 1),
+                Testimonail("Kush", "Helo world of testimony", 1),
                 Testimonail("Kush", "Helo world of testimony", 1)
             )
         )
 
         testimonial_rv.adapter = adapter
+        testimonial_rv.smoothScrollBy(200,0)
 
     }
 }

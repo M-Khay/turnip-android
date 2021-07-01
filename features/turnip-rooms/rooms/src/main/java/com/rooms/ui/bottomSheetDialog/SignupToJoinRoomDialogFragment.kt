@@ -71,9 +71,5 @@ class SignupToJoinRoomDialogFragment : SignInDialogFragment(){
         room_name.text = invitedRoomDetails?.name
         room_member_count.text = "${invitedRoomDetails?.memberCount} people Inside"
 
-//        close_icon.setOnClickListener {
-//            dismiss()
-//        }
-
     }
 }

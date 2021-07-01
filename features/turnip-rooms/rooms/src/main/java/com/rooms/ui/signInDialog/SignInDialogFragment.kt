@@ -31,12 +31,35 @@ open class SignInDialogFragment : BottomSheetDialogFragment() {
         view.findViewById<RelativeLayout>(R.id.google_sign_in).setOnClickListener { initiateGoogleLogin() }
         view.findViewById<RelativeLayout>(R.id.fb_sign_in).setOnClickListener { initiateFBLogin() }
         val isLoggingIn = arguments?.getBoolean(IS_LOGGING_IN,false)
+        showSignupView()
         if(isLoggingIn == true){
-            fb_sign_in_tv.text = resources.getString(R.string.login_with_facebook)
-            google_sign_in_tv.text = resources.getString(R.string.login_with_gmail)
-            textView4.text =  resources.getString(R.string.login_to_claim_club)
-            textView5.text =  resources.getString(R.string.login_to_claim_club_sub_heading)
+            showSignInView()
         }
+        show_signup.setOnClickListener {
+            showSignupView()
+        }
+        show_login.setOnClickListener {
+            showSignInView()
+        }
+    }
+
+    private fun showSignInView() {
+        fb_sign_in_tv.text = resources.getString(R.string.login_with_facebook)
+        google_sign_in_tv.text = resources.getString(R.string.login_with_gmail)
+        textView4.text =  resources.getString(R.string.login_to_claim_club)
+        textView5.text =  resources.getString(R.string.login_to_claim_club_sub_heading)
+        show_signup.visibility = View.VISIBLE
+        show_login.visibility = View.GONE
+    }
+
+    private fun showSignupView() {
+        fb_sign_in_tv.text = resources.getString(R.string.signup_with_facebook)
+        google_sign_in_tv.text = resources.getString(R.string.signup_with_gmail)
+        textView4.text =  resources.getString(R.string.signup_to_claim_club)
+        textView5.text =  resources.getString(R.string.signup_to_claim_club_sub_heading)
+        show_signup.visibility = View.GONE
+        show_login.visibility = View.VISIBLE
+
     }
 
     private fun initiateFBLogin() {
@@ -58,7 +81,7 @@ open class SignInDialogFragment : BottomSheetDialogFragment() {
         val IS_LOGGING_IN = "is_logging_in"
         fun newInstance(isLoggingIn: Boolean): SignInDialogFragment {
             return SignInDialogFragment().apply {
-                Bundle().apply {
+                arguments = Bundle().apply {
                     putBoolean(IS_LOGGING_IN,isLoggingIn)
                 }
             }

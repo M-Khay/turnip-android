@@ -76,6 +76,8 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
     //to be called after room-list api is completed
     private var pendingInviteFunction: (() -> Unit)? = null
 
+    private var signupForRoom : Boolean = false
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -151,13 +153,18 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
         }
 
         what_are_club_view.setOnClickListener {
-            // show what are club bottomsheet
+           WhatAreClubsDialogFragment().show( this@RoomsListFragment.requireParentFragment()
+               .requireParentFragment().childFragmentManager, tag)
         }
 
         login_tv.setOnClickListener {
             initiateLogin(true)
         }
 
+        what_are_clubs.setOnClickListener {
+            WhatAreClubsDialogFragment().show( this@RoomsListFragment.requireParentFragment()
+                .requireParentFragment().childFragmentManager, tag)
+        }
     }
 
 
@@ -315,21 +322,21 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
             }
         }
         clubsList.addAll(updatedClubsList)
-        clubsList.add(
-            0, getPersonalClub()
-        )
+//        clubsList.add(
+//            0, getPersonalClub()
+//        )
         setUpClubAdapter(clubsList)
     }
 
-    private fun getPersonalClub() = Club(
-        "",
-        "Personal",
-        personalRoomList.size,
-        false,
-        "",
-        false,
-        0
-    )
+//    private fun getPersonalClub() = Club(
+//        "",
+//        "Personal",
+//        personalRoomList.size,
+//        false,
+//        "",
+//        false,
+//        0
+//    )
 
     private fun setUpClubAdapter(clubsList: MutableList<Club>) {
         if (clubListRV.adapter == null) {
@@ -363,7 +370,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
 //                                override fun onViewInflated(view: View) {
 //                                    @Override
 //                                    fun onViewInflated(view: View) {
-////                            view.findViewById(R.id.btn_action_1).setOnClickListener(mClickListener);
+//                            view.findViewById(R.id.btn_action_1).setOnClickListener(mClickListener);
 //                                    }
 //                                }
 //                            })
@@ -379,7 +386,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
 //                                override fun onViewInflated(view: View) {
 //                                    @Override
 //                                    fun onViewInflated(view: View) {
-////                            view.findViewById(R.id.btn_action_1).setOnClickListener(mClickListener);
+//                            view.findViewById(R.id.btn_action_1).setOnClickListener(mClickListener);
 //
 //                                    }
 //                                }
@@ -391,8 +398,9 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
 //                    mFancyShowCaseView.show();
                 }
 
-                rooms_login_signup_view.visibility = View.GONE
+                login_signup_view.visibility = View.GONE
                 ivProfile.visibility = View.VISIBLE
+                what_are_clubs.visibility = View.VISIBLE
                 create_fab.visibility = View.VISIBLE
                 roomListWithType.add(
                     RoomsListWithType(
@@ -423,16 +431,18 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
                     }
 
                 }
+
             }
+                setRoomListAdapter(roomListWithType)
         }
 
-        setRoomListAdapter(roomListWithType)
     }
 
     private fun showGetStartedWithClubsView(roomListWithType: MutableList<RoomsListWithType>) {
-        rooms_login_signup_view.visibility = View.VISIBLE
-        create_fab.visibility = View.GONE
+        login_signup_view.visibility = View.VISIBLE
+        what_are_clubs.visibility = View.GONE
         ivProfile.visibility = View.GONE
+        create_fab.visibility = View.GONE
     }
 
     private fun setRoomListAdapter(roomListWithType: MutableList<RoomsListWithType>) {

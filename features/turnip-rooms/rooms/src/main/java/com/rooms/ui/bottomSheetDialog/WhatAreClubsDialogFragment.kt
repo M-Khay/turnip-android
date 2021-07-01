@@ -4,10 +4,14 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rooms_ui.R
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import com.rooms.ui.bottomSheetDialog.adapter.Testimonail
+import com.rooms.ui.bottomSheetDialog.adapter.TestimonialAdapter
+import kotlinx.android.synthetic.main.bottomsheet_what_are_clubs.*
 
-class WhatAreClubsDialogFragment  :  BottomSheetDialogFragment() {
+class WhatAreClubsDialogFragment : BottomSheetDialogFragment() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setStyle(STYLE_NORMAL, R.style.BottomSheetDialog)
@@ -20,4 +24,21 @@ class WhatAreClubsDialogFragment  :  BottomSheetDialogFragment() {
         return inflater.inflate(R.layout.bottomsheet_what_are_clubs, container, false)
     }
 
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        testimonial_rv.layoutManager =
+            LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
+
+        val adapter = TestimonialAdapter(
+            listOf<Testimonail>(
+                Testimonail("Kush", "Helo world of testimony", 1),
+                Testimonail("Kush", "Helo world of testimony", 1),
+                Testimonail("Kush", "Helo world of testimony", 1)
+            )
+        )
+
+        testimonial_rv.adapter = adapter
+
+    }
 }

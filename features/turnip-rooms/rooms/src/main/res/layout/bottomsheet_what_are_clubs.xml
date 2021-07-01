@@ -46,7 +46,7 @@
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            app:srcCompat="@drawable/ic_clubs" />
+            app:srcCompat="@drawable/ic_mic" />
 
         <TextView
             style="@style/SpaceSemiBold14spWhiteNormal"
@@ -81,7 +81,7 @@
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            app:srcCompat="@drawable/ic_clubs" />
+            app:srcCompat="@drawable/ic_waving_hand" />
 
         <TextView
             style="@style/SpaceSemiBold14spWhiteNormal"
@@ -118,7 +118,7 @@
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            app:srcCompat="@drawable/ic_clubs" />
+            app:srcCompat="@drawable/ic_dice" />
 
         <TextView
             style="@style/SpaceSemiBold14spWhiteNormal"
@@ -154,7 +154,7 @@
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            app:srcCompat="@drawable/ic_clubs" />
+            app:srcCompat="@drawable/ic_rocket" />
 
         <TextView
             style="@style/SpaceSemiBold14spWhiteNormal"
@@ -169,6 +169,23 @@
 
 
     </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <TextView
+        android:id="@+id/testimonial_title_tv"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/constraintLayout6"
+        android:layout_marginTop="@dimen/forty_eight_dp"
+        android:text="Here’s how others are using Clubs"
+        style="@style/SpaceBold16spGreyMediumNormal"/>
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:id="@+id/testimonial_rv"
+        app:layout_constraintTop_toBottomOf="@id/testimonial_title_tv"/>
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>

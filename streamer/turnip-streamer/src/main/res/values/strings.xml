@@ -172,7 +172,7 @@
     <!-- FAQ -->
     <string name="faqs">FAQs</string>
     <string name="discord_support">Chat With Us on Discord</string>
-    <string name="audio_issues">Audio related issues?</string>
+    <string name="audio_issues">Facing audio issues? </string>
     <string name="view_faqs">View FAQs</string>
     <string name="stream_time_min">00:%s</string>
     <string name="stream_time_hour">0%s</string>
@@ -247,5 +247,6 @@
     <string name="add_link">Add Link</string>
     <string name="rtmp_url">RTMP URL</string>
     <string name="stream_key">Stream Key</string>
+    <string name="click_here_text">Click here</string>
 
 </resources>

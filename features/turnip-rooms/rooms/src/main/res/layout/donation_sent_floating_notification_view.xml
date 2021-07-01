@@ -17,7 +17,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center"
-        tools:text="Congrats! Payment successful"
+        tools:text="Woohoo! You claimed your first club"
         style="@style/SpaceSemiBold14spGreyDarkest"/>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

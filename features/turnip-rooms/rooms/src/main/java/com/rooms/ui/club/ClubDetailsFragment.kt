@@ -15,6 +15,8 @@ import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.bumptech.glide.Glide
+import com.bumptech.glide.load.resource.bitmap.CenterCrop
+import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
 import com.rooms.network.data.clubdetail.ClubDetails
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
@@ -344,7 +346,8 @@ class ClubDetailsFragment : BaseNavFragment(),
                 addNewRoomToClub.visibility = View.GONE
                 empty_ghost_view_cta.visibility = View.GONE
             }
-            Glide.with(requireContext()).load(it.thumbnailUrl).fitCenter()
+            Glide.with(requireContext()).load(it.thumbnailUrl)
+                .transform(CenterCrop(), RoundedCorners(76))
                 .into(clubImage as ImageView)
             clubName.text = it.name
             roomCount.text = "${it.roomCount} Rooms"

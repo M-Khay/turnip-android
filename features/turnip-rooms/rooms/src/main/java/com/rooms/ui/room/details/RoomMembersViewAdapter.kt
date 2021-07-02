@@ -13,7 +13,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.rooms_ui.R
 import com.rooms.network.data.roomdetails.RoomMemberInfo
 
-private const val SOUND_THRESHOLD_FOR_SPEECH_INDICATOR = 10
+private const val SOUND_THRESHOLD_FOR_SPEECH_INDICATOR = 20
 
 class RoomMembersViewAdapter    (
     val context: Context, private val members: MutableList<RoomMembersInfoWithViewType>,

@@ -29,6 +29,10 @@ class PusherManager {
         }
         channelMap[channelId] = channel
     }
+
+    fun unSubscribe(channelId: String) {
+        pusher.unsubscribe(channelId)
+    }
 }
 
 interface PusherListener {

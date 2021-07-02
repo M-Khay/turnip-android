@@ -9,6 +9,8 @@ import android.provider.MediaStore
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.scale
 import androidx.core.net.toUri
+import gg.turnip.streamer.R
+import gg.turnip.streamer.ui.overlay.expanded.panel.donationOverlay.DONATION_PLATFORM
 import gg.turnip.streamer.ui.streamSetup.streamView.*
 import gg.turnip.streamer.utils.Log
 import kotlin.math.sqrt
@@ -25,10 +27,6 @@ import kotlin.math.sqrt
 class DonationBitmapGenerator(val context: Context, val donation: DonationEffect) {
 
     private val TAG = DonationBitmapGenerator::class.java.canonicalName
-
-    private val WIDTH_PER = 29/100f
-    private val HEIGHT_PER = 18/100f
-    private val TEXTSIZE_PER = 14/100f
 
     /*private val donationImage = BitmapFactory.decodeResource(
         context.resources,
@@ -51,6 +49,13 @@ class DonationBitmapGenerator(val context: Context, val donation: DonationEffect
         this.textSize = textSize
         color = Color.rgb(255, 255, 255)
         setShadowLayer(1f, 0f, 1f, Color.WHITE)
+    }
+
+    private fun getStrokeTextPaint(textSize: Float): Paint =Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        //TODO: keep text size dynamic
+        this.textSize = textSize
+        color = Color.rgb(0, 0, 0)
+        setShadowLayer(1f, 0f, 1f, Color.BLACK)
     }
 
 
@@ -131,11 +136,11 @@ class DonationBitmapGenerator(val context: Context, val donation: DonationEffect
 
 
     fun donationBitmap(streamWidth: Int, streamHeight: Int): Bitmap {
-        val newImageWidth = streamWidth * WIDTH_PER
-        val newImageHeight = streamHeight * HEIGHT_PER
+        val newImageWidth = streamWidth * donation.platform.widthPer
+        val newImageHeight = streamHeight * donation.platform.heightPer
 
         val resources = context.resources
-        var donationBitmap = decodeSampledBitmapFromFile(donation.imageResource, newImageWidth.toInt(), newImageHeight.toInt()) //getLayoutBitmap(resources, donation.imageResourceId)
+        var donationBitmap = donation.imageResource?.let { decodeSampledBitmapFromFile(donation.imageResource, newImageWidth.toInt(), newImageHeight.toInt()) } ?: decodeSampledBitmapFromResource(resources, R.drawable.donation_asset, newImageWidth.toInt(), newImageHeight.toInt()) //getLayoutBitmap(resources, donation.imageResourceId)
         /*  var donationBitmap =if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
              ImageDecoder.decodeBitmap(
                  ImageDecoder.createSource(
@@ -167,9 +172,24 @@ class DonationBitmapGenerator(val context: Context, val donation: DonationEffect
 
         val textRelation = sqrt((canvas.width * canvas.height).toDouble())/250
         //set text size
-        Log.d("Donationeffect", "Text size ${donationBitmap.height * TEXTSIZE_PER} relation: $textRelation")
+        Log.d("Donationeffect", "Text size ${donationBitmap.height * donation.platform.textPer} relation: $textRelation")
+
+        if (donation.platform == DONATION_PLATFORM.TURNIP) {
+            val strokePaint =
+                getStrokeTextPaint((donationBitmap.height.toFloat() * donation.platform.textPer).toFloat())
+            strokePaint.typeface = ResourcesCompat.getFont(context, donation.font.fontId)
+            strokePaint.textAlign = Paint.Align.LEFT
+//        paint.textSize = 2000F//(donationBitmap.height.toFloat() * TEXTSIZE_PER * textRelation).toFloat() //(donationBitmap.height * percentToHeight(donation.textSize))
+            strokePaint.getTextBounds(donation.text, 0, donation.text.length, bounds)
+            strokePaint.style = Paint.Style.STROKE
+            strokePaint.strokeWidth = 1f
+            val sX: Float = cWidth / 2f - bounds.width() / 2f - bounds.left
+            val sY: Float = cHeight / 2f + bounds.height() / 2f - bounds.top
+            canvas.drawText(donation.getEllipsizedText(), sX, sY, strokePaint)
+        }
+
         //set Font
-        val paint = getTextPaint((donationBitmap.height.toFloat() * TEXTSIZE_PER).toFloat())
+        val paint = getTextPaint((donationBitmap.height.toFloat() * donation.platform.textPer).toFloat())
         paint.typeface = ResourcesCompat.getFont(context, donation.font.fontId)
         paint.textAlign = Paint.Align.LEFT
 //        paint.textSize = 2000F//(donationBitmap.height.toFloat() * TEXTSIZE_PER * textRelation).toFloat() //(donationBitmap.height * percentToHeight(donation.textSize))
@@ -184,13 +204,14 @@ class DonationBitmapGenerator(val context: Context, val donation: DonationEffect
 }
 
 data class DonationEffect(
-    val imageResource: Uri,
+    val imageResource: Uri?,
     val font: Font,
     val text: String,
     val textSize: Float,
     val textColor: Int,
     val x: Float,
-    val y: Float
+    val y: Float,
+    val platform: DONATION_PLATFORM
 ) {
     fun getEllipsizedText(): String{
         var result = text

@@ -55,8 +55,8 @@ open class PublisherViewHolder(
         animation: Animation,
         position: Int
     ) {
-        if (view.tag != member.agoraUid) {
-            view.tag = member.agoraUid
+        if (view.tag != member.agoraUid.toString().plus(member.role)) {
+            view.tag = member.agoraUid.toString().plus(member.role)
             RoomCommonUtils.getRoomDisplayName(
                 context,
                 member.role,
@@ -136,7 +136,7 @@ class AudienceViewHolder(
         )
     }
 
-    fun setData(
+    private fun setData(
         member: RoomMemberInfo,
         isMuted: Boolean,
         isSpeaking: Boolean,
@@ -144,8 +144,8 @@ class AudienceViewHolder(
         animation: Animation,
         position: Int
     ) {
-        if (view.tag != member.agoraUid) {
-            view.tag = member.agoraUid
+        if (view.tag != member.agoraUid.toString().plus(member.role)) {
+            view.tag = member.agoraUid.toString().plus(member.role)
             RoomCommonUtils.getRoomDisplayName(
                 context,
                 member.role,

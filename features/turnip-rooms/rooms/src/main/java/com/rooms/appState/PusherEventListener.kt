@@ -93,6 +93,31 @@ object PusherEventListener {
         return emptyList()
     }
 
+    fun subscribeToRoomEvent( channel : String) {
+        val subscribe = Subscribe(channel, roomEventList)
+        realTimeApi?.subscribe(subscribe, object : TurnipRealTimeEventListener {
+            override fun onEvent(
+                channelType: ChannelType,
+                eventType: EventType,
+                data: String
+            ) {
+                onPusherEvent(channelType,eventType,data)
+            }
+        })
+        Log.d(TAG, "subscribeToRoomEvent: channel $channel")
+    }
+
+    fun unSubscribeToRoomEvent( channel : String) {
+        realTimeApi?.unSubscribe(channel)
+        Log.d(TAG, "unSubscribeToRoomEvent: channel $channel")
+    }
+
     const val TAG = "PusherEventListener"
+
+    val roomEventList = listOf(EventType.JOIN_ROOM, EventType.LEAVE_ROOM, EventType.EMPTY_ROOM,
+        EventType.KICK_ROOM, EventType.MUTE_ROOM,
+        EventType.CLUB_ROLE_CHANGE,EventType.UPDATE_PUBLISHER,
+        EventType.SWITCH_TO_AUDIENCE,EventType.SWITCH_TO_HOST
+    )
 
 }

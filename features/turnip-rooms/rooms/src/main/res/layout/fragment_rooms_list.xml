@@ -1,101 +1,107 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.swiperefreshlayout.widget.SwipeRefreshLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/room_list_swipe_container"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/transparent"
     android:orientation="vertical">
 
-
-    <include
-        android:id="@+id/loading_view"
-        layout="@layout/progress_bar"
-        android:visibility="gone" />
-
-    <ImageView
-        android:id="@+id/ivProfile"
-        android:layout_width="@dimen/forty_dp"
-        android:layout_height="@dimen/forty_dp"
-        android:layout_marginTop="@dimen/sixteen_dp"
-        android:layout_marginEnd="@dimen/sixteen_dp"
-        app:layout_constraintRight_toRightOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:srcCompat="@drawable/ic_setting_with_gray_backgound" />
-
-    <include android:id="@+id/room_announcement"
-        layout="@layout/announcement_view"
-        android:layout_width="match_parent"
-        android:layout_height="@dimen/forty_eight_dp"
-        app:layout_constraintTop_toBottomOf="@id/ivProfile"
-        app:layout_constraintLeft_toLeftOf="parent"
-        app:layout_constraintRight_toRightOf="parent"
-        android:layout_marginStart="@dimen/sixteen_dp"
-        android:layout_marginEnd="@dimen/sixteen_dp"
-        android:layout_marginTop="@dimen/thirty_two_dp"
-        android:visibility="gone"/>
-
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/clubList"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_below="@id/room_announcement"
-        android:layout_marginTop="@dimen/thirty_two_dp"
-        android:paddingStart="16dp"
-        app:layout_constraintTop_toBottomOf="@id/room_announcement" />
-
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/roomList"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_marginTop="@dimen/twenty_four_dp"
-        android:layout_marginBottom="10dp"
-        android:clipToPadding="false"
-        android:paddingStart="16dp"
-        android:paddingEnd="16dp"
-        app:layout_constrainedHeight="true"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/clubList" />
-
-    <include
-        android:id="@+id/error_view"
-        layout="@layout/error_tryagain_state_rooms"
+    <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_below="@id/ivProfile"
-        android:visibility="gone" />
+        android:background="@color/transparent">
 
-    <com.google.android.material.floatingactionbutton.FloatingActionButton
-        android:id="@+id/create_fab"
-        style="@style/Widget.App.FloatingActionButton"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="end|bottom"
-        android:layout_margin="16dp"
-        android:layout_marginEnd="@dimen/twenty_four_dp"
-        android:layout_marginBottom="@dimen/twenty_four_dp"
-        android:visibility="invisible"
-        app:backgroundTint="@color/colorAccent"
-        app:fabCustomSize="@dimen/fifty_six_dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintRight_toRightOf="parent"
-        app:maxImageSize="@dimen/thirty_two_dp"
-        app:srcCompat="@drawable/ic_fab_open" />
+        <include
+            android:id="@+id/loading_view"
+            layout="@layout/progress_bar"
+            android:visibility="gone" />
 
-    <ImageView
-        android:id="@+id/fab_overlay"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="@color/turnipBlackOpacity70"
-        android:visibility="gone" />
+        <ImageView
+            android:id="@+id/ivProfile"
+            android:layout_width="@dimen/forty_dp"
+            android:layout_height="@dimen/forty_dp"
+            android:layout_marginTop="@dimen/sixteen_dp"
+            android:layout_marginEnd="@dimen/sixteen_dp"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:srcCompat="@drawable/ic_setting_with_gray_backgound" />
 
-    <include
-        android:id="@+id/create_fab_option"
-        layout="@layout/fab_option_view"
-        android:layout_width="@dimen/two_hundred_ninety_six"
-        android:layout_height="wrap_content"
-        android:layout_marginEnd="@dimen/eight_dp"
-        android:visibility="invisible"
-        android:layout_marginLeft="@dimen/thirty_two_dp"
-        app:layout_constraintBottom_toBottomOf="@id/create_fab"
-        app:layout_constraintRight_toLeftOf="@id/create_fab" />
-</androidx.constraintlayout.widget.ConstraintLayout>
+        <include
+            android:id="@+id/room_announcement"
+            layout="@layout/announcement_view"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/forty_eight_dp"
+            android:layout_marginStart="@dimen/sixteen_dp"
+            android:layout_marginTop="@dimen/thirty_two_dp"
+            android:layout_marginEnd="@dimen/sixteen_dp"
+            android:visibility="gone"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/ivProfile" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/clubList"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_below="@id/room_announcement"
+            android:layout_marginTop="@dimen/thirty_two_dp"
+            android:paddingStart="16dp"
+            app:layout_constraintTop_toBottomOf="@id/room_announcement" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/roomList"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="@dimen/twenty_four_dp"
+            android:layout_marginBottom="10dp"
+            android:clipToPadding="false"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            app:layout_constrainedHeight="true"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/clubList" />
+
+        <include
+            android:id="@+id/error_view"
+            layout="@layout/error_tryagain_state_rooms"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_below="@id/ivProfile"
+            android:visibility="gone" />
+
+        <com.google.android.material.floatingactionbutton.FloatingActionButton
+            android:id="@+id/create_fab"
+            style="@style/Widget.App.FloatingActionButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end|bottom"
+            android:layout_margin="16dp"
+            android:layout_marginEnd="@dimen/twenty_four_dp"
+            android:layout_marginBottom="@dimen/twenty_four_dp"
+            android:visibility="invisible"
+            app:backgroundTint="@color/colorAccent"
+            app:fabCustomSize="@dimen/fifty_six_dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintRight_toRightOf="parent"
+            app:maxImageSize="@dimen/thirty_two_dp"
+            app:srcCompat="@drawable/ic_fab_open" />
+
+        <ImageView
+            android:id="@+id/fab_overlay"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@color/turnipBlackOpacity70"
+            android:visibility="gone" />
+
+        <include
+            android:id="@+id/create_fab_option"
+            layout="@layout/fab_option_view"
+            android:layout_width="@dimen/two_hundred_ninety_six"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="@dimen/thirty_two_dp"
+            android:layout_marginEnd="@dimen/eight_dp"
+            android:visibility="invisible"
+            app:layout_constraintBottom_toBottomOf="@id/create_fab"
+            app:layout_constraintRight_toLeftOf="@id/create_fab" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</androidx.swiperefreshlayout.widget.SwipeRefreshLayout>

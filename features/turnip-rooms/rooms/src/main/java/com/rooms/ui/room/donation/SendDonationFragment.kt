@@ -36,6 +36,11 @@ class SendDonationFragment : DialogFragment() {
     private val DONATION_REQUEST_CODE = 9999
     private val viewModel: SendDonationViewModel by viewModels()
     var donationItem: DonationItems? = null
+    var listener: DonationSuccessCallback? = null
+
+    interface DonationSuccessCallback{
+        fun onDonationSuccess()
+    }
     override fun onStart() {
         super.onStart()
         dialog?.window?.setLayout(
@@ -157,6 +162,7 @@ class SendDonationFragment : DialogFragment() {
     }
 
     private fun showDonationSuccessView() {
+        listener?.onDonationSuccess()
         cancel_donation.visibility = View.GONE
         donation_iv.visibility = View.GONE
         proceedToPay.visibility = View.GONE
@@ -183,8 +189,9 @@ class SendDonationFragment : DialogFragment() {
         val DONATION_ITEM = "donation_item"
 
         @JvmStatic
-        fun newInstance(donationItem: DonationItems) =
+        fun newInstance(donationItem: DonationItems, donationSuccessCallback: DonationSuccessCallback) =
             SendDonationFragment().apply {
+                listener = donationSuccessCallback
                 arguments = Bundle().apply {
                     putParcelable(DONATION_ITEM, donationItem)
                 }

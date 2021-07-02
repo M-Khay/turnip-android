@@ -704,18 +704,26 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
 
     fun fetchEarningDetails() {
         scope.launch(ApiConstant.context) {
-            val data =
-                StatefulResponseHandler(earningResponse) {
-                    repository.getEarnings()
-                }.handleResponse(
-                    context
-                )
-            Log.d("fetchEarningDetails", data.toString())
+            try {
+                val data =
+                    StatefulResponseHandler(earningResponse) {
+                        repository.getEarnings()
+                    }.handleResponse(
+                        context
+                    )
+                Log.d("fetchEarningDetails", data.toString())
+            } catch (e: Exception) {
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : /api/v1/users/earnings")
+
+            }
         }
     }
 
     fun syncCustomRTMP(customData: CustomRTMP) {
         scope.launch(ApiConstant.context) {
+            try{
+
             val data =
                 ResponseHandler(
                     repository.updateCustomRTMP(CustomRTMPRequestBody(customData.url,customData.key)))
@@ -724,6 +732,11 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                 selectedStreamingPlatform.add(StreamingPlatform.CUSTOM)
                 processMeResponse(data)
                 isCustomRtmpSelected.postValue(true)
+            }
+            } catch (e: Exception) {
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : /api/v1/streaming_accounts/custom_rtmp")
+
             }
         }
     }

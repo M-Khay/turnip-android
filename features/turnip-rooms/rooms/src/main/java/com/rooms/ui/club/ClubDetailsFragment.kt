@@ -314,12 +314,15 @@ class ClubDetailsFragment : BaseNavFragment(),
                     }
                 }
                 empty_room_list_ghost_view.visibility = View.GONE
+                addNewRoomToClub.visibility = View.VISIBLE
+
 
             } else {
                 roomsListTitle.visibility = View.INVISIBLE
                 empty_room_list_ghost_view.visibility = View.VISIBLE
                 if (clubDetails?.owner == false)
                     empty_ghost_view_cta.visibility = View.GONE
+                addNewRoomToClub.visibility = View.GONE
             }
             setRoomListToAdapter(roomListWithType)
         }

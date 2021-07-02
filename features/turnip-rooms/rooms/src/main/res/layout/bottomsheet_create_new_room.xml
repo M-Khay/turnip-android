@@ -21,53 +21,12 @@
         app:srcCompat="@drawable/ic_close_icon" />
 
 
-
-    <LinearLayout
-        android:id="@+id/room_category_container"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/twenty_four_dp"
-        android:background="@drawable/background_rounded_corners_gray_black_20dp"
-        android:padding="@dimen/four_dp"
-        app:layout_constraintLeft_toLeftOf="parent"
-        app:layout_constraintRight_toRightOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/bottom_sheet_handle" >
-
-        <TextView
-            android:id="@+id/personal_room_tv"
-            style="@style/SpaceMedium16spGreyDarkestBold"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:background="@drawable/selector_bg_white_gray_black_rounded_corners_14dp"
-            android:focusedByDefault="true"
-            android:paddingLeft="@dimen/sixteen_dp"
-            android:paddingTop="@dimen/six_dp"
-            android:paddingRight="@dimen/sixteen_dp"
-            android:paddingBottom="@dimen/six_dp"
-            android:text="@string/personal_text"
-            android:textColor="@drawable/selector_text_color_white_turnip_graydarkest" />
-
-        <TextView
-            android:id="@+id/club_room_tv"
-            style="@style/SpaceMedium16spGreyDarkestBold"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:background="@drawable/selector_bg_white_gray_black_rounded_corners_14dp"
-            android:paddingLeft="@dimen/sixteen_dp"
-            android:paddingTop="@dimen/six_dp"
-            android:paddingRight="@dimen/sixteen_dp"
-            android:paddingBottom="@dimen/six_dp"
-            android:text="@string/club_room_text"
-            android:textColor="@drawable/selector_text_color_white_turnip_graydarkest" />
-
-    </LinearLayout>
-
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/select_club_container"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/thirty_two_dp"
-        app:layout_constraintTop_toBottomOf="@id/room_category_container">
+        app:layout_constraintTop_toBottomOf="@id/bottom_sheet_handle" >
 
         <TextView
             android:id="@+id/room_or_club_title_tv"

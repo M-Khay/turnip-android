@@ -41,6 +41,7 @@ import com.rooms.service.event.RoomRxBus
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.bottomSheetDialog.*
 import com.rooms.ui.inAppNotification.InsideRoomHeaderNotificationView
+import com.rooms.ui.inAppNotification.LoginSuccessFloatingNotificationView
 import com.rooms.ui.signInDialog.SignInDialogFragment
 import com.rooms.util.Analytics.DRAW_ANNOUNCEMENT
 import com.rooms.util.Analytics.OPEN_ANNOUNCEMENT
@@ -63,7 +64,6 @@ import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.error_tryagain_state_rooms.*
 import kotlinx.android.synthetic.main.fragment_rooms_list.*
-import kotlinx.android.synthetic.main.fragment_rooms_list.ivProfile
 import kotlinx.android.synthetic.main.rooms_login_signpu_view.*
 
 class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelectedListener,
@@ -138,7 +138,13 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
         }
         create_fab_option.findViewById<ConstraintLayout>(R.id.room).setOnClickListener {
             dismissFab()
-            CreateNewRoomDialogFragment.newInstance(false, null, null, ownedClubList, this).show(
+            CreateNewRoomDialogFragment.newInstance(
+                false,
+                ownedClubList[0].name,
+                ownedClubList[0]._id,
+                ownedClubList,
+                this
+            ).show(
                 childFragmentManager, tag
             )
         }
@@ -413,6 +419,13 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
 
                 login_signup_view.visibility = View.GONE
                 ivProfile.visibility = View.VISIBLE
+                Glide.with(requireContext()).load(Prefs.getString(Constants.PROFILE_PIC))
+                    .fitCenter()
+                    .error(R.drawable.ic_gost_profile_icon_placeholder)
+                    .transform(CenterCrop(), RoundedCorners(40))
+                    .placeholder(gg.turnip.streamer.R.drawable.ic_gost_profile_icon_placeholder)
+                    .into(ivProfile as ImageView)
+
                 what_are_clubs.visibility = View.VISIBLE
                 create_fab.visibility = View.VISIBLE
                 roomListWithType.add(
@@ -458,10 +471,18 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
         create_fab.visibility = View.GONE
 
         val width = get_started_heading_tv.paint.measureText("Get Started with clubs");
-        get_started_heading_tv.paint.shader = LinearGradient(0f, 0f, width, get_started_heading_tv.textSize,
+        get_started_heading_tv.paint.shader = LinearGradient(
+            0f, 0f, width, get_started_heading_tv.textSize,
             intArrayOf(
-                ContextCompat.getColor(requireContext(), gg.turnip.streamer.R.color.title_gradient_start_lightyello),
-                ContextCompat.getColor(requireContext(), gg.turnip.streamer.R.color.title_gradient_end_lightgreen)),
+                ContextCompat.getColor(
+                    requireContext(),
+                    gg.turnip.streamer.R.color.title_gradient_start_lightyello
+                ),
+                ContextCompat.getColor(
+                    requireContext(),
+                    gg.turnip.streamer.R.color.title_gradient_end_lightgreen
+                )
+            ),
             null,
             Shader.TileMode.CLAMP
         )
@@ -540,12 +561,6 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
         viewModel.getRoomsHomeList(requireActivity())
         setupInAppHeaderNotification()
         checkForAnnouncements()
-
-        Glide.with(requireContext()).load(Prefs.getString(Constants.PROFILE_PIC)).fitCenter()
-            .error(R.drawable.ic_setting_with_gray_backgound)
-            .transform(CenterCrop(), RoundedCorners(40))
-            .placeholder(gg.turnip.streamer.R.drawable.ic_setting_with_gray_backgound)
-            .into(ivProfile as ImageView)
 
 
     }
@@ -688,6 +703,8 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
 
     override fun onLoginStateChanged() {
         //refresh logic
+        if (Prefs.getBoolean(Constants.NEW_USER))
+            showRoomClaimedFloatingNotification()
         viewModel.getRoomsHomeList(requireActivity())
         inviteCode?.let {
             if (isClubInvite) {
@@ -698,6 +715,14 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
             inviteCode = null
         }
 
+    }
+
+    private fun showRoomClaimedFloatingNotification() {
+        val loginSuccessFloatingNotificationView =
+            LoginSuccessFloatingNotificationView(requireContext())
+        val view = loginSuccessFloatingNotificationView.getView()
+        App.getAPI(InAppNotificationApi::class.java)?.setupInAppFloatingNotification(view)
+        App.getAPI(InAppNotificationApi::class.java)?.showInAppFloatingNotification(5000)
     }
 
     override fun onClubSelected(clubSelected: ClubSelected?) {

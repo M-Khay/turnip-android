@@ -12,6 +12,8 @@
         style="@style/SpaceSemiBold14spWhiteNormal"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:maxLines="3"
+        android:lineHeight="20dp"
         android:text="I had an AMA session at 2am in the night. It was amazing :D"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
@@ -21,7 +23,6 @@
         android:layout_width="@dimen/twenty_four_dp"
         android:layout_height="@dimen/twenty_four_dp"
         android:layout_marginTop="@dimen/sixteen_dp"
-
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/testimony_tv"
         app:srcCompat="@drawable/ic_turnip_profile" />
@@ -41,7 +42,7 @@
         android:layout_width="@dimen/twenty_dp"
         android:layout_height="@dimen/sixteen_dp"
         android:layout_marginTop="@dimen/twenty_dp"
-        android:src="@drawable/ic_pin"
+        app:srcCompat="@drawable/ic_invertedcommas_with_gradient"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toBottomOf="@id/testimony_tv" />
 

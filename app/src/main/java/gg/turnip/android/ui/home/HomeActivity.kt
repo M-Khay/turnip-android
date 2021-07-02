@@ -143,6 +143,7 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         Prefs.putString(Constants.PROFILE_PIC, userData.profilePicUrl ?: "")
         Prefs.putString(Constants.EMAIL, userData.email ?: "")
         Prefs.putInt(Constants.ROOM_UID, userData.agoraUid ?: 0)
+        Prefs.putBoolean(Constants.NEW_USER, userData.newUser)
         storeKYCData(userData)
         Prefs.putBoolean(
             Constants.FEATURE_REGISTRATION,
@@ -212,8 +213,8 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode == SignInActivity.RC_SIGN_IN) {
-            if (requestCode == SignInActivity.RC_SIGN_IN && resultCode == -1)
-                showRoomClaimedFloatingNotification()
+//            if (requestCode == SignInActivity.RC_SIGN_IN && resultCode == -1)
+//                showRoomClaimedFloatingNotification()
 
             val token = data?.getStringExtra(SignInActivity.ACCESS_TOKEN)
             token?.let {
@@ -227,12 +228,6 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         }
     }
 
-    private fun showRoomClaimedFloatingNotification() {
-        val loginSuccessFloatingNotificationView = LoginSuccessFloatingNotificationView(this)
-        val view = loginSuccessFloatingNotificationView.getView()
-        App.getAPI(InAppNotificationApi::class.java)?.setupInAppFloatingNotification(view)
-        App.getAPI(InAppNotificationApi::class.java)?.showInAppFloatingNotification(5000)
-    }
 
     private fun hideShowLoader(show: Boolean) {
         homeProgressBar.visibility = if (show) View.VISIBLE else View.GONE

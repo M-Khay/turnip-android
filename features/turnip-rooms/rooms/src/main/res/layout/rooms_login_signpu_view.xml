@@ -98,7 +98,7 @@
                 android:paddingTop="@dimen/ten_dp"
                 android:paddingRight="@dimen/twenty_four_sp"
                 android:paddingBottom="@dimen/ten_dp"
-                android:text="@string/claim_audio_room"
+                android:text="@string/claim_now_text"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintTop_toTopOf="parent" />

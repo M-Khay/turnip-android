@@ -751,6 +751,12 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         }
     }
 
+    override fun onForceReconnect() {
+        if (streamRunning || captureIntentData?.getBooleanExtra(STREAM_ACTIVE, false) == true) {
+            overlayManager?.streamOffline()
+        }
+    }
+
     override fun onConnectionSuccessRtmp() {
         Log.d(TAG, "onConnectionSuccessRtmp | Streaming: $streamRunning")
         sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STARTED.action))

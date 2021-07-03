@@ -18,6 +18,7 @@ enum class EventType(val eventName: String) {
     DONATION("donation"),
     SUBSCRIPTION("subscription"),
     STATS("stats"),
+    RECONNECT("force_reconnect"),
     JOIN_ROOM("room.join"),
     LEAVE_ROOM("room.leave"),
     EMPTY_ROOM("room.empty"),

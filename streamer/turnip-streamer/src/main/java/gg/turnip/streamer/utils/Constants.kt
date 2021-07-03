@@ -256,6 +256,9 @@ object Constants {
         const val DONATION_EFFECT_COMPLETE = "Donation effect complete"
         const val DONATION_EFFECT_END = "Donation effect end"
 
+        const val FORCE_RECONNECT_PUSHER_EVENT = "Force reconnect pusher event received"
+        const val STREAM_FORCE_RECONNECT = "Stream force reconnect"
+
     }
 
     object Links {

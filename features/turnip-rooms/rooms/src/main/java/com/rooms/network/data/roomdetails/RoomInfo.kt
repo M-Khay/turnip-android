@@ -20,7 +20,7 @@ data class RoomInfo(
     val roomEntryAllowed: Boolean,
     val inviteDynamicLink: String,
     var members: MutableList<RoomMemberInfo>,
-    val club: ClubDetails,
+    val club: ClubDetails?,
     val rtmToken: String,
     val details: RoomDetails,
     val hasRegistration: Boolean,

@@ -44,6 +44,9 @@ import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import kotlinx.android.synthetic.main.empty_club_view_with_button.*
 import kotlinx.android.synthetic.main.fragment_club_details.*
+import kotlinx.android.synthetic.main.fragment_club_details.loading_view
+import kotlinx.android.synthetic.main.fragment_club_details.room_list_swipe_container
+import kotlinx.android.synthetic.main.fragment_rooms_list.*
 
 val TAG = ClubDetailsFragment::class.java.name
 
@@ -76,6 +79,10 @@ class ClubDetailsFragment : BaseNavFragment(),
         wireObservers()
         clubRoomList.layoutManager =
             LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
+        initListeners()
+    }
+
+    private fun initListeners() {
         back_icon.setOnClickListener {
             onBackPressed()
         }
@@ -125,6 +132,9 @@ class ClubDetailsFragment : BaseNavFragment(),
         share_room.setOnClickListener {
             shareClubLink()
         }
+
+        room_list_swipe_container.setOnRefreshListener { scheduleFetchClubDetails() }
+
     }
 
     fun leaveClubCTA() {
@@ -280,6 +290,7 @@ class ClubDetailsFragment : BaseNavFragment(),
     private val clubDetailsObserver = Observer<StatefulResult<ClubDetailsResponse>> { state ->
         when (state) {
             is Success<ClubDetailsResponse> -> {
+                room_list_swipe_container.isRefreshing = false
                 loading_view.visibility = View.GONE
                 clubDetails = state.data.data
                 initClubDetailsView()
@@ -290,6 +301,7 @@ class ClubDetailsFragment : BaseNavFragment(),
                 loading_view.visibility = View.VISIBLE
             }
             is Failed -> {
+                room_list_swipe_container.isRefreshing = false
                 empty_room_list_ghost_view.visibility = View.VISIBLE
             }
         }

@@ -127,10 +127,11 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/memberCount" />
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/clubRoomList"
+    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+        android:id="@+id/room_list_swipe_container"
         android:layout_width="match_parent"
         android:layout_height="0dp"
+        android:clipToPadding="false"
         android:layout_marginStart="@dimen/sixteen_dp"
         android:layout_marginTop="@dimen/eight_dp"
         android:layout_marginEnd="@dimen/sixteen_dp"
@@ -138,7 +139,13 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/roomsListTitle" />
+        app:layout_constraintTop_toBottomOf="@id/roomsListTitle">
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/clubRoomList"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
 
     <include

@@ -27,5 +27,6 @@ data class Donation(
     val currency: String?,
     val amountText: String?,
     val imageUrlStream: String?,
-    val imageUrlApp: String?
+    val imageUrlApp: String?,
+    val donationText: String?
 )

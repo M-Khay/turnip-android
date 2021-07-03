@@ -116,11 +116,21 @@ class RoomDonationFragment : Fragment(), DonationListItemAdapter.DonationItemCli
             Observer<StatefulResult<RoomDetailsResponse>> { state ->
                 when (state) {
                     is Success<RoomDetailsResponse> -> {
+                        loading_view.visibility = View.GONE
+
                         roomInfo = state.data.data
                         if (roomInfo?.hasDonation == true)
                             fetchDonations()
                         else
                             setupEnableDonationView()
+                    }
+                    is Loading -> {
+                        loading_view.visibility = View.VISIBLE
+                    }
+                    is Failed -> {
+                        loading_view.visibility = View.GONE
+                        donation_view_participant.visibility = View.GONE
+                        donation_view_owner.visibility = View.GONE
                     }
 
                 }
@@ -171,9 +181,9 @@ class RoomDonationFragment : Fragment(), DonationListItemAdapter.DonationItemCli
 
     private fun setupEnableDonationView() {
         enable_donation.visibility = View.VISIBLE
-        if(RoomCommonUtils.isOwner(roomInfo?.role?:"").not()){
+        if (RoomCommonUtils.isOwner(roomInfo?.role ?: "").not()) {
             enable_donation_streamer_view.visibility = View.GONE
-        }else{
+        } else {
             enable_donation_visitor_view.visibility = View.GONE
         }
     }
@@ -268,6 +278,13 @@ class RoomDonationFragment : Fragment(), DonationListItemAdapter.DonationItemCli
 
     override fun onDonationItemClicked(donationItems: DonationItems) {
         if (donationItems.totalInventory - donationItems.inventoryBought > 0)
-            SendDonationFragment.newInstance(donationItems).show(childFragmentManager, tag)
+            SendDonationFragment.newInstance(donationItems,
+                object : SendDonationFragment.DonationSuccessCallback {
+                    override fun onDonationSuccess() {
+                        roomContainerViewModel.fetchRoomDetails(roomInfo?._id,requireActivity())
+                    }
+                }).show(childFragmentManager, tag)
     }
+
+
 }

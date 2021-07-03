@@ -44,18 +44,14 @@ import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamingAccount
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerFBAuthParam
 import gg.turnip.streamer.ui.user.adapter.ProfileContentAdapter
 import gg.turnip.streamer.ui.user.bottomsheet.StreamRemoveChannelBottomsheet
-import gg.turnip.streamer.utils.AuthUtils
-import gg.turnip.streamer.utils.Config
-import gg.turnip.streamer.utils.Constants
-import gg.turnip.streamer.utils.Prefs
+import gg.turnip.streamer.utils.*
 import kotlinx.android.synthetic.main.fragment_profile.*
-import kotlinx.android.synthetic.main.fragment_profile.view.*
 import kotlinx.android.synthetic.main.view_profile_content.*
 import kotlinx.android.synthetic.main.view_profile_content.view.*
-import kotlinx.android.synthetic.main.view_profile_content.view.yt
 import kotlinx.android.synthetic.main.view_profile_tabs.*
 
-class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, View.OnClickListener {
+class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
+    View.OnClickListener {
 
     private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
     private val profileViewModel: ProfileViewModel by viewModels()
@@ -104,8 +100,6 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, V
 
         setUpTabsView()
         onTabSelected(true)
-
-        profileViewModel.getUserEarnings()
     }
 
     override fun onStart() {
@@ -129,7 +123,7 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, V
         }
 
 
-        profile_tab_switcher.adapter  = ProfileContentAdapter()
+        profile_tab_switcher.adapter = ProfileContentAdapter()
 
         profile_tab_switcher.addOnPageChangeListener(object : ViewPager.OnPageChangeListener {
 
@@ -154,7 +148,7 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, V
     }
 
     private fun updateKYCView() {
-        val status = Prefs.getString(Constants.KYC_STATUS,"")
+        val status = Prefs.getString(Constants.KYC_STATUS, "")
         if (AuthUtils.isUserTokenPresent().not()) {
             no_payments_view.visibility = View.INVISIBLE
             updateKYC.visibility = View.INVISIBLE
@@ -189,7 +183,7 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, V
     }
 
 
-    private fun onTabSelected(isAccounts : Boolean) {
+    private fun onTabSelected(isAccounts: Boolean) {
         if (isAccounts) {
             stream_account_text.isSelected = true
             account_highlighter.isEnabled = true
@@ -219,7 +213,7 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, V
             if (it != null) {
                 it.data.streamingAccounts?.let { it1 -> sharedViewModel.processStreamingAccounts(it1) }
 
-                onMeDataUpdated( view)
+                onMeDataUpdated(view)
             } else {
                 sharedViewModel.selectedStreamingPlatform.remove(StreamerSharedViewModel.StreamingPlatform.YOUTUBE)
             }
@@ -279,44 +273,57 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, V
         sharedViewModel.earningResponse.observe(viewLifecycleOwner, Observer {
             if (it is Success<EarningsResponse>) {
                 view_kyc_payments.visibility = View.VISIBLE
+                val paymentChargeText = StreamerRemoteConfig.getString(KEY_PAYMENT_CHARGE_TEXT)
+                val paymentChargeTV =
+                    view_kyc_payments.findViewById<TextView>(R.id.payment_charge_tv)
+                paymentChargeTV.text = paymentChargeText
+
                 val earningTextView = view_kyc_payments.findViewById<TextView>(R.id.earning_amount)
-                val paidEventPriceTv = view_kyc_payments.findViewById<TextView>(R.id.paid_event_price_tv)
-                val donationPriceTv = view_kyc_payments.findViewById<TextView>(R.id.donation_price_tv)
+                val paidEventPriceTv =
+                    view_kyc_payments.findViewById<TextView>(R.id.paid_event_price_tv)
+                val donationPriceTv =
+                    view_kyc_payments.findViewById<TextView>(R.id.donation_price_tv)
 
                 val values = it.data.data.total.total.toString().split(".")
                 val earningText = values[0]
                 earningTextView.text = earningText
 
                 if (values.size == 2) {
-                    val decimalTextView  = view_kyc_payments.findViewById<TextView>(R.id.earning_amount_decimal)
+                    val decimalTextView =
+                        view_kyc_payments.findViewById<TextView>(R.id.earning_amount_decimal)
                     decimalTextView.text = ".".plus(values[1])
                     decimalTextView.visibility = View.VISIBLE
                 }
 
                 val width = earningTextView.paint.measureText(earningText)
                 val height = earningTextView.lineHeight.toFloat()
-                earningTextView.paint.shader = LinearGradient(0f, 0f, width, height,
-                    intArrayOf(ContextCompat.getColor(requireContext(),R.color.gradient_start_yellow),
-                        ContextCompat.getColor(requireContext(),R.color.gradient_end_blue)),
+                earningTextView.paint.shader = LinearGradient(
+                    0f, 0f, width, height,
+                    intArrayOf(
+                        ContextCompat.getColor(requireContext(), R.color.gradient_start_yellow),
+                        ContextCompat.getColor(requireContext(), R.color.gradient_end_blue)
+                    ),
                     null,
                     Shader.TileMode.CLAMP
                 )
-                view_kyc_payments.findViewById<TextView>(R.id.settlement_amount).text = it.data.data.settled.total.toString()
+                view_kyc_payments.findViewById<TextView>(R.id.settlement_amount).text =
+                    it.data.data.settled.total.toString()
                 view_kyc_payments.findViewById<View>(R.id.launch_kyc_details).setOnClickListener {
                     launchKYCDetails()
                 }
 
-                view_kyc_payments.findViewById<ConstraintLayout>(R.id.view_breakup).setOnClickListener {
-                  toggelEarningsBreakupView()
-                }
+                view_kyc_payments.findViewById<ConstraintLayout>(R.id.view_breakup)
+                    .setOnClickListener {
+                        toggelEarningsBreakupView()
+                    }
 
 //                val paidEventPriceValue = it.data.data.total.roomEntry.toString().split(".")
-                val paidEventEarningText =it.data.data.total.roomEntry.toString()
+                val paidEventEarningText = it.data.data.total.roomEntry.toString()
                 paidEventPriceTv.text = paidEventEarningText
 
 
 //                val donationEventPriceValue = it.data.data.total.donation.toString().split(".")
-                val donationEventEarningText =it.data.data.total.donation.toString()
+                val donationEventEarningText = it.data.data.total.donation.toString()
                 donationPriceTv.text = donationEventEarningText
 
             } else {
@@ -341,7 +348,7 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, V
     ) {
         configureYTLayout(requireActivity(), view)
         configureFBLayout(requireActivity(), view)
-        configureTwitchLayout(requireActivity(),view)
+        configureTwitchLayout(requireActivity(), view)
         showLogoutButton()
         updateKYCView()
         profile_tab_switcher.adapter?.notifyDataSetChanged()
@@ -643,9 +650,10 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, V
         }
     }
 
-    private fun isStreamModule() = requireParentFragment().requireParentFragment() is StreamerNavHostFragment
+    private fun isStreamModule() =
+        requireParentFragment().requireParentFragment() is StreamerNavHostFragment
 
-    private fun showLogoutButton(){
+    private fun showLogoutButton() {
         btnLogout.visibility = if (AuthUtils.isUserTokenPresent()) View.VISIBLE else View.GONE
     }
 }

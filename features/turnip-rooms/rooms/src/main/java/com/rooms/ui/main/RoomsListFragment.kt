@@ -104,7 +104,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
 
         roomList.layoutManager =
             LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
-        clubListRV.layoutManager =
+        clubList.layoutManager =
             LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
         inviteCode?.let {
             if (AuthUtils.isUserTokenPresent()) {
@@ -368,14 +368,14 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
 //    )
 
     private fun setUpClubAdapter(clubsList: MutableList<Club>) {
-        if (clubListRV.adapter == null) {
-            clubListRV.adapter = ClubListAdapter(
+        if (clubList.adapter == null) {
+            clubList.adapter = ClubListAdapter(
                 context = requireContext(),
                 clubList = clubsList,
                 clubListItemSelectedListener = this
             )
         } else {
-            (clubListRV.adapter as ClubListAdapter).onUpdatedClubList(clubsList)
+            (clubList.adapter as ClubListAdapter).onUpdatedClubList(clubsList)
         }
     }
 
@@ -392,10 +392,10 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
 
                 if (isVisible) {
 //                    val clubOnboardingCoachmark by balloon(ClubOnboardingCoachmark::class)
-//                    clubOnboardingCoachmark?.showAlignBottom(clubListRV.findViewHolderForAdapterPosition(0)?.itemView?:clubListRV)
+//                    clubOnboardingCoachmark?.showAlignBottom(clubList.findViewHolderForAdapterPosition(0)?.itemView?:clubList)
 
 //                    val mFancyShowCaseView = FancyShowCaseView.Builder(requireActivity())
-//                        .focusOn(clubListRV.findViewHolderForAdapterPosition(0)?.itemView?:clubListRV)
+//                        .focusOn(clubList.findViewHolderForAdapterPosition(0)?.itemView?:clubList)
 //                        .customView(
 //                            R.layout.club_onboarding_coach_mark_1,
 //                            object : OnViewInflateListener {

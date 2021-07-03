@@ -21,6 +21,7 @@ import gg.turnip.streamer.network.remote.ApiClient
 import gg.turnip.streamer.service.FRAME_DROP_ALERT_THRESHOLD
 import gg.turnip.streamer.ui.overlay.OverlaySharedViewModel
 import gg.turnip.streamer.ui.overlay.expanded.footer.OverlayFooterPanel
+import gg.turnip.streamer.ui.overlay.expanded.footer.OverlayFooterPanelViewModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayPanel
 import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatOverlayPanel
 import gg.turnip.streamer.ui.overlay.expanded.panel.donationOverlay.DonationEntity
@@ -103,6 +104,12 @@ class ExpandedOverlay(
         viewModel.donationViewModel.donationEvent.observe(lifecycleOwner, Observer { donation ->
             donation?.let { listener.applyDonationEffect(it) }
         })
+
+        viewModel.forceReconnect.observe(lifecycleOwner, Observer {
+            if(it) {
+                sharedViewModel.handleEvent(OverlayFooterPanelViewModel.Controller.FORCE_RECONNECT)
+            }
+        })
     }
 
     fun toggleOverlayView(
@@ -151,7 +158,8 @@ class ExpandedOverlay(
                 EventType.CHAT,
                 EventType.DONATION,
                 EventType.SUBSCRIPTION,
-                EventType.STATS
+                EventType.STATS,
+                EventType.RECONNECT
             )
         )
         realTimeApi?.subscribe(subscribe, object : TurnipRealTimeEventListener {

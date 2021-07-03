@@ -10,6 +10,8 @@ public interface ConnectCheckerRtmp {
 
   void onConnectionSuccessRtmp();
 
+  void onForceReconnect();
+
   void onConnectionFailedRtmp(@NonNull String reason);
 
   void onNewBitrateRtmp(long bitrate, Boolean isVideo);

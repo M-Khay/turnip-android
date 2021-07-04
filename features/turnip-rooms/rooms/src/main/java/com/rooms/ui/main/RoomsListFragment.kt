@@ -434,9 +434,9 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
                 ivProfile.visibility = View.VISIBLE
                 Glide.with(requireContext()).load(Prefs.getString(Constants.PROFILE_PIC))
                     .fitCenter()
-                    .error(R.drawable.ic_gost_profile_icon_placeholder)
+                    .error(R.drawable.ic_profile_placeholder)
                     .transform(CenterCrop(), RoundedCorners(40))
-                    .placeholder(gg.turnip.streamer.R.drawable.ic_gost_profile_icon_placeholder)
+                    .placeholder(gg.turnip.streamer.R.drawable.ic_profile_placeholder)
                     .into(ivProfile as ImageView)
 
                 what_are_clubs.visibility = View.VISIBLE

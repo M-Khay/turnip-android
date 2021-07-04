@@ -4,6 +4,8 @@ import androidx.annotation.Keep
 import com.google.gson.annotations.SerializedName
 import com.rooms.network.data.clubdetail.ClubDetails
 import com.rooms.network.data.pusher.RoomEventMetadata
+import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.Prefs
 import java.io.Serializable
 
 @Keep
@@ -70,6 +72,17 @@ data class RoomInfo(
             members.add(member)
         }
         memberCount++
+    }
+
+    fun updatePublisher(payload: RoomEventMetadata?) {
+        payload?.members?.let {
+            updateMembers(it)
+        }
+        val self = members.find { it.agoraUid == Prefs.getInt(Constants.ROOM_UID) }
+        self?.let { user ->
+            publisher = user.publisher
+            role = user.role
+        }
     }
 }
 

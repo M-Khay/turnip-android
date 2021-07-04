@@ -119,10 +119,10 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
                     }
                 }
                 EventType.SWITCH_TO_AUDIENCE.eventName -> {
-                    roomInfo?.publisher = false
+                    roomInfo?.updatePublisher(it.payload)
                 }
                 EventType.SWITCH_TO_HOST.eventName -> {
-                    roomInfo?.publisher = true
+                    roomInfo?.updatePublisher(it.payload)
                 }
                 else -> {
                     // do Nothing

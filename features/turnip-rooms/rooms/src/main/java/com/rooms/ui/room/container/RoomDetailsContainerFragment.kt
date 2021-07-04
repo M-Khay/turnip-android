@@ -118,7 +118,12 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
                         Log.d("RoleSwitched", " ${it}")
                     }
                 }
-
+                EventType.SWITCH_TO_AUDIENCE.eventName -> {
+                    roomInfo?.publisher = false
+                }
+                EventType.SWITCH_TO_HOST.eventName -> {
+                    roomInfo?.publisher = true
+                }
                 else -> {
                     // do Nothing
                 }

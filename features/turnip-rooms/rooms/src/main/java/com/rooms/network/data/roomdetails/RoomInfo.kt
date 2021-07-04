@@ -92,7 +92,7 @@ data class RoomDetails(val description: String?, val eventTime: String?, val pri
 
 @Keep
 data class RegistrationDetails(
-    val registrationTemplate: RegistrationTemplate,
+    val registrationTemplate: RegistrationTemplate?,
     val inventoryBought: Int,
     val price: Float,
     val commissionPercent: Float,

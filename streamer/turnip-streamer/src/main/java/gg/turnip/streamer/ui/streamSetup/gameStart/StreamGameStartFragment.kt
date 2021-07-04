@@ -119,8 +119,8 @@ class StreamGameStartFragment : BaseNavFragment() {
 
         Glide.with(requireContext()).load(Prefs.getString(Constants.PROFILE_PIC))
             .transform(CenterCrop(), RoundedCorners(40))
-            .error(R.drawable.ic_gost_profile_icon_placeholder)
-            .placeholder(R.drawable.ic_gost_profile_icon_placeholder)
+            .error(R.drawable.ic_profile_placeholder)
+            .placeholder(R.drawable.ic_profile_placeholder)
             .into(ivProfile as ImageView)
     }
 

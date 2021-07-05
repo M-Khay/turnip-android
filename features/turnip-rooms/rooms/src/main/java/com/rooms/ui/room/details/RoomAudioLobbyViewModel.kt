@@ -8,6 +8,7 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.rooms.network.data.audioLobby.ChangeUserAudioLobbyRoleRequest
 import com.rooms.network.data.editroom.EditAudioLobbySettingsRequest
+import com.rooms.network.data.roomdetails.RaiseHandRequestBody
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RoomMembersResponse
 import com.rooms.network.data.roomsettings.UpdateRoomInfoRequest
@@ -63,6 +64,11 @@ class RoomAudioLobbyViewModel(context: Application) : AndroidViewModel(context) 
     private val _roomDetailsUpdateResponse: MutableLiveData<StatefulResult<Any>> =
         MutableLiveData()
     val roomDetailsUpdateResponse: LiveData<StatefulResult<Any>> get() = _roomDetailsUpdateResponse
+
+    //raise Hand
+    private val _memberRaiseHandResponse: MutableLiveData<StatefulResult<Any>> =
+        MutableLiveData()
+    val memberRaiseHandResponse: LiveData<StatefulResult<Any>> get() = _memberRaiseHandResponse
 
     val roomStatusEvent: MutableLiveData<RoomEvent> = MutableLiveData()
 
@@ -240,6 +246,23 @@ class RoomAudioLobbyViewModel(context: Application) : AndroidViewModel(context) 
                 TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
                     ?.logExceptionWithMessage(e, "API : /api/v1/rooms/{roomId}")
 
+            }
+        }
+    }
+
+    fun raiseHandForRoom(enable : Boolean,roomId: String, context: Context) {
+        scope.launch(ApiConstant.context) {
+            try {
+                val data =
+                    StatefulResponseHandler(_memberRaiseHandResponse) {
+                        repository.raiseHandForRoom(roomId, RaiseHandRequestBody(enable))
+                    }.handleResponse(
+                        context
+                    )
+                Log.d(TAG, data.toString())
+            } catch (e: Exception) {
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : Raise Hand")
             }
         }
     }

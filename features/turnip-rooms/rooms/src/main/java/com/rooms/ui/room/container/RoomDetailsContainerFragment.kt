@@ -47,6 +47,7 @@ import gg.turnip.streamer.utils.Prefs
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import kotlinx.android.synthetic.main.bottomview_room_register.*
 import kotlinx.android.synthetic.main.donation_feature_coachmark.*
+import kotlinx.android.synthetic.main.fab_option_view.*
 import kotlinx.android.synthetic.main.fragment_room_details_container.*
 import kotlinx.android.synthetic.main.internal_notification_view.*
 
@@ -123,6 +124,12 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
                 }
                 EventType.SWITCH_TO_HOST.eventName -> {
                     roomInfo?.updatePublisher(it.payload)
+                }
+                EventType.ROOM_UPDATE_MEMBERS.eventName -> {
+                    if (it.payload?.members?.isNotEmpty() == true) {
+                        roomInfo?.updateMembers(it.payload.members)
+                    }
+                    return
                 }
                 else -> {
                     // do Nothing

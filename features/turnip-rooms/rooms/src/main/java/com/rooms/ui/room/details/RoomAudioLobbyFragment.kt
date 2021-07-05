@@ -78,6 +78,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     private var rtmToken: String? = null
     private lateinit var binding: FragmentRoomAudioLobbyBinding
     private var micEnabled = false
+    private var handRaised = false
 
     private var mRooMembersViewAdapter: RoomMembersViewAdapter? = null
     private var isJoined = false
@@ -163,7 +164,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                 }
             }
 
-            val allowUserActions: Boolean = RoomCommonUtils.allowMuteUser(roomInfo?.permissions)
+            val allowUserActions: Boolean = RoomCommonUtils.isAdminOrOwner(roomInfo?.role ?: "")
             mRooMembersViewAdapter = RoomMembersViewAdapter(
                 requireContext(),
                 emptyList<RoomMembersInfoWithViewType>().toMutableList(),
@@ -173,12 +174,9 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                 if (allowUserActions) object : RoomMembersViewAdapter.RoomMemberEventListener {
                     override fun onUserProfileClick(
                         user: RoomMemberInfo,
-                        xPos: Int,
-                        yPos: Int,
-                        peekLeft: Boolean,
                         isMuted: Boolean
                     ) {
-                        onUserImageTap(user, xPos, yPos, peekLeft, isMuted)
+                        onUserImageTap(user, isMuted)
                     }
 
                 } else null
@@ -195,9 +193,6 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
 
     private fun onUserImageTap(
         user: RoomMemberInfo,
-        xPos: Int,
-        yPos: Int,
-        peekLeft: Boolean,
         isMuted: Boolean) {
 
         AudioLobbyMemberOptionDialogFragment(user, roomInfo?.hasAudience ?: false, isMuted).show(
@@ -212,6 +207,13 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
 
 
     private fun wireObservers() {
+
+        viewModel.memberRaiseHandResponse.observe(viewLifecycleOwner, Observer {
+            if( it is Success) {
+                raiseHandToggleSuccess()
+            }
+        })
+
         roomContainerViewModel.roomDetails.observe(
             viewLifecycleOwner,
             Observer<StatefulResult<RoomDetailsResponse>> { state ->
@@ -273,6 +275,17 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                 }
             }
         })
+    }
+
+    private fun toggleAudienceHand() {
+        roomInfo?.let {
+            viewModel.raiseHandForRoom(handRaised.not(),it._id,requireContext())
+        }
+    }
+
+    private fun raiseHandToggleSuccess() {
+        handRaised = !handRaised
+        binding.controlsView.hand_control.isActivated = handRaised
     }
 
     private fun joinAudioLobby() {
@@ -362,7 +375,8 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                                 roomInfo.publisher || !roomInfo.hasAudience,
                                 roomInfo.host,
                                 true,
-                                roomInfo.role
+                                roomInfo.role,
+                                roomInfo.handRaised
                             )
                     )
                     Log.d(TAG, " #### added to list: ")
@@ -379,6 +393,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         binding.controlsView.mic_control.isActivated =
             if (event is RoomEvent && event.channelKey == args?.channelKey) event.micOn else false
         binding.controlsView.mic_control.setOnClickListener { toggleMic() }
+        binding.controlsView.hand_control.setOnClickListener{toggleAudienceHand()}
         binding.controlsView.leave.setOnClickListener { onLeaveChannelClick() }
         binding.controlsView.speaker_control.setOnClickListener {
             ChangeAudioSourceDialogFragment.newInstance(viewModel.audioSource).show(
@@ -402,8 +417,9 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     }
 
     private fun updateMicControlVisibility(roomInfo: RoomInfo) {
-        binding.controlsView.mic_control.visibility =
-            if (roomInfo.publisher || !roomInfo.hasAudience) View.VISIBLE else View.GONE
+        val showMic = roomInfo.publisher || !roomInfo.hasAudience
+        binding.controlsView.mic_control.visibility = if (showMic) View.VISIBLE else View.GONE
+        binding.controlsView.hand_control.visibility = if (showMic) View.GONE else View.VISIBLE
     }
 
     private fun updateControlView() {

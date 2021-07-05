@@ -29,7 +29,7 @@ object PusherEventListener {
         if (channelToSubscribe.isNotEmpty()) {
             subscribedChannels.addAll(channelToSubscribe)
             val eventsList = listOf(EventType.JOIN_ROOM, EventType.LEAVE_ROOM, EventType.EMPTY_ROOM, EventType.KICK_ROOM, EventType.MUTE_ROOM,
-                EventType.CLUB_ROLE_CHANGE,EventType.UPDATE_PUBLISHER,EventType.SWITCH_TO_AUDIENCE,EventType.SWITCH_TO_HOST
+                EventType.CLUB_ROLE_CHANGE,EventType.UPDATE_PUBLISHER,EventType.SWITCH_TO_AUDIENCE,EventType.SWITCH_TO_HOST,EventType.ROOM_UPDATE_MEMBERS
             )
             channelToSubscribe.forEach {
                 val subscribe = Subscribe(it, eventsList)
@@ -117,7 +117,8 @@ object PusherEventListener {
     val roomEventList = listOf(EventType.JOIN_ROOM, EventType.LEAVE_ROOM, EventType.EMPTY_ROOM,
         EventType.KICK_ROOM, EventType.MUTE_ROOM,
         EventType.CLUB_ROLE_CHANGE,EventType.UPDATE_PUBLISHER,
-        EventType.SWITCH_TO_AUDIENCE,EventType.SWITCH_TO_HOST
+        EventType.SWITCH_TO_AUDIENCE,EventType.SWITCH_TO_HOST,
+        EventType.ROOM_UPDATE_MEMBERS
     )
 
 }

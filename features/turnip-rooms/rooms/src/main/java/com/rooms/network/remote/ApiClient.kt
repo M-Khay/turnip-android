@@ -13,6 +13,7 @@ import com.rooms.network.data.registration.CreateRoomRegistrationRequest
 import com.rooms.network.data.registration.DoRoomRegistrationRequest
 import com.rooms.network.data.registration.EndRegistrationRequest
 import com.rooms.network.data.registration.UpdateItemPriceRequest
+import com.rooms.network.data.roomdetails.RaiseHandRequestBody
 import com.rooms.network.data.roomsettings.UpdateRoomInfoRequest
 import com.rooms.network.remote.data.CreateNewClubRequest
 import com.rooms.network.remote.data.CreateNewRoomRequest
@@ -179,6 +180,8 @@ class ApiClient(context: Context) {
     suspend fun updateHostNote(roomId: String,note : UpdateHostNote) = apiService.updateHostNote(roomId,note)
 
     suspend fun getRoomRegistrationEntries(roomId: String) = apiService.getRoomRegistrationEntries(roomId)
+
+    suspend fun raiseHandForRoom(roomId: String, raiseHandRequestBody: RaiseHandRequestBody) = apiService.raiseHandForRoom(roomId,raiseHandRequestBody)
 
 }
 

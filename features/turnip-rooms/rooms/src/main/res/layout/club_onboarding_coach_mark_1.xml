@@ -3,10 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="@dimen/two_hundred_ninety_six"
     android:layout_height="wrap_content"
-    android:background="@drawable/onbaording_coachmark_background"
     android:paddingStart="@dimen/sixteen_dp"
-    android:layout_marginTop="212dp"
-    android:layout_marginStart="56dp"
     android:paddingTop="@dimen/twenty_four_dp"
     android:paddingEnd="@dimen/twenty_four_dp"
     android:paddingBottom="@dimen/sixteen_dp">

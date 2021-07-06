@@ -263,7 +263,6 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
         sharedViewModel.meDataResponse.observe(
             viewLifecycleOwner,
             Observer {
-
                 if (it != null) {
                     onMeDataUpdated(view)
                 }

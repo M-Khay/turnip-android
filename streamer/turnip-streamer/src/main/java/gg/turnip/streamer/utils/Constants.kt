@@ -281,7 +281,7 @@ object Coachmark {
 
     fun showAudioIssueCoachmark(coachMarkName: String): Boolean {
         val isUserLoggedIn = AuthUtils.isUserTokenPresent()
-        val isFirstSession = Prefs.getInt(Constants.SESSION_COUNT, 0) <= 1
+        val isFirstSession = Prefs.getInt(Constants.SESSION_COUNT, 0) < 1
         val correctAndroidVersion =
             Build.VERSION.SDK_INT == Build.VERSION_CODES.P || Build.VERSION.SDK_INT == 30
 

@@ -150,8 +150,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
             dismissFab()
             CreateNewRoomDialogFragment.newInstance(
                 false,
-                ownedClubList[0].name,
-                ownedClubList[0]._id,
+                null,
                 ownedClubList,
                 this
             ).show(

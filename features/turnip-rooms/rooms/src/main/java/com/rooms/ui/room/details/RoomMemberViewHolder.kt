@@ -28,7 +28,7 @@ open class PublisherViewHolder(
     val context: Context,
     val onItemClick: (
         user: RoomMemberInfo,
-        x: Int, y: Int, left: Boolean, isMuted: Boolean
+        isMuted: Boolean
     ) -> Unit
 ) : BaseViewHolder(view) {
     override fun bind(data: Any?) {
@@ -80,17 +80,7 @@ open class PublisherViewHolder(
 
         if (!member.host) {
             view.person_view.setOnClickListener {
-                val originalPos = IntArray(2)
-                view.name.getLocationInWindow(originalPos)
-                val viewPeekLeft: Boolean = position % 3 != 2
-                val x =
-                    originalPos[0] + if (viewPeekLeft) view.name.width / 2 else -view.width / 4
-                val y = originalPos[1] - 16
-                Log.d(
-                    RoomMembersViewAdapter.TAG,
-                    "setData: position : $position isLeft : $viewPeekLeft"
-                )
-                onItemClick(member, x, y, viewPeekLeft, isMuted)
+                onItemClick(member,isMuted)
             }
         }else{
             view.person_view.setOnClickListener {
@@ -117,7 +107,7 @@ class AudienceViewHolder(
     private val context: Context,
     private val onItemClick: (
         user: RoomMemberInfo,
-        x: Int, y: Int, left: Boolean, isMuted: Boolean
+        isMuted: Boolean
     ) -> Unit
 ) : BaseViewHolder(view) {
     override fun bind(data: Any?) {
@@ -168,22 +158,10 @@ class AudienceViewHolder(
 
         if(!member.host) {
             view.person_view_audience.setOnClickListener {
-                val originalPos = IntArray(2)
-                view.name_audience.getLocationInWindow(originalPos)
-                val viewPeekLeft: Boolean = position % 3 != 2
-                val x =
-                    originalPos[0] + if (viewPeekLeft) view.name_audience.width / 2 else -view.width / 4
-                val y = originalPos[1] - 16
-                Log.d(
-                    RoomMembersViewAdapter.TAG,
-                    "setData: position : $position isLeft : $viewPeekLeft"
-                )
-                onItemClick(member, x, y, viewPeekLeft, isMuted)
+                onItemClick(member, isMuted)
             }
         }
 
-        // Audience is always in mute state
-        view.user_mute_state_audience.visibility = View.VISIBLE
         if (isSpeaking) {
             if (view.speech_indicator_audienece.visibility == View.GONE) {
                 view.speech_indicator_audienece.visibility = View.VISIBLE
@@ -192,6 +170,7 @@ class AudienceViewHolder(
         } else {
             view.speech_indicator_audienece.visibility = View.GONE
         }
+        view.hand_audience.visibility = if (member.handRaised == true)  View.VISIBLE else View.GONE
     }
 }
 

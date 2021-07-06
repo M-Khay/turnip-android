@@ -48,9 +48,9 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
     private val coroutineContext: CoroutineContext get() = parentJob + Dispatchers.Default
     private val scope = CoroutineScope(coroutineContext)
 
-    lateinit var selectedIcon: String
+     var selectedIcon: String? = null
 
-    lateinit var ownedClubList: List<Club>
+    var ownedClubList: List<Club>? = null
 
     var selectedClubId: String? = null
 
@@ -59,7 +59,6 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
     companion object {
         fun newInstance(
             isAClubRoom: Boolean,
-            clubName: String?,
             clubId: String?,
             clubList: List<Club>,
             createNewRoomListener: CreateNewRoomListener
@@ -67,7 +66,6 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
             CreateNewRoomDialogFragment().apply {
                 arguments = Bundle().apply {
                     putBoolean(IS_A_CLUB_ROOM, isAClubRoom)
-                    putString(CLUB_NAME, clubName ?: "")
                     putString(CLUB_ID, clubId)
                     ownedClubList = clubList
                     listener = createNewRoomListener
@@ -89,6 +87,7 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
 
         if (arguments?.getBoolean(IS_A_CLUB_ROOM) == true) {
             showCreateRoomInsideClubFlow()
@@ -130,7 +129,7 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
                 val clubID: String? = selectedClubId
 
                 val createNewRoomRequest =
-                    CreateNewRoom(type, name, thumbnailType, thumbnailUrl, clubID)
+                    CreateNewRoom(type, name, thumbnailType, thumbnailUrl?:"", clubID)
                 createNewClubOrRoomViewModel.createNewRoom(createNewRoomRequest)
             }
         }
@@ -148,13 +147,17 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
     }
 
     private fun showCreateRoomFromHomePageFlow() {
-        selectedClubId = ownedClubList[0]._id
-        select_club_container.visibility = View.VISIBLE
-        select_club_tv.text = ownedClubList[0].name
-        Glide.with(requireContext()).load(ownedClubList[0].thumbnailUrl)
-            .into(selected_club_iv)
-        create.text = resources.getString(R.string.create_club_room_button_text)
+        if (ownedClubList?.isNotEmpty() == true) {
+            selectedClubId = ownedClubList?.getOrNull(0)?._id
+            select_club_container.visibility = View.VISIBLE
+            select_club_tv.text = ownedClubList?.getOrNull(0)?.name
+            Glide.with(requireContext()).load(ownedClubList?.getOrNull(0)?.thumbnailUrl)
+                .into(selected_club_iv)
+            create.text = resources.getString(R.string.create_club_room_button_text)
 
+        } else {
+            showNoClubOwnedFlow()
+        }
     }
 
 
@@ -162,7 +165,11 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
         select_club_container.visibility = View.GONE
         create_room_title.text = resources.getString(R.string.name_your_room_text)
         create.text = resources.getString(R.string.create_club_room_button_text)
+    }
 
+    private fun showNoClubOwnedFlow() {
+        no_owned_club_view.visibility = View.VISIBLE
+        create_bt.visibility = View.GONE
     }
 
     private fun showRoomOrClubIconOptions(icons: List<RoomIcons>) {

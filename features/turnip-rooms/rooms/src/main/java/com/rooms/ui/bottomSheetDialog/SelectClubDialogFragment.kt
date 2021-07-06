@@ -14,7 +14,7 @@ import kotlinx.android.synthetic.main.bottomsheet_select_club.*
 class SelectClubDialogFragment(): BottomSheetDialogFragment() {
 
     lateinit var listener: SelectedClubListener
-    lateinit var ownedClubList: List<Club>
+    var ownedClubList: List<Club>? = null
 
     interface SelectedClubListener {
         fun selectedClub(club: Club)
@@ -36,7 +36,7 @@ class SelectClubDialogFragment(): BottomSheetDialogFragment() {
         super.onViewCreated(view, savedInstanceState)
         club_list_rv.layoutManager =
             LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
-        club_list_rv.adapter = SelectClubAdapter(requireContext(), ownedClubList, object :
+        club_list_rv.adapter = SelectClubAdapter(requireContext(), ownedClubList?: emptyList(), object :
             SelectedClubListener {
             override fun selectedClub(club: Club) {
                 dismiss()
@@ -49,7 +49,7 @@ class SelectClubDialogFragment(): BottomSheetDialogFragment() {
     companion object {
         fun newInstance(
             selectedClubListener: SelectedClubListener,
-            clubList: List<Club>
+            clubList: List<Club>?
         ): SelectClubDialogFragment =
             SelectClubDialogFragment().apply {
                 listener = selectedClubListener

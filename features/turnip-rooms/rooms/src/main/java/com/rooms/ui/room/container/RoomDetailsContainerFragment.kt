@@ -45,11 +45,13 @@ import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.Prefs
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
+import io.reactivex.rxjava3.disposables.Disposable
 import kotlinx.android.synthetic.main.bottomview_room_register.*
 import kotlinx.android.synthetic.main.donation_feature_coachmark.*
 import kotlinx.android.synthetic.main.fab_option_view.*
 import kotlinx.android.synthetic.main.fragment_room_details_container.*
 import kotlinx.android.synthetic.main.internal_notification_view.*
+import java.lang.Exception
 
 class RoomDetailsContainerFragment : BaseNavFragment() {
 
@@ -63,6 +65,7 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
     private var roomInfo: RoomInfo? = null
     private var badgeCounter = 0
     private var lastSelectedPage = 0
+    var pusherEventDisposable : Disposable? = null
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -89,9 +92,16 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
         }
     }
 
+    override fun onDestroyView() {
+        super.onDestroyView()
+        if (pusherEventDisposable?.isDisposed == false) {
+            pusherEventDisposable?.dispose()
+        }
+    }
+
 
     private fun subscribeToPusherEvent() {
-        var pusherEventDisposable = PusherEventListener.getPusherEventObservable()
+        pusherEventDisposable = PusherEventListener.getPusherEventObservable()
             .subscribeOn(AndroidSchedulers.mainThread()).subscribe {
                 onPusherEvent(it)
             }
@@ -130,6 +140,18 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
                         roomInfo?.updateMembers(it.payload.members)
                     }
                     return
+                }
+                EventType.ROOM_UPDATE.eventName -> {
+                    it.payload?.let { meta ->
+                        try {
+                            roomInfo = RoomInfo(meta._id!!,meta.name,meta.thumbnailUrl!!,meta.userId!!,
+                                meta.agoraChannel!!,meta.memberCount,meta.audienceCount,meta.publisherCount,meta.host!!,meta.roomEntryAllowed!!,meta.inviteDynamicLink!!,
+                                meta.members?.toMutableList() ?: mutableListOf(),meta.club,meta.rtmToken!!,meta.details!!,meta.hasRegistration!!,meta.hasDonation!!,meta.registrationDetails,meta.joinMuted!!,
+                                meta.permissions!!,meta.role!!,meta.hasAudience!!,meta.publisher!!,meta.hostNote!!,meta.kycStatus!!,meta.handRaised!!)
+                        } catch (e : Exception) {
+                            Log.e(TAG, "onPusherEvent: ExceptionParsing",e )
+                        }
+                    }
                 }
                 else -> {
                     // do Nothing
@@ -426,5 +448,7 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
             Prefs.putBoolean(navigationArgs.roomID, true)
     }
 
-
+    companion object {
+        const val TAG = "RoomDetailsContainerFragment"
+    }
 }

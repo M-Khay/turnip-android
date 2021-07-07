@@ -108,6 +108,11 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        updateSettingsView()
+    }
+
 
     private fun initView() {
         initControlsView()
@@ -221,6 +226,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                     is Success<RoomDetailsResponse> -> {
                         roomInfo = state.data.data
                         initControlsView()
+                        updateSettingsView()
                         binding.errorView.visibility = View.GONE
                         binding.roomDetailsContainer.visibility = View.VISIBLE
                         if (roomInfo != null) {
@@ -376,7 +382,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                                 roomInfo.host,
                                 true,
                                 roomInfo.role,
-                                roomInfo.handRaised
+                                false
                             )
                     )
                     Log.d(TAG, " #### added to list: ")
@@ -400,6 +406,9 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                 childFragmentManager, tag
             )
         }
+    }
+
+    private fun updateSettingsView() {
         roomInfo?.let { roomInfo ->
             if (RoomCommonUtils.isAdminOrOwner(roomInfo.role)) {
                 binding.controlsView.audio_room_settings.apply {

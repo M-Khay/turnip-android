@@ -7,7 +7,7 @@ import com.google.gson.annotations.SerializedName
 data class GetDonationResponse(val data: DonationSentOrReceived)
 
 @Keep
-data class DonationSentOrReceived(val received: List<DonationReceived>, val sent: List<DonationSent>)
+data class DonationSentOrReceived(val received: List<DonationReceived>?, val sent: List<DonationSent>?)
 
 @Keep
 data class DonationSent(

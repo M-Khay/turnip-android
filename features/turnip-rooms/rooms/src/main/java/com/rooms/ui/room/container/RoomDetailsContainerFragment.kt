@@ -66,6 +66,7 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
     private var badgeCounter = 0
     private var lastSelectedPage = 0
     var pusherEventDisposable : Disposable? = null
+    lateinit var roomDetailsFragmentList : MutableList<Fragment>
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -143,18 +144,25 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
                 }
                 EventType.ROOM_UPDATE.eventName -> {
                     it.payload?.let { meta ->
-                        try {
-                            roomInfo = RoomInfo(meta._id!!,meta.name,meta.thumbnailUrl!!,meta.userId!!,
-                                meta.agoraChannel!!,meta.memberCount,meta.audienceCount,meta.publisherCount,meta.host!!,meta.roomEntryAllowed!!,meta.inviteDynamicLink!!,
-                                meta.members?.toMutableList() ?: mutableListOf(),meta.club,meta.rtmToken!!,meta.details!!,meta.hasRegistration!!,meta.hasDonation!!,meta.registrationDetails,meta.joinMuted!!,
-                                meta.permissions!!,meta.role!!,meta.hasAudience!!,meta.publisher!!,meta.hostNote!!,meta.kycStatus!!,meta.handRaised!!)
-                        } catch (e : Exception) {
-                            Log.e(TAG, "onPusherEvent: ExceptionParsing",e )
+                        roomInfo?.updateAllData(meta)
+                        Handler(Looper.getMainLooper()).post {
+                            updateViewOnRoomInfoUpdate()
                         }
                     }
                 }
                 else -> {
                     // do Nothing
+                }
+            }
+        }
+    }
+
+    private fun updateViewOnRoomInfoUpdate() {
+        updateHeaderView(roomInfo)
+        if (this::roomDetailsFragmentList.isInitialized) {
+            roomDetailsFragmentList.forEach { fragment ->
+                if (fragment.isResumed) {
+                    fragment.onResume()
                 }
             }
         }
@@ -221,7 +229,7 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
 
     private fun setupFragments() {
         if (viewPager.adapter == null) {
-            val roomDetailsFragmentList = mutableListOf<Fragment>()
+            roomDetailsFragmentList = mutableListOf()
             val mRoomDetailsArgs = RoomDetailsArgs(
                 navigationArgs.channelName,
                 navigationArgs.channelKey,
@@ -413,7 +421,7 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
         donations_coachmark.visibility = View.GONE
     }
 
-    fun setupNavigatonHeaderWithViewPager() {
+    private fun setupNavigatonHeaderWithViewPager() {
 
         donations.setOnClickListener {
             viewPager.currentItem = 3

@@ -64,6 +64,11 @@ class RoomInfoFragment : BaseNavFragment(),
         wireListeners()
     }
 
+    override fun onResume() {
+        super.onResume()
+        setupRoomInfoView()
+    }
+
 
     private fun wireObserver() {
 

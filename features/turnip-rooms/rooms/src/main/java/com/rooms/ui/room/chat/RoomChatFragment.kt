@@ -62,7 +62,6 @@ class RoomChatFragment : Fragment() {
         payments.adapter = chatsListAdapter
         setupObserver()
         wireListener()
-
     }
 
     private fun setupView() {
@@ -247,6 +246,10 @@ class RoomChatFragment : Fragment() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        setupView()
+    }
 
 
 

@@ -213,9 +213,9 @@ class RoomDonationFragment : Fragment(), DonationListItemAdapter.DonationItemCli
             donationResponse?.let {
                 if (RoomCommonUtils.isAdminOrOwner(roomInfo.role)) {
                     donation_view_participant.visibility = View.GONE
-                    if (it.data.received.isEmpty()) {
+                    //when empty
+                    if (it.data.received?.isNotEmpty() == false ) {
                         donation_received_tv.visibility = View.GONE
-
                         all_donation_tv.visibility = View.GONE
                         val adapter =
                             AllStickerListItemAdapter(requireContext(), donationItemList)
@@ -225,12 +225,12 @@ class RoomDonationFragment : Fragment(), DonationListItemAdapter.DonationItemCli
                         val donationReceivedItemList = mutableListOf<DonationReceivedItem>()
                         donation_received_tv.text = resources.getString(
                             R.string.sticker_received,
-                            it.data.received.size
+                            it.data.received?.size
                         )
                         empty_donation_container.visibility = View.GONE
                         all_stickers_tv.visibility = View.GONE
 
-                        it.data.received.forEach { donationItem ->
+                        it.data.received?.forEach { donationItem ->
                             donationReceivedItemList.add(
                                 DonationReceivedItem(
                                     donationItem._id,
@@ -252,13 +252,13 @@ class RoomDonationFragment : Fragment(), DonationListItemAdapter.DonationItemCli
                         DonationListItemAdapter(requireContext(), donationItemList, this)
                     donation_stickers_rv.adapter = adapter
 
-                    if (it.data.sent.isEmpty()) {
+                    if (it.data.sent?.isNotEmpty() == false) {
                         donation_sent.visibility = View.GONE
                     } else {
                         donation_sent.visibility = View.VISIBLE
                     }
                     donation_sent.text =
-                        resources.getString(R.string.donation_sent, it.data.sent.size)
+                        resources.getString(R.string.donation_sent, it.data.sent?.size)
                 }
             }
         }

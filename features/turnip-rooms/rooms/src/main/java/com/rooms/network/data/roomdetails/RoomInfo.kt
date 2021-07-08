@@ -85,7 +85,6 @@ data class RoomInfo(
         val self = members.find { it.agoraUid == Prefs.getInt(Constants.ROOM_UID) }
         self?.let { user ->
             publisher = user.publisher
-            role = user.role
         }
     }
 

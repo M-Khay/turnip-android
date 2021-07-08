@@ -159,6 +159,7 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
 
     private fun updateViewOnRoomInfoUpdate() {
         updateHeaderView(roomInfo)
+        setupView()
         if (this::roomDetailsFragmentList.isInitialized) {
             roomDetailsFragmentList.forEach { fragment ->
                 if (fragment.isResumed) {
@@ -315,10 +316,15 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
         if (RoomCommonUtils.hasEditRoomPermissions(roomInfo?.permissions ?: arrayListOf())) {
             settings.visibility = View.VISIBLE
             settings.setOnClickListener { onSettingsClicked() }
+        } else {
+            settings.visibility = View.GONE
         }
         if (RoomCommonUtils.isOwner(roomInfo?.role ?: "")) {
             coachmark_title.text = "Donation Stickers"
             coachmark_subtitle.text = "Now fans can support you by donating stickers"
+        } else {
+            coachmark_title.text = null
+            coachmark_subtitle.text = null
         }
     }
 

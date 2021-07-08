@@ -420,6 +420,8 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                         ).show(childFragmentManager, this@RoomAudioLobbyFragment.tag)
                     }
                 }
+            } else {
+                binding.controlsView.audio_room_settings.visibility = View.GONE
             }
             updateMicControlVisibility(roomInfo)
         }

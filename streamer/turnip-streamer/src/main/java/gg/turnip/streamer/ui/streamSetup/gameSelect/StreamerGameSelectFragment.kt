@@ -105,8 +105,13 @@ class StreamerGameSelectFragment : BaseNavFragment() {
             } else {
                 //Game not installed
                 sharedViewModel.streamDescParam.postValue(streamDescParam)
-                if (!dialogGameNotInstalled.isVisible)
-                    findNavController().navigate(R.id.action_StreamGameSelectFragment_to_StreamGameInstallDialog)
+                if (!dialogGameNotInstalled.isVisible) {
+                    if (findNavController().currentDestination?.id == R.id.StreamGameSelectFragment) {
+                        findNavController().navigate(R.id.action_StreamGameSelectFragment_to_StreamGameInstallDialog)
+                    } else if (findNavController().currentDestination?.id == R.id.StreamMoreGamesDialog) {
+                        findNavController().navigate(R.id.action_StreamMoreGamesDialog_to_StreamGameInstallDialog)
+                    }
+                }
 
             }
 

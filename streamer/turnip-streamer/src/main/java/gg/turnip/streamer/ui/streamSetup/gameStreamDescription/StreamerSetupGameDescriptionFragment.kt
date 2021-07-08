@@ -382,7 +382,7 @@ class StreamerSetupGameDescriptionFragment : BaseNavFragment(),
         val mimeTypes = arrayOf("image/jpeg", "image/png")
         val pickPhoto =
             Intent(Intent.ACTION_OPEN_DOCUMENT, MediaStore.Images.Media.EXTERNAL_CONTENT_URI)
-                .putExtra(Intent.EXTRA_MIME_TYPES, mimeTypes)
+                .putExtra(Intent.EXTRA_MIME_TYPES, mimeTypes).setType("image/*")
         requireParentFragment().requireParentFragment()
             .startActivityForResult(pickPhoto, PermissionHelper.REQUEST_CODE_SELECT_THUMBNAIL_IMAGE)
     }

@@ -1,7 +1,7 @@
 package gg.turnip.streamer.ui.overlay.expanded.audioSlider
 
-import android.view.MotionEvent
 import android.view.View
+import android.widget.CompoundButton
 import android.widget.SeekBar
 import androidx.lifecycle.LifecycleOwner
 import gg.turnip.streamer.service.DEFAULT_INTERNAL_AUDIO_PERCENTAGE
@@ -11,6 +11,8 @@ import kotlinx.android.synthetic.main.streamer_overlay_expanded_slider.view.*
 
 class AudioSliderView(val view : View,
                       val viewModel : OverlayFooterPanelViewModel) {
+
+    val checkChangedListener = CompoundButton.OnCheckedChangeListener { _, _ -> viewModel.toggleMic() }
 
     init {
         setupView()
@@ -31,9 +33,20 @@ class AudioSliderView(val view : View,
                 // do nothing
             }
         })
+        val audioSwitchView = view.audio_slider.audioSwitch
 
-        view.audio_slider.audioSwitch.setOnCheckedChangeListener { _, _ -> viewModel.toggleMic() }
+        audioSwitchView.setOnCheckedChangeListener(checkChangedListener)
         view.audio_slider.setOnClickListener(View.OnClickListener { return@OnClickListener; })
+
+        view.addOnLayoutChangeListener { v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom ->
+            if (viewModel.micOn != audioSwitchView.isChecked) {
+                audioSwitchView.setOnCheckedChangeListener(null)
+                audioSwitchView.isChecked = viewModel.micOn
+                audioSwitchView.setOnCheckedChangeListener(checkChangedListener)
+            }
+        }
+
+
     }
 
     private fun setupView() {

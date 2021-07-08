@@ -11,12 +11,12 @@ import gg.turnip.streamer.utils.Log
 
 class OverlayFooterPanelViewModel(
     moshi: Moshi,
-    micOn: Boolean,
-    cameraOn: Boolean,
-    screenShareOn: Boolean,
+    var micOn: Boolean,
+    var cameraOn: Boolean,
+    var screenShareOn: Boolean,
     val streamOn: () -> Boolean,
     internalAudioFactor: Int,
-    selectedBitrateFactor: Int
+    private val selectedBitrateFactor: Int
 ) : OverlayViewModel {
 
     val totalViewers: LiveData<Int>
@@ -39,15 +39,9 @@ class OverlayFooterPanelViewModel(
     private val internalAudioPercentage = MutableLiveData<TurnipEvent<Int>>(TurnipEvent<Int>(internalAudioFactor))
 
     private val selectedBitrate = MutableLiveData<Int>()
-    private val selectedBitrateFactor = selectedBitrateFactor
 
     private var totalViewersCount = 0
     private var currentViewersCount = 0
-
-    var micOn = micOn
-    var cameraOn = cameraOn
-    var screenShareOn = screenShareOn
-//    var streamOn = streamOn()
 
     enum class Controller {
         MUTE_MICE,

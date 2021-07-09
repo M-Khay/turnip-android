@@ -11,6 +11,7 @@ import com.example.rooms_ui.R
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.rooms.network.data.roomdetails.RoomMemberInfo
 import com.rooms.ui.room.details.RoomAudioLobbyFragment
+import com.rooms.util.RoomCommonUtils
 import kotlinx.android.synthetic.main.bottomsheet_audio_room_member_option.*
 
 class AudioLobbyMemberOptionDialogFragment(
@@ -43,13 +44,14 @@ class AudioLobbyMemberOptionDialogFragment(
         mute_action_container.setOnClickListener {
             if (isMuted.not()) {
                 (parentFragment as? RoomAudioLobbyFragment)?.muteUser(
-                    userId = user.id)
+                    userId = user.id
+                )
             }
             dismiss()
 
         }
 
-        role_container.setOnClickListener {
+        audio_looby_role_container.setOnClickListener {
             (parentFragment as? RoomAudioLobbyFragment)?.changeUserRole(
                 userId = user.id,
                 isPublisher = user.publisher.not()
@@ -63,6 +65,13 @@ class AudioLobbyMemberOptionDialogFragment(
 
         }
 
+        club_role_container.setOnClickListener {
+            RoomCommonUtils.isAdmin(user.role)
+            (parentFragment as? RoomAudioLobbyFragment)?.updateUserClubLevelRole(userId = user.id, makeAdmin = RoomCommonUtils.isAdmin(user.role).not())
+            dismiss()
+        }
+
+
     }
 
     private fun setupView() {
@@ -73,7 +82,7 @@ class AudioLobbyMemberOptionDialogFragment(
 
 
         if (hasAudience) {
-            role_container.visibility = View.VISIBLE
+            audio_looby_role_container.visibility = View.VISIBLE
             if (user.publisher) {
                 mute_action_container.visibility = View.VISIBLE
                 role_text.text = resources.getString(R.string.move_audience_text)
@@ -84,12 +93,23 @@ class AudioLobbyMemberOptionDialogFragment(
                 role_text.text = resources.getString(R.string.move_publisher_text)
             }
         } else {
-            role_container.visibility = View.GONE
+            audio_looby_role_container.visibility = View.GONE
             mute_action_container.visibility = View.VISIBLE
         }
 
-        if(isMuted){
+        if (isMuted) {
             mute_action_container.visibility = View.GONE
+        }
+
+
+        if (RoomCommonUtils.isAdminOrOwner(user.role)) {
+            Glide.with(requireContext()).load(R.drawable.ic_admin_remove)
+                .into(room_role_iv)
+            room_role_tv.text = resources.getString(R.string.remove_club_admin)
+        } else {
+            room_role_tv.text = resources.getString(R.string.make_club_admin)
+            Glide.with(requireContext()).load(R.drawable.ic_admin)
+                .into(room_role_iv)
         }
 
 

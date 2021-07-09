@@ -43,37 +43,37 @@ class RoomSettingsFragment : BaseNavFragment() {
         populateRoomData()
         wireObservers()
         initListeners()
-        setupView()
+//        setupView()
     }
 
-    private fun setupView() {
-        if (RoomCommonUtils.hasDeleteRoomPermission(args.permissionList?.toList() ?: arrayListOf() )) {
-            delete_room.visibility = View.VISIBLE
-        }
-        if (RoomCommonUtils.hasFetchMemberPermission(args.permissionList?.toList() ?: arrayListOf() )) {
-            members.visibility = View.VISIBLE
-        }
-    }
+//    private fun setupView() {
+//        if (RoomCommonUtils.hasDeleteRoomPermission(args.permissionList?.toList() ?: arrayListOf() )) {
+//            delete_room.visibility = View.VISIBLE
+//        }
+//        if (RoomCommonUtils.hasFetchMemberPermission(args.permissionList?.toList() ?: arrayListOf() )) {
+//            members.visibility = View.VISIBLE
+//        }
+//    }
 
     private fun initListeners() {
         back_icon.setOnClickListener { findNavController().popBackStack() }
 
-        delete_room.setOnClickListener {
-            val dialog = DeleteConfirmBottomSheet.newInstance(isDeleteRoom = true)
-            dialog.show(childFragmentManager, "delete_room_bottom_sheet")
-        }
-        share_room.setOnClickListener {
-            inviteUsingLink()
-        }
-
-        members.setOnClickListener {
-            findNavController().navigate(
-                RoomSettingsFragmentDirections.actionRoomSettingsFragmentToRoomMembersFragment(
-                    args.roomId,
-                    args.isOwner
-                )
-            )
-        }
+//        delete_room.setOnClickListener {
+//            val dialog = DeleteConfirmBottomSheet.newInstance(isDeleteRoom = true)
+//            dialog.show(childFragmentManager, "delete_room_bottom_sheet")
+//        }
+//        share_room.setOnClickListener {
+//            inviteUsingLink()
+//        }
+//
+//        members.setOnClickListener {
+//            findNavController().navigate(
+//                RoomSettingsFragmentDirections.actionRoomSettingsFragmentToRoomMembersFragment(
+//                    args.roomId,
+//                    args.isOwner
+//                )
+//            )
+//        }
         profile_icon.setOnClickListener {
             onProfileIconClicked()
         }
@@ -99,27 +99,10 @@ class RoomSettingsFragment : BaseNavFragment() {
 
     }
 
-    fun deleteRoom() {
-        viewModel.deleteRoom(args.roomId, requireActivity())
-    }
+
 
     private fun wireObservers() {
 
-        viewModel.roomDeleteResponse.observe(
-            viewLifecycleOwner,
-            Observer<StatefulResult<Any>> { state ->
-                when (state) {
-                    is Success<Any> -> {
-                        onDeleteRoomSuccess()
-                    }
-                    is Loading -> {
-                        Log.d(TAG, "room delete Loading ")
-                    }
-                    is Failed -> {
-                        Log.d(TAG, "room delete api failed")
-                    }
-                }
-            })
 
         viewModel.roomDetailsUpdateResponse.observe(
             viewLifecycleOwner,
@@ -139,25 +122,18 @@ class RoomSettingsFragment : BaseNavFragment() {
 
     }
 
-    private fun onDeleteRoomSuccess() {
-        findNavController().popBackStack(R.id.roomsListFragment, false)
-        requireActivity().startService(Intent(context, RoomService::class.java).apply {
-            action = RoomService.RoomAction.LEAVE_ROOM.name
-        })
-    }
-
-    private fun inviteUsingLink() {
-        if (!TextUtils.isEmpty(args.inviteLink)) {
-            val shareRoomInviteLink = Intent(Intent.ACTION_SEND)
-            shareRoomInviteLink.type = "text/*"
-            shareRoomInviteLink.putExtra(
-                Intent.EXTRA_TEXT,
-                "Join ${args.roomName} @ ${args.inviteLink}"
-            )
-            val intent = Intent.createChooser(shareRoomInviteLink, "Invite Friends to your room")
-            startActivity(intent)
-        }
-    }
+//    private fun inviteUsingLink() {
+//        if (!TextUtils.isEmpty(args.inviteLink)) {
+//            val shareRoomInviteLink = Intent(Intent.ACTION_SEND)
+//            shareRoomInviteLink.type = "text/*"
+//            shareRoomInviteLink.putExtra(
+//                Intent.EXTRA_TEXT,
+//                "Join ${args.roomName} @ ${args.inviteLink}"
+//            )
+//            val intent = Intent.createChooser(shareRoomInviteLink, "Invite Friends to your room")
+//            startActivity(intent)
+//        }
+//    }
 
     private fun populateRoomData() {
         room_name.text = args.roomName

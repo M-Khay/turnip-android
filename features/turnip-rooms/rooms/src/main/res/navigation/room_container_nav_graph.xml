@@ -90,9 +90,6 @@
             app:argType="string"
             app:nullable="true"/>
 
-        <action
-            android:id="@+id/action_roomSettingsFragment_to_roomMembersFragment"
-            app:destination="@id/roomMembersFragment" />
         <argument
             android:name="permissionList"
             app:argType="string[]"
@@ -178,6 +175,9 @@
         <action
             android:id="@+id/action_roomDetailsContainerFragment_to_sendDonationFragment"
             app:destination="@id/sendDonationFragment" />
+        <action
+            android:id="@+id/action_roomDetailsContainerFragment_to_roomMembersFragment"
+            app:destination="@id/roomMembersFragment" />
 
 
     </fragment>

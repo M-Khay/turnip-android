@@ -28,7 +28,7 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@+id/invite"
         app:layout_constraintTop_toTopOf="parent"
-        app:srcCompat="@drawable/ic_setting_with_gray_backgound"
+        app:srcCompat="@drawable/ic_options_grey_bg"
         tools:visibility="visible" />
 
     <androidx.constraintlayout.widget.ConstraintLayout
@@ -241,7 +241,6 @@
                 android:id="@+id/donations"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:visibility="gone"
                 android:layout_marginStart="@dimen/twenty_four_dp"
                 android:layout_marginTop="@dimen/thirty_two_dp"
                 android:layout_marginEnd="@dimen/thirty_two_dp"
@@ -259,6 +258,22 @@
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent" />
 
+                <TextView
+                    android:id="@+id/newDonationTag"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                   app:layout_constraintStart_toEndOf="@id/donation_text_header"
+                    android:text="@string/new_text"
+                    style="@style/SpaceBold10spWhiteNormal"
+                    android:layout_centerVertical="true"
+                    app:layout_constraintTop_toTopOf="parent"
+                    android:visibility="gone"
+                    android:layout_marginStart="@dimen/eight_dp"
+                    android:background="@drawable/background_rounded_corner_light_red_eight_dp"
+                    android:paddingBottom="@dimen/two_dp"
+                    android:paddingTop="@dimen/two_dp"
+                    android:paddingStart="@dimen/eight_dp"
+                    android:paddingEnd="@dimen/eight_dp"/>
 
                 <ImageView
                     android:id="@+id/donation_highlighter"
@@ -269,6 +284,8 @@
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toBottomOf="@id/donation_text_header" />
+
+
             </androidx.constraintlayout.widget.ConstraintLayout>
         </androidx.constraintlayout.widget.ConstraintLayout>
 
@@ -279,7 +296,6 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-
         app:layout_constraintBottom_toTopOf="@id/room_registration_view"
         app:layout_constraintTop_toBottomOf="@id/view_pager_header" />
 
@@ -314,20 +330,19 @@
     <include
         android:id="@+id/donations_coachmark"
         layout="@layout/donation_feature_coachmark"
-        android:layout_marginTop="@dimen/twelve_dp"
-        app:layout_constraintEnd_toEndOf="parent"
-        android:layout_marginEnd="@dimen/sixteen_dp"
-        tools:visibility="visible"
-        android:visibility="gone"
         android:layout_width="@dimen/two_hundred_ninety_six"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/twelve_dp"
+        android:layout_marginEnd="@dimen/sixteen_dp"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toBottomOf="@id/view_pager_header"
-        android:layout_height="wrap_content"/>
+        tools:visibility="visible" />
 
 
     <ImageView
         android:id="@+id/intercept_touch"
 
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        />
+        android:layout_height="match_parent" />
 </androidx.constraintlayout.widget.ConstraintLayout>

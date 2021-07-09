@@ -75,6 +75,10 @@ class RoomChatFragment : Fragment() {
                 pin_place.visibility = View.VISIBLE
                 close_button.visibility = View.VISIBLE
                 edit_button.visibility = View.VISIBLE
+            } else {
+                pin_place.visibility = View.GONE
+                close_button.visibility = View.GONE
+                edit_button.visibility = View.GONE
             }
 
             if(it.hostNote.isNullOrEmpty().not()) {

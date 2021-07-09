@@ -173,11 +173,9 @@ class RoomInfoFragment : BaseNavFragment(),
             RoomInfoContainerDialogFragment.newInstance(roomInfo)
                 .show(childFragmentManager, tag)
         }
-//<<<<<<< HEAD
 
-        if (RoomCommonUtils.hasEditRoomPermissions(roomInfo?.permissions ?: arrayListOf())) {
-            controls_view.visibility = View.VISIBLE
-        }
+        controls_view.visibility = if (RoomCommonUtils.hasEditRoomPermissions(roomInfo?.permissions ?: arrayListOf()))  View.VISIBLE else View.GONE
+
         if (roomInfo?.hasRegistration == true) {
             roomInfo?.registrationDetails?.getOrNull(0)?.let { registrationDetails ->
                 // show view as per registration state.

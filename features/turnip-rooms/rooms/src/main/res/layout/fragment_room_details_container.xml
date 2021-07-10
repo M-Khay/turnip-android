@@ -271,10 +271,10 @@
                 <TextView
                     android:id="@+id/newDonationTag"
                     android:layout_width="wrap_content"
-                    android:layout_height="@dimen/twelve_dp"
+                    android:layout_height="@dimen/fourteen_dp"
                    app:layout_constraintStart_toEndOf="@id/donation_text_header"
                     android:text="@string/new_text"
-                    style="@style/SpaceBold8spWhiteNormal"
+                    style="@style/SpaceBold10spWhiteNormal"
                     android:layout_centerVertical="true"
                     app:layout_constraintVertical_bias=".3"
                     app:layout_constraintBottom_toBottomOf="parent"

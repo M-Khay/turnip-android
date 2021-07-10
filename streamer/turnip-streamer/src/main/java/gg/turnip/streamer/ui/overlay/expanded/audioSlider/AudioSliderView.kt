@@ -13,6 +13,19 @@ class AudioSliderView(val view : View,
                       val viewModel : OverlayFooterPanelViewModel) {
 
     val checkChangedListener = CompoundButton.OnCheckedChangeListener { _, _ -> viewModel.toggleMic() }
+    val seekBarChangeListener = object : SeekBar.OnSeekBarChangeListener {
+        override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
+            viewModel.setInternalSoundFactor(progress)
+        }
+
+        override fun onStartTrackingTouch(seekBar: SeekBar?) {
+            // do nothing
+        }
+
+        override fun onStopTrackingTouch(seekBar: SeekBar?) {
+            // do nothing
+        }
+    }
 
     init {
         setupView()
@@ -20,19 +33,7 @@ class AudioSliderView(val view : View,
     }
 
     private fun wireListener() {
-        view.audio_slider.seekBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-            override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
-                viewModel.setInternalSoundFactor(progress)
-            }
-
-            override fun onStartTrackingTouch(seekBar: SeekBar?) {
-                // do nothing
-            }
-
-            override fun onStopTrackingTouch(seekBar: SeekBar?) {
-                // do nothing
-            }
-        })
+        view.audio_slider.seekBar.setOnSeekBarChangeListener(seekBarChangeListener)
         val audioSwitchView = view.audio_slider.audioSwitch
 
         audioSwitchView.setOnCheckedChangeListener(checkChangedListener)
@@ -43,6 +44,17 @@ class AudioSliderView(val view : View,
                 audioSwitchView.setOnCheckedChangeListener(null)
                 audioSwitchView.isChecked = viewModel.micOn
                 audioSwitchView.setOnCheckedChangeListener(checkChangedListener)
+            }
+
+
+            val sliderValue = viewModel.getInternalAudioPercentage().value?.content
+            val seekbarView = view.seekBar
+            if (sliderValue != seekbarView.progress) {
+                sliderValue?.let {
+                    seekbarView.setOnSeekBarChangeListener(null)
+                    seekbarView.progress = it
+                    seekbarView.setOnSeekBarChangeListener(seekBarChangeListener)
+                }
             }
         }
 

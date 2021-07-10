@@ -1,12 +1,31 @@
 package com.rooms.util
 
+import gg.turnip.streamer.utils.AuthUtils
+import gg.turnip.streamer.utils.Prefs
+
 object Constants {
     const val ROOM_SUBSCRIBE_CHANNEL = "room_subscribe_channel"
     const val ROOM_ANNOUNCEMENT = "room_announcement"
+
 }
 
 object Analytics {
 
     const val OPEN_ANNOUNCEMENT = "Opened Announcement BottomSheet Stream"
     const val DRAW_ANNOUNCEMENT = "Created Announcement View for Stream"
+}
+
+object Coachmark {
+
+    const val COACHMARK_1_ROOM_ONBOARDING = "coachmark_1_room_onboarding"
+    const val COACHMARK_2_AUDIO_ISSUES = "coachmark_3_audio_issues"
+
+    fun showCoachmark(coachMarkName: String): Boolean {
+        val isuserLoggedIn = AuthUtils.isUserTokenPresent()
+        val toShow = Prefs.getBoolean(coachMarkName, false).not() && isuserLoggedIn
+        if (toShow)
+            Prefs.putBoolean(coachMarkName, true)
+        return toShow
+    }
+
 }

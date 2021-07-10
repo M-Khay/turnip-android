@@ -51,6 +51,7 @@ import kotlinx.android.synthetic.main.bottomview_room_details_control.view.*
 import kotlinx.android.synthetic.main.empty_audio_room_ghost_view.*
 import kotlinx.android.synthetic.main.error_tryagain_room_details.*
 import kotlinx.android.synthetic.main.fragment_room_audio_lobby.*
+import java.lang.Error
 import kotlin.collections.isNullOrEmpty as isNullOrEmpty1
 
 
@@ -110,6 +111,11 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
 
     override fun onResume() {
         super.onResume()
+        updateView()
+    }
+
+    private fun updateView() {
+        updateMembersView()
         updateSettingsView()
     }
 
@@ -215,7 +221,12 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
 
         viewModel.memberRaiseHandResponse.observe(viewLifecycleOwner, Observer {
             if( it is Success) {
+                binding.controlsView.hand_control.isEnabled = true
                 raiseHandToggleSuccess()
+            } else if( it is Loading) {
+                binding.controlsView.hand_control.isEnabled = false
+            } else if (it is Error) {
+                binding.controlsView.hand_control.isEnabled = true
             }
         })
 
@@ -265,7 +276,6 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         })
         sharedViewModel.pusherRoomEvent.observe(viewLifecycleOwner, Observer {
             onPusherRoomEvent(it.getContentIfNotHandled())
-
         })
         viewModel.audioLobbySetting.observe(viewLifecycleOwner, Observer { state ->
             when (state) {
@@ -325,22 +335,16 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     private fun onPusherRoomEvent(event: RoomPusherEvent?) {
         event?.let {
             roomInfo?.let { info ->
-
-                if (it.payload?._id == info._id) {
-                    if (it.payload.members.isNullOrEmpty1().not()) {
+                if (it.eventType == EventType.ROOM_UPDATE_MEMBERS.eventName) {
+                    if (it.payload?.members.isNullOrEmpty1().not()) {
                         info.updateData(it.payload)
                         updateMembersView()
-                        updateControlView()
-                    }
-                } else if (it.payload?._id == info.club?._id) {
-                    if (it.eventType == EventType.CLUB_ROLE_CHANGE.eventName) {
-                        roomContainerViewModel.getRoomDetails(info._id,requireActivity())
                     }
                 }
-
             }
 
         }
+
     }
 
     private fun updateView(eventInfo: RoomEvent?) {
@@ -423,14 +427,23 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
             } else {
                 binding.controlsView.audio_room_settings.visibility = View.GONE
             }
-            updateMicControlVisibility(roomInfo)
+            updateControlView()
         }
     }
 
     private fun updateMicControlVisibility(roomInfo: RoomInfo) {
         val showMic = roomInfo.publisher || !roomInfo.hasAudience
-        binding.controlsView.mic_control.visibility = if (showMic) View.VISIBLE else View.GONE
         binding.controlsView.hand_control.visibility = if (showMic) View.GONE else View.VISIBLE
+        if (showMic) {
+            binding.controlsView.mic_control.visibility = View.VISIBLE
+            binding.controlsView.hand_control.visibility = View.GONE
+            if (handRaised) {
+                raiseHandToggleSuccess()
+            }
+        } else {
+            binding.controlsView.mic_control.visibility = View.GONE
+            binding.controlsView.hand_control.visibility = View.VISIBLE
+        }
     }
 
     private fun updateControlView() {

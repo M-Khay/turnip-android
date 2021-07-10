@@ -22,15 +22,15 @@
             android:layout_height="@dimen/forty_dp"
             android:visibility="gone"
             app:srcCompat="@drawable/room_mic_contols_bg"
-            tools:visibility="visible" />
+            tools:visibility="gone" />
 
         <ImageView
             android:id="@+id/hand_control"
             android:layout_width="@dimen/forty_dp"
             android:layout_height="@dimen/forty_dp"
             android:visibility="gone"
-            app:srcCompat="@drawable/selector_hand_raised"
-            tools:visibility="gone" />
+            app:srcCompat="@drawable/selector_hand_bg"
+            tools:visibility="visible" />
     </LinearLayout>
 
 

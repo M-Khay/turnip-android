@@ -50,14 +50,21 @@ data class RoomInfo(
             audienceCount = it.audienceCount
             publisherCount = it.publisherCount
             it.publisher?.let { isPub ->
-                {
                     publisher = isPub
-                }
             }
             it.role?.let { r ->
-                {
                     role = r
-                }
+            }
+        }
+    }
+
+    fun updateRole(payload: RoomEventMetadata?) {
+        payload?.let {
+            it.role?.let { r ->
+                role = r
+            }
+            it.permissions?.let { permissionList ->
+                    permissions = permissionList
             }
         }
     }
@@ -107,9 +114,7 @@ data class RoomInfo(
             details = meta.details!!
             hasRegistration = meta.hasRegistration!!
             hasDonation = meta.hasDonation!!
-            registrationDetails = meta.registrationDetails!!
-            role = meta.role!!
-            publisher = meta.publisher!!
+            registrationDetails = meta.registrationDetails ?: registrationDetails
             hostNote = meta.hostNote
             kycStatus = meta.kycStatus!!
             hasAudience = meta.hasAudience ?: hasAudience

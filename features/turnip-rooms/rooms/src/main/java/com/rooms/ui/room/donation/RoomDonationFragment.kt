@@ -51,7 +51,13 @@ class RoomDonationFragment : Fragment(), DonationListItemAdapter.DonationItemCli
         received_donation_rv.layoutManager = receivedLayoutManager
         setupObserver()
         wireListener()
+    }
 
+    override fun onResume() {
+        super.onResume()
+        if (roomInfo?.hasDonation == true) {
+            fetchDonations()
+        }
     }
 
     private fun wireListener() {
@@ -213,6 +219,8 @@ class RoomDonationFragment : Fragment(), DonationListItemAdapter.DonationItemCli
             donationResponse?.let {
                 if (RoomCommonUtils.isAdminOrOwner(roomInfo.role)) {
                     donation_view_participant.visibility = View.GONE
+                    donation_view_owner.visibility = View.VISIBLE
+
                     //when empty
                     if (it.data.received?.isNotEmpty() == false ) {
                         donation_received_tv.visibility = View.GONE
@@ -220,6 +228,8 @@ class RoomDonationFragment : Fragment(), DonationListItemAdapter.DonationItemCli
                         val adapter =
                             AllStickerListItemAdapter(requireContext(), donationItemList)
                         received_donation_rv.adapter = adapter
+                        empty_donation_container.visibility = View.VISIBLE
+                        all_stickers_tv.visibility = View.VISIBLE
 
                     } else {
                         val donationReceivedItemList = mutableListOf<DonationReceivedItem>()
@@ -229,6 +239,8 @@ class RoomDonationFragment : Fragment(), DonationListItemAdapter.DonationItemCli
                         )
                         empty_donation_container.visibility = View.GONE
                         all_stickers_tv.visibility = View.GONE
+                        donation_received_tv.visibility = View.VISIBLE
+                        all_donation_tv.visibility = View.VISIBLE
 
                         it.data.received?.forEach { donationItem ->
                             donationReceivedItemList.add(
@@ -247,6 +259,7 @@ class RoomDonationFragment : Fragment(), DonationListItemAdapter.DonationItemCli
                         received_donation_rv.adapter = adapter
                     }
                 } else {
+                    donation_view_participant.visibility = View.VISIBLE
                     donation_view_owner.visibility = View.GONE
                     val adapter =
                         DonationListItemAdapter(requireContext(), donationItemList, this)

@@ -132,23 +132,25 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
                 }
                 EventType.SWITCH_TO_AUDIENCE.eventName -> {
                     roomInfo?.updatePublisher(it.payload)
+                    updateViewOnRoomInfoUpdate()
                 }
                 EventType.SWITCH_TO_HOST.eventName -> {
                     roomInfo?.updatePublisher(it.payload)
-                }
-                EventType.ROOM_UPDATE_MEMBERS.eventName -> {
-                    if (it.payload?.members?.isNotEmpty() == true) {
-                        roomInfo?.updateMembers(it.payload.members)
-                    }
-                    return
+                    updateViewOnRoomInfoUpdate()
                 }
                 EventType.ROOM_UPDATE.eventName -> {
                     it.payload?.let { meta ->
                         roomInfo?.updateAllData(meta)
-                        Handler(Looper.getMainLooper()).post {
-                            updateViewOnRoomInfoUpdate()
-                        }
+                        updateViewOnRoomInfoUpdate()
                     }
+                }
+                EventType.CLUB_ROLE_CHANGE.eventName -> {
+                    roomInfo?.updateRole(payload = it.payload)
+                    updateViewOnRoomInfoUpdate()
+                }
+                EventType.JOIN_ROOM.eventName,EventType.LEAVE_ROOM.eventName -> {
+                    roomInfo?.updateData(it.payload)
+                    updateViewOnRoomInfoUpdate()
                 }
                 else -> {
                     // do Nothing
@@ -157,7 +159,7 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
         }
     }
 
-    private fun updateViewOnRoomInfoUpdate() {
+    private fun updateChildFragmentsView() {
         updateHeaderView(roomInfo)
         setupView()
         if (this::roomDetailsFragmentList.isInitialized) {
@@ -166,6 +168,12 @@ class RoomDetailsContainerFragment : BaseNavFragment() {
                     fragment.onResume()
                 }
             }
+        }
+    }
+
+    private fun updateViewOnRoomInfoUpdate() {
+        Handler(Looper.getMainLooper()).post {
+            updateChildFragmentsView()
         }
     }
 

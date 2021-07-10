@@ -115,7 +115,12 @@
     </dialog>
     <dialog
         android:id="@+id/StreamMoreGamesDialog"
-        android:name="gg.turnip.streamer.ui.streamSetup.bottomSheet.moreGames.StreamMoreGamesDialog">
+        android:name="gg.turnip.streamer.ui.streamSetup.bottomSheet.moreGames.StreamMoreGamesDialog"
+        tools:layout="@layout/bottomsheet_more_games">
+
+        <action
+            android:id="@+id/action_StreamMoreGamesDialog_to_StreamGameInstallDialog"
+            app:destination="@id/StreamGameInstallDialog" />
     </dialog>
     <fragment
         android:id="@+id/StreamGameDescFragment"

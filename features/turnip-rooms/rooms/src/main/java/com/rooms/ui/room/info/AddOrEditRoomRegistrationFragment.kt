@@ -70,7 +70,7 @@ class AddOrEditRoomRegistrationFragment(containerFragmentListener: ContainerFrag
                 return
             }
             registrationSwitch.isChecked = it.registrationRequired
-            if (it.registrationTemplate.fields.isNotEmpty()) {
+            if (it.registrationTemplate != null && it.registrationTemplate.fields.isNotEmpty()) {
                 it.registrationTemplate.fields.forEach {
                     getFieldItemWithIdexFrom(it)?.let {
                         usedRegistrationItems.add(it)

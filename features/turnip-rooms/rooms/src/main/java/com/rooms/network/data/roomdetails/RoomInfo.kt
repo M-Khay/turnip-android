@@ -4,6 +4,8 @@ import androidx.annotation.Keep
 import com.google.gson.annotations.SerializedName
 import com.rooms.network.data.clubdetail.ClubDetails
 import com.rooms.network.data.pusher.RoomEventMetadata
+import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.Prefs
 import java.io.Serializable
 
 @Keep
@@ -29,12 +31,14 @@ data class RoomInfo(
     val registrationDetails: MutableList<RegistrationDetails>?,
     val joinMuted : Boolean,
     var permissions: List<String>,
-    val role :String,
+    var role :String,
     val hasAudience: Boolean,
     var publisher: Boolean,
     val hostNote : String?,
-    val kycStatus : String?
+    val kycStatus : String?,
+    val handRaised : Boolean?
     ) : Serializable {
+
     fun updateData(payload: RoomEventMetadata?) {
         payload?.let {
             memberCount = it.memberCount
@@ -43,7 +47,16 @@ data class RoomInfo(
             }
             audienceCount = it.audienceCount
             publisherCount = it.publisherCount
-            publisher = it.publisher
+            it.publisher?.let { isPub ->
+                {
+                    publisher = isPub
+                }
+            }
+            it.role?.let { r ->
+                {
+                    role = r
+                }
+            }
         }
     }
 
@@ -62,6 +75,17 @@ data class RoomInfo(
         }
         memberCount++
     }
+
+    fun updatePublisher(payload: RoomEventMetadata?) {
+        payload?.members?.let {
+            updateMembers(it)
+        }
+        val self = members.find { it.agoraUid == Prefs.getInt(Constants.ROOM_UID) }
+        self?.let { user ->
+            publisher = user.publisher
+            role = user.role
+        }
+    }
 }
 
 @Keep
@@ -74,7 +98,8 @@ data class RoomMemberInfo(
     val publisher: Boolean,
     val host: Boolean,
     val active : Boolean,
-    val role : String
+    val role : String,
+    val handRaised: Boolean?
 ) : Serializable
 
 @Keep
@@ -83,7 +108,7 @@ data class RoomDetails(val description: String?, val eventTime: String?, val pri
 
 @Keep
 data class RegistrationDetails(
-    val registrationTemplate: RegistrationTemplate,
+    val registrationTemplate: RegistrationTemplate?,
     val inventoryBought: Int,
     val price: Float,
     val commissionPercent: Float,

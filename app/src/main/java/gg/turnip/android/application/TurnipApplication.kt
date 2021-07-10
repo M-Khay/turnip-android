@@ -14,8 +14,8 @@ import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.android.BuildConfig
 import gg.turnip.android.`attribution-partner`.AttributionApi
-import gg.turnip.api.StreamerApi
 import gg.turnip.android.`attribution-partner`.AttributionApiImpl
+import gg.turnip.api.StreamerApi
 import gg.turnip.app.update.AppUpdateApi
 import gg.turnip.app.update.AppUpdateApiImpl
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
@@ -33,6 +33,8 @@ import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.realtime.TurnipRealTimeApiImpl
 import gg.turnip.streamer.db.StreamerDatabaseClient
 import gg.turnip.streamer.impl.StreamerApiImpl
+import gg.turnip.streamer.utils.AuthUtils
+import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Constants.Analytics.LOW_MEMORY
 import gg.turnip.streamer.utils.Prefs
 import gg.turnip.tunrip_rooms_api.RoomsApi
@@ -43,20 +45,32 @@ class TurnipApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         TurnipPlatformApiImpl.getApp().apply {
-                setUpModuleAPI<StreamerApi>(StreamerApi::class.java, StreamerApiImpl())
-                setUpModuleAPI<TurnipCrashReportingApi>(TurnipCrashReportingApi::class.java, TurnipCrashReportingApiImpl())
-                setUpModuleAPI<TurnipRealTimeApi>(TurnipRealTimeApi::class.java, TurnipRealTimeApiImpl())
-                setUpModuleAPI<AppUpdateApi>(AppUpdateApi::class.java, AppUpdateApiImpl(this@TurnipApplication))
-                setUpModuleAPI<AnalyticsApi>(AnalyticsApi::class.java, AnalyticsApiImpl)
-                setUpModuleAPI<TurnipPerformanceMonitoringApi>(TurnipPerformanceMonitoringApi::class.java, TurnipPerformanceMonitoringApiImpl())
-                setUpModuleAPI(AttributionApi::class.java, AttributionApiImpl(applicationContext))
-                setUpModuleAPI(TurnipRoomAPI::class.java,TurnipRoomAPIImpl())
-                setUpModuleAPI(RoomsApi::class.java,TurnipRoomAPIImpl())
-                setUpModuleAPI(TurnipPermissionApi::class.java, TurnipPermissionApiImpl())
-                setUpModuleAPI(TurnipRemoteConfigsApi::class.java, TurnipRemoteConfigsImpl())
-                setUpModuleAPI(TurnipAudioApi::class.java, TurnipAudioImpl())
-                setUpModuleAPI(TurnipPaymentsApi::class.java, TurnipPaymentsImpl())
-                setUpModuleAPI(InAppNotificationApi::class.java, InAppNotificationApiImpl())
+            setUpModuleAPI<StreamerApi>(StreamerApi::class.java, StreamerApiImpl())
+            setUpModuleAPI<TurnipCrashReportingApi>(
+                TurnipCrashReportingApi::class.java,
+                TurnipCrashReportingApiImpl()
+            )
+            setUpModuleAPI<TurnipRealTimeApi>(
+                TurnipRealTimeApi::class.java,
+                TurnipRealTimeApiImpl()
+            )
+            setUpModuleAPI<AppUpdateApi>(
+                AppUpdateApi::class.java,
+                AppUpdateApiImpl(this@TurnipApplication)
+            )
+            setUpModuleAPI<AnalyticsApi>(AnalyticsApi::class.java, AnalyticsApiImpl)
+            setUpModuleAPI<TurnipPerformanceMonitoringApi>(
+                TurnipPerformanceMonitoringApi::class.java,
+                TurnipPerformanceMonitoringApiImpl()
+            )
+            setUpModuleAPI(AttributionApi::class.java, AttributionApiImpl(applicationContext))
+            setUpModuleAPI(TurnipRoomAPI::class.java, TurnipRoomAPIImpl())
+            setUpModuleAPI(RoomsApi::class.java, TurnipRoomAPIImpl())
+            setUpModuleAPI(TurnipPermissionApi::class.java, TurnipPermissionApiImpl())
+            setUpModuleAPI(TurnipRemoteConfigsApi::class.java, TurnipRemoteConfigsImpl())
+            setUpModuleAPI(TurnipAudioApi::class.java, TurnipAudioImpl())
+            setUpModuleAPI(TurnipPaymentsApi::class.java, TurnipPaymentsImpl())
+            setUpModuleAPI(InAppNotificationApi::class.java, InAppNotificationApiImpl())
         }
 
         if (BuildConfig.DEBUG) Stetho.initializeWithDefaults(this)
@@ -74,7 +88,17 @@ class TurnipApplication : Application() {
         TurnipRoomDatabaseClient.initTurnipRoomDatabase(this)
 
         setUpAnalytics()
+        loggedInSessionCount()
 
+    }
+
+    private fun loggedInSessionCount() {
+        // check if user is signedIn
+        if(AuthUtils.isUserTokenPresent()) {
+            var sessionCount = Prefs.getInt(Constants.SESSION_COUNT, 0)
+            sessionCount++
+            Prefs.putInt(Constants.SESSION_COUNT, sessionCount)
+        }
     }
 
     private fun setUpAnalytics() {

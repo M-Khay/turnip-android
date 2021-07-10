@@ -6,6 +6,7 @@
     android:layout_height="match_parent"
     android:orientation="vertical">
 
+
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
@@ -24,7 +25,44 @@
             android:layout_marginEnd="@dimen/sixteen_dp"
             app:layout_constraintRight_toRightOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            app:srcCompat="@drawable/ic_setting_with_gray_backgound" />
+            app:srcCompat="@drawable/ic_profile_placeholder" />
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:layout_constraintLeft_toLeftOf="parent"
+            android:orientation="horizontal"
+            android:layout_marginStart="@dimen/sixteen_dp"
+            android:id="@+id/what_are_clubs"
+            android:paddingTop="@dimen/ten_dp"
+            android:layout_marginTop="@dimen/sixteen_dp"
+            android:visibility="gone"
+            android:paddingBottom="@dimen/ten_dp"
+            android:background="@drawable/background_rounded_corner_grey_darkest_wtih_border_grey_black"
+            android:paddingStart="@dimen/eight_dp"
+            android:paddingEnd="@dimen/sixteen_dp"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <ImageView
+                android:id="@+id/clubs_iv"
+                android:layout_width="@dimen/twenty_four_dp"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                android:layout_height="@dimen/twenty_four_dp"
+                android:src="@drawable/ic_what_are_clubs"/>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="What are Clubs?"
+                app:layout_constraintStart_toEndOf="@id/clubs_iv"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent"
+                android:layout_marginStart="@dimen/eight_dp"
+                style="@style/SpaceBold14spAccentNormal"/>
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
 
         <include
             android:id="@+id/room_announcement"
@@ -93,15 +131,23 @@
             android:background="@color/turnipBlackOpacity70"
             android:visibility="gone" />
 
-        <include
-            android:id="@+id/create_fab_option"
-            layout="@layout/fab_option_view"
-            android:layout_width="@dimen/two_hundred_ninety_six"
-            android:layout_height="wrap_content"
-            android:layout_marginLeft="@dimen/thirty_two_dp"
-            android:layout_marginEnd="@dimen/eight_dp"
-            android:visibility="invisible"
-            app:layout_constraintBottom_toBottomOf="@id/create_fab"
-            app:layout_constraintRight_toLeftOf="@id/create_fab" />
-    </androidx.constraintlayout.widget.ConstraintLayout>
+    <include
+        android:id="@+id/create_fab_option"
+        layout="@layout/fab_option_view"
+        android:layout_width="@dimen/two_hundred_ninety_six"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="@dimen/thirty_two_dp"
+        android:layout_marginEnd="@dimen/eight_dp"
+        android:visibility="invisible"
+        app:layout_constraintBottom_toBottomOf="@id/create_fab"
+        app:layout_constraintRight_toLeftOf="@id/create_fab" />
+
+    <include
+        android:id="@+id/login_signup_view"
+        layout="@layout/rooms_login_signpu_view"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone"
+        android:layout_marginTop="@dimen/fifty_six_dp" />
+</androidx.constraintlayout.widget.ConstraintLayout>
 </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>

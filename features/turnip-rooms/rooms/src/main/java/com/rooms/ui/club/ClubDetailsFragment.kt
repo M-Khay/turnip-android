@@ -15,6 +15,8 @@ import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.bumptech.glide.Glide
+import com.bumptech.glide.load.resource.bitmap.CenterCrop
+import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
 import com.rooms.network.data.clubdetail.ClubDetails
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
@@ -101,7 +103,6 @@ class ClubDetailsFragment : BaseNavFragment(),
         addNewRoomToClub.setOnClickListener {
             CreateNewRoomDialogFragment.newInstance(
                 true,
-                null,
                 args.roomId,
                 emptyList<Club>(),
                 this
@@ -112,7 +113,6 @@ class ClubDetailsFragment : BaseNavFragment(),
         empty_ghost_view_cta.setOnClickListener {
             CreateNewRoomDialogFragment.newInstance(
                 true,
-                null,
                 args.roomId,
                 emptyList<Club>(),
                 this
@@ -324,12 +324,15 @@ class ClubDetailsFragment : BaseNavFragment(),
                     }
                 }
                 empty_room_list_ghost_view.visibility = View.GONE
+                addNewRoomToClub.visibility = View.VISIBLE
+
 
             } else {
                 roomsListTitle.visibility = View.INVISIBLE
                 empty_room_list_ghost_view.visibility = View.VISIBLE
                 if (clubDetails?.owner == false)
                     empty_ghost_view_cta.visibility = View.GONE
+                addNewRoomToClub.visibility = View.GONE
             }
             setRoomListToAdapter(roomListWithType)
         }
@@ -356,7 +359,8 @@ class ClubDetailsFragment : BaseNavFragment(),
                 addNewRoomToClub.visibility = View.GONE
                 empty_ghost_view_cta.visibility = View.GONE
             }
-            Glide.with(requireContext()).load(it.thumbnailUrl).fitCenter()
+            Glide.with(requireContext()).load(it.thumbnailUrl)
+                .transform(CenterCrop(), RoundedCorners(76))
                 .into(clubImage as ImageView)
             clubName.text = it.name
             roomCount.text = "${it.roomCount} Rooms"

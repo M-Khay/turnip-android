@@ -15,13 +15,25 @@
     <string name="others_audio_room_title">Rooms you have access to</string>
     <string name="enter_button_text">Enter</string>
     <string name="claim_audio_room">Claim Room</string>
+    <string name="claim_now_text">Claim Now</string>
     <string name="your_audio_room_title">Audio room</string>
+    <string name="get_started_with_clubs_tex">Get started with Clubs</string>
+    <string name="get_started_with_clubs_sub_heading_tex">Your first ever club is ready to be claimed. Go ahead and start vibing!</string>
+    <string name="your_club_title">Your Club</string>
     <string name="your_audio_room_sub_title">Signup to claim</string>
     <string name="leave_room">Leave</string>
     <string name="dot">\u00b7</string>
     <string name="getting_room_info">fetching room info…</string>
 
+    <string name="login_with_facebook">Login with Facebook</string>
+    <string name="signup_with_facebook">Signup with Facebook</string>
+    <string name="login_with_gmail">Login with Gmail</string>
+    <string name="signup_with_gmail">Signup with Gmail</string>
     <string name="signup_to_claim_your_audio_room">Signup to claim your audio room</string>
+    <string name="signup_to_claim_club">Signup to claim Club</string>
+    <string name="login_to_claim_club">Login to see Clubs</string>
+    <string name="signup_to_claim_club_sub_heading">You need to signup first to access your club</string>
+    <string name="login_to_claim_club_sub_heading">You need to login first to see your clubs</string>
     <string name="signup_now">Signup now</string>
     <string name="room_switch_warning">You can only join one room at a time. On \n entering the new room, you will be removed \n from this room.</string>
     <string name="room_continue">Continue</string>

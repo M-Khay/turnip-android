@@ -42,6 +42,7 @@ object ApiConstant {
     const val AUDIO_ROOM_ROLE = "/api/v1/rooms/{roomId}/members/{memberId}/publisher"
     const val GET_DONATION = "api/v1/rooms/{id}/donations"
     const val ENABLE_DONATION = "api/v1/rooms/{roomId}/donations"
+    const val RAISE_HAND = "/api/v1/rooms/{roomId}/raise_hand"
 
 
     const val GOOGLE_AUTH = "api/v1/oauth/callback/google"

@@ -18,6 +18,7 @@ enum class EventType(val eventName: String) {
     DONATION("donation"),
     SUBSCRIPTION("subscription"),
     STATS("stats"),
+    RECONNECT("force_reconnect"),
     JOIN_ROOM("room.join"),
     LEAVE_ROOM("room.leave"),
     EMPTY_ROOM("room.empty"),
@@ -26,7 +27,8 @@ enum class EventType(val eventName: String) {
     CLUB_ROLE_CHANGE("club.changeRole"),
     UPDATE_PUBLISHER("room.updatePublisher"),
     SWITCH_TO_HOST("room.switchToHost"),
-    SWITCH_TO_AUDIENCE("room.switchToAudience")
+    SWITCH_TO_AUDIENCE("room.switchToAudience"),
+    ROOM_UPDATE_MEMBERS("room.memberListUpdate")
 }
 
 enum class ChannelType(val channelName: String) {

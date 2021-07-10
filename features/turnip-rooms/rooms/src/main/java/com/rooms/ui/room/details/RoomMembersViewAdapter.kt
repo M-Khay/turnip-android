@@ -41,12 +41,9 @@ class RoomMembersViewAdapter    (
 
     private fun onUserProfileClicked(
         user: RoomMemberInfo,
-        x: Int,
-        y: Int,
-        peekLeft: Boolean,
         isMuted: Boolean
     ) {
-        listener?.onUserProfileClick(user, x, y, peekLeft, isMuted)
+        listener?.onUserProfileClick(user, isMuted)
     }
 
     override fun getItemViewType(position: Int): Int {
@@ -160,9 +157,6 @@ class RoomMembersViewAdapter    (
     interface RoomMemberEventListener {
         fun onUserProfileClick(
             user: RoomMemberInfo,
-            xPos: Int,
-            yPos: Int,
-            peekLeft: Boolean,
             isMuted: Boolean
         )
     }

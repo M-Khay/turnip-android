@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="@dimen/two_hundred_ninety_six"
+    android:layout_height="wrap_content"
+    android:paddingStart="@dimen/sixteen_dp"
+    android:paddingTop="@dimen/twenty_four_dp"
+    android:paddingEnd="@dimen/twenty_four_dp"
+    android:paddingBottom="@dimen/sixteen_dp">
+
+    <ImageView
+        android:id="@+id/club_iv"
+        android:layout_width="@dimen/thirty_two_dp"
+        android:layout_height="@dimen/thirty_two_dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:srcCompat="@drawable/ic_clubs" />
+
+    <TextView
+        android:id="@+id/club_onboarding_tv"
+        style="@style/SpaceMedium14spTurnipWhite"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/eight_dp"
+        android:lineHeight="@dimen/twenty_sp"
+        android:text="Created and joined clubs will show up here."
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@id/club_iv"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <TextView
+        android:id="@+id/skip"
+        style="@style/SpaceBold14spAccentNormal"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/sixteen_dp"
+        android:text="Skip"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/club_onboarding_tv" />
+
+    <TextView
+        android:id="@+id/next"
+        style="@style/SpaceBold14spAccentNormal"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/sixteen_dp"
+        android:layout_marginEnd="@dimen/twenty_four_dp"
+        android:text="Next"
+        app:layout_constraintEnd_toStartOf="@id/skip"
+        app:layout_constraintTop_toBottomOf="@id/club_onboarding_tv" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

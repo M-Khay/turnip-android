@@ -113,6 +113,8 @@ class OnBoardingActivity : AppCompatActivity() {
                             Constants.PROP_ON_BOARDING_1
                         )
                         updateStatusColor(R.color.colorSelected)
+                        updateBackgroundColor(R.drawable.onboarding_background)
+
                     }
                     SCREEN_2 -> {
                         AnalyticsApiImpl.setScreen(
@@ -121,6 +123,8 @@ class OnBoardingActivity : AppCompatActivity() {
                             Constants.PROP_ON_BOARDING_2
                         )
                         updateStatusColor(R.color.colorSelected)
+                        updateBackgroundColor(R.drawable.onboarding_background)
+
                     }
                     SCREEN_3 -> {
                         AnalyticsApiImpl.setScreen(
@@ -128,12 +132,14 @@ class OnBoardingActivity : AppCompatActivity() {
                             Constants.ON_BOARDING,
                             Constants.PROP_ON_BOARDING_3
                         )
-                        updateStatusColor(R.color.colorSelected)
+                        updateStatusColor(R.color.colorPrimaryDark)
+                        updateBackgroundColor(R.drawable.onboarding_background_screen3)
                     }
                 }
             }
         })
     }
+
 
     private fun configureGeneralOnboardingViews() {
         feature_fragment_container.visibility = View.GONE
@@ -150,6 +156,11 @@ class OnBoardingActivity : AppCompatActivity() {
         } catch (e: Exception) {
         }
     }
+
+    private fun updateBackgroundColor(onboardingBackground: Int) {
+        parentLayout.setBackgroundResource(onboardingBackground)
+    }
+
 
 
 }

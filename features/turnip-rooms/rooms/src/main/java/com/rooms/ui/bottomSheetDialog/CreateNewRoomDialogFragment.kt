@@ -18,7 +18,6 @@ import com.rooms.network.data.roomList.Room
 import com.rooms.network.data.roomhome.Club
 import com.rooms.network.remote.data.CreateNewRoom
 import com.rooms.ui.bottomSheetDialog.adapter.IconsOptionsAdapter
-import com.rooms.ui.personal.PersonalRoomListFragment
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
@@ -49,9 +48,9 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
     private val coroutineContext: CoroutineContext get() = parentJob + Dispatchers.Default
     private val scope = CoroutineScope(coroutineContext)
 
-    lateinit var selectedIcon: String
+     var selectedIcon: String? = null
 
-    lateinit var ownedClubList: List<Club>
+    var ownedClubList: List<Club>? = null
 
     var selectedClubId: String? = null
 
@@ -60,7 +59,6 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
     companion object {
         fun newInstance(
             isAClubRoom: Boolean,
-            clubName: String?,
             clubId: String?,
             clubList: List<Club>,
             createNewRoomListener: CreateNewRoomListener
@@ -68,7 +66,6 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
             CreateNewRoomDialogFragment().apply {
                 arguments = Bundle().apply {
                     putBoolean(IS_A_CLUB_ROOM, isAClubRoom)
-                    putString(CLUB_NAME, clubName ?: "")
                     putString(CLUB_ID, clubId)
                     ownedClubList = clubList
                     listener = createNewRoomListener
@@ -91,47 +88,18 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+
         if (arguments?.getBoolean(IS_A_CLUB_ROOM) == true) {
             showCreateRoomInsideClubFlow()
         } else {
-            showPersonalRoomCreationFlow()
+            showCreateRoomFromHomePageFlow()
         }
 
         arguments?.getString(CLUB_ID)?.let {
             selectedClubId = it
         }
 
-        if(parentFragment is PersonalRoomListFragment){
-            room_category_container.visibility = View.GONE
-        }
 
-        personal_room_tv.setOnClickListener {
-            personal_room_tv.isSelected = true
-            club_room_tv.isSelected = false
-            select_club_container.visibility = View.GONE
-            create.text = resources.getString(R.string.create_personal_room_button_text)
-            no_owned_club_view.visibility = View.GONE
-            selectedClubId  = null
-            create_bt.visibility= View.VISIBLE
-
-        }
-        club_room_tv.setOnClickListener {
-            if (ownedClubList.isEmpty()) {
-                // hide entire view and show empty ghost view.
-                no_owned_club_view.visibility = View.VISIBLE
-                create_bt.visibility= View.GONE
-
-            } else {
-                selectedClubId = ownedClubList[0]._id
-                select_club_container.visibility = View.VISIBLE
-                select_club_tv.text = ownedClubList[0].name
-                Glide.with(requireContext()).load(ownedClubList[0].thumbnailUrl)
-                    .into(selected_club_iv)
-            }
-            create.text = resources.getString(R.string.create_club_room_button_text)
-            personal_room_tv.isSelected = false
-            club_room_tv.isSelected = true
-        }
         scope.launch {
             val result = TurnipRoomDatabaseClient.instance.roomIconsDao().getAllIcons()
             showRoomOrClubIconOptions(result)
@@ -161,7 +129,7 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
                 val clubID: String? = selectedClubId
 
                 val createNewRoomRequest =
-                    CreateNewRoom(type, name, thumbnailType, thumbnailUrl, clubID)
+                    CreateNewRoom(type, name, thumbnailType, thumbnailUrl?:"", clubID)
                 createNewClubOrRoomViewModel.createNewRoom(createNewRoomRequest)
             }
         }
@@ -178,18 +146,30 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
         )
     }
 
-    private fun showPersonalRoomCreationFlow() {
-        personal_room_tv.isSelected = true
-        select_club_container.visibility = View.GONE
+    private fun showCreateRoomFromHomePageFlow() {
+        if (ownedClubList?.isNotEmpty() == true) {
+            selectedClubId = ownedClubList?.getOrNull(0)?._id
+            select_club_container.visibility = View.VISIBLE
+            select_club_tv.text = ownedClubList?.getOrNull(0)?.name
+            Glide.with(requireContext()).load(ownedClubList?.getOrNull(0)?.thumbnailUrl)
+                .into(selected_club_iv)
+            create.text = resources.getString(R.string.create_club_room_button_text)
+
+        } else {
+            showNoClubOwnedFlow()
+        }
     }
 
 
     private fun showCreateRoomInsideClubFlow() {
-        room_category_container.visibility = View.GONE
         select_club_container.visibility = View.GONE
         create_room_title.text = resources.getString(R.string.name_your_room_text)
         create.text = resources.getString(R.string.create_club_room_button_text)
+    }
 
+    private fun showNoClubOwnedFlow() {
+        no_owned_club_view.visibility = View.VISIBLE
+        create_bt.visibility = View.GONE
     }
 
     private fun showRoomOrClubIconOptions(icons: List<RoomIcons>) {

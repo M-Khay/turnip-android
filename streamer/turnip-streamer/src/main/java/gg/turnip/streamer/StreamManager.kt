@@ -561,7 +561,9 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     fun getCurrentVideoBitrate(): Int = videoEncoder2.bitRate
 
     fun forceReconnect() {
-        rtmpPublisher.forceReconnect()
+        connectCheckerRtmp.onForceReconnect()
+        reconnect(null, "Force Reconnect")
+//        rtmpPublisher.forceReconnect()
     }
 
     fun managerDestroy() {

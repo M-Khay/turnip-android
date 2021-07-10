@@ -374,6 +374,16 @@ class RoomsHeadViewHolder(
 }
 
 
+
+class GetStartHeaderViewHolder(
+    itemView: View
+) : BaseViewHolder(itemView) {
+    override fun bind(data: Any?) {
+
+    }
+}
+
+
 class RoomsFooterViewHolder(
     itemView: View
 ) : BaseViewHolder(itemView) {

@@ -2,18 +2,24 @@ package com.rooms.ui.main
 
 import android.content.Intent
 import android.content.res.ColorStateList
+import android.graphics.LinearGradient
+import android.graphics.Shader
 import android.os.Bundle
 import android.text.TextUtils
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+import com.bumptech.glide.Glide
+import com.bumptech.glide.load.resource.bitmap.CenterCrop
+import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
 import com.example.rooms_ui.R.id.roomsListFragment
 import com.google.android.gms.tasks.OnSuccessListener
@@ -34,14 +40,20 @@ import com.rooms.service.event.RoomEvent
 import com.rooms.service.event.RoomRxBus
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.bottomSheetDialog.*
+import com.rooms.ui.coachmark.ClubOnboardingCoachmark
+import com.rooms.ui.coachmark.RoomOnboardingCoachMark
 import com.rooms.ui.inAppNotification.InsideRoomHeaderNotificationView
+import com.rooms.ui.inAppNotification.LoginSuccessFloatingNotificationView
 import com.rooms.ui.signInDialog.SignInDialogFragment
 import com.rooms.util.Analytics.DRAW_ANNOUNCEMENT
 import com.rooms.util.Analytics.OPEN_ANNOUNCEMENT
+import com.rooms.util.Coachmark
+import com.rooms.util.Coachmark.COACHMARK_1_ROOM_ONBOARDING
 import com.rooms.util.Constants.ROOM_ANNOUNCEMENT
 import com.rooms.util.KEY_ROOM_ANNOUNCEMENT
 import com.rooms.util.KEY_ROOM_ANNOUNCEMENT_TITLE
 import com.rooms.util.RoomRemoteConfigHelper
+import com.skydoves.balloon.balloon
 import com.turnipstyle.bottomsheet.AnnouncementBottomSheet
 import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.analytics.AnalyticsApiImpl
@@ -57,6 +69,7 @@ import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.error_tryagain_state_rooms.*
 import kotlinx.android.synthetic.main.fragment_rooms_list.*
+import kotlinx.android.synthetic.main.rooms_login_signpu_view.*
 
 class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelectedListener,
     ClubListAdapter.ClubListItemSelectedListener,
@@ -67,7 +80,6 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
     private val TAG = RoomsListFragment::javaClass.name
 
     private var ownedClubList = mutableListOf<Club>()
-
     private var personalRoomList = arrayListOf<Room>()
 
     private var userUpdatedRoomList = mutableListOf<Room>()
@@ -75,6 +87,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
 
     //to be called after room-list api is completed
     private var pendingInviteFunction: (() -> Unit)? = null
+
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -107,7 +120,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
                 inviteCode = null
             } else {
                 if (isClubInvite) {
-                    initiateLogin()
+                    initiateLogin(false)
                 } else {
                     viewModel.getInvitedRoomDetails(it)
                 }
@@ -135,7 +148,12 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
         }
         create_fab_option.findViewById<ConstraintLayout>(R.id.room).setOnClickListener {
             dismissFab()
-            CreateNewRoomDialogFragment.newInstance(false, null, null, ownedClubList, this).show(
+            CreateNewRoomDialogFragment.newInstance(
+                false,
+                null,
+                ownedClubList,
+                this
+            ).show(
                 childFragmentManager, tag
             )
         }
@@ -150,6 +168,28 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
         fab_overlay.setOnClickListener {
             dismissFab()
         }
+
+        claim_my_club_view.setOnClickListener {
+            initiateLogin(false)
+        }
+
+        what_are_club_view.setOnClickListener {
+            WhatAreClubsDialogFragment().show(
+                this@RoomsListFragment.requireParentFragment()
+                    .requireParentFragment().childFragmentManager, tag
+            )
+        }
+
+        login_tv.setOnClickListener {
+            initiateLogin(true)
+        }
+
+        what_are_clubs.setOnClickListener {
+            WhatAreClubsDialogFragment().show(
+                this@RoomsListFragment.requireParentFragment()
+                    .requireParentFragment().childFragmentManager, tag
+            )
+        }
         room_list_swipe_container.setOnRefreshListener { fetchRoomsList() }
     }
 
@@ -161,25 +201,33 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
         announcement?.let {
             if (it.isNotEmpty()) {
                 room_announcement.visibility = View.VISIBLE
-                room_announcement.findViewById<TextView>(R.id.announcement_text).text = announcementTitle
-                room_announcement.setOnClickListener { showAnnouncementBottomSheet(announcement, announcementTitle) }
+                room_announcement.findViewById<TextView>(R.id.announcement_text).text =
+                    announcementTitle
+                room_announcement.setOnClickListener {
+                    showAnnouncementBottomSheet(
+                        announcement,
+                        announcementTitle
+                    )
+                }
 
-                TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)?.track(requireContext(),
+                TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)?.track(
+                    requireContext(),
                     DRAW_ANNOUNCEMENT
                 )
                 if (Prefs.getString(ROOM_ANNOUNCEMENT) != it) {
                     Prefs.putString(ROOM_ANNOUNCEMENT, it)
-                    showAnnouncementBottomSheet(it,announcementTitle)
+                    showAnnouncementBottomSheet(it, announcementTitle)
                 }
             }
         }
     }
 
     private fun showAnnouncementBottomSheet(announcement: String, announcementTitle: String?) {
-        TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)?.track(requireContext(),
+        TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)?.track(
+            requireContext(),
             OPEN_ANNOUNCEMENT
         )
-        val dialog = AnnouncementBottomSheet.newInstance(announcement,announcementTitle)
+        val dialog = AnnouncementBottomSheet.newInstance(announcement, announcementTitle)
         dialog.show(childFragmentManager, "room_announcement_bottom_sheet")
     }
 
@@ -245,7 +293,6 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
                         sharedViewModel.subscribeToRoomEvents(state.data.data.pusherChannels)
                         sharedViewModel.saveSubscribeChannels(state.data.data.pusherChannels)
 
-                        // add all rooms , and populate to adapter
                         userUpdatedRoomList.clear()
                         userUpdatedRoomList.addAll(state.data.data.rooms)
                         populateRoomList()
@@ -283,22 +330,56 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
                             pendingInviteFunction = null
                         }
                         setupInAppHeaderNotification()
+
+                        if (isVisible && updatedClubsList.size > 0)
+                            showOnboardingCoachmark()
                     }
                     is Loading -> {
 
-                    } else -> {
+                    }
+                    else -> {
                         room_list_swipe_container.isRefreshing = false
                     }
                 }
             })
         sharedViewModel.pusherRoomEvent.observe(viewLifecycleOwner, Observer {
-                onPusherRoomEvent(it.getContentIfNotHandled())
+            onPusherRoomEvent(it.getContentIfNotHandled())
         })
+    }
+
+    private fun showOnboardingCoachmark() {
+        if (Coachmark.showCoachmark(COACHMARK_1_ROOM_ONBOARDING)) {
+            val clubOnboardingCoachmark by balloon(ClubOnboardingCoachmark::class)
+//            clubOnboardingCoachmark?.setOnBalloonOutsideTouchListener(OnBalloonOutsideTouchListener {
+//                    view, event -> Log.d("outside of ", "baloon touched") })
+            val roomOnboardingCoachmark by balloon(RoomOnboardingCoachMark::class)
+            clubOnboardingCoachmark?.showAlignBottom(
+                clubList.findViewHolderForAdapterPosition(0)?.itemView ?: clubList
+            )
+
+            val next: TextView? = clubOnboardingCoachmark?.getContentView()?.findViewById(R.id.next)
+            val skip: TextView? = clubOnboardingCoachmark?.getContentView()?.findViewById(R.id.skip)
+            val done: TextView? = roomOnboardingCoachmark?.getContentView()?.findViewById(R.id.done)
+
+            next?.setOnClickListener {
+                clubOnboardingCoachmark?.dismiss()
+                roomOnboardingCoachmark?.showAlignBottom(
+                    roomList.findViewHolderForAdapterPosition(0)?.itemView ?: roomList
+                )
+            }
+
+            skip?.setOnClickListener {
+                clubOnboardingCoachmark?.dismiss()
+            }
+
+            done?.setOnClickListener {
+                roomOnboardingCoachmark?.dismiss()
+            }
+        }
     }
 
     private fun populateClubList() {
         val clubsList = mutableListOf<Club>()
-        // adding to owned club list
         ownedClubList.clear()
         updatedClubsList.forEach {
             if (it.owner) {
@@ -306,21 +387,8 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
             }
         }
         clubsList.addAll(updatedClubsList)
-        clubsList.add(
-            0, getPersonalClub()
-        )
         setUpClubAdapter(clubsList)
     }
-
-    private fun getPersonalClub() = Club(
-        "",
-        "Personal",
-        personalRoomList.size,
-        false,
-        "",
-        false,
-        0
-    )
 
     private fun setUpClubAdapter(clubsList: MutableList<Club>) {
         if (clubList.adapter == null) {
@@ -341,55 +409,80 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
         val currentJoinedChannel = getCurrentlyJoinedChannel()
 
         allRoomsList.let {
-            if (it.isNotEmpty()) {
+            if (it.isEmpty()) {
+                showGetStartedWithClubsView(roomListWithType)
+            } else {
+
+                login_signup_view.visibility = View.GONE
+                ivProfile.visibility = View.VISIBLE
+                Glide.with(requireContext()).load(Prefs.getString(Constants.PROFILE_PIC))
+                    .fitCenter()
+                    .error(R.drawable.ic_profile_placeholder)
+                    .transform(CenterCrop(), RoundedCorners(40))
+                    .placeholder(gg.turnip.streamer.R.drawable.ic_profile_placeholder)
+                    .into(ivProfile as ImageView)
+
+                what_are_clubs.visibility = View.VISIBLE
                 create_fab.visibility = View.VISIBLE
                 roomListWithType.add(
                     RoomsListWithType(
-                        RoomType.HEADER,
+                        RoomType.ALL_ROOMS_HEADER,
                         "All rooms"
                     )
                 )
-            } else {
-                create_fab.visibility = View.GONE
-                roomListWithType.add(
-                    RoomsListWithType(
-                        RoomType.MY_ROOMS,
-                        null
-                    )
-                )
-
-            }
-            repeat(it.size) { count ->
-                allRoomsList[count].joined =
-                    currentJoinedChannel == allRoomsList[count].agoraChannel
-                if (it[count].club == null) {
-                    if (!personalRoomList.contains(it[count]))
-                        personalRoomList.add(it[count])
-                    roomListWithType.add(
-                        RoomsListWithType(
-                            RoomType.ALL_ROOMS_WITHOUT_CLUB,
-                            allRoomsList[count]
+                repeat(it.size) { count ->
+                    allRoomsList[count].joined =
+                        currentJoinedChannel == allRoomsList[count].agoraChannel
+                    if (it[count].club == null) {
+                        if (!personalRoomList.contains(it[count]))
+                            personalRoomList.add(it[count])
+                        roomListWithType.add(
+                            RoomsListWithType(
+                                RoomType.ALL_ROOMS_WITHOUT_CLUB,
+                                allRoomsList[count]
+                            )
                         )
-                    )
 
-                } else {
-                    roomListWithType.add(
-                        RoomsListWithType(
-                            RoomType.ALL_ROOMS_WITH_CLUB,
-                            allRoomsList[count]
+                    } else {
+                        roomListWithType.add(
+                            RoomsListWithType(
+                                RoomType.ALL_ROOMS_WITH_CLUB,
+                                allRoomsList[count]
+                            )
                         )
-                    )
+                    }
+
                 }
 
             }
+            setRoomListAdapter(roomListWithType)
         }
-        roomListWithType.add(
-            RoomsListWithType(
-                RoomType.FOOTER,
-                null
-            )
+
+    }
+
+    private fun showGetStartedWithClubsView(roomListWithType: MutableList<RoomsListWithType>) {
+        login_signup_view.visibility = View.VISIBLE
+        what_are_clubs.visibility = View.GONE
+        ivProfile.visibility = View.GONE
+        create_fab.visibility = View.GONE
+
+        val width = get_started_heading_tv.paint.measureText("Get Started with clubs");
+        get_started_heading_tv.paint.shader = LinearGradient(
+            0f, 0f, width, get_started_heading_tv.textSize,
+            intArrayOf(
+                ContextCompat.getColor(
+                    requireContext(),
+                    gg.turnip.streamer.R.color.title_gradient_start_lightyello
+                ),
+                ContextCompat.getColor(
+                    requireContext(),
+                    gg.turnip.streamer.R.color.title_gradient_end_lightgreen
+                )
+            ),
+            null,
+            Shader.TileMode.CLAMP
         )
-        setRoomListAdapter(roomListWithType)
+
     }
 
     private fun setRoomListAdapter(roomListWithType: MutableList<RoomsListWithType>) {
@@ -460,27 +553,29 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
     override fun onResume() {
         super.onResume()
         UserStateManager.registerAppStateListener(this)
-//        viewModel.getRoomsList(requireActivity())
         fetchRoomsList()
         setupInAppHeaderNotification()
         checkForAnnouncements()
+
+
     }
 
     private fun setupInAppHeaderNotification() {
-        val currentlyJoinedRoomInfo  = getCurrentJoinedRoomInfo()
-        val currentJoinedChannel  = getCurrentlyJoinedChannel()
-        var room : Room? = null
+        val currentlyJoinedRoomInfo = getCurrentJoinedRoomInfo()
+        val currentJoinedChannel = getCurrentlyJoinedChannel()
+        var room: Room? = null
         userUpdatedRoomList.forEach {
-            if(currentJoinedChannel == it.agoraChannel){
+            if (currentJoinedChannel == it.agoraChannel) {
                 room = it
             }
         }
-        if(currentlyJoinedRoomInfo!=null){
-            val insideRoomNotificationView =  InsideRoomHeaderNotificationView(requireContext(),room,findNavController())
+        if (currentlyJoinedRoomInfo != null) {
+            val insideRoomNotificationView =
+                InsideRoomHeaderNotificationView(requireContext(), room, findNavController())
             val view = insideRoomNotificationView.getView(currentlyJoinedRoomInfo)
             App.getAPI(InAppNotificationApi::class.java)?.setupInAppHeaderNotification(view)
             App.getAPI(InAppNotificationApi::class.java)?.showInAppHeaderNotification()
-        }else{
+        } else {
             App.getAPI(InAppNotificationApi::class.java)?.hideInAppHeaderNotification()
         }
 
@@ -524,7 +619,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
 
     override fun onRoomSelected(roomSelected: RoomSelected?, isNewleyCreatedRoom: Boolean) {
         if (roomSelected == null || TextUtils.isEmpty(roomSelected.token)) {
-            initiateLogin()
+            initiateLogin(false)
         } else if (isInAnotherRoom(roomSelected.agoraChannel)) {
             showSwitchChannelDialog(roomSelected, isNewleyCreatedRoom)
         } else
@@ -563,13 +658,8 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
         })
     }
 
-    private fun clearChatsData(){
-//        scope.launch {
-//            TurnipRoomDatabaseClient.instance.chatMessageDao().deleteAll()
-//        }
-    }
-    private fun initiateLogin() {
-        val loginDialog = SignInDialogFragment.newInstance()
+    private fun initiateLogin(isLoggingIn: Boolean) {
+        val loginDialog = SignInDialogFragment.newInstance(isLoggingIn)
         loginDialog.show(childFragmentManager, "login_fragment")
     }
 
@@ -602,6 +692,10 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
 
     override fun onLoginStateChanged() {
         //refresh logic
+        if (Prefs.getBoolean(Constants.NEW_USER)) {
+            showRoomClaimedFloatingNotification()
+        }
+        viewModel.getRoomsHomeList(requireActivity())
         fetchRoomsList()
         inviteCode?.let {
             if (isClubInvite) {
@@ -612,6 +706,14 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
             inviteCode = null
         }
 
+    }
+
+    private fun showRoomClaimedFloatingNotification() {
+        val loginSuccessFloatingNotificationView =
+            LoginSuccessFloatingNotificationView(requireContext())
+        val view = loginSuccessFloatingNotificationView.getView()
+        App.getAPI(InAppNotificationApi::class.java)?.setupInAppFloatingNotification(view)
+        App.getAPI(InAppNotificationApi::class.java)?.showInAppFloatingNotification(5000)
     }
 
     private fun fetchRoomsList() {
@@ -628,7 +730,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
                     )
                 findNavController().navigate(action)
             } else {
-                initiateLogin()
+                initiateLogin(false)
             }
 
         } else {

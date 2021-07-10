@@ -4,17 +4,22 @@
     <!-- Strings used for fragments for navigation -->
     <string name="first_fragment_label">First Fragment</string>
     <string name="second_fragment_label">Second Fragment</string>
-    <string name="onboarding_first_lable">Multi-stream to Youtube and</string>
-    <string name="onboarding_first_desc">Facebook at the same time for FREE!</string>
+    <string name="onboarding_first_lable">Multi-stream games, events to</string>
+    <string name="onboarding_first_desc">Youtube, Facebook &amp; Twitch for FREE!</string>
     <string name="onboarding_second_lable">Easy setup with themed overlays, title </string>
     <string name="onboarding_second_desc">suggestions and more! </string>
-    <string name="onboarding_third_lable">Create clubs, audio rooms to play with </string>
-    <string name="onboarding_third_desc">friends and fans while gaming</string>
+    <string name="onboarding_third_lable">vibe inside clubs and run fun events</string>
+    <string name="onboarding_third_desc">with your community</string>
     <string name="get_started">Get Started</string>
     <string name="try_it">Try It</string>
     <string name="my_room">Rooms</string>
     <string name="stream_now">Stream now</string>
     <string name="audio_rooms_introducing_text">INTRODUCING</string>
     <string name="audio_room_title_text">Audio Rooms</string>
+    <string name="welcome_text_heading">Welcome to Turnip!</string>
+    <string name="welcome_text_sub_heading">Live streaming and engaging with your community is super easy on Turnip</string>
+    <string name="welcome_text_point_1">Run community events inside Clubs and Rooms</string>
+    <string name="welcome_text_point_2">Stream 1000+ games on Youtube, Facebook, &amp; Twitch</string>
+    <string name="run_clubs">Run Clubs</string>
 
 </resources>

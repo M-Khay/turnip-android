@@ -1,6 +1,6 @@
 package gg.turnip.streamer.utils
 
-import com.github.faucamp.simplertmp.packets.Video
+import android.os.Build
 import gg.turnip.streamer.BuildConfig
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.Dispatchers
@@ -11,7 +11,7 @@ object Constants {
 
     const val UPDATE_VERSION_CODE = "update_versionCode"
     const val ACCESS_TOKEN = "access_token"
-    const val SELECTED_PACKAGE_NAME= "selectedGamePackageName"
+    const val SELECTED_PACKAGE_NAME = "selectedGamePackageName"
     const val USER_ID = "user_id"
     const val FIRST_NAME = "first_name"
     const val LAST_NAME = "last_name"
@@ -23,11 +23,11 @@ object Constants {
     const val SHOULD_OPEN_INFOBAR_SETTINGS = "shouldOpenInfoBarSetting"
     const val STREAM_LIVE = "Stream Live"
     const val TWITCH_URI_PATH = "/twitchOauthRedirect"
-    const val YT_URI_PATH= "/googleOauthRedirect"
+    const val YT_URI_PATH = "/googleOauthRedirect"
 
     val YT_LOGIN_API: String
         get() = if (BuildConfig.DEBUG) "https://accounts.google.com/o/oauth2/v2/auth?access_type=offline&scope=https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fyoutube%20https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.email%20https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.profile&response_type=code&client_id=980128397010-p88ejh3u65bv4qs7gcqelp04024ve1p9.apps.googleusercontent.com&redirect_uri=https%3A%2F%2Ffortnite.turnip.gg%2Fapi%2Fv1%2Foauth%2Fredirect%2Fgoogle&prompt=consent" else
-        "https://accounts.google.com/o/oauth2/v2/auth?access_type=offline&scope=https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fyoutube%20https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.email%20https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.profile&response_type=code&client_id=980128397010-p88ejh3u65bv4qs7gcqelp04024ve1p9.apps.googleusercontent.com&redirect_uri=https%3A%2F%2Fasphalt.turnip.gg%2Fapi%2Fv1%2Foauth%2Fredirect%2Fgoogle&prompt=consent"
+            "https://accounts.google.com/o/oauth2/v2/auth?access_type=offline&scope=https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fyoutube%20https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.email%20https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.profile&response_type=code&client_id=980128397010-p88ejh3u65bv4qs7gcqelp04024ve1p9.apps.googleusercontent.com&redirect_uri=https%3A%2F%2Fasphalt.turnip.gg%2Fapi%2Fv1%2Foauth%2Fredirect%2Fgoogle&prompt=consent"
 
     val TWITCH_LOGIN_API: String
         get() = if (BuildConfig.DEBUG) "https://id.twitch.tv/oauth2/authorize?client_id=eell16ys90q2oaiwjdiwvp7k5onmws&redirect_uri=https://fortnite.turnip.gg/api/v1/oauth/redirect/twitch&response_type=code&scope=channel:read:stream_key%20user:read:email%20chat:read%20chat:edit%20channel:manage:broadcast&force_verify=true" else
@@ -180,8 +180,11 @@ object Constants {
     const val FEATURE_REGISTRATION = "FEATURE_REGISTRATION"
     const val KYC_STATUS = "kycStatus"
     const val KYC_DETAILS = "kycDetails"
+
     // increment this number everytime you want to show onboarding screen/screen's for a new feature.
     const val NEW_FEATURE_NUMBER = "2"
+    const val NEW_USER = "new_user"
+    const val SESSION_COUNT = "session_count"
     const val CUSTOM_RTMP = "custom"
 
 
@@ -256,6 +259,9 @@ object Constants {
         const val DONATION_EFFECT_COMPLETE = "Donation effect complete"
         const val DONATION_EFFECT_END = "Donation effect end"
 
+        const val FORCE_RECONNECT_PUSHER_EVENT = "Force reconnect pusher event received"
+        const val STREAM_FORCE_RECONNECT = "Stream force reconnect"
+
     }
 
     object Links {
@@ -264,6 +270,26 @@ object Constants {
 
     val context = Dispatchers.IO + CoroutineExceptionHandler { _, t ->
         t.printStackTrace()
+    }
+
+
+}
+
+object Coachmark {
+
+    const val COACHMARK_1_AUDIO_ISSUES = "coachmark_1_audio_issues"
+
+    fun showAudioIssueCoachmark(coachMarkName: String): Boolean {
+        val isUserLoggedIn = AuthUtils.isUserTokenPresent()
+        val isFirstSession = Prefs.getInt(Constants.SESSION_COUNT, 0) < 1
+        val correctAndroidVersion =
+            Build.VERSION.SDK_INT == Build.VERSION_CODES.P || Build.VERSION.SDK_INT == 30
+
+        val toShow = Prefs.getBoolean(coachMarkName, false).not()
+                && isUserLoggedIn && isFirstSession.not() && correctAndroidVersion
+        if (toShow)
+            Prefs.putBoolean(coachMarkName, true)
+        return toShow
     }
 
 }

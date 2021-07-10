@@ -67,9 +67,9 @@ class PersonalRoomListFragment : BaseNavFragment(), RoomListAdapter.RoomListItem
 
 
         create_personal_room_layout.setOnClickListener {
-            CreateNewRoomDialogFragment.newInstance(false, null, null, ownedClubList, this).show(
-                childFragmentManager, tag
-            )
+//            CreateNewRoomDialogFragment.newInstance(false, null, null, ownedClubList, this).show(
+//                childFragmentManager, tag
+//            )
         }
 
         wireObservers()

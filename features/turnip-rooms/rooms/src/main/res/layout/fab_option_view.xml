@@ -14,7 +14,7 @@
         android:id="@+id/room"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/background_rounded_corner_gray_black_14dp"
+        android:background="@drawable/background_rounded_corners_gray_darkest_16dp"
         android:padding="@dimen/sixteen_dp"
         app:layout_constraintLeft_toLeftOf="parent"
         app:layout_constraintTop_toTopOf="parent">
@@ -35,19 +35,20 @@
             android:layout_height="match_parent"
             android:layout_marginTop="@dimen/eight_dp"
             android:text="@string/create_a_room_title"
-            app:layout_constraintLeft_toLeftOf="parent"
             app:layout_constraintRight_toRightOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/create_room_iv" />
+            app:layout_constraintLeft_toRightOf="@id/create_room_iv"
+            android:layout_marginStart="@dimen/twelve_dp" />
 
         <TextView
             style="@style/SpaceMedium14spGreyMediumNormal"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/four_dp"
             android:lineSpacingExtra="5.6sp"
-            android:text="Play games with friends or invite your fans"
-            app:layout_constraintLeft_toLeftOf="parent"
+            android:text="Conduct events or play with teammates"
             app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintLeft_toRightOf="@id/create_room_iv"
+            android:layout_marginStart="@dimen/twelve_dp"
             app:layout_constraintTop_toBottomOf="@id/create_room_tv" />
     </androidx.constraintlayout.widget.ConstraintLayout>
 
@@ -56,7 +57,7 @@
         android:layout_width="match_parent"
         android:layout_marginTop="@dimen/twelve_dp"
         android:layout_height="wrap_content"
-        android:background="@drawable/background_rounded_corner_gray_black_14dp"
+        android:background="@drawable/background_rounded_corners_gray_darkest_16dp"
         android:padding="@dimen/sixteen_dp"
         app:layout_constraintLeft_toLeftOf="parent"
         app:layout_constraintTop_toBottomOf="@id/room">
@@ -75,21 +76,22 @@
             style="@style/SpaceSemiBold18spWhiteNormal"
             android:layout_width="0dp"
             android:layout_height="match_parent"
-            android:layout_marginTop="@dimen/eight_dp"
             android:text="@string/create_a_club_title"
-            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintLeft_toRightOf="@id/create_club_iv"
+            android:layout_marginStart="@dimen/twelve_dp"
             app:layout_constraintRight_toRightOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/create_club_iv" />
+            app:layout_constraintTop_toTopOf="parent" />
 
         <TextView
             style="@style/SpaceMedium14spGreyMediumNormal"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/four_dp"
             android:lineSpacingExtra="5.6sp"
-            android:text="Run your online community gaming events "
-            app:layout_constraintLeft_toLeftOf="parent"
+            android:text="Vibe with your community / fans"
             app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintLeft_toRightOf="@id/create_club_iv"
+            android:layout_marginStart="@dimen/twelve_dp"
             app:layout_constraintTop_toBottomOf="@id/create_club_tv" />
     </androidx.constraintlayout.widget.ConstraintLayout>
 

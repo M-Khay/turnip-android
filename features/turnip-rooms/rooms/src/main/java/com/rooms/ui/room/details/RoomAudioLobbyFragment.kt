@@ -166,6 +166,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
             }
 
             val allowUserActions: Boolean = RoomCommonUtils.isAdminOrOwner(roomInfo?.role ?: "")
+            Log.d("Permissions ", roomInfo?.permissions.toString() + "Role" + roomInfo?.role)
             mRooMembersViewAdapter = RoomMembersViewAdapter(
                 requireContext(),
                 emptyList<RoomMembersInfoWithViewType>().toMutableList(),

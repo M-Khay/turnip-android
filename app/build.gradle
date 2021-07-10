@@ -133,6 +133,8 @@ dependencies {
     implementation project(':features:turnip-rooms:rooms')
     implementation project(':core:in-app-notification')
 
+    implementation "com.github.skydoves:balloon:1.2.4"
+
 
     implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:$rootProject.kotlinVersion"
     implementation 'androidx.appcompat:appcompat:1.1.0'

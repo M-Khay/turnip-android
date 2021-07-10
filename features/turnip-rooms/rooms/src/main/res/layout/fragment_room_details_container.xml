@@ -261,19 +261,20 @@
                 <TextView
                     android:id="@+id/newDonationTag"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    android:layout_height="@dimen/twelve_dp"
                    app:layout_constraintStart_toEndOf="@id/donation_text_header"
                     android:text="@string/new_text"
-                    style="@style/SpaceBold10spWhiteNormal"
+                    style="@style/SpaceBold8spWhiteNormal"
                     android:layout_centerVertical="true"
+                    app:layout_constraintVertical_bias=".3"
+                    app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintTop_toTopOf="parent"
-                    android:visibility="gone"
                     android:layout_marginStart="@dimen/eight_dp"
+                    android:gravity="center"
+                    android:visibility="gone"
                     android:background="@drawable/background_rounded_corner_light_red_eight_dp"
-                    android:paddingBottom="@dimen/two_dp"
-                    android:paddingTop="@dimen/two_dp"
-                    android:paddingStart="@dimen/eight_dp"
-                    android:paddingEnd="@dimen/eight_dp"/>
+                    android:paddingStart="@dimen/four_dp"
+                    android:paddingEnd="@dimen/four_dp"/>
 
                 <ImageView
                     android:id="@+id/donation_highlighter"

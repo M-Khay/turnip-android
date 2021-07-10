@@ -325,6 +325,8 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
         if (RoomCommonUtils.hasEditRoomPermissions(roomInfo?.permissions ?: arrayListOf())) {
             settings.visibility = View.VISIBLE
             settings.setOnClickListener { onSettingsClicked() }
+        }else{
+            settings.visibility = View.GONE
         }
         if (RoomCommonUtils.isOwner(roomInfo?.role ?: "")) {
             coachmark_title.text = "Donation Stickers"

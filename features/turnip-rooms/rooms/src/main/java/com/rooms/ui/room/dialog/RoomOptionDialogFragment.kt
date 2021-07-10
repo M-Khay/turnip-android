@@ -11,7 +11,7 @@ import kotlinx.android.synthetic.main.dialog_room_detials_options.*
 
 class RoomOptionDialogFragment(
     private val permissionList: List<String>, private val memberCount: Int,
-    val  listener: RoomOptionDialogListener
+    val listener: RoomOptionDialogListener
 ) : DialogFragment() {
 
     interface RoomOptionDialogListener {
@@ -42,8 +42,6 @@ class RoomOptionDialogFragment(
             it.attributes = params
         }
 
-        room_members.text = getString(R.string.room_members, memberCount.toString())
-
         delete_room.setOnClickListener {
             listener.deleteRoom()
             dismiss()
@@ -66,10 +64,10 @@ class RoomOptionDialogFragment(
     }
 
     private fun setupView() {
-        if (RoomCommonUtils.hasDeleteRoomPermission(permissionList?.toList() ?: arrayListOf() )) {
+        if (RoomCommonUtils.hasDeleteRoomPermission(permissionList?.toList() ?: arrayListOf())) {
             delete_room.visibility = View.VISIBLE
         }
-        if (RoomCommonUtils.hasFetchMemberPermission(permissionList?.toList() ?: arrayListOf() )) {
+        if (RoomCommonUtils.hasFetchMemberPermission(permissionList?.toList() ?: arrayListOf())) {
             room_members.visibility = View.VISIBLE
         }
     }

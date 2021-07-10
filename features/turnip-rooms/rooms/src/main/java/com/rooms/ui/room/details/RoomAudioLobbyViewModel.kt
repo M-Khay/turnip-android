@@ -7,6 +7,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.rooms.network.data.audioLobby.ChangeUserAudioLobbyRoleRequest
+import com.rooms.network.data.clubsettings.UpdateClubDetailsRequest
 import com.rooms.network.data.editroom.EditAudioLobbySettingsRequest
 import com.rooms.network.data.roomdetails.RaiseHandRequestBody
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
@@ -46,9 +47,6 @@ class RoomAudioLobbyViewModel(context: Application) : AndroidViewModel(context) 
         MutableLiveData()
     val roomMembers: LiveData<StatefulResult<RoomMembersResponse>> get() = _roomMembers
 
-    private val _roomDeleteResponse: MutableLiveData<StatefulResult<Any>> =
-        MutableLiveData()
-    val roomDeleteResponse: LiveData<StatefulResult<Any>> get() = _roomDeleteResponse
 
     //member remove
     private val _memberRemoveResponse: MutableLiveData<StatefulResult<Any>> =
@@ -135,23 +133,7 @@ class RoomAudioLobbyViewModel(context: Application) : AndroidViewModel(context) 
         Prefs.putString(AUDIO_SOURCE, audioSource.name)
     }
 
-    fun deleteRoom(roomId: String, context: Activity) {
-        scope.launch(ApiConstant.context) {
-            try{
-            val data =
-                StatefulResponseHandler(_roomDeleteResponse) {
-                    repository.deleteRoom(roomId)
-                }.handleResponse(
-                    context
-                )
-            Log.d("RoomsDetailsResponse", data.toString())
-            } catch (e: Exception) {
-                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
-                    ?.logExceptionWithMessage(e, "API : /api/v1/rooms/{roomId}/members")
 
-            }
-        }
-    }
 
     fun removeMember(roomId: String,userId: String, context: Context) {
         scope.launch(ApiConstant.context) {
@@ -267,6 +249,23 @@ class RoomAudioLobbyViewModel(context: Application) : AndroidViewModel(context) 
         }
     }
 
+    fun updateRole(clubId: String, userId: String, request: UpdateClubDetailsRequest,context: Context) {
+        scope.launch(ApiConstant.context) {
+            try{
+                val data =
+                    StatefulResponseHandler(_memberRemoveResponse) {
+                        repository.makeUserAsAdmin(clubId,userId,request)
+                    }.handleResponse(
+                        context
+                    )
+                Log.d("updateRole", data.toString())
+            } catch (e: Exception) {
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : /api/v1/clubs/{clubId}/members/{memberId}/roles")
+
+            }
+        }
+    }
 
     companion object {
         const val TAG = "RoomDetailsViewModel"

@@ -20,6 +20,7 @@ import androidx.recyclerview.widget.GridLayoutManager.SpanSizeLookup
 import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.FragmentRoomAudioLobbyBinding
 import com.rooms.network.data.audioLobby.ChangeUserAudioLobbyRoleRequest
+import com.rooms.network.data.clubsettings.UpdateClubDetailsRequest
 import com.rooms.network.data.editroom.EditAudioLobbySettings
 import com.rooms.network.data.editroom.EditAudioLobbySettingsRequest
 import com.rooms.network.data.pusher.RoomPusherEvent
@@ -187,7 +188,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                         user: RoomMemberInfo,
                         isMuted: Boolean
                     ) {
-                        onUserImageTap(user, isMuted)
+                        onUserImageTap(user, isMuted,roomInfo?.permissions)
                     }
 
                 } else null
@@ -204,9 +205,11 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
 
     private fun onUserImageTap(
         user: RoomMemberInfo,
-        isMuted: Boolean) {
+        isMuted: Boolean,
+        permissionsList : List<String>?
+    ) {
 
-        AudioLobbyMemberOptionDialogFragment(user, roomInfo?.hasAudience ?: false, isMuted).show(
+        AudioLobbyMemberOptionDialogFragment(user, roomInfo?.hasAudience ?: false, isMuted,permissionsList).show(
             childFragmentManager,
             tag
         )
@@ -295,7 +298,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
 
     private fun toggleAudienceHand() {
         roomInfo?.let {
-            viewModel.raiseHandForRoom(handRaised.not(),it._id,requireContext())
+            viewModel.raiseHandForRoom(handRaised.not(), it._id, requireContext())
         }
     }
 
@@ -308,9 +311,6 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         locked_state_view.visibility = View.GONE
         joinUpdateChannel(viewModel.roomStatusEvent.value)
         updateMembersView()
-        binding.controlsView.invite.visibility = View.VISIBLE
-        binding.controlsView.invite.setOnClickListener { onInviteClicked() }
-
     }
 
     private fun onApiError() {
@@ -339,6 +339,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                     if (it.payload?.members.isNullOrEmpty1().not()) {
                         info.updateData(it.payload)
                         updateMembersView()
+                        updateControlView()
                     }
                 }
             }
@@ -403,7 +404,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         binding.controlsView.mic_control.isActivated =
             if (event is RoomEvent && event.channelKey == args?.channelKey) event.micOn else false
         binding.controlsView.mic_control.setOnClickListener { toggleMic() }
-        binding.controlsView.hand_control.setOnClickListener{toggleAudienceHand()}
+        binding.controlsView.hand_control.setOnClickListener { toggleAudienceHand() }
         binding.controlsView.leave.setOnClickListener { onLeaveChannelClick() }
         binding.controlsView.speaker_control.setOnClickListener {
             ChangeAudioSourceDialogFragment.newInstance(viewModel.audioSource).show(
@@ -593,6 +594,17 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                 requireContext()
             )
         }
+    }
+
+    fun updateUserClubLevelRole(userId: String, makeAdmin: Boolean) {
+        roomInfo?.club?._id?.let {
+            viewModel.updateRole(
+                it, userId,
+                UpdateClubDetailsRequest(if (makeAdmin) "admin" else "user"),
+                requireContext()
+            )
+        }
+
     }
 
     override fun onRequestPermissionsResult(

@@ -5,6 +5,7 @@ import android.content.res.ColorStateList
 import android.graphics.LinearGradient
 import android.graphics.Shader
 import android.os.Bundle
+import android.os.Handler
 import android.text.TextUtils
 import android.view.LayoutInflater
 import android.view.View
@@ -331,8 +332,11 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
                         }
                         setupInAppHeaderNotification()
 
-                        if (isVisible && updatedClubsList.size > 0)
-                            showOnboardingCoachmark()
+                        if (updatedClubsList.size > 0) {
+                            Handler().postDelayed({
+                                showOnboardingCoachmark()
+                            }, 3000)
+                        }
                     }
                     is Loading -> {
 
@@ -348,13 +352,12 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
     }
 
     private fun showOnboardingCoachmark() {
-        if (Coachmark.showCoachmark(COACHMARK_1_ROOM_ONBOARDING)) {
+        if (Coachmark.showCoachmark(COACHMARK_1_ROOM_ONBOARDING) && isVisible) {
             val clubOnboardingCoachmark by balloon(ClubOnboardingCoachmark::class)
-//            clubOnboardingCoachmark?.setOnBalloonOutsideTouchListener(OnBalloonOutsideTouchListener {
 //                    view, event -> Log.d("outside of ", "baloon touched") })
             val roomOnboardingCoachmark by balloon(RoomOnboardingCoachMark::class)
             clubOnboardingCoachmark?.showAlignBottom(
-                clubList.findViewHolderForAdapterPosition(0)?.itemView ?: clubList
+                clubList?.findViewHolderForAdapterPosition(0)?.itemView ?: clubList
             )
 
             val next: TextView? = clubOnboardingCoachmark?.getContentView()?.findViewById(R.id.next)
@@ -364,7 +367,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
             next?.setOnClickListener {
                 clubOnboardingCoachmark?.dismiss()
                 roomOnboardingCoachmark?.showAlignBottom(
-                    roomList.findViewHolderForAdapterPosition(0)?.itemView ?: roomList
+                    roomList?.findViewHolderForAdapterPosition(0)?.itemView ?: roomList
                 )
             }
 

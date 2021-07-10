@@ -10,6 +10,7 @@ import com.example.rooms_ui.R
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.rooms.ui.club.ClubDetailsFragment
 import com.rooms.ui.club.setting.ClubSettingsFragment
+import com.rooms.ui.room.container.RoomDetailsContainerFragment
 
 class DeleteConfirmBottomSheet(private val isDeleteRoom : Boolean) : BottomSheetDialogFragment() {
 
@@ -36,7 +37,7 @@ class DeleteConfirmBottomSheet(private val isDeleteRoom : Boolean) : BottomSheet
         }
         view.findViewById<View>(R.id.delete_confirm).setOnClickListener {
             if (isDeleteRoom) {
-                (parentFragment as? RoomSettingsFragment)?.deleteRoom()
+                (parentFragment as? RoomDetailsContainerFragment)?.deleteRoomConfirmed()
             } else {
                 (parentFragment as? ClubDetailsFragment)?.deleteClub()
             }

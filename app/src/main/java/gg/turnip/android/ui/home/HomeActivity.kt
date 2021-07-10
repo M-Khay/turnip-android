@@ -3,8 +3,10 @@ package gg.turnip.android.ui.home
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
+import android.widget.ImageView
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.get
 import androidx.lifecycle.Observer
 import com.google.android.gms.tasks.OnFailureListener
 import com.google.android.gms.tasks.OnSuccessListener
@@ -14,8 +16,8 @@ import com.rooms.impl.TurnipRoomAPI
 import com.rooms.network.remote.data.MeData
 import com.rooms.network.remote.data.MeResponse
 import com.rooms.service.RoomService
-import com.rooms.ui.inAppNotification.LoginSuccessFloatingNotificationView
 import com.rooms.ui.navcontainer.RoomContainerFragment
+import com.skydoves.balloon.balloon
 import gg.turnip.android.R
 import gg.turnip.android.`attribution-partner`.AttributionApi
 import gg.turnip.android.ui.bottomsheet.WelcomeDialogFragment
@@ -29,6 +31,8 @@ import gg.turnip.streamer.StreamerNavHostFragment
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
+import gg.turnip.streamer.ui.coachmark.AudioIssueCoachmark
+import gg.turnip.streamer.utils.Coachmark
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.Prefs
@@ -75,6 +79,23 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         setUpInAppHeaderNotificationView()
         setUpInAppFloatingNotificationView()
 
+
+    }
+
+    override fun onResume() {
+        super.onResume()
+        showAudioIssueNudge()
+    }
+
+    private fun showAudioIssueNudge() {
+        val showAudioIssueCoachmark = Coachmark.showAudioIssueCoachmark(Coachmark.COACHMARK_1_AUDIO_ISSUES)
+
+        if (showAudioIssueCoachmark ) {
+            val audioIssueCoachmark by balloon(AudioIssueCoachmark::class)
+            val cross: ImageView? = audioIssueCoachmark.getContentView().findViewById(R.id.cross)
+            cross?.setOnClickListener { audioIssueCoachmark.dismiss() }
+            audioIssueCoachmark.showAlignBottom(bottomNavigationMenu[0])
+        }
     }
 
     private fun setUpInAppHeaderNotificationView() {

@@ -7,6 +7,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.activityViewModels
@@ -14,6 +15,7 @@ import androidx.navigation.fragment.findNavController
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
+import com.skydoves.balloon.balloon
 import com.turnipstyle.bottomsheet.AnnouncementBottomSheet
 import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.analytics.AnalyticsApiImpl
@@ -24,12 +26,14 @@ import gg.turnip.streamer.BaseNavFragment
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.service.StreamService
+import gg.turnip.streamer.ui.coachmark.AudioIssueCoachmark
 import gg.turnip.streamer.utils.*
 import gg.turnip.streamer.utils.Constants.STREAM_ANNOUNCEMENT
 import gg.turnip.tunrip_rooms_api.RoomsApi
 import kotlinx.android.synthetic.main.fragment_game_start_stream.*
 
 class StreamGameStartFragment : BaseNavFragment() {
+
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -74,10 +78,13 @@ class StreamGameStartFragment : BaseNavFragment() {
             .into(ivBottom)*/
 
         val width = start_streaming_tv.paint.measureText("Start Streaming");
-        start_streaming_tv.paint.shader = LinearGradient(0f, 0f, width, start_streaming_tv.textSize,
-            intArrayOf(ContextCompat.getColor(requireContext(),R.color.title_gradient_start_lightyello),
-                ContextCompat.getColor(requireContext(),R.color.title_gradient_center_yello),
-                ContextCompat.getColor(requireContext(),R.color.title_gradient_end_lightgreen)),
+        start_streaming_tv.paint.shader = LinearGradient(
+            0f, 0f, width, start_streaming_tv.textSize,
+            intArrayOf(
+                ContextCompat.getColor(requireContext(), R.color.title_gradient_start_lightyello),
+                ContextCompat.getColor(requireContext(), R.color.title_gradient_center_yello),
+                ContextCompat.getColor(requireContext(), R.color.title_gradient_end_lightgreen)
+            ),
             null,
             Shader.TileMode.CLAMP
         )
@@ -107,7 +114,9 @@ class StreamGameStartFragment : BaseNavFragment() {
         if (AuthUtils.isUserTokenPresent()) {
             sharedViewModel.meData(AuthUtils.getAccessToken())
         }
+
     }
+
 
     override fun onResume() {
         super.onResume()
@@ -122,8 +131,8 @@ class StreamGameStartFragment : BaseNavFragment() {
             .error(R.drawable.ic_profile_placeholder)
             .placeholder(R.drawable.ic_profile_placeholder)
             .into(ivProfile as ImageView)
-    }
 
+    }
 
     private fun checkForAnnouncements() {
         val announcement = StreamerRemoteConfig.getString(KEY_STREAM_ANNOUNCEMENT)

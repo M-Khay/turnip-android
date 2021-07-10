@@ -171,6 +171,9 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
                 )
             )
         }
+        share_room.setOnClickListener {
+            inviteUsingLink()
+        }
     }
 
     private fun wireObserver() {
@@ -526,6 +529,8 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
             startActivity(intent)
         }
     }
+
+
 
 
 }

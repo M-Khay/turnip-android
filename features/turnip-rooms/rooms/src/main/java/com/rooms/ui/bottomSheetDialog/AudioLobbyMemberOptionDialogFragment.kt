@@ -17,7 +17,8 @@ import kotlinx.android.synthetic.main.bottomsheet_audio_room_member_option.*
 class AudioLobbyMemberOptionDialogFragment(
     val user: RoomMemberInfo,
     val hasAudience: Boolean,
-    val isMuted: Boolean
+    val isMuted: Boolean,
+    val permissions: List<String>?
 ) : BottomSheetDialogFragment() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -67,7 +68,10 @@ class AudioLobbyMemberOptionDialogFragment(
 
         club_role_container.setOnClickListener {
             RoomCommonUtils.isAdmin(user.role)
-            (parentFragment as? RoomAudioLobbyFragment)?.updateUserClubLevelRole(userId = user.id, makeAdmin = RoomCommonUtils.isAdmin(user.role).not())
+            (parentFragment as? RoomAudioLobbyFragment)?.updateUserClubLevelRole(
+                userId = user.id,
+                makeAdmin = RoomCommonUtils.isAdmin(user.role).not()
+            )
             dismiss()
         }
 
@@ -102,7 +106,13 @@ class AudioLobbyMemberOptionDialogFragment(
         }
 
 
-        if (RoomCommonUtils.isAdminOrOwner(user.role)) {
+        if (RoomCommonUtils.hasChangeClubRolePermission(permissions ?: emptyList())) {
+            club_role_container.visibility = View.VISIBLE
+        } else {
+            club_role_container.visibility = View.GONE
+        }
+
+        if (RoomCommonUtils.isAdmin(user.role)) {
             Glide.with(requireContext()).load(R.drawable.ic_admin_remove)
                 .into(room_role_iv)
             room_role_tv.text = resources.getString(R.string.remove_club_admin)

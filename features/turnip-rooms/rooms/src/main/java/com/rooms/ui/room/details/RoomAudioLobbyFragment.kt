@@ -178,7 +178,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                         user: RoomMemberInfo,
                         isMuted: Boolean
                     ) {
-                        onUserImageTap(user, isMuted)
+                        onUserImageTap(user, isMuted,roomInfo?.permissions)
                     }
 
                 } else null
@@ -195,10 +195,11 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
 
     private fun onUserImageTap(
         user: RoomMemberInfo,
-        isMuted: Boolean
+        isMuted: Boolean,
+        permissionsList : List<String>?
     ) {
 
-        AudioLobbyMemberOptionDialogFragment(user, roomInfo?.hasAudience ?: false, isMuted).show(
+        AudioLobbyMemberOptionDialogFragment(user, roomInfo?.hasAudience ?: false, isMuted,permissionsList).show(
             childFragmentManager,
             tag
         )
@@ -295,9 +296,6 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         locked_state_view.visibility = View.GONE
         joinUpdateChannel(viewModel.roomStatusEvent.value)
         updateMembersView()
-        binding.controlsView.invite.visibility = View.VISIBLE
-        binding.controlsView.invite.setOnClickListener { onInviteClicked() }
-
     }
 
     private fun onApiError() {

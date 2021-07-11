@@ -24,10 +24,8 @@ import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayPanel
 import gg.turnip.streamer.ui.overlay.expanded.streamReconnect.StreamReconnectView
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Log
-import kotlinx.android.synthetic.main.streamer_overlay_expanded_footer_ui.view.*
 import kotlinx.android.synthetic.main.streamer_overlay_expanded_footer_ui.view.audio_slider
 import kotlinx.android.synthetic.main.streamer_overlay_expanded_ui.view.*
-import kotlinx.android.synthetic.main.streamer_overlay_expended_potrait_ui.view.*
 import kotlinx.android.synthetic.main.streamer_overlay_expended_potrait_ui.view.adjust_bitrate_info
 import kotlinx.android.synthetic.main.streamer_overlay_expended_potrait_ui.view.bitrate_slider
 import kotlinx.android.synthetic.main.streamer_overlay_expended_potrait_ui.view.coachmark_reconnect_stream
@@ -210,7 +208,11 @@ class ExpandedPortraitOverlay(
             if (is_first_time_overlay_opened)
                 coachmark_reconnect_stream.visibility = View.VISIBLE
 
-            audioSlider = AudioSliderView(overlayView, viewModel.overlayFooterPanelViewModel)
+            audioSlider = AudioSliderView(
+                overlayView,
+                viewModel.overlayFooterPanelViewModel,
+                sharedViewModel
+            )
 
             bitrateSlider = BitrateSliderView(
                 overlayView,

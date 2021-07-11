@@ -32,7 +32,7 @@ class OverlayFooterPanel(
         wireObserver()
         wireListener()
         viewModel.setupInitialValue()
-        audioSlider = AudioSliderView(view, viewModel)
+        audioSlider = AudioSliderView(view, viewModel,sharedViewModel)
         bitrateSlider = BitrateSliderView(view, viewModel, selectedResolution)
         streamReconnectView = StreamReconnectView(
             view,

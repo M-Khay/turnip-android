@@ -1,16 +1,20 @@
 package gg.turnip.streamer.ui.overlay.expanded.audioSlider
 
+import android.util.Log
 import android.view.View
 import android.widget.CompoundButton
 import android.widget.SeekBar
-import androidx.lifecycle.LifecycleOwner
 import gg.turnip.streamer.service.DEFAULT_INTERNAL_AUDIO_PERCENTAGE
+import gg.turnip.streamer.ui.overlay.OverlaySharedViewModel
 import gg.turnip.streamer.ui.overlay.expanded.footer.OverlayFooterPanelViewModel
 import kotlinx.android.synthetic.main.streamer_overlay_expanded_footer_ui.view.*
 import kotlinx.android.synthetic.main.streamer_overlay_expanded_slider.view.*
 
-class AudioSliderView(val view : View,
-                      val viewModel : OverlayFooterPanelViewModel) {
+class AudioSliderView(
+    val view: View,
+    val viewModel: OverlayFooterPanelViewModel,
+    val sharedViewModel: OverlaySharedViewModel
+) {
 
     val checkChangedListener = CompoundButton.OnCheckedChangeListener { _, _ -> viewModel.toggleMic() }
     val seekBarChangeListener = object : SeekBar.OnSeekBarChangeListener {
@@ -28,6 +32,7 @@ class AudioSliderView(val view : View,
     }
 
     init {
+        Log.d(TAG, "AudioSliderView: created")
         setupView()
         wireListener()
     }
@@ -47,7 +52,7 @@ class AudioSliderView(val view : View,
             }
 
 
-            val sliderValue = viewModel.getInternalAudioPercentage().value?.content
+            val sliderValue = sharedViewModel.getInternalAudioObservable().value
             val seekbarView = view.seekBar
             if (sliderValue != seekbarView.progress) {
                 sliderValue?.let {
@@ -67,5 +72,9 @@ class AudioSliderView(val view : View,
     }
     fun updateAudioPercentage() {
         view.seekBar.progress = viewModel.getInternalAudioPercentage().value?.content ?: DEFAULT_INTERNAL_AUDIO_PERCENTAGE
+    }
+
+    companion object {
+        const val TAG = "AudioSliderView"
     }
 }

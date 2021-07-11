@@ -176,14 +176,13 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                 }
             }
 
-            val allowUserActions: Boolean = RoomCommonUtils.isAdminOrOwner(roomInfo?.role ?: "")
             mRooMembersViewAdapter = RoomMembersViewAdapter(
                 requireContext(),
                 emptyList<RoomMembersInfoWithViewType>().toMutableList(),
                 muteState,
                 volumeState,
                 getUID(),
-                if (allowUserActions) object : RoomMembersViewAdapter.RoomMemberEventListener {
+                object : RoomMembersViewAdapter.RoomMemberEventListener {
                     override fun onUserProfileClick(
                         user: RoomMemberInfo,
                         isMuted: Boolean
@@ -191,7 +190,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                         onUserImageTap(user, isMuted,roomInfo?.permissions)
                     }
 
-                } else null
+                }
 
             )
             mRooMembersViewAdapter?.toggleAudienceSection(roomInfo?.hasAudience)
@@ -208,11 +207,17 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         isMuted: Boolean,
         permissionsList : List<String>?
     ) {
-
-        AudioLobbyMemberOptionDialogFragment(user, roomInfo?.hasAudience ?: false, isMuted,permissionsList).show(
-            childFragmentManager,
-            tag
-        )
+        if (RoomCommonUtils.isAdminOrOwner(roomInfo?.role ?: "")) {
+            AudioLobbyMemberOptionDialogFragment(
+                user,
+                roomInfo?.hasAudience ?: false,
+                isMuted,
+                permissionsList
+            ).show(
+                childFragmentManager,
+                tag
+            )
+        }
     }
 
     private fun getMembersList(): MutableList<RoomMemberInfo> {

@@ -60,11 +60,15 @@ class OverlaySharedViewModel {
     }
 
     fun setInternalAudioPercentage(it: Int?) {
-        internalAudioPercentage.postValue(it)
+        it?.let {
+            internalAudioPercentage.postValue(it)
+        }
     }
 
     fun setSelectedBitrate(bitrate: Int?) {
-        _selectedBitrate.postValue(bitrate)
+        bitrate?.let {
+            _selectedBitrate.postValue(bitrate)
+        }
     }
 
 

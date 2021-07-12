@@ -30,6 +30,8 @@ import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.service.RoomService
 import com.rooms.ui.BaseNavFragment
+import com.rooms.ui.coachmark.DonationCoachmarkRoomOwner
+import com.rooms.ui.coachmark.DonationCoachmarkRoomParticipant
 import com.rooms.ui.onboarding.FEATURE_NAME
 import com.rooms.ui.onboarding.ShowFeatureCoachmark
 import com.rooms.ui.room.chat.RoomChatFragment
@@ -42,6 +44,7 @@ import com.rooms.ui.settings.DeleteConfirmBottomSheet
 import com.rooms.ui.settings.RoomSettingsFragment
 import com.rooms.util.Constants
 import com.rooms.util.RoomCommonUtils
+import com.skydoves.balloon.balloon
 import gg.turnip.in_app_notification.InAppNotificationApi
 import gg.turnip.platform.App
 import gg.turnip.realtime.EventType
@@ -54,10 +57,8 @@ import gg.turnip.streamer.utils.Prefs
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.disposables.Disposable
 import kotlinx.android.synthetic.main.bottomview_room_register.*
-import kotlinx.android.synthetic.main.donation_feature_coachmark.*
 import kotlinx.android.synthetic.main.fragment_room_details_container.*
 import kotlinx.android.synthetic.main.internal_notification_view.*
-import java.lang.Exception
 
 class RoomDetailsContainerFragment : BaseNavFragment(),
     RoomOptionDialogFragment.RoomOptionDialogListener {
@@ -72,8 +73,8 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
     private var roomInfo: RoomInfo? = null
     private var badgeCounter = 0
     private var lastSelectedPage = 0
-    var pusherEventDisposable : Disposable? = null
-    lateinit var roomDetailsFragmentList : MutableList<Fragment>
+    var pusherEventDisposable: Disposable? = null
+    lateinit var roomDetailsFragmentList: MutableList<Fragment>
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -92,13 +93,10 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
         wireListeners()
         subscribeToPusherEvent()
 
-        intercept_touch.setOnTouchListener { v, event ->
-            donations_coachmark.visibility = View.GONE
-            false
-        }
 
-        if(Prefs.getBoolean(Constants.DONATION_NEW_BADGE, true)){
-            newDonationTag.visibility =View.VISIBLE
+
+        if (Prefs.getBoolean(Constants.DONATION_NEW_BADGE, true)) {
+            newDonationTag.visibility = View.VISIBLE
         }
 
     }
@@ -158,7 +156,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
                     roomInfo?.updateRole(payload = it.payload)
                     updateViewOnRoomInfoUpdate()
                 }
-                EventType.JOIN_ROOM.eventName,EventType.LEAVE_ROOM.eventName -> {
+                EventType.JOIN_ROOM.eventName, EventType.LEAVE_ROOM.eventName -> {
                     roomInfo?.updateData(it.payload)
                     updateViewOnRoomInfoUpdate()
                 }
@@ -290,7 +288,13 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
                 roomDetailsFragmentList.add(RoomDonationFragment.newInstance(mRoomDetailsArgs))
                 donations.visibility = View.VISIBLE
                 if (ShowFeatureCoachmark().showNewFeatureCoachmark(FEATURE_NAME.FEATURE_DONATION)) {
-                    donations_coachmark.visibility = View.VISIBLE
+                    if (RoomCommonUtils.isOwner(roomInfo?.role ?: "")) {
+                        val donationCoachmarkOwner by balloon(DonationCoachmarkRoomOwner::class)
+                        donationCoachmarkOwner?.showAlignBottom(donations,-300,-20)
+                    } else {
+                        val donationCoachmarkParticipant by balloon(DonationCoachmarkRoomParticipant::class)
+                        donationCoachmarkParticipant?.showAlignBottom(donations,-300,-20)
+                    }
                 }
             }
 
@@ -370,13 +374,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
         } else {
             settings.visibility = View.GONE
         }
-        if (RoomCommonUtils.isOwner(roomInfo?.role ?: "")) {
-            coachmark_title.text = "Donation Stickers"
-            coachmark_subtitle.text = "Now fans can support you by donating stickers"
-        } else {
-            coachmark_title.text = null
-            coachmark_subtitle.text = null
-        }
+
     }
 
     private fun onSettingsClicked() {
@@ -384,7 +382,11 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
 
         roomInfo?.let {
             roomDetailsContainerViewModel.delayedFetch = true
-            RoomOptionDialogFragment(it.permissions, it.audienceCount + it.publisherCount, this).show(childFragmentManager,tag)
+            RoomOptionDialogFragment(
+                it.permissions,
+                it.audienceCount + it.publisherCount,
+                this
+            ).show(childFragmentManager, tag)
 //            findNavController().navigate(
 //                RoomDetailsContainerFragmentDirections.actionRoomDetailsContainerFragmentToRoomSettingsFragment(
 //                    it._id,
@@ -477,9 +479,6 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
         }
     }
 
-    private fun hideCoachmarks() {
-        donations_coachmark.visibility = View.GONE
-    }
 
     private fun setupNavigatonHeaderWithViewPager() {
 

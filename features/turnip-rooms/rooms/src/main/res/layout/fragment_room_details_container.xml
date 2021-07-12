@@ -338,22 +338,5 @@
         android:visibility="gone" />
 
 
-    <include
-        android:id="@+id/donations_coachmark"
-        layout="@layout/donation_feature_coachmark"
-        android:layout_width="@dimen/two_hundred_ninety_six"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/twelve_dp"
-        android:layout_marginEnd="@dimen/sixteen_dp"
-        android:visibility="gone"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/view_pager_header"
-        tools:visibility="visible" />
 
-
-    <ImageView
-        android:id="@+id/intercept_touch"
-
-        android:layout_width="match_parent"
-        android:layout_height="match_parent" />
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -97,8 +97,6 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
         SPEAKER_OFF,
         REMOTE_AUDIO_OFF,
         REMOTE_AUDIO_ON,
-        STOP_SERVICE,
-        NOTIFICATION_ACTION,
         NOTIFICATION_EXPAND
     }
 

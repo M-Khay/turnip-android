@@ -19,7 +19,7 @@ class AudioSliderView(
     val checkChangedListener = CompoundButton.OnCheckedChangeListener { _, _ -> viewModel.toggleMic() }
     val seekBarChangeListener = object : SeekBar.OnSeekBarChangeListener {
         override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
-            viewModel.setInternalSoundFactor(progress)
+            sharedViewModel.getInternalAudioObservable().postValue(progress)
         }
 
         override fun onStartTrackingTouch(seekBar: SeekBar?) {
@@ -68,10 +68,10 @@ class AudioSliderView(
 
     private fun setupView() {
         view.audioSwitch.isChecked = viewModel.micOn
-        view.seekBar.progress = viewModel.getInternalAudioPercentage().value?.content ?: DEFAULT_INTERNAL_AUDIO_PERCENTAGE
+        updateAudioPercentage()
     }
     fun updateAudioPercentage() {
-        view.seekBar.progress = viewModel.getInternalAudioPercentage().value?.content ?: DEFAULT_INTERNAL_AUDIO_PERCENTAGE
+        view.seekBar.progress = sharedViewModel.getInternalAudioObservable().value ?: DEFAULT_INTERNAL_AUDIO_PERCENTAGE
     }
 
     companion object {

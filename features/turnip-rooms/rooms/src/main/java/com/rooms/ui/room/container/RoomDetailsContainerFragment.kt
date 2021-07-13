@@ -329,7 +329,6 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
 
             setupNavigatonHeaderWithViewPager()
             initFragmentHeaderView()
-        }
 
 //        Handler().postDelayed({
 //            if (isAdded) {
@@ -338,6 +337,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
         }
 //            }
 //        }, 200)
+        }
 
         setupView()
     }

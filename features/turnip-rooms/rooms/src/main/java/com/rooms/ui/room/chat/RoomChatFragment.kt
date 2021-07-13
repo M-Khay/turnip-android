@@ -81,15 +81,19 @@ class RoomChatFragment : Fragment() {
                 edit_button.visibility = View.GONE
             }
 
-            if(it.hostNote.isNullOrEmpty().not()) {
+            if (it.hostNote.isNullOrEmpty().not()) {
                 pin_chat.visibility = View.VISIBLE
                 pinned_note_text.text = it.hostNote
-                pinned_note_text.postDelayed ({
+                pinned_note_text.postDelayed({
                     if (isAdded) {
-                        Log.d(TAG, "setupView: no of lines " + pinned_note_text.lineCount  + " text ${pinned_note_text.text}" )
-                        expand_note.visibility = if (pinned_note_text.lineCount > 2) View.VISIBLE else View.GONE
+                        Log.d(
+                            TAG,
+                            "setupView: no of lines " + pinned_note_text.lineCount + " text ${pinned_note_text.text}"
+                        )
+                        expand_note.visibility =
+                            if (pinned_note_text.lineCount > 2) View.VISIBLE else View.GONE
                     }
-                                              },200)
+                }, 200)
                 pin_place.isActivated = true
             } else {
                 pin_chat.visibility = View.GONE
@@ -113,9 +117,9 @@ class RoomChatFragment : Fragment() {
         }
         payments_text.addTextChangedListener {
             if (it.isNullOrEmpty()) {
-                toggleSendButton(false)
+                showEnterChatView()
             } else {
-                toggleSendButton(true)
+                showSendChatView()
             }
         }
 
@@ -124,7 +128,8 @@ class RoomChatFragment : Fragment() {
             if (pin_place.isActivated) {
                 onRemovePinnedNoteClicked()
             } else {
-                RoomHostNoteBottomSheet.newInstance(null).show(childFragmentManager,"room_host_note_bottomSheet")
+                RoomHostNoteBottomSheet.newInstance(null)
+                    .show(childFragmentManager, "room_host_note_bottomSheet")
             }
         }
 
@@ -133,7 +138,8 @@ class RoomChatFragment : Fragment() {
         }
 
         edit_button.setOnClickListener {
-            RoomHostNoteBottomSheet.newInstance(pinned_note_text.text.toString()).show(childFragmentManager,"room_host_note_bottomSheet")
+            RoomHostNoteBottomSheet.newInstance(pinned_note_text.text.toString())
+                .show(childFragmentManager, "room_host_note_bottomSheet")
         }
 
         expand_note.setOnClickListener {
@@ -142,7 +148,7 @@ class RoomChatFragment : Fragment() {
             } else {
                 expand_note.rotation = 180f
                 pinned_note_text.maxLines = Int.MAX_VALUE
-                pinned_note_text.maxHeight = RoomCommonUtils.dpToPixel(216,requireContext())
+                pinned_note_text.maxHeight = RoomCommonUtils.dpToPixel(216, requireContext())
             }
         }
 
@@ -163,26 +169,29 @@ class RoomChatFragment : Fragment() {
     private fun collapsePinnedNote() {
         expand_note.rotation = 0f
         pinned_note_text.maxLines = 2
-        pinned_note_scroll.scrollTo(0,0)
+        pinned_note_scroll.scrollTo(0, 0)
 
     }
 
     private fun onRemovePinnedNoteClicked() {
-        RemoveHostNoteBottomSheet.newInstance().show(childFragmentManager,"remove_host_note_bottomSheet")
+        RemoveHostNoteBottomSheet.newInstance()
+            .show(childFragmentManager, "remove_host_note_bottomSheet")
     }
 
-    private fun toggleSendButton(enable: Boolean) {
-        if (enable) {
-            submit_btn?.setImageResource(R.drawable.ic_send_chat_enable)
-        } else {
-            submit_btn?.setImageResource(R.drawable.ic_send_chat_disable)
-        }
+    private fun showSendChatView() {
+        submit_btn?.setImageResource(R.drawable.ic_send_chat_enable)
+        pin_place.visibility = View.GONE
+    }
+
+    private fun showEnterChatView() {
+        submit_btn?.setImageResource(R.drawable.ic_send_chat_disable)
+        pin_place.visibility = View.VISIBLE
     }
 
 
     private fun setupObserver() {
         args = arguments?.getParcelable(ROOM_DETAILS_ARGS)
-        TurnipRoomDatabaseClient.instance.chatMessageDao().getAllMessages(args?.roomID?:"")
+        TurnipRoomDatabaseClient.instance.chatMessageDao().getAllMessages(args?.roomID ?: "")
             .observe(viewLifecycleOwner, Observer<List<ChatMessages>>() {
                 if (it.isNotEmpty()) {
                     empty_chat_state.visibility = View.GONE
@@ -191,7 +200,7 @@ class RoomChatFragment : Fragment() {
                     chatList.addAll(it)
                     chatsListAdapter?.notifyDataSetChanged()
                     payments.smoothScrollToPosition(it.size - 1)
-                    if(isVisible.not()&& shouldUpdateBadgeCount){
+                    if (isVisible.not() && shouldUpdateBadgeCount) {
                         (parentFragment as RoomDetailsContainerFragment).showChatBadge()
                     }
                 } else {
@@ -213,9 +222,9 @@ class RoomChatFragment : Fragment() {
             })
 
         roomContainerViewModel.hostNote.observe(viewLifecycleOwner, Observer {
-            when(it) {
+            when (it) {
                 is Success<Any> -> {
-                    roomContainerViewModel.fetchRoomDetails(roomInfo!!._id,requireActivity())
+                    roomContainerViewModel.fetchRoomDetails(roomInfo!!._id, requireActivity())
                 }
                 else -> {
                     // do nothing
@@ -246,7 +255,7 @@ class RoomChatFragment : Fragment() {
 
     fun addTextNoteFromHost(text: String) {
         roomInfo?._id?.let {
-            roomContainerViewModel.updateNoteFromHost(requireContext(),text, it)
+            roomContainerViewModel.updateNoteFromHost(requireContext(), text, it)
         }
     }
 
@@ -254,7 +263,6 @@ class RoomChatFragment : Fragment() {
         super.onResume()
         setupView()
     }
-
 
 
 }

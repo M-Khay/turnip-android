@@ -151,7 +151,7 @@ class SendDonationFragment : DialogFragment() {
                 )
                 val view = donationSentFloatingNotificationView.getView()
                 App.getAPI(InAppNotificationApi::class.java)?.setupInAppFloatingNotification(view)
-                App.getAPI(InAppNotificationApi::class.java)?.showInAppFloatingNotification(5000)
+                App.getAPI(InAppNotificationApi::class.java)?.showInAppFloatingNotification(3000)
                 if (resultCode == Activity.RESULT_OK) {
                     showDonationSuccessView()
                 } else {

@@ -366,9 +366,12 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
 
             next?.setOnClickListener {
                 clubOnboardingCoachmark?.dismiss()
-                roomOnboardingCoachmark?.showAlignBottom(
-                    roomList?.findViewHolderForAdapterPosition(0)?.itemView ?: roomList
-                )
+                roomList?.let {
+                    roomOnboardingCoachmark?.showAlignBottom(
+                        it.findViewHolderForAdapterPosition(0)?.itemView ?: it
+                    )
+                }
+
             }
 
             skip?.setOnClickListener {
@@ -608,16 +611,15 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
 
     private fun gotoInvitedRoom(data: JoinRoomResponse) {
 
-        val action =
-            RoomsListFragmentDirections.actionRoomsListFragmentToRoomDetailsContainerFragment(
-                data.data._id,
-                data.data.name,
-                data.data.token,
-                data.data.agoraChannel,
-                data.data.thumbnailUrl,
-                false
-            )
-        findNavController().navigate(action)
+
+        findNavController().navigate(RoomsListFragmentDirections.actionRoomsListFragmentToRoomDetailsContainerFragment(
+            data.data._id,
+            data.data.name,
+            data.data.token,
+            data.data.agoraChannel,
+            data.data.thumbnailUrl,
+            false
+        ))
     }
 
     override fun onRoomSelected(roomSelected: RoomSelected?, isNewleyCreatedRoom: Boolean) {

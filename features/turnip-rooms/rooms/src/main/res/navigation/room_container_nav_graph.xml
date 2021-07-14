@@ -140,7 +140,8 @@
     <fragment
         android:id="@+id/roomDetailsContainerFragment"
         android:name="com.rooms.ui.room.container.RoomDetailsContainerFragment"
-        android:label="RoomDetailsContainerFragment" >
+        android:label="RoomDetailsContainerFragment"
+        tools:layout="@layout/fragment_room_details_container">
 
         <argument
             android:name="roomID"

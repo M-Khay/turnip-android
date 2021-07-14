@@ -1,19 +1,22 @@
 package gg.turnip.streamer.ui.overlay.expanded
 
 import android.content.Context
-import android.graphics.Color
 import android.graphics.PixelFormat
 import android.os.Build
+import android.os.Handler
 import android.view.*
 import android.view.WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
 import android.widget.Chronometer
 import android.widget.FrameLayout
+import androidx.core.view.isVisible
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.Observer
 import gg.turnip.analytics.AnalyticsApiImpl
-import gg.turnip.platform.TurnipPlatformApiImpl
-import gg.turnip.realtime.*
+import gg.turnip.realtime.ChannelType
+import gg.turnip.realtime.EventType
+import gg.turnip.realtime.Subscribe
+import gg.turnip.realtime.TurnipRealTimeEventListener
 import gg.turnip.streamer.R
 import gg.turnip.streamer.donation.DonationEffect
 import gg.turnip.streamer.encoder.video.Resolution
@@ -24,18 +27,18 @@ import gg.turnip.streamer.ui.overlay.expanded.footer.OverlayFooterPanel
 import gg.turnip.streamer.ui.overlay.expanded.footer.OverlayFooterPanelViewModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayPanel
 import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatOverlayPanel
-import gg.turnip.streamer.ui.overlay.expanded.panel.donationOverlay.DonationEntity
 import gg.turnip.streamer.ui.overlay.expanded.panel.donationOverlay.DonationOverlayPanel
 import gg.turnip.streamer.ui.overlay.expanded.panel.effectsOverlay.EffectsOverlayModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.effectsOverlay.EffectsOverlayPanel
 import gg.turnip.streamer.ui.overlay.expanded.panel.subscribersOverlay.SubscribersOverlayPanel
-import gg.turnip.streamer.ui.streamSetup.streamView.Font
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Log
 import kotlinx.android.synthetic.main.streamer_overlay_expanded_footer_ui.view.*
+import kotlinx.android.synthetic.main.streamer_overlay_expanded_footer_ui.view.adjust_bitrate_info
+import kotlinx.android.synthetic.main.streamer_overlay_expanded_footer_ui.view.coachmark_reconnect_stream
 import kotlinx.android.synthetic.main.streamer_overlay_expanded_ui.view.*
 import kotlinx.android.synthetic.main.streamer_overlay_expanded_ui.view.ui_view
-import kotlin.collections.ArrayList
+import kotlinx.android.synthetic.main.streamer_overlay_expended_potrait_ui.view.*
 
 
 const val FRAME_DROP_ALERT_COOLDOWN = 60 * 1000
@@ -54,7 +57,19 @@ class ExpandedOverlay(
     repository: ApiClient,
     streamOn: () -> Boolean
 ) :
-    BaseExpandedOverlay(context, lifecycleOwner, sharedViewModel, micOn, cameraOn, screenShareOn, internalAudioFactor, selectedBitrateFactor, selectedResolution, streamOn, repository) {
+    BaseExpandedOverlay(
+        context,
+        lifecycleOwner,
+        sharedViewModel,
+        micOn,
+        cameraOn,
+        screenShareOn,
+        internalAudioFactor,
+        selectedBitrateFactor,
+        selectedResolution,
+        streamOn,
+        repository
+    ) {
 
     interface ExpandedOverlayListener {
         fun repositionBubble()
@@ -76,6 +91,7 @@ class ExpandedOverlay(
     private var effects = ArrayList<EffectsOverlayModel>()
     private var footerPanel: OverlayFooterPanel? = null
     private var frameDropCoolDownTime: Long = 0
+
     init {
         realTimeApi?.connect()
         wireObserver()
@@ -106,7 +122,7 @@ class ExpandedOverlay(
         })
 
         viewModel.forceReconnect.observe(lifecycleOwner, Observer {
-            if(it) {
+            if (it) {
                 sharedViewModel.handleEvent(OverlayFooterPanelViewModel.Controller.FORCE_RECONNECT)
             }
         })
@@ -197,9 +213,14 @@ class ExpandedOverlay(
     private fun initializeViews(overlayView: View?) {
         overlayView?.run {
 
-            if(is_first_time_overlay_opened) {
+            if (shouldShowReconnectCoachmark()) {
                 coachmark_reconnect_stream.visibility = View.VISIBLE
+                Handler().postDelayed({
+                    coachmark_reconnect_stream.visibility = View.GONE
+                }, 5000)
+
             }
+
             fun hideFrameDropAlert(coolDown: Boolean) {
                 adjust_bitrate_info.visibility = View.GONE
                 if (coolDown) frameDropCoolDownTime =
@@ -236,8 +257,9 @@ class ExpandedOverlay(
 
 
             viewModel.frameDropData?.observe(lifecycleOwner, Observer { dropRate ->
-                adjust_bitrate_info.visibility =
-                    if (dropRate > FRAME_DROP_ALERT_THRESHOLD && System.currentTimeMillis() > frameDropCoolDownTime) View.VISIBLE else View.GONE
+                if (coachmark_reconnect_stream.isVisible.not())
+                    adjust_bitrate_info.visibility =
+                        if (dropRate > FRAME_DROP_ALERT_THRESHOLD && System.currentTimeMillis() > frameDropCoolDownTime) View.VISIBLE else View.GONE
             })
         }
         overlayView?.apply {
@@ -298,7 +320,7 @@ class ExpandedOverlay(
         params.x = 0
         params.y = 0
         windowManager.addView(overlayView, params)
-        footerPanel?.setupView()
+        footerPanel?.setupView(null)
     }
 
     private fun removeExpandedUI() {
@@ -312,8 +334,13 @@ class ExpandedOverlay(
                 windowManager.removeView(this)
 //                overlayView = null
             }
-            is_first_time_overlay_opened = false
+
+            removeCoachmark()
         }
+    }
+
+    private fun removeCoachmark() {
+            overlayView?.coachmark_reconnect_stream?.visibility = View.GONE
     }
 
 

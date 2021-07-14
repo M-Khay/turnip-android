@@ -186,6 +186,7 @@ object Constants {
     const val NEW_USER = "new_user"
     const val SESSION_COUNT = "session_count"
     const val CUSTOM_RTMP = "custom"
+    const val RECONNECT_STREAM_COACHMARK = "reconnect_stream_coachmark"
 
 
     object Analytics {

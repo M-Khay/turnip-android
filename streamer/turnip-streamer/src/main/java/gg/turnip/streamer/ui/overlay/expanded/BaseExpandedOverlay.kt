@@ -8,6 +8,8 @@ import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.streamer.encoder.video.Resolution
 import gg.turnip.streamer.network.remote.ApiClient
 import gg.turnip.streamer.ui.overlay.OverlaySharedViewModel
+import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.Prefs
 
 abstract class BaseExpandedOverlay(
     val context: Context,
@@ -22,7 +24,6 @@ abstract class BaseExpandedOverlay(
     streamOn: () -> Boolean,
     repository: ApiClient
 ) : OverlaySidePanel.OverlaySidePanelClickListener {
-    var is_first_time_overlay_opened = true
 
     private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
     protected val realTimeApi = TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
@@ -51,6 +52,12 @@ abstract class BaseExpandedOverlay(
                 bitrate
             )
         )
+    }
+
+    fun shouldShowReconnectCoachmark(): Boolean {
+        val show = Prefs.getBoolean(Constants.RECONNECT_STREAM_COACHMARK, true)
+        Prefs.putBoolean(Constants.RECONNECT_STREAM_COACHMARK, false)
+        return show
     }
 
     abstract fun overlayCleanUp()

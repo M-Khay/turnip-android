@@ -1,27 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="240dp"
-    xmlns:tools="http://schemas.android.com/tools"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:background="@drawable/background_white_notification_style"
-    android:layout_height="wrap_content">
+    android:layout_width="240dp"
+    android:layout_height="wrap_content"
+    android:background="@drawable/background_coachmark_with_tip_at_left_bottom"
+    android:paddingLeft="@dimen/eight_dp"
+    android:paddingTop="@dimen/eight_dp"
+    android:paddingRight="@dimen/eight_dp"
+    android:paddingBottom="@dimen/sixteen_dp">
+
+    <ImageView
+        android:id="@+id/image"
+        android:layout_width="@dimen/fourteen_dp"
+        android:layout_height="@dimen/fourteen_dp"
+        android:layout_marginTop="@dimen/four_dp"
+        android:src="@drawable/ic_exclamation_mark_bitrate_coachmark"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
     <TextView
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        android:layout_width="wrap_content"
+        style="@style/SpaceMedium12spWhiteNormal"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:fontFamily="@font/rubik_regular"
-        android:paddingTop="@dimen/four_dp"
-        android:paddingBottom="@dimen/twelve_dp"
-        android:paddingEnd="@dimen/twelve_dp"
-        android:paddingStart="@dimen/sixteen_dp"
-        android:layout_marginEnd="@dimen/twelve_dp"
-        android:textStyle="normal"
-        android:textSize="12sp"
-        android:textColor="@color/colorPrimaryDark"
-        android:lineSpacingExtra="4.8sp"
+        android:layout_marginStart="@dimen/eight_dp"
+        android:lineSpacingExtra="4sp"
         android:text="Your internet connection is unstable. Try reducing the bitrate."
-        />
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@id/image"
+        app:layout_constraintTop_toTopOf="parent" />
 </androidx.constraintlayout.widget.ConstraintLayout>

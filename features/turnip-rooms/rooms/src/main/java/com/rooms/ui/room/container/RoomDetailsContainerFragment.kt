@@ -118,6 +118,9 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
 
     private fun onPusherEvent(pusherEvent: RoomPusherEvent?) {
         pusherEvent?.let {
+            val isSameClub = it.payload?.clubId == roomInfo?.club?._id
+            val isSameRoom = it.payload?._id == roomInfo?._id
+
             when (it.eventType) {
                 EventType.UPDATE_PUBLISHER.eventName -> {
                     Log.d("RoleSwitched", " ${it}")
@@ -139,26 +142,41 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
                     }
                 }
                 EventType.SWITCH_TO_AUDIENCE.eventName -> {
-                    roomInfo?.updatePublisher(it.payload)
-                    updateViewOnRoomInfoUpdate()
-                }
-                EventType.SWITCH_TO_HOST.eventName -> {
-                    roomInfo?.updatePublisher(it.payload)
-                    updateViewOnRoomInfoUpdate()
-                }
-                EventType.ROOM_UPDATE.eventName -> {
-                    it.payload?.let { meta ->
-                        roomInfo?.updateAllData(meta)
+                    if (isSameRoom) {
+                        roomInfo?.updatePublisher(it.payload)
                         updateViewOnRoomInfoUpdate()
                     }
+                    return
+                }
+                EventType.SWITCH_TO_HOST.eventName -> {
+                    if (isSameRoom) {
+                        roomInfo?.updatePublisher(it.payload)
+                        updateViewOnRoomInfoUpdate()
+                    }
+                    return
+                }
+                EventType.ROOM_UPDATE.eventName -> {
+                     if (isSameRoom) {
+                        it.payload?.let { meta ->
+                            roomInfo?.updateAllData(meta)
+                            updateViewOnRoomInfoUpdate()
+                        }
+                    }
+                    return
                 }
                 EventType.CLUB_ROLE_CHANGE.eventName -> {
-                    roomInfo?.updateRole(payload = it.payload)
-                    updateViewOnRoomInfoUpdate()
+                    if (isSameClub) {
+                        roomInfo?.updateRole(payload = it.payload)
+                        updateViewOnRoomInfoUpdate()
+                    }
+                    return
                 }
                 EventType.JOIN_ROOM.eventName, EventType.LEAVE_ROOM.eventName -> {
-                    roomInfo?.updateData(it.payload)
-                    updateViewOnRoomInfoUpdate()
+                    if (isSameRoom) {
+                        roomInfo?.updateData(it.payload)
+                        updateViewOnRoomInfoUpdate()
+                    }
+                    return
                 }
                 else -> {
                     // do Nothing
@@ -441,7 +459,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
 
     fun updateHeaderView(roomInfo: RoomInfo?) {
         member_count.text =
-            roomInfo?.memberCount.toString()
+            roomInfo?.memberCount?.toString()
         channel_name.text = roomInfo?.name
         club_name.text = roomInfo?.club?.name
     }

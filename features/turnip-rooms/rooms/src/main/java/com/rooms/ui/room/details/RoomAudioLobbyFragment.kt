@@ -340,7 +340,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     private fun onPusherRoomEvent(event: RoomPusherEvent?) {
         event?.let {
             roomInfo?.let { info ->
-                if (it.eventType == EventType.ROOM_UPDATE_MEMBERS.eventName) {
+                if (it.eventType == EventType.ROOM_UPDATE_MEMBERS.eventName && it.payload?._id == roomInfo?._id ) {
                     if (it.payload?.members.isNullOrEmpty1().not()) {
                         info.updateData(it.payload)
                         updateMembersView()

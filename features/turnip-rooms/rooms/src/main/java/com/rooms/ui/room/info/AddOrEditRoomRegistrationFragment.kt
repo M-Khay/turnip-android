@@ -227,7 +227,7 @@ class AddOrEditRoomRegistrationFragment(containerFragmentListener: ContainerFrag
         }
     }
 
-    private fun getRoomItemFromItems() = roomInfo?.registrationDetails?.firstOrNull { it.type == "room" }
+    private fun getRoomItemFromItems() = roomInfo?.registrationDetails?.firstOrNull { it.type == "roomEntry" }
 
     private fun validateInput(): Boolean {
         if (slotSwitch.isChecked && slot_et.text.toString().isNullOrEmpty()) {

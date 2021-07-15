@@ -94,6 +94,9 @@ data class RoomInfo(
             publisher = user.publisher
         }
     }
+    fun updateAudienceSection(payload: RoomEventMetadata?) {
+        hasAudience = payload?.hasAudience ?: hasAudience
+    }
 
     fun updateAllData(meta: RoomEventMetadata) {
         try {

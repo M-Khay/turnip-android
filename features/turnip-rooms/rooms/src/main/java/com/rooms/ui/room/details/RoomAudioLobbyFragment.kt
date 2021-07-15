@@ -52,7 +52,6 @@ import kotlinx.android.synthetic.main.bottomview_room_details_control.view.*
 import kotlinx.android.synthetic.main.empty_audio_room_ghost_view.*
 import kotlinx.android.synthetic.main.error_tryagain_room_details.*
 import kotlinx.android.synthetic.main.fragment_room_audio_lobby.*
-import java.lang.Error
 import kotlin.collections.isNullOrEmpty as isNullOrEmpty1
 
 
@@ -187,7 +186,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                         user: RoomMemberInfo,
                         isMuted: Boolean
                     ) {
-                        onUserImageTap(user, isMuted,roomInfo?.permissions)
+                        onUserImageTap(user, isMuted, roomInfo?.permissions)
                     }
 
                 }
@@ -205,7 +204,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     private fun onUserImageTap(
         user: RoomMemberInfo,
         isMuted: Boolean,
-        permissionsList : List<String>?
+        permissionsList: List<String>?
     ) {
         if (RoomCommonUtils.isAdminOrOwner(roomInfo?.role ?: "")) {
             AudioLobbyMemberOptionDialogFragment(
@@ -228,10 +227,10 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     private fun wireObservers() {
 
         viewModel.memberRaiseHandResponse.observe(viewLifecycleOwner, Observer {
-            if( it is Success) {
+            if (it is Success) {
                 binding.controlsView.hand_control.isEnabled = true
                 raiseHandToggleSuccess()
-            } else if( it is Loading) {
+            } else if (it is Loading) {
                 binding.controlsView.hand_control.isEnabled = false
             } else if (it is Error) {
                 binding.controlsView.hand_control.isEnabled = true
@@ -340,15 +339,23 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     private fun onPusherRoomEvent(event: RoomPusherEvent?) {
         event?.let {
             roomInfo?.let { info ->
-                if (it.eventType == EventType.ROOM_UPDATE_MEMBERS.eventName) {
-                    if (it.payload?.members.isNullOrEmpty1().not()) {
-                        info.updateData(it.payload)
-                        updateMembersView()
-                        updateControlView()
+
+                when (it.eventType) {
+                    EventType.ROOM_UPDATE_MEMBERS.eventName -> {
+                        if (it.payload?.members.isNullOrEmpty1().not()) {
+                            info.updateData(it.payload)
+                            updateMembersView()
+                            updateControlView()
+                        }
+                    }
+                    EventType.ROOM_TOGGLE_AUDIENCE.eventName -> {
+                        info.updateAudienceSection(it.payload)
+                        info.updatePublisher(it.payload)
+                        updateView()
+
                     }
                 }
             }
-
         }
 
     }
@@ -382,18 +389,18 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
             if (roomInfo?.members?.isEmpty() == true || roomInfo?.members?.find { it.agoraUid == uid } == null) {
                 roomInfo?.let { roomInfo ->
                     roomInfo.addMember(
-                            RoomMemberInfo(
-                                roomInfo._id,
-                                RoomPrefsUtil.getUserFirstName(),
-                                RoomPrefsUtil.getUserLastName(),
-                                RoomPrefsUtil.getProfileUrl(),
-                                getUID(),
-                                roomInfo.publisher || !roomInfo.hasAudience,
-                                roomInfo.host,
-                                true,
-                                roomInfo.role,
-                                false
-                            )
+                        RoomMemberInfo(
+                            roomInfo._id,
+                            RoomPrefsUtil.getUserFirstName(),
+                            RoomPrefsUtil.getUserLastName(),
+                            RoomPrefsUtil.getProfileUrl(),
+                            getUID(),
+                            roomInfo.publisher || !roomInfo.hasAudience,
+                            roomInfo.host,
+                            true,
+                            roomInfo.role,
+                            false
+                        )
                     )
                     Log.d(TAG, " #### added to list: ")
 

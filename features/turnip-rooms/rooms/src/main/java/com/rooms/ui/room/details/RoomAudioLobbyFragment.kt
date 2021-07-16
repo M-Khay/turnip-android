@@ -253,7 +253,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                                 // if payment or registration is required,
                                 // show locked view
                                 if (roomInfo?.hasRegistration == true) {
-                                    roomInfo?.registrationDetails?.get(0)?.run {
+                                    getRegistrationItemDetails()?.run {
                                         if (registrationRequired || price > 0)
                                             locked_state_view.visibility = View.VISIBLE
                                     }
@@ -641,5 +641,8 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                 }
             }
     }
+
+    private fun getRegistrationItemDetails() = roomInfo?.registrationDetails?.firstOrNull { it.type == "roomEntry" }
+
 
 }

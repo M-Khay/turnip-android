@@ -222,8 +222,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
         register.setOnClickListener {
             findNavController().navigate(
                 RoomDetailsContainerFragmentDirections.actionRoomDetailsContainerFragmentToRoomRegistrationFragment(
-                    roomInfo?.registrationDetails?.get(0)
-                )
+                getRegistrationItemDetails())
             )
         }
         share_room.setOnClickListener {

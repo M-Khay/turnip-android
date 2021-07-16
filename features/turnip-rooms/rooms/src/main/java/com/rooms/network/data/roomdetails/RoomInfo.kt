@@ -106,7 +106,7 @@ data class RoomInfo(
             publisherCount = meta.publisherCount
             audienceCount = meta.audienceCount
             host = meta.host!!
-            roomEntryAllowed = meta.roomEntryAllowed!!
+//            roomEntryAllowed = meta.roomEntryAllowed!!
             inviteDynamicLink = meta.inviteDynamicLink!!
             members = meta.members?.toMutableList() ?: members
             club = meta.club

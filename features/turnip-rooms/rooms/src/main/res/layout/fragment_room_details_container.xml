@@ -223,8 +223,8 @@
                 <TextView
                     android:id="@+id/chat_badge"
                     style="@style/SpaceBold10spWhiteNormal"
-                    android:layout_width="@dimen/fourteen_dp"
-                    android:layout_height="@dimen/fourteen_dp"
+                    android:layout_width="@dimen/sixteen_dp"
+                    android:layout_height="@dimen/sixteen_dp"
                     android:layout_marginStart="@dimen/four_dp"
                     android:background="@drawable/background_round_corner_accent_20_dp"
                     android:gravity="center"

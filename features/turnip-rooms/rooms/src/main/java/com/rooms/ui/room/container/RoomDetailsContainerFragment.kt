@@ -367,7 +367,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
 
     private fun setupView() {
         if (roomInfo?.roomEntryAllowed == false) {
-            roomInfo?.registrationDetails?.getOrNull(0)?.let { registrationDetails ->
+           getRegistrationItemDetails()?.let { registrationDetails ->
                 if (registrationDetails.state == RegistrationState.ACTIVE.value)
                     if (registrationDetails.registrationRequired || registrationDetails.price > 0) {
                         setupRegisterOrPaymentBottomView(registrationDetails)
@@ -588,6 +588,8 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
             startActivity(intent)
         }
     }
+
+    private fun getRegistrationItemDetails() = roomInfo?.registrationDetails?.firstOrNull { it.type == "roomEntry" }
 
     companion object {
         const val TAG = "RoomDetailsContainerFragment"

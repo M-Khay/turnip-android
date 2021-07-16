@@ -177,7 +177,7 @@ class RoomInfoFragment : BaseNavFragment(),
         controls_view.visibility = if (RoomCommonUtils.hasEditRoomPermissions(roomInfo?.permissions ?: arrayListOf()))  View.VISIBLE else View.GONE
 
         if (roomInfo?.hasRegistration == true) {
-            roomInfo?.registrationDetails?.getOrNull(0)?.let { registrationDetails ->
+            getRegistrationItemDetails()?.let { registrationDetails ->
                 // show view as per registration state.
                 when (registrationDetails.state) {
                     RegistrationState.SOLD_OUT.value -> {
@@ -231,10 +231,6 @@ class RoomInfoFragment : BaseNavFragment(),
             more_options.visibility = View.GONE
             showRegistrationState(RegistrationState.ACTIVE)
             add_edit_details.text = resources.getString(R.string.add_details_text)
-//=======
-//        if () {
-//            add_edit_details.visibility = View.VISIBLE
-//>>>>>>> origin/task/room_admin_roles
         }
 
         roomInfo?.club?.name?.let {
@@ -337,6 +333,9 @@ class RoomInfoFragment : BaseNavFragment(),
             )
         }
     }
+
+    private fun getRegistrationItemDetails() = roomInfo?.registrationDetails?.firstOrNull { it.type == "roomEntry" }
+
 
 
 }

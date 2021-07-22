@@ -12,6 +12,7 @@ import androidx.annotation.Keep
 import androidx.recyclerview.widget.RecyclerView
 import com.example.rooms_ui.R
 import com.rooms.network.data.roomdetails.RoomMemberInfo
+import com.rooms.util.RoomCommonUtils
 
 private const val SOUND_THRESHOLD_FOR_SPEECH_INDICATOR = 20
 
@@ -19,7 +20,7 @@ class RoomMembersViewAdapter    (
     val context: Context, private val members: MutableList<RoomMembersInfoWithViewType>,
     private var muteStatusInfo: Map<Int, Boolean>?,
     var audioVolumeInfo: Map<Int, Int>?,
-    private val hostUid: Int,
+    private val selfUID: Int,
     private val listener: RoomMemberEventListener?
 ) : RecyclerView.Adapter<BaseViewHolder>() {
 
@@ -41,7 +42,9 @@ class RoomMembersViewAdapter    (
         user: RoomMemberInfo,
         isMuted: Boolean
     ) {
-        listener?.onUserProfileClick(user, isMuted)
+        if (RoomCommonUtils.isOwner(user.role).not() && selfUID != user.agoraUid) {
+            listener?.onUserProfileClick(user, isMuted)
+        }
     }
 
     override fun getItemViewType(position: Int): Int {
@@ -126,7 +129,7 @@ class RoomMembersViewAdapter    (
     fun isSpeaking(agoraUid: Int, volumeInfo: Map<Int, Int>): Boolean {
         val isSpeaking =
             !isMuted(agoraUid) && ((volumeInfo.containsKey(agoraUid) && (volumeInfo[agoraUid]!! > SOUND_THRESHOLD_FOR_SPEECH_INDICATOR))
-                    || (agoraUid == hostUid && volumeInfo.containsKey(0) && volumeInfo[0]!! > SOUND_THRESHOLD_FOR_SPEECH_INDICATOR))
+                    || (agoraUid == selfUID && volumeInfo.containsKey(0) && volumeInfo[0]!! > SOUND_THRESHOLD_FOR_SPEECH_INDICATOR))
         Log.d(TAG, "isSpeaking: $isSpeaking user: $agoraUid")
         return isSpeaking
     }

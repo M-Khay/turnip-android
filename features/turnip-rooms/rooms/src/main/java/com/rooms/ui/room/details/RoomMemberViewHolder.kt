@@ -77,9 +77,7 @@ open class PublisherViewHolder(
         }
 
         view.person_view.setOnClickListener {
-            if (RoomCommonUtils.isOwner(member.role).not()) {
                 onItemClick(member, isMuted)
-            }
         }
 
         view.user_mute_state.visibility = if (isMuted) View.VISIBLE else View.GONE
@@ -151,9 +149,7 @@ class AudienceViewHolder(
         }
 
         view.person_view_audience.setOnClickListener {
-            if (RoomCommonUtils.isOwner(member.role).not()) {
                 onItemClick(member, isMuted)
-            }
         }
 
         if (isSpeaking) {

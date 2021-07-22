@@ -17,8 +17,8 @@ private const val SOUND_THRESHOLD_FOR_SPEECH_INDICATOR = 20
 
 class RoomMembersViewAdapter    (
     val context: Context, private val members: MutableList<RoomMembersInfoWithViewType>,
-    private val muteStatusInfo: MutableMap<Int, Boolean>,
-    val audioVolumeInfo: MutableMap<Int, Int>,
+    private var muteStatusInfo: Map<Int, Boolean>?,
+    var audioVolumeInfo: Map<Int, Int>?,
     private val hostUid: Int,
     private val listener: RoomMemberEventListener?
 ) : RecyclerView.Adapter<BaseViewHolder>() {
@@ -28,13 +28,11 @@ class RoomMembersViewAdapter    (
     private var audienceCount : Int? = null
 
     fun updateAudioInfo(muteInfo: Map<Int, Boolean>, volumeInfo: Map<Int, Int>) {
-        with(muteStatusInfo) {
-            clear()
-            putAll(muteInfo)
+        if (muteStatusInfo != muteInfo) {
+            muteStatusInfo = muteInfo
         }
-        with(audioVolumeInfo) {
-            clear()
-            putAll(volumeInfo)
+        if (audioVolumeInfo != volumeInfo) {
+            audioVolumeInfo = volumeInfo
         }
         notifyDataSetChanged()
     }
@@ -73,7 +71,7 @@ class RoomMembersViewAdapter    (
     }
 
     fun isMuted(id: Int): Boolean {
-        return muteStatusInfo.containsKey(id) && muteStatusInfo[id] ?: false
+        return muteStatusInfo != null && muteStatusInfo!!.containsKey(id) && muteStatusInfo!![id] ?: false
     }
 
     fun getAudienceCount() = audienceCount
@@ -125,7 +123,7 @@ class RoomMembersViewAdapter    (
 //        }
     }
 
-    fun isSpeaking(agoraUid: Int, volumeInfo: MutableMap<Int, Int>): Boolean {
+    fun isSpeaking(agoraUid: Int, volumeInfo: Map<Int, Int>): Boolean {
         val isSpeaking =
             !isMuted(agoraUid) && ((volumeInfo.containsKey(agoraUid) && (volumeInfo[agoraUid]!! > SOUND_THRESHOLD_FOR_SPEECH_INDICATOR))
                     || (agoraUid == hostUid && volumeInfo.containsKey(0) && volumeInfo[0]!! > SOUND_THRESHOLD_FOR_SPEECH_INDICATOR))

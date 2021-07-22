@@ -219,39 +219,35 @@ class AllRoomsViewHolder(
             itemView.room_member_count.text = "No one's inside"
         }
 
-        if (data.joined) itemView.room_joined_indicator.visibility =
-            View.VISIBLE else itemView.room_joined_indicator.visibility = View.GONE
-        itemView.event_price_container.visibility = View.GONE
-        itemView.event_price_container.visibility = View.GONE
-        data.details?.prizeMoney?.let{
-            itemView.event_price_container.visibility = View.VISIBLE
+        itemView.room_joined_indicator.visibility = if (data.joined) View.VISIBLE else View.GONE
+        if (data.details?.prizeMoney != null) {
             itemView.event_prize_tv.text = data.details.prizeMoney.toString()
+            itemView.event_price_container.visibility = View.VISIBLE
+        } else {
+            itemView.event_price_container.visibility = View.GONE
         }
-        data.details?.eventTime?.let {
+        if (data.details?.eventTime != null) {
+            itemView.event_time_tv.text = DateTimeUtil.getFormattedDateTime(data.details.eventTime)
             itemView.event_time_container.visibility = View.VISIBLE
-            itemView.event_time_tv.text = DateTimeUtil.getFormattedDateTime(it)
+        } else {
+            itemView.event_time_container.visibility = View.GONE
         }
 
 
-        var roomEntryDetails : RegistrationDetails? = null
-        data.registrationDetails?.forEach {
-            if(it.type== ROOM_ENTRY.value)
-                roomEntryDetails = it
-        }
-
-        roomEntryDetails?.let {
-
-            if (it.limitedInventory) {
-                itemView.room_member_count.text =
-                    "${it.totalInventory - it.inventoryBought}/${it.totalInventory} slots left"
+        var roomEntryDetails : RegistrationDetails? = data.registrationDetails?.firstOrNull { it.type == ROOM_ENTRY.value }
+        if (roomEntryDetails == null) {
+            itemView.event_registration_container.visibility = View.GONE
+        } else {
+            roomEntryDetails.let {
+                if (it.limitedInventory) {
+                    itemView.room_member_count.text = "${it.totalInventory - it.inventoryBought}/${it.totalInventory} slots left"
+                }
+                if (it.price > 0) {
+                    itemView.event_registration_container.visibility = View.VISIBLE
+                    itemView.registration_fee_tv.text =
+                        itemView.context.resources.getString((R.string.entry_amount_text), it.price.toInt())
+                }
             }
-
-            if (it.price > 0) {
-                itemView.event_registration_container.visibility = View.VISIBLE
-                itemView.registration_fee_tv.text =
-                    itemView.context.resources.getString((R.string.entry_amount_text), it.price.toInt())
-            }
-
         }
         itemView.setOnClickListener {
             data?.let {
@@ -309,50 +305,45 @@ class AllRoomsWithoutClubViewHolder(
             itemView.room_member_count.text = "No one's inside"
         }
 
-        if (data.joined) itemView.room_joined_indicator.visibility =
-            View.VISIBLE else itemView.room_joined_indicator.visibility = View.GONE
-        itemView.event_price_container.visibility = View.GONE
-        itemView.event_time_container.visibility = View.GONE
-
-        data.details?.prizeMoney?.let {
+        itemView.room_joined_indicator.visibility = if (data.joined) View.VISIBLE else View.GONE
+        if (data.details?.prizeMoney != null) {
             itemView.event_prize_tv.text = data.details.prizeMoney.toString()
             itemView.event_price_container.visibility = View.VISIBLE
+        } else {
+            itemView.event_price_container.visibility = View.GONE
         }
-        data.details?.eventTime?.let {
-            itemView.event_time_tv.text = DateTimeUtil.getFormattedDateTime(it)
+        if (data.details?.eventTime != null) {
+            itemView.event_time_tv.text = DateTimeUtil.getFormattedDateTime(data.details.eventTime)
             itemView.event_time_container.visibility = View.VISIBLE
+        } else {
+            itemView.event_time_container.visibility = View.GONE
         }
 
-
-        var roomEntryDetails : RegistrationDetails? = null
-        data.registrationDetails?.forEach {
-            if(it.type== ROOM_ENTRY.value)
-                roomEntryDetails = it
-        }
-        roomEntryDetails?.let {
-            if (it.limitedInventory) {
-                itemView.room_member_count.text =
-                    "${it.totalInventory - it.inventoryBought}/${it.totalInventory} slots left"
+        var roomEntryDetails : RegistrationDetails? = data.registrationDetails?.firstOrNull { it.type == ROOM_ENTRY.value }
+        if (roomEntryDetails == null) {
+            itemView.event_registration_container.visibility = View.GONE
+        } else {
+            roomEntryDetails.let {
+                if (it.limitedInventory) {
+                    itemView.room_member_count.text = "${it.totalInventory - it.inventoryBought}/${it.totalInventory} slots left"
+                }
+                if (it.price > 0) {
+                    itemView.event_registration_container.visibility = View.VISIBLE
+                    itemView.registration_fee_tv.text =
+                        itemView.context.resources.getString((R.string.entry_amount_text), it.price.toInt())
+                }
             }
-
-            if (it.price > 0) {
-                itemView.event_registration_container.visibility = View.VISIBLE
-                itemView.registration_fee_tv.text =
-                    itemView.context.resources.getString((R.string.entry_amount_text), it.price.toInt())
-            }
-
         }
 
         itemView.setOnClickListener {
             data?.let {
-                val roomData = data as Room
                 itemSelectedListener(
                     RoomSelected(
-                        roomData._id,
-                        roomData.agoraChannel,
-                        roomData.token ?: "",
-                        roomData.name,
-                        roomData.thumbnailUrl
+                        it._id,
+                        it.agoraChannel,
+                        it.token ?: "",
+                        it.name,
+                        it.thumbnailUrl
                     )
                 )
             }

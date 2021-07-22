@@ -165,6 +165,7 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         Prefs.putString(Constants.EMAIL, userData.email ?: "")
         Prefs.putInt(Constants.ROOM_UID, userData.agoraUid ?: 0)
         Prefs.putBoolean(Constants.NEW_USER, userData.newUser)
+        Prefs.putStringSet(Constants.ROOM_PUSHER_CHANNELS,userData.roomPusherChannel)
         storeKYCData(userData)
         Prefs.putBoolean(
             Constants.FEATURE_REGISTRATION,

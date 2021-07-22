@@ -28,7 +28,8 @@ data class MeData(
     val agoraUid : Int?,
     val featureFlags: FeatureFlags?,
     val kycStatus : String?,
-    val kycDetails : KYCInfo?
+    val kycDetails : KYCInfo?,
+    val roomPusherChannel : Set<String>
 )
 
 @Keep

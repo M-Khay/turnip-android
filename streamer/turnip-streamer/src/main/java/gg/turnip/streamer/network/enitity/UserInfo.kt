@@ -16,7 +16,8 @@ data class UserInfo(
     val profilePicUrl: String,
     val featureFlags: FeatureFlags?,
     val kycStatus : String?,
-    val kycDetails : KYCInfo?
+    val kycDetails : KYCInfo?,
+    val roomPusherChannel : Set<String>
     ) {
     companion object {
 
@@ -30,7 +31,8 @@ data class UserInfo(
                 data.profilePicUrl ?: "",
                 data.featureFlags,
                 data.kycStatus,
-                data.kycDetails
+                data.kycDetails,
+                data.roomPusherChannel
             )
         }
     }

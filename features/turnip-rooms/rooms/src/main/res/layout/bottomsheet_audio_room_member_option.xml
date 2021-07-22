@@ -79,7 +79,7 @@
     </LinearLayout>
 
     <LinearLayout
-        android:id="@+id/role_container"
+        android:id="@+id/audio_looby_role_container"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/twenty_eight_dp"
@@ -117,7 +117,7 @@
         android:orientation="horizontal"
         android:visibility="gone"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/role_container">
+        app:layout_constraintTop_toBottomOf="@id/club_role_container">
 
         <ImageView
             android:id="@+id/report_image"
@@ -166,5 +166,32 @@
             app:layout_constraintStart_toEndOf="@id/user_image"
             android:layout_marginStart="@dimen/twelve_dp"/>
 
+    </LinearLayout>
+
+
+    <LinearLayout
+        android:id="@+id/club_role_container"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/thirty_two_dp"
+        app:layout_constraintStart_toStartOf="@+id/display_pic"
+        app:layout_constraintTop_toBottomOf="@+id/audio_looby_role_container"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <ImageView
+            android:id="@+id/room_role_iv"
+            android:layout_width="@dimen/eighteen_dp"
+            android:layout_height="@dimen/eighteen_dp"
+            app:srcCompat="@drawable/ic_admin"/>
+
+        <TextView
+            android:id="@+id/room_role_tv"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            style="@style/Space16spWhiteBold"
+            android:layout_marginLeft="@dimen/twelve_dp"
+            android:text="@string/make_club_admin"/>
     </LinearLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

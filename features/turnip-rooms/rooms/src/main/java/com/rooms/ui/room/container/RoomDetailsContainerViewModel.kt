@@ -42,6 +42,10 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
     var delayedFetch: Boolean = false
 
 
+    private val _roomDeleteResponse: MutableLiveData<StatefulResult<Any>> =
+        MutableLiveData()
+    val roomDeleteResponse: LiveData<StatefulResult<Any>> get() = _roomDeleteResponse
+
     val _roomRegistrationResponse: MutableLiveData<StatefulResult<DoRegistrationResponse>> =
         MutableLiveData()
     val roomRegistrationResponse: LiveData<StatefulResult<DoRegistrationResponse>> get() = _roomRegistrationResponse
@@ -157,6 +161,24 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
 
     private fun onNewRoomEvent(it: RoomEvent) {
         roomStatusEvent.postValue(it)
+    }
+
+    fun deleteRoom(roomId: String, context: Activity) {
+        scope.launch(ApiConstant.context) {
+            try{
+                val data =
+                    StatefulResponseHandler(_roomDeleteResponse) {
+                        repository.deleteRoom(roomId)
+                    }.handleResponse(
+                        context
+                    )
+                Log.d("RoomsDetailsResponse", data.toString())
+            } catch (e: Exception) {
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : /api/v1/rooms/{roomId}/members")
+
+            }
+        }
     }
 
 }

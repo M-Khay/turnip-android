@@ -182,7 +182,7 @@ class SendDonationFragment : DialogFragment() {
         }
         Handler(Looper.getMainLooper()).postDelayed({
             dismiss()
-        }, 5000)
+        }, 3000)
     }
 
     companion object {

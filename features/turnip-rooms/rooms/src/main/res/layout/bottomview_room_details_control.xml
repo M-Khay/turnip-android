@@ -22,15 +22,15 @@
             android:layout_height="@dimen/forty_dp"
             android:visibility="gone"
             app:srcCompat="@drawable/room_mic_contols_bg"
-            tools:visibility="visible" />
+            tools:visibility="gone" />
 
         <ImageView
             android:id="@+id/hand_control"
             android:layout_width="@dimen/forty_dp"
             android:layout_height="@dimen/forty_dp"
             android:visibility="gone"
-            app:srcCompat="@drawable/selector_hand_raised"
-            tools:visibility="gone" />
+            app:srcCompat="@drawable/selector_hand_bg"
+            tools:visibility="visible" />
     </LinearLayout>
 
 
@@ -45,17 +45,7 @@
         app:srcCompat="@drawable/ic_audio_speaker_enabled"
         tools:visibility="visible" />
 
-    <ImageView
-        android:id="@+id/invite"
-        android:layout_width="@dimen/forty_dp"
-        android:layout_height="@dimen/forty_dp"
-        android:layout_marginStart="@dimen/sixteen_dp"
-        android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toEndOf="@+id/speaker_control"
-        app:layout_constraintTop_toTopOf="parent"
-        app:srcCompat="@drawable/room_invite"
-        tools:visibility="visible" />
+
 
     <ImageView
         android:id="@+id/audio_room_settings"
@@ -65,7 +55,7 @@
         android:layout_marginEnd="@dimen/sixteen_dp"
         android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toEndOf="@+id/invite"
+        app:layout_constraintStart_toEndOf="@+id/speaker_control"
         app:layout_constraintTop_toTopOf="parent"
         app:srcCompat="@drawable/ic_setting_with_gray_backgound"
         tools:visibility="visible" />

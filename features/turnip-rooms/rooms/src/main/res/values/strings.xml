@@ -93,6 +93,7 @@
     <string name="create_a_new_room">Create a New Room</string>
     <string name="club_name">Club Name</string>
     <string name="share_club_invite">Share Club Invite</string>
+    <string name="share_room_invite">Share Room Invite</string>
     <string name="delete_club_permanently">Delete Club Permanently</string>
     <string name="room_name">Room Name</string>
     <string name="delete_room_permanently">Delete Room</string>
@@ -104,6 +105,7 @@
     <string name="remove_from_club">Remove %s From Club</string>
 
     <string name="club_members">Club Members (%s)</string>
+    <string name="room_members">Participants (%s)</string>
     <string name="members">Members</string>
     <string name="owner">%s (Owner)</string>
 
@@ -146,8 +148,10 @@
     <string name="remove_members_for_bad_behaviour">Remove members for bad behaviour</string>
     <string name="learn_more">Learn More</string>
     <string name="make_club_admin">Make Club Admin</string>
+    <string name="make_room_admin">Make Club Admin</string>
     <string name="remove_club_admin">Dismiss as admin</string>
     <string name="edit_club_details">Edit Club Details</string>
+    <string name="edit_room_details">Edit Room Details</string>
     <string name="exit_club_permanently">Exit Club Permanently</string>
 
 

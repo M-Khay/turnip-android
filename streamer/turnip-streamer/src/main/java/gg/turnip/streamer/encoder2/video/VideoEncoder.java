@@ -47,6 +47,7 @@ public class VideoEncoder extends BaseEncoder implements GetCameraData, BaseEnco
   private static final String TAG = "VideoEncoder";
   private GetVideoData getVideoData;
   private boolean spsPpsSetted = false;
+  private boolean forceKey = false;
   private boolean hardwareRotation = false;
 
   //surface to buffer encoder
@@ -518,7 +519,7 @@ public class VideoEncoder extends BaseEncoder implements GetCameraData, BaseEnco
   @Override
   protected void checkBuffer(@NonNull ByteBuffer byteBuffer,
       @NonNull MediaCodec.BufferInfo bufferInfo) {
-    fixTimeStamp(bufferInfo);
+    /*fixTimeStamp(bufferInfo);
     if ((bufferInfo.flags & MediaCodec.BUFFER_FLAG_CODEC_CONFIG) != 0) {
       if (!spsPpsSetted) {
         Pair<ByteBuffer, ByteBuffer> buffers =
@@ -528,8 +529,55 @@ public class VideoEncoder extends BaseEncoder implements GetCameraData, BaseEnco
           spsPpsSetted = true;
         }
       }
+    }*/
+
+    if (forceKey && Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
+      forceKey = false;
+      requestKeyframe();
+    }
+    fixTimeStamp(bufferInfo);
+    if (!spsPpsSetted && type.equals(CodecUtil.H264_MIME)) {
+      Log.i(TAG, "formatChanged not called, doing manual sps/pps extraction...");
+      Pair<ByteBuffer, ByteBuffer> buffers = decodeSpsPpsFromBuffer(byteBuffer.duplicate(), bufferInfo.size);
+      if (buffers != null) {
+        Log.i(TAG, "manual sps/pps extraction success");
+        getVideoData.onSpsPpsVps(buffers.first, buffers.second, null);
+        spsPpsSetted = true;
+      } else {
+        Log.e(TAG, "manual sps/pps extraction failed");
+      }
+    } else if (!spsPpsSetted && type.equals(CodecUtil.H265_MIME)) {
+      Log.i(TAG, "formatChanged not called, doing manual vps/sps/pps extraction...");
+      List<ByteBuffer> byteBufferList = extractVpsSpsPpsFromH265(byteBuffer);
+      if (byteBufferList.size() == 3) {
+        Log.i(TAG, "manual vps/sps/pps extraction success");
+        getVideoData.onSpsPpsVps(byteBufferList.get(1), byteBufferList.get(2), byteBufferList.get(0));
+        spsPpsSetted = true;
+      } else {
+        Log.e(TAG, "manual vps/sps/pps extraction failed");
+      }
+    }
+    if (formatVideoEncoder == FormatVideoEncoder.SURFACE) {
+      bufferInfo.presentationTimeUs = System.nanoTime() / 1000 - presentTimeUs;
     }
   }
+
+  @RequiresApi(api = Build.VERSION_CODES.KITKAT)
+  public void requestKeyframe() {
+    if (spsPpsSetted) {
+      Bundle bundle = new Bundle();
+      bundle.putInt(MediaCodec.PARAMETER_KEY_REQUEST_SYNC_FRAME, 0);
+      try {
+        codec.setParameters(bundle);
+      } catch (IllegalStateException e) {
+        Log.e(TAG, "encoder need be running", e);
+      }
+    } else {
+      //You need wait until encoder generate first frame.
+      forceKey = true;
+    }
+  }
+
 
   @Override
   protected void sendBuffer(@NonNull ByteBuffer byteBuffer,

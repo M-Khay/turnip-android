@@ -4,39 +4,41 @@ import androidx.annotation.Keep
 import com.google.gson.annotations.SerializedName
 import com.rooms.network.data.clubdetail.ClubDetails
 import com.rooms.network.data.pusher.RoomEventMetadata
+import com.rooms.ui.room.container.RoomDetailsContainerFragment
 import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.Prefs
 import java.io.Serializable
+import java.lang.Exception
 
 @Keep
 data class RoomInfo(
-    val _id: String,
-    val name: String,
-    val thumbnailUrl: String,
-    val userId: String,
-    val agoraChannel: String,
+    var _id: String,
+    var name: String,
+    var thumbnailUrl: String,
+    var userId: String,
+    var agoraChannel: String,
     var memberCount: Int,
     var audienceCount: Int,
     var publisherCount: Int,
-    val host: Boolean,
-    val roomEntryAllowed: Boolean,
-    val inviteDynamicLink: String,
+    var host: Boolean,
+    var roomEntryAllowed: Boolean,
+    var inviteDynamicLink: String,
     var members: MutableList<RoomMemberInfo>,
-    val club: ClubDetails?,
-    val rtmToken: String,
-    val details: RoomDetails,
-    val hasRegistration: Boolean,
-    val hasDonation: Boolean,
+    var club: ClubDetails?,
+    var rtmToken: String,
+    var details: RoomDetails,
+    var hasRegistration: Boolean,
+    var hasDonation: Boolean,
     @SerializedName("items")
-    val registrationDetails: MutableList<RegistrationDetails>?,
-    val joinMuted : Boolean,
+    var registrationDetails: MutableList<RegistrationDetails>?,
+    var joinMuted : Boolean,
     var permissions: List<String>,
     var role :String,
-    val hasAudience: Boolean,
+    var hasAudience: Boolean,
     var publisher: Boolean,
-    val hostNote : String?,
-    val kycStatus : String?,
-    val handRaised : Boolean?
+    var hostNote : String?,
+    var kycStatus : String?
     ) : Serializable {
 
     fun updateData(payload: RoomEventMetadata?) {
@@ -48,14 +50,21 @@ data class RoomInfo(
             audienceCount = it.audienceCount
             publisherCount = it.publisherCount
             it.publisher?.let { isPub ->
-                {
                     publisher = isPub
-                }
             }
             it.role?.let { r ->
-                {
                     role = r
-                }
+            }
+        }
+    }
+
+    fun updateRole(payload: RoomEventMetadata?) {
+        payload?.let {
+            it.role?.let { r ->
+                role = r
+            }
+            it.permissions?.let { permissionList ->
+                    permissions = permissionList
             }
         }
     }
@@ -83,7 +92,34 @@ data class RoomInfo(
         val self = members.find { it.agoraUid == Prefs.getInt(Constants.ROOM_UID) }
         self?.let { user ->
             publisher = user.publisher
-            role = user.role
+        }
+    }
+
+    fun updateAllData(meta: RoomEventMetadata) {
+        try {
+            _id = meta._id!!
+            name = meta.name
+            thumbnailUrl = meta.thumbnailUrl!!
+            userId = meta.userId!!
+            agoraChannel = meta.agoraChannel!!
+            memberCount = meta.memberCount
+            publisherCount = meta.publisherCount
+            audienceCount = meta.audienceCount
+            host = meta.host!!
+//            roomEntryAllowed = meta.roomEntryAllowed!!
+            inviteDynamicLink = meta.inviteDynamicLink!!
+            members = meta.members?.toMutableList() ?: members
+            club = meta.club
+            rtmToken = meta.rtmToken!!
+            details = meta.details!!
+            hasRegistration = meta.hasRegistration!!
+            hasDonation = meta.hasDonation!!
+            registrationDetails = meta.registrationDetails ?: registrationDetails
+            hostNote = meta.hostNote
+            kycStatus = meta.kycStatus!!
+            hasAudience = meta.hasAudience ?: hasAudience
+        } catch (e : Exception) {
+            Log.e(RoomDetailsContainerFragment.TAG, "onPusherEvent: ExceptionParsing",e )
         }
     }
 }

@@ -38,7 +38,8 @@
         android:visibility="gone"
         app:layout_constraintLeft_toLeftOf="parent"
         app:layout_constraintRight_toRightOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/ivProfile"/>
+        app:layout_constraintTop_toBottomOf="@id/ivProfile"
+        />
 
     <androidx.appcompat.widget.AppCompatImageView
         android:id="@+id/ivBottom"
@@ -49,7 +50,8 @@
         android:src="@drawable/homepage_header"
         android:adjustViewBounds="true"
         app:layout_constraintTop_toBottomOf="@id/ivProfile"
-        app:layout_constraintBottom_toTopOf="@+id/startStreamContainer" />
+        app:layout_constraintBottom_toTopOf="@+id/startStreamContainer"
+        android:elevation="-1dp"/>
 
     <LinearLayout
         android:id="@+id/startStreamContainer"

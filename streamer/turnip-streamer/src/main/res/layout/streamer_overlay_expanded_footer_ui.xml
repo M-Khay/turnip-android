@@ -25,6 +25,7 @@
             layout="@layout/adjust_bitrate_info_view"
             android:layout_width="240dp"
             android:layout_height="wrap_content"
+            android:visibility="gone"
             android:layout_marginBottom="8dp"
             app:layout_constraintBottom_toTopOf="@id/bitrate_icon"
             app:layout_constraintStart_toStartOf="@+id/bitrate_icon" />

@@ -97,8 +97,6 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
         SPEAKER_OFF,
         REMOTE_AUDIO_OFF,
         REMOTE_AUDIO_ON,
-        STOP_SERVICE,
-        NOTIFICATION_ACTION,
         NOTIFICATION_EXPAND
     }
 
@@ -393,7 +391,13 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
             notificationBuilder?.apply {
                 getActions()
             }
-            notificationManager.notify(NOTIFICATION, notificationBuilder?.build())
+            val notification = notificationBuilder?.build()
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && notification?.smallIcon != null) {
+                notificationBuilder?.setSmallIcon(R.drawable.ic_turnip_small)
+                notificationManager.notify(NOTIFICATION, notificationBuilder?.build())
+            } else {
+                notificationManager.notify(NOTIFICATION, notification)
+            }
         }
 
     }

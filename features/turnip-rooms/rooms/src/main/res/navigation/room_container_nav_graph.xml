@@ -90,9 +90,6 @@
             app:argType="string"
             app:nullable="true"/>
 
-        <action
-            android:id="@+id/action_roomSettingsFragment_to_roomMembersFragment"
-            app:destination="@id/roomMembersFragment" />
         <argument
             android:name="permissionList"
             app:argType="string[]"
@@ -143,7 +140,8 @@
     <fragment
         android:id="@+id/roomDetailsContainerFragment"
         android:name="com.rooms.ui.room.container.RoomDetailsContainerFragment"
-        android:label="RoomDetailsContainerFragment" >
+        android:label="RoomDetailsContainerFragment"
+        tools:layout="@layout/fragment_room_details_container">
 
         <argument
             android:name="roomID"
@@ -178,6 +176,9 @@
         <action
             android:id="@+id/action_roomDetailsContainerFragment_to_sendDonationFragment"
             app:destination="@id/sendDonationFragment" />
+        <action
+            android:id="@+id/action_roomDetailsContainerFragment_to_roomMembersFragment"
+            app:destination="@id/roomMembersFragment" />
 
 
     </fragment>

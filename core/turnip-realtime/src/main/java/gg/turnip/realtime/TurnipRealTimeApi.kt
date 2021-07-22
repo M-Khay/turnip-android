@@ -28,7 +28,8 @@ enum class EventType(val eventName: String) {
     UPDATE_PUBLISHER("room.updatePublisher"),
     SWITCH_TO_HOST("room.switchToHost"),
     SWITCH_TO_AUDIENCE("room.switchToAudience"),
-    ROOM_UPDATE_MEMBERS("room.memberListUpdate")
+    ROOM_UPDATE_MEMBERS("room.memberListUpdate"),
+    ROOM_UPDATE("room.update")
 }
 
 enum class ChannelType(val channelName: String) {

@@ -114,19 +114,19 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
                 ): Boolean {
 
 
-                    if (mByteQueue.size > 10) {
+                    if (mByteQueue.size > 50) {
                         Log.d(TAG, "onRecordFrame: Queue cleared")
                         mByteQueue.clear()
                     }
                     if (mMicOn || isRemoteAudioOn()) {
                         onRawAudioReceived(samples)
                     }
-
-                    Log.d(
-                        TAG,
-                        "onMixedFrame: bytes ${samples?.size} numOfSamples $numOfSamples bytesPerSample" +
-                                " $bytesPerSample channels $channels samplesPerSec $samplesPerSec"
-                    )
+//
+//                    Log.d(
+//                        TAG,
+//                        "onMixedFrame: bytes ${samples?.size} numOfSamples $numOfSamples bytesPerSample" +
+//                                " $bytesPerSample channels $channels samplesPerSec $samplesPerSec"
+//                    )
                     return true
                 }
 
@@ -367,10 +367,10 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
 
         audioVolumeInfos.forEach {
             userAudioVolume[it.uid] = it.volume
-            Log.d(
-                TAG,
-                "#### onAudioVolumeIndicationUser: uid : ${it.uid} user sound : ${it.volume} total sound $totalSound"
-            )
+//            Log.d(
+//                TAG,
+//                "#### onAudioVolumeIndicationUser: uid : ${it.uid} user sound : ${it.volume} total sound $totalSound"
+//            )
         }
 
         if (oldData != userAudioVolume) {
@@ -392,10 +392,10 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
             }
         }
         if (maxVolumeUser != -1 && maxVolume > 20 && (userAudioState[maxVolumeUser] != true)) {
-            Log.d(TAG, "computeProminentSpeaker: true $maxVolumeUser vol $maxVolume userAudioState[maxVolumeUser] ${userAudioState[maxVolumeUser]}")
+            //Log.d(TAG, "computeProminentSpeaker: true $maxVolumeUser vol $maxVolume userAudioState[maxVolumeUser] ${userAudioState[maxVolumeUser]}")
             roomAPIListener?.onProminentSpeakerChanged(maxVolumeUser, maxVolume)
         } else {
-            Log.d(TAG, "computeProminentSpeaker: false $maxVolumeUser vol $maxVolume userAudioState[maxVolumeUser] ${userAudioState[maxVolumeUser]}")
+            //Log.d(TAG, "computeProminentSpeaker: false $maxVolumeUser vol $maxVolume userAudioState[maxVolumeUser] ${userAudioState[maxVolumeUser]}")
             roomAPIListener?.onProminentSpeakerChanged(-1, maxVolume)
         }
     }
@@ -403,10 +403,10 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
     override fun onRemoteAudioStateChanged(uid: Int, state: Int, reason: Int, elapsed: Int) {
         //reason 5 : remote user audio muted, 6 : remote user audio unMuted
         if (reason == 5 || reason == 6) {
-            Log.d(
-                TAG,
-                "#### onRemoteAudioStateChanged: uid: $uid state: $state reason $reason elapsed $elapsed"
-            )
+//            Log.d(
+//                TAG,
+//                "#### onRemoteAudioStateChanged: uid: $uid state: $state reason $reason elapsed $elapsed"
+//            )
             userAudioState[uid] = state == 0
             roomAPIListener?.onUserMuteStateChanged(uid, state)
             computeProminentSpeaker()

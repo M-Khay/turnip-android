@@ -63,7 +63,7 @@ class AddOrEditRoomRegistrationFragment(containerFragmentListener: ContainerFrag
 
         unUsedRegistrationItems.clear()
         usedRegistrationItems.clear()
-        roomInfo?.registrationDetails?.getOrNull(0)?.let {
+        getRoomItemFromItems()?.let {
             if (it.state == RegistrationState.INACTIVE.value) {
                 registration_closed_view.visibility = View.VISIBLE
                 registration_view_container.visibility = View.GONE
@@ -161,7 +161,7 @@ class AddOrEditRoomRegistrationFragment(containerFragmentListener: ContainerFrag
 
     private fun wireListeners() {
         registrationSwitch.setOnCheckedChangeListener { _, isChecked ->
-            if (!isChecked && roomInfo?.registrationDetails?.getOrNull(0)?.registrationRequired == true) {
+            if (!isChecked && getRoomItemFromItems()?.registrationRequired == true) {
                 val data = ConfirmationDialogFragment.ConfirmationDialogData(
                     resources.getString(R.string.disable_registration_title),
                     resources.getString(R.string.disable_registration_desc),
@@ -180,7 +180,7 @@ class AddOrEditRoomRegistrationFragment(containerFragmentListener: ContainerFrag
 
         done.setOnClickListener {
             // if state is inactive, just dismiss the bottom sheet.
-            val registrationItem = roomInfo?.registrationDetails?.getOrNull(0)
+            val registrationItem = getRoomItemFromItems()
             if (registrationItem?.state == RegistrationState.INACTIVE.value) {
                 mContainerFragmentListener.onDoneClicked()
                 return@setOnClickListener
@@ -193,7 +193,7 @@ class AddOrEditRoomRegistrationFragment(containerFragmentListener: ContainerFrag
             if (validateInput()) {
                 val limitedInventory = slotSwitch.isChecked
                 val registrationRequired = registrationSwitch.isChecked
-                val price = roomInfo?.registrationDetails?.get(0)?.price?.toInt() ?: 0
+                val price = getRoomItemFromItems()?.price?.toInt() ?: 0
                 var totalInventory: Int? = null
                 val fields = mutableListOf<Fields>()
                 var registrationTemplate: RegistrationTemplate? = null
@@ -226,6 +226,8 @@ class AddOrEditRoomRegistrationFragment(containerFragmentListener: ContainerFrag
 
         }
     }
+
+    private fun getRoomItemFromItems() = roomInfo?.registrationDetails?.firstOrNull { it.type == "roomEntry" }
 
     private fun validateInput(): Boolean {
         if (slotSwitch.isChecked && slot_et.text.toString().isNullOrEmpty()) {
@@ -290,6 +292,5 @@ class AddOrEditRoomRegistrationFragment(containerFragmentListener: ContainerFrag
     override fun onNegativeButtonClicked() {
         registrationSwitch.isChecked = true
         registration_details_view.visibility = View.VISIBLE
-
     }
 }

@@ -392,7 +392,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
                 getActions()
             }
             val notification = notificationBuilder?.build()
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && notification?.smallIcon != null) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                 notificationBuilder?.setSmallIcon(R.drawable.ic_turnip_small)
                 notificationManager.notify(NOTIFICATION, notificationBuilder?.build())
             } else {

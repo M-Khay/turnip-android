@@ -76,13 +76,9 @@ open class PublisherViewHolder(
 
         }
 
-        if (!member.host) {
-            view.person_view.setOnClickListener {
-                onItemClick(member,isMuted)
-            }
-        }else{
-            view.person_view.setOnClickListener {
-
+        view.person_view.setOnClickListener {
+            if (RoomCommonUtils.isOwner(member.role).not()) {
+                onItemClick(member, isMuted)
             }
         }
 
@@ -154,8 +150,8 @@ class AudienceViewHolder(
 
         }
 
-        if(!member.host) {
-            view.person_view_audience.setOnClickListener {
+        view.person_view_audience.setOnClickListener {
+            if (RoomCommonUtils.isOwner(member.role).not()) {
                 onItemClick(member, isMuted)
             }
         }

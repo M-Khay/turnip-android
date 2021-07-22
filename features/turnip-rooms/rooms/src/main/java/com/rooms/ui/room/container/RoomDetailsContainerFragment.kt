@@ -457,10 +457,10 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
     }
 
     fun updateHeaderView(roomInfo: RoomInfo?) {
-        member_count.text =
+        member_count?.text =
             roomInfo?.memberCount?.toString()
-        channel_name.text = roomInfo?.name
-        club_name.text = roomInfo?.club?.name
+        channel_name?.text = roomInfo?.name
+        club_name?.text = roomInfo?.club?.name
     }
 
     fun showChatBadge() {

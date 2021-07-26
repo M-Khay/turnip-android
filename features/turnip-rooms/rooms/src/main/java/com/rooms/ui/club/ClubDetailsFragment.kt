@@ -30,8 +30,8 @@ import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationDialogFragment
 import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationListener
 import com.rooms.ui.club.dialog.ClubOptionsDialog
 import com.rooms.ui.club.setting.ClubAdminDialogFragment
-import com.rooms.ui.main.*
 import com.rooms.ui.inAppNotification.InsideRoomHeaderNotificationView
+import com.rooms.ui.main.*
 import com.rooms.ui.settings.DeleteConfirmBottomSheet
 import com.rooms.ui.settings.RoomSettingsFragment
 import com.rooms.util.RoomCommonUtils
@@ -44,9 +44,6 @@ import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import kotlinx.android.synthetic.main.empty_club_view_with_button.*
 import kotlinx.android.synthetic.main.fragment_club_details.*
-import kotlinx.android.synthetic.main.fragment_club_details.loading_view
-import kotlinx.android.synthetic.main.fragment_club_details.room_list_swipe_container
-import kotlinx.android.synthetic.main.fragment_rooms_list.*
 
 val TAG = ClubDetailsFragment::class.java.name
 
@@ -324,15 +321,16 @@ class ClubDetailsFragment : BaseNavFragment(),
                     }
                 }
                 empty_room_list_ghost_view.visibility = View.GONE
-                addNewRoomToClub.visibility = View.VISIBLE
-
-
+                if (RoomCommonUtils.hasCreateRoomPermissions(clubDetails?.permissions ?: emptyList())) {
+                    addNewRoomToClub.visibility = View.VISIBLE
+                }
             } else {
                 roomsListTitle.visibility = View.INVISIBLE
                 empty_room_list_ghost_view.visibility = View.VISIBLE
-                if (clubDetails?.owner == false)
-                    empty_ghost_view_cta.visibility = View.GONE
                 addNewRoomToClub.visibility = View.GONE
+                if (RoomCommonUtils.hasCreateRoomPermissions(clubDetails?.permissions ?: emptyList())) {
+                    empty_ghost_view_cta.visibility = View.GONE
+                }
             }
             setRoomListToAdapter(roomListWithType)
         }

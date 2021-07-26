@@ -329,7 +329,10 @@ class ClubDetailsFragment : BaseNavFragment(),
                 empty_room_list_ghost_view.visibility = View.VISIBLE
                 addNewRoomToClub.visibility = View.GONE
                 if (RoomCommonUtils.hasCreateRoomPermissions(clubDetails?.permissions ?: emptyList())) {
+                    empty_ghost_view_cta.visibility = View.VISIBLE
+                }else{
                     empty_ghost_view_cta.visibility = View.GONE
+
                 }
             }
             setRoomListToAdapter(roomListWithType)

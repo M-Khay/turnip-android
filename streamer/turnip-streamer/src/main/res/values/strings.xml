@@ -250,4 +250,15 @@
     <string name="stream_key">Stream Key</string>
     <string name="click_here_text">Click here</string>
 
+
+    <string name="stream_delay_title">Add Delay</string>
+    <string name="stream_delay_sub_title">Now set delay to your Youtube stream</string>
+
+    <string name="stream_delay_none_title">None</string>
+    <string name="stream_delay_none_sub_title">For real time interaction</string>
+    <string name="stream_delay_30_sec_title">30 Seconds</string>
+    <string name="stream_delay_30_sec_sub_title">For casual gaming</string>
+    <string name="stream_delay_60_sec_title">1 Minute</string>
+    <string name="stream_delay_60_sec_sub_title">No more stream sniping</string>
+
 </resources>

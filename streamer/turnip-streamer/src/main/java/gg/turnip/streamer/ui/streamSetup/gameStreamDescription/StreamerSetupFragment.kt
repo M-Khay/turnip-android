@@ -716,6 +716,11 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
         sharedViewModel.selectedStreamDelay.observe(viewLifecycleOwner, Observer {
             if (it != null) {
                 tvYoutubeDelayValue.text = it.delayTitle
+                if(it.delayValueInSec == 0){
+                    tvYoutubeDelay.text = "Add Delay"
+                }else {
+                    tvYoutubeDelay.text = "Stream delay "
+                }
             }
         })
 

@@ -13,6 +13,7 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.Observer
 import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.platform.TurnipPlatformApi
 import gg.turnip.realtime.ChannelType
 import gg.turnip.realtime.EventType
 import gg.turnip.realtime.Subscribe
@@ -270,6 +271,7 @@ class ExpandedOverlay(
     }
 
     private fun drawExpandedUI() {
+        validatePusher()
         overlayVisible = true
         listener.repositionBubble()
         val displayMetrics = context.resources.displayMetrics
@@ -321,6 +323,10 @@ class ExpandedOverlay(
         params.y = 0
         windowManager.addView(overlayView, params)
         footerPanel?.setupView(null)
+    }
+
+    private fun validatePusher() {
+        realTimeApi?.connectIfNotConnected()
     }
 
     private fun removeExpandedUI() {

@@ -17,6 +17,7 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.GridLayoutManager.SpanSizeLookup
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.FragmentRoomAudioLobbyBinding
 import com.rooms.network.data.audioLobby.ChangeUserAudioLobbyRoleRequest
@@ -42,7 +43,11 @@ import com.rooms.util.RoomCommonUtils
 import com.rooms.util.RoomPrefsUtil
 import com.rooms.util.RoomPrefsUtil.getUID
 import com.turnip.rooms_api.RoomManager
+import gg.turnip.payments.api.TurnipPaymentsImpl
+import gg.turnip.platform.TurnipPlatformApi
+import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.EventType
+import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
@@ -137,7 +142,12 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
             }
         }
         binding.membersView.layoutManager = layoutManager
+        binding.roomContainerSwipe.setOnRefreshListener { onPullToRefresh() }
+    }
 
+    private fun onPullToRefresh() {
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.connectIfNotConnected()
+        roomContainerViewModel.fetchRoomDetails(args?.roomID,requireActivity())
     }
 
     private fun updateMembersView() {
@@ -243,6 +253,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
             Observer<StatefulResult<RoomDetailsResponse>> { state ->
                 when (state) {
                     is Success<RoomDetailsResponse> -> {
+                        binding.roomContainerSwipe.isRefreshing = false
                         roomInfo = state.data.data
                         initControlsView()
                         updateSettingsView()
@@ -271,10 +282,14 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                     is Loading -> {
                         entering_room.visibility = View.VISIBLE
                         Log.d(TAG, "room details Loading ")
+                        binding.roomContainerSwipe.isRefreshing = true
                     }
                     is Failed -> {
                         onApiError()
-                    }
+                        binding.roomContainerSwipe.isRefreshing = false
+                    } else -> {
+                        binding.roomContainerSwipe.isRefreshing = false
+                }
                 }
             })
 

@@ -180,19 +180,19 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
             context.getString(R.string.stream_delay_30_sec_title),
             context.getString(R.string.stream_delay_30_sec_sub_title),
             R.drawable.ic_dice,
-            30
+            45
         ),
         StreamDelayModel(
             context.getString(R.string.stream_delay_60_sec_title),
             context.getString(R.string.stream_delay_60_sec_sub_title),
             R.drawable.ic_eyes,
-            60
+            75
         ),
         StreamDelayModel(
             context.getString(R.string.stream_delay_90_sec_title),
             context.getString(R.string.stream_delay_90_sec_sub_title),
             R.drawable.ic_cup,
-            90
+            105
         )
     )
     val streamingAccounts = mutableMapOf<StreamingPlatform, List<StreamingAccount>>()

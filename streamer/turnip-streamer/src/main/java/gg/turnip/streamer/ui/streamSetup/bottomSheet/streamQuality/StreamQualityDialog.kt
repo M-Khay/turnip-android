@@ -35,7 +35,6 @@ class StreamQualityDialog : BottomSheetDialogFragment() {
         fun setSelectedQuality(quality: StreamQualityModel)
     }
 
-
     private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
     private var recommendedQualityModel: StreamQualityModel? = null
 

@@ -34,6 +34,7 @@ import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
 import gg.turnip.streamer.ui.login.SignUpDialogFragment
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.StreamChannelDialog
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.customRTMP.AddCustomRTMPBottomSheet
+import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamDelay.StreamDelayBottomSheet
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamQuality.StreamQualityDialog
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamQuality.StreamQualityModel
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamerError.ErrorParam
@@ -49,7 +50,9 @@ import kotlinx.android.synthetic.main.stream_setup_footer_layout.*
 class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
     View.OnClickListener {
     private val TAG = StreamerSetupFragment::class.java.simpleName
-    private val SHOW_NEW_BADGE: String = "TWITCH_NEW_BADGE"
+    private val SHOW_NEW_BADGE_FOR_TWITCH: String = "TWITCH_NEW_BADGE"
+    private val SHOW_NEW_BADGE_FOR_STREAM_DELAY: String = "stream_delay_new_badge"
+    private val SESSION_COUNTER : String = "session_counter"
     private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
     private val fbConnectHelper = FbConnectHelper(this, this)
     private val youtubeBrandSignInHelper = YoutubeBrandSignInHelper.instance
@@ -120,9 +123,9 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
                 // if (v.id != R.id.switchFb) switchFb.isChecked = !switchFb.isChecked
             }
             R.id.rlTwitchLayout -> {
-                Prefs.putInt(
-                    SHOW_NEW_BADGE,
-                    10
+                Prefs.putBoolean(
+                    SHOW_NEW_BADGE_FOR_TWITCH,
+                    false
                 ) //  put any random number > 3 so the new badge will stop showing.
                 tvNewHighlighter.visibility = View.GONE
 
@@ -130,7 +133,7 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
                 switchTwitch.performClick()
             }
 
-            R.id.rtmpSwitch  -> {
+            R.id.rtmpSwitch -> {
                 switchRTMP.isPressed = true
                 switchRTMP.performClick()
                 // onClickSwitchFb(switchFb.isChecked)
@@ -165,7 +168,16 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
                     performClick()
                 }
             R.id.editRTMP -> {
-                AddCustomRTMPBottomSheet.newInstance(rtmp_url.text.toString(),rtmp_key.text.toString()).show(childFragmentManager,"custom_rtmp_bottomSheet")
+                AddCustomRTMPBottomSheet.newInstance(
+                    rtmp_url.text.toString(),
+                    rtmp_key.text.toString()
+                ).show(childFragmentManager, "custom_rtmp_bottomSheet")
+            }
+
+            R.id.rlYtDelay -> {
+                Prefs.putBoolean(SHOW_NEW_BADGE_FOR_STREAM_DELAY,false)
+                delayNewHighlighter.visibility = View.GONE
+                StreamDelayBottomSheet().show(childFragmentManager, StreamDelayBottomSheet().tag)
             }
         }
     }
@@ -190,9 +202,20 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
         wireListeners()
         wireObserver(requireActivity())
 
-        val userSessionCounter = Prefs.getInt(SHOW_NEW_BADGE, 0)
+        val userSessionCounter = Prefs.getInt(SESSION_COUNTER, 0)
+        val showNewTwitchBadge = Prefs.getBoolean(SHOW_NEW_BADGE_FOR_TWITCH, true)
+        val showNewStreamDelayBadge = Prefs.getBoolean(SHOW_NEW_BADGE_FOR_STREAM_DELAY, true)
+
+        if(showNewTwitchBadge){
+            tvNewHighlighter.visibility = View.VISIBLE
+        }
+        if(showNewStreamDelayBadge){
+            delayNewHighlighter.visibility = View.VISIBLE
+        }
+
         if (userSessionCounter >= 3) {
             tvNewHighlighter.visibility = View.GONE
+            delayNewHighlighter.visibility = View.GONE
         }
     }
 
@@ -205,10 +228,12 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
         streamQualitySelector.setOnClickListener(this)
         llStreamLayout.setOnClickListener(this)
         rlYtChannel.setOnClickListener(this)
+        rlYtDelay.setOnClickListener(this)
         rlFBChannel.setOnClickListener(this)
         rlTwitchChannel.setOnClickListener(this)
         llPrivateStreamLayout.setOnClickListener(this)
         editRTMP.setOnClickListener(this)
+
 
 
         switchFb.setOnCheckedChangeListener { buttonView, isChecked ->
@@ -358,7 +383,8 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
                     initiateLogin()
                     switchRTMP.isChecked = false
                 } else if (rtmp_url.text.isNullOrEmpty() || rtmp_key.text.isNullOrEmpty()) {
-                    AddCustomRTMPBottomSheet.newInstance(null,null).show(childFragmentManager,"custom_rtmp_bottomsheet")
+                    AddCustomRTMPBottomSheet.newInstance(null, null)
+                        .show(childFragmentManager, "custom_rtmp_bottomsheet")
                     switchRTMP.isChecked = false
                 } else {
                     addRTMPtoSelectedAccount()
@@ -377,11 +403,15 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
     }
 
     private fun addRTMPtoSelectedAccount() {
-        val rtmpAccounts = sharedViewModel.streamingAccounts[StreamerSharedViewModel.StreamingPlatform.CUSTOM]
+        val rtmpAccounts =
+            sharedViewModel.streamingAccounts[StreamerSharedViewModel.StreamingPlatform.CUSTOM]
         sharedViewModel.selectedStreamingPlatform.add(StreamerSharedViewModel.StreamingPlatform.CUSTOM)
         Log.d(TAG, "onClickSwitchRTMP: rtmpAccounts $rtmpAccounts")
         if (rtmpAccounts?.size != 0) {
-            sharedViewModel.setSelectedAccount(StreamerSharedViewModel.StreamingPlatform.CUSTOM, rtmpAccounts?.get(0))
+            sharedViewModel.setSelectedAccount(
+                StreamerSharedViewModel.StreamingPlatform.CUSTOM,
+                rtmpAccounts?.get(0)
+            )
         }
         rtmpDetails.visibility = View.VISIBLE
     }
@@ -683,13 +713,22 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
             }
         })
 
+        sharedViewModel.selectedStreamDelay.observe(viewLifecycleOwner, Observer {
+            if (it != null) {
+                tvYoutubeDelayValue.text = it.delayTitle
+                if(it.delayValueInSec == 0){
+                    tvYoutubeDelay.text = "Add Delay"
+                }else {
+                    tvYoutubeDelay.text = "Stream delay "
+                }
+            }
+        })
+
 
         sharedViewModel.loginWithFB.observe(
             viewLifecycleOwner,
             Observer {
-
                 if (it != null) if (it) loginWithFacebook(false)
-
             })
 
         sharedViewModel.loginWithYt.observe(
@@ -708,7 +747,8 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
 
     private fun updateNextButtonState() {
         if (sharedViewModel.isFbSelected.value == true || sharedViewModel.istwitchSelected.value == true
-            || sharedViewModel.isYtSelected.value == true || switchRTMP.isChecked) {
+            || sharedViewModel.isYtSelected.value == true || switchRTMP.isChecked
+        ) {
             enableNextButton(true)
         } else {
             enableNextButton(false)
@@ -761,7 +801,8 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
             enableTwitchView(true)
             tvTwitchChannelName.text = it.title
             tvTwitchSubscribers.text =
-                it.statistics?.subscriberCount.toString().trim() + " subscribers" + " · " + it.statistics?.viewCount.toString() + " views"
+                it.statistics?.subscriberCount.toString()
+                    .trim() + " subscribers" + " · " + it.statistics?.viewCount.toString() + " views"
             if (it.thumbnailUrl != null) Glide.with(requireContext()).load(it.thumbnailUrl)
                 .into(ivTwitchChannel)
         } ?: enableTwitchView(false)
@@ -836,12 +877,15 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
     private fun enableYoutubeView(visible: Boolean) {
         if (visible) {
             rlYtChannel.visibility = View.VISIBLE
+            rlYtDelay.visibility = View.VISIBLE
             val channelsCount =
                 sharedViewModel.getAccountsForPlatform(StreamerSharedViewModel.StreamingPlatform.YOUTUBE)?.size
                     ?: 0
             ivYtMore.visibility = /*if (channelsCount > 1)*/ View.VISIBLE /*else View.GONE*/
         } else {
             rlYtChannel.visibility = View.GONE
+            rlYtDelay.visibility = View.GONE
+
         }
     }
 
@@ -893,8 +937,8 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
 
     override fun onDestroy() {
         super.onDestroy()
-        val userSessionCounter = Prefs.getInt(SHOW_NEW_BADGE, 0)
-        Prefs.putInt(SHOW_NEW_BADGE, userSessionCounter + 1)
+        val userSessionCounter = Prefs.getInt(SESSION_COUNTER, 0)
+        Prefs.putInt(SESSION_COUNTER, userSessionCounter + 1)
     }
 
     fun onCustomRTMPAdded(customRTMP: CustomRTMP) {

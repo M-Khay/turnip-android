@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <RadioButton
+        android:id="@+id/rbStreamDelay"
+        android:layout_width="wrap_content"
+        android:layout_height="@dimen/forty_eight_dp"
+        android:buttonTint="@color/colorWhite"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <TextView
+        android:id="@+id/tvStreamDelayTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="@dimen/forty_eight_dp"
+        android:gravity="center"
+        style="@style/SpaceSemiBold16spWhiteNormal"
+        android:text="@string/stream_delay_none_title"
+        app:layout_constraintStart_toEndOf="@id/rbStreamDelay"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <TextView
+        android:id="@+id/dot"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/eight_dp"
+        android:gravity="center"
+        android:text="@string/dot"
+        android:textColor="@color/turnip_grey_med"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toEndOf="@id/tvStreamDelayTitle"
+        app:layout_constraintTop_toTopOf="parent"/>
+
+    <ImageView
+        android:id="@+id/ivStreamDelaySubTitle"
+        android:layout_width="@dimen/fourteen_dp"
+        android:layout_height="@dimen/fourteen_dp"
+        android:layout_marginStart="@dimen/eight_dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toEndOf="@id/dot"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:src="@drawable/ic_eyes" />
+
+    <TextView
+        android:id="@+id/tvStreamDelaySubTitle"
+        android:layout_width="wrap_content"
+        android:layout_marginStart="@dimen/four_dp"
+        android:layout_height="wrap_content"
+        android:layout_centerVertical="true"
+        style="@style/Rubik14spGreyMediumNormal"
+        tools:text="@string/recommended_for_current_connection_auto"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toEndOf="@id/ivStreamDelaySubTitle"
+        app:layout_constraintTop_toTopOf="parent" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -4,6 +4,7 @@ interface TurnipRealTimeApi {
     fun connect()
     fun subscribe(subscribe: Subscribe, eventListener: TurnipRealTimeEventListener)
     fun unSubscribe(channelId: String);
+    fun connectIfNotConnected()
 }
 
 interface TurnipRealTimeEventListener {

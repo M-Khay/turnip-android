@@ -86,9 +86,6 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
     private var userUpdatedRoomList = mutableListOf<Room>()
     private var updatedClubsList = mutableListOf<Club>()
 
-    //to be called after room-list api is completed
-    private var pendingInviteFunction: (() -> Unit)? = null
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         subscribeToPusherChannels()
@@ -321,10 +318,6 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
                             )
                         }
                         viewModel.saveRoomIconsListInDB(roomIconsList)
-                        pendingInviteFunction?.let {
-                            it()
-                            pendingInviteFunction = null
-                        }
                         setupInAppHeaderNotification()
 
                         if (updatedClubsList.size > 0) {

@@ -32,7 +32,7 @@ import gg.turnip.streamer.utils.Constants.STREAM_ANNOUNCEMENT
 import gg.turnip.tunrip_rooms_api.RoomsApi
 import kotlinx.android.synthetic.main.fragment_game_start_stream.*
 
-class StreamGameStartFragment : BaseNavFragment() {
+class StreamGameStartFragment() : BaseNavFragment() {
 
 
     override fun onCreateView(

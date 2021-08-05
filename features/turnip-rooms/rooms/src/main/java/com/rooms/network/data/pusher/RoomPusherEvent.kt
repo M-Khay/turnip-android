@@ -28,7 +28,7 @@ data class RoomEventMetadata(
     val clubScore: Int?,
     val clubId: String?,
     val role: String?,
-    val toast: String,
+    val toast: String?,
     val thumbnailUrl: String?,
     val userId: String?,
     val agoraChannel: String?,

@@ -10,7 +10,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import gg.turnip.auth.helper.activity.SignInActivity
 import gg.turnip.streamer.R
 
-open class SignUpDialogFragment : BottomSheetDialogFragment() {
+open class SignUpDialogFragment() : BottomSheetDialogFragment() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

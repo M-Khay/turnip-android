@@ -1,6 +1,7 @@
 package gg.turnip.android.ui.home
 
 import android.content.Intent
+import android.content.res.Configuration
 import android.os.Bundle
 import android.view.View
 import android.widget.ImageView
@@ -271,19 +272,19 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
 
     private val dynamicLinkSuccessCallback =
         OnSuccessListener<PendingDynamicLinkData> {
-            initUI()
+            initUI(true)
 
         }
 
     private val dynamicLinkFailureCallback =
         OnFailureListener {
-            initUI()
+            initUI(false)
         }
 
-    private fun initUI() {
+    private fun initUI(showBottomSheet: Boolean) {
         val adapter = HomeActivityAdapter(this)
         viewPager.adapter = adapter
-        if (Prefs.getBoolean(Constants.IS_FIRST_TIME_USER)) {
+        if (showBottomSheet && Prefs.getBoolean(Constants.IS_FIRST_TIME_USER) && resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT) {
             showWelcomeBottomSheet()
         }
         Prefs.putBoolean(Constants.IS_FIRST_TIME_USER, false)

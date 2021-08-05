@@ -39,7 +39,7 @@ import java.util.*
 /**
  * A simple [Fragment] subclass as the default destination in the navigation.
  */
-class StreamerGameSelectFragment : BaseNavFragment() {
+class StreamerGameSelectFragment() : BaseNavFragment() {
 
     private lateinit var viewModel: StreamerGameSelectViewModel
     private val sharedViewModel: StreamerSharedViewModel by activityViewModels()

@@ -50,7 +50,7 @@ import kotlinx.android.synthetic.main.stream_setup_footer_layout.*
 class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
     View.OnClickListener {
     private val TAG = StreamerSetupFragment::class.java.simpleName
-    private val SHOW_NEW_BADGE_FOR_TWITCH: String = "TWITCH_NEW_BADGE"
+    private val SHOW_NEW_BADGE_FOR_TWITCH: String = "show_new_badge_for_twitch"
     private val SHOW_NEW_BADGE_FOR_STREAM_DELAY: String = "stream_delay_new_badge"
     private val SESSION_COUNTER : String = "session_counter"
     private val sharedViewModel: StreamerSharedViewModel by activityViewModels()

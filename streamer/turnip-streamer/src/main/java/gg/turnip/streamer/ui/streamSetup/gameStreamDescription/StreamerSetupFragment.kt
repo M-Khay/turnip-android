@@ -126,7 +126,7 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
                 Prefs.putBoolean(
                     SHOW_NEW_BADGE_FOR_TWITCH,
                     false
-                ) //  put any random number > 3 so the new badge will stop showing.
+                ) 
                 tvNewHighlighter.visibility = View.GONE
 
                 switchTwitch.isPressed = true

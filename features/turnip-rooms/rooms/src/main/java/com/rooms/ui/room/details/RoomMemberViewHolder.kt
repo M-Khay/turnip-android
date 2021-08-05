@@ -1,7 +1,6 @@
 package com.rooms.ui.room.details
 
 import android.content.Context
-import android.util.Log
 import android.view.View
 import android.view.animation.Animation
 import androidx.recyclerview.widget.RecyclerView
@@ -12,7 +11,6 @@ import com.example.rooms_ui.R
 import com.rooms.network.data.roomdetails.RoomMemberInfo
 import com.rooms.util.RoomCommonUtils
 import kotlinx.android.synthetic.main.item_audio_lobby_audience_view.view.*
-import kotlinx.android.synthetic.main.item_audio_lobby_publisher_view.view.*
 import kotlinx.android.synthetic.main.item_audio_lobby_publisher_view.view.*
 import kotlinx.android.synthetic.main.item_audio_lobby_header_view.view.*
 
@@ -37,9 +35,9 @@ open class PublisherViewHolder(
         setData(
             roomMemberInfo,
             roomMembersViewAdapter.isMuted(data.agoraUid),
-            roomMembersViewAdapter.isSpeaking(
+            roomMembersViewAdapter.audioVolumeInfo != null && roomMembersViewAdapter.isSpeaking(
                 data.agoraUid,
-                roomMembersViewAdapter.audioVolumeInfo
+                roomMembersViewAdapter.audioVolumeInfo!!
             ),
             context,
             roomMembersViewAdapter.mItemSpeakingAnimation,
@@ -78,14 +76,8 @@ open class PublisherViewHolder(
 
         }
 
-        if (!member.host) {
-            view.person_view.setOnClickListener {
-                onItemClick(member,isMuted)
-            }
-        }else{
-            view.person_view.setOnClickListener {
-
-            }
+        view.person_view.setOnClickListener {
+                onItemClick(member, isMuted)
         }
 
         view.user_mute_state.visibility = if (isMuted) View.VISIBLE else View.GONE
@@ -116,9 +108,9 @@ class AudienceViewHolder(
         setData(
             roomMemberInfo,
             roomMembersViewAdapter.isMuted(data.agoraUid),
-            roomMembersViewAdapter.isSpeaking(
+            roomMembersViewAdapter.audioVolumeInfo != null && roomMembersViewAdapter.isSpeaking(
                 data.agoraUid,
-                roomMembersViewAdapter.audioVolumeInfo
+                roomMembersViewAdapter.audioVolumeInfo!!
             ),
             context,
             roomMembersViewAdapter.mItemSpeakingAnimation,
@@ -156,10 +148,8 @@ class AudienceViewHolder(
 
         }
 
-        if(!member.host) {
-            view.person_view_audience.setOnClickListener {
+        view.person_view_audience.setOnClickListener {
                 onItemClick(member, isMuted)
-            }
         }
 
         if (isSpeaking) {

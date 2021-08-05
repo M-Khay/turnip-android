@@ -178,6 +178,7 @@
         android:layout_marginBottom="@dimen/twenty_four_dp"
         android:background="@drawable/background_round_corner_accent_18dp"
         android:padding="@dimen/twelve_dp"
+        android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent">

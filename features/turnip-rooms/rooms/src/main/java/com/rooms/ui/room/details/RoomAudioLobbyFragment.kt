@@ -166,13 +166,13 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     private fun populateMembers() {
         if (mRooMembersViewAdapter == null) {
 
-            val muteState: MutableMap<Int, Boolean> = mutableMapOf()
-            val volumeState: MutableMap<Int, Int> = mutableMapOf()
+            var muteState: Map<Int, Boolean>? = null
+            var volumeState: Map<Int, Int>? = null
 
             viewModel.roomStatusEvent.value?.let {
                 if (it.channelKey == args?.channelKey) {
-                    muteState.putAll(it.userAudioState)
-                    volumeState.putAll(it.userAudioVolume)
+                    muteState = it.userAudioState
+                    volumeState = it.userAudioVolume
                 }
             }
 

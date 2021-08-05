@@ -89,6 +89,10 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
     //to be called after room-list api is completed
     private var pendingInviteFunction: (() -> Unit)? = null
 
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        subscribeToPusherChannels()
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -114,6 +118,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
         inviteCode?.let {
             if (AuthUtils.isUserTokenPresent()) {
                 if (isClubInvite) {
+                    Log.d("Mukesh", "joinInvitedClub: from onviewcreated ")
                     viewModel.joinInvitedClub(it)
                 } else {
                     viewModel.joinInvitedRoom(it)
@@ -239,12 +244,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
             Observer<StatefulResult<JoinRoomResponse>> { state ->
                 when (state) {
                     is Success<JoinRoomResponse> -> {
-                        if (viewModel.roomsHomeList.value is Loading) {
-                            Log.d(TAG, "wireObservers: added to pending function while loading")
-                            pendingInviteFunction = { gotoInvitedRoom(state.data) }
-                        } else {
-                            gotoInvitedRoom(state.data)
-                        }
+                        gotoInvitedRoom(state.data)
                         viewModel._joinRoomDetails.value = null
                     }
                     is Loading -> {
@@ -285,15 +285,10 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
                 when (state) {
                     is Success<RoomsHomeResponse> -> {
                         room_list_swipe_container.isRefreshing = false
-                        Log.d("RoomsHomeResponse", state.data.toString())
+                        Log.d("joinInvitedClub response", state.data.toString())
                         loading_view.visibility = View.GONE
                         error_view.visibility = View.GONE
                         roomList.visibility = View.VISIBLE
-
-
-                        sharedViewModel.subscribeToRoomEvents(state.data.data.pusherChannels)
-                        sharedViewModel.saveSubscribeChannels(state.data.data.pusherChannels)
-
                         userUpdatedRoomList.clear()
                         userUpdatedRoomList.addAll(state.data.data.rooms)
                         populateRoomList()
@@ -339,7 +334,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
                         }
                     }
                     is Loading -> {
-
+                        room_list_swipe_container.isRefreshing = true
                     }
                     else -> {
                         room_list_swipe_container.isRefreshing = false
@@ -562,8 +557,6 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
         fetchRoomsList()
         setupInAppHeaderNotification()
         checkForAnnouncements()
-
-
     }
 
     private fun setupInAppHeaderNotification() {
@@ -610,7 +603,6 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
     }
 
     private fun gotoInvitedRoom(data: JoinRoomResponse) {
-
 
         findNavController().navigate(RoomsListFragmentDirections.actionRoomsListFragmentToRoomDetailsContainerFragment(
             data.data._id,
@@ -700,16 +692,20 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
         if (Prefs.getBoolean(Constants.NEW_USER)) {
             showRoomClaimedFloatingNotification()
         }
-        viewModel.getRoomsHomeList(requireActivity())
-        fetchRoomsList()
+        if (Prefs.contains(Constants.ACCESS_TOKEN)) {
+            subscribeToPusherChannels()
+            fetchRoomsList()
+        }
         inviteCode?.let {
             if (isClubInvite) {
+                Log.d("Mukesh", "joinInvitedClub: from onLoginStateChanged ")
                 viewModel.joinInvitedClub(it)
             } else {
                 viewModel.joinInvitedRoom(it)
             }
             inviteCode = null
         }
+
 
     }
 
@@ -789,6 +785,10 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
                 room.thumbnailUrl
             ), true
         )
+    }
+
+    fun subscribeToPusherChannels() {
+        sharedViewModel.subscribeToSavedRoomChannels()
     }
 
     override fun startClubCreationFlow() {

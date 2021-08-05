@@ -467,112 +467,116 @@ class OverlayManager(
 
         listenForExternalSpeakerDetail()
 
-        floatingView?.setOnTouchListener(object : View.OnTouchListener {
-            private var initialX = 0
-            private var initialY = 0
-            private var initialTouchX = 0f
-            private var initialTouchY = 0f
+        floatingView?.let {
+            it.setOnTouchListener(object : View.OnTouchListener {
+                private var initialX = 0
+                private var initialY = 0
+                private var initialTouchX = 0f
+                private var initialTouchY = 0f
 
-            @SuppressLint("ClickableViewAccessibility")
-            override fun onTouch(v: View?, event: MotionEvent?): Boolean {
-                when (event!!.action) {
-                    MotionEvent.ACTION_DOWN -> {
-                        //remember the initial position.
-                        initialX = params.x
-                        initialY = params.y
-                        //get the touch location
-                        initialTouchX = event.rawX
-                        initialTouchY = event.rawY
-                        dismissBubbleView?.visibility = View.GONE
+                @SuppressLint("ClickableViewAccessibility")
+                override fun onTouch(v: View?, event: MotionEvent?): Boolean {
+                    when (event!!.action) {
+                        MotionEvent.ACTION_DOWN -> {
+                            //remember the initial position.
+                            initialX = params.x
+                            initialY = params.y
+                            //get the touch location
+                            initialTouchX = event.rawX
+                            initialTouchY = event.rawY
+                            dismissBubbleView?.visibility = View.GONE
 
-                        return true
-                    }
-                    MotionEvent.ACTION_UP -> {
-                        val Xdiff = (event.rawX - initialTouchX).toInt()
-                        val Ydiff = (event.rawY - initialTouchY).toInt()
+                            return true
+                        }
+                        MotionEvent.ACTION_UP -> {
+                            val Xdiff = (event.rawX - initialTouchX).toInt()
+                            val Ydiff = (event.rawY - initialTouchY).toInt()
 
-                        //The check for Xdiff <10 && YDiff< 10 because sometime elements moves a little while clicking.
-                        //So that is click event.
-                        if (Xdiff < 10 && Ydiff < 10) {
-                            listener?.run {
-                                if (isStreaming()) {
-                                    val orientation: Int =
-                                        context.resources.configuration.orientation
-                                    AnalyticsApiImpl.track(
-                                        context,
-                                        Constants.TRACK_OPEN_STREAM_OVERLAY
-                                    )
-                                    if (orientation == Configuration.ORIENTATION_LANDSCAPE) { // In landscape
-                                        shouldUpdateUI = expandedOverlay?.toggleOverlayView(
-                                            micOn,
-                                            cameraOn,
-                                            screenShareOn,
-                                            shouldUpdateUI,
-                                            listener.getCurrentStreamVideoBitrate(),
-                                            listener.getFrameDropData()
+                            //The check for Xdiff <10 && YDiff< 10 because sometime elements moves a little while clicking.
+                            //So that is click event.
+                            if (Xdiff < 10 && Ydiff < 10) {
+                                listener?.run {
+                                    if (isStreaming()) {
+                                        val orientation: Int =
+                                            context.resources.configuration.orientation
+                                        AnalyticsApiImpl.track(
+                                            context,
+                                            Constants.TRACK_OPEN_STREAM_OVERLAY
+                                        )
+                                        if (orientation == Configuration.ORIENTATION_LANDSCAPE) { // In landscape
+                                            shouldUpdateUI = expandedOverlay?.toggleOverlayView(
+                                                micOn,
+                                                cameraOn,
+                                                screenShareOn,
+                                                shouldUpdateUI,
+                                                listener.getCurrentStreamVideoBitrate(),
+                                                listener.getFrameDropData()
 
-                                        )?: false
-                                    } else {
-                                        shouldUpdateUI = expandedPortraitOverlay?.toggleOverlayView(
-                                            micOn,
-                                            cameraOn,
-                                            screenShareOn,
-                                            shouldUpdateUI,
-                                            listener.getCurrentStreamVideoBitrate(),
-                                            listener.getFrameDropData()
-                                        )?: false
+                                            ) ?: false
+                                        } else {
+                                            shouldUpdateUI =
+                                                expandedPortraitOverlay?.toggleOverlayView(
+                                                    micOn,
+                                                    cameraOn,
+                                                    screenShareOn,
+                                                    shouldUpdateUI,
+                                                    listener.getCurrentStreamVideoBitrate(),
+                                                    listener.getFrameDropData()
+                                                ) ?: false
+                                        }
+                                    } else if (!isStarting()) {
+                                        startStream()
+                                        connectingStream()
+                                        hideTurnipToastInfoView()
+                                        initStreamTime()
                                     }
-                                } else if (!isStarting()) {
-                                    startStream()
-                                    connectingStream()
-                                    hideTurnipToastInfoView()
-                                    initStreamTime()
                                 }
-                            }
 
-                        } else {
-                            //stop everything
+                            } else {
+                                //stop everything
+
+                                if (!listener!!.isStreaming() && isViewOverlapping(
+                                        dismissBubbleView!!,
+                                        v!!
+                                    )
+                                ) stopStreamConfirmationDialog(
+                                    context.getString(R.string.cancel_streaming),
+                                    context.getString(R.string.cancel_streaming_desc)
+                                )
+
+
+                            }
+                            dismissBubbleView?.visibility = View.GONE
+                        }
+                        MotionEvent.ACTION_MOVE -> {
+                            //Calculate the X and Y coordinates of the view.
+                            params.x = initialX + (event.rawX - initialTouchX).toInt()
+                            params.y = initialY + (event.rawY - initialTouchY).toInt()
+                            //Update the layout with new X & Y coordinate
+                            if (!listener!!.isStreaming()) dismissBubbleView?.visibility =
+                                View.VISIBLE
 
                             if (!listener!!.isStreaming() && isViewOverlapping(
                                     dismissBubbleView!!,
                                     v!!
                                 )
-                            ) stopStreamConfirmationDialog(
-                                context.getString(R.string.cancel_streaming),
-                                context.getString(R.string.cancel_streaming_desc)
-                            )
+                            ) {
+                                if (!vibrateOn) {
+                                    vibrateOn = true
+                                    Config.doVibrate(context)
+                                }
+                            } else vibrateOn = false
 
 
+                            windowManager.updateViewLayout(it, params)
+                            return true
                         }
-                        dismissBubbleView?.visibility = View.GONE
+
                     }
-                    MotionEvent.ACTION_MOVE -> {
-                        //Calculate the X and Y coordinates of the view.
-                        params.x = initialX + (event.rawX - initialTouchX).toInt()
-                        params.y = initialY + (event.rawY - initialTouchY).toInt()
-                        //Update the layout with new X & Y coordinate
-                        if (!listener!!.isStreaming()) dismissBubbleView?.visibility = View.VISIBLE
-
-                        if (!listener!!.isStreaming() && isViewOverlapping(
-                                dismissBubbleView!!,
-                                v!!
-                            )
-                        ) {
-                            if (!vibrateOn) {
-                                vibrateOn = true
-                                Config.doVibrate(context)
-                            }
-                        } else vibrateOn = false
-
-
-                        windowManager.updateViewLayout(floatingView, params)
-                        return true
-                    }
-
+                    return false
                 }
-                return false
-            }
-        })
+            })
+        }
 
         initializeViewState()
         wireObserver()

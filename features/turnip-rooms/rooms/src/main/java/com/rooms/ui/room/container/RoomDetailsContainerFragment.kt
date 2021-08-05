@@ -372,7 +372,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
                         setupRegisterOrPaymentBottomView(registrationDetails)
                     } else if (registrationDetails.limitedInventory) {
                         // room entry was not allowed, cuz of its limited slots, so make a background api call.
-                        room_registration_view.visibility = View.GONE
+                        room_registration_view?.visibility = View.GONE
                         val roomRegistrationRequest =
                             DoRoomRegistrationRequest(registrationDetails._id, null)
                         roomDetailsContainerViewModel.doRoomRegistration(
@@ -382,14 +382,14 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
                     }
             }
         } else {
-            room_registration_view.visibility = View.GONE
+            room_registration_view?.visibility = View.GONE
         }
 
         if (RoomCommonUtils.hasEditRoomPermissions(roomInfo?.permissions ?: arrayListOf())) {
-            settings.visibility = View.VISIBLE
-            settings.setOnClickListener { onSettingsClicked() }
+            settings?.visibility = View.VISIBLE
+            settings?.setOnClickListener { onSettingsClicked() }
         } else {
-            settings.visibility = View.GONE
+            settings?.visibility = View.GONE
         }
 
     }
@@ -418,23 +418,22 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
     }
 
     private fun setupRegisterOrPaymentBottomView(registrationDetails: RegistrationDetails) {
-        room_registration_view.visibility = View.VISIBLE
+        room_registration_view?.visibility = View.VISIBLE
         if (registrationDetails.registrationRequired) {
             if (registrationDetails.price > 0) {
-                paymentContainer.visibility = View.VISIBLE
-                entryFee.text =
+                paymentContainer?.visibility = View.VISIBLE
+                entryFee?.text =
                     resources.getString(
                         R.string.entry_amount_text,
                         registrationDetails.price.toInt()
                     )
-
             }
-            // or if payment is require show payment wala view.x
-        } else if (registrationDetails.price > 0) {
-            entryFee.text =
+            // or if payment is require show payment wala view.
+        } else if (registrationDetails?.price > 0) {
+            entryFee?.text =
                 resources.getString(R.string.entry_amount_text, registrationDetails.price.toInt())
-            register.text = "Proceed to pay"
-            paymentContainer.visibility = View.VISIBLE
+            register?.text = "Proceed to pay"
+            paymentContainer?.visibility = View.VISIBLE
         }
     }
 
@@ -457,10 +456,10 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
     }
 
     fun updateHeaderView(roomInfo: RoomInfo?) {
-        member_count.text =
+        member_count?.text =
             roomInfo?.memberCount?.toString()
-        channel_name.text = roomInfo?.name
-        club_name.text = roomInfo?.club?.name
+        channel_name?.text = roomInfo?.name
+        club_name?.text = roomInfo?.club?.name
     }
 
     fun showChatBadge() {

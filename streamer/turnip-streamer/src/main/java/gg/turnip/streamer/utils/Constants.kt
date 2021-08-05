@@ -180,6 +180,7 @@ object Constants {
     const val FEATURE_REGISTRATION = "FEATURE_REGISTRATION"
     const val KYC_STATUS = "kycStatus"
     const val KYC_DETAILS = "kycDetails"
+    const val ROOM_PUSHER_CHANNELS = "roomPusherChannel"
 
     // increment this number everytime you want to show onboarding screen/screen's for a new feature.
     const val NEW_FEATURE_NUMBER = "2"

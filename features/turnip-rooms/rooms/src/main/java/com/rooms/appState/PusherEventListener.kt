@@ -24,7 +24,7 @@ object PusherEventListener {
 
     fun getPusherEventObservable(): PublishSubject<RoomPusherEvent> = roomPusherEvent
 
-    fun subscribeToRoomEvents(channelList: List<String>?) {
+    fun subscribeToRoomEvents(channelList: Set<String>) {
         val channelToSubscribe = channelsToSubscribe(channelList)
         if (channelToSubscribe.isNotEmpty()) {
             subscribedChannels.addAll(channelToSubscribe)
@@ -33,6 +33,7 @@ object PusherEventListener {
                 EventType.ROOM_UPDATE
             )
             channelToSubscribe.forEach {
+                Log.d(TAG, "subscribedToRoomEvents: channel $it")
                 val subscribe = Subscribe(it, eventsList)
                 realTimeApi?.subscribe(subscribe, object : TurnipRealTimeEventListener {
                     override fun onEvent(
@@ -57,41 +58,20 @@ object PusherEventListener {
         }
     }
 
-    fun subscribeToSavedRoomChannels() {
-        subscribeToRoomEvents(roomSavedSubscribeChannel())
-    }
-
-    fun saveSubscribeChannels(channelList: List<String>?) {
-        Prefs.putString(Constants.ROOM_SUBSCRIBE_CHANNEL,channelList.toString())
-    }
-
-    private fun channelsToSubscribe(channelList: List<String>?): List<String> {
+    private fun channelsToSubscribe(channelList: Set<String>?): Set<String> {
         if (channelList.isNullOrEmpty()) {
-            return emptyList()
+            return emptySet()
         }
         if (subscribedChannels.isNullOrEmpty()) {
             return channelList
         }
-        val channelsToSubscribe = mutableListOf<String>()
+        val channelsToSubscribe = mutableSetOf<String>()
         channelList.forEach {
             if(!subscribedChannels.contains(it)) {
                 channelsToSubscribe.add(it)
             }
         }
         return channelsToSubscribe
-    }
-
-    private fun roomSavedSubscribeChannel() : List<String> {
-        try {
-            val list = Prefs.getString(Constants.ROOM_SUBSCRIBE_CHANNEL,"[]")
-            return Gson().fromJson(list,
-                object :
-                    TypeToken<List<String>>() {}.type
-            )
-        } catch (e : Exception) {
-            Log.e(TAG, "roomSavedSubscribeChannel: ${e.localizedMessage}", e)
-        }
-        return emptyList()
     }
 
     fun subscribeToRoomEvent( channel : String) {

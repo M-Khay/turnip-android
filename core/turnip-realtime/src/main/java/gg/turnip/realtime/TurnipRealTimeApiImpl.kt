@@ -45,4 +45,8 @@ class TurnipRealTimeApiImpl : TurnipRealTimeApi {
     override fun unSubscribe(channelId: String) {
         pusherManager?.unSubscribe(channelId)
     }
+
+    override fun connectIfNotConnected() {
+        pusherManager?.reconnectIfNotConnected()
+    }
 }

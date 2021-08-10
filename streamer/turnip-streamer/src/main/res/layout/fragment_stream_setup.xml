@@ -256,6 +256,78 @@
                         android:paddingRight="@dimen/twelve_dp"
                         android:paddingBottom="@dimen/two_dp"
                         tools:text=" · 24 viewers" />
+                  </RelativeLayout>
+
+                <RelativeLayout
+                    android:id="@+id/rlYtDelay"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_below="@+id/rlYtChannel"
+                    android:visibility="gone"
+                    tools:visibility="visible">
+
+
+                <ImageView
+                        android:id="@+id/ivYoutubeDelay"
+                        android:layout_width="@dimen/twenty_four_dp"
+                        android:layout_height="@dimen/twenty_four_dp"
+                    android:layout_centerVertical="true"
+                        android:src="@drawable/ic_stream_delay"
+                        android:layout_marginStart="@dimen/twelve_dp"/>
+
+
+                    <TextView
+                        android:id="@+id/tvYoutubeDelay"
+                        style="@style/AppTextViewHeadlineStyle"
+                        android:layout_marginLeft="@dimen/eight_dp"
+                        android:layout_centerVertical="true"
+                        android:layout_marginBottom="@dimen/four_dp"
+                        android:layout_toEndOf="@+id/ivYoutubeDelay"
+                        android:fontFamily="@font/space_semibold"
+                        android:textColor="@color/colorWhite"
+                        android:text="Add Delay" />
+
+                    <TextView
+                        android:id="@+id/delayNewHighlighter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_toEndOf="@id/tvYoutubeDelay"
+                        android:text="@string/new_text"
+                        style="@style/SpaceBold10spWhiteNormal"
+                        android:visibility="gone"
+                        android:layout_centerVertical="true"
+                        android:layout_marginStart="@dimen/eight_dp"
+                        android:background="@drawable/background_rounded_corner_light_red_eight_dp"
+                        android:paddingBottom="@dimen/two_dp"
+                        android:paddingTop="@dimen/two_dp"
+                        android:paddingStart="@dimen/eight_dp"
+                        android:paddingEnd="@dimen/eight_dp"/>
+
+                    <TextView
+                        android:id="@+id/tvYoutubeDelayValue"
+                        style="@style/AppTextViewHeadlineStyle"
+                        android:layout_marginLeft="@dimen/eight_dp"
+                        android:layout_marginTop="@dimen/twelve_dp"
+                        android:layout_marginBottom="@dimen/four_dp"
+                        android:layout_centerVertical="true"
+
+                        android:layout_toLeftOf="@id/ivYoutubeDelayMore"
+                        android:fontFamily="@font/space_semibold"
+                        android:textColor="@color/colorWhite"
+                        android:layout_marginEnd="@dimen/four_dp"
+                        android:text="None" />
+
+                    <ImageView
+                        android:id="@+id/ivYoutubeDelayMore"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_alignParentRight="true"
+                        android:layout_marginBottom="@dimen/sixteen_dp"
+                        android:layout_marginTop="@dimen/twelve_dp"
+                        android:layout_centerVertical="true"
+                        android:layout_marginRight="@dimen/sixteen_dp"
+                        android:background="?attr/selectableItemBackground"
+                        android:src="@drawable/ic_down" />
                 </RelativeLayout>
             </RelativeLayout>
 
@@ -400,6 +472,7 @@
                         android:layout_toEndOf="@+id/ivTwitch"
                         android:text="@string/twitch"
                         android:textSize="@dimen/eighteen_sp" />
+
                     <TextView
                         android:id="@+id/tvNewHighlighter"
                         android:layout_width="wrap_content"
@@ -407,6 +480,8 @@
                         android:layout_toEndOf="@id/tvTwitch"
                         android:text="@string/new_text"
                         style="@style/SpaceBold10spWhiteNormal"
+                        android:visibility="gone"
+
                         android:layout_centerVertical="true"
                         android:layout_marginStart="@dimen/eight_dp"
                         android:background="@drawable/background_rounded_corner_light_red_eight_dp"

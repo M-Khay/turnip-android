@@ -16,7 +16,7 @@ import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.fragment_stream_end.*
 
 
-class StreamEndFragment : BaseNavFragment() {
+class StreamEndFragment() : BaseNavFragment() {
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,

@@ -55,7 +55,7 @@ import kotlinx.android.synthetic.main.fragment_streamer_overlay_widget.*
 import java.lang.Exception
 
 
-class StreamerOverlayWidgetFragment : BaseNavFragment() {
+class StreamerOverlayWidgetFragment() : BaseNavFragment() {
 
     companion object {
         val TAG = StreamerOverlayWidgetFragment::class.java.name

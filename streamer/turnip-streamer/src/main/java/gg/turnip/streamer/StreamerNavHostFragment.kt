@@ -42,7 +42,7 @@ import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerSetupGame
 import gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container.infobar.StreamerAddOverlayWidgetViewModel
 import gg.turnip.streamer.utils.*
 
-class StreamerNavHostFragment : Fragment(), ActivityCompat.OnRequestPermissionsResultCallback {
+class StreamerNavHostFragment() : Fragment(), ActivityCompat.OnRequestPermissionsResultCallback {
 
 
     //    private val viewModel: StreamerSharedViewModel by navGraphViewModels(R.id.nav_graph)

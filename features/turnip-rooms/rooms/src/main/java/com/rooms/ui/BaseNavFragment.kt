@@ -12,7 +12,7 @@ open class BaseNavFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         // TODO
         // @yashodhan, why are we calling super.onCreate() here inside onViewCreated().
-        super.onCreate(savedInstanceState)
+        //super.onCreate(savedInstanceState)
         val callback: OnBackPressedCallback =
             object : OnBackPressedCallback(true /* enabled by default */) {
                 override fun handleOnBackPressed() {

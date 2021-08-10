@@ -233,12 +233,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
         pusherEvent?.let {
             when (it.eventType) {
                 EventType.KICK_ROOM.eventName -> {
-                    Log.d("KickEVENT ", it.payload?.toast ?: "Toast mesage was null")
-                    showToastMessage(
-                        it.payload?.toast ?: "You were removed from $mChannelName by the host"
-                    )
-                    mRoomManager?.leaveChannel()
-                    leaveChatChannel()
+                    onKickRoom(it)
                 }
                 EventType.MUTE_ROOM.eventName -> {
                     showToastMessage("You were muted in $mChannelName by the host")
@@ -260,6 +255,17 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
                     // do nothing
                 }
             }
+        }
+    }
+
+    private fun onKickRoom(it: RoomPusherEvent) {
+        if (it.payload?._id == mRoomId) {
+            Log.d("KickEVENT ", it.payload.toast ?: "Toast mesage was null")
+            showToastMessage(
+                it.payload.toast ?: "You were removed from $mChannelName by the host"
+            )
+            mRoomManager?.leaveChannel()
+            leaveChatChannel()
         }
     }
 

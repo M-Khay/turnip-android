@@ -142,12 +142,12 @@ class StreamerSetupGameDescriptionFragment : BaseNavFragment(),
         addThumbnailLayout.setOnClickListener {
             if (PermissionHelper.shouldAskPermission() && !PermissionHelper.hasPermissionsGranted(
                     requireContext(),
-                    listOf(Manifest.permission.READ_EXTERNAL_STORAGE)
+                    listOf(Manifest.permission.READ_EXTERNAL_STORAGE,Manifest.permission.WRITE_EXTERNAL_STORAGE)
                 )
             ) {
                 PermissionHelper.requestPermissions(
                     requireParentFragment().requireParentFragment(),
-                    listOf(Manifest.permission.READ_EXTERNAL_STORAGE),
+                    listOf(Manifest.permission.WRITE_EXTERNAL_STORAGE),
                     PermissionHelper.REQUEST_CODE_PERMISSION_READ_EXTERNAL_STORAGE
                 ) {
                     PermissionConfirmationDialog.getInstance(

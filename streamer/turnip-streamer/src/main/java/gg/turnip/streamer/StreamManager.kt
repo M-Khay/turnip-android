@@ -9,10 +9,12 @@ import android.graphics.Color
 import android.graphics.drawable.BitmapDrawable
 import android.media.MediaCodec
 import android.media.MediaFormat
+import android.os.Build
 import android.os.HandlerThread
 import android.view.Surface
 import android.view.WindowManager
 import android.widget.Toast
+import androidx.annotation.RequiresApi
 import gg.turnip.streamer.StreamerActivity.Companion.launch
 import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.analytics.AnalyticsApiImpl
@@ -239,7 +241,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
             streaming = true
             videoEncoder2.start()
             audioEncoder2.start()
-
+            recordStream()
             //Always start assuming it as LITE mode
             screenCaptureManager?.capture(
                 videoEncoder2.inputSurface,
@@ -253,7 +255,6 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
 //            attachInfoBar()
             microphoneManager.start()
             if (muteMic) microphoneManager.mute()
-//            recordStream()
             rtmpPublisher.connect(rtmpUrl, videoEncoder2.width, videoEncoder2.height, 10)
         }
         return streaming

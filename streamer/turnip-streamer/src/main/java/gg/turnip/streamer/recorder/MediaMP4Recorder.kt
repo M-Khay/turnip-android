@@ -1,18 +1,19 @@
 package gg.turnip.streamer.recorder
 
+import android.content.ContentValues
 import android.content.Context
+import android.database.Cursor
 import android.media.MediaCodec
 import android.media.MediaFormat
 import android.media.MediaMuxer
-import android.os.Environment
-import android.os.Handler
-import android.os.Looper
-import android.os.Message
+import android.net.Uri
+import android.os.*
+import android.provider.MediaStore
+import android.provider.OpenableColumns
+import androidx.annotation.RequiresApi
 import gg.turnip.streamer.utils.Log
-import android.widget.Toast
 import java.io.File
 import java.io.IOException
-import java.lang.Long
 import java.nio.ByteBuffer
 
 
@@ -55,24 +56,90 @@ class MediaMP4Recorder(val context: Context, looper: Looper) : Handler(looper) {
 
     private fun setupMuxer() {
         muxer = try {
-            val outputFile = File(
-                context.getExternalFilesDir(
-                    Environment.DIRECTORY_MOVIES
-                ).toString() + "/turnip", "Screen-record-" +
-                        Long.toHexString(System.currentTimeMillis()) + ".mp4"
-            )
-            if (!outputFile.parentFile.exists()) {
-                outputFile.parentFile.mkdirs()
+//            val outputFile = File(
+//                context.getExternalFilesDir(
+//                    Environment.DIRECTORY_MOVIES
+//                ).toString() + "/turnip", "Screen-record-" +
+//                        Long.toHexString(System.currentTimeMillis()) + ".mp4"
+//            )
+//
+            val contentResolver = context.contentResolver
+
+            val folderName = "Turnipp"
+           val  contentValues = ContentValues().apply {
+                put(MediaStore.MediaColumns.DISPLAY_NAME, "fileNamse1.mp4")
+                put(
+                    MediaStore.MediaColumns.RELATIVE_PATH,
+                    Environment.DIRECTORY_DCIM + File.separator + folderName
+                )
+//                put(MediaStore.MediaColumns.IS_PENDING, 1)
             }
-            path = outputFile.absolutePath
-            MediaMuxer(outputFile.canonicalPath, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
+//
+            val uri =
+                contentResolver.insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, contentValues)
+//            val imagePath = getImageFilePath(uri!!)
+//            val filePath =
+//                Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DCIM + File.separator + folderName)
+//            val outputFile = File(filePath, "fileNamse1.mp4")
+//                .toString()
+//                    contentResolver.
+            contentResolver.openFile(uri!!, "wrt", null)?.use {
+                MediaMuxer(
+                    it.fileDescriptor,
+                    MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4
+                )
+            }
+//            val outputFile = File(filePath, "fileName.mp4")
+//            FileOutputStream(image)
+//            val outputFile = File(filePathit.toString())
+
+//            val filePath =
+//                Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DCIM + File.separator + folderName)
+//                .toString()
+//            val outputFile = File(filePath, "fileName.mp4")
+//
+//            MediaMuxer(outputFile.canonicalPath, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
+//
         } catch (ioe: IOException) {
             throw java.lang.RuntimeException("MediaMuxer creation failed", ioe)
         }
     }
 
+    fun getImageFilePath(uri: Uri): String? {
+        var path: String? = null
+        var image_id: String? = null
+        var cursor: Cursor? = context.getContentResolver().query(uri, null, null, null, null)
+        if (cursor != null) {
+            cursor.moveToFirst()
+            image_id = cursor.getString(1)
+//            image_id = image_id.substring(image_id.lastIndexOf(":") + 1)
+//            cursor.close()
+        }
+//         cursor = context.contentResolver.query(
+//            MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
+//            null,
+//            MediaStore.Video.Media._ID + " = ? ",
+//            arrayOf(image_id),
+//            null
+//        )
+        if (cursor != null) {
+            cursor.moveToFirst()
+            path = cursor.getString(cursor.getColumnIndex(MediaStore.Images.Media.DATA))
+            cursor.close()
+        }
+        return path
+    }
+
+    fun getNameFromContentUri(context: Context, contentUri: Uri?): String? {
+        val returnCursor: Cursor? =
+            context.contentResolver.query(contentUri!!, null, null, null, null)
+        val nameColumnIndex: Int? = returnCursor?.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+        returnCursor?.moveToFirst()
+        return returnCursor?.getString(nameColumnIndex!!)
+    }
+
     private fun startRecordingProcessing() {
-        if (!muxerRunning && isTrackIDsPresent() ) {
+        if (!muxerRunning && isTrackIDsPresent()) {
             muxer?.start()
             muxerRunning = true
             startTime
@@ -82,6 +149,9 @@ class MediaMP4Recorder(val context: Context, looper: Looper) : Handler(looper) {
 
     private fun stopRecordingProcessing() {
         if (muxerRunning) {
+//            contentValues?.clear()
+//            contentValues?.put(MediaStore.Video.Media.IS_PENDING, 0)
+//            context.contentResolver.update(createdVideoUri!!,contentValues,null,null)
             muxerRunning = false
             muxer?.apply {
                 stop()

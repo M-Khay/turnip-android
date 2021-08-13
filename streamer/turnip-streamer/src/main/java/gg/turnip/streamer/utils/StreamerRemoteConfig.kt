@@ -21,6 +21,7 @@ object StreamerRemoteConfig {
 
 const val KEY_STREAM_ANNOUNCEMENT = "stream_announcement"
 const val KEY_STREAM_ANNOUNCEMENT_TITLE = "stream_announcement_title"
+const val KEY_STREAM_ANNOUNCEMENT_TYPE = "stream_announcement_type"
 const val KEY_STREAM_MIC_MIXING_FACTOR = "stream_mic_mix_factor"
 const val KEY_STREAM_INTERNAL_MIXING_FACTOR = "stream_internal_mix_factor"
 const val KEY_PAYMENT_CHARGE_TEXT = "payment_charge_text"

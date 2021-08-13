@@ -46,16 +46,14 @@ import com.rooms.ui.coachmark.RoomOnboardingCoachMark
 import com.rooms.ui.inAppNotification.InsideRoomHeaderNotificationView
 import com.rooms.ui.inAppNotification.LoginSuccessFloatingNotificationView
 import com.rooms.ui.signInDialog.SignInDialogFragment
+import com.rooms.util.*
 import com.rooms.util.Analytics.DRAW_ANNOUNCEMENT
 import com.rooms.util.Analytics.OPEN_ANNOUNCEMENT
-import com.rooms.util.Coachmark
 import com.rooms.util.Coachmark.COACHMARK_1_ROOM_ONBOARDING
 import com.rooms.util.Constants.ROOM_ANNOUNCEMENT
-import com.rooms.util.KEY_ROOM_ANNOUNCEMENT
-import com.rooms.util.KEY_ROOM_ANNOUNCEMENT_TITLE
-import com.rooms.util.RoomRemoteConfigHelper
 import com.skydoves.balloon.balloon
 import com.turnipstyle.bottomsheet.AnnouncementBottomSheet
+import com.turnipstyle.data.AnnouncementType
 import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.in_app_notification.InAppNotificationApi
@@ -200,6 +198,8 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
     private fun checkForAnnouncements() {
         val announcement = RoomRemoteConfigHelper.getString(KEY_ROOM_ANNOUNCEMENT)
         val announcementTitle = RoomRemoteConfigHelper.getString(KEY_ROOM_ANNOUNCEMENT_TITLE)
+        val announcementType = RoomRemoteConfigHelper.getString(KEY_ROOM_ANNOUNCEMENT_TYPE)
+
 
         announcement?.let {
             if (it.isNotEmpty()) {
@@ -209,7 +209,8 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
                 room_announcement.setOnClickListener {
                     showAnnouncementBottomSheet(
                         announcement,
-                        announcementTitle
+                        announcementTitle,
+                        announcementType
                     )
                 }
 
@@ -219,18 +220,25 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
                 )
                 if (Prefs.getString(ROOM_ANNOUNCEMENT) != it) {
                     Prefs.putString(ROOM_ANNOUNCEMENT, it)
-                    showAnnouncementBottomSheet(it, announcementTitle)
+                    showAnnouncementBottomSheet(it, announcementTitle,announcementType)
                 }
             }
         }
     }
 
-    private fun showAnnouncementBottomSheet(announcement: String, announcementTitle: String?) {
+    private fun showAnnouncementBottomSheet(
+        announcement: String,
+        announcementTitle: String?,
+        announcementType: String?
+    ) {
         TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)?.track(
             requireContext(),
             OPEN_ANNOUNCEMENT
         )
-        val dialog = AnnouncementBottomSheet.newInstance(announcement, announcementTitle)
+        val dialog = AnnouncementBottomSheet.newInstance(announcement, announcementTitle,announcementType)
+        if (announcementType == AnnouncementType.UPDATE_IN_APP.name || announcementType == AnnouncementType.UPDATE_PLAYSTORE.name) {
+            dialog.isCancelable = false
+        }
         dialog.show(childFragmentManager, "room_announcement_bottom_sheet")
     }
 

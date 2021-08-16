@@ -1,6 +1,7 @@
 package com.rooms.appState
 
 import android.util.Log
+import com.google.firebase.FirebaseApp
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import com.rooms.network.data.pusher.RoomPusherEvent

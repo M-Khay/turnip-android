@@ -3,6 +3,8 @@ package gg.turnip.streamer.ui.streamSetup.gameStart
 import android.graphics.LinearGradient
 import android.graphics.Shader
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -138,7 +140,11 @@ class StreamGameStartFragment() : BaseNavFragment() {
         val announcementType = StreamerRemoteConfig.getString(KEY_STREAM_ANNOUNCEMENT_TYPE)
 
         announcement?.let {
-            if (it.isNotEmpty()) {
+            if (announcementType == AnnouncementType.UPDATE_PLAYSTORE.name ||
+                announcementType == AnnouncementType.UPDATE_IN_APP.name ||
+                announcementType == AnnouncementType.UPDATE_PLAYSTORE_SOFT.name) {
+                showAnnouncementBottomSheet(it, announcementTitle,announcementType)
+            } else if (it.isNotEmpty()) {
                 stream_announcement.visibility = View.VISIBLE
                 stream_announcement.findViewById<TextView>(R.id.announcement_text).text =
                     announcementTitle
@@ -147,6 +153,7 @@ class StreamGameStartFragment() : BaseNavFragment() {
                         announcement,
                         announcementTitle,
                         announcementType
+
                     )
                 }
 
@@ -171,10 +178,22 @@ class StreamGameStartFragment() : BaseNavFragment() {
             requireContext(),
             Constants.Analytics.OPEN_ANNOUNCEMENT
         )
-        val dialog = AnnouncementBottomSheet.newInstance(announcement, announcementTitle,announcementType)
-        if (announcementType == AnnouncementType.UPDATE_IN_APP.name || announcementType == AnnouncementType.UPDATE_PLAYSTORE.name) {
-            dialog.isCancelable = false
+        Handler(Looper.getMainLooper()).postDelayed({
+            showAnnouncements(announcement, announcementTitle, announcementType)
+        }, 1000)    }
+
+    private fun showAnnouncements(
+        announcement: String,
+        announcementTitle: String?,
+        announcementType: String?
+    ) {
+        if (isResumed) {
+            val dialog = AnnouncementBottomSheet.newInstance(announcement, announcementTitle, announcementType)
+                if (announcementType == AnnouncementType.UPDATE_IN_APP.name || announcementType == AnnouncementType.UPDATE_PLAYSTORE.name) {
+                dialog.isCancelable = false
+                }
+            dialog.show(childFragmentManager, "stream_announcement_bottom_sheet")
         }
-        dialog.show(childFragmentManager, "stream_announcement_bottom_sheet")
+
     }
 }

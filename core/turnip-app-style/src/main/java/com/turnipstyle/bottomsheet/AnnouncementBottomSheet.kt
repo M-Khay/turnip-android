@@ -5,8 +5,8 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.TextView
-import androidx.core.text.htmlEncode
 import com.example.turnip_app_style.R
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
@@ -41,7 +41,8 @@ class AnnouncementBottomSheet(private val announcementText : String,
         super.onViewCreated(view, savedInstanceState)
         val text = getAnnouncementText()
         view.findViewById<TextView>(R.id.announcement_text).text = text
-        view.findViewById<TextView>(R.id.announcement_title).text = announcementTitle ?: getString(R.string.attention)
+        view.findViewById<TextView>(R.id.announcement_title).text = getAnnouncementTitle()
+        setAnnouncementImage(view)
         val actionButton = view.findViewById<View>(R.id.button) as TextView
         actionButton.setOnClickListener {
             onActionClicked()
@@ -50,16 +51,44 @@ class AnnouncementBottomSheet(private val announcementText : String,
 
     }
 
+    private fun setAnnouncementImage(view: View) {
+        if (type == AnnouncementType.UPDATE_IN_APP.name ||
+            type == AnnouncementType.UPDATE_PLAYSTORE.name ||
+            type == AnnouncementType.UPDATE_PLAYSTORE_SOFT.name) {
+            view.findViewById<ImageView>(R.id.announcement_image).setImageResource(R.drawable.download)
+        }
+    }
+
+    private fun getAnnouncementTitle() : String{
+        return when(type) {
+            AnnouncementType.UPDATE_IN_APP.name -> {
+                getString(R.string.update_the_app)
+            }
+            AnnouncementType.UPDATE_PLAYSTORE.name, AnnouncementType.UPDATE_PLAYSTORE_SOFT.name -> {
+                getString(R.string.update_the_app)
+            }
+            else -> {
+                announcementTitle ?: getString(R.string.attention)
+            }
+        }
+    }
+
     private fun getAnnouncementText(): String {
+        if (announcementText.isNotEmpty()) {
+            return announcementText.replace("newLine","\n")
+        }
         return when(type) {
             AnnouncementType.UPDATE_IN_APP.name -> {
                 getString(R.string.update_mandatory)
             }
             AnnouncementType.UPDATE_PLAYSTORE.name -> {
+                getString(R.string.update_mandatory)
+            }
+            AnnouncementType.UPDATE_PLAYSTORE_SOFT.name -> {
                 getString(R.string.update_optional)
             }
 
-            else -> announcementText.replace("newLine","\n")
+            else -> ""
         }
     }
 
@@ -68,7 +97,7 @@ class AnnouncementBottomSheet(private val announcementText : String,
             AnnouncementType.UPDATE_IN_APP.name -> {
                 getString(R.string.update_app)
             }
-            AnnouncementType.UPDATE_PLAYSTORE.name -> {
+            AnnouncementType.UPDATE_PLAYSTORE.name, AnnouncementType.UPDATE_PLAYSTORE_SOFT.name -> {
                 getString(R.string.update_app)
             }
             else -> {
@@ -79,7 +108,7 @@ class AnnouncementBottomSheet(private val announcementText : String,
 
     private fun onActionClicked() {
         when (type) {
-            AnnouncementType.UPDATE_PLAYSTORE.name -> {
+            AnnouncementType.UPDATE_PLAYSTORE.name,AnnouncementType.UPDATE_PLAYSTORE_SOFT.name -> {
                 RandomUtils.openPlayStore(requireContext())
                 //dismiss()
             }

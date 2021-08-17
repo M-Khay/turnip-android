@@ -6,6 +6,7 @@ import android.graphics.LinearGradient
 import android.graphics.Shader
 import android.os.Bundle
 import android.os.Handler
+import android.os.Looper
 import android.text.TextUtils
 import android.view.LayoutInflater
 import android.view.View
@@ -202,7 +203,10 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
 
 
         announcement?.let {
-            if (it.isNotEmpty()) {
+            if (announcementType == AnnouncementType.UPDATE_PLAYSTORE.name || announcementType == AnnouncementType.UPDATE_IN_APP.name ||
+                announcementType == AnnouncementType.UPDATE_PLAYSTORE_SOFT.name) {
+                showAnnouncementBottomSheet(it, announcementTitle,announcementType)
+            } else if (it.isNotEmpty()) {
                 room_announcement.visibility = View.VISIBLE
                 room_announcement.findViewById<TextView>(R.id.announcement_text).text =
                     announcementTitle
@@ -235,11 +239,24 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
             requireContext(),
             OPEN_ANNOUNCEMENT
         )
-        val dialog = AnnouncementBottomSheet.newInstance(announcement, announcementTitle,announcementType)
-        if (announcementType == AnnouncementType.UPDATE_IN_APP.name || announcementType == AnnouncementType.UPDATE_PLAYSTORE.name) {
-            dialog.isCancelable = false
+        Handler(Looper.getMainLooper()).postDelayed({
+            showAnnouncements(announcement, announcementTitle, announcementType)
+        }, 1000)
+    }
+
+    private fun showAnnouncements(
+        announcement: String,
+        announcementTitle: String?,
+        announcementType: String?
+    ) {
+        if (isResumed) {
+            val dialog =
+                AnnouncementBottomSheet.newInstance(announcement, announcementTitle, announcementType)
+            if (announcementType == AnnouncementType.UPDATE_IN_APP.name || announcementType == AnnouncementType.UPDATE_PLAYSTORE.name) {
+                dialog.isCancelable = false
+            }
+            dialog.show(childFragmentManager, "room_announcement_bottom_sheet")
         }
-        dialog.show(childFragmentManager, "room_announcement_bottom_sheet")
     }
 
 

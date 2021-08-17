@@ -209,7 +209,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
             } else if (it.isNotEmpty()) {
                 room_announcement.visibility = View.VISIBLE
                 room_announcement.findViewById<TextView>(R.id.announcement_text).text =
-                    announcementTitle
+                    if (announcementTitle.isNullOrEmpty()) it else announcementTitle
                 room_announcement.setOnClickListener {
                     showAnnouncementBottomSheet(
                         announcement,
@@ -241,7 +241,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
         )
         Handler(Looper.getMainLooper()).postDelayed({
             showAnnouncements(announcement, announcementTitle, announcementType)
-        }, 1000)
+        }, 500)
     }
 
     private fun showAnnouncements(

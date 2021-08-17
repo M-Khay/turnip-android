@@ -68,7 +68,11 @@ class AnnouncementBottomSheet(private val announcementText : String,
                 getString(R.string.update_the_app)
             }
             else -> {
-                announcementTitle ?: getString(R.string.attention)
+                return if (announcementTitle.isNullOrEmpty()) {
+                    getString(R.string.attention)
+                } else{
+                    announcementTitle
+                }
             }
         }
     }

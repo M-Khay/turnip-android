@@ -147,7 +147,7 @@ class StreamGameStartFragment() : BaseNavFragment() {
             } else if (it.isNotEmpty()) {
                 stream_announcement.visibility = View.VISIBLE
                 stream_announcement.findViewById<TextView>(R.id.announcement_text).text =
-                    announcementTitle
+                    if (announcementTitle.isNullOrEmpty()) it else announcementTitle
                 stream_announcement.setOnClickListener {
                     showAnnouncementBottomSheet(
                         announcement,
@@ -180,7 +180,7 @@ class StreamGameStartFragment() : BaseNavFragment() {
         )
         Handler(Looper.getMainLooper()).postDelayed({
             showAnnouncements(announcement, announcementTitle, announcementType)
-        }, 1000)    }
+        }, 500)    }
 
     private fun showAnnouncements(
         announcement: String,

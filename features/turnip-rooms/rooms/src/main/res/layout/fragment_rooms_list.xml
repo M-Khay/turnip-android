@@ -38,7 +38,7 @@
             android:layout_marginTop="@dimen/sixteen_dp"
             android:visibility="gone"
             android:paddingBottom="@dimen/ten_dp"
-            android:background="@drawable/background_rounded_corner_grey_darkest_wtih_border_grey_black"
+            android:background="@drawable/background_rounded_corner_20dp_gray_darkest_with_border_gray_black"
             android:paddingStart="@dimen/eight_dp"
             android:paddingEnd="@dimen/sixteen_dp"
             app:layout_constraintTop_toTopOf="parent">

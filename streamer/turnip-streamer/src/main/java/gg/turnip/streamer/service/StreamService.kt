@@ -448,6 +448,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
 
     private fun getScreenDimensions() = resources.displayMetrics.run {
         Log.d("Dimension", "Screen width: ${this.widthPixels} and height: ${this.heightPixels}")
+
         ScreenCaptureManager.ProjectionDimensions(
             this.widthPixels,
             this.heightPixels,

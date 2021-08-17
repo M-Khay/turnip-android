@@ -49,7 +49,7 @@
             android:layout_height="wrap_content"
             android:layout_marginLeft="@dimen/twenty_four_dp"
             android:layout_marginRight="@dimen/twenty_four_dp"
-            android:background="@drawable/background_rounded_corner_grey_darkest_wtih_border_grey_black"
+            android:background="@drawable/background_rounded_corner_20dp_gray_darkest_with_border_gray_black"
             android:gravity="center"
             android:layout_marginTop="@dimen/sixty_eight_dp"
             android:orientation="vertical"
@@ -166,8 +166,8 @@
             android:layout_marginStart="@dimen/twenty_four_dp"
             android:layout_marginTop="@dimen/sixteen_dp"
             android:layout_marginEnd="@dimen/twenty_four_dp"
-            android:background="@drawable/background_rounded_corner_grey_darkest_wtih_border_grey_black"
-            android:padding="@dimen/ten_dp"
+            android:padding="@dimen/twelve_dp"
+            android:background="@drawable/background_rounded_corner_20dp_gray_darkest_with_border_gray_black"
             app:layout_constraintTop_toBottomOf="@id/or">
 
             <ImageView
@@ -191,10 +191,10 @@
                 app:layout_constraintTop_toTopOf="parent" />
 
             <ImageView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/sixteen_dp"
-                android:layout_marginBottom="@dimen/sixteen_dp"
+                android:layout_width="@dimen/twenty_four_dp"
+                android:layout_height="@dimen/twenty_four_dp"
+                android:layout_marginTop="@dimen/four_dp"
+                android:layout_marginBottom="@dimen/four_dp"
                 android:layout_marginRight="@dimen/four_dp"
                 android:src="@drawable/ic_arrow_right"
                 app:layout_constraintBottom_toBottomOf="parent"

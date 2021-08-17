@@ -27,6 +27,7 @@ import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamManager
 import gg.turnip.streamer.StreamerNavHostFragment.Companion.CHANNEL_ID
+import gg.turnip.streamer.StreamerNavHostFragment.Companion.SCREEN_CAPTURE_TYPE
 import gg.turnip.streamer.StreamerNavHostFragment.Companion.STARTING_ACTIVITY
 import gg.turnip.streamer.StreamerNavHostFragment.Companion.STREAM_ACTIVE
 import gg.turnip.streamer.StreamerNavHostFragment.Companion.STREAM_AUDIO
@@ -92,6 +93,11 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         NOTIFICATION_ACTION
     }
 
+    enum class ScreenCaptureType() {
+        RECORDING,
+        STREAMING
+    }
+
     private val job = Job()
     private val coroutineScope = CoroutineScope(job + Dispatchers.Main)
     private val repository = ApiClient(this)
@@ -135,6 +141,12 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         Log.d(TAG, "in service onCreate")
         TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)
             ?.track(this, STREAM_SERVICE_CREATED)
+        mediaProjectionManager =
+            getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
+        wireObserver()
+    }
+
+    private fun setupOverlayManager(screenCaptureType: ScreenCaptureType) {
         overlayManager = OverlayManager(
             this,
             this,
@@ -142,6 +154,8 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                 OverlayManager.OverlayListener {
                 override fun startStream() {
                     startCapture(captureIntentData)
+//                    startScreenRecorder(captureIntentData)
+
                 }
 
                 override fun stopStreamAndService() {
@@ -219,12 +233,33 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                 override fun embedDonationEffect(donationEffect: DonationEffect) {
                     streamManager.applyDonation(donationEffect)
                 }
+
+                override fun startRecording() {
+                    startScreenRecorder(captureIntentData)
+                }
+
+                override fun stopRecording() {
+                  stopRecordingAndProcessing()
+                }
+
+                override fun isRecording(): Boolean {
+                   return streamManager.isRecording()
+                }
             },
             internalAudioPercentage = DEFAULT_INTERNAL_AUDIO_PERCENTAGE,
             selectedBitrateFactor = DEFAULT_SELECTED_BITRATE_FACTOR,
             repository = this.repository
         ).apply {
-            setUpBubbleView(R.layout.streamer_overlay_ui)
+
+            when (screenCaptureType) {
+                ScreenCaptureType.RECORDING -> {
+                    setupBubbleViewForRecording(R.layout.streamer_overlay_recording_ui)
+                }
+                ScreenCaptureType.STREAMING->{
+                    setUpBubbleViewLiveStreaming(R.layout.streamer_overlay_streaming_ui)
+
+                }
+            }
 
             textureView?.let { view ->
                 cameraManager =
@@ -232,9 +267,6 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
 //                cameraManager?.startCamera()
             }
         }
-        mediaProjectionManager =
-            getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
-        wireObserver()
     }
 
     private fun wireObserver() {
@@ -250,15 +282,21 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         var result = Service.START_REDELIVER_INTENT
         when (intent?.action) {
             Action.START_CAPTURE.name -> {
+
+
                 captureIntentData = intent
+                val screenCaptureType = captureIntentData?.let {
+                    it.getSerializableExtra(SCREEN_CAPTURE_TYPE) as ScreenCaptureType
+                }
+                setupOverlayManager(screenCaptureType ?: ScreenCaptureType.STREAMING)
                 overlayManager?.setupOverlayExpandedView()
                 captureIntentData?.getStringExtra(CHANNEL_ID)
                     ?.let { overlayManager?.subscribeEvents(it) }
-                overlayManager?.setActionViewsInitState(
-                    captureIntentData?.getBooleanExtra(STREAM_CAMERA, true) ?: true,
-                    captureIntentData?.getBooleanExtra(STREAM_AUDIO, true) ?: true,
-                    true //  initially ScreenShare view should be only enabled if stream is running.
-                )
+//                overlayManager?.setActionViewsInitState(
+//                    captureIntentData?.getBooleanExtra(STREAM_CAMERA, true) ?: true,
+//                    captureIntentData?.getBooleanExtra(STREAM_AUDIO, true) ?: true,
+//                    true //  initially ScreenShare view should be only enabled if stream is running.
+//                )
 
                 if (captureIntentData?.getBooleanExtra(STREAM_CAMERA, false) != false) {
                     cameraManager?.startCamera()
@@ -449,6 +487,16 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         }
     }
 
+
+    private fun startScreenRecorder(intent: Intent?) {
+        intent?.let {
+            createScreenManager(it)
+            streamManager.startRecording(getScreenDimensions(), screenCaptureManager)
+        }
+
+    }
+
+
     private fun startCapture(intent: Intent?) {
         intent?.let {
             val rtmpUrl = it.getRTMUrl()
@@ -609,6 +657,16 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         }
     }
 
+    private fun stopRecordingAndProcessing(){
+
+        sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STOPPED.action))
+        overlayManager?.removeView()
+        val recordPath = streamManager.stopRecording()
+        mainHandler.post {
+            Toast.makeText(this, "Recording Stored @ $recordPath", Toast.LENGTH_LONG).show()
+        }
+        stopServiceNotification(true)
+    }
     private fun stopCapturingAndProcessing() {
 //        stopLoggingStreamPerformance()
         sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STOPPED.action))
@@ -744,8 +802,9 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                     ResponseHandler(repository.cancelStream(it)).handleResponse(this@StreamService)
                     stopServiceNotification(isStreamEnd)
                 } ?: stopServiceNotification(isStreamEnd)
-            }catch (e : java.lang.Exception){
-                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)?.logExceptionWithMessage(e,"API : api/v1/streams/{streamId}/cancel")
+            } catch (e: java.lang.Exception) {
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : api/v1/streams/{streamId}/cancel")
 
             }
         }
@@ -794,8 +853,11 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                     showRetryDialog()
                 }
             } else {
-                AnalyticsApiImpl.track(this, Constants.Analytics.STREAM_FAILED, Property(
-                    REASON, reason))
+                AnalyticsApiImpl.track(
+                    this, Constants.Analytics.STREAM_FAILED, Property(
+                        REASON, reason
+                    )
+                )
 //                sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STOPPED.action))
 //                mainHandler.post {
 //                    Toast.makeText(this, "RTMP connection Failed", Toast.LENGTH_LONG).show()
@@ -839,7 +901,8 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
 
     override fun onDestroy() {
         super.onDestroy()
-        TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)?.track(this, STREAM_SERVICE_DESTROYED)
+        TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)
+            ?.track(this, STREAM_SERVICE_DESTROYED)
         streamManager?.managerDestroy()
     }
 }

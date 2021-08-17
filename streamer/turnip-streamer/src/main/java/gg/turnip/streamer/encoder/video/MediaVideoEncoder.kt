@@ -6,7 +6,7 @@ import android.media.MediaFormat
 import gg.turnip.streamer.utils.Log
 import android.view.Surface
 import gg.turnip.streamer.network.RtmpPublisher
-import gg.turnip.streamer.recorder.MediaMP4Recorder
+import gg.turnip.screenRecorder.recorder.MediaMP4Recorder
 
 /**
  * Detail about bitrate and frame rate can be found at

@@ -4,7 +4,7 @@ import android.media.*
 import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.encoder.audio.AudioRecorderThread.Companion.bufferSize
 import gg.turnip.streamer.network.RtmpPublisher
-import gg.turnip.streamer.recorder.MediaMP4Recorder
+import gg.turnip.screenRecorder.recorder.MediaMP4Recorder
 import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.BlockingQueue
 

@@ -2,24 +2,19 @@ package gg.turnip.streamer
 
 import android.Manifest
 import android.content.Context
-import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.graphics.Color
 import android.graphics.drawable.BitmapDrawable
 import android.media.MediaCodec
 import android.media.MediaFormat
-import android.os.Build
 import android.os.HandlerThread
 import android.view.Surface
 import android.view.WindowManager
-import android.widget.Toast
-import androidx.annotation.RequiresApi
-import gg.turnip.streamer.StreamerActivity.Companion.launch
 import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.platform.TurnipPlatformApiImpl
+import gg.turnip.screenRecorder.recorder.MediaMP4Recorder
 import gg.turnip.streamer.camera.TurnipCameraManager
 import gg.turnip.streamer.donation.DonationBitmapGenerator
 import gg.turnip.streamer.donation.DonationEffect
@@ -39,9 +34,7 @@ import gg.turnip.streamer.gles.SurfaceFilterRender.SurfaceReadyCallback
 import gg.turnip.streamer.gles.render.NoFilterRender
 import gg.turnip.streamer.gles.util.gl.TranslateTo
 import gg.turnip.streamer.network.RtmpPublisher
-import gg.turnip.streamer.recorder.MediaMP4Recorder
 import gg.turnip.streamer.screenCapture.ScreenCaptureManager
-import gg.turnip.streamer.ui.streamSetup.streamView.Font
 import gg.turnip.streamer.ui.streamSetup.streamView.InfoBarBitmapPool
 import gg.turnip.streamer.ui.streamSetup.streamView.OverlayBannerType
 import gg.turnip.streamer.utils.Constants
@@ -53,17 +46,17 @@ import kotlinx.coroutines.*
 import net.ossrs.rtmp.ConnectCheckerRtmp
 import net.ossrs.rtmp.FLVMuxerListener
 import java.nio.ByteBuffer
-import java.util.*
 import java.util.concurrent.LinkedBlockingQueue
 import kotlin.math.roundToInt
 
 
 class StreamManager(context: Context, private val connectCheckerRtmp: ConnectCheckerRtmp) :
-    StreamAction, ImageAnimationObjectFilterRender.ImageAnimationObjectFilterRenderListener {
+    StreamAction, RecordAction ,ImageAnimationObjectFilterRender.ImageAnimationObjectFilterRenderListener {
 
     private val coroutineScope = CoroutineScope(Dispatchers.Default + Job())
 
     private var streaming = false
+    private var recording = false
     private var context = context
     private var currentOrientation: Int = 90//getOrientation()
 
@@ -230,6 +223,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
                 )
     }
 
+
     override fun startStreaming(
         rtmpUrl: String,
         dimensions: ScreenCaptureManager.ProjectionDimensions,
@@ -241,7 +235,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
             streaming = true
             videoEncoder2.start()
             audioEncoder2.start()
-            recordStream()
+//            recordStream()
             //Always start assuming it as LITE mode
             screenCaptureManager?.capture(
                 videoEncoder2.inputSurface,
@@ -344,8 +338,9 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
         if (enable) {
             bitmap = BitmapFactory.decodeResource(
                 context.resources,
-                R.drawable.shield_mode_static_image)
-            
+                R.drawable.shield_mode_static_image
+            )
+
             shieldModeFilter.apply {
                 setImage(bitmap)
                 setPosition(TranslateTo.TOP_LEFT)
@@ -406,7 +401,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
             TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)
                 ?.track(context, Constants.Analytics.DONATION_EFFECT_COMPLETE)
             applyDonationEffect(donationQueue.remove())
-        } else if (donationEffectOn){
+        } else if (donationEffectOn) {
             donationEffectOn = false
             glInterface?.setFilter(0, blankFilter)
             donationQueue.clear()
@@ -458,8 +453,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
         if (BuildConfig.DEBUG && PermissionHelper.hasPermissionsGranted(
                 context,
                 listOf(Manifest.permission.WRITE_EXTERNAL_STORAGE)
-            )
-        ) {
+            )) {
             recorderThread.start()
 
             recorder = MediaMP4Recorder(
@@ -482,6 +476,39 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
         rtmpPublisher.close()
         return recorder?.stopRecording()
     }
+
+    override fun startRecording(
+        dimensions: ScreenCaptureManager.ProjectionDimensions,
+        screenCaptureManager: ScreenCaptureManager?
+    ) {
+
+        this@StreamManager.screenCaptureManager = screenCaptureManager
+        if (prepareEncoder(dimensions)) {
+            recording = true
+            recordStream()
+            videoEncoder2.start()
+            audioEncoder2.start()
+
+            microphoneManager.start()
+            screenCaptureManager?.capture(
+                videoEncoder2.inputSurface,
+                videoEncoder2.width,
+                videoEncoder2.height
+            )
+        }
+    }
+
+    override fun stopRecording() : String?{
+        recording = false
+        videoEncoder2.stop()
+        audioEncoder2.stop()
+        val path = recorder?.stopRecording()
+        screenCaptureManager?.stopCapture()
+        return path
+    }
+
+    override fun isRecording() =
+        recording
 
     override fun muteMic() {
         muteMic = true
@@ -574,6 +601,21 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     companion object {
         const val TAG = "StreamManager"
     }
+}
+
+interface RecordAction {
+    fun startRecording(
+        dimensions: ScreenCaptureManager.ProjectionDimensions,
+        screenCaptureManager: ScreenCaptureManager?
+    )
+
+
+    fun stopRecording() : String?
+    fun isRecording():Boolean
+//    fun muteMic()
+//    fun changeInternalAudioPercentage(percentage: Int)
+
+
 }
 
 interface StreamAction {

@@ -177,6 +177,8 @@ class StreamerNavHostFragment() : Fragment(), ActivityCompat.OnRequestPermission
                         putExtra(STREAM_CAMERA, viewModel.streamCamera)
                         putExtra(STREAM_AUDIO, viewModel.streamAudio)
                         putExtra(STARTING_ACTIVITY, requireActivity().javaClass)
+                        putExtra(SCREEN_CAPTURE_TYPE, StreamService.ScreenCaptureType.STREAMING )
+
                     }
 
 
@@ -281,7 +283,7 @@ class StreamerNavHostFragment() : Fragment(), ActivityCompat.OnRequestPermission
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         when (requestCode) {
-            PermissionHelper.REQUEST_CODE_SCREEN_CAPTURE -> {
+            PermissionHelper.REQUEST_CODE_SCREEN_CAPTURE_FOR_STREAMING -> {
                 when (resultCode) {
                     Activity.RESULT_OK -> {
                         viewModel.fetchStreamDetails(requireActivity())
@@ -295,6 +297,28 @@ class StreamerNavHostFragment() : Fragment(), ActivityCompat.OnRequestPermission
                        ,
                         Toast.LENGTH_LONG
                     ).show()*/
+                }
+            }
+            PermissionHelper.REQUEST_CODE_SCREEN_CAPTURE_FOR_RECORDING-> {
+                when (resultCode) {
+                    Activity.RESULT_OK -> {
+
+                        val intent= data
+                        intent?.apply {
+                            putExtra(STARTING_ACTIVITY, requireActivity().javaClass)
+                            putExtra(SCREEN_CAPTURE_TYPE, StreamService.ScreenCaptureType.RECORDING )
+                        }
+
+                        ScreenCaptureManager.startService(requireContext(), Activity.RESULT_OK, intent)
+
+                        requireActivity().finishAndRemoveTask()
+
+                    }
+                    else -> Config.showErrorBottomSheet(
+                        ErrorParam("Error", "Capture permission denied", "OK", null),
+                        requireActivity()
+                    )
+
                 }
             }
             OverlayManager.CODE_DRAW_OVER_OTHER_APP_PERMISSION -> {
@@ -387,7 +411,7 @@ class StreamerNavHostFragment() : Fragment(), ActivityCompat.OnRequestPermission
         const val STREAM_AUDIO = "stream_audio"
         const val STARTING_ACTIVITY = "starting_activity"
 
-        const val STREAM_RUNNING = "gg.turnip.android.stream.running"
+        const val SCREEN_CAPTURE_TYPE = "screen_capture_type"
     }
 
 }

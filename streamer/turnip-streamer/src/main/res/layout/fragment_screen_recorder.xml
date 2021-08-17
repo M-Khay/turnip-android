@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:background="@color/transparent"
+    android:layout_height="match_parent"
+    tools:context="gg.turnip.streamer.ui.screenRecorder.ScreenRecorderFragment">
+
+    <include
+        layout="@layout/stream_setup_header_layout"
+        android:id="@+id/btnBack"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_alignParentTop="true" />
+
+    <TextView
+        android:id="@+id/tvStreamDetails"
+        style="@style/Space18spGreyLightBold"
+        android:layout_marginTop="@dimen/twenty_four_dp"
+        android:layout_marginStart="@dimen/sixteen_dp"
+        app:layout_constraintTop_toBottomOf="@id/btnBack"
+        android:padding="@dimen/two_dp"
+        app:layout_constraintStart_toStartOf="parent"
+        android:layout_marginBottom="@dimen/eight_dp"
+        android:text="Recorder Settings" />
+
+
+    <RelativeLayout
+        android:id="@+id/llStreamLayout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="@dimen/sixteen_dp"
+        android:layout_marginRight="@dimen/sixteen_dp"
+        app:layout_constraintTop_toBottomOf="@id/tvStreamDetails"
+        android:layout_marginBottom="@dimen/twelve_dp"
+        android:layout_marginTop="@dimen/sixteen_dp"
+        android:background="@drawable/background_rounded_corner_grey_darkest_wtih_border_grey_black"
+        android:padding="@dimen/twelve_dp">
+
+        <ImageView
+            android:id="@+id/viewStreamQuality"
+            android:layout_width="@dimen/twenty_eight_dp"
+            android:layout_height="@dimen/twenty_eight_dp"
+            android:layout_marginEnd="@dimen/eight_dp"
+            android:src="@drawable/ic_setting_without_background" />
+
+        <TextView
+            android:id="@+id/tvStreamQuality"
+            style="@style/AppTextViewHeadlineStyle"
+            android:layout_marginTop="@dimen/two_dp"
+            android:layout_marginBottom="0dp"
+            android:layout_toEndOf="@+id/viewStreamQuality"
+            android:text="Recording Resolution" />
+
+        <TextView
+            android:id="@+id/streamQualitySelector"
+            style="@style/AppTextViewStyle"
+            android:layout_alignParentEnd="true"
+            android:layout_marginBottom="@dimen/zero_dp"
+            android:drawableEnd="@drawable/ic_down"
+            android:drawablePadding="@dimen/five_dp"
+            android:drawableTint="@color/colorWhite"
+            android:gravity="center"
+            android:paddingLeft="@dimen/eight_dp"
+            android:paddingTop="@dimen/two_dp"
+            android:paddingBottom="@dimen/two_dp"
+            android:text="@string/auto"
+            android:textColor="@color/colorWhite" />
+
+        <TextView
+            android:id="@+id/tvStreamQualityDesc"
+            style="@style/AppTextViewTitleStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Higher recording resolution means better quality and higher file size"
+            android:layout_below="@+id/streamQualitySelector"
+            android:layout_marginBottom="@dimen/zero_dp"
+            android:layout_toRightOf="@+id/viewStreamQuality" />
+
+    </RelativeLayout>
+
+    <RelativeLayout
+        android:id="@+id/rlbitrateSettings"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="@dimen/sixteen_dp"
+        android:layout_marginRight="@dimen/sixteen_dp"
+        app:layout_constraintTop_toBottomOf="@id/llStreamLayout"
+        android:layout_marginBottom="@dimen/twelve_dp"
+        android:layout_marginTop="@dimen/sixteen_dp"
+        android:background="@drawable/background_rounded_corner_grey_darkest_wtih_border_grey_black"
+        android:padding="@dimen/twelve_dp">
+
+        <ImageView
+            android:id="@+id/viewStreamBitrate"
+            android:layout_width="@dimen/twenty_eight_dp"
+            android:layout_height="@dimen/twenty_eight_dp"
+            android:layout_marginEnd="@dimen/eight_dp"
+            android:src="@drawable/ic_setting_without_background" />
+
+        <TextView
+            android:id="@+id/tvStreamBitrate"
+            style="@style/AppTextViewHeadlineStyle"
+            android:layout_marginTop="@dimen/two_dp"
+            android:layout_marginBottom="0dp"
+            android:layout_toEndOf="@+id/viewStreamBitrate"
+            android:text="Recording Bitrate" />
+
+        <TextView
+            android:id="@+id/streamBitrateSelector"
+            style="@style/AppTextViewStyle"
+            android:layout_alignParentEnd="true"
+            android:layout_marginBottom="@dimen/zero_dp"
+            android:drawableEnd="@drawable/ic_down"
+            android:drawablePadding="@dimen/five_dp"
+            android:drawableTint="@color/colorWhite"
+            android:gravity="center"
+            android:paddingLeft="@dimen/eight_dp"
+            android:paddingTop="@dimen/two_dp"
+            android:paddingBottom="@dimen/two_dp"
+            android:text="@string/auto"
+            android:textColor="@color/colorWhite" />
+
+        <TextView
+            android:id="@+id/tvStreamBitrateDesc"
+            style="@style/AppTextViewTitleStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Higher quality means larger size"
+            android:layout_below="@+id/streamBitrateSelector"
+            android:layout_marginBottom="@dimen/zero_dp"
+            android:layout_toRightOf="@+id/viewStreamBitrate" />
+
+    </RelativeLayout>
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="80dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        android:background="@drawable/background_rounded_corners_top_left_and_right_gray_black_20dp"
+        android:padding="@dimen/sixteen_dp">
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btnStartRecording"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/forty_eight_dp"
+            android:background="@drawable/background_round_corner_accent_20_dp"
+            android:fontFamily="@font/space_bold"
+            android:text="Start Recording"
+            android:textAllCaps="false"
+            android:textSize="@dimen/sixteen_sp" />
+
+    </RelativeLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

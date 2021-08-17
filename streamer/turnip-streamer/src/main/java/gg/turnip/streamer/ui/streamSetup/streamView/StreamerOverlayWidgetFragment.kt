@@ -2,7 +2,6 @@ package gg.turnip.streamer.ui.streamSetup.streamView
 
 import android.Manifest
 import android.annotation.SuppressLint
-import android.annotation.TargetApi
 import android.content.Context
 import android.content.pm.ActivityInfo
 import android.graphics.Bitmap
@@ -16,7 +15,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.annotation.RequiresApi
-import androidx.core.content.ContextCompat
 import androidx.core.os.bundleOf
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
@@ -30,7 +28,6 @@ import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.in_app_notification.InAppNotificationApi
-import gg.turnip.permission.handler.TurnipPermissionApi
 import gg.turnip.platform.App
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.BaseNavFragment
@@ -45,7 +42,7 @@ import gg.turnip.streamer.ui.overlay.OverlayManager
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.PermissionDescriptionBottomSheet
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.PermissionHelper
-import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_SCREEN_CAPTURE
+import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_SCREEN_CAPTURE_FOR_STREAMING
 import gg.turnip.streamer.utils.Prefs
 import gg.turnip.streamer.utils.ui.CustomBannerTooltipHelper
 import gg.turnip.streamer.utils.*
@@ -417,7 +414,7 @@ class StreamerOverlayWidgetFragment() : BaseNavFragment() {
 
         ScreenCaptureManager.requestPermission(
             requireParentFragment().requireParentFragment(),
-            REQUEST_CODE_SCREEN_CAPTURE
+            REQUEST_CODE_SCREEN_CAPTURE_FOR_STREAMING
         )
     }
 

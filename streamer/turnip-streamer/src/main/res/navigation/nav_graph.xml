@@ -40,6 +40,9 @@
             app:launchSingleTop="true"
             app:popUpTo="@+id/nav_graph"
             app:popUpToInclusive="true" />
+        <action
+            android:id="@+id/action_StreamGameStartFragment_to_screenRecorderFragment"
+            app:destination="@id/screenRecorderFragment" />
     </fragment>
 
     <fragment
@@ -206,6 +209,10 @@
         android:name="gg.turnip.streamer.ui.kyc.details.KYCDetailsFragment"
         android:label="KYCDetailsFragment"
         tools:layout="@layout/fragment_kyc_details"/>
+    <fragment
+        android:id="@+id/screenRecorderFragment"
+        android:name="gg.turnip.streamer.ui.screenRecorder.ScreenRecorderFragment"
+        android:label="ScreenRecorderFragment" />
 
 
 </navigation>

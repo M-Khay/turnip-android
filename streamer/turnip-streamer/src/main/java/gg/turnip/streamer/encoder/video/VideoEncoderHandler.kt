@@ -5,7 +5,7 @@ import android.os.Looper
 import android.os.Message
 import gg.turnip.streamer.encoder.MediaEncoderHandler
 import gg.turnip.streamer.network.RtmpPublisher
-import gg.turnip.streamer.recorder.MediaMP4Recorder
+import gg.turnip.screenRecorder.recorder.MediaMP4Recorder
 import gg.turnip.streamer.screenCapture.ScreenCaptureManager
 
 class VideoEncoderHandler(

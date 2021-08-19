@@ -235,7 +235,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
             streaming = true
             videoEncoder2.start()
             audioEncoder2.start()
-//            recordStream()
+            recordStream()
             //Always start assuming it as LITE mode
             screenCaptureManager?.capture(
                 videoEncoder2.inputSurface,
@@ -486,8 +486,8 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
         if (prepareEncoder(dimensions)) {
             recording = true
             recordStream()
-            videoEncoder2.start()
             audioEncoder2.start()
+            videoEncoder2.start()
 
             microphoneManager.start()
             screenCaptureManager?.capture(

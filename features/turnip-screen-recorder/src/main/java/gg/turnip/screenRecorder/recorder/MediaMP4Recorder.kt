@@ -16,6 +16,7 @@ import android.provider.OpenableColumns
 import gg.turnip.screenRecorder.util.Log
 import java.io.File
 import java.io.IOException
+import java.lang.Exception
 import java.lang.Long
 import java.nio.ByteBuffer
 
@@ -30,6 +31,8 @@ class MediaMP4Recorder(val context: Context, looper: Looper) : Handler(looper) {
     private val startTime by lazy {
         System.nanoTime() / 1000
     }
+    var lastVideoPresentationTime: kotlin.Long = 0
+    var lastAudioPresentationTime: kotlin.Long = 0
 
     data class RecorderData(
         val byteBuffer: ByteBuffer,
@@ -52,6 +55,7 @@ class MediaMP4Recorder(val context: Context, looper: Looper) : Handler(looper) {
     }
 
     private val trackMap = mutableMapOf(TrackType.VIDEO to -1, TrackType.AUDIO to -1)
+    private var startwriting = false
 
     init {
         setupMuxer()
@@ -75,8 +79,10 @@ class MediaMP4Recorder(val context: Context, looper: Looper) : Handler(looper) {
 
                 val contentValues = ContentValues().apply {
 
-                    put(MediaStore.MediaColumns.DISPLAY_NAME,  "Screen-record-" +
-                            Long.toHexString(System.currentTimeMillis()) + ".mp4")
+                    put(
+                        MediaStore.MediaColumns.DISPLAY_NAME, "Screen-record-" +
+                                Long.toHexString(System.currentTimeMillis()) + ".mp4"
+                    )
                     put(
                         MediaStore.MediaColumns.RELATIVE_PATH,
                         Environment.DIRECTORY_DCIM + File.separator + folderName
@@ -107,8 +113,10 @@ class MediaMP4Recorder(val context: Context, looper: Looper) : Handler(looper) {
                     Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DCIM + File.separator + folderName)
                         .toString()
 
-                val outputFile = File(filePath,  "Screen-record-" +
-                        Long.toHexString(System.currentTimeMillis()) + ".mp4")
+                val outputFile = File(
+                    filePath, "Screen-record-" +
+                            Long.toHexString(System.currentTimeMillis()) + ".mp4"
+                )
 
                 if (outputFile.parentFile.exists().not()) {
                     outputFile.parentFile.mkdirs()
@@ -171,19 +179,85 @@ class MediaMP4Recorder(val context: Context, looper: Looper) : Handler(looper) {
         return atrackId + vtrackId > -1
     }
 
-    private fun writeDataProcessing(data: RecorderData) {
+
+    private  fun writeDataProcessing(data: RecorderData) {
+        val RecorderDataCopy = data
         if (isTrackIDsPresent()) {
             // if tracks were not added at the time of starting, then recorder will not start. So we need to ensure that it is started before adding data
             startRecordingProcessing()
-//            data.info.presentationTimeUs = /**= 1000L */(System.nanoTime() / 1000) - startTime
-            Log.d(
-                TAG,
-                "writing ${data.trackType.name} data | size: ${data.info.size} | pst: ${data.info.presentationTimeUs} | offset: ${data.info.offset}"
-            )
-            trackMap[data.trackType]?.let {
-                muxer?.writeSampleData(it, data.byteBuffer, data.info)
+            RecorderDataCopy.info.presentationTimeUs =
+                (((System.nanoTime() / 1000) - startTime)).toInt().toLong()
+//            RecorderDataCopy.info.presentationTimeUs = ((System.currentTimeMillis()/1000) - startTime) +1000
+//
+
+
+
+//
+            if (RecorderDataCopy.trackType == TrackType.VIDEO) {
+                trackMap[RecorderDataCopy.trackType]?.let {
+                    muxer?.writeSampleData(it, RecorderDataCopy.byteBuffer, RecorderDataCopy.info)
+                }
+            } else if (RecorderDataCopy.trackType == TrackType.AUDIO) {
+
+                RecorderDataCopy.info.presentationTimeUs =
+                    ((((System.nanoTime()+3000000) / 1000) - startTime)).toInt().toLong()
+                if (RecorderDataCopy.info.presentationTimeUs > lastAudioPresentationTime) {
+                    Log.d(
+                        TAG,
+                        "writing ${RecorderDataCopy.trackType.name} RecorderDataCopy | size: ${RecorderDataCopy.info.size} | pst: ${RecorderDataCopy.info.presentationTimeUs} | offset: ${RecorderDataCopy.info.offset}"
+                    )
+                    try {
+//                    if (startwriting) {
+                    trackMap[RecorderDataCopy.trackType]?.let {
+                        muxer?.writeSampleData(
+                            it,
+                            RecorderDataCopy.byteBuffer,
+                            RecorderDataCopy.info
+                        )
+                    }
+                    }catch ( e: Exception){
+
+                        Log.d("ERRRROR", e.printStackTrace().toString() + "  Message : " +e.localizedMessage)
+                        Log.d("ERRRROR", "LastAudioPresentationTime : $lastAudioPresentationTime , current presentationTIme: ${RecorderDataCopy.info.presentationTimeUs}")
+                    }
+                    lastAudioPresentationTime = RecorderDataCopy.info.presentationTimeUs
+
+                }
             }
+//            } else {
+//
+//                if (RecorderDataCopy.info.presentationTimeUs > lastVideoPresentationTime) {
+//                    lastVideoPresentationTime = RecorderDataCopy.info.presentationTimeUs
+//                    Log.d(
+//                        TAG,
+//                        "writing ${RecorderDataCopy.trackType.name} RecorderDataCopy | size: ${RecorderDataCopy.info.size} | pst: ${RecorderDataCopy.info.presentationTimeUs} | offset: ${RecorderDataCopy.info.offset}"
+//                    )
+//                    if (startwriting) {
+//                    trackMap[RecorderDataCopy.trackType]?.let {
+//                        muxer?.writeSampleData(it, RecorderDataCopy.byteBuffer, RecorderDataCopy.info)
+//                    }
+//                }
+//            }
+//                    }
+//                }
+//            }else{
+//
+//
+//
+//                Log.d(
+//                    TAG,
+//                    "writing ${data.trackType.name} data | size: ${data.info.size} | pst: ${data.info.presentationTimeUs} | offset: ${data.info.offset}"
+//                )
+//
+//
+//                if (startwriting) {
+//                    trackMap[data.trackType]?.let {
+//                        muxer?.writeSampleData(it, data.byteBuffer, data.info)
+//                    }
+//                }
+//            }
         }
+
     }
 
     private fun addTrackProcessing(trackData: TrackData) {

@@ -492,7 +492,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
     private fun startScreenRecorder(intent: Intent?) {
         intent?.let {
             createScreenManager(it)
-            streamManager.startRecording(getScreenDimensions(), screenCaptureManager)
+            streamManager.startRecording(getProjectionDimensions(), screenCaptureManager)
         }
 
     }

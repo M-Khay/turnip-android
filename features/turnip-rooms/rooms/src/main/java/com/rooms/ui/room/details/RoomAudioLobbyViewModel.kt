@@ -6,11 +6,19 @@ import android.content.Context
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import com.google.android.gms.tasks.OnCompleteListener
+import com.google.android.gms.tasks.Task
+import com.google.firebase.database.*
+import com.google.gson.Gson
+import com.google.gson.JsonElement
+import com.rooms.firebaseDatabase.data.FirebaseDBLiveData
+import com.rooms.firebaseDatabase.data.RoomInfoResponse
 import com.rooms.network.data.audioLobby.ChangeUserAudioLobbyRoleRequest
 import com.rooms.network.data.clubsettings.UpdateClubDetailsRequest
 import com.rooms.network.data.editroom.EditAudioLobbySettingsRequest
 import com.rooms.network.data.roomdetails.RaiseHandRequestBody
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
+import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.network.data.roomdetails.RoomMembersResponse
 import com.rooms.network.data.roomsettings.UpdateRoomInfoRequest
 import com.rooms.network.data.roomsettings.UpdateRoomRequestBody
@@ -69,6 +77,8 @@ class RoomAudioLobbyViewModel(context: Application) : AndroidViewModel(context) 
     val memberRaiseHandResponse: LiveData<StatefulResult<Any>> get() = _memberRaiseHandResponse
 
     val roomStatusEvent: MutableLiveData<RoomEvent> = MutableLiveData()
+
+    val roomFirebaseDBData: MutableLiveData<RoomInfoResponse> = MutableLiveData()
 
     var audioSource: AudioSource = AudioSource.SPEAKER
 
@@ -264,6 +274,29 @@ class RoomAudioLobbyViewModel(context: Application) : AndroidViewModel(context) 
                     ?.logExceptionWithMessage(e, "API : /api/v1/clubs/{clubId}/members/{memberId}/roles")
 
             }
+        }
+    }
+
+    fun subscribeToFirebaseDB(roomID: String?) {
+        roomID?.let {
+            FirebaseDatabase.getInstance().reference.child("channels").
+            child("djk6tQc3ars9GoJ7xHaR4R").
+            addValueEventListener(object : ValueEventListener {
+                override fun onDataChange(snapshot: DataSnapshot) {
+                    try {
+                        val gson = Gson()
+                        val data: RoomInfoResponse = gson.fromJson(gson.toJsonTree(snapshot.value), RoomInfoResponse::class.java)
+                        roomFirebaseDBData.postValue(data)
+                    } catch (e : Exception) {
+                        android.util.Log.e(TAG, "onDataChange: ${e.localizedMessage}", e)
+                    }
+
+                }
+
+                override fun onCancelled(error: DatabaseError) {
+                    Log.e(TAG, "Can't listen to query $error", error.toException())
+                }
+            })
         }
     }
 

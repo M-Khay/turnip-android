@@ -10,7 +10,8 @@ object FirebaseDatabaseListener {
 
     val database = FirebaseDatabase.getInstance()
 
-    fun <T> listenForChanges(path : String, liveData: LiveData<T>) {
+    fun listenForChanges(path : String) {
+
         database.reference.root.child(path).addValueEventListener(object : ValueEventListener {
             override fun onDataChange(snapshot: DataSnapshot) {
             }

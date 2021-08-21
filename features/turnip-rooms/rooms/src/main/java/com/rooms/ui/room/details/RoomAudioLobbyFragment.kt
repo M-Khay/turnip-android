@@ -314,6 +314,11 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                 }
             }
         })
+        viewModel.roomFirebaseDBData.observe(viewLifecycleOwner, Observer {
+            if (it.roomId == args?.roomID) {
+                roomInfo?.updateMembers(it.members.values.toList())
+            }
+        })
     }
 
     private fun toggleAudienceHand() {
@@ -350,6 +355,11 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
             joinChannel()
         }
         binding.controlsView.visibility = View.VISIBLE
+        subscribeToFirebaseDB()
+    }
+
+    private fun subscribeToFirebaseDB() {
+        viewModel.subscribeToFirebaseDB(args?.channelKey)
     }
 
     private fun onPusherRoomEvent(event: RoomPusherEvent?) {

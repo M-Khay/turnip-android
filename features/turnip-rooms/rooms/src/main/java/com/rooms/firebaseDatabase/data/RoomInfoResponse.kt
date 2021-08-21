@@ -1,5 +1,7 @@
 package com.rooms.firebaseDatabase.data
 
-import com.rooms.network.data.roomdetails.RoomInfo
+import androidx.annotation.Keep
+import com.rooms.network.data.roomdetails.RoomMemberInfo
 
-data class RoomInfoResponse(val data : RoomInfo?)
+@Keep
+data class RoomInfoResponse(val clubId : String? = "", val hasAudience : Boolean? = false, val members : HashMap<String,RoomMemberInfo> = hashMapOf(), val roomId : String? = "")

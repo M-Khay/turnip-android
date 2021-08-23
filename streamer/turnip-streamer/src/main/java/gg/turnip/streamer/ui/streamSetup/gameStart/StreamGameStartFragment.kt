@@ -18,6 +18,7 @@ import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.turnipstyle.bottomsheet.AnnouncementBottomSheet
 import com.turnipstyle.data.AnnouncementType
+import com.turnipstyle.util.RandomUtils
 import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.in_app_notification.InAppNotificationApi
@@ -140,10 +141,13 @@ class StreamGameStartFragment() : BaseNavFragment() {
         val announcementType = StreamerRemoteConfig.getString(KEY_STREAM_ANNOUNCEMENT_TYPE)
 
         announcement?.let {
-            if (announcementType == AnnouncementType.UPDATE_PLAYSTORE.name ||
-                announcementType == AnnouncementType.UPDATE_IN_APP.name ||
-                announcementType == AnnouncementType.UPDATE_PLAYSTORE_SOFT.name) {
+            if (announcementType == AnnouncementType.UPDATE_PLAYSTORE.name || announcementType == AnnouncementType.UPDATE_IN_APP.name ) {
                 showAnnouncementBottomSheet(it, announcementTitle,announcementType)
+            } else if (announcementType == AnnouncementType.UPDATE_PLAYSTORE_SOFT.name) {
+                if (RandomUtils.showAppUpdateAnnouncement(Prefs.getLong(RandomUtils.APP_UPDATE_CHECK_TIMESTAMP,0))) {
+                    Prefs.putLong(RandomUtils.APP_UPDATE_CHECK_TIMESTAMP,System.currentTimeMillis())
+                    showAnnouncementBottomSheet(it, announcementTitle,announcementType)
+                }
             } else if (it.isNotEmpty()) {
                 stream_announcement.visibility = View.VISIBLE
                 stream_announcement.findViewById<TextView>(R.id.announcement_text).text =

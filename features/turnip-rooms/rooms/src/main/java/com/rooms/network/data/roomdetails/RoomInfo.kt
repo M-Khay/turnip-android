@@ -135,7 +135,9 @@ data class RoomMemberInfo(
     val host: Boolean,
     val active : Boolean,
     val role : String,
-    val handRaised: Boolean?
+    val handRaised: Boolean?,
+    var muted: Boolean = false,
+    var volumeInfo: Int? = null
 ) : Serializable
 
 @Keep

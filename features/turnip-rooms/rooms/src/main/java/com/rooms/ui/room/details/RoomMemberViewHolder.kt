@@ -34,10 +34,9 @@ open class PublisherViewHolder(
 
         setData(
             roomMemberInfo,
-            roomMembersViewAdapter.isMuted(data.agoraUid),
-            roomMembersViewAdapter.audioVolumeInfo != null && roomMembersViewAdapter.isSpeaking(
-                data.agoraUid,
-                roomMembersViewAdapter.audioVolumeInfo!!
+            roomMemberInfo.muted,
+            roomMembersViewAdapter.audioVolumeInfo != null && roomMemberInfo.isSpeaking(
+                roomMembersViewAdapter.selfUID
             ),
             context,
             roomMembersViewAdapter.mItemSpeakingAnimation,
@@ -107,10 +106,9 @@ class AudienceViewHolder(
 
         setData(
             roomMemberInfo,
-            roomMembersViewAdapter.isMuted(data.agoraUid),
-            roomMembersViewAdapter.audioVolumeInfo != null && roomMembersViewAdapter.isSpeaking(
-                data.agoraUid,
-                roomMembersViewAdapter.audioVolumeInfo!!
+            roomMemberInfo.muted,
+            roomMembersViewAdapter.audioVolumeInfo != null && roomMemberInfo.isSpeaking(
+                roomMembersViewAdapter.selfUID
             ),
             context,
             roomMembersViewAdapter.mItemSpeakingAnimation,

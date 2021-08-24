@@ -60,7 +60,7 @@
         android:layout_above="@+id/ivBottom"
         android:gravity="center"
         android:orientation="vertical"
-        android:background="@drawable/background_rounded_corner_grey_darkest_wtih_border_grey_black"
+        android:background="@drawable/background_rounded_corner_grey_darkest_with_border_grey_black"
         android:layout_margin="@dimen/twenty_four_dp"
         android:paddingLeft="@dimen/eight_dp"
         android:paddingRight="@dimen/eight_dp"

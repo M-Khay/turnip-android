@@ -35,7 +35,7 @@
     <color name="toolTipBackground">#b317202a</color>
     <color name="toolTipBackgroundGrayBlack">#27323d</color>
     <color name="transparent">#00000000</color>
-    <color name="overlayBackground">#b3000000</color>
+    <color name="overlayBackground">#E6000000</color>
     <color name="overlayBubbleBackground">#80000000</color>
     <color name="overlayDivider">#26FFFFFF</color>
     <color name="overlayControlBackground">#020303</color>

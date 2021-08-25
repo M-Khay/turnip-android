@@ -38,7 +38,7 @@
         android:layout_toEndOf="@+id/flUser"
         android:fontFamily="@font/space_semibold"
         tools:text="hello  world"
-        android:textColor="@color/colorWhite"
+        android:textColor="@color/turnipGreyMedium"
         android:textSize="@dimen/sixteen_sp" />
 
     <TextView

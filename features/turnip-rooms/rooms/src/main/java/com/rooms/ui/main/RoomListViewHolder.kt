@@ -197,16 +197,14 @@ class AllRoomsViewHolder(
 
         val roomName =
             data.name.substring(0, 1).toUpperCase(Locale.ROOT) + data.name.substring(1)
-                .toLowerCase(
-                    Locale.ROOT
-                )
+
         itemView.room_name.text = roomName
 
         if (data.club != null) {
             itemView.findViewById<TextView>(R.id.club_name).text = data.club.name
-            Glide.with(itemView.context).load(data.club.thumbnailUrl)
-                .transform(CenterCrop(), RoundedCorners(20))
-                .into(itemView.findViewById<ImageView>(R.id.club_image))
+//            Glide.with(itemView.context).load(data.club.thumbnailUrl)
+//                .transform(CenterCrop(), RoundedCorners(20))
+//                .into(itemView.findViewById<ImageView>(R.id.club_image))
         }
         if (data.memberCount > 0) {
             itemView.room_member_count.text =
@@ -286,12 +284,9 @@ class AllRoomsWithoutClubViewHolder(
             )
             .into(itemView.room_image)
 
-
         val roomName =
             data.name.substring(0, 1).toUpperCase(Locale.ROOT) + data.name.substring(1)
-                .toLowerCase(
-                    Locale.ROOT
-                )
+
         itemView.room_name.text = roomName
 
         if (data.memberCount > 0) {

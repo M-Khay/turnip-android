@@ -4,7 +4,7 @@
     xmlns:tool="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginTop="@dimen/twelve_dp"
+    android:layout_marginTop="@dimen/sixteen_dp"
     android:background="@drawable/background_rounded_corner_grey_darkest_with_border_grey_black"
     android:paddingBottom="@dimen/twenty_two_dp">
 

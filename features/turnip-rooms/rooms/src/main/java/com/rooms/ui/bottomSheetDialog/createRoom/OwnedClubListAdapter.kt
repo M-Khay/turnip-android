@@ -76,8 +76,11 @@ class OwnedClubListAdapter(
                 if (data.isSelected) {
                     itemView.club_active_indicator.visibility = View.VISIBLE
                     itemView.findViewById<ImageView>(R.id.clubImage).setTint(null)
+                    itemView.findViewById<TextView>(R.id.clubName).setTextColor(itemView.context.getColor(R.color.white))
+
                 } else {
                     itemView.club_active_indicator.visibility = View.GONE
+                    itemView.findViewById<TextView>(R.id.clubName).setTextColor(itemView.context.getColor(R.color.turnipGreyMedium))
                     itemView.findViewById<ImageView>(R.id.clubImage)
                         .setTint(itemView.context.getColor(R.color.turnipBlackOpacity70))
 

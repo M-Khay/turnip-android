@@ -12,6 +12,7 @@ import kotlinx.android.synthetic.main.suggested_room_name_item_view.view.*
 
 data class SuggestedRoomNames(
     val name: String,
+    val room_title_text: String,
     val room_icon: String,
     val room_thumbnail_icon: String,
     val background: String,

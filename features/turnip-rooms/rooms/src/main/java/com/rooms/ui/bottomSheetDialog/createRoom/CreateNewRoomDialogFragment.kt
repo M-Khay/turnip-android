@@ -1,14 +1,17 @@
 package com.rooms.ui.bottomSheetDialog.createRoom
 
+import android.content.Context
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.InputMethodManager
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.recyclerview.widget.GridLayoutManager
+import androidx.recyclerview.widget.LinearLayoutManager
 import com.bumptech.glide.Glide
 import com.example.rooms_ui.R
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
@@ -53,7 +56,6 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
     private val scope = CoroutineScope(coroutineContext)
 
     var selectedIcon: String? = null
-    var selectedIconThumbnail: String? = null
 
     var ownedClubList: List<Club>? = null
 
@@ -166,6 +168,7 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
 
         deleteText.setOnClickListener {
             roomTitleTv.setText("")
+            hideSoftKeyboard()
             showCreateRoomFromHomePageFlow()
         }
 
@@ -173,6 +176,15 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
 
 
     }
+
+    private fun hideSoftKeyboard() {
+        view?.let { v ->
+            val imm =
+                activity?.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager // or context
+            imm.hideSoftInputFromWindow(v.windowToken, 0)
+        }
+    }
+
 
     private fun showSuggestedRoomNameView() {
         roomNameOptionsRV.visibility = View.GONE
@@ -200,11 +212,6 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
 //                Glide.with(requireContext()).load(icon?.activeDrawable)
 //                    .into(roomIV)
 //            }
-            roomIV.visibility = View.GONE
-        } else {
-            roomIV.visibility = View.VISIBLE
-            Glide.with(requireContext()).load(selectedIconThumbnail)
-                .into(roomIV)
         }
     }
 
@@ -218,7 +225,7 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
         selectedClubId = ownedClubList?.getOrNull(0)?._id
         select_club_container.visibility = View.GONE
         setupSuggestedRoomNamesList()
-        val layoutManager = GridLayoutManager(requireContext(), 3)
+        val layoutManager = LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
         rv_club_list.layoutManager = layoutManager
 
         rv_club_list.setOnTouchListener { v, event ->
@@ -264,14 +271,14 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
                         SuggestedRoomNameType.DEFAULT.value -> {
                             choose_with_container.visibility = View.VISIBLE
                             suggestedRoomName?.clear()
-                            suggestedRoomName?.append(room.name)
+                            suggestedRoomName?.append(room.room_title_text)
                             selectedIcon = room.room_icon
-                            selectedIconThumbnail = room.room_thumbnail_icon
+//                            selectedIconThumbnail = room.room_thumbnail_icon
                         }
                         SuggestedRoomNameType.CUSTOM.value -> {
                             suggestedRoomName?.clear()
                             selectedIcon = null
-                            selectedIconThumbnail = null
+//                            selectedIconThumbnail = null
                             showSuggestedRoomNameView()
 
                         }

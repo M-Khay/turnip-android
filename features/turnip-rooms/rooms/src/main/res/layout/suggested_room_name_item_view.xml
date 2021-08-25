@@ -5,9 +5,11 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_marginTop="@dimen/twelve_dp"
     xmlns:tools="http://schemas.android.com/tools"
-    android:layout_marginEnd="@dimen/four_dp"
-    android:layout_marginStart="@dimen/four_dp"
+    android:minHeight="@dimen/fifty_six_dp"
+    android:layout_marginStart="@dimen/six_dp"
+    android:layout_marginEnd="@dimen/six_dp"
     android:background="@drawable/background_rounded_corner_16dp_transparent">
+
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"

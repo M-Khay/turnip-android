@@ -66,19 +66,7 @@ class ChatOverlayViewModel(moshi: Moshi) : OverlayViewModel {
     }
 
     fun sendChatReply(comment: String) {
-        val name =
-            Prefs.getString(Constants.FIRST_NAME, "") + Prefs.getString(Constants.LAST_NAME, "")
-        val profilePicUrl = Prefs.getString(Constants.PROFILE_PIC, "")
-        chatModelList.add(
-            0,
-            ChatOverlayModel(
-                profilePicUrl ?: "",
-                name,
-                comment,
-                ChatOverlayAdapter.ChatPlatform.TURNIP.value
-            )
-        )
-        _chatEvents.postValue(chatModelList)
+//
         _chatReplyEvents.postValue(ChatReplyOverlayModel(comment))
     }
 }

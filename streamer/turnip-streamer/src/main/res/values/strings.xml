@@ -14,6 +14,7 @@
     <string name="profile_fragment_label">Profile Fragment</string>
     <string name="stream_title_label">Stream Title</string>
     <string name="stream_desc_label">Stream Description</string>
+    <string name="prefilled_last_used_text">Prefill last used</string>
 
     <string name="stream_mood_label">How are you feeling?</string>
     <string name="stream_team_option_label">What’s your playing style?</string>
@@ -21,6 +22,7 @@
     <string name="stream_quality_title_label">Streaming Quality</string>
     <string name="stream_on_label">Stream on</string>
     <string name="stream_game_label">Select a Game</string>
+    <string name="stream_select_language_text">Select Language</string>
     <string name="stream_type_solo">SOLO</string>
     <string name="stream_type_team">TEAM</string>
     <string name="next">Next</string>
@@ -45,6 +47,8 @@
     <string name="stream_details_label">Stream Details</string>
     <string name="youtube">Youtube</string>
     <string name="facebook">Facebook</string>
+    <string name="twitch">Twitch</string>
+    <string name="custom_rtmp">Custom RTMP</string>
     <string name="stream_quality_label">Stream Quality</string>
     <string name="stream_quality_info">Select a lower stream quality if you have a slow internet connection or if you want to conserve data.</string>
     <string name="_240p">240p</string>
@@ -79,6 +83,8 @@
 
     <string name="stream_channel_title_facebook">Facebook Pages</string>
     <string name="stream_channel_info_facebook">Select the page that you want to stream on Facebook.</string>
+    <string name="stream_channel_title_twitch">Twitch Channel</string>
+    <string name="stream_channel_info_twitch">Select the channel that you want to stream on Twitch</string>
     <string name="select_a_game_add_your_stream_accounts_and_start_streaming">Select a game, add your stream accounts, and start streaming.</string>
     <string name="setup_stream">Setup Stream</string>
     <string name="live_stream_ended">Live Stream Ended</string>
@@ -135,7 +141,7 @@
     <string name="more">More</string>
     <string name="less">Less</string>
     <string name="tab_layout_widget_title">Widgets</string>
-    <string name="tab_layout_add_overlay_title">Add overlay</string>
+    <string name="tab_layout_add_overlay_title">Select overlay</string>
 
     <!-- DND Mode -->
     <string name="dnd_mode_label_off">Turn on ‘Do Not Disturb’ </string>
@@ -147,15 +153,26 @@
     <string name="shield_model_label_on">Shield Mode is ON</string>
     <!-- FAQ Mode -->
     <string name="faq_heading">Frequently Asked Questions</string>
-    <string name="faq_question_three">Facing issues when using Turnip with Discord?</string>
-    <string name="faq_answer_three">● Make sure when you start the stream (i.e. click on the play button) no other app is using your mic, be it Discord or any other app. \n\n\n● Make sure you start the stream first and then connect to your discord voice channel.\n\n\n● If you are already on a discord call, disconnect from voice channel before starting the stream, start the stream and then join the discord voice channel again.</string>
-    <string name="faq_question_one">Facing issues with internal audio not audible in your stream?</string>
-    <string name="faq_answer_one">● Internal Audio works only for Android 10 phones and other specific phone models (exceptions).\n\n\n● We have enabled internal audio but games have to specifically allow Internal audio access.\n\n\n● PubG, COD, Free Fire, Among Us you should get internal audio when streaming with Turnip.\n\n\n● Workaround: Use your phone speaker instead of using earphones/headphones.</string>
-    <string name="faq_question_two">Facing issues when using Turnip with Game Mic on?</string>
-    <string name="faq_answer_two">● Make sure when you start the stream (i.e. click on the play button) no other app is using your mic, be it the game mic or other apps like Discord\n\n\n● Make sure you start the stream first and only then switch on game mic.\n\n\n● If you are already have game mic on, switch mic off before starting the stream, start the stream and then join the mic on again.</string>
+    <string name="faq_question_one">Facing issues with internal audio / game sound not heard in stream?</string>
+    <string name="faq_answer_one">● Internal audio / Game sound works only in Android 10 and 11 phones.\n\n\n● Turnip allows streaming of internal game sound, but games need to also allow internal audio access.\n\n\n● PubG, COD, Free Fire, Among Us, Minecraft, Clash of Clans have enabled internal game audio.\n\n\n● For Android 9 and below users not getting game sound on stream, try streaming without earphones/headphones. Use your phone speaker instead..</string>
+    <string name="faq_question_two">Android 10 users: Teammates can’t hear you in game while using game mic and Turnip app?</string>
+    <string name="faq_answer_two">● Ensure only Turnip and the game have microphone access. No other background app has microphone access\n\n\n● Try switching on and off the game mic a couple of times and see if they can hear you.\n\n\n● Make sure when you go live by clicking on the Turnip bubble, the game mic is off (and no other app has mic access). Only after going live, switch on the game mic. [ Watch video: https://www.youtube.com/watch?v=JEz7JVZJLFw ].</string>
+    <string name="faq_question_three">Android 10 users: Internal game audio and teammates sound not heard in stream when game mic is on?</string>
+    <string name="faq_answer_three">● For PubG, COD, if game sound is not coming then try streaming with earphones/headphones. Try removing and reconnecting earphones if already using. \n\n\n● For Free Fire, if game sound is not coming then do the following: Make sure when you go live by clicking on the Turnip bubble, the game mic is off (and no other app has mic access). Only after going live, switch on the game mic.</string>
+    <string name="faq_question_four">Android 11, 9 and below 9: Cannot talk to teammates in game and stream at the same time?</string>
+    <string name="faq_answer_four">● Unfortunately Android 11 doesn\'t support mic sharing. So, if you switch on the game mic your viewers can\'t hear you on stream.\n\n\n● Talk to teammates on Turnip Audio Rooms and Stream at same time. No mic issues. Viewers can hear you and your teammates both on stream.\n\n\n● Note: Do not switch on the game mic while using Turnip Audio Rooms.</string>
+    <string name="faq_question_five">Facing issues when Streaming with Turnip and using Discord?</string>
+    <string name="faq_answer_five">● If you are facing problems like voice not going to discord teammates, voice not going to stream, or teammates not heard on stream, try Turnip Audio Rooms instead\n\n\n● Talk to teammates on Turnip Audio Rooms and Stream at same time. No mic issues. Plus viewers can also hear your teammates sound.\n\n\n● Note: Do not switch on the game mic while using Turnip Audio Rooms.</string>
+
+    <!-- Reconnect Stream -->
+    <string name="reconnect_title">Reconnect Stream</string>
+    <string name="reconnect_text">Reconnect</string>
+    <string name="reconnect_description">If you are facing non-stop buffering on YouTube, reconnect the stream. This might solve your issue. </string>
+
+    <!-- FAQ -->
     <string name="faqs">FAQs</string>
     <string name="discord_support">Chat With Us on Discord</string>
-    <string name="audio_issues">Audio related issues?</string>
+    <string name="audio_issues">Facing audio issues? </string>
     <string name="view_faqs">View FAQs</string>
     <string name="stream_time_min">00:%s</string>
     <string name="stream_time_hour">0%s</string>
@@ -206,10 +223,12 @@
     <string name="confirm_delete_room">You won\'t be able to access the room once \n deleted. Are you sure?</string>
     <string name="delete_room">Delete Room</string>
     <string name="cancel">Cancel</string>
+    <string name="end_now_text">Cancel</string>
     <string name="delete_room_sure">Delete Room?</string>
     <string name="delete_club">Delete Club?</string>
     <string name="confirm_delete_club">You won’t be able to access the club once \n deleted. Are you sure?</string>
     <string name="delete_club_confirm">Delete Club</string>
+    <string name="delete_room_confirm">Delete Room</string>
     <string name="confirm_muteUser">User will still be able to unmute</string>
     <string name="mute_user">Mute User</string>
     <string name="mute_user_name">Mute %s?</string>
@@ -217,8 +236,31 @@
     <string name="create_a_room_hint_text">Enter room name</string>
     <string name="create_a_club_hint_text">Enter club name</string>
 
+    <string name="chat_alert_box_text">Chat alert box</string>
+    <string name="new_text">NEW</string>
+    <string name="account_number_not_match">A/c No. does not match</string>
+    <string name="age_18_error">Age cannot be less than 18 years</string>
+    <string name="account_8_digit_error">A/c No. should be minimum 8 digit</string>
+    <string name="name_pan_4_digit_error">Name should be minimum 4 characters</string>
+    <string name="phone_10_digit_error">Phone no. should be minimum 10 digits</string>
+    <string name="edit">Edit</string>
+    <string name="rtmp_note"><![CDATA[💡 Chats, Subscribers & Donations from the RTMP source cannot be shown during stream.]]></string>
+    <string name="add_link">Add Link</string>
+    <string name="rtmp_url">RTMP URL</string>
+    <string name="stream_key">Stream Key</string>
+    <string name="click_here_text">Click here</string>
 
-    <string name="leave_club">Leave Club?</string>
-    <string name="confirm_leave_club">On leaving the club, you will loose access to all the club rooms as well.</string>
-    <string name="leave_club_cta">Leave Club</string>
+
+    <string name="stream_delay_title">Add Delay</string>
+    <string name="stream_delay_sub_title">Actual stream delay time may vary</string>
+
+    <string name="stream_delay_none_title">None</string>
+    <string name="stream_delay_none_sub_title">For real time interaction</string>
+    <string name="stream_delay_30_sec_title">45 Seconds</string>
+    <string name="stream_delay_30_sec_sub_title">For casual gaming</string>
+    <string name="stream_delay_60_sec_title">75 Seconds</string>
+    <string name="stream_delay_60_sec_sub_title">No more stream sniping</string>
+    <string name="stream_delay_90_sec_title">105 Seconds</string>
+    <string name="stream_delay_90_sec_sub_title">For hosting tournaments</string>
+
 </resources>

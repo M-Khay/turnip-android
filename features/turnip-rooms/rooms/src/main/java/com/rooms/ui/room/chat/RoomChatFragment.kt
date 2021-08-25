@@ -1,0 +1,268 @@
+package com.rooms.ui.room.chat
+
+import android.content.Context
+import android.content.Intent
+import android.os.Bundle
+import android.text.TextUtils
+import android.util.Log
+import android.view.LayoutInflater
+import android.view.MotionEvent
+import android.view.View
+import android.view.ViewGroup
+import android.view.inputmethod.InputMethodManager
+import androidx.core.widget.addTextChangedListener
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
+import androidx.lifecycle.Observer
+import androidx.recyclerview.widget.LinearLayoutManager
+import com.example.rooms_ui.R
+import com.rooms.database.ChatMessages
+import com.rooms.database.TurnipRoomDatabaseClient
+import com.rooms.network.data.roomdetails.RoomDetailsResponse
+import com.rooms.network.data.roomdetails.RoomInfo
+import com.rooms.service.RoomService
+import com.rooms.ui.room.container.RoomDetailsContainerFragment
+import com.rooms.ui.room.container.RoomDetailsContainerViewModel
+import com.rooms.ui.room.details.ROOM_DETAILS_ARGS
+import com.rooms.ui.room.details.RoomDetailsArgs
+import com.rooms.ui.room.hostnote.RemoveHostNoteBottomSheet
+import com.rooms.ui.room.hostnote.RoomHostNoteBottomSheet
+import com.rooms.util.RoomCommonUtils
+import gg.turnip.streamer.network.remote.StatefulResult
+import gg.turnip.streamer.network.remote.Success
+import kotlinx.android.synthetic.main.fragment_room_chat.*
+import kotlinx.android.synthetic.main.room_chat_pinned.*
+
+
+
+class RoomChatFragment : Fragment() {
+
+    private var shouldUpdateBadgeCount: Boolean = false
+    private var chatsListAdapter: ChatsListAdapter? = null
+    private val roomContainerViewModel: RoomDetailsContainerViewModel by viewModels(ownerProducer = { requireParentFragment() })
+    private var roomInfo: RoomInfo? = null
+    private var args: RoomDetailsArgs? = null
+    private val chatList = mutableListOf<ChatMessages>()
+
+    override fun onCreateView(
+        inflater: LayoutInflater, container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View? {
+        // Inflate the layout for this fragment
+        return inflater.inflate(R.layout.fragment_room_chat, container, false)
+
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        chatsListAdapter =
+            ChatsListAdapter(chatList, requireContext())
+        payments.layoutManager =
+            LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
+        payments.adapter = chatsListAdapter
+        setupObserver()
+        wireListener()
+    }
+
+    private fun setupView() {
+        if ( roomInfo?.roomEntryAllowed == false) {
+            locked_state_view.visibility = View.VISIBLE
+        } else {
+            locked_state_view.visibility = View.GONE
+        }
+        roomInfo?.let {
+            if (RoomCommonUtils.hasEditRoomPermissions(it.permissions)) {
+                pin_place.visibility = View.VISIBLE
+                close_button.visibility = View.VISIBLE
+                edit_button.visibility = View.VISIBLE
+            } else {
+                pin_place.visibility = View.GONE
+                close_button.visibility = View.GONE
+                edit_button.visibility = View.GONE
+            }
+
+            if (it.hostNote.isNullOrEmpty().not()) {
+                pin_chat.visibility = View.VISIBLE
+                pinned_note_text.text = it.hostNote
+                pinned_note_text.postDelayed({
+                    if (isAdded) {
+                        Log.d(
+                            TAG,
+                            "setupView: no of lines " + pinned_note_text.lineCount + " text ${pinned_note_text.text}"
+                        )
+                        expand_note.visibility =
+                            if (pinned_note_text.lineCount > 2) View.VISIBLE else View.GONE
+                    }
+                }, 200)
+                pin_place.isActivated = true
+            } else {
+                pin_chat.visibility = View.GONE
+                pin_place.isActivated = false
+            }
+        }
+    }
+
+    private fun wireListener() {
+        submit_btn.setOnClickListener {
+            if (!TextUtils.isEmpty(payments_text.text)) {
+
+                val messageData = Bundle()
+                messageData.putString(RoomService.MESSAGE_KEY, payments_text.text.toString())
+                requireActivity().startService(Intent(context, RoomService::class.java).apply {
+                    action = RoomService.ChatAction.SEND_MESSAGE.name
+                }.putExtras(messageData))
+                payments_text.text.clear()
+                hideSoftKeyboard()
+            }
+        }
+        payments_text.addTextChangedListener {
+            if (it.isNullOrEmpty()) {
+                showEnterChatView()
+            } else {
+                showSendChatView()
+            }
+        }
+
+
+        pin_place.setOnClickListener {
+            if (pin_place.isActivated) {
+                onRemovePinnedNoteClicked()
+            } else {
+                RoomHostNoteBottomSheet.newInstance(null)
+                    .show(childFragmentManager, "room_host_note_bottomSheet")
+            }
+        }
+
+        close_button.setOnClickListener {
+            onRemovePinnedNoteClicked()
+        }
+
+        edit_button.setOnClickListener {
+            RoomHostNoteBottomSheet.newInstance(pinned_note_text.text.toString())
+                .show(childFragmentManager, "room_host_note_bottomSheet")
+        }
+
+        expand_note.setOnClickListener {
+            if (expand_note.rotation.toInt() == 180) {
+                collapsePinnedNote()
+            } else {
+                expand_note.rotation = 180f
+                pinned_note_text.maxLines = Int.MAX_VALUE
+                pinned_note_text.maxHeight = RoomCommonUtils.dpToPixel(216, requireContext())
+            }
+        }
+
+        payments_text.setOnTouchListener { v, event ->
+            when (event.action) {
+                MotionEvent.ACTION_DOWN -> {
+                    collapsePinnedNote()
+                }
+                MotionEvent.ACTION_UP -> v.performClick()
+                else -> {
+                }
+            }
+            return@setOnTouchListener false
+        }
+
+    }
+
+    private fun collapsePinnedNote() {
+        expand_note.rotation = 0f
+        pinned_note_text.maxLines = 2
+        pinned_note_scroll.scrollTo(0, 0)
+
+    }
+
+    private fun onRemovePinnedNoteClicked() {
+        RemoveHostNoteBottomSheet.newInstance()
+            .show(childFragmentManager, "remove_host_note_bottomSheet")
+    }
+
+    private fun showSendChatView() {
+        submit_btn?.setImageResource(R.drawable.ic_send_chat_enable)
+        pin_place.visibility = View.GONE
+    }
+
+    private fun showEnterChatView() {
+        submit_btn?.setImageResource(R.drawable.ic_send_chat_disable)
+        pin_place.visibility = View.VISIBLE
+    }
+
+
+    private fun setupObserver() {
+        args = arguments?.getParcelable(ROOM_DETAILS_ARGS)
+        TurnipRoomDatabaseClient.instance.chatMessageDao().getAllMessages(args?.roomID ?: "")
+            .observe(viewLifecycleOwner, Observer<List<ChatMessages>>() {
+                if (it.isNotEmpty()) {
+                    empty_chat_state.visibility = View.GONE
+                    payments.visibility = View.VISIBLE
+                    chatList.clear()
+                    chatList.addAll(it)
+                    chatsListAdapter?.notifyDataSetChanged()
+                    payments.smoothScrollToPosition(it.size - 1)
+                    if (isVisible.not() && shouldUpdateBadgeCount) {
+                        (parentFragment as RoomDetailsContainerFragment).showChatBadge()
+                    }
+                } else {
+                    empty_chat_state.visibility = View.VISIBLE
+                    payments.visibility = View.GONE
+                }
+                shouldUpdateBadgeCount = true
+            })
+
+        roomContainerViewModel.roomDetails.observe(
+            viewLifecycleOwner,
+            Observer<StatefulResult<RoomDetailsResponse>> { state ->
+                when (state) {
+                    is Success<RoomDetailsResponse> -> {
+                        roomInfo = state.data.data
+                        setupView()
+                    }
+                }
+            })
+
+        roomContainerViewModel.hostNote.observe(viewLifecycleOwner, Observer {
+            when (it) {
+                is Success<Any> -> {
+                    roomContainerViewModel.fetchRoomDetails(roomInfo!!._id, requireActivity())
+                }
+                else -> {
+                    // do nothing
+                }
+            }
+        })
+    }
+
+    companion object {
+        const val TAG = "RoomChatFragment"
+
+        @JvmStatic
+        fun newInstance(roomDetailsArgs: RoomDetailsArgs?) =
+            RoomChatFragment().apply {
+                arguments = Bundle().apply {
+                    putParcelable(ROOM_DETAILS_ARGS, roomDetailsArgs)
+                }
+            }
+    }
+
+    private fun hideSoftKeyboard() {
+        view?.let { v ->
+            val imm =
+                activity?.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager // or context
+            imm.hideSoftInputFromWindow(v.windowToken, 0)
+        }
+    }
+
+    fun addTextNoteFromHost(text: String) {
+        roomInfo?._id?.let {
+            roomContainerViewModel.updateNoteFromHost(requireContext(), text, it)
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        setupView()
+    }
+
+
+}

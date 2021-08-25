@@ -16,17 +16,6 @@
         app:layout_constraintLeft_toLeftOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-
-    <ImageView
-        android:id="@+id/exit_club"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
-        android:layout_marginTop="16dp"
-        android:layout_marginEnd="16dp"
-        app:layout_constraintRight_toRightOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:srcCompat="@drawable/ic_fab_create_club" />
-
     <ImageView
         android:id="@+id/setting"
         android:layout_width="40dp"
@@ -35,28 +24,28 @@
         android:layout_marginEnd="16dp"
         app:layout_constraintRight_toRightOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:srcCompat="@drawable/ic_setting_with_gray_backgound" />
+        app:srcCompat="@drawable/ic_options_grey_bg" />
 
 
     <ImageView
-        android:id="@+id/addMemeber"
+        android:id="@+id/share_room"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
         android:layout_marginEnd="16dp"
-        app:layout_constraintRight_toRightOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/setting"
-        app:srcCompat="@drawable/ic_club_add_members" />
+        app:layout_constraintRight_toLeftOf="@id/setting"
+        app:layout_constraintTop_toTopOf="parent"
+        app:srcCompat="@drawable/ic_share" />
 
-    <ImageView
-        android:id="@+id/addNewRoomToClub"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:layout_marginEnd="16dp"
-        app:layout_constraintRight_toRightOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/addMemeber"
-        app:srcCompat="@drawable/ic_add_new_room_to_club" />
+    <!--    <ImageView-->
+    <!--        android:id="@+id/addNewRoomToClub"-->
+    <!--        android:layout_width="wrap_content"-->
+    <!--        android:layout_height="wrap_content"-->
+    <!--        android:layout_marginTop="16dp"-->
+    <!--        android:layout_marginEnd="16dp"-->
+    <!--        app:layout_constraintRight_toRightOf="parent"-->
+    <!--        app:layout_constraintTop_toBottomOf="@id/share_room"-->
+    <!--        app:srcCompat="@drawable/ic_add_new_room_to_club" />-->
 
 
     <ImageView
@@ -75,8 +64,11 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
+        android:ellipsize="end"
         android:gravity="center"
         android:letterSpacing="0.02"
+        android:maxWidth="@dimen/two_hundred_sixteen_dp"
+        android:maxLines="1"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/clubImage" />
@@ -135,22 +127,30 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/memberCount" />
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/clubRoomList"
+    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+        android:id="@+id/room_list_swipe_container"
         android:layout_width="match_parent"
         android:layout_height="0dp"
+        android:clipToPadding="false"
         android:layout_marginStart="@dimen/sixteen_dp"
         android:layout_marginTop="@dimen/eight_dp"
         android:layout_marginEnd="@dimen/sixteen_dp"
+        android:layout_marginBottom="@dimen/sixteen_dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/roomsListTitle" />
+        app:layout_constraintTop_toBottomOf="@id/roomsListTitle">
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/clubRoomList"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
 
     <include
         android:id="@+id/empty_room_list_ghost_view"
-        layout="@layout/empty_ghost_view_with_button"
+        layout="@layout/empty_club_view_with_button"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/forty_eight_dp"
@@ -158,7 +158,8 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/memberCount" />
+        app:layout_constraintTop_toBottomOf="@id/memberCount"
+        app:layout_constraintVertical_bias=".4" />
 
     <include
         android:id="@+id/loading_view"
@@ -170,5 +171,30 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
+    <LinearLayout
+        android:id="@+id/addNewRoomToClub"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/twenty_four_dp"
+        android:background="@drawable/background_round_corner_accent_18dp"
+        android:padding="@dimen/twelve_dp"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
 
+        <ImageView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:srcCompat="@drawable/ic_add_white_solid" />
+
+        <TextView
+            style="@style/SpaceBold16spWhiteNormal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/eight_dp"
+            android:layout_marginTop="2dp"
+            android:text="Start a Room" />
+
+    </LinearLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

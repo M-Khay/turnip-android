@@ -25,9 +25,20 @@
             layout="@layout/adjust_bitrate_info_view"
             android:layout_width="240dp"
             android:layout_height="wrap_content"
+            android:visibility="gone"
             android:layout_marginBottom="8dp"
             app:layout_constraintBottom_toTopOf="@id/bitrate_icon"
             app:layout_constraintStart_toStartOf="@+id/bitrate_icon" />
+
+        <include
+            android:id="@+id/coachmark_reconnect_stream"
+            layout="@layout/coachmark_reconnect_stream"
+            android:layout_width="240dp"
+            android:layout_height="wrap_content"
+            android:visibility="gone"
+            android:layout_marginBottom="8dp"
+            app:layout_constraintBottom_toTopOf="@id/bitrate_icon"
+            app:layout_constraintStart_toStartOf="@+id/ivReconnect" />
 
 
         <ImageView
@@ -71,13 +82,24 @@
             app:layout_constraintStart_toEndOf="@+id/screenshare_icon" />
 
         <ImageView
+            android:id="@+id/ivReconnect"
+            android:layout_width="@dimen/forty_two_dp"
+            android:layout_height="@dimen/forty_two_dp"
+            android:layout_gravity="center"
+            android:layout_marginStart="@dimen/ten_dp"
+            android:src="@drawable/ic_reconnect_unselected"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toEndOf="@+id/bitrate_icon"
+            app:layout_goneMarginStart="@dimen/ten_dp" />
+
+        <ImageView
             android:id="@+id/stream_icon"
             android:layout_width="@dimen/forty_two_dp"
             android:layout_height="@dimen/forty_two_dp"
             android:layout_marginStart="@dimen/ten_dp"
             android:src="@drawable/stop_stream"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toEndOf="@+id/bitrate_icon" />
+            app:layout_constraintStart_toEndOf="@+id/ivReconnect" />
 
 
         <TextView
@@ -150,11 +172,25 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_centerHorizontal="true"
+        android:visibility="gone"
+        android:layout_marginBottom="8dp"
+        app:layout_constraintBottom_toTopOf="@+id/controls_custom"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+
+    <include
+        android:id="@+id/stream_reconnect_panel"
+        layout="@layout/stream_reconnect_view"
+        android:layout_width="@dimen/three_twenty_eight_dp"
+        android:layout_height="wrap_content"
+        android:layout_centerHorizontal="true"
         android:layout_marginBottom="8dp"
         android:visibility="gone"
         app:layout_constraintBottom_toTopOf="@+id/controls_custom"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent" />
+
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>

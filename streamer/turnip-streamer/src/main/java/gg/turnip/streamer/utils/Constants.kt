@@ -1,6 +1,6 @@
 package gg.turnip.streamer.utils
 
-import com.github.faucamp.simplertmp.packets.Video
+import android.os.Build
 import gg.turnip.streamer.BuildConfig
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.Dispatchers
@@ -11,19 +11,27 @@ object Constants {
 
     const val UPDATE_VERSION_CODE = "update_versionCode"
     const val ACCESS_TOKEN = "access_token"
-    const val SELECTED_PACKAGE_NAME= "selectedGamePackageName"
+    const val SELECTED_PACKAGE_NAME = "selectedGamePackageName"
     const val USER_ID = "user_id"
     const val FIRST_NAME = "first_name"
     const val LAST_NAME = "last_name"
+    const val PROFILE_PIC = "profile_pic_url"
     const val EMAILID = "email"
     const val FB_AUTH_TOKEN = "fb_auth_token"
     const val YOUTUBE_AUTH_TOKEN = "youtube_auth_token"
     const val IS_FIRST_TIME_USER = "isFirstTimeUser"
     const val SHOULD_OPEN_INFOBAR_SETTINGS = "shouldOpenInfoBarSetting"
+    const val STREAM_LIVE = "Stream Live"
+    const val TWITCH_URI_PATH = "/twitchOauthRedirect"
+    const val YT_URI_PATH = "/googleOauthRedirect"
 
     val YT_LOGIN_API: String
         get() = if (BuildConfig.DEBUG) "https://accounts.google.com/o/oauth2/v2/auth?access_type=offline&scope=https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fyoutube%20https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.email%20https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.profile&response_type=code&client_id=980128397010-p88ejh3u65bv4qs7gcqelp04024ve1p9.apps.googleusercontent.com&redirect_uri=https%3A%2F%2Ffortnite.turnip.gg%2Fapi%2Fv1%2Foauth%2Fredirect%2Fgoogle&prompt=consent" else
-        "https://accounts.google.com/o/oauth2/v2/auth?access_type=offline&scope=https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fyoutube%20https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.email%20https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.profile&response_type=code&client_id=980128397010-p88ejh3u65bv4qs7gcqelp04024ve1p9.apps.googleusercontent.com&redirect_uri=https%3A%2F%2Fasphalt.turnip.gg%2Fapi%2Fv1%2Foauth%2Fredirect%2Fgoogle&prompt=consent"
+            "https://accounts.google.com/o/oauth2/v2/auth?access_type=offline&scope=https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fyoutube%20https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.email%20https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.profile&response_type=code&client_id=980128397010-p88ejh3u65bv4qs7gcqelp04024ve1p9.apps.googleusercontent.com&redirect_uri=https%3A%2F%2Fasphalt.turnip.gg%2Fapi%2Fv1%2Foauth%2Fredirect%2Fgoogle&prompt=consent"
+
+    val TWITCH_LOGIN_API: String
+        get() = if (BuildConfig.DEBUG) "https://id.twitch.tv/oauth2/authorize?client_id=eell16ys90q2oaiwjdiwvp7k5onmws&redirect_uri=https://fortnite.turnip.gg/api/v1/oauth/redirect/twitch&response_type=code&scope=channel:read:stream_key%20user:read:email%20chat:read%20chat:edit%20channel:manage:broadcast&force_verify=true" else
+            "https://id.twitch.tv/oauth2/authorize?client_id=eell16ys90q2oaiwjdiwvp7k5onmws&redirect_uri=https://asphalt.turnip.gg/api/v1/oauth/redirect/twitch&response_type=code&scope=channel:read:stream_key%20user:read:email%20chat:read%20chat:edit%20channel:manage:broadcast&force_verify=true"
 
     const val TURNIP_CONTACT_EMAIL = "hello@turnip.gg"
     const val TURNIP_PRIVACY_URL = "https://turnip.gg/privacy/"
@@ -64,6 +72,8 @@ object Constants {
     const val PROP_EFFECTS_SCREEN = "Effects Screen"
     const val SUBSCRIBERS_SCREEN = "subscribers_screen"
     const val PROP_SUBSCRIBERS_SCREEN = "Subscriber Screen"
+
+    const val STREAM_ANNOUNCEMENT = "stream_announcement"
 
     const val GAME = "game"
     const val MOOD = "mood"
@@ -138,7 +148,9 @@ object Constants {
     const val NAME = "name"
     const val TOGGLE = "Toggle "
     const val FB = "Facebook "
+    const val TWITCH = "Twitch "
     const val YT = "Youtube "
+    const val RTMP = "Rtmp"
     const val TYPE = "email"
     const val OPEN_YOUTUBE_BOTTOMSHEET = "Open Youtube bottonsheet"
     const val SELECT_YOUTUBE_ACCOUNT = "Select Youtube account"
@@ -146,6 +158,10 @@ object Constants {
     const val CLOSE_FACEBOOK_BOTTOMSHEET = "Close Facebook bottomsheet"
     const val OPEN_FACEBOOK_BOTTOMSHEET = "Open Facebook bottonsheet"
     const val SELECT_FACEBOOK_ACCOUNT = "Select Facebook account"
+    const val OPEN_TWITCH_BOTTOMSHEET = "Open Twitch bottonsheet"
+    const val SELECT_TWITCH_ACCOUNT = "Select Twitch account"
+    const val CLOSE_TWITCH_BOTTOMSHEET = "Close Twitch bottomsheet"
+
     const val LOGOUT = "Logout"
     const val INSALL_ATTRIBUTE = "Install Attributed"
     const val SOURCE = "source" // FB, Google
@@ -161,11 +177,30 @@ object Constants {
     const val DID_APP_ENABLE_DND = "did_app_enable_dnd"
     const val CUSTOM_BANNER_URI = "custom_banner_uri"
     const val ROOM_UID = "agoraUid"
+    const val FEATURE_REGISTRATION = "FEATURE_REGISTRATION"
+    const val KYC_STATUS = "kycStatus"
+    const val KYC_DETAILS = "kycDetails"
+    const val ROOM_PUSHER_CHANNELS = "roomPusherChannel"
+
     // increment this number everytime you want to show onboarding screen/screen's for a new feature.
     const val NEW_FEATURE_NUMBER = "2"
+    const val NEW_USER = "new_user"
+    const val SESSION_COUNT = "session_count"
+    const val CUSTOM_RTMP = "custom"
+    const val RECONNECT_STREAM_COACHMARK = "reconnect_stream_coachmark"
+
 
     object Analytics {
         const val FAQ: String = "faq"
+
+        object Property {
+            const val IS_STREAMING = "Is Streaming: "
+            const val STREAM_ID = "Stream Id: "
+            const val REASON = "Reason"
+            const val RETRY_RESET = "Retry_reset"
+            const val STREAM_RUNNING = "Stream Running"
+            const val STREAM_CRASH_EXCEPTION = "Exception"
+        }
 
         const val STREAM_EXCEPTION_CAUGHT = "stream exception caught"
         const val SHOW_STREAM_CRASH_RETRY_DIALOG = "show stream crash retry dialog"
@@ -173,6 +208,10 @@ object Constants {
         const val STREAM_CRASH_RECONNECTING = "stream crash reconnecting"
         const val STREAM_CRASH_RECONNECTED = "stream crash reconnected"
         const val STREAM_CRASH_CANCEL = "stream crash cancel"
+        const val STREAM_CONNECTED = "Stream Connected"
+        const val STREAM_DISCONNECTED = "Stream Disconnected"
+        const val STREAM_FAILED = "Stream Failed"
+        const val STREAM_RETRY = "Stream Retry"
 
         const val MIC_RETRY_LIMITER_INITIATED = "MIC retry limiter initiated"
         const val MIC_RETRY_LIMITER_LIMIT_REACHED = "MIC retry limiter limit reached"
@@ -184,6 +223,47 @@ object Constants {
         const val VIDEO_INPUT_BUFFER_AVAILABLE_AGAIN = "Video Input Buffer Available Again"
         const val VIDEO_INPUT_BUFFER_NOT_AVAILABLE = "Video Input Buffer Not Available"
         const val VIDEO_INPUT_BUFFER_NOT_AVAILABLE_FLUSH = "Video Input Buffer Not Available Flush"
+
+        const val UNABLE_TO_INITIALIZE_INTERNAL_AUDIO = "Unable to initialize internal audio"
+        const val MEDIA_CODEC_EXCEPTION = "media codec exception"
+        const val CODEC_ILLEGAL_STATE_EXCEPTION = "illegal state codec exception"
+
+        const val VIDEO_BITRATE = "Video bitrate: "
+        const val VIDEO_ENCODER_RESET = "Video encoder reset"
+        const val AUDIO_ENCODER_START = "Audio encoder start"
+
+        const val END_STREAM_DIALOG = "End Stream Dialog Shown"
+        const val END_STREAM_API_CALL = "End Stream Api Called"
+
+        const val STREAM_RETRY_DIALOG_TO_BE_SHOWN = "Stream retry pop-up to be shown"
+        const val STREAM_RETRY_DIALOG_SHOWN = "Stream retry pop-up shown"
+        const val STREAM_RETRY_DIALOG_RECONNECT = "Stream Retry dialog reconnect"
+        const val STREAM_RETRY_DIALOG_STOP = "Stream Retry dialog stop"
+
+        const val STREAM_SERVICE_CREATED = "Stream Service Created"
+        const val STREAM_SERVICE_DESTROYED = "Stream Service Destroyed"
+
+        const val STREAM_NOTIFICATION_CHANGE_ENDING = "Stream Notification Change Ending"
+        const val STREAM_NOTIFICATION_CHANGE_CANCELING = "Stream Notification Change Canceling"
+        const val STREAM_NOTIFICATION_CHANGE_LIVE = "Stream Notification Change Live"
+
+        const val STREAM_MANAGER_STOPPING = "Stream Manager Stopping"
+
+        const val LOW_MEMORY = "Low Memory"
+
+        const val REMOVING_BUBBLE = "Removing bubble"
+        const val SHOWING_BUBBLE = "Showing bubble"
+        const val BUBBLE_NOT_VISIBLE = "Bubble not visible"
+        const val OPEN_ANNOUNCEMENT = "Opened Announcement BottomSheet Stream"
+        const val DRAW_ANNOUNCEMENT = "Created Announcement View for Stream"
+
+        const val DONATION_EFFECT_START = "Donation effect start"
+        const val DONATION_EFFECT_COMPLETE = "Donation effect complete"
+        const val DONATION_EFFECT_END = "Donation effect end"
+
+        const val FORCE_RECONNECT_PUSHER_EVENT = "Force reconnect pusher event received"
+        const val STREAM_FORCE_RECONNECT = "Stream force reconnect"
+
     }
 
     object Links {
@@ -192,6 +272,26 @@ object Constants {
 
     val context = Dispatchers.IO + CoroutineExceptionHandler { _, t ->
         t.printStackTrace()
+    }
+
+
+}
+
+object Coachmark {
+
+    const val COACHMARK_1_AUDIO_ISSUES = "coachmark_1_audio_issues"
+
+    fun showAudioIssueCoachmark(coachMarkName: String): Boolean {
+        val isUserLoggedIn = AuthUtils.isUserTokenPresent()
+        val isFirstSession = Prefs.getInt(Constants.SESSION_COUNT, 0) < 1
+        val correctAndroidVersion =
+            Build.VERSION.SDK_INT == Build.VERSION_CODES.P || Build.VERSION.SDK_INT == 30
+
+        val toShow = Prefs.getBoolean(coachMarkName, false).not()
+                && isUserLoggedIn && isFirstSession.not() && correctAndroidVersion
+        if (toShow)
+            Prefs.putBoolean(coachMarkName, true)
+        return toShow
     }
 
 }

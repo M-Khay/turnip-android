@@ -110,7 +110,7 @@ class DonationOverlayPanel(
 
             emptyState =
                 LayoutInflater.from(context)
-                    .inflate(R.layout.overlay_emptystate, null)
+                    .inflate(R.layout.overlay_chat_controllers_view, null)
             emptyState?.apply {
                 this.findViewById<ImageView>(R.id.ivEmptyState).apply {
                     this.setImageResource(R.drawable.ic_donations_emptystate)

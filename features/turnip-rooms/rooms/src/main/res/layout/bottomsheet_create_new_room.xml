@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/background_rounded_corners_gray_darkest_20dp"
+    android:background="@drawable/bottomsheet_background_with_highlighted_header"
     android:paddingLeft="@dimen/sixteen_dp"
     android:paddingRight="@dimen/sixteen_dp">
 
@@ -20,65 +20,13 @@
         app:layout_constraintTop_toTopOf="parent"
         app:srcCompat="@drawable/ic_close_icon" />
 
-    <TextView
-        android:id="@+id/bottom_sheet_title"
-        style="@style/Space22spWhiteBold"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/twenty_four_dp"
-        android:letterSpacing="0.02"
-        android:lineSpacingExtra="2.8sp"
-        android:text="@string/create_a_room_title"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/bottom_sheet_handle" />
-
-    <LinearLayout
-        android:id="@+id/room_category_container"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/twenty_four_dp"
-        android:background="@drawable/background_rounded_corners_gray_black_20dp"
-        android:padding="@dimen/four_dp"
-        app:layout_constraintLeft_toLeftOf="parent"
-        app:layout_constraintRight_toRightOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/bottom_sheet_title">
-
-        <TextView
-            android:id="@+id/personal_room_tv"
-            style="@style/SpaceMedium16spGreyDarkestBold"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:background="@drawable/selector_bg_white_gray_black_rounded_corners_14dp"
-            android:focusedByDefault="true"
-            android:paddingLeft="@dimen/sixteen_dp"
-            android:paddingTop="@dimen/six_dp"
-            android:paddingRight="@dimen/sixteen_dp"
-            android:paddingBottom="@dimen/six_dp"
-            android:text="@string/personal_text"
-            android:textColor="@drawable/selector_text_color_white_turnip_graydarkest" />
-
-        <TextView
-            android:id="@+id/club_room_tv"
-            style="@style/SpaceMedium16spGreyDarkestBold"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:background="@drawable/selector_bg_white_gray_black_rounded_corners_14dp"
-            android:paddingLeft="@dimen/sixteen_dp"
-            android:paddingTop="@dimen/six_dp"
-            android:paddingRight="@dimen/sixteen_dp"
-            android:paddingBottom="@dimen/six_dp"
-            android:text="@string/club_room_text"
-            android:textColor="@drawable/selector_text_color_white_turnip_graydarkest" />
-
-    </LinearLayout>
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/select_club_container"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/thirty_two_dp"
-        app:layout_constraintTop_toBottomOf="@id/room_category_container">
+        app:layout_constraintTop_toBottomOf="@id/bottom_sheet_handle" >
 
         <TextView
             android:id="@+id/room_or_club_title_tv"
@@ -132,7 +80,7 @@
         android:layout_marginTop="@dimen/thirty_two_dp"
         android:letterSpacing="0.02"
         android:lineSpacingExtra="2.8sp"
-        android:text="@string/create_a_room_title"
+        android:text="@string/room_about_text"
         android:textSize="@dimen/sixteen_sp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/select_club_container" />
@@ -142,6 +90,7 @@
         android:id="@+id/room_or_club_name_et"
         style="@style/EditTextBackgroundGrayBlack12SpaceMedium18sp"
         android:layout_marginTop="@dimen/ten_dp"
+        android:textCursorDrawable="@drawable/custom_cursor"
         android:hint="@string/create_a_room_hint_text"
         android:textColorHint="@color/turnipGreyMedium"
         app:layout_constraintLeft_toLeftOf="parent"
@@ -183,7 +132,7 @@
         app:layout_constraintTop_toBottomOf="@id/room_icon_options_rv" />
 
 
-    <androidx.appcompat.widget.AppCompatButton
+    <LinearLayout
         android:id="@+id/create_bt"
         style="@style/Space18spWhiteBold"
         android:layout_width="match_parent"
@@ -195,7 +144,27 @@
         android:gravity="center"
         android:text="@string/create_personal_room_button_text"
         android:textAllCaps="false"
-        app:layout_constraintBottom_toBottomOf="parent" />
+        app:layout_constraintBottom_toBottomOf="parent" >
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/create"
+            style="@style/Space18spWhiteBold"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/forty_eight_dp"
+            android:clickable="false"
+            android:focusable="false"
+            android:layout_toEndOf="@+id/btnBack"
+            android:gravity="center"
+            android:layout_gravity="center_horizontal"
+            android:drawableEnd="@drawable/ic_enter_room"
+            android:background="@color/transparent"
+            android:text="@string/create_a_club_button_text"
+            android:textAllCaps="false"
+            android:layout_marginBottom="@dimen/sixteen_dp"
+            />
+    </LinearLayout>
+
+
 
     <include
         android:id="@+id/no_owned_club_view"

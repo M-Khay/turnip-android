@@ -5,12 +5,14 @@ import com.facebook.stetho.okhttp3.StethoInterceptor
 import gg.turnip.streamer.BuildConfig
 import gg.turnip.streamer.network.data.CreateStreamRequest
 import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatReplyOverlayModel
+import gg.turnip.streamer.network.data.CustomRTMPRequestBody
+import gg.turnip.streamer.network.data.kyc.KYCMetaData
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamDescParam
+import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerTwitchAuthParam
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerFBAuthParam
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerGoogleAuthParam
 import gg.turnip.streamer.utils.AuthUtils
-import gg.turnip.streamer.utils.Constants
-import gg.turnip.streamer.utils.Prefs
+import gg.turnip.streamer.utils.Config
 import okhttp3.*
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Response
@@ -49,6 +51,9 @@ class ApiClient(context: Context) {
                         val original = chain.request()
                         val requestBuilder = original.newBuilder()
                             .method(original.method(), original.body())
+                            .addHeader("OS", android.os.Build.VERSION.RELEASE)
+                            .addHeader("App-Version", Config.getVersionAndBuildNumber(context).first)
+                            .addHeader("Build-Number", Config.getVersionAndBuildNumber(context).second)
                         if (AuthUtils.isUserTokenPresent() && isAuthenticatedRequest(original.url().toString())) {
                             requestBuilder.addHeader(
                                 "Authorization", "Bearer ${AuthUtils.getAccessToken()}"
@@ -61,7 +66,7 @@ class ApiClient(context: Context) {
                     addInterceptor(interceptor)
                     addNetworkInterceptor(StethoInterceptor())
                 }
-                addInterceptor(ConnectivityAwareClient(context))
+//                addInterceptor(ConnectivityAwareClient(context))
             }
         return Retrofit.Builder().baseUrl(baseUrl)
             .addConverterFactory(GsonConverterFactory.create())
@@ -86,6 +91,9 @@ class ApiClient(context: Context) {
     suspend fun googleAuth(streamerGoogleAuthParam: StreamerGoogleAuthParam) =
         apiService.googleAuth(streamerGoogleAuthParam)
 
+    suspend fun twitchAuth(twitchAuthParam: StreamerTwitchAuthParam) =
+        apiService.twitchAuth(twitchAuthParam)
+
     suspend fun faceBookAuth(streamerFBAuthParam: StreamerFBAuthParam) =
         apiService.facebookAuth(streamerFBAuthParam)
 
@@ -108,4 +116,14 @@ class ApiClient(context: Context) {
     suspend fun deleteThumbnail(thumbnailUrl : String) = apiService.deleteThumbnail(thumbnailUrl)
     suspend fun deleteOverlay(overlayUrl : String) = apiService.deleteOverlay(overlayUrl)
     suspend fun replyInChat(streamId : String, chatReplyOverlayModel: ChatReplyOverlayModel) = apiService.replyInChat(streamId,chatReplyOverlayModel)
+
+    suspend fun registerForKYC(request: KYCMetaData) = apiService.registerForKYC(request)
+
+    suspend fun getKYCData() = apiService.getKYCData()
+
+    suspend fun getEarnings() = apiService.getEarnings()
+
+    suspend fun updateCustomRTMP(customRTMPRequestBody: CustomRTMPRequestBody) = apiService.updateCustomRTMP(customRTMPRequestBody)
+    suspend fun downloadDonationEffect(url: String) = apiService.downloadFile(url)
+
 }

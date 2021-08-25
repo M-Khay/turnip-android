@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/colorPrimaryDark">
+
+    <com.turnipstyle.adapter.TurnipWrapContentViewPager
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:id="@+id/profile_tab_switcher">
+
+    <LinearLayout
+        android:id="@+id/stream_acc_info"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <include
+            android:id="@+id/yt"
+            layout="@layout/input_streaming_accounts"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/twelve_dp" />
+
+        <include
+            android:id="@+id/fb"
+            layout="@layout/input_streaming_accounts"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/twelve_dp"/>
+
+        <include
+            android:id="@+id/twitch"
+            layout="@layout/input_streaming_accounts"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+    </LinearLayout>
+
+        <FrameLayout
+            android:id="@+id/kyc_info"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <include layout="@layout/view_kyc_complete_no_payment"
+                android:id="@+id/no_payments_view"
+                android:visibility="invisible"/>
+            <include layout="@layout/view_update_kyc"
+                android:id="@+id/updateKYC"
+                android:visibility="invisible"/>
+            <include layout="@layout/view_login_to_see_payments"
+                android:id="@+id/no_login_payments"
+                android:visibility="invisible"/>
+            <include layout="@layout/view_kyc_payments"
+                android:id="@+id/view_kyc_payments"
+                android:visibility="invisible"/>
+
+        </FrameLayout>
+
+
+    </com.turnipstyle.adapter.TurnipWrapContentViewPager>
+
+</LinearLayout>

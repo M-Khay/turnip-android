@@ -11,7 +11,7 @@
         android:layout_height="wrap_content"
         android:layout_alignParentRight="true"
         android:layout_margin="@dimen/sixteen_dp"
-        android:src="@drawable/ic_setting_with_gray_backgound" />
+        android:src="@drawable/ic_profile_placeholder" />
 
 
     <ImageView

@@ -23,6 +23,8 @@ class ClubListItemViewHolder(
                 } else {
                 Glide.with(itemView.context).load(data.thumbnailUrl)
                     .transform(CenterCrop(), RoundedCorners(48))
+                    .error(Glide.with(itemView.context).load(R.drawable.ic_placeholder_room_club)
+                        .transform(CenterCrop(), RoundedCorners(48)))
                     .into(itemView.clubImage)
             }
             itemView.clubName.text = data.name

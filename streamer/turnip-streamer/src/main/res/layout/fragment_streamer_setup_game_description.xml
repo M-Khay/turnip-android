@@ -40,6 +40,24 @@
                 android:padding="@dimen/two_dp"
                 android:text="@string/stream_title_label" />
 
+            <TextView
+                android:id="@+id/tvStreamTitlePreFilled"
+                style="@style/Rubik14spGreyMediumNormal"
+                android:layout_marginBottom="@dimen/eight_dp"
+                android:layout_toLeftOf="@id/checkBoxStreamTitle"
+                android:padding="@dimen/four_dp"
+                android:text="@string/prefilled_last_used_text" />
+
+            <androidx.appcompat.widget.AppCompatCheckBox
+                android:id="@+id/checkBoxStreamTitle"
+                android:layout_width="@dimen/twenty_eight_dp"
+                android:layout_height="@dimen/twenty_four_dp"
+                android:layout_alignParentEnd="true"
+                android:paddingTop="@dimen/eight_dp"
+                android:buttonTint="@drawable/checkbox_selector_normal"
+                android:checked="false"
+                />
+
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/edStreamTitle"
                 style="@style/EditTextBackgroundGrayBlack12SpaceMedium16sp"
@@ -53,6 +71,26 @@
                 android:layout_marginBottom="@dimen/eight_dp"
                 android:padding="@dimen/two_dp"
                 android:text="@string/stream_desc_label" />
+
+            <TextView
+                android:id="@+id/tvStreamDescriptionPreFilled"
+                style="@style/Rubik14spGreyMediumNormal"
+                android:layout_marginBottom="@dimen/eight_dp"
+                android:layout_below="@+id/edStreamTitle"
+                android:layout_toLeftOf="@id/checkBoxStreamDescription"
+                android:padding="@dimen/four_dp"
+                android:text="@string/prefilled_last_used_text" />
+
+
+            <androidx.appcompat.widget.AppCompatCheckBox
+                android:id="@+id/checkBoxStreamDescription"
+                android:layout_width="@dimen/twenty_eight_dp"
+                android:layout_height="@dimen/twenty_four_dp"
+                android:layout_alignParentEnd="true"
+                android:layout_below="@+id/edStreamTitle"
+                android:buttonTint="@drawable/checkbox_selector_normal"
+                android:checked="false"
+                />
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/edStreamDesc"

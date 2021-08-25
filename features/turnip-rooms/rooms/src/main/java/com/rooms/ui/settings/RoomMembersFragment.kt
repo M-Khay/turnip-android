@@ -14,19 +14,21 @@ import com.example.rooms_ui.R
 import com.rooms.network.data.roomdetails.*
 import com.rooms.service.event.RoomEvent
 import com.rooms.ui.BaseNavFragment
-import com.rooms.ui.room.RoomDetailsViewModel
+import com.rooms.ui.room.details.RoomAudioLobbyViewModel
 import com.rooms.ui.settings.adapter.MembersListAdapter
 import com.rooms.ui.settings.adapter.MuteUserBottomSheet
+import com.rooms.util.RoomCommonUtils
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import kotlinx.android.synthetic.main.fragment_room_members.*
 import kotlinx.android.synthetic.main.fragment_room_members.back_icon
+import okhttp3.ResponseBody
 
 class RoomMembersFragment : BaseNavFragment() {
 
-    private val viewModel: RoomDetailsViewModel by viewModels()
+    private val viewModel: RoomAudioLobbyViewModel by viewModels()
     private var mMembersViewAdapter: MembersListAdapter? = null
     private var roomMembers : RoomMembersList? = null
     private val args : RoomMembersFragmentArgs by navArgs()
@@ -84,6 +86,23 @@ class RoomMembersFragment : BaseNavFragment() {
                 }
             })
 
+
+        viewModel.memberRoleChangeResponse.observe(
+            viewLifecycleOwner,
+            Observer<StatefulResult<ResponseBody>> { state ->
+                when (state) {
+                    is Success<ResponseBody> -> {
+                        viewModel.fetchMemberList(args.roomId,requireContext())
+                    }
+                    is Loading -> {
+                        Log.d(RoomSettingsFragment.TAG, "member role change Loading ")
+                    }
+                    is Failed -> {
+                        Log.d(RoomSettingsFragment.TAG,"error api failed")
+                    }
+                }
+            })
+
         viewModel.roomStatusEvent.observe(viewLifecycleOwner, Observer {
             updateView(it)
         })
@@ -95,13 +114,14 @@ class RoomMembersFragment : BaseNavFragment() {
 
     private fun populateData() {
         populateMembers()
+
     }
 
     private fun populateMembers() {
         val members = getMemberList()
         if (mMembersViewAdapter == null) {
             mMembersViewAdapter = MembersListAdapter(
-                requireContext(), members.first,members.second,mutableMapOf(), object :
+                requireContext(), args.isOwner,members.first,members.second,mutableMapOf(), object :
 
                     MembersListAdapter.MemberListEventListener{
                     override fun onRemoveMember(user: RoomMemberInfo) {
@@ -133,22 +153,21 @@ class RoomMembersFragment : BaseNavFragment() {
     private fun getMemberList(): Pair<MutableList<RoomMemberInfo>,MutableList<RoomMemberInfo>> {
         val activeList : MutableList<RoomMemberInfo> = mutableListOf()
         val inactiveList : MutableList<RoomMemberInfo> = mutableListOf()
-        var host : RoomMemberInfo? = null
+        var owner : RoomMemberInfo? = null
 
         roomMembers?.let {
             it.members.forEach { member ->
-                if (member.host) {
-                    host = member
+                if (RoomCommonUtils.isOwner(member.role)) {
+                    owner = member
                 } else if (member.active) {
                     activeList.add(member)
                 } else {
                     inactiveList.add(member)
                 }
             }
-            host?.let { host ->
+            owner?.let { host ->
                 activeList.add(0,host)
             }
-
         }
         return Pair(activeList,inactiveList)
     }

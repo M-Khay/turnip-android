@@ -1,0 +1,184 @@
+package com.rooms.ui.room.container
+
+import android.app.Activity
+import android.app.Application
+import android.content.Context
+import android.os.Handler
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
+import com.rooms.network.data.editroom.HostNoteData
+import com.rooms.network.data.editroom.UpdateHostNote
+import com.rooms.network.data.registration.DoRegistrationResponse
+import com.rooms.network.data.registration.DoRoomRegistrationRequest
+import com.rooms.network.data.registration.RoomRegistrationResponseDetails
+import com.rooms.network.data.roomdetails.RoomDetailsResponse
+import com.rooms.network.remote.ApiClient
+import com.rooms.service.event.RoomEvent
+import com.rooms.service.event.RoomRxBus
+import gg.turnip.crash_reporting.TurnipCrashReportingApi
+import gg.turnip.platform.TurnipPlatformApiImpl
+import gg.turnip.streamer.network.remote.ApiConstant
+import gg.turnip.streamer.network.remote.StatefulResponseHandler
+import gg.turnip.streamer.network.remote.StatefulResult
+import gg.turnip.streamer.network.remote.Success
+import gg.turnip.streamer.utils.Log
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlin.coroutines.CoroutineContext
+
+class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel(context) {
+
+    private val repository = ApiClient(context)
+    private val coroutineContext: CoroutineContext get() = Job() + Dispatchers.Default
+    private val scope = CoroutineScope(coroutineContext)
+
+    private val _roomDetails: MutableLiveData<StatefulResult<RoomDetailsResponse>> =
+        MutableLiveData()
+    val roomDetails: LiveData<StatefulResult<RoomDetailsResponse>> get() = _roomDetails
+
+    var delayedFetch: Boolean = false
+
+
+    private val _roomDeleteResponse: MutableLiveData<StatefulResult<Any>> =
+        MutableLiveData()
+    val roomDeleteResponse: LiveData<StatefulResult<Any>> get() = _roomDeleteResponse
+
+    val _roomRegistrationResponse: MutableLiveData<StatefulResult<DoRegistrationResponse>> =
+        MutableLiveData()
+    val roomRegistrationResponse: LiveData<StatefulResult<DoRegistrationResponse>> get() = _roomRegistrationResponse
+
+    private val _hostNote: MutableLiveData<StatefulResult<Any>> =
+        MutableLiveData()
+    val hostNote: LiveData<StatefulResult<Any>> get() = _hostNote
+
+    private val _roomRegistrationDetails: MutableLiveData<StatefulResult<RoomRegistrationResponseDetails>> =
+        MutableLiveData()
+    val roomRegistrationDetails: LiveData<StatefulResult<RoomRegistrationResponseDetails>> get() = _roomRegistrationDetails
+
+    val roomStatusEvent: MutableLiveData<RoomEvent> = MutableLiveData()
+
+
+    fun onCreate() {
+        listenForRoomEvents()
+    }
+
+    fun doRoomRegistration(
+        roomRegistrationRequest: DoRoomRegistrationRequest,
+        context: Context
+    ) {
+        scope.launch(com.rooms.network.remote.ApiConstant.context) {
+            try{
+            val data =
+                StatefulResponseHandler(_roomRegistrationResponse) {
+                    repository.doRoomRegistration(roomRegistrationRequest)
+                }.handleResponse(
+                    context
+                )
+            Log.d("RoomsDetailsResponse", data.toString())
+            } catch (e: Exception) {
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : api/v1/order/")
+
+            }
+        }
+    }
+
+    fun getRoomDetails(roomId: String?, activity: Activity) {
+        if (delayedFetch) {
+            delayedFetch = false
+            Handler().postDelayed({ fetchRoomDetails(roomId, activity) }, 500)
+        } else {
+            fetchRoomDetails(roomId, activity)
+        }
+    }
+
+    fun fetchRoomDetails(roomId: String?, activity: Activity) {
+        scope.launch(ApiConstant.context) {
+            try {
+                val data =
+                    StatefulResponseHandler(_roomDetails) {
+                        repository.getRoomDetails(roomId)
+                    }.handleResponse(
+                        activity
+                    )
+                Log.d("RoomsDetailsResponse", data.toString())
+            } catch (e: Exception) {
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : api/v1/rooms/{roomId}")
+
+            }
+        }
+    }
+
+    fun updateRoomDetails(roomDetailsResponse: RoomDetailsResponse) {
+        _roomDetails.value = Success<RoomDetailsResponse>(roomDetailsResponse, false)
+    }
+
+    fun updateNoteFromHost(context: Context, text: String, roomId: String) {
+        scope.launch(ApiConstant.context) {
+            try{
+            val data =
+                StatefulResponseHandler(_hostNote) {
+                    repository.updateHostNote(roomId, UpdateHostNote(HostNoteData(text)))
+                }.handleResponse(
+                    context
+                )
+            Log.d("HostNoteResponse", data.toString())
+            } catch (e: Exception) {
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : /api/v1/rooms/{roomId}")
+
+            }
+        }
+    }
+
+    fun getRoomRegistrationDetails(context: Context, roomId: String) {
+        scope.launch(ApiConstant.context) {
+            try{
+            val data =
+                StatefulResponseHandler(_roomRegistrationDetails) {
+                    repository.getRoomRegistrationEntries(roomId)
+                }.handleResponse(
+                    context
+                )
+            Log.d("RoomRegistrationResponse", data.toString())
+            } catch (e: Exception) {
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API :/api/v1/rooms/{roomId}/registration/responses")
+
+            }
+        }
+    }
+
+    private fun listenForRoomEvents() {
+        RoomRxBus.listen(RoomEvent::class.java).subscribe {
+            onNewRoomEvent(it)
+        }
+    }
+
+    private fun onNewRoomEvent(it: RoomEvent) {
+        roomStatusEvent.postValue(it)
+    }
+
+    fun deleteRoom(roomId: String, context: Activity) {
+        scope.launch(ApiConstant.context) {
+            try{
+                val data =
+                    StatefulResponseHandler(_roomDeleteResponse) {
+                        repository.deleteRoom(roomId)
+                    }.handleResponse(
+                        context
+                    )
+                Log.d("RoomsDetailsResponse", data.toString())
+            } catch (e: Exception) {
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : /api/v1/rooms/{roomId}/members")
+
+            }
+        }
+    }
+
+}

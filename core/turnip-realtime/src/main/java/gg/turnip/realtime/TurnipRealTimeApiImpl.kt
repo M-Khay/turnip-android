@@ -7,7 +7,9 @@ class TurnipRealTimeApiImpl : TurnipRealTimeApi {
     var pusherManager: PusherManager? = null
 
     override fun connect() {
-        pusherManager = PusherManager()
+        if (pusherManager == null) {
+            pusherManager = PusherManager()
+        }
     }
 
     private fun getChannelType(channelName: String): ChannelType =
@@ -21,6 +23,7 @@ class TurnipRealTimeApiImpl : TurnipRealTimeApi {
         EventType.DONATION.eventName -> EventType.DONATION
         EventType.SUBSCRIPTION.eventName -> EventType.SUBSCRIPTION
         EventType.STATS.eventName -> EventType.STATS
+        EventType.RECONNECT.eventName -> EventType.RECONNECT
         else -> EventType.DEFAULT
     }
 
@@ -37,5 +40,13 @@ class TurnipRealTimeApiImpl : TurnipRealTimeApi {
                     )
                 }
             })
+    }
+
+    override fun unSubscribe(channelId: String) {
+        pusherManager?.unSubscribe(channelId)
+    }
+
+    override fun connectIfNotConnected() {
+        pusherManager?.reconnectIfNotConnected()
     }
 }

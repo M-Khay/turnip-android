@@ -8,6 +8,11 @@ import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.*
 import androidx.core.widget.addTextChangedListener
+import android.widget.FrameLayout
+import android.widget.ImageView
+import android.widget.RelativeLayout
+import android.widget.TextView
+import androidx.appcompat.widget.SwitchCompat
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.Observer
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -37,6 +42,8 @@ class ChatOverlayPanel(
     private var replyInChat: View? = null
     private var chatText: EditText? = null
     private var submitBtn: ImageView? = null
+    private var chatAlertSwitchCompat: SwitchCompat? = null
+    private var overlayChatControllerView: View? = null
     private var chatCount = 0
 
     init {
@@ -54,12 +61,15 @@ class ChatOverlayPanel(
                           setFadingEdgeLength(Config.changeDPtoPixels(150F, this.context))
                       }*/
 
-                    emptyState?.findViewById<RelativeLayout>(R.id.emptyState)?.visibility =
+                    emptyState?.findViewById<RelativeLayout>(R.id.emptyState)?.visibility =  View.GONE
+                    overlayChatControllerView!!.findViewById<RelativeLayout>(R.id.emptyState).visibility =
                         View.GONE
                 }
                 else -> {
 
-                    emptyState?.findViewById<RelativeLayout>(R.id.emptyState)?.visibility =
+                    emptyState?.findViewById<RelativeLayout>(R.id.emptyState)?.visibility =     View.VISIBLE
+//                    fadeEdgeLayout!!.visibility = View.GONE
+                    overlayChatControllerView!!.findViewById<RelativeLayout>(R.id.emptyState).visibility =
                         View.VISIBLE
 
                 }
@@ -153,9 +163,9 @@ class ChatOverlayPanel(
                 }
             }
 
-            emptyState = LayoutInflater.from(context)
-                .inflate(R.layout.overlay_emptystate, null)
-            emptyState?.apply {
+            overlayChatControllerView = LayoutInflater.from(context)
+                .inflate(R.layout.overlay_chat_controllers_view, null)
+            overlayChatControllerView?.apply {
                 this.findViewById<ImageView>(R.id.ivEmptyState).apply {
                     this.setImageResource(R.drawable.ic_chat_emptystate)
                 }
@@ -165,11 +175,20 @@ class ChatOverlayPanel(
                 visibility = View.VISIBLE
                 findViewById<RelativeLayout>(R.id.emptyState).visibility = View.VISIBLE
                 findViewById<TextView>(R.id.tvTitle).text = resources.getString(R.string.all_chats)
+                findViewById<TextView>(R.id.tvToggleChatPopup).visibility= View.VISIBLE
+                chatAlertSwitchCompat = findViewById<SwitchCompat>(R.id.switchToggleChatPopup)
+                chatAlertSwitchCompat?.visibility= View.VISIBLE
+                chatAlertSwitchCompat?.isChecked = chatViewModel.showChatPopup
             }
+            // emptyState!!.findViewById<RelativeLayout>(R.id.emptyState).visibility=View.VISIBLE
+//            fadeEdgeLayout!!.visibility = View.GONE
+//            fadeEdgeLayout!!.addView(recyclerView)
+//            parentLayout!!.addView(fadeEdgeLayout)
 
             fadeEdgeLayout?.addView(replyInChat)
             parentLayout?.addView(fadeEdgeLayout)
-            parentLayout?.addView(emptyState)
+            parentLayout!!.addView(overlayChatControllerView)
+//            parentLayout?.addView(emptyState)
         }
         return parentLayout!!
     }
@@ -183,19 +202,27 @@ class ChatOverlayPanel(
     }
 
     override fun getView(): View {
-        wireObserver()
         chatViewModel.setupInitialValue()
-        return fillContent(view)
+        val view =  fillContent(view)
+        wireObserver()
+        wireListener()
+        return view
     }
 
-    fun EditText.hideKeyboard(
+    private fun wireListener() {
+        chatAlertSwitchCompat?.setOnCheckedChangeListener { _, _ ->
+            chatViewModel.toggleShowChatPopup()
+        }
+    }
+
+    private fun EditText.hideKeyboard(
     ) {
         val imm = context.getSystemService(Context.INPUT_METHOD_SERVICE) as
                 InputMethodManager
         imm.hideSoftInputFromWindow(this.windowToken, 0)
     }
 
-    fun sendReplyAndCloseKeyboard() {
+    private fun sendReplyAndCloseKeyboard() {
         chatText?.text.toString().run {
             if (isNotEmpty()) {
                 chatText?.hideKeyboard()

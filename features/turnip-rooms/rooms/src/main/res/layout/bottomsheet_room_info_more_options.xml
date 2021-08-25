@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:background="@drawable/background_rounded_corners_gray_darkest_20dp"
+    android:layout_height="wrap_content"
+    android:paddingStart="@dimen/sixteen_dp"
+    android:paddingEnd="@dimen/sixteen_dp"
+    android:paddingTop="@dimen/eight_dp"
+    android:paddingBottom="@dimen/twenty_four_dp"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <include
+        android:id="@+id/handle"
+        layout="@layout/bottomsheet_handle"
+        android:layout_width="@dimen/twenty_four_dp"
+        android:layout_height="@dimen/four_dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        android:layout_marginBottom="@dimen/twenty_four_dp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:layout_constraintTop_toBottomOf="@id/handle"
+        android:id="@+id/all_entries"
+        android:letterSpacing="0.05"
+        android:layout_marginTop="@dimen/twenty_four_dp"
+        android:text="@string/all_entries_text"
+        style="@style/SpaceBold16spWhiteNormal"/>
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:layout_constraintTop_toBottomOf="@id/all_entries"
+        android:id="@+id/end_registration"
+        android:letterSpacing="0.05"
+        android:layout_marginTop="@dimen/twenty_four_dp"
+        android:text="@string/end_registration_text"
+        style="@style/SpaceBold16spWhiteNormal"/>
+</androidx.constraintlayout.widget.ConstraintLayout>

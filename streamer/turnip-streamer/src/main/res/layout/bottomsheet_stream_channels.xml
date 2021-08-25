@@ -36,18 +36,35 @@
         android:textColor="@color/colorTextTitle"
         android:textSize="@dimen/fourteen_sp" />
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/channelsList"
+    <FrameLayout
+        android:id="@+id/channelContainer"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_below="@+id/channelInfo"
-        android:layout_marginBottom="@dimen/twenty_four_dp" />
+        android:layout_below="@+id/channelInfo">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/channelsList"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/twenty_four_dp" />
+
+        <TextView
+            android:id="@+id/emptyChannel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="No Channels"
+            android:layout_marginBottom="@dimen/twenty_four_dp"
+            android:fontFamily="@font/space_semibold"
+            android:textColor="@color/colorWhite"
+            android:textSize="@dimen/sixteen_sp"
+            android:visibility="gone"/>
+    </FrameLayout>
 
     <androidx.appcompat.widget.AppCompatButton
         android:id="@+id/btnAddAccount"
         android:layout_width="match_parent"
         android:layout_height="@dimen/thirty_two_dp"
-        android:layout_below="@+id/channelsList"
+        android:layout_below="@+id/channelContainer"
         android:layout_marginLeft="@dimen/twelve_dp"
         android:layout_marginRight="@dimen/twelve_dp"
         android:layout_marginBottom="@dimen/twelve_dp"

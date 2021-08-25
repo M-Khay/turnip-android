@@ -4,17 +4,19 @@ import android.content.Context
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.squareup.moshi.Moshi
+import gg.turnip.platform.utils.TurnipEvent
 import gg.turnip.streamer.ui.overlay.OverlaySharedViewModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayViewModel
+import gg.turnip.streamer.utils.Log
 
 class OverlayFooterPanelViewModel(
     moshi: Moshi,
-    micOn: Boolean,
-    cameraOn: Boolean,
-    screenShareOn: Boolean,
+    var micOn: Boolean,
+    var cameraOn: Boolean,
+    var screenShareOn: Boolean,
     val streamOn: () -> Boolean,
     internalAudioFactor: Int,
-    selectedBitrateFactor: Int
+    private val selectedBitrateFactor: Int
 ) : OverlayViewModel {
 
     val totalViewers: LiveData<Int>
@@ -34,17 +36,12 @@ class OverlayFooterPanelViewModel(
     private val _controllerEvent = MutableLiveData<Controller>()
 
     private val adapter = moshi.adapter(StatsEntity::class.java)
-    private val internalAudioPercentage = MutableLiveData(internalAudioFactor)
+    private val internalAudioPercentage = MutableLiveData<TurnipEvent<Int>>(TurnipEvent<Int>(internalAudioFactor))
 
-    private val selectedBitrate = MutableLiveData(selectedBitrateFactor)
+    private val selectedBitrate = MutableLiveData<Int>()
 
     private var totalViewersCount = 0
     private var currentViewersCount = 0
-
-    var micOn = micOn
-    var cameraOn = cameraOn
-    var screenShareOn = screenShareOn
-//    var streamOn = streamOn()
 
     enum class Controller {
         MUTE_MICE,
@@ -54,10 +51,12 @@ class OverlayFooterPanelViewModel(
         SCREENSHARE_ON,
         SCREENSHARE_OFF,
         STOP_STREAM,
-        START_STREAM
+        START_STREAM,
+        FORCE_RECONNECT
     }
 
     fun getInternalAudioPercentage() = internalAudioPercentage
+    fun getSelectedBitrateFactor() = selectedBitrateFactor
     fun getSelectedBitrate() = selectedBitrate
 
     fun setActionViewsInitState(streamCamera: Boolean, streamAudio: Boolean, screenShare: Boolean) {
@@ -82,6 +81,9 @@ class OverlayFooterPanelViewModel(
         screenShareOn = !screenShareOn
     }
 
+    fun forceReconnect() {
+        _controllerEvent.postValue(Controller.FORCE_RECONNECT)
+    }
 
     fun toggleStream() {
         _controllerEvent.postValue(if (streamOn()) Controller.STOP_STREAM else Controller.START_STREAM)
@@ -92,7 +94,8 @@ class OverlayFooterPanelViewModel(
     }
 
     fun setInternalSoundFactor(percentage: Int?) {
-        internalAudioPercentage.postValue(percentage)
+        Log.e("Internal Audio", "Updating Audio ${this::class.java.canonicalName} to ${percentage}")
+        percentage?.let {  internalAudioPercentage.value = TurnipEvent<Int>(it) }
     }
 
     fun setNewSelectedBitRate(newBitrate: Int) {
@@ -104,7 +107,7 @@ class OverlayFooterPanelViewModel(
         _currentViewers.postValue(currentViewersCount)
     }
 
-    override fun parseJSON(data: String) {
+    override suspend fun parseJSON(data: String) {
         adapter.fromJson(data)?.let {
             totalViewersCount = it.payload?.totalViewers ?: 0
             _totalViewers.postValue(it.payload?.totalViewers ?: 0)
@@ -114,7 +117,7 @@ class OverlayFooterPanelViewModel(
         }
     }
 
-    override fun parseJSON(data: String, context: Context) {
+    override suspend fun parseJSON(data: String, context: Context) {
         TODO("Not yet implemented")
     }
 }

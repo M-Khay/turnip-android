@@ -18,7 +18,7 @@
 
 
     <TextView
-        android:id="@+id/title"
+        android:id="@+id/userRegisteredStatetitle"
         app:layout_constraintTop_toBottomOf="@id/handle"
         android:layout_marginTop="@dimen/twenty_four_dp"
         android:text="@string/thumbnail_error_uploading"
@@ -31,7 +31,7 @@
 
     <TextView
         android:id="@+id/details"
-        app:layout_constraintTop_toBottomOf="@id/title"
+        app:layout_constraintTop_toBottomOf="@id/userRegisteredStatetitle"
         android:layout_marginTop="@dimen/eight_dp"
         android:text="@string/thumbnail_error_uploading_details"
         android:layout_width="wrap_content"

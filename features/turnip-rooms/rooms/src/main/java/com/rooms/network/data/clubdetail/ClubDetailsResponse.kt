@@ -4,6 +4,7 @@ import android.os.Parcelable
 import androidx.annotation.Keep
 import com.rooms.network.data.roomList.Room
 import kotlinx.android.parcel.Parcelize
+import java.io.Serializable
 
 @Keep
 data class ClubDetailsResponse(val data: ClubDetails)
@@ -26,5 +27,12 @@ data class ClubDetails(
     val rooms: List<Room>,
     var memberCount: Int,
     var roomCount: Int,
-    var owner: Boolean
-) : Parcelable
+    var owner: Boolean,
+    var permissions: List<String>
+) : Parcelable,Serializable {
+
+    fun isModerator() : Boolean{
+        return permissions.isNotEmpty()
+    }
+
+}

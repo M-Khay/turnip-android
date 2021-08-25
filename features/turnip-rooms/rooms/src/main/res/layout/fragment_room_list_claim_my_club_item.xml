@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="@dimen/thirty_two_dp"
+    android:background="@drawable/background_rounded_corner_gray_black_20dp"
+    android:paddingStart="@dimen/sixteen_dp"
+    android:paddingEnd="@dimen/sixteen_dp">
+
+    <ImageView
+        android:id="@+id/room_image"
+        android:layout_width="@dimen/forty_eight_dp"
+        android:layout_height="@dimen/forty_eight_dp"
+        android:layout_marginLeft="@dimen/sixteen_dp"
+        app:srcCompat="@drawable/ic_rooms"
+        app:layout_constraintStart_toStartOf="parent"
+        android:layout_marginTop="@dimen/sixteen_dp"
+        android:layout_marginBottom="@dimen/sixteen_dp"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"/>
+
+    <TextView
+        android:id="@+id/room_name"
+        style="@style/SpaceBold16spWhiteNormal"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/twelve_dp"
+        android:inputType="textCapWords"
+        android:letterSpacing="0.02"
+        android:lineSpacingExtra="6.4sp"
+        android:text="@string/your_club_title"
+        app:layout_constraintStart_toEndOf="@id/room_image"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent" />
+
+
+
+        <TextView
+            android:id="@+id/enter_button_text"
+            style="@style/Space16spWhiteBold"
+            android:layout_marginTop="@dimen/twenty_two_dp"
+            android:layout_marginBottom="@dimen/twenty_two_dp"
+
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/background_round_corner_accent_14dp"
+            android:paddingLeft="@dimen/twenty_four_sp"
+            android:paddingTop="@dimen/ten_dp"
+            android:paddingRight="@dimen/twenty_four_sp"
+            android:paddingBottom="@dimen/ten_dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            android:text="@string/claim_audio_room" />
+
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>

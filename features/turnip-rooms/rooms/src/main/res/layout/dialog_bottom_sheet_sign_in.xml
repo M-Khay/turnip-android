@@ -9,8 +9,9 @@
         android:id="@+id/constraintLayout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:paddingBottom="@dimen/twenty_four_dp"
         android:background="@drawable/background_rounded_corners_gray_darkest_20dp"
-        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
         tools:layout_editor_absoluteX="1dp">
 
         <RelativeLayout
@@ -18,10 +19,12 @@
             android:layout_width="match_parent"
             android:layout_height="48dp"
             android:layout_marginBottom="20dp"
-            android:layout_margin="@dimen/twenty_dp"
+            android:layout_marginLeft="@dimen/twenty_dp"
+            android:layout_marginRight="@dimen/twenty_dp"
             android:background="@drawable/background_rounded_corner_gray_black_20dp"
-            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/google_sign_in"
             app:layout_constraintEnd_toEndOf="parent"
+            android:layout_marginTop="@dimen/twelve_dp"
             app:layout_constraintHorizontal_bias="0.515"
             app:layout_constraintStart_toStartOf="parent">
 
@@ -33,6 +36,7 @@
                 android:src="@drawable/ic_fb" />
 
             <TextView
+                android:id="@+id/fb_sign_in_tv"
                 android:layout_width="wrap_content"
                 android:layout_height="@dimen/forty_eight_dp"
                 android:layout_centerInParent="true"
@@ -61,7 +65,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginBottom="12dp"
-            android:text="@string/signup_now"
+            android:text="@string/signup_to_claim_club"
             android:textColor="@color/turnip_white"
             android:textSize="@dimen/twenty_two_sp"
             android:textStyle="bold"
@@ -78,7 +82,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginBottom="48dp"
-            android:text="@string/signup_to_claim_your_audio_room"
+            android:text="@string/signup_to_claim_club_sub_heading"
             android:textColor="@color/turnip_grey_med"
             android:textSize="@dimen/sixteen_sp"
             android:fontFamily="@font/space_medium"
@@ -92,7 +96,8 @@
             android:id="@+id/google_sign_in"
             android:layout_width="match_parent"
             android:layout_height="48dp"
-            android:layout_margin="@dimen/twenty_dp"
+            android:layout_marginLeft="@dimen/twenty_dp"
+            android:layout_marginRight="@dimen/twenty_dp"
             android:layout_marginBottom="12dp"
             android:background="@drawable/background_rounded_corner_gray_black_20dp"
             app:layout_constraintBottom_toTopOf="@+id/fb_sign_in"
@@ -107,6 +112,7 @@
                 android:src="@drawable/ic_google" />
 
             <TextView
+                android:id="@+id/google_sign_in_tv"
                 android:layout_width="wrap_content"
                 android:layout_height="@dimen/forty_eight_dp"
                 android:layout_centerInParent="true"
@@ -132,6 +138,59 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             android:src="@drawable/ic_close_icon" />
+
+        <TextView
+            android:id="@+id/show_signup"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:visibility="gone"
+            style="@style/SpaceBold14spWhiteNormal"
+            app:layout_constraintTop_toBottomOf="@id/fb_sign_in"
+            android:text="Signup Instead"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            android:layout_marginTop="@dimen/thirty_two_dp"/>
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/show_login"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_marginTop="@dimen/thirty_two_dp"
+            app:layout_constraintTop_toBottomOf="@id/fb_sign_in"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent">
+
+            <TextView
+                android:id="@+id/show_login_tv1"
+                style="@style/SpaceBold14spWhiteNormal"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Already a member? "
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintEnd_toStartOf="@+id/show_login_tv2"
+                app:layout_constraintHorizontal_bias="0.5"
+                app:layout_constraintHorizontal_chainStyle="packed"
+                app:layout_constraintStart_toStartOf="parent" />
+
+            <TextView
+                android:id="@+id/show_login_tv2"
+                style="@style/SpaceBold14spAccentNormal"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/eight_dp"
+                android:text="Login"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintHorizontal_bias="0.5"
+                app:layout_constraintStart_toEndOf="@+id/show_login_tv1" />
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
     </androidx.constraintlayout.widget.ConstraintLayout>
+
+
+
+
 
 </androidx.constraintlayout.widget.ConstraintLayout>

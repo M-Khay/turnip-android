@@ -74,6 +74,7 @@
 -keep class gg.turnip.streamer.ui.streamSetup.streamView.UserInfo { <fields>; }
 -keep class gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerFBAuthParam { <fields>; }
 -keep class gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerGoogleAuthParam { <fields>; }
+-keep class gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerTwitchAuthParam { <fields>; }
 -keep class gg.turnip.streamer.ui.streamSetup.gameSelect.StreamMeDataResponse { <fields>; }
 -keep class gg.turnip.streamer.network.data.CreateStreamRequest { <fields>; }
 -keep class gg.turnip.streamer.network.enitity.UserInfo { <fields>; }
@@ -123,6 +124,8 @@
 -keep class com.rooms.network.data.roomInvite.RoomInviteDetails{<fields>;}
 -keep class com.rooms.network.data.pusher.RoomPusherEvent{<fields>;}
 
+-keepnames class gg.turnip.streamer.ui.*
+
 
 # Prevent proguard from stripping interface information from TypeAdapter, TypeAdapterFactory,
 # JsonSerializer, JsonDeserializer instances (so they can be used in @JsonAdapter)
@@ -164,3 +167,22 @@
 # Show unobfuscated logs on Firebase.
 -keepattributes SourceFile,LineNumberTable        # Keep file names and line numbers.
 -keep public class * extends java.lang.Exception  # Optional: Keep custom exceptions.
+
+# Razor pay
+-keepclassmembers class * {
+  @android.webkit.JavascriptInterface <methods>;
+}
+
+-keepattributes JavascriptInterface
+
+-keepattributes *Annotation*
+
+-dontwarn com.razorpay.**
+
+-keep class com.razorpay.** {*;}
+
+-optimizations !method/inlining/*
+
+-keepclasseswithmembers class * {
+    public void onPayment*(...);
+}

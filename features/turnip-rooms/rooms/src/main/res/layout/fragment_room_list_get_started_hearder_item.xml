@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="@dimen/forty_eight_dp">
+
+
+    <ImageView
+        android:id="@+id/get_started_iv"
+        android:layout_width="@dimen/eighty_dp"
+        android:layout_height="@dimen/eighty_dp"
+        android:layout_marginLeft="@dimen/sixteen_dp"
+        android:src="@drawable/ic_get_started_with_clubs"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <TextView
+        android:id="@+id/get_started_heading_tv"
+        style="@style/SpaceBold20spWhiteBold"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/twenty_four_sp"
+        android:letterSpacing="0.02"
+        android:text="@string/get_started_with_clubs_tex"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/get_started_iv" />
+
+
+    <TextView
+        android:id="@+id/room_member_count"
+        style="@style/SpaceSemiBold14spWhiteNormal"
+        android:layout_width="0dp"
+        android:layout_marginStart="@dimen/thirty_two_dp"
+        android:layout_marginEnd="@dimen/thirty_two_dp"
+        android:layout_height="wrap_content"
+        android:lineHeight="20sp"
+        android:layout_marginTop="@dimen/twelve_dp"
+        android:text="@string/get_started_with_clubs_sub_heading_tex"
+        android:gravity="center"
+        app:layout_constrainedWidth="true"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/get_started_heading_tv"
+        />
+</androidx.constraintlayout.widget.ConstraintLayout>

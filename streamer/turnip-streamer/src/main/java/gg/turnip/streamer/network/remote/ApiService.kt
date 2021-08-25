@@ -3,15 +3,21 @@ package gg.turnip.streamer.network.remote
 import gg.turnip.streamer.infobar.GetOverlayInfoResponse
 import gg.turnip.streamer.network.data.CreateStreamRequest
 import gg.turnip.streamer.network.data.CreateStreamResponse
+import gg.turnip.streamer.network.data.CustomRTMPRequestBody
 import gg.turnip.streamer.network.data.TurnipResponse
+import gg.turnip.streamer.network.data.kyc.EarningsResponse
+import gg.turnip.streamer.network.data.kyc.KYCDetailsResponse
+import gg.turnip.streamer.network.data.kyc.KYCMetaData
 import gg.turnip.streamer.network.data.thumbnail.GetThumbnailInfoResponse
 import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatReplyOverlayModel
 import gg.turnip.streamer.ui.streamSetup.gameSelect.GameSetupStreamOptionsResponse
+import gg.turnip.streamer.ui.streamSetup.gameSelect.MeData
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamDescParam
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamMeDataResponse
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerFBAuthParam
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerGameDescResponse
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerGoogleAuthParam
+import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.*
 import okhttp3.RequestBody
 import okhttp3.ResponseBody
 import retrofit2.Response
@@ -47,6 +53,11 @@ interface ApiService {
     @POST(ApiConstant.GOOGLE_AUTH)
     suspend fun googleAuth(
         @Body streamerGoogleAuthParam: StreamerGoogleAuthParam
+    ): Response<StreamMeDataResponse>
+
+    @POST(ApiConstant.TWITCH_AUTH)
+    suspend fun twitchAuth(
+        @Body twitchAuthParam: StreamerTwitchAuthParam
     ): Response<StreamMeDataResponse>
 
     @POST(ApiConstant.FACEBOOK_AUTH)
@@ -103,5 +114,20 @@ interface ApiService {
         @Path("streamId") streamId: String,
         @Body chatReplyOverlayModel: ChatReplyOverlayModel
     ): Response<ResponseBody>
+
+
+    @POST(ApiConstant.REGISTER_KYC)
+    suspend fun registerForKYC(
+        @Body request : KYCMetaData
+    ): Response<ResponseBody>
+
+    @GET(ApiConstant.REGISTER_KYC)
+    suspend fun getKYCData(): Response<KYCDetailsResponse>
+
+    @GET(ApiConstant.USER_EARNINGS)
+    suspend fun getEarnings(): Response<EarningsResponse>
+
+    @POST(ApiConstant.CUSTOM_RTMP)
+    suspend fun updateCustomRTMP(@Body data: CustomRTMPRequestBody): Response<StreamMeDataResponse>
 
 }

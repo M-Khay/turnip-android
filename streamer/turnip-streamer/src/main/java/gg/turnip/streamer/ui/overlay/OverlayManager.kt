@@ -18,28 +18,49 @@ import android.os.Handler
 import android.os.SystemClock
 import android.provider.Settings
 import android.view.*
+import android.view.WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
 import android.view.animation.AnimationUtils
+import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.annotation.RequiresApi
 import androidx.cardview.widget.CardView
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.Observer
+import com.bumptech.glide.Glide
+import com.bumptech.glide.load.resource.bitmap.CenterCrop
+import com.bumptech.glide.load.resource.bitmap.RoundedCorners
+import com.example.turnip_audio.AudioSpeakerListener
+import com.example.turnip_audio.TurnipAudioApi
+import com.example.turnip_audio.data.SpeakerData
+import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
+import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.R
+import gg.turnip.streamer.donation.DonationEffect
 import gg.turnip.streamer.encoder.video.Resolution
+import gg.turnip.streamer.network.remote.ApiClient
 import gg.turnip.streamer.ui.overlay.expanded.ExpandedOverlay
 import gg.turnip.streamer.ui.overlay.expanded.ExpandedPortraitOverlay
 import gg.turnip.streamer.ui.overlay.expanded.footer.OverlayFooterPanelViewModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatReplyOverlayModel
 import gg.turnip.streamer.utils.Config
 import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.Constants.Analytics.BUBBLE_NOT_VISIBLE
+import gg.turnip.streamer.utils.Constants.Analytics.REMOVING_BUBBLE
+import gg.turnip.streamer.utils.Constants.Analytics.SHOWING_BUBBLE
 import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.Prefs
 import gg.turnip.streamer.utils.ui.InfoTooltip
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.launch
 
 class OverlayManager(
     val context: Context,
@@ -49,10 +70,12 @@ class OverlayManager(
     private var micOn: Boolean = true,
     private var screenShareOn: Boolean = true,
     private var internalAudioPercentage: Int,
-    private var selectedBitrateFactor: Int
+    private var selectedBitrateFactor: Int,
+    private val repository: ApiClient
 ) : View.OnClickListener, ExpandedOverlay.ExpandedOverlayListener,
     ExpandedPortraitOverlay.ExpandedPortraitOverlayListener {
     companion object {
+        const val TAG = "OverlayManager"
         const val CODE_DRAW_OVER_OTHER_APP_PERMISSION = 2084
         fun requireDrawOverlaysPermission(context: Context): Boolean =
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(context)
@@ -95,8 +118,11 @@ class OverlayManager(
         fun getSelectedResolution(): Resolution.ResolutionValue
         fun onNewBitrateSelected(newBitrate: Int)
         fun getCurrentStreamVideoBitrate(): LiveData<Long?>
-        fun getFrameDropData() : LiveData<Long>
         fun sendChatReply(chatReplyOverlayModel: ChatReplyOverlayModel)
+        fun getFrameDropData(): LiveData<Long>
+        fun showStopStreamDialog()
+        fun forceReconnect()
+        fun embedDonationEffect(donationEffect: DonationEffect)
     }
 
     private val viewModel = OverlaySharedViewModel()
@@ -109,10 +135,13 @@ class OverlayManager(
     private var live: View? = null
     private var play: View? = null
     private var audio: View? = null
-    private var logo: View? = null
+    private var logo: ImageView? = null
     private var cameraControl: View? = null
     private var micControl: View? = null
     private var streamControl: View? = null
+    private var speakerContainer : LinearLayout? = null
+    var speakerNameTV : TextView? = null
+    var memberCountTV : TextView? = null
     private val windowManager = context.getSystemService(WINDOW_SERVICE) as WindowManager
 
     private var alertDialog: AlertDialog? = null
@@ -122,8 +151,8 @@ class OverlayManager(
 
     private var turnipToastInfoView: View? = null
 
-    private lateinit var expandedOverlay: ExpandedOverlay
-    private lateinit var expandedPortraitOverlay: ExpandedPortraitOverlay
+    private var expandedOverlay: ExpandedOverlay? = null
+    private var expandedPortraitOverlay: ExpandedPortraitOverlay? = null
     private var dndEnabledByApp: Boolean = false
     private fun bubbleViewInitialParams(flag: Int) = WindowManager.LayoutParams(
         WindowManager.LayoutParams.WRAP_CONTENT,
@@ -143,11 +172,85 @@ class OverlayManager(
         viewModel.setInternalAudioPercentage(internalAudioPercentage)
     }
 
+    private val speakerListener = object : AudioSpeakerListener {
+        override fun onAudioSpeakerSourceAdded(liveData: MutableLiveData<SpeakerData>) {
+            GlobalScope.launch(Dispatchers.Main) {
+                android.util.Log.d(TAG, "onAudioSpeakerSourceAdded: $liveData")
+                speakerContainer?.visibility = View.VISIBLE
+                observeExternalSpeakerInfo(liveData)
+            }
+        }
+
+        override fun onAudioSpeakerRemoved(speakerData: MutableLiveData<SpeakerData>?) {
+            GlobalScope.launch(Dispatchers.Main) {
+                android.util.Log.d(TAG, "onAudioSpeakerSourceAdded: $speakerData")
+                speakerData?.removeObserver(speakerObserver)
+                speakerContainer?.visibility = View.GONE
+                setSpeakerDefaultState()
+            }
+        }
+    }
+
+    private val speakerObserver = Observer<SpeakerData?> {
+        if (it == null) {
+            setSpeakerDefaultState()
+            return@Observer
+        }
+        if (it.volume < 20) {
+            logo?.alpha = 0.7f
+            speakerNameTV?.alpha = 0.7f
+            return@Observer
+        } else {
+            logo?.alpha = 1f
+            speakerNameTV?.alpha = 1f
+        }
+
+        val name: String? = it.name
+        if (name.isNullOrEmpty().not()) {
+            if (speakerNameTV?.text != name) {
+                speakerNameTV?.text = name
+            }
+        }
+        val profilePic: String? = it.displayPic
+
+        logo?.let { iv ->
+            if (iv.tag != profilePic) {
+                if (profilePic.isNullOrEmpty()) {
+                    setSpeakerDefaultState()
+                } else {
+                    Glide.with(context).load(profilePic)
+                        .error(
+                            Glide.with(context).load(R.drawable.turnip_bubble_logo)
+                                .transform(CenterCrop(), RoundedCorners(48))
+                        )
+                        .transform(CenterCrop(), RoundedCorners(48))
+                        .into(iv)
+                    iv.tag = profilePic
+                }
+
+            }
+        }
+
+        memberCountTV?.text = it.memberCount.toString()
+
+    }
+
+    private fun setSpeakerDefaultState() {
+        logo?.let {
+            it.setImageResource(R.drawable.turnip_bubble_logo)
+            it.tag = ""
+            it.alpha = 1f
+        }
+        speakerNameTV?.text= ""
+        speakerNameTV?.alpha = 1f
+
+    }
+
     private fun turnipToastInfoViewParams(flag: Int) = WindowManager.LayoutParams(
         WindowManager.LayoutParams.WRAP_CONTENT,
         WindowManager.LayoutParams.WRAP_CONTENT,
         flag,
-        WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+        WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or FLAG_NOT_TOUCHABLE,
         PixelFormat.TRANSLUCENT
     ).apply {
         gravity =
@@ -174,20 +277,20 @@ class OverlayManager(
         cameraOn = streamCamera
         screenShareOn = screenShare
         initializeViewState()
-        expandedOverlay.setActionViewsInitState(streamCamera, streamAudio, screenShare)
-        expandedPortraitOverlay.setActionViewsInitState(streamCamera, streamAudio, screenShare)
+        expandedOverlay?.setActionViewsInitState(streamCamera, streamAudio, screenShare)
+        expandedPortraitOverlay?.setActionViewsInitState(streamCamera, streamAudio, screenShare)
     }
 
-    fun subscribeEvetns(channelId: String) {
-        expandedOverlay.subscribeEvents(channelId)
+    fun subscribeEvents(channelId: String) {
+        expandedOverlay?.subscribeEvents(channelId)
     }
 
     fun configurationChange(orientation: Int) {
         shouldUpdateUI = true
         if (orientation == Configuration.ORIENTATION_PORTRAIT) {
-            expandedOverlay.removeView()
+            expandedOverlay?.removeView()
         } else if (orientation == Configuration.ORIENTATION_LANDSCAPE) {
-            expandedPortraitOverlay.removeView()
+            expandedPortraitOverlay?.removeView()
         }
     }
 
@@ -245,11 +348,16 @@ class OverlayManager(
                         Constants.TRACK_CLICK_STOP,
                         Property(Constants.initiatedFrom, Constants.bubble)
                     )
+
                     stopStreamConfirmationDialog()
+                }
+                OverlayFooterPanelViewModel.Controller.FORCE_RECONNECT -> {
+                    listener?.forceReconnect()
                 }
             }
         })
-        viewModel.getInernalAudioObservable().observe(lifecycleOwner, Observer {
+        viewModel.getInternalAudioObservable().observe(lifecycleOwner, Observer {
+            Log.e("Internal Audio", "Updating internal Audio ${this::class.java.canonicalName} to ${it}")
             internalAudioPercentage = it
             listener?.onInternalAudioPercentageChange(it)
         })
@@ -265,8 +373,19 @@ class OverlayManager(
 
     fun isBubbleVisible() = floatingView != null
 
+    fun updateInternalAudioPercentage(internalAudioPercentage: Int) {
+        this.internalAudioPercentage = internalAudioPercentage
+        this.expandedOverlay?.updateInternalAudioPercentage(this.internalAudioPercentage)
+        this.expandedPortraitOverlay?.updateInternalAudioPercentage(this.internalAudioPercentage)
+    }
+
+    fun updateBitrateFactor(bitrate: Int) {
+        this.selectedBitrateFactor = bitrate
+        this.expandedOverlay?.updateBitrateFactor(this.selectedBitrateFactor)
+        this.expandedPortraitOverlay?.updateBitrateFactor(this.selectedBitrateFactor)
+    }
+
     fun setupOverlayExpandedView() {
-        if (!this::expandedOverlay.isInitialized)
             expandedOverlay = ExpandedOverlay(
                 context,
                 lifecycleOwner,
@@ -277,11 +396,11 @@ class OverlayManager(
                 screenShareOn,
                 internalAudioPercentage,
                 selectedBitrateFactor,
-                listener?.getSelectedResolution()
+                listener?.getSelectedResolution(),
+                repository
             ) {
                 listener?.isStreaming() ?: false
             }
-        if (!this::expandedPortraitOverlay.isInitialized)
             expandedPortraitOverlay = ExpandedPortraitOverlay(
                 context,
                 lifecycleOwner,
@@ -292,7 +411,8 @@ class OverlayManager(
                 screenShareOn,
                 internalAudioPercentage,
                 selectedBitrateFactor,
-                listener?.getSelectedResolution()
+                listener?.getSelectedResolution(),
+                repository
             ) {
                 listener?.isStreaming() ?: false
             }
@@ -300,6 +420,7 @@ class OverlayManager(
     }
 
     fun setUpBubbleView(layoutId: Int) {
+        TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)?.track(context, SHOWING_BUBBLE)
         floatingView = LayoutInflater.from(context).inflate(layoutId, null)
         textureView = floatingView?.findViewById(R.id.camera_preview) as TextureView
         camera_view_container = floatingView?.findViewById(R.id.camera_view_container) as CardView
@@ -308,6 +429,7 @@ class OverlayManager(
         toolTipView = floatingView?.findViewById(R.id.toolTipView)
         audio = floatingView?.findViewById(R.id.audio_icon)
         logo = floatingView?.findViewById(R.id.turnip_logo)
+        speakerContainer = floatingView?.findViewById(R.id.speaker_container)
         play = floatingView?.findViewById(R.id.play_button)
         //Add the view to the window.
 
@@ -349,118 +471,137 @@ class OverlayManager(
 
         showBubbleToolTip(textureView!!)
 
-        floatingView?.setOnTouchListener(object : View.OnTouchListener {
-            private var initialX = 0
-            private var initialY = 0
-            private var initialTouchX = 0f
-            private var initialTouchY = 0f
+        listenForExternalSpeakerDetail()
 
-            @SuppressLint("ClickableViewAccessibility")
-            override fun onTouch(v: View?, event: MotionEvent?): Boolean {
-                when (event!!.action) {
-                    MotionEvent.ACTION_DOWN -> {
-                        //remember the initial position.
-                        initialX = params.x
-                        initialY = params.y
-                        //get the touch location
-                        initialTouchX = event.rawX
-                        initialTouchY = event.rawY
-                        dismissBubbleView?.visibility = View.GONE
+        floatingView?.let {
+            it.setOnTouchListener(object : View.OnTouchListener {
+                private var initialX = 0
+                private var initialY = 0
+                private var initialTouchX = 0f
+                private var initialTouchY = 0f
 
-                        return true
-                    }
-                    MotionEvent.ACTION_UP -> {
-                        val Xdiff = (event.rawX - initialTouchX).toInt()
-                        val Ydiff = (event.rawY - initialTouchY).toInt()
+                @SuppressLint("ClickableViewAccessibility")
+                override fun onTouch(v: View?, event: MotionEvent?): Boolean {
+                    when (event!!.action) {
+                        MotionEvent.ACTION_DOWN -> {
+                            //remember the initial position.
+                            initialX = params.x
+                            initialY = params.y
+                            //get the touch location
+                            initialTouchX = event.rawX
+                            initialTouchY = event.rawY
+                            dismissBubbleView?.visibility = View.GONE
 
-                        //The check for Xdiff <10 && YDiff< 10 because sometime elements moves a little while clicking.
-                        //So that is click event.
-                        if (Xdiff < 10 && Ydiff < 10) {
-                            listener?.run {
-                                if (isStreaming()) {
-                                    val orientation: Int =
-                                        context.resources.configuration.orientation
-                                    AnalyticsApiImpl.track(
-                                        context,
-                                        Constants.TRACK_OPEN_STREAM_OVERLAY
-                                    )
-                                    if (orientation == Configuration.ORIENTATION_LANDSCAPE) { // In landscape
-                                        shouldUpdateUI = expandedOverlay.toggleOverlayView(
-                                            micOn,
-                                            cameraOn,
-                                            screenShareOn,
-                                            shouldUpdateUI,
-                                            listener.getCurrentStreamVideoBitrate(),
-                                            listener.getFrameDropData()
+                            return true
+                        }
+                        MotionEvent.ACTION_UP -> {
+                            val Xdiff = (event.rawX - initialTouchX).toInt()
+                            val Ydiff = (event.rawY - initialTouchY).toInt()
 
+                            //The check for Xdiff <10 && YDiff< 10 because sometime elements moves a little while clicking.
+                            //So that is click event.
+                            if (Xdiff < 10 && Ydiff < 10) {
+                                listener?.run {
+                                    if (isStreaming()) {
+                                        val orientation: Int =
+                                            context.resources.configuration.orientation
+                                        AnalyticsApiImpl.track(
+                                            context,
+                                            Constants.TRACK_OPEN_STREAM_OVERLAY
                                         )
-                                    } else {
-                                        shouldUpdateUI = expandedPortraitOverlay.toggleOverlayView(
-                                            micOn,
-                                            cameraOn,
-                                            screenShareOn,
-                                            shouldUpdateUI,
-                                            listener.getCurrentStreamVideoBitrate(),
-                                            listener.getFrameDropData()
-                                        )
+                                        if (orientation == Configuration.ORIENTATION_LANDSCAPE) { // In landscape
+                                            shouldUpdateUI = expandedOverlay?.toggleOverlayView(
+                                                micOn,
+                                                cameraOn,
+                                                screenShareOn,
+                                                shouldUpdateUI,
+                                                listener.getCurrentStreamVideoBitrate(),
+                                                listener.getFrameDropData()
+
+                                            ) ?: false
+                                        } else {
+                                            shouldUpdateUI =
+                                                expandedPortraitOverlay?.toggleOverlayView(
+                                                    micOn,
+                                                    cameraOn,
+                                                    screenShareOn,
+                                                    shouldUpdateUI,
+                                                    listener.getCurrentStreamVideoBitrate(),
+                                                    listener.getFrameDropData()
+                                                ) ?: false
+                                        }
+                                    } else if (!isStarting()) {
+                                        startStream()
+                                        connectingStream()
+                                        hideTurnipToastInfoView()
+                                        initStreamTime()
                                     }
-                                } else if (!isStarting()) {
-                                    startStream()
-                                    connectingStream()
-                                    hideTurnipToastInfoView()
-                                    initStreamTime()
                                 }
-                            }
 
-                        } else {
-                            //stop everything
+                            } else {
+                                //stop everything
+
+                                if (!listener!!.isStreaming() && isViewOverlapping(
+                                        dismissBubbleView!!,
+                                        v!!
+                                    )
+                                ) stopStreamConfirmationDialog(
+                                    context.getString(R.string.cancel_streaming),
+                                    context.getString(R.string.cancel_streaming_desc)
+                                )
+
+
+                            }
+                            dismissBubbleView?.visibility = View.GONE
+                        }
+                        MotionEvent.ACTION_MOVE -> {
+                            //Calculate the X and Y coordinates of the view.
+                            params.x = initialX + (event.rawX - initialTouchX).toInt()
+                            params.y = initialY + (event.rawY - initialTouchY).toInt()
+                            //Update the layout with new X & Y coordinate
+                            if (!listener!!.isStreaming()) dismissBubbleView?.visibility =
+                                View.VISIBLE
 
                             if (!listener!!.isStreaming() && isViewOverlapping(
                                     dismissBubbleView!!,
                                     v!!
                                 )
-                            ) stopStreamConfirmationDialog(
-                                context.getString(R.string.cancel_streaming),
-                                context.getString(R.string.cancel_streaming_desc)
-                            )
+                            ) {
+                                if (!vibrateOn) {
+                                    vibrateOn = true
+                                    Config.doVibrate(context)
+                                }
+                            } else vibrateOn = false
 
 
+                            windowManager.updateViewLayout(it, params)
+                            return true
                         }
-                        dismissBubbleView?.visibility = View.GONE
+
                     }
-                    MotionEvent.ACTION_MOVE -> {
-                        //Calculate the X and Y coordinates of the view.
-                        params.x = initialX + (event.rawX - initialTouchX).toInt()
-                        params.y = initialY + (event.rawY - initialTouchY).toInt()
-                        //Update the layout with new X & Y coordinate
-                        if (!listener!!.isStreaming()) dismissBubbleView?.visibility = View.VISIBLE
-
-                        if (!listener!!.isStreaming() && isViewOverlapping(
-                                dismissBubbleView!!,
-                                v!!
-                            )
-                        ) {
-                            if (!vibrateOn) {
-                                vibrateOn = true
-                                Config.doVibrate(context)
-                            }
-                        } else vibrateOn = false
-
-
-                        windowManager.updateViewLayout(floatingView, params)
-                        return true
-                    }
-
+                    return false
                 }
-                return false
-            }
-        })
+            })
+        }
 
         initializeViewState()
         wireObserver()
 
         AnalyticsApiImpl.setScreen(
             context, Constants.STREAMING, Constants.PROP_START_STREAMING
+        )
+    }
+
+    private fun listenForExternalSpeakerDetail() {
+        memberCountTV = floatingView?.findViewById(R.id.member_count)
+        speakerNameTV = floatingView?.findViewById(R.id.speaker_name)
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipAudioApi::class.java)
+            ?.registerAudioSpeakerListener(speakerListener)
+    }
+
+    fun observeExternalSpeakerInfo(liveData: MutableLiveData<SpeakerData>) {
+        liveData.observe(
+            lifecycleOwner, speakerObserver
         )
     }
 
@@ -589,11 +730,11 @@ class OverlayManager(
     }
 
     private fun resizeBubbleWhenCameraChange(cameraOn: Boolean) {
-        var height = 48F
-        var width = 48F
+        var height = 40F
+        var width = 40F
         if (cameraOn) {
-            height = 60F
-            width = 60F
+            height = 48F
+            width = 48F
         }
         camera_view_container.apply {
             val params: ViewGroup.LayoutParams =
@@ -692,13 +833,13 @@ class OverlayManager(
     override fun onClick(v: View?) {
         when (v?.id) {
             R.id.camera_control -> toggleCamera()
-
             R.id.mic_control -> toggleMic()
             R.id.stream_control -> toggleStreamPlay()
         }
     }
 
     private fun connectingStream() {
+        viewModel.setStreamStatus(OverlaySharedViewModel.StreamStatus.CONNECTING)
         play?.visibility = View.GONE
         progressBar?.visibility = View.VISIBLE
     }
@@ -712,10 +853,14 @@ class OverlayManager(
         play?.visibility = View.GONE
         live?.background = context.getDrawable(R.drawable.overlay_live_background)
         live?.visibility = View.VISIBLE
-        viewModel.setStreamStatus(true)
+        viewModel.setStreamStatus(OverlaySharedViewModel.StreamStatus.LIVE)
     }
 
     fun streamOffline() {
+        viewModel.setStreamStatus(OverlaySharedViewModel.StreamStatus.OFFLINE)
+        if(progressBar?.isVisible == false){
+            AnalyticsApiImpl.track(context, Constants.Analytics.STREAM_DISCONNECTED)
+        }
         progressBar?.visibility = View.VISIBLE
         play?.visibility = View.GONE
         live?.background = context.getDrawable(R.drawable.overlay_offline_background)
@@ -726,17 +871,27 @@ class OverlayManager(
         progressBar?.visibility = View.GONE
         live?.visibility = View.GONE
         play?.visibility = View.VISIBLE
-        viewModel.setStreamStatus(false)
+        viewModel.setStreamStatus(OverlaySharedViewModel.StreamStatus.OFFLINE)
         disabledDND()
     }
 
     fun removeView() {
         floatingView?.run {
+            TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)?.track(context, REMOVING_BUBBLE)
             windowManager.removeView(this)
             floatingView = null
+        } ?: TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)?.track(
+            context,
+            BUBBLE_NOT_VISIBLE
+        )
+        expandedOverlay?.run {
+            removeView()
+            overlayCleanUp()
         }
-        expandedOverlay.removeView()
-        expandedPortraitOverlay.removeView()
+        expandedPortraitOverlay?.run {
+            removeView()
+            overlayCleanUp()
+        }
         turnipToastInfoView?.run {
             windowManager.removeView(this)
             turnipToastInfoView = null
@@ -744,7 +899,8 @@ class OverlayManager(
     }
 
     private fun stopStreamConfirmationDialog() {
-        if (alertDialog == null) {
+        listener?.showStopStreamDialog()
+        /*if (alertDialog == null) {
             alertDialog = AlertDialog.Builder(context)
                 .setTitle(context.getString(R.string.stop_streaming))
                 .setMessage(context.getString(R.string.stop_streaming_desc))
@@ -757,7 +913,7 @@ class OverlayManager(
         }
 
         alertDialog!!.window!!.setType(getAlertWindowFlag())
-        alertDialog!!.show()
+        alertDialog!!.show()*/
     }
 
     private fun stopStreamConfirmationDialog(title: String, desc: String) {
@@ -776,7 +932,6 @@ class OverlayManager(
         alertDialog!!.window!!.setType(getAlertWindowFlag())
         alertDialog!!.show()
     }
-
 
 
     @RequiresApi(Build.VERSION_CODES.M)
@@ -814,26 +969,30 @@ class OverlayManager(
 
     fun endStreamBeforeGoingLive() {
         listener?.stopInactiveStreamAndService()
-        expandedOverlay.removeView()
-        expandedOverlay.resetViews()
-        expandedPortraitOverlay.removeView()
-        expandedPortraitOverlay.resetViews()
+        expandedOverlay?.removeView()
+        expandedOverlay?.resetViews()
+        expandedPortraitOverlay?.removeView()
+        expandedPortraitOverlay?.resetViews()
+
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipAudioApi::class.java)
+            ?.removeAudioSpeakerListener(speakerListener)
         //  listener?.stopServiceBeforeGoingLive()
     }
 
     fun endStream() {
-        listener?.stopStreamAndService()
-        expandedOverlay.removeView()
-        expandedOverlay.resetViews()
-        expandedPortraitOverlay.removeView()
-        expandedPortraitOverlay.resetViews()
+//        listener?.stopStreamAndService()
+        expandedOverlay?.removeView()
+        expandedOverlay?.resetViews()
+        expandedPortraitOverlay?.removeView()
+        expandedPortraitOverlay?.resetViews()
         hideTurnipToastInfoView()
 //        listener?.stopService()
     }
 
-    fun restartStream() {
+    fun restartStream(startTime: Long?) {
         listener?.startStream()
         connectingStream()
+        startTime?.let { viewModel.streamStartTime = it }
     }
 
 
@@ -841,5 +1000,11 @@ class OverlayManager(
 //        val format = SimpleDateFormat("hh:mm:ss aa")
         val currentTime = SystemClock.elapsedRealtime()
         viewModel.streamStartTime = currentTime
+    }
+
+    fun getStreamStartTime(): Long = viewModel.streamStartTime
+
+    override fun applyDonationEffect(donationEffect: DonationEffect) {
+        listener?.embedDonationEffect(donationEffect)
     }
 }

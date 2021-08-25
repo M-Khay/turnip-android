@@ -12,7 +12,7 @@
         android:layout_centerInParent="true">
 
         <ImageView
-            android:id="@+id/imageView2"
+            android:id="@+id/ivLocked"
             android:layout_width="@dimen/one_hundred_sixty_dp"
             android:layout_height="@dimen/one_hundred_sixty_dp"
             android:layout_marginTop="@dimen/zero_dp"
@@ -43,7 +43,7 @@
             android:text="@string/oopsie_something_s_wrong"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/imageView2" />
+            app:layout_constraintTop_toBottomOf="@+id/ivLocked" />
 
         <TextView
             android:id="@+id/textView9"

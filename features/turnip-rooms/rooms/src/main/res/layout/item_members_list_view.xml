@@ -21,7 +21,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="16dp"
-        android:text="Chintu"
+        android:drawablePadding="@dimen/four_dp"
         style="@style/Space16spWhiteBold"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toEndOf="@+id/display_pic"
@@ -35,7 +35,7 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:srcCompat="@drawable/ic_minus" />
+        app:srcCompat="@drawable/ic_item_options" />
 
     <ImageView
         android:id="@+id/speaker_state"

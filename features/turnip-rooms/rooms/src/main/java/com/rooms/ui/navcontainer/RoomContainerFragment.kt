@@ -15,19 +15,20 @@ import androidx.navigation.fragment.NavHostFragment
 import com.example.rooms_ui.R
 import com.rooms.service.RoomService
 import com.rooms.ui.main.RoomsListFragmentDirections
-import com.rooms.ui.room.RoomDetailsFragment
+import gg.turnip.auth.helper.TwitchBrandSignInHelper
 import gg.turnip.auth.helper.YoutubeBrandSignInHelper
 import gg.turnip.platform.TurnipActivity
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamerError.ErrorParam
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerGoogleAuthParam
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerSetupGameDescriptionViewModel
-import gg.turnip.streamer.ui.user.ProfileFragment
+import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerTwitchAuthParam
 import gg.turnip.streamer.utils.Config
+import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.PermissionHelper
 
-class RoomContainerFragment : Fragment() ,  ActivityCompat.OnRequestPermissionsResultCallback{
+class RoomContainerFragment : Fragment(), ActivityCompat.OnRequestPermissionsResultCallback {
 
     private val viewModel: StreamerSharedViewModel by activityViewModels()
     private lateinit var mNavController: NavController
@@ -74,8 +75,11 @@ class RoomContainerFragment : Fragment() ,  ActivityCompat.OnRequestPermissionsR
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         when (requestCode) {
-            YoutubeBrandSignInHelper.CHROME_CUSTOM_TAB_REQUEST_CODE -> {//check if chrome custom tab is closed without selecting any acc
-                viewModel.isChromeCustomTabClosed.postValue(false)
+            YoutubeBrandSignInHelper.CHROME_CUSTOM_TAB_YOUTUBE_REQUEST_CODE -> {//check if chrome custom tab is closed without selecting any acc
+                viewModel.isChromeCustomTabClosed.postValue(Pair(StreamerSharedViewModel.StreamingPlatform.YOUTUBE,false))
+            }
+            TwitchBrandSignInHelper.CHROME_CUSTOM_TAB_TWITCH_REQUEST_CODE -> {//check if chrome custom tab is closed without selecting any acc
+                viewModel.isChromeCustomTabClosed.postValue(Pair(StreamerSharedViewModel.StreamingPlatform.TWITCH,false))
             }
         }
     }
@@ -85,38 +89,71 @@ class RoomContainerFragment : Fragment() ,  ActivityCompat.OnRequestPermissionsR
             return
         }
         val code = intent?.data?.getQueryParameter("code")
-        if (code != null) {
-            Log.e("Code", code)
-            viewModel.googleAuth(StreamerGoogleAuthParam(code), requireActivity())
-            viewModel.googleAuthToken.postValue(code)
-            viewModel.selectedStreamingPlatform.add(StreamerSharedViewModel.StreamingPlatform.YOUTUBE)
-            viewModel.isChromeCustomTabClosed.postValue(true)
-
-        } else {
-            val error = intent?.data?.getQueryParameter("error")
-            viewModel.isChromeCustomTabClosed.postValue(false)
-            if (error != null) Config.showErrorBottomSheet(
-                ErrorParam(
-                    "Youtube Error",
-                    error,
-                    "OK",
-                    null
-                ), requireActivity()
-            )
+        when(intent?.data?.path){
+            Constants.TWITCH_URI_PATH->{
+                if (code != null) {
+                    Log.e("Code", code)
+                    viewModel.twitchAuth(StreamerTwitchAuthParam(code), requireActivity())
+                    viewModel.twitchAuthToken.postValue(code)
+                    viewModel.selectedStreamingPlatform.add(StreamerSharedViewModel.StreamingPlatform.TWITCH)
+                    viewModel.isChromeCustomTabClosed.postValue(Pair(StreamerSharedViewModel.StreamingPlatform.TWITCH,true))
+                } else {
+                    val error = intent.data?.getQueryParameter("error")
+                    viewModel.isChromeCustomTabClosed.postValue(Pair(StreamerSharedViewModel.StreamingPlatform.TWITCH,false))
+                    if (error != null) Config.showErrorBottomSheet(
+                        ErrorParam(
+                            "Twitch Error",
+                            error,
+                            "OK",
+                            null
+                        ), requireActivity()
+                    )
+                }
+            }
+            Constants.YT_URI_PATH->{
+                if (code != null) {
+                    Log.e("Code", code)
+                    viewModel.googleAuth(StreamerGoogleAuthParam(code), requireActivity())
+                    viewModel.googleAuthToken.postValue(code)
+                    viewModel.selectedStreamingPlatform.add(StreamerSharedViewModel.StreamingPlatform.YOUTUBE)
+                    viewModel.isChromeCustomTabClosed.postValue(Pair(StreamerSharedViewModel.StreamingPlatform.YOUTUBE,true))
+                } else {
+                    val error = intent.data?.getQueryParameter("error")
+                    viewModel.isChromeCustomTabClosed.postValue(Pair(StreamerSharedViewModel.StreamingPlatform.YOUTUBE,false))
+                    if (error != null) Config.showErrorBottomSheet(
+                        ErrorParam(
+                            "Youtube Error",
+                            error,
+                            "OK",
+                            null
+                        ), requireActivity()
+                    )
+                }
+            }
         }
+
     }
 
     private fun isFromRoomNotification(intent: Intent?): Boolean {
         if (intent?.getStringExtra(RoomService.ROOM_ID)?.isBlank() == false) {
 
-            if (mNavController.currentDestination?.label != RoomDetailsFragment::class.java.simpleName &&
-                mNavController.currentDestination?.label != ProfileFragment::class.java.simpleName) {
-                val action = RoomsListFragmentDirections.actionRoomsListFragmentToRoomDetailsFragment(
-                    intent.getStringExtra(RoomService.ROOM_ID) ?: "",intent.getStringExtra(RoomService.CHANNEL_NAME) ?: "",
-                    "","",intent.getStringExtra(RoomService.THUMBNAIL) ?: "")
-                mNavController.navigate(action)
-                return true
+            while (mNavController.currentDestination?.id != R.id.roomsListFragment){
+                mNavController.navigateUp()
             }
+
+                if (mNavController.currentDestination?.id == R.id.roomsListFragment) {
+                    val action =
+                        RoomsListFragmentDirections.actionRoomsListFragmentToRoomDetailsContainerFragment(
+                            intent.getStringExtra(RoomService.ROOM_ID) ?: "",
+                            intent.getStringExtra(RoomService.CHANNEL_NAME) ?: "",
+                            "",
+                            intent.getStringExtra(RoomService.CHANNEL_KEY) ?:"",
+                            intent.getStringExtra(RoomService.THUMBNAIL) ?: "",
+                            false
+                        )
+                    mNavController.navigate(action)
+                    return true
+                }
         }
         return false
     }

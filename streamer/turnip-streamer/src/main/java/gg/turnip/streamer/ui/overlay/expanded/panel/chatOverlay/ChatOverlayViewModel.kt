@@ -1,12 +1,14 @@
 package gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay
 
-import gg.turnip.streamer.utils.Config
 import android.content.Context
 import androidx.annotation.VisibleForTesting
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.squareup.moshi.Moshi
 import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayViewModel
+import gg.turnip.streamer.utils.Config
+import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.Prefs
 
 class ChatOverlayViewModel(moshi: Moshi) : OverlayViewModel {
     private val chatModelList = mutableListOf<ChatOverlayModel>()
@@ -22,15 +24,22 @@ class ChatOverlayViewModel(moshi: Moshi) : OverlayViewModel {
 
     private val adapter = moshi.adapter(ChatEntity::class.java)
 
+
+    var showChatPopup: Boolean = true
+
+    fun toggleShowChatPopup() {
+        showChatPopup = !showChatPopup
+    }
+
     override fun setupInitialValue() {
         _chatEvents.postValue(chatModelList)
     }
 
-    override fun parseJSON(data: String) {
+    override suspend fun parseJSON(data: String) {
         TODO("Not yet implemented")
     }
 
-    override fun parseJSON(data: String, context: Context) {
+    override suspend fun parseJSON(data: String, context: Context) {
         val entity = getEntity(data)
         entity?.let {
             chatModelList.add(
@@ -43,7 +52,8 @@ class ChatOverlayViewModel(moshi: Moshi) : OverlayViewModel {
                 )
             )
             _chatEvents.postValue(chatModelList)
-            showChatToast(it.user?.name ?: "", it.payload?.message?.text?: "", context)
+            showChatToast(it.user?.name ?: "", it.payload?.message?.text ?: "", context)
+            //TODO: Temporarily show donation effect
         }
     }
 
@@ -51,10 +61,24 @@ class ChatOverlayViewModel(moshi: Moshi) : OverlayViewModel {
     fun getEntity(data: String): ChatEntity? = adapter.fromJson(data)
 
     private fun showChatToast(username: String, text: String, context: Context) {
-        Config.showCustomToastWhileStreaming("$username: $text", context)
+        if (showChatPopup)
+            Config.showCustomToastWhileStreaming("$username: $text", context)
     }
 
-    fun sendChatReply(comment :String){
+    fun sendChatReply(comment: String) {
+        val name =
+            Prefs.getString(Constants.FIRST_NAME, "") + Prefs.getString(Constants.LAST_NAME, "")
+        val profilePicUrl = Prefs.getString(Constants.PROFILE_PIC, "")
+        chatModelList.add(
+            0,
+            ChatOverlayModel(
+                profilePicUrl ?: "",
+                name,
+                comment,
+                ChatOverlayAdapter.ChatPlatform.TURNIP.value
+            )
+        )
+        _chatEvents.postValue(chatModelList)
         _chatReplyEvents.postValue(ChatReplyOverlayModel(comment))
     }
 }

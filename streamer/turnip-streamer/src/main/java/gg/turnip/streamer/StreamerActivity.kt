@@ -23,7 +23,6 @@ import gg.turnip.auth.helper.YoutubeBrandSignInHelper
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.screenCapture.ScreenCaptureBroadcastReceiver
 import gg.turnip.streamer.screenCapture.ScreenCaptureManager
-import gg.turnip.streamer.service.StreamService
 import gg.turnip.streamer.ui.overlay.OverlayManager
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamerError.ErrorParam
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerGoogleAuthParam
@@ -113,11 +112,11 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
             viewModel.googleAuth(StreamerGoogleAuthParam(code), this)
             viewModel.googleAuthToken.postValue(code)
             viewModel.selectedStreamingPlatform.add(StreamerSharedViewModel.StreamingPlatform.YOUTUBE)
-            viewModel.isChromeCustomTabClosed.postValue(true)
+//            viewModel.isChromeCustomTabClosed.postValue(true)
 
         } else {
             val error = intent?.data?.getQueryParameter("error")
-            viewModel.isChromeCustomTabClosed.postValue(false)
+//            viewModel.isChromeCustomTabClosed.postValue(false)
             if (error != null) Config.showErrorBottomSheet(
                 ErrorParam(
                     "Youtube Error",
@@ -224,8 +223,8 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
                 viewModel.overlayPermission(true)
             }
 
-            YoutubeBrandSignInHelper.CHROME_CUSTOM_TAB_REQUEST_CODE -> {//check if chrome custom tab is closed without selecting any acc
-                viewModel.isChromeCustomTabClosed.postValue(false)
+            YoutubeBrandSignInHelper.CHROME_CUSTOM_TAB_YOUTUBE_REQUEST_CODE -> {//check if chrome custom tab is closed without selecting any acc
+                viewModel.isChromeCustomTabClosed.postValue(Pair(StreamerSharedViewModel.StreamingPlatform.YOUTUBE,false))
             }
 
             APP_UPDATE_REQUEST_CODE -> TurnipPlatformApiImpl.getApp()

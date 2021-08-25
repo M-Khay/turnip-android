@@ -1,0 +1,595 @@
+package com.rooms.ui.room.container
+
+import android.content.Intent
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.text.TextUtils
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.TextView
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
+import androidx.lifecycle.Observer
+import androidx.navigation.fragment.findNavController
+import androidx.navigation.fragment.navArgs
+import androidx.viewpager2.widget.ViewPager2
+import com.bumptech.glide.Glide
+import com.bumptech.glide.load.resource.bitmap.CenterCrop
+import com.bumptech.glide.load.resource.bitmap.RoundedCorners
+import com.example.rooms_ui.R
+import com.rooms.appState.PusherEventListener
+import com.rooms.network.data.pusher.RoomPusherEvent
+import com.rooms.network.data.registration.DoRegistrationResponse
+import com.rooms.network.data.registration.DoRoomRegistrationRequest
+import com.rooms.network.data.roomdetails.RegistrationDetails
+import com.rooms.network.data.roomdetails.RegistrationState
+import com.rooms.network.data.roomdetails.RoomDetailsResponse
+import com.rooms.network.data.roomdetails.RoomInfo
+import com.rooms.service.RoomService
+import com.rooms.ui.BaseNavFragment
+import com.rooms.ui.coachmark.DonationCoachmarkRoomOwner
+import com.rooms.ui.coachmark.DonationCoachmarkRoomParticipant
+import com.rooms.ui.onboarding.FEATURE_NAME
+import com.rooms.ui.onboarding.ShowFeatureCoachmark
+import com.rooms.ui.room.chat.RoomChatFragment
+import com.rooms.ui.room.details.RoomAudioLobbyFragment
+import com.rooms.ui.room.details.RoomDetailsArgs
+import com.rooms.ui.room.dialog.RoomOptionDialogFragment
+import com.rooms.ui.room.donation.RoomDonationFragment
+import com.rooms.ui.room.info.RoomInfoFragment
+import com.rooms.ui.settings.DeleteConfirmBottomSheet
+import com.rooms.ui.settings.RoomSettingsFragment
+import com.rooms.util.Constants
+import com.rooms.util.RoomCommonUtils
+import com.skydoves.balloon.balloon
+import gg.turnip.in_app_notification.InAppNotificationApi
+import gg.turnip.platform.App
+import gg.turnip.realtime.EventType
+import gg.turnip.streamer.network.remote.Failed
+import gg.turnip.streamer.network.remote.Loading
+import gg.turnip.streamer.network.remote.StatefulResult
+import gg.turnip.streamer.network.remote.Success
+import gg.turnip.streamer.utils.Log
+import gg.turnip.streamer.utils.Prefs
+import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
+import io.reactivex.rxjava3.disposables.Disposable
+import kotlinx.android.synthetic.main.bottomview_room_register.*
+import kotlinx.android.synthetic.main.fragment_room_details_container.*
+import kotlinx.android.synthetic.main.internal_notification_view.*
+
+class RoomDetailsContainerFragment : BaseNavFragment(),
+    RoomOptionDialogFragment.RoomOptionDialogListener {
+
+    val navigationArgs: RoomDetailsContainerFragmentArgs by navArgs()
+
+    private val roomDetailsContainerViewModel: RoomDetailsContainerViewModel by viewModels(
+        ownerProducer = { this })
+    private val highlighterList = mutableListOf<ImageView>()
+    private val textList = mutableListOf<TextView>()
+
+    private var roomInfo: RoomInfo? = null
+    private var badgeCounter = 0
+    private var lastSelectedPage = 0
+    var pusherEventDisposable: Disposable? = null
+    lateinit var roomDetailsFragmentList: MutableList<Fragment>
+
+    override fun onCreateView(
+        inflater: LayoutInflater, container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View? {
+        // Inflate the layout for this fragment
+        App.getAPI(InAppNotificationApi::class.java)?.hideInAppHeaderNotification()
+        return inflater.inflate(R.layout.fragment_room_details_container, container, false)
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        back_icon.setOnClickListener { onBackPressed() }
+        roomDetailsContainerViewModel.onCreate()
+        wireObserver()
+        wireListeners()
+        subscribeToPusherEvent()
+
+
+
+        if (Prefs.getBoolean(Constants.DONATION_NEW_BADGE, true)) {
+            newDonationTag.visibility = View.VISIBLE
+        }
+
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        if (pusherEventDisposable?.isDisposed == false) {
+            pusherEventDisposable?.dispose()
+        }
+    }
+
+
+    private fun subscribeToPusherEvent() {
+        pusherEventDisposable = PusherEventListener.getPusherEventObservable()
+            .subscribeOn(AndroidSchedulers.mainThread()).subscribe {
+                onPusherEvent(it)
+            }
+    }
+
+    private fun onPusherEvent(pusherEvent: RoomPusherEvent?) {
+        pusherEvent?.let {
+            val isSameClub = it.payload?.clubId == roomInfo?.club?._id
+            val isSameRoom = it.payload?._id == roomInfo?._id
+
+            when (it.eventType) {
+                EventType.UPDATE_PUBLISHER.eventName -> {
+                    Log.d("RoleSwitched", " ${it}")
+                    if (it.payload?.publisher == true) {
+                        activity?.runOnUiThread {
+                            showInternalNotificationView(
+                                it.payload.toast,
+                                R.color.green_internal_notification_background
+                            )
+                        }
+                    } else {
+                        activity?.runOnUiThread {
+                            showInternalNotificationView(
+                                it.payload?.toast,
+                                R.color.turnipPink
+                            )
+                        }
+                        Log.d("RoleSwitched", " ${it}")
+                    }
+                }
+                EventType.SWITCH_TO_AUDIENCE.eventName -> {
+                    if (isSameRoom) {
+                        roomInfo?.updatePublisher(it.payload)
+                        updateViewOnRoomInfoUpdate()
+                    }
+                    return
+                }
+                EventType.SWITCH_TO_HOST.eventName -> {
+                    if (isSameRoom) {
+                        roomInfo?.updatePublisher(it.payload)
+                        updateViewOnRoomInfoUpdate()
+                    }
+                    return
+                }
+                EventType.ROOM_UPDATE.eventName -> {
+                     if (isSameRoom) {
+                        it.payload?.let { meta ->
+                            roomInfo?.updateAllData(meta)
+                            updateViewOnRoomInfoUpdate()
+                        }
+                    }
+                    return
+                }
+                EventType.CLUB_ROLE_CHANGE.eventName -> {
+                    if (isSameClub) {
+                        roomInfo?.updateRole(payload = it.payload)
+                        updateViewOnRoomInfoUpdate()
+                    }
+                    return
+                }
+                EventType.JOIN_ROOM.eventName, EventType.LEAVE_ROOM.eventName -> {
+                    if (isSameRoom) {
+                        roomInfo?.updateData(it.payload)
+                        updateViewOnRoomInfoUpdate()
+                    }
+                    return
+                }
+                else -> {
+                    // do Nothing
+                }
+            }
+        }
+    }
+
+    private fun updateChildFragmentsView() {
+        updateHeaderView(roomInfo)
+        setupView()
+        if (this::roomDetailsFragmentList.isInitialized) {
+            roomDetailsFragmentList.forEach { fragment ->
+                if (fragment.isResumed) {
+                    fragment.onResume()
+                }
+            }
+        }
+    }
+
+    private fun updateViewOnRoomInfoUpdate() {
+        Handler(Looper.getMainLooper()).post {
+            updateChildFragmentsView()
+        }
+    }
+
+    private fun showInternalNotificationView(text: String?, backgroundColor: Int) {
+        notification_text.text = text
+        notification_text.setBackgroundColor(resources.getColor(backgroundColor))
+        notification_view.visibility = View.VISIBLE
+        Handler(Looper.getMainLooper()).postDelayed({
+            notification_view.visibility = View.GONE
+        }, 5000)
+    }
+
+
+    override fun onResume() {
+        super.onResume()
+        fetchRoomDetails()
+    }
+
+    private fun wireListeners() {
+        register.setOnClickListener {
+            findNavController().navigate(
+                RoomDetailsContainerFragmentDirections.actionRoomDetailsContainerFragmentToRoomRegistrationFragment(
+                getRegistrationItemDetails())
+            )
+        }
+        share_room.setOnClickListener {
+            inviteUsingLink()
+        }
+    }
+
+    private fun wireObserver() {
+        roomDetailsContainerViewModel.roomDetails.observe(
+            viewLifecycleOwner,
+            Observer<StatefulResult<RoomDetailsResponse>> { state ->
+                when (state) {
+                    is Success<RoomDetailsResponse> -> {
+                        roomInfo = state.data.data
+                        setupFragments()
+                        loading_view.visibility = View.GONE
+                    }
+                    is Loading -> {
+                        loading_view.visibility = View.VISIBLE
+                    }
+                    is Failed -> {
+                        loading_view.visibility = View.GONE
+                    }
+                }
+            })
+
+        roomDetailsContainerViewModel.roomRegistrationResponse.observe(
+            viewLifecycleOwner,
+            Observer {
+                when (it) {
+                    is Success<DoRegistrationResponse> -> {
+                        fetchRoomDetails()
+                    }
+                    is Loading -> {
+                    }
+                    is Failed -> {
+                    }
+                }
+            })
+
+        roomDetailsContainerViewModel.roomDeleteResponse.observe(
+            viewLifecycleOwner,
+            Observer<StatefulResult<Any>> { state ->
+                when (state) {
+                    is Success<Any> -> {
+                        onDeleteRoomSuccess()
+                    }
+                    is Loading -> {
+                        android.util.Log.d(RoomSettingsFragment.TAG, "room delete Loading ")
+                    }
+                    is Failed -> {
+                        android.util.Log.d(RoomSettingsFragment.TAG, "room delete api failed")
+                    }
+                }
+            })
+
+    }
+
+    private fun onDeleteRoomSuccess() {
+        findNavController().popBackStack(R.id.roomsListFragment, false)
+        requireActivity().startService(Intent(context, RoomService::class.java).apply {
+            action = RoomService.RoomAction.LEAVE_ROOM.name
+        })
+    }
+
+    private fun setupFragments() {
+        if (viewPager.adapter == null) {
+            roomDetailsFragmentList = mutableListOf()
+            val mRoomDetailsArgs = RoomDetailsArgs(
+                navigationArgs.channelName,
+                navigationArgs.channelKey,
+                navigationArgs.roomID,
+                navigationArgs.thumbnail,
+                navigationArgs.token
+            )
+            roomDetailsFragmentList.add(RoomInfoFragment.newInstance(navigationArgs.isNewelyCreatedRoom))
+            roomDetailsFragmentList.add(RoomAudioLobbyFragment.newInstance(mRoomDetailsArgs))
+            roomDetailsFragmentList.add(RoomChatFragment.newInstance(mRoomDetailsArgs))
+            if (roomInfo?.club != null) {
+                roomDetailsFragmentList.add(RoomDonationFragment.newInstance(mRoomDetailsArgs))
+                donations.visibility = View.VISIBLE
+                if (ShowFeatureCoachmark().showNewFeatureCoachmark(FEATURE_NAME.FEATURE_DONATION)) {
+                    if (RoomCommonUtils.isOwner(roomInfo?.role ?: "")) {
+                        val donationCoachmarkOwner by balloon(DonationCoachmarkRoomOwner::class)
+                        donationCoachmarkOwner?.showAlignBottom(donations,-300,-20)
+                    } else {
+                        val donationCoachmarkParticipant by balloon(DonationCoachmarkRoomParticipant::class)
+                        donationCoachmarkParticipant?.showAlignBottom(donations,-300,-20)
+                    }
+                }
+            }
+
+            val adapter = ContainerFragmentPagerAdapter(this, roomDetailsFragmentList)
+            adapter.setRoomDetailsArgs(
+                RoomDetailsArgs(
+                    navigationArgs.channelName,
+                    navigationArgs.channelKey,
+                    navigationArgs.roomID,
+                    navigationArgs.thumbnail,
+                    navigationArgs.token
+                )
+            )
+            viewPager.adapter = adapter
+            viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
+                override fun onPageSelected(position: Int) {
+                    super.onPageSelected(position)
+                    when (position) {
+                        0 -> highlightSelectedPageHeader(0)
+                        1 -> highlightSelectedPageHeader(1)
+                        2 -> {
+                            resetAndHideChatBadge()
+                            highlightSelectedPageHeader(2)
+                        }
+                        3 -> {
+                            hideNewTag()
+                            highlightSelectedPageHeader(3)
+                        }
+                    }
+                }
+            })
+
+            setupNavigatonHeaderWithViewPager()
+            initFragmentHeaderView()
+
+//        Handler().postDelayed({
+//            if (isAdded) {
+        if (Prefs.getBoolean(navigationArgs.roomID, false)) {
+            viewPager.currentItem = 1
+        }
+//            }
+//        }, 200)
+        }
+
+        setupView()
+    }
+
+    private fun hideNewTag() {
+        newDonationTag.visibility = View.GONE
+        Prefs.putBoolean(Constants.DONATION_NEW_BADGE, false)
+    }
+
+    private fun setupView() {
+        if (roomInfo?.roomEntryAllowed == false) {
+           getRegistrationItemDetails()?.let { registrationDetails ->
+                if (registrationDetails.state == RegistrationState.ACTIVE.value)
+                    if (registrationDetails.registrationRequired || registrationDetails.price > 0) {
+                        setupRegisterOrPaymentBottomView(registrationDetails)
+                    } else if (registrationDetails.limitedInventory) {
+                        // room entry was not allowed, cuz of its limited slots, so make a background api call.
+                        room_registration_view?.visibility = View.GONE
+                        val roomRegistrationRequest =
+                            DoRoomRegistrationRequest(registrationDetails._id, null)
+                        roomDetailsContainerViewModel.doRoomRegistration(
+                            roomRegistrationRequest,
+                            requireContext()
+                        )
+                    }
+            }
+        } else {
+            room_registration_view?.visibility = View.GONE
+        }
+
+        if (RoomCommonUtils.hasEditRoomPermissions(roomInfo?.permissions ?: arrayListOf())) {
+            settings?.visibility = View.VISIBLE
+            settings?.setOnClickListener { onSettingsClicked() }
+        } else {
+            settings?.visibility = View.GONE
+        }
+
+    }
+
+    private fun onSettingsClicked() {
+
+
+        roomInfo?.let {
+            roomDetailsContainerViewModel.delayedFetch = true
+            RoomOptionDialogFragment(
+                it.permissions,
+                it.audienceCount + it.publisherCount,
+                this
+            ).show(childFragmentManager, tag)
+//            findNavController().navigate(
+//                RoomDetailsContainerFragmentDirections.actionRoomDetailsContainerFragmentToRoomSettingsFragment(
+//                    it._id,
+//                    it.name,
+//                    it.thumbnailUrl,
+//                    it.inviteDynamicLink,
+//                    it.permissions.toTypedArray(),
+//                    RoomCommonUtils.isOwner(it.role)
+//                )
+//            )
+        }
+    }
+
+    private fun setupRegisterOrPaymentBottomView(registrationDetails: RegistrationDetails) {
+        room_registration_view?.visibility = View.VISIBLE
+        if (registrationDetails.registrationRequired) {
+            if (registrationDetails.price > 0) {
+                paymentContainer?.visibility = View.VISIBLE
+                entryFee?.text =
+                    resources.getString(
+                        R.string.entry_amount_text,
+                        registrationDetails.price.toInt()
+                    )
+            }
+            // or if payment is require show payment wala view.
+        } else if (registrationDetails?.price > 0) {
+            entryFee?.text =
+                resources.getString(R.string.entry_amount_text, registrationDetails.price.toInt())
+            register?.text = "Proceed to pay"
+            paymentContainer?.visibility = View.VISIBLE
+        }
+    }
+
+    private fun initFragmentHeaderView() {
+        member_count.text = "0"
+        channel_name.text = navigationArgs.channelName
+        Glide.with(this).load(navigationArgs.thumbnail)
+            .transform(CenterCrop(), RoundedCorners(28))
+            .error(
+                Glide.with(this).load(R.drawable.ic_placeholder_room_club)
+                    .transform(CenterCrop(), RoundedCorners(28))
+            )
+            .into(profile_icon)
+    }
+
+    private fun fetchRoomDetails() {
+        if (isAdded) {
+            roomDetailsContainerViewModel.getRoomDetails(navigationArgs.roomID, requireActivity())
+        }
+    }
+
+    fun updateHeaderView(roomInfo: RoomInfo?) {
+        member_count?.text =
+            roomInfo?.memberCount?.toString()
+        channel_name?.text = roomInfo?.name
+        club_name?.text = roomInfo?.club?.name
+    }
+
+    fun showChatBadge() {
+        badgeCounter++
+        chat_badge.text = "$badgeCounter"
+        chat_badge.visibility = View.VISIBLE
+    }
+
+    fun resetAndHideChatBadge() {
+        badgeCounter = 0
+        chat_badge.visibility = View.GONE
+    }
+
+
+    fun highlightSelectedPageHeader(selectedPage: Int) {
+        val displacement = (selectedPage - lastSelectedPage) * 120
+        lastSelectedPage = selectedPage
+        view_pager_header.scrollBy(displacement, 0)
+        for (i in 0..3) {
+            if (i == selectedPage) {
+                highlighterList[i].isEnabled = true
+                textList[i].isSelected = true
+                if (i == 0) {
+                    // if the first page of view pager is selected don't show header.
+                    header.visibility = View.INVISIBLE
+                } else {
+                    header.visibility = View.VISIBLE
+                }
+            } else {
+                highlighterList[i].isEnabled = false
+                textList[i].isSelected = false
+            }
+        }
+    }
+
+
+    private fun setupNavigatonHeaderWithViewPager() {
+
+        donations.setOnClickListener {
+            viewPager.currentItem = 3
+        }
+
+        payments.setOnClickListener {
+            viewPager.currentItem = 2
+        }
+        registration.setOnClickListener {
+            viewPager.currentItem = 1
+        }
+
+        basic_info.setOnClickListener {
+            viewPager.currentItem = 0
+        }
+
+
+        highlighterList.add(0, room_detail_highlighter)
+        highlighterList.add(1, registration_highlighter)
+        highlighterList.add(2, payments_highlighter)
+        highlighterList.add(3, donation_highlighter)
+
+        textList.add(0, basic_info_text)
+        textList.add(1, registration_text)
+        textList.add(2, chat_text_header)
+        textList.add(3, donation_text_header)
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        if (roomInfo?.roomEntryAllowed == true)
+            Prefs.putBoolean(navigationArgs.roomID, true)
+    }
+
+    override fun deleteRoom() {
+        val dialog = DeleteConfirmBottomSheet.newInstance(isDeleteRoom = true)
+        dialog.show(childFragmentManager, "delete_room_bottom_sheet")
+
+    }
+
+    fun deleteRoomConfirmed() {
+        roomInfo?.let {
+            roomDetailsContainerViewModel.deleteRoom(it._id, requireActivity())
+        }
+    }
+
+    override fun shareRoomInvite() {
+        inviteUsingLink()
+
+    }
+
+    override fun editRoom() {
+        roomInfo?.let {
+            findNavController().navigate(
+                RoomDetailsContainerFragmentDirections.actionRoomDetailsContainerFragmentToRoomSettingsFragment(
+                    it._id,
+                    it.name,
+                    it.thumbnailUrl,
+                    it.inviteDynamicLink,
+                    it.permissions.toTypedArray(),
+                    RoomCommonUtils.isOwner(it.role)
+                )
+            )
+        }
+    }
+
+    override fun showRoomMembersList() {
+        roomInfo?.let {
+            findNavController().navigate(
+                RoomDetailsContainerFragmentDirections.actionRoomDetailsContainerFragmentToRoomMembersFragment(
+                    it._id,
+                    RoomCommonUtils.isOwner(it.role)
+                )
+            )
+        }
+    }
+
+    private fun inviteUsingLink() {
+        if (!TextUtils.isEmpty(roomInfo?.inviteDynamicLink)) {
+            val shareRoomInviteLink = Intent(Intent.ACTION_SEND)
+            shareRoomInviteLink.type = "text/*"
+            shareRoomInviteLink.putExtra(
+                Intent.EXTRA_TEXT,
+                "Join ${roomInfo?.name} @ ${roomInfo?.inviteDynamicLink}"
+            )
+            val intent = Intent.createChooser(shareRoomInviteLink, "Invite Friends to your room")
+            startActivity(intent)
+        }
+    }
+
+    private fun getRegistrationItemDetails() = roomInfo?.registrationDetails?.firstOrNull { it.type == "roomEntry" }
+
+    companion object {
+        const val TAG = "RoomDetailsContainerFragment"
+    }
+}

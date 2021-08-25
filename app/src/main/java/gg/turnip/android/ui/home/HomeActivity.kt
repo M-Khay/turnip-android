@@ -1,24 +1,30 @@
 package gg.turnip.android.ui.home
 
 import android.content.Intent
+import android.content.res.Configuration
 import android.os.Bundle
 import android.view.View
+import android.widget.ImageView
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.get
 import androidx.lifecycle.Observer
 import com.google.android.gms.tasks.OnFailureListener
 import com.google.android.gms.tasks.OnSuccessListener
 import com.google.firebase.dynamiclinks.PendingDynamicLinkData
+import com.google.gson.Gson
 import com.rooms.impl.TurnipRoomAPI
 import com.rooms.network.remote.data.MeData
 import com.rooms.network.remote.data.MeResponse
 import com.rooms.service.RoomService
 import com.rooms.ui.navcontainer.RoomContainerFragment
+import com.skydoves.balloon.balloon
 import gg.turnip.android.R
 import gg.turnip.android.`attribution-partner`.AttributionApi
-import gg.turnip.api.StreamerApi
+import gg.turnip.android.ui.bottomsheet.WelcomeDialogFragment
 import gg.turnip.auth.helper.activity.SignInActivity
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
+import gg.turnip.in_app_notification.InAppNotificationApi
 import gg.turnip.platform.App
 import gg.turnip.platform.TurnipActivity
 import gg.turnip.platform.TurnipPlatformApiImpl
@@ -26,7 +32,10 @@ import gg.turnip.streamer.StreamerNavHostFragment
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
+import gg.turnip.streamer.ui.coachmark.AudioIssueCoachmark
+import gg.turnip.streamer.utils.Coachmark
 import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.activity_main.*
 
@@ -64,14 +73,56 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
 
         viewPager.isUserInputEnabled = false
         //always open streamer as primary TODO to be removed in future
-        if (true || TurnipPlatformApiImpl.getApp()
-                .getAPI(StreamerApi::class.java)?.isStreamerFlow(intent) == true
-        ) {
-            // ToDo
-            // change post delayed implementation with the new updated refreshView() method
-            viewPager.postDelayed({
-                bottomNavigationMenu.selectedItemId = R.id.navigation_streamer
-            }, 100)
+        viewPager.postDelayed({
+            bottomNavigationMenu.selectedItemId = R.id.navigation_streamer
+        }, 100)
+
+        setUpInAppHeaderNotificationView()
+        setUpInAppFloatingNotificationView()
+
+
+    }
+
+    override fun onResume() {
+        super.onResume()
+        showAudioIssueNudge()
+    }
+
+    private fun showAudioIssueNudge() {
+        val showAudioIssueCoachmark = Coachmark.showAudioIssueCoachmark(Coachmark.COACHMARK_1_AUDIO_ISSUES)
+
+        if (showAudioIssueCoachmark ) {
+            val audioIssueCoachmark by balloon(AudioIssueCoachmark::class)
+            val cross: ImageView? = audioIssueCoachmark.getContentView().findViewById(R.id.cross)
+            cross?.setOnClickListener { audioIssueCoachmark.dismiss() }
+            audioIssueCoachmark.showAlignBottom(bottomNavigationMenu[0])
+        }
+    }
+
+    private fun setUpInAppHeaderNotificationView() {
+        val fragmentTransaction = supportFragmentManager.beginTransaction()
+        val inAppHeaderNotificationFragment =
+            App.getAPI(InAppNotificationApi::class.java)?.getInAppHeaderNotificationFragment()
+        inAppHeaderNotificationFragment?.let {
+            fragmentTransaction.replace(
+                R.id.in_app_header_notification_container,
+                it
+            )
+            fragmentTransaction.commit()
+        }
+
+    }
+
+    private fun setUpInAppFloatingNotificationView() {
+        val fragmentTransaction = supportFragmentManager.beginTransaction()
+        val inAppFloatingNotificationFragment =
+            App.getAPI(InAppNotificationApi::class.java)?.getInAppFloatingNotificationFragment()
+        inAppFloatingNotificationFragment?.let {
+            fragmentTransaction.replace(
+                R.id.in_app_floating_notification_container,
+                it
+            )
+            fragmentTransaction.commit()
         }
 
     }
@@ -111,8 +162,16 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         Prefs.putString(Constants.USER_ID, userId)
         Prefs.putString(Constants.FIRST_NAME, userData.firstName ?: "")
         Prefs.putString(Constants.LAST_NAME, userData.lastName ?: "")
+        Prefs.putString(Constants.PROFILE_PIC, userData.profilePicUrl ?: "")
         Prefs.putString(Constants.EMAIL, userData.email ?: "")
         Prefs.putInt(Constants.ROOM_UID, userData.agoraUid ?: 0)
+        Prefs.putBoolean(Constants.NEW_USER, userData.newUser)
+        Prefs.putStringSet(Constants.ROOM_PUSHER_CHANNELS,userData.roomPusherChannel)
+        storeKYCData(userData)
+        Prefs.putBoolean(
+            Constants.FEATURE_REGISTRATION,
+            userData.featureFlags?.registration ?: false
+        )
         TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
             ?.setUserId(userId)
         TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)?.setCustomKey(
@@ -126,13 +185,23 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         )
     }
 
+    private fun storeKYCData(userData: MeData) {
+        try {
+            Prefs.putString(Constants.KYC_STATUS, userData.kycStatus ?: "")
+            val kycDetails = Gson().toJson(userData.kycDetails)
+            Prefs.putString(Constants.KYC_DETAILS, kycDetails)
+        } catch (e: Exception) {
+            Log.e(TAG, "storeKYCData: ", e)
+        }
+    }
+
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
         intent?.let {
             if (isFromRoomNotification(intent)) {
                 viewPager.currentItem = 0
                 bottomNavigationMenu.selectedItemId = R.id.navigation_room
-
+                App.getAPI(InAppNotificationApi::class.java)?.hideInAppHeaderNotification()
                 supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem)?.run {
                     this as RoomContainerFragment
                     onNewIntent(intent)
@@ -153,19 +222,23 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
                                 onNewIntent(intent)
                             }
                     }
-                    else -> {}
+                    else -> {
+                    }
                 }
             }
         }
     }
 
 
-
-    private fun isFromRoomNotification(intent: Intent)  = intent.getStringExtra(RoomService.ROOM_ID)?.isEmpty() == false
+    private fun isFromRoomNotification(intent: Intent) =
+        intent.getStringExtra(RoomService.ROOM_ID)?.isEmpty() == false
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode == SignInActivity.RC_SIGN_IN) {
+//            if (requestCode == SignInActivity.RC_SIGN_IN && resultCode == -1)
+//                showRoomClaimedFloatingNotification()
+
             val token = data?.getStringExtra(SignInActivity.ACCESS_TOKEN)
             token?.let {
                 val type = data.getStringExtra("type")
@@ -178,7 +251,8 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         }
     }
 
-    private fun hideShowLoader(show : Boolean) {
+
+    private fun hideShowLoader(show: Boolean) {
         homeProgressBar.visibility = if (show) View.VISIBLE else View.GONE
     }
 
@@ -198,18 +272,27 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
 
     private val dynamicLinkSuccessCallback =
         OnSuccessListener<PendingDynamicLinkData> {
-            val adapter = HomeActivityAdapter(this)
-            viewPager.adapter = adapter
-            Prefs.putBoolean(Constants.IS_FIRST_TIME_USER, false)
+            initUI(true)
 
         }
 
     private val dynamicLinkFailureCallback =
         OnFailureListener {
-            val adapter = HomeActivityAdapter(this)
-            viewPager.adapter = adapter
-            Prefs.putBoolean(Constants.IS_FIRST_TIME_USER, false)
+            initUI(false)
         }
+
+    private fun initUI(showBottomSheet: Boolean) {
+        val adapter = HomeActivityAdapter(this)
+        viewPager.adapter = adapter
+        if (showBottomSheet && Prefs.getBoolean(Constants.IS_FIRST_TIME_USER) && resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT) {
+            showWelcomeBottomSheet()
+        }
+        Prefs.putBoolean(Constants.IS_FIRST_TIME_USER, false)
+    }
+
+    private fun showWelcomeBottomSheet() {
+        WelcomeDialogFragment().show(supportFragmentManager, WelcomeDialogFragment().tag)
+    }
 
 
 }

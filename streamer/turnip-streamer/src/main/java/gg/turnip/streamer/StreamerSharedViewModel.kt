@@ -10,6 +10,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
+import com.google.gson.Gson
 import fr.bmartel.speedtest.SpeedTestReport
 import fr.bmartel.speedtest.SpeedTestSocket
 import fr.bmartel.speedtest.inter.ISpeedTestListener
@@ -19,31 +20,37 @@ import gg.turnip.analytics.Property
 import gg.turnip.analytics.Trait
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
+import gg.turnip.streamer.data.CustomRTMP
 import gg.turnip.streamer.db.StreamerDatabaseClient
 import gg.turnip.streamer.encoder.video.Resolution
 import gg.turnip.streamer.infobar.InfoBarModel
 import gg.turnip.streamer.network.data.*
+import gg.turnip.streamer.network.data.kyc.EarningsResponse
 import gg.turnip.streamer.network.enitity.UserInfo
-import gg.turnip.streamer.network.remote.ApiClient
-import gg.turnip.streamer.network.remote.ApiConstant
-import gg.turnip.streamer.network.remote.ResponseHandler
+import gg.turnip.streamer.network.remote.*
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.StreamChannelDialog
+import gg.turnip.streamer.ui.streamSetup.bottomSheet.selectLanguage.StreamSelectLanguageDialog
+import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamDelay.StreamDelayBottomSheet
+import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamDelay.StreamDelayModel
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamQuality.StreamQualityDialog
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamQuality.StreamQualityModel
 import gg.turnip.streamer.ui.streamSetup.gameSelect.*
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerFBAuthParam
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerGoogleAuthParam
+import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerTwitchAuthParam
 import gg.turnip.streamer.utils.*
 import gg.turnip.streamer.utils.Config
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlin.coroutines.CoroutineContext
 
 class StreamerSharedViewModel(private val context: Application) : AndroidViewModel(context),
     StreamChannelDialog.StreamChannelViewModelContract,
-    StreamQualityDialog.StreamQualityViewModelContract {
+    StreamQualityDialog.StreamQualityViewModelContract,
+    StreamSelectLanguageDialog.StreamSelectLanguageContract,
+    StreamDelayBottomSheet.StreamDelayViewModelContract {
 
     private val TAG = StreamerSharedViewModel::class.java.simpleName
 
@@ -58,10 +65,12 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     enum class StreamingPlatform {
         DEFAULT,
         YOUTUBE,
-        FACEBOOK
+        FACEBOOK,
+        TWITCH,
+        CUSTOM
     }
 
-    private val parentJob = Job()
+    private val parentJob = SupervisorJob()
     private val coroutineContext: CoroutineContext get() = parentJob + Dispatchers.Default
     private val scope = CoroutineScope(coroutineContext)
     private val repository = ApiClient(context)
@@ -84,11 +93,15 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     var featuredGames = ArrayList<Games>()
     var moreGames = ArrayList<Games>()
     var googleAuthResponse = MutableLiveData<StreamMeDataResponse?>()
+    var twitchAuthResponse = MutableLiveData<StreamMeDataResponse?>()
     var fbAuthResponse = MutableLiveData<StreamMeDataResponse?>()
+
     //medata
     var meDataResponse = MutableLiveData<StreamMeDataResponse>()
     var stopStreamService = MutableLiveData<Boolean>()
     val infobarModel = InfoBarModel(repository, context)
+
+    var earningResponse = MutableLiveData<StatefulResult<EarningsResponse>>()
 
     fun setMoreGamesIntersectionWithInstalledApps() {
         moreGames.clear()
@@ -146,7 +159,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     }
 
     //Speed recommendation https://support.google.com/youtube/answer/2853702?hl=en
-    //  private
+    // private
 
     val streamQualityList = mutableListOf<StreamQualityModel>().apply {
         add(StreamQualityModel("240p", "Needs 500 Kbps", false, false, false, 240, 500))
@@ -156,7 +169,33 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
         add(StreamQualityModel("1080p", "Needs 4 Mbps", false, false, false, 1080, 4096))
     }
 
-    private val streamingAccounts = mutableMapOf<StreamingPlatform, List<StreamingAccount>>()
+    val streamDelayList = listOf<StreamDelayModel>(
+        StreamDelayModel(
+            context.getString(R.string.stream_delay_none_title),
+            context.getString(R.string.stream_delay_none_sub_title),
+            R.drawable.ic_message,
+            0
+        ),
+        StreamDelayModel(
+            context.getString(R.string.stream_delay_30_sec_title),
+            context.getString(R.string.stream_delay_30_sec_sub_title),
+            R.drawable.ic_dice,
+            45
+        ),
+        StreamDelayModel(
+            context.getString(R.string.stream_delay_60_sec_title),
+            context.getString(R.string.stream_delay_60_sec_sub_title),
+            R.drawable.ic_eyes,
+            75
+        ),
+        StreamDelayModel(
+            context.getString(R.string.stream_delay_90_sec_title),
+            context.getString(R.string.stream_delay_90_sec_sub_title),
+            R.drawable.ic_cup,
+            105
+        )
+    )
+    val streamingAccounts = mutableMapOf<StreamingPlatform, List<StreamingAccount>>()
     private val selectedStreamingAccount = mutableMapOf<StreamingPlatform, StreamingAccount>()
 
     fun clearSelectedStreamAccount() {
@@ -177,13 +216,17 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
 
     //Auth token of Google and FB
     var isFbSelected = MutableLiveData<Boolean>()
+    var istwitchSelected = MutableLiveData<Boolean>()
     var isYtSelected = MutableLiveData<Boolean>()
-    var isChromeCustomTabClosed = MutableLiveData<Boolean>()
+    var isCustomRtmpSelected = MutableLiveData<Boolean>(false)
+    var isChromeCustomTabClosed = MutableLiveData<Pair<StreamingPlatform, Boolean>>()
 
 
     var screenCaptureData: Pair<Int, Intent>? = null
 
+    var selectedLanguage = MutableLiveData<Languages>()
     var selectedStreamQuality = MutableLiveData<StreamQualityModel>()
+    var selectedStreamDelay = MutableLiveData<StreamDelayModel>()
     private val _isStreaming = MutableLiveData<Boolean>()
 
     val showLoader: LiveData<Boolean>
@@ -200,6 +243,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
 
 
     var googleAuthToken = MutableLiveData<String>()
+    var twitchAuthToken = MutableLiveData<String>()
     var fbAuthToken = MutableLiveData<String>()
     var uploadSpeedInKbps: Int? = null
     private val speedTestSocket = SpeedTestSocket().apply {
@@ -230,6 +274,8 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     private fun getPlatform(platform: String): StreamingPlatform = when (platform) {
         "youtube" -> StreamingPlatform.YOUTUBE
         "facebook" -> StreamingPlatform.FACEBOOK
+        "twitch" -> StreamingPlatform.TWITCH
+        "custom" -> StreamingPlatform.CUSTOM
         else -> StreamingPlatform.DEFAULT
     }
 
@@ -313,46 +359,62 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                     ),
                     selectedGame.value!!.title!!,
                     InfoBar(infoBarId, socialInfo),
-                    if(infoBarSet) infobarModel.overlayUrl?.split("?")?.get(0) else null,
-                    if(thumbnailSet) thumbnailUrl?.split("?")?.get(0) else null
+                    if (infoBarSet) infobarModel.overlayUrl?.split("?")?.get(0) else null,
+                    if (thumbnailSet) thumbnailUrl?.split("?")?.get(0) else null,
+                    selectedStreamDelay.value?.delayValueInSec ?: 0
                 )
             )
         }
 
         scope.launch(ApiConstant.context) {
-            Log.e(TAG, "Create Stream Api Called")
-            AnalyticsApiImpl.track(
-                context,
-                "Create Stream Api Called",
-                Property(Constants.STREAM_PREVIEW, preparePayload().toString())
-            )
-            _showLoader.postValue(true)
-            val data =
-                ResponseHandler(repository.createStream(preparePayload())).handleResponse(activity)
-            if (data != null) {
-                rtmpUrl = data.data.rtmp.url
-                streamId = data.data._id
-                channelId = data.data.channelId
-                _showLoader.postValue(false)
-            } else {
-                rtmpUrl = null
-                streamId = null
-                channelId = null
-                _showLoader.postValue(false)
+            try {
+                Log.e(TAG, "Create Stream Api Called")
+                AnalyticsApiImpl.track(
+                    context,
+                    "Create Stream Api Called",
+                    Property(Constants.STREAM_PREVIEW, preparePayload().toString())
+                )
+                _showLoader.postValue(true)
+
+                val data =
+                    ResponseHandler(repository.createStream(preparePayload())).handleResponse(
+                        activity
+                    )
+                if (data != null) {
+                    rtmpUrl = data.data.rtmp.url
+                    streamId = data.data._id
+                    channelId = data.data.channelId
+                    _showLoader.postValue(false)
+                } else {
+                    rtmpUrl = null
+                    streamId = null
+                    channelId = null
+                    _showLoader.postValue(false)
+                }
+            } catch (e: Exception) {
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : api/v1/streams")
+
             }
         }
     }
 
     private fun liveStream() {
         scope.launch(ApiConstant.context) {
-            streamId?.let {
-                val data = ResponseHandler(repository.liveStream(it)).handleResponse(context)
-                //TODO: for testing, remove later
-                if (true || data != null) {
+            try {
+                streamId?.let {
+                    val data = ResponseHandler(repository.liveStream(it)).handleResponse(context)
+                    //TODO: for testing, remove later
+                    if (true || data != null) {
 
-                } else {
-                    //API failed
+                    } else {
+                        //API failed
+                    }
                 }
+            } catch (e: Exception) {
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : api/v1/streams/{streamId}/live")
+
             }
         }
     }
@@ -397,23 +459,42 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
 
     fun getQuality(): StreamQualityModel? = selectedStreamQuality.value
 
+    override fun setSelectedStreamDelay(streamDelayValue: StreamDelayModel) {
+        selectedStreamDelay.value = streamDelayValue
+    }
+
+    fun getSelectedStreamDelay(): StreamDelayModel? = selectedStreamDelay.value
+
+    override fun setSelectedLanguage(language: Languages) {
+        selectedLanguage.postValue(language)
+    }
+
+    fun getSelectedLanguage(): Languages? = selectedLanguage.value
+
     fun getSelectedChannel(platform: StreamingPlatform) = selectedStreamingAccount[platform]
 
     private fun getMeData(accessToken: String) {
         scope.launch(ApiConstant.context) {
-            val data =
-                ResponseHandler(repository.getMeData(accessToken)).handleResponse(context)
-            if (data != null) {
-                data.data.streamingAccounts?.let { processStreamingAccounts(it) }
+            try {
+                val data =
+                    ResponseHandler(repository.getMeData(accessToken)).handleResponse(context)
+                if (data != null) {
+                    processMeResponse(data)
+                }
+            } catch (e: Exception) {
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : api/v1/users/me")
 
-                storeInfoBarDataToDB(SocialInfo.getSocialInfo(data.data))
-                storeUserDataToPreference(UserInfo.getUserInfo(data.data))
-                setUpOverlayInfo(data)
-                meDataResponse.postValue(data)
-                //setting identifier in Analytics
-                //  setAnalyticsIdentifier(data)
             }
         }
+    }
+
+    private fun processMeResponse(data: StreamMeDataResponse) {
+        data.data.streamingAccounts?.let { processStreamingAccounts(it) }
+        storeInfoBarDataToDB(SocialInfo.getSocialInfo(data.data))
+        storeUserDataToPreference(UserInfo.getUserInfo(data.data))
+        setUpOverlayInfo(data)
+        meDataResponse.postValue(data)
     }
 
     fun clearStreamingAccounts() {
@@ -437,6 +518,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
         else Resolution.ResolutionValue.RESOLUTION_480P.screenHeight
 
     fun getSystemStreamQualityList(): List<StreamQualityModel> = streamQualityList
+    fun getStreamDelayListOptions(): List<StreamDelayModel> = streamDelayList
 
     fun getRecommendedQuality(
         qualityList: List<StreamQualityModel> = getSystemStreamQualityList(),
@@ -468,18 +550,49 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
 
     fun googleAuth(streamerGoogleAuthParam: StreamerGoogleAuthParam, activity: FragmentActivity) {
         viewModelScope.launch(ApiConstant.context) {
-            val data =
-                ResponseHandler(repository.googleAuth(streamerGoogleAuthParam)).handleResponse(
-                    activity
-                )
-            googleAuthResponse.postValue(data)
+            try {
+                val data =
+                    ResponseHandler(repository.googleAuth(streamerGoogleAuthParam)).handleResponse(
+                        activity
+                    )
+                googleAuthResponse.postValue(data)
 
-            if (data != null) {
-                setAnalyticsIdentifier(data)
-                Prefs.putString(Constants.ACCESS_TOKEN, data.data.accessToken)
-                storeInfoBarDataToDB(SocialInfo.getSocialInfo(data.data))
-                storeUserDataToPreference(UserInfo.getUserInfo(data.data))
-                setUpOverlayInfo(data)
+                if (data != null) {
+                    setAnalyticsIdentifier(data)
+                    Prefs.putString(Constants.ACCESS_TOKEN, data.data.accessToken)
+                    storeInfoBarDataToDB(SocialInfo.getSocialInfo(data.data))
+                    storeUserDataToPreference(UserInfo.getUserInfo(data.data))
+                    setUpOverlayInfo(data)
+                }
+            } catch (e: Exception) {
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : api/v1/oauth/callback/google")
+
+            }
+        }
+    }
+
+
+    fun twitchAuth(twitchAuthParam: StreamerTwitchAuthParam, activity: FragmentActivity) {
+        viewModelScope.launch(ApiConstant.context) {
+            try {
+                val data =
+                    ResponseHandler(repository.twitchAuth(twitchAuthParam)).handleResponse(
+                        activity
+                    )
+                twitchAuthResponse.postValue(data)
+
+                if (data != null) {
+                    setAnalyticsIdentifier(data)
+                    Prefs.putString(Constants.ACCESS_TOKEN, data.data.accessToken)
+                    storeInfoBarDataToDB(SocialInfo.getSocialInfo(data.data))
+                    storeUserDataToPreference(UserInfo.getUserInfo(data.data))
+                    setUpOverlayInfo(data)
+                }
+            } catch (e: Exception) {
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : api/v1/oauth/callback/twitch")
+
             }
         }
     }
@@ -513,19 +626,25 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
 
     fun facebookAuth(streamerFBAuthParam: StreamerFBAuthParam, activity: FragmentActivity) {
         scope.launch(ApiConstant.context) {
-            val data =
-                ResponseHandler(repository.faceBookAuth(streamerFBAuthParam)).handleResponse(
-                    activity
-                )
+            try {
+                val data =
+                    ResponseHandler(repository.faceBookAuth(streamerFBAuthParam)).handleResponse(
+                        activity
+                    )
 
-            fbAuthResponse.postValue(data)
-            if (data != null) {
-                setAnalyticsIdentifier(data)
-                Prefs.putString(Constants.ACCESS_TOKEN, data.data.accessToken)
-                storeUserDataToPreference(UserInfo.getUserInfo(data.data))
-                storeInfoBarDataToDB(SocialInfo.getSocialInfo(data.data))
-                setUpOverlayInfo(data)
-                Log.e(TAG, data.toString())
+                fbAuthResponse.postValue(data)
+                if (data != null) {
+                    setAnalyticsIdentifier(data)
+                    Prefs.putString(Constants.ACCESS_TOKEN, data.data.accessToken)
+                    storeUserDataToPreference(UserInfo.getUserInfo(data.data))
+                    storeInfoBarDataToDB(SocialInfo.getSocialInfo(data.data))
+                    setUpOverlayInfo(data)
+                    Log.e(TAG, data.toString())
+                }
+            } catch (e: Exception) {
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : api/v1/oauth/callback/facebook")
+
             }
         }
     }
@@ -559,15 +678,24 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
 
     fun removeStreamingAccount(streamingAccountID: String, activity: FragmentActivity) {
         scope.launch(ApiConstant.context) {
-            val data =
-                ResponseHandler(repository.removeStreamingAccount(streamingAccountID)).handleResponse(
-                    activity
-                )
-            data!!.data.streamingAccounts?.let { processStreamingAccounts(it) }
-            fbAuthResponse.postValue(data)
-            if (data != null) {
-                storeUserDataToPreference(UserInfo.getUserInfo(data.data))
-                Log.e(TAG, data.toString())
+            try {
+                val data =
+                    ResponseHandler(repository.removeStreamingAccount(streamingAccountID)).handleResponse(
+                        activity
+                    )
+                data!!.data.streamingAccounts?.let { processStreamingAccounts(it) }
+                fbAuthResponse.postValue(data)
+                if (data != null) {
+                    storeUserDataToPreference(UserInfo.getUserInfo(data.data))
+                    Log.e(TAG, data.toString())
+                }
+            } catch (e: Exception) {
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(
+                        e,
+                        "API :/api/v1/streaming_accounts/{removeStreamingAccount}"
+                    )
+
             }
         }
     }
@@ -577,8 +705,16 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
         Prefs.putString(Constants.USER_ID, userData.id)
         Prefs.putString(Constants.FIRST_NAME, userData.name.firstName)
         Prefs.putString(Constants.LAST_NAME, userData.name.lastName)
+        Prefs.putString(Constants.PROFILE_PIC, userData.profilePicUrl)
         Prefs.putString(Constants.EMAIL, userData.email)
         Prefs.putInt(Constants.ROOM_UID, userData.agoraUid)
+        Prefs.putStringSet(Constants.ROOM_PUSHER_CHANNELS, userData.roomPusherChannel)
+        Prefs.putBoolean(
+            Constants.FEATURE_REGISTRATION,
+            userData.featureFlags?.registration ?: false
+        )
+        storeKYCData(userData)
+
         TurnipPlatformApiImpl.getApp()
             .getAPI<TurnipCrashReportingApi>(TurnipCrashReportingApi::class.java)
             ?.setUserId(userData.id)
@@ -596,7 +732,64 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
             )
     }
 
+    private fun storeKYCData(userData: UserInfo) {
+        try {
+            Prefs.putString(Constants.KYC_STATUS, userData.kycStatus ?: "")
+            val kycDetails = Gson().toJson(userData.kycDetails)
+            Prefs.putString(Constants.KYC_DETAILS, kycDetails)
+        } catch (e: Exception) {
+            Log.e(TAG, "storeKYCData: ", e)
+        }
+    }
+
+    fun fetchEarningDetails() {
+        scope.launch(ApiConstant.context) {
+            try {
+                val data =
+                    StatefulResponseHandler(earningResponse) {
+                        repository.getEarnings()
+                    }.handleResponse(
+                        context
+                    )
+                Log.d("fetchEarningDetails", data.toString())
+            } catch (e: Exception) {
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : /api/v1/users/earnings")
+
+            }
+        }
+    }
+
+    fun syncCustomRTMP(customData: CustomRTMP) {
+        scope.launch(ApiConstant.context) {
+            try {
+
+                val data =
+                    ResponseHandler(
+                        repository.updateCustomRTMP(
+                            CustomRTMPRequestBody(
+                                customData.url,
+                                customData.key
+                            )
+                        )
+                    )
+                        .handleResponse(context)
+                if (data != null) {
+                    selectedStreamingPlatform.add(StreamingPlatform.CUSTOM)
+                    processMeResponse(data)
+                    isCustomRtmpSelected.postValue(true)
+                }
+            } catch (e: Exception) {
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : /api/v1/streaming_accounts/custom_rtmp")
+
+            }
+        }
+    }
+
     var loginWithFB = MutableLiveData<Boolean>()
     var loginWithYt = MutableLiveData<Boolean>()
+    var loginWithTwitch = MutableLiveData<Boolean>()
+
 
 }

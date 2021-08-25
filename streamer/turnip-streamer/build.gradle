@@ -24,6 +24,8 @@ android {
         versionName "1.0"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+
+        buildConfigField 'String', 'IP_LOCAL_SERVER', "\"${InetAddress.localHost.hostAddress}\""
     }
 
     dataBinding {
@@ -40,12 +42,16 @@ android {
             //minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
+        local {
+            initWith debug
+            matchingFallbacks = ['debug', 'release']
+        }
     }
-
 }
 
 dependencies {
 
+    implementation project(path: ':features:tunrip-rooms-api')
     kapt("com.squareup.moshi:moshi-kotlin-codegen:1.9.3")
 
     implementation project(':streamer:turnip-streamer-api')
@@ -59,39 +65,49 @@ dependencies {
     implementation project(':core:turnip-performance-monitoring')
     implementation project(':core:turnip-app-style')
     implementation project(':core:turnip-permission-handler')
+    implementation project(':core:remote-configs')
+    implementation project(':core:turnip-audio')
+    implementation project(':core:in-app-notification')
+
 
     implementation fileTree(dir: 'libs', include: ['*.jar'])
     implementation "androidx.activity:activity-ktx:1.1.0"
     implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:$rootProject.kotlinVersion"
-    implementation 'androidx.appcompat:appcompat:1.1.0'
-    implementation 'androidx.core:core-ktx:1.2.0'
-    implementation 'androidx.constraintlayout:constraintlayout:1.1.3'
+    implementation "androidx.appcompat:appcompat:$appcompat_version"
+    implementation "androidx.core:core-ktx:$androidx_core_version"
+    implementation "androidx.constraintlayout:constraintlayout:$constraint_layout_version"
     implementation 'androidx.cardview:cardview:1.0.0'
-    implementation 'com.google.android.material:material:1.2.0-alpha02'
     implementation "com.android.support:support-compat:28.0.0"
     implementation 'androidx.lifecycle:lifecycle-extensions:2.2.0'
-    implementation 'androidx.lifecycle:lifecycle-viewmodel-ktx:2.2.0'
-    implementation 'androidx.navigation:navigation-fragment-ktx:2.2.2'
-    implementation 'androidx.navigation:navigation-ui-ktx:2.2.2'
-    implementation 'com.squareup.retrofit2:retrofit:2.6.2'
-    implementation 'com.squareup.retrofit2:converter-gson:2.5.0'
+    implementation "androidx.lifecycle:lifecycle-viewmodel-ktx:$viewmodel_version"
+
+    implementation "androidx.fragment:fragment-ktx:$androidx_fragment_version"
+    implementation "androidx.navigation:navigation-fragment-ktx:$navigation_fragment_version"
+    implementation "androidx.navigation:navigation-ui-ktx:$navigation_ui_version"
+    implementation 'com.squareup.retrofit2:retrofit:2.9.0'
+    implementation 'com.squareup.retrofit2:converter-gson:2.9.0'
     implementation 'com.squareup.okhttp3:logging-interceptor:3.12.0'
     implementation 'com.github.bumptech.glide:glide:4.11.0'
     implementation 'androidx.legacy:legacy-support-v4:1.0.0'
-    implementation 'com.google.android.material:material:1.1.0'
-    implementation 'androidx.recyclerview:recyclerview:1.1.0'
+    implementation "com.google.android.material:material:$material_version"
+    implementation "androidx.recyclerview:recyclerview:$recyclerview_version"
     implementation 'com.facebook.android:facebook-android-sdk:4.31.0'
     implementation 'com.google.android.gms:play-services-auth:18.0.0'
     implementation 'com.squareup.moshi:moshi:1.9.3'
     implementation 'com.facebook.stetho:stetho-okhttp3:1.5.1'
     implementation 'fr.bmartel:jspeedtest:1.32.1'
     implementation 'androidx.room:room-runtime:2.2.5'
+
+    implementation 'net.yslibrary.keyboardvisibilityevent:keyboardvisibilityevent:3.0.0-RC3'
+
     kapt 'androidx.room:room-compiler:2.2.5'
     implementation "androidx.room:room-ktx:2.2.5"
     //for tooltips
     implementation "com.github.skydoves:balloon:1.2.4"
     annotationProcessor 'com.github.bumptech.glide:compiler:4.11.0'
     testImplementation 'junit:junit:4.12'
+    androidTestImplementation('androidx.test:runner:1.1.0')
+    androidTestImplementation('androidx.test:rules:1.1.0')
     androidTestImplementation 'androidx.test.ext:junit:1.1.1'
     androidTestImplementation 'androidx.test.espresso:espresso-core:3.2.0'
 }

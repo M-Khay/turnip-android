@@ -19,11 +19,14 @@ import com.bumptech.glide.request.target.CustomTarget
 import com.bumptech.glide.request.transition.Transition
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
+import gg.turnip.in_app_notification.InAppNotificationApi
+import gg.turnip.platform.App
 import gg.turnip.streamer.BaseNavFragment
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.StreamGameInstallDialog
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.moreGames.StreamMoreGamesDialog
+import gg.turnip.streamer.ui.streamSetup.bottomSheet.selectLanguage.StreamSelectLanguageDialog
 import gg.turnip.streamer.utils.Config
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.InstalledAppInfo
@@ -36,7 +39,7 @@ import java.util.*
 /**
  * A simple [Fragment] subclass as the default destination in the navigation.
  */
-class StreamerGameSelectFragment : BaseNavFragment() {
+class StreamerGameSelectFragment() : BaseNavFragment() {
 
     private lateinit var viewModel: StreamerGameSelectViewModel
     private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
@@ -46,6 +49,8 @@ class StreamerGameSelectFragment : BaseNavFragment() {
         StreamMoreGamesDialog()
     private val dialogGameNotInstalled =
         StreamGameInstallDialog()
+    private  var dialogSelectLanguage: StreamSelectLanguageDialog? = null
+
     private var streamerGameListAdapter: StreamerGameListAdapter? = null
 
     override fun onCreateView(
@@ -68,6 +73,12 @@ class StreamerGameSelectFragment : BaseNavFragment() {
 
         configureUI()
         wireListeners()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        App.getAPI(InAppNotificationApi::class.java)?.hideInAppHeaderNotification()
+
     }
 
     private fun configureUI() {
@@ -94,12 +105,14 @@ class StreamerGameSelectFragment : BaseNavFragment() {
             } else {
                 //Game not installed
                 sharedViewModel.streamDescParam.postValue(streamDescParam)
-                if (!dialogGameNotInstalled.isVisible)
-                    findNavController().navigate(R.id.action_StreamGameSelectFragment_to_StreamGameInstallDialog)
-                /* dialogGameNotInstalled.show(
-                    requireParentFragment().requireParentFragment().childFragmentManager,
-                    dialogGameNotInstalled.tag
-                )*/
+                if (!dialogGameNotInstalled.isVisible) {
+                    if (findNavController().currentDestination?.id == R.id.StreamGameSelectFragment) {
+                        findNavController().navigate(R.id.action_StreamGameSelectFragment_to_StreamGameInstallDialog)
+                    } else if (findNavController().currentDestination?.id == R.id.StreamMoreGamesDialog) {
+                        findNavController().navigate(R.id.action_StreamMoreGamesDialog_to_StreamGameInstallDialog)
+                    }
+                }
+
             }
 
         }
@@ -110,12 +123,14 @@ class StreamerGameSelectFragment : BaseNavFragment() {
                 if (findNavController().currentDestination?.id == R.id.StreamGameSelectFragment)
                     findNavController().navigate(R.id.action_StreamGameSelectFragment_to_StreamMoreGamesDialog)
             }
-//                dialogStreamMoreGames.show(
-//                requireParentFragment().requireParentFragment().childFragmentManager,
-//                dialogStreamMoreGames.tag
-//            )
         }
 
+
+        languageOptions.setOnClickListener {
+            dialogSelectLanguage?.show(
+                childFragmentManager, tag
+            )
+        }
         btnBack.setOnClickListener {
             requireActivity().onBackPressed()
             AnalyticsApiImpl.track(
@@ -181,6 +196,15 @@ class StreamerGameSelectFragment : BaseNavFragment() {
 
                 }
             }
+        })
+
+        sharedViewModel.selectedLanguage.observe(viewLifecycleOwner, Observer<Languages> {
+            languageOptions.text = it.language
+            streamDescParam.language = it.language
+            AnalyticsApiImpl.track(
+                requireContext(), Constants.TRACK_LANGUAGE,
+                Property(Constants.LANGUAGE, it.language)
+            )
         })
     }
 
@@ -305,39 +329,12 @@ class StreamerGameSelectFragment : BaseNavFragment() {
     }
 
     private fun showLanguageOptions(languages: List<Languages>) {
-        val layoutManager = GridLayoutManager(requireContext(), 5)
-        languageOptions.layoutManager = layoutManager
-        val languageOption = mutableListOf<StreamGameOptionsAdapter.SelectionData>()
-        languages.forEach {
-            languageOption.add(
-                StreamGameOptionsAdapter.SelectionData(
-                    isImage = false, contentText = it.locale,
-                    descText = it.language, inactiveDrawable = 0, activeDrawable = 0
-                )
-            )
-
-        }
-        if (languageOption.isNotEmpty()) {
-            onLanguageOptionSelected(languageOption[0].descText)
-        }
-        languageOptions.adapter = StreamGameOptionsAdapter(
-            requireContext(),
-            languageOption,
-            object : StreamGameOptionsAdapter.OptionClickListener {
-                override fun onSelected(selectionData: StreamGameOptionsAdapter.SelectionData) {
-                    onLanguageOptionSelected(selectionData.descText)
-                }
-            },
-            0
-        )
-    }
-
-    private fun onLanguageOptionSelected(selection: String) {
-        streamDescParam.language = selection
-        AnalyticsApiImpl.track(
-            requireContext(), Constants.TRACK_LANGUAGE,
-            Property(Constants.LANGUAGE, selection)
-        )
+        dialogSelectLanguage =
+            StreamSelectLanguageDialog.newInstance(languages)
+        var positionToSelect = sharedViewModel.getSelectedLanguage()?.let {
+            languages.indexOf(it)
+        } ?: 0
+        sharedViewModel.setSelectedLanguage(languages[positionToSelect])
     }
 
     private fun showTeamOptions(options: ArrayList<String>) {
@@ -396,8 +393,6 @@ class StreamerGameSelectFragment : BaseNavFragment() {
     }
 
     private fun setMoreGameDrawableIconLeft(bitmap: Bitmap) {
-
-
         val resizedBitmap = Bitmap.createScaledBitmap(
             bitmap!!, 90, 90, false
         )

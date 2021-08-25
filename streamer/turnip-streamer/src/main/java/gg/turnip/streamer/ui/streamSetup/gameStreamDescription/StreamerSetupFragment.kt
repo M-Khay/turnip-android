@@ -4,11 +4,15 @@ import android.annotation.SuppressLint
 import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.widget.SwitchCompat
-import androidx.fragment.app.*
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.FragmentActivity
+import androidx.fragment.app.activityViewModels
+import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
@@ -18,21 +22,24 @@ import com.facebook.GraphResponse
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.auth.helper.FbConnectHelper
+import gg.turnip.auth.helper.TwitchBrandSignInHelper
 import gg.turnip.auth.helper.YoutubeBrandSignInHelper
+import gg.turnip.in_app_notification.InAppNotificationApi
+import gg.turnip.platform.App
 import gg.turnip.streamer.BaseNavFragment
-import gg.turnip.streamer.BuildConfig
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
+import gg.turnip.streamer.data.CustomRTMP
 import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
+import gg.turnip.streamer.ui.login.SignUpDialogFragment
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.StreamChannelDialog
+import gg.turnip.streamer.ui.streamSetup.bottomSheet.customRTMP.AddCustomRTMPBottomSheet
+import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamDelay.StreamDelayBottomSheet
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamQuality.StreamQualityDialog
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamQuality.StreamQualityModel
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamerError.ErrorParam
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamingAccount
-import gg.turnip.streamer.utils.AuthUtils
-import gg.turnip.streamer.utils.Config
-import gg.turnip.streamer.utils.Constants
-import gg.turnip.streamer.utils.PermissionHelper
+import gg.turnip.streamer.utils.*
 import kotlinx.android.synthetic.main.fragment_stream_setup.*
 import kotlinx.android.synthetic.main.stream_setup_footer_layout.*
 
@@ -40,23 +47,36 @@ import kotlinx.android.synthetic.main.stream_setup_footer_layout.*
 /**
  * A simple [Fragment] subclass.
  */
-class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener, View.OnClickListener {
+class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
+    View.OnClickListener {
     private val TAG = StreamerSetupFragment::class.java.simpleName
+    private val SHOW_NEW_BADGE_FOR_TWITCH: String = "show_new_badge_for_twitch"
+    private val SHOW_NEW_BADGE_FOR_STREAM_DELAY: String = "stream_delay_new_badge"
+    private val SESSION_COUNTER : String = "session_counter"
     private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
     private val fbConnectHelper = FbConnectHelper(this, this)
     private val youtubeBrandSignInHelper = YoutubeBrandSignInHelper.instance
+    private val twitchBrandSignInHelper = TwitchBrandSignInHelper.instance
 
     private val viewModel: StreamSetupViewModel by viewModels(ownerProducer = { requireParentFragment().requireParentFragment() })
     private var recommendedQuality: StreamQualityModel? = null
+
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
         // Inflate the layout for this fragment
+
         return inflater.inflate(R.layout.fragment_stream_setup, container, false)
     }
 
+
+    override fun onResume() {
+        super.onResume()
+        App.getAPI(InAppNotificationApi::class.java)?.hideInAppHeaderNotification()
+
+    }
 
     override fun onClick(v: View?) {
         when (v?.id) {
@@ -76,7 +96,10 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
                         viewModel.permissionsToAsk, PermissionHelper.REQUEST_CODE_PERMISSION
                     ) {
                         //TODO: need to handle it properly
-                        PermissionConfirmationDialog.getInstance("Require these permission to stream",it).show(
+                        PermissionConfirmationDialog.getInstance(
+                            "Require these permission to stream",
+                            it
+                        ).show(
                             requireParentFragment().requireParentFragment().childFragmentManager,
                             "Permission Dialog"
                         )
@@ -87,8 +110,8 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
             }
 
             R.id.rlYtLaout -> {
-                switchYoutube.isPressed = true
-                switchYoutube.performClick()
+                registrationSwitch.isPressed = true
+                registrationSwitch.performClick()
                 /*  onClickSwitchYt(switchYoutube.isChecked)
                   if (v.id != R.id.switchYoutube) switchYoutube.isChecked = !switchYoutube.isChecked*/
             }
@@ -99,11 +122,31 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
                 // onClickSwitchFb(switchFb.isChecked)
                 // if (v.id != R.id.switchFb) switchFb.isChecked = !switchFb.isChecked
             }
+            R.id.rlTwitchLayout -> {
+                Prefs.putBoolean(
+                    SHOW_NEW_BADGE_FOR_TWITCH,
+                    false
+                ) 
+                tvNewHighlighter.visibility = View.GONE
+
+                switchTwitch.isPressed = true
+                switchTwitch.performClick()
+            }
+
+            R.id.rtmpSwitch -> {
+                switchRTMP.isPressed = true
+                switchRTMP.performClick()
+                // onClickSwitchFb(switchFb.isChecked)
+                // if (v.id != R.id.switchFb) switchFb.isChecked = !switchFb.isChecked
+            }
 
             R.id.streamQualitySelector, R.id.llStreamLayout -> {
                 val dialog =
                     StreamQualityDialog.getInstance(recommendedQuality)
-                dialog.show(requireParentFragment().requireParentFragment().childFragmentManager, dialog.tag)
+                dialog.show(
+                    requireParentFragment().requireParentFragment().childFragmentManager,
+                    dialog.tag
+                )
             }
 
             R.id.rlYtChannel ->
@@ -115,11 +158,27 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
                 StreamerSharedViewModel.StreamingPlatform.FACEBOOK
             )
 
+            R.id.rlTwitchChannel -> showChannelSelectionDialog(
+                StreamerSharedViewModel.StreamingPlatform.TWITCH
+            )
+
             R.id.llPrivateStreamLayout ->
                 checkBoxPrivateStream.apply {
                     isPressed = true
                     performClick()
                 }
+            R.id.editRTMP -> {
+                AddCustomRTMPBottomSheet.newInstance(
+                    rtmp_url.text.toString(),
+                    rtmp_key.text.toString()
+                ).show(childFragmentManager, "custom_rtmp_bottomSheet")
+            }
+
+            R.id.rlYtDelay -> {
+                Prefs.putBoolean(SHOW_NEW_BADGE_FOR_STREAM_DELAY,false)
+                delayNewHighlighter.visibility = View.GONE
+                StreamDelayBottomSheet().show(childFragmentManager, StreamDelayBottomSheet().tag)
+            }
         }
     }
 
@@ -143,7 +202,21 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
         wireListeners()
         wireObserver(requireActivity())
 
+        val userSessionCounter = Prefs.getInt(SESSION_COUNTER, 0)
+        val showNewTwitchBadge = Prefs.getBoolean(SHOW_NEW_BADGE_FOR_TWITCH, true)
+        val showNewStreamDelayBadge = Prefs.getBoolean(SHOW_NEW_BADGE_FOR_STREAM_DELAY, true)
 
+        if(showNewTwitchBadge){
+            tvNewHighlighter.visibility = View.VISIBLE
+        }
+        if(showNewStreamDelayBadge){
+            delayNewHighlighter.visibility = View.VISIBLE
+        }
+
+        if (userSessionCounter >= 3) {
+            tvNewHighlighter.visibility = View.GONE
+            delayNewHighlighter.visibility = View.GONE
+        }
     }
 
     private fun wireListeners() {
@@ -151,14 +224,32 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
         create_bt.setOnClickListener(this)
         rlYtLaout.setOnClickListener(this)
         rlFbLayout.setOnClickListener(this)
+        rlTwitchLayout.setOnClickListener(this)
         streamQualitySelector.setOnClickListener(this)
         llStreamLayout.setOnClickListener(this)
         rlYtChannel.setOnClickListener(this)
+        rlYtDelay.setOnClickListener(this)
         rlFBChannel.setOnClickListener(this)
+        rlTwitchChannel.setOnClickListener(this)
         llPrivateStreamLayout.setOnClickListener(this)
+        editRTMP.setOnClickListener(this)
+
 
 
         switchFb.setOnCheckedChangeListener { buttonView, isChecked ->
+            //doing this because while coming back from landscape switch listeners are automatically
+            if (!buttonView.isPressed) {
+                return@setOnCheckedChangeListener
+            }
+            AnalyticsApiImpl.track(
+                requireContext(), Constants.TOGGLE + Constants.RTMP, Property(
+                    Constants.TOGGLE.toLowerCase(), isChecked.toString()
+                )
+            )
+            onClickSwitchFb(isChecked)
+        }
+
+        switchRTMP.setOnCheckedChangeListener { buttonView, isChecked ->
             //doing this because while coming back from landscape switch listeners are automatically
             if (!buttonView.isPressed) {
                 return@setOnCheckedChangeListener
@@ -168,10 +259,10 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
                     Constants.TOGGLE.toLowerCase(), isChecked.toString()
                 )
             )
-            onClickSwitchFb(isChecked)
+            onClickSwitchRTMP(isChecked)
         }
 
-        switchYoutube.setOnCheckedChangeListener { buttonView, isChecked ->
+        registrationSwitch.setOnCheckedChangeListener { buttonView, isChecked ->
             if (!buttonView.isPressed) {
                 return@setOnCheckedChangeListener
             }
@@ -181,6 +272,19 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
                 )
             )
             onClickSwitchYt(isChecked)
+        }
+
+        switchTwitch.setOnCheckedChangeListener { buttonView, isChecked ->
+            if (!buttonView.isPressed) {
+                return@setOnCheckedChangeListener
+            }
+            AnalyticsApiImpl.track(
+                requireContext(), Constants.TOGGLE + Constants.TWITCH, Property(
+                    Constants.TOGGLE.toLowerCase(), isChecked.toString()
+                )
+            )
+            onClickSwitchTwitch(isChecked)
+
         }
 
 
@@ -207,11 +311,25 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
                 StreamerSharedViewModel.StreamingPlatform.YOUTUBE
             )
         ) else enableYoutubeView(false)
+        if (sharedViewModel.istwitchSelected.value == true) showTwitchChannel(
+            sharedViewModel.getSelectedChannel(
+                StreamerSharedViewModel.StreamingPlatform.TWITCH
+            )
+        ) else enableTwitchView(false)
 
         enablePrivateStream(sharedViewModel.isStreamPrivate, requireActivity())
 
+        setupCustomRTMP()
+
     }
 
+    private fun setupCustomRTMP() {
+        sharedViewModel.streamingAccounts[StreamerSharedViewModel.StreamingPlatform.CUSTOM]?.let {
+            val account = it[0]
+            rtmp_url.text = account.rtmpUrl
+            rtmp_key.text = account.streamkey
+        }
+    }
 
     private fun onClickSwitchYt(isChecked: Boolean) {
         when (isChecked) {
@@ -258,6 +376,68 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
         }
     }
 
+    private fun onClickSwitchRTMP(isChecked: Boolean) {
+        when (isChecked) {
+            true -> {
+                if (AuthUtils.isUserTokenPresent().not()) {
+                    initiateLogin()
+                    switchRTMP.isChecked = false
+                } else if (rtmp_url.text.isNullOrEmpty() || rtmp_key.text.isNullOrEmpty()) {
+                    AddCustomRTMPBottomSheet.newInstance(null, null)
+                        .show(childFragmentManager, "custom_rtmp_bottomsheet")
+                    switchRTMP.isChecked = false
+                } else {
+                    addRTMPtoSelectedAccount()
+                }
+            }
+            false -> {
+                removeRTMPasSelectedAccount()
+            }
+        }
+        updateNextButtonState()
+    }
+
+    private fun removeRTMPasSelectedAccount() {
+        rtmpDetails.visibility = View.GONE
+        sharedViewModel.selectedStreamingPlatform.remove(StreamerSharedViewModel.StreamingPlatform.CUSTOM)
+    }
+
+    private fun addRTMPtoSelectedAccount() {
+        val rtmpAccounts =
+            sharedViewModel.streamingAccounts[StreamerSharedViewModel.StreamingPlatform.CUSTOM]
+        sharedViewModel.selectedStreamingPlatform.add(StreamerSharedViewModel.StreamingPlatform.CUSTOM)
+        Log.d(TAG, "onClickSwitchRTMP: rtmpAccounts $rtmpAccounts")
+        if (rtmpAccounts?.size != 0) {
+            sharedViewModel.setSelectedAccount(
+                StreamerSharedViewModel.StreamingPlatform.CUSTOM,
+                rtmpAccounts?.get(0)
+            )
+        }
+        rtmpDetails.visibility = View.VISIBLE
+    }
+
+    private fun onClickSwitchTwitch(isChecked: Boolean) {
+        when (isChecked) {
+            true -> {
+                if (AuthUtils.isUserTokenPresent() && sharedViewModel.getAccountsForPlatform(
+                        StreamerSharedViewModel.StreamingPlatform.TWITCH
+                    ) != null
+                ) {
+                    sharedViewModel.istwitchSelected.postValue(true)
+                    sharedViewModel.selectedStreamingPlatform.add(StreamerSharedViewModel.StreamingPlatform.TWITCH)
+                    showTwitchChannel(requireActivity())
+                } else {
+                    loginWithTwitch(null)
+                }
+            }
+            false -> {
+                sharedViewModel.istwitchSelected.postValue(false)
+                enableTwitchView(false)
+                sharedViewModel.selectedStreamingPlatform.remove(StreamerSharedViewModel.StreamingPlatform.TWITCH)
+            }
+        }
+    }
+
     private fun enableNextButton(isEnable: Boolean) {
         if (isEnable) {
             create_bt.alpha = 1f
@@ -286,7 +466,10 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
         if (!StreamChannelDialog.newInstance(platform).isVisible) StreamChannelDialog.newInstance(
             platform
         ).run {
-            show(this@StreamerSetupFragment.requireParentFragment().requireParentFragment().childFragmentManager, tag)
+            show(
+                this@StreamerSetupFragment.requireParentFragment()
+                    .requireParentFragment().childFragmentManager, tag
+            )
         }
     }
 
@@ -300,7 +483,7 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
                     )
                     showYouTubeChannel(it[0])
                 } else {
-                    if (switchYoutube.isChecked) showChannelSelectionDialog(
+                    if (registrationSwitch.isChecked) showChannelSelectionDialog(
                         StreamerSharedViewModel.StreamingPlatform.YOUTUBE
                     )
                 }
@@ -319,6 +502,23 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
                 } else {
                     if (switchFb.isChecked) showChannelSelectionDialog(
                         StreamerSharedViewModel.StreamingPlatform.FACEBOOK
+                    )
+                }
+            }
+    }
+
+    private fun showTwitchChannel(activity: FragmentActivity) {
+        sharedViewModel.getAccountsForPlatform(StreamerSharedViewModel.StreamingPlatform.TWITCH)
+            ?.let {
+                if (it.isNotEmpty()) if (it.size == 1) {
+                    sharedViewModel.setSelectedAccount(
+                        StreamerSharedViewModel.StreamingPlatform.TWITCH,
+                        it[0]
+                    )
+                    showTwitchChannel(it[0])
+                } else {
+                    if (switchTwitch.isChecked) showChannelSelectionDialog(
+                        StreamerSharedViewModel.StreamingPlatform.TWITCH
                     )
                 }
             }
@@ -348,6 +548,12 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
                         sharedViewModel.getSelectedChannel(it)
                     )
                 }
+                StreamerSharedViewModel.StreamingPlatform.TWITCH -> {
+                    /***/
+                    showTwitchChannel(
+                        sharedViewModel.getSelectedChannel(it)
+                    )
+                }
             }
         })
 
@@ -374,12 +580,46 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
                             StreamerSharedViewModel.StreamingPlatform.YOUTUBE
                         ) == null
                     ) {
-                        switchYoutube.isChecked = false
+                        registrationSwitch.isChecked = false
                         sharedViewModel.selectedStreamingPlatform.remove(StreamerSharedViewModel.StreamingPlatform.YOUTUBE)
                         sharedViewModel.isYtSelected.postValue(false)
                     } else {
                         showChannelSelectionDialog(
                             StreamerSharedViewModel.StreamingPlatform.YOUTUBE
+                        )
+                    }
+
+                }
+            }
+        })
+
+        sharedViewModel.twitchAuthResponse.observe(viewLifecycleOwner, Observer {
+            /**
+             * Twitch Channel UI
+             * */
+            if (viewLifecycleOwner.lifecycle
+                    .currentState == Lifecycle.State.RESUMED
+            ) {
+                if (it != null) {
+                    it.data.streamingAccounts?.let { it1 ->
+                        sharedViewModel.processStreamingAccounts(
+                            it1
+                        )
+                    }
+                    showTwitchChannel(requireActivity())
+                    sharedViewModel.istwitchSelected.postValue(true)
+
+                } else {
+                    if (!AuthUtils.isUserTokenPresent() || sharedViewModel.getAccountsForPlatform(
+                            StreamerSharedViewModel.StreamingPlatform.TWITCH
+                        ) == null
+                    ) {
+                        switchTwitch.isChecked = false
+                        sharedViewModel.selectedStreamingPlatform.remove(StreamerSharedViewModel.StreamingPlatform.TWITCH)
+                        sharedViewModel.istwitchSelected.postValue(false)
+                    } else {
+                        showChannelSelectionDialog(
+                            StreamerSharedViewModel.StreamingPlatform.TWITCH
                         )
                     }
 
@@ -424,35 +664,41 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
             })
 
         sharedViewModel.isYtSelected.observe(viewLifecycleOwner, Observer {
-            /**
-             * show/hide next button
-             * */
-            if (it != null && sharedViewModel.isFbSelected.value != null) {
-                if (it || sharedViewModel.isFbSelected.value == true) {
-                    enableNextButton(true)
-                } else {
-                    enableNextButton(false)
-                }
-            }
+            updateNextButtonState()
         })
 
         sharedViewModel.isFbSelected.observe(viewLifecycleOwner, Observer {
-            /**
-             * show/hide next button
-             * */
-            if (it != null && sharedViewModel.isYtSelected.value != null) {
-                if (it || sharedViewModel.isYtSelected.value == true) {
-                    enableNextButton(true)
-                } else {
-                    enableNextButton(false)
-                }
+            updateNextButtonState()
+        })
+        sharedViewModel.istwitchSelected.observe(viewLifecycleOwner, Observer {
+            updateNextButtonState()
+        })
+
+        sharedViewModel.isCustomRtmpSelected.observe(viewLifecycleOwner, Observer {
+            switchRTMP.isChecked = it
+            if (it) {
+                addRTMPtoSelectedAccount()
+                setupCustomRTMP()
+            } else {
+                removeRTMPasSelectedAccount()
             }
+            updateNextButtonState()
         })
 
         sharedViewModel.isChromeCustomTabClosed.observe(viewLifecycleOwner, Observer {
             if (viewLifecycleOwner.lifecycle
                     .currentState == Lifecycle.State.RESUMED
-            ) switchYoutube.isChecked = it
+            )
+                when (it.first) {
+                    StreamerSharedViewModel.StreamingPlatform.YOUTUBE -> {
+                        registrationSwitch.isChecked = it.second
+
+                    }
+                    StreamerSharedViewModel.StreamingPlatform.TWITCH -> {
+                        switchTwitch.isChecked = it.second
+
+                    }
+                }
 
         })
         sharedViewModel.selectedStreamQuality.observe(viewLifecycleOwner, Observer {
@@ -467,13 +713,22 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
             }
         })
 
+        sharedViewModel.selectedStreamDelay.observe(viewLifecycleOwner, Observer {
+            if (it != null) {
+                tvYoutubeDelayValue.text = it.delayTitle
+                if(it.delayValueInSec == 0){
+                    tvYoutubeDelay.text = "Add Delay"
+                }else {
+                    tvYoutubeDelay.text = "Stream delay "
+                }
+            }
+        })
+
 
         sharedViewModel.loginWithFB.observe(
             viewLifecycleOwner,
             Observer {
-
                 if (it != null) if (it) loginWithFacebook(false)
-
             })
 
         sharedViewModel.loginWithYt.observe(
@@ -482,7 +737,24 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
                 if (it != null) if (it) loginWithYoutube(false)
             })
 
+        sharedViewModel.loginWithTwitch.observe(
+            viewLifecycleOwner,
+            Observer {
+                if (it != null) if (it) loginWithTwitch(false)
+            })
+
     }
+
+    private fun updateNextButtonState() {
+        if (sharedViewModel.isFbSelected.value == true || sharedViewModel.istwitchSelected.value == true
+            || sharedViewModel.isYtSelected.value == true || switchRTMP.isChecked
+        ) {
+            enableNextButton(true)
+        } else {
+            enableNextButton(false)
+        }
+    }
+
 
     private fun goToNext() {
         if (findNavController().currentDestination?.id == R.id.StreamSetupFragment)
@@ -522,6 +794,21 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
         } ?: enableFBView(false)
     }
 
+
+    @SuppressLint("SetTextI18n")
+    private fun showTwitchChannel(data: StreamingAccount?) {
+        data?.let {
+            enableTwitchView(true)
+            tvTwitchChannelName.text = it.title
+            tvTwitchSubscribers.text =
+                it.statistics?.subscriberCount.toString()
+                    .trim() + " subscribers" + " · " + it.statistics?.viewCount.toString() + " views"
+            if (it.thumbnailUrl != null) Glide.with(requireContext()).load(it.thumbnailUrl)
+                .into(ivTwitchChannel)
+        } ?: enableTwitchView(false)
+    }
+
+
     private fun loginWithYoutube(boolean: Boolean?) {
         youtubeBrandSignInHelper.initialize(
             requireParentFragment().requireParentFragment(),
@@ -529,6 +816,14 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
         )
 
         sharedViewModel.loginWithYt.postValue(boolean)
+    }
+
+    private fun loginWithTwitch(boolean: Boolean?) {
+        twitchBrandSignInHelper.initialize(
+            requireParentFragment().requireParentFragment(),
+            Constants.TWITCH_LOGIN_API
+        )
+        sharedViewModel.loginWithTwitch.postValue(boolean)
     }
 
     private fun loginWithFacebook(boolean: Boolean?) {
@@ -582,14 +877,18 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
     private fun enableYoutubeView(visible: Boolean) {
         if (visible) {
             rlYtChannel.visibility = View.VISIBLE
+            rlYtDelay.visibility = View.VISIBLE
             val channelsCount =
                 sharedViewModel.getAccountsForPlatform(StreamerSharedViewModel.StreamingPlatform.YOUTUBE)?.size
                     ?: 0
             ivYtMore.visibility = /*if (channelsCount > 1)*/ View.VISIBLE /*else View.GONE*/
         } else {
             rlYtChannel.visibility = View.GONE
+            rlYtDelay.visibility = View.GONE
+
         }
     }
+
 
     private fun enableFBView(visible: Boolean) {
         if (visible) {
@@ -600,6 +899,18 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
             ivFbMore.visibility =/* if (channelsCount > 1)*/ View.VISIBLE /*else View.GONE*/
         } else {
             rlFBChannel.visibility = View.GONE
+        }
+    }
+
+    private fun enableTwitchView(visible: Boolean) {
+        if (visible) {
+            rlTwitchChannel.visibility = View.VISIBLE
+            val channelsCount =
+                sharedViewModel.getAccountsForPlatform(StreamerSharedViewModel.StreamingPlatform.TWITCH)?.size
+                    ?: 0
+            ivTwitchMore.visibility = /*if (channelsCount > 1)*/ View.VISIBLE /*else View.GONE*/
+        } else {
+            rlTwitchChannel.visibility = View.GONE
         }
     }
 
@@ -623,4 +934,20 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
                 .into(viewStreamPrivate)
         }
     }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        val userSessionCounter = Prefs.getInt(SESSION_COUNTER, 0)
+        Prefs.putInt(SESSION_COUNTER, userSessionCounter + 1)
+    }
+
+    fun onCustomRTMPAdded(customRTMP: CustomRTMP) {
+        sharedViewModel.syncCustomRTMP(customRTMP)
+    }
+
+    private fun initiateLogin() {
+        val loginDialog = SignUpDialogFragment.newInstance()
+        loginDialog.show(childFragmentManager, "login_fragment")
+    }
+
 }

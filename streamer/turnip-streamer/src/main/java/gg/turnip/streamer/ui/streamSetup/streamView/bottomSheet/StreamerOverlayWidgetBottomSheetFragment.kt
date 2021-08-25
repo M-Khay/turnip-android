@@ -29,6 +29,7 @@ class StreamOverlayWidgetBottomSheetFragment : BottomSheetDialogFragment() {
         setStyle(STYLE_NORMAL, R.style.BottomSheetDialog)
     }
 
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -51,7 +52,7 @@ class StreamOverlayWidgetBottomSheetFragment : BottomSheetDialogFragment() {
             arguments?.getBoolean(Constants.SHOULD_OPEN_INFOBAR_SETTINGS, false)
         //when user came to edit the content of selected infobar set already selected infobar
         if (shouldOpenInfoBarSetting != null) if (shouldOpenInfoBarSetting) viewModel.tempInfoBar =
-            sharedViewModel.infoBar!!
+            sharedViewModel.infoBar
 
 
         val bundle = bundleOf(Constants.SHOULD_OPEN_INFOBAR_SETTINGS to shouldOpenInfoBarSetting)
@@ -94,9 +95,11 @@ class StreamOverlayWidgetBottomSheetFragment : BottomSheetDialogFragment() {
 
                 val behavior = BottomSheetBehavior.from(this)
                 behavior.isFitToContents = true
-                /*  val metrics = resources.displayMetrics
+                 /*
+                  val metrics = resources.displayMetrics
                   behavior.peekHeight = metrics.heightPixels / 2
-                  behavior.state = BottomSheetBehavior.STATE_HALF_EXPANDED*/
+                  behavior.state = BottomSheetBehavior.STATE_HALF_EXPANDED
+                  */
                 behavior.halfExpandedRatio = 0.6f
 //                BottomSheetBehavior.from(this).state = BottomSheetBehavior.STATE_EXPANDED
             }

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="@dimen/two_hundred_ninety_six"
+    android:layout_height="wrap_content"
+    android:paddingStart="@dimen/sixteen_dp"
+    android:paddingTop="@dimen/twenty_four_dp"
+    android:paddingEnd="@dimen/sixteen_dp"
+    android:paddingBottom="@dimen/sixteen_dp">
+
+    <ImageView
+        android:id="@+id/coachmark_iv"
+        android:layout_width="@dimen/forty_eight_dp"
+        android:layout_height="@dimen/forty_eight_dp"
+        android:src="@drawable/ic_donation_feature_coachmark"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <TextView
+        android:id="@+id/coachmark_title"
+        style="@style/SpaceSemiBold16spWhiteNormal"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/eight_dp"
+        android:text="Donation Stickers"
+        app:layout_constraintStart_toEndOf="@id/coachmark_iv"
+        app:layout_constraintTop_toTopOf="parent" />
+
+
+    <TextView
+        android:id="@+id/coachmark_subtitle"
+        style="@style/SpaceMedium14spGreyMediumNormal"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:lineHeight="20dp"
+        android:layout_marginStart="@dimen/eight_dp"
+        android:layout_marginTop="@dimen/four_dp"
+        android:text="Now fans can support you by donating stickers"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@id/coachmark_iv"
+        app:layout_constraintTop_toBottomOf="@id/coachmark_title" />
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>

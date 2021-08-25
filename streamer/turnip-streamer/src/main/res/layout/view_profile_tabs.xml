@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:background="@color/turnip_grey_darkest"
+    android:orientation="horizontal">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/stream_info"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content">
+
+        <TextView
+            android:id="@+id/stream_account_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/streaming_accounts"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            android:textColor="@drawable/selector_text_color_white_70_opacity_white"
+            style="@style/SpaceBold16spWhiteNormal" />
+
+        <ImageView
+            android:id="@+id/account_highlighter"
+            android:layout_width="0dp"
+            android:layout_marginTop="@dimen/four_dp"
+            android:layout_height="2dp"
+            android:src="@drawable/heading_underline_selector"
+            app:layout_constraintTop_toBottomOf="@id/stream_account_text"
+            app:layout_constraintStart_toStartOf="@id/stream_account_text"
+            app:layout_constraintEnd_toEndOf="@id/stream_account_text"/>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/payment_info"
+        android:layout_width="wrap_content"
+        android:layout_marginStart="@dimen/twenty_dp"
+        android:layout_height="wrap_content">
+
+        <TextView
+            android:id="@+id/payment_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/payments"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            android:textColor="@drawable/selector_text_color_white_70_opacity_white"
+            style="@style/SpaceBold16spWhiteNormal" />
+
+        <ImageView
+            android:id="@+id/payment_highlighter"
+            android:layout_width="0dp"
+            android:layout_marginTop="@dimen/four_dp"
+            android:layout_height="2dp"
+            android:src="@drawable/heading_underline_selector"
+            app:layout_constraintTop_toBottomOf="@id/payment_text"
+            app:layout_constraintStart_toStartOf="@id/payment_text"
+            app:layout_constraintEnd_toEndOf="@id/payment_text"/>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+</LinearLayout>

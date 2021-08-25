@@ -15,19 +15,22 @@ import com.rooms.network.data.pusher.RoomPusherEvent
 import com.rooms.network.data.roomList.PersonalRoomListResponse
 import com.rooms.network.data.roomList.Room
 import com.rooms.network.data.roomhome.Club
-import com.rooms.service.event.RoomEvent
-import com.rooms.service.event.RoomRxBus
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.bottomSheetDialog.CreateNewRoomDialogFragment
 import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationDialogFragment
 import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationListener
 import com.rooms.ui.main.*
+import com.rooms.ui.inAppNotification.InsideRoomHeaderNotificationView
 import com.rooms.util.RoomCommonUtils
 import com.rooms.util.RoomCommonUtils.isInAnotherRoom
+import gg.turnip.in_app_notification.InAppNotificationApi
+import gg.turnip.platform.App
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import kotlinx.android.synthetic.main.fragment_personal_room_list.*
+import kotlinx.android.synthetic.main.fragment_personal_room_list.loading_view
+import kotlinx.android.synthetic.main.fragment_rooms_list.*
 import kotlinx.android.synthetic.main.fragment_rooms_list.roomList
 import kotlinx.android.synthetic.main.rooms_header_layout.*
 
@@ -64,20 +67,54 @@ class PersonalRoomListFragment : BaseNavFragment(), RoomListAdapter.RoomListItem
 
 
         create_personal_room_layout.setOnClickListener {
-            CreateNewRoomDialogFragment.newInstance(false, null, null, ownedClubList, this).show(
-                childFragmentManager, tag
-            )
+//            CreateNewRoomDialogFragment.newInstance(false, null, null, ownedClubList, this).show(
+//                childFragmentManager, tag
+//            )
         }
 
         wireObservers()
     }
 
+
+        override fun onResume() {
+            super.onResume()
+            setupInAppHeaderNotification()
+        }
+
+    private fun setupInAppHeaderNotification() {
+        val currentlyJoinedRoomInfo = RoomCommonUtils.getCurrentJoinedRoomInfo()
+        val currentJoinedChannel = RoomCommonUtils.getCurrentlyJoinedChannel()
+        var room: Room? = null
+        personalRoomList?.forEach {
+            if (currentJoinedChannel == it.agoraChannel) {
+                room = it
+            }
+        }
+        if (currentlyJoinedRoomInfo != null) {
+            val insideRoomNotificationView =
+                InsideRoomHeaderNotificationView(requireContext(), room, findNavController())
+            val view = insideRoomNotificationView.getView(currentlyJoinedRoomInfo)
+            room?.let {
+                App.getAPI(InAppNotificationApi::class.java)?.setupInAppHeaderNotification(view)
+            }
+            App.getAPI(InAppNotificationApi::class.java)?.showInAppHeaderNotification()
+        } else {
+            App.getAPI(InAppNotificationApi::class.java)?.hideInAppHeaderNotification()
+        }
+    }
+
     private fun wireObservers() {
         sharedViewModel.pusherRoomEvent.observe(viewLifecycleOwner, Observer {
-            onPusherRoomEvent(it)
+                onPusherRoomEvent(it.getContentIfNotHandled())
         })
 
         viewModel.personalRoomList.observe(viewLifecycleOwner, personalRoomListObserver)
+
+        swipe_refresh.setOnRefreshListener { fetchPersonalRoomsList() }
+    }
+
+    private fun fetchPersonalRoomsList() {
+        viewModel.getPersonalRoomList()
     }
 
     private fun onPusherRoomEvent(event: RoomPusherEvent?) {
@@ -105,6 +142,7 @@ class PersonalRoomListFragment : BaseNavFragment(), RoomListAdapter.RoomListItem
         Observer<StatefulResult<PersonalRoomListResponse>> { state ->
             when (state) {
                 is Success<PersonalRoomListResponse> -> {
+                    swipe_refresh.isRefreshing = false
                     loading_view.visibility = View.GONE
                     personalRoomList.clear()
                     personalRoomList.addAll(state.data.data.rooms)
@@ -112,7 +150,9 @@ class PersonalRoomListFragment : BaseNavFragment(), RoomListAdapter.RoomListItem
                 }
                 is Loading -> {
                     loading_view.visibility = View.VISIBLE
-                }
+                } else -> {
+                    swipe_refresh.isRefreshing = false
+            }
             }
         }
 
@@ -166,33 +206,34 @@ class PersonalRoomListFragment : BaseNavFragment(), RoomListAdapter.RoomListItem
         }
     }
 
-    override fun onRoomSelected(roomSelected: RoomSelected?) {
+    override fun onRoomSelected(roomSelected: RoomSelected?,isNewleyCreatedRoom: Boolean) {
         roomSelected?.let {
             if (isInAnotherRoom(roomSelected.agoraChannel)) {
-                showSwitchChannelDialog(roomSelected)
+                showSwitchChannelDialog(roomSelected,isNewleyCreatedRoom)
             } else
-                launchRoomDetails(roomSelected)
+                launchRoomDetails(roomSelected,isNewleyCreatedRoom)
         }
     }
 
-    fun launchRoomDetails(roomSelected: RoomSelected) {
+    fun launchRoomDetails(roomSelected: RoomSelected,isNewleyCreatedRoom: Boolean) {
         val action =
-            PersonalRoomListFragmentDirections.actionPersonalRoomListFragmentToRoomDetailsFragment(
+            PersonalRoomListFragmentDirections.actionPersonalRoomListFragmentToRoomDetailsContainerFragment(
                 roomSelected._id,
                 roomSelected.name,
                 roomSelected.token,
                 roomSelected.agoraChannel,
-                roomSelected.thumbnail_url
+                roomSelected.thumbnail_url,
+                isNewleyCreatedRoom
             )
         findNavController().navigate(action)
 
     }
 
-    private fun showSwitchChannelDialog(roomSelected: RoomSelected) {
+    private fun showSwitchChannelDialog(roomSelected: RoomSelected,isNewleyCreatedRoom: Boolean) {
         val dialog = RoomSwitchConfirmationDialogFragment.newInstance(roomSelected,
             object : RoomSwitchConfirmationListener {
                 override fun onConfirmed(roomSelected: RoomSelected) {
-                    launchRoomDetails(roomSelected)
+                    launchRoomDetails(roomSelected,isNewleyCreatedRoom)
                 }
             })
         dialog.show(childFragmentManager, "room_switch_confirmation")
@@ -224,7 +265,8 @@ class PersonalRoomListFragment : BaseNavFragment(), RoomListAdapter.RoomListItem
                 room.token,
                 room.name,
                 room.thumbnailUrl
-            )
+            ),
+            isNewleyCreatedRoom = true
         )
 
     }

@@ -11,6 +11,7 @@ import android.hardware.camera2.*
 import android.media.MediaRecorder
 import android.os.Handler
 import android.os.HandlerThread
+import android.os.Looper
 import gg.turnip.streamer.utils.Log
 import android.util.Size
 import android.view.Surface
@@ -236,8 +237,11 @@ class TurnipCameraManager(
                 previewSize?.let { texture.setDefaultBufferSize(it.width, it.height) }
                 previewSurface = Surface(texture)
             }
-            previewSurface?.let {
+            previewSurface?.let { try {
                 bindSurfaceToCamera(listOf(it, surface))
+            } catch (e: Exception) {
+                Log.e(TAG, e.message)
+            }
             }
         } else {
             startCamera()
@@ -426,6 +430,8 @@ class TurnipCameraManager(
             )
         } catch (e: CameraAccessException) {
             Log.e(TAG, "CameraAccessException: " + e.stackTrace)
+        } catch (e: IllegalStateException) {
+            Log.e(TAG, "CameraAccessException: " + e.stackTrace);
         }
 
     }

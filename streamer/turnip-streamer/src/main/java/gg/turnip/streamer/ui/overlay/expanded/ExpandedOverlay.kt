@@ -3,20 +3,29 @@ package gg.turnip.streamer.ui.overlay.expanded
 import android.content.Context
 import android.graphics.PixelFormat
 import android.os.Build
+import android.os.Handler
 import android.view.*
 import android.view.WindowManager.LayoutParams.*
 import android.widget.Chronometer
 import android.widget.FrameLayout
+import androidx.core.view.isVisible
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.Observer
 import gg.turnip.analytics.AnalyticsApiImpl
-import gg.turnip.realtime.*
+import gg.turnip.platform.TurnipPlatformApi
+import gg.turnip.realtime.ChannelType
+import gg.turnip.realtime.EventType
+import gg.turnip.realtime.Subscribe
+import gg.turnip.realtime.TurnipRealTimeEventListener
 import gg.turnip.streamer.R
+import gg.turnip.streamer.donation.DonationEffect
 import gg.turnip.streamer.encoder.video.Resolution
+import gg.turnip.streamer.network.remote.ApiClient
 import gg.turnip.streamer.service.FRAME_DROP_ALERT_THRESHOLD
 import gg.turnip.streamer.ui.overlay.OverlaySharedViewModel
 import gg.turnip.streamer.ui.overlay.expanded.footer.OverlayFooterPanel
+import gg.turnip.streamer.ui.overlay.expanded.footer.OverlayFooterPanelViewModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayPanel
 import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatOverlayPanel
 import gg.turnip.streamer.ui.overlay.expanded.panel.donationOverlay.DonationOverlayPanel
@@ -26,40 +35,49 @@ import gg.turnip.streamer.ui.overlay.expanded.panel.subscribersOverlay.Subscribe
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Log
 import kotlinx.android.synthetic.main.streamer_overlay_expanded_footer_ui.view.*
+import kotlinx.android.synthetic.main.streamer_overlay_expanded_footer_ui.view.adjust_bitrate_info
+import kotlinx.android.synthetic.main.streamer_overlay_expanded_footer_ui.view.coachmark_reconnect_stream
 import kotlinx.android.synthetic.main.streamer_overlay_expanded_ui.view.*
+import kotlinx.android.synthetic.main.streamer_overlay_expanded_ui.view.ui_view
+import kotlinx.android.synthetic.main.streamer_overlay_expended_potrait_ui.view.*
 
 
 const val FRAME_DROP_ALERT_COOLDOWN = 60 * 1000
 
 class ExpandedOverlay(
-    val context: Context,
-    private val lifecycleOwner: LifecycleOwner,
+    context: Context,
+    lifecycleOwner: LifecycleOwner,
     private val listener: ExpandedOverlayListener,
-    private val sharedViewModel: OverlaySharedViewModel,
+    sharedViewModel: OverlaySharedViewModel,
     micOn: Boolean,
     cameraOn: Boolean,
     screenShareOn: Boolean,
     internalAudioFactor: Int,
     selectedBitrateFactor: Int,
-    private val selectedResolution: Resolution.ResolutionValue?,
+    selectedResolution: Resolution.ResolutionValue?,
+    repository: ApiClient,
     streamOn: () -> Boolean
 ) :
-    OverlaySidePanel.OverlaySidePanelClickListener {
-
-    interface ExpandedOverlayListener {
-        fun repositionBubble()
-    }
-
-    private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
-    private val viewModel = ExpandedOverlayViewModel(
+    BaseExpandedOverlay(
+        context,
+        lifecycleOwner,
+        sharedViewModel,
         micOn,
         cameraOn,
         screenShareOn,
-        streamOn,
         internalAudioFactor,
-        selectedBitrateFactor
-    )
-    private val realTimeApi = TurnipRealTimeApiImpl()
+        selectedBitrateFactor,
+        selectedResolution,
+        streamOn,
+        repository
+    ) {
+
+    interface ExpandedOverlayListener {
+        fun repositionBubble()
+        fun applyDonationEffect(donationEffect: DonationEffect)
+    }
+
+    private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
 
     private var TAG: String = ExpandedOverlay::class.java.simpleName
     private var overlayVisible: Boolean = false
@@ -76,7 +94,7 @@ class ExpandedOverlay(
     private var frameDropCoolDownTime: Long = 0
 
     init {
-        realTimeApi.connect()
+        realTimeApi?.connect()
         wireObserver()
     }
 
@@ -93,13 +111,25 @@ class ExpandedOverlay(
 
         viewModel.overlayFooterPanelViewModel.getInternalAudioPercentage().observe(lifecycleOwner,
             Observer {
-                sharedViewModel.setInternalAudioPercentage(it)
+                it.getContentIfNotHandled()?.let { percentage ->
+                    sharedViewModel.setInternalAudioPercentage(percentage)
+                }
             })
 
         viewModel.overlayFooterPanelViewModel.getSelectedBitrate().observe(lifecycleOwner,
             Observer {
                 sharedViewModel.setSelectedBitrate(it)
             })
+
+        viewModel.donationViewModel.donationEvent.observe(lifecycleOwner, Observer { donation ->
+            donation?.let { listener.applyDonationEffect(it) }
+        })
+
+        viewModel.forceReconnect.observe(lifecycleOwner, Observer {
+            if (it) {
+                sharedViewModel.handleEvent(OverlayFooterPanelViewModel.Controller.FORCE_RECONNECT)
+            }
+        })
     }
 
     fun toggleOverlayView(
@@ -134,6 +164,10 @@ class ExpandedOverlay(
         )
     }
 
+    override fun overlayCleanUp() {
+        viewModel.cleanUp()
+    }
+
     fun isOverlayShown() = overlayVisible
 
     fun subscribeEvents(channelId: String) {
@@ -144,10 +178,11 @@ class ExpandedOverlay(
                 EventType.CHAT,
                 EventType.DONATION,
                 EventType.SUBSCRIPTION,
-                EventType.STATS
+                EventType.STATS,
+                EventType.RECONNECT
             )
         )
-        realTimeApi.subscribe(subscribe, object : TurnipRealTimeEventListener {
+        realTimeApi?.subscribe(subscribe, object : TurnipRealTimeEventListener {
             override fun onEvent(channelType: ChannelType, eventType: EventType, data: String) {
                 Log.d(
                     "Pusher Event",
@@ -182,6 +217,14 @@ class ExpandedOverlay(
     private fun initializeViews(overlayView: View?) {
         overlayView?.run {
 
+            if (shouldShowReconnectCoachmark()) {
+                coachmark_reconnect_stream.visibility = View.VISIBLE
+                Handler().postDelayed({
+                    coachmark_reconnect_stream.visibility = View.GONE
+                }, 5000)
+
+            }
+
             fun hideFrameDropAlert(coolDown: Boolean) {
                 adjust_bitrate_info.visibility = View.GONE
                 if (coolDown) frameDropCoolDownTime =
@@ -195,7 +238,8 @@ class ExpandedOverlay(
                         lifecycleOwner,
                         viewModel.overlayFooterPanelViewModel,
                         selectedResolution,
-                        ::hideFrameDropAlert
+                        ::hideFrameDropAlert,
+                        sharedViewModel
                     )
             }
 
@@ -217,8 +261,9 @@ class ExpandedOverlay(
 
 
             viewModel.frameDropData?.observe(lifecycleOwner, Observer { dropRate ->
-                adjust_bitrate_info.visibility =
-                    if (dropRate > FRAME_DROP_ALERT_THRESHOLD && System.currentTimeMillis() > frameDropCoolDownTime) View.VISIBLE else View.GONE
+                if (coachmark_reconnect_stream.isVisible.not())
+                    adjust_bitrate_info.visibility =
+                        if (dropRate > FRAME_DROP_ALERT_THRESHOLD && System.currentTimeMillis() > frameDropCoolDownTime) View.VISIBLE else View.GONE
             })
         }
         overlayView?.apply {
@@ -229,32 +274,36 @@ class ExpandedOverlay(
     }
 
     private fun drawExpandedUI() {
+        validatePusher()
         overlayVisible = true
         listener.repositionBubble()
         val displayMetrics = context.resources.displayMetrics
         val overlayWidth = (displayMetrics.widthPixels * expandedUIScreenPercentage).toInt()
-        overlayView =
-            LayoutInflater.from(context).inflate(R.layout.streamer_overlay_expanded_ui, null)
-        initializeViews(overlayView)
+        if (overlayView == null) {
+            overlayView =
+                LayoutInflater.from(context).inflate(R.layout.streamer_overlay_expanded_ui, null)
+            initializeViews(overlayView)
 
-        overlayUIView = overlayView?.ui_view
-        overlayView?.setOnTouchListener(object : View.OnTouchListener {
-            override fun onTouch(v: View?, event: MotionEvent?): Boolean {
-                event?.let {
-                    if (it.action == MotionEvent.ACTION_UP) {
-                        removeExpandedUI()
+
+            overlayUIView = overlayView?.ui_view
+            overlayView?.setOnTouchListener(object : View.OnTouchListener {
+                override fun onTouch(v: View?, event: MotionEvent?): Boolean {
+                    event?.let {
+                        if (it.action == MotionEvent.ACTION_UP) {
+                            removeExpandedUI()
+                        }
                     }
+                    return true
                 }
-                return true
-            }
-        })
+            })
 
-        val listOfOverlays = ArrayList<OverlayPanel>()
-        chatOverlayPanel?.let { listOfOverlays.add(it) }
-        subscribersOverlayPanel?.let { listOfOverlays.add(it) }
-        effectsOverlayPanel?.let { listOfOverlays.add(it) }
-        donationOverlayPanel?.let { listOfOverlays.add(it) }
-        overlaySidePanel?.pushOverlayPanelObject(listOfOverlays)
+            val listOfOverlays = ArrayList<OverlayPanel>()
+            chatOverlayPanel?.let { listOfOverlays.add(it) }
+            subscribersOverlayPanel?.let { listOfOverlays.add(it) }
+            effectsOverlayPanel?.let { listOfOverlays.add(it) }
+            donationOverlayPanel?.let { listOfOverlays.add(it) }
+            overlaySidePanel?.pushOverlayPanelObject(listOfOverlays)
+        }
 
         var flag: Int = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY or   WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
@@ -276,7 +325,11 @@ class ExpandedOverlay(
         params.x = 0
         params.y = 0
         windowManager.addView(overlayView, params)
-        footerPanel?.setupView()
+        footerPanel?.setupView(null)
+    }
+
+    private fun validatePusher() {
+        realTimeApi?.connectIfNotConnected()
     }
 
     private fun removeExpandedUI() {
@@ -288,9 +341,15 @@ class ExpandedOverlay(
             overlayVisible = false
             overlayView?.run {
                 windowManager.removeView(this)
-                overlayView = null
+//                overlayView = null
             }
+
+            removeCoachmark()
         }
+    }
+
+    private fun removeCoachmark() {
+            overlayView?.coachmark_reconnect_stream?.visibility = View.GONE
     }
 
 

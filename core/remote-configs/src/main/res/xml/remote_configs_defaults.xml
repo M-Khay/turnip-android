@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<defaultsMap>
+
+    <entry>
+        <key>stream_mic_mix_factor</key>
+        <value>1.0</value>
+
+        <key>room_announcement</key>
+        <value></value>
+
+        <key>payment_charge_text</key>
+        <value></value>
+
+        <key>stream_announcement</key>
+        <value></value>
+
+        <key>stream_internal_mix_factor</key>
+        <value>0.7</value>
+
+
+
+    </entry>
+
+</defaultsMap>

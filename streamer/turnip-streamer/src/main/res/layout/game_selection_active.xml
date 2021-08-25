@@ -7,7 +7,7 @@
     android:paddingBottom="@dimen/sixteen_dp">
 
     <TextView
-        android:id="@+id/title"
+        android:id="@+id/userRegisteredStatetitle"
         style="@style/SpaceNormal16spBlack"
         android:layout_width="@dimen/forty_eight_dp"
         android:layout_height="@dimen/forty_eight_dp"

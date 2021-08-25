@@ -3,17 +3,27 @@ package com.rooms.network.remote
 import android.content.Context
 import com.example.rooms_ui.BuildConfig
 import com.facebook.stetho.okhttp3.StethoInterceptor
+import com.rooms.network.data.audioLobby.ChangeUserAudioLobbyRoleRequest
+import com.rooms.network.data.clubsettings.UpdateClubDetailsRequest
+import com.rooms.network.data.donation.SendDonationRequest
+import com.rooms.network.data.editroom.EditAudioLobbySettingsRequest
+import com.rooms.network.data.editroom.EditRoomInfoRequest
+import com.rooms.network.data.editroom.UpdateHostNote
+import com.rooms.network.data.registration.CreateRoomRegistrationRequest
+import com.rooms.network.data.registration.DoRoomRegistrationRequest
+import com.rooms.network.data.registration.EndRegistrationRequest
+import com.rooms.network.data.registration.UpdateItemPriceRequest
+import com.rooms.network.data.roomdetails.RaiseHandRequestBody
 import com.rooms.network.data.roomsettings.UpdateRoomInfoRequest
 import com.rooms.network.remote.data.CreateNewClubRequest
 import com.rooms.network.remote.data.CreateNewRoomRequest
 import com.rooms.network.remote.data.FacebookAuthParam
 import com.rooms.network.remote.data.GoogleAuthParam
-import gg.turnip.streamer.network.remote.ConnectivityAwareClient
 import gg.turnip.streamer.utils.AuthUtils
+import gg.turnip.streamer.utils.Config
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
-import retrofit2.Response
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
@@ -22,8 +32,8 @@ class ApiClient(context: Context) {
     private lateinit var apiService: ApiService
 
     // private var testUrl = "https://7998ad8b-adbf-479c-a259-bd951a33c8bf.mock.pstmn.io/"
-    private var prodUrl = "https://asphalt.turnip.gg"
-    private var devUrl = "https://fortnite.turnip.gg"
+    private var baseUrl =
+        if (gg.turnip.streamer.BuildConfig.DEBUG) "https://fortnite.turnip.gg/" else "https://asphalt.turnip.gg"
 
 
     init {
@@ -34,6 +44,7 @@ class ApiClient(context: Context) {
     private fun initRetrofit(context: Context): Retrofit {
         val interceptor = HttpLoggingInterceptor().apply {
             level = HttpLoggingInterceptor.Level.BODY
+
         }
         val client = OkHttpClient.Builder()
             .connectTimeout(10000, TimeUnit.SECONDS) //10 sec - test
@@ -45,6 +56,15 @@ class ApiClient(context: Context) {
                         val original = chain.request()
                         val requestBuilder = original.newBuilder()
                             .method(original.method(), original.body())
+                            .addHeader("OS", android.os.Build.VERSION.RELEASE)
+                            .addHeader(
+                                "App-Version",
+                                Config.getVersionAndBuildNumber(context).first
+                            )
+                            .addHeader(
+                                "Build-Number",
+                                Config.getVersionAndBuildNumber(context).second
+                            )
                         if (AuthUtils.isUserTokenPresent()) {
                             requestBuilder.addHeader(
                                 "Authorization", "Bearer ${AuthUtils.getAccessToken()}"
@@ -57,9 +77,9 @@ class ApiClient(context: Context) {
                     addInterceptor(interceptor)
                     addNetworkInterceptor(StethoInterceptor())
                 }
-                addInterceptor(ConnectivityAwareClient(context))
+//                addInterceptor(ConnectivityAwareClient(context))
             }
-        return Retrofit.Builder().baseUrl(if (BuildConfig.DEBUG) devUrl else prodUrl)
+        return Retrofit.Builder().baseUrl(baseUrl)
             .addConverterFactory(GsonConverterFactory.create())
             .client(client.build())
             .build()
@@ -77,7 +97,10 @@ class ApiClient(context: Context) {
 
     suspend fun getPersonalRoomList() = apiService.getPersonalRoomList()
 
-    suspend fun getRoomDetails(roomId: String) = apiService.getRoomDetails(roomId)
+    suspend fun getRoomDetails(roomId: String?) = apiService.getRoomDetails(roomId)
+
+    suspend fun addOrEditRoomInfo(editRoomInfoRequest: EditRoomInfoRequest, roomId: String) =
+        apiService.addOrEditRoomInfo(roomId, editRoomInfoRequest)
 
     suspend fun getClubDetails(clubId: String) = apiService.getClubDetails(clubId)
 
@@ -121,6 +144,44 @@ class ApiClient(context: Context) {
         apiService.muteUserInRoom(roomId, userId)
 
     suspend fun leaveClub(clubId: String) = apiService.leaveClub(clubId)
+    suspend fun createRoomRegistration(
+        roomId: String?,
+        createRoomRegistrationRequest: CreateRoomRegistrationRequest
+    ) = apiService.createRoomRegistration(roomId, createRoomRegistrationRequest)
+
+    suspend fun getAllRegistrationFields() = apiService.getAllRegistrationFields()
+    suspend fun doRoomRegistration(roomRegistrationRequest: DoRoomRegistrationRequest) =
+        apiService.doRoomRegistration(roomRegistrationRequest)
+
+    suspend fun sendDonation(sendDonationRequest: SendDonationRequest) =
+        apiService.sendDonation(sendDonationRequest)
+
+    suspend fun getDonations(roomId: String) =
+        apiService.getDonations(roomId)
+
+    suspend fun enableDonations(roomId: String) =
+        apiService.enableDonation(roomId)
+
+    suspend fun editAudioLobbySettings(roomId: String, editAudioLobbySettingsRequest: EditAudioLobbySettingsRequest) =
+        apiService.editAudioLobbySettings(roomId, editAudioLobbySettingsRequest)
+
+    suspend fun endRoomRegistration(
+        endRegistrationRequest: EndRegistrationRequest,
+        roomId: String
+    ) = apiService.endRoomRegistration(roomId, endRegistrationRequest)
+
+    suspend fun updateRoomPrice(roomId: String, request: UpdateItemPriceRequest) =
+        apiService.updateRoomPrice(roomId, request)
+
+    suspend fun makeUserAsAdmin(clubId : String, memberId: String, updateClubRequest : UpdateClubDetailsRequest) = apiService.editUserClubRole(clubId,memberId,updateClubRequest)
+    suspend fun changeUserAudioLobbyRole(roomId : String, memberId: String, changeUserAudioLobbyRoleRequest: ChangeUserAudioLobbyRoleRequest) = apiService.changeUserAudioLobbyRole(roomId,memberId,changeUserAudioLobbyRoleRequest)
+
+
+    suspend fun updateHostNote(roomId: String,note : UpdateHostNote) = apiService.updateHostNote(roomId,note)
+
+    suspend fun getRoomRegistrationEntries(roomId: String) = apiService.getRoomRegistrationEntries(roomId)
+
+    suspend fun raiseHandForRoom(roomId: String, raiseHandRequestBody: RaiseHandRequestBody) = apiService.raiseHandForRoom(roomId,raiseHandRequestBody)
 
 }
 

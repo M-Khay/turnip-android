@@ -3,6 +3,8 @@ package gg.turnip.realtime
 interface TurnipRealTimeApi {
     fun connect()
     fun subscribe(subscribe: Subscribe, eventListener: TurnipRealTimeEventListener)
+    fun unSubscribe(channelId: String);
+    fun connectIfNotConnected()
 }
 
 interface TurnipRealTimeEventListener {
@@ -17,16 +19,23 @@ enum class EventType(val eventName: String) {
     DONATION("donation"),
     SUBSCRIPTION("subscription"),
     STATS("stats"),
+    RECONNECT("force_reconnect"),
     JOIN_ROOM("room.join"),
     LEAVE_ROOM("room.leave"),
     EMPTY_ROOM("room.empty"),
     KICK_ROOM("room.kick"),
-    MUTE_ROOM("room.mute")
-
+    MUTE_ROOM("room.mute"),
+    CLUB_ROLE_CHANGE("club.changeRole"),
+    UPDATE_PUBLISHER("room.updatePublisher"),
+    SWITCH_TO_HOST("room.switchToHost"),
+    SWITCH_TO_AUDIENCE("room.switchToAudience"),
+    ROOM_UPDATE_MEMBERS("room.memberListUpdate"),
+    ROOM_UPDATE("room.update")
 }
 
 enum class ChannelType(val channelName: String) {
     DEFAULT("default"),
     YOUTUBE("youtube"),
-    FACEBOOK("facebook")
+    FACEBOOK("facebook"),
+    CUSTOM("custom")
 }

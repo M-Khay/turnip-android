@@ -33,9 +33,9 @@
             android:id="@+id/roomIcon"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintBottom_toBottomOf="parent"
-            tools:src="@drawable/ic_turnip_profile"
-            android:layout_width="@dimen/thirty_two_dp"
-            android:layout_height="@dimen/thirty_two_dp"
+            tools:src="@drawable/background_rounded_corner_accent_16dp_with_border_grey_darkest"
+            android:layout_width="@dimen/eighteen_dp"
+            android:layout_height="@dimen/eighteen_dp"
             app:layout_constraintEnd_toEndOf="parent"/>
 
 

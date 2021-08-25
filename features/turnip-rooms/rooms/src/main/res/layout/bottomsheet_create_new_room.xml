@@ -60,20 +60,22 @@
             tools:visibility="visible">
 
             <ImageView
+                android:id="@+id/roomIV"
                 android:layout_width="@dimen/sixteen_dp"
                 android:layout_height="@dimen/sixteen_dp"
-                tools:src="@drawable/ic_youtube"
-                app:layout_constraintTop_toTopOf="parent"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                android:id="@+id/roomIV"/>
+                app:layout_constraintTop_toTopOf="parent"
+                tools:src="@drawable/ic_youtube" />
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/roomTitleTv"
                 style="@style/SpaceSemiBold16spWhiteNormal"
                 android:layout_width="0dp"
-                android:layout_marginStart="@dimen/four_dp"
                 android:layout_height="wrap_content"
+                android:hint="Add Title"
+                android:textColorHint="@color/turnipGreyMedium"
+                android:layout_marginStart="@dimen/four_dp"
                 android:layout_marginEnd="@dimen/twenty_four_dp"
                 android:background="@null"
                 app:layout_constraintBottom_toBottomOf="parent"
@@ -129,7 +131,7 @@
                 app:layout_constraintTop_toBottomOf="@id/choose_with_option">
 
                 <TextView
-                    style="@style/SpaceMedium14spGreyMediumNormal"
+                    style="@style/SpaceBold14spTurnipGrayMedium"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Teammates"
@@ -159,9 +161,10 @@
                 app:layout_constraintTop_toBottomOf="@id/choose_with_option">
 
                 <TextView
-                    style="@style/SpaceMedium14spGreyMediumNormal"
+                    style="@style/SpaceBold14spTurnipGrayMedium"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+
                     android:text="Viewers"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
@@ -179,43 +182,46 @@
         </androidx.constraintlayout.widget.ConstraintLayout>
 
 
-        <androidx.core.widget.NestedScrollView
+        <!--        <androidx.core.widget.NestedScrollView-->
+        <!--            android:id="@+id/select_club_container"-->
+        <!--            android:layout_width="match_parent"-->
+        <!--            android:layout_height="wrap_content"-->
+        <!--            android:overScrollMode="never"-->
+        <!--            app:layout_constraintTop_toBottomOf="@id/roomTitleContainer">-->
+
+        <LinearLayout
             android:id="@+id/select_club_container"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:overScrollMode="never"
-            app:layout_constraintTop_toBottomOf="@id/roomTitleContainer">
+            android:maxHeight="256dp"
+            app:layout_constraintHeight_max="256dp"
+            android:orientation="vertical"
+            app:layout_constraintTop_toBottomOf="@id/roomTitleContainer"
+            tools:visibility="visible">
+            <!---->
+            <TextView
+                android:id="@+id/choose_club_title"
+                style="@style/Space20spWhiteBold"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/thirty_two_dp"
+                android:letterSpacing="0.02"
+                android:lineSpacingExtra="2.8sp"
+                android:text="@string/where_text"
+                android:textSize="@dimen/sixteen_sp"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
 
-            <LinearLayout
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rv_club_list"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                app:layout_constraintTop_toBottomOf="@id/roomTitleContainer"
-                tools:visibility="visible">
-                <!---->
-                <TextView
-                    android:id="@+id/choose_club_title"
-                    style="@style/Space20spWhiteBold"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/thirty_two_dp"
-                    android:letterSpacing="0.02"
-                    android:lineSpacingExtra="2.8sp"
-                    android:text="@string/where_text"
-                    android:textSize="@dimen/sixteen_sp"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent" />
-
-
-                <androidx.recyclerview.widget.RecyclerView
-                    android:id="@+id/rv_club_list"
-                    android:layout_width="match_parent"
-                    android:layout_height="220dp"
-                    android:nestedScrollingEnabled="true"
-                    app:layout_behavior="@string/appbar_scrolling_view_behavior"
-                    app:layout_constraintTop_toBottomOf="@id/roomTitleContainer" />
-            </LinearLayout>
-        </androidx.core.widget.NestedScrollView>
+                android:nestedScrollingEnabled="true"
+                app:layout_behavior="@string/appbar_scrolling_view_behavior"
+                app:layout_constraintTop_toBottomOf="@id/roomTitleContainer" />
+        </LinearLayout>
+        <!--        </androidx.core.widget.NestedScrollView>-->
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
@@ -257,10 +263,10 @@
             android:layout_gravity="center_horizontal"
             android:layout_marginBottom="@dimen/sixteen_dp"
             android:layout_toEndOf="@+id/btnBack"
-            android:drawablePadding="@dimen/twelve_dp"
             android:background="@color/transparent"
             android:clickable="false"
             android:drawableEnd="@drawable/ic_enter_room"
+            android:drawablePadding="@dimen/twelve_dp"
             android:focusable="false"
             android:gravity="center"
             android:text="@string/create_a_room_button_text"
@@ -286,14 +292,14 @@
             style="@style/SpaceBold18spGreyMedium"
             android:layout_width="wrap_content"
             android:layout_height="@dimen/forty_eight_dp"
-            android:drawableTint="@color/turnipGreyMedium"
             android:layout_gravity="center_horizontal"
             android:layout_marginBottom="@dimen/sixteen_dp"
             android:layout_toEndOf="@+id/btnBack"
-            android:drawablePadding="@dimen/twelve_dp"
             android:background="@color/transparent"
             android:clickable="false"
             android:drawableEnd="@drawable/ic_enter_room"
+            android:drawablePadding="@dimen/twelve_dp"
+            android:drawableTint="@color/turnipGreyMedium"
             android:focusable="false"
             android:gravity="center"
             android:text="@string/create_a_room_button_text"

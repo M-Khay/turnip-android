@@ -14,7 +14,7 @@
         android:minHeight="@dimen/fifty_six_dp"
         android:layout_marginTop="@dimen/two_dp"
         android:minWidth="@dimen/fifty_six_dp"
-        app:srcCompat="@drawable/ic_personal_club"
+        app:srcCompat="@drawable/ic_youtube"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintLeft_toLeftOf="parent"
         app:layout_constraintRight_toRightOf="parent"

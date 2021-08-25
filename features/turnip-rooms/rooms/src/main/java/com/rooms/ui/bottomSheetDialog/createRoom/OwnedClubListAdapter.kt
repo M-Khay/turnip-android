@@ -1,9 +1,16 @@
 package com.rooms.ui.bottomSheetDialog.createRoom
 
+import android.content.res.ColorStateList
+import android.graphics.PorterDuff
+import android.os.Build
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.TextView
+import androidx.annotation.ColorInt
+import androidx.annotation.RequiresApi
+import androidx.core.widget.ImageViewCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
@@ -37,7 +44,7 @@ class OwnedClubListAdapter(
     override fun onBindViewHolder(holder: BaseViewHolder, position: Int) {
         holder.bind(clubList[position])
         holder.itemView.setOnClickListener {
-            clubList.forEachIndexed{index, club ->
+            clubList.forEachIndexed { index, club ->
                 clubList[index].isSelected = index == position
             }
             notifyDataSetChanged()
@@ -62,10 +69,20 @@ class OwnedClubListAdapter(
         itemView: View,
         val itemSelectedListener: (clubSelected: ClubSelected?) -> Unit
     ) : BaseViewHolder(itemView) {
+        @RequiresApi(Build.VERSION_CODES.M)
         override fun bind(data: Any?) {
             if (data is OwnedClubListItem) {
-                itemView.club_active_indicator.visibility =
-                    if (data.isSelected) View.VISIBLE else View.GONE
+
+                if (data.isSelected) {
+                    itemView.club_active_indicator.visibility = View.VISIBLE
+                    itemView.findViewById<ImageView>(R.id.clubImage).setTint(null)
+                } else {
+                    itemView.club_active_indicator.visibility = View.GONE
+                    itemView.findViewById<ImageView>(R.id.clubImage)
+                        .setTint(itemView.context.getColor(R.color.turnipBlackOpacity70))
+
+                }
+
                 Glide.with(itemView.context).load(data.club.thumbnailUrl)
                     .transform(CenterCrop(), RoundedCorners(56))
                     .into(itemView.findViewById(R.id.clubImage))
@@ -82,6 +99,15 @@ class OwnedClubListAdapter(
 //                    itemSelectedListener(ClubSelected(data.club._id))
 //                }
             }
+        }
+
+        private fun ImageView.setTint(@ColorInt color: Int?) {
+            if (color == null) {
+                ImageViewCompat.setImageTintList(this, null)
+                return
+            }
+            ImageViewCompat.setImageTintMode(this, PorterDuff.Mode.SRC_ATOP)
+            ImageViewCompat.setImageTintList(this, ColorStateList.valueOf(color))
         }
     }
 

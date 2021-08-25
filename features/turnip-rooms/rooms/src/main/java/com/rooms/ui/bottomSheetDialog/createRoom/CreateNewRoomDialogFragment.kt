@@ -53,6 +53,7 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
     private val scope = CoroutineScope(coroutineContext)
 
     var selectedIcon: String? = null
+    var selectedIconThumbnail: String? = null
 
     var ownedClubList: List<Club>? = null
 
@@ -193,13 +194,16 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
                 icon = getRandomIconForRoom(result)
                 selectedIcon = icon?.activeDrawable
             }
-            scope.launch(Dispatchers.Main) {
-                value.await()
-                Glide.with(requireContext()).load(icon?.activeDrawable)
-                    .into(roomIV)
-            }
+
+//            scope.launch(Dispatchers.Main) {
+//                value.await()
+//                Glide.with(requireContext()).load(icon?.activeDrawable)
+//                    .into(roomIV)
+//            }
+            roomIV.visibility = View.GONE
         } else {
-            Glide.with(requireContext()).load(selectedIcon)
+            roomIV.visibility = View.VISIBLE
+            Glide.with(requireContext()).load(selectedIconThumbnail)
                 .into(roomIV)
         }
     }
@@ -249,7 +253,7 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
         val data: SuggestedRoomNamesList =
             Gson().fromJson(roomsNameList, SuggestedRoomNamesList::class.java)
 
-        data.data.forEach { it.isSelected = true }
+        data.data.forEach { it.selectedState = SelectedState.HIGHLIGHTED }
         val layoutManager = GridLayoutManager(requireContext(), 2)
         roomNameOptionsRV.layoutManager = layoutManager
         roomNameOptionsRV.adapter = SuggestedRoomNamesListAdapter(
@@ -261,11 +265,13 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
                             choose_with_container.visibility = View.VISIBLE
                             suggestedRoomName?.clear()
                             suggestedRoomName?.append(room.name)
-                            selectedIcon = room.icon
+                            selectedIcon = room.room_icon
+                            selectedIconThumbnail = room.room_thumbnail_icon
                         }
                         SuggestedRoomNameType.CUSTOM.value -> {
                             suggestedRoomName?.clear()
                             selectedIcon = null
+                            selectedIconThumbnail = null
                             showSuggestedRoomNameView()
 
                         }

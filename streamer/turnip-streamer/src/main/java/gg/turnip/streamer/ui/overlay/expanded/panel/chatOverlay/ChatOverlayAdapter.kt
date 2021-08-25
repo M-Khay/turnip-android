@@ -16,12 +16,22 @@ import java.lang.NullPointerException
 class ChatOverlayAdapter(
     private val context: Context
 ) : RecyclerView.Adapter<ChatOverlayAdapter.DataObjectHolder>() {
+    enum class ChatPlatform(val value: String){
+        YOUTUBE("youtube"),
+        FACEBOOK("facebook"),
+        TWITCH("twitch") ,
+        TURNIP("turnip")
+    }
+
     private val chats = mutableListOf<ChatOverlayModel>()
+
+
 
     fun updateList(list: List<ChatOverlayModel>) {
         chats.clear()
         chats.addAll(list)
         notifyDataSetChanged()
+
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): DataObjectHolder {
@@ -43,26 +53,39 @@ class ChatOverlayAdapter(
             holder.tvUserName.text = chats[position].userName
             holder.tvChatText.text = chats[position].chatText
             when (chats[position].platform) {
-                "facebook" -> {
+                ChatPlatform.FACEBOOK.value -> {
                     holder.ivPlatformBadge.visibility = View.VISIBLE
                     Glide.with(context).load(R.drawable.ic_fb_badge)
                         .centerCrop()
                         .into(holder.ivPlatformBadge)
                 }
 
-                "youtube" -> {
+                ChatPlatform.YOUTUBE.value -> {
                     holder.ivPlatformBadge.visibility = View.VISIBLE
                     Glide.with(context).load(R.drawable.iv_yt_badge)
                         .centerCrop()
                         .into(holder.ivPlatformBadge)
                 }
 
-                "twitch" -> {
+                ChatPlatform.TWITCH.value-> {
                     holder.ivPlatformBadge.visibility = View.VISIBLE
                     Glide.with(context).load(R.drawable.ic_twitch)
                         .centerCrop()
                         .into(holder.ivPlatformBadge)
                 }
+                ChatPlatform.TURNIP.value-> {
+                    holder.ivPlatformBadge.visibility = View.VISIBLE
+                    Glide.with(context).load(R.drawable.ic_turnip_profile)
+                        .centerCrop()
+                        .into(holder.ivPlatformBadge)
+                }
+                else->{
+                    holder.ivPlatformBadge.visibility = View.VISIBLE
+                    Glide.with(context).load(R.drawable.ic_turnip_profile)
+                        .centerCrop()
+                        .into(holder.ivPlatformBadge)
+                }
+
             }
         }catch (e: Exception){
             TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)?.logExceptionWithMessage(e,"ChatOverlayAdapter :  ${e.message} ,  ${e.stackTrace}")

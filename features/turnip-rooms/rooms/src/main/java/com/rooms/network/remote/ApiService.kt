@@ -129,7 +129,6 @@ interface ApiService {
 
     @POST(ApiConstant.LEAVE_CLUB)
     suspend fun leaveClub( @Path("clubId") clubId: String): Response<Any>
-
     @POST(ApiConstant.CREATE_ROOM_REGISTRATION)
     suspend fun createRoomRegistration(
         @Path("roomId") roomId:String?,

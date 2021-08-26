@@ -280,7 +280,7 @@ class RoomAudioLobbyViewModel(context: Application) : AndroidViewModel(context) 
     fun subscribeToFirebaseDB(roomID: String?) {
         roomID?.let {
             FirebaseDatabase.getInstance().reference.child("channels").
-            child("djk6tQc3ars9GoJ7xHaR4R").
+            child(roomID).
             addValueEventListener(object : ValueEventListener {
                 override fun onDataChange(snapshot: DataSnapshot) {
                     try {

@@ -66,6 +66,6 @@ class PusherManager {
     }
 }
 
-interface PusherListener {
+interface  PusherListener {
     fun onEvent(channelName: String, eventName: String, data: String)
 }

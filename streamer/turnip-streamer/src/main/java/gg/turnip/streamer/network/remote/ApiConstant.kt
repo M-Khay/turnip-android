@@ -24,6 +24,7 @@ object ApiConstant {
     const val UPLOAD_THUMBNAIL = ""
     const val GET_THUMBNAIL_INFO = "/api/v1/streams/thumbnails"
     const val DELETE_THUMBNAIL = "/api/v1/streams/thumbnails/"
+    const val COMMENT = "/api/v1/streams/{streamId}/comment"
 
     const val USER_EARNINGS = "/api/v1/users/earnings"
 

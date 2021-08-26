@@ -7,9 +7,16 @@ import androidx.lifecycle.MutableLiveData
 import com.squareup.moshi.Moshi
 import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayViewModel
 import gg.turnip.streamer.utils.Config
+import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.Prefs
 
 class ChatOverlayViewModel(moshi: Moshi) : OverlayViewModel {
     private val chatModelList = mutableListOf<ChatOverlayModel>()
+
+
+    val chatReplyEvents: LiveData<ChatReplyOverlayModel>
+        get() = _chatReplyEvents
+    private val _chatReplyEvents = MutableLiveData<ChatReplyOverlayModel>()
 
     val chatEvents: LiveData<List<ChatOverlayModel>>
         get() = _chatEvents
@@ -56,5 +63,10 @@ class ChatOverlayViewModel(moshi: Moshi) : OverlayViewModel {
     private fun showChatToast(username: String, text: String, context: Context) {
         if (showChatPopup)
             Config.showCustomToastWhileStreaming("$username: $text", context)
+    }
+
+    fun sendChatReply(comment: String) {
+//
+        _chatReplyEvents.postValue(ChatReplyOverlayModel(comment))
     }
 }

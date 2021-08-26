@@ -22,7 +22,7 @@ import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Log
-import kotlinx.android.synthetic.main.bottomsheet_create_new_room.*
+import kotlinx.android.synthetic.main.bottomsheet_create_new_club.*
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job

@@ -42,6 +42,7 @@ import com.rooms.service.event.RoomEvent
 import com.rooms.service.event.RoomRxBus
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.bottomSheetDialog.*
+import com.rooms.ui.bottomSheetDialog.createRoom.CreateNewRoomDialogFragment
 import com.rooms.ui.coachmark.ClubOnboardingCoachmark
 import com.rooms.ui.coachmark.RoomOnboardingCoachMark
 import com.rooms.ui.inAppNotification.InsideRoomHeaderNotificationView
@@ -487,7 +488,7 @@ class RoomsListFragment() : BaseNavFragment(), RoomListAdapter.RoomListItemSelec
     private fun showGetStartedWithClubsView(roomListWithType: MutableList<RoomsListWithType>) {
         login_signup_view.visibility = View.VISIBLE
         what_are_clubs.visibility = View.GONE
-        ivProfile.visibility = View.GONE
+//        ivProfile.visibility = View.GONE
         create_fab.visibility = View.GONE
 
         val width = get_started_heading_tv.paint.measureText("Get Started with clubs");
@@ -782,7 +783,7 @@ class RoomsListFragment() : BaseNavFragment(), RoomListAdapter.RoomListItemSelec
     }
 
     private fun showFab() {
-        create_fab.backgroundTintList = ColorStateList.valueOf(resources.getColor(R.color.grey_med))
+        create_fab.backgroundTintList = ColorStateList.valueOf(resources.getColor(R.color.turnipGreyBlack))
         create_fab.setImageResource(R.drawable.ic_fab_close)
         create_fab_option.visibility = View.VISIBLE
         fab_overlay.visibility = View.VISIBLE

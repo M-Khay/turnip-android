@@ -111,12 +111,15 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         val fragmentTransaction = supportFragmentManager.beginTransaction()
         val inAppHeaderNotificationFragment =
             App.getAPI(InAppNotificationApi::class.java)?.getInAppHeaderNotificationFragment()
+
         inAppHeaderNotificationFragment?.let {
-            fragmentTransaction.replace(
-                R.id.in_app_header_notification_container,
-                it
-            )
-            fragmentTransaction.commit()
+            if (inAppHeaderNotificationFragment.isAdded.not()) {
+                    fragmentTransaction.replace(
+                        R.id.in_app_header_notification_container,
+                        it
+                    )
+                    fragmentTransaction.commit()
+            }
         }
 
     }

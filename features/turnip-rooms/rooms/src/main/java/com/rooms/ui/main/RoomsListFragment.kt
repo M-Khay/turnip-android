@@ -56,6 +56,7 @@ import com.rooms.util.Constants.ROOM_ANNOUNCEMENT
 import com.skydoves.balloon.balloon
 import com.turnipstyle.bottomsheet.AnnouncementBottomSheet
 import com.turnipstyle.data.AnnouncementType
+import com.turnipstyle.util.RandomUtils
 import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.in_app_notification.InAppNotificationApi
@@ -72,7 +73,7 @@ import kotlinx.android.synthetic.main.error_tryagain_state_rooms.*
 import kotlinx.android.synthetic.main.fragment_rooms_list.*
 import kotlinx.android.synthetic.main.rooms_login_signpu_view.*
 
-class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelectedListener,
+class RoomsListFragment() : BaseNavFragment(), RoomListAdapter.RoomListItemSelectedListener,
     ClubListAdapter.ClubListItemSelectedListener,
     AppEventListener, CreateNewRoomDialogFragment.CreateNewRoomListener {
 
@@ -204,9 +205,13 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
 
 
         announcement?.let {
-            if (announcementType == AnnouncementType.UPDATE_PLAYSTORE.name || announcementType == AnnouncementType.UPDATE_IN_APP.name ||
-                announcementType == AnnouncementType.UPDATE_PLAYSTORE_SOFT.name) {
+            if (announcementType == AnnouncementType.UPDATE_PLAYSTORE.name || announcementType == AnnouncementType.UPDATE_IN_APP.name ) {
                 showAnnouncementBottomSheet(it, announcementTitle,announcementType)
+            } else if (announcementType == AnnouncementType.UPDATE_PLAYSTORE_SOFT.name) {
+                if (RandomUtils.showAppUpdateAnnouncement(Prefs.getLong(RandomUtils.APP_UPDATE_CHECK_TIMESTAMP,0))) {
+                    Prefs.putLong(RandomUtils.APP_UPDATE_CHECK_TIMESTAMP,System.currentTimeMillis())
+                    showAnnouncementBottomSheet(it, announcementTitle,announcementType)
+                }
             } else if (it.isNotEmpty()) {
                 room_announcement.visibility = View.VISIBLE
                 room_announcement.findViewById<TextView>(R.id.announcement_text).text =
@@ -528,13 +533,17 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
                 }
             }
             if (itemIndex > -1 && roomInfo != null) {
-                userUpdatedRoomList[itemIndex] =
-                    roomInfo!!.copy(
-                        memberCount = eventMetadata.memberCount,
-                        members = eventMetadata.members,
-                        score = eventMetadata.score
-                    )
-                userUpdatedRoomList.sortByDescending { it.score }
+                try {
+                    userUpdatedRoomList[itemIndex] =
+                        roomInfo!!.copy(
+                            memberCount = eventMetadata.memberCount,
+                            members = eventMetadata.members,
+                            score = eventMetadata.score
+                        )
+                    userUpdatedRoomList.sortByDescending { it.score }
+                } catch (e: Exception) {
+                    Log.e(TAG, "onPusherRoomEvent: ${e.localizedMessage}",e )
+                }
                 populateRoomList()
             }
             var clubInfo: Club? = null

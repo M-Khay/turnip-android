@@ -5,11 +5,13 @@ import android.graphics.drawable.GradientDrawable
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.annotation.Keep
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.example.rooms_ui.R
 import kotlinx.android.synthetic.main.suggested_room_name_item_view.view.*
 
+@Keep
 data class SuggestedRoomNames(
     val name: String,
     val room_title_text: String,
@@ -31,6 +33,7 @@ enum class SelectedState() {
     UNSELECTED
 }
 
+@Keep
 data class SuggestedRoomNamesList(val data: List<SuggestedRoomNames>)
 
 class SuggestedRoomNamesListAdapter(

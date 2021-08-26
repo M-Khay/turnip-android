@@ -7,8 +7,6 @@ import androidx.lifecycle.MutableLiveData
 import com.squareup.moshi.Moshi
 import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayViewModel
 import gg.turnip.streamer.utils.Config
-import gg.turnip.streamer.utils.Constants
-import gg.turnip.streamer.utils.Prefs
 
 class ChatOverlayViewModel(moshi: Moshi) : OverlayViewModel {
     private val chatModelList = mutableListOf<ChatOverlayModel>()

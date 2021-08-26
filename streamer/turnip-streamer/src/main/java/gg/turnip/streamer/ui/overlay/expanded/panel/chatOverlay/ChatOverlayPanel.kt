@@ -1,18 +1,15 @@
 package gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay
 
 import android.content.Context
+import android.os.Handler
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.*
-import androidx.core.widget.addTextChangedListener
-import android.widget.FrameLayout
-import android.widget.ImageView
-import android.widget.RelativeLayout
-import android.widget.TextView
 import androidx.appcompat.widget.SwitchCompat
+import androidx.core.widget.addTextChangedListener
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.Observer
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -61,13 +58,15 @@ class ChatOverlayPanel(
                           setFadingEdgeLength(Config.changeDPtoPixels(150F, this.context))
                       }*/
 
-                    emptyState?.findViewById<RelativeLayout>(R.id.emptyState)?.visibility =  View.GONE
+                    emptyState?.findViewById<RelativeLayout>(R.id.emptyState)?.visibility =
+                        View.GONE
                     overlayChatControllerView!!.findViewById<RelativeLayout>(R.id.emptyState).visibility =
                         View.GONE
                 }
                 else -> {
 
-                    emptyState?.findViewById<RelativeLayout>(R.id.emptyState)?.visibility =     View.VISIBLE
+                    emptyState?.findViewById<RelativeLayout>(R.id.emptyState)?.visibility =
+                        View.VISIBLE
 //                    fadeEdgeLayout!!.visibility = View.GONE
                     overlayChatControllerView!!.findViewById<RelativeLayout>(R.id.emptyState).visibility =
                         View.VISIBLE
@@ -175,9 +174,9 @@ class ChatOverlayPanel(
                 visibility = View.VISIBLE
                 findViewById<RelativeLayout>(R.id.emptyState).visibility = View.VISIBLE
                 findViewById<TextView>(R.id.tvTitle).text = resources.getString(R.string.all_chats)
-                findViewById<TextView>(R.id.tvToggleChatPopup).visibility= View.VISIBLE
+                findViewById<TextView>(R.id.tvToggleChatPopup).visibility = View.VISIBLE
                 chatAlertSwitchCompat = findViewById<SwitchCompat>(R.id.switchToggleChatPopup)
-                chatAlertSwitchCompat?.visibility= View.VISIBLE
+                chatAlertSwitchCompat?.visibility = View.VISIBLE
                 chatAlertSwitchCompat?.isChecked = chatViewModel.showChatPopup
             }
             // emptyState!!.findViewById<RelativeLayout>(R.id.emptyState).visibility=View.VISIBLE
@@ -189,6 +188,10 @@ class ChatOverlayPanel(
             parentLayout?.addView(fadeEdgeLayout)
             parentLayout!!.addView(overlayChatControllerView)
 //            parentLayout?.addView(emptyState)
+            Handler().postDelayed({
+                findViewById<TextView>(R.id.tvNote).visibility = View.GONE
+                findViewById<ImageView>(R.id.ivNote).visibility = View.GONE
+            }, 20000)
         }
         return parentLayout!!
     }
@@ -203,7 +206,7 @@ class ChatOverlayPanel(
 
     override fun getView(): View {
         chatViewModel.setupInitialValue()
-        val view =  fillContent(view)
+        val view = fillContent(view)
         wireObserver()
         wireListener()
         return view

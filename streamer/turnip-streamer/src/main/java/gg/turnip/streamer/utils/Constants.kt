@@ -192,6 +192,7 @@ object Constants {
 
     object Analytics {
         const val FAQ: String = "faq"
+        const val FAQ_HOME_SCREEN: String = "faq_home_screen"
 
         object Property {
             const val IS_STREAMING = "Is Streaming: "

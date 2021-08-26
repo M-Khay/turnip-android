@@ -106,7 +106,7 @@ class StreamGameStartFragment() : BaseNavFragment() {
         tvFAQ.setOnClickListener {
             if (findNavController().currentDestination?.id == R.id.StreamGameStartFragment)
                 findNavController().navigate(R.id.action_StreamGameStartFragment_to_FAQFragment)
-            AnalyticsApiImpl.track(requireContext(), Constants.Analytics.FAQ)
+            AnalyticsApiImpl.track(requireContext(), Constants.Analytics.FAQ_HOME_SCREEN)
         }
 
         /**

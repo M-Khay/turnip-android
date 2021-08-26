@@ -1,6 +1,8 @@
 package com.rooms.ui.bottomSheetDialog.createRoom
 
 import android.content.Context
+import android.graphics.PorterDuff
+import android.os.Build
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
@@ -8,6 +10,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
+import androidx.annotation.RequiresApi
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.recyclerview.widget.GridLayoutManager
@@ -132,9 +135,6 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
             dismiss()
         }
         create_bt.setOnClickListener {
-            create_bt.isEnabled = false
-            create_bt.isClickable = false
-
 //            room_or_club_name_et.text?.let {
 //                if (it.isEmpty()) {
 //                    Toast.makeText(
@@ -153,6 +153,10 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
             val createNewRoomRequest =
                 CreateNewRoom(type, name, thumbnailType, thumbnailUrl ?: "", clubID)
             createNewClubOrRoomViewModel.createNewRoom(createNewRoomRequest)
+        }
+
+        create_bt_disabled.setOnClickListener {
+            // do nothing.
         }
 
 

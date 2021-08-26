@@ -11,9 +11,29 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_marginTop="@dimen/twenty_four_dp"
-        android:layout_marginBottom="@dimen/twelve_dp"
-        app:layout_constraintBottom_toTopOf="@id/reply_in_chat"
+        android:layout_marginBottom="@dimen/eight_dp"
+        app:layout_constraintBottom_toTopOf="@id/ivNote"
         app:layout_constraintTop_toTopOf="parent" />
+
+    <ImageView
+        android:id="@+id/ivNote"
+        android:layout_width="@dimen/fourteen_dp"
+        android:layout_height="@dimen/fourteen_dp"
+        android:src="@drawable/ic_exclimation_mark_white"
+        app:layout_constraintBottom_toTopOf="@id/reply_in_chat"
+        app:layout_constraintStart_toStartOf="parent"
+        android:layout_marginBottom="@dimen/four_dp"
+        />
+
+    <TextView
+        style="@style/SpaceSemiBold10spGreyMediumNormal"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/four_dp"
+        android:layout_marginBottom="4dp"
+        android:text="Sending messages is currently supported only on YouTube"
+        app:layout_constraintBottom_toTopOf="@id/reply_in_chat"
+        app:layout_constraintStart_toEndOf="@id/ivNote" />
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"

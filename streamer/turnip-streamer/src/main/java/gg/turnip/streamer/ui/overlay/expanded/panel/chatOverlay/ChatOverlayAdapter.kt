@@ -6,6 +6,8 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
+import com.bumptech.glide.load.resource.bitmap.CenterCrop
+import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.R
@@ -51,7 +53,7 @@ class ChatOverlayAdapter(
                 .into(holder.ivUser)
 
             holder.tvUserName.text = chats[position].userName
-            holder.tvChatText.text = chats[position].chatText
+            holder.tvChatText.text = chats[position].chatText.trim()
             when (chats[position].platform) {
                 ChatPlatform.FACEBOOK.value -> {
                     holder.ivPlatformBadge.visibility = View.VISIBLE
@@ -75,13 +77,13 @@ class ChatOverlayAdapter(
                 }
                 ChatPlatform.TURNIP.value-> {
                     holder.ivPlatformBadge.visibility = View.VISIBLE
-                    Glide.with(context).load(R.drawable.ic_turnip_profile)
+                    Glide.with(context).load(R.drawable.ic_turnip_icon_rounded)
                         .centerCrop()
                         .into(holder.ivPlatformBadge)
                 }
                 else->{
                     holder.ivPlatformBadge.visibility = View.VISIBLE
-                    Glide.with(context).load(R.drawable.ic_turnip_profile)
+                    Glide.with(context).load(R.drawable.ic_turnip_icon_rounded)
                         .centerCrop()
                         .into(holder.ivPlatformBadge)
                 }

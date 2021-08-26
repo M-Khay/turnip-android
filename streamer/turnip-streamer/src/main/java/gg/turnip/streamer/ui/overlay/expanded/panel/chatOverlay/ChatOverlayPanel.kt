@@ -188,10 +188,7 @@ class ChatOverlayPanel(
             parentLayout?.addView(fadeEdgeLayout)
             parentLayout!!.addView(overlayChatControllerView)
 //            parentLayout?.addView(emptyState)
-            Handler().postDelayed({
-                findViewById<TextView>(R.id.tvNote).visibility = View.GONE
-                findViewById<ImageView>(R.id.ivNote).visibility = View.GONE
-            }, 20000)
+
         }
         return parentLayout!!
     }
@@ -229,11 +226,26 @@ class ChatOverlayPanel(
         chatText?.text.toString().run {
             if (isNotEmpty()) {
                 chatText?.hideKeyboard()
+                if (chatViewModel.isUserFirstReply) {
+                    showReplyInChatNotes()
+                }
                 chatViewModel.sendChatReply(this)
                 chatText?.text?.clear()
                 lastEnteredText = ""
             }
 
+        }
+    }
+
+    private fun showReplyInChatNotes() {
+        replyInChat?.run {
+            findViewById<TextView>(R.id.tvNote)?.visibility = View.VISIBLE
+            findViewById<ImageView>(R.id.ivNote)?.visibility = View.VISIBLE
+
+            Handler().postDelayed({
+                findViewById<TextView>(R.id.tvNote)?.visibility = View.GONE
+                findViewById<ImageView>(R.id.ivNote)?.visibility = View.GONE
+            }, 20000)
         }
     }
 }

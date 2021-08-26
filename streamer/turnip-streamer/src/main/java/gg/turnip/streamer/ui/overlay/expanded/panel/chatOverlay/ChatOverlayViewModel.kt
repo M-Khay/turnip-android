@@ -16,6 +16,8 @@ class ChatOverlayViewModel(moshi: Moshi) : OverlayViewModel {
         get() = _chatReplyEvents
     private val _chatReplyEvents = MutableLiveData<ChatReplyOverlayModel>()
 
+     var isUserFirstReply = true
+
     val chatEvents: LiveData<List<ChatOverlayModel>>
         get() = _chatEvents
     private val _chatEvents = MutableLiveData<List<ChatOverlayModel>>()
@@ -64,7 +66,7 @@ class ChatOverlayViewModel(moshi: Moshi) : OverlayViewModel {
     }
 
     fun sendChatReply(comment: String) {
-//
+        isUserFirstReply = false
         _chatReplyEvents.postValue(ChatReplyOverlayModel(comment))
     }
 }

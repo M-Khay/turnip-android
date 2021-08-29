@@ -146,9 +146,6 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
             selectedClubId = it
         }
 
-
-
-
         wireListeners()
 
         createNewClubOrRoomViewModel.createNewRoom.observe(
@@ -163,6 +160,7 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
             dismiss()
         }
         create_bt.setOnClickListener {
+            create_bt.isClickable = false
             val type = "Room"
             val name = roomTitleTv.text.toString()
             val thumbnailType = "image"
@@ -323,14 +321,16 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
     private val createNewRoomObserver = Observer<StatefulResult<CreateRoomResponse>> { state ->
         when (state) {
             is Success<CreateRoomResponse> -> {
+                create_bt.isClickable = true
                 onNewRoomCreated(state.data.data)
                 createNewClubOrRoomViewModel.resetCreateNewRoomState()
             }
             is Loading -> {
 
+
             }
             is Failed -> {
-
+                create_bt.isClickable = true
             }
         }
     }

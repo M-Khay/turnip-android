@@ -24,10 +24,10 @@ import com.rooms.network.data.pusher.RoomPusherEvent
 import com.rooms.network.data.roomList.Room
 import com.rooms.network.data.roomhome.Club
 import com.rooms.ui.BaseNavFragment
-import com.rooms.ui.bottomSheetDialog.createRoom.CreateNewRoomDialogFragment
 import com.rooms.ui.bottomSheetDialog.LeaveClubDialogFragment
 import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationDialogFragment
 import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationListener
+import com.rooms.ui.bottomSheetDialog.createRoom.CreateNewRoomDialogFragment
 import com.rooms.ui.club.dialog.ClubOptionsDialog
 import com.rooms.ui.club.setting.ClubAdminDialogFragment
 import com.rooms.ui.inAppNotification.InsideRoomHeaderNotificationView
@@ -381,17 +381,19 @@ class ClubDetailsFragment : BaseNavFragment(),
 
 
     fun launchRoomDetails(roomSelected: RoomSelected, isNewleyCreatedRoom: Boolean) {
-        val action =
-            ClubDetailsFragmentDirections.actionClubDetailsFragmentToRoomDetailsContainerFragment(
-                roomSelected._id,
-                roomSelected.name,
-                roomSelected.token,
-                roomSelected.agoraChannel,
-                roomSelected.thumbnail_url,
-                isNewleyCreatedRoom
-            )
-        findNavController().navigate(action)
+        if (findNavController().currentDestination?.id == R.id.clubDetailsFragment) {
+            val action =
+                ClubDetailsFragmentDirections.actionClubDetailsFragmentToRoomDetailsContainerFragment(
+                    roomSelected._id,
+                    roomSelected.name,
+                    roomSelected.token,
+                    roomSelected.agoraChannel,
+                    roomSelected.thumbnail_url,
+                    isNewleyCreatedRoom
+                )
+            findNavController().navigate(action)
 
+        }
     }
 
     private fun showSwitchChannelDialog(roomSelected: RoomSelected, isNewleyCreatedRoom: Boolean) {

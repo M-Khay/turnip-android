@@ -68,6 +68,47 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
 
     val suggestedRoomName = StringBuilder()
 
+    val defaultRoomsNameList = listOf<SuggestedRoomNames>(
+        SuggestedRoomNames("Gaming Together",
+            "🎮 Gaming Together",
+            "https://turnip-public.s3.ap-south-1.amazonaws.com/room-icons/Room/room_controller_b.webp",
+            "https://turnip-public.s3.ap-south-1.amazonaws.com/room-icons/Room/room_controller_a.webp",
+            "#ffd1f2",
+            "default"),
+        SuggestedRoomNames( "Practice Session",
+            "🎯 Practice Session",
+            "https://turnip-public.s3.ap-south-1.amazonaws.com/room-icons/Room/room_hand_b.webp",
+            "https://turnip-public.s3.ap-south-1.amazonaws.com/room-icons/Room/room_hand_a.webp",
+            "#c6ffee",
+            "default"),
+        SuggestedRoomNames( "Live Casting",
+            "🎙 Live Casting",
+            "https://turnip-public.s3.ap-south-1.amazonaws.com/room-icons/Room/room_megaphone_b.webp",
+            "https://turnip-public.s3.ap-south-1.amazonaws.com/room-icons/Room/room_megaphone_a.webp",
+            "#fffacf",
+            "default"),
+        SuggestedRoomNames( "Let's Raid",
+            "👀 Let’s Raid",
+            "https://turnip-public.s3.ap-south-1.amazonaws.com/room-icons/Room/room_star_b.webp",
+            "https://turnip-public.s3.ap-south-1.amazonaws.com/room-icons/Room/room_star_a.webp",
+            "#ffd3c6",
+            "default"),
+        SuggestedRoomNames(  "Talk Show",
+            "📺 Talk Show",
+            "https://turnip-public.s3.ap-south-1.amazonaws.com/room-icons/Room/room_mic_b.webp",
+            "https://turnip-public.s3.ap-south-1.amazonaws.com/room-icons/Room/room_mic_a.webp",
+            "#d1eafe",
+            "default"),
+        SuggestedRoomNames(  "Set own topic",
+            "",
+            "https://turnip-public.s3.ap-south-1.amazonaws.com/room-icons/Room/room_pencil_a.webp",
+            "https://turnip-public.s3.ap-south-1.amazonaws.com/room-icons/Room/room_pencil_a.webp",
+            "#27323d",
+            "custom")
+
+    )
+
+
     companion object {
         fun newInstance(
             isAClubRoom: Boolean,
@@ -99,12 +140,7 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-
-//        if (arguments?.getBoolean(IS_A_CLUB_ROOM) == true) {
-//            showCreateRoomInsideClubFlow()
-//        } else {
         showCreateRoomFromHomePageFlow()
-//        }
 
         arguments?.getString(CLUB_ID)?.let {
             selectedClubId = it
@@ -114,14 +150,6 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
 
 
         wireListeners()
-
-
-//
-//        select_club_container.setOnClickListener {
-//            SelectClubDialogFragment.newInstance(this, ownedClubList).show(
-//                childFragmentManager, tag
-//            )
-//        }
 
         createNewClubOrRoomViewModel.createNewRoom.observe(
             viewLifecycleOwner,
@@ -135,15 +163,6 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
             dismiss()
         }
         create_bt.setOnClickListener {
-//            room_or_club_name_et.text?.let {
-//                if (it.isEmpty()) {
-//                    Toast.makeText(
-//                        requireContext(),
-//                        "Please Enter a valid club name",
-//                        Toast.LENGTH_SHORT
-//                    ).show()
-//                    return@let
-//                }
             val type = "Room"
             val name = roomTitleTv.text.toString()
             val thumbnailType = "image"
@@ -211,11 +230,6 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
                 selectedIcon = icon?.activeDrawable
             }
 
-//            scope.launch(Dispatchers.Main) {
-//                value.await()
-//                Glide.with(requireContext()).load(icon?.activeDrawable)
-//                    .into(roomIV)
-//            }
         }
     }
 
@@ -235,7 +249,6 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
         rv_club_list.setOnTouchListener { v, event ->
             v.getParent().requestDisallowInterceptTouchEvent(true);
             v.onTouchEvent(event);
-//                    return true
 
         }
         ownedClubList?.let { clubList ->
@@ -261,14 +274,14 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
 
     private fun setupSuggestedRoomNamesList() {
         val roomsNameList = StreamerRemoteConfig.getString(KEY_SUGGESTED_ROOM_NAME_LIST)
-        val data: SuggestedRoomNamesList =
+        val data =
             Gson().fromJson(roomsNameList, SuggestedRoomNamesList::class.java)
 
-        data.data.forEach { it.selectedState = SelectedState.HIGHLIGHTED }
+        data?.data?.forEach { it.selectedState = SelectedState.HIGHLIGHTED }
         val layoutManager = GridLayoutManager(requireContext(), 2)
         roomNameOptionsRV.layoutManager = layoutManager
         roomNameOptionsRV.adapter = SuggestedRoomNamesListAdapter(
-            data.data,
+            data?.data?: defaultRoomsNameList ,
             object : SuggestedRoomNamesListAdapter.SuggestedRoomNameClickListener {
                 override fun onRoomNameClicked(room: SuggestedRoomNames) {
                     when (room.type) {
@@ -301,36 +314,6 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
         create.text = resources.getString(R.string.create_club_room_button_text)
     }
 
-    private fun showNoClubOwnedFlow() {
-        no_owned_club_view.visibility = View.VISIBLE
-        create_bt.visibility = View.GONE
-    }
-
-    private fun showRoomOrClubIconOptions(icons: List<RoomIcons>) {
-        selectedIcon = icons[0].activeDrawable
-        val layoutManager = GridLayoutManager(requireContext(), 5)
-//        room_icon_options_rv.layoutManager = layoutManager
-        val moodOptions = mutableListOf<IconsOptionsAdapter.SelectionData>()
-        icons.forEach {
-            moodOptions.add(
-                IconsOptionsAdapter.SelectionData(
-                    it.activeDrawable,
-                    it.inactiveDrawable
-                )
-            )
-        }
-//        room_icon_options_rv.adapter = IconsOptionsAdapter(
-//            requireContext(),
-//            moodOptions,
-//            object : IconsOptionsAdapter.OptionClickListener {
-//                override fun onSelected(selectionData: IconsOptionsAdapter.SelectionData) {
-//                    selectedIcon = selectionData.activeDrawable
-//                }
-//            }, 0
-//        )
-
-    }
-
     private fun getRandomIconForRoom(icons: List<RoomIcons>): RoomIcons {
         val randomIconNumber = (0..10).random()
         return icons[randomIconNumber]
@@ -360,9 +343,6 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
 
     override fun selectedClub(club: Club) {
         selectedClubId = club._id
-//        select_club_tv.text = club.name
-//        Glide.with(requireContext()).load(club.thumbnailUrl)
-//            .into(selected_club_iv)
     }
 
     private val textWatcher = object : TextWatcher {
@@ -380,8 +360,8 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
 
         override fun afterTextChanged(s: Editable?) {
 
-
         }
 
     }
+
 }

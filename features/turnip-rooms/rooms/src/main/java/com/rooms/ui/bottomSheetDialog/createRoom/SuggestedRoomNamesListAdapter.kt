@@ -39,9 +39,8 @@ data class SuggestedRoomNamesList(val data: List<SuggestedRoomNames>)
 class SuggestedRoomNamesListAdapter(
     val suggestedNamesList: List<SuggestedRoomNames>,
     val listener: SuggestedRoomNameClickListener
-) :
+) : RecyclerView.Adapter<SuggestedRoomNamesListAdapter.BaseViewHolder>() {
 
-    RecyclerView.Adapter<SuggestedRoomNamesListAdapter.BaseViewHolder>() {
 
 
     interface SuggestedRoomNameClickListener {

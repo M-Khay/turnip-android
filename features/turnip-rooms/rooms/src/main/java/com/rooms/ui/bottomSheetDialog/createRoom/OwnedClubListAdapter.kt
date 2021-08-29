@@ -10,6 +10,7 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.annotation.ColorInt
 import androidx.annotation.RequiresApi
+import androidx.core.content.ContextCompat
 import androidx.core.widget.ImageViewCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
@@ -69,21 +70,17 @@ class OwnedClubListAdapter(
         itemView: View,
         val itemSelectedListener: (clubSelected: ClubSelected?) -> Unit
     ) : BaseViewHolder(itemView) {
-        @RequiresApi(Build.VERSION_CODES.M)
         override fun bind(data: Any?) {
             if (data is OwnedClubListItem) {
-
                 if (data.isSelected) {
                     itemView.club_active_indicator.visibility = View.VISIBLE
                     itemView.findViewById<ImageView>(R.id.clubImage).setTint(null)
-                    itemView.findViewById<TextView>(R.id.clubName).setTextColor(itemView.context.getColor(R.color.white))
-
+                    itemView.findViewById<TextView>(R.id.clubName).setTextColor(ContextCompat.getColor(itemView.context,R.color.white))
                 } else {
                     itemView.club_active_indicator.visibility = View.GONE
-                    itemView.findViewById<TextView>(R.id.clubName).setTextColor(itemView.context.getColor(R.color.turnipGreyMedium))
+                    itemView.findViewById<TextView>(R.id.clubName).setTextColor(ContextCompat.getColor(itemView.context,R.color.turnipGreyMedium))
                     itemView.findViewById<ImageView>(R.id.clubImage)
-                        .setTint(itemView.context.getColor(R.color.turnipBlackOpacity70))
-
+                        .setTint(ContextCompat.getColor(itemView.context,R.color.turnipBlackOpacity70))
                 }
 
                 Glide.with(itemView.context).load(data.club.thumbnailUrl)
@@ -96,11 +93,6 @@ class OwnedClubListAdapter(
 
                     return@setOnTouchListener false
                 }
-//                itemView.setOnClickListener {
-//
-//
-//                    itemSelectedListener(ClubSelected(data.club._id))
-//                }
             }
         }
 

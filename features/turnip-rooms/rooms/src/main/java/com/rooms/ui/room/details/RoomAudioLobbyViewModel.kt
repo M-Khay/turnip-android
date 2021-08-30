@@ -1,24 +1,19 @@
 package com.rooms.ui.room.details
 
-import android.app.Activity
 import android.app.Application
 import android.content.Context
+import android.widget.Toast
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
-import com.google.android.gms.tasks.OnCompleteListener
-import com.google.android.gms.tasks.Task
 import com.google.firebase.database.*
 import com.google.gson.Gson
-import com.google.gson.JsonElement
-import com.rooms.firebaseDatabase.data.FirebaseDBLiveData
 import com.rooms.firebaseDatabase.data.RoomInfoResponse
 import com.rooms.network.data.audioLobby.ChangeUserAudioLobbyRoleRequest
 import com.rooms.network.data.clubsettings.UpdateClubDetailsRequest
 import com.rooms.network.data.editroom.EditAudioLobbySettingsRequest
 import com.rooms.network.data.roomdetails.RaiseHandRequestBody
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
-import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.network.data.roomdetails.RoomMembersResponse
 import com.rooms.network.data.roomsettings.UpdateRoomInfoRequest
 import com.rooms.network.data.roomsettings.UpdateRoomRequestBody
@@ -41,7 +36,27 @@ import kotlinx.coroutines.launch
 import okhttp3.ResponseBody
 import kotlin.coroutines.CoroutineContext
 
-class RoomAudioLobbyViewModel(context: Application) : AndroidViewModel(context) {
+private val RoomAudioLobbyViewModel.valueEventListener: ValueEventListener
+    get() = object : ValueEventListener {
+        override fun onDataChange(snapshot: DataSnapshot) {
+            try {
+                val gson = Gson()
+                val data: RoomInfoResponse =
+                    gson.fromJson(gson.toJsonTree(snapshot.value), RoomInfoResponse::class.java)
+                    roomFirebaseDBData.postValue(data)
+                Log.d(RoomAudioLobbyViewModel.TAG, "onDataChange: members ${data.members}")
+            } catch (e: Exception) {
+                Log.e(RoomAudioLobbyViewModel.TAG, "onDataChange: ${e.localizedMessage}", e)
+            }
+
+        }
+
+        override fun onCancelled(error: DatabaseError) {
+            Log.e(RoomAudioLobbyViewModel.TAG, "Can't listen to query $error", error.toException())
+        }
+    }
+
+class RoomAudioLobbyViewModel(val context: Application) : AndroidViewModel(context) {
 
     private val repository = ApiClient(context)
     private val coroutineContext: CoroutineContext get() = Job() + Dispatchers.Default
@@ -277,26 +292,23 @@ class RoomAudioLobbyViewModel(context: Application) : AndroidViewModel(context) 
         }
     }
 
-    fun subscribeToFirebaseDB(roomID: String?) {
-        roomID?.let {
-            FirebaseDatabase.getInstance().reference.child("channels").
-            child(roomID).
-            addValueEventListener(object : ValueEventListener {
-                override fun onDataChange(snapshot: DataSnapshot) {
-                    try {
-                        val gson = Gson()
-                        val data: RoomInfoResponse = gson.fromJson(gson.toJsonTree(snapshot.value), RoomInfoResponse::class.java)
-                        roomFirebaseDBData.postValue(data)
-                    } catch (e : Exception) {
-                        android.util.Log.e(TAG, "onDataChange: ${e.localizedMessage}", e)
-                    }
+    fun subscribeToFirebaseDB(channelKey: String?) {
+        Toast.makeText( context,"subscribed to $channelKey", Toast.LENGTH_SHORT).show()
+        channelKey?.let {
+            getFirebaseObjectToObserve(channelKey).
+            addValueEventListener(valueEventListener)
+        }
+    }
 
-                }
+    private fun getFirebaseObjectToObserve(roomID: String) : DatabaseReference {
+        return FirebaseDatabase.getInstance().reference.child("channels").child(roomID)
+    }
 
-                override fun onCancelled(error: DatabaseError) {
-                    Log.e(TAG, "Can't listen to query $error", error.toException())
-                }
-            })
+
+    fun unsubscribeToFirebase(channelKey: String?) {
+        Toast.makeText( context,"unSubscribed to $channelKey", Toast.LENGTH_SHORT).show()
+        channelKey?.let {
+            getFirebaseObjectToObserve(it).removeEventListener(valueEventListener)
         }
     }
 

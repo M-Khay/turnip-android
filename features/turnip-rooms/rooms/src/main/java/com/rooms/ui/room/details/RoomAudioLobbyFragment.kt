@@ -17,7 +17,6 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.GridLayoutManager.SpanSizeLookup
-import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.FragmentRoomAudioLobbyBinding
 import com.rooms.network.data.audioLobby.ChangeUserAudioLobbyRoleRequest
@@ -43,8 +42,6 @@ import com.rooms.util.RoomCommonUtils
 import com.rooms.util.RoomPrefsUtil
 import com.rooms.util.RoomPrefsUtil.getUID
 import com.turnip.rooms_api.RoomManager
-import gg.turnip.payments.api.TurnipPaymentsImpl
-import gg.turnip.platform.TurnipPlatformApi
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.EventType
 import gg.turnip.realtime.TurnipRealTimeApi
@@ -317,6 +314,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         viewModel.roomFirebaseDBData.observe(viewLifecycleOwner, Observer {
             if (it.roomId == args?.roomID) {
                 roomInfo?.updateMembers(it.members.values.toList())
+                updateView()
             }
         })
     }
@@ -355,7 +353,6 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
             joinChannel()
         }
         binding.controlsView.visibility = View.VISIBLE
-        subscribeToFirebaseDB()
     }
 
     private fun subscribeToFirebaseDB() {
@@ -383,6 +380,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         eventInfo?.let { roomEvent ->
 
             if (!roomEvent.isJoined && isJoined && roomEvent.channelKey == args?.channelKey) {
+                viewModel.unsubscribeToFirebase(args!!.channelKey)
                 onBackPressed()
                 return
             } else {
@@ -570,6 +568,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         requireActivity().startService(Intent(context, RoomService::class.java).apply {
             action = RoomService.RoomAction.JOIN_ROOM.name
         }.putExtras(channelData))
+        subscribeToFirebaseDB()
     }
 
 

@@ -185,45 +185,47 @@ class MediaMP4Recorder(val context: Context, looper: Looper) : Handler(looper) {
         if (isTrackIDsPresent()) {
             // if tracks were not added at the time of starting, then recorder will not start. So we need to ensure that it is started before adding data
             startRecordingProcessing()
-            RecorderDataCopy.info.presentationTimeUs =
-                (((System.nanoTime() / 1000) - startTime)).toInt().toLong()
+//            RecorderDataCopy.info.presentationTimeUs =
+//                (((System.nanoTime() / 1000) - startTime)).toInt().toLong()
 //            RecorderDataCopy.info.presentationTimeUs = ((System.currentTimeMillis()/1000) - startTime) +1000
 //
 
 
-
+            Log.d(
+                TAG,
+                "WritingData ${RecorderDataCopy.trackType.name} RecorderDataCopy |  pst: ${RecorderDataCopy.info.presentationTimeUs}"
+            )
 //
-            if (RecorderDataCopy.trackType == TrackType.VIDEO) {
+//            if (RecorderDataCopy.trackType == TrackType.VIDEO) {
                 trackMap[RecorderDataCopy.trackType]?.let {
                     muxer?.writeSampleData(it, RecorderDataCopy.byteBuffer, RecorderDataCopy.info)
                 }
-            } else if (RecorderDataCopy.trackType == TrackType.AUDIO) {
+//            } else if (RecorderDataCopy.trackType == TrackType.AUDIO) {
 
-                RecorderDataCopy.info.presentationTimeUs =
-                    ((((System.nanoTime()+3000000) / 1000) - startTime)).toInt().toLong()
-                if (RecorderDataCopy.info.presentationTimeUs > lastAudioPresentationTime) {
-                    Log.d(
-                        TAG,
-                        "writing ${RecorderDataCopy.trackType.name} RecorderDataCopy | size: ${RecorderDataCopy.info.size} | pst: ${RecorderDataCopy.info.presentationTimeUs} | offset: ${RecorderDataCopy.info.offset}"
-                    )
-                    try {
+//                RecorderDataCopy.info.presentationTimeUs =
+//                    ((((System.nanoTime()+3000000) / 1000) - startTime)).toInt().toLong()
+//                if (RecorderDataCopy.info.presentationTimeUs > lastAudioPresentationTime) {
+//                    Log.d(
+//                        TAG,
+//                        "writing ${RecorderDataCopy.trackType.name} RecorderDataCopy | size: ${RecorderDataCopy.info.size} | pst: ${RecorderDataCopy.info.presentationTimeUs} | offset: ${RecorderDataCopy.info.offset}"
+//                    )
+//                    try {
 //                    if (startwriting) {
-                    trackMap[RecorderDataCopy.trackType]?.let {
-                        muxer?.writeSampleData(
-                            it,
-                            RecorderDataCopy.byteBuffer,
-                            RecorderDataCopy.info
-                        )
-                    }
-                    }catch ( e: Exception){
-
-                        Log.d("ERRRROR", e.printStackTrace().toString() + "  Message : " +e.localizedMessage)
-                        Log.d("ERRRROR", "LastAudioPresentationTime : $lastAudioPresentationTime , current presentationTIme: ${RecorderDataCopy.info.presentationTimeUs}")
-                    }
-                    lastAudioPresentationTime = RecorderDataCopy.info.presentationTimeUs
-
-                }
-            }
+//                    trackMap[RecorderDataCopy.trackType]?.let {
+//                        muxer?.writeSampleData(
+//                            it,
+//                            RecorderDataCopy.byteBuffer,
+//                            RecorderDataCopy.info
+//                        )
+//                    }
+//                    }catch ( e: Exception){
+//
+//                        Log.d("ERRRROR", e.printStackTrace().toString() + "  Message : " +e.localizedMessage)
+//                        Log.d("ERRRROR", "LastAudioPresentationTime : $lastAudioPresentationTime , current presentationTIme: ${RecorderDataCopy.info.presentationTimeUs}")
+//                    }
+//                    lastAudioPresentationTime = RecorderDataCopy.info.presentationTimeUs
+//                }
+//            }
 //            } else {
 //
 //                if (RecorderDataCopy.info.presentationTimeUs > lastVideoPresentationTime) {

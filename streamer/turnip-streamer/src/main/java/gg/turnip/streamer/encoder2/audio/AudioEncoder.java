@@ -105,7 +105,9 @@ public class AudioEncoder extends BaseEncoder implements GetMicrophoneData, Base
 
   @Override
   public void start(boolean resetTs) {
-    presentTimeUs = System.nanoTime() / 1000;
+    if(resetTs) {
+      presentTimeUs = System.nanoTime() / 1000;
+    }
     codec.start();
     AnalyticsApiImpl.INSTANCE.track(context, Constants.Analytics.AUDIO_ENCODER_START);
     running = true;

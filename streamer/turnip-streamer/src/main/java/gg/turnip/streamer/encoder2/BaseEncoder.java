@@ -43,6 +43,11 @@ public abstract class BaseEncoder implements EncoderCallback {
     start(true);
   }
 
+  public void restart() {
+    start(false);
+  }
+
+
   public abstract void start(boolean resetTs);
 
   protected abstract void stopImp();

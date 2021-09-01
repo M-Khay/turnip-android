@@ -2,6 +2,7 @@ package gg.turnip.streamer.network.remote
 
 import android.content.Context
 import com.facebook.stetho.okhttp3.StethoInterceptor
+import com.readystatesoftware.chuck.ChuckInterceptor
 import gg.turnip.streamer.BuildConfig
 import gg.turnip.streamer.network.data.CreateStreamRequest
 import gg.turnip.streamer.network.data.CustomRTMPRequestBody
@@ -23,7 +24,7 @@ import java.util.concurrent.TimeUnit
 class ApiClient(context: Context) {
     private lateinit var apiService: ApiService
    // private var testUrl = "https://7998ad8b-adbf-479c-a259-bd951a33c8bf.mock.pstmn.io/"
-    private var baseUrl = if (BuildConfig.DEBUG)"https://fortnite.turnip.gg/" else "https://asphalt.turnip.gg"
+    private var baseUrl = Config.getURL(Config.API.TURNIP_BASE)
 
     init {
         val retrofit = initRetrofit(context)
@@ -63,6 +64,7 @@ class ApiClient(context: Context) {
                     })
                 if (BuildConfig.DEBUG) {
                     addInterceptor(interceptor)
+                    addInterceptor(ChuckInterceptor(context))
                     addNetworkInterceptor(StethoInterceptor())
                 }
 //                addInterceptor(ConnectivityAwareClient(context))

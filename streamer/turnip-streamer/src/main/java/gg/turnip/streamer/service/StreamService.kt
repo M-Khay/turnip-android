@@ -94,7 +94,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
 
     private val job = Job()
     private val coroutineScope = CoroutineScope(job + Dispatchers.Main)
-    private val repository = ApiClient(this)
+    private lateinit var repository: ApiClient
 
     private var screenCaptureManager: ScreenCaptureManager? = null
     private lateinit var mediaProjectionManager: MediaProjectionManager
@@ -122,6 +122,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         Thread.getDefaultUncaughtExceptionHandler()
 
     override fun onCreate() {
+        repository = ApiClient(application.applicationContext)
         prepareNotificationChannel()
         showNotification()
 

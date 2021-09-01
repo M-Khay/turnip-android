@@ -10,7 +10,7 @@ import gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container.infoba
 import gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container.infobar.details.InfoWidgetData
 import gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container.infobar.details.WidgetInfoType
 
-class StreamOverlayWidgetContainerViewModel : ViewModel() {
+class StreamAddOverlayWidgetContainerViewModel : ViewModel() {
 
     private val _infoBarSelected = MutableLiveData<InfoBar>()
     val infoBarSelected: LiveData<InfoBar>

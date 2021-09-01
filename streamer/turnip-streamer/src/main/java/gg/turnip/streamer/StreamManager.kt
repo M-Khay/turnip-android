@@ -82,6 +82,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
         private set
     var muteMic: Boolean = false
         private set
+    private var attachOverlay: Boolean = false
     private var shieldModeOn: Boolean = false
     private var donationEffectOn: Boolean = false
     private var internalAudioPercentage: Int = 100
@@ -250,7 +251,10 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
                 startCamera(cameraManager)
             }
 
-//            attachInfoBar()
+            if (attachOverlay) {
+                attachInfoBar()
+            }
+
             microphoneManager.start()
             if (muteMic) microphoneManager.mute()
 //            recordStream()
@@ -535,9 +539,10 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     }
 
 
-    fun setInitialState(streamCamera: Boolean, streamAudio: Boolean) {
+    fun setInitialState(streamCamera: Boolean, streamAudio: Boolean, attachOverlay: Boolean = false) {
         muteCamera = !streamCamera
         muteMic = !streamAudio
+        this.attachOverlay = attachOverlay
     }
 
     fun configurationChanged(orientation: Int = getOrientation()) {

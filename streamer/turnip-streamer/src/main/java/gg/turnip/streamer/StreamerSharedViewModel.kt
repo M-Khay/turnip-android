@@ -361,7 +361,8 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                     InfoBar(infoBarId, socialInfo),
                     if (infoBarSet) infobarModel.overlayUrl?.split("?")?.get(0) else null,
                     if (thumbnailSet) thumbnailUrl?.split("?")?.get(0) else null,
-                    selectedStreamDelay.value?.delayValueInSec ?: 0
+                    selectedStreamDelay.value?.delayValueInSec ?: 0,
+                    infobarModel.isCustomOverlay
                 )
             )
         }

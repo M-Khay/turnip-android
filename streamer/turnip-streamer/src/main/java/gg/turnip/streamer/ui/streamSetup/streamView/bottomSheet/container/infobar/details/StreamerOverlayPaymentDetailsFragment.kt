@@ -1,8 +1,6 @@
 package gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container.infobar.details
 
 import android.os.Bundle
-import android.os.Handler
-import android.text.TextUtils
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -18,9 +16,9 @@ import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.ui.streamSetup.gameSelect.SocialInfo
 import gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.StreamOverlayWidgetBottomSheetViewModel
-import gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container.StreamOverlayWidgetContainerViewModel
+import gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container.StreamAddOverlayWidgetContainerViewModel
+import gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container.infobar.InfoBarBanner
 import gg.turnip.streamer.utils.Constants
-import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.fragment_streamer_overlay_payment_details.*
 import kotlinx.android.synthetic.main.fragment_streamer_overlay_payment_details_item.view.*
 
@@ -31,7 +29,7 @@ class StreamerOverlayPaymentDetailsFragment : Fragment() {
     }
 
     private val viewModel: StreamerOverlayPaymentDetailsFragmentViewModel by viewModels()
-    private val sharedViewModel: StreamOverlayWidgetContainerViewModel by navGraphViewModels(R.id.streamer_widget_setup_nav_graph)
+    private val sharedViewModelAdd: StreamAddOverlayWidgetContainerViewModel by navGraphViewModels(R.id.streamer_widget_setup_nav_graph)
     private val bottomSheetViewModel: StreamOverlayWidgetBottomSheetViewModel by viewModels(ownerProducer = { requireParentFragment().requireParentFragment().requireParentFragment().requireParentFragment() })
     private val streamerSharedViewModel: StreamerSharedViewModel by activityViewModels()
 
@@ -62,9 +60,16 @@ class StreamerOverlayPaymentDetailsFragment : Fragment() {
                 }
         }
 
+        if (sharedViewModelAdd.selectedInfoBarBanner == null) {
+            bottomSheetViewModel.tempInfoBar?.let { infoBar ->
+                sharedViewModelAdd.selectedInfoBarBanner =
+                    InfoBarBanner(0, infoBar)
+            }
+        }
+
         btnBack.setOnClickListener {
             AnalyticsApiImpl.track(requireContext(),Constants.TRACK_CLICK_BACK +Constants.TRACK_INFOBAR)
-            findNavController().navigate(R.id.action_StreamerOverlayPaymentDetailsFragment_to_StreamOverlayWidgetContainerFragment)
+            findNavController().navigate(R.id.action_StreamerOverlayPaymentDetailsFragment_to_StreamAddOverlayWidgetContainerFragment)
         }
 
         btnSave.setOnClickListener {
@@ -72,9 +77,9 @@ class StreamerOverlayPaymentDetailsFragment : Fragment() {
 
             viewModel.saveData(getDataList())
 
-            sharedViewModel.prepareInfoBarBanner(viewModel.infoWidgetDataList)
+            sharedViewModelAdd.prepareInfoBarBanner(viewModel.infoWidgetDataList)
 
-            sharedViewModel.infoBarSelected.observe(viewLifecycleOwner, Observer {
+            sharedViewModelAdd.infoBarSelected.observe(viewLifecycleOwner, Observer {
                 bottomSheetViewModel.setSelectedInfoBar(it)
             })
 
@@ -99,21 +104,19 @@ class StreamerOverlayPaymentDetailsFragment : Fragment() {
         val dataList = mutableListOf<InfoWidgetData>()
         for ((index, infoType) in _list.withIndex()) {
             payment_and_social_detail_list.getChildAt(index)?.infoValue?.text?.let {
-                if (it.isNotEmpty()) {
-                    when (_list[index]) {
-                        WidgetInfoType.PAYTM -> paytmInfo = it.toString()
-                        WidgetInfoType.UPI_HANDLE -> upiHandle = it.toString()
-                        WidgetInfoType.TWITTER_HANDLE -> twitterHandle = it.toString()
-                        WidgetInfoType.FACEBOOK_HANDLE -> facebookHandle = it.toString()
-                        WidgetInfoType.INSTAGRAM_HANDLER -> instagramHandle = it.toString()
-                    }
-                    dataList.add(
-                        InfoWidgetData(
-                            it.toString(),
-                            infoType
-                        )
-                    )
+                when (_list[index]) {
+                    WidgetInfoType.PAYTM -> paytmInfo = it.toString()
+                    WidgetInfoType.UPI_HANDLE -> upiHandle = it.toString()
+                    WidgetInfoType.TWITTER_HANDLE -> twitterHandle = it.toString()
+                    WidgetInfoType.FACEBOOK_HANDLE -> facebookHandle = it.toString()
+                    WidgetInfoType.INSTAGRAM_HANDLER -> instagramHandle = it.toString()
                 }
+                dataList.add(
+                    InfoWidgetData(
+                        it.toString(),
+                        infoType
+                    )
+                )
             }
             streamerSharedViewModel.socialInfo =
                 SocialInfo(paytmInfo, upiHandle, twitterHandle, facebookHandle, instagramHandle)

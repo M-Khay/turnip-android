@@ -24,6 +24,7 @@ import com.rooms.ui.bottomSheetDialog.AUDIO_SOURCE
 import com.rooms.ui.bottomSheetDialog.AudioSource
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
+import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.streamer.network.remote.ApiConstant
 import gg.turnip.streamer.network.remote.StatefulResponseHandler
 import gg.turnip.streamer.network.remote.StatefulResult
@@ -294,22 +295,13 @@ class RoomAudioLobbyViewModel(val context: Application) : AndroidViewModel(conte
 
     fun subscribeToFirebaseDB(channelKey: String?) {
         Toast.makeText( context,"subscribed to $channelKey", Toast.LENGTH_SHORT).show()
-        channelKey?.let {
-            getFirebaseObjectToObserve(channelKey).
-            addValueEventListener(valueEventListener)
-        }
-    }
-
-    private fun getFirebaseObjectToObserve(roomID: String) : DatabaseReference {
-        return FirebaseDatabase.getInstance().reference.child("channels").child(roomID)
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.subscribeToAudioRoom(context,channelKey,valueEventListener)
     }
 
 
     fun unsubscribeToFirebase(channelKey: String?) {
         Toast.makeText( context,"unSubscribed to $channelKey", Toast.LENGTH_SHORT).show()
-        channelKey?.let {
-            getFirebaseObjectToObserve(it).removeEventListener(valueEventListener)
-        }
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.unsubscribeToAudioRoom(context,channelKey,valueEventListener)
     }
 
     companion object {

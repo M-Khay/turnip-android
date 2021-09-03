@@ -68,5 +68,4 @@ class RoomDonationViewModel(context: Application) : AndroidViewModel(context) {
 
             }        }
     }
-
 }

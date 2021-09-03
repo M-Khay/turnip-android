@@ -358,7 +358,14 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                         versionDetails.first
                     ),
                     selectedGame.value!!.title!!,
-                    InfoBar(infoBarId, socialInfo),
+                    InfoBar(infoBarId, SocialInfo(
+                        socialInfo?.paytm?.takeIf { it.isNotEmpty() },
+                        socialInfo?.upiHandle?.takeIf { it.isNotEmpty() },
+                        socialInfo?.twitterHandle?.takeIf { it.isNotEmpty() },
+                        socialInfo?.facebookHandle?.takeIf { it.isNotEmpty() },
+                        socialInfo?.instagramHandle?.takeIf { it.isNotEmpty() }
+                    )
+                    ),
                     if (infoBarSet) infobarModel.overlayUrl?.split("?")?.get(0) else null,
                     if (thumbnailSet) thumbnailUrl?.split("?")?.get(0) else null,
                     selectedStreamDelay.value?.delayValueInSec ?: 0,

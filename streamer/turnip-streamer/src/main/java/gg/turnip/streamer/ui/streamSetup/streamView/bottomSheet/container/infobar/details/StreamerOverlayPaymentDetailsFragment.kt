@@ -105,11 +105,11 @@ class StreamerOverlayPaymentDetailsFragment : Fragment() {
         for ((index, infoType) in _list.withIndex()) {
             payment_and_social_detail_list.getChildAt(index)?.infoValue?.text?.let {
                 when (_list[index]) {
-                    WidgetInfoType.PAYTM -> paytmInfo = it.toString()
-                    WidgetInfoType.UPI_HANDLE -> upiHandle = it.toString()
-                    WidgetInfoType.TWITTER_HANDLE -> twitterHandle = it.toString()
-                    WidgetInfoType.FACEBOOK_HANDLE -> facebookHandle = it.toString()
-                    WidgetInfoType.INSTAGRAM_HANDLER -> instagramHandle = it.toString()
+                    WidgetInfoType.PAYTM -> paytmInfo = it.takeIf { it.isNotBlank() }?.toString()
+                    WidgetInfoType.UPI_HANDLE -> upiHandle = it.takeIf { it.isNotBlank() }?.toString()
+                    WidgetInfoType.TWITTER_HANDLE -> twitterHandle = it.takeIf { it.isNotBlank() }?.toString()
+                    WidgetInfoType.FACEBOOK_HANDLE -> facebookHandle = it.takeIf { it.isNotBlank() }?.toString()
+                    WidgetInfoType.INSTAGRAM_HANDLER -> instagramHandle = it.takeIf { it.isNotBlank() }?.toString()
                 }
                 dataList.add(
                     InfoWidgetData(

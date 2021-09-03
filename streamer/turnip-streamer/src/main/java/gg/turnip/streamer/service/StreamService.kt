@@ -45,6 +45,7 @@ import gg.turnip.streamer.network.remote.ApiConstant
 import gg.turnip.streamer.network.remote.ResponseHandler
 import gg.turnip.streamer.screenCapture.ScreenCaptureManager
 import gg.turnip.streamer.ui.overlay.OverlayManager
+import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatReplyOverlayModel
 import gg.turnip.streamer.ui.overlay.expanded.bitrateSlider.DEFAULT_SELECTED_BITRATE_FACTOR
 import gg.turnip.streamer.ui.restart.StreamerRestartActivity
 import gg.turnip.streamer.ui.streamSetup.streamView.InfoBarBitmapPool
@@ -94,7 +95,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
 
     private val job = Job()
     private val coroutineScope = CoroutineScope(job + Dispatchers.Main)
-    private val repository = ApiClient(this)
+    private lateinit var repository: ApiClient
 
     private var screenCaptureManager: ScreenCaptureManager? = null
     private lateinit var mediaProjectionManager: MediaProjectionManager
@@ -122,6 +123,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         Thread.getDefaultUncaughtExceptionHandler()
 
     override fun onCreate() {
+        repository = ApiClient(application.applicationContext)
         prepareNotificationChannel()
         showNotification()
 
@@ -208,6 +210,9 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
 
                 override fun getFrameDropData() = frameDropData
 
+                override fun sendChatReply(chatReplyOverlayModel: ChatReplyOverlayModel) {
+                    sendReplyInChat(chatReplyOverlayModel)
+                }
                 override fun showStopStreamDialog() {
                     stopStreamConfirmationDialog()
                 }
@@ -835,6 +840,13 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         android.util.Log.d(TAG, "showFrameDropWarning: ")
         frameDropWarningTimestamp = System.currentTimeMillis()
         Toast.makeText(this, getString(R.string.frame_drop_warning), Toast.LENGTH_LONG).show()
+    }
+    private fun sendReplyInChat(chatReplyOverlayModel : ChatReplyOverlayModel) {
+        coroutineScope.launch(ApiConstant.context) {
+            captureIntentData?.getStringExtra(STREAM_ID)?.let {
+                repository.replyInChat(it, chatReplyOverlayModel)
+            }
+        }
     }
 
     override fun onDestroy() {

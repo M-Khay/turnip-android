@@ -19,7 +19,7 @@ import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.bottomsheet_room_info_container.*
 
-class RoomInfoContainerDialogFragment : BottomSheetDialogFragment(),
+class RoomInfoContainerDialogFragment() : BottomSheetDialogFragment(),
     ContainerFragmentListener {
 
     private val highlighterList = mutableListOf<ImageView>()

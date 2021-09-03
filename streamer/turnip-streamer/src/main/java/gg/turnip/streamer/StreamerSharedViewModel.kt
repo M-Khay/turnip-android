@@ -361,7 +361,8 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                     InfoBar(infoBarId, socialInfo),
                     if (infoBarSet) infobarModel.overlayUrl?.split("?")?.get(0) else null,
                     if (thumbnailSet) thumbnailUrl?.split("?")?.get(0) else null,
-                    selectedStreamDelay.value?.delayValueInSec ?: 0
+                    selectedStreamDelay.value?.delayValueInSec ?: 0,
+                    infobarModel.isCustomOverlay
                 )
             )
         }
@@ -600,7 +601,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     private fun setUpOverlayInfo(response: StreamMeDataResponse) {
         response.data.customOverlay?.let { infobarModel.isCustomOverlay = it }
         response.data.overlayUrl?.let {
-            if (it.isNotEmpty()) it[0] else null
+            if (it.isNotEmpty()) it.last() else null
         }?.also {
             infobarModel.overlayUrl = it
             viewModelScope.launch(Dispatchers.IO) {

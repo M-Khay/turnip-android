@@ -13,6 +13,8 @@ object Analytics {
 
     const val OPEN_ANNOUNCEMENT = "Opened Announcement BottomSheet Stream"
     const val DRAW_ANNOUNCEMENT = "Created Announcement View for Stream"
+    const val RUN_CLUBS_OPEN_ANNOUNCEMENT = "Run clubs open announcement"
+
 }
 
 object Coachmark {

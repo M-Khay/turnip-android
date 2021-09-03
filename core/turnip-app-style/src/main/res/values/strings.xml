@@ -21,5 +21,9 @@
     <string name="pan_card_invalid">Pan No. format is invalid</string>
     <string name="ifsc_digit_error">IFSC should be 11 digit</string>
     <string name="ifsc_invalid">IFSC code is invalid</string>
+    <string name="update_app">UPDATE APP</string>
+    <string name="update_mandatory">We have released a new and improved app version with bug fixes and improvements. Please update the app to the latest version to continue.</string>
+    <string name="update_optional">We have released a new app version with key improvements and bugfixes, we recommend you update the App to latest version.</string>
+    <string name="update_the_app">Update the App</string>
 
 </resources>

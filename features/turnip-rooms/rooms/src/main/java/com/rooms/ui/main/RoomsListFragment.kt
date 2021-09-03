@@ -51,6 +51,7 @@ import com.rooms.ui.signInDialog.SignInDialogFragment
 import com.rooms.util.*
 import com.rooms.util.Analytics.DRAW_ANNOUNCEMENT
 import com.rooms.util.Analytics.OPEN_ANNOUNCEMENT
+import com.rooms.util.Analytics.RUN_CLUBS_OPEN_ANNOUNCEMENT
 import com.rooms.util.Coachmark.COACHMARK_1_ROOM_ONBOARDING
 import com.rooms.util.Constants.ROOM_ANNOUNCEMENT
 import com.skydoves.balloon.balloon
@@ -244,6 +245,10 @@ class RoomsListFragment() : BaseNavFragment(), RoomListAdapter.RoomListItemSelec
         TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)?.track(
             requireContext(),
             OPEN_ANNOUNCEMENT
+        )
+        TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)?.track(
+            requireContext(),
+            RUN_CLUBS_OPEN_ANNOUNCEMENT
         )
         Handler(Looper.getMainLooper()).postDelayed({
             showAnnouncements(announcement, announcementTitle, announcementType)

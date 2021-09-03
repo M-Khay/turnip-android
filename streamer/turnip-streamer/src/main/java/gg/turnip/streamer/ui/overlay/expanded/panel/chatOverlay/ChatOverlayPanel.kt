@@ -9,14 +9,18 @@ import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.*
 import androidx.appcompat.widget.SwitchCompat
+import androidx.core.content.ContentProviderCompat.requireContext
 import androidx.core.widget.addTextChangedListener
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.Observer
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import gg.turnip.analytics.AnalyticsApi
+import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayPanel
 import gg.turnip.streamer.utils.Config
+import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.ui.FadingEdgeLayout
 import kotlinx.android.synthetic.main.overlay_reply_in_chat_view.view.*
 
@@ -125,7 +129,7 @@ class ChatOverlayPanel(
                         layoutManager = LinearLayoutManager(
                             context
                         ).apply {
-                            stackFromEnd = true
+                            stackFromEnd = false
                             reverseLayout = true
                         }
                         this.itemAnimator = null
@@ -217,6 +221,10 @@ class ChatOverlayPanel(
 
     private fun EditText.hideKeyboard(
     ) {
+        TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)?.track(
+            context,
+            Constants.Analytics.REPLY_TO_CHAT
+        )
         val imm = context.getSystemService(Context.INPUT_METHOD_SERVICE) as
                 InputMethodManager
         imm.hideSoftInputFromWindow(this.windowToken, 0)

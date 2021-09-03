@@ -66,6 +66,7 @@ class ChatOverlayPanel(
                         View.GONE
                     overlayChatControllerView!!.findViewById<RelativeLayout>(R.id.emptyState).visibility =
                         View.GONE
+
                 }
                 else -> {
 
@@ -129,7 +130,7 @@ class ChatOverlayPanel(
                         layoutManager = LinearLayoutManager(
                             context
                         ).apply {
-                            stackFromEnd = false
+                            stackFromEnd = true
                             reverseLayout = true
                         }
                         this.itemAnimator = null

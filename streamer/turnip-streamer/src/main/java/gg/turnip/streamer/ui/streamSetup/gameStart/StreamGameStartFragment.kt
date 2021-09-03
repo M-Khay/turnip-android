@@ -182,6 +182,10 @@ class StreamGameStartFragment() : BaseNavFragment() {
             requireContext(),
             Constants.Analytics.OPEN_ANNOUNCEMENT
         )
+        TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)?.track(
+            requireContext(),
+            Constants.Analytics.STREAM_NOW_OPEN_ANNOUNCEMENT
+        )
         Handler(Looper.getMainLooper()).postDelayed({
             showAnnouncements(announcement, announcementTitle, announcementType)
         }, 500)    }

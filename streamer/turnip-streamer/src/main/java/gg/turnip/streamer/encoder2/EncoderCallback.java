@@ -9,11 +9,11 @@ import androidx.annotation.NonNull;
  * Created by pedro on 18/09/19.
  */
 public interface EncoderCallback {
-  void inputAvailable(@NonNull MediaCodec mediaCodec, int inBufferIndex, Frame frame)
+  void inputAvailable(@NonNull MediaCodec mediaCodec, int inBufferIndex, Frame frame, int type)
       throws IllegalStateException;
 
   void outputAvailable(@NonNull MediaCodec mediaCodec, int outBufferIndex,
-                       @NonNull MediaCodec.BufferInfo bufferInfo) throws IllegalStateException;
+                       @NonNull MediaCodec.BufferInfo bufferInfo, int type) throws IllegalStateException;
 
   void formatChanged(@NonNull MediaCodec mediaCodec, @NonNull MediaFormat mediaFormat);
 }

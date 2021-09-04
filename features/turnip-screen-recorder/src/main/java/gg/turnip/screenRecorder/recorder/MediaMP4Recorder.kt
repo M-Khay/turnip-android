@@ -31,8 +31,6 @@ class MediaMP4Recorder(val context: Context, looper: Looper) : Handler(looper) {
     private val startTime by lazy {
         System.nanoTime() / 1000
     }
-    var lastVideoPresentationTime: kotlin.Long = 0
-    var lastAudioPresentationTime: kotlin.Long = 0
 
     data class RecorderData(
         val byteBuffer: ByteBuffer,
@@ -175,9 +173,7 @@ class MediaMP4Recorder(val context: Context, looper: Looper) : Handler(looper) {
             // if tracks were not added at the time of starting, then recorder will not start. So we need to ensure that it is started before adding data
             startRecordingProcessing()
 //          RecorderDataCopy.info.presentationTimeUs = ((System.currentTimeMillis()/1000) - startTime) +1000
-
             Log.d(TAG, "WritingData ${RecorderDataCopy.trackType.name} RecorderDataCopy |  pst: ${RecorderDataCopy.info.presentationTimeUs}")
-
             trackMap[RecorderDataCopy.trackType]?.let {
                     muxer?.writeSampleData(it, RecorderDataCopy.byteBuffer, RecorderDataCopy.info)
                 }

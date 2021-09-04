@@ -67,7 +67,7 @@ public abstract class BaseEncoder implements EncoderCallback {
 
   protected abstract MediaCodecInfo chooseEncoder(String mime);
 
-  protected void getDataFromEncoder(Frame frame, InputBufferNotAvailableListener inputBufferListener) throws IllegalStateException {
+  protected void getDataFromEncoder(Frame frame, InputBufferNotAvailableListener inputBufferListener, int type) throws IllegalStateException {
     if (isBufferMode) {
       int inBufferIndex = codec.dequeueInputBuffer(0);
 
@@ -87,7 +87,7 @@ public abstract class BaseEncoder implements EncoderCallback {
         if (inputBufferListener != null) {
           inputBufferListener.inputBufferAvailable(inBufferIndex);
         }
-        inputAvailable(codec, inBufferIndex, frame);
+        inputAvailable(codec, inBufferIndex, frame,type);
       } else {
         if (inputBufferListener != null) {
           inputBufferListener.inputBufferNotAvailable(inBufferIndex);
@@ -97,11 +97,12 @@ public abstract class BaseEncoder implements EncoderCallback {
     }
     for (; running; ) {
       int outBufferIndex = codec.dequeueOutputBuffer(bufferInfo, 0);
+
       if (outBufferIndex == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
         MediaFormat mediaFormat = codec.getOutputFormat();
         formatChanged(codec, mediaFormat);
       } else if (outBufferIndex >= 0) {
-        outputAvailable(codec, outBufferIndex, bufferInfo);
+        outputAvailable(codec, outBufferIndex, bufferInfo,type);
       } else {
         break;
       }
@@ -111,14 +112,19 @@ public abstract class BaseEncoder implements EncoderCallback {
   protected abstract Frame getInputFrame() throws InterruptedException;
 
   private void processInput(@NonNull ByteBuffer byteBuffer, @NonNull MediaCodec mediaCodec,
-      int inBufferIndex, Frame frame) throws IllegalStateException {
+      int inBufferIndex, Frame frame, int type) throws IllegalStateException {
     try {
       if (frame == null) frame = getInputFrame();
       byteBuffer.clear();
       byteBuffer.put(frame.getBuffer(), frame.getOffset(), frame.getSize());
       long pts = System.nanoTime() / 1000 - presentTimeUs;
+//    Log.d(TAG, "processInput  pts: "+ pts + " Type " + type );
+
       if (frame.getSize() > 0 && inBufferIndex > -1) {
         mediaCodec.queueInputBuffer(inBufferIndex, 0, frame.getSize(), pts, 0);
+      Log.d(TAG, "processInput  pts: "+ bufferInfo.presentationTimeUs + " Type " + type );
+//        bufferInfo.presentationTimeUs = pts;
+//        Log.d(TAG, "processInput after queue  pts: "+ pts + " Type " + type );
       }
     } catch (InterruptedException e) {
       Thread.currentThread().interrupt();
@@ -137,8 +143,10 @@ public abstract class BaseEncoder implements EncoderCallback {
       @NonNull MediaCodec.BufferInfo bufferInfo);
 
   private void processOutput(@NonNull ByteBuffer byteBuffer, @NonNull MediaCodec mediaCodec,
-      int outBufferIndex, @NonNull MediaCodec.BufferInfo bufferInfo) throws IllegalStateException {
+      int outBufferIndex, @NonNull MediaCodec.BufferInfo bufferInfo, int type) throws IllegalStateException {
     checkBuffer(byteBuffer, bufferInfo);
+    // check time stamp here if its the same.
+    Log.d(TAG, "ProcessOutput   pts: "+ bufferInfo.presentationTimeUs + " Type "+ type);
     sendBuffer(byteBuffer, bufferInfo);
     mediaCodec.releaseOutputBuffer(outBufferIndex, false);
   }
@@ -152,7 +160,7 @@ public abstract class BaseEncoder implements EncoderCallback {
   }
 
   @Override
-  public void inputAvailable(@NonNull MediaCodec mediaCodec, int inBufferIndex, Frame frame)
+  public void inputAvailable(@NonNull MediaCodec mediaCodec, int inBufferIndex, Frame frame,int type)
       throws IllegalStateException {
     ByteBuffer byteBuffer;
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
@@ -160,18 +168,18 @@ public abstract class BaseEncoder implements EncoderCallback {
     } else {
       byteBuffer = mediaCodec.getInputBuffers()[inBufferIndex];
     }
-    processInput(byteBuffer, mediaCodec, inBufferIndex, frame);
+    processInput(byteBuffer, mediaCodec, inBufferIndex, frame,type);
   }
 
   @Override
   public void outputAvailable(@NonNull MediaCodec mediaCodec, int outBufferIndex,
-      @NonNull MediaCodec.BufferInfo bufferInfo) throws IllegalStateException {
+      @NonNull MediaCodec.BufferInfo bufferInfo,int type) throws IllegalStateException {
     ByteBuffer byteBuffer;
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
       byteBuffer = mediaCodec.getOutputBuffer(outBufferIndex);
     } else {
       byteBuffer = mediaCodec.getOutputBuffers()[outBufferIndex];
     }
-    processOutput(byteBuffer, mediaCodec, outBufferIndex, bufferInfo);
+    processOutput(byteBuffer, mediaCodec, outBufferIndex, bufferInfo, type);
   }
 }

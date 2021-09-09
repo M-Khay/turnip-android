@@ -68,6 +68,7 @@ object Constants {
     const val PROP_DONATIONS_SCREEN = "Donations Screen"
     const val EFFECTS_SCREEN = "effects_screen"
     const val PROP_EFFECTS_SCREEN = "Effects Screen"
+    const val PROP_ROOMS_SCREEN = "Rooms Tab Screen"
     const val SUBSCRIBERS_SCREEN = "subscribers_screen"
     const val PROP_SUBSCRIBERS_SCREEN = "Subscriber Screen"
 

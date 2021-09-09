@@ -9,6 +9,7 @@ import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayPanel
 import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatOverlayPanel
 import gg.turnip.streamer.ui.overlay.expanded.panel.donationOverlay.DonationOverlayPanel
 import gg.turnip.streamer.ui.overlay.expanded.panel.effectsOverlay.EffectsOverlayPanel
+import gg.turnip.streamer.ui.overlay.expanded.panel.roomsOverlay.RoomsOverlayPanel
 import gg.turnip.streamer.ui.overlay.expanded.panel.subscribersOverlay.SubscribersOverlayPanel
 import gg.turnip.streamer.utils.Constants
 import kotlinx.android.synthetic.main.streamer_overlay_expanded_side_panel_ui.view.*
@@ -27,6 +28,7 @@ class OverlaySidePanel(val view: View, private val listener: OverlaySidePanelCli
             subscribers.setOnClickListener(this@OverlaySidePanel)
             donations.setOnClickListener(this@OverlaySidePanel)
             effects.setOnClickListener(this@OverlaySidePanel)
+            rooms.setOnClickListener(this@OverlaySidePanel)
         }
     }
 
@@ -37,6 +39,7 @@ class OverlaySidePanel(val view: View, private val listener: OverlaySidePanelCli
                 is SubscribersOverlayPanel -> panelMap[R.id.subscribers] = panelObject
                 is DonationOverlayPanel -> panelMap[R.id.donations] = panelObject
                 is EffectsOverlayPanel -> panelMap[R.id.effects] = panelObject
+                is RoomsOverlayPanel -> panelMap[R.id.rooms] = panelObject
             }
         }
     }
@@ -48,6 +51,7 @@ class OverlaySidePanel(val view: View, private val listener: OverlaySidePanelCli
                 R.id.subscribers -> R.id.subscribers_background
                 R.id.donations -> R.id.donations_background
                 R.id.effects -> R.id.effects_background
+                R.id.rooms -> R.id.rooms_background
                 else -> -1
             }
 
@@ -57,10 +61,11 @@ class OverlaySidePanel(val view: View, private val listener: OverlaySidePanelCli
                 R.id.subscribers -> R.id.tvSubscribers
                 R.id.donations -> R.id.tvDonations
                 R.id.effects -> R.id.tvEffects
+                R.id.rooms -> R.id.rooms
                 else -> -1
             }
 
-        val listOfIds = listOf<Int>(R.id.payments, R.id.subscribers, R.id.donations, R.id.effects)
+        val listOfIds = listOf(R.id.payments, R.id.subscribers, R.id.donations, R.id.effects, R.id.rooms)
         listOfIds.forEach {
             val backgroundViewId = getBackgroundView(it)
             val textViewId = getTextView(it)
@@ -111,6 +116,13 @@ class OverlaySidePanel(val view: View, private val listener: OverlaySidePanelCli
                     listener.changePanelView(panelMap[R.id.effects])
                     AnalyticsApiImpl.setScreen(
                         v.context, Constants.STREAMING, Constants.PROP_EFFECTS_SCREEN
+                    )
+                }
+
+                R.id.rooms -> {
+                    listener.changePanelView(panelMap[R.id.rooms])
+                    AnalyticsApiImpl.setScreen(
+                        v.context, Constants.STREAMING, Constants.PROP_ROOMS_SCREEN
                     )
                 }
             }

@@ -45,7 +45,7 @@ data class RoomInfo(
         payload?.let {
             memberCount = it.memberCount
             it.members?.let { list ->
-                //updateMembers(list)
+                updateMembers(list)
             }
             audienceCount = it.audienceCount
             publisherCount = it.publisherCount

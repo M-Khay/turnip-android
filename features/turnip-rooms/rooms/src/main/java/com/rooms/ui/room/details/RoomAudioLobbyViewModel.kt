@@ -294,13 +294,11 @@ class RoomAudioLobbyViewModel(val context: Application) : AndroidViewModel(conte
     }
 
     fun subscribeToFirebaseDB(channelKey: String?) {
-        Toast.makeText( context,"subscribed to $channelKey", Toast.LENGTH_SHORT).show()
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.subscribeToAudioRoom(context,channelKey,valueEventListener)
     }
 
 
     fun unsubscribeToFirebase(channelKey: String?) {
-        Toast.makeText( context,"unSubscribed to $channelKey", Toast.LENGTH_SHORT).show()
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.unsubscribeToAudioRoom(context,channelKey,valueEventListener)
     }
 

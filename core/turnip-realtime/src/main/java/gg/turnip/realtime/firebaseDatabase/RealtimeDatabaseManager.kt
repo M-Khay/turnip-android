@@ -10,7 +10,6 @@ import com.google.firebase.database.ValueEventListener
 class RealtimeDatabaseManager {
 
     fun unsubscribeToAudioRoom(context : Context,channelKey: String?, valueEventListener : ValueEventListener) {
-        Toast.makeText( context,"unSubscribed to $channelKey", Toast.LENGTH_SHORT).show()
         channelKey?.let {
             Log.d(TAG, "unsubscribeToAudioRoom: $channelKey")
             getRoomToObserve(it).removeEventListener(valueEventListener)
@@ -18,7 +17,6 @@ class RealtimeDatabaseManager {
     }
 
     fun subscribeToAudioRoom(context: Context,channelKey: String?, valueEventListener : ValueEventListener) {
-        Toast.makeText( context,"subscribed to $channelKey", Toast.LENGTH_SHORT).show()
         channelKey?.let {
             getRoomToObserve(channelKey).
             addValueEventListener(valueEventListener)

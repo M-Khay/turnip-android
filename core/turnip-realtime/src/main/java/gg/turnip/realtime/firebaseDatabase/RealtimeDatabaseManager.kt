@@ -25,7 +25,7 @@ class RealtimeDatabaseManager {
     }
 
     private fun getRoomToObserve(roomID: String) : DatabaseReference {
-        return FirebaseDatabase.getInstance().reference.child("channels").child(roomID)
+        return  FirebaseDatabase.getInstance().reference.child("channels").child(roomID).orderByChild("members/score").ref
     }
 
     companion object {

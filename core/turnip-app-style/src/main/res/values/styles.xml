@@ -311,6 +311,17 @@
         <item name="android:textSize">@dimen/twelve_dp</item>
         <item name="android:fontFamily">@font/space_semibold</item>
     </style>
+    <style name="SpaceSemiBold10spGreyMediumNormal" parent="@android:style/TextAppearance">
+        <item name="android:textColor">@color/turnipGreyMedium</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:textSize">@dimen/ten_sp</item>
+        <item name="android:fontFamily">@font/space_semibold</item>
+    </style>
+<!--<<<<<<< HEAD-->
+<!--    <style name="SpaceSemiBold14spWhiteNormal"  parent="@android:style/Widget.EditText">-->
+<!--        <item name="android:textColor">@color/turnipWhite</item>-->
+<!--=======-->
     <style name="SpaceSemiBold14spGreyMediumNormal" parent="@android:style/TextAppearance">
         <item name="android:textColor">@color/turnipGreyMedium</item>
         <item name="android:layout_height">wrap_content</item>
@@ -321,10 +332,15 @@
 
     <style name="SpaceSemiBold14spGreyDarkest" parent="@android:style/TextAppearance">
         <item name="android:textColor">@color/turnipGreyDarkest</item>
+<!--&gt;>>>>>> origin/development-->
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_width">wrap_content</item>
         <item name="android:textSize">@dimen/fourteen_sp</item>
         <item name="android:fontFamily">@font/space_semibold</item>
+<!--<<<<<<< HEAD-->
+<!--        <item name="colorControlActivated">@color/colorAccent</item>-->
+<!--=======-->
+<!--&gt;>>>>>> origin/development-->
     </style>
 
     <style name="SpaceSemiBold18spWhiteNormal" parent="@android:style/TextAppearance">
@@ -431,6 +447,13 @@
 
     <style name="SpaceBold18spGreyDarkest" parent="@android:style/TextAppearance">
         <item name="android:textColor">@color/turnipGreyDarkest</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:textSize">@dimen/eighteen_sp</item>
+        <item name="android:fontFamily">@font/space_bold</item>
+    </style>
+    <style name="SpaceBold18spGreyMedium" parent="@android:style/TextAppearance">
+        <item name="android:textColor">@color/turnipGreyMedium</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_width">wrap_content</item>
         <item name="android:textSize">@dimen/eighteen_sp</item>
@@ -621,6 +644,15 @@
         <item name="android:fontFamily">@font/space_bold</item>
     </style>
 
+    <style name="SpaceBold20spGreyDarkest" parent="@android:style/TextAppearance">
+        <item name="android:textColor">@color/turnipGreyDarkest</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">@dimen/twenty_sp</item>
+        <item name="android:fontFamily">@font/space_bold</item>
+    </style>
+
     <style name="Space12spGreyBold" parent="Space12spWhiteBold">
         <item name="android:textColor">@color/turnip_grey_med</item>
     </style>
@@ -708,6 +740,8 @@
     <style name="MyBottomSheetDialogTheme" parent="Theme.Design.Light.BottomSheetDialog">
         <item name="bottomSheetStyle">@style/SignupToJoinRoomBottomSheetStyle</item>
         <item name="android:windowSoftInputMode">adjustResize</item>
+        <item name="colorAccent">@color/colorAccent</item>
+        <item name="colorControlActivated">@color/colorAccent</item>
     </style>
 
     <style name="BottomSheetAboveKeyboard" parent="MyBottomSheetDialogTheme">

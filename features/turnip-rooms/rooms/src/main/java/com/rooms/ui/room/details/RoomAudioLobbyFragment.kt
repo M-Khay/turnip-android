@@ -357,7 +357,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
             roomInfo?.let { info ->
                 if (it.eventType == EventType.ROOM_UPDATE_MEMBERS.eventName && it.payload?._id == roomInfo?._id ) {
                     if (it.payload?.members.isNullOrEmpty1().not()) {
-                        info.updateData(it.payload)
+                        info.memberListUpdate(it.payload)
                         updateMembersView()
                         updateControlView()
                     }
@@ -454,7 +454,6 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
 
     private fun updateMicControlVisibility(roomInfo: RoomInfo) {
         val showMic = roomInfo.publisher || !roomInfo.hasAudience
-        binding.controlsView.hand_control.visibility = if (showMic) View.GONE else View.VISIBLE
         if (showMic) {
             binding.controlsView.mic_control.visibility = View.VISIBLE
             binding.controlsView.hand_control.visibility = View.GONE
@@ -563,7 +562,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     }
 
 
-    fun shouldJoinMuted() = roomInfo?.joinMuted ?: true
+    private fun shouldJoinMuted() = roomInfo?.joinMuted ?: true
 
     fun clientRole(): Int {
         roomInfo?.let {

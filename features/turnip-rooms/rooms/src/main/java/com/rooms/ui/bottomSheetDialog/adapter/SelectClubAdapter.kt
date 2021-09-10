@@ -45,6 +45,8 @@ class SelectClubAdapter(
             Glide.with(context).load(data.thumbnailUrl)
                 .into(view.findViewById(R.id.club_image))
             view.findViewById<TextView>(R.id.club_name).text = data.name
+
+
         }
     }
 

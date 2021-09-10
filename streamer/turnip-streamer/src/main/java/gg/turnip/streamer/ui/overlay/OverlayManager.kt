@@ -49,6 +49,7 @@ import gg.turnip.streamer.network.remote.ApiClient
 import gg.turnip.streamer.ui.overlay.expanded.ExpandedOverlay
 import gg.turnip.streamer.ui.overlay.expanded.ExpandedPortraitOverlay
 import gg.turnip.streamer.ui.overlay.expanded.footer.OverlayFooterPanelViewModel
+import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatReplyOverlayModel
 import gg.turnip.streamer.utils.Config
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Constants.Analytics.BUBBLE_NOT_VISIBLE
@@ -117,6 +118,7 @@ class OverlayManager(
         fun getSelectedResolution(): Resolution.ResolutionValue
         fun onNewBitrateSelected(newBitrate: Int)
         fun getCurrentStreamVideoBitrate(): LiveData<Long?>
+        fun sendChatReply(chatReplyOverlayModel: ChatReplyOverlayModel)
         fun getFrameDropData(): LiveData<Long>
         fun showStopStreamDialog()
         fun forceReconnect()
@@ -362,6 +364,10 @@ class OverlayManager(
         viewModel.selectedBitrate.observe(lifecycleOwner, Observer {
             selectedBitrateFactor = it
             listener?.onNewBitrateSelected(it)
+        })
+
+        viewModel.chatReplyEvents.observe(lifecycleOwner, Observer {
+            listener?.sendChatReply(it)
         })
     }
 

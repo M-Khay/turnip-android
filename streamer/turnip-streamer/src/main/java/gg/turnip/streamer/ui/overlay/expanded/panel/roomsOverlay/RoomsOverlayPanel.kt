@@ -1,70 +1,60 @@
 package gg.turnip.streamer.ui.overlay.expanded.panel.roomsOverlay
 
+import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
 import android.widget.FrameLayout
-import androidx.recyclerview.widget.GridLayoutManager
-import androidx.recyclerview.widget.RecyclerView
+import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.lifecycle.LifecycleOwner
 import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayPanel
-import gg.turnip.streamer.ui.overlay.expanded.panel.effectsOverlay.EffectsOverlayAdapter
-import gg.turnip.streamer.ui.overlay.expanded.panel.effectsOverlay.EffectsOverlayModel
-import gg.turnip.streamer.utils.Log
-import gg.turnip.streamer.utils.ui.MarginItemDecoration
 
 class RoomsOverlayPanel(
     private val view: FrameLayout,
-    private val effects: ArrayList<EffectsOverlayModel>
+    private val lifecycleOwner: LifecycleOwner,
+    private val roomViewModel: RoomsOverlayViewModel
 ) :
     OverlayPanel {
 
-    private var recyclerView: RecyclerView? = null
+    private var parentLayout: FrameLayout? = null
+    private var roomContentView: View? = null
+
 
     init {
         fillContent(view)
-        /*     view.findViewById<TextView>(R.id.tvTitle).apply {
-                 this.text = context.getString(R.string.effects)
-             }*/
     }
 
     private fun fillContent(view: View): View {
-        view!!.run {
-            recyclerView = RecyclerView(context)
-            recyclerView?.run {
-                if (adapter == null) {
-                    layoutManager = GridLayoutManager(
-                        context, 3
-                    )
-                    itemAnimator = null
-                    addItemDecoration(
-                        MarginItemDecoration(
-                            resources.getDimension(R.dimen.twelve_dp).toInt(), true
-                        )
-                    )
-                    adapter =
-                        EffectsOverlayAdapter(
-                            effects,
-                            context
-                        )
-                    isNestedScrollingEnabled = true
+        view.run {
+            parentLayout = FrameLayout(context)
 
-                    if (effects.isNotEmpty()) {
-                        /**
-                         * effects
-                         */
-                    } //else * empty state
-                }
-            }
+            var params = parentLayout!!.layoutParams
+            if (params == null) ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+            ).also { params = it }
+            parentLayout!!.layoutParams = params
+
+            roomContentView = LayoutInflater.from(context).inflate(R.layout.overlay_room_content,null)
+
+            parentLayout?.addView(roomContentView)
         }
-
-        return recyclerView!!
+        return parentLayout!!
     }
 
     override fun getView(): View {
-        /**
-         * Setting Effects images and Gifs in overlay
-         * */
-        Log.e("EffectsOverlayPanel", "----")
+        roomViewModel.setupInitialValue()
+        val view =  fillContent(view)
+        wireObserver()
+        wireListener()
+        return view
+    }
 
-        return fillContent(view)
+    private fun wireListener() {
+
+    }
+
+    private fun wireObserver() {
+
     }
 }

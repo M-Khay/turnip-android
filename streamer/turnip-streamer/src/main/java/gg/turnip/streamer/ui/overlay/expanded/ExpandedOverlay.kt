@@ -31,6 +31,7 @@ import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatOverlayPanel
 import gg.turnip.streamer.ui.overlay.expanded.panel.donationOverlay.DonationOverlayPanel
 import gg.turnip.streamer.ui.overlay.expanded.panel.effectsOverlay.EffectsOverlayModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.effectsOverlay.EffectsOverlayPanel
+import gg.turnip.streamer.ui.overlay.expanded.panel.roomsOverlay.RoomsOverlayPanel
 import gg.turnip.streamer.ui.overlay.expanded.panel.subscribersOverlay.SubscribersOverlayPanel
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Log
@@ -91,6 +92,7 @@ class ExpandedOverlay(
     private var effectsOverlayPanel: EffectsOverlayPanel? = null
     private var effects = ArrayList<EffectsOverlayModel>()
     private var footerPanel: OverlayFooterPanel? = null
+    private var roomOverlayPanel: RoomsOverlayPanel? = null
     private var frameDropCoolDownTime: Long = 0
 
     init {
@@ -252,6 +254,7 @@ class ExpandedOverlay(
                 donationOverlayPanel =
                     DonationOverlayPanel(this, lifecycleOwner, viewModel.donationViewModel)
                 effectsOverlayPanel = EffectsOverlayPanel(this, effects)
+                roomOverlayPanel = RoomsOverlayPanel(this,lifecycleOwner, viewModel.roomViewModel)
                 //  removeView(this)
                 addView(chatOverlayPanel!!.getView())
             }
@@ -300,6 +303,8 @@ class ExpandedOverlay(
             effectsOverlayPanel?.let { listOfOverlays.add(it) }
             donationOverlayPanel?.let { listOfOverlays.add(it) }
             overlaySidePanel?.pushOverlayPanelObject(listOfOverlays)
+            roomOverlayPanel?.let { listOfOverlays.add(it) }
+
         }
 
         var flag: Int = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY;

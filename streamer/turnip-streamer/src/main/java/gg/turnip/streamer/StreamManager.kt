@@ -1,19 +1,37 @@
 package gg.turnip.streamer
 
 import android.Manifest
+import android.content.ContentValues
 import android.content.Context
+import android.content.Intent
+import android.content.res.AssetFileDescriptor
+import android.database.Cursor
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.drawable.BitmapDrawable
-import android.media.MediaCodec
-import android.media.MediaFormat
+import android.hardware.display.DisplayManager
+import android.hardware.display.VirtualDisplay
+import android.media.*
+import android.media.projection.MediaProjection
+import android.media.projection.MediaProjectionManager
+import android.net.Uri
+import android.os.Build
+import android.os.Environment
 import android.os.HandlerThread
+import android.os.StatFs
+import android.provider.MediaStore
+import android.util.DisplayMetrics
 import android.view.Surface
 import android.view.WindowManager
+import android.widget.Toast
+import androidx.annotation.RequiresApi
 import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.analytics.AnalyticsApiImpl.track
 import gg.turnip.analytics.Property
+import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
+import gg.turnip.platform.TurnipPlatformApiImpl.getApp
 import gg.turnip.screenRecorder.recorder.MediaMP4Recorder
 import gg.turnip.streamer.camera.TurnipCameraManager
 import gg.turnip.streamer.donation.DonationBitmapGenerator
@@ -35,23 +53,33 @@ import gg.turnip.streamer.gles.render.NoFilterRender
 import gg.turnip.streamer.gles.util.gl.TranslateTo
 import gg.turnip.streamer.network.RtmpPublisher
 import gg.turnip.streamer.screenCapture.ScreenCaptureManager
+import gg.turnip.streamer.service.StreamService
 import gg.turnip.streamer.ui.streamSetup.streamView.InfoBarBitmapPool
 import gg.turnip.streamer.ui.streamSetup.streamView.OverlayBannerType
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Constants.Analytics.Property.RETRY_RESET
 import gg.turnip.streamer.utils.Constants.Analytics.STREAM_MANAGER_STOPPING
 import gg.turnip.streamer.utils.Log
+import gg.turnip.streamer.utils.Log.Companion.i
+import gg.turnip.streamer.utils.PCMToMp4Convertor
 import gg.turnip.streamer.utils.PermissionHelper
 import kotlinx.coroutines.*
 import net.ossrs.rtmp.ConnectCheckerRtmp
 import net.ossrs.rtmp.FLVMuxerListener
+import java.io.File
+import java.io.FileDescriptor
+import java.io.FileOutputStream
+import java.io.IOException
 import java.nio.ByteBuffer
+import java.text.SimpleDateFormat
+import java.util.*
 import java.util.concurrent.LinkedBlockingQueue
 import kotlin.math.roundToInt
 
 
 class StreamManager(context: Context, private val connectCheckerRtmp: ConnectCheckerRtmp) :
-    StreamAction, RecordAction ,ImageAnimationObjectFilterRender.ImageAnimationObjectFilterRenderListener {
+    StreamAction, RecordAction,
+    ImageAnimationObjectFilterRender.ImageAnimationObjectFilterRenderListener {
 
     private val coroutineScope = CoroutineScope(Dispatchers.Default + Job())
 
@@ -92,6 +120,42 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     private var bitmap: Bitmap? = null
 
     private var projectionDimension: ScreenCaptureManager.ProjectionDimensions? = null
+
+    private var mAudioManager: AudioManager? = null
+    private var screenOrientation = 0
+    private var mMediaRecorder: MediaRecorder? = null
+    protected var internalAudioRecord: AudioRecord? = null
+
+    private var mMediaProjection: MediaProjection? = null
+    private var mVirtualDisplay: VirtualDisplay? = null
+    private var mMediaProjectionCallback: MediaProjectionCallback? = null
+    private var WIDTH = 0
+    private var HEIGHT: Int = 0
+    private var FPS: Int = 0
+    private var DENSITY_DPI: Int = 0
+    private var BITRATE = 0
+    private var audioRecSource: String? = null
+    private var SAVEPATH: String? = null
+    private var INTERNAL_AUDIO_FILE_PATH: String? = null
+    private var window: WindowManager? = null
+    private var saveLocation: String? = null
+
+
+    private var isRecording = false
+    private var useFloatingControls = false
+    private var showCameraOverlay = false
+    private var showTouches = false
+    private val isShakeGestureActive = false
+    private var showSysUIDemo = false
+
+    private var sampleRate = 44100 //hz
+    private val audioFormat = AudioFormat.ENCODING_PCM_16BIT
+    private var channel = AudioFormat.CHANNEL_IN_STEREO
+    private val source = MediaRecorder.AudioSource.MIC
+    private val isStereo = false
+    private var created = false
+
+    var fileOutputStream: FileOutputStream? = null
 
     private enum class STREAMING_MODE {
         // LITE mode means only screen is streamed no info bar/camera
@@ -453,7 +517,8 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
         if (BuildConfig.DEBUG && PermissionHelper.hasPermissionsGranted(
                 context,
                 listOf(Manifest.permission.WRITE_EXTERNAL_STORAGE)
-            )) {
+            )
+        ) {
             recorderThread.start()
 
             recorder = MediaMP4Recorder(
@@ -477,34 +542,446 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
         return recorder?.stopRecording()
     }
 
+    @RequiresApi(Build.VERSION_CODES.Q)
     override fun startRecording(
         dimensions: ScreenCaptureManager.ProjectionDimensions,
-        screenCaptureManager: ScreenCaptureManager?
+        screenCaptureManager: ScreenCaptureManager?,
+        intent: Intent?
     ) {
 
-        this@StreamManager.screenCaptureManager = screenCaptureManager
-        if (prepareEncoder(dimensions)) {
-            recording = true
-            recordStream()
-            audioEncoder2.start()
-            videoEncoder2.start()
+//        this@StreamManager.screenCaptureManager = screenCaptureManager
+//        if (prepareEncoder(dimensions)) {
+//            recording = true
+//            recordStream()
+//            audioEncoder2.start()
+//            videoEncoder2.start()
+//
+//            microphoneManager.start()
+//            screenCaptureManager?.capture(
+//                videoEncoder2.inputSurface,
+//                videoEncoder2.width,
+//                videoEncoder2.height
+//            )
+//        }
 
-            microphoneManager.start()
-            screenCaptureManager?.capture(
-                videoEncoder2.inputSurface,
-                videoEncoder2.width,
-                videoEncoder2.height
+        recording = true
+        mAudioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+
+        //Get values from Default SharedPreferences
+        //screenOrientation = intent.getIntExtra(Const.SCREEN_ORIENTATION, 0);
+        screenOrientation =
+            (context.getSystemService(Context.WINDOW_SERVICE) as WindowManager).defaultDisplay.rotation
+
+
+        //Initialize MediaRecorder class and initialize it with preferred configuration
+        mMediaRecorder = MediaRecorder()
+        mMediaRecorder!!.setOnErrorListener { mr: MediaRecorder?, what: Int, extra: Int ->
+            Log.e(TAG, "Screencam Error: $what, Extra: $extra")
+            Toast.makeText(
+                context,
+                "Recording Failed",
+                Toast.LENGTH_SHORT
+            ).show()
+            destroyMediaProjection()
+        }
+        mMediaRecorder?.setOnInfoListener { mr: MediaRecorder?, what: Int, extra: Int ->
+            Log.d(
+                TAG,
+                "Screencam Info: $what, Extra: $extra"
             )
+        }
+        getValues()
+        initRecorder()
+
+        //Set Callback for MediaProjection
+
+        //Set Callback for MediaProjection
+        mMediaProjectionCallback = MediaProjectionCallback()
+        val mProjectionManager =
+            context.getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
+
+
+        //Initialize MediaProjection using data received from Intent
+
+        //Initialize MediaProjection using data received from Intent
+        val result = intent?.getIntExtra(StreamService.EXTRA_RESULT_CODE, 0)
+
+        mMediaProjection = mProjectionManager.getMediaProjection(result!!, intent)
+
+        mMediaProjection?.registerCallback(mMediaProjectionCallback, null)
+
+        createInternalMicrophone(mMediaProjection!!, sampleRate, isStereo)
+
+
+        val internalAudioThread = Thread {
+            val contentResolver = context.contentResolver
+            val fileName = "Internal-Audio-record-" +
+                    java.lang.Long.toHexString(System.currentTimeMillis()) + ".pcm"
+            val contentValuesInternalAudio = ContentValues().apply {
+                put(
+                    MediaStore.MediaColumns.DISPLAY_NAME, fileName
+                )
+                put(
+                    MediaStore.MediaColumns.RELATIVE_PATH,
+                    Environment.DIRECTORY_DCIM + File.separator + "turnipppp"
+                )
+            }
+            val uriInternalAudio =
+                contentResolver.insert(
+                    MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
+                    contentValuesInternalAudio
+                )
+            val pfd = contentResolver.openFile(uriInternalAudio!!, "wrt", null)
+
+            INTERNAL_AUDIO_FILE_PATH = "/storage/emulated/0/DCIM/turnipppp/" + fileName
+
+            val file = File(INTERNAL_AUDIO_FILE_PATH)
+            fileOutputStream = file.outputStream()
+            val BUFFER_SIZE = 2 * AudioRecord.getMinBufferSize(
+                sampleRate,
+                AudioFormat.CHANNEL_IN_STEREO,
+                AudioFormat.ENCODING_PCM_16BIT
+            );
+            val buffer = ByteArray(BUFFER_SIZE)
+            internalAudioRecord?.startRecording()
+
+
+            while (recording) {
+                synchronized(fileOutputStream!!) {
+                    val read = internalAudioRecord?.read(buffer, 0, buffer.size)
+                    fileOutputStream?.write(buffer, 0, read!!)
+                }
+
+            }
+            internalAudioRecord?.stop()
+            internalAudioRecord?.release()
+            if (file != null) {
+                fileOutputStream?.close()
+
+            }
+        }
+        internalAudioThread.start()
+
+
+        /* Create a new virtual display with the actual default display
+         * and pass it on to MediaRecorder to start recording */
+
+        /* Create a new virtual display with the actual default display
+         * and pass it on to MediaRecorder to start recording */
+        mVirtualDisplay = createVirtualDisplay()
+        try {
+            mMediaRecorder?.start()
+            isRecording = true
+
+
+        } catch (e: Exception) {
+            isRecording = false
+            mMediaProjection?.stop()
         }
     }
 
-    override fun stopRecording() : String?{
-        recording = false
-        videoEncoder2.stop()
-        audioEncoder2.stop()
-        val path = recorder?.stopRecording()
-        screenCaptureManager?.stopCapture()
+
+    private fun createVirtualDisplay(): VirtualDisplay? {
+        return mMediaProjection!!.createVirtualDisplay(
+            "MainActivity",
+            WIDTH, HEIGHT, DENSITY_DPI,
+            DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
+            mMediaRecorder!!.surface, null /*Callbacks*/, null /*Handler*/
+        )
+    }
+
+    private fun initRecorder() {
+        var mustRecAudio = false
+        try {
+            val audioBitRate: String = "192"
+            val audioSamplingRate: String = getBestSampleRate().toString() + ""
+            val audioChannel: String = "1"
+            mMediaRecorder!!.setAudioSource(MediaRecorder.AudioSource.DEFAULT)
+
+            mMediaRecorder!!.setAudioEncodingBitRate(audioBitRate.toInt())
+            mMediaRecorder!!.setAudioSamplingRate(audioSamplingRate.toInt())
+            mMediaRecorder!!.setAudioChannels(audioChannel.toInt())
+            mustRecAudio = true
+            Log.d(
+                TAG, "bit rate: $audioBitRate sampling: $audioSamplingRate channel$audioChannel"
+            )
+
+            mMediaRecorder?.setVideoSource(MediaRecorder.VideoSource.SURFACE)
+            mMediaRecorder!!.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
+            mMediaRecorder?.setOutputFile(SAVEPATH)
+            mMediaRecorder!!.setVideoSize(
+                WIDTH, HEIGHT
+            )
+            mMediaRecorder!!.setVideoEncoder(getBestVideoEncoder())
+            mMediaRecorder!!.setMaxFileSize(getFreeSpaceInBytes())
+            if (mustRecAudio) mMediaRecorder!!.setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
+            mMediaRecorder!!.setVideoEncodingBitRate(BITRATE)
+            mMediaRecorder!!.setVideoFrameRate(FPS)
+            mMediaRecorder!!.prepare()
+        } catch (e: IOException) {
+            e.printStackTrace()
+        }
+    }
+
+    private fun getBestVideoEncoder(): Int {
+        var VideoCodec = MediaRecorder.VideoEncoder.DEFAULT
+        if (getMediaCodecFor(MediaFormat.MIMETYPE_VIDEO_HEVC)) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                VideoCodec = MediaRecorder.VideoEncoder.HEVC
+            }
+        } else if (getMediaCodecFor(MediaFormat.MIMETYPE_VIDEO_AVC)) VideoCodec =
+            MediaRecorder.VideoEncoder.H264
+        return VideoCodec
+    }
+
+
+    private fun createInternalMicrophone(
+        mediaProjection: MediaProjection,
+        sampleRate: Int,
+        isStereo: Boolean
+    ) {
+        //TODO: Check user preference, if selected and Android 10+ then record internal audio
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            try {
+                createInternalMicrophone(
+                    AudioPlaybackCaptureConfiguration.Builder(mediaProjection)
+                        .addMatchingUsage(AudioAttributes.USAGE_GAME)
+                        .addMatchingUsage(AudioAttributes.USAGE_MEDIA)
+                        .addMatchingUsage(AudioAttributes.USAGE_UNKNOWN)
+                        .addMatchingUsage(AudioAttributes.USAGE_VOICE_COMMUNICATION)
+                        .addMatchingUsage(AudioAttributes.USAGE_VOICE_COMMUNICATION_SIGNALLING)
+                        .build(), sampleRate, isStereo
+                )
+            } catch (e: UnsupportedOperationException) {
+                e.printStackTrace()
+                track(context, Constants.Analytics.UNABLE_TO_INITIALIZE_INTERNAL_AUDIO)
+                getApp().getAPI(TurnipCrashReportingApi::class.java)!!.logException(e)
+            }
+        }
+    }
+
+    fun createInternalMicrophone(
+        config: AudioPlaybackCaptureConfiguration?,
+        sampleRate: Int,
+        isStereo: Boolean
+    ) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            this.sampleRate = sampleRate
+            if (isStereo) channel = AudioFormat.CHANNEL_IN_MONO
+            internalAudioRecord = AudioRecord.Builder()
+                .setAudioPlaybackCaptureConfig(config!!)
+                .setAudioFormat(
+                    AudioFormat.Builder()
+                        .setEncoding(audioFormat)
+                        .setSampleRate(sampleRate)
+                        .setChannelMask(channel)
+                        .build()
+                )
+                .setBufferSizeInBytes(getPcmBufferSize())
+                .build()
+            val chl = if (isStereo) "Stereo" else "Mono"
+            i(TAG, "Internal microphone created, " + sampleRate + "hz, " + chl)
+
+            created = true
+        } /*else createMicrophone(sampleRate, isStereo, false, false);*/
+    }
+
+    private fun getPcmBufferSize(): Int {
+        val pcmBufSize =
+            AudioRecord.getMinBufferSize(sampleRate, channel, AudioFormat.ENCODING_PCM_16BIT)
+        return pcmBufSize * 5
+    }
+
+    private fun getFreeSpaceInBytes(): Long {
+        val FSStats = StatFs(saveLocation)
+        val bytesAvailable = FSStats.availableBytes // * FSStats.getBlockCountLong();
+        Log.d(TAG, "Free space in GB: " + bytesAvailable / (1000 * 1000 * 1000))
+        return bytesAvailable
+    }
+
+    private fun getMediaCodecFor(format: String): Boolean {
+        val list = MediaCodecList(MediaCodecList.REGULAR_CODECS)
+        val mediaFormat = MediaFormat.createVideoFormat(
+            format,
+            WIDTH,
+            HEIGHT
+        )
+        val encoder = list.findEncoderForFormat(mediaFormat)
+        if (encoder == null) {
+            android.util.Log.d("Null Encoder: ", format)
+            return false
+        }
+        android.util.Log.d("Encoder", encoder)
+        return !encoder.startsWith("OMX.google")
+    }
+
+    //Get user's choices for user choosable settings
+    fun getValues() {
+        val res: String? = getResolution()
+        setWidthHeight(res)
+        FPS = "30".toInt()
+        BITRATE = "7130317".toInt()
+        audioRecSource = "0"
+
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+
+            val contentResolver = context.contentResolver
+
+            val contentValues = ContentValues().apply {
+
+                put(
+                    MediaStore.MediaColumns.DISPLAY_NAME, "Screen-record-" +
+                            java.lang.Long.toHexString(System.currentTimeMillis()) + ".mp4"
+                )
+                put(
+                    MediaStore.MediaColumns.RELATIVE_PATH,
+                    Environment.DIRECTORY_DCIM + File.separator + "turnipppp"
+                )
+            }
+            val uri =
+                contentResolver.insert(
+                    MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
+                    contentValues
+                )
+            contentResolver.openFile(uri!!, "wrt", null)
+            saveLocation = getImageFilePath(uri!!)
+
+
+        } else {
+            saveLocation =
+                Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DCIM + File.separator + "tunripppp")
+                    .toString()
+
+            val outputFile = File(
+                saveLocation, "Screen-record-" +
+                        java.lang.Long.toHexString(System.currentTimeMillis()) + ".mp4"
+            )
+
+            if (outputFile.parentFile.exists().not()) {
+                outputFile.parentFile.mkdirs()
+            }
+        }
+        useFloatingControls = false
+        showSysUIDemo = false
+        showCameraOverlay = false
+        showTouches = false
+        val saveFileName: String? = getFileSaveName()
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+            SAVEPATH = saveLocation
+        } else {
+            SAVEPATH = saveLocation + File.separator + saveFileName + ".mp4"
+        }
+    }
+
+    fun getImageFilePath(uri: Uri): String? {
+        var path: String? = null
+        var cursor: Cursor? = context.contentResolver.query(uri, null, null, null, null)
+        if (cursor != null) {
+            cursor.moveToFirst()
+            path = cursor.getString(cursor.getColumnIndex(MediaStore.Images.Media.DATA))
+            cursor.close()
+        }
         return path
+    }
+
+    private fun getFileSaveName(): String? {
+        var filename: String = "yyyyMMdd_HHmmss"
+
+        //Required to handle preference change
+        filename = filename.replace("hh", "HH")
+        val prefix: String = "recording"
+        val today = Calendar.getInstance().time
+        val formatter = SimpleDateFormat(filename)
+        return prefix + "_" + formatter.format(today)
+    }
+
+    //Get the device resolution in pixels
+    private fun getResolution(): String? {
+        val metrics = DisplayMetrics()
+        window = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
+        window?.defaultDisplay?.getRealMetrics(metrics)
+        DENSITY_DPI = metrics.densityDpi
+        var width = metrics.widthPixels
+        width = Integer.parseInt(width.toString())
+        val aspectRatio: Float = getAspectRatio(metrics)
+        val height: Int = calculateClosestHeight(width, aspectRatio)
+        //String res = width + "x" + (int) (width * getAspectRatio(metrics));
+        val res = width.toString() + "x" + height
+        android.util.Log.d(
+            TAG, "resolution service: " + "[Width: "
+                    + width + ", Height: " + width * aspectRatio + ", aspect ratio: " + aspectRatio + "]"
+        )
+        return res
+    }
+
+    private fun getAspectRatio(metrics: DisplayMetrics): Float {
+        val screen_width = metrics.widthPixels.toFloat()
+        val screen_height = metrics.heightPixels.toFloat()
+        val aspectRatio: Float
+        aspectRatio = if (screen_width > screen_height) {
+            screen_width / screen_height
+        } else {
+            screen_height / screen_width
+        }
+        return aspectRatio
+    }
+
+    private fun setWidthHeight(res: String?) {
+        val widthHeight = res?.split("x".toRegex())?.toTypedArray()
+        val orientationPrefs: String = "auto"
+        widthHeight?.let {
+            when (orientationPrefs) {
+                "auto" -> if (screenOrientation == 0 || screenOrientation == 2) {
+                    WIDTH = widthHeight.get(0).toInt()
+                    HEIGHT = widthHeight.get(1).toInt()
+                } else {
+                    HEIGHT = widthHeight[0].toInt()
+                    WIDTH = widthHeight[1].toInt()
+                }
+                "portrait" -> {
+                    WIDTH = widthHeight[0].toInt()
+                    HEIGHT = widthHeight[1].toInt()
+                }
+                "landscape" -> {
+                    HEIGHT = widthHeight[0].toInt()
+                    WIDTH = widthHeight[1].toInt()
+                }
+            }
+        }
+    }
+
+    private fun calculateClosestHeight(width: Int, aspectRatio: Float): Int {
+        var calculatedHeight = (width * aspectRatio).toInt()
+        if (calculatedHeight / 16 != 0) {
+            val quotient = calculatedHeight / 16
+            calculatedHeight = 16 * quotient
+        }
+        return calculatedHeight
+    }
+
+
+    fun getBestSampleRate(): Int {
+        val am = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        val sampleRateString = am.getProperty(AudioManager.PROPERTY_OUTPUT_SAMPLE_RATE)
+        val samplingRate = sampleRateString?.toInt() ?: 44100
+        android.util.Log.d(TAG, "Sampling rate: $samplingRate")
+        return samplingRate
+    }
+
+    @RequiresApi(Build.VERSION_CODES.Q)
+    override fun stopRecording(): String? {
+        recording = false
+
+
+//        videoEncoder2.stop()
+//        audioEncoder2.stop()
+//        val path = recorder?.stopRecording()
+//        screenCaptureManager?.stopCapture()
+        synchronized(fileOutputStream!!) {
+
+            convertAndSaveMp4file()
+        }
+        return "path"
     }
 
     override fun isRecording() =
@@ -601,17 +1078,277 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     companion object {
         const val TAG = "StreamManager"
     }
+
+    @RequiresApi(Build.VERSION_CODES.Q)
+    private fun convertAndSaveMp4file() {
+        fileOutputStream?.close()
+
+        fileOutputStream = null
+        val convertedFilePath = PCMToMp4Convertor().convertFile(INTERNAL_AUDIO_FILE_PATH)
+//        cloneMediaUsingMuxer(convertedFilePath)
+        destroyMediaProjection()
+//        mergeTwop4Files(convertedFilePath, SAVEPATH!!)
+        muxing(convertedFilePath)
+    }
+
+    //Stop and destroy all the objects used for screen recording
+    @RequiresApi(Build.VERSION_CODES.Q)
+    private fun destroyMediaProjection() {
+
+        mAudioManager?.setParameters("screenRecordAudioSource=0")
+        try {
+            mMediaRecorder?.stop()
+            android.util.Log.i(TAG, "MediaProjection Stopped")
+        } catch (e: RuntimeException) {
+        } finally {
+            mMediaRecorder?.reset()
+            mVirtualDisplay?.release()
+            mMediaRecorder!!.release()
+            internalAudioRecord?.release()
+            if (mMediaProjection != null) {
+                mMediaProjection?.unregisterCallback(mMediaProjectionCallback)
+                mMediaProjection?.stop()
+                mMediaProjection = null
+            }
+        }
+    }
+
+    @RequiresApi(Build.VERSION_CODES.Q)
+    private fun muxing(audioFilePath : String) {
+//        var outputFile = ""
+        try {
+//            val file = File(
+//                Environment.getExternalStorageDirectory().toString() + File.separator + "final2.mp4"
+//            )
+//            file.createNewFile()
+//            outputFile = file.absolutePath
+            val contentResolver = context.contentResolver
+
+            val contentValues = ContentValues().apply {
+
+                put(
+                    MediaStore.MediaColumns.DISPLAY_NAME, "Final-record-FILE" +
+                            java.lang.Long.toHexString(System.currentTimeMillis()) + ".mp4"
+                )
+                put(
+                    MediaStore.MediaColumns.RELATIVE_PATH,
+                    Environment.DIRECTORY_DCIM + File.separator + "TURNIP Final"
+                )
+            }
+            val uri =
+                contentResolver.insert(
+                    MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
+                    contentValues
+                )
+            val afdd: FileDescriptor? =
+                contentResolver.openFile(uri!!, "wrt", null)?.fileDescriptor
+            val dstMediaPath = getImageFilePath(uri!!)
+
+            val videoExtractor = MediaExtractor()
+            videoExtractor.setDataSource(SAVEPATH!!)
+            val audioExtractor = MediaExtractor()
+            audioExtractor.setDataSource(audioFilePath)
+            Log.d(TAG, "Video Extractor Track Count " + videoExtractor.trackCount)
+            Log.d(TAG, "Audio Extractor Track Count " + audioExtractor.trackCount)
+            val muxer = MediaMuxer(dstMediaPath!!, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
+            videoExtractor.trackCount
+            videoExtractor.selectTrack(0)
+            var videoFormat = videoExtractor.getTrackFormat(0)
+            var videoTrack = muxer.addTrack(videoFormat)
+            audioExtractor.selectTrack(0)
+            val audioFormat = audioExtractor.getTrackFormat(0)
+            val audioTrack = muxer.addTrack(audioFormat)
+            Log.d(TAG, "Video Format $videoFormat")
+            Log.d(TAG, "Audio Format $audioFormat")
+            var sawEOS = false
+            var frameCount = 0
+            val offset = 100
+            val sampleSize = 1024 * 1024
+            val videoBuf = ByteBuffer.allocate(sampleSize)
+            val audioBuf = ByteBuffer.allocate(sampleSize)
+            val videoBufferInfo: MediaCodec.BufferInfo = MediaCodec.BufferInfo()
+            val audioBufferInfo: MediaCodec.BufferInfo = MediaCodec.BufferInfo()
+            videoExtractor.seekTo(0, MediaExtractor.SEEK_TO_CLOSEST_SYNC)
+            audioExtractor.seekTo(0, MediaExtractor.SEEK_TO_CLOSEST_SYNC)
+            muxer.start()
+            while (!sawEOS) {
+                videoBufferInfo.offset = offset
+                videoBufferInfo.size = videoExtractor.readSampleData(videoBuf, offset)
+                if (videoBufferInfo.size < 0 || audioBufferInfo.size < 0) {
+                    Log.d(TAG, "saw input EOS.")
+                    sawEOS = true
+                    videoBufferInfo.size = 0
+                } else {
+                    videoBufferInfo.presentationTimeUs = videoExtractor.sampleTime
+                    videoBufferInfo.flags = videoExtractor.sampleFlags
+                    muxer.writeSampleData(videoTrack, videoBuf, videoBufferInfo)
+                    videoExtractor.advance()
+                    frameCount++
+                    Log.d(
+                        TAG,
+                        "Frame (" + frameCount + ") Video PresentationTimeUs:" + videoBufferInfo.presentationTimeUs + " Flags:" + videoBufferInfo.flags + " Size(KB) " + videoBufferInfo.size / 1024
+                    )
+                    Log.d(
+                        TAG,
+                        "Frame (" + frameCount + ") Audio PresentationTimeUs:" + audioBufferInfo.presentationTimeUs + " Flags:" + audioBufferInfo.flags + " Size(KB) " + audioBufferInfo.size / 1024
+                    )
+                }
+            }
+            Toast.makeText(context, "frame:$frameCount", Toast.LENGTH_SHORT).show()
+            var sawEOS2 = false
+            var frameCount2 = 0
+            while (!sawEOS2) {
+                frameCount2++
+                audioBufferInfo.offset = offset
+                audioBufferInfo.size = audioExtractor.readSampleData(audioBuf, offset)
+                if (videoBufferInfo.size < 0 || audioBufferInfo.size < 0) {
+                    Log.d(TAG, "saw input EOS.")
+                    sawEOS2 = true
+                    audioBufferInfo.size = 0
+                } else {
+                    audioBufferInfo.presentationTimeUs = audioExtractor.sampleTime
+                    audioBufferInfo.flags = audioExtractor.sampleFlags
+                    muxer.writeSampleData(audioTrack, audioBuf, audioBufferInfo)
+                    audioExtractor.advance()
+                    Log.d(
+                        TAG,
+                        "Frame (" + frameCount + ") Video PresentationTimeUs:" + videoBufferInfo.presentationTimeUs + " Flags:" + videoBufferInfo.flags + " Size(KB) " + videoBufferInfo.size / 1024
+                    )
+                    Log.d(
+                        TAG,
+                        "Frame (" + frameCount + ") Audio PresentationTimeUs:" + audioBufferInfo.presentationTimeUs + " Flags:" + audioBufferInfo.flags + " Size(KB) " + audioBufferInfo.size / 1024
+                    )
+                }
+            }
+            Toast.makeText(context, "Recording Saved successfully @ Internal Storage/DCIM/Turnip Final", Toast.LENGTH_LONG).show()
+            muxer.stop()
+            muxer.release()
+        } catch (e: IOException) {
+            Log.d(TAG, "Mixer Error 1 " + e.message)
+        } catch (e: java.lang.Exception) {
+            Log.d(TAG, "Mixer Error 2 " + e.message)
+        }
+    }
+    @RequiresApi(Build.VERSION_CODES.Q)
+    @Throws(IOException::class)
+    private fun cloneMediaUsingMuxer(filePath: String) {
+        // Set up MediaExtractor to read from the source.
+        val videoExtractor = MediaExtractor()
+        videoExtractor.setDataSource(SAVEPATH!!)
+        val soundExtractor = MediaExtractor()
+        soundExtractor.setDataSource(filePath)
+
+
+        //PATH
+        //extractor.setDataSource();
+        val trackCount = soundExtractor.trackCount
+        val trackCount2 = videoExtractor.trackCount
+
+        //assertEquals("wrong number of tracks", expectedTrackCount, trackCount);
+        // Set up MediaMuxer for the destination.
+        val contentResolver = context.contentResolver
+
+        val contentValues = ContentValues().apply {
+
+            put(
+                MediaStore.MediaColumns.DISPLAY_NAME, "Final-record-FILE" +
+                        java.lang.Long.toHexString(System.currentTimeMillis()) + ".mp4"
+            )
+            put(
+                MediaStore.MediaColumns.RELATIVE_PATH,
+                Environment.DIRECTORY_DCIM + File.separator + "TURNIP Final"
+            )
+        }
+        val uri =
+            contentResolver.insert(
+                MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
+                contentValues
+            )
+        contentResolver.openFile(uri!!, "wrt", null)
+        val dstMediaPath = getImageFilePath(uri!!)
+        val muxer: MediaMuxer =
+            MediaMuxer(dstMediaPath!!, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
+        // Set up the tracks.
+        val indexMap = HashMap<Int, Int>(trackCount)
+        for (i in 0 until trackCount) {
+            soundExtractor.selectTrack(i)
+            val SoundFormat = soundExtractor.getTrackFormat(i)
+            val dstIndex = muxer.addTrack(SoundFormat)
+            indexMap[i] = dstIndex
+        }
+        val indexMap2 = HashMap<Int, Int>(trackCount2)
+        for (i in 0 until trackCount2) {
+            videoExtractor.selectTrack(i)
+            val videoFormat = videoExtractor.getTrackFormat(i)
+            val dstIndex2 = muxer.addTrack(videoFormat)
+            indexMap[i] = dstIndex2
+        }
+
+
+        // Copy the samples from MediaExtractor to MediaMuxer.
+        var sawEOS = false
+        val bufferSize: Int = 4096;
+
+        var frameCount = 0
+        val offset = 100
+        val dstBuf = ByteBuffer.allocate(bufferSize)
+        val bufferInfo: MediaCodec.BufferInfo = MediaCodec.BufferInfo()
+        val bufferInfo2: MediaCodec.BufferInfo = MediaCodec.BufferInfo()
+        muxer.start()
+        while (!sawEOS) {
+            bufferInfo.offset = offset
+            bufferInfo.size = soundExtractor.readSampleData(dstBuf, offset)
+            bufferInfo2.offset = offset
+            videoExtractor
+            bufferInfo2.size = videoExtractor.readSampleData(dstBuf, offset)
+            if (bufferInfo.size < 0) {
+                sawEOS = true
+                bufferInfo.size = 0
+                bufferInfo2.size = 0
+            } else if (bufferInfo2.size < 0) {
+                sawEOS = true
+                bufferInfo.size = 0
+                bufferInfo2.size = 0
+            } else {
+                bufferInfo.presentationTimeUs = soundExtractor.sampleTime
+                bufferInfo2.presentationTimeUs = videoExtractor.sampleTime
+                //bufferInfo.flags = extractor.getSampleFlags();
+                val trackIndex = soundExtractor.sampleTrackIndex
+                val trackIndex2 = videoExtractor.sampleTrackIndex
+                muxer.writeSampleData(
+                    indexMap[trackIndex]!!, dstBuf,
+                    bufferInfo
+                )
+                soundExtractor.advance()
+                videoExtractor.advance()
+                frameCount++
+            }
+        }
+        Toast.makeText(context, "f:$frameCount", Toast.LENGTH_SHORT).show()
+        muxer.stop()
+        muxer.release()
+    }
+
+    inner class MediaProjectionCallback : MediaProjection.Callback() {
+        @RequiresApi(Build.VERSION_CODES.Q)
+        override fun onStop() {
+            Log.v(TAG, "Recording Stopped")
+            destroyMediaProjection()
+        }
+    }
+
 }
 
 interface RecordAction {
     fun startRecording(
         dimensions: ScreenCaptureManager.ProjectionDimensions,
-        screenCaptureManager: ScreenCaptureManager?
+        screenCaptureManager: ScreenCaptureManager?,
+        intent: Intent?
     )
 
 
-    fun stopRecording() : String?
-    fun isRecording():Boolean
+    fun stopRecording(): String?
+    fun isRecording(): Boolean
 //    fun muteMic()
 //    fun changeInternalAudioPercentage(percentage: Int)
 

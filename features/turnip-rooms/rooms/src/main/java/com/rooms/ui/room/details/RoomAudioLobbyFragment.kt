@@ -415,7 +415,8 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                                 roomInfo.host,
                                 true,
                                 roomInfo.role,
-                                false
+                                false,
+                                "1.0"
                             )
                     )
                     Log.d(TAG, " #### added to list: ")

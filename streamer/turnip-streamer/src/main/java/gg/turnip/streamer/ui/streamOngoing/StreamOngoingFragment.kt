@@ -21,7 +21,7 @@ import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.fragment_stream_already_live.*
 
 
-class StreamOngoingFragment() : BaseNavFragment() {
+class StreamOngoingFragment : BaseNavFragment() {
     private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
     private var alertDialog: AlertDialog? = null
 

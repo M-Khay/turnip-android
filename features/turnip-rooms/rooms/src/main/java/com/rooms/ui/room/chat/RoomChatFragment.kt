@@ -15,6 +15,7 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.example.rooms_ui.R
 import com.rooms.database.ChatMessages
 import com.rooms.database.TurnipRoomDatabaseClient
@@ -34,7 +35,6 @@ import kotlinx.android.synthetic.main.fragment_room_chat.*
 import kotlinx.android.synthetic.main.room_chat_pinned.*
 
 
-
 class RoomChatFragment : Fragment() {
 
     private var shouldUpdateBadgeCount: Boolean = false
@@ -44,6 +44,7 @@ class RoomChatFragment : Fragment() {
     private var args: RoomDetailsArgs? = null
     private val chatList = mutableListOf<ChatMessages>()
 
+    private var shouldSmoothScroll: Boolean = true
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -58,14 +59,17 @@ class RoomChatFragment : Fragment() {
         chatsListAdapter =
             ChatsListAdapter(chatList, requireContext())
         payments.layoutManager =
-            LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
+            LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false).apply {
+
+            }
         payments.adapter = chatsListAdapter
+        setupListenerPostListScroll()
         setupObserver()
         wireListener()
     }
 
     private fun setupView() {
-        if ( roomInfo?.roomEntryAllowed == false) {
+        if (roomInfo?.roomEntryAllowed == false) {
             locked_state_view.visibility = View.VISIBLE
         } else {
             locked_state_view.visibility = View.GONE
@@ -112,7 +116,7 @@ class RoomChatFragment : Fragment() {
                     action = RoomService.ChatAction.SEND_MESSAGE.name
                 }.putExtras(messageData))
                 payments_text.text.clear()
-                hideSoftKeyboard()
+                shouldSmoothScroll = true
             }
         }
         payments_text.addTextChangedListener {
@@ -199,7 +203,8 @@ class RoomChatFragment : Fragment() {
                     chatList.clear()
                     chatList.addAll(it)
                     chatsListAdapter?.notifyDataSetChanged()
-                    payments.smoothScrollToPosition(it.size - 1)
+                    if (shouldSmoothScroll)
+                        payments.smoothScrollToPosition(it.size - 1)
                     if (isVisible.not() && shouldUpdateBadgeCount) {
                         (parentFragment as RoomDetailsContainerFragment).showChatBadge()
                     }
@@ -264,5 +269,24 @@ class RoomChatFragment : Fragment() {
         setupView()
     }
 
+    // Scroll listener.
+    private fun setupListenerPostListScroll() {
+        val scrollDirectionDown = 1 // Scroll down is +1, up is -1.
+
+        payments.addOnScrollListener(
+            object : RecyclerView.OnScrollListener() {
+
+                override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
+                    super.onScrollStateChanged(recyclerView, newState)
+
+                    if (recyclerView.canScrollVertically(scrollDirectionDown)) {
+                        // Get more posts.
+                        shouldSmoothScroll = false
+                    } else { // List comes limit.
+                        shouldSmoothScroll = true
+                    }
+                }
+            })
+    }
 
 }

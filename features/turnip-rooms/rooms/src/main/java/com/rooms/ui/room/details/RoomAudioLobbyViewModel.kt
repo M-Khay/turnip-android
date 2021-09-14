@@ -41,11 +41,9 @@ private val RoomAudioLobbyViewModel.valueEventListener: ValueEventListener
     get() = object : ValueEventListener {
         override fun onDataChange(snapshot: DataSnapshot) {
             try {
-                val gson = Gson()
-                val data: RoomInfoResponse =
-                    gson.fromJson(gson.toJsonTree(snapshot.value), RoomInfoResponse::class.java)
+                val data: RoomInfoResponse? = snapshot.getValue(RoomInfoResponse::class.java)
                     roomFirebaseDBData.postValue(data)
-                Log.d(RoomAudioLobbyViewModel.TAG, "onDataChange: members ${data.members}")
+                Log.d(RoomAudioLobbyViewModel.TAG, "onDataChange: members ${data?.members}")
             } catch (e: Exception) {
                 Log.e(RoomAudioLobbyViewModel.TAG, "onDataChange: ${e.localizedMessage}", e)
             }

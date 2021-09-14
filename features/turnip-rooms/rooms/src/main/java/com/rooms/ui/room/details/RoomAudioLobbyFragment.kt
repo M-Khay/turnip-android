@@ -312,7 +312,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
             }
         })
         viewModel.roomFirebaseDBData.observe(viewLifecycleOwner, Observer {
-            if (it.roomId == args?.roomID) {
+            if (it?.roomId == args?.roomID && it?.members != null) {
                 roomInfo?.updateMembers(it.members.values.toList())
                 updateView()
             }

@@ -137,7 +137,9 @@ data class RoomMemberInfo(
     val role : String,
     val handRaised: Boolean?,
     val score : String?
-) : Serializable
+) : Serializable {
+    constructor(): this("","","","",-1,false,false,false,"",false,"0")
+}
 
 @Keep
 data class RoomDetails(val description: String?, val eventTime: String?, val prizeMoney: Int?) :

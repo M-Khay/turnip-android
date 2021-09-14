@@ -184,12 +184,14 @@ class RoomChatFragment : Fragment() {
 
     private fun showSendChatView() {
         submit_btn?.setImageResource(R.drawable.ic_send_chat_enable)
-        pin_place.visibility = View.GONE
+        if (RoomCommonUtils.hasEditRoomPermissions(roomInfo?.permissions ?: emptyList()))
+            pin_place.visibility = View.GONE
     }
 
     private fun showEnterChatView() {
         submit_btn?.setImageResource(R.drawable.ic_send_chat_disable)
-        pin_place.visibility = View.VISIBLE
+        if (RoomCommonUtils.hasEditRoomPermissions(roomInfo?.permissions ?: emptyList()))
+            pin_place.visibility = View.VISIBLE
     }
 
 

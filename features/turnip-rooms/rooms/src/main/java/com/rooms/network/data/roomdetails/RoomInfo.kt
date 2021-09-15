@@ -217,7 +217,8 @@ enum class FieldName(val value: String) {
 @Keep
 enum class FieldType(val value: String){
     TEXT("text"),
-    TEXT_AREA("textArea")
+    TEXT_AREA("textArea"),
+    SELECT("select")
 }
 
 

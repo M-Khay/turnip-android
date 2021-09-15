@@ -450,6 +450,7 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
                             info_bar.tag = OverlayBannerType.CUSTOM_BANNER
                             InfoBarBitmapPool.bitmap = generatedBitmap
                             InfoBarBitmapPool.overlayType = OverlayBannerType.CUSTOM_BANNER
+                            sharedViewModel.infobarModel.isCustomOverlay = true // set this if user has not streamed yet after setting overlay
                         }
                     }
                     OverlayBannerType.INFO_BAR_BANNER -> {

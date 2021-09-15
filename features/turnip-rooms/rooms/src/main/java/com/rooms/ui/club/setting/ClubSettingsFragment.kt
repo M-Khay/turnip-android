@@ -15,7 +15,7 @@ import com.rooms.network.data.clubdetail.ClubDetails
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
 import com.rooms.network.data.roomList.Room
 import com.rooms.ui.BaseNavFragment
-import com.rooms.ui.bottomSheetDialog.CreateNewRoomDialogFragment
+import com.rooms.ui.bottomSheetDialog.createRoom.CreateNewRoomDialogFragment
 import com.rooms.ui.club.ClubDetailsViewModel
 import com.rooms.ui.settings.RoomSettingsFragment
 import gg.turnip.streamer.network.remote.Failed

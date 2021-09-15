@@ -43,7 +43,6 @@ data class RoomInfo(
 
     fun updateData(payload: RoomEventMetadata?) {
         payload?.let {
-            memberCount = it.memberCount
             it.members?.let { list ->
                 updateMembers(list)
             }
@@ -74,6 +73,7 @@ data class RoomInfo(
         roomMembers.let { membersAll ->
             members.addAll(membersAll)
         }
+        memberCount = members.size
     }
 
     fun addMember(member : RoomMemberInfo) {
@@ -136,9 +136,9 @@ data class RoomMemberInfo(
     val active : Boolean,
     val role : String,
     val handRaised: Boolean?,
-    val score : String?
+    val score : Double?
 ) : Serializable {
-    constructor(): this("","","","",-1,false,false,false,"",false,"0")
+    constructor(): this("","","","",-1,false,false,false,"",false,1.0)
 }
 
 @Keep

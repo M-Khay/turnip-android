@@ -313,10 +313,14 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         })
         viewModel.roomFirebaseDBData.observe(viewLifecycleOwner, Observer {
             if (it?.roomId == args?.roomID && it?.members != null) {
-                roomInfo?.updateMembers(it.members.values.toList())
+                roomInfo?.updateMembers(sortMemberList(it.members.values.toList()))
                 updateView()
             }
         })
+    }
+
+    private fun sortMemberList(list: List<RoomMemberInfo>): List<RoomMemberInfo> {
+        return list.sortedBy { it.score }
     }
 
     private fun toggleAudienceHand() {
@@ -416,7 +420,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                                 true,
                                 roomInfo.role,
                                 false,
-                                "1.0"
+                                1.0
                             )
                     )
                     Log.d(TAG, " #### added to list: ")

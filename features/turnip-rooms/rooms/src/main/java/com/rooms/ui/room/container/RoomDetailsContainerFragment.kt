@@ -173,8 +173,8 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
                 }
                 EventType.JOIN_ROOM.eventName, EventType.LEAVE_ROOM.eventName -> {
                     if (isSameRoom) {
-                        //roomInfo?.updateData(it.payload)
-                        //updateViewOnRoomInfoUpdate()
+                        roomInfo?.updateData(it.payload)
+                        updateViewOnRoomInfoUpdate()
                     }
                     return
                 }

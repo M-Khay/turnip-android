@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:paddingTop="@dimen/sixteen_dp"
+    android:paddingStart="@dimen/sixteen_dp"
+    android:paddingEnd="@dimen/sixteen_dp"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    tools:context=".ui.user.EditProfileFragment">
+
+    <include
+        android:id="@+id/loading_view"
+        layout="@layout/progress_bar"
+        android:visibility="gone" />
+
+    <ImageView
+        android:id="@+id/ivBack"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:src="@drawable/back_grey" />
+
+    <ImageView
+        android:id="@+id/ivProfilePic"
+        android:layout_width="@dimen/eighty_dp"
+        android:layout_height="@dimen/eighty_dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/ivBack"
+        android:layout_marginTop="@dimen/sixteen_dp"
+        android:src="@drawable/ic_turnip_profile" />
+
+    <com.google.android.material.textfield.TextInputEditText
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:id="@+id/tvUserName"
+        android:hint="UserName"
+        android:padding="@dimen/twelve_dp"
+        app:layout_constraintStart_toStartOf="parent"
+        android:background="@drawable/background_rounded_corner_12dp_grey_darkest_with_border_grey_black"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/ivProfilePic"
+        android:layout_below="@id/ivProfilePic"
+        android:layout_marginTop="@dimen/twelve_dp"
+        android:layout_centerHorizontal="true"
+        style="@style/SpaceBold20spWhiteBold" />
+</androidx.constraintlayout.widget.ConstraintLayout>

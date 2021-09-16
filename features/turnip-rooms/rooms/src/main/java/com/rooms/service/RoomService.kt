@@ -223,7 +223,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
     }
 
     private fun subscribeToPusherEvent() {
-        pusherEventDisposable = PusherEventListener.getPusherEventObservable()
+        pusherEventDisposable = PusherEventListener.getRoomPusherEventObservable()
             .subscribeOn(AndroidSchedulers.mainThread()).subscribe {
                 onPusherEvent(it)
             }

@@ -5,11 +5,14 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.text.TextUtils
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
+import android.widget.Toast
+import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
@@ -52,13 +55,18 @@ import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
+import gg.turnip.streamer.ui.overlay.expanded.panel.donationOverlay.DonationEntity
 import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.Prefs
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.disposables.Disposable
 import kotlinx.android.synthetic.main.bottomview_room_register.*
 import kotlinx.android.synthetic.main.fragment_room_details_container.*
+import kotlinx.android.synthetic.main.fragment_room_list_my_room_item.view.*
 import kotlinx.android.synthetic.main.internal_notification_view.*
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.launch
 
 class RoomDetailsContainerFragment : BaseNavFragment(),
     RoomOptionDialogFragment.RoomOptionDialogListener {
@@ -73,7 +81,8 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
     private var roomInfo: RoomInfo? = null
     private var badgeCounter = 0
     private var lastSelectedPage = 0
-    var pusherEventDisposable: Disposable? = null
+    var roomPusherEventDisposable: Disposable? = null
+    var donationPusherEventDisposable: Disposable? = null
     lateinit var roomDetailsFragmentList: MutableList<Fragment>
 
     override fun onCreateView(
@@ -103,20 +112,37 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
 
     override fun onDestroyView() {
         super.onDestroyView()
-        if (pusherEventDisposable?.isDisposed == false) {
-            pusherEventDisposable?.dispose()
+        if (roomPusherEventDisposable?.isDisposed == false) {
+            roomPusherEventDisposable?.dispose()
         }
     }
 
 
     private fun subscribeToPusherEvent() {
-        pusherEventDisposable = PusherEventListener.getPusherEventObservable()
+        roomPusherEventDisposable = PusherEventListener.getRoomPusherEventObservable()
             .subscribeOn(AndroidSchedulers.mainThread()).subscribe {
-                onPusherEvent(it)
+                onRoomPusherEvent(it)
             }
+
+        donationPusherEventDisposable = PusherEventListener.getDonationPusherEventObservable().subscribeOn(AndroidSchedulers.mainThread()).subscribe{
+            onDonationPusherEvent(it)
+        }
     }
 
-    private fun onPusherEvent(pusherEvent: RoomPusherEvent?) {
+    private fun onDonationPusherEvent(donationPusherEvent: DonationEntity?) {
+        donationPusherEvent?.let {
+            when(it.eventType){
+                EventType.DONATION.eventName->{
+                    if(isVisible)
+                    showDonationToast(it.user?.name,it.payload?.donation?.imageUrlApp)
+
+                }
+            }
+        }
+
+    }
+
+    private fun onRoomPusherEvent(pusherEvent: RoomPusherEvent?) {
         pusherEvent?.let {
             val isSameClub = it.payload?.clubId == roomInfo?.club?._id
             val isSameRoom = it.payload?._id == roomInfo?._id
@@ -178,10 +204,30 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
                     }
                     return
                 }
+
+
                 else -> {
                     // do Nothing
                 }
             }
+        }
+    }
+
+    private fun showDonationToast(userName: String?, donationStickerUrl : String?) {
+        GlobalScope.launch(Dispatchers.Main) {
+            val layoutInflater =
+                LayoutInflater.from(context)
+                    .inflate(R.layout.donation_custom_toast_message_view, null) as ConstraintLayout
+            (layoutInflater.findViewById<TextView>(R.id.donationToastTv)).text =
+                "$userName donated a sticker"
+            Glide.with(requireContext()).load(donationStickerUrl)
+                .transform(CenterCrop(), RoundedCorners(88))
+                .into(layoutInflater.findViewById<ImageView>(R.id.donationToastIv))
+            val toast = Toast(context)
+            toast.duration = Toast.LENGTH_LONG
+            toast.setGravity(Gravity.BOTTOM or Gravity.HORIZONTAL_GRAVITY_MASK, 0, 300)
+            toast.view = layoutInflater //setting the view of custom toast layout
+            toast.show()
         }
     }
 

@@ -1,9 +1,11 @@
 package gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay
 
+import androidx.annotation.Keep
 import com.squareup.moshi.Json
 import com.squareup.moshi.JsonClass
 
 @JsonClass(generateAdapter = true)
+@Keep
 data class ChatEntity(
     val eventType: String?,
     val detailedEventType: String?,
@@ -17,12 +19,15 @@ data class ChatEntity(
 )
 
 @JsonClass(generateAdapter = true)
+@Keep
 data class Payload(val message: Message?)
 
 @JsonClass(generateAdapter = true)
+@Keep
 data class Message(val text: String?)
 
 @JsonClass(generateAdapter = true)
+@Keep
 data class User(
     val name: String?,
     val profilePicUrl: String?

@@ -9,6 +9,8 @@ import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
 import com.rooms.network.data.roomdetails.RoomMemberInfo
+import com.rooms.ui.room.roomreactions.RoomReactions
+import com.rooms.ui.room.roomreactions.getInteractionDrawable
 import com.rooms.util.RoomCommonUtils
 import kotlinx.android.synthetic.main.item_audio_lobby_audience_view.view.*
 import kotlinx.android.synthetic.main.item_audio_lobby_publisher_view.view.*
@@ -113,8 +115,7 @@ class AudienceViewHolder(
                 roomMembersViewAdapter.audioVolumeInfo!!
             ),
             context,
-            roomMembersViewAdapter.mItemSpeakingAnimation,
-            adapterPosition
+            roomMembersViewAdapter.mItemSpeakingAnimation
         )
     }
 
@@ -123,8 +124,7 @@ class AudienceViewHolder(
         isMuted: Boolean,
         isSpeaking: Boolean,
         context: Context,
-        animation: Animation,
-        position: Int
+        animation: Animation
     ) {
         if (view.tag != member.agoraUid.toString().plus(member.role)) {
             view.tag = member.agoraUid.toString().plus(member.role)
@@ -161,6 +161,16 @@ class AudienceViewHolder(
             view.speech_indicator_audienece.visibility = View.GONE
         }
         view.hand_audience.visibility = if (member.handRaised == true)  View.VISIBLE else View.GONE
+        setUpReaction(member.interaction)
+    }
+
+    private fun setUpReaction(interaction: String?) {
+        if (interaction.isNullOrEmpty()) {
+            view.reaction_audience.visibility = View.GONE
+        } else {
+            view.reaction_audience.visibility = View.VISIBLE
+            view.reaction_audience.setImageResource(getInteractionDrawable(interaction))
+        }
     }
 }
 

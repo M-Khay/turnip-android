@@ -4,7 +4,6 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="80dp"
-    android:background="@drawable/background_rounded_corners_top_left_and_right_gray_black_20dp"
     android:paddingStart="@dimen/twenty_dp">
 
     <LinearLayout
@@ -46,6 +45,17 @@
         tools:visibility="visible" />
 
 
+    <ImageView
+        android:id="@+id/audio_room_reactions"
+        android:layout_width="@dimen/forty_dp"
+        android:layout_height="@dimen/forty_dp"
+        android:layout_marginStart="@dimen/sixteen_dp"
+        android:layout_marginEnd="@dimen/sixteen_dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toEndOf="@+id/speaker_control"
+        app:layout_constraintTop_toTopOf="parent"
+        app:srcCompat="@drawable/selector_room_emoji"
+        tools:visibility="visible" />
 
     <ImageView
         android:id="@+id/audio_room_settings"
@@ -55,7 +65,7 @@
         android:layout_marginEnd="@dimen/sixteen_dp"
         android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toEndOf="@+id/speaker_control"
+        app:layout_constraintStart_toEndOf="@+id/audio_room_reactions"
         app:layout_constraintTop_toTopOf="parent"
         app:srcCompat="@drawable/ic_setting_with_gray_backgound"
         tools:visibility="visible" />

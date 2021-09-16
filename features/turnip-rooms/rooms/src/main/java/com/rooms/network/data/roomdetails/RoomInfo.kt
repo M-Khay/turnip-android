@@ -79,7 +79,7 @@ data class RoomInfo(
         }
     }
 
-    private fun updateMembers(roomMembers : List<RoomMemberInfo>) {
+    fun updateMembers(roomMembers : List<RoomMemberInfo>) {
         members.clear()
         roomMembers.let { membersAll ->
             members.addAll(membersAll)

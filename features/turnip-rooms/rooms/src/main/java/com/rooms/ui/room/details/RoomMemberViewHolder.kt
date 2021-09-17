@@ -3,6 +3,7 @@ package com.rooms.ui.room.details
 import android.content.Context
 import android.view.View
 import android.view.animation.Animation
+import android.view.animation.AnimationUtils
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
@@ -161,15 +162,18 @@ class AudienceViewHolder(
             view.speech_indicator_audienece.visibility = View.GONE
         }
         view.hand_audience.visibility = if (member.handRaised == true)  View.VISIBLE else View.GONE
-        setUpReaction(member.interaction)
+        setUpReaction(/*member.interaction*/"LOVE")
     }
 
     private fun setUpReaction(interaction: String?) {
         if (interaction.isNullOrEmpty()) {
             view.reaction_audience.visibility = View.GONE
-        } else {
+        } else if (view.reaction_audience.tag != interaction){
+            view.reaction_audience.tag = interaction
             view.reaction_audience.visibility = View.VISIBLE
             view.reaction_audience.setImageResource(getInteractionDrawable(interaction))
+            val animation = AnimationUtils.loadAnimation(context,R.anim.reactions_scale_animation)
+            view.reaction_audience.startAnimation(animation)
         }
     }
 }

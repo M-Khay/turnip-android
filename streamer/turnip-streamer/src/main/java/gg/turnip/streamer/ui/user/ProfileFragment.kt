@@ -102,16 +102,22 @@ class ProfileFragment() : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
     }
 
     private fun setupInitialView() {
+
         val profilePicUrl = Prefs.getString(Constants.PROFILE_PIC)
 
         Glide.with(requireContext()).load(profilePicUrl)
             .fitCenter()
-            .error(R.drawable.ic_profile_placeholder)
+            .error(R.drawable.ic_turnip_icon_rounded)
             .transform(CenterCrop(), RoundedCorners(72))
-            .placeholder(R.drawable.ic_profile_placeholder)
+            .placeholder(R.drawable.ic_turnip_icon_rounded)
             .into( ivProfilePic as ImageView)
+
+        tvUserName.text = Prefs.getString(Constants.USER_NAME, "Turnip")
+
+        if(AuthUtils.isUserTokenPresent()){
+            tvEditName.visibility = View.VISIBLE
+        }
         setUpTabsView()
-        tvUserName.text = Prefs.getString(Constants.USER_NAME, "")
 
     }
 

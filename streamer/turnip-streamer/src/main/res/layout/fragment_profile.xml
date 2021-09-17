@@ -34,6 +34,8 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/twelve_dp"
             android:text="Edit Profile"
+            android:visibility="gone"
+
             android:layout_centerHorizontal="true"
             android:layout_below="@id/tvUserName"
             style="@style/SpaceBold16spAccentNormal"/>

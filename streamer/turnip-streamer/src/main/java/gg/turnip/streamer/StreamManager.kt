@@ -4,7 +4,6 @@ import android.Manifest
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
-import android.content.res.AssetFileDescriptor
 import android.database.Cursor
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -50,6 +49,7 @@ import gg.turnip.streamer.gles.OffScreenGlThread
 import gg.turnip.streamer.gles.SurfaceFilterRender
 import gg.turnip.streamer.gles.SurfaceFilterRender.SurfaceReadyCallback
 import gg.turnip.streamer.gles.render.NoFilterRender
+import gg.turnip.streamer.gles.util.PCMUtil
 import gg.turnip.streamer.gles.util.gl.TranslateTo
 import gg.turnip.streamer.network.RtmpPublisher
 import gg.turnip.streamer.screenCapture.ScreenCaptureManager
@@ -1114,18 +1114,10 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     }
 
     @RequiresApi(Build.VERSION_CODES.Q)
-    private fun muxing(audioFilePath : String) {
-//        var outputFile = ""
+    private fun muxing(audioFilePath: String) {
         try {
-//            val file = File(
-//                Environment.getExternalStorageDirectory().toString() + File.separator + "final2.mp4"
-//            )
-//            file.createNewFile()
-//            outputFile = file.absolutePath
             val contentResolver = context.contentResolver
-
             val contentValues = ContentValues().apply {
-
                 put(
                     MediaStore.MediaColumns.DISPLAY_NAME, "Final-record-FILE" +
                             java.lang.Long.toHexString(System.currentTimeMillis()) + ".mp4"
@@ -1146,18 +1138,23 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
 
             val videoExtractor = MediaExtractor()
             videoExtractor.setDataSource(SAVEPATH!!)
+            val videoAudioExtractor = MediaExtractor()
+            videoExtractor.setDataSource(SAVEPATH!!)
             val audioExtractor = MediaExtractor()
             audioExtractor.setDataSource(audioFilePath)
             Log.d(TAG, "Video Extractor Track Count " + videoExtractor.trackCount)
+            Log.d(TAG, "VideoAudio Extractor Track Count " + videoAudioExtractor.trackCount)
             Log.d(TAG, "Audio Extractor Track Count " + audioExtractor.trackCount)
             val muxer = MediaMuxer(dstMediaPath!!, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
             videoExtractor.trackCount
             videoExtractor.selectTrack(0)
             var videoFormat = videoExtractor.getTrackFormat(0)
             var videoTrack = muxer.addTrack(videoFormat)
+
             audioExtractor.selectTrack(0)
             val audioFormat = audioExtractor.getTrackFormat(0)
             val audioTrack = muxer.addTrack(audioFormat)
+
             Log.d(TAG, "Video Format $videoFormat")
             Log.d(TAG, "Audio Format $audioFormat")
             var sawEOS = false
@@ -1165,10 +1162,13 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
             val offset = 100
             val sampleSize = 1024 * 1024
             val videoBuf = ByteBuffer.allocate(sampleSize)
+            val videoAudioBuf = ByteBuffer.allocate(sampleSize)
             val audioBuf = ByteBuffer.allocate(sampleSize)
             val videoBufferInfo: MediaCodec.BufferInfo = MediaCodec.BufferInfo()
+            val videoAudioBufferInfo: MediaCodec.BufferInfo = MediaCodec.BufferInfo()
             val audioBufferInfo: MediaCodec.BufferInfo = MediaCodec.BufferInfo()
             videoExtractor.seekTo(0, MediaExtractor.SEEK_TO_CLOSEST_SYNC)
+            videoAudioExtractor.seekTo(0, MediaExtractor.SEEK_TO_CLOSEST_SYNC)
             audioExtractor.seekTo(0, MediaExtractor.SEEK_TO_CLOSEST_SYNC)
             muxer.start()
             while (!sawEOS) {
@@ -1200,7 +1200,12 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
             while (!sawEOS2) {
                 frameCount2++
                 audioBufferInfo.offset = offset
+                videoAudioBufferInfo.offset = offset
                 audioBufferInfo.size = audioExtractor.readSampleData(audioBuf, offset)
+                videoAudioBufferInfo.size = videoAudioExtractor.readSampleData(
+                    videoAudioBuf,
+                    offset
+                )
                 if (videoBufferInfo.size < 0 || audioBufferInfo.size < 0) {
                     Log.d(TAG, "saw input EOS.")
                     sawEOS2 = true
@@ -1208,8 +1213,19 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
                 } else {
                     audioBufferInfo.presentationTimeUs = audioExtractor.sampleTime
                     audioBufferInfo.flags = audioExtractor.sampleFlags
-                    muxer.writeSampleData(audioTrack, audioBuf, audioBufferInfo)
+
+//                    val audioByteArray = ByteArray(audioBuf.remaining())
+//                    audioBuf.get(audioByteArray)
+
+
+//                    val videoAudioByteArray = ByteArray(videoAudioBuf.remaining())
+//                    videoAudioBuf.get(videoAudioByteArray)
+
+                    val mixedAudioData = PCMUtil.mixPCMData(audioBuf.array(), videoAudioBuf.array())
+
+                    muxer.writeSampleData(audioTrack, ByteBuffer.wrap(mixedAudioData), audioBufferInfo)
                     audioExtractor.advance()
+                    videoAudioExtractor.advance()
                     Log.d(
                         TAG,
                         "Frame (" + frameCount + ") Video PresentationTimeUs:" + videoBufferInfo.presentationTimeUs + " Flags:" + videoBufferInfo.flags + " Size(KB) " + videoBufferInfo.size / 1024
@@ -1220,7 +1236,11 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
                     )
                 }
             }
-            Toast.makeText(context, "Recording Saved successfully @ Internal Storage/DCIM/Turnip Final", Toast.LENGTH_LONG).show()
+            Toast.makeText(
+                context,
+                "Recording Saved successfully @ Internal Storage/DCIM/Turnip Final",
+                Toast.LENGTH_LONG
+            ).show()
             muxer.stop()
             muxer.release()
         } catch (e: IOException) {

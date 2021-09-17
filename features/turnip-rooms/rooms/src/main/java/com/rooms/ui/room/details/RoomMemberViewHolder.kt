@@ -162,7 +162,7 @@ class AudienceViewHolder(
             view.speech_indicator_audienece.visibility = View.GONE
         }
         view.hand_audience.visibility = if (member.handRaised == true)  View.VISIBLE else View.GONE
-        setUpReaction(/*member.interaction*/"LOVE")
+        setUpReaction(member.interaction)
     }
 
     private fun setUpReaction(interaction: String?) {

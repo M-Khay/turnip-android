@@ -545,6 +545,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     private fun updateControlView() {
         roomInfo?.let {
             updateMicControlVisibility(it)
+            binding.controlsView.audio_room_reactions.visibility = if (it.hasAudience && !it.publisher) View.VISIBLE else View.GONE
         }
     }
 

@@ -54,8 +54,7 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toEndOf="@+id/speaker_control"
         app:layout_constraintTop_toTopOf="parent"
-        app:srcCompat="@drawable/selector_room_emoji"
-        tools:visibility="visible" />
+        app:srcCompat="@drawable/selector_room_emoji"/>
 
     <ImageView
         android:id="@+id/audio_room_settings"

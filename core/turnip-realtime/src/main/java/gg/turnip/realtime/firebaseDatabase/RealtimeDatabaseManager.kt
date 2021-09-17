@@ -5,6 +5,7 @@ import android.util.Log
 import android.widget.Toast
 import com.google.firebase.database.DatabaseReference
 import com.google.firebase.database.FirebaseDatabase
+import com.google.firebase.database.Query
 import com.google.firebase.database.ValueEventListener
 
 class RealtimeDatabaseManager {
@@ -24,8 +25,8 @@ class RealtimeDatabaseManager {
         }
     }
 
-    private fun getRoomToObserve(roomID: String) : DatabaseReference {
-        return FirebaseDatabase.getInstance().reference.child("channels").child(roomID)
+    private fun getRoomToObserve(roomID: String) : Query {
+        return FirebaseDatabase.getInstance().reference.child("channels").child(roomID).orderByChild("score")
     }
 
     companion object {

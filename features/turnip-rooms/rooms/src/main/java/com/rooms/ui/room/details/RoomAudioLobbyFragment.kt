@@ -312,11 +312,15 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
             }
         })
         viewModel.roomFirebaseDBData.observe(viewLifecycleOwner, Observer {
-            if (it.roomId == args?.roomID) {
-                roomInfo?.updateMembers(it.members.values.toList())
+            if (it?.roomId == args?.roomID && it?.members != null) {
+                roomInfo?.updateInfoFromFirebase(sortMemberList(it.members.values.toList()))
                 updateView()
             }
         })
+    }
+
+    private fun sortMemberList(list: List<RoomMemberInfo>): List<RoomMemberInfo> {
+        return list.sortedBy { it.score }
     }
 
     private fun toggleAudienceHand() {
@@ -415,7 +419,8 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                                 roomInfo.host,
                                 true,
                                 roomInfo.role,
-                                false
+                                false,
+                                1.0
                             )
                     )
                     Log.d(TAG, " #### added to list: ")

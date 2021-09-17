@@ -96,14 +96,13 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
         tvConnectToDiscord.setOnClickListener(this)
         tvVersion.text = Config.getVersion(requireActivity())
         tvFAQ.visibility = if (isStreamModule()) View.VISIBLE else View.GONE
-        tvEditName.setOnClickListener (this )
+        tvEditName.setOnClickListener(this)
         loading_view.visibility = View.GONE
-        setupInitialView()
-
+        setUpTabsView()
+        onTabSelected(true)
     }
 
-    private fun setupInitialView() {
-
+    private fun showLoggedInView() {
         val profilePicUrl = Prefs.getString(Constants.PROFILE_PIC)
 
         Glide.with(requireContext()).load(profilePicUrl)
@@ -111,16 +110,10 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
             .error(R.drawable.ic_turnip_icon_rounded)
             .transform(CenterCrop(), RoundedCorners(72))
             .placeholder(R.drawable.ic_turnip_icon_rounded)
-            .into( ivProfilePic as ImageView)
+            .into(ivProfilePic as ImageView)
 
         tvUserName.text = Prefs.getString(Constants.USER_NAME, "Turnip")
-
-        if(AuthUtils.isUserTokenPresent()){
-            tvEditName.visibility = View.VISIBLE
-        }
-        setUpTabsView()
-        onTabSelected(true)
-
+        tvEditName.visibility = if (AuthUtils.isUserTokenPresent()) View.VISIBLE else View.GONE
     }
 
     override fun onStart() {
@@ -369,12 +362,14 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
         configureFBLayout(requireActivity(), view)
         configureTwitchLayout(requireActivity(), view)
         showLogoutButton()
+        showLoggedInView()
         updateKYCView()
         profile_tab_switcher.adapter?.notifyDataSetChanged()
     }
 
     override fun onResume() {
         super.onResume()
+        showLoggedInView()
         App.getAPI(InAppNotificationApi::class.java)?.hideInAppHeaderNotification()
     }
 

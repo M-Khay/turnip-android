@@ -134,9 +134,9 @@ class EditProfileFragment : BaseNavFragment() {
         tvUserName.setText(userName)
         Glide.with(requireContext()).load(profilePicUrl)
             .fitCenter()
-            .error(R.drawable.ic_profile_placeholder)
+            .error(R.drawable.ic_turnip_icon_rounded)
             .transform(CenterCrop(), RoundedCorners(72))
-            .placeholder(R.drawable.ic_profile_placeholder)
+            .placeholder(R.drawable.ic_turnip_icon_rounded)
             .into(ivProfilePic as ImageView)
     }
 

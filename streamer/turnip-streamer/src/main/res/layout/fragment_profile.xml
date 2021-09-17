@@ -23,8 +23,8 @@
             android:layout_height="wrap_content"
             android:id="@+id/tvUserName"
             android:layout_below="@id/ivProfilePic"
+            android:text="Turnip"
             android:layout_marginTop="@dimen/eight_dp"
-            tools:text="I M Khay"
             android:layout_centerHorizontal="true"
             style="@style/SpaceBold20spWhiteBold" />
 

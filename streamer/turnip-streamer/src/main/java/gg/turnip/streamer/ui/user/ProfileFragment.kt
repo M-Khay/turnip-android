@@ -98,7 +98,8 @@ class ProfileFragment() : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
         tvFAQ.visibility = if (isStreamModule()) View.VISIBLE else View.GONE
         tvEditName.setOnClickListener (this )
         loading_view.visibility = View.GONE
-        onTabSelected(true)
+        setupInitialView()
+
     }
 
     private fun setupInitialView() {
@@ -118,6 +119,7 @@ class ProfileFragment() : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
             tvEditName.visibility = View.VISIBLE
         }
         setUpTabsView()
+        onTabSelected(true)
 
     }
 
@@ -231,7 +233,6 @@ class ProfileFragment() : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
 
             if (it != null) {
                 it.data.streamingAccounts?.let { it1 -> sharedViewModel.processStreamingAccounts(it1) }
-
                 onMeDataUpdated(view)
             } else {
                 sharedViewModel.selectedStreamingPlatform.remove(StreamerSharedViewModel.StreamingPlatform.YOUTUBE)
@@ -374,7 +375,6 @@ class ProfileFragment() : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
 
     override fun onResume() {
         super.onResume()
-        setupInitialView()
         App.getAPI(InAppNotificationApi::class.java)?.hideInAppHeaderNotification()
     }
 

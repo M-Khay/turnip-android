@@ -100,11 +100,15 @@ data class RoomInfo(
         payload?.members?.let {
             updateMembers(it)
         }
-        val self = members.find { it.agoraUid == Prefs.getInt(Constants.ROOM_UID) }
+        val self = findSelfFromMemberList()
         self?.let { user ->
             publisher = user.publisher
+            role = user.role
         }
     }
+
+    private fun findSelfFromMemberList() =
+        members.find { it.agoraUid == Prefs.getInt(Constants.ROOM_UID) }
 
     fun updateAllData(meta: RoomEventMetadata) {
         try {
@@ -131,6 +135,16 @@ data class RoomInfo(
             hasAudience = meta.hasAudience ?: hasAudience
         } catch (e : Exception) {
             Log.e(RoomDetailsContainerFragment.TAG, "onPusherEvent: ExceptionParsing",e )
+        }
+    }
+
+    fun updateInfoFromFirebase(memberList: List<RoomMemberInfo>) {
+        updateMembers(memberList)
+        val user = findSelfFromMemberList()
+        user?.let {
+            publisher = user.publisher
+            role = user.role
+
         }
     }
 }

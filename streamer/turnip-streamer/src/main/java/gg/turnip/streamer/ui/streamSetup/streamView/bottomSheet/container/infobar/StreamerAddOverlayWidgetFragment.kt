@@ -10,7 +10,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.navigation.findNavController
@@ -23,7 +22,7 @@ import gg.turnip.streamer.db.CustomBanner
 import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamerError.ErrorParam
 import gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.StreamOverlayWidgetBottomSheetViewModel
-import gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container.StreamOverlayWidgetContainerViewModel
+import gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container.StreamAddOverlayWidgetContainerViewModel
 import gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container.infobar.StreamerOverlayWidgetListAdapter.*
 import gg.turnip.streamer.utils.*
 import gg.turnip.streamer.utils.ui.BannerSelectionTooltipHelper
@@ -39,7 +38,7 @@ class StreamerAddOverlayWidgetFragment : Fragment(),
 
     private val viewModel: StreamerAddOverlayWidgetViewModel by viewModels(ownerProducer = { requireParentFragment().requireParentFragment().requireParentFragment().requireParentFragment().requireParentFragment() })
     private val bottomSheetViewModel: StreamOverlayWidgetBottomSheetViewModel by viewModels(ownerProducer = { requireParentFragment().requireParentFragment().requireParentFragment().requireParentFragment().requireParentFragment() })
-    private val sharedViewModel: StreamOverlayWidgetContainerViewModel by navGraphViewModels(R.id.streamer_widget_setup_nav_graph)
+    private val sharedViewModelAdd: StreamAddOverlayWidgetContainerViewModel by navGraphViewModels(R.id.streamer_widget_setup_nav_graph)
     private val streamerSharedViewModel: StreamerSharedViewModel by viewModels(ownerProducer = { requireParentFragment().requireParentFragment().requireParentFragment().requireParentFragment().requireParentFragment() })
 
     override fun onCreateView(
@@ -86,10 +85,10 @@ class StreamerAddOverlayWidgetFragment : Fragment(),
         //TODO: add widget to bottom of the screen
         //TODO: prepare bitmap of the same and keep it
         //TODO: Open payment details screen
-        sharedViewModel.selectedInfoBarBanner = widget.copy()
+        sharedViewModelAdd.selectedInfoBarBanner = widget.copy()
         streamerSharedViewModel.infoBarId = widget.infoBar.type.toString()
         view?.let {
-            it.findNavController().navigate(R.id.action_StreamOverlayWidgetContainerFragment_to_StreamerOverlayPaymentDetailsFragment)
+            it.findNavController().navigate(R.id.action_StreamAddOverlayWidgetContainerFragment_to_StreamerOverlayPaymentDetailsFragment)
         }
     }
 

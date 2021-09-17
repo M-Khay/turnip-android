@@ -5,7 +5,7 @@ import android.graphics.PixelFormat
 import android.os.Build
 import android.os.Handler
 import android.view.*
-import android.view.WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
+import android.view.WindowManager.LayoutParams.*
 import android.widget.Chronometer
 import android.widget.FrameLayout
 import androidx.core.view.isVisible
@@ -101,6 +101,9 @@ class ExpandedOverlay(
     }
 
     private fun wireObserver() {
+        viewModel.chatViewModel.chatReplyEvents.observe(lifecycleOwner, Observer {
+            sharedViewModel.sendChatReply(it)
+        })
         viewModel.overlayFooterPanelViewModel.controllerEvent.observe(lifecycleOwner, Observer {
             sharedViewModel.handleEvent(it)
         })
@@ -307,7 +310,7 @@ class ExpandedOverlay(
 
         }
 
-        var flag: Int = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY;
+        var flag: Int = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY or   WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
             flag = WindowManager.LayoutParams.TYPE_PHONE;
         }
@@ -316,7 +319,7 @@ class ExpandedOverlay(
             WindowManager.LayoutParams.MATCH_PARENT,
             WindowManager.LayoutParams.MATCH_PARENT,
             flag,
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or FLAG_NOT_TOUCH_MODAL or WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH,
+            FLAG_NOT_TOUCH_MODAL,
             PixelFormat.TRANSLUCENT
         )
 

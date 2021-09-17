@@ -71,7 +71,7 @@ class InfoBarModel(val apiClient: ApiClient, val context: Context) {
             }
             output.flush()
         }
-        Prefs.putString(Constants.CUSTOM_BANNER_URI, overlayFile.toUri().toString())
+//        Prefs.putString(Constants.CUSTOM_BANNER_URI, overlayFile.toUri().toString())
 
         _overlayDownloadState.postValue(DownloadState.DOWNLOAD_SUCCESS)
     }

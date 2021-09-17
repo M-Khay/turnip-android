@@ -3,11 +3,12 @@ package gg.turnip.streamer.ui.streamSetup.gameStart
 import android.graphics.LinearGradient
 import android.graphics.Shader
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
-import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.activityViewModels
@@ -15,8 +16,9 @@ import androidx.navigation.fragment.findNavController
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
-import com.skydoves.balloon.balloon
 import com.turnipstyle.bottomsheet.AnnouncementBottomSheet
+import com.turnipstyle.data.AnnouncementType
+import com.turnipstyle.util.RandomUtils
 import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.in_app_notification.InAppNotificationApi
@@ -26,7 +28,6 @@ import gg.turnip.streamer.BaseNavFragment
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.service.StreamService
-import gg.turnip.streamer.ui.coachmark.AudioIssueCoachmark
 import gg.turnip.streamer.utils.*
 import gg.turnip.streamer.utils.Constants.STREAM_ANNOUNCEMENT
 import gg.turnip.tunrip_rooms_api.RoomsApi
@@ -105,7 +106,7 @@ class StreamGameStartFragment() : BaseNavFragment() {
         tvFAQ.setOnClickListener {
             if (findNavController().currentDestination?.id == R.id.StreamGameStartFragment)
                 findNavController().navigate(R.id.action_StreamGameStartFragment_to_FAQFragment)
-            AnalyticsApiImpl.track(requireContext(), Constants.Analytics.FAQ)
+            AnalyticsApiImpl.track(requireContext(), Constants.Analytics.FAQ_HOME_SCREEN)
         }
 
         /**
@@ -137,16 +138,26 @@ class StreamGameStartFragment() : BaseNavFragment() {
     private fun checkForAnnouncements() {
         val announcement = StreamerRemoteConfig.getString(KEY_STREAM_ANNOUNCEMENT)
         val announcementTitle = StreamerRemoteConfig.getString(KEY_STREAM_ANNOUNCEMENT_TITLE)
+        val announcementType = StreamerRemoteConfig.getString(KEY_STREAM_ANNOUNCEMENT_TYPE)
 
         announcement?.let {
-            if (it.isNotEmpty()) {
+            if (announcementType == AnnouncementType.UPDATE_PLAYSTORE.name || announcementType == AnnouncementType.UPDATE_IN_APP.name ) {
+                showAnnouncementBottomSheet(it, announcementTitle,announcementType)
+            } else if (announcementType == AnnouncementType.UPDATE_PLAYSTORE_SOFT.name) {
+                if (RandomUtils.showAppUpdateAnnouncement(Prefs.getLong(RandomUtils.APP_UPDATE_CHECK_TIMESTAMP,0))) {
+                    Prefs.putLong(RandomUtils.APP_UPDATE_CHECK_TIMESTAMP,System.currentTimeMillis())
+                    showAnnouncementBottomSheet(it, announcementTitle,announcementType)
+                }
+            } else if (it.isNotEmpty()) {
                 stream_announcement.visibility = View.VISIBLE
                 stream_announcement.findViewById<TextView>(R.id.announcement_text).text =
-                    announcementTitle
+                    if (announcementTitle.isNullOrEmpty()) it else announcementTitle
                 stream_announcement.setOnClickListener {
                     showAnnouncementBottomSheet(
                         announcement,
-                        announcementTitle
+                        announcementTitle,
+                        announcementType
+
                     )
                 }
 
@@ -156,18 +167,41 @@ class StreamGameStartFragment() : BaseNavFragment() {
                 )
                 if (Prefs.getString(STREAM_ANNOUNCEMENT) != it) {
                     Prefs.putString(STREAM_ANNOUNCEMENT, it)
-                    showAnnouncementBottomSheet(it, announcementTitle)
+                    showAnnouncementBottomSheet(it, announcementTitle,announcementType)
                 }
             }
         }
     }
 
-    private fun showAnnouncementBottomSheet(announcement: String, announcementTitle: String?) {
+    private fun showAnnouncementBottomSheet(
+        announcement: String,
+        announcementTitle: String?,
+        announcementType: String?
+    ) {
         TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)?.track(
             requireContext(),
             Constants.Analytics.OPEN_ANNOUNCEMENT
         )
-        val dialog = AnnouncementBottomSheet.newInstance(announcement, announcementTitle)
-        dialog.show(childFragmentManager, "stream_announcement_bottom_sheet")
+        TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)?.track(
+            requireContext(),
+            Constants.Analytics.STREAM_NOW_OPEN_ANNOUNCEMENT
+        )
+        Handler(Looper.getMainLooper()).postDelayed({
+            showAnnouncements(announcement, announcementTitle, announcementType)
+        }, 500)    }
+
+    private fun showAnnouncements(
+        announcement: String,
+        announcementTitle: String?,
+        announcementType: String?
+    ) {
+        if (isResumed) {
+            val dialog = AnnouncementBottomSheet.newInstance(announcement, announcementTitle, announcementType)
+                if (announcementType == AnnouncementType.UPDATE_IN_APP.name || announcementType == AnnouncementType.UPDATE_PLAYSTORE.name) {
+                dialog.isCancelable = false
+                }
+            dialog.show(childFragmentManager, "stream_announcement_bottom_sheet")
+        }
+
     }
 }

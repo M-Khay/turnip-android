@@ -238,7 +238,7 @@ class StreamerAddOverlayWidgetViewModel : ViewModel() {
             }
             val inforBarModel = InfoBarModel(ApiClient(context),context)
             val file = inforBarModel.writeOverlayToDisc(bitmap)
-            Prefs.putString(Constants.CUSTOM_BANNER_URI, file?.toUri().toString())
+            Prefs.putString(Constants.CUSTOM_BANNER_URI, uri.toString())
 
         }catch (e: Exception) {
             TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)?.logException(e)

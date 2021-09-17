@@ -6,6 +6,7 @@ import android.graphics.LinearGradient
 import android.graphics.Shader
 import android.os.Bundle
 import android.os.Handler
+import android.os.Looper
 import android.text.TextUtils
 import android.view.LayoutInflater
 import android.view.View
@@ -41,21 +42,22 @@ import com.rooms.service.event.RoomEvent
 import com.rooms.service.event.RoomRxBus
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.bottomSheetDialog.*
+import com.rooms.ui.bottomSheetDialog.createRoom.CreateNewRoomDialogFragment
 import com.rooms.ui.coachmark.ClubOnboardingCoachmark
 import com.rooms.ui.coachmark.RoomOnboardingCoachMark
 import com.rooms.ui.inAppNotification.InsideRoomHeaderNotificationView
 import com.rooms.ui.inAppNotification.LoginSuccessFloatingNotificationView
 import com.rooms.ui.signInDialog.SignInDialogFragment
+import com.rooms.util.*
 import com.rooms.util.Analytics.DRAW_ANNOUNCEMENT
 import com.rooms.util.Analytics.OPEN_ANNOUNCEMENT
-import com.rooms.util.Coachmark
+import com.rooms.util.Analytics.RUN_CLUBS_OPEN_ANNOUNCEMENT
 import com.rooms.util.Coachmark.COACHMARK_1_ROOM_ONBOARDING
 import com.rooms.util.Constants.ROOM_ANNOUNCEMENT
-import com.rooms.util.KEY_ROOM_ANNOUNCEMENT
-import com.rooms.util.KEY_ROOM_ANNOUNCEMENT_TITLE
-import com.rooms.util.RoomRemoteConfigHelper
 import com.skydoves.balloon.balloon
 import com.turnipstyle.bottomsheet.AnnouncementBottomSheet
+import com.turnipstyle.data.AnnouncementType
+import com.turnipstyle.util.RandomUtils
 import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.in_app_notification.InAppNotificationApi
@@ -72,7 +74,7 @@ import kotlinx.android.synthetic.main.error_tryagain_state_rooms.*
 import kotlinx.android.synthetic.main.fragment_rooms_list.*
 import kotlinx.android.synthetic.main.rooms_login_signpu_view.*
 
-class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelectedListener,
+class RoomsListFragment() : BaseNavFragment(), RoomListAdapter.RoomListItemSelectedListener,
     ClubListAdapter.ClubListItemSelectedListener,
     AppEventListener, CreateNewRoomDialogFragment.CreateNewRoomListener {
 
@@ -200,16 +202,26 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
     private fun checkForAnnouncements() {
         val announcement = RoomRemoteConfigHelper.getString(KEY_ROOM_ANNOUNCEMENT)
         val announcementTitle = RoomRemoteConfigHelper.getString(KEY_ROOM_ANNOUNCEMENT_TITLE)
+        val announcementType = RoomRemoteConfigHelper.getString(KEY_ROOM_ANNOUNCEMENT_TYPE)
+
 
         announcement?.let {
-            if (it.isNotEmpty()) {
+            if (announcementType == AnnouncementType.UPDATE_PLAYSTORE.name || announcementType == AnnouncementType.UPDATE_IN_APP.name ) {
+                showAnnouncementBottomSheet(it, announcementTitle,announcementType)
+            } else if (announcementType == AnnouncementType.UPDATE_PLAYSTORE_SOFT.name) {
+                if (RandomUtils.showAppUpdateAnnouncement(Prefs.getLong(RandomUtils.APP_UPDATE_CHECK_TIMESTAMP,0))) {
+                    Prefs.putLong(RandomUtils.APP_UPDATE_CHECK_TIMESTAMP,System.currentTimeMillis())
+                    showAnnouncementBottomSheet(it, announcementTitle,announcementType)
+                }
+            } else if (it.isNotEmpty()) {
                 room_announcement.visibility = View.VISIBLE
                 room_announcement.findViewById<TextView>(R.id.announcement_text).text =
-                    announcementTitle
+                    if (announcementTitle.isNullOrEmpty()) it else announcementTitle
                 room_announcement.setOnClickListener {
                     showAnnouncementBottomSheet(
                         announcement,
-                        announcementTitle
+                        announcementTitle,
+                        announcementType
                     )
                 }
 
@@ -219,19 +231,43 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
                 )
                 if (Prefs.getString(ROOM_ANNOUNCEMENT) != it) {
                     Prefs.putString(ROOM_ANNOUNCEMENT, it)
-                    showAnnouncementBottomSheet(it, announcementTitle)
+                    showAnnouncementBottomSheet(it, announcementTitle,announcementType)
                 }
             }
         }
     }
 
-    private fun showAnnouncementBottomSheet(announcement: String, announcementTitle: String?) {
+    private fun showAnnouncementBottomSheet(
+        announcement: String,
+        announcementTitle: String?,
+        announcementType: String?
+    ) {
         TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)?.track(
             requireContext(),
             OPEN_ANNOUNCEMENT
         )
-        val dialog = AnnouncementBottomSheet.newInstance(announcement, announcementTitle)
-        dialog.show(childFragmentManager, "room_announcement_bottom_sheet")
+        TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)?.track(
+            requireContext(),
+            RUN_CLUBS_OPEN_ANNOUNCEMENT
+        )
+        Handler(Looper.getMainLooper()).postDelayed({
+            showAnnouncements(announcement, announcementTitle, announcementType)
+        }, 500)
+    }
+
+    private fun showAnnouncements(
+        announcement: String,
+        announcementTitle: String?,
+        announcementType: String?
+    ) {
+        if (isResumed) {
+            val dialog =
+                AnnouncementBottomSheet.newInstance(announcement, announcementTitle, announcementType)
+            if (announcementType == AnnouncementType.UPDATE_IN_APP.name || announcementType == AnnouncementType.UPDATE_PLAYSTORE.name) {
+                dialog.isCancelable = false
+            }
+            dialog.show(childFragmentManager, "room_announcement_bottom_sheet")
+        }
     }
 
 
@@ -457,7 +493,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
     private fun showGetStartedWithClubsView(roomListWithType: MutableList<RoomsListWithType>) {
         login_signup_view.visibility = View.VISIBLE
         what_are_clubs.visibility = View.GONE
-        ivProfile.visibility = View.GONE
+//        ivProfile.visibility = View.GONE
         create_fab.visibility = View.GONE
 
         val width = get_started_heading_tv.paint.measureText("Get Started with clubs");
@@ -502,13 +538,17 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
                 }
             }
             if (itemIndex > -1 && roomInfo != null) {
-                userUpdatedRoomList[itemIndex] =
-                    roomInfo!!.copy(
-                        memberCount = eventMetadata.memberCount,
-                        members = eventMetadata.members,
-                        score = eventMetadata.score
-                    )
-                userUpdatedRoomList.sortByDescending { it.score }
+                try {
+                    userUpdatedRoomList[itemIndex] =
+                        roomInfo!!.copy(
+                            memberCount = eventMetadata.memberCount,
+                            members = eventMetadata.members,
+                            score = eventMetadata.score
+                        )
+                    userUpdatedRoomList.sortByDescending { it.score }
+                } catch (e: Exception) {
+                    Log.e(TAG, "onPusherRoomEvent: ${e.localizedMessage}",e )
+                }
                 populateRoomList()
             }
             var clubInfo: Club? = null
@@ -748,7 +788,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
     }
 
     private fun showFab() {
-        create_fab.backgroundTintList = ColorStateList.valueOf(resources.getColor(R.color.grey_med))
+        create_fab.backgroundTintList = ColorStateList.valueOf(resources.getColor(R.color.turnipGreyBlack))
         create_fab.setImageResource(R.drawable.ic_fab_close)
         create_fab_option.visibility = View.VISIBLE
         fab_overlay.visibility = View.VISIBLE

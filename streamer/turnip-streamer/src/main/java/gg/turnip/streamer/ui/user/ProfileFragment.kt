@@ -50,7 +50,7 @@ import kotlinx.android.synthetic.main.view_profile_content.*
 import kotlinx.android.synthetic.main.view_profile_content.view.*
 import kotlinx.android.synthetic.main.view_profile_tabs.*
 
-class ProfileFragment() : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
+class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
     View.OnClickListener {
 
     private val sharedViewModel: StreamerSharedViewModel by activityViewModels()

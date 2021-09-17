@@ -191,6 +191,7 @@ object Constants {
 
     object Analytics {
         const val FAQ: String = "faq"
+        const val FAQ_HOME_SCREEN: String = "faq_home_screen"
 
         object Property {
             const val IS_STREAMING = "Is Streaming: "
@@ -254,6 +255,8 @@ object Constants {
         const val SHOWING_BUBBLE = "Showing bubble"
         const val BUBBLE_NOT_VISIBLE = "Bubble not visible"
         const val OPEN_ANNOUNCEMENT = "Opened Announcement BottomSheet Stream"
+        const val STREAM_NOW_OPEN_ANNOUNCEMENT = "stream now open announcement"
+        const val REPLY_TO_CHAT = "Reply-to-chat"
         const val DRAW_ANNOUNCEMENT = "Created Announcement View for Stream"
 
         const val DONATION_EFFECT_START = "Donation effect start"

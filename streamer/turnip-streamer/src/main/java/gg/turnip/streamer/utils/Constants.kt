@@ -262,6 +262,11 @@ object Constants {
         const val FORCE_RECONNECT_PUSHER_EVENT = "Force reconnect pusher event received"
         const val STREAM_FORCE_RECONNECT = "Stream force reconnect"
 
+        const val DEFAULT_OVERLAY_ATTACHED = "Default overlay attached"
+        const val CUSTOM_OVERLAY_ATTACHED = "Custom overlay attached"
+        const val OVERLAY_NOT_PRESENT = "Overlay not present"
+        const val ATTACH_CLIENT_OVERLAY = "Attach client overlay"
+
     }
 
     object Links {

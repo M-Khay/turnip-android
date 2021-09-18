@@ -2,18 +2,14 @@ package gg.turnip.streamer
 
 import android.Manifest
 import android.content.Context
-import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.graphics.Color
 import android.graphics.drawable.BitmapDrawable
 import android.media.MediaCodec
 import android.media.MediaFormat
 import android.os.HandlerThread
 import android.view.Surface
 import android.view.WindowManager
-import android.widget.Toast
-import gg.turnip.streamer.StreamerActivity.Companion.launch
 import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
@@ -39,7 +35,6 @@ import gg.turnip.streamer.gles.util.gl.TranslateTo
 import gg.turnip.streamer.network.RtmpPublisher
 import gg.turnip.streamer.recorder.MediaMP4Recorder
 import gg.turnip.streamer.screenCapture.ScreenCaptureManager
-import gg.turnip.streamer.ui.streamSetup.streamView.Font
 import gg.turnip.streamer.ui.streamSetup.streamView.InfoBarBitmapPool
 import gg.turnip.streamer.ui.streamSetup.streamView.OverlayBannerType
 import gg.turnip.streamer.utils.Constants
@@ -253,6 +248,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
             }
 
             if (attachOverlay) {
+                AnalyticsApiImpl.track(context, Constants.Analytics.ATTACH_CLIENT_OVERLAY)
                 attachInfoBar()
             }
 
@@ -284,6 +280,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
                         100.toFloat(),
                         scaleY
                     )
+                    AnalyticsApiImpl.track(context, Constants.Analytics.CUSTOM_OVERLAY_ATTACHED)
                 }
                 OverlayBannerType.INFO_BAR_BANNER -> {
                     val bitmap = Bitmap.createScaledBitmap(
@@ -303,9 +300,12 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
                         videoEncoder2.width,
                         bitmap.height * 12
                     )
+                    AnalyticsApiImpl.track(context, Constants.Analytics.DEFAULT_OVERLAY_ATTACHED)
                 }
             }
             imageObjectFilterRender.setPosition(TranslateTo.BOTTOM)
+        } ?: run {
+            AnalyticsApiImpl.track(context, Constants.Analytics.OVERLAY_NOT_PRESENT)
         }
     }
 

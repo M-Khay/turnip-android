@@ -61,7 +61,7 @@ class OverlaySidePanel(val view: View, private val listener: OverlaySidePanelCli
                 R.id.subscribers -> R.id.tvSubscribers
                 R.id.donations -> R.id.tvDonations
                 R.id.effects -> R.id.tvEffects
-                R.id.rooms -> R.id.rooms
+                R.id.rooms -> R.id.tv_rooms
                 else -> -1
             }
 

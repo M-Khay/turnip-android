@@ -305,8 +305,8 @@ class ExpandedOverlay(
             subscribersOverlayPanel?.let { listOfOverlays.add(it) }
             effectsOverlayPanel?.let { listOfOverlays.add(it) }
             donationOverlayPanel?.let { listOfOverlays.add(it) }
-            overlaySidePanel?.pushOverlayPanelObject(listOfOverlays)
             roomOverlayPanel?.let { listOfOverlays.add(it) }
+            overlaySidePanel?.pushOverlayPanelObject(listOfOverlays)
 
         }
 

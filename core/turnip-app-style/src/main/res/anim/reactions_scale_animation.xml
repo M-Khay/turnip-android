@@ -6,4 +6,5 @@
     android:toYScale="1.0"
     android:pivotX="100%"
     android:pivotY="0%"
-    android:duration="1000" />
+    android:duration="1000"
+    android:startOffset="2000"/>

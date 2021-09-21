@@ -19,7 +19,7 @@ class RoomReactionsPopUp : Balloon.Factory() {
         setCornerRadius(10f)
         setElevation(6)
         setBackgroundDrawableResource(R.drawable.ic_reactions_background)
-        setBalloonAnimation(BalloonAnimation.CIRCULAR)
+        setBalloonAnimation(BalloonAnimation.ELASTIC)
         setDismissWhenTouchOutside(true)
         setDismissWhenClicked(true)
         setDismissWhenShowAgain(true)

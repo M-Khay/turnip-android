@@ -43,18 +43,16 @@ open class PublisherViewHolder(
                 roomMembersViewAdapter.audioVolumeInfo!!
             ),
             context,
-            roomMembersViewAdapter.mItemSpeakingAnimation,
-            adapterPosition
+            roomMembersViewAdapter.mItemSpeakingAnimation
         )
     }
 
-    fun setData(
+    private fun setData(
         member: RoomMemberInfo,
         isMuted: Boolean,
         isSpeaking: Boolean,
         context: Context,
-        animation: Animation,
-        position: Int
+        animation: Animation
     ) {
         if (view.tag != member.agoraUid.toString().plus(member.role)) {
             view.tag = member.agoraUid.toString().plus(member.role)
@@ -91,6 +89,19 @@ open class PublisherViewHolder(
             }
         } else {
             view.speech_indicator.visibility = View.GONE
+        }
+        setUpReaction(member.interaction)
+    }
+
+    private fun setUpReaction(interaction: String?) {
+        if (interaction.isNullOrEmpty()) {
+            view.reaction_publisher.visibility = View.GONE
+        } else if (view.reaction_publisher.tag != interaction){
+            view.reaction_publisher.tag = interaction
+            view.reaction_publisher.visibility = View.VISIBLE
+            view.reaction_publisher.setImageResource(getInteractionDrawable(interaction))
+            val animation = AnimationUtils.loadAnimation(context,R.anim.reactions_scale_animation)
+            view.reaction_publisher.startAnimation(animation)
         }
     }
 }

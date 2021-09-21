@@ -96,6 +96,8 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     private var mRooMembersViewAdapter: RoomMembersViewAdapter? = null
     private var isJoined = false
 
+    private val reactionBalloon by balloon(RoomReactionsPopUp::class)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         args = arguments?.getParcelable(ROOM_DETAILS_ARGS)
@@ -118,6 +120,56 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         viewModel.onCreate()
         empty_room_invite_button.setOnClickListener {
             inviteUsingLink()
+        }
+        setUpReactionView()
+    }
+
+    private fun setUpReactionView() {
+        reactionBalloon?.let {
+            val reactionClickListener: View.OnClickListener = View.OnClickListener { view ->
+                when (view.id) {
+                    R.id.love -> {
+                        updateReaction(RoomReactions.LOVE.reaction)
+                    }
+                    R.id.laugh -> {
+                        updateReaction(RoomReactions.LAUGH.reaction)
+                    }
+                    R.id.claps -> {
+                        updateReaction(RoomReactions.CLAPS.reaction)
+                    }
+                    R.id.hundred -> {
+                        updateReaction(RoomReactions.HUNDRED.reaction)
+                    }
+                    R.id.down_hand -> {
+                        updateReaction(RoomReactions.HAND_DOWN.reaction)
+                    }
+                    R.id.poop -> {
+                        updateReaction(RoomReactions.POOP.reaction)
+                    }
+                    else -> {
+                        updateReaction(RoomReactions.NONE.reaction)
+                    }
+                }
+                it.dismiss()
+            }
+            it.getContentView().findViewById<ImageView>(R.id.love)
+                .setOnClickListener(reactionClickListener)
+            it.getContentView().findViewById<ImageView>(R.id.laugh)
+                .setOnClickListener(reactionClickListener)
+            it.getContentView().findViewById<ImageView>(R.id.hundred)
+                .setOnClickListener(reactionClickListener)
+            it.getContentView().findViewById<ImageView>(R.id.claps)
+                .setOnClickListener(reactionClickListener)
+            it.getContentView().findViewById<ImageView>(R.id.poop)
+                .setOnClickListener(reactionClickListener)
+            it.getContentView().findViewById<ImageView>(R.id.down_hand)
+                .setOnClickListener(reactionClickListener)
+            it.getContentView().findViewById<ImageView>(R.id.none)
+                .setOnClickListener(reactionClickListener)
+
+            it.setOnBalloonDismissListener {
+                audio_room_reactions.isActivated = false
+            }
         }
     }
 
@@ -466,43 +518,8 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     }
 
     private fun onEmojiIconClicked() {
-
-        val reactionBalloon by balloon(RoomReactionsPopUp::class)
-
-        reactionBalloon?.let {
-            val reactionClickListener : View.OnClickListener = View.OnClickListener { view ->
-            when (view.id) {
-                R.id.love -> {
-                    updateReaction(RoomReactions.LOVE.reaction)
-                }
-                R.id.laugh -> {
-                    updateReaction(RoomReactions.LAUGH.reaction)
-                }
-                R.id.claps -> {
-                    updateReaction(RoomReactions.CLAPS.reaction)
-                }
-                R.id.hundred -> {
-                    updateReaction(RoomReactions.HUNDRED.reaction)
-                }
-                R.id.down_hand -> {
-                    updateReaction(RoomReactions.HAND_DOWN.reaction)
-                }
-                R.id.poop -> {
-                    updateReaction(RoomReactions.POOP.reaction)
-                }
-                else -> {
-                }
-            }
-             it.dismiss()
-        }
-            it.showAlignBottom(audio_room_reactions,140,0)
-            it.getContentView().findViewById<ImageView>(R.id.love).setOnClickListener(reactionClickListener)
-            it.getContentView().findViewById<ImageView>(R.id.laugh).setOnClickListener(reactionClickListener)
-            it.getContentView().findViewById<ImageView>(R.id.hundred).setOnClickListener(reactionClickListener)
-            it.getContentView().findViewById<ImageView>(R.id.claps).setOnClickListener(reactionClickListener)
-            it.getContentView().findViewById<ImageView>(R.id.poop).setOnClickListener(reactionClickListener)
-            it.getContentView().findViewById<ImageView>(R.id.down_hand).setOnClickListener(reactionClickListener)
-        }
+            reactionBalloon?.showAlignBottom(audio_room_reactions, 140, 0)
+            audio_room_reactions.isActivated = true
     }
 
     private fun updateReaction(reaction : String) {
@@ -545,7 +562,6 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     private fun updateControlView() {
         roomInfo?.let {
             updateMicControlVisibility(it)
-            binding.controlsView.audio_room_reactions.visibility = if (it.hasAudience && !it.publisher) View.VISIBLE else View.GONE
         }
     }
 

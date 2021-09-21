@@ -7,6 +7,7 @@ import gg.turnip.streamer.BuildConfig
 import gg.turnip.streamer.network.data.CreateStreamRequest
 import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatReplyOverlayModel
 import gg.turnip.streamer.network.data.CustomRTMPRequestBody
+import gg.turnip.streamer.network.data.UpdateUserRequest
 import gg.turnip.streamer.network.data.kyc.KYCMetaData
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamDescParam
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerTwitchAuthParam
@@ -124,6 +125,7 @@ class ApiClient(context: Context) {
     suspend fun getKYCData() = apiService.getKYCData()
 
     suspend fun getEarnings() = apiService.getEarnings()
+    suspend fun updateUserProfile(updateUserRequest: UpdateUserRequest) = apiService.updateUser(updateUserRequest)
 
     suspend fun updateCustomRTMP(customRTMPRequestBody: CustomRTMPRequestBody) = apiService.updateCustomRTMP(customRTMPRequestBody)
     suspend fun downloadDonationEffect(url: String) = apiService.downloadFile(url)

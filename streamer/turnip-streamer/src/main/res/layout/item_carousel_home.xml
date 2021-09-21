@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="@dimen/two_hundred_sixteen_dp"
+    android:layout_height="@dimen/ninety_six_dp"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    app:cardCornerRadius="@dimen/sixteen_dp"
+    android:elevation="@dimen/four_dp"
+    android:layout_marginEnd="@dimen/sixteen_dp"
+    android:background="@color/transparent"
+    app:cardBackgroundColor="@color/transparent">
+
+    <ImageView
+        android:id="@+id/item_image"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="fitXY"
+        android:adjustViewBounds="true"/>
+
+</androidx.cardview.widget.CardView>

@@ -5,14 +5,19 @@ import android.graphics.Shader
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
+import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.observe
 import androidx.navigation.fragment.findNavController
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
@@ -27,11 +32,17 @@ import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.BaseNavFragment
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
+import gg.turnip.streamer.network.data.stream.CarouselData
+import gg.turnip.streamer.network.data.stream.StreamHomeData
+import gg.turnip.streamer.network.data.stream.StreamHomeResponse
+import gg.turnip.streamer.network.remote.Loading
+import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.service.StreamService
 import gg.turnip.streamer.utils.*
 import gg.turnip.streamer.utils.Constants.STREAM_ANNOUNCEMENT
 import gg.turnip.tunrip_rooms_api.RoomsApi
 import kotlinx.android.synthetic.main.fragment_game_start_stream.*
+import java.lang.Error
 
 class StreamGameStartFragment() : BaseNavFragment() {
 
@@ -89,6 +100,30 @@ class StreamGameStartFragment() : BaseNavFragment() {
             null,
             Shader.TileMode.CLAMP
         )
+        wireListerners()
+        initCarousel()
+        /**
+         * request for medata and save it to shared viewmodel
+         * */
+        if (AuthUtils.isUserTokenPresent()) {
+            sharedViewModel.meData(AuthUtils.getAccessToken())
+        }
+        checkForAnnouncements()
+        sharedViewModel.getStreamHome()
+
+    }
+
+    private fun initCarousel() {
+        promoCarousel.layoutManager = LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
+
+        promoCarousel.adapter =  StreamHomeCarouselAdapter(requireContext(), listOf(), object : OnItemClickListener {
+            override fun onItemClick(item: CarouselData) {
+                gg.turnip.streamer.utils.RandomUtils.launchURLinChrome(item.carouselUrl,requireContext())
+            }
+        })
+    }
+
+    private fun wireListerners() {
         btnSetupStream.setOnClickListener {
             if (findNavController().currentDestination?.id == R.id.StreamGameStartFragment)
                 findNavController().navigate(R.id.action_StreamGameStartFragment_to_StreamGameSelectFragment)
@@ -109,19 +144,50 @@ class StreamGameStartFragment() : BaseNavFragment() {
             AnalyticsApiImpl.track(requireContext(), Constants.Analytics.FAQ_HOME_SCREEN)
         }
 
-        /**
-         * request for medata and save it to shared viewmodel
-         * */
-        if (AuthUtils.isUserTokenPresent()) {
-            sharedViewModel.meData(AuthUtils.getAccessToken())
-        }
+        sharedViewModel.streamHome.observe(viewLifecycleOwner) { state ->
+            when (state) {
+                is Loading -> {
 
+                }
+                is Success<StreamHomeResponse> -> {
+                    populateHomeView(state.data.data)
+                }
+                is Error -> {
+
+                }
+                else -> {
+                    Log.d(TAG, "wireListerners: ")
+                }
+            }
+        }
+    }
+
+    private fun populateHomeView(data: StreamHomeData?) {
+        if (data == null) {
+            promo_container.visibility = View.GONE
+            ivBottom.visibility = View.VISIBLE
+        } else {
+            promo_container.visibility = View.VISIBLE
+            ivBottom.visibility = View.GONE
+
+            Glide.with(requireContext()).load(data.bannerImage).into(banner_image)
+            val adapter = promoCarousel.adapter
+            if (adapter is StreamHomeCarouselAdapter) {
+                adapter.updateContent(data.carousels)
+            }
+
+            data.liveStreams?.let {
+                start_streaming_tv.text = getString(R.string.like_a_pro)
+                stream_desc.text = getString(R.string.join_x_streamers,it)
+                stream_desc.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_steam_strike,0,0,0)
+            }
+
+        }
     }
 
 
     override fun onResume() {
         super.onResume()
-        checkForAnnouncements()
         if (App.getAPI(RoomsApi::class.java)?.isCurrentlyInAnyRooms() == true)
             App.getAPI(InAppNotificationApi::class.java)?.showInAppHeaderNotification()
         else
@@ -203,5 +269,9 @@ class StreamGameStartFragment() : BaseNavFragment() {
             dialog.show(childFragmentManager, "stream_announcement_bottom_sheet")
         }
 
+    }
+
+    companion object {
+        const val TAG = "StreamGameStartFragment"
     }
 }

@@ -26,6 +26,8 @@ import gg.turnip.streamer.encoder.video.Resolution
 import gg.turnip.streamer.infobar.InfoBarModel
 import gg.turnip.streamer.network.data.*
 import gg.turnip.streamer.network.data.kyc.EarningsResponse
+import gg.turnip.streamer.network.data.stream.StreamHomeData
+import gg.turnip.streamer.network.data.stream.StreamHomeResponse
 import gg.turnip.streamer.network.enitity.UserInfo
 import gg.turnip.streamer.network.remote.*
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.StreamChannelDialog
@@ -801,6 +803,25 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     var loginWithFB = MutableLiveData<Boolean>()
     var loginWithYt = MutableLiveData<Boolean>()
     var loginWithTwitch = MutableLiveData<Boolean>()
+
+
+    val streamHome: LiveData<StatefulResult<StreamHomeResponse>>
+        get() = _streamHome
+    private val _streamHome = MutableLiveData<StatefulResult<StreamHomeResponse>>()
+
+    fun getStreamHome() {
+        scope.launch(ApiConstant.context) {
+            try {
+                val data =
+                    StatefulResponseHandler(_streamHome) {
+                       repository.getStreamHome()
+                    }.handleResponse(context)
+            } catch (e: Exception) {
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : api/v1/streams/homep")
+            }
+        }
+    }
 
 
 }

@@ -12,6 +12,7 @@ import gg.turnip.streamer.network.remote.ApiClient
 import gg.turnip.streamer.ui.overlay.expanded.footer.OverlayFooterPanelViewModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatOverlayViewModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.donationOverlay.DonationOverlayViewModel
+import gg.turnip.streamer.ui.overlay.expanded.panel.roomsOverlay.RoomsOverlayViewModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.subscribersOverlay.SubscribersOverlayViewModel
 import gg.turnip.streamer.utils.Constants
 import kotlinx.coroutines.*
@@ -33,6 +34,7 @@ class ExpandedOverlayViewModel(micOn: Boolean, cameraOn: Boolean, screenShareOn:
             internalAudioFactor,
             selectedBitrateFactor
         )
+    val roomViewModel : RoomsOverlayViewModel = RoomsOverlayViewModel()
 
     var currentVideoBitrate : LiveData<Long?>? = null
 

@@ -15,6 +15,7 @@ object Constants {
     const val USER_ID = "user_id"
     const val FIRST_NAME = "first_name"
     const val LAST_NAME = "last_name"
+    const val USER_NAME = "user_name"
     const val PROFILE_PIC = "profile_pic_url"
     const val EMAILID = "email"
     const val FB_AUTH_TOKEN = "fb_auth_token"
@@ -68,6 +69,7 @@ object Constants {
     const val PROP_DONATIONS_SCREEN = "Donations Screen"
     const val EFFECTS_SCREEN = "effects_screen"
     const val PROP_EFFECTS_SCREEN = "Effects Screen"
+    const val PROP_ROOMS_SCREEN = "Rooms Tab Screen"
     const val SUBSCRIBERS_SCREEN = "subscribers_screen"
     const val PROP_SUBSCRIBERS_SCREEN = "Subscriber Screen"
 

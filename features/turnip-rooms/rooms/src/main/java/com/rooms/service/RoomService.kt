@@ -22,6 +22,7 @@ import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
 import com.example.turnip_audio.TurnipAudioApi
+import com.example.turnip_audio.data.RoomData
 import com.example.turnip_audio.data.SpeakerData
 import com.rooms.appState.PusherEventListener
 import com.rooms.database.ChatMessages
@@ -427,6 +428,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
         if (mJoinMuted) {
             muteMic()
         }
+        updateRoomInfo()
     }
 
     private fun setUpRawPlaybackAudio() {
@@ -454,17 +456,29 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
         if (isCurrentRoom) {
             killService()
         }
+        clearRoomInfo()
+    }
+
+    private fun updateRoomInfo() {
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipAudioApi::class.java)?.updateRoomInfo(RoomData(mChannelName,mThumnailUrl,mChannelKey,mRoomId,mRoomManager?.getMemberCount() ?: 1))
+    }
+
+    private fun clearRoomInfo() {
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipAudioApi::class.java)?.updateRoomInfo(null)
     }
 
     override fun onUserOffline(uId: Int, reason: String) {
         Log.d(TAG, "onUserOffline: ")
         fireRoomEvent(true, userConfigUpdate = false)
+        updateRoomInfo()
     }
 
     override fun onUserJoined(uId: Int, elapsed: Int) {
         Log.d(TAG, "onUserJoined: ")
         fireRoomEvent(true, userConfigUpdate = false)
+        updateRoomInfo()
     }
+
 
     override fun onAudioSpeakerStateChanged() {
         Log.d(TAG, "onAudioSpeakerStateChanged: ")

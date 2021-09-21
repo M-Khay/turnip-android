@@ -262,5 +262,7 @@
     <string name="stream_delay_60_sec_sub_title">No more stream sniping</string>
     <string name="stream_delay_90_sec_title">105 Seconds</string>
     <string name="stream_delay_90_sec_sub_title">For hosting tournaments</string>
+    <string name="no_active_room">No active room 😴</string>
+    <string name="join_a_room">Start or join a Turnip audio room, invite your viewers and have fun.</string>
 
 </resources>

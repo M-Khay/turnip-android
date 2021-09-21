@@ -295,8 +295,8 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
         mSpeakerOn = true
         Log.d(TAG, "onJoinChannelSuccess: ")
         mIsChannelJoined = true
-        roomAPIListener?.onChannelJoinSuccess("channel: $channel elapsed Time: $elapsed:")
         memberCount++
+        roomAPIListener?.onChannelJoinSuccess("channel: $channel elapsed Time: $elapsed:")
     }
 
     override fun onUserOffline(uid: Int, reason: Int) {

@@ -1,10 +1,17 @@
 package gg.turnip.realtime
 
+import android.content.Context
+import com.google.firebase.database.ValueEventListener
+
 interface TurnipRealTimeApi {
     fun connect()
     fun subscribe(subscribe: Subscribe, eventListener: TurnipRealTimeEventListener)
     fun unSubscribe(channelId: String);
     fun connectIfNotConnected()
+
+    //firebase database
+    fun subscribeToAudioRoom(context: Context, channelKey: String?, valueEventListener : ValueEventListener)
+    fun unsubscribeToAudioRoom(context : Context,channelKey: String?, valueEventListener : ValueEventListener)
 }
 
 interface TurnipRealTimeEventListener {

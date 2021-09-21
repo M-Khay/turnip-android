@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:background="@drawable/top_left_right_corners_round_color150"
+    android:paddingLeft="@dimen/sixteen_dp"
+    android:paddingTop="@dimen/eight_dp"
+    android:paddingRight="@dimen/sixteen_dp"
+    android:paddingBottom="@dimen/twenty_four_dp"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+
+    <include
+        android:id="@+id/handle"
+        layout="@layout/bottomsheet_handle"
+        android:layout_width="@dimen/twenty_four_dp"
+        android:layout_height="@dimen/four_dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginBottom="@dimen/twenty_four_dp" />
+
+    <TextView
+        android:id="@+id/title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:layout_constraintTop_toBottomOf="@+id/handle"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginTop="@dimen/twenty_four_dp"
+        android:fontFamily="@font/space_semibold"
+        tools:text="Select your team"
+        android:textColor="@color/colorWhite"
+        android:textSize="@dimen/twenty_sp" />
+
+    <TextView
+        android:id="@+id/subtitle"
+        android:layout_width="wrap_content"
+        app:layout_constraintTop_toBottomOf="@id/title"
+        android:layout_height="wrap_content"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        style="@style/SpaceMedium14spGreyMediumNormal"
+        tools:text="You will be representing this team in #FanWars"
+        android:layout_marginTop="@dimen/eight_dp"/>
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/selectValues"
+        android:layout_width="match_parent"
+        app:layout_constraintTop_toBottomOf="@id/subtitle"
+        android:layout_marginTop="@dimen/eight_dp"
+        android:layout_height="wrap_content"/>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

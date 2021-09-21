@@ -1,11 +1,14 @@
 package com.rooms.ui.room.details
 
-import android.app.Activity
 import android.app.Application
 import android.content.Context
+import android.widget.Toast
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import com.google.firebase.database.*
+import com.google.gson.Gson
+import com.rooms.firebaseDatabase.data.RoomInfoResponse
 import com.rooms.network.data.audioLobby.ChangeUserAudioLobbyRoleRequest
 import com.rooms.network.data.clubsettings.UpdateClubDetailsRequest
 import com.rooms.network.data.editroom.EditAudioLobbySettingsRequest
@@ -21,6 +24,7 @@ import com.rooms.ui.bottomSheetDialog.AUDIO_SOURCE
 import com.rooms.ui.bottomSheetDialog.AudioSource
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
+import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.streamer.network.remote.ApiConstant
 import gg.turnip.streamer.network.remote.StatefulResponseHandler
 import gg.turnip.streamer.network.remote.StatefulResult
@@ -33,7 +37,25 @@ import kotlinx.coroutines.launch
 import okhttp3.ResponseBody
 import kotlin.coroutines.CoroutineContext
 
-class RoomAudioLobbyViewModel(context: Application) : AndroidViewModel(context) {
+private val RoomAudioLobbyViewModel.valueEventListener: ValueEventListener
+    get() = object : ValueEventListener {
+        override fun onDataChange(snapshot: DataSnapshot) {
+            try {
+                val data: RoomInfoResponse? = snapshot.getValue(RoomInfoResponse::class.java)
+                    roomFirebaseDBData.postValue(data)
+                Log.d(RoomAudioLobbyViewModel.TAG, "onDataChange: members ${data?.members}")
+            } catch (e: Exception) {
+                Log.e(RoomAudioLobbyViewModel.TAG, "onDataChange: ${e.localizedMessage}", e)
+            }
+
+        }
+
+        override fun onCancelled(error: DatabaseError) {
+            Log.e(RoomAudioLobbyViewModel.TAG, "Can't listen to query $error", error.toException())
+        }
+    }
+
+class RoomAudioLobbyViewModel(val context: Application) : AndroidViewModel(context) {
 
     private val repository = ApiClient(context)
     private val coroutineContext: CoroutineContext get() = Job() + Dispatchers.Default
@@ -69,6 +91,8 @@ class RoomAudioLobbyViewModel(context: Application) : AndroidViewModel(context) 
     val memberRaiseHandResponse: LiveData<StatefulResult<Any>> get() = _memberRaiseHandResponse
 
     val roomStatusEvent: MutableLiveData<RoomEvent> = MutableLiveData()
+
+    val roomFirebaseDBData: MutableLiveData<RoomInfoResponse> = MutableLiveData()
 
     var audioSource: AudioSource = AudioSource.SPEAKER
 
@@ -265,6 +289,15 @@ class RoomAudioLobbyViewModel(context: Application) : AndroidViewModel(context) 
 
             }
         }
+    }
+
+    fun subscribeToFirebaseDB(channelKey: String?) {
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.subscribeToAudioRoom(context,channelKey,valueEventListener)
+    }
+
+
+    fun unsubscribeToFirebase(channelKey: String?) {
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.unsubscribeToAudioRoom(context,channelKey,valueEventListener)
     }
 
     companion object {

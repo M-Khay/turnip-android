@@ -43,7 +43,6 @@ data class RoomInfo(
 
     fun updateData(payload: RoomEventMetadata?) {
         payload?.let {
-            memberCount = it.memberCount
             it.members?.let { list ->
                 updateMembers(list)
             }
@@ -80,11 +79,12 @@ data class RoomInfo(
         }
     }
 
-    private fun updateMembers(roomMembers : List<RoomMemberInfo>) {
+    fun updateMembers(roomMembers : List<RoomMemberInfo>) {
         members.clear()
         roomMembers.let { membersAll ->
             members.addAll(membersAll)
         }
+        memberCount = members.size
     }
 
     fun addMember(member : RoomMemberInfo) {
@@ -100,11 +100,15 @@ data class RoomInfo(
         payload?.members?.let {
             updateMembers(it)
         }
-        val self = members.find { it.agoraUid == Prefs.getInt(Constants.ROOM_UID) }
+        val self = findSelfFromMemberList()
         self?.let { user ->
             publisher = user.publisher
+            role = user.role
         }
     }
+
+    private fun findSelfFromMemberList() =
+        members.find { it.agoraUid == Prefs.getInt(Constants.ROOM_UID) }
 
     fun updateAllData(meta: RoomEventMetadata) {
         try {
@@ -133,6 +137,16 @@ data class RoomInfo(
             Log.e(RoomDetailsContainerFragment.TAG, "onPusherEvent: ExceptionParsing",e )
         }
     }
+
+    fun updateInfoFromFirebase(memberList: List<RoomMemberInfo>) {
+        updateMembers(memberList)
+        val user = findSelfFromMemberList()
+        user?.let {
+            publisher = user.publisher
+            role = user.role
+
+        }
+    }
 }
 
 @Keep
@@ -146,8 +160,11 @@ data class RoomMemberInfo(
     val host: Boolean,
     val active : Boolean,
     val role : String,
-    val handRaised: Boolean?
-) : Serializable
+    val handRaised: Boolean?,
+    val score : Double?
+) : Serializable {
+    constructor(): this("","","","",-1,false,false,false,"",false,1.0)
+}
 
 @Keep
 data class RoomDetails(val description: String?, val eventTime: String?, val prizeMoney: Int?) :
@@ -217,7 +234,8 @@ enum class FieldName(val value: String) {
 @Keep
 enum class FieldType(val value: String){
     TEXT("text"),
-    TEXT_AREA("textArea")
+    TEXT_AREA("textArea"),
+    SELECT("select")
 }
 
 

@@ -27,6 +27,7 @@ object ApiConstant {
     const val COMMENT = "/api/v1/streams/{streamId}/comment"
 
     const val USER_EARNINGS = "/api/v1/users/earnings"
+    const val UPDATE_USER = "/api/v1/users"
 
     const val CUSTOM_RTMP = "/api/v1/streaming_accounts/custom_rtmp"
 

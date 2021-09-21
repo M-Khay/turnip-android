@@ -36,7 +36,8 @@
         app:layout_constraintStart_toStartOf="parent"
         android:lineSpacingExtra="5.6sp"
         android:autoLink="all"
-        android:singleLine="false"/>
+        android:singleLine="false"
+        android:textIsSelectable="true"/>
 
     <TextView
         android:id="@+id/announcement_title"

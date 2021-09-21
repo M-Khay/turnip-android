@@ -18,7 +18,7 @@ open class BaseNavFragment : Fragment() {
         requireActivity().onBackPressedDispatcher.addCallback(this.viewLifecycleOwner, callback)
     }
 
-    protected fun onBackPressed() {
+   open protected fun onBackPressed() {
         if (!findNavController().popBackStack()) {
             // Call finish() on your Activity
             requireActivity().finish()

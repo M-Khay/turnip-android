@@ -13,8 +13,7 @@
         android:layout_marginTop="@dimen/thirty_two_dp"
         app:layout_constraintStart_toStartOf="parent"
         android:text="@string/name_your_club_title"
-        style="@style/SpaceBold16spGreyMediumNormal"/>
-
+        style="@style/SpaceBold16spWhiteNormal"/>
 
     <com.google.android.material.textfield.TextInputEditText
         android:id="@+id/field_value"

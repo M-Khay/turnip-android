@@ -335,6 +335,19 @@ object Prefs {
     }
 
     /**
+     * Stores a String value.
+     *
+     * @param key   The name of the preference to modify.
+     * @param value The new value for the preference.
+     * @see android.content.SharedPreferences.Editor.putString
+     */
+    fun putStringSynchronously(key: String, value: String) : Boolean {
+        val editor = preferences.edit()
+        editor.putString(key, value)
+       return editor.commit()
+    }
+
+    /**
      * Stores a Set of Strings. On Honeycomb and later this will call the native implementation in
      * SharedPreferences.Editor, on older SDKs this will call [.putOrderedStringSet].
      * **Note that the native implementation of [Editor.putStringSet] does not reliably preserve the order of the Strings in the Set.**

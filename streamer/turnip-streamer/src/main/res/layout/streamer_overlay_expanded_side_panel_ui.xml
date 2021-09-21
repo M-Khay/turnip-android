@@ -154,11 +154,11 @@
             android:background="@drawable/background_rounded_corner_gray_18dp">
 
             <ImageView
-                android:layout_width="42dp"
-                android:layout_height="42dp"
+                android:layout_width="16dp"
+                android:layout_height="16dp"
                 android:layout_gravity="center"
                 android:alpha="0.5"
-                android:src="@drawable/ic_your_room" />
+                android:src="@drawable/ic_room_overlay" />
         </FrameLayout>
 
         <TextView

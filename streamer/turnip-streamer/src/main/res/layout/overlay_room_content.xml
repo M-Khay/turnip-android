@@ -70,9 +70,11 @@
             style="@style/SpaceSemiBold14spWhiteNormal"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/one_hundred_dp"
             android:layout_marginTop="@dimen/fourteen_dp"
+            android:maxLines="2"
+            android:layout_marginRight="@dimen/thirty_two_dp"
             app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toBottomOf="@id/room_image" />
 
         <TextView
@@ -85,6 +87,9 @@
             android:drawableStart="@drawable/ic_color_people"
             android:paddingStart="@dimen/eight_dp"
             android:paddingEnd="@dimen/eight_dp"
+            android:paddingTop="@dimen/two_dp"
+            android:paddingBottom="@dimen/two_dp"
+            android:layout_marginBottom="@dimen/two_dp"
             android:drawablePadding="@dimen/four_dp"
             app:layout_constraintStart_toEndOf="@id/room_name"
             app:layout_constraintTop_toTopOf="@id/room_name" />

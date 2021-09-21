@@ -20,7 +20,7 @@ import kotlinx.coroutines.withContext
 import java.util.concurrent.CancellationException
 
 
-val APP_ID: String =  if (BuildConfig.DEBUG&& false) "827ae7f1d13b438c8e3ba51d5db386ba" else "0192de18ed5449848a2e407a38749122"
+val APP_ID: String =  if (BuildConfig.DEBUG) "827ae7f1d13b438c8e3ba51d5db386ba" else "0192de18ed5449848a2e407a38749122"
 
 class ChatsManager(
     val context: Context,

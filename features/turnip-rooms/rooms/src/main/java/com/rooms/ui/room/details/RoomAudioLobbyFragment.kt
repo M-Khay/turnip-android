@@ -491,6 +491,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                     updateReaction(RoomReactions.POOP.reaction)
                 }
                 else -> {
+                    updateReaction(RoomReactions.NONE.reaction)
                 }
             }
              it.dismiss()
@@ -502,6 +503,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
             it.getContentView().findViewById<ImageView>(R.id.claps).setOnClickListener(reactionClickListener)
             it.getContentView().findViewById<ImageView>(R.id.poop).setOnClickListener(reactionClickListener)
             it.getContentView().findViewById<ImageView>(R.id.down_hand).setOnClickListener(reactionClickListener)
+            it.getContentView().findViewById<ImageView>(R.id.none).setOnClickListener(reactionClickListener)
         }
     }
 
@@ -545,7 +547,6 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     private fun updateControlView() {
         roomInfo?.let {
             updateMicControlVisibility(it)
-            binding.controlsView.audio_room_reactions.visibility = if (it.hasAudience && !it.publisher) View.VISIBLE else View.GONE
         }
     }
 

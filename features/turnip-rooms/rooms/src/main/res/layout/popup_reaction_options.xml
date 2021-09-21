@@ -62,4 +62,13 @@
         app:layout_constraintStart_toEndOf="@id/laugh"
         app:layout_constraintTop_toTopOf="parent" />
 
+    <ImageView
+        android:id="@+id/none"
+        android:layout_width="@dimen/thirty_two_dp"
+        android:layout_height="@dimen/thirty_two_dp"
+        android:layout_marginStart="@dimen/twelve_dp"
+        android:src="@drawable/ic_cross_with_rounded_border"
+        app:layout_constraintStart_toEndOf="@id/down_hand"
+        app:layout_constraintTop_toTopOf="parent" />
+
 </androidx.constraintlayout.widget.ConstraintLayout>

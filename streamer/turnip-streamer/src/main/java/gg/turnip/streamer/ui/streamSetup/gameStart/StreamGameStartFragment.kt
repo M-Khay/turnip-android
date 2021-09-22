@@ -118,9 +118,13 @@ class StreamGameStartFragment() : BaseNavFragment() {
 
         promoCarousel.adapter =  StreamHomeCarouselAdapter(requireContext(), listOf(), object : OnItemClickListener {
             override fun onItemClick(item: CarouselData) {
-                gg.turnip.streamer.utils.RandomUtils.launchURLinChrome(item.carouselUrl,requireContext())
+                launchCarouselUrl(item.carouselUrl)
             }
         })
+    }
+
+    private fun launchCarouselUrl(url: String) {
+        gg.turnip.streamer.utils.RandomUtils.launchURLinChrome(url, requireContext())
     }
 
     private fun wireListerners() {
@@ -171,6 +175,9 @@ class StreamGameStartFragment() : BaseNavFragment() {
             ivBottom.visibility = View.GONE
 
             Glide.with(requireContext()).load(data.bannerImage).into(banner_image)
+            banner_image.setOnClickListener {
+                launchCarouselUrl(data.bannerUrl)
+            }
             val adapter = promoCarousel.adapter
             if (adapter is StreamHomeCarouselAdapter) {
                 adapter.updateContent(data.carousels)

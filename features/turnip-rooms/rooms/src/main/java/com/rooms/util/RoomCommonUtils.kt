@@ -1,6 +1,7 @@
 package com.rooms.util
 
 import android.content.Context
+import android.content.Intent
 import android.util.TypedValue
 import android.widget.TextView
 import com.example.rooms_ui.R
@@ -119,5 +120,8 @@ object RoomCommonUtils {
         if (permissions.isNullOrEmpty()) return false
         return permissions.firstOrNull { it == "changeRole_club" } != null    }
 
+    fun isRoomDeeplink(intent: Intent?): Boolean {
+        return (intent?.dataString?.contains("https://clubs.turnip.gg/") ?: false) || (intent?.dataString?.contains("https://rooms.turnip.gg/") ?: false)
+    }
 
 }

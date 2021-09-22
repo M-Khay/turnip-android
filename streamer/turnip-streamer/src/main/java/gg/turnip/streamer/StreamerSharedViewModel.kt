@@ -245,6 +245,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     var streamCamera: Boolean? = null
     var streamAudio: Boolean? = null
     var streamOverlay: Boolean? = null
+    var clientStream: Boolean? = null
 
 
     var googleAuthToken = MutableLiveData<String>()
@@ -400,6 +401,8 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                     streamId = data.data._id
                     channelId = data.data.channelId
                     streamOverlay = (data.data.clientOverlay ?: false)
+                    clientStream = data.data.clientStream ?: false
+
                     _showLoader.postValue(false)
                 } else {
                     rtmpUrl = null

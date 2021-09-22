@@ -26,6 +26,7 @@ import gg.turnip.performance.monitoring.TurnipPerformanceMonitoringApi
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamManager
+import gg.turnip.streamer.StreamerNavHostFragment
 import gg.turnip.streamer.StreamerNavHostFragment.Companion.CHANNEL_ID
 import gg.turnip.streamer.StreamerNavHostFragment.Companion.STARTING_ACTIVITY
 import gg.turnip.streamer.StreamerNavHostFragment.Companion.STREAM_ACTIVE
@@ -41,6 +42,9 @@ import gg.turnip.streamer.camera.TurnipCameraManager
 import gg.turnip.streamer.camera.ui.AutoFitTextureView
 import gg.turnip.streamer.donation.DonationEffect
 import gg.turnip.streamer.encoder.video.Resolution
+import gg.turnip.streamer.network.data.ClientRTMPPublish
+import gg.turnip.streamer.network.data.ClientRTMPPublishDone
+import gg.turnip.streamer.network.data.ClientRTMPUpdate
 import gg.turnip.streamer.network.remote.ApiClient
 import gg.turnip.streamer.network.remote.ApiConstant
 import gg.turnip.streamer.network.remote.ResponseHandler
@@ -122,6 +126,13 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         System.currentTimeMillis() + 20 * 1000 - FRAME_DROP_WARNING_TOAST_INTERVAL
     private val handler: Thread.UncaughtExceptionHandler =
         Thread.getDefaultUncaughtExceptionHandler()
+
+    private val updateHandler: Handler = Handler(Looper.getMainLooper())
+    private val rtmpUpdateCallback = Runnable {
+        rtmpUpdateCall()
+    }
+
+    private var publishUpdates = false
 
     override fun onCreate() {
         repository = ApiClient(application.applicationContext)
@@ -367,6 +378,8 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
     fun stopService(isStreamEnd: Boolean) {
         Log.d(TAG, "Stop service")
         endStream(isStreamEnd)
+        rtmpPublishDoneCall()
+        mainHandler.removeCallbacks(rtmpUpdateCallback)
     }
 
     private fun stopServiceBeforeLive(isStreamEnd: Boolean) {
@@ -752,8 +765,9 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                     ResponseHandler(repository.cancelStream(it)).handleResponse(this@StreamService)
                     stopServiceNotification(isStreamEnd)
                 } ?: stopServiceNotification(isStreamEnd)
-            }catch (e : java.lang.Exception){
-                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)?.logExceptionWithMessage(e,"API : api/v1/streams/{streamId}/cancel")
+            } catch (e: java.lang.Exception) {
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : api/v1/streams/{streamId}/cancel")
 
             }
         }
@@ -769,6 +783,14 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
     override fun onConnectionSuccessRtmp() {
         Log.d(TAG, "onConnectionSuccessRtmp | Streaming: $streamRunning")
         sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STARTED.action))
+
+        publishUpdates = true
+        rtmpPublishCall()
+        if (!streamRunning) {
+            // start update publish when the stream start first time
+            mainHandler.postDelayed(rtmpUpdateCallback, 30000)
+        }
+
         streamRunning = true
         updateNotificationToInformStreamLive()
         TurnipPlatformApiImpl.getApp()
@@ -794,6 +816,8 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
 
     override fun onConnectionFailedRtmp(reason: String) {
         Log.d(TAG, "onConnectionFailedRtmp | Streaming: $streamRunning | reason: $reason")
+        publishUpdates = false
+        rtmpPublishDoneCall()
         mainHandler.postDelayed({
             if (streamRunning || captureIntentData?.getBooleanExtra(STREAM_ACTIVE, false) == true) {
                 overlayManager?.streamOffline()
@@ -802,8 +826,11 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                     showRetryDialog()
                 }
             } else {
-                AnalyticsApiImpl.track(this, Constants.Analytics.STREAM_FAILED, Property(
-                    REASON, reason))
+                AnalyticsApiImpl.track(
+                    this, Constants.Analytics.STREAM_FAILED, Property(
+                        REASON, reason
+                    )
+                )
 //                sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STOPPED.action))
 //                mainHandler.post {
 //                    Toast.makeText(this, "RTMP connection Failed", Toast.LENGTH_LONG).show()
@@ -854,7 +881,56 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
 
     override fun onDestroy() {
         super.onDestroy()
-        TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)?.track(this, STREAM_SERVICE_DESTROYED)
+        TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)
+            ?.track(this, STREAM_SERVICE_DESTROYED)
         streamManager?.managerDestroy()
+    }
+
+    private fun rtmpPublishCall() {
+        coroutineScope.launch(ApiConstant.context) {
+            captureIntentData?.run {
+                getBooleanExtra(StreamerNavHostFragment.CLIENT_STREAM, false).let { clientStream ->
+                    if (clientStream) {
+                        getStringExtra(STREAM_ID)?.let { id ->
+                            ResponseHandler(repository.rtmpPublish(ClientRTMPPublish(id))).handleResponse(
+                                this@StreamService
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private fun rtmpPublishDoneCall() {
+        coroutineScope.launch(ApiConstant.context) {
+            captureIntentData?.run {
+                getBooleanExtra(StreamerNavHostFragment.CLIENT_STREAM, false).let { clientStream ->
+                    if (clientStream) {
+                        getStringExtra(STREAM_ID)?.let { id ->
+                            ResponseHandler(repository.rtmpPublishDone(ClientRTMPPublishDone(id))).handleResponse(
+                                this@StreamService
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private fun rtmpUpdateCall() {
+        coroutineScope.launch(ApiConstant.context) {
+            captureIntentData?.run {
+                getBooleanExtra(StreamerNavHostFragment.CLIENT_STREAM, false).let { clientStream ->
+                    if (publishUpdates && clientStream) {
+                        getStringExtra(STREAM_ID)?.let { id ->
+                            ResponseHandler(repository.rtmpUpdate(ClientRTMPUpdate(id))).handleResponse(
+                                this@StreamService
+                            )
+                        }
+                    }
+                }
+            }
+        }
     }
 }

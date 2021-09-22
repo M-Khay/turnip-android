@@ -1,7 +1,9 @@
 package gg.turnip.streamer.ui.streamSetup.gameStart
 
+import android.content.Intent
 import android.graphics.LinearGradient
 import android.graphics.Shader
+import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -124,7 +126,10 @@ class StreamGameStartFragment() : BaseNavFragment() {
     }
 
     private fun launchCarouselUrl(url: String) {
-        gg.turnip.streamer.utils.RandomUtils.launchURLinChrome(url, requireContext())
+        val intent = Intent(context, Class.forName("gg.turnip.android.ui.home.HomeActivity")).apply {
+            data = Uri.parse(url)
+        }
+        requireContext().startActivity(intent)
     }
 
     private fun wireListerners() {

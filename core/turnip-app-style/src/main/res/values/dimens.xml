@@ -81,7 +81,7 @@
     <dimen name="facebook_max_width_1920">115dp</dimen>
     <dimen name="twitter_max_width_1920">64dp</dimen>
     <dimen name="upi_max_width_1920">108dp</dimen>
-
+    <dimen name="one_ninety_two">192dp</dimen>
 
 
 </resources>

@@ -262,5 +262,7 @@
     <string name="stream_delay_60_sec_sub_title">No more stream sniping</string>
     <string name="stream_delay_90_sec_title">105 Seconds</string>
     <string name="stream_delay_90_sec_sub_title">For hosting tournaments</string>
+    <string name="op_turnip_stream">Whoo! Another OP Turnip stream 🎊</string>
+    <string name="share_screenshot_stream">Take a screenshot and share your win.Tag us @turnip_live for a surprise 😉</string>
 
 </resources>

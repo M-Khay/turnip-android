@@ -395,7 +395,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                     rtmpUrl = data.data.rtmp.url
                     streamId = data.data._id
                     channelId = data.data.channelId
-                    streamOverlay = data.data.rtmp.clientOverlay
+                    streamOverlay = (data.data.rtmp.clientOverlay ?: false)
                     _showLoader.postValue(false)
                 } else {
                     rtmpUrl = null

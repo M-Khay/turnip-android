@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:paddingStart="@dimen/twelve_dp"
+    android:paddingTop="@dimen/sixteen_dp"
+    android:paddingEnd="@dimen/twelve_dp"
+    android:paddingBottom="@dimen/twenty_dp">
+
+    <ImageView
+        android:id="@+id/love"
+        android:layout_width="@dimen/thirty_two_dp"
+        android:layout_height="@dimen/thirty_two_dp"
+        android:src="@drawable/ic_emoji_love"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <ImageView
+        android:id="@+id/hundred"
+        android:layout_width="@dimen/thirty_two_dp"
+        android:layout_height="@dimen/thirty_two_dp"
+        android:layout_marginStart="@dimen/twelve_dp"
+        android:src="@drawable/ic_emoji_100"
+        app:layout_constraintStart_toEndOf="@id/love"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <ImageView
+        android:id="@+id/claps"
+        android:layout_width="@dimen/thirty_two_dp"
+        android:layout_height="@dimen/thirty_two_dp"
+        android:layout_marginStart="@dimen/twelve_dp"
+        android:src="@drawable/ic_emoji_clap"
+        app:layout_constraintStart_toEndOf="@id/hundred"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <ImageView
+        android:id="@+id/poop"
+        android:layout_width="@dimen/thirty_two_dp"
+        android:layout_height="@dimen/thirty_two_dp"
+        android:layout_marginStart="@dimen/twelve_dp"
+        android:src="@drawable/ic_emoji_poop"
+        app:layout_constraintStart_toEndOf="@id/claps"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <ImageView
+        android:id="@+id/laugh"
+        android:layout_width="@dimen/thirty_two_dp"
+        android:layout_height="@dimen/thirty_two_dp"
+        android:layout_marginStart="@dimen/twelve_dp"
+        android:src="@drawable/ic_emoji_laugh"
+        app:layout_constraintStart_toEndOf="@id/poop"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <ImageView
+        android:id="@+id/down_hand"
+        android:layout_width="@dimen/thirty_two_dp"
+        android:layout_height="@dimen/thirty_two_dp"
+        android:layout_marginStart="@dimen/twelve_dp"
+        android:src="@drawable/ic_emoji_hand_down"
+        app:layout_constraintStart_toEndOf="@id/laugh"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <ImageView
+        android:id="@+id/none"
+        android:layout_width="@dimen/thirty_two_dp"
+        android:layout_height="@dimen/thirty_two_dp"
+        android:layout_marginStart="@dimen/twelve_dp"
+        android:src="@drawable/ic_cross_with_rounded_border"
+        app:layout_constraintStart_toEndOf="@id/down_hand"
+        app:layout_constraintTop_toTopOf="parent" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

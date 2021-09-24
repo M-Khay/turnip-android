@@ -43,6 +43,7 @@ object ApiConstant {
     const val GET_DONATION = "api/v1/rooms/{id}/donations"
     const val ENABLE_DONATION = "api/v1/rooms/{roomId}/donations"
     const val RAISE_HAND = "/api/v1/rooms/{roomId}/raise_hand"
+    const val UPDATE_ROOM_REACTION = "/api/v1/rooms/{roomId}/interaction"
 
 
     const val GOOGLE_AUTH = "api/v1/oauth/callback/google"

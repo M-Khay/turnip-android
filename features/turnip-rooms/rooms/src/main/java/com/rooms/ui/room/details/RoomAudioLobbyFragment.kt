@@ -11,6 +11,7 @@ import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import androidx.core.content.ContextCompat
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.viewModels
@@ -35,12 +36,17 @@ import com.rooms.ui.bottomSheetDialog.AudioLobbyMemberOptionDialogFragment
 import com.rooms.ui.bottomSheetDialog.AudioSource
 import com.rooms.ui.bottomSheetDialog.ChangeAudioLobbySettingsDialogFragment
 import com.rooms.ui.bottomSheetDialog.ChangeAudioSourceDialogFragment
+import com.rooms.ui.coachmark.DonationCoachmarkRoomOwner
 import com.rooms.ui.main.RoomSharedViewModel
 import com.rooms.ui.room.container.RoomDetailsContainerFragment
 import com.rooms.ui.room.container.RoomDetailsContainerViewModel
+import com.rooms.ui.room.roomreactions.RoomReactions
+import com.rooms.ui.room.roomreactions.RoomReactionsPopUp
 import com.rooms.util.RoomCommonUtils
 import com.rooms.util.RoomPrefsUtil
 import com.rooms.util.RoomPrefsUtil.getUID
+import com.skydoves.balloon.Balloon
+import com.skydoves.balloon.balloon
 import com.turnip.rooms_api.RoomManager
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.EventType
@@ -50,10 +56,13 @@ import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import kotlinx.android.parcel.Parcelize
+import kotlinx.android.synthetic.main.bottomview_room_details_control.*
 import kotlinx.android.synthetic.main.bottomview_room_details_control.view.*
 import kotlinx.android.synthetic.main.empty_audio_room_ghost_view.*
 import kotlinx.android.synthetic.main.error_tryagain_room_details.*
 import kotlinx.android.synthetic.main.fragment_room_audio_lobby.*
+import kotlinx.android.synthetic.main.fragment_room_audio_lobby.loading_view
+import kotlinx.android.synthetic.main.fragment_room_details_container.*
 import java.lang.Error
 import kotlin.collections.isNullOrEmpty as isNullOrEmpty1
 
@@ -87,6 +96,8 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     private var mRooMembersViewAdapter: RoomMembersViewAdapter? = null
     private var isJoined = false
 
+    private val reactionBalloon by balloon(RoomReactionsPopUp::class)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         args = arguments?.getParcelable(ROOM_DETAILS_ARGS)
@@ -109,6 +120,56 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         viewModel.onCreate()
         empty_room_invite_button.setOnClickListener {
             inviteUsingLink()
+        }
+        setUpReactionView()
+    }
+
+    private fun setUpReactionView() {
+        reactionBalloon?.let {
+            val reactionClickListener: View.OnClickListener = View.OnClickListener { view ->
+                when (view.id) {
+                    R.id.love -> {
+                        updateReaction(RoomReactions.LOVE.reaction)
+                    }
+                    R.id.laugh -> {
+                        updateReaction(RoomReactions.LAUGH.reaction)
+                    }
+                    R.id.claps -> {
+                        updateReaction(RoomReactions.CLAPS.reaction)
+                    }
+                    R.id.hundred -> {
+                        updateReaction(RoomReactions.HUNDRED.reaction)
+                    }
+                    R.id.down_hand -> {
+                        updateReaction(RoomReactions.HAND_DOWN.reaction)
+                    }
+                    R.id.poop -> {
+                        updateReaction(RoomReactions.POOP.reaction)
+                    }
+                    else -> {
+                        updateReaction(RoomReactions.NONE.reaction)
+                    }
+                }
+                it.dismiss()
+            }
+            it.getContentView().findViewById<ImageView>(R.id.love)
+                .setOnClickListener(reactionClickListener)
+            it.getContentView().findViewById<ImageView>(R.id.laugh)
+                .setOnClickListener(reactionClickListener)
+            it.getContentView().findViewById<ImageView>(R.id.hundred)
+                .setOnClickListener(reactionClickListener)
+            it.getContentView().findViewById<ImageView>(R.id.claps)
+                .setOnClickListener(reactionClickListener)
+            it.getContentView().findViewById<ImageView>(R.id.poop)
+                .setOnClickListener(reactionClickListener)
+            it.getContentView().findViewById<ImageView>(R.id.down_hand)
+                .setOnClickListener(reactionClickListener)
+            it.getContentView().findViewById<ImageView>(R.id.none)
+                .setOnClickListener(reactionClickListener)
+
+            it.setOnBalloonDismissListener {
+                audio_room_reactions.isActivated = false
+            }
         }
     }
 
@@ -235,13 +296,17 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     private fun wireObservers() {
 
         viewModel.memberRaiseHandResponse.observe(viewLifecycleOwner, Observer {
-            if( it is Success) {
-                binding.controlsView.hand_control.isEnabled = true
-                raiseHandToggleSuccess()
-            } else if( it is Loading) {
-                binding.controlsView.hand_control.isEnabled = false
-            } else if (it is Error) {
-                binding.controlsView.hand_control.isEnabled = true
+            when (it) {
+                is Success -> {
+                    binding.controlsView.hand_control.isEnabled = true
+                    raiseHandToggleSuccess()
+                }
+                is Loading -> {
+                    binding.controlsView.hand_control.isEnabled = false
+                }
+                is Error -> {
+                    binding.controlsView.hand_control.isEnabled = true
+                }
             }
         })
 
@@ -252,7 +317,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                     is Success<RoomDetailsResponse> -> {
                         binding.roomContainerSwipe.isRefreshing = false
                         roomInfo = state.data.data
-                        initControlsView()
+                        updateMicStatus()
                         updateSettingsView()
                         binding.errorView.visibility = View.GONE
                         binding.roomDetailsContainer.visibility = View.VISIBLE
@@ -420,7 +485,8 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                                 true,
                                 roomInfo.role,
                                 false,
-                                1.0
+                                1.0,
+                                ""
                             )
                     )
                     Log.d(TAG, " #### added to list: ")
@@ -433,9 +499,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     }
 
     private fun initControlsView() {
-        val event = RoomRxBus.getLatestValue()
-        binding.controlsView.mic_control.isActivated =
-            if (event is RoomEvent && event.channelKey == args?.channelKey) event.micOn else false
+        updateMicStatus()
         binding.controlsView.mic_control.setOnClickListener { toggleMic() }
         binding.controlsView.hand_control.setOnClickListener { toggleAudienceHand() }
         binding.controlsView.leave.setOnClickListener { onLeaveChannelClick() }
@@ -444,6 +508,22 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                 childFragmentManager, tag
             )
         }
+        binding.controlsView.audio_room_reactions.setOnClickListener { onEmojiIconClicked() }
+    }
+
+    private fun updateMicStatus() {
+        val event = RoomRxBus.getLatestValue()
+        binding.controlsView.mic_control.isActivated =
+            if (event is RoomEvent && event.channelKey == args?.channelKey) event.micOn else false
+    }
+
+    private fun onEmojiIconClicked() {
+            reactionBalloon?.showAlignBottom(audio_room_reactions, 140, 0)
+            audio_room_reactions.isActivated = true
+    }
+
+    private fun updateReaction(reaction : String) {
+        viewModel.addReactionForRoom(args!!.roomID, reaction)
     }
 
     private fun updateSettingsView() {

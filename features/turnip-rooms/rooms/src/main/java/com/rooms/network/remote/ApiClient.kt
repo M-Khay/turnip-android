@@ -3,6 +3,7 @@ package com.rooms.network.remote
 import android.content.Context
 import com.example.rooms_ui.BuildConfig
 import com.facebook.stetho.okhttp3.StethoInterceptor
+import com.rooms.network.data.audioLobby.ChangeRoomReactionRequest
 import com.rooms.network.data.audioLobby.ChangeUserAudioLobbyRoleRequest
 import com.rooms.network.data.clubsettings.UpdateClubDetailsRequest
 import com.rooms.network.data.donation.SendDonationRequest
@@ -24,6 +25,7 @@ import gg.turnip.streamer.utils.Config
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
+import retrofit2.Response
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
@@ -182,6 +184,8 @@ class ApiClient(context: Context) {
     suspend fun getRoomRegistrationEntries(roomId: String) = apiService.getRoomRegistrationEntries(roomId)
 
     suspend fun raiseHandForRoom(roomId: String, raiseHandRequestBody: RaiseHandRequestBody) = apiService.raiseHandForRoom(roomId,raiseHandRequestBody)
+
+    suspend fun updateRoomReaction(roomID: String, reaction: ChangeRoomReactionRequest) = apiService.updateRoomReaction(roomID,reaction)
 
 }
 

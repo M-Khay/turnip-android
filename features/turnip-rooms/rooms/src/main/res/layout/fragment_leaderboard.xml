@@ -1,0 +1,36 @@
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    tools:context="com.rooms.ui.club.SneakPeakFragment">
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvLeaderBoardHashtag"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginTop="@dimen/twenty_four_dp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvLeaderBoard"
+        app:layout_constraintTop_toBottomOf="@id/rvLeaderBoardHashtag"
+        app:layout_constraintBottom_toTopOf="@id/note"
+        app:layout_constraintStart_toStartOf="parent"
+        android:layout_width="match_parent"
+        android:layout_height="0dp" />
+
+    <TextView
+        android:id="@+id/note"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:layout_constraintBottom_toBottomOf="parent"
+        style="@style/Rubik12spWhiteNormal"
+        android:paddingEnd="@dimen/twenty_six_dp"
+        android:paddingStart="@dimen/twenty_six_dp"
+        android:paddingTop="@dimen/sixteen_dp"
+        android:paddingBottom="@dimen/sixteen_dp"
+        android:text="📌 Note: Leaderboard will be updated everyday at 10am" />
+</androidx.constraintlayout.widget.ConstraintLayout>

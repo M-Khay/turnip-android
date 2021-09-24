@@ -17,7 +17,7 @@
     <string name="claim_audio_room">Claim Room</string>
     <string name="claim_now_text">Claim Now</string>
     <string name="your_audio_room_title">Audio room</string>
-    <string name="get_started_with_clubs_tex">Get started with Clubs</string>
+    <string name="get_started_with_clubs_tex">Start Your Club</string>
     <string name="get_started_with_clubs_sub_heading_tex">Your first ever club is ready to be claimed. Go ahead and start vibing!</string>
     <string name="your_club_title">Your Club</string>
     <string name="your_audio_room_sub_title">Signup to claim</string>
@@ -72,7 +72,9 @@
     <string name="set_room_icon_title">Set a Room Icon</string>
     <string name="create_room_info_text">Personal rooms are private by default</string>
     <string name="create_room_inside_club_info_text">You can edit the room details anytime later</string>
-    <string name="room_about_text">What’s this room about?</string>
+    <string name="room_about_text">What’s happening?</string>
+    <string name="with_text">With?</string>
+    <string name="where_text">Where?</string>
 
     <string name="create_a_club_title">Start a club</string>
     <string name="create_a_club_room_title">Create a club room</string>
@@ -85,10 +87,11 @@
     <string name="now_owned_club_title">No owned club</string>
     <string name="now_owned_club_sub_title">You don’t own a club yet. Start a new club to create a club room</string>
     <string name="create_a_club_button_text">Start</string>
+    <string name="create_a_room_button_text">Start Room</string>
     <string name="no_club_owned_start_button_text">Start a club</string>
 
     <string name="create_club_room_button_text">Start</string>
-    <string name="create_personal_room_button_text">Start</string>
+    <string name="create_personal_room_button_text">Start Room</string>
     <string name="create_personal_room_text">Create a personal room</string>
     <string name="create_a_new_room">Create a New Room</string>
     <string name="club_name">Club Name</string>

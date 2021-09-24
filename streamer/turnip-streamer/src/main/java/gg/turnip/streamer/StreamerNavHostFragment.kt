@@ -42,7 +42,7 @@ import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerSetupGame
 import gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container.infobar.StreamerAddOverlayWidgetViewModel
 import gg.turnip.streamer.utils.*
 
-class StreamerNavHostFragment() : Fragment(), ActivityCompat.OnRequestPermissionsResultCallback {
+class StreamerNavHostFragment : Fragment(), ActivityCompat.OnRequestPermissionsResultCallback {
 
 
     //    private val viewModel: StreamerSharedViewModel by navGraphViewModels(R.id.nav_graph)
@@ -176,6 +176,7 @@ class StreamerNavHostFragment() : Fragment(), ActivityCompat.OnRequestPermission
                         putExtra(STREAM_ID, viewModel.getStreamId())
                         putExtra(STREAM_CAMERA, viewModel.streamCamera)
                         putExtra(STREAM_AUDIO, viewModel.streamAudio)
+                        putExtra(STREAM_OVERLAY, viewModel.streamOverlay)
                         putExtra(STARTING_ACTIVITY, requireActivity().javaClass)
                     }
 
@@ -385,6 +386,7 @@ class StreamerNavHostFragment() : Fragment(), ActivityCompat.OnRequestPermission
         const val STREAM_BITRATE = "stream_bitrate"
         const val STREAM_ACTIVE = "stream_active"
         const val STREAM_AUDIO = "stream_audio"
+        const val STREAM_OVERLAY = "stream_overlay"
         const val STARTING_ACTIVITY = "starting_activity"
 
         const val STREAM_RUNNING = "gg.turnip.android.stream.running"

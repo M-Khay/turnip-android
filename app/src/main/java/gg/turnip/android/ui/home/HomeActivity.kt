@@ -1,5 +1,7 @@
 package gg.turnip.android.ui.home
 
+import android.app.AlertDialog
+import android.content.DialogInterface
 import android.content.Intent
 import android.content.res.Configuration
 import android.os.Bundle
@@ -22,12 +24,16 @@ import com.skydoves.balloon.balloon
 import gg.turnip.android.R
 import gg.turnip.android.`attribution-partner`.AttributionApi
 import gg.turnip.android.ui.bottomsheet.WelcomeDialogFragment
+import gg.turnip.app.update.AppUpdateApi
+import gg.turnip.app.update.DownloadState
+import gg.turnip.app.update.UpdateType
 import gg.turnip.auth.helper.activity.SignInActivity
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.in_app_notification.InAppNotificationApi
 import gg.turnip.platform.App
 import gg.turnip.platform.TurnipActivity
 import gg.turnip.platform.TurnipPlatformApiImpl
+import gg.turnip.streamer.BuildConfig
 import gg.turnip.streamer.StreamerNavHostFragment
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.StatefulResult
@@ -42,6 +48,7 @@ import kotlinx.android.synthetic.main.activity_main.*
 
 class HomeActivity : AppCompatActivity(), TurnipActivity {
     private val viewModel: HomeViewModel by viewModels()
+    private var appUpdateType: UpdateType = UpdateType.APP_STORE
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -86,6 +93,7 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
     override fun onResume() {
         super.onResume()
         showAudioIssueNudge()
+        checkForUpdate()
     }
 
     private fun showAudioIssueNudge() {
@@ -103,12 +111,15 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         val fragmentTransaction = supportFragmentManager.beginTransaction()
         val inAppHeaderNotificationFragment =
             App.getAPI(InAppNotificationApi::class.java)?.getInAppHeaderNotificationFragment()
+
         inAppHeaderNotificationFragment?.let {
-            fragmentTransaction.replace(
-                R.id.in_app_header_notification_container,
-                it
-            )
-            fragmentTransaction.commit()
+            if (inAppHeaderNotificationFragment.isAdded.not()) {
+                    fragmentTransaction.replace(
+                        R.id.in_app_header_notification_container,
+                        it
+                    )
+                    fragmentTransaction.commit()
+            }
         }
 
     }
@@ -162,6 +173,7 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         Prefs.putString(Constants.USER_ID, userId)
         Prefs.putString(Constants.FIRST_NAME, userData.firstName ?: "")
         Prefs.putString(Constants.LAST_NAME, userData.lastName ?: "")
+        Prefs.putString(Constants.USER_NAME, userData.firstName +" "+ userData.lastName ?: "")
         Prefs.putString(Constants.PROFILE_PIC, userData.profilePicUrl ?: "")
         Prefs.putString(Constants.EMAIL, userData.email ?: "")
         Prefs.putInt(Constants.ROOM_UID, userData.agoraUid ?: 0)
@@ -235,20 +247,32 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == SignInActivity.RC_SIGN_IN) {
-//            if (requestCode == SignInActivity.RC_SIGN_IN && resultCode == -1)
-//                showRoomClaimedFloatingNotification()
 
-            val token = data?.getStringExtra(SignInActivity.ACCESS_TOKEN)
-            token?.let {
-                val type = data.getStringExtra("type")
-                if (type == SignInActivity.GOOGLE_SIGN_IN) {
-                    onGoogleAccessToken(it)
-                } else if (type == SignInActivity.FB_SIGN_IN) {
-                    onFBAccessToken(it)
+        when(requestCode) {
+            SignInActivity.RC_SIGN_IN -> {
+                val token = data?.getStringExtra(SignInActivity.ACCESS_TOKEN)
+                token?.let {
+                    val type = data.getStringExtra("type")
+                    if (type == SignInActivity.GOOGLE_SIGN_IN) {
+                        onGoogleAccessToken(it)
+                    } else if (type == SignInActivity.FB_SIGN_IN) {
+                        onFBAccessToken(it)
+                    }
                 }
             }
+            APP_UPDATE_REQUEST_CODE -> TurnipPlatformApiImpl.getApp()
+                .getAPI<AppUpdateApi>(AppUpdateApi::class.java)
+                ?.handleUpdateResponse(
+                    this,
+                    APP_UPDATE_REQUEST_CODE,
+                    resultCode,
+                    inAppUpdateCallback
+                ) { versionCode ->
+                    updateChecked = true
+                    Prefs.putInt(Constants.UPDATE_VERSION_CODE, versionCode)
+                }
         }
+
     }
 
 
@@ -268,6 +292,7 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
 
     companion object {
         const val TAG = "HomeActivity"
+        const val APP_UPDATE_REQUEST_CODE = 3
     }
 
     private val dynamicLinkSuccessCallback =
@@ -294,5 +319,41 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         WelcomeDialogFragment().show(supportFragmentManager, WelcomeDialogFragment().tag)
     }
 
+    fun checkForUpdate() {
+        if (!BuildConfig.DEBUG && (!updateChecked || appUpdateType == UpdateType.BLOCKING)) {
+            TurnipPlatformApiImpl.getApp()
+                .getAPI<AppUpdateApi>(AppUpdateApi::class.java)
+                ?.checkForUpdate(
+                    this,
+                    APP_UPDATE_REQUEST_CODE,
+                    Prefs.getInt(Constants.UPDATE_VERSION_CODE),
+                    inAppUpdateCallback
+                )
+        }
+    }
+
+    private var updateChecked = false
+
+    private val inAppUpdateCallback = fun(state: DownloadState, updateType: UpdateType) {
+        appUpdateType = updateType
+
+        if (appUpdateType == UpdateType.NON_BLOCKING && state == DownloadState.DOWNLOADED) {
+
+            AlertDialog.Builder(this, gg.turnip.streamer.R.style.AlertDialogTheme)
+//                .setTitle(this.getString(R.string.stop_streaming))
+                .setMessage("Turnip just downloaded an update.")
+                .setPositiveButton("Reload",
+                    DialogInterface.OnClickListener { dialog, which ->
+                        TurnipPlatformApiImpl.getApp()
+                            .getAPI<AppUpdateApi>(AppUpdateApi::class.java)?.run {
+                                restartApp()
+                                unRegisterFlexibleUpdateListener()
+                            }
+                    }) // A null listener allows the button to dismiss the dialog and take no further action.
+                .setNegativeButton(android.R.string.no, null)
+                .create()
+                .show()
+        }
+    }
 
 }

@@ -240,6 +240,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     var rtmpUrl: String? = null
     var streamCamera: Boolean? = null
     var streamAudio: Boolean? = null
+    var streamOverlay: Boolean? = null
 
 
     var googleAuthToken = MutableLiveData<String>()
@@ -358,10 +359,20 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                         versionDetails.first
                     ),
                     selectedGame.value!!.title!!,
-                    InfoBar(infoBarId, socialInfo),
+                    InfoBar(infoBarId, socialInfo?.apply {
+                        SocialInfo(
+                            paytm?.takeIf { it.isNotEmpty() },
+                            upiHandle?.takeIf { it.isNotEmpty() },
+                            twitterHandle?.takeIf { it.isNotEmpty() },
+                            facebookHandle?.takeIf { it.isNotEmpty() },
+                            instagramHandle?.takeIf { it.isNotEmpty() }
+                        )
+                    }
+                    ),
                     if (infoBarSet) infobarModel.overlayUrl?.split("?")?.get(0) else null,
                     if (thumbnailSet) thumbnailUrl?.split("?")?.get(0) else null,
-                    selectedStreamDelay.value?.delayValueInSec ?: 0
+                    selectedStreamDelay.value?.delayValueInSec ?: 0,
+                    infobarModel.isCustomOverlay
                 )
             )
         }
@@ -384,6 +395,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                     rtmpUrl = data.data.rtmp.url
                     streamId = data.data._id
                     channelId = data.data.channelId
+                    streamOverlay = (data.data.clientOverlay ?: false)
                     _showLoader.postValue(false)
                 } else {
                     rtmpUrl = null
@@ -600,7 +612,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     private fun setUpOverlayInfo(response: StreamMeDataResponse) {
         response.data.customOverlay?.let { infobarModel.isCustomOverlay = it }
         response.data.overlayUrl?.let {
-            if (it.isNotEmpty()) it[0] else null
+            if (it.isNotEmpty()) it.last() else null
         }?.also {
             infobarModel.overlayUrl = it
             viewModelScope.launch(Dispatchers.IO) {
@@ -704,6 +716,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
         Prefs.putString(Constants.ACCESS_TOKEN, userData.accessToken)
         Prefs.putString(Constants.USER_ID, userData.id)
         Prefs.putString(Constants.FIRST_NAME, userData.name.firstName)
+        Prefs.putString(Constants.USER_NAME, userData.name.firstName + " "+ userData.name.lastName ?: "")
         Prefs.putString(Constants.LAST_NAME, userData.name.lastName)
         Prefs.putString(Constants.PROFILE_PIC, userData.profilePicUrl)
         Prefs.putString(Constants.EMAIL, userData.email)

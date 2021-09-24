@@ -13,6 +13,7 @@
     <color name="turnipGreyLight">#e0e4e9</color>
     <color name="textRed">#EB5757</color>
     <color name="turnip_grey_darkest">#17202a</color>
+    <color name="turnip_grey_darkest_70">#b317202a</color>
     <color name="turnipGreyDarkest">#17202a</color>
     <color name="turnipLightYellow">#fff6d3</color>
     <color name="turnipPink">#ffd6d3</color>
@@ -35,7 +36,7 @@
     <color name="toolTipBackground">#b317202a</color>
     <color name="toolTipBackgroundGrayBlack">#27323d</color>
     <color name="transparent">#00000000</color>
-    <color name="overlayBackground">#b3000000</color>
+    <color name="overlayBackground">#E6000000</color>
     <color name="overlayBubbleBackground">#80000000</color>
     <color name="overlayDivider">#26FFFFFF</color>
     <color name="overlayControlBackground">#020303</color>
@@ -60,6 +61,7 @@
     <color name="yellow_amount">#EBD182</color>
     
     <color name="gradient_start_yellow">#FCDF70</color>
+    <color name="turnip_yellow">#FCDF70</color>
     <color name="gradient_end_blue">#7D72FA</color>
 
 

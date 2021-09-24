@@ -8,15 +8,9 @@ import android.view.Menu
 import android.view.MenuItem
 import android.view.WindowManager
 import androidx.appcompat.app.AppCompatActivity
-import com.google.firebase.crashlytics.internal.Onboarding
-import com.rooms.impl.TurnipRoomAPI
 import gg.turnip.android.R
 import gg.turnip.android.ui.home.HomeActivity
 import gg.turnip.android.ui.onBoarding.OnBoardingActivity
-import gg.turnip.api.StreamerApi
-import gg.turnip.platform.TurnipPlatformApiImpl
-import gg.turnip.streamer.utils.Constants
-import gg.turnip.streamer.utils.Prefs
 
 
 class SplashScreenActivity : AppCompatActivity() {

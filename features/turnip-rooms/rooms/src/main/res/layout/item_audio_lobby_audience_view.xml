@@ -68,10 +68,26 @@
         android:layout_marginEnd="4dp"
         android:visibility="gone"
         android:layout_marginTop="4dp"
-        tools:visibility="visible"
+        tools:visibility="gone"
+        android:elevation="@dimen/two_dp"
         app:srcCompat="@drawable/ic_hand_accent"
         app:layout_constraintTop_toTopOf="@+id/person_view_audience"
         app:layout_constraintEnd_toEndOf="@+id/person_view_audience" />
+
+    <ImageView
+        android:id="@+id/reaction_audience"
+        android:layout_width="@dimen/twenty_eight_dp"
+        android:layout_height="@dimen/twenty_eight_dp"
+        android:layout_marginEnd="4dp"
+        android:visibility="gone"
+        android:layout_marginTop="4dp"
+        android:padding="@dimen/four_dp"
+        tools:visibility="visible"
+        android:background="@drawable/ic_circle"
+        app:srcCompat="@drawable/ic_emoji_100"
+        app:layout_constraintTop_toTopOf="@+id/person_view_audience"
+        app:layout_constraintEnd_toEndOf="@+id/person_view_audience" />
+
 
     <ImageView
         android:layout_width="@dimen/twenty_four_dp"

@@ -6,9 +6,14 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.overlay.expanded.footer.OverlayFooterPanelViewModel
+import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatReplyOverlayModel
 import gg.turnip.streamer.utils.Log
 
 class OverlaySharedViewModel {
+
+    val chatReplyEvents: LiveData<ChatReplyOverlayModel>
+        get() = _chatReplyEvents
+    private val _chatReplyEvents = MutableLiveData<ChatReplyOverlayModel>()
 
     val controllerEvent: LiveData<OverlayFooterPanelViewModel.Controller>
         get() = _controllerEvent
@@ -71,5 +76,7 @@ class OverlaySharedViewModel {
         }
     }
 
-
+    fun sendChatReply(comment : ChatReplyOverlayModel){
+        _chatReplyEvents.postValue(comment)
+    }
 }

@@ -90,9 +90,7 @@
                         android:layout_marginTop="@dimen/twelve_dp"
                         android:scrollbars="none" />
                 </LinearLayout>
-
             </LinearLayout>
-
 
             <ImageView
                 android:id="@+id/ic_avatar"
@@ -115,7 +113,9 @@
                 android:orientation="vertical"
                 android:paddingLeft="@dimen/eight_dp"
                 android:paddingRight="@dimen/eight_dp"
-                app:layout_constraintTop_toBottomOf="@id/top_container">
+                app:layout_constraintTop_toBottomOf="@id/top_container"
+                android:layout_marginBottom="@dimen/twenty_four_dp"
+                app:layout_constraintBottom_toBottomOf="parent">
 
                 <TextView
                     android:id="@+id/start_streaming_tv"

@@ -94,17 +94,26 @@ class StreamEndFragment : BaseNavFragment() {
             min_text_second.text = time.second[0].toString()
         }
 
-        val views = data.data.streamStats.views
-        if ( views > 0) {
+        val views = getDisplayTextForViews(data.data.streamStats.views)
+        if ( views.isNotEmpty()) {
             val params = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
                 setMargins(2,0,2,0)
             }
-            views.toString().toCharArray().forEach {
+            view_count.removeAllViews()
+            views.toCharArray().forEach {
                 view_count.addView(getTextViewForNumber(it.toString(),params))
             }
-        } else {
-            view_count.removeAllViews()
-            view_count.addView(getTextViewForNumber("0",null))
+        }
+    }
+
+    private fun getDisplayTextForViews(number: Int): String {
+        val text = number.toString()
+        return when(text.length) {
+            3 -> "0$number"
+            2 -> "00$number"
+            1 -> "000$number"
+            0 -> "0000"
+            else -> text
         }
     }
 

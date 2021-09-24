@@ -35,27 +35,37 @@
         <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/time_container"
             android:layout_width="match_parent"
-            android:layout_height="@dimen/one_hundred_fifteen"
+            android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/sixteen_dp"
             android:layout_marginTop="@dimen/twenty_four_dp"
             android:layout_marginEnd="@dimen/sixteen_dp"
-            android:background="@drawable/stream_time_bg"
-            android:paddingStart="@dimen/sixteen_dp"
-            android:paddingEnd="@dimen/sixteen_dp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/title">
+
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/stream_time_bg"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent"
+                android:adjustViewBounds="true"/>
+
 
             <TextView
                 android:id="@+id/stream_time"
                 style="@style/SpaceBold18spGreyDarkest"
                 android:layout_width="@dimen/eighty_dp"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="@dimen/twenty_four_dp"
                 android:lineSpacingExtra="@dimen/four_dp"
+                android:layout_marginStart="@dimen/sixteen_dp"
                 android:text="Stream Time"
+                app:layout_constraintTop_toTopOf="parent"
                 app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintStart_toStartOf="parent" />
+                app:layout_constraintStart_toStartOf="parent"
+                android:layout_marginTop="@dimen/twenty_dp"/>
 
             <TextView
                 android:id="@+id/min"
@@ -133,25 +143,33 @@
         <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/views_container"
             android:layout_width="match_parent"
-            android:layout_height="@dimen/one_hundred_fifteen"
+            android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/sixteen_dp"
             android:layout_marginTop="@dimen/sixteen_dp"
             android:layout_marginEnd="@dimen/sixteen_dp"
-            android:background="@drawable/view_counter_bg"
-            android:paddingStart="@dimen/sixteen_dp"
-            android:paddingEnd="@dimen/sixteen_dp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/time_container">
+
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:src="@drawable/view_counter_bg"
+                android:adjustViewBounds="true"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent"/>
 
             <TextView
                 android:id="@+id/view_counter"
                 style="@style/SpaceBold18spGreyDarkest"
                 android:layout_width="@dimen/eighty_dp"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="@dimen/twenty_dp"
+                android:layout_marginBottom="@dimen/thirty_dp"
                 android:lineSpacingExtra="@dimen/four_dp"
                 android:text="View Counter"
+                android:layout_marginStart="@dimen/sixteen_dp"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintStart_toStartOf="parent" />
 

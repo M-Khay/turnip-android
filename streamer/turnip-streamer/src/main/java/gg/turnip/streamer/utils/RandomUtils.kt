@@ -25,7 +25,7 @@ object RandomUtils {
     fun getHrMinForTimestamp(time : Long) : Pair<String,String>{
         val min = time / 60000
         val hr = min/60
-        return Pair(hr.toString(),min.toString())
+        return Pair(hr.toString(),(min + 1).toString())
 }
 
 fun dpToPx(dp: Float, context: Context): Int = TypedValue.applyDimension(

@@ -83,6 +83,7 @@
     <dimen name="twitter_max_width_1920">64dp</dimen>
     <dimen name="upi_max_width_1920">108dp</dimen>
     <dimen name="one_hundred_fifteen">115dp</dimen>
+    <dimen name="one_hundred_twenty_eight">128dp</dimen>
 
 
 </resources>

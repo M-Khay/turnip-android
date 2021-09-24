@@ -830,7 +830,7 @@ class RoomsListFragment() : BaseNavFragment(), RoomListAdapter.RoomListItemSelec
             val data = intent.dataString
             handleDeeplinkURL(data.toString())
             inviteCode?.let {
-                openInviteCode(it)
+                handleInviteCode()
             }
         }
     }

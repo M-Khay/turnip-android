@@ -1,5 +1,6 @@
 package com.rooms.network.remote
 
+import com.rooms.network.data.audioLobby.ChangeRoomReactionRequest
 import com.rooms.network.data.audioLobby.ChangeUserAudioLobbyRoleRequest
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
 import com.rooms.network.data.clubsettings.UpdateClubDetailsRequest
@@ -189,6 +190,12 @@ interface ApiService {
     suspend fun raiseHandForRoom(
         @Path("roomId") roomId: String,
         @Body request : RaiseHandRequestBody
+    ): Response<Any>
+
+    @POST(ApiConstant.UPDATE_ROOM_REACTION)
+    suspend fun updateRoomReaction(
+        @Path("roomId") roomId: String,
+        @Body request : ChangeRoomReactionRequest
     ): Response<Any>
 
 }

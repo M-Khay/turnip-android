@@ -161,9 +161,10 @@ data class RoomMemberInfo(
     val active : Boolean,
     val role : String,
     val handRaised: Boolean?,
-    val score : Double?
+    val score : Double?,
+    val interaction : String?
 ) : Serializable {
-    constructor(): this("","","","",-1,false,false,false,"",false,1.0)
+    constructor(): this("","","","",-1,false,false,false,"",false,1.0,"")
 }
 
 @Keep

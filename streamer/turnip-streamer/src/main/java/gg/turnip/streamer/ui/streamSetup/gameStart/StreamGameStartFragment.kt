@@ -126,10 +126,16 @@ class StreamGameStartFragment() : BaseNavFragment() {
     }
 
     private fun launchCarouselUrl(url: String) {
-        val intent = Intent(context, Class.forName("gg.turnip.android.ui.home.HomeActivity")).apply {
-            data = Uri.parse(url)
+        if (url.contains("turnip.gg")) {
+            val intent =
+                Intent(context, requireActivity().javaClass).apply {
+                    data = Uri.parse(url)
+                }
+            requireContext().startActivity(intent)
+
+        } else {
+            gg.turnip.streamer.utils.RandomUtils.launchURLinChrome(url,requireContext())
         }
-        requireContext().startActivity(intent)
     }
 
     private fun wireListerners() {

@@ -27,7 +27,7 @@ data class RoomInfo(
     var members: MutableList<RoomMemberInfo>,
     var club: ClubDetails?,
     var rtmToken: String,
-    var details: RoomDetails,
+        var details: RoomDetails,
     var hasRegistration: Boolean,
     var hasDonation: Boolean,
     @SerializedName("items")
@@ -38,7 +38,9 @@ data class RoomInfo(
     var hasAudience: Boolean,
     var publisher: Boolean,
     var hostNote : String?,
-    var kycStatus : String?
+    var kycStatus : String?,
+    var leaderBoard: RoomLeaderBoard
+
     ) : Serializable {
 
     fun updateData(payload: RoomEventMetadata?) {
@@ -167,7 +169,7 @@ data class RoomMemberInfo(
 }
 
 @Keep
-data class RoomDetails(val description: String?, val eventTime: String?, val prizeMoney: Int?) :
+data class RoomDetails(val description: String?, val eventTime: String?, val prizeMoney: Int?,val coverImageUrl:String?) :
     Serializable
 
 @Keep
@@ -245,3 +247,5 @@ enum class ItemType(val value: String){
     DONATION("donation")
 }
 
+@Keep
+data class RoomLeaderBoard(val  imageUrls: List<String>?)

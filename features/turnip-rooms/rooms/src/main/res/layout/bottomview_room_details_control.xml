@@ -4,7 +4,6 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="80dp"
-    android:background="@drawable/background_rounded_corners_top_left_and_right_gray_black_20dp"
     android:paddingStart="@dimen/twenty_dp">
 
     <LinearLayout

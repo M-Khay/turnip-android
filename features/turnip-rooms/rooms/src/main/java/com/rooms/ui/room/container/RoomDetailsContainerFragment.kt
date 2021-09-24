@@ -43,6 +43,7 @@ import com.rooms.ui.room.details.RoomDetailsArgs
 import com.rooms.ui.room.dialog.RoomOptionDialogFragment
 import com.rooms.ui.room.donation.RoomDonationFragment
 import com.rooms.ui.room.info.RoomInfoFragment
+import com.rooms.ui.room.leaderboard.RoomLeaderboardFragment
 import com.rooms.ui.settings.DeleteConfirmBottomSheet
 import com.rooms.ui.settings.RoomSettingsFragment
 import com.rooms.util.Constants
@@ -360,6 +361,10 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
                     }
                 }
             }
+            if(!roomInfo?.leaderBoard?.imageUrls.isNullOrEmpty()){
+                leaderboard.visibility = View.VISIBLE
+                roomDetailsFragmentList.add(RoomLeaderboardFragment.newInstance())
+            }
 
             val adapter = ContainerFragmentPagerAdapter(this, roomDetailsFragmentList)
             adapter.setRoomDetailsArgs(
@@ -386,6 +391,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
                             hideNewTag()
                             highlightSelectedPageHeader(3)
                         }
+                        4-> highlightSelectedPageHeader(4)
                     }
                 }
             })
@@ -524,7 +530,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
         val displacement = (selectedPage - lastSelectedPage) * 120
         lastSelectedPage = selectedPage
         view_pager_header.scrollBy(displacement, 0)
-        for (i in 0..3) {
+        for (i in 0..4) {
             if (i == selectedPage) {
                 highlighterList[i].isEnabled = true
                 textList[i].isSelected = true
@@ -559,16 +565,22 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
             viewPager.currentItem = 0
         }
 
+        leaderboard.setOnClickListener {
+            viewPager.currentItem = 4
+        }
+
 
         highlighterList.add(0, room_detail_highlighter)
         highlighterList.add(1, registration_highlighter)
         highlighterList.add(2, payments_highlighter)
         highlighterList.add(3, donation_highlighter)
+        highlighterList.add(4, leaderboard_highlighter)
 
         textList.add(0, basic_info_text)
         textList.add(1, registration_text)
         textList.add(2, chat_text_header)
         textList.add(3, donation_text_header)
+        textList.add(4, leaderboard_text_header)
     }
 
     override fun onDestroy() {

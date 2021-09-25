@@ -137,6 +137,9 @@ class ApiClient(context: Context) {
     suspend fun removeUserFromRoom(roomId: String, userId: String) =
         apiService.removeUserFromRoom(roomId, userId)
 
+    suspend fun banUserFromRoom(clubId: String, userId: String) =
+        apiService.banUserFromRoom(clubId, userId)
+
     suspend fun removeUserFromClub(clubId: String, userId: String) =
         apiService.removeUserFromClub(clubId, userId)
 

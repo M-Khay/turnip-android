@@ -31,7 +31,9 @@ import com.rooms.ui.room.hostnote.RoomHostNoteBottomSheet
 import com.rooms.util.RoomCommonUtils
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
+import kotlinx.android.synthetic.main.fragment_room_audio_lobby.*
 import kotlinx.android.synthetic.main.fragment_room_chat.*
+import kotlinx.android.synthetic.main.fragment_room_chat.locked_state_view
 import kotlinx.android.synthetic.main.room_chat_pinned.*
 
 
@@ -72,7 +74,11 @@ class RoomChatFragment : Fragment() {
         if (roomInfo?.roomEntryAllowed == false) {
             locked_state_view.visibility = View.VISIBLE
         } else {
-            locked_state_view.visibility = View.GONE
+            if(roomInfo?.isBanned == true){
+                locked_state_view.visibility = View.VISIBLE
+            }else {
+                locked_state_view.visibility = View.GONE
+            }
         }
         roomInfo?.let {
             if (RoomCommonUtils.hasEditRoomPermissions(it.permissions)) {

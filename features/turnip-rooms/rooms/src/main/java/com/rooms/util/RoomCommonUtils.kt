@@ -116,6 +116,11 @@ object RoomCommonUtils {
         return permissions.firstOrNull { it == "fetchMember_room" } != null    }
 
 
+    fun hasBanMemeberPermission(permissions : List<String>) : Boolean {
+        return permissions.firstOrNull { it == "banMember_room" } != null
+    }
+
+
     fun hasChangeRoleClubPermission(permissions: List<String>): Boolean {
         if (permissions.isNullOrEmpty()) return false
         return permissions.firstOrNull { it == "changeRole_club" } != null    }

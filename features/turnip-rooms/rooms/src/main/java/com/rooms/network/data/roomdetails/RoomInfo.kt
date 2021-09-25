@@ -23,6 +23,7 @@ data class RoomInfo(
     var publisherCount: Int,
     var host: Boolean,
     var roomEntryAllowed: Boolean,
+    var isBanned: Boolean,
     var inviteDynamicLink: String,
     var members: MutableList<RoomMemberInfo>,
     var club: ClubDetails?,

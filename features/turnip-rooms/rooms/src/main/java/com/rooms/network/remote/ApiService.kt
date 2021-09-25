@@ -106,6 +106,11 @@ interface ApiService {
                                     @Path("userId") userId: String
     ): Response<Any>
 
+    @POST(ApiConstant.BAN_USER_FROM_ROOM)
+    suspend fun banUserFromRoom( @Path("roomId") roomId: String,
+                                    @Path("userId") userId: String
+    ): Response<ResponseBody>
+
     @POST(ApiConstant.MUTE_MEMBER)
     suspend fun muteUserInRoom(
         @Path("roomId") roomId: String,

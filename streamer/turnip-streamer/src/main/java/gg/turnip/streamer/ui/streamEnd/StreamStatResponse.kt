@@ -6,7 +6,7 @@ import androidx.annotation.Keep
 data class StreamStatResponse(val data : StreamStats)
 
 @Keep
-data class StreamStats(val streamDuration : Long, val streamStats : StreamInfo)
+data class StreamStats(val streamDuration : Long, val streamStats : StreamInfo?)
 
 @Keep
 data class StreamInfo(val views : Int)

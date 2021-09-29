@@ -149,7 +149,8 @@
             android:layout_marginEnd="@dimen/sixteen_dp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/time_container">
+            app:layout_constraintTop_toBottomOf="@id/time_container"
+            android:visibility="gone">
 
             <ImageView
                 android:layout_width="match_parent"

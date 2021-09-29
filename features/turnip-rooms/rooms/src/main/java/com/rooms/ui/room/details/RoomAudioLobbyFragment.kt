@@ -31,6 +31,7 @@ import com.rooms.network.data.roomdetails.RoomMemberInfo
 import com.rooms.service.RoomService
 import com.rooms.service.event.RoomEvent
 import com.rooms.service.event.RoomRxBus
+import com.rooms.service.event.RoomUpdateType
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.bottomSheetDialog.AudioLobbyMemberOptionDialogFragment
 import com.rooms.ui.bottomSheetDialog.AudioSource
@@ -455,18 +456,25 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
             } else {
                 isJoined = true
             }
-            if (roomEvent.userConfigUpdate) {
-                binding.controlsView.mic_control.isActivated = roomEvent.micOn
-                val audioSource =
-                    if (!roomEvent.remoteAudioOn) AudioSource.AUDIO_OFF else if (roomEvent.speakerOn) AudioSource.SPEAKER else AudioSource.PHONE
-                if (audioSource != viewModel.audioSource) {
-                    changeAudioSource(audioSource)
+
+            when (roomEvent.updateType) {
+                 RoomUpdateType.MUTE_STATUS_CHANGE,RoomUpdateType.AUDIO_SOURCE_CHANGE -> {
+                     binding.controlsView.mic_control.isActivated = roomEvent.micOn
+                     val audioSource =
+                         if (!roomEvent.remoteAudioOn) AudioSource.AUDIO_OFF else if (roomEvent.speakerOn) AudioSource.SPEAKER else AudioSource.PHONE
+                     if (audioSource != viewModel.audioSource) {
+                         changeAudioSource(audioSource)
+                     }
+                     mRooMembersViewAdapter?.updateMuteInfo(roomEvent.userAudioState)
+                 }
+                RoomUpdateType.AUDIO_INFO_CHANGE -> {
+                    mRooMembersViewAdapter?.updateAudioInfo(roomEvent.userAudioVolume)
+                }
+                RoomUpdateType.MEMBER_COUNT_CHANGE,RoomUpdateType.JOIN_CHANNEL,RoomUpdateType.LEAVE_CHANNEL -> {
+                    //nothing
                 }
             }
-            mRooMembersViewAdapter?.updateAudioInfo(
-                roomEvent.userAudioState,
-                roomEvent.userAudioVolume
-            )
+
 
             //hack to add self first
             val uid = getUID()

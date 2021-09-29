@@ -38,9 +38,7 @@ open class PublisherViewHolder(
         setData(
             roomMemberInfo,
             roomMemberInfo.muted,
-            roomMembersViewAdapter.audioVolumeInfo != null && roomMemberInfo.isSpeaking(
-                roomMembersViewAdapter.selfUID
-            ),
+             roomMemberInfo.isSpeaking(),
             context,
             roomMembersViewAdapter.mItemSpeakingAnimation
         )
@@ -121,9 +119,7 @@ class AudienceViewHolder(
         setData(
             roomMemberInfo,
             roomMemberInfo.muted,
-            roomMembersViewAdapter.audioVolumeInfo != null && roomMemberInfo.isSpeaking(
-                roomMembersViewAdapter.selfUID
-            ),
+            roomMembersViewAdapter.audioVolumeInfo != null && roomMemberInfo.isSpeaking(),
             context,
             roomMembersViewAdapter.mItemSpeakingAnimation
         )

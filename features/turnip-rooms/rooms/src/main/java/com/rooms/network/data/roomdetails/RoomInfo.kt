@@ -167,6 +167,8 @@ data class RoomMemberInfo(
     var volumeInfo: Int? = null
 ) : Serializable {
     constructor(): this("","","","",-1,false,false,false,"",false,1.0,"")
+
+    fun getVolumeInfoInt() = volumeInfo ?: 0
 }
 
 @Keep

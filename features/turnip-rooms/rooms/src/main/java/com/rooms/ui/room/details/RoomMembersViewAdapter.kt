@@ -29,16 +29,13 @@ class RoomMembersViewAdapter    (
     private var hasAudience: Boolean = false
     private var audienceCount : Int? = null
 
-    fun updateAudioInfo(muteInfo: Map<Int, Boolean>, volumeInfo: Map<Int, Int>) {
-        if (muteStatusInfo != muteInfo) {
-            muteStatusInfo = muteInfo
-            members.updateMuteState(muteInfo)
-        }
-        if (audioVolumeInfo != volumeInfo) {
-            audioVolumeInfo = volumeInfo
-            members.updateVolumeInfo(volumeInfo)
-        }
-        notifyDataSetChanged()
+    fun updateAudioInfo( volumeInfo: Map<Int, Int>) {
+        audioVolumeInfo = volumeInfo
+        members.updateVolumeInfo(volumeInfo,::notifyPositionItemUpdate)
+    }
+
+    fun updateMuteInfo(muteInfo: Map<Int, Boolean>) {
+        members.updateMuteState(muteInfo,::notifyPositionItemUpdate)
     }
 
     private fun onUserProfileClicked(
@@ -67,10 +64,15 @@ class RoomMembersViewAdapter    (
             }
             audienceCount =   memberList.filter { !it.publisher }.size
         }
-        muteStatusInfo?.let { members.updateMuteState(it) }
-        audioVolumeInfo?.let { members.updateVolumeInfo(it) }
+        muteStatusInfo?.let { members.updateMuteState(it,null) }
+        audioVolumeInfo?.let { members.updateVolumeInfo(it, null) }
         notifyDataSetChanged()
     }
+
+    private fun notifyPositionItemUpdate(index : Int) {
+        notifyItemChanged(index)
+    }
+
 
     override fun getItemCount(): Int {
         Log.d(TAG, "getItemCount: ${members.size}")
@@ -80,7 +82,7 @@ class RoomMembersViewAdapter    (
     fun getAudienceCount() = audienceCount
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): BaseViewHolder {
-        var holder: BaseViewHolder? = null
+        val holder: BaseViewHolder?
         when (viewType) {
             RoomMemberViewType.PUBLISHER.value -> {
                 holder = PublisherViewHolder(
@@ -177,30 +179,40 @@ enum class RoomMemberViewType(val value: Int) {
     AUDIENCE(2)
 }
 
-fun MutableList<RoomMembersInfoWithViewType>.updateMuteState(stateMap: Map<Int, Boolean>) =
-    this.forEach { member ->
+fun MutableList<RoomMembersInfoWithViewType>.updateMuteState(
+    stateMap: Map<Int, Boolean>,
+    itemUpdated: ((index: Int) -> Unit)?
+) =
+    this.forEachIndexed { index,member ->
         member.data?.let {
             stateMap[it.agoraUid]?.let { state ->
-                it.muted = state
+                if (it.muted != state) {
+                    it.muted = state
+                    itemUpdated?.let {
+                        it(index)
+                    }
+                }
             }
         }
     }
 
-fun MutableList<RoomMembersInfoWithViewType>.updateVolumeInfo(volumeInfoMap: Map<Int, Int>) =
-    this.forEach { member ->
+fun MutableList<RoomMembersInfoWithViewType>.updateVolumeInfo(
+    volumeInfoMap: Map<Int, Int>,
+    itemUpdated: ((index: Int) -> Unit)?
+) =
+    this.forEachIndexed { index,member ->
         member.data?.let {
             volumeInfoMap[it.agoraUid]?.let { volumeInfo ->
-                it.volumeInfo = volumeInfo
+                if (volumeInfo != it.volumeInfo) {
+                    it.volumeInfo = volumeInfo
+                    itemUpdated?.let {
+                        it(index)
+                    }
+                }
             }
         }
     }
 
-fun RoomMemberInfo.isSpeaking(selfUID: Int): Boolean {
-    val isSpeaking =
-        !muted && volumeInfo?.let {
-            (it > SOUND_THRESHOLD_FOR_SPEECH_INDICATOR)
-                    || (agoraUid == selfUID && it > SOUND_THRESHOLD_FOR_SPEECH_INDICATOR)
-        } ?: false
-    Log.d(RoomMembersViewAdapter.TAG, "isSpeaking: $isSpeaking user: $agoraUid")
-    return isSpeaking
+fun RoomMemberInfo.isSpeaking(): Boolean {
+    return !muted && getVolumeInfoInt() > SOUND_THRESHOLD_FOR_SPEECH_INDICATOR
 }

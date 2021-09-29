@@ -4,6 +4,7 @@ import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.LinearGradient
 import android.graphics.Shader
+import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -114,15 +115,16 @@ class RoomsListFragment() : BaseNavFragment(), RoomListAdapter.RoomListItemSelec
             LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
         clubList.layoutManager =
             LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
+        handleInviteCode()
+        wireObservers()
+        initListeners()
+
+    }
+
+    private fun handleInviteCode() {
         inviteCode?.let {
             if (AuthUtils.isUserTokenPresent()) {
-                if (isClubInvite) {
-                    Log.d("Mukesh", "joinInvitedClub: from onviewcreated ")
-                    viewModel.joinInvitedClub(it)
-                } else {
-                    viewModel.joinInvitedRoom(it)
-                }
-                inviteCode = null
+                openInviteCode(it)
             } else {
                 if (isClubInvite) {
                     initiateLogin(false)
@@ -131,9 +133,15 @@ class RoomsListFragment() : BaseNavFragment(), RoomListAdapter.RoomListItemSelec
                 }
             }
         }
-        wireObservers()
-        initListeners()
+    }
 
+    private fun openInviteCode(it: String) {
+        if (isClubInvite) {
+            viewModel.joinInvitedClub(it)
+        } else {
+            viewModel.joinInvitedRoom(it)
+        }
+        inviteCode = null
     }
 
     private fun initListeners() {
@@ -572,14 +580,19 @@ class RoomsListFragment() : BaseNavFragment(), RoomListAdapter.RoomListItemSelec
         val dynamicLinkSuccessListener =
             OnSuccessListener<PendingDynamicLinkData> { pendingDynamicLinkData ->
                 val deepLink = pendingDynamicLinkData.link
-                if (deepLink.toString().contains("club")) {
-                    isClubInvite = true
-                    inviteCode = deepLink.toString().replace("https://clubs.turnip.gg/", "")
-                } else {
-                    isClubInvite = false
-                    inviteCode = deepLink.toString().replace("https://rooms.turnip.gg/", "")
-                }
+                handleDeeplinkURL(deepLink.toString())
             }
+
+        private fun handleDeeplinkURL(deepLink: String) {
+            if (deepLink.contains("club")) {
+                isClubInvite = true
+                inviteCode = deepLink.replace("https://clubs.turnip.gg/", "")
+            } else if (deepLink.contains("rooms")){
+                isClubInvite = false
+                inviteCode = deepLink.replace("https://rooms.turnip.gg/", "")
+            }
+        }
+
         var inviteCode: String? = null
         var isClubInvite: Boolean = false
     }
@@ -730,16 +743,8 @@ class RoomsListFragment() : BaseNavFragment(), RoomListAdapter.RoomListItemSelec
             fetchRoomsList()
         }
         inviteCode?.let {
-            if (isClubInvite) {
-                Log.d("Mukesh", "joinInvitedClub: from onLoginStateChanged ")
-                viewModel.joinInvitedClub(it)
-            } else {
-                viewModel.joinInvitedRoom(it)
-            }
-            inviteCode = null
+            openInviteCode(it)
         }
-
-
     }
 
     private fun showRoomClaimedFloatingNotification() {
@@ -820,7 +825,17 @@ class RoomsListFragment() : BaseNavFragment(), RoomListAdapter.RoomListItemSelec
         )
     }
 
-    fun subscribeToPusherChannels() {
+    fun onNewIntent(intent : Intent?) {
+        intent?.let {
+            val data = intent.dataString
+            handleDeeplinkURL(data.toString())
+            inviteCode?.let {
+                handleInviteCode()
+            }
+        }
+    }
+
+    private fun subscribeToPusherChannels() {
         sharedViewModel.subscribeToSavedRoomChannels()
     }
 

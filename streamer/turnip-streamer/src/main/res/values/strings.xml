@@ -70,6 +70,7 @@
     <string name="chat">Chat</string>
     <string name="subscribers">Subscribers</string>
     <string name="donations">Donations</string>
+    <string name="leaderboard">Leaderboard</string>
     <string name="effects">Effects</string>
     <string name="not_installed">Game Not Installed</string>
     <string name="install">Install</string>

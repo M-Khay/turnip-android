@@ -224,7 +224,8 @@
     <string name="enable_audience_info2">Everyone else will join as audience.</string>
     <string name="enable_audience_info3">Owner and admin(s) can invite an audience member to speak.</string>
 
-    <string name="remove_from_room_text">Remove from room</string>
+    <string name="remove_from_room_text">Remove from Room</string>
+    <string name="ban_from_club_text">Ban from Room</string>
     <string name="report_text">Report</string>
     <string name="move_audience_text">Move back to audience</string>
     <string name="mute_text">Mute</string>

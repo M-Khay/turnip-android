@@ -36,6 +36,9 @@ object ApiConstant {
     //kyc
     const val REGISTER_KYC = "/api/v1/users/kyc"
 
+    //stream home
+    const val STREAM_HOME = "api/v1/streams/home"
+
     val context = Dispatchers.IO + CoroutineExceptionHandler { _, t ->
         t.printStackTrace()
     }

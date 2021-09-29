@@ -5,6 +5,7 @@ import gg.turnip.streamer.network.data.*
 import gg.turnip.streamer.network.data.kyc.EarningsResponse
 import gg.turnip.streamer.network.data.kyc.KYCDetailsResponse
 import gg.turnip.streamer.network.data.kyc.KYCMetaData
+import gg.turnip.streamer.network.data.stream.StreamHomeResponse
 import gg.turnip.streamer.network.data.thumbnail.GetThumbnailInfoResponse
 import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatReplyOverlayModel
 import gg.turnip.streamer.ui.streamEnd.StreamStatResponse
@@ -130,6 +131,9 @@ interface ApiService {
 
     @POST(ApiConstant.CUSTOM_RTMP)
     suspend fun updateCustomRTMP(@Body data: CustomRTMPRequestBody): Response<StreamMeDataResponse>
+
+    @GET(ApiConstant.STREAM_HOME)
+    suspend fun getStreamHome(): Response<StreamHomeResponse>
 
     @GET(ApiConstant.STREAM_STAT)
     suspend fun getStreamStat(

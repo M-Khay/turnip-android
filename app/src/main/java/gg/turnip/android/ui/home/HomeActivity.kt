@@ -20,6 +20,7 @@ import com.rooms.network.remote.data.MeData
 import com.rooms.network.remote.data.MeResponse
 import com.rooms.service.RoomService
 import com.rooms.ui.navcontainer.RoomContainerFragment
+import com.rooms.util.RoomCommonUtils
 import com.skydoves.balloon.balloon
 import gg.turnip.android.R
 import gg.turnip.android.`attribution-partner`.AttributionApi
@@ -210,37 +211,48 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
         intent?.let {
-            if (isFromRoomNotification(intent)) {
-                viewPager.currentItem = 0
-                bottomNavigationMenu.selectedItemId = R.id.navigation_room
-                App.getAPI(InAppNotificationApi::class.java)?.hideInAppHeaderNotification()
-                supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem)?.run {
-                    this as RoomContainerFragment
-                    onNewIntent(intent)
+            when {
+                RoomCommonUtils.isRoomDeeplink(intent) -> {
+                    viewPager.currentItem = 0
+                    bottomNavigationMenu.selectedItemId = R.id.navigation_room
+                    App.getAPI(InAppNotificationApi::class.java)?.hideInAppHeaderNotification()
+                    supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem)?.run {
+                        this as RoomContainerFragment
+                        onNewIntent(intent)
+                    }
                 }
-            } else {
-                when (viewPager.currentItem) {
-                    0 -> {
-                        supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem)
-                            ?.run {
-                                this as RoomContainerFragment
-                                onNewIntent(intent)
-                            }
+                isFromRoomNotification(intent) -> {
+                    viewPager.currentItem = 0
+                    bottomNavigationMenu.selectedItemId = R.id.navigation_room
+                    App.getAPI(InAppNotificationApi::class.java)?.hideInAppHeaderNotification()
+                    supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem)?.run {
+                        this as RoomContainerFragment
+                        onNewIntent(intent)
                     }
-                    1 -> {
-                        supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem)
-                            ?.run {
-                                this as StreamerNavHostFragment
-                                onNewIntent(intent)
-                            }
-                    }
-                    else -> {
+                }
+                else -> {
+                    when (viewPager.currentItem) {
+                        0 -> {
+                            supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem)
+                                ?.run {
+                                    this as RoomContainerFragment
+                                    onNewIntent(intent)
+                                }
+                        }
+                        1 -> {
+                            supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem)
+                                ?.run {
+                                    this as StreamerNavHostFragment
+                                    onNewIntent(intent)
+                                }
+                        }
+                        else -> {
+                        }
                     }
                 }
             }
         }
     }
-
 
     private fun isFromRoomNotification(intent: Intent) =
         intent.getStringExtra(RoomService.ROOM_ID)?.isEmpty() == false

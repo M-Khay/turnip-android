@@ -41,13 +41,13 @@ class LeaderboardFragment : Fragment() {
         rvLeaderBoard.layoutManager =
             LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
 
-        rvLeaderBoard.layoutManager = (object : LinearLayoutManager(requireContext()) {
-            override fun checkLayoutParams(lp: RecyclerView.LayoutParams): Boolean {
-                // force height of viewHolder here, this will override layout_height from xml
-                lp.height = 1940
-                return true
-            }
-        })
+//        rvLeaderBoard.layoutManager = (object : LinearLayoutManager(requireContext()) {
+//            override fun checkLayoutParams(lp: RecyclerView.LayoutParams): Boolean {
+//                // force height of viewHolder here, this will override layout_height from xml
+//                lp.height = 1940
+//                return true
+//            }
+//        })
     }
 
     private fun wireObservers() {

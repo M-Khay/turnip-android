@@ -39,13 +39,13 @@ class SneakPeakFragment : Fragment() {
         wireObservers()
         rvSneakPeak.layoutManager =
             LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
-        rvSneakPeak.layoutManager = (object : LinearLayoutManager(requireContext()) {
-            override fun checkLayoutParams(lp: RecyclerView.LayoutParams): Boolean {
-                // force height of viewHolder here, this will override layout_height from xml
-                lp.height = 1740
-                return true
-            }
-        })
+//        rvSneakPeak.layoutManager = (object : LinearLayoutManager(requireContext()) {
+//            override fun checkLayoutParams(lp: RecyclerView.LayoutParams): Boolean {
+//                // force height of viewHolder here, this will override layout_height from xml
+//                 lp.height = 1740
+//                return true
+//            }
+//        })
     }
 
 

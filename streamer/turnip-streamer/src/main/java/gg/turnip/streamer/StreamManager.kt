@@ -66,10 +66,7 @@ import gg.turnip.streamer.utils.PermissionHelper
 import kotlinx.coroutines.*
 import net.ossrs.rtmp.ConnectCheckerRtmp
 import net.ossrs.rtmp.FLVMuxerListener
-import java.io.File
-import java.io.FileDescriptor
-import java.io.FileOutputStream
-import java.io.IOException
+import java.io.*
 import java.nio.ByteBuffer
 import java.text.SimpleDateFormat
 import java.util.*
@@ -631,7 +628,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
                     MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
                     contentValuesInternalAudio
                 )
-            val pfd = contentResolver.openFile(uriInternalAudio!!, "wrt", null)
+//            val pfd = contentResolver.openFile(uriInternalAudio!!, "wrt", null)
 
             INTERNAL_AUDIO_FILE_PATH = "/storage/emulated/0/DCIM/turnipppp/" + fileName
 
@@ -695,7 +692,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
         try {
             val audioBitRate: String = "192"
             val audioSamplingRate: String = getBestSampleRate().toString() + ""
-            val audioChannel: String = "1"
+            val audioChannel: String = "2"
             mMediaRecorder!!.setAudioSource(MediaRecorder.AudioSource.DEFAULT)
 
             mMediaRecorder!!.setAudioEncodingBitRate(audioBitRate.toInt())
@@ -965,7 +962,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
         val sampleRateString = am.getProperty(AudioManager.PROPERTY_OUTPUT_SAMPLE_RATE)
         val samplingRate = sampleRateString?.toInt() ?: 44100
         android.util.Log.d(TAG, "Sampling rate: $samplingRate")
-        return samplingRate
+        return 44100
     }
 
     @RequiresApi(Build.VERSION_CODES.Q)
@@ -1084,12 +1081,210 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
         fileOutputStream?.close()
 
         fileOutputStream = null
-        val convertedFilePath = PCMToMp4Convertor().convertFile(INTERNAL_AUDIO_FILE_PATH)
 //        cloneMediaUsingMuxer(convertedFilePath)
         destroyMediaProjection()
 //        mergeTwop4Files(convertedFilePath, SAVEPATH!!)
+
+
+        val micAudioFilePath = extractAudioFromVidoe(SAVEPATH!!)
+        val finalMergedFile = mergePcmFiles(micAudioFilePath)
+        val convertedFilePath = PCMToMp4Convertor().convertFile(finalMergedFile)
         muxing(convertedFilePath)
     }
+
+    private fun mergePcmFiles(micAudioRecordedFilePath: String) :String {
+        val micInputfile: File = File(micAudioRecordedFilePath)
+        var micInputStream: FileInputStream? = null
+
+        try {
+            micInputStream = FileInputStream(micInputfile)
+        } catch (e: FileNotFoundException) {
+            e.printStackTrace()
+        }
+
+        val interalAudioFile: File = File(INTERNAL_AUDIO_FILE_PATH)
+        var internalAudioStream: FileInputStream? = null
+
+        try {
+            internalAudioStream = FileInputStream(interalAudioFile)
+        } catch (e: FileNotFoundException) {
+            e.printStackTrace()
+        }
+
+
+        val contentResolver = context.contentResolver
+        val fileName = "Final-Audio-record-" +
+                java.lang.Long.toHexString(System.currentTimeMillis()) + ".pcm"
+        val contentValuesInternalAudio = ContentValues().apply {
+            put(
+                MediaStore.MediaColumns.DISPLAY_NAME, fileName
+            )
+            put(
+                MediaStore.MediaColumns.RELATIVE_PATH,
+                Environment.DIRECTORY_DCIM + File.separator + "turnipppp"
+            )
+        }
+        contentResolver.insert(
+            MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
+            contentValuesInternalAudio
+        )
+
+        val Final_AUDIO_FILE = "/storage/emulated/0/DCIM/turnipppp/" + fileName
+
+        val file = File(Final_AUDIO_FILE)
+        fileOutputStream = file.outputStream()
+        var micBytesRead: Int? = 0
+        var internalBytesRead: Int? = 0
+        val micBuffer = ByteArray(1024 * 1024)
+        val internalBuffer = ByteArray(1024 * 1024)
+        var outputBuffer = ByteArray(2048 * 2048)
+
+        while (true) {
+            micBytesRead = micInputStream?.read(micBuffer, 0, micBuffer.size)
+            internalBytesRead = internalAudioStream?.read(internalBuffer, 0, internalBuffer.size)
+
+            if (internalBytesRead != null && micBytesRead != null) {
+                    if(micBytesRead < 0 || internalBytesRead < 0){
+                        break
+                }
+            }
+            outputBuffer = PCMUtil.mixBuffers(micBuffer, internalBuffer, 1.0)
+
+            fileOutputStream?.write(outputBuffer)
+        }
+
+        fileOutputStream?.close()
+        micInputStream?.close()
+        internalAudioStream?.close()
+
+        return  Final_AUDIO_FILE
+    }
+
+    private fun extractAudioFromVidoe(inputfilePath: String): String {
+
+        val contentResolver = context.contentResolver
+        val fileName = "Mic-Audio-PCM-" +
+                java.lang.Long.toHexString(System.currentTimeMillis()) + ".pcm"
+        val contentValuesInternalAudio = ContentValues().apply {
+            put(
+                MediaStore.MediaColumns.DISPLAY_NAME, fileName
+            )
+            put(
+                MediaStore.MediaColumns.RELATIVE_PATH,
+                Environment.DIRECTORY_DCIM + File.separator + "turnipppp"
+            )
+        }
+        val uriInternalAudio =
+            contentResolver.insert(
+                MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
+                contentValuesInternalAudio
+            )
+        val micAudioFilePath = "/storage/emulated/0/DCIM/turnipppp/" + fileName
+
+        try {
+            val outputStream: OutputStream = FileOutputStream(micAudioFilePath)
+            val extractor = MediaExtractor()
+            extractor.setDataSource(inputfilePath)
+            var mediaCodec: MediaCodec? = null
+            for (index in 0 until extractor.trackCount) {
+                val format = extractor.getTrackFormat(index)
+                val mime = format.getString(MediaFormat.KEY_MIME)
+                if (mime.startsWith("audio/")) {
+                    extractor.selectTrack(index)
+                    mediaCodec = MediaCodec.createDecoderByType(mime)
+                    mediaCodec.configure(format, null, null, 0)
+                    break
+                }
+            }
+            if (mediaCodec == null) {
+                Log.e("Converter", "Can't find audio info")
+                return ""
+            }
+            mediaCodec.start()
+            val info: MediaCodec.BufferInfo = MediaCodec.BufferInfo()
+            val inputBuffers = mediaCodec.inputBuffers
+            var outputBuffers = mediaCodec.outputBuffers
+            var isEOS = false
+            while (true) {
+                if (!isEOS) {
+                    val inputIndex = mediaCodec.dequeueInputBuffer(10000)
+                    if (inputIndex >= 0) {
+                        val buffer = inputBuffers[inputIndex]
+                        val sampleSize = extractor.readSampleData(buffer, 0)
+                        if (sampleSize < 0) {
+                            Log.d("Converter", "InputBuffer BUFFER_FLAG_END_OF_STREAM")
+                            mediaCodec.queueInputBuffer(
+                                inputIndex,
+                                0,
+                                0,
+                                0,
+                                MediaCodec.BUFFER_FLAG_END_OF_STREAM
+                            )
+                            isEOS = true
+                        } else {
+                            mediaCodec.queueInputBuffer(
+                                inputIndex,
+                                0,
+                                sampleSize,
+                                extractor.sampleTime,
+                                0
+                            )
+                            extractor.advance()
+                        }
+                    }
+                }
+                val outputIndex = mediaCodec.dequeueOutputBuffer(info, 10000)
+                when (outputIndex) {
+                    MediaCodec.INFO_OUTPUT_BUFFERS_CHANGED -> {
+                        Log.d("Converter", "INFO_OUTPUT_BUFFERS_CHANGED")
+                        outputBuffers = mediaCodec.outputBuffers
+                    }
+                    MediaCodec.INFO_OUTPUT_FORMAT_CHANGED -> Log.d(
+                        "Converter",
+                        "New format " + mediaCodec.outputFormat
+                    )
+                    MediaCodec.INFO_TRY_AGAIN_LATER -> Log.d(
+                        "Converter",
+                        "dequeueOutputBuffer timed out!"
+                    )
+                    else -> {
+                        val buffer = outputBuffers[outputIndex]
+                        /*
+                    // I tried this line of code but it gives the same result.
+                    byte[] chunk = new byte[info.size-info.offset];
+                    int position = buffer.position();
+                    buffer.get(chunk);
+                    buffer.position(position);
+                    outputStream.write(chunk,0,info.size-info.offset);
+                    */
+                        val chunk = ByteArray(info.size - info.offset)
+                        buffer[chunk]
+                        buffer.clear()
+                        if (chunk.size > 0) {
+                            outputStream.write(chunk, 0, info.size - info.offset)
+                        }
+                        mediaCodec.releaseOutputBuffer(outputIndex, true)
+                    }
+                }
+                if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM !== 0) {
+                    Log.d("Converter", "OutputBuffer BUFFER_FLAG_END_OF_STREAM")
+                    break
+                }
+            }
+            outputStream.flush()
+            outputStream.close()
+            mediaCodec.stop()
+            mediaCodec.release()
+            extractor.release()
+        } catch (exception: java.lang.Exception) {
+            exception.printStackTrace()
+
+
+        }
+
+        return micAudioFilePath
+    }
+
 
     //Stop and destroy all the objects used for screen recording
     @RequiresApi(Build.VERSION_CODES.Q)
@@ -1138,39 +1333,57 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
 
             val videoExtractor = MediaExtractor()
             videoExtractor.setDataSource(SAVEPATH!!)
+
             val videoAudioExtractor = MediaExtractor()
-            videoExtractor.setDataSource(SAVEPATH!!)
+            videoAudioExtractor.setDataSource(SAVEPATH!!)
+
             val audioExtractor = MediaExtractor()
             audioExtractor.setDataSource(audioFilePath)
+
             Log.d(TAG, "Video Extractor Track Count " + videoExtractor.trackCount)
             Log.d(TAG, "VideoAudio Extractor Track Count " + videoAudioExtractor.trackCount)
             Log.d(TAG, "Audio Extractor Track Count " + audioExtractor.trackCount)
+
             val muxer = MediaMuxer(dstMediaPath!!, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
+
             videoExtractor.trackCount
+
             videoExtractor.selectTrack(0)
             var videoFormat = videoExtractor.getTrackFormat(0)
             var videoTrack = muxer.addTrack(videoFormat)
+
+
+            videoAudioExtractor.selectTrack(1)
+            var videoAudioFormat = videoExtractor.getTrackFormat(1)
+//            val videoAudioTrack = muxer.addTrack(videoAudioFormat)
 
             audioExtractor.selectTrack(0)
             val audioFormat = audioExtractor.getTrackFormat(0)
             val audioTrack = muxer.addTrack(audioFormat)
 
-            Log.d(TAG, "Video Format $videoFormat")
+//            Log.d(TAG, "Video Format $videoFormat")
             Log.d(TAG, "Audio Format $audioFormat")
+
             var sawEOS = false
             var frameCount = 0
             val offset = 100
             val sampleSize = 1024 * 1024
+
             val videoBuf = ByteBuffer.allocate(sampleSize)
             val videoAudioBuf = ByteBuffer.allocate(sampleSize)
             val audioBuf = ByteBuffer.allocate(sampleSize)
+
             val videoBufferInfo: MediaCodec.BufferInfo = MediaCodec.BufferInfo()
             val videoAudioBufferInfo: MediaCodec.BufferInfo = MediaCodec.BufferInfo()
             val audioBufferInfo: MediaCodec.BufferInfo = MediaCodec.BufferInfo()
+            var mixedAudioBufferInfo: MediaCodec.BufferInfo = MediaCodec.BufferInfo()
+
             videoExtractor.seekTo(0, MediaExtractor.SEEK_TO_CLOSEST_SYNC)
             videoAudioExtractor.seekTo(0, MediaExtractor.SEEK_TO_CLOSEST_SYNC)
             audioExtractor.seekTo(0, MediaExtractor.SEEK_TO_CLOSEST_SYNC)
+
             muxer.start()
+
             while (!sawEOS) {
                 videoBufferInfo.offset = offset
                 videoBufferInfo.size = videoExtractor.readSampleData(videoBuf, offset)
@@ -1195,18 +1408,45 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
                 }
             }
             Toast.makeText(context, "frame:$frameCount", Toast.LENGTH_SHORT).show()
+
+
+//            var sawEOS3 = false
+//            var frameCount3 = 0
+//            while (!sawEOS3) {
+//                frameCount3++
+//                videoAudioBufferInfo.offset = offset
+//
+//                videoAudioBufferInfo.size = videoAudioExtractor.readSampleData(videoAudioBuf, offset)
+//                if ( videoAudioBufferInfo.size < 0) {
+//                    Log.d(TAG, "saw input EOS.")
+//                    sawEOS3 = true
+//                    videoAudioBufferInfo.size = 0
+//                } else {
+//                    videoAudioBufferInfo.presentationTimeUs = videoAudioExtractor.sampleTime
+//                    videoAudioBufferInfo.flags = videoAudioExtractor.sampleFlags
+//
+//
+//                    muxer.writeSampleData(videoAudioTrack,videoAudioBuf, videoAudioBufferInfo)
+//                    videoAudioExtractor.advance()
+//                    Log.d(
+//                        TAG,
+//                        "Frame (" + frameCount + ") Video PresentationTimeUs:" + videoBufferInfo.presentationTimeUs + " Flags:" + videoBufferInfo.flags + " Size(KB) " + videoBufferInfo.size / 1024
+//                    )
+//                    Log.d(
+//                        TAG,
+//                        "Frame (" + frameCount + ") Audio PresentationTimeUs:" + audioBufferInfo.presentationTimeUs + " Flags:" + audioBufferInfo.flags + " Size(KB) " + audioBufferInfo.size / 1024
+//                    )
+//                }
+//            }
+
             var sawEOS2 = false
             var frameCount2 = 0
             while (!sawEOS2) {
                 frameCount2++
                 audioBufferInfo.offset = offset
-                videoAudioBufferInfo.offset = offset
+
                 audioBufferInfo.size = audioExtractor.readSampleData(audioBuf, offset)
-                videoAudioBufferInfo.size = videoAudioExtractor.readSampleData(
-                    videoAudioBuf,
-                    offset
-                )
-                if (videoBufferInfo.size < 0 || audioBufferInfo.size < 0) {
+                if (audioBufferInfo.size < 0) {
                     Log.d(TAG, "saw input EOS.")
                     sawEOS2 = true
                     audioBufferInfo.size = 0
@@ -1214,6 +1454,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
                     audioBufferInfo.presentationTimeUs = audioExtractor.sampleTime
                     audioBufferInfo.flags = audioExtractor.sampleFlags
 
+//                    mixedAudioBufferInfo = audioBufferInfo
 //                    val audioByteArray = ByteArray(audioBuf.remaining())
 //                    audioBuf.get(audioByteArray)
 
@@ -1221,11 +1462,29 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
 //                    val videoAudioByteArray = ByteArray(videoAudioBuf.remaining())
 //                    videoAudioBuf.get(videoAudioByteArray)
 
-                    val mixedAudioData = PCMUtil.mixPCMData(audioBuf.array(), videoAudioBuf.array())
+//                    val mixedAudioData = PCMUtil.mixBuffers(
+//                        audioBuf.array(),
+//                        videoAudioBuf.array(),
+//                        1.0
+//                    )
+//                    mixedAudioBufferInfo = audioBufferInfo
+//                    mixedAudioBufferInfo.offset = Math.min(
+//                        audioBufferInfo.offset,
+//                        videoAudioBufferInfo.offset
+//                    )
+//                    audioBufferInfo.size = audioBufferInfo.size + videoAudioBufferInfo.size
+//                    mixedAudioBufferInfo.presentationTimeUs = audioExtractor.sampleTime
+//                    mixedAudioBufferInfo.flags = audioExtractor.sampleFlags
+//
 
-                    muxer.writeSampleData(audioTrack, ByteBuffer.wrap(mixedAudioData), audioBufferInfo)
+                    muxer.writeSampleData(
+                        audioTrack,
+                       audioBuf,
+                        audioBufferInfo
+                    )
+//                    muxer.writeSampleData(audioTrack,audioBuf, audioBufferInfo)
                     audioExtractor.advance()
-                    videoAudioExtractor.advance()
+//                    videoAudioExtractor.advance()
                     Log.d(
                         TAG,
                         "Frame (" + frameCount + ") Video PresentationTimeUs:" + videoBufferInfo.presentationTimeUs + " Flags:" + videoBufferInfo.flags + " Size(KB) " + videoBufferInfo.size / 1024
@@ -1241,6 +1500,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
                 "Recording Saved successfully @ Internal Storage/DCIM/Turnip Final",
                 Toast.LENGTH_LONG
             ).show()
+
             muxer.stop()
             muxer.release()
         } catch (e: IOException) {
@@ -1249,6 +1509,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
             Log.d(TAG, "Mixer Error 2 " + e.message)
         }
     }
+
     @RequiresApi(Build.VERSION_CODES.Q)
     @Throws(IOException::class)
     private fun cloneMediaUsingMuxer(filePath: String) {

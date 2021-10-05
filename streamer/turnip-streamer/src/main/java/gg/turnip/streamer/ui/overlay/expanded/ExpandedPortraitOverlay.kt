@@ -79,7 +79,7 @@ class ExpandedPortraitOverlay(
     private var streamReconnectView: StreamReconnectView? = null
 
     private var showAudioControls = false
-    private var frameDropCoolDownTime: Long = 0
+    private var frameDropCoolDownTime: Long = System.currentTimeMillis() + INITIAL_FRAME_DROP_ALERT_COOLDOWN
 
     private val additionalUIComponentList = mutableListOf<View>()
 

@@ -438,7 +438,6 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
         if (mJoinMuted) {
             muteMic()
         }
-        updateRoomInfo()
     }
 
     private fun subscribeToChannelPusher() {
@@ -465,17 +464,19 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
             mRoomManager?.resetDefaults()
         }
         if (this::mChannelKey.isInitialized) {
+            TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.unsubscribeToAudioRoom(mChannelKey,valueEventListener)
             unSubscribeToChannelPusher()
+            clearRoomInfo()
         }
         fireRoomEvent(false, userConfigUpdate = true, channelKey = leftChannel)
         if (isCurrentRoom) {
             killService()
         }
-        clearRoomInfo()
     }
 
     private fun updateRoomInfo() {
-        TurnipPlatformApiImpl.getApp().getAPI(TurnipAudioApi::class.java)?.updateRoomInfo(RoomData(mChannelName,mThumnailUrl,mChannelKey,mRoomId,mRoomManager?.getMemberCount() ?: 1))
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipAudioApi::class.java)?.updateRoomInfo(RoomData(mChannelName,mThumnailUrl,mChannelKey,mRoomId,
+            getMemberCount()))
     }
 
     private fun clearRoomInfo() {
@@ -489,13 +490,11 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
     override fun onUserOffline(uId: Int, reason: String) {
         Log.d(TAG, "onUserOffline: ")
         fireRoomEvent(true, userConfigUpdate = false)
-        updateRoomInfo()
     }
 
     override fun onUserJoined(uId: Int, elapsed: Int) {
         Log.d(TAG, "onUserJoined: ")
         fireRoomEvent(true, userConfigUpdate = false)
-        updateRoomInfo()
     }
 
 
@@ -520,10 +519,11 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
 
     override fun onProminentSpeakerChanged(uId: Int, volume: Int) {
         if (0 == uId) {
-            speakerNameLiveData?.postValue(SpeakerData("You","",volume,mRoomManager!!.getMemberCount()))
+            speakerNameLiveData?.postValue(SpeakerData("You","",volume,getMemberCount()))
             Log.d(TAG, "onProminentSpeakerChanged: self")
         } else if (-1 == uId) {
-            speakerNameLiveData?.postValue(SpeakerData("","",volume,mRoomManager!!.getMemberCount()))
+            speakerNameLiveData?.postValue(SpeakerData("" +
+                    "","",volume,getMemberCount()))
             Log.d(TAG, "onProminentSpeakerChanged: none")
         } else {
 /*            CoroutineScope(Main).launch {
@@ -536,7 +536,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
             if (membersList != null) {
                 val member = membersList?.values?.firstOrNull { it.agoraUid == uId }
                 member?.let {
-                    speakerNameLiveData?.postValue(SpeakerData(it.firstName,it.lastName,volume,mRoomManager!!.getMemberCount()))
+                    speakerNameLiveData?.postValue(SpeakerData(it.firstName,it.profilePicUrl,volume,getMemberCount()))
                 }
             }
         }
@@ -585,7 +585,6 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
                 userName = userInfo?.firstName
             )
         )
-
     }
 
     override fun clearLastChannelChats() {
@@ -617,13 +616,15 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
         }
     }
 
-    private val valueEventListener: ValueEventListener
-        get() = object : ValueEventListener {
+    private val valueEventListener: ValueEventListener = object : ValueEventListener {
             override fun onDataChange(snapshot: DataSnapshot) {
                 try {
                     val data: RoomInfoResponse? = snapshot.getValue(RoomInfoResponse::class.java)
                     if (mRoomId == data?.roomId) {
                         membersList = data.members
+                        updateRoomInfo()
+                        onProminentSpeakerChanged(-1,0)
+                        Log.d(TAG, "onDataChange: members ${membersList?.size}")
                     }
                 } catch (e: Exception) {
                     Log.e(TAG, "onDataChange: ${e.localizedMessage}", e)
@@ -635,5 +636,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
                 gg.turnip.streamer.utils.Log.e(TAG, "Can't listen to query $error", error.toException())
             }
         }
+
+    private fun getMemberCount() : Int = if (membersList.isNullOrEmpty()) mRoomManager!!.getMemberCount() else membersList!!.size
 
 }

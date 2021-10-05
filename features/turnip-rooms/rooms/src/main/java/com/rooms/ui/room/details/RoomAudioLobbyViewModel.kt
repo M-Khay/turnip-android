@@ -2,12 +2,10 @@ package com.rooms.ui.room.details
 
 import android.app.Application
 import android.content.Context
-import android.widget.Toast
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.google.firebase.database.*
-import com.google.gson.Gson
 import com.rooms.firebaseDatabase.data.RoomInfoResponse
 import com.rooms.network.data.audioLobby.ChangeRoomReactionRequest
 import com.rooms.network.data.audioLobby.ChangeUserAudioLobbyRoleRequest
@@ -37,24 +35,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import okhttp3.ResponseBody
 import kotlin.coroutines.CoroutineContext
-
-private val RoomAudioLobbyViewModel.valueEventListener: ValueEventListener
-    get() = object : ValueEventListener {
-        override fun onDataChange(snapshot: DataSnapshot) {
-            try {
-                val data: RoomInfoResponse? = snapshot.getValue(RoomInfoResponse::class.java)
-                    roomFirebaseDBData.postValue(data)
-                Log.d(RoomAudioLobbyViewModel.TAG, "onDataChange: members ${data?.members}")
-            } catch (e: Exception) {
-                Log.e(RoomAudioLobbyViewModel.TAG, "onDataChange: ${e.localizedMessage}", e)
-            }
-
-        }
-
-        override fun onCancelled(error: DatabaseError) {
-            Log.e(RoomAudioLobbyViewModel.TAG, "Can't listen to query $error", error.toException())
-        }
-    }
 
 class RoomAudioLobbyViewModel(val context: Application) : AndroidViewModel(context) {
 
@@ -349,7 +329,24 @@ class RoomAudioLobbyViewModel(val context: Application) : AndroidViewModel(conte
         }
     }
 
+    private val valueEventListener: ValueEventListener = object : ValueEventListener {
+        override fun onDataChange(snapshot: DataSnapshot) {
+            try {
+                val data: RoomInfoResponse? = snapshot.getValue(RoomInfoResponse::class.java)
+                roomFirebaseDBData.postValue(data)
+                Log.d(TAG, "onDataChange: members ${data?.members}")
+            } catch (e: Exception) {
+                Log.e(TAG, "onDataChange: ${e.localizedMessage}", e)
+            }
+
+        }
+
+        override fun onCancelled(error: DatabaseError) {
+            Log.e(TAG, "Can't listen to query $error", error.toException())
+        }
+    }
+
     companion object {
-        const val TAG = "RoomDetailsViewModel"
+        const val TAG = "RoomAudioLobbyViewModel"
     }
 }

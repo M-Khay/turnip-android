@@ -110,7 +110,7 @@ class RoomRegistrationFragment : BaseNavFragment() {
             }
 
         if (field.placeholder.isNullOrEmpty().not()) {
-            valueField?.text = field.placeholder
+            valueField?.hint = field.placeholder
         }
 
         if (field.lastUsedValue.isNullOrEmpty().not()) {
@@ -190,6 +190,7 @@ class RoomRegistrationFragment : BaseNavFragment() {
     }
 
     private fun validateInput(): Boolean {
+        userEnteredFields.clear()
         registrationFieldViewList.forEachIndexed { index, view ->
             val field = registrationFields?.get(index)
 
@@ -204,10 +205,10 @@ class RoomRegistrationFragment : BaseNavFragment() {
                     FieldType.TEXT -> {
                         view.findViewById<TextInputEditText>(R.id.field_value).text.toString()
                     }
-                    else->{
+                    else -> {
                         view.findViewById<TextInputEditText>(R.id.field_value).text.toString()
 
-                }
+                    }
 
                 }
             if (field?.name == FieldName.EMAIL.value) {

@@ -76,6 +76,12 @@ class RoomAudioLobbyViewModel(val context: Application) : AndroidViewModel(conte
         MutableLiveData()
     val memberRemoveResponse: LiveData<StatefulResult<Any>> get() = _memberRemoveResponse
 
+
+    //member ban
+    private val _memberBanResponse: MutableLiveData<StatefulResult<ResponseBody>> =
+        MutableLiveData()
+    val memberBanResponse: LiveData<StatefulResult<ResponseBody>> get() = _memberBanResponse
+
     //member role change
     private val _memberRoleChangeResponse: MutableLiveData<StatefulResult<ResponseBody>> =
         MutableLiveData()
@@ -179,6 +185,25 @@ class RoomAudioLobbyViewModel(val context: Application) : AndroidViewModel(conte
                         context
                     )
                 Log.d("RoomsDetailsResponse", data.toString())
+            } catch (e: Exception) {
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : /api/v1/rooms/{roomId}/members/{userId}")
+
+            }
+        }
+    }
+
+
+    fun banMember(roomId : String,userId: String, context: Context) {
+        scope.launch(ApiConstant.context) {
+            try {
+                val data =
+                    StatefulResponseHandler(_memberBanResponse) {
+                        repository.banUserFromRoom(roomId, userId)
+                    }.handleResponse(
+                        context
+                    )
+                Log.d("Memeber Ban response", data.toString())
             } catch (e: Exception) {
                 TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
                     ?.logExceptionWithMessage(e, "API : /api/v1/rooms/{roomId}/members/{userId}")

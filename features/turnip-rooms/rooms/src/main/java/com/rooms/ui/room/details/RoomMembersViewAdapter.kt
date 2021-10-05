@@ -35,6 +35,7 @@ class RoomMembersViewAdapter    (
     }
 
     fun updateMuteInfo(muteInfo: Map<Int, Boolean>) {
+        muteStatusInfo = muteInfo
         members.updateMuteState(muteInfo,::notifyPositionItemUpdate)
     }
 

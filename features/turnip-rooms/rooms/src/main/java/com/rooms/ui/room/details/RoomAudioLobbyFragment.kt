@@ -18,6 +18,7 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.GridLayoutManager.SpanSizeLookup
+import androidx.recyclerview.widget.SimpleItemAnimator
 import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.FragmentRoomAudioLobbyBinding
 import com.rooms.network.data.audioLobby.ChangeUserAudioLobbyRoleRequest
@@ -262,6 +263,8 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                 }
 
             )
+            (binding.membersView.itemAnimator as SimpleItemAnimator).supportsChangeAnimations = false
+
             mRooMembersViewAdapter?.toggleAudienceSection(roomInfo?.hasAudience)
             mRooMembersViewAdapter?.updateMembersView(getMembersList())
             binding.membersView.adapter = mRooMembersViewAdapter

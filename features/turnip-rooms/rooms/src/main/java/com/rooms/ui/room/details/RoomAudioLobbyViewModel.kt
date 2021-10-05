@@ -107,6 +107,10 @@ class RoomAudioLobbyViewModel(val context: Application) : AndroidViewModel(conte
     }
 
     fun onCreate() {
+        val currentState = RoomRxBus.getLatestValue()
+        if (currentState is RoomEvent) {
+            onNewRoomEvent(currentState)
+        }
         listenForRoomEvents()
     }
 

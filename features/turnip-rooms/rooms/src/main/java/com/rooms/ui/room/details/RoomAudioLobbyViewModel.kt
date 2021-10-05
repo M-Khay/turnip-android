@@ -9,6 +9,7 @@ import androidx.lifecycle.MutableLiveData
 import com.google.firebase.database.*
 import com.google.gson.Gson
 import com.rooms.firebaseDatabase.data.RoomInfoResponse
+import com.rooms.network.data.audioLobby.ChangeRoomReactionRequest
 import com.rooms.network.data.audioLobby.ChangeUserAudioLobbyRoleRequest
 import com.rooms.network.data.clubsettings.UpdateClubDetailsRequest
 import com.rooms.network.data.editroom.EditAudioLobbySettingsRequest
@@ -75,6 +76,12 @@ class RoomAudioLobbyViewModel(val context: Application) : AndroidViewModel(conte
         MutableLiveData()
     val memberRemoveResponse: LiveData<StatefulResult<Any>> get() = _memberRemoveResponse
 
+
+    //member ban
+    private val _memberBanResponse: MutableLiveData<StatefulResult<ResponseBody>> =
+        MutableLiveData()
+    val memberBanResponse: LiveData<StatefulResult<ResponseBody>> get() = _memberBanResponse
+
     //member role change
     private val _memberRoleChangeResponse: MutableLiveData<StatefulResult<ResponseBody>> =
         MutableLiveData()
@@ -89,6 +96,11 @@ class RoomAudioLobbyViewModel(val context: Application) : AndroidViewModel(conte
     private val _memberRaiseHandResponse: MutableLiveData<StatefulResult<Any>> =
         MutableLiveData()
     val memberRaiseHandResponse: LiveData<StatefulResult<Any>> get() = _memberRaiseHandResponse
+
+    //update Reaction
+    private val _roomReactionResponse: MutableLiveData<StatefulResult<Any>> =
+        MutableLiveData()
+    val roomReactionResponse: LiveData<StatefulResult<Any>> get() = _roomReactionResponse
 
     val roomStatusEvent: MutableLiveData<RoomEvent> = MutableLiveData()
 
@@ -169,6 +181,25 @@ class RoomAudioLobbyViewModel(val context: Application) : AndroidViewModel(conte
                         context
                     )
                 Log.d("RoomsDetailsResponse", data.toString())
+            } catch (e: Exception) {
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : /api/v1/rooms/{roomId}/members/{userId}")
+
+            }
+        }
+    }
+
+
+    fun banMember(roomId : String,userId: String, context: Context) {
+        scope.launch(ApiConstant.context) {
+            try {
+                val data =
+                    StatefulResponseHandler(_memberBanResponse) {
+                        repository.banUserFromRoom(roomId, userId)
+                    }.handleResponse(
+                        context
+                    )
+                Log.d("Memeber Ban response", data.toString())
             } catch (e: Exception) {
                 TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
                     ?.logExceptionWithMessage(e, "API : /api/v1/rooms/{roomId}/members/{userId}")
@@ -298,6 +329,24 @@ class RoomAudioLobbyViewModel(val context: Application) : AndroidViewModel(conte
 
     fun unsubscribeToFirebase(channelKey: String?) {
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.unsubscribeToAudioRoom(context,channelKey,valueEventListener)
+    }
+
+    fun addReactionForRoom(roomID: String, reaction: String) {
+        scope.launch(ApiConstant.context) {
+            try{
+                val data =
+                    StatefulResponseHandler(_roomReactionResponse) {
+                        repository.updateRoomReaction(roomID, ChangeRoomReactionRequest(reaction))
+                    }.handleResponse(
+                        context
+                    )
+                Log.d("updateReaction", data.toString())
+            } catch (e: Exception) {
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : api/v1/rooms/$roomID/interaction")
+
+            }
+        }
     }
 
     companion object {

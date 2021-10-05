@@ -31,8 +31,13 @@ object ApiConstant {
 
     const val CUSTOM_RTMP = "/api/v1/streaming_accounts/custom_rtmp"
 
+    const val STREAM_STAT = "/api/v1/streams/{streamId}/stats"
+
     //kyc
     const val REGISTER_KYC = "/api/v1/users/kyc"
+
+    //stream home
+    const val STREAM_HOME = "api/v1/streams/home"
 
     val context = Dispatchers.IO + CoroutineExceptionHandler { _, t ->
         t.printStackTrace()

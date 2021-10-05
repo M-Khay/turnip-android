@@ -784,6 +784,15 @@
         <item name="android:textColor">@color/turnipGreyLight</item>
     </style>
 
+    <style name="Space32spWhiteBold" parent="@android:style/TextAppearance">
+        <item name="android:textColor">@color/turnipWhite</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:textSize">@dimen/thirty_two_sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">@font/space_regular</item>
+    </style>
+
 
     <style name="Widget.App.FloatingActionButton" parent="Widget.MaterialComponents.FloatingActionButton">
 

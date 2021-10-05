@@ -66,6 +66,11 @@ class AudioLobbyMemberOptionDialogFragment(
 
         }
 
+        ban_container.setOnClickListener {
+            (parentFragment as? RoomAudioLobbyFragment)?.banUser(userId = user.id)
+            dismiss()
+        }
+
         club_role_container.setOnClickListener {
             RoomCommonUtils.isAdmin(user.role)
             (parentFragment as? RoomAudioLobbyFragment)?.updateUserClubLevelRole(
@@ -110,6 +115,11 @@ class AudioLobbyMemberOptionDialogFragment(
             club_role_container.visibility = View.VISIBLE
         } else {
             club_role_container.visibility = View.GONE
+        }
+        if (RoomCommonUtils.hasBanMemeberPermission(permissions ?: emptyList())) {
+            ban_container.visibility = View.VISIBLE
+        } else {
+            ban_container.visibility = View.GONE
         }
 
         if (RoomCommonUtils.isAdmin(user.role)) {

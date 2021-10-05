@@ -18,6 +18,8 @@ class AnnouncementBottomSheet(private val announcementText : String,
                               private val announcementTitle : String?,
                               private val type : String?) : BottomSheetDialogFragment() {
 
+    constructor() : this("","",AnnouncementType.DEFAULT.name)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setStyle(STYLE_NORMAL, R.style.BottomSheetDialog)

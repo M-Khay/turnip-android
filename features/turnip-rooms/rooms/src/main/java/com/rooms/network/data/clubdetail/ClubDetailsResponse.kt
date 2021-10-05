@@ -13,6 +13,7 @@ data class ClubDetailsResponse(val data: ClubDetails)
 @Parcelize
 data class ClubDetails(
     val type: String,
+    val details: Details?,
     val thumbnailUrl: String,
     val deleted: Boolean,
     val turnipClub: Boolean,
@@ -28,7 +29,9 @@ data class ClubDetails(
     var memberCount: Int,
     var roomCount: Int,
     var owner: Boolean,
-    var permissions: List<String>
+    var permissions: List<String>,
+    var about:  About,
+    var leaderBoard: LeaderBoard
 ) : Parcelable,Serializable {
 
     fun isModerator() : Boolean{
@@ -36,3 +39,28 @@ data class ClubDetails(
     }
 
 }
+
+
+@Keep
+@Parcelize
+data class Details(val description: String?,val coverImageUrl : String?): Parcelable,Serializable
+
+@Keep
+@Parcelize
+data class About(val banners: List<Banners>?) :Parcelable, Serializable
+
+@Keep
+@Parcelize
+data class LeaderBoard(val boards: List<Boards>?):Parcelable,Serializable
+
+@Keep
+@Parcelize
+data class Banners(val imageUrl :String, val imageCTA: String):Parcelable, Serializable
+
+
+@Keep
+@Parcelize
+data class Boards(val imageUrl :String, val title: String):Parcelable, Serializable
+
+
+

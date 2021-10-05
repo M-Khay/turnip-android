@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.util.TypedValue
+import kotlin.math.max
 
 
 object RandomUtils {
@@ -21,6 +22,11 @@ object RandomUtils {
         }
         return url
     }
+
+    fun getHrMinForTimestamp(time : Long) : Pair<String,String>{
+        val min = time / 60000
+        val hr = min/60
+        return Pair(hr.toString(),(max(min%60,1)).toString())
 }
 
 fun dpToPx(dp: Float, context: Context): Int = TypedValue.applyDimension(
@@ -37,3 +43,6 @@ fun spToPx(sp: Float, context: Context): Int = TypedValue.applyDimension(
 
 fun dpToSp(dp: Float, context: Context): Int =
     (dpToPx(dp, context) / context.resources.displayMetrics.scaledDensity).toInt()
+
+
+}

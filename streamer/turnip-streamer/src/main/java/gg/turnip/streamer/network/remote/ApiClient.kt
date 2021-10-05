@@ -128,9 +128,10 @@ class ApiClient(context: Context) {
     suspend fun updateUserProfile(updateUserRequest: UpdateUserRequest) = apiService.updateUser(updateUserRequest)
 
     suspend fun updateCustomRTMP(customRTMPRequestBody: CustomRTMPRequestBody) = apiService.updateCustomRTMP(customRTMPRequestBody)
-
     suspend fun downloadDonationEffect(url: String) = apiService.downloadFile(url)
 
     suspend fun getStreamHome() = apiService.getStreamHome()
+
+    suspend fun getStreamStat(streamId : String) = apiService.getStreamStat(streamId)
 
 }

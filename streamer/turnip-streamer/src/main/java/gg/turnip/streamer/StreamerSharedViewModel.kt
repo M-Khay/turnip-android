@@ -6,6 +6,7 @@ import android.content.res.Resources
 import android.graphics.Bitmap
 import android.os.Build
 import androidx.fragment.app.FragmentActivity
+import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
@@ -30,6 +31,7 @@ import gg.turnip.streamer.network.data.stream.StreamHomeData
 import gg.turnip.streamer.network.data.stream.StreamHomeResponse
 import gg.turnip.streamer.network.enitity.UserInfo
 import gg.turnip.streamer.network.remote.*
+import gg.turnip.streamer.ui.streamEnd.StreamStatResponse
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.StreamChannelDialog
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.selectLanguage.StreamSelectLanguageDialog
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamDelay.StreamDelayBottomSheet
@@ -821,6 +823,25 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
             } catch (e: Exception) {
                 TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
                     ?.logExceptionWithMessage(e, "API : api/v1/streams/homep")
+            }
+        }
+    }
+
+
+    val streamEndStat: LiveData<StatefulResult<StreamStatResponse>>
+        get() = _streamEndStat
+    private val _streamEndStat = MutableLiveData<StatefulResult<StreamStatResponse>>()
+
+    fun getStreamHome(streamId : String) {
+        scope.launch(ApiConstant.context) {
+            try {
+                val data =
+                    StatefulResponseHandler(_streamEndStat) {
+                       repository.getStreamStat(streamId)
+                    }.handleResponse(context)
+            } catch (e: Exception) {
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : api/v1/streams/$streamId/stats")
             }
         }
     }

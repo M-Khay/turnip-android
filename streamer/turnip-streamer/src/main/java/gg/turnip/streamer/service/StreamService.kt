@@ -816,8 +816,8 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
 
     override fun onConnectionFailedRtmp(reason: String) {
         Log.d(TAG, "onConnectionFailedRtmp | Streaming: $streamRunning | reason: $reason")
+        takeIf { publishUpdates }?.let { rtmpPublishDoneCall() }
         publishUpdates = false
-        rtmpPublishDoneCall()
         mainHandler.postDelayed({
             if (streamRunning || captureIntentData?.getBooleanExtra(STREAM_ACTIVE, false) == true) {
                 overlayManager?.streamOffline()
@@ -891,8 +891,8 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
             captureIntentData?.run {
                 getBooleanExtra(StreamerNavHostFragment.CLIENT_STREAM, false).let { clientStream ->
                     if (clientStream) {
-                        getStringExtra(STREAM_ID)?.let { id ->
-                            ResponseHandler(repository.rtmpPublish(ClientRTMPPublish(id))).handleResponse(
+                        getStringExtra(StreamerNavHostFragment.STREAM_KEY)?.let { key ->
+                            ResponseHandler(repository.rtmpPublish(ClientRTMPPublish(key))).handleResponse(
                                 this@StreamService
                             )
                         }
@@ -907,10 +907,13 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
             captureIntentData?.run {
                 getBooleanExtra(StreamerNavHostFragment.CLIENT_STREAM, false).let { clientStream ->
                     if (clientStream) {
-                        getStringExtra(STREAM_ID)?.let { id ->
-                            ResponseHandler(repository.rtmpPublishDone(ClientRTMPPublishDone(id))).handleResponse(
-                                this@StreamService
-                            )
+                        getStringExtra(StreamerNavHostFragment.STREAM_KEY)?.let { key ->
+                            try {
+                                ResponseHandler(repository.rtmpPublishDone(ClientRTMPPublishDone(key))).handleResponse(
+                                    this@StreamService
+                                )
+                            } catch (e: Exception) {
+                            }
                         }
                     }
                 }
@@ -923,10 +926,11 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
             captureIntentData?.run {
                 getBooleanExtra(StreamerNavHostFragment.CLIENT_STREAM, false).let { clientStream ->
                     if (publishUpdates && clientStream) {
-                        getStringExtra(STREAM_ID)?.let { id ->
-                            ResponseHandler(repository.rtmpUpdate(ClientRTMPUpdate(id))).handleResponse(
+                        getStringExtra(StreamerNavHostFragment.STREAM_KEY)?.let { key ->
+                            ResponseHandler(repository.rtmpUpdate(ClientRTMPUpdate(key))).handleResponse(
                                 this@StreamService
                             )
+                            mainHandler.postDelayed(rtmpUpdateCallback, 30000)
                         }
                     }
                 }

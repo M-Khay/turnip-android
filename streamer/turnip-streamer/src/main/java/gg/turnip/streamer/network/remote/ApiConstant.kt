@@ -31,6 +31,8 @@ object ApiConstant {
 
     const val CUSTOM_RTMP = "/api/v1/streaming_accounts/custom_rtmp"
 
+    const val STREAM_STAT = "/api/v1/streams/{streamId}/stats"
+
     //kyc
     const val REGISTER_KYC = "/api/v1/users/kyc"
 

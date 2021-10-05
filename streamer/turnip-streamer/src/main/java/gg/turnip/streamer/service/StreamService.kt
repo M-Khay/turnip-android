@@ -390,6 +390,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         className?.let {
             val i = Intent(this, it)
             i.putExtra(Constants.IS_STREAM_END, isStreamEnd)
+            i.putExtra(STREAM_ID,captureIntentData?.getStringExtra(STREAM_ID))
             i.flags = Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NEW_TASK
             AnalyticsApiImpl.track(applicationContext, Constants.TRACK_END_STREAM)
             this.startActivity(i)

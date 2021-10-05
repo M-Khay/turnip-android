@@ -323,12 +323,12 @@ class RoomAudioLobbyViewModel(val context: Application) : AndroidViewModel(conte
     }
 
     fun subscribeToFirebaseDB(channelKey: String?) {
-        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.subscribeToAudioRoom(context,channelKey,valueEventListener)
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.subscribeToAudioRoom(channelKey,valueEventListener)
     }
 
 
     fun unsubscribeToFirebase(channelKey: String?) {
-        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.unsubscribeToAudioRoom(context,channelKey,valueEventListener)
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.unsubscribeToAudioRoom(channelKey,valueEventListener)
     }
 
     fun addReactionForRoom(roomID: String, reaction: String) {

@@ -23,12 +23,18 @@ import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
 import com.example.turnip_audio.TurnipAudioApi
 import com.example.turnip_audio.data.SpeakerData
+import com.google.firebase.database.DataSnapshot
+import com.google.firebase.database.DatabaseError
+import com.google.firebase.database.ValueEventListener
 import com.rooms.appState.PusherEventListener
 import com.rooms.database.ChatMessages
 import com.rooms.database.TurnipRoomDatabaseClient
+import com.rooms.firebaseDatabase.data.RoomInfoResponse
 import com.rooms.network.data.pusher.RoomPusherEvent
+import com.rooms.network.data.roomdetails.RoomMemberInfo
 import com.rooms.service.event.RoomEvent
 import com.rooms.service.event.RoomRxBus
+import com.rooms.ui.room.details.RoomAudioLobbyViewModel
 import com.turnip.rooms_api.RoomManager
 import com.turnip.rooms_api.RoomManager.Companion.AGORA_CLIENT_ROLE_AUDIENCE
 import com.turnip.rooms_api.listener.RoomAPIListener
@@ -37,8 +43,10 @@ import gg.turnip.chats_api.ChatsManagerApi
 import gg.turnip.chats_api.data.Message
 import gg.turnip.chats_api.data.UserInfo
 import gg.turnip.chats_api.listener.ChatsApiListener
+import gg.turnip.platform.TurnipPlatformApi
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.EventType
+import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Constants.LAST_NAME
 import gg.turnip.streamer.utils.Constants.PROFILE_PIC
@@ -70,6 +78,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
     private val coroutineContext: CoroutineContext get() = Job() + Dispatchers.Default
     private val scope = CoroutineScope(coroutineContext)
     private var speakerNameLiveData : MutableLiveData<SpeakerData>? = MutableLiveData()
+    private var membersList : Map<String, RoomMemberInfo>? = null
 
 
     companion object {
@@ -227,6 +236,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
             .subscribeOn(AndroidSchedulers.mainThread()).subscribe {
                 onPusherEvent(it)
             }
+
     }
 
     private fun onPusherEvent(pusherEvent: RoomPusherEvent?) {
@@ -419,7 +429,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
     }
 
     override fun onChannelJoinSuccess(metadata: String) {
-        PusherEventListener.subscribeToRoomEvent(mChannelKey)
+        subscribeToChannelPusher()
         Log.d(TAG, "onChannelJoinSuccess: ")
         fireRoomEvent(true, userConfigUpdate = false)
         showNotification()
@@ -427,6 +437,11 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
         if (mJoinMuted) {
             muteMic()
         }
+    }
+
+    private fun subscribeToChannelPusher() {
+        PusherEventListener.subscribeToRoomEvent(mChannelKey)
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.subscribeToAudioRoom(mChannelKey,valueEventListener)
     }
 
     private fun setUpRawPlaybackAudio() {
@@ -448,12 +463,16 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
             mRoomManager?.resetDefaults()
         }
         if (this::mChannelKey.isInitialized) {
-            PusherEventListener.unSubscribeToRoomEvent(mChannelKey)
+            unSubscribeToChannelPusher()
         }
         fireRoomEvent(false, userConfigUpdate = true, channelKey = leftChannel)
         if (isCurrentRoom) {
             killService()
         }
+    }
+
+    private fun unSubscribeToChannelPusher() {
+        PusherEventListener.unSubscribeToRoomEvent(mChannelKey)
     }
 
     override fun onUserOffline(uId: Int, reason: String) {
@@ -492,12 +511,18 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
         } else if (-1 == uId) {
             speakerNameLiveData?.postValue(SpeakerData("","",volume,mRoomManager!!.getMemberCount()))
             Log.d(TAG, "onProminentSpeakerChanged: none")
-        }else {
-            CoroutineScope(Main).launch {
+        } else {
+/*            CoroutineScope(Main).launch {
                 withContext(IO) {
                     val userInfo = mChatsManager?.getUserAttributesForUser(uId)
                     Log.d(TAG, "onProminentSpeakerChanged: ${userInfo?.first}  pic : ${userInfo?.second}")
                     speakerNameLiveData?.postValue(SpeakerData(userInfo?.first,userInfo?.second,volume,mRoomManager!!.getMemberCount()))
+                }
+            }*/
+            if (membersList != null) {
+                val member = membersList?.values?.firstOrNull { it.agoraUid == uId }
+                member?.let {
+                    speakerNameLiveData?.postValue(SpeakerData(it.firstName,it.lastName,volume,mRoomManager!!.getMemberCount()))
                 }
             }
         }
@@ -578,5 +603,23 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
         }
     }
 
+    private val valueEventListener: ValueEventListener
+        get() = object : ValueEventListener {
+            override fun onDataChange(snapshot: DataSnapshot) {
+                try {
+                    val data: RoomInfoResponse? = snapshot.getValue(RoomInfoResponse::class.java)
+                    if (mRoomId == data?.roomId) {
+                        membersList = data.members
+                    }
+                } catch (e: Exception) {
+                    Log.e(TAG, "onDataChange: ${e.localizedMessage}", e)
+                }
+
+            }
+
+            override fun onCancelled(error: DatabaseError) {
+                gg.turnip.streamer.utils.Log.e(TAG, "Can't listen to query $error", error.toException())
+            }
+        }
 
 }

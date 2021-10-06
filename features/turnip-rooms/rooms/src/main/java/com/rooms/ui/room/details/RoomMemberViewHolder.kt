@@ -58,10 +58,8 @@ open class PublisherViewHolder(
 
             Glide.with(context).load(member.profilePicUrl)
                 .transform(CenterCrop(), RoundedCorners(96))
-                .placeholder(R.drawable.ic_turnip_icon_rounded)
+                .placeholder(R.drawable.ic_turnip_logo)
                 .into(view.profile_icon)
-
-
         }
 
         view.person_view.setOnClickListener {
@@ -129,7 +127,7 @@ class AudienceViewHolder(
 
             Glide.with(context).load(member.profilePicUrl)
                 .transform(CenterCrop(), RoundedCorners(60))
-                .placeholder(R.drawable.ic_turnip_icon_rounded)
+                .placeholder(R.drawable.ic_turnip_logo)
                 .into(view.profile_icon_audience)
 
         }

@@ -19,7 +19,7 @@ private const val SOUND_THRESHOLD_FOR_SPEECH_INDICATOR = 20
 class RoomMembersViewAdapter    (
     val context: Context,
     private val members: MutableList<RoomMembersInfoWithViewType>,
-    private var muteStatusInfo: Map<Int, Boolean>?,
+    var muteStatusInfo: Map<Int, Boolean>?,
     var audioVolumeInfo: Map<Int, Int>?,
     val selfUID: Int,
     private val listener: RoomMemberEventListener?

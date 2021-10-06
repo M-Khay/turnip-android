@@ -230,18 +230,18 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     }
 
     private fun populateMembers() {
-        if (mRooMembersViewAdapter == null) {
 
-            var muteState: Map<Int, Boolean>? = null
-            var volumeState: Map<Int, Int>? = null
+        var muteState: Map<Int, Boolean>? = null
+        var volumeState: Map<Int, Int>? = null
 
-            viewModel.roomStatusEvent.value?.let {
-                if (it.channelKey == args?.channelKey) {
-                    muteState = it.userAudioState
-                    volumeState = it.userAudioVolume
-                }
+        viewModel.roomStatusEvent.value?.let {
+            if (it.channelKey == args?.channelKey) {
+                muteState = it.userAudioState
+                volumeState = it.userAudioVolume
             }
+        }
 
+        if (mRooMembersViewAdapter == null) {
             mRooMembersViewAdapter = RoomMembersViewAdapter(
                 requireContext(),
                 emptyList<RoomMembersInfoWithViewType>().toMutableList(),
@@ -255,19 +255,22 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                     ) {
                         onUserImageTap(user, isMuted, roomInfo?.permissions)
                     }
-
                 }
-
             )
             (binding.membersView.itemAnimator as SimpleItemAnimator).supportsChangeAnimations = false
-
-            mRooMembersViewAdapter?.toggleAudienceSection(roomInfo?.hasAudience)
-            mRooMembersViewAdapter?.updateMembersView(getMembersList())
             binding.membersView.adapter = mRooMembersViewAdapter
         } else {
-            mRooMembersViewAdapter?.toggleAudienceSection(roomInfo?.hasAudience)
-            mRooMembersViewAdapter?.updateMembersView(getMembersList())
+            muteState?.let {
+                mRooMembersViewAdapter?.muteStatusInfo = it
+            }
+            volumeState?.let {
+                mRooMembersViewAdapter?.audioVolumeInfo = it
+            }
         }
+
+        mRooMembersViewAdapter?.toggleAudienceSection(roomInfo?.hasAudience)
+        mRooMembersViewAdapter?.updateMembersView(getMembersList())
+
     }
 
     private fun onUserImageTap(
@@ -673,7 +676,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
 
     private fun shouldJoinMuted() = roomInfo?.joinMuted ?: true
 
-    fun clientRole(): Int {
+    private fun clientRole(): Int {
         roomInfo?.let {
             if (RoomCommonUtils.isAdminOrOwner(it.role) || it.hasAudience.not() || roomInfo?.publisher == true) {
                 return RoomManager.AGORA_CLIENT_ROLE_BROADCASTER

@@ -24,9 +24,16 @@ import org.jetbrains.annotations.NotNull;
 import gg.turnip.analytics.AnalyticsApiImpl;
 import gg.turnip.crash_reporting.TurnipCrashReportingApi;
 import gg.turnip.platform.TurnipPlatformApiImpl;
+import gg.turnip.streamer.StreamManager;
 import gg.turnip.streamer.gles.util.PCMUtil;
 import gg.turnip.streamer.utils.Constants;
 import gg.turnip.streamer.utils.Log;
+
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
+import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.util.List;
 import java.util.Queue;
@@ -42,7 +49,8 @@ import static gg.turnip.streamer.utils.Constants.Analytics.MIC_RETRY_LIMITER_LIM
  */
 
 public class MicrophoneManager {
-
+  FileOutputStream  micInputStream = null;
+  File file;
   private final String TAG = "MicrophoneManager";
   private static final int BUFFER_SIZE = 4096;
   protected AudioRecord audioRecord;
@@ -325,13 +333,26 @@ public class MicrophoneManager {
       }
     }
 
+    file= new File(StreamManager.getMIC_AUDIO_FILE_PATH());
+    try {
+      file.createNewFile();
+    } catch (IOException e) {
+      e.printStackTrace();
+    }
+    try {
+      micInputStream = new FileOutputStream(file);
+    } catch (FileNotFoundException e) {
+      e.printStackTrace();
+    }
+
     handler.post(new Runnable() {
       @Override
       public void run() {
         //roomPCM = new ExternalPCMFile(context.getApplicationContext(),"roomData.pcm");
+        // KUSH
+        // this is where you write the code to post data back to you screen recorder thread.
 
         while (running) {
-
           // if audio rooms joined
           if (!muted && isExternalAudioPresent && (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q)) {
             Frame extBufferData = readExternal();
@@ -340,6 +361,12 @@ public class MicrophoneManager {
               if (internalRunning && internalAudioFactor > 0) {
                 Frame internal = readInternal();
                 byte[] mixedBuff = PCMUtil.mixBuffers(extBufferData.getBuffer(), internal.getBuffer(), internalAudioFactor);
+
+                try {
+                  micInputStream.write(mixedBuff,0, mixedBuff.length);
+                } catch (IOException e) {
+                  e.printStackTrace();
+                }
                 getMicrophoneData.inputPCMData(new Frame(mixedBuff, Math.min(extBufferData.getOffset(), internal.getOffset()), Math.max(extBufferData.getSize(), internal.getSize())));
                 Log.d(TAG, "Frames mixed mic: " + extBufferData.getSize() + " " + extBufferData.getOffset() + " 2 " + internal.getSize() + "  " + internal.getOffset());
               } else {
@@ -528,6 +555,7 @@ public class MicrophoneManager {
       setToCamCorder = false;
     }
 
+
     running = false;
     internalRunning = false;
     created = false;
@@ -559,7 +587,17 @@ public class MicrophoneManager {
       audioPostProcessEffect.releaseNoiseSuppressor();
       audioPostProcessEffect.releaseAutoGainControl();
     }
+
     removeExternalAudioSourceListener();
+
+    try {
+      micInputStream.close();
+
+
+    } catch (IOException e) {
+      e.printStackTrace();
+    }
+
     Log.i(TAG, "Microphone stopped");
   }
 

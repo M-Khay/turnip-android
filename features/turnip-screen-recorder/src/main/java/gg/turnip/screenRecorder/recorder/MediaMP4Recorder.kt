@@ -160,10 +160,10 @@ class MediaMP4Recorder(val context: Context, looper: Looper) : Handler(looper) {
     }
 
     private fun isTrackIDsPresent(): Boolean {
-        val atrackId = trackMap[TrackType.AUDIO] ?: -1
+//        val atrackId = trackMap[TrackType.AUDIO] ?: -1
         val vtrackId = trackMap[TrackType.VIDEO] ?: -1
 
-        return atrackId + vtrackId > -1
+        return  vtrackId > -1
     }
 
 

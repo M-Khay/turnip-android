@@ -25,7 +25,7 @@ public class PCMToMp4Convertor {
            e.printStackTrace();
        }
        try {
-           mux = new MediaMuxer(filePath.replace(".pcm","") + ".mp4", MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4);
+           mux = new MediaMuxer(filePath.replace(".pcm","") , MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4);
        } catch (IOException e) {
            e.printStackTrace();
        }

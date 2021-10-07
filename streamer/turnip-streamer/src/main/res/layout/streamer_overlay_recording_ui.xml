@@ -83,6 +83,7 @@
             android:layout_height="match_parent"
             android:background="@color/overlayBubbleBackground"
             android:visibility="gone">
+            >
 
             <ProgressBar
                 android:layout_gravity="center"

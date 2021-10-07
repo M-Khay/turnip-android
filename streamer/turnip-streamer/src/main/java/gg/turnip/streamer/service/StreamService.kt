@@ -491,7 +491,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
 
     private fun startScreenRecorder(intent: Intent?) {
         intent?.let {
-//            createScreenManager(it)
+            createScreenManager(it)
             streamManager.startRecording(getProjectionDimensions(), screenCaptureManager, intent)
         }
 
@@ -659,10 +659,9 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
     }
 
     private fun stopRecordingAndProcessing(){
-
         sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STOPPED.action))
-        overlayManager?.removeView()
         val recordPath = streamManager.stopRecording()
+        overlayManager?.removeView()
         mainHandler.post {
             Toast.makeText(this, "Recording Stored @ $recordPath", Toast.LENGTH_LONG).show()
         }

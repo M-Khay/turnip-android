@@ -133,6 +133,7 @@ class OverlayManager(
     private var dismissBubbleView: View? = null
     private var vibrateOn: Boolean = false
     private var progressBar: View? = null
+    private var recordingProgressBar: View? = null
     private var camera_view_container: CardView? = null
     private var toolTipView: View? = null
     private var live: View? = null
@@ -599,10 +600,15 @@ class OverlayManager(
         floatingView = LayoutInflater.from(context).inflate(layoutId, null)
         live = floatingView?.findViewById(R.id.live)
         play = floatingView?.findViewById(R.id.play_button_icon)
+        recordingProgressBar = floatingView?.findViewById(R.id.progress_bar)
+
         streamControl = floatingView?.findViewById<View>(R.id.stream_control)
             ?.apply {
                 setOnClickListener {
                     toggleRecordingPlay()
+                    if(listener?.isRecording() == true)
+                        recordingProgressBar?.visibility = View.VISIBLE
+
                 }
             }
 
@@ -908,11 +914,15 @@ class OverlayManager(
     }
 
     fun toggleRecordingPlay() {
+        if(listener?.isRecording() == true)
+            recordingProgressBar?.visibility = View.VISIBLE
+
         streamControl?.background = if (listener?.isRecording() == true) {
             listener.stopRecording()
-
             context.getDrawable(R.drawable.start_stream)
         } else {
+            recordingProgressBar?.visibility = View.INVISIBLE
+
             AnalyticsApiImpl.track(
                 context,
                 Constants.TRACK_START_STREAM,
@@ -972,6 +982,10 @@ class OverlayManager(
         disabledDND()
     }
 
+    fun recordingStopped() {
+        recordingProgressBar?.visibility = View.VISIBLE
+    }
+
     fun removeView() {
         floatingView?.run {
             TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)
@@ -995,6 +1009,7 @@ class OverlayManager(
             turnipToastInfoView = null
         }
     }
+
 
     private fun stopStreamConfirmationDialog() {
         listener?.showStopStreamDialog()

@@ -127,7 +127,6 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
     private val handler: Thread.UncaughtExceptionHandler =
         Thread.getDefaultUncaughtExceptionHandler()
 
-    private val updateHandler: Handler = Handler(Looper.getMainLooper())
     private val rtmpUpdateCallback = Runnable {
         rtmpUpdateCall()
     }
@@ -925,11 +924,14 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         coroutineScope.launch(ApiConstant.context) {
             captureIntentData?.run {
                 getBooleanExtra(StreamerNavHostFragment.CLIENT_STREAM, false).let { clientStream ->
-                    if (publishUpdates && clientStream) {
+                    if (clientStream) {
                         getStringExtra(StreamerNavHostFragment.STREAM_KEY)?.let { key ->
-                            ResponseHandler(repository.rtmpUpdate(ClientRTMPUpdate(key))).handleResponse(
-                                this@StreamService
-                            )
+                            try {
+                                ResponseHandler(repository.rtmpUpdate(ClientRTMPUpdate(key))).handleResponse(
+                                    this@StreamService
+                                )
+                            } catch (e: Exception) {
+                            }
                             mainHandler.postDelayed(rtmpUpdateCallback, 30000)
                         }
                     }

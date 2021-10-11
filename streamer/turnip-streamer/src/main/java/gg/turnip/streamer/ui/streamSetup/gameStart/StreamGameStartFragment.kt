@@ -185,12 +185,17 @@ class StreamGameStartFragment() : BaseNavFragment() {
             promo_container.visibility = View.VISIBLE
             ivBottom.visibility = View.GONE
 
-            Glide.with(requireContext()).load(data.bannerImage).into(banner_image)
-            banner_image.setOnClickListener {
-                launchCarouselUrl(data.bannerUrl)
+            if (data.bannerImage?.isEmpty() == false) {
+                Glide.with(requireContext()).load(data.bannerImage).into(banner_image)
+                banner_image.setOnClickListener {
+                    launchCarouselUrl(data.bannerUrl)
+                }
+            } else {
+                banner_card.visibility = View.GONE
             }
+
             val adapter = promoCarousel.adapter
-            if (adapter is StreamHomeCarouselAdapter) {
+            if (!data.carousels.isNullOrEmpty() && adapter is StreamHomeCarouselAdapter) {
                 adapter.updateContent(data.carousels)
             }
 

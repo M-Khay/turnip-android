@@ -23,6 +23,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.Observer
 import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
+import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.app.update.AppUpdateApi
 import gg.turnip.app.update.DownloadState
 import gg.turnip.app.update.UpdateType
@@ -262,6 +263,7 @@ class StreamerNavHostFragment : Fragment(), ActivityCompat.OnRequestPermissionsR
                     viewModel.googleAuthToken.postValue(code)
                     viewModel.selectedStreamingPlatform.add(StreamerSharedViewModel.StreamingPlatform.YOUTUBE)
                     viewModel.isChromeCustomTabClosed.postValue(Pair(StreamerSharedViewModel.StreamingPlatform.YOUTUBE,true))
+                    AnalyticsApiImpl.trackOnFirebase(requireContext(),"Login",null)
                 } else {
                     val error = intent.data?.getQueryParameter("error")
                     viewModel.isChromeCustomTabClosed.postValue(Pair(StreamerSharedViewModel.StreamingPlatform.YOUTUBE,false))

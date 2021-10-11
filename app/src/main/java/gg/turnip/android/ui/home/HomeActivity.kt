@@ -157,7 +157,6 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
                 hideShowLoader(false)
                 saveMeResponse(it.data)
                 App.getAPI(TurnipRoomAPI::class.java)?.onLoginStateChanged()
-                AnalyticsApiImpl.trackOnFirebase(baseContext, Constants.LOGIN,null)
             }
             is Failed -> {
                 hideShowLoader(false)

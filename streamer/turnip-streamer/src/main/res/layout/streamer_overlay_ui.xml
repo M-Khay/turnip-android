@@ -163,6 +163,7 @@
             android:ellipsize="end" />
 
         <View
+            android:id="@+id/separator"
             android:layout_width="@dimen/one_dp"
             android:layout_height="@dimen/eight_dp"
             android:background="@color/grey_med"/>

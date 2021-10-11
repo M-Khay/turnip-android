@@ -824,6 +824,7 @@ class OverlayManager(
                 Constants.TRACK_START_STREAM,
                 Property(Constants.initiatedFrom, Constants.bubble)
             )
+            AnalyticsApiImpl.trackOnFirebase(context,Constants.FA_START_STREAM,null)
             listener?.startStream()
             connectingStream()
             context.getDrawable(R.drawable.stop_stream)

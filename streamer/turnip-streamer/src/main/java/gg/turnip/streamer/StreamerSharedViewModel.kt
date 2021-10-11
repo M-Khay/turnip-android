@@ -688,6 +688,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                     )
                 }
                 AnalyticsApiImpl.track(context, Constants.LOGIN)
+                AnalyticsApiImpl.trackOnFirebase(context,Constants.LOGIN,null)
             }
         }
     }

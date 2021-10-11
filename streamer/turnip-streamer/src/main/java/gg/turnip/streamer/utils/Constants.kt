@@ -188,6 +188,11 @@ object Constants {
     const val CUSTOM_RTMP = "custom"
     const val RECONNECT_STREAM_COACHMARK = "reconnect_stream_coachmark"
 
+    const val FA_START_STREAM = "START_STREAM"
+    const val FA_END_STREAM = "END_STREAM"
+    const val FA_STREAM_CONNECTED = "STREAM_CONNECTED"
+
+
 
     object Analytics {
         const val FAQ: String = "faq"

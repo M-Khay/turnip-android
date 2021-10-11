@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/controls_tab"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_marginStart="@dimen/sixteen_dp"
+
+    android:orientation="horizontal">
+
+    <LinearLayout
+        android:id="@+id/payments"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="@dimen/sixteen_dp">
+
+        <FrameLayout
+            android:id="@+id/chat_background"
+            android:layout_width="@dimen/forty_two_dp"
+            android:layout_height="@dimen/forty_two_dp"
+            android:background="@drawable/background_round_corner_accent_18dp">
+
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:layout_gravity="center"
+                android:src="@drawable/overlay_chat" />
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/tvChats"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/four_dp"
+            android:fontFamily="@font/space_semibold"
+            android:text="@string/chat"
+            android:textColor="@color/colorWhite"
+            android:textSize="@dimen/twelve_sp" />
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/subscribers"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="@dimen/sixteen_dp">
+
+        <FrameLayout
+            android:id="@+id/subscribers_background"
+            android:layout_width="@dimen/forty_two_dp"
+            android:layout_height="@dimen/forty_two_dp"
+            android:background="@drawable/background_rounded_corner_gray_18dp">
+
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:layout_gravity="center"
+                android:src="@drawable/overlay_subscribers" />
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/tvSubscribers"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/four_dp"
+            android:fontFamily="@font/space_semibold"
+            android:text="@string/subscribers"
+            android:textColor="@color/overlaySection"
+            android:textSize="@dimen/twelve_sp" />
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/donations"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="@dimen/sixteen_dp">
+
+        <FrameLayout
+            android:id="@+id/donations_background"
+            android:layout_width="@dimen/forty_two_dp"
+            android:layout_height="@dimen/forty_two_dp"
+            android:background="@drawable/background_rounded_corner_gray_18dp">
+
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:layout_gravity="center"
+                android:src="@drawable/overlay_donations" />
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/tvDonations"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/four_dp"
+            android:fontFamily="@font/space_semibold"
+            android:text="@string/donations"
+            android:textColor="@color/overlaySection"
+            android:textSize="@dimen/twelve_sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/rooms"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="@dimen/sixteen_dp">
+
+        <FrameLayout
+            android:id="@+id/rooms_background"
+            android:layout_width="@dimen/forty_two_dp"
+            android:layout_height="@dimen/forty_two_dp"
+            android:background="@drawable/background_rounded_corner_gray_18dp">
+
+            <ImageView
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:layout_gravity="center"
+                android:alpha="0.5"
+                android:src="@drawable/ic_room_overlay" />
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/tv_rooms"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/four_dp"
+            android:fontFamily="@font/space_semibold"
+            android:text="Your Room"
+            android:textColor="@color/overlaySection"
+            android:textSize="@dimen/twelve_sp" />
+    </LinearLayout>
+</LinearLayout>

@@ -177,7 +177,7 @@ class StreamerNavHostFragment : Fragment(), ActivityCompat.OnRequestPermissionsR
                         putExtra(STREAM_KEY, viewModel.streamKey)
                         putExtra(STREAM_CAMERA, viewModel.streamCamera)
                         putExtra(STREAM_AUDIO, viewModel.streamAudio)
-                        putExtra(STREAM_OVERLAY, true || viewModel.streamOverlay)
+                        putExtra(STREAM_OVERLAY, viewModel.streamOverlay)
                         putExtra(CLIENT_STREAM, viewModel.clientStream)
                         putExtra(STARTING_ACTIVITY, requireActivity().javaClass)
                     }

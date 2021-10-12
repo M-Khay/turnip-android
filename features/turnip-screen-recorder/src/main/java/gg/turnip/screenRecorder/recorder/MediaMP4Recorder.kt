@@ -90,12 +90,12 @@ class MediaMP4Recorder(val context: Context, looper: Looper) : Handler(looper) {
                         contentValues
                     )
                 path = getImageFilePath(uri!!)
-                contentResolver.openFile(uri!!, "wrt", null)?.use {
+//                contentResolver.openFile(uri!!, "wrt", null)?.use {
                     MediaMuxer(
-                        it.fileDescriptor,
+                        path!!,
                         MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4
                     )
-                }
+//                }
             } else {
                 val filePath =
                     Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DCIM + File.separator + folderName)
@@ -144,7 +144,7 @@ class MediaMP4Recorder(val context: Context, looper: Looper) : Handler(looper) {
         }
     }
 
-    private fun stopRecordingProcessing() {
+    fun stopRecordingProcessing() :String{
         if (muxerRunning) {
 //            contentValues?.clear()
 //            contentValues?.put(MediaStore.Video.Media.IS_PENDING, 0)
@@ -157,6 +157,8 @@ class MediaMP4Recorder(val context: Context, looper: Looper) : Handler(looper) {
             muxer = null
             Log.d(TAG, "muxer stopped")
         }
+        return path!!
+
     }
 
     private fun isTrackIDsPresent(): Boolean {

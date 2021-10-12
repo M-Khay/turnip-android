@@ -1231,7 +1231,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
         internalAudioFileOutputStream = null
 //        cloneMediaUsingMuxer(convertedFilePath)
         destroyMediaProjection()
-         SAVEPATH = recorder?.stopRecording()
+         SAVEPATH = recorder?.stopRecordingProcessing()
 //        mergeTwop4Files(convertedFilePath, SAVEPATH!!)
 
 

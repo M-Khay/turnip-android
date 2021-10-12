@@ -122,7 +122,7 @@ public class PCMToMp4Convertor {
        }
        mux.stop();
        mux.release();
-       return filePath.replace(".pcm",".mp4") ;
+       return filePath.replace(".pcm","") ;
 
    }
 

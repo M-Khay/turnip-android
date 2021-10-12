@@ -49,8 +49,6 @@ import static gg.turnip.streamer.utils.Constants.Analytics.MIC_RETRY_LIMITER_LIM
  */
 
 public class MicrophoneManager {
-  FileOutputStream  micInputStream = null;
-  File file;
   private final String TAG = "MicrophoneManager";
   private static final int BUFFER_SIZE = 4096;
   protected AudioRecord audioRecord;
@@ -333,17 +331,6 @@ public class MicrophoneManager {
       }
     }
 
-    file= new File(StreamManager.getMIC_AUDIO_FILE_PATH());
-    try {
-      file.createNewFile();
-    } catch (IOException e) {
-      e.printStackTrace();
-    }
-    try {
-      micInputStream = new FileOutputStream(file);
-    } catch (FileNotFoundException e) {
-      e.printStackTrace();
-    }
 
     handler.post(new Runnable() {
       @Override
@@ -361,12 +348,6 @@ public class MicrophoneManager {
               if (internalRunning && internalAudioFactor > 0) {
                 Frame internal = readInternal();
                 byte[] mixedBuff = PCMUtil.mixBuffers(extBufferData.getBuffer(), internal.getBuffer(), internalAudioFactor);
-
-                try {
-                  micInputStream.write(mixedBuff,0, mixedBuff.length);
-                } catch (IOException e) {
-                  e.printStackTrace();
-                }
                 getMicrophoneData.inputPCMData(new Frame(mixedBuff, Math.min(extBufferData.getOffset(), internal.getOffset()), Math.max(extBufferData.getSize(), internal.getSize())));
                 Log.d(TAG, "Frames mixed mic: " + extBufferData.getSize() + " " + extBufferData.getOffset() + " 2 " + internal.getSize() + "  " + internal.getOffset());
               } else {
@@ -589,14 +570,6 @@ public class MicrophoneManager {
     }
 
     removeExternalAudioSourceListener();
-
-    try {
-      micInputStream.close();
-
-
-    } catch (IOException e) {
-      e.printStackTrace();
-    }
 
     Log.i(TAG, "Microphone stopped");
   }

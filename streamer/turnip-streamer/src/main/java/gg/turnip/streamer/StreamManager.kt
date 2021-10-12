@@ -41,6 +41,7 @@ import gg.turnip.streamer.encoder2.audio.GetAacData
 import gg.turnip.streamer.encoder2.input.audio.AudioPostProcessEffect
 import gg.turnip.streamer.encoder2.input.audio.GetMicrophoneData
 import gg.turnip.streamer.encoder2.input.audio.MicrophoneManager
+import gg.turnip.streamer.encoder2.utils.PCMUtil
 import gg.turnip.streamer.encoder2.video.FormatVideoEncoder
 import gg.turnip.streamer.encoder2.video.GetVideoData
 import gg.turnip.streamer.encoder2.video.VideoEncoder
@@ -135,6 +136,8 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     private var audioRecSource: String? = null
     private var SAVEPATH: String? = null
     private var INTERNAL_AUDIO_FILE_PATH: String? = null
+    public var MIC_AUDIO_FILE_PATH: String? = null
+
     private var window: WindowManager? = null
     private var saveLocation: String? = null
 
@@ -615,33 +618,33 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
         mMediaProjection?.registerCallback(mMediaProjectionCallback, null)
         recorderThread.start()
 
-        val contentResolver = context.contentResolver
-        val fileName = "Mixed-Audio-record-" +
-                java.lang.Long.toHexString(System.currentTimeMillis()) + ".pcm"
-        val contentValuesInternalAudio = ContentValues().apply {
-            put(
-                MediaStore.MediaColumns.DISPLAY_NAME, fileName
-            )
-            put(
-                MediaStore.MediaColumns.RELATIVE_PATH,
-                Environment.DIRECTORY_DCIM + File.separator + "turnipppp"
-            )
-        }
-        val uriMicAudio =
-            contentResolver.insert(
-                MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
-                contentValuesInternalAudio
-            )
-//            val pfd = contentResolver.openFile(uriInternalAudio!!, "wrt", null)
-
-        val micAudioFileLocation = getImageFilePath(uriMicAudio!!)
-
-        MIC_AUDIO_FILE_PATH = micAudioFileLocation
+//        val contentResolver = context.contentResolver
+//        val fileName = "Mixed-Audio-record-" +
+//                java.lang.Long.toHexString(System.currentTimeMillis()) + ".pcm"
+//        val contentValuesInternalAudio = ContentValues().apply {
+//            put(
+//                MediaStore.MediaColumns.DISPLAY_NAME, fileName
+//            )
+//            put(
+//                MediaStore.MediaColumns.RELATIVE_PATH,
+//                Environment.DIRECTORY_DCIM + File.separator + "turnipppp"
+//            )
+//        }
+//        val uriMicAudio =
+//            contentResolver.insert(
+//                MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
+//                contentValuesInternalAudio
+//            )
+////            val pfd = contentResolver.openFile(uriInternalAudio!!, "wrt", null)
+//
+//        val micAudioFileLocation = getImageFilePath(uriMicAudio!!)
+//
+//        MIC_AUDIO_FILE_PATH = micAudioFileLocation
 
 //        val uriMi: Uri? = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, contentValues)
-        uriMicAudio?.let {
-            contentResolver.openOutputStream(it)
-        }
+//        uriMicAudio?.let {
+//            contentResolver.openOutputStream(it)
+//        }
 
         
 
@@ -671,110 +674,119 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
         }
 
 
-//        createInternalMicrophone(mMediaProjection!!, sampleRate, isStereo)
+        createInternalMicrophone(mMediaProjection!!, sampleRate, isStereo)
+//
+        createMicRecorder()
+//
+        val micAudioRecordThread = Thread {
+            val contentResolver = context.contentResolver
+            val fileName = "Mic-Audio-record-" +
+                    java.lang.Long.toHexString(System.currentTimeMillis())
+            val contentValuesInternalAudio = ContentValues().apply {
+                put(
+                    MediaStore.MediaColumns.DISPLAY_NAME, fileName
+                )
+                put(
+                    MediaStore.MediaColumns.RELATIVE_PATH,
+                    Environment.DIRECTORY_MUSIC + File.separator + "turnipppp"
+                )
+                put(
+                    MediaStore.MediaColumns.MIME_TYPE, MediaFormat.MIMETYPE_AUDIO_RAW
 
-//        createMicRecorder()
+                )
+            }
+            val uriMicAudio =
+                contentResolver.insert(
+                    MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
+                    contentValuesInternalAudio
+                )
+//            val pfd = contentResolver.openFile(uriInternalAudio!!, "wrt", null)
 
-//        val micAudioRecordThread = Thread {
-//            val contentResolver = context.contentResolver
-//            val fileName = "Mic-Audio-record-" +
-//                    java.lang.Long.toHexString(System.currentTimeMillis()) + ".pcm"
-//            val contentValuesInternalAudio = ContentValues().apply {
-//                put(
-//                    MediaStore.MediaColumns.DISPLAY_NAME, fileName
-//                )
-//                put(
-//                    MediaStore.MediaColumns.RELATIVE_PATH,
-//                    Environment.DIRECTORY_DCIM + File.separator + "turnipppp"
-//                )
-//            }
-//            val uriMicAudio =
-//                contentResolver.insert(
-//                    MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
-//                    contentValuesInternalAudio
-//                )
-////            val pfd = contentResolver.openFile(uriInternalAudio!!, "wrt", null)
-//
-//            val micAudioFileLocation = getImageFilePath(uriMicAudio!!)
-//
-//            MIC_AUDIO_FILE_PATH = micAudioFileLocation
-//
-//            val file = File(MIC_AUDIO_FILE_PATH)
-//            micAudioFileOutputStream = file.outputStream()
-//            val BUFFER_SIZE = 2 * AudioRecord.getMinBufferSize(
-//                sampleRate,
-//                AudioFormat.CHANNEL_IN_STEREO,
-//                AudioFormat.ENCODING_PCM_16BIT
-//            );
-//            val buffer = ByteArray(BUFFER_SIZE)
-//            micAudioRecord?.startRecording()
-//
-//            while (recording) {
-//                synchronized(micAudioFileOutputStream!!) {
-//                    val read = micAudioRecord?.read(buffer, 0, buffer.size)
-//                    micAudioFileOutputStream?.write(buffer, 0, read!!)
-//                }
-//
-//            }
-//            micAudioRecord?.stop()
-//            micAudioRecord?.release()
-//            if (file != null) {
-//                micAudioFileOutputStream?.close()
-//
-//            }
-//        }
-//        micAudioRecordThread.start()
+            val micAudioFileLocation = getImageFilePath(uriMicAudio!!)
 
+            MIC_AUDIO_FILE_PATH = micAudioFileLocation
 
-//        val internalAudioThread = Thread {
-//            val contentResolver = context.contentResolver
-//            val fileName = "Internal-Audio-record-" +
-//                    java.lang.Long.toHexString(System.currentTimeMillis()) + ".pcm"
-//            val contentValuesInternalAudio = ContentValues().apply {
-//                put(
-//                    MediaStore.MediaColumns.DISPLAY_NAME, fileName
-//                )
-//                put(
-//                    MediaStore.MediaColumns.RELATIVE_PATH,
-//                    Environment.DIRECTORY_DCIM + File.separator + "turnipppp"
-//                )
-//            }
-//            val uriInternalAudio =
-//                contentResolver.insert(
-//                    MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
-//                    contentValuesInternalAudio
-//                )
-////            val pfd = contentResolver.openFile(uriInternalAudio!!, "wrt", null)
+            val file = File(MIC_AUDIO_FILE_PATH)
+            micAudioFileOutputStream = file.outputStream()
+            val BUFFER_SIZE = 2 * AudioRecord.getMinBufferSize(
+                sampleRate,
+                AudioFormat.CHANNEL_IN_STEREO,
+                AudioFormat.ENCODING_PCM_16BIT
+            );
+            val buffer = ByteArray(BUFFER_SIZE)
+            micAudioRecord?.startRecording()
+
+            while (recording) {
+                synchronized(micAudioFileOutputStream!!) {
+                    val read = micAudioRecord?.read(buffer, 0, buffer.size)
+                    micAudioFileOutputStream?.write(buffer, 0, read!!)
+                }
+
+            }
+            micAudioRecord?.stop()
+            micAudioRecord?.release()
+            if (file != null) {
+                micAudioFileOutputStream?.close()
+
+            }
+        }
+        micAudioRecordThread.start()
 //
+//
+        val internalAudioThread = Thread {
+            val contentResolver = context.contentResolver
+            val fileName = "Internal-Audio-record-" +
+                    java.lang.Long.toHexString(System.currentTimeMillis())
+            val contentValuesInternalAudio = ContentValues().apply {
+                put(
+                    MediaStore.MediaColumns.DISPLAY_NAME, fileName
+                )
+                put(
+                    MediaStore.MediaColumns.RELATIVE_PATH,
+                    Environment.DIRECTORY_MUSIC + File.separator + "turnipppp"
+                )
+                put(
+                    MediaStore.MediaColumns.MIME_TYPE, MediaFormat.MIMETYPE_AUDIO_RAW
+
+                )
+            }
+            val uriInternalAudio =
+                contentResolver.insert(
+                    MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
+                    contentValuesInternalAudio
+                )
+//            val pfd = contentResolver.openFile(uriInternalAudio!!, "wrt", null)
+
 //            INTERNAL_AUDIO_FILE_PATH = "/storage/emulated/0/DCIM/turnipppp/" + fileName
-//
-//            val file = File(INTERNAL_AUDIO_FILE_PATH)
-//            internalAudioFileOutputStream = file.outputStream()
-//            val BUFFER_SIZE = 2 * AudioRecord.getMinBufferSize(
-//                sampleRate,
-//                AudioFormat.CHANNEL_IN_STEREO,
-//                AudioFormat.ENCODING_PCM_16BIT
-//            );
-//            val buffer = ByteArray(BUFFER_SIZE)
-//            internalAudioRecord?.startRecording()
-//
-//
-//            while (recording) {
-//                synchronized(internalAudioFileOutputStream!!) {
-//                    val read = internalAudioRecord?.read(buffer, 0, buffer.size)
-//                    internalAudioFileOutputStream?.write(buffer, 0, read!!)
-//                }
-//
-//            }
-//            internalAudioRecord?.stop()
-//            internalAudioRecord?.release()
-//            if (file != null) {
-//                internalAudioFileOutputStream?.close()
-//
-//            }
-//        }
-//        internalAudioThread.start()
+            INTERNAL_AUDIO_FILE_PATH = getImageFilePath(uriInternalAudio!!)
 
+            val file = File(INTERNAL_AUDIO_FILE_PATH)
+            internalAudioFileOutputStream = file.outputStream()
+            val BUFFER_SIZE = 2 * AudioRecord.getMinBufferSize(
+                sampleRate,
+                AudioFormat.CHANNEL_IN_STEREO,
+                AudioFormat.ENCODING_PCM_16BIT
+            );
+            val buffer = ByteArray(BUFFER_SIZE)
+            internalAudioRecord?.startRecording()
+
+
+            while (recording) {
+                synchronized(internalAudioFileOutputStream!!) {
+                    val read = internalAudioRecord?.read(buffer, 0, buffer.size)
+                    internalAudioFileOutputStream?.write(buffer, 0, read!!)
+                }
+
+            }
+            internalAudioRecord?.stop()
+            internalAudioRecord?.release()
+            if (file != null) {
+                internalAudioFileOutputStream?.close()
+
+            }
+        }
+        internalAudioThread.start()
+//
 
         /* Create a new virtual display with the actual default display
          * and pass it on to MediaRecorder to start recording */
@@ -1210,9 +1222,6 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     companion object {
         const val TAG = "StreamManager"
 
-        @JvmStatic
-        public var MIC_AUDIO_FILE_PATH: String? = null
-
     }
 
     @RequiresApi(Build.VERSION_CODES.Q)
@@ -1227,80 +1236,80 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
 
 
 //        val micAudioFilePath = extractAudioFromVidoe(SAVEPATH!!)
-//        val finalMergedFile = mergePcmFiles()
-        val convertedFilePath = PCMToMp4Convertor().convertFile(MIC_AUDIO_FILE_PATH)
+        val finalMergedFile = mergePcmFiles()
+        val convertedFilePath = PCMToMp4Convertor().convertFile(finalMergedFile)
         muxing(convertedFilePath)
     }
 
-//    private fun mergePcmFiles(): String {
-//        val micInputfile: File = File(MIC_AUDIO_FILE_PATH)
-//        var micInputStream: FileInputStream? = null
-//
-//        try {
-//            micInputStream = FileInputStream(micInputfile)
-//        } catch (e: FileNotFoundException) {
-//            e.printStackTrace()
-//        }
-//
-//        val interalAudioFile: File = File(INTERNAL_AUDIO_FILE_PATH)
-//        var internalAudioStream: FileInputStream? = null
-//
-//        try {
-//            internalAudioStream = FileInputStream(interalAudioFile)
-//        } catch (e: FileNotFoundException) {
-//            e.printStackTrace()
-//        }
-//
-//
-//        val contentResolver = context.contentResolver
-//        val fileName = "Final-Audio-record-" +
-//                java.lang.Long.toHexString(System.currentTimeMillis()) + ".pcm"
-//        val contentValuesInternalAudio = ContentValues().apply {
-//            put(
-//                MediaStore.MediaColumns.DISPLAY_NAME, fileName
-//            )
-//            put(
-//                MediaStore.MediaColumns.RELATIVE_PATH,
-//                Environment.DIRECTORY_DCIM + File.separator + "turnipppp"
-//            )
-//        }
-//        val finalFileUri = contentResolver.insert(
-//            MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
-//            contentValuesInternalAudio
-//        )
-//
-//        val finalFileLocation = getImageFilePath(finalFileUri!!)
-//
-//        val Final_AUDIO_FILE = finalFileLocation
-//
-//        val file = File(Final_AUDIO_FILE)
-//        internalAudioFileOutputStream = file.outputStream()
-//        var micBytesRead: Int? = 0
-//        var internalBytesRead: Int? = 0
-//        val micBuffer = ByteArray(1024 * 1024)
-//        val internalBuffer = ByteArray(1024 * 1024)
-//        var outputBuffer = ByteArray(2048 * 2048)
-//
-//        while (true) {
-//            micBytesRead = micInputStream?.read(micBuffer, 0, micBuffer.size)
-//            internalBytesRead = internalAudioStream?.read(internalBuffer, 0, internalBuffer.size)
-//
-//            if (internalBytesRead != null && micBytesRead != null) {
-//                if (micBytesRead < 0 || internalBytesRead < 0) {
-//                    break
-//                }
-//            }
-//            outputBuffer = PCMUtil.mixBuffers(micBuffer, internalBuffer, 1.0)
-//
-//            internalAudioFileOutputStream?.write(outputBuffer)
-//        }
-//
-//        internalAudioFileOutputStream?.close()
-//        micInputStream?.close()
-//        internalAudioStream?.close()
-//
-//        return Final_AUDIO_FILE!!
-//    }
+    private fun mergePcmFiles(): String {
+        val micInputfile: File = File(MIC_AUDIO_FILE_PATH)
+        var micInputStream: FileInputStream? = null
+
+        try {
+            micInputStream = FileInputStream(micInputfile)
+        } catch (e: FileNotFoundException) {
+            e.printStackTrace()
+        }
+
+        val interalAudioFile: File = File(INTERNAL_AUDIO_FILE_PATH)
+        var internalAudioStream: FileInputStream? = null
+
+        try {
+            internalAudioStream = FileInputStream(interalAudioFile)
+        } catch (e: FileNotFoundException) {
+            e.printStackTrace()
+        }
+
+
+        val contentResolver = context.contentResolver
+        val fileName = "Final-Audio-record-" +
+                java.lang.Long.toHexString(System.currentTimeMillis()) + ".pcm"
+        val contentValuesInternalAudio = ContentValues().apply {
+            put(
+                MediaStore.MediaColumns.DISPLAY_NAME, fileName
+            )
+            put(
+                MediaStore.MediaColumns.RELATIVE_PATH,
+                Environment.DIRECTORY_DCIM + File.separator + "turnipppp"
+            )
+        }
+        val finalFileUri = contentResolver.insert(
+            MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
+            contentValuesInternalAudio
+        )
+
+        val finalFileLocation = getImageFilePath(finalFileUri!!)
+
+        val Final_AUDIO_FILE = finalFileLocation
+
+        val file = File(Final_AUDIO_FILE)
+        internalAudioFileOutputStream = file.outputStream()
+        var micBytesRead: Int? = 0
+        var internalBytesRead: Int? = 0
+        val micBuffer = ByteArray(1024 * 1024)
+        val internalBuffer = ByteArray(1024 * 1024)
+        var outputBuffer = ByteArray(2048 * 2048)
+
+        while (true) {
+            micBytesRead = micInputStream?.read(micBuffer, 0, micBuffer.size)
+            internalBytesRead = internalAudioStream?.read(internalBuffer, 0, internalBuffer.size)
+
+            if (internalBytesRead != null && micBytesRead != null) {
+                if (micBytesRead < 0 || internalBytesRead < 0) {
+                    break
+                }
+            }
+            outputBuffer = gg.turnip.streamer.gles.util.PCMUtil.mixBuffers(micBuffer, internalBuffer, 1.0)
+
+            internalAudioFileOutputStream?.write(outputBuffer)
+        }
+
+        internalAudioFileOutputStream?.close()
+        micInputStream?.close()
+        internalAudioStream?.close()
+
+        return Final_AUDIO_FILE!!
+    }
 
     private fun extractAudioFromVidoe(inputfilePath: String): String {
 

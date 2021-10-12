@@ -41,7 +41,6 @@ import gg.turnip.streamer.encoder2.audio.GetAacData
 import gg.turnip.streamer.encoder2.input.audio.AudioPostProcessEffect
 import gg.turnip.streamer.encoder2.input.audio.GetMicrophoneData
 import gg.turnip.streamer.encoder2.input.audio.MicrophoneManager
-import gg.turnip.streamer.encoder2.utils.PCMUtil
 import gg.turnip.streamer.encoder2.video.FormatVideoEncoder
 import gg.turnip.streamer.encoder2.video.GetVideoData
 import gg.turnip.streamer.encoder2.video.VideoEncoder
@@ -1121,10 +1120,10 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
         screenCaptureManager?.stopCapture()
         glInterface?.stop()
 
-//        synchronized(internalAudioFileOutputStream!!) {
+        synchronized(internalAudioFileOutputStream!!) {
 
             convertAndSaveMp4file()
-//        }
+        }
         return "path"
     }
 
@@ -1283,7 +1282,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
         val Final_AUDIO_FILE = finalFileLocation
 
         val file = File(Final_AUDIO_FILE)
-        internalAudioFileOutputStream = file.outputStream()
+       val  finalAudioOutputStream = file.outputStream()
         var micBytesRead: Int? = 0
         var internalBytesRead: Int? = 0
         val micBuffer = ByteArray(1024 * 1024)
@@ -1301,10 +1300,10 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
             }
             outputBuffer = gg.turnip.streamer.gles.util.PCMUtil.mixBuffers(micBuffer, internalBuffer, 1.0)
 
-            internalAudioFileOutputStream?.write(outputBuffer)
+            finalAudioOutputStream?.write(outputBuffer)
         }
 
-        internalAudioFileOutputStream?.close()
+        finalAudioOutputStream?.close()
         micInputStream?.close()
         internalAudioStream?.close()
 

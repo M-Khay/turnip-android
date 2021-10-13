@@ -254,19 +254,7 @@ class ExpandedPortraitOverlay(
             }
 
             findViewById<FrameLayout>(R.id.content)?.apply {
-                overlaySidePanel = OverlaySidePanel(overlayView!!, object : OverlaySidePanel.OverlaySidePanelClickListener {
-                    override fun changePanelView(panel: OverlayPanel?) {
-                        panel?.let {
-                            overlayView?.let { view ->
-                                (view.content as FrameLayout).apply {
-                                    removeAllViews()
-                                    addView(it.getView())
-                                    //   invalidate()
-                                }
-                            }
-                        }                    }
-
-                })
+                overlaySidePanel = OverlaySidePanel(overlayView!!,this@ExpandedPortraitOverlay)
                 chatOverlayPanel = ChatOverlayPanel(this, lifecycleOwner, viewModel.chatViewModel)
                 subscribersOverlayPanel =
                     SubscribersOverlayPanel(this, lifecycleOwner, viewModel.subscriberViewModel)
@@ -442,14 +430,6 @@ class ExpandedPortraitOverlay(
                     return true
                 }
             })
-
-            val listOfOverlays = ArrayList<OverlayPanel>()
-            chatOverlayPanel?.let { listOfOverlays.add(it) }
-            subscribersOverlayPanel?.let { listOfOverlays.add(it) }
-            effectsOverlayPanel?.let { listOfOverlays.add(it) }
-            donationOverlayPanel?.let { listOfOverlays.add(it) }
-            roomOverlayPanel?.let { listOfOverlays.add(it) }
-            overlaySidePanel?.pushOverlayPanelObject(listOfOverlays)
         }
 
         var flag: Int = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY;
@@ -473,6 +453,15 @@ class ExpandedPortraitOverlay(
         params.y = 0
         windowManager.addView(overlayView, params)
         configureViews(null)
+
+        val listOfOverlays = ArrayList<OverlayPanel>()
+        chatOverlayPanel?.let { listOfOverlays.add(it) }
+        subscribersOverlayPanel?.let { listOfOverlays.add(it) }
+        effectsOverlayPanel?.let { listOfOverlays.add(it) }
+        donationOverlayPanel?.let { listOfOverlays.add(it) }
+        roomOverlayPanel?.let { listOfOverlays.add(it) }
+        overlaySidePanel?.pushOverlayPanelObject(listOfOverlays)
+
         initAdditionalComponentViewList()
     }
 

@@ -16,16 +16,17 @@ public class PCMToMp4Convertor {
     MediaMuxer mux = null;
     private  String COMPRESSED_AUDIO_FILE_MIME_TYPE = MediaFormat.MIMETYPE_AUDIO_AAC;
 
-   public String convertFile(String filePath)   {
-       File inputFile = new File(filePath );
+   public String convertFile(String inputFilePath, String outputFilePath)   {
+       File inputFile = new File(inputFilePath);
        FileInputStream fis = null;
        try {
            fis = new FileInputStream(inputFile);
        } catch (FileNotFoundException e) {
            e.printStackTrace();
        }
+
        try {
-           mux = new MediaMuxer(filePath.replace(".pcm","") , MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4);
+           mux = new MediaMuxer(outputFilePath , MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4);
        } catch (IOException e) {
            e.printStackTrace();
        }
@@ -122,7 +123,7 @@ public class PCMToMp4Convertor {
        }
        mux.stop();
        mux.release();
-       return filePath.replace(".pcm","") ;
+       return outputFilePath ;
 
    }
 

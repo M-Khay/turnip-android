@@ -1129,7 +1129,6 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
 
         synchronized(internalAudioFileOutputStream!!) {
             Log.d(TAG, "ConvertAndSaveMp4File called")
-
             convertAndSaveMp4file()
             Log.d(TAG, "ConvertAndSaveMp4File Successful")
         }
@@ -1251,7 +1250,29 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
         Log.d(TAG, "MergePcmFile Successful")
 
         Log.d(TAG, "PCMToMp4convertor called")
-        val convertedFilePath = PCMToMp4Convertor().convertFile(finalMergedFile)
+
+        val contentResolver = context.contentResolver
+
+        val contentValues = ContentValues().apply {
+
+            put(
+                MediaStore.MediaColumns.DISPLAY_NAME, "Merged-Audio-FILE" +
+                        java.lang.Long.toHexString(System.currentTimeMillis())
+            )
+            put(
+                MediaStore.MediaColumns.RELATIVE_PATH,
+                Environment.DIRECTORY_DCIM + File.separator + "turnipppp"
+            )
+        }
+        val uri =
+            contentResolver.insert(
+                MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
+                contentValues
+            )
+//        contentResolver.openFile(uri!!, "wrt", null)
+        val dstMediaPath = getImageFilePath(uri!!)
+
+        val convertedFilePath = PCMToMp4Convertor().convertFile(finalMergedFile, dstMediaPath)
         Log.d(TAG, "PCMToMp4convertor successful")
 
         Log.d(TAG, "Muxing called")
@@ -1717,7 +1738,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
                 MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
                 contentValues
             )
-        contentResolver.openFile(uri!!, "wrt", null)
+//        contentResolver.openFile(uri!!, "wrt", null)
         val dstMediaPath = getImageFilePath(uri!!)
         val muxer: MediaMuxer =
             MediaMuxer(dstMediaPath!!, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)

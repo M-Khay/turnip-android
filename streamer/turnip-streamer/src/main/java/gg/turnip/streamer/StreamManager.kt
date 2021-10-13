@@ -908,7 +908,10 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
                 .build()
             val chl = if (isStereo) "Stereo" else "Mono"
             i(TAG, "Internal microphone created, " + sampleRate + "hz, " + chl)
-
+            val audioPostProcessEffect = AudioPostProcessEffect(internalAudioRecord?.audioSessionId ?: 0)
+            audioPostProcessEffect.enableEchoCanceler()
+            audioPostProcessEffect.enableNoiseSuppressor()
+            audioPostProcessEffect.enableAutoGainControl()
             created = true
         } /*else createMicrophone(sampleRate, isStereo, false, false);*/
     }
@@ -1109,20 +1112,26 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
 
     @RequiresApi(Build.VERSION_CODES.Q)
     override fun stopRecording(): String? {
+
+        Log.d(TAG, "Stop Recording called")
+
         recording = false
 
-        microphoneManager.stop(true)
+//        microphoneManager.stop(true)
 
 
         videoEncoder2.stop()
+        Log.d(TAG, "Video Encoder stopped successfully")
 //        audioEncoder2.stop()
 //        val path = recorder?.stopRecording()
         screenCaptureManager?.stopCapture()
         glInterface?.stop()
 
         synchronized(internalAudioFileOutputStream!!) {
+            Log.d(TAG, "ConvertAndSaveMp4File called")
 
             convertAndSaveMp4file()
+            Log.d(TAG, "ConvertAndSaveMp4File Successful")
         }
         return "path"
     }
@@ -1230,14 +1239,24 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
         internalAudioFileOutputStream = null
 //        cloneMediaUsingMuxer(convertedFilePath)
         destroyMediaProjection()
-         SAVEPATH = recorder?.stopRecordingProcessing()
+        Log.d(TAG, "Stop recording processing called")
+        SAVEPATH = recorder?.stopRecordingProcessing()
+        Log.d(TAG, "Stop recording processing successfull")
 //        mergeTwop4Files(convertedFilePath, SAVEPATH!!)
 
 
 //        val micAudioFilePath = extractAudioFromVidoe(SAVEPATH!!)
+        Log.d(TAG, "MergePcmFile caled")
         val finalMergedFile = mergePcmFiles()
+        Log.d(TAG, "MergePcmFile Successful")
+
+        Log.d(TAG, "PCMToMp4convertor called")
         val convertedFilePath = PCMToMp4Convertor().convertFile(finalMergedFile)
+        Log.d(TAG, "PCMToMp4convertor successful")
+
+        Log.d(TAG, "Muxing called")
         muxing(convertedFilePath)
+        Log.d(TAG, "Muxing successful")
     }
 
     private fun mergePcmFiles(): String {
@@ -1304,6 +1323,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
         }
 
         finalAudioOutputStream?.close()
+
         micInputStream?.close()
         internalAudioStream?.close()
 
@@ -1364,7 +1384,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
                         val buffer = inputBuffers[inputIndex]
                         val sampleSize = extractor.readSampleData(buffer, 0)
                         if (sampleSize < 0) {
-                            Log.d("Converter", "InputBuffer BUFFER_FLAG_END_OF_STREAM")
+                            Log.d(TAG, "InputBuffer BUFFER_FLAG_END_OF_STREAM")
                             mediaCodec.queueInputBuffer(
                                 inputIndex,
                                 0,
@@ -1388,15 +1408,15 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
                 val outputIndex = mediaCodec.dequeueOutputBuffer(info, 10000)
                 when (outputIndex) {
                     MediaCodec.INFO_OUTPUT_BUFFERS_CHANGED -> {
-                        Log.d("Converter", "INFO_OUTPUT_BUFFERS_CHANGED")
+                        Log.d(TAG, "INFO_OUTPUT_BUFFERS_CHANGED")
                         outputBuffers = mediaCodec.outputBuffers
                     }
                     MediaCodec.INFO_OUTPUT_FORMAT_CHANGED -> Log.d(
-                        "Converter",
+                        TAG,
                         "New format " + mediaCodec.outputFormat
                     )
                     MediaCodec.INFO_TRY_AGAIN_LATER -> Log.d(
-                        "Converter",
+                        TAG,
                         "dequeueOutputBuffer timed out!"
                     )
                     else -> {
@@ -1419,7 +1439,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
                     }
                 }
                 if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM !== 0) {
-                    Log.d("Converter", "OutputBuffer BUFFER_FLAG_END_OF_STREAM")
+                    Log.d(TAG, "OutputBuffer BUFFER_FLAG_END_OF_STREAM")
                     break
                 }
             }

@@ -18,6 +18,7 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.GridLayoutManager.SpanSizeLookup
+import androidx.recyclerview.widget.SimpleItemAnimator
 import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.FragmentRoomAudioLobbyBinding
 import com.rooms.network.data.audioLobby.ChangeUserAudioLobbyRoleRequest
@@ -31,6 +32,7 @@ import com.rooms.network.data.roomdetails.RoomMemberInfo
 import com.rooms.service.RoomService
 import com.rooms.service.event.RoomEvent
 import com.rooms.service.event.RoomRxBus
+import com.rooms.service.event.RoomUpdateType
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.bottomSheetDialog.AudioLobbyMemberOptionDialogFragment
 import com.rooms.ui.bottomSheetDialog.AudioSource
@@ -228,18 +230,18 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     }
 
     private fun populateMembers() {
-        if (mRooMembersViewAdapter == null) {
 
-            var muteState: Map<Int, Boolean>? = null
-            var volumeState: Map<Int, Int>? = null
+        var muteState: Map<Int, Boolean>? = null
+        var volumeState: Map<Int, Int>? = null
 
-            viewModel.roomStatusEvent.value?.let {
-                if (it.channelKey == args?.channelKey) {
-                    muteState = it.userAudioState
-                    volumeState = it.userAudioVolume
-                }
+        viewModel.roomStatusEvent.value?.let {
+            if (it.channelKey == args?.channelKey) {
+                muteState = it.userAudioState
+                volumeState = it.userAudioVolume
             }
+        }
 
+        if (mRooMembersViewAdapter == null) {
             mRooMembersViewAdapter = RoomMembersViewAdapter(
                 requireContext(),
                 emptyList<RoomMembersInfoWithViewType>().toMutableList(),
@@ -253,17 +255,22 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                     ) {
                         onUserImageTap(user, isMuted, roomInfo?.permissions)
                     }
-
                 }
-
             )
-            mRooMembersViewAdapter?.toggleAudienceSection(roomInfo?.hasAudience)
-            mRooMembersViewAdapter?.updateMembersView(getMembersList())
+            (binding.membersView.itemAnimator as SimpleItemAnimator).supportsChangeAnimations = false
             binding.membersView.adapter = mRooMembersViewAdapter
         } else {
-            mRooMembersViewAdapter?.toggleAudienceSection(roomInfo?.hasAudience)
-            mRooMembersViewAdapter?.updateMembersView(getMembersList())
+            muteState?.let {
+                mRooMembersViewAdapter?.muteStatusInfo = it
+            }
+            volumeState?.let {
+                mRooMembersViewAdapter?.audioVolumeInfo = it
+            }
         }
+
+        mRooMembersViewAdapter?.toggleAudienceSection(roomInfo?.hasAudience)
+        mRooMembersViewAdapter?.updateMembersView(getMembersList())
+
     }
 
     private fun onUserImageTap(
@@ -459,18 +466,25 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
             } else {
                 isJoined = true
             }
-            if (roomEvent.userConfigUpdate) {
-                binding.controlsView.mic_control.isActivated = roomEvent.micOn
-                val audioSource =
-                    if (!roomEvent.remoteAudioOn) AudioSource.AUDIO_OFF else if (roomEvent.speakerOn) AudioSource.SPEAKER else AudioSource.PHONE
-                if (audioSource != viewModel.audioSource) {
-                    changeAudioSource(audioSource)
+
+            when (roomEvent.updateType) {
+                 RoomUpdateType.MUTE_STATUS_CHANGE,RoomUpdateType.AUDIO_SOURCE_CHANGE -> {
+                     binding.controlsView.mic_control.isActivated = roomEvent.micOn
+                     val audioSource =
+                         if (!roomEvent.remoteAudioOn) AudioSource.AUDIO_OFF else if (roomEvent.speakerOn) AudioSource.SPEAKER else AudioSource.PHONE
+                     if (audioSource != viewModel.audioSource) {
+                         changeAudioSource(audioSource)
+                     }
+                     mRooMembersViewAdapter?.updateMuteInfo(roomEvent.userAudioState)
+                 }
+                RoomUpdateType.AUDIO_INFO_CHANGE -> {
+                    mRooMembersViewAdapter?.updateAudioInfo(roomEvent.userAudioVolume)
+                }
+                RoomUpdateType.MEMBER_COUNT_CHANGE,RoomUpdateType.JOIN_CHANNEL,RoomUpdateType.LEAVE_CHANNEL -> {
+                    //nothing
                 }
             }
-            mRooMembersViewAdapter?.updateAudioInfo(
-                roomEvent.userAudioState,
-                roomEvent.userAudioVolume
-            )
+
 
             //hack to add self first
             val uid = getUID()
@@ -662,7 +676,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
 
     private fun shouldJoinMuted() = roomInfo?.joinMuted ?: true
 
-    fun clientRole(): Int {
+    private fun clientRole(): Int {
         roomInfo?.let {
             if (RoomCommonUtils.isAdminOrOwner(it.role) || it.hasAudience.not() || roomInfo?.publisher == true) {
                 return RoomManager.AGORA_CLIENT_ROLE_BROADCASTER

@@ -22,6 +22,7 @@ import com.rooms.service.RoomService
 import com.rooms.ui.navcontainer.RoomContainerFragment
 import com.rooms.util.RoomCommonUtils
 import com.skydoves.balloon.balloon
+import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.android.R
 import gg.turnip.android.`attribution-partner`.AttributionApi
 import gg.turnip.android.ui.bottomsheet.WelcomeDialogFragment

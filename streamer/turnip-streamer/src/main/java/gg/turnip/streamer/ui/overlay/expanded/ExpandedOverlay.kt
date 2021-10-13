@@ -31,6 +31,7 @@ import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatOverlayPanel
 import gg.turnip.streamer.ui.overlay.expanded.panel.donationOverlay.DonationOverlayPanel
 import gg.turnip.streamer.ui.overlay.expanded.panel.effectsOverlay.EffectsOverlayModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.effectsOverlay.EffectsOverlayPanel
+import gg.turnip.streamer.ui.overlay.expanded.panel.roomsOverlay.RoomsOverlayPanel
 import gg.turnip.streamer.ui.overlay.expanded.panel.subscribersOverlay.SubscribersOverlayPanel
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Log
@@ -43,6 +44,7 @@ import kotlinx.android.synthetic.main.streamer_overlay_expended_potrait_ui.view.
 
 
 const val FRAME_DROP_ALERT_COOLDOWN = 60 * 1000
+const val INITIAL_FRAME_DROP_ALERT_COOLDOWN = 30 * 1000
 
 class ExpandedOverlay(
     context: Context,
@@ -91,7 +93,8 @@ class ExpandedOverlay(
     private var effectsOverlayPanel: EffectsOverlayPanel? = null
     private var effects = ArrayList<EffectsOverlayModel>()
     private var footerPanel: OverlayFooterPanel? = null
-    private var frameDropCoolDownTime: Long = 0
+    private var frameDropCoolDownTime: Long = System.currentTimeMillis() + INITIAL_FRAME_DROP_ALERT_COOLDOWN
+    private var roomOverlayPanel: RoomsOverlayPanel? = null
 
     init {
         realTimeApi?.connect()
@@ -255,6 +258,7 @@ class ExpandedOverlay(
                 donationOverlayPanel =
                     DonationOverlayPanel(this, lifecycleOwner, viewModel.donationViewModel)
                 effectsOverlayPanel = EffectsOverlayPanel(this, effects)
+                roomOverlayPanel = RoomsOverlayPanel(this,lifecycleOwner, viewModel.roomViewModel)
                 //  removeView(this)
                 addView(chatOverlayPanel!!.getView())
             }
@@ -302,7 +306,9 @@ class ExpandedOverlay(
             subscribersOverlayPanel?.let { listOfOverlays.add(it) }
             effectsOverlayPanel?.let { listOfOverlays.add(it) }
             donationOverlayPanel?.let { listOfOverlays.add(it) }
+            roomOverlayPanel?.let { listOfOverlays.add(it) }
             overlaySidePanel?.pushOverlayPanelObject(listOfOverlays)
+
         }
 
         var flag: Int = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY or   WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN

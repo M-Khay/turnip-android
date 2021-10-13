@@ -331,11 +331,6 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                 }
                 else -> if (overlayManager?.isBubbleVisible() == true) {
                     overlayManager?.toggleStreamPlay()
-                    AnalyticsApiImpl.track(
-                        applicationContext,
-                        Constants.TRACK_START_STREAM,
-                        Property(Constants.initiatedFrom, Constants.notification)
-                    )
                 } else {
                     AnalyticsApiImpl.track(
                         applicationContext,
@@ -405,6 +400,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
             i.putExtra(STREAM_ID,captureIntentData?.getStringExtra(STREAM_ID))
             i.flags = Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NEW_TASK
             AnalyticsApiImpl.track(applicationContext, Constants.TRACK_END_STREAM)
+            AnalyticsApiImpl.trackOnFirebase(applicationContext,Constants.FA_END_STREAM,null)
             this.startActivity(i)
         }
     }
@@ -798,18 +794,34 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
             )
         mainHandler.post {
             overlayManager?.streamStarted()
+            logStreamLive()
             AnalyticsApiImpl.setScreen(
                 applicationContext,
                 Constants.STREAMING,
                 Constants.PROP_STREAMING
             )
             AnalyticsApiImpl.track(this, Constants.Analytics.STREAM_CONNECTED)
+            AnalyticsApiImpl.trackOnFirebase(this,Constants.FA_STREAM_CONNECTED,null)
 
             //Toast.makeText(this, "Turnip Streaming started", Toast.LENGTH_LONG).show()
         }
 
         if (captureIntentData?.getBooleanExtra(STREAM_CRASHED, false) == true) {
             AnalyticsApiImpl.track(this, Constants.Analytics.STREAM_CRASH_RECONNECTED)
+        }
+    }
+
+    var mStreamLive = false
+
+    private fun logStreamLive() {
+        if (mStreamLive.not()) {
+            AnalyticsApiImpl.track(
+                applicationContext,
+                Constants.TRACK_START_STREAM,
+                Property(Constants.initiatedFrom, Constants.notification)
+            )
+            AnalyticsApiImpl.trackOnFirebase(applicationContext, Constants.FA_START_STREAM, null)
+            mStreamLive = true
         }
     }
 

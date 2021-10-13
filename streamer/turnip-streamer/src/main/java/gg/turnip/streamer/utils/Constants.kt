@@ -69,6 +69,7 @@ object Constants {
     const val PROP_DONATIONS_SCREEN = "Donations Screen"
     const val EFFECTS_SCREEN = "effects_screen"
     const val PROP_EFFECTS_SCREEN = "Effects Screen"
+    const val PROP_ROOMS_SCREEN = "Rooms Tab Screen"
     const val SUBSCRIBERS_SCREEN = "subscribers_screen"
     const val PROP_SUBSCRIBERS_SCREEN = "Subscriber Screen"
 
@@ -187,6 +188,11 @@ object Constants {
     const val SESSION_COUNT = "session_count"
     const val CUSTOM_RTMP = "custom"
     const val RECONNECT_STREAM_COACHMARK = "reconnect_stream_coachmark"
+
+    const val FA_START_STREAM = "START_STREAM"
+    const val FA_END_STREAM = "END_STREAM"
+    const val FA_STREAM_CONNECTED = "STREAM_CONNECTED"
+
 
 
     object Analytics {

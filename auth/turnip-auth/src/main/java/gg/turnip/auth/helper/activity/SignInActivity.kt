@@ -13,6 +13,7 @@ import com.google.android.gms.auth.api.signin.GoogleSignInClient
 import com.google.android.gms.auth.api.signin.GoogleSignInOptions
 import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.tasks.Task
+import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.auth.R
 import gg.turnip.auth.helper.FbConnectHelper
 
@@ -81,6 +82,7 @@ class SignInActivity : Activity(), FbConnectHelper.OnFbSignInListener {
 
     private fun onGoogleSignInSuccess(account: GoogleSignInAccount) {
         Log.d(TAG, "google sign in success $account")
+        AnalyticsApiImpl.trackOnFirebase(baseContext,"Login",null)
         mGoogleSignInClient.signOut()
         setResult(RESULT_OK,getIntentData(account.serverAuthCode, GOOGLE_SIGN_IN))
         finish()

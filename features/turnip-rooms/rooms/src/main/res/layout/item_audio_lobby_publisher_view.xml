@@ -29,7 +29,7 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             tools:srcCompat="@tools:sample/avatars"
-            app:layout_constraintCircleRadius="4dp"/>
+            app:layout_constraintCircleRadius="4dp" />
 
         <ImageView
             android:id="@+id/speech_indicator"

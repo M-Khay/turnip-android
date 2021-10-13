@@ -36,6 +36,7 @@ import com.rooms.network.data.roomdetails.RoomMemberInfo
 import com.rooms.service.event.RoomEvent
 import com.rooms.service.event.RoomRxBus
 import com.rooms.ui.room.details.RoomAudioLobbyViewModel
+import com.rooms.service.event.RoomUpdateType
 import com.turnip.rooms_api.RoomManager
 import com.turnip.rooms_api.RoomManager.Companion.AGORA_CLIENT_ROLE_AUDIENCE
 import com.turnip.rooms_api.listener.RoomAPIListener
@@ -432,7 +433,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
     override fun onChannelJoinSuccess(metadata: String) {
         subscribeToChannelPusher()
         Log.d(TAG, "onChannelJoinSuccess: ")
-        fireRoomEvent(true, userConfigUpdate = false)
+        fireRoomEvent(true, updateType = RoomUpdateType.JOIN_CHANNEL)
         showNotification()
         setUpRawPlaybackAudio()
         if (mJoinMuted) {
@@ -468,7 +469,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
             unSubscribeToChannelPusher()
             clearRoomInfo()
         }
-        fireRoomEvent(false, userConfigUpdate = true, channelKey = leftChannel)
+        fireRoomEvent(false, RoomUpdateType.LEAVE_CHANNEL, channelKey = leftChannel)
         if (isCurrentRoom) {
             killService()
         }
@@ -489,28 +490,27 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
 
     override fun onUserOffline(uId: Int, reason: String) {
         Log.d(TAG, "onUserOffline: ")
-        fireRoomEvent(true, userConfigUpdate = false)
+        fireRoomEvent(true, RoomUpdateType.MEMBER_COUNT_CHANGE)
     }
 
     override fun onUserJoined(uId: Int, elapsed: Int) {
         Log.d(TAG, "onUserJoined: ")
-        fireRoomEvent(true, userConfigUpdate = false)
+        fireRoomEvent(true, RoomUpdateType.MEMBER_COUNT_CHANGE)
     }
-
 
     override fun onAudioSpeakerStateChanged() {
         Log.d(TAG, "onAudioSpeakerStateChanged: ")
-        fireRoomEvent(true, userConfigUpdate = true)
+        fireRoomEvent(true, RoomUpdateType.AUDIO_SOURCE_CHANGE)
     }
 
     override fun onUserMuteStateChanged(uid: Int, state: Int) {
         Log.d(TAG, "onUserMuteStateChanged: uid $uid state $state")
-        fireRoomEvent(true, userConfigUpdate = true)
+        fireRoomEvent(true, RoomUpdateType.MUTE_STATUS_CHANGE)
     }
 
     override fun onSpeakerInfoChanged() {
         Log.d(TAG, "onSpeakerInfoChanged: ")
-        fireRoomEvent(isJoined = true, userConfigUpdate = true)
+        fireRoomEvent(isJoined = true, updateType = RoomUpdateType.AUDIO_INFO_CHANGE)
     }
 
     override fun onUserRoleChanged() {
@@ -544,7 +544,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
 
     private fun fireRoomEvent(
         isJoined: Boolean,
-        userConfigUpdate: Boolean,
+        updateType: RoomUpdateType,
         channelKey: String? = null
     ) {
         mRoomManager?.let {
@@ -554,7 +554,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
                 RoomEvent(
                     channelKey = cKey,
                     isJoined = isJoined,
-                    userConfigUpdate = userConfigUpdate,
+                    updateType = updateType,
                     speakerOn = it.isSpeakerEnabled(),
                     micOn = it.isMicEnabled(),
                     channelName = cName,
@@ -566,7 +566,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
             )
             Log.d(
                 TAG,
-                "fireRoomEvent: isJoined $isJoined userConfigUpdate $userConfigUpdate channelName $cName channelKey $cKey" +
+                "fireRoomEvent: isJoined $isJoined updateType $updateType channelName $cName channelKey $cKey" +
                         "micOn ${it.isMicEnabled()} remoteAudioOn ${it.isRemoteAudioOn()} speakerOn ${it.isSpeakerEnabled()}"
             )
         }

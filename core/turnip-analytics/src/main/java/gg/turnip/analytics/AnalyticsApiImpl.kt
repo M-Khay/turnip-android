@@ -2,12 +2,15 @@ package gg.turnip.analytics
 
 import android.content.Context
 import android.util.Log
+import com.google.firebase.analytics.FirebaseAnalytics
+import com.google.firebase.analytics.ktx.logEvent
 import com.segment.analytics.Analytics
 import com.segment.analytics.AnalyticsContext
 import com.segment.analytics.Properties
 import com.segment.analytics.Traits
 
 object AnalyticsApiImpl : AnalyticsApi {
+
 
     override fun register(context: Context) {
         // Create an analytics client with the given context and Segment write key.
@@ -85,12 +88,26 @@ object AnalyticsApiImpl : AnalyticsApi {
 
     }
 
-    override fun track(context: Context, name: String, property: Property?) {
+    override fun track(context: Context, name: String, property: Property) {
         Log.e(
             "AnalyticsApiImpl ", "track - " +
                     name + "  " + property.toString()
         )
         Analytics.with(context).track(name, Properties().putValue(property!!.key, property.value))
+    }
+
+    override fun trackOnFirebase(context: Context,name: String, property: Property?) {
+        if (property == null) {
+            trackOnFirebase(context, name)
+        } else {
+            FirebaseAnalytics.getInstance(context).logEvent(name) {
+                param(property.key,property.value)
+            }
+        }
+    }
+
+    private fun trackOnFirebase(context: Context,name: String) {
+        FirebaseAnalytics.getInstance(context).logEvent(name,null)
     }
 
     override fun track(context: Context, name: String, properties: List<Property>) {

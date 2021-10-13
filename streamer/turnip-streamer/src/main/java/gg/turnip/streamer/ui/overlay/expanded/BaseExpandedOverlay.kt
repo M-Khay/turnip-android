@@ -3,8 +3,8 @@ package gg.turnip.streamer.ui.overlay.expanded
 import android.content.Context
 import android.view.WindowManager
 import androidx.lifecycle.LifecycleOwner
-import gg.turnip.platform.TurnipPlatformApiImpl
-import gg.turnip.realtime.TurnipRealTimeApi
+import gg.turnip.realtime.ChannelType
+import gg.turnip.realtime.EventType
 import gg.turnip.streamer.encoder.video.Resolution
 import gg.turnip.streamer.network.remote.ApiClient
 import gg.turnip.streamer.ui.overlay.OverlaySharedViewModel
@@ -26,7 +26,6 @@ abstract class BaseExpandedOverlay(
 ) : OverlaySidePanel.OverlaySidePanelClickListener {
 
     private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
-    protected val realTimeApi = TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
 
     val viewModel = ExpandedOverlayViewModel(
         micOn,
@@ -58,6 +57,10 @@ abstract class BaseExpandedOverlay(
         val show = Prefs.getBoolean(Constants.RECONNECT_STREAM_COACHMARK, true)
         Prefs.putBoolean(Constants.RECONNECT_STREAM_COACHMARK, false)
         return show
+    }
+
+    fun parseJson(channelType: ChannelType, eventType: EventType, data: String) {
+        viewModel.parseJSON(channelType, eventType, data, this.context)
     }
 
     abstract fun overlayCleanUp()

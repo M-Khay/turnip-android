@@ -6,29 +6,55 @@
     android:background="@color/transparent"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <Chronometer
+        android:id="@+id/streamTime"
+        style="@style/SpaceBold12spWhiteNormal"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:drawableStart="@drawable/white_bullet_dot"
+        android:drawablePadding="@dimen/six_dp"
+        android:paddingStart="@dimen/four_dp"
+        android:paddingEnd="@dimen/five_dp"
+        android:paddingTop="@dimen/one_dp"
+        android:paddingBottom="@dimen/one_dp"
+        android:background="@drawable/background_rounded_corner_red_12dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginEnd="@dimen/twenty_eight_dp"
+        app:layout_constraintBottom_toTopOf="@id/content_container"
+        android:layout_marginBottom="@dimen/twenty_four_dp"
+        />
+
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/content_container"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="@color/overlayBackground">
+        android:layout_height="0dp"
+        android:background="@color/overlayBackground"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        android:layout_marginTop="@dimen/one_hundred_sixty_dp">
 
         <include
             android:id="@+id/controls_bar"
             layout="@layout/streamer_overlay_portrait_controls"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"/>
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            android:layout_marginStart="@dimen/sixteen_dp"
+            android:layout_height="wrap_content"
+            android:layout_width="match_parent"/>
 
         <View
             android:id="@+id/separator"
             android:layout_width="match_parent"
             android:layout_height="@dimen/one_dp"
-            android:background="@color/grey_med"
             android:layout_marginStart="@dimen/sixteen_dp"
             android:layout_marginEnd="@dimen/sixteen_dp"
             android:alpha="0.2"
-            app:layout_constraintTop_toBottomOf="@id/controls_bar"/>
+            android:background="@color/grey_med"
+            app:layout_constraintTop_toBottomOf="@id/controls_bar" />
 
         <LinearLayout
+            android:id="@+id/live_info"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center"
@@ -38,36 +64,163 @@
 
             <TextView
                 android:id="@+id/live_count"
+                style="@style/Space16spWhiteBold"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                style="@style/Space16spWhiteBold"
                 android:gravity="bottom"
-                tools:text="499" />
+                android:text="0" />
 
             <TextView
                 android:id="@+id/live_count_label"
+                style="@style/SpaceSemiBold12spGreyMediumNormal"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/four_dp"
-                style="@style/SpaceSemiBold12spGreyMediumNormal"
-                android:text="@string/live"/>
+                android:text="@string/live" />
 
             <TextView
                 android:id="@+id/total_viewer_count"
+                style="@style/Space16spWhiteBold"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/sixteen_dp"
-                style="@style/Space16spWhiteBold"
+                android:text="0"
                 tools:text="14245" />
 
             <TextView
                 android:id="@+id/total_viewer_count_label"
+                style="@style/SpaceSemiBold12spGreyMediumNormal"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/four_dp"
-                android:text="Total Views"
-                style="@style/SpaceSemiBold12spGreyMediumNormal" />
+                android:text="Total Views" />
         </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/action_items_layout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            app:layout_constraintBottom_toTopOf="@id/live_info">
+
+            <ImageView
+                android:id="@+id/ivMute"
+                android:layout_width="@dimen/forty_two_dp"
+                android:layout_height="@dimen/forty_two_dp"
+                android:src="@drawable/mic_on" />
+
+            <ImageView
+                android:id="@+id/ivCamera"
+                android:layout_width="@dimen/forty_two_dp"
+                android:layout_height="@dimen/forty_two_dp"
+                android:layout_marginStart="@dimen/eight_dp"
+                android:src="@drawable/videocam_on" />
+
+            <ImageView
+                android:id="@+id/ivScreenShare"
+                android:layout_width="@dimen/forty_two_dp"
+                android:layout_height="@dimen/forty_two_dp"
+                android:layout_marginStart="@dimen/eight_dp"
+                android:src="@drawable/ic_shield_mode_off" />
+
+            <ImageView
+                android:id="@+id/ivBitrate"
+                android:layout_width="@dimen/forty_two_dp"
+                android:layout_height="@dimen/forty_two_dp"
+                android:layout_marginStart="@dimen/eight_dp"
+                android:src="@drawable/ic_bitrate_unselected" />
+
+            <ImageView
+                android:id="@+id/ivReconnect"
+                android:layout_width="@dimen/forty_two_dp"
+                android:layout_height="@dimen/forty_two_dp"
+                android:layout_marginStart="@dimen/eight_dp"
+                android:src="@drawable/ic_reconnect_selected" />
+
+
+            <ImageView
+                android:id="@+id/ivStop"
+                android:layout_width="@dimen/forty_two_dp"
+                android:layout_height="@dimen/forty_two_dp"
+                android:layout_marginStart="@dimen/eight_dp"
+                android:src="@drawable/stop_stream" />
+
+        </LinearLayout>
+
+        <include
+            android:id="@+id/content"
+            layout="@layout/streamer_overlay_expanded_content_ui"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            app:layout_constraintTop_toBottomOf="@id/separator"
+            app:layout_constraintBottom_toTopOf="@id/action_items_layout"/>
+
+        <include
+            android:id="@+id/coachmark_reconnect_stream"
+            layout="@layout/coachmark_reconnect_stream"
+            android:layout_width="240dp"
+            android:layout_height="wrap_content"
+            android:layout_centerHorizontal="true"
+            android:visibility="gone"
+            android:layout_marginBottom="@dimen/twelve_dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintBottom_toTopOf="@id/action_items_layout"
+            tools:visibility="gone"/>
+
+        <include
+            android:id="@+id/adjust_bitrate_info"
+            layout="@layout/adjust_bitrate_info_view_potrait"
+            android:layout_width="240dp"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/twelve_dp"
+            app:layout_constraintBottom_toTopOf="@+id/action_items_layout"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            tools:visibility="gone"/>
+
+        <include
+            android:id="@+id/stream_reconnect_panel"
+            layout="@layout/stream_reconnect_view"
+            android:layout_width="@dimen/three_twenty_eight_dp"
+            android:layout_height="wrap_content"
+            android:layout_centerHorizontal="true"
+            android:layout_marginBottom="@dimen/twelve_dp"
+            android:layout_marginLeft="@dimen/sixteen_dp"
+            android:visibility="gone"
+            android:layout_marginRight="@dimen/sixteen_dp"
+            app:layout_constraintBottom_toTopOf="@+id/action_items_layout"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            tools:visibility="gone"/>
+
+        <include
+            android:id="@+id/bitrate_slider"
+            layout="@layout/bitrate_slider_view"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_centerHorizontal="true"
+            android:layout_marginLeft="@dimen/sixteen_dp"
+            android:visibility="gone"
+            tools:visibility="gone"
+            android:layout_marginRight="@dimen/sixteen_dp"
+            android:layout_marginBottom="@dimen/twelve_dp"
+            app:layout_constraintBottom_toTopOf="@+id/action_items_layout"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent" />
+
+        <include
+            android:id="@+id/audio_slider"
+            layout="@layout/streamer_overlay_expanded_slider"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_centerHorizontal="true"
+            android:visibility="gone"
+            tools:visibility="visible"
+            app:layout_constraintBottom_toTopOf="@+id/action_items_layout"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent" />
+
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

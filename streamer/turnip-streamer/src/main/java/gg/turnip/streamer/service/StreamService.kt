@@ -34,6 +34,7 @@ import gg.turnip.streamer.StreamerNavHostFragment.Companion.STREAM_BITRATE
 import gg.turnip.streamer.StreamerNavHostFragment.Companion.STREAM_CAMERA
 import gg.turnip.streamer.StreamerNavHostFragment.Companion.STREAM_ID
 import gg.turnip.streamer.StreamerNavHostFragment.Companion.STREAM_INTERNAL_AUDIO_PERCENTAGE
+import gg.turnip.streamer.StreamerNavHostFragment.Companion.STREAM_OVERLAY
 import gg.turnip.streamer.StreamerNavHostFragment.Companion.STREAM_QUALITY
 import gg.turnip.streamer.StreamerNavHostFragment.Companion.STREAM_TIMER
 import gg.turnip.streamer.camera.TurnipCameraManager
@@ -389,6 +390,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         className?.let {
             val i = Intent(this, it)
             i.putExtra(Constants.IS_STREAM_END, isStreamEnd)
+            i.putExtra(STREAM_ID,captureIntentData?.getStringExtra(STREAM_ID))
             i.flags = Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NEW_TASK
             AnalyticsApiImpl.track(applicationContext, Constants.TRACK_END_STREAM)
             this.startActivity(i)
@@ -460,7 +462,8 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
             createScreenManager(it)
             streamManager.setInitialState(
                 captureIntentData?.getBooleanExtra(STREAM_CAMERA, true) ?: true,
-                captureIntentData?.getBooleanExtra(STREAM_AUDIO, true) ?: true
+                captureIntentData?.getBooleanExtra(STREAM_AUDIO, true) ?: true,
+                captureIntentData?.getBooleanExtra(STREAM_OVERLAY, false) ?: false
             )
             overlayManager?.setActionViewsInitState(
                 captureIntentData?.getBooleanExtra(STREAM_CAMERA, true) ?: true,

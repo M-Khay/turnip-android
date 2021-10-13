@@ -140,6 +140,7 @@ class OverlayManager(
     private var micControl: View? = null
     private var streamControl: View? = null
     private var speakerContainer : LinearLayout? = null
+    var speakerSeparatorView : View? = null
     var speakerNameTV : TextView? = null
     var memberCountTV : TextView? = null
     private val windowManager = context.getSystemService(WINDOW_SERVICE) as WindowManager
@@ -199,7 +200,6 @@ class OverlayManager(
         if (it.volume < 20) {
             logo?.alpha = 0.7f
             speakerNameTV?.alpha = 0.7f
-            return@Observer
         } else {
             logo?.alpha = 1f
             speakerNameTV?.alpha = 1f
@@ -210,6 +210,9 @@ class OverlayManager(
             if (speakerNameTV?.text != name) {
                 speakerNameTV?.text = name
             }
+            speakerSeparatorView?.visibility = View.VISIBLE
+        } else {
+            speakerSeparatorView?.visibility = View.GONE
         }
         val profilePic: String? = it.displayPic
 
@@ -242,6 +245,7 @@ class OverlayManager(
             it.alpha = 1f
         }
         speakerNameTV?.text= ""
+        speakerSeparatorView?.visibility = View.GONE
         speakerNameTV?.alpha = 1f
 
     }
@@ -595,6 +599,7 @@ class OverlayManager(
     private fun listenForExternalSpeakerDetail() {
         memberCountTV = floatingView?.findViewById(R.id.member_count)
         speakerNameTV = floatingView?.findViewById(R.id.speaker_name)
+        speakerSeparatorView = floatingView?.findViewById(R.id.separator)
         TurnipPlatformApiImpl.getApp().getAPI(TurnipAudioApi::class.java)
             ?.registerAudioSpeakerListener(speakerListener)
     }

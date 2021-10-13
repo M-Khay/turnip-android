@@ -36,7 +36,6 @@ import com.rooms.ui.bottomSheetDialog.AudioLobbyMemberOptionDialogFragment
 import com.rooms.ui.bottomSheetDialog.AudioSource
 import com.rooms.ui.bottomSheetDialog.ChangeAudioLobbySettingsDialogFragment
 import com.rooms.ui.bottomSheetDialog.ChangeAudioSourceDialogFragment
-import com.rooms.ui.coachmark.DonationCoachmarkRoomOwner
 import com.rooms.ui.main.RoomSharedViewModel
 import com.rooms.ui.room.container.RoomDetailsContainerFragment
 import com.rooms.ui.room.container.RoomDetailsContainerViewModel
@@ -45,7 +44,6 @@ import com.rooms.ui.room.roomreactions.RoomReactionsPopUp
 import com.rooms.util.RoomCommonUtils
 import com.rooms.util.RoomPrefsUtil
 import com.rooms.util.RoomPrefsUtil.getUID
-import com.skydoves.balloon.Balloon
 import com.skydoves.balloon.balloon
 import com.turnip.rooms_api.RoomManager
 import gg.turnip.platform.TurnipPlatformApiImpl
@@ -61,9 +59,6 @@ import kotlinx.android.synthetic.main.bottomview_room_details_control.view.*
 import kotlinx.android.synthetic.main.empty_audio_room_ghost_view.*
 import kotlinx.android.synthetic.main.error_tryagain_room_details.*
 import kotlinx.android.synthetic.main.fragment_room_audio_lobby.*
-import kotlinx.android.synthetic.main.fragment_room_audio_lobby.loading_view
-import kotlinx.android.synthetic.main.fragment_room_details_container.*
-import java.lang.Error
 import kotlin.collections.isNullOrEmpty as isNullOrEmpty1
 
 
@@ -204,8 +199,9 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     }
 
     private fun onPullToRefresh() {
-        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.connectIfNotConnected()
-        roomContainerViewModel.fetchRoomDetails(args?.roomID,requireActivity())
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
+            ?.connectIfNotConnected()
+        roomContainerViewModel.fetchRoomDetails(args?.roomID, requireActivity())
     }
 
     private fun updateMembersView() {
@@ -255,7 +251,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                         user: RoomMemberInfo,
                         isMuted: Boolean
                     ) {
-                        onUserImageTap(user, isMuted,roomInfo?.permissions)
+                        onUserImageTap(user, isMuted, roomInfo?.permissions)
                     }
 
                 }
@@ -273,7 +269,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     private fun onUserImageTap(
         user: RoomMemberInfo,
         isMuted: Boolean,
-        permissionsList : List<String>?
+        permissionsList: List<String>?
     ) {
         if (RoomCommonUtils.isAdminOrOwner(roomInfo?.role ?: "")) {
             AudioLobbyMemberOptionDialogFragment(
@@ -325,19 +321,26 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                             if (roomInfo?.roomEntryAllowed == false) {
                                 // if payment or registration is required,
                                 // show locked view
-                                if (roomInfo?.hasRegistration == true) {
+                                if(roomInfo?.isBanned == true){
+                                    locked_state_view.visibility = View.VISIBLE
+                                }else if (roomInfo?.hasRegistration == true) {
                                     getRegistrationItemDetails()?.run {
                                         if (registrationRequired || price > 0)
                                             locked_state_view.visibility = View.VISIBLE
                                     }
                                 }
+
                                 // else if roomEntryAllowed is false due to limited slot entry do nothing.
                                 // we already make a background API call in RoomContainerFragment to buy a slot.
                                 // Updated data will be available if, on that API call back and
                                 // and the below else case will get executed.
                             } else {
-                                rtmToken = roomInfo?.rtmToken
-                                joinAudioLobby()
+                                if(roomInfo?.isBanned == true){
+                                    locked_state_view.visibility = View.VISIBLE
+                                }else {
+                                    rtmToken = roomInfo?.rtmToken
+                                    joinAudioLobby()
+                                }
                             }
                         }
                     }
@@ -349,9 +352,10 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                     is Failed -> {
                         onApiError()
                         binding.roomContainerSwipe.isRefreshing = false
-                    } else -> {
+                    }
+                    else -> {
                         binding.roomContainerSwipe.isRefreshing = false
-                }
+                    }
                 }
             })
 
@@ -431,7 +435,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     private fun onPusherRoomEvent(event: RoomPusherEvent?) {
         event?.let {
             roomInfo?.let { info ->
-                if (it.eventType == EventType.ROOM_UPDATE_MEMBERS.eventName && it.payload?._id == roomInfo?._id ) {
+                if (it.eventType == EventType.ROOM_UPDATE_MEMBERS.eventName && it.payload?._id == roomInfo?._id) {
                     if (it.payload?.members.isNullOrEmpty1().not()) {
                         info.memberListUpdate(it.payload)
                         updateMembersView()
@@ -474,20 +478,20 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
             if (roomInfo?.members?.isEmpty() == true || roomInfo?.members?.find { it.agoraUid == uid } == null) {
                 roomInfo?.let { roomInfo ->
                     roomInfo.addMember(
-                            RoomMemberInfo(
-                                roomInfo._id,
-                                RoomPrefsUtil.getUserFirstName(),
-                                RoomPrefsUtil.getUserLastName(),
-                                RoomPrefsUtil.getProfileUrl(),
-                                getUID(),
-                                roomInfo.publisher || !roomInfo.hasAudience,
-                                roomInfo.host,
-                                true,
-                                roomInfo.role,
-                                false,
-                                1.0,
-                                ""
-                            )
+                        RoomMemberInfo(
+                            roomInfo._id,
+                            RoomPrefsUtil.getUserFirstName(),
+                            RoomPrefsUtil.getUserLastName(),
+                            RoomPrefsUtil.getProfileUrl(),
+                            getUID(),
+                            roomInfo.publisher || !roomInfo.hasAudience,
+                            roomInfo.host,
+                            true,
+                            roomInfo.role,
+                            false,
+                            1.0,
+                            ""
+                        )
                     )
                     Log.d(TAG, " #### added to list: ")
 
@@ -518,11 +522,11 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     }
 
     private fun onEmojiIconClicked() {
-            reactionBalloon?.showAlignBottom(audio_room_reactions, 140, 0)
-            audio_room_reactions.isActivated = true
+        reactionBalloon?.showAlignBottom(audio_room_reactions, 140, 0)
+        audio_room_reactions.isActivated = true
     }
 
-    private fun updateReaction(reaction : String) {
+    private fun updateReaction(reaction: String) {
         viewModel.addReactionForRoom(args!!.roomID, reaction)
     }
 
@@ -692,6 +696,12 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         }
     }
 
+    fun banUser(userId: String) {
+        roomInfo?.let {
+            viewModel.banMember(it._id, userId, requireContext())
+        }
+    }
+
     fun muteUser(userId: String) {
         roomInfo?.let {
             viewModel.muteMember(it._id, userId, requireContext())
@@ -750,7 +760,8 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
             }
     }
 
-    private fun getRegistrationItemDetails() = roomInfo?.registrationDetails?.firstOrNull { it.type == "roomEntry" }
+    private fun getRegistrationItemDetails() =
+        roomInfo?.registrationDetails?.firstOrNull { it.type == "roomEntry" }
 
 
 }

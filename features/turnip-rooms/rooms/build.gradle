@@ -67,7 +67,6 @@ dependencies {
     implementation project(':core:turnip-payments')
     implementation project(':core:in-app-notification')
 
-    
     implementation "com.github.skydoves:balloon:1.2.4"
 
 
@@ -94,7 +93,7 @@ dependencies {
     implementation 'com.google.firebase:firebase-dynamic-links-ktx'
     implementation 'androidx.room:room-runtime:2.2.5'
     implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
-
+    implementation 'com.github.mahimrocky:ShowMoreText:1.0.2'
     // Import the BoM for the Firebase platform
     implementation platform('com.google.firebase:firebase-bom:28.3.1')
 

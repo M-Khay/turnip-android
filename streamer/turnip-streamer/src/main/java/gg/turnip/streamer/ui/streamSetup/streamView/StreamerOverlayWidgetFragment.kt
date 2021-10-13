@@ -488,6 +488,7 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
                                 }
                             }
                             sharedViewModel.infoBarSet = true
+                            sharedViewModel.infobarModel.isCustomOverlay = false // set this if user has not streamed yet after setting default overlay
                         }
 
                     }

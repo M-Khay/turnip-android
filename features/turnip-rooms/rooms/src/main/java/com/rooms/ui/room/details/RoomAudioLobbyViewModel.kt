@@ -2,12 +2,10 @@ package com.rooms.ui.room.details
 
 import android.app.Application
 import android.content.Context
-import android.widget.Toast
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.google.firebase.database.*
-import com.google.gson.Gson
 import com.rooms.firebaseDatabase.data.RoomInfoResponse
 import com.rooms.network.data.audioLobby.ChangeRoomReactionRequest
 import com.rooms.network.data.audioLobby.ChangeUserAudioLobbyRoleRequest
@@ -38,24 +36,6 @@ import kotlinx.coroutines.launch
 import okhttp3.ResponseBody
 import kotlin.coroutines.CoroutineContext
 
-private val RoomAudioLobbyViewModel.valueEventListener: ValueEventListener
-    get() = object : ValueEventListener {
-        override fun onDataChange(snapshot: DataSnapshot) {
-            try {
-                val data: RoomInfoResponse? = snapshot.getValue(RoomInfoResponse::class.java)
-                    roomFirebaseDBData.postValue(data)
-                Log.d(RoomAudioLobbyViewModel.TAG, "onDataChange: members ${data?.members}")
-            } catch (e: Exception) {
-                Log.e(RoomAudioLobbyViewModel.TAG, "onDataChange: ${e.localizedMessage}", e)
-            }
-
-        }
-
-        override fun onCancelled(error: DatabaseError) {
-            Log.e(RoomAudioLobbyViewModel.TAG, "Can't listen to query $error", error.toException())
-        }
-    }
-
 class RoomAudioLobbyViewModel(val context: Application) : AndroidViewModel(context) {
 
     private val repository = ApiClient(context)
@@ -75,6 +55,12 @@ class RoomAudioLobbyViewModel(val context: Application) : AndroidViewModel(conte
     private val _memberRemoveResponse: MutableLiveData<StatefulResult<Any>> =
         MutableLiveData()
     val memberRemoveResponse: LiveData<StatefulResult<Any>> get() = _memberRemoveResponse
+
+
+    //member ban
+    private val _memberBanResponse: MutableLiveData<StatefulResult<ResponseBody>> =
+        MutableLiveData()
+    val memberBanResponse: LiveData<StatefulResult<ResponseBody>> get() = _memberBanResponse
 
     //member role change
     private val _memberRoleChangeResponse: MutableLiveData<StatefulResult<ResponseBody>> =
@@ -175,6 +161,25 @@ class RoomAudioLobbyViewModel(val context: Application) : AndroidViewModel(conte
                         context
                     )
                 Log.d("RoomsDetailsResponse", data.toString())
+            } catch (e: Exception) {
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : /api/v1/rooms/{roomId}/members/{userId}")
+
+            }
+        }
+    }
+
+
+    fun banMember(roomId : String,userId: String, context: Context) {
+        scope.launch(ApiConstant.context) {
+            try {
+                val data =
+                    StatefulResponseHandler(_memberBanResponse) {
+                        repository.banUserFromRoom(roomId, userId)
+                    }.handleResponse(
+                        context
+                    )
+                Log.d("Memeber Ban response", data.toString())
             } catch (e: Exception) {
                 TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
                     ?.logExceptionWithMessage(e, "API : /api/v1/rooms/{roomId}/members/{userId}")
@@ -298,12 +303,12 @@ class RoomAudioLobbyViewModel(val context: Application) : AndroidViewModel(conte
     }
 
     fun subscribeToFirebaseDB(channelKey: String?) {
-        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.subscribeToAudioRoom(context,channelKey,valueEventListener)
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.subscribeToAudioRoom(channelKey,valueEventListener)
     }
 
 
     fun unsubscribeToFirebase(channelKey: String?) {
-        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.unsubscribeToAudioRoom(context,channelKey,valueEventListener)
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.unsubscribeToAudioRoom(channelKey,valueEventListener)
     }
 
     fun addReactionForRoom(roomID: String, reaction: String) {
@@ -324,7 +329,24 @@ class RoomAudioLobbyViewModel(val context: Application) : AndroidViewModel(conte
         }
     }
 
+    private val valueEventListener: ValueEventListener = object : ValueEventListener {
+        override fun onDataChange(snapshot: DataSnapshot) {
+            try {
+                val data: RoomInfoResponse? = snapshot.getValue(RoomInfoResponse::class.java)
+                roomFirebaseDBData.postValue(data)
+                Log.d(TAG, "onDataChange: members ${data?.members}")
+            } catch (e: Exception) {
+                Log.e(TAG, "onDataChange: ${e.localizedMessage}", e)
+            }
+
+        }
+
+        override fun onCancelled(error: DatabaseError) {
+            Log.e(TAG, "Can't listen to query $error", error.toException())
+        }
+    }
+
     companion object {
-        const val TAG = "RoomDetailsViewModel"
+        const val TAG = "RoomAudioLobbyViewModel"
     }
 }

@@ -14,7 +14,9 @@ import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
 import com.example.rooms_ui.R
 import com.rooms.service.RoomService
+import com.rooms.ui.main.RoomsListFragment
 import com.rooms.ui.main.RoomsListFragmentDirections
+import com.rooms.util.RoomCommonUtils
 import gg.turnip.auth.helper.TwitchBrandSignInHelper
 import gg.turnip.auth.helper.YoutubeBrandSignInHelper
 import gg.turnip.platform.TurnipActivity
@@ -88,6 +90,9 @@ class RoomContainerFragment : Fragment(), ActivityCompat.OnRequestPermissionsRes
         if (isFromRoomNotification(intent)) {
             return
         }
+        if (isRoomDeeplink(intent)) {
+            return
+        }
         val code = intent?.data?.getQueryParameter("code")
         when(intent?.data?.path){
             Constants.TWITCH_URI_PATH->{
@@ -134,13 +139,34 @@ class RoomContainerFragment : Fragment(), ActivityCompat.OnRequestPermissionsRes
 
     }
 
+    private fun isRoomDeeplink(intent: Intent?): Boolean {
+        if (RoomCommonUtils.isRoomDeeplink(intent)) {
+            try {
+                // hardcoded for fest, to be revisited
+                if (mNavController.currentDestination?.id == R.id.roomsListFragment) {
+                val fragment = childFragmentManager.findFragmentById(R.id.room_nav_host_container)!!.childFragmentManager.findFragmentById(R.id.room_nav_host_container)
+                if (fragment is RoomsListFragment) {
+                    fragment.onNewIntent(intent)
+                }
+            } else {
+                mNavController.navigateUp()
+                isRoomDeeplink(intent)
+            }
+            return true
+        } catch (e : Exception) {
+                Log.e(TAG, "isRoomDeeplink: ",e )
+
+            }
+        }
+        return false
+    }
+
     private fun isFromRoomNotification(intent: Intent?): Boolean {
         if (intent?.getStringExtra(RoomService.ROOM_ID)?.isBlank() == false) {
 
             while (mNavController.currentDestination?.id != R.id.roomsListFragment){
                 mNavController.navigateUp()
             }
-
                 if (mNavController.currentDestination?.id == R.id.roomsListFragment) {
                     val action =
                         RoomsListFragmentDirections.actionRoomsListFragmentToRoomDetailsContainerFragment(
@@ -190,5 +216,9 @@ class RoomContainerFragment : Fragment(), ActivityCompat.OnRequestPermissionsRes
             }
             else -> super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         }
+    }
+
+    companion object {
+        const val TAG = "RoomContainerFragment"
     }
 }

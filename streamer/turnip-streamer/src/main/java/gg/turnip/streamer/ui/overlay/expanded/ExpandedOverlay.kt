@@ -44,6 +44,7 @@ import kotlinx.android.synthetic.main.streamer_overlay_expended_potrait_ui.view.
 
 
 const val FRAME_DROP_ALERT_COOLDOWN = 60 * 1000
+const val INITIAL_FRAME_DROP_ALERT_COOLDOWN = 30 * 1000
 
 class ExpandedOverlay(
     context: Context,
@@ -92,8 +93,8 @@ class ExpandedOverlay(
     private var effectsOverlayPanel: EffectsOverlayPanel? = null
     private var effects = ArrayList<EffectsOverlayModel>()
     private var footerPanel: OverlayFooterPanel? = null
+    private var frameDropCoolDownTime: Long = System.currentTimeMillis() + INITIAL_FRAME_DROP_ALERT_COOLDOWN
     private var roomOverlayPanel: RoomsOverlayPanel? = null
-    private var frameDropCoolDownTime: Long = 0
 
     init {
         realTimeApi?.connect()

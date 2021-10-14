@@ -598,12 +598,16 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
                 )
                 put(
                     MediaStore.MediaColumns.RELATIVE_PATH,
-                    Environment.DIRECTORY_DCIM + File.separator + "turnipppp"
+                    Environment.DIRECTORY_MUSIC + File.separator + "turnipppp"
+                )
+                put(
+                    MediaStore.MediaColumns.MIME_TYPE, MediaFormat.MIMETYPE_AUDIO_RAW
+
                 )
             }
             val uriMicAudio =
                 contentResolver.insert(
-                    MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
+                    MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
                     contentValuesInternalAudio
                 )
 
@@ -647,12 +651,16 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
                 )
                 put(
                     MediaStore.MediaColumns.RELATIVE_PATH,
-                    Environment.DIRECTORY_DCIM + File.separator + "turnipppp"
+                    Environment.DIRECTORY_MUSIC + File.separator + "turnipppp"
+                )
+                put(
+                    MediaStore.MediaColumns.MIME_TYPE, MediaFormat.MIMETYPE_AUDIO_RAW
+
                 )
             }
             val uriInternalAudio =
                 contentResolver.insert(
-                    MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
+                    MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
                     contentValuesInternalAudio
                 )
             INTERNAL_AUDIO_FILE_PATH = getFileFromUri(uriInternalAudio!!)
@@ -695,7 +703,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
         )
     }
 
-  
+
     private fun getBestVideoEncoder(): Int {
         var VideoCodec = MediaRecorder.VideoEncoder.DEFAULT
         if (getMediaCodecFor(MediaFormat.MIMETYPE_VIDEO_HEVC)) {
@@ -1102,6 +1110,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
                 Environment.DIRECTORY_DCIM + File.separator + "turnipppp"
             )
         }
+
         val uri =
             contentResolver.insert(
                 MediaStore.Video.Media.EXTERNAL_CONTENT_URI,

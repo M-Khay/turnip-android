@@ -253,19 +253,6 @@ class ExpandedPortraitOverlay(
                     .into(this)
             }
 
-            findViewById<FrameLayout>(R.id.content)?.apply {
-                overlaySidePanel = OverlaySidePanel(overlayView!!,this@ExpandedPortraitOverlay)
-                chatOverlayPanel = ChatOverlayPanel(this, lifecycleOwner, viewModel.chatViewModel)
-                subscribersOverlayPanel =
-                    SubscribersOverlayPanel(this, lifecycleOwner, viewModel.subscriberViewModel)
-                donationOverlayPanel =
-                    DonationOverlayPanel(this, lifecycleOwner, viewModel.donationViewModel)
-                effectsOverlayPanel = EffectsOverlayPanel(this, effects)
-                roomOverlayPanel = RoomsOverlayPanel(this,lifecycleOwner, viewModel.roomViewModel)
-                //  removeView(this)
-                addView(chatOverlayPanel!!.getView())
-            }
-
         }
 
     }
@@ -352,6 +339,29 @@ class ExpandedPortraitOverlay(
                     ) View.VISIBLE else View.GONE
             })
 
+            findViewById<FrameLayout>(R.id.content)?.apply {
+                overlaySidePanel = OverlaySidePanel(overlayView,this@ExpandedPortraitOverlay)
+                chatOverlayPanel = ChatOverlayPanel(this, lifecycleOwner, viewModel.chatViewModel)
+                subscribersOverlayPanel =
+                    SubscribersOverlayPanel(this, lifecycleOwner, viewModel.subscriberViewModel)
+                donationOverlayPanel =
+                    DonationOverlayPanel(this, lifecycleOwner, viewModel.donationViewModel)
+                effectsOverlayPanel = EffectsOverlayPanel(this, effects)
+                roomOverlayPanel = RoomsOverlayPanel(this,lifecycleOwner, viewModel.roomViewModel,::removeExpandedUI)
+                //  removeView(this)
+                addView(chatOverlayPanel!!.getView())
+            }
+
+
+            val listOfOverlays = ArrayList<OverlayPanel>()
+            chatOverlayPanel?.let { listOfOverlays.add(it) }
+            subscribersOverlayPanel?.let { listOfOverlays.add(it) }
+            effectsOverlayPanel?.let { listOfOverlays.add(it) }
+            donationOverlayPanel?.let { listOfOverlays.add(it) }
+            roomOverlayPanel?.let { listOfOverlays.add(it) }
+            overlaySidePanel?.pushOverlayPanelObject(listOfOverlays)
+
+
 
         }
     }
@@ -432,7 +442,7 @@ class ExpandedPortraitOverlay(
             })
         }
 
-        var flag: Int = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY;
+        var flag: Int = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY or WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
             flag = WindowManager.LayoutParams.TYPE_PHONE;
         }
@@ -440,8 +450,7 @@ class ExpandedPortraitOverlay(
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.MATCH_PARENT,
             WindowManager.LayoutParams.MATCH_PARENT,
-            flag,
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH,
+            flag, WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH,
             PixelFormat.TRANSLUCENT
         )
 
@@ -453,15 +462,6 @@ class ExpandedPortraitOverlay(
         params.y = 0
         windowManager.addView(overlayView, params)
         configureViews(null)
-
-        val listOfOverlays = ArrayList<OverlayPanel>()
-        chatOverlayPanel?.let { listOfOverlays.add(it) }
-        subscribersOverlayPanel?.let { listOfOverlays.add(it) }
-        effectsOverlayPanel?.let { listOfOverlays.add(it) }
-        donationOverlayPanel?.let { listOfOverlays.add(it) }
-        roomOverlayPanel?.let { listOfOverlays.add(it) }
-        overlaySidePanel?.pushOverlayPanelObject(listOfOverlays)
-
         initAdditionalComponentViewList()
     }
 

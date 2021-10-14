@@ -231,7 +231,7 @@ class ExpandedOverlay(
                 donationOverlayPanel =
                     DonationOverlayPanel(this, lifecycleOwner, viewModel.donationViewModel)
                 effectsOverlayPanel = EffectsOverlayPanel(this, effects)
-                roomOverlayPanel = RoomsOverlayPanel(this,lifecycleOwner, viewModel.roomViewModel)
+                roomOverlayPanel = RoomsOverlayPanel(this,lifecycleOwner, viewModel.roomViewModel,null)
                 //  removeView(this)
                 addView(chatOverlayPanel!!.getView())
             }

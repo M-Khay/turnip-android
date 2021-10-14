@@ -18,7 +18,8 @@ import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayPanel
 class RoomsOverlayPanel(
     private val view: FrameLayout,
     private val lifecycleOwner: LifecycleOwner,
-    private val roomViewModel: RoomsOverlayViewModel
+    private val roomViewModel: RoomsOverlayViewModel,
+    private val callOnAction: (() -> Unit)?
 ) :
     OverlayPanel {
 
@@ -71,6 +72,7 @@ class RoomsOverlayPanel(
         roomViewModel.roomInfo?.let {
             view.context.applicationContext.startActivity(getRoomIntent(it))
         }
+        onAction()
     }
 
     private fun getRoomIntent(roomInfo: RoomData): Intent {
@@ -87,6 +89,13 @@ class RoomsOverlayPanel(
 
     private fun launchJoinRoom() {
         view.context.applicationContext.startActivity(getIntent())
+        onAction()
+    }
+
+    private fun onAction() {
+        callOnAction?.let {
+            it()
+        }
     }
 
     private fun getIntent(): Intent {

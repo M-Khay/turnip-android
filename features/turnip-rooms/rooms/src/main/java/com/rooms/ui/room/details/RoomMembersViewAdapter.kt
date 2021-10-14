@@ -17,10 +17,11 @@ import com.rooms.util.RoomCommonUtils
 private const val SOUND_THRESHOLD_FOR_SPEECH_INDICATOR = 20
 
 class RoomMembersViewAdapter    (
-    val context: Context, private val members: MutableList<RoomMembersInfoWithViewType>,
-    private var muteStatusInfo: Map<Int, Boolean>?,
+    val context: Context,
+    private val members: MutableList<RoomMembersInfoWithViewType>,
+    var muteStatusInfo: Map<Int, Boolean>?,
     var audioVolumeInfo: Map<Int, Int>?,
-    private val selfUID: Int,
+    val selfUID: Int,
     private val listener: RoomMemberEventListener?
 ) : RecyclerView.Adapter<BaseViewHolder>() {
 
@@ -28,14 +29,14 @@ class RoomMembersViewAdapter    (
     private var hasAudience: Boolean = false
     private var audienceCount : Int? = null
 
-    fun updateAudioInfo(muteInfo: Map<Int, Boolean>, volumeInfo: Map<Int, Int>) {
-        if (muteStatusInfo != muteInfo) {
-            muteStatusInfo = muteInfo
-        }
-        if (audioVolumeInfo != volumeInfo) {
-            audioVolumeInfo = volumeInfo
-        }
-        notifyDataSetChanged()
+    fun updateAudioInfo( volumeInfo: Map<Int, Int>) {
+        audioVolumeInfo = volumeInfo
+        members.updateVolumeInfo(volumeInfo,::notifyPositionItemUpdate)
+    }
+
+    fun updateMuteInfo(muteInfo: Map<Int, Boolean>) {
+        muteStatusInfo = muteInfo
+        members.updateMuteState(muteInfo,::notifyPositionItemUpdate)
     }
 
     private fun onUserProfileClicked(
@@ -64,23 +65,25 @@ class RoomMembersViewAdapter    (
             }
             audienceCount =   memberList.filter { !it.publisher }.size
         }
-
+        muteStatusInfo?.let { members.updateMuteState(it,null) }
+        audioVolumeInfo?.let { members.updateVolumeInfo(it, null) }
         notifyDataSetChanged()
     }
+
+    private fun notifyPositionItemUpdate(index : Int) {
+        notifyItemChanged(index)
+    }
+
 
     override fun getItemCount(): Int {
         Log.d(TAG, "getItemCount: ${members.size}")
         return members.size
     }
-
-    fun isMuted(id: Int): Boolean {
-        return muteStatusInfo != null && muteStatusInfo!!.containsKey(id) && muteStatusInfo!![id] ?: false
-    }
-
+    
     fun getAudienceCount() = audienceCount
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): BaseViewHolder {
-        var holder: BaseViewHolder? = null
+        val holder: BaseViewHolder?
         when (viewType) {
             RoomMemberViewType.PUBLISHER.value -> {
                 holder = PublisherViewHolder(
@@ -124,14 +127,6 @@ class RoomMembersViewAdapter    (
                 data.data
             )
 //        }
-    }
-
-    fun isSpeaking(agoraUid: Int, volumeInfo: Map<Int, Int>): Boolean {
-        val isSpeaking =
-            !isMuted(agoraUid) && ((volumeInfo.containsKey(agoraUid) && (volumeInfo[agoraUid]!! > SOUND_THRESHOLD_FOR_SPEECH_INDICATOR))
-                    || (agoraUid == selfUID && volumeInfo.containsKey(0) && volumeInfo[0]!! > SOUND_THRESHOLD_FOR_SPEECH_INDICATOR))
-        Log.d(TAG, "isSpeaking: $isSpeaking user: $agoraUid")
-        return isSpeaking
     }
 
     private fun getItemAnimation(): Animation {
@@ -183,4 +178,42 @@ enum class RoomMemberViewType(val value: Int) {
     PUBLISHER(0),
     AUDIENCE_HEADER(1),
     AUDIENCE(2)
+}
+
+fun MutableList<RoomMembersInfoWithViewType>.updateMuteState(
+    stateMap: Map<Int, Boolean>,
+    itemUpdated: ((index: Int) -> Unit)?
+) =
+    this.forEachIndexed { index,member ->
+        member.data?.let {
+            stateMap[it.agoraUid]?.let { state ->
+                if (it.muted != state) {
+                    it.muted = state
+                    itemUpdated?.let {
+                        it(index)
+                    }
+                }
+            }
+        }
+    }
+
+fun MutableList<RoomMembersInfoWithViewType>.updateVolumeInfo(
+    volumeInfoMap: Map<Int, Int>,
+    itemUpdated: ((index: Int) -> Unit)?
+) =
+    this.forEachIndexed { index,member ->
+        member.data?.let {
+            volumeInfoMap[it.agoraUid]?.let { volumeInfo ->
+                if (volumeInfo != it.volumeInfo) {
+                    it.volumeInfo = volumeInfo
+                    itemUpdated?.let {
+                        it(index)
+                    }
+                }
+            }
+        }
+    }
+
+fun RoomMemberInfo.isSpeaking(): Boolean {
+    return !muted && getVolumeInfoInt() > SOUND_THRESHOLD_FOR_SPEECH_INDICATOR
 }

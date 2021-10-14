@@ -26,12 +26,13 @@ interface AnalyticsApi {
         properties: List<Property>
     )
 
-    fun track(context: Context, name: String, property: Property?)
+    fun track(context: Context, name: String, property: Property)
 
     fun track(context: Context, name: String, properties: List<Property>)
 
     fun reset(context: Context)
 
+    fun trackOnFirebase(context: Context, name: String, property: Property?)
 }
 
 data class Trait(val key: String, val value: String)

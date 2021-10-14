@@ -37,11 +37,6 @@ open class PublisherViewHolder(
 
         setData(
             roomMemberInfo,
-            roomMembersViewAdapter.isMuted(data.agoraUid),
-            roomMembersViewAdapter.audioVolumeInfo != null && roomMembersViewAdapter.isSpeaking(
-                data.agoraUid,
-                roomMembersViewAdapter.audioVolumeInfo!!
-            ),
             context,
             roomMembersViewAdapter.mItemSpeakingAnimation
         )
@@ -49,8 +44,6 @@ open class PublisherViewHolder(
 
     private fun setData(
         member: RoomMemberInfo,
-        isMuted: Boolean,
-        isSpeaking: Boolean,
         context: Context,
         animation: Animation
     ) {
@@ -64,25 +57,17 @@ open class PublisherViewHolder(
             )
 
             Glide.with(context).load(member.profilePicUrl)
-                .error(
-                    Glide.with(context).load(R.drawable.ic_placeholder_room_club).transform(
-                        CenterCrop(), RoundedCorners(
-                            96
-                        )
-                    )
-                )
                 .transform(CenterCrop(), RoundedCorners(96))
+                .placeholder(R.drawable.ic_turnip_logo)
                 .into(view.profile_icon)
-
-
         }
 
         view.person_view.setOnClickListener {
-                onItemClick(member, isMuted)
+                onItemClick(member, member.muted)
         }
 
-        view.user_mute_state.visibility = if (isMuted) View.VISIBLE else View.GONE
-        if (isSpeaking) {
+        view.user_mute_state.visibility = if (member.muted) View.VISIBLE else View.GONE
+        if (member.isSpeaking()) {
             if (view.speech_indicator.visibility == View.GONE) {
                 view.speech_indicator.visibility = View.VISIBLE
                 view.speech_indicator.startAnimation(animation)
@@ -121,11 +106,6 @@ class AudienceViewHolder(
 
         setData(
             roomMemberInfo,
-            roomMembersViewAdapter.isMuted(data.agoraUid),
-            roomMembersViewAdapter.audioVolumeInfo != null && roomMembersViewAdapter.isSpeaking(
-                data.agoraUid,
-                roomMembersViewAdapter.audioVolumeInfo!!
-            ),
             context,
             roomMembersViewAdapter.mItemSpeakingAnimation
         )
@@ -133,8 +113,6 @@ class AudienceViewHolder(
 
     private fun setData(
         member: RoomMemberInfo,
-        isMuted: Boolean,
-        isSpeaking: Boolean,
         context: Context,
         animation: Animation
     ) {
@@ -148,23 +126,17 @@ class AudienceViewHolder(
             )
 
             Glide.with(context).load(member.profilePicUrl)
-                .error(
-                    Glide.with(context).load(R.drawable.ic_placeholder_room_club).transform(
-                        CenterCrop(), RoundedCorners(
-                            60
-                        )
-                    )
-                )
                 .transform(CenterCrop(), RoundedCorners(60))
+                .placeholder(R.drawable.ic_turnip_logo)
                 .into(view.profile_icon_audience)
 
         }
 
         view.person_view_audience.setOnClickListener {
-                onItemClick(member, isMuted)
+                onItemClick(member, member.muted)
         }
 
-        if (isSpeaking) {
+        if (member.isSpeaking()) {
             if (view.speech_indicator_audienece.visibility == View.GONE) {
                 view.speech_indicator_audienece.visibility = View.VISIBLE
                 view.speech_indicator_audienece.startAnimation(animation)

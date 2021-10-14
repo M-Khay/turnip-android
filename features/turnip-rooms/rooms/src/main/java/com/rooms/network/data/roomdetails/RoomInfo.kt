@@ -165,9 +165,13 @@ data class RoomMemberInfo(
     val role : String,
     val handRaised: Boolean?,
     val score : Double?,
-    val interaction : String?
+    val interaction : String?,
+    var muted: Boolean = false,
+    var volumeInfo: Int? = null
 ) : Serializable {
     constructor(): this("","","","",-1,false,false,false,"",false,1.0,"")
+
+    fun getVolumeInfoInt() = volumeInfo ?: 0
 }
 
 @Keep

@@ -23,6 +23,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.Observer
 import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
+import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.app.update.AppUpdateApi
 import gg.turnip.app.update.DownloadState
 import gg.turnip.app.update.UpdateType
@@ -134,7 +135,7 @@ class StreamerNavHostFragment : Fragment(), ActivityCompat.OnRequestPermissionsR
     private fun wireNavControllerListener(navController: NavController) {
         navController.addOnDestinationChangedListener { _, destination, _ ->
             when (destination.id) {
-                R.id.StreamGameStartFragment, R.id.StreamOngoingFragment, R.id.StreamGameEndFragment -> (requireActivity() as TurnipActivity).toggleBottomNavigationViewVisibility(
+                R.id.StreamGameStartFragment, R.id.StreamOngoingFragment-> (requireActivity() as TurnipActivity).toggleBottomNavigationViewVisibility(
                     true
                 )
                 else -> (requireActivity() as TurnipActivity).toggleBottomNavigationViewVisibility(
@@ -176,6 +177,7 @@ class StreamerNavHostFragment : Fragment(), ActivityCompat.OnRequestPermissionsR
                         putExtra(STREAM_ID, viewModel.getStreamId())
                         putExtra(STREAM_CAMERA, viewModel.streamCamera)
                         putExtra(STREAM_AUDIO, viewModel.streamAudio)
+                        putExtra(STREAM_OVERLAY, viewModel.streamOverlay)
                         putExtra(STARTING_ACTIVITY, requireActivity().javaClass)
                     }
 
@@ -261,6 +263,7 @@ class StreamerNavHostFragment : Fragment(), ActivityCompat.OnRequestPermissionsR
                     viewModel.googleAuthToken.postValue(code)
                     viewModel.selectedStreamingPlatform.add(StreamerSharedViewModel.StreamingPlatform.YOUTUBE)
                     viewModel.isChromeCustomTabClosed.postValue(Pair(StreamerSharedViewModel.StreamingPlatform.YOUTUBE,true))
+                    AnalyticsApiImpl.trackOnFirebase(requireContext(),"Login",null)
                 } else {
                     val error = intent.data?.getQueryParameter("error")
                     viewModel.isChromeCustomTabClosed.postValue(Pair(StreamerSharedViewModel.StreamingPlatform.YOUTUBE,false))
@@ -385,6 +388,7 @@ class StreamerNavHostFragment : Fragment(), ActivityCompat.OnRequestPermissionsR
         const val STREAM_BITRATE = "stream_bitrate"
         const val STREAM_ACTIVE = "stream_active"
         const val STREAM_AUDIO = "stream_audio"
+        const val STREAM_OVERLAY = "stream_overlay"
         const val STARTING_ACTIVITY = "starting_activity"
 
         const val STREAM_RUNNING = "gg.turnip.android.stream.running"

@@ -1,18 +1,21 @@
 package gg.turnip.streamer.network.remote
 
 import gg.turnip.streamer.infobar.GetOverlayInfoResponse
-import gg.turnip.streamer.network.data.CreateStreamRequest
-import gg.turnip.streamer.network.data.CreateStreamResponse
-import gg.turnip.streamer.network.data.CustomRTMPRequestBody
-import gg.turnip.streamer.network.data.TurnipResponse
+import gg.turnip.streamer.network.data.*
 import gg.turnip.streamer.network.data.kyc.EarningsResponse
 import gg.turnip.streamer.network.data.kyc.KYCDetailsResponse
 import gg.turnip.streamer.network.data.kyc.KYCMetaData
+import gg.turnip.streamer.network.data.stream.StreamHomeResponse
 import gg.turnip.streamer.network.data.thumbnail.GetThumbnailInfoResponse
+import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatReplyOverlayModel
+import gg.turnip.streamer.ui.streamEnd.StreamStatResponse
 import gg.turnip.streamer.ui.streamSetup.gameSelect.GameSetupStreamOptionsResponse
 import gg.turnip.streamer.ui.streamSetup.gameSelect.MeData
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamDescParam
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamMeDataResponse
+import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerFBAuthParam
+import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerGameDescResponse
+import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerGoogleAuthParam
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.*
 import okhttp3.RequestBody
 import okhttp3.ResponseBody
@@ -84,14 +87,14 @@ interface ApiService {
 
     @Streaming
     @GET
-    suspend fun downloadFile(@Url fileUrl:String): Response<ResponseBody>
+    suspend fun downloadFile(@Url fileUrl: String): Response<ResponseBody>
 
     @GET(ApiConstant.GET_THUMBNAIL_INFO)
     suspend fun getThumbnailInfo(): Response<GetThumbnailInfoResponse>
 
     @DELETE(ApiConstant.DELETE_THUMBNAIL)
     suspend fun deleteThumbnail(
-        @Query("thumbnailUrl") thumbnailUrl:String
+        @Query("thumbnailUrl") thumbnailUrl: String
     ): Response<ResponseBody>
 
     @PUT
@@ -102,7 +105,13 @@ interface ApiService {
 
     @DELETE(ApiConstant.DELETE_OVERLAY)
     suspend fun deleteOverlay(
-        @Query("overlayUrl") overlayUrl:String
+        @Query("overlayUrl") overlayUrl: String
+    ): Response<ResponseBody>
+
+    @POST(ApiConstant.COMMENT)
+    suspend fun replyInChat(
+        @Path("streamId") streamId: String,
+        @Body chatReplyOverlayModel: ChatReplyOverlayModel
     ): Response<ResponseBody>
 
 
@@ -117,7 +126,18 @@ interface ApiService {
     @GET(ApiConstant.USER_EARNINGS)
     suspend fun getEarnings(): Response<EarningsResponse>
 
+    @PUT(ApiConstant.UPDATE_USER)
+    suspend fun updateUser(@Body updateUserRequest: UpdateUserRequest): Response<StreamMeDataResponse>
+
     @POST(ApiConstant.CUSTOM_RTMP)
     suspend fun updateCustomRTMP(@Body data: CustomRTMPRequestBody): Response<StreamMeDataResponse>
+
+    @GET(ApiConstant.STREAM_HOME)
+    suspend fun getStreamHome(): Response<StreamHomeResponse>
+
+    @GET(ApiConstant.STREAM_STAT)
+    suspend fun getStreamStat(
+        @Path("streamId") streamId: String
+    ): Response<StreamStatResponse>
 
 }

@@ -16,12 +16,14 @@
     <dimen name="eighteen_dp">18dp</dimen>
     <dimen name="thirty_dp">30dp</dimen>
     <dimen name="thirty_two_dp">32dp</dimen>
+    <dimen name="thirty_two_sp">32sp</dimen>
     <dimen name="twenty_eight_dp">28dp</dimen>
     <dimen name="twenty_six_dp">26dp</dimen>
     <dimen name="thirty_six_dp">36dp</dimen>
     <dimen name="thirty_seven_dp">37dp</dimen>
     <dimen name="forty_dp_image">40dp</dimen>
     <dimen name="forty_dp">40dp</dimen>
+    <dimen name="forty_four_dp">44dp</dimen>
     <dimen name="forty_eight_dp">48dp</dimen>
     <dimen name="forty_two_dp">42dp</dimen>
     <dimen name="fifty_six_dp">56dp</dimen>
@@ -80,7 +82,9 @@
     <dimen name="facebook_max_width_1920">115dp</dimen>
     <dimen name="twitter_max_width_1920">64dp</dimen>
     <dimen name="upi_max_width_1920">108dp</dimen>
-
+    <dimen name="one_ninety_two">192dp</dimen>
+    <dimen name="one_hundred_fifteen">115dp</dimen>
+    <dimen name="one_hundred_twenty_eight">128dp</dimen>
 
 
 </resources>

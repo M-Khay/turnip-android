@@ -1,0 +1,40 @@
+{
+  "project_info": {
+    "project_number": "635189258672",
+    "firebase_url": "https://turnip-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "turnip-android",
+    "storage_bucket": "turnip-android.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:635189258672:android:6b27da61131bf5178bce75",
+        "android_client_info": {
+          "package_name": "gg.turnip.android"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "635189258672-8bfi88n6d0i4g8bk39almao4u1pfqt20.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAz2-D0EENf3ve6H4n6K36TQVzlgGS-hW4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "635189258672-8bfi88n6d0i4g8bk39almao4u1pfqt20.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

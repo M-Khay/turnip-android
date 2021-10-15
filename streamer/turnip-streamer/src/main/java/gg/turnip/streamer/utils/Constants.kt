@@ -15,6 +15,7 @@ object Constants {
     const val USER_ID = "user_id"
     const val FIRST_NAME = "first_name"
     const val LAST_NAME = "last_name"
+    const val USER_NAME = "user_name"
     const val PROFILE_PIC = "profile_pic_url"
     const val EMAILID = "email"
     const val FB_AUTH_TOKEN = "fb_auth_token"
@@ -26,12 +27,10 @@ object Constants {
     const val YT_URI_PATH = "/googleOauthRedirect"
 
     val YT_LOGIN_API: String
-        get() = if (BuildConfig.DEBUG) "https://accounts.google.com/o/oauth2/v2/auth?access_type=offline&scope=https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fyoutube%20https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.email%20https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.profile&response_type=code&client_id=980128397010-p88ejh3u65bv4qs7gcqelp04024ve1p9.apps.googleusercontent.com&redirect_uri=https%3A%2F%2Ffortnite.turnip.gg%2Fapi%2Fv1%2Foauth%2Fredirect%2Fgoogle&prompt=consent" else
-            "https://accounts.google.com/o/oauth2/v2/auth?access_type=offline&scope=https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fyoutube%20https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.email%20https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.profile&response_type=code&client_id=980128397010-p88ejh3u65bv4qs7gcqelp04024ve1p9.apps.googleusercontent.com&redirect_uri=https%3A%2F%2Fasphalt.turnip.gg%2Fapi%2Fv1%2Foauth%2Fredirect%2Fgoogle&prompt=consent"
+        get() = Config.getURL(Config.API.YT_LOGIN)
 
     val TWITCH_LOGIN_API: String
-        get() = if (BuildConfig.DEBUG) "https://id.twitch.tv/oauth2/authorize?client_id=eell16ys90q2oaiwjdiwvp7k5onmws&redirect_uri=https://fortnite.turnip.gg/api/v1/oauth/redirect/twitch&response_type=code&scope=channel:read:stream_key%20user:read:email%20chat:read%20chat:edit%20channel:manage:broadcast&force_verify=true" else
-            "https://id.twitch.tv/oauth2/authorize?client_id=eell16ys90q2oaiwjdiwvp7k5onmws&redirect_uri=https://asphalt.turnip.gg/api/v1/oauth/redirect/twitch&response_type=code&scope=channel:read:stream_key%20user:read:email%20chat:read%20chat:edit%20channel:manage:broadcast&force_verify=true"
+        get() = Config.getURL(Config.API.TWITCH_LOGIN)
 
     const val TURNIP_CONTACT_EMAIL = "hello@turnip.gg"
     const val TURNIP_PRIVACY_URL = "https://turnip.gg/privacy/"
@@ -70,6 +69,7 @@ object Constants {
     const val PROP_DONATIONS_SCREEN = "Donations Screen"
     const val EFFECTS_SCREEN = "effects_screen"
     const val PROP_EFFECTS_SCREEN = "Effects Screen"
+    const val PROP_ROOMS_SCREEN = "Rooms Tab Screen"
     const val SUBSCRIBERS_SCREEN = "subscribers_screen"
     const val PROP_SUBSCRIBERS_SCREEN = "Subscriber Screen"
 
@@ -180,6 +180,7 @@ object Constants {
     const val FEATURE_REGISTRATION = "FEATURE_REGISTRATION"
     const val KYC_STATUS = "kycStatus"
     const val KYC_DETAILS = "kycDetails"
+    const val ROOM_PUSHER_CHANNELS = "roomPusherChannel"
 
     // increment this number everytime you want to show onboarding screen/screen's for a new feature.
     const val NEW_FEATURE_NUMBER = "2"
@@ -188,9 +189,15 @@ object Constants {
     const val CUSTOM_RTMP = "custom"
     const val RECONNECT_STREAM_COACHMARK = "reconnect_stream_coachmark"
 
+    const val FA_START_STREAM = "START_STREAM"
+    const val FA_END_STREAM = "END_STREAM"
+    const val FA_STREAM_CONNECTED = "STREAM_CONNECTED"
+
+
 
     object Analytics {
         const val FAQ: String = "faq"
+        const val FAQ_HOME_SCREEN: String = "faq_home_screen"
 
         object Property {
             const val IS_STREAMING = "Is Streaming: "
@@ -254,6 +261,8 @@ object Constants {
         const val SHOWING_BUBBLE = "Showing bubble"
         const val BUBBLE_NOT_VISIBLE = "Bubble not visible"
         const val OPEN_ANNOUNCEMENT = "Opened Announcement BottomSheet Stream"
+        const val STREAM_NOW_OPEN_ANNOUNCEMENT = "stream now open announcement"
+        const val REPLY_TO_CHAT = "Reply-to-chat"
         const val DRAW_ANNOUNCEMENT = "Created Announcement View for Stream"
 
         const val DONATION_EFFECT_START = "Donation effect start"
@@ -262,6 +271,11 @@ object Constants {
 
         const val FORCE_RECONNECT_PUSHER_EVENT = "Force reconnect pusher event received"
         const val STREAM_FORCE_RECONNECT = "Stream force reconnect"
+
+        const val DEFAULT_OVERLAY_ATTACHED = "Default overlay attached"
+        const val CUSTOM_OVERLAY_ATTACHED = "Custom overlay attached"
+        const val OVERLAY_NOT_PRESENT = "Overlay not present"
+        const val ATTACH_CLIENT_OVERLAY = "Attach client overlay"
 
     }
 

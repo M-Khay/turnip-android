@@ -5,7 +5,7 @@ import android.graphics.PixelFormat
 import android.os.Build
 import android.os.Handler
 import android.view.*
-import android.view.WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
+import android.view.WindowManager.LayoutParams.*
 import android.widget.Chronometer
 import android.widget.FrameLayout
 import androidx.core.view.isVisible
@@ -13,6 +13,7 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.Observer
 import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.platform.TurnipPlatformApi
 import gg.turnip.realtime.ChannelType
 import gg.turnip.realtime.EventType
 import gg.turnip.realtime.Subscribe
@@ -30,6 +31,7 @@ import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatOverlayPanel
 import gg.turnip.streamer.ui.overlay.expanded.panel.donationOverlay.DonationOverlayPanel
 import gg.turnip.streamer.ui.overlay.expanded.panel.effectsOverlay.EffectsOverlayModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.effectsOverlay.EffectsOverlayPanel
+import gg.turnip.streamer.ui.overlay.expanded.panel.roomsOverlay.RoomsOverlayPanel
 import gg.turnip.streamer.ui.overlay.expanded.panel.subscribersOverlay.SubscribersOverlayPanel
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Log
@@ -42,6 +44,7 @@ import kotlinx.android.synthetic.main.streamer_overlay_expended_potrait_ui.view.
 
 
 const val FRAME_DROP_ALERT_COOLDOWN = 60 * 1000
+const val INITIAL_FRAME_DROP_ALERT_COOLDOWN = 30 * 1000
 
 class ExpandedOverlay(
     context: Context,
@@ -90,7 +93,8 @@ class ExpandedOverlay(
     private var effectsOverlayPanel: EffectsOverlayPanel? = null
     private var effects = ArrayList<EffectsOverlayModel>()
     private var footerPanel: OverlayFooterPanel? = null
-    private var frameDropCoolDownTime: Long = 0
+    private var frameDropCoolDownTime: Long = System.currentTimeMillis() + INITIAL_FRAME_DROP_ALERT_COOLDOWN
+    private var roomOverlayPanel: RoomsOverlayPanel? = null
 
     init {
         realTimeApi?.connect()
@@ -98,6 +102,9 @@ class ExpandedOverlay(
     }
 
     private fun wireObserver() {
+        viewModel.chatViewModel.chatReplyEvents.observe(lifecycleOwner, Observer {
+            sharedViewModel.sendChatReply(it)
+        })
         viewModel.overlayFooterPanelViewModel.controllerEvent.observe(lifecycleOwner, Observer {
             sharedViewModel.handleEvent(it)
         })
@@ -251,6 +258,7 @@ class ExpandedOverlay(
                 donationOverlayPanel =
                     DonationOverlayPanel(this, lifecycleOwner, viewModel.donationViewModel)
                 effectsOverlayPanel = EffectsOverlayPanel(this, effects)
+                roomOverlayPanel = RoomsOverlayPanel(this,lifecycleOwner, viewModel.roomViewModel)
                 //  removeView(this)
                 addView(chatOverlayPanel!!.getView())
             }
@@ -270,6 +278,7 @@ class ExpandedOverlay(
     }
 
     private fun drawExpandedUI() {
+        validatePusher()
         overlayVisible = true
         listener.repositionBubble()
         val displayMetrics = context.resources.displayMetrics
@@ -297,10 +306,12 @@ class ExpandedOverlay(
             subscribersOverlayPanel?.let { listOfOverlays.add(it) }
             effectsOverlayPanel?.let { listOfOverlays.add(it) }
             donationOverlayPanel?.let { listOfOverlays.add(it) }
+            roomOverlayPanel?.let { listOfOverlays.add(it) }
             overlaySidePanel?.pushOverlayPanelObject(listOfOverlays)
+
         }
 
-        var flag: Int = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY;
+        var flag: Int = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY or   WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
             flag = WindowManager.LayoutParams.TYPE_PHONE;
         }
@@ -309,7 +320,7 @@ class ExpandedOverlay(
             WindowManager.LayoutParams.MATCH_PARENT,
             WindowManager.LayoutParams.MATCH_PARENT,
             flag,
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or FLAG_NOT_TOUCH_MODAL or WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH,
+            FLAG_NOT_TOUCH_MODAL,
             PixelFormat.TRANSLUCENT
         )
 
@@ -321,6 +332,10 @@ class ExpandedOverlay(
         params.y = 0
         windowManager.addView(overlayView, params)
         footerPanel?.setupView(null)
+    }
+
+    private fun validatePusher() {
+        realTimeApi?.connectIfNotConnected()
     }
 
     private fun removeExpandedUI() {

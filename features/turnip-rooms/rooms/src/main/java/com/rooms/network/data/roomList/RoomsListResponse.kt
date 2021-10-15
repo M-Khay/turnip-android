@@ -9,6 +9,7 @@ import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RoomMemberInfo
 import com.rooms.network.data.roomhome.Club
 import kotlinx.android.parcel.Parcelize
+import java.io.Serializable
 
 @Keep
 data class RoomsListResponse(val data : RoomsList)
@@ -50,7 +51,7 @@ data class Room(
     val details: RoomDetails?,
     @SerializedName("items")
     val registrationDetails: MutableList<RegistrationDetails>?
-) : Parcelable
+) : Parcelable,Serializable
 
 
 @Keep

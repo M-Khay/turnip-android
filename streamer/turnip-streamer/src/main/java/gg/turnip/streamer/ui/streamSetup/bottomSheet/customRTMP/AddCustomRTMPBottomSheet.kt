@@ -20,6 +20,8 @@ class AddCustomRTMPBottomSheet(val url : String?,val key : String?) : BottomShee
         setStyle(STYLE_NORMAL, R.style.BottomSheetAboveKeyboard)
     }
 
+    constructor() : this(null,null)
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,

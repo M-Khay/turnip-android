@@ -17,6 +17,7 @@ import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.room.details.RoomAudioLobbyViewModel
 import com.rooms.ui.settings.adapter.MembersListAdapter
 import com.rooms.ui.settings.adapter.MuteUserBottomSheet
+import com.rooms.util.RoomCommonUtils
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
@@ -152,22 +153,21 @@ class RoomMembersFragment : BaseNavFragment() {
     private fun getMemberList(): Pair<MutableList<RoomMemberInfo>,MutableList<RoomMemberInfo>> {
         val activeList : MutableList<RoomMemberInfo> = mutableListOf()
         val inactiveList : MutableList<RoomMemberInfo> = mutableListOf()
-        var host : RoomMemberInfo? = null
+        var owner : RoomMemberInfo? = null
 
         roomMembers?.let {
             it.members.forEach { member ->
-                if (member.host) {
-                    host = member
+                if (RoomCommonUtils.isOwner(member.role)) {
+                    owner = member
                 } else if (member.active) {
                     activeList.add(member)
                 } else {
                     inactiveList.add(member)
                 }
             }
-            host?.let { host ->
+            owner?.let { host ->
                 activeList.add(0,host)
             }
-
         }
         return Pair(activeList,inactiveList)
     }

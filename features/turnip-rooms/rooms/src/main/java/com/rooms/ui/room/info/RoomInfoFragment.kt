@@ -5,6 +5,7 @@ import android.text.method.ScrollingMovementMethod
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
@@ -177,7 +178,7 @@ class RoomInfoFragment : BaseNavFragment(),
         controls_view.visibility = if (RoomCommonUtils.hasEditRoomPermissions(roomInfo?.permissions ?: arrayListOf()))  View.VISIBLE else View.GONE
 
         if (roomInfo?.hasRegistration == true) {
-            roomInfo?.registrationDetails?.getOrNull(0)?.let { registrationDetails ->
+            getRegistrationItemDetails()?.let { registrationDetails ->
                 // show view as per registration state.
                 when (registrationDetails.state) {
                     RegistrationState.SOLD_OUT.value -> {
@@ -231,10 +232,6 @@ class RoomInfoFragment : BaseNavFragment(),
             more_options.visibility = View.GONE
             showRegistrationState(RegistrationState.ACTIVE)
             add_edit_details.text = resources.getString(R.string.add_details_text)
-//=======
-//        if () {
-//            add_edit_details.visibility = View.VISIBLE
-//>>>>>>> origin/task/room_admin_roles
         }
 
         roomInfo?.club?.name?.let {
@@ -290,6 +287,15 @@ class RoomInfoFragment : BaseNavFragment(),
                 add_edit_details.text = resources.getString(R.string.edit_details_text)
             }
         }
+        roomInfo?.details?.coverImageUrl?.let {
+            if(it.isNotEmpty()){
+                roomCoverImageIv.visibility = View.VISIBLE
+                Glide.with(requireContext())
+                    .load(it)
+                    .transform(CenterCrop(), RoundedCorners(36))
+                    .into(roomCoverImageIv as ImageView)
+            }
+        }
     }
 
     fun wireListeners() {
@@ -300,8 +306,8 @@ class RoomInfoFragment : BaseNavFragment(),
         more_options.setOnClickListener {
             RoomInfoMoreOptionsDialogFragment.newInstance(
                 this,
-                roomInfo?.registrationDetails?.get(0)?.state,
-                roomInfo?.registrationDetails?.get(0)?.inventoryBought
+                getRegistrationItemDetails()?.state,
+                getRegistrationItemDetails()?.inventoryBought
             ).show(childFragmentManager, tag)
         }
     }
@@ -337,6 +343,9 @@ class RoomInfoFragment : BaseNavFragment(),
             )
         }
     }
+
+    private fun getRegistrationItemDetails() = roomInfo?.registrationDetails?.firstOrNull { it.type == "roomEntry" }
+
 
 
 }

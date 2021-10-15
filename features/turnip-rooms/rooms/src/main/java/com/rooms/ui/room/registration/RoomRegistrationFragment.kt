@@ -19,6 +19,7 @@ import com.rooms.network.data.roomdetails.FieldName
 import com.rooms.network.data.roomdetails.FieldType
 import com.rooms.network.data.roomdetails.Fields
 import com.rooms.ui.BaseNavFragment
+import com.rooms.ui.bottomSheetDialog.RegistrationSelectValueDialogFragment
 import com.rooms.util.RoomPaymentsUtil
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
@@ -58,6 +59,8 @@ class RoomRegistrationFragment : BaseNavFragment() {
                         container,
                         false
                     )
+                    view.tag = FieldType.TEXT
+
                     registrationFieldViewList.add(view)
                     bindView(view, field)
                 }
@@ -67,9 +70,23 @@ class RoomRegistrationFragment : BaseNavFragment() {
                         container,
                         false
                     )
+                    view.tag = FieldType.TEXT_AREA
+
                     registrationFieldViewList.add(view)
                     bindView(view, field)
                 }
+                FieldType.SELECT.value -> {
+                    val view = inflater.inflate(
+                        R.layout.room_registration_item_view_select,
+                        container,
+                        false
+                    )
+                    view.tag = FieldType.SELECT
+
+                    registrationFieldViewList.add(view)
+                    bindSelectTypeView(view, field)
+                }
+
 
             }
             parentContainer.addView(registrationFieldViewList[index])
@@ -80,6 +97,36 @@ class RoomRegistrationFragment : BaseNavFragment() {
         }
 
         return view
+    }
+
+    private fun bindSelectTypeView(view: View?, field: Fields) {
+        val titleField = view?.findViewById<TextView>(R.id.field_title)
+        val valueField = view?.findViewById<TextView>(R.id.field_value)
+        titleField?.text =
+            if (field.isRequired) {
+                field.name
+            } else {
+                field.name + " (optional)"
+            }
+
+        if (field.placeholder.isNullOrEmpty().not()) {
+            valueField?.hint = field.placeholder
+        }
+
+        if (field.lastUsedValue.isNullOrEmpty().not()) {
+            valueField?.setText(field.lastUsedValue)
+        }
+
+        valueField?.setOnClickListener { view ->
+            val selectedValue = field.values.indexOf(valueField.text.toString())
+            RegistrationSelectValueDialogFragment.newInstance(field, selectedValue, object :
+                RegistrationSelectValueDialogFragment.RegistrationValueListener {
+                override fun registrationValueSelected(valueSelected: String?) {
+                    valueField.setText(valueSelected)
+                }
+
+            }).show(childFragmentManager, tag)
+        }
     }
 
     private fun bindView(view: View?, field: Fields) {
@@ -143,10 +190,27 @@ class RoomRegistrationFragment : BaseNavFragment() {
     }
 
     private fun validateInput(): Boolean {
+        userEnteredFields.clear()
         registrationFieldViewList.forEachIndexed { index, view ->
             val field = registrationFields?.get(index)
+
             val enteredValue =
-                view.findViewById<TextInputEditText>(R.id.field_value).text.toString()
+                when (view.tag) {
+                    FieldType.SELECT -> {
+                        view.findViewById<TextView>(R.id.field_value).text.toString()
+                    }
+                    FieldType.TEXT_AREA -> {
+                        view.findViewById<TextInputEditText>(R.id.field_value).text.toString()
+                    }
+                    FieldType.TEXT -> {
+                        view.findViewById<TextInputEditText>(R.id.field_value).text.toString()
+                    }
+                    else -> {
+                        view.findViewById<TextInputEditText>(R.id.field_value).text.toString()
+
+                    }
+
+                }
             if (field?.name == FieldName.EMAIL.value) {
                 if (enteredValue.isNotEmpty() && !enteredValue.isEmailValid()) {
                     Toast.makeText(

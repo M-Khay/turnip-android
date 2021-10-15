@@ -36,7 +36,8 @@
         app:layout_constraintStart_toStartOf="parent"
         android:lineSpacingExtra="5.6sp"
         android:autoLink="all"
-        android:singleLine="false"/>
+        android:singleLine="false"
+        android:textIsSelectable="true"/>
 
     <TextView
         android:id="@+id/announcement_title"
@@ -50,7 +51,7 @@
         style="@style/Space20spWhiteBold"/>
 
     <ImageView
-        android:id="@+id/imageView3"
+        android:id="@+id/announcement_image"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/twenty_four_dp"

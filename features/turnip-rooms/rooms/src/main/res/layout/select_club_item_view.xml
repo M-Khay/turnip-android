@@ -2,13 +2,16 @@
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+
     android:layout_margin="@dimen/sixteen_dp"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <ImageView
         android:id="@+id/club_image"
         android:layout_width="@dimen/thirty_two_dp"
+        android:src="@drawable/ic_youtube"
         android:layout_height="@dimen/thirty_two_dp"
+        android:tint="@color/turnipBlackOpacity70"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent" />
 
@@ -17,6 +20,7 @@
         android:layout_width="wrap_content"
         android:letterSpacing="0.02"
         android:lineSpacingExtra="6.4sp"
+
         style="@style/Space16spWhiteBold"
         android:layout_height="wrap_content"
         app:layout_constraintStart_toEndOf="@id/club_image"

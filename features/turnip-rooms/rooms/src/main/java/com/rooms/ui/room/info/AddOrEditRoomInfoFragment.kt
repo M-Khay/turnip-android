@@ -82,7 +82,8 @@ class AddOrEditRoomInfoFragment(containerFragmentListener: ContainerFragmentList
                 val roomDetails = RoomDetails(
                     description_et?.text?.toString(),
                     selectedDate,
-                    prizeMoney
+                    prizeMoney,
+                    null
                 )
                 val editRoomInfoRequest = AddOrEditRoomInfo("Room", roomName, roomDetails)
                 addOrEditRoomInfoViewModel.addOrEditRoomInfo(

@@ -70,6 +70,7 @@
     <string name="chat">Chat</string>
     <string name="subscribers">Subscribers</string>
     <string name="donations">Donations</string>
+    <string name="leaderboard">Leaderboard</string>
     <string name="effects">Effects</string>
     <string name="not_installed">Game Not Installed</string>
     <string name="install">Install</string>
@@ -249,5 +250,22 @@
     <string name="rtmp_url">RTMP URL</string>
     <string name="stream_key">Stream Key</string>
     <string name="click_here_text">Click here</string>
+
+
+    <string name="stream_delay_title">Add Delay</string>
+    <string name="stream_delay_sub_title">Actual stream delay time may vary</string>
+
+    <string name="stream_delay_none_title">None</string>
+    <string name="stream_delay_none_sub_title">For real time interaction</string>
+    <string name="stream_delay_30_sec_title">45 Seconds</string>
+    <string name="stream_delay_30_sec_sub_title">For casual gaming</string>
+    <string name="stream_delay_60_sec_title">75 Seconds</string>
+    <string name="stream_delay_60_sec_sub_title">No more stream sniping</string>
+    <string name="stream_delay_90_sec_title">105 Seconds</string>
+    <string name="stream_delay_90_sec_sub_title">For hosting tournaments</string>
+    <string name="op_turnip_stream">Woohoo! OP Turnip Stream 🎊</string>
+    <string name="share_screenshot_stream">Take a screenshot and share your win. Tag us @turnip_live for a surprise 😉</string>
+    <string name="no_active_room">No active room 😴</string>
+    <string name="join_a_room">Start or join a Turnip audio room, invite your viewers and have fun.</string>
 
 </resources>

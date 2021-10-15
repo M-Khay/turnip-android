@@ -3,7 +3,10 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:padding="@dimen/sixteen_dp"
+    android:paddingLeft="@dimen/sixteen_dp"
+    android:paddingBottom="@dimen/eight_dp"
+    android:paddingRight="@dimen/sixteen_dp"
+    android:paddingTop="@dimen/sixteen_dp"
     app:layout_constraintBottom_toTopOf="@+id/footer"
     app:layout_constraintEnd_toStartOf="@+id/side_panel">
 

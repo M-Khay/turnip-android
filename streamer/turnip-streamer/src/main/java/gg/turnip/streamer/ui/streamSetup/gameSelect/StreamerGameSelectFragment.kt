@@ -39,7 +39,7 @@ import java.util.*
 /**
  * A simple [Fragment] subclass as the default destination in the navigation.
  */
-class StreamerGameSelectFragment : BaseNavFragment() {
+class StreamerGameSelectFragment() : BaseNavFragment() {
 
     private lateinit var viewModel: StreamerGameSelectViewModel
     private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
@@ -49,7 +49,7 @@ class StreamerGameSelectFragment : BaseNavFragment() {
         StreamMoreGamesDialog()
     private val dialogGameNotInstalled =
         StreamGameInstallDialog()
-    private lateinit var dialogSelectLanguage: StreamSelectLanguageDialog
+    private  var dialogSelectLanguage: StreamSelectLanguageDialog? = null
 
     private var streamerGameListAdapter: StreamerGameListAdapter? = null
 
@@ -127,7 +127,7 @@ class StreamerGameSelectFragment : BaseNavFragment() {
 
 
         languageOptions.setOnClickListener {
-            dialogSelectLanguage.show(
+            dialogSelectLanguage?.show(
                 childFragmentManager, tag
             )
         }

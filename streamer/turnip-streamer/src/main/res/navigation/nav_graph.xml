@@ -53,7 +53,7 @@
         android:id="@+id/StreamGameEndFragment"
         android:name="gg.turnip.streamer.ui.streamEnd.StreamEndFragment"
         android:label="@string/stream_start_fragment_label"
-        tools:layout="@layout/fragment_game_start_stream">
+        tools:layout="@layout/fragment_stream_end">
 
         <action
             android:id="@+id/action_StreamGameStartFragment_to_StreamGameSelectFragment"
@@ -84,6 +84,9 @@
         <action
             android:id="@+id/action_ProfileFragment_to_KYCDetailsFragment"
             app:destination="@id/KYCDetailsFragment" />
+        <action
+            android:id="@+id/action_ProfileFragment_to_editProfileFragment"
+            app:destination="@id/editProfileFragment" />
     </fragment>
 
     <fragment
@@ -206,6 +209,11 @@
         android:name="gg.turnip.streamer.ui.kyc.details.KYCDetailsFragment"
         android:label="KYCDetailsFragment"
         tools:layout="@layout/fragment_kyc_details"/>
+    <fragment
+        android:id="@+id/editProfileFragment"
+        android:name="gg.turnip.streamer.ui.user.EditProfileFragment"
+        android:label="fragment_edit_profile"
+        tools:layout="@layout/fragment_edit_profile" />
 
 
 </navigation>

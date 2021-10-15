@@ -1,5 +1,6 @@
 package com.rooms.network.remote
 
+import com.rooms.network.data.audioLobby.ChangeRoomReactionRequest
 import com.rooms.network.data.audioLobby.ChangeUserAudioLobbyRoleRequest
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
 import com.rooms.network.data.clubsettings.UpdateClubDetailsRequest
@@ -105,6 +106,11 @@ interface ApiService {
                                     @Path("userId") userId: String
     ): Response<Any>
 
+    @POST(ApiConstant.BAN_USER_FROM_ROOM)
+    suspend fun banUserFromRoom( @Path("roomId") roomId: String,
+                                    @Path("userId") userId: String
+    ): Response<ResponseBody>
+
     @POST(ApiConstant.MUTE_MEMBER)
     suspend fun muteUserInRoom(
         @Path("roomId") roomId: String,
@@ -129,7 +135,6 @@ interface ApiService {
 
     @POST(ApiConstant.LEAVE_CLUB)
     suspend fun leaveClub( @Path("clubId") clubId: String): Response<Any>
-
     @POST(ApiConstant.CREATE_ROOM_REGISTRATION)
     suspend fun createRoomRegistration(
         @Path("roomId") roomId:String?,
@@ -190,6 +195,12 @@ interface ApiService {
     suspend fun raiseHandForRoom(
         @Path("roomId") roomId: String,
         @Body request : RaiseHandRequestBody
+    ): Response<Any>
+
+    @POST(ApiConstant.UPDATE_ROOM_REACTION)
+    suspend fun updateRoomReaction(
+        @Path("roomId") roomId: String,
+        @Body request : ChangeRoomReactionRequest
     ): Response<Any>
 
 }

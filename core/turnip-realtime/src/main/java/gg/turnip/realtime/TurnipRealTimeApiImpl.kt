@@ -1,10 +1,15 @@
 package gg.turnip.realtime
 
+import android.content.Context
+import com.google.firebase.database.ValueEventListener
+import gg.turnip.realtime.firebaseDatabase.RealtimeDatabaseManager
 import gg.turnip.realtime.pusher.PusherListener
 import gg.turnip.realtime.pusher.PusherManager
 
 class TurnipRealTimeApiImpl : TurnipRealTimeApi {
+
     var pusherManager: PusherManager? = null
+    private val firebaseDatabaseManager = RealtimeDatabaseManager()
 
     override fun connect() {
         if (pusherManager == null) {
@@ -44,5 +49,23 @@ class TurnipRealTimeApiImpl : TurnipRealTimeApi {
 
     override fun unSubscribe(channelId: String) {
         pusherManager?.unSubscribe(channelId)
+    }
+
+    override fun connectIfNotConnected() {
+        pusherManager?.reconnectIfNotConnected()
+    }
+
+    override fun subscribeToAudioRoom(
+        channelKey: String?,
+        valueEventListener: ValueEventListener
+    ) {
+        firebaseDatabaseManager.subscribeToAudioRoom( channelKey, valueEventListener)
+    }
+
+    override fun unsubscribeToAudioRoom(
+        channelKey: String?,
+        valueEventListener: ValueEventListener
+    ) {
+        firebaseDatabaseManager.unsubscribeToAudioRoom( channelKey, valueEventListener)
     }
 }

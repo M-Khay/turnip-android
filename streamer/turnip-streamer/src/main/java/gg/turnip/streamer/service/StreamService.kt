@@ -34,6 +34,7 @@ import gg.turnip.streamer.StreamerNavHostFragment.Companion.STREAM_BITRATE
 import gg.turnip.streamer.StreamerNavHostFragment.Companion.STREAM_CAMERA
 import gg.turnip.streamer.StreamerNavHostFragment.Companion.STREAM_ID
 import gg.turnip.streamer.StreamerNavHostFragment.Companion.STREAM_INTERNAL_AUDIO_PERCENTAGE
+import gg.turnip.streamer.StreamerNavHostFragment.Companion.STREAM_OVERLAY
 import gg.turnip.streamer.StreamerNavHostFragment.Companion.STREAM_QUALITY
 import gg.turnip.streamer.StreamerNavHostFragment.Companion.STREAM_TIMER
 import gg.turnip.streamer.camera.TurnipCameraManager
@@ -45,6 +46,7 @@ import gg.turnip.streamer.network.remote.ApiConstant
 import gg.turnip.streamer.network.remote.ResponseHandler
 import gg.turnip.streamer.screenCapture.ScreenCaptureManager
 import gg.turnip.streamer.ui.overlay.OverlayManager
+import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatReplyOverlayModel
 import gg.turnip.streamer.ui.overlay.expanded.bitrateSlider.DEFAULT_SELECTED_BITRATE_FACTOR
 import gg.turnip.streamer.ui.restart.StreamerRestartActivity
 import gg.turnip.streamer.ui.streamSetup.streamView.InfoBarBitmapPool
@@ -94,7 +96,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
 
     private val job = Job()
     private val coroutineScope = CoroutineScope(job + Dispatchers.Main)
-    private val repository = ApiClient(this)
+    private lateinit var repository: ApiClient
 
     private var screenCaptureManager: ScreenCaptureManager? = null
     private lateinit var mediaProjectionManager: MediaProjectionManager
@@ -122,6 +124,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         Thread.getDefaultUncaughtExceptionHandler()
 
     override fun onCreate() {
+        repository = ApiClient(application.applicationContext)
         prepareNotificationChannel()
         showNotification()
 
@@ -208,6 +211,9 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
 
                 override fun getFrameDropData() = frameDropData
 
+                override fun sendChatReply(chatReplyOverlayModel: ChatReplyOverlayModel) {
+                    sendReplyInChat(chatReplyOverlayModel)
+                }
                 override fun showStopStreamDialog() {
                     stopStreamConfirmationDialog()
                 }
@@ -315,11 +321,6 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                 }
                 else -> if (overlayManager?.isBubbleVisible() == true) {
                     overlayManager?.toggleStreamPlay()
-                    AnalyticsApiImpl.track(
-                        applicationContext,
-                        Constants.TRACK_START_STREAM,
-                        Property(Constants.initiatedFrom, Constants.notification)
-                    )
                 } else {
                     AnalyticsApiImpl.track(
                         applicationContext,
@@ -384,8 +385,10 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         className?.let {
             val i = Intent(this, it)
             i.putExtra(Constants.IS_STREAM_END, isStreamEnd)
+            i.putExtra(STREAM_ID,captureIntentData?.getStringExtra(STREAM_ID))
             i.flags = Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NEW_TASK
             AnalyticsApiImpl.track(applicationContext, Constants.TRACK_END_STREAM)
+            AnalyticsApiImpl.trackOnFirebase(applicationContext,Constants.FA_END_STREAM,null)
             this.startActivity(i)
         }
     }
@@ -455,7 +458,8 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
             createScreenManager(it)
             streamManager.setInitialState(
                 captureIntentData?.getBooleanExtra(STREAM_CAMERA, true) ?: true,
-                captureIntentData?.getBooleanExtra(STREAM_AUDIO, true) ?: true
+                captureIntentData?.getBooleanExtra(STREAM_AUDIO, true) ?: true,
+                captureIntentData?.getBooleanExtra(STREAM_OVERLAY, false) ?: false
             )
             overlayManager?.setActionViewsInitState(
                 captureIntentData?.getBooleanExtra(STREAM_CAMERA, true) ?: true,
@@ -769,18 +773,34 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
             )
         mainHandler.post {
             overlayManager?.streamStarted()
+            logStreamLive()
             AnalyticsApiImpl.setScreen(
                 applicationContext,
                 Constants.STREAMING,
                 Constants.PROP_STREAMING
             )
             AnalyticsApiImpl.track(this, Constants.Analytics.STREAM_CONNECTED)
+            AnalyticsApiImpl.trackOnFirebase(this,Constants.FA_STREAM_CONNECTED,null)
 
             //Toast.makeText(this, "Turnip Streaming started", Toast.LENGTH_LONG).show()
         }
 
         if (captureIntentData?.getBooleanExtra(STREAM_CRASHED, false) == true) {
             AnalyticsApiImpl.track(this, Constants.Analytics.STREAM_CRASH_RECONNECTED)
+        }
+    }
+
+    var mStreamLive = false
+
+    private fun logStreamLive() {
+        if (mStreamLive.not()) {
+            AnalyticsApiImpl.track(
+                applicationContext,
+                Constants.TRACK_START_STREAM,
+                Property(Constants.initiatedFrom, Constants.notification)
+            )
+            AnalyticsApiImpl.trackOnFirebase(applicationContext, Constants.FA_START_STREAM, null)
+            mStreamLive = true
         }
     }
 
@@ -835,6 +855,13 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         android.util.Log.d(TAG, "showFrameDropWarning: ")
         frameDropWarningTimestamp = System.currentTimeMillis()
         Toast.makeText(this, getString(R.string.frame_drop_warning), Toast.LENGTH_LONG).show()
+    }
+    private fun sendReplyInChat(chatReplyOverlayModel : ChatReplyOverlayModel) {
+        coroutineScope.launch(ApiConstant.context) {
+            captureIntentData?.getStringExtra(STREAM_ID)?.let {
+                repository.replyInChat(it, chatReplyOverlayModel)
+            }
+        }
     }
 
     override fun onDestroy() {

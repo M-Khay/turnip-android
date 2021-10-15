@@ -124,6 +124,8 @@
 -keep class com.rooms.network.data.roomInvite.RoomInviteDetails{<fields>;}
 -keep class com.rooms.network.data.pusher.RoomPusherEvent{<fields>;}
 
+-keepnames class gg.turnip.streamer.ui.*
+
 
 # Prevent proguard from stripping interface information from TypeAdapter, TypeAdapterFactory,
 # JsonSerializer, JsonDeserializer instances (so they can be used in @JsonAdapter)

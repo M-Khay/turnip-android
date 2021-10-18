@@ -40,15 +40,15 @@ class ScreenRecorderFragment : BaseNavFragment() {
 
                 if (PermissionHelper.shouldAskPermission() && !PermissionHelper.hasPermissionsGranted(
                         requireContext(),
-                        PermissionHelper.PERMISSIONS
+                        PermissionHelper.RECORDER_PERMISSIONS
                     )
                 ) {
                     sharedViewModel.permissionRequested.clear()
-                    sharedViewModel.permissionRequested.addAll( PermissionHelper.PERMISSIONS)
+                    sharedViewModel.permissionRequested.addAll( PermissionHelper.RECORDER_PERMISSIONS)
 
                     PermissionHelper.requestPermissions(
                         requireParentFragment().requireParentFragment(),
-                        PermissionHelper.PERMISSIONS, PermissionHelper.REQUEST_CODE_PERMISSION
+                        PermissionHelper.RECORDER_PERMISSIONS, PermissionHelper.REQUEST_CODE_PERMISSION
                     ) {
                         //TODO: need to handle it properly
                         PermissionConfirmationDialog.getInstance(

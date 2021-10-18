@@ -162,6 +162,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     var internalAudioFileOutputStream: FileOutputStream? = null
     var micAudioFileOutputStream: FileOutputStream? = null
 
+
     private enum class STREAMING_MODE {
         // LITE mode means only screen is streamed no info bar/camera
         LITE,
@@ -1193,7 +1194,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
                     break
                 }
             }
-            outputBuffer = PCMUtil.mixBuffers(micBuffer, internalBuffer, 0.6)
+            outputBuffer = PCMUtil.mixBuffers(micBuffer, internalBuffer, 1.0)
 
             finalAudioOutputStream?.write(outputBuffer)
         }

@@ -34,6 +34,20 @@ object PermissionHelper {
                 Manifest.permission.RECORD_AUDIO
             )
         }
+    val RECORDER_PERMISSIONS: List<String>
+        get() = if (BuildConfig.DEBUG) {
+            listOf<String>(
+                Manifest.permission.CAMERA,
+                Manifest.permission.RECORD_AUDIO,
+                Manifest.permission.WRITE_EXTERNAL_STORAGE
+            )
+        } else {
+            listOf<String>(
+                Manifest.permission.CAMERA,
+                Manifest.permission.RECORD_AUDIO,
+                Manifest.permission.WRITE_EXTERNAL_STORAGE
+            )
+        }
 
     /**
      * Requests permissions needed for recording video.

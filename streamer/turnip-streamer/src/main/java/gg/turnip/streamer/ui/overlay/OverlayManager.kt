@@ -125,6 +125,7 @@ class OverlayManager(
         fun startRecording()
         fun stopRecording()
         fun isRecording(): Boolean
+        fun isRecordingStopped(): Boolean
 
     }
 
@@ -914,25 +915,26 @@ class OverlayManager(
     }
 
     fun toggleRecordingPlay() {
-        if(listener?.isRecording() == true)
-            recordingProgressBar?.visibility = View.VISIBLE
+        if(listener?.isRecordingStopped()== false) {
+            if (listener?.isRecording() == true)
+                recordingProgressBar?.visibility = View.VISIBLE
 
-        streamControl?.background = if (listener?.isRecording() == true) {
-            listener.stopRecording()
-            context.getDrawable(R.drawable.start_stream)
-        } else {
-            recordingProgressBar?.visibility = View.INVISIBLE
-
-            AnalyticsApiImpl.track(
-                context,
-                Constants.TRACK_START_STREAM,
-                Property(Constants.initiatedFrom, Constants.bubble)
-            )
-            listener?.startRecording()
+            streamControl?.background = if (listener?.isRecording() == true) {
+                listener.stopRecording()
+                context.getDrawable(R.drawable.start_stream)
+            } else {
+                recordingProgressBar?.visibility = View.INVISIBLE
+                AnalyticsApiImpl.track(
+                    context,
+                    Constants.TRACK_START_STREAM,
+                    Property(Constants.initiatedFrom, Constants.bubble)
+                )
+                listener?.startRecording()
 //            connectingStream()
-            live?.visibility = View.VISIBLE
-            play?.setBackgroundResource(R.drawable.stop_stream)
-            context.getDrawable(R.drawable.stop_stream)
+                live?.visibility = View.VISIBLE
+                play?.setBackgroundResource(R.drawable.stop_stream)
+                context.getDrawable(R.drawable.stop_stream)
+            }
         }
     }
 

@@ -245,6 +245,9 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp, StreamManager.Stre
                 override fun isRecording(): Boolean {
                    return streamManager.isRecording()
                 }
+                override fun isRecordingStopped(): Boolean {
+                    return streamManager.isRecordingStopped()
+                }
             },
             internalAudioPercentage = DEFAULT_INTERNAL_AUDIO_PERCENTAGE,
             selectedBitrateFactor = DEFAULT_SELECTED_BITRATE_FACTOR,

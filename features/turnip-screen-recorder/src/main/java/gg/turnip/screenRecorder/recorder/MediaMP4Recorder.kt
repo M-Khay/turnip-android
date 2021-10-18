@@ -68,7 +68,7 @@ class MediaMP4Recorder(val context: Context, looper: Looper) : Handler(looper) {
 //                        Long.toHexString(System.currentTimeMillis()) + ".mp4"
 //            )
 
-            val folderName = "Turnip"
+            val folderName = "Turnip Video"
             if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
 
                 val contentResolver = context.contentResolver

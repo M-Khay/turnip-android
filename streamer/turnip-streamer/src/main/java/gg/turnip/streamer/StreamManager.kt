@@ -603,7 +603,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
                 )
                 put(
                     MediaStore.MediaColumns.RELATIVE_PATH,
-                    Environment.DIRECTORY_DCIM + File.separator + "turnipppp"
+                    Environment.DIRECTORY_DCIM + File.separator + "Turnip Audio"
                 )
 
             }
@@ -653,7 +653,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
                 )
                 put(
                     MediaStore.MediaColumns.RELATIVE_PATH,
-                    Environment.DIRECTORY_DCIM + File.separator + "turnipppp"
+                    Environment.DIRECTORY_DCIM + File.separator + "Turnip Audio"
                 )
 //                put(
 //                    MediaStore.MediaColumns.MIME_TYPE, MediaFormat.MIMETYPE_AUDIO_RAW
@@ -833,7 +833,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
                 )
                 put(
                     MediaStore.MediaColumns.RELATIVE_PATH,
-                    Environment.DIRECTORY_DCIM + File.separator + "turnipppp"
+                    Environment.DIRECTORY_DCIM + File.separator + "Turnip Video"
                 )
             }
             val uri =
@@ -1110,7 +1110,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
                 )
                 put(
                     MediaStore.MediaColumns.RELATIVE_PATH,
-                    Environment.DIRECTORY_DCIM + File.separator + "turnipppp"
+                    Environment.DIRECTORY_DCIM + File.separator + "Turnip Audio"
                 )
             }
 
@@ -1165,7 +1165,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
             )
             put(
                 MediaStore.MediaColumns.RELATIVE_PATH,
-                Environment.DIRECTORY_DCIM + File.separator + "turnipppp"
+                Environment.DIRECTORY_DCIM + File.separator + "Turnip Audio"
             )
         }
         val finalFileUri = contentResolver.insert(
@@ -1237,7 +1237,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
                 )
                 put(
                     MediaStore.MediaColumns.RELATIVE_PATH,
-                    Environment.DIRECTORY_DCIM + File.separator + "TURNIP Final"
+                    Environment.DIRECTORY_DCIM + File.separator + "Turnip Final"
                 )
             }
             val uri =

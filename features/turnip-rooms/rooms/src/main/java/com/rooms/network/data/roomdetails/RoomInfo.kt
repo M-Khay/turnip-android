@@ -223,6 +223,10 @@ data class Fields(
     }
 }
 
+
+@Keep
+data class RoomLeaderBoard(val  imageUrls: List<String>?): Serializable
+
 @Keep
 enum class RegistrationState(val value: String) {
     ACTIVE("active"),
@@ -252,6 +256,3 @@ enum class ItemType(val value: String){
     ROOM_ENTRY("roomEntry"),
     DONATION("donation")
 }
-
-@Keep
-data class RoomLeaderBoard(val  imageUrls: List<String>?)

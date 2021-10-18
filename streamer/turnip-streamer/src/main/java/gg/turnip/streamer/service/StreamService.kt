@@ -74,7 +74,7 @@ const val DEFAULT_INTERNAL_AUDIO_PERCENTAGE = 100
 const val FRAME_DROP_ALERT_THRESHOLD = 20
 const val FRAME_DROP_WARNING_TOAST_INTERVAL = 5 * 60 * 1000
 
-class StreamService : LifecycleService(), ConnectCheckerRtmp {
+class StreamService : LifecycleService(), ConnectCheckerRtmp, StreamManager.StreamServiceCallback {
     companion object {
         const val EXTRA_RESULT_CODE = "SCREEN_CAPTURE_RESULT_CODE"
         const val STREAM_CRASHED = "STREAM_CRASHED"
@@ -105,7 +105,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
     private var screenCaptureManager: ScreenCaptureManager? = null
     private lateinit var mediaProjectionManager: MediaProjectionManager
     private val mainHandler = Handler(Looper.getMainLooper())
-    private val streamManager = StreamManager(this, this)
+    private val streamManager = StreamManager(this, this, this)
     private val NOTIFICATION = SystemClock.uptimeMillis().toInt()
     private val NOTIFICATION_CAHNNEL_ID =
         "${NOTIFICATION}_${R.string.channel_name}"
@@ -659,13 +659,8 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
     }
 
     private fun stopRecordingAndProcessing(){
-        sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STOPPED.action))
         val recordPath = streamManager.stopRecording()
-        overlayManager?.removeView()
-        mainHandler.post {
-            Toast.makeText(this, "Recording Stored @ $recordPath", Toast.LENGTH_LONG).show()
-        }
-        stopServiceNotification(true)
+
     }
     private fun stopCapturingAndProcessing() {
 //        stopLoggingStreamPerformance()
@@ -905,4 +900,12 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
             ?.track(this, STREAM_SERVICE_DESTROYED)
         streamManager?.managerDestroy()
     }
+
+    override fun fileSavedSuccessfully() {
+        sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STOPPED.action))
+        overlayManager?.removeView()
+        mainHandler.post {
+            Toast.makeText(this, "Recording Stored @ Turnip Final", Toast.LENGTH_LONG).show()
+        }
+        stopServiceNotification(true)    }
 }

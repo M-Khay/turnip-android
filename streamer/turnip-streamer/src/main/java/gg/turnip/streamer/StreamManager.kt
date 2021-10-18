@@ -14,10 +14,7 @@ import android.media.*
 import android.media.projection.MediaProjection
 import android.media.projection.MediaProjectionManager
 import android.net.Uri
-import android.os.Build
-import android.os.Environment
-import android.os.HandlerThread
-import android.os.StatFs
+import android.os.*
 import android.provider.MediaStore
 import android.util.DisplayMetrics
 import android.view.Surface
@@ -75,10 +72,14 @@ import java.util.concurrent.LinkedBlockingQueue
 import kotlin.math.roundToInt
 
 
-class StreamManager(context: Context, private val connectCheckerRtmp: ConnectCheckerRtmp) :
+class StreamManager(context: Context, private val connectCheckerRtmp: ConnectCheckerRtmp, val callback: StreamServiceCallback) :
     StreamAction, RecordAction,
     ImageAnimationObjectFilterRender.ImageAnimationObjectFilterRenderListener {
 
+
+    interface StreamServiceCallback {
+        fun fileSavedSuccessfully()
+    }
     private val coroutineScope = CoroutineScope(Dispatchers.Default + Job())
 
     private var streaming = false
@@ -124,6 +125,8 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     private var mMediaRecorder: MediaRecorder? = null
     protected var internalAudioRecord: AudioRecord? = null
     protected var micAudioRecord: AudioRecord? = null
+
+    private val mainHandler = Handler(Looper.getMainLooper())
 
     private var mMediaProjection: MediaProjection? = null
     private var mVirtualDisplay: VirtualDisplay? = null
@@ -588,6 +591,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
 
         createInternalMicrophone(mMediaProjection!!, sampleRate, isStereo)
         createMicRecorder()
+
         val micAudioRecordThread = Thread {
             val contentResolver = context.contentResolver
             val fileName = "Mic-Audio-record-" +
@@ -598,16 +602,13 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
                 )
                 put(
                     MediaStore.MediaColumns.RELATIVE_PATH,
-                    Environment.DIRECTORY_MUSIC + File.separator + "turnipppp"
+                    Environment.DIRECTORY_DCIM + File.separator + "turnipppp"
                 )
-                put(
-                    MediaStore.MediaColumns.MIME_TYPE, MediaFormat.MIMETYPE_AUDIO_RAW
 
-                )
             }
             val uriMicAudio =
                 contentResolver.insert(
-                    MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
+                    MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
                     contentValuesInternalAudio
                 )
 
@@ -651,16 +652,16 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
                 )
                 put(
                     MediaStore.MediaColumns.RELATIVE_PATH,
-                    Environment.DIRECTORY_MUSIC + File.separator + "turnipppp"
+                    Environment.DIRECTORY_DCIM + File.separator + "turnipppp"
                 )
-                put(
-                    MediaStore.MediaColumns.MIME_TYPE, MediaFormat.MIMETYPE_AUDIO_RAW
-
-                )
+//                put(
+//                    MediaStore.MediaColumns.MIME_TYPE, MediaFormat.MIMETYPE_AUDIO_RAW
+//
+//                )
             }
             val uriInternalAudio =
                 contentResolver.insert(
-                    MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
+                    MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
                     contentValuesInternalAudio
                 )
             INTERNAL_AUDIO_FILE_PATH = getFileFromUri(uriInternalAudio!!)
@@ -1090,40 +1091,48 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
 //        mergeTwop4Files(convertedFilePath, SAVEPATH!!)
 
 
+        val saveFileThread = Thread {
 //        val micAudioFilePath = extractAudioFromVidoe(SAVEPATH!!)
-        Log.d(TAG, "MergePcmFile caled")
-        val finalMergedFile = mergeAudioFiles()
-        Log.d(TAG, "MergePcmFile Successful")
+            Log.d(TAG, "MergePcmFile caled")
+            val finalMergedFile = mergeAudioFiles()
+            Log.d(TAG, "MergePcmFile Successful")
 
-        Log.d(TAG, "PCMToMp4convertor called")
+            Log.d(TAG, "PCMToMp4convertor called")
 
-        val contentResolver = context.contentResolver
+            val contentResolver = context.contentResolver
 
-        val contentValues = ContentValues().apply {
+            val contentValues = ContentValues().apply {
 
-            put(
-                MediaStore.MediaColumns.DISPLAY_NAME, "Merged-Audio-FILE" +
-                        java.lang.Long.toHexString(System.currentTimeMillis())
-            )
-            put(
-                MediaStore.MediaColumns.RELATIVE_PATH,
-                Environment.DIRECTORY_DCIM + File.separator + "turnipppp"
-            )
+                put(
+                    MediaStore.MediaColumns.DISPLAY_NAME, "Merged-Audio-FILE" +
+                            java.lang.Long.toHexString(System.currentTimeMillis())
+                )
+                put(
+                    MediaStore.MediaColumns.RELATIVE_PATH,
+                    Environment.DIRECTORY_DCIM + File.separator + "turnipppp"
+                )
+            }
+
+            val uri =
+                contentResolver.insert(
+                    MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
+                    contentValues
+                )
+            val dstMediaPath = getFileFromUri(uri!!)
+
+            val convertedFilePath = PCMToMp4Convertor().convertFile(finalMergedFile, dstMediaPath)
+            Log.d(TAG, "PCMToMp4convertor successful")
+
+            Log.d(TAG, "Muxing called")
+            muxing(convertedFilePath)
+            Log.d(TAG, "Muxing successful")
+            mainHandler.post {
+                callback.fileSavedSuccessfully()
+            }
+
+
         }
-
-        val uri =
-            contentResolver.insert(
-                MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
-                contentValues
-            )
-        val dstMediaPath = getFileFromUri(uri!!)
-
-        val convertedFilePath = PCMToMp4Convertor().convertFile(finalMergedFile, dstMediaPath)
-        Log.d(TAG, "PCMToMp4convertor successful")
-
-        Log.d(TAG, "Muxing called")
-        muxing(convertedFilePath)
-        Log.d(TAG, "Muxing successful")
+        saveFileThread.start()
     }
 
     private fun mergeAudioFiles(): String {
@@ -1306,7 +1315,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
                     )
                 }
             }
-            Toast.makeText(context, "frame:$frameCount", Toast.LENGTH_SHORT).show()
+//            Toast.makeText(context, "frame:$frameCount", Toast.LENGTH_SHORT).show()
 
 
             var sawEOS2 = false
@@ -1340,11 +1349,11 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
                     )
                 }
             }
-            Toast.makeText(
-                context,
-                "Recording Saved successfully @ Internal Storage/DCIM/Turnip Final",
-                Toast.LENGTH_LONG
-            ).show()
+//            Toast.makeText(
+//                context,
+//                "Recording Saved successfully @ Internal Storage/DCIM/Turnip Final",
+//                Toast.LENGTH_LONG
+//            ).show()
 
             muxer.stop()
             muxer.release()

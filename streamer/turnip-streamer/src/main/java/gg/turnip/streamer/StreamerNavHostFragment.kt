@@ -175,9 +175,11 @@ class StreamerNavHostFragment : Fragment(), ActivityCompat.OnRequestPermissionsR
                             viewModel.getQuality()?.quality ?: "1080"
                         )
                         putExtra(STREAM_ID, viewModel.getStreamId())
+                        putExtra(STREAM_KEY, viewModel.streamKey)
                         putExtra(STREAM_CAMERA, viewModel.streamCamera)
                         putExtra(STREAM_AUDIO, viewModel.streamAudio)
                         putExtra(STREAM_OVERLAY, viewModel.streamOverlay)
+                        putExtra(CLIENT_STREAM, viewModel.clientStream)
                         putExtra(STARTING_ACTIVITY, requireActivity().javaClass)
                     }
 
@@ -381,6 +383,7 @@ class StreamerNavHostFragment : Fragment(), ActivityCompat.OnRequestPermissionsR
         const val RTMP_URL = "rtmp_url"
         const val CHANNEL_ID = "channel_id"
         const val STREAM_ID = "stream_id"
+        const val STREAM_KEY = "stream_key"
         const val STREAM_QUALITY = "stream_quality"
         const val STREAM_CAMERA = "stream_camera"
         const val STREAM_TIMER = "stream_timer"
@@ -389,6 +392,7 @@ class StreamerNavHostFragment : Fragment(), ActivityCompat.OnRequestPermissionsR
         const val STREAM_ACTIVE = "stream_active"
         const val STREAM_AUDIO = "stream_audio"
         const val STREAM_OVERLAY = "stream_overlay"
+        const val CLIENT_STREAM = "client_stream"
         const val STARTING_ACTIVITY = "starting_activity"
 
         const val STREAM_RUNNING = "gg.turnip.android.stream.running"

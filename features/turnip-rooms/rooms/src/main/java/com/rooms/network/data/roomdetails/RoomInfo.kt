@@ -228,7 +228,7 @@ data class Fields(
 
 
 @Keep
-data class RoomLeaderBoard(val  imageUrls: List<String>?):Serializable
+data class RoomLeaderBoard(val  imageUrls: List<String>?): Serializable
 
 @Keep
 enum class RegistrationState(val value: String) {

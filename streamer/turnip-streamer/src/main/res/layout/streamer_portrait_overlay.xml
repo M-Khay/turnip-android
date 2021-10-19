@@ -157,7 +157,7 @@
 
         <include
             android:id="@+id/coachmark_reconnect_stream"
-            layout="@layout/coachmark_reconnect_stream"
+            layout="@layout/coachmark_reconnect_stream_portrait"
             android:layout_width="240dp"
             android:layout_height="wrap_content"
             android:layout_centerHorizontal="true"
@@ -165,6 +165,7 @@
             android:layout_marginBottom="@dimen/twelve_dp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
+            android:layout_marginEnd="@dimen/twenty_dp"
             app:layout_constraintBottom_toTopOf="@id/action_items_layout"
             tools:visibility="gone"/>
 
@@ -173,11 +174,11 @@
             layout="@layout/adjust_bitrate_info_view_potrait"
             android:layout_width="240dp"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="@dimen/twelve_dp"
+            android:layout_marginStart="@dimen/forty_dp"
+            android:layout_marginBottom="16dp"
             app:layout_constraintBottom_toTopOf="@+id/action_items_layout"
-            app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            tools:visibility="gone"/>
+            tools:visibility="visible"/>
 
         <include
             android:id="@+id/stream_reconnect_panel"
@@ -216,7 +217,7 @@
             android:layout_height="wrap_content"
             android:layout_centerHorizontal="true"
             android:visibility="gone"
-            tools:visibility="visible"
+            tools:visibility="gone"
             app:layout_constraintBottom_toTopOf="@+id/action_items_layout"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent" />

@@ -109,6 +109,10 @@
 -keep class gg.turnip.streamer.network.remote.ErrorResponse{ <fields>; }
 -keep class gg.turnip.streamer.network.remote.Error{ <fields>; }
 -keep class gg.turnip.streamer.ui.user.EmailParam{ <fields>; }
+-keep class gg.turnip.streamer.network.data.ClientRTMPUpdate{ <fields>; }
+-keep class gg.turnip.streamer.network.data.ClientRTMPPublish{ <fields>; }
+-keep class gg.turnip.streamer.network.data.ClientRTMPPublishDone{ <fields>; }
+
 
 -keepnames class com.rooms.network.*
 -keepnames class com.rooms.service.event.*

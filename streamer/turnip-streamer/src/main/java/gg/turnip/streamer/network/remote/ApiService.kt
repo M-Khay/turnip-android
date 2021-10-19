@@ -140,4 +140,12 @@ interface ApiService {
         @Path("streamId") streamId: String
     ): Response<StreamStatResponse>
 
+    @POST(ApiConstant.CLIENT_RTMP_UPDATE)
+    suspend fun clientRTMPUpdate(@Body data: ClientRTMPUpdate): Response<ResponseBody>
+
+    @POST(ApiConstant.CLIENT_RTMP_PUBLISH)
+    suspend fun clientRTMPPublish(@Body data: ClientRTMPPublish): Response<ResponseBody>
+
+    @POST(ApiConstant.CLIENT_RTMP_PUBLISH_DONE)
+    suspend fun clientRTMPPublishDone(@Body data: ClientRTMPPublishDone): Response<ResponseBody>
 }

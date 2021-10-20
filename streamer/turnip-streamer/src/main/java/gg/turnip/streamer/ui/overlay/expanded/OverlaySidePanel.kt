@@ -81,7 +81,7 @@ class OverlaySidePanel(val view: View, private val listener: OverlaySidePanelCli
                     if (it == selectedViewId) {
                         ContextCompat.getColor(view.context, R.color.colorWhite)
                     } else {
-                        ContextCompat.getColor(view.context, R.color.overlaySection)
+                        ContextCompat.getColor(view.context, R.color.turnipGreyMedium)
                     }
                 )
             }

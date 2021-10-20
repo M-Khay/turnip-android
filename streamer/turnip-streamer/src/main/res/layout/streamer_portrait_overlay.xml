@@ -30,8 +30,8 @@
         android:layout_height="0dp"
         android:background="@color/overlayBackground"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        android:layout_marginTop="@dimen/one_hundred_sixty_dp">
+        app:layout_constraintHeight_percent="0.65"
+        >
 
         <include
             android:id="@+id/controls_bar"

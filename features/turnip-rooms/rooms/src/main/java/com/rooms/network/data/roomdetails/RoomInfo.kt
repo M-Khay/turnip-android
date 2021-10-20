@@ -109,6 +109,9 @@ data class RoomInfo(
             role = user.role
         }
     }
+    fun updateAudienceSection(payload: RoomEventMetadata?) {
+        hasAudience = payload?.hasAudience ?: hasAudience
+    }
 
     private fun findSelfFromMemberList() =
         members.find { it.agoraUid == Prefs.getInt(Constants.ROOM_UID) }
@@ -223,6 +226,10 @@ data class Fields(
     }
 }
 
+
+@Keep
+data class RoomLeaderBoard(val  imageUrls: List<String>?): Serializable
+
 @Keep
 enum class RegistrationState(val value: String) {
     ACTIVE("active"),
@@ -252,6 +259,3 @@ enum class ItemType(val value: String){
     ROOM_ENTRY("roomEntry"),
     DONATION("donation")
 }
-
-@Keep
-data class RoomLeaderBoard(val  imageUrls: List<String>?)

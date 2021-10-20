@@ -59,15 +59,15 @@ class ChangeAudioLobbySettingsDialogFragment : BottomSheetDialogFragment() {
         }
 
         enableAudienceSwitch.setOnCheckedChangeListener { _, isChecked ->
-            if (memberCount > 1) {
-                Toast.makeText(
-                    requireContext(),
-                    "You can only ${if (hasAudience) "disable" else "enable"} audience section when there is no one else in the room.",
-                    Toast.LENGTH_SHORT
-                ).show()
-                enableAudienceSwitch.isChecked = !isChecked
-                return@setOnCheckedChangeListener
-            }
+//            if (memberCount > 1) {
+//                Toast.makeText(
+//                    requireContext(),
+//                    "You can only ${if (hasAudience) "disable" else "enable"} audience section when there is no one else in the room.",
+//                    Toast.LENGTH_SHORT
+//                ).show()
+//                enableAudienceSwitch.isChecked = !isChecked
+//                return@setOnCheckedChangeListener
+//            }
 
             if (isChecked) {
                 infoContainer.visibility = View.VISIBLE
@@ -77,9 +77,9 @@ class ChangeAudioLobbySettingsDialogFragment : BottomSheetDialogFragment() {
         }
 
         done.setOnClickListener {
-            if (memberCount <= 1) {
+//            if (memberCount <= 1) {
                 audioRoomSettingListener?.onDoneClicked(enableAudienceSwitch.isChecked)
-            }
+//            }
             dismiss()
         }
 

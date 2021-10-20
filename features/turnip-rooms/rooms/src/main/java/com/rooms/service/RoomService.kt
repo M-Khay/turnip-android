@@ -263,6 +263,26 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
                     )
                     mRoomManager?.muteMic()
                 }
+                EventType.ROOM_TOGGLE_AUDIENCE.eventName ->{
+                    val self = it.payload?.members?.find { it.agoraUid == Prefs.getInt(Constants.ROOM_UID) }
+                    mRoomManager?.changeUserRole(
+                        if(self?.publisher == true)
+                            RoomManager.AGORA_CLIENT_ROLE_BROADCASTER
+                        else
+                            RoomManager.AGORA_CLIENT_ROLE_AUDIENCE
+                    )
+
+                    if (self?.publisher == false)
+                        mRoomManager?.muteMic()
+                    else {
+                        val state = mRoomManager?.isMicEnabled()
+                        if(state == false){
+                            mRoomManager?.muteMic()
+                        }else{
+                            mRoomManager?.unMuteMic()
+                        }
+                    }
+                }
                 else -> {
                     // do nothing
                 }

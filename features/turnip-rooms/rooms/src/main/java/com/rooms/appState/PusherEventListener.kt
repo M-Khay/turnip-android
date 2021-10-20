@@ -36,7 +36,7 @@ object PusherEventListener {
             val eventsList = listOf(EventType.JOIN_ROOM, EventType.KICK_ROOM, EventType.MUTE_ROOM,
                 EventType.CLUB_ROLE_CHANGE,EventType.UPDATE_PUBLISHER,EventType.SWITCH_TO_AUDIENCE,EventType.SWITCH_TO_HOST,
                 //EventType.ROOM_UPDATE_MEMBERS,EventType.LEAVE_ROOM, EventType.EMPTY_ROOM,
-                EventType.ROOM_UPDATE,EventType.DONATION
+                EventType.ROOM_UPDATE,EventType.DONATION,EventType.ROOM_TOGGLE_AUDIENCE
             )
             channelToSubscribe.forEach {
                 Log.d(TAG, "subscribedToRoomEvents: channel $it")
@@ -120,7 +120,7 @@ object PusherEventListener {
         EventType.CLUB_ROLE_CHANGE,EventType.UPDATE_PUBLISHER,
         EventType.SWITCH_TO_AUDIENCE,EventType.SWITCH_TO_HOST,
         //EventType.ROOM_UPDATE_MEMBERS,EventType.JOIN_ROOM,EventType.LEAVE_ROOM,
-        EventType.ROOM_UPDATE, EventType.DONATION
+        EventType.ROOM_UPDATE, EventType.DONATION,EventType.ROOM_TOGGLE_AUDIENCE
     )
 
 }

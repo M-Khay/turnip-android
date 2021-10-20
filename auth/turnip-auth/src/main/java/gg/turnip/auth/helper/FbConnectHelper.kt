@@ -124,22 +124,6 @@ class FbConnectHelper {
         loginManager?.logInWithReadPermissions(fragment, readPermissions)
     }
 
-    private fun callGraphAPI(accessToken: AccessToken) {
-        val request = GraphRequest.newMeRequest(
-            accessToken
-        ) { _, response ->
-            Log.e("FB", response.toString())
-
-        }
-        val parameters = Bundle()
-        //Explicitly we need to specify the fields to get values else some values will be null.
-        parameters.putString(
-            "fields",
-            "id,birthday,email,first_name,gender,last_name,link,location,name"
-        )
-        request.parameters = parameters
-        request.executeAsync()
-    }
 
 
     fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {

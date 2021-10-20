@@ -442,15 +442,23 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     private fun onPusherRoomEvent(event: RoomPusherEvent?) {
         event?.let {
             roomInfo?.let { info ->
-                if (it.eventType == EventType.ROOM_UPDATE_MEMBERS.eventName && it.payload?._id == roomInfo?._id) {
-                    if (it.payload?.members.isNullOrEmpty1().not()) {
-                        info.memberListUpdate(it.payload)
-                        updateMembersView()
-                        updateControlView()
+
+                when (it.eventType) {
+                    EventType.ROOM_UPDATE_MEMBERS.eventName -> {
+                        if (it.payload?.members.isNullOrEmpty1().not()) {
+                            info.updateData(it.payload)
+                            updateMembersView()
+                            updateControlView()
+                        }
+                    }
+                    EventType.ROOM_TOGGLE_AUDIENCE.eventName -> {
+                        info.updateAudienceSection(it.payload)
+                        info.updatePublisher(it.payload)
+                        updateView()
+
                     }
                 }
             }
-
         }
 
     }

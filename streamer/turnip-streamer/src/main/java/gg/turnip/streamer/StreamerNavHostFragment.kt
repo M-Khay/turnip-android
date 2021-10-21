@@ -36,9 +36,9 @@ import gg.turnip.streamer.screenCapture.ScreenCaptureManager
 import gg.turnip.streamer.service.StreamService
 import gg.turnip.streamer.ui.overlay.OverlayManager
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamerError.ErrorParam
-import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerTwitchAuthParam
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerGoogleAuthParam
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerSetupGameDescriptionViewModel
+import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerTwitchAuthParam
 import gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container.infobar.StreamerAddOverlayWidgetViewModel
 import gg.turnip.streamer.utils.*
 
@@ -46,7 +46,8 @@ class StreamerNavHostFragment() : Fragment(), ActivityCompat.OnRequestPermission
 
 
     //    private val viewModel: StreamerSharedViewModel by navGraphViewModels(R.id.nav_graph)
-    private val viewModel: StreamerSharedViewModel by activityViewModels()
+    private val streamerSharedViewModel: StreamerSharedViewModel by activityViewModels()
+    private val recorderSharedViewModel: RecorderSharedViewModel by activityViewModels()
 
     private var isCapturing = false
     private val APP_UPDATE_REQUEST_CODE = 3
@@ -78,7 +79,7 @@ class StreamerNavHostFragment() : Fragment(), ActivityCompat.OnRequestPermission
             super.handleMessage(msg)
             when (msg.what) {
                 ScreenCaptureBroadcastReceiver.UPDATES.STREAM_STARTED.value -> {
-                    viewModel.isStreaming(true)
+                    streamerSharedViewModel.isStreaming(true)
                 }
 
                 ScreenCaptureBroadcastReceiver.UPDATES.STREAM_STOPPED.value -> {
@@ -126,7 +127,7 @@ class StreamerNavHostFragment() : Fragment(), ActivityCompat.OnRequestPermission
 
         val navController = navHostFragment.navController
 
-        viewModel.speedCheck()
+        streamerSharedViewModel.speedCheck()
         wireObserver()
         wireNavControllerListener(navController)
     }
@@ -145,7 +146,7 @@ class StreamerNavHostFragment() : Fragment(), ActivityCompat.OnRequestPermission
     }
 
     private fun wireObserver() {
-        viewModel.stopStreamService.observe(viewLifecycleOwner, Observer {
+        streamerSharedViewModel.stopStreamService.observe(viewLifecycleOwner, Observer {
             it?.apply {
                 if (this) {
                     if (StreamService.streamRunning) ScreenCaptureManager.stopService(requireContext()) else ScreenCaptureManager.stopServiceBeforeLive(
@@ -156,28 +157,28 @@ class StreamerNavHostFragment() : Fragment(), ActivityCompat.OnRequestPermission
             }
         })
 
-        viewModel.showLoader.observe(viewLifecycleOwner, Observer {
+        streamerSharedViewModel.showLoader.observe(viewLifecycleOwner, Observer {
 
             if (this.lifecycle
                     .currentState == Lifecycle.State.RESUMED
             ) {
-                if (!it) if (viewModel.rtmpUrl != null) {
-                    val intent = viewModel.dataIntentForScreenCapture
+                if (!it) if (streamerSharedViewModel.rtmpUrl != null) {
+                    val intent = streamerSharedViewModel.dataIntentForStreamingScreenCapture
                     intent?.apply {
                         putExtra(
                             RTMP_URL,
-                            viewModel.rtmpUrl
+                            streamerSharedViewModel.rtmpUrl
                         )
-                        putExtra(CHANNEL_ID, viewModel.channelId)
+                        putExtra(CHANNEL_ID, streamerSharedViewModel.channelId)
                         putExtra(
                             STREAM_QUALITY,
-                            viewModel.getQuality()?.quality ?: "1080"
+                            streamerSharedViewModel.getQuality()?.quality ?: "1080"
                         )
-                        putExtra(STREAM_ID, viewModel.getStreamId())
-                        putExtra(STREAM_CAMERA, viewModel.streamCamera)
-                        putExtra(STREAM_AUDIO, viewModel.streamAudio)
+                        putExtra(STREAM_ID, streamerSharedViewModel.getStreamId())
+                        putExtra(STREAM_CAMERA, streamerSharedViewModel.streamCamera)
+                        putExtra(STREAM_AUDIO, streamerSharedViewModel.streamAudio)
                         putExtra(STARTING_ACTIVITY, requireActivity().javaClass)
-                        putExtra(SCREEN_CAPTURE_TYPE, StreamService.ScreenCaptureType.STREAMING )
+                        putExtra(SCREEN_CAPTURE_TYPE, StreamService.ScreenCaptureType.STREAMING)
 
                     }
 
@@ -186,16 +187,38 @@ class StreamerNavHostFragment() : Fragment(), ActivityCompat.OnRequestPermission
                     //adding selected game package nam in shared pref
                     Prefs.putString(
                         Constants.SELECTED_PACKAGE_NAME,
-                        viewModel.selectedGamePackageName.value.toString()
+                        streamerSharedViewModel.selectedGamePackageName.value.toString()
                     )
-                    if (requireContext().packageManager.getLaunchIntentForPackage(viewModel.selectedGamePackageName.value.toString()) != null) startActivity(
-                        requireContext().packageManager.getLaunchIntentForPackage(viewModel.selectedGamePackageName.value.toString())
+                    if (requireContext().packageManager.getLaunchIntentForPackage(streamerSharedViewModel.selectedGamePackageName.value.toString()) != null) startActivity(
+                        requireContext().packageManager.getLaunchIntentForPackage(streamerSharedViewModel.selectedGamePackageName.value.toString())
                     )
                     requireActivity().finishAndRemoveTask()
                 }
 
             }
         })
+
+        recorderSharedViewModel.startRecording.observe(viewLifecycleOwner, Observer {
+            if(it){
+                val intent = recorderSharedViewModel.dataIntentForRecordingScreenCapture
+                intent?.apply {
+                    putExtra(STARTING_ACTIVITY, requireActivity().javaClass)
+                    putExtra(SCREEN_CAPTURE_TYPE, StreamService.ScreenCaptureType.RECORDING)
+                    // put other things here.
+//                    putExtra(
+//                        STREAM_QUALITY,
+//                        streamerSharedViewModel.getQuality()?.quality ?: "1080"
+//                    )
+//                    putExtra(STREAM_AUDIO, streamerSharedViewModel.streamAudio)
+
+                    ScreenCaptureManager.startService(requireContext(), Activity.RESULT_OK, intent)
+                    requireActivity().finishAndRemoveTask()
+
+
+                }
+            }
+        })
+
 
     }
 
@@ -235,17 +258,27 @@ class StreamerNavHostFragment() : Fragment(), ActivityCompat.OnRequestPermission
 
     fun onNewIntent(intent: Intent?) {
         val code = intent?.data?.getQueryParameter("code")
-        when(intent?.data?.path){
-            Constants.TWITCH_URI_PATH->{
+        when (intent?.data?.path) {
+            Constants.TWITCH_URI_PATH -> {
                 if (code != null) {
                     Log.e("Code", code)
-                    viewModel.twitchAuth(StreamerTwitchAuthParam(code), requireActivity())
-                    viewModel.twitchAuthToken.postValue(code)
-                    viewModel.selectedStreamingPlatform.add(StreamerSharedViewModel.StreamingPlatform.TWITCH)
-                    viewModel.isChromeCustomTabClosed.postValue(Pair(StreamerSharedViewModel.StreamingPlatform.TWITCH,true))
+                    streamerSharedViewModel.twitchAuth(StreamerTwitchAuthParam(code), requireActivity())
+                    streamerSharedViewModel.twitchAuthToken.postValue(code)
+                    streamerSharedViewModel.selectedStreamingPlatform.add(StreamerSharedViewModel.StreamingPlatform.TWITCH)
+                    streamerSharedViewModel.isChromeCustomTabClosed.postValue(
+                        Pair(
+                            StreamerSharedViewModel.StreamingPlatform.TWITCH,
+                            true
+                        )
+                    )
                 } else {
                     val error = intent.data?.getQueryParameter("error")
-                    viewModel.isChromeCustomTabClosed.postValue(Pair(StreamerSharedViewModel.StreamingPlatform.TWITCH,false))
+                    streamerSharedViewModel.isChromeCustomTabClosed.postValue(
+                        Pair(
+                            StreamerSharedViewModel.StreamingPlatform.TWITCH,
+                            false
+                        )
+                    )
                     if (error != null) Config.showErrorBottomSheet(
                         ErrorParam(
                             "Twitch Error",
@@ -256,16 +289,26 @@ class StreamerNavHostFragment() : Fragment(), ActivityCompat.OnRequestPermission
                     )
                 }
             }
-            Constants.YT_URI_PATH->{
+            Constants.YT_URI_PATH -> {
                 if (code != null) {
                     Log.e("Code", code)
-                    viewModel.googleAuth(StreamerGoogleAuthParam(code), requireActivity())
-                    viewModel.googleAuthToken.postValue(code)
-                    viewModel.selectedStreamingPlatform.add(StreamerSharedViewModel.StreamingPlatform.YOUTUBE)
-                    viewModel.isChromeCustomTabClosed.postValue(Pair(StreamerSharedViewModel.StreamingPlatform.YOUTUBE,true))
+                    streamerSharedViewModel.googleAuth(StreamerGoogleAuthParam(code), requireActivity())
+                    streamerSharedViewModel.googleAuthToken.postValue(code)
+                    streamerSharedViewModel.selectedStreamingPlatform.add(StreamerSharedViewModel.StreamingPlatform.YOUTUBE)
+                    streamerSharedViewModel.isChromeCustomTabClosed.postValue(
+                        Pair(
+                            StreamerSharedViewModel.StreamingPlatform.YOUTUBE,
+                            true
+                        )
+                    )
                 } else {
                     val error = intent.data?.getQueryParameter("error")
-                    viewModel.isChromeCustomTabClosed.postValue(Pair(StreamerSharedViewModel.StreamingPlatform.YOUTUBE,false))
+                    streamerSharedViewModel.isChromeCustomTabClosed.postValue(
+                        Pair(
+                            StreamerSharedViewModel.StreamingPlatform.YOUTUBE,
+                            false
+                        )
+                    )
                     if (error != null) Config.showErrorBottomSheet(
                         ErrorParam(
                             "Youtube Error",
@@ -286,8 +329,8 @@ class StreamerNavHostFragment() : Fragment(), ActivityCompat.OnRequestPermission
             PermissionHelper.REQUEST_CODE_SCREEN_CAPTURE_FOR_STREAMING -> {
                 when (resultCode) {
                     Activity.RESULT_OK -> {
-                        viewModel.fetchStreamDetails(requireActivity())
-                        viewModel.dataIntentForScreenCapture = data!!
+                        streamerSharedViewModel.fetchStreamDetails(requireActivity())
+                        streamerSharedViewModel.dataIntentForStreamingScreenCapture = data!!
                     }
                     else -> Config.showErrorBottomSheet(
                         ErrorParam("Error", "Capture permission denied", "OK", null),
@@ -299,19 +342,14 @@ class StreamerNavHostFragment() : Fragment(), ActivityCompat.OnRequestPermission
                     ).show()*/
                 }
             }
-            PermissionHelper.REQUEST_CODE_SCREEN_CAPTURE_FOR_RECORDING-> {
+            PermissionHelper.REQUEST_CODE_SCREEN_CAPTURE_FOR_RECORDING -> {
                 when (resultCode) {
                     Activity.RESULT_OK -> {
-
-                        val intent= data
-                        intent?.apply {
-                            putExtra(STARTING_ACTIVITY, requireActivity().javaClass)
-                            putExtra(SCREEN_CAPTURE_TYPE, StreamService.ScreenCaptureType.RECORDING )
+                        data?.let {
+                            recorderSharedViewModel.dataIntentForRecordingScreenCapture = it
+                            recorderSharedViewModel._startRecording.postValue(  true)
                         }
 
-                        ScreenCaptureManager.startService(requireContext(), Activity.RESULT_OK, intent)
-
-                        requireActivity().finishAndRemoveTask()
 
                     }
                     else -> Config.showErrorBottomSheet(
@@ -322,14 +360,24 @@ class StreamerNavHostFragment() : Fragment(), ActivityCompat.OnRequestPermission
                 }
             }
             OverlayManager.CODE_DRAW_OVER_OTHER_APP_PERMISSION -> {
-                viewModel.overlayPermission(true)
+                streamerSharedViewModel.overlayPermission(true)
             }
 
             YoutubeBrandSignInHelper.CHROME_CUSTOM_TAB_YOUTUBE_REQUEST_CODE -> {//check if chrome custom tab is closed without selecting any acc
-                viewModel.isChromeCustomTabClosed.postValue(Pair(StreamerSharedViewModel.StreamingPlatform.YOUTUBE,false))
+                streamerSharedViewModel.isChromeCustomTabClosed.postValue(
+                    Pair(
+                        StreamerSharedViewModel.StreamingPlatform.YOUTUBE,
+                        false
+                    )
+                )
             }
             TwitchBrandSignInHelper.CHROME_CUSTOM_TAB_TWITCH_REQUEST_CODE -> {//check if chrome custom tab is closed without selecting any acc
-                viewModel.isChromeCustomTabClosed.postValue(Pair(StreamerSharedViewModel.StreamingPlatform.TWITCH,false))
+                streamerSharedViewModel.isChromeCustomTabClosed.postValue(
+                    Pair(
+                        StreamerSharedViewModel.StreamingPlatform.TWITCH,
+                        false
+                    )
+                )
             }
 
 
@@ -373,7 +421,7 @@ class StreamerNavHostFragment() : Fragment(), ActivityCompat.OnRequestPermission
 
         when (requestCode) {
             PermissionHelper.REQUEST_CODE_PERMISSION -> {
-                if (grantResults.size == viewModel.permissionRequested.size) {
+                if (grantResults.size == streamerSharedViewModel.permissionRequested.size) {
                     for (result in grantResults) {
                         if (result != PackageManager.PERMISSION_GRANTED) {
                             allPermissionsGranted = false
@@ -381,7 +429,7 @@ class StreamerNavHostFragment() : Fragment(), ActivityCompat.OnRequestPermission
                         }
                     }
 
-                    viewModel.allPermissionsGranted(allPermissionsGranted)
+                    streamerSharedViewModel.allPermissionsGranted(allPermissionsGranted)
                 } /*else {
                     AlertDialog.Builder(this)
                         .setTitle("Error")
@@ -409,6 +457,14 @@ class StreamerNavHostFragment() : Fragment(), ActivityCompat.OnRequestPermission
         const val STREAM_BITRATE = "stream_bitrate"
         const val STREAM_ACTIVE = "stream_active"
         const val STREAM_AUDIO = "stream_audio"
+        const val RECORDING_RESOLUTION = "record_resolution"
+        const val RECORD_BITRATE = "recording_bitrate"
+        const val RECORD_FRAME_RATE = "record_frame_rate"
+        const val RECORD_AUDIO = "record_audio"
+        const val RECORD_INTERNAL_AUDIO = "record_internal_audio"
+        const val RECORD_MIC_AUDIO = "record_mic_audio"
+
+
         const val STARTING_ACTIVITY = "starting_activity"
 
         const val SCREEN_CAPTURE_TYPE = "screen_capture_type"

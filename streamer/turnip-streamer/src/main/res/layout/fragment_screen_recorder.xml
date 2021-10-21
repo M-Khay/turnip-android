@@ -10,8 +10,8 @@
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        app:layout_constraintBottom_toTopOf="@id/footer"
         android:layout_marginBottom="@dimen/sixteen_dp"
+        app:layout_constraintBottom_toTopOf="@id/footer"
         app:layout_constraintTop_toTopOf="parent">
 
         <androidx.constraintlayout.widget.ConstraintLayout
@@ -39,7 +39,7 @@
 
 
             <RelativeLayout
-                android:id="@+id/llStreamLayout"
+                android:id="@+id/rlResolutionSetting"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginLeft="@dimen/sixteen_dp"
@@ -103,7 +103,7 @@
                 android:layout_marginBottom="@dimen/twelve_dp"
                 android:background="@drawable/background_rounded_corner_12dp_gray_darkest_with_border_gray_black"
                 android:padding="@dimen/twelve_dp"
-                app:layout_constraintTop_toBottomOf="@id/llStreamLayout">
+                app:layout_constraintTop_toBottomOf="@id/rlResolutionSetting">
 
                 <ImageView
                     android:id="@+id/viewStreamBitrate"
@@ -150,7 +150,7 @@
 
 
             <RelativeLayout
-                android:id="@+id/rlframeRateSettings"
+                android:id="@+id/rlFrameRateSettings"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginLeft="@dimen/sixteen_dp"
@@ -174,7 +174,7 @@
                     android:layout_marginTop="@dimen/two_dp"
                     android:layout_marginBottom="0dp"
                     android:layout_toEndOf="@+id/viewframeRate"
-                    android:text="Recording Bitrate" />
+                    android:text="Frame Rate" />
 
                 <TextView
                     android:id="@+id/frameRateSelector"
@@ -200,12 +200,12 @@
                     android:layout_marginTop="@dimen/four_dp"
                     android:layout_marginBottom="@dimen/zero_dp"
                     android:layout_toRightOf="@+id/viewframeRate"
-                    android:text="Higher quality means larger size" />
+                    android:text="Higher FPS means smoother video but uses more CPU" />
 
             </RelativeLayout>
 
             <RelativeLayout
-                android:id="@+id/rlrecordAudioSettings"
+                android:id="@+id/rlRecordAudioSettings"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginLeft="@dimen/sixteen_dp"
@@ -213,7 +213,7 @@
                 android:layout_marginRight="@dimen/sixteen_dp"
                 android:layout_marginBottom="@dimen/twelve_dp"
                 android:background="@drawable/background_rounded_corner_12dp_gray_darkest_with_border_gray_black"
-                app:layout_constraintTop_toBottomOf="@id/rlframeRateSettings">
+                app:layout_constraintTop_toBottomOf="@id/rlFrameRateSettings">
 
                 <ImageView
                     android:id="@+id/viewrecordAudio"
@@ -230,149 +230,159 @@
                     android:layout_marginTop="@dimen/fourteen_dp"
                     android:layout_marginBottom="0dp"
                     android:layout_toEndOf="@+id/viewrecordAudio"
-                    android:text="Recording Bitrate" />
+                    android:text="Recording Audio" />
 
 
                 <androidx.appcompat.widget.SwitchCompat
                     android:id="@+id/recordAudioSwitch"
                     android:layout_width="@dimen/forty_two_dp"
                     android:layout_height="@dimen/twenty_four_dp"
-
                     android:layout_alignParentEnd="true"
                     android:layout_marginTop="@dimen/fourteen_dp"
                     android:layout_marginEnd="@dimen/twelve_dp"
+                    android:layout_marginBottom="@dimen/twelve_dp"
                     android:background="@drawable/toggle_switch_background_selector"
-                    android:checked="false"
+                    android:checked="true"
                     android:gravity="center"
                     android:theme="@style/Theme.AppCompat"
                     android:thumb="@null"
                     app:track="@null" />
 
-                <TextView
-                    android:id="@+id/audioSeperator"
+
+                <RelativeLayout
+                    android:id="@+id/audioSettings"
+
                     android:layout_width="match_parent"
-                    android:layout_height="@dimen/two_dp"
                     android:layout_below="@id/recordAudioSwitch"
-                    android:layout_marginTop="@dimen/twelve_dp"
                     android:layout_marginBottom="@dimen/sixteen_dp"
-                    android:background="@color/turnipGreyBlack" />
+                    android:layout_height="wrap_content">
 
-                <ImageView
-                    android:id="@+id/viewInternalAudio"
-                    android:layout_width="@dimen/twenty_eight_dp"
-                    android:layout_height="@dimen/twenty_eight_dp"
-                    android:layout_below="@id/audioSeperator"
-                    android:layout_marginStart="@dimen/twelve_dp"
-                    android:layout_marginEnd="@dimen/eight_dp"
-                    android:src="@drawable/ic_setting_without_background" />
+                    <TextView
+                        android:id="@+id/audioSeperator"
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/two_dp"
+                        android:background="@color/turnipGreyBlack" />
 
-                <TextView
-                    android:id="@+id/tvInternalAudio"
-                    style="@style/AppTextViewHeadlineStyle"
-                    android:layout_below="@id/audioSeperator"
-                    android:layout_marginTop="@dimen/two_dp"
-                    android:layout_marginBottom="0dp"
-                    android:layout_toEndOf="@+id/viewInternalAudio"
-                    android:text="Recording Bitrate" />
+                    <ImageView
+                        android:id="@+id/viewInternalAudio"
+                        android:layout_width="@dimen/twenty_eight_dp"
+                        android:layout_height="@dimen/twenty_eight_dp"
+                        android:layout_marginTop="@dimen/sixteen_dp"
+                        android:layout_marginStart="@dimen/twelve_dp"
+                        android:layout_marginEnd="@dimen/eight_dp"
+                        android:src="@drawable/ic_setting_without_background" />
 
-
-                <androidx.appcompat.widget.AppCompatCheckBox
-                    android:id="@+id/internalAudioSelector"
-                    android:layout_width="@dimen/twenty_eight_dp"
-                    android:layout_height="@dimen/twenty_four_dp"
-                    android:layout_below="@id/audioSeperator"
-                    android:layout_alignParentEnd="true"
-                    android:layout_marginTop="@dimen/two_dp"
-                    android:layout_marginEnd="@dimen/sixteen_dp"
-                    android:layout_marginRight="@dimen/two_dp"
-                    android:layout_marginBottom="@dimen/two_dp"
-                    android:buttonTint="@drawable/checkbox_selector_normal"
-                    android:checked="false"
-                    android:paddingBottom="@dimen/two_dp" />
+                    <TextView
+                        android:id="@+id/tvInternalAudio"
+                        style="@style/AppTextViewHeadlineStyle"
+                        android:layout_marginTop="@dimen/sixteen_dp"
+                        android:layout_marginBottom="0dp"
+                        android:layout_toEndOf="@+id/viewInternalAudio"
+                        android:text="Internal Audio" />
 
 
-                <TextView
-                    android:id="@+id/tvInternalAudioDesc"
-                    style="@style/AppTextViewTitleStyle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_below="@+id/internalAudioSelector"
-                    android:layout_marginTop="@dimen/four_dp"
-                    android:layout_marginBottom="@dimen/zero_dp"
-                    android:layout_toLeftOf="@id/internalAudioSelector"
-                    android:layout_toRightOf="@+id/viewInternalAudio"
-                    android:text="Record game sound (Android 10 or above)" />
+                    <androidx.appcompat.widget.AppCompatCheckBox
+                        android:id="@+id/internalAudioSelector"
+                        android:layout_width="@dimen/twenty_eight_dp"
+                        android:layout_height="@dimen/twenty_four_dp"
+                        android:layout_alignParentEnd="true"
+                        android:layout_marginEnd="@dimen/sixteen_dp"
+                        android:layout_marginTop="@dimen/sixteen_dp"
+
+                        android:layout_marginRight="@dimen/two_dp"
+                        android:layout_marginBottom="@dimen/two_dp"
+                        android:buttonTint="@drawable/checkbox_selector_normal"
+                        android:checked="true"
+                        android:paddingBottom="@dimen/two_dp" />
 
 
-                <TextView
-                    android:id="@+id/tvInternalAudioSlider"
-                    style="@style/Rubik12spWhiteNormal"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_below="@id/tvInternalAudioDesc"
-                    android:layout_marginTop="@dimen/twelve_dp"
-                    android:layout_toRightOf="@+id/viewInternalAudio"
-                    android:text="Use slider to adjust the volume" />
-
-                <SeekBar
-                    android:id="@+id/seekBarAudioSlider"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_below="@id/tvInternalAudioSlider"
-                    android:layout_marginTop="8dp"
-                    android:layout_marginBottom="12dp"
-                    android:layout_toRightOf="@+id/viewInternalAudio"
-                    android:padding="0dp"
-                    android:progressDrawable="@drawable/seekbar_progress"
-                    android:scrollbarSize="4dp"
-                    android:thumb="@drawable/seekbar_thumb" />
+                    <TextView
+                        android:id="@+id/tvInternalAudioDesc"
+                        style="@style/AppTextViewTitleStyle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_below="@+id/internalAudioSelector"
+                        android:layout_marginTop="@dimen/four_dp"
+                        android:layout_marginBottom="@dimen/zero_dp"
+                        android:layout_toLeftOf="@id/internalAudioSelector"
+                        android:layout_toRightOf="@+id/viewInternalAudio"
+                        android:text="Record game sound (Android 10 or above)" />
 
 
-                <ImageView
-                    android:id="@+id/viewMicrophone"
-                    android:layout_width="@dimen/twenty_eight_dp"
-                    android:layout_height="@dimen/twenty_eight_dp"
-                    android:layout_below="@id/seekBarAudioSlider"
-                    android:layout_marginStart="@dimen/twelve_dp"
-                    android:layout_marginTop="@dimen/twenty_two_sp"
-                    android:layout_marginEnd="@dimen/eight_dp"
-                    android:src="@drawable/ic_setting_without_background" />
-
-                <TextView
-                    android:id="@+id/tvMicrophone"
-                    style="@style/AppTextViewHeadlineStyle"
-                    android:layout_below="@id/seekBarAudioSlider"
-                    android:layout_marginTop="@dimen/twenty_four_dp"
-                    android:layout_marginBottom="0dp"
-                    android:layout_toEndOf="@+id/viewMicrophone"
-                    android:text="Recording Bitrate" />
+                    <TextView
+                        android:id="@+id/tvInternalAudioSlider"
+                        style="@style/Rubik12spWhiteNormal"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_below="@id/tvInternalAudioDesc"
+                        android:layout_marginTop="@dimen/twelve_dp"
+                        android:layout_toRightOf="@+id/viewInternalAudio"
+                        android:text="Use slider to adjust the volume" />
 
 
-                <androidx.appcompat.widget.AppCompatCheckBox
-                    android:id="@+id/mircophoneSelector"
-                    android:layout_width="@dimen/twenty_eight_dp"
-                    android:layout_height="@dimen/twenty_four_dp"
-                    android:layout_below="@id/seekBarAudioSlider"
-                    android:layout_alignParentEnd="true"
-                    android:layout_marginTop="@dimen/twenty_four_dp"
-                    android:layout_marginEnd="@dimen/sixteen_dp"
-                    android:layout_marginRight="@dimen/two_dp"
-                    android:layout_marginBottom="@dimen/two_dp"
-                    android:buttonTint="@drawable/checkbox_selector_normal"
-                    android:checked="false"
-                    android:paddingBottom="@dimen/two_dp" />
+                    <SeekBar
+                        android:id="@+id/seekBarAudioSlider"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_below="@id/tvInternalAudioSlider"
+                        android:layout_marginTop="8dp"
+                        android:layout_marginEnd="@dimen/sixteen_dp"
+                        android:layout_marginBottom="12dp"
+                        android:layout_toRightOf="@+id/viewInternalAudio"
+                        android:padding="0dp"
+                        android:paddingStart="-10dp"
+                        android:paddingEnd="-10dp"
+                        android:progress="40"
+                        android:progressDrawable="@drawable/seekbar_progress"
+                        android:scrollbarSize="2dp"
+                        android:thumb="@drawable/seekbar_thumb" />
 
-                <TextView
-                    android:id="@+id/tvMicrophoneDesc"
-                    style="@style/AppTextViewTitleStyle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_below="@+id/tvMicrophone"
-                    android:layout_marginTop="@dimen/four_dp"
-                    android:layout_marginBottom="@dimen/zero_dp"
-                    android:layout_toLeftOf="@id/internalAudioSelector"
-                    android:layout_toRightOf="@+id/viewInternalAudio"
-                    android:text="Record game sound (Android 10 or above)" />
+                    <ImageView
+                        android:id="@+id/viewMicrophone"
+                        android:layout_width="@dimen/twenty_eight_dp"
+                        android:layout_height="@dimen/twenty_eight_dp"
+                        android:layout_below="@id/seekBarAudioSlider"
+                        android:layout_marginStart="@dimen/twelve_dp"
+                        android:layout_marginTop="@dimen/twenty_two_sp"
+                        android:layout_marginEnd="@dimen/eight_dp"
+                        android:src="@drawable/ic_setting_without_background" />
+
+                    <TextView
+                        android:id="@+id/tvMicrophone"
+                        style="@style/AppTextViewHeadlineStyle"
+                        android:layout_below="@id/seekBarAudioSlider"
+                        android:layout_marginTop="@dimen/twenty_four_dp"
+                        android:layout_marginBottom="0dp"
+                        android:layout_toEndOf="@+id/viewMicrophone"
+                        android:text="Microphone" />
+
+
+                    <androidx.appcompat.widget.AppCompatCheckBox
+                        android:id="@+id/mircophoneSelector"
+                        android:layout_width="@dimen/twenty_eight_dp"
+                        android:layout_height="@dimen/twenty_four_dp"
+                        android:layout_below="@id/seekBarAudioSlider"
+                        android:layout_alignParentEnd="true"
+                        android:layout_marginTop="@dimen/twenty_four_dp"
+                        android:layout_marginEnd="@dimen/sixteen_dp"
+                        android:layout_marginRight="@dimen/two_dp"
+                        android:layout_marginBottom="@dimen/two_dp"
+                        android:buttonTint="@drawable/checkbox_selector_normal"
+                        android:checked="true"
+                        android:paddingBottom="@dimen/two_dp" />
+
+                    <TextView
+                        android:id="@+id/tvMicrophoneDesc"
+                        style="@style/AppTextViewTitleStyle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_below="@+id/tvMicrophone"
+                        android:layout_marginTop="@dimen/four_dp"
+                        android:layout_marginBottom="@dimen/zero_dp"
+                        android:layout_toLeftOf="@id/internalAudioSelector"
+                        android:layout_toRightOf="@+id/viewInternalAudio"
+                        android:text="Records microphone audio" />
+                </RelativeLayout>
 
             </RelativeLayout>
         </androidx.constraintlayout.widget.ConstraintLayout>

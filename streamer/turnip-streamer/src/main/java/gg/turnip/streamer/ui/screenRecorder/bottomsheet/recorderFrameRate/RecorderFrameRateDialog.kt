@@ -1,0 +1,76 @@
+package gg.turnip.streamer.ui.screenRecorder.bottomsheet.recorderFrameRate
+
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import androidx.fragment.app.activityViewModels
+import androidx.recyclerview.widget.LinearLayoutManager
+import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import gg.turnip.streamer.R
+import gg.turnip.streamer.RecorderSharedViewModel
+import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamQuality.StreamQualityModel
+import kotlinx.android.synthetic.main.bottomsheet_record_frame_rate.*
+
+class RecorderFrameRateDialog  : BottomSheetDialogFragment() {
+
+    private val recorderSharedViewModel: RecorderSharedViewModel by activityViewModels()
+
+    interface RecorderFrameRateViewModelContract {
+        fun setSelectedFrameRate(quality: FrameRateModel)
+    }
+
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setStyle(STYLE_NORMAL, R.style.BottomSheetDialog)
+    }
+
+    override fun onCreateView(
+        inflater: LayoutInflater, container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View? {
+        return inflater.inflate(R.layout.bottomsheet_record_frame_rate, container, false)
+    }
+
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        /**[
+         * {"quality": "240p","network_req":"afaddf" ,"recommended":false}
+         * ]
+         * */
+        showRecordingQualities(recorderSharedViewModel.getRecorderFrameRateList())
+
+    }
+
+    private fun showRecordingQualities(list: List<FrameRateModel>) {
+
+        if (rvFrameRate.adapter == null) {
+            this.rvFrameRate.layoutManager = LinearLayoutManager(
+                requireContext()
+            )
+            rvFrameRate.itemAnimator = null
+            var positionToSelect = list.indexOf(recorderSharedViewModel.selectedFrameRate.value)
+
+
+            val recorderFrameRateAdapter =
+                RecorderFrameRateAdapter(
+                    list,
+                    requireContext(),
+                    recorderSharedViewModel.getSelectedFrameRate(),
+                    positionToSelect
+                ) {
+                    recorderSharedViewModel.setSelectedFrameRate(it)
+                    dismiss()
+                }
+            rvFrameRate.adapter =
+                recorderFrameRateAdapter
+
+            rvFrameRate.isNestedScrollingEnabled = true
+
+        }
+
+    }
+
+}

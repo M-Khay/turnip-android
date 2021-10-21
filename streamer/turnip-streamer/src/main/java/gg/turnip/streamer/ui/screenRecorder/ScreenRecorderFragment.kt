@@ -1,24 +1,29 @@
 package gg.turnip.streamer.ui.screenRecorder
 
-import android.Manifest
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.Observer
 import gg.turnip.streamer.BaseNavFragment
 import gg.turnip.streamer.R
+import gg.turnip.streamer.RecorderSharedViewModel
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
 import gg.turnip.streamer.screenCapture.ScreenCaptureManager
 import gg.turnip.streamer.ui.overlay.OverlayManager
-import gg.turnip.streamer.ui.streamSetup.bottomSheet.PermissionDescriptionBottomSheet
+import gg.turnip.streamer.ui.screenRecorder.bottomsheet.recorderFrameRate.RecorderFrameRateAdapter
+import gg.turnip.streamer.ui.screenRecorder.bottomsheet.recorderFrameRate.RecorderFrameRateDialog
+import gg.turnip.streamer.ui.screenRecorder.bottomsheet.recorderQuality.RecorderQualityDialog
+import gg.turnip.streamer.ui.screenRecorder.bottomsheet.reocrderBitrate.RecorderBitrateDialog
 import gg.turnip.streamer.utils.PermissionHelper
 import kotlinx.android.synthetic.main.fragment_screen_recorder.*
 
 class ScreenRecorderFragment : BaseNavFragment() {
 
-    private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
+    private val streamerSharedViewModel: StreamerSharedViewModel by activityViewModels()
+    private val recorderSharedViewModel: RecorderSharedViewModel by activityViewModels()
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -43,8 +48,8 @@ class ScreenRecorderFragment : BaseNavFragment() {
                         PermissionHelper.RECORDER_PERMISSIONS
                     )
                 ) {
-                    sharedViewModel.permissionRequested.clear()
-                    sharedViewModel.permissionRequested.addAll( PermissionHelper.RECORDER_PERMISSIONS)
+                    streamerSharedViewModel.permissionRequested.clear()
+                    streamerSharedViewModel.permissionRequested.addAll( PermissionHelper.RECORDER_PERMISSIONS)
 
                     PermissionHelper.requestPermissions(
                         requireParentFragment().requireParentFragment(),
@@ -71,6 +76,60 @@ class ScreenRecorderFragment : BaseNavFragment() {
 //                }
             }
 
+        wireListeners()
+        wireObservers()
+
+    }
+
+    private fun wireObservers() {
+        recorderSharedViewModel.selectedRecordQuality.observe(viewLifecycleOwner, Observer {
+            streamQualitySelector.text = it.quality
+        })
+        recorderSharedViewModel.selectedBitrate.observe(viewLifecycleOwner, Observer {
+            streamBitrateSelector.text = it.bitrateText
+        })
+
+        recorderSharedViewModel.selectedFrameRate.observe(viewLifecycleOwner, Observer {
+            frameRateSelector.text = it.frameRateText
+        })
+    }
+
+    private fun wireListeners() {
+        btnBack.setOnClickListener {
+            requireActivity().onBackPressed()
+        }
+
+        rlResolutionSetting.setOnClickListener {
+            val dialog =
+                RecorderQualityDialog()
+            dialog.show(
+                requireParentFragment().requireParentFragment().childFragmentManager,
+                dialog.tag
+            )
+        }
+
+        rlbitrateSettings.setOnClickListener {
+            val dialog =
+                RecorderBitrateDialog()
+            dialog.show(
+                requireParentFragment().requireParentFragment().childFragmentManager,
+                dialog.tag
+            )
+        }
+
+        rlFrameRateSettings.setOnClickListener {
+            val dialog =
+                RecorderFrameRateDialog()
+            dialog.show(
+                requireParentFragment().requireParentFragment().childFragmentManager,
+                dialog.tag
+            )
+        }
+        recordAudioSwitch.setOnCheckedChangeListener { buttonView, isChecked ->
+            recorderSharedViewModel.recordAudio = isChecked
+            audioSettings.visibility = if(isChecked) View.VISIBLE else View.GONE
+        }
+
     }
 
     fun onStartRecordingClicked(){
@@ -85,7 +144,6 @@ class ScreenRecorderFragment : BaseNavFragment() {
     }
 
     private fun startScreenCapture() {
-
         ScreenCaptureManager.requestPermission(
             requireParentFragment().requireParentFragment(),
             PermissionHelper.REQUEST_CODE_SCREEN_CAPTURE_FOR_RECORDING

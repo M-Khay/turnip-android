@@ -154,7 +154,7 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
                     .currentState == Lifecycle.State.RESUMED
             ) {
                 if (!it) if (viewModel.rtmpUrl != null) {
-                    val intent = viewModel.dataIntentForScreenCapture
+                    val intent = viewModel.dataIntentForStreamingScreenCapture
                     intent?.apply {
                         putExtra(
                             RTMP_URL,
@@ -208,7 +208,7 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
                 when (resultCode) {
                     Activity.RESULT_OK -> {
                         viewModel.fetchStreamDetails(this)
-                        viewModel.dataIntentForScreenCapture = data!!
+                        viewModel.dataIntentForStreamingScreenCapture = data!!
                     }
                     else -> Config.showErrorBottomSheet(
                         ErrorParam("Error", "Capture permission denied", "OK", null), this

@@ -263,4 +263,13 @@
     <string name="stream_delay_90_sec_title">105 Seconds</string>
     <string name="stream_delay_90_sec_sub_title">For hosting tournaments</string>
 
+    <string name="record_quality_title">Recording Resolution</string>
+    <string name="record_quality_sub_title">Higher recording resolution means better quality and higher file size</string>
+
+    <string name="record_bitrate_title">Recording Bitrate</string>
+    <string name="record_bitrate_sub_title">Higher bitrate means larger file size</string>
+
+    <string name="record_frame_rate_title">Frame Rate</string>
+    <string name="record_frame_rate_sub_title">Higher FPS means smoother video but can affect performance</string>
+
 </resources>

@@ -451,7 +451,6 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp, StreamManager.Stre
 
     private fun getScreenDimensions() = resources.displayMetrics.run {
         Log.d("Dimension", "Screen width: ${this.widthPixels} and height: ${this.heightPixels}")
-
         ScreenCaptureManager.ProjectionDimensions(
             this.widthPixels,
             this.heightPixels,
@@ -495,7 +494,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp, StreamManager.Stre
     private fun startScreenRecorder(intent: Intent?) {
         intent?.let {
             createScreenManager(it)
-            streamManager.startRecording(getProjectionDimensions(), screenCaptureManager, intent)
+            streamManager.startRecording(getScreenDimensions(), screenCaptureManager, intent)
         }
 
     }

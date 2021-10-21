@@ -16,6 +16,7 @@ import java.io.File
 import java.io.FileInputStream
 import java.io.FileNotFoundException
 import java.io.IOException
+import java.lang.Long
 import java.nio.ByteBuffer
 
 object FileUtil {
@@ -93,26 +94,47 @@ object FileUtil {
 
      fun mergeMp4Files(context:Context,audioFilePath: String,videoFilePath: String) {
         try {
-            val contentResolver = context.contentResolver
-            val contentValues = ContentValues().apply {
-                put(
-                    MediaStore.MediaColumns.DISPLAY_NAME, "Final-record-FILE" +
-                            java.lang.Long.toHexString(System.currentTimeMillis()) + ".mp4"
-                )
-                put(
-                    MediaStore.MediaColumns.RELATIVE_PATH,
-                    Environment.DIRECTORY_DCIM + File.separator + "Turnip Final"
-                )
-            }
-            val uri =
-                contentResolver.insert(
-                    MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
-                    contentValues
-                )
+            var dstMediaPath : String? = null
+            val folderName= "Turnip Final"
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+
+                val contentResolver = context.contentResolver
+                val contentValues = ContentValues().apply {
+                    put(
+                        MediaStore.MediaColumns.DISPLAY_NAME, "Final-record-file" +
+                                java.lang.Long.toHexString(System.currentTimeMillis()) + ".mp4"
+                    )
+                    put(
+                        MediaStore.MediaColumns.RELATIVE_PATH,
+                        Environment.DIRECTORY_DCIM + File.separator + folderName
+                    )
+                }
+                val uri =
+                    contentResolver.insert(
+                        MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
+                        contentValues
+                    )
 //            val afdd: FileDescriptor? =
 //                contentResolver.openFile(uri!!, "wrt", null)?.fileDescriptor
-            val dstMediaPath = getFileFromUri(uri!!,context)
+               dstMediaPath = getFileFromUri(uri!!, context)
 
+            }else{
+                val filePath =
+                    Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DCIM + File.separator + folderName)
+                        .toString()
+
+                val outputFile = File(
+                    filePath, "Final-record-file" +
+                            Long.toHexString(System.currentTimeMillis()) + ".mp4"
+                )
+
+                if (outputFile.parentFile.exists().not()) {
+                    outputFile.parentFile.mkdirs()
+                }
+
+                dstMediaPath = filePath + File.separator + outputFile.name
+
+            }
             val videoExtractor = MediaExtractor()
             videoExtractor.setDataSource(videoFilePath!!)
 

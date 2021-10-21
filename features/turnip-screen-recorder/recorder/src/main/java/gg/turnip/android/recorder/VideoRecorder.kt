@@ -101,6 +101,7 @@ class VideoRecorder(val context: Context, looper: Looper) : Handler(looper) {
                 if (outputFile.parentFile.exists().not()) {
                     outputFile.parentFile.mkdirs()
                 }
+                path = filePath+ File.separator + outputFile.name
                 MediaMuxer(outputFile.canonicalPath, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
             }
         } catch (ioe: IOException) {
@@ -149,7 +150,7 @@ class VideoRecorder(val context: Context, looper: Looper) : Handler(looper) {
             muxer = null
             Log.d(TAG, "muxer stopped")
         }
-        return path!!
+        return ""
 
     }
 

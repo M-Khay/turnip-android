@@ -1,47 +1,38 @@
 package gg.turnip.streamer
 
-import android.Manifest
-import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
-import android.database.Cursor
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.drawable.BitmapDrawable
-import android.hardware.display.DisplayManager
 import android.hardware.display.VirtualDisplay
 import android.media.*
 import android.media.projection.MediaProjection
 import android.media.projection.MediaProjectionManager
-import android.net.Uri
-import android.os.*
-import android.provider.MediaStore
+import android.os.Build
+import android.os.Handler
+import android.os.HandlerThread
+import android.os.Looper
 import android.util.DisplayMetrics
 import android.view.Surface
 import android.view.WindowManager
 import androidx.annotation.RequiresApi
 import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.analytics.AnalyticsApiImpl
-import gg.turnip.analytics.AnalyticsApiImpl.track
 import gg.turnip.analytics.Property
 import gg.turnip.android.recorder_api.CallbackListener
 import gg.turnip.android.recorder_api.ScreenRecorderApi
 import gg.turnip.android.recorder_api.data.RecorderData
 import gg.turnip.android.recorder_api.data.TrackData
 import gg.turnip.android.recorder_api.data.TrackType
-//import gg.turnip.android.recorder.VideoRecorder
-import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.App
 import gg.turnip.platform.TurnipPlatformApiImpl
-import gg.turnip.platform.TurnipPlatformApiImpl.getApp
-//import gg.turnip.screenRecorder.recorder.VideoRecorder
 import gg.turnip.streamer.camera.TurnipCameraManager
 import gg.turnip.streamer.donation.DonationBitmapGenerator
 import gg.turnip.streamer.donation.DonationEffect
 import gg.turnip.streamer.encoder.video.Resolution
 import gg.turnip.streamer.encoder2.audio.AudioEncoder
 import gg.turnip.streamer.encoder2.audio.GetAacData
-import gg.turnip.streamer.encoder2.input.audio.AudioPostProcessEffect
 import gg.turnip.streamer.encoder2.input.audio.GetMicrophoneData
 import gg.turnip.streamer.encoder2.input.audio.MicrophoneManager
 import gg.turnip.streamer.encoder2.video.FormatVideoEncoder
@@ -53,7 +44,6 @@ import gg.turnip.streamer.gles.OffScreenGlThread
 import gg.turnip.streamer.gles.SurfaceFilterRender
 import gg.turnip.streamer.gles.SurfaceFilterRender.SurfaceReadyCallback
 import gg.turnip.streamer.gles.render.NoFilterRender
-import gg.turnip.streamer.gles.util.PCMUtil
 import gg.turnip.streamer.gles.util.gl.TranslateTo
 import gg.turnip.streamer.network.RtmpPublisher
 import gg.turnip.streamer.screenCapture.ScreenCaptureManager
@@ -64,16 +54,11 @@ import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Constants.Analytics.Property.RETRY_RESET
 import gg.turnip.streamer.utils.Constants.Analytics.STREAM_MANAGER_STOPPING
 import gg.turnip.streamer.utils.Log
-import gg.turnip.streamer.utils.Log.Companion.i
-import gg.turnip.streamer.utils.PCMToMp4Convertor
-import gg.turnip.streamer.utils.PermissionHelper
 import kotlinx.coroutines.*
 import net.ossrs.rtmp.ConnectCheckerRtmp
 import net.ossrs.rtmp.FLVMuxerListener
-import java.io.*
+import java.io.FileOutputStream
 import java.nio.ByteBuffer
-import java.text.SimpleDateFormat
-import java.util.*
 import java.util.concurrent.LinkedBlockingQueue
 import kotlin.math.roundToInt
 
@@ -108,7 +93,6 @@ class StreamManager(
 //    private var recorder: VideoRecorder? = null
 
     private var screenRecorder = App.getAPI(ScreenRecorderApi::class.java)
-    private val recorderThread = HandlerThread("Recording Thread")
 
     private val microphoneData = GetMicrophoneData { frame -> audioEncoder2.inputPCMData(frame) }
     private val microphoneManager: MicrophoneManager = MicrophoneManager(microphoneData, context)
@@ -134,37 +118,12 @@ class StreamManager(
 
     private var projectionDimension: ScreenCaptureManager.ProjectionDimensions? = null
 
-    private var mAudioManager: AudioManager? = null
     private var screenOrientation = 0
-    private var mMediaRecorder: MediaRecorder? = null
-    protected var internalAudioRecord: AudioRecord? = null
-    protected var micAudioRecord: AudioRecord? = null
-
-    private val mainHandler = Handler(Looper.getMainLooper())
 
     private var mMediaProjection: MediaProjection? = null
-    private var mVirtualDisplay: VirtualDisplay? = null
     private var mMediaProjectionCallback: MediaProjectionCallback? = null
     private var WIDTH = 0
     private var HEIGHT: Int = 0
-    private var FPS: Int = 0
-    private var DENSITY_DPI: Int = 0
-    private var BITRATE = 0
-    private var audioRecSource: String? = null
-    private var SAVEPATH: String? = null
-    private var INTERNAL_AUDIO_FILE_PATH: String? = null
-    public var MIC_AUDIO_FILE_PATH: String? = null
-
-    private var window: WindowManager? = null
-    private var saveLocation: String? = null
-
-
-    private var isRecording = false
-    private var useFloatingControls = false
-    private var showCameraOverlay = false
-    private var showTouches = false
-    private val isShakeGestureActive = false
-    private var showSysUIDemo = false
 
     private var sampleRate = 44100 //hz
     private val audioFormat = AudioFormat.ENCODING_PCM_16BIT
@@ -173,8 +132,6 @@ class StreamManager(
     private val isStereo = false
     private var created = false
 
-    var internalAudioFileOutputStream: FileOutputStream? = null
-    var micAudioFileOutputStream: FileOutputStream? = null
 
 
     private enum class STREAMING_MODE {
@@ -535,21 +492,6 @@ class StreamManager(
         }
     }
 
-    private fun recordStream() {
-        if (BuildConfig.DEBUG && PermissionHelper.hasPermissionsGranted(
-                context,
-                listOf(Manifest.permission.WRITE_EXTERNAL_STORAGE)
-            )
-        ) {
-            recorderThread.start()
-
-//            recorder = VideoRecorder(
-//                connectCheckerRtmp as Context,
-//                recorderThread.looper
-//            ).apply { startRecording() }
-        }
-    }
-
     @Override
     override fun stopStreaming(): String? {
         streaming = false
@@ -566,40 +508,30 @@ class StreamManager(
 
     }
 
-    @RequiresApi(Build.VERSION_CODES.Q)
     override fun startRecording(
         dimensions: ScreenCaptureManager.ProjectionDimensions,
         screenCaptureManager: ScreenCaptureManager?,
         intent: Intent?
     ) {
 
-        //Set Callback for MediaProjection
-        mMediaProjectionCallback = MediaProjectionCallback()
-        val mProjectionManager =
-            context.getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            //Set Callback for MediaProjection
+            mMediaProjectionCallback = MediaProjectionCallback()
+            val mProjectionManager =
+                context.getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
 
 
-        //Initialize MediaProjection using data received from Intent
+            //Initialize MediaProjection using data received from Intent
+            //Initialize MediaProjection using data received from Intent
+            val result = intent?.getIntExtra(StreamService.EXTRA_RESULT_CODE, 0)
 
-        //Initialize MediaProjection using data received from Intent
-        val result = intent?.getIntExtra(StreamService.EXTRA_RESULT_CODE, 0)
+            mMediaProjection = mProjectionManager.getMediaProjection(result!!, intent)
 
-        mMediaProjection = mProjectionManager.getMediaProjection(result!!, intent)
+            mMediaProjection?.registerCallback(mMediaProjectionCallback, null)
 
-        mMediaProjection?.registerCallback(mMediaProjectionCallback, null)
-
-//        recorderThread.start()
-
-        screenRecorder?.initializeRecorder(context, this,mMediaProjection!!)
-
-//        createInternalMicrophone(mMediaProjection!!, sampleRate, isStereo)
-//        createMicRecorder()
-
+        }
+        screenRecorder?.initializeRecorder(context, this, mMediaProjection)
         screenRecorder?.startVideoRecorder()
-//        recorder = VideoRecorder(
-//            connectCheckerRtmp as Context,
-//            recorderThread.looper
-//        ).apply { startRecording() }
         this@StreamManager.screenCaptureManager = screenCaptureManager
         if (prepareEncoder(dimensions)) {
             recording = true
@@ -611,218 +543,15 @@ class StreamManager(
                 videoEncoder2.height
             )
         }
-
-            screenRecorder?.startAudioRecorder()
-
-//        val internalAudioThread = Thread {
-//            val BUFFER_SIZE = 2 * AudioRecord.getMinBufferSize(
-//                sampleRate,
-//                AudioFormat.CHANNEL_IN_STEREO,
-//                AudioFormat.ENCODING_PCM_16BIT
-//            );
-//            val buffer = ByteArray(BUFFER_SIZE)
-//            internalAudioRecord?.startRecording()
-//
-//
-//            while (recording) {
-//                synchronized(internalAudioFileOutputStream!!) {
-//                    val read = internalAudioRecord?.read(buffer, 0, buffer.size)
-//                    internalAudioFileOutputStream?.write(buffer, 0, read!!)
-//                }
-//
-//            }
-//            internalAudioRecord?.stop()
-//            internalAudioRecord?.release()
-////            if (file != null) {
-//            internalAudioFileOutputStream?.close()
-////
-////            }
-//        }
-//        internalAudioThread.start()
-//
-//        val micAudioRecordThread = Thread {
-//
-//            val BUFFER_SIZE = 2 * AudioRecord.getMinBufferSize(
-//                sampleRate,
-//                AudioFormat.CHANNEL_IN_STEREO,
-//                AudioFormat.ENCODING_PCM_16BIT
-//            );
-//            val buffer = ByteArray(BUFFER_SIZE)
-//            micAudioRecord?.startRecording()
-//
-//            while (recording) {
-//                synchronized(micAudioFileOutputStream!!) {
-//                    val read = micAudioRecord?.read(buffer, 0, buffer.size)
-//                    micAudioFileOutputStream?.write(buffer, 0, read!!)
-//                }
-//
-//            }
-//            micAudioRecord?.stop()
-//            micAudioRecord?.release()
-////            if (file != null) {
-//                micAudioFileOutputStream?.close()
-////
-////            }
-//        }
-//
-//        micAudioRecordThread.start()
+        screenRecorder?.startAudioRecorder()
 
     }
 
-
-    private fun createVirtualDisplay(): VirtualDisplay? {
-        return mMediaProjection!!.createVirtualDisplay(
-            "MainActivity",
-            WIDTH, HEIGHT, DENSITY_DPI,
-            DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
-            mMediaRecorder!!.surface, null /*Callbacks*/, null /*Handler*/
-        )
-    }
-
-
-    private fun getBestVideoEncoder(): Int {
-        var VideoCodec = MediaRecorder.VideoEncoder.DEFAULT
-        if (getMediaCodecFor(MediaFormat.MIMETYPE_VIDEO_HEVC)) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                VideoCodec = MediaRecorder.VideoEncoder.HEVC
-            }
-        } else if (getMediaCodecFor(MediaFormat.MIMETYPE_VIDEO_AVC)) VideoCodec =
-            MediaRecorder.VideoEncoder.H264
-        return VideoCodec
-    }
-
-
-    private fun createInternalMicrophone(
-        mediaProjection: MediaProjection,
-        sampleRate: Int,
-        isStereo: Boolean
-    ) {
-        //TODO: Check user preference, if selected and Android 10+ then record internal audio
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            try {
-                createInternalMicrophone(
-                    AudioPlaybackCaptureConfiguration.Builder(mediaProjection)
-                        .addMatchingUsage(AudioAttributes.USAGE_GAME)
-                        .addMatchingUsage(AudioAttributes.USAGE_MEDIA)
-                        .addMatchingUsage(AudioAttributes.USAGE_UNKNOWN)
-                        .addMatchingUsage(AudioAttributes.USAGE_VOICE_COMMUNICATION)
-                        .addMatchingUsage(AudioAttributes.USAGE_VOICE_COMMUNICATION_SIGNALLING)
-                        .build(), sampleRate, isStereo
-                )
-            } catch (e: UnsupportedOperationException) {
-                e.printStackTrace()
-                track(context, Constants.Analytics.UNABLE_TO_INITIALIZE_INTERNAL_AUDIO)
-                getApp().getAPI(TurnipCrashReportingApi::class.java)!!.logException(e)
-            }
-        }
-    }
-
-    fun createInternalMicrophone(
-        config: AudioPlaybackCaptureConfiguration?,
-        sampleRate: Int,
-        isStereo: Boolean
-    ) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            this.sampleRate = sampleRate
-            if (isStereo) channel = AudioFormat.CHANNEL_IN_MONO
-            internalAudioRecord = AudioRecord.Builder()
-                .setAudioPlaybackCaptureConfig(config!!)
-                .setAudioFormat(
-                    AudioFormat.Builder()
-                        .setEncoding(audioFormat)
-                        .setSampleRate(sampleRate)
-                        .setChannelMask(channel)
-                        .build()
-                )
-                .setBufferSizeInBytes(getPcmBufferSize())
-                .build()
-            val chl = if (isStereo) "Stereo" else "Mono"
-            i(TAG, "Internal microphone created, " + sampleRate + "hz, " + chl)
-            val audioPostProcessEffect =
-                AudioPostProcessEffect(internalAudioRecord?.audioSessionId ?: 0)
-            audioPostProcessEffect.enableEchoCanceler()
-            audioPostProcessEffect.enableNoiseSuppressor()
-            audioPostProcessEffect.enableAutoGainControl()
-            created = true
-
-            val contentResolver = context.contentResolver
-            val fileName = "Internal-Audio-record-" +
-                    java.lang.Long.toHexString(System.currentTimeMillis())
-            val contentValuesInternalAudio = ContentValues().apply {
-                put(
-                    MediaStore.MediaColumns.DISPLAY_NAME, fileName
-                )
-                put(
-                    MediaStore.MediaColumns.RELATIVE_PATH,
-                    Environment.DIRECTORY_DCIM + File.separator + "Turnip Audio"
-                )
-//                put(
-//                    MediaStore.MediaColumns.MIME_TYPE, MediaFormat.MIMETYPE_AUDIO_RAW
-//
-//                )
-            }
-            val uriInternalAudio =
-                contentResolver.insert(
-                    MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
-                    contentValuesInternalAudio
-                )
-            INTERNAL_AUDIO_FILE_PATH = getFileFromUri(uriInternalAudio!!)
-
-            val file = File(INTERNAL_AUDIO_FILE_PATH)
-            internalAudioFileOutputStream = file.outputStream()
-
-        } /*else createMicrophone(sampleRate, isStereo, false, false);*/
-    }
-
-    fun createMicRecorder() {
-        micAudioRecord = AudioRecord(
-            MediaRecorder.AudioSource.MIC, sampleRate, channel, audioFormat,
-            getPcmBufferSize()
-        )
-        val audioPostProcessEffect = AudioPostProcessEffect(micAudioRecord?.audioSessionId ?: 0)
-        audioPostProcessEffect.enableEchoCanceler()
-        audioPostProcessEffect.enableNoiseSuppressor()
-        audioPostProcessEffect.enableAutoGainControl()
-
-        val contentResolver = context.contentResolver
-        val micFileName = "Mic-Audio-record-" +
-                java.lang.Long.toHexString(System.currentTimeMillis())
-        val contentValuesInternalAudio = ContentValues().apply {
-            put(
-                MediaStore.MediaColumns.DISPLAY_NAME, micFileName
-            )
-            put(
-                MediaStore.MediaColumns.RELATIVE_PATH,
-                Environment.DIRECTORY_DCIM + File.separator + "Turnip Audio"
-            )
-
-        }
-        val uriMicAudio =
-            contentResolver.insert(
-                MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
-                contentValuesInternalAudio
-            )
-
-        val micAudioFileLocation = getFileFromUri(uriMicAudio!!)
-
-        MIC_AUDIO_FILE_PATH = micAudioFileLocation
-
-        val file = File(MIC_AUDIO_FILE_PATH)
-        micAudioFileOutputStream = file.outputStream()
-
-    }
 
     private fun getPcmBufferSize(): Int {
         val pcmBufSize =
             AudioRecord.getMinBufferSize(sampleRate, channel, AudioFormat.ENCODING_PCM_16BIT)
         return pcmBufSize * 5
-    }
-
-    private fun getFreeSpaceInBytes(): Long {
-        val FSStats = StatFs(saveLocation)
-        val bytesAvailable = FSStats.availableBytes // * FSStats.getBlockCountLong();
-        Log.d(TAG, "Free space in GB: " + bytesAvailable / (1000 * 1000 * 1000))
-        return bytesAvailable
     }
 
     private fun getMediaCodecFor(format: String): Boolean {
@@ -841,105 +570,6 @@ class StreamManager(
         return !encoder.startsWith("OMX.google")
     }
 
-    //Get user's choices for user choosable settings
-    fun getValues() {
-        val res: String? = getResolution()
-        setWidthHeight(res)
-        FPS = "30".toInt()
-        BITRATE = "7130317".toInt()
-        audioRecSource = "0"
-
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
-
-
-            val contentResolver = context.contentResolver
-
-            val contentValues = ContentValues().apply {
-
-                put(
-                    MediaStore.MediaColumns.DISPLAY_NAME, "Screen-record-" +
-                            java.lang.Long.toHexString(System.currentTimeMillis()) + ".mp4"
-                )
-                put(
-                    MediaStore.MediaColumns.RELATIVE_PATH,
-                    Environment.DIRECTORY_DCIM + File.separator + "Turnip Video"
-                )
-            }
-            val uri =
-                contentResolver.insert(
-                    MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
-                    contentValues
-                )
-            contentResolver.openFile(uri!!, "wrt", null)
-            saveLocation = getFileFromUri(uri!!)
-
-
-        } else {
-            saveLocation =
-                Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DCIM + File.separator + "tunripppp")
-                    .toString()
-
-            val outputFile = File(
-                saveLocation, "Screen-record-" +
-                        java.lang.Long.toHexString(System.currentTimeMillis()) + ".mp4"
-            )
-
-            if (outputFile.parentFile.exists().not()) {
-                outputFile.parentFile.mkdirs()
-            }
-        }
-        useFloatingControls = false
-        showSysUIDemo = false
-        showCameraOverlay = false
-        showTouches = false
-        val saveFileName: String? = getFileSaveName()
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
-            SAVEPATH = saveLocation
-        } else {
-            SAVEPATH = saveLocation + File.separator + saveFileName + ".mp4"
-        }
-    }
-
-    fun getFileFromUri(uri: Uri): String? {
-        var path: String? = null
-        var cursor: Cursor? = context.contentResolver.query(uri, null, null, null, null)
-        if (cursor != null) {
-            cursor.moveToFirst()
-            path = cursor.getString(cursor.getColumnIndex(MediaStore.Images.Media.DATA))
-            cursor.close()
-        }
-        return path
-    }
-
-    private fun getFileSaveName(): String? {
-        var filename: String = "yyyyMMdd_HHmmss"
-
-        //Required to handle preference change
-        filename = filename.replace("hh", "HH")
-        val prefix: String = "recording"
-        val today = Calendar.getInstance().time
-        val formatter = SimpleDateFormat(filename)
-        return prefix + "_" + formatter.format(today)
-    }
-
-    //Get the device resolution in pixels
-    private fun getResolution(): String? {
-        val metrics = DisplayMetrics()
-        window = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
-        window?.defaultDisplay?.getRealMetrics(metrics)
-        DENSITY_DPI = metrics.densityDpi
-        var width = metrics.widthPixels
-        width = Integer.parseInt(width.toString())
-        val aspectRatio: Float = getAspectRatio(metrics)
-        val height: Int = calculateClosestHeight(width, aspectRatio)
-        //String res = width + "x" + (int) (width * getAspectRatio(metrics));
-        val res = width.toString() + "x" + height
-        android.util.Log.d(
-            TAG, "resolution service: " + "[Width: "
-                    + width + ", Height: " + width * aspectRatio + ", aspect ratio: " + aspectRatio + "]"
-        )
-        return res
-    }
 
     private fun getAspectRatio(metrics: DisplayMetrics): Float {
         val screen_width = metrics.widthPixels.toFloat()
@@ -987,17 +617,7 @@ class StreamManager(
     }
 
 
-    fun getBestSampleRate(): Int {
-        val am = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
-        val sampleRateString = am.getProperty(AudioManager.PROPERTY_OUTPUT_SAMPLE_RATE)
-        val samplingRate = sampleRateString?.toInt() ?: 44100
-        android.util.Log.d(TAG, "Sampling rate: $samplingRate")
-        return 44100
-    }
-
-    @RequiresApi(Build.VERSION_CODES.Q)
     override fun stopRecording(): String? {
-
         Log.d(TAG, "Stop Recording called")
         recording = false
         recordingStopped = true
@@ -1005,16 +625,8 @@ class StreamManager(
         Log.d(TAG, "Video Encoder stopped successfully")
         screenCaptureManager?.stopCapture()
         glInterface?.stop()
-
         destroyMediaProjection()
         screenRecorder?.stopRecorder()
-
-
-//        synchronized(internalAudioFileOutputStream!!) {
-//            Log.d(TAG, "ConvertAndSaveMp4File called")
-//            mergeAndSaveRecording()
-//            Log.d(TAG, "ConvertAndSaveMp4File Successful")
-//        }
         return "path"
     }
 
@@ -1117,286 +729,11 @@ class StreamManager(
 
     }
 
-    @RequiresApi(Build.VERSION_CODES.Q)
-    private fun mergeAndSaveRecording() {
-        internalAudioFileOutputStream?.close()
-
-        internalAudioFileOutputStream = null
-        Log.d(TAG, "Stop recording processing called")
-//        SAVEPATH = recorder?.stopRecordingProcessing()
-        Log.d(TAG, "Stop recording processing successfull")
-//        mergeTwop4Files(convertedFilePath, SAVEPATH!!)
-
-
-        val saveFileThread = Thread {
-//        val micAudioFilePath = extractAudioFromVidoe(SAVEPATH!!)
-            Log.d(TAG, "MergePcmFile caled")
-            val finalMergedFile = mergeAudioFiles()
-            Log.d(TAG, "MergePcmFile Successful")
-
-            Log.d(TAG, "PCMToMp4convertor called")
-
-            val contentResolver = context.contentResolver
-
-            val contentValues = ContentValues().apply {
-
-                put(
-                    MediaStore.MediaColumns.DISPLAY_NAME, "Merged-Audio-FILE" +
-                            java.lang.Long.toHexString(System.currentTimeMillis())
-                )
-                put(
-                    MediaStore.MediaColumns.RELATIVE_PATH,
-                    Environment.DIRECTORY_DCIM + File.separator + "Turnip Audio"
-                )
-            }
-
-            val uri =
-                contentResolver.insert(
-                    MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
-                    contentValues
-                )
-            val dstMediaPath = getFileFromUri(uri!!)
-
-            val convertedFilePath = PCMToMp4Convertor().convertFile(finalMergedFile, dstMediaPath)
-            Log.d(TAG, "PCMToMp4convertor successful")
-
-            Log.d(TAG, "Muxing called")
-            muxing(convertedFilePath)
-            Log.d(TAG, "Muxing successful")
-            mainHandler.post {
-                callback.onRecordingSaved()
-            }
-
-
-        }
-        saveFileThread.start()
-    }
-
-    private fun mergeAudioFiles(): String {
-        val micInputfile: File = File(MIC_AUDIO_FILE_PATH)
-        var micInputStream: FileInputStream? = null
-
-        try {
-            micInputStream = FileInputStream(micInputfile)
-        } catch (e: FileNotFoundException) {
-            e.printStackTrace()
-        }
-
-        val interalAudioFile: File = File(INTERNAL_AUDIO_FILE_PATH)
-        var internalAudioStream: FileInputStream? = null
-
-        try {
-            internalAudioStream = FileInputStream(interalAudioFile)
-        } catch (e: FileNotFoundException) {
-            e.printStackTrace()
-        }
-
-
-        val contentResolver = context.contentResolver
-        val fileName = "Final-Audio-record-" +
-                java.lang.Long.toHexString(System.currentTimeMillis())
-        val contentValuesInternalAudio = ContentValues().apply {
-            put(
-                MediaStore.MediaColumns.DISPLAY_NAME, fileName
-            )
-            put(
-                MediaStore.MediaColumns.RELATIVE_PATH,
-                Environment.DIRECTORY_DCIM + File.separator + "Turnip Audio"
-            )
-        }
-        val finalFileUri = contentResolver.insert(
-            MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
-            contentValuesInternalAudio
-        )
-
-        val finalFileLocation = getFileFromUri(finalFileUri!!)
-
-        val Final_AUDIO_FILE = finalFileLocation
-
-        val file = File(Final_AUDIO_FILE)
-        val finalAudioOutputStream = file.outputStream()
-        var micBytesRead: Int? = 0
-        var internalBytesRead: Int? = 0
-        val micBuffer = ByteArray(1024 * 1024)
-        val internalBuffer = ByteArray(1024 * 1024)
-        var outputBuffer = ByteArray(2048 * 2048)
-
-        while (true) {
-            micBytesRead = micInputStream?.read(micBuffer, 0, micBuffer.size)
-            internalBytesRead = internalAudioStream?.read(internalBuffer, 0, internalBuffer.size)
-
-            if (internalBytesRead != null && micBytesRead != null) {
-                if (micBytesRead < 0 || internalBytesRead < 0) {
-                    break
-                }
-            }
-            outputBuffer = PCMUtil.mixBuffers(micBuffer, internalBuffer, 1.0)
-
-            finalAudioOutputStream?.write(outputBuffer)
-        }
-
-        finalAudioOutputStream?.close()
-
-        micInputStream?.close()
-        internalAudioStream?.close()
-
-        return Final_AUDIO_FILE!!
-    }
-
-
-    //Stop and destroy all the objects used for screen recording
-    @RequiresApi(Build.VERSION_CODES.Q)
     private fun destroyMediaProjection() {
-
-        mAudioManager?.setParameters("screenRecordAudioSource=0")
-        try {
-            android.util.Log.i(TAG, "MediaProjection Stopped")
-        } catch (e: RuntimeException) {
-        } finally {
-            if (mMediaProjection != null) {
-                mMediaProjection?.unregisterCallback(mMediaProjectionCallback)
-                mMediaProjection?.stop()
-                mMediaProjection = null
-            }
-        }
-    }
-
-    @RequiresApi(Build.VERSION_CODES.Q)
-    private fun muxing(audioFilePath: String) {
-        try {
-            val contentResolver = context.contentResolver
-            val contentValues = ContentValues().apply {
-                put(
-                    MediaStore.MediaColumns.DISPLAY_NAME, "Final-record-FILE" +
-                            java.lang.Long.toHexString(System.currentTimeMillis()) + ".mp4"
-                )
-                put(
-                    MediaStore.MediaColumns.RELATIVE_PATH,
-                    Environment.DIRECTORY_DCIM + File.separator + "Turnip Final"
-                )
-            }
-            val uri =
-                contentResolver.insert(
-                    MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
-                    contentValues
-                )
-//            val afdd: FileDescriptor? =
-//                contentResolver.openFile(uri!!, "wrt", null)?.fileDescriptor
-            val dstMediaPath = getFileFromUri(uri!!)
-
-            val videoExtractor = MediaExtractor()
-            videoExtractor.setDataSource(SAVEPATH!!)
-
-
-            val audioExtractor = MediaExtractor()
-            audioExtractor.setDataSource(audioFilePath)
-
-            Log.d(TAG, "Video Extractor Track Count " + videoExtractor.trackCount)
-            Log.d(TAG, "Audio Extractor Track Count " + audioExtractor.trackCount)
-
-            val muxer = MediaMuxer(dstMediaPath!!, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
-
-            videoExtractor.trackCount
-
-            videoExtractor.selectTrack(0)
-            var videoFormat = videoExtractor.getTrackFormat(0)
-            var videoTrack = muxer.addTrack(videoFormat)
-
-
-            audioExtractor.selectTrack(0)
-            val audioFormat = audioExtractor.getTrackFormat(0)
-            val audioTrack = muxer.addTrack(audioFormat)
-
-            Log.d(TAG, "Audio Format $audioFormat")
-
-            var sawEOS = false
-            var frameCount = 0
-            val offset = 100
-            val sampleSize = 1024 * 1024
-
-            val videoBuf = ByteBuffer.allocate(sampleSize)
-            val videoAudioBuf = ByteBuffer.allocate(sampleSize)
-            val audioBuf = ByteBuffer.allocate(sampleSize)
-
-            val videoBufferInfo: MediaCodec.BufferInfo = MediaCodec.BufferInfo()
-            val videoAudioBufferInfo: MediaCodec.BufferInfo = MediaCodec.BufferInfo()
-            val audioBufferInfo: MediaCodec.BufferInfo = MediaCodec.BufferInfo()
-            var mixedAudioBufferInfo: MediaCodec.BufferInfo = MediaCodec.BufferInfo()
-
-            videoExtractor.seekTo(0, MediaExtractor.SEEK_TO_CLOSEST_SYNC)
-            audioExtractor.seekTo(0, MediaExtractor.SEEK_TO_CLOSEST_SYNC)
-
-            muxer.start()
-
-            while (!sawEOS) {
-                videoBufferInfo.offset = offset
-                videoBufferInfo.size = videoExtractor.readSampleData(videoBuf, offset)
-                if (videoBufferInfo.size < 0 || audioBufferInfo.size < 0) {
-                    Log.d(TAG, "saw input EOS.")
-                    sawEOS = true
-                    videoBufferInfo.size = 0
-                } else {
-                    videoBufferInfo.presentationTimeUs = videoExtractor.sampleTime
-                    videoBufferInfo.flags = videoExtractor.sampleFlags
-                    muxer.writeSampleData(videoTrack, videoBuf, videoBufferInfo)
-                    videoExtractor.advance()
-                    frameCount++
-                    Log.d(
-                        TAG,
-                        "Frame (" + frameCount + ") Video PresentationTimeUs:" + videoBufferInfo.presentationTimeUs + " Flags:" + videoBufferInfo.flags + " Size(KB) " + videoBufferInfo.size / 1024
-                    )
-                    Log.d(
-                        TAG,
-                        "Frame (" + frameCount + ") Audio PresentationTimeUs:" + audioBufferInfo.presentationTimeUs + " Flags:" + audioBufferInfo.flags + " Size(KB) " + audioBufferInfo.size / 1024
-                    )
-                }
-            }
-//            Toast.makeText(context, "frame:$frameCount", Toast.LENGTH_SHORT).show()
-
-
-            var sawEOS2 = false
-            var frameCount2 = 0
-            while (!sawEOS2) {
-                frameCount2++
-                audioBufferInfo.offset = offset
-
-                audioBufferInfo.size = audioExtractor.readSampleData(audioBuf, offset)
-                if (audioBufferInfo.size < 0) {
-                    Log.d(TAG, "saw input EOS.")
-                    sawEOS2 = true
-                    audioBufferInfo.size = 0
-                } else {
-                    audioBufferInfo.presentationTimeUs = audioExtractor.sampleTime
-                    audioBufferInfo.flags = audioExtractor.sampleFlags
-
-                    muxer.writeSampleData(
-                        audioTrack,
-                        audioBuf,
-                        audioBufferInfo
-                    )
-                    audioExtractor.advance()
-                    Log.d(
-                        TAG,
-                        "Frame (" + frameCount + ") Video PresentationTimeUs:" + videoBufferInfo.presentationTimeUs + " Flags:" + videoBufferInfo.flags + " Size(KB) " + videoBufferInfo.size / 1024
-                    )
-                    Log.d(
-                        TAG,
-                        "Frame (" + frameCount + ") Audio PresentationTimeUs:" + audioBufferInfo.presentationTimeUs + " Flags:" + audioBufferInfo.flags + " Size(KB) " + audioBufferInfo.size / 1024
-                    )
-                }
-            }
-//            Toast.makeText(
-//                context,
-//                "Recording Saved successfully @ Internal Storage/DCIM/Turnip Final",
-//                Toast.LENGTH_LONG
-//            ).show()
-
-            muxer.stop()
-            muxer.release()
-        } catch (e: IOException) {
-            Log.d(TAG, "Mixer Error 1 " + e.message)
-        } catch (e: java.lang.Exception) {
-            Log.d(TAG, "Mixer Error 2 " + e.message)
+        if (mMediaProjection != null) {
+            mMediaProjection?.unregisterCallback(mMediaProjectionCallback)
+            mMediaProjection?.stop()
+            mMediaProjection = null
         }
     }
 
@@ -1422,13 +759,9 @@ interface RecordAction {
         intent: Intent?
     )
 
-
     fun stopRecording(): String?
     fun isRecording(): Boolean
     fun isRecordingStopped(): Boolean
-//    fun muteMic()
-//    fun changeInternalAudioPercentage(percentage: Int)
-
 
 }
 

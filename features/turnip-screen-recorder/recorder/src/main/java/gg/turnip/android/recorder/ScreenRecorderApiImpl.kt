@@ -8,11 +8,15 @@ import gg.turnip.android.recorder_api.data.RecorderData
 import gg.turnip.android.recorder_api.data.TrackData
 
 class ScreenRecorderApiImpl : ScreenRecorderApi {
-    private var recorderManager : RecorderManager? = null
+    private var recorderManager: RecorderManager? = null
 
 
-    override fun initializeRecorder(context: Context, callbackListener: CallbackListener,mediaProjection: MediaProjection) {
-        recorderManager = RecorderManager(context,callbackListener)
+    override fun initializeRecorder(
+        context: Context,
+        callbackListener: CallbackListener,
+        mediaProjection: MediaProjection?
+    ) {
+        recorderManager = RecorderManager(context, callbackListener)
         recorderManager?.initializeRecorderManager(mediaProjection)
     }
 
@@ -21,7 +25,7 @@ class ScreenRecorderApiImpl : ScreenRecorderApi {
     }
 
     override fun startAudioRecorder() {
-       recorderManager?.startAudioRecording()
+        recorderManager?.startAudioRecording()
     }
 
 
@@ -36,6 +40,14 @@ class ScreenRecorderApiImpl : ScreenRecorderApi {
 
     override fun addVideoTrack(trackData: TrackData) {
         recorderManager?.addVideoTrack(trackData)
+    }
+
+    override fun isRecording(): Boolean {
+        return recorderManager?.isRecording() ?: false
+    }
+
+    override fun isRecordingStopped(): Boolean {
+        return recorderManager?.isRecordingStopped() ?: false
     }
 
 

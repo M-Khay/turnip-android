@@ -5,13 +5,12 @@ import android.os.Looper
 import android.os.Message
 import gg.turnip.streamer.encoder.MediaEncoderHandler
 import gg.turnip.streamer.network.RtmpPublisher
-import gg.turnip.screenRecorder.recorder.MediaMP4Recorder
 
 class AudioEncoderHandler(
     private val rtmpPublisher: RtmpPublisher,
     private val presentationTime: Long,
-    looper: Looper,
-    private val recorder: MediaMP4Recorder
+    looper: Looper
+//    private val recorder: VideoRecorder
 ) :
     Handler(looper), MediaEncoderHandler {
     private var encoder: MediaAudioEncoder? = null
@@ -24,9 +23,9 @@ class AudioEncoderHandler(
     }
 
     private fun setUpMediaRecorderAndStartRecording() {
-        encoder = MediaAudioEncoder(rtmpPublisher, presentationTime, recorder).apply {
-            prepareEncoder()
-        }
+//        encoder = MediaAudioEncoder(rtmpPublisher, presentationTime, recorder).apply {
+//            prepareEncoder()
+//        }
     }
 
     private fun stopEncoder() {

@@ -5,7 +5,7 @@ import android.os.Looper
 import android.os.Message
 import gg.turnip.streamer.encoder.MediaEncoderHandler
 import gg.turnip.streamer.network.RtmpPublisher
-import gg.turnip.screenRecorder.recorder.MediaMP4Recorder
+//import gg.turnip.screenRecorder.recorder.VideoRecorder
 import gg.turnip.streamer.screenCapture.ScreenCaptureManager
 
 class VideoEncoderHandler(
@@ -13,8 +13,8 @@ class VideoEncoderHandler(
     private val dimensions: ScreenCaptureManager.ProjectionDimensions,
     private val rtmpPublisher: RtmpPublisher,
     private val presentationTime: Long,
-    looper: Looper,
-    private val recorder: MediaMP4Recorder
+    looper: Looper
+//    private val recorder: VideoRecorder
 ) : Handler(looper), MediaEncoderHandler {
     private var encoder: MediaVideoEncoder? = null
 
@@ -26,12 +26,12 @@ class VideoEncoderHandler(
     }
 
     private fun startCapture() {
-        encoder =
-            MediaVideoEncoder(dimensions.width, dimensions.height, rtmpPublisher, presentationTime, recorder).apply {
-                prepareEncoder(0)?.let { surface ->
-                    screenCaptureManager?.capture(surface,dimensions.width, dimensions.height)
-                }
-            }
+//        encoder =
+//            MediaVideoEncoder(dimensions.width, dimensions.height, rtmpPublisher, presentationTime, recorder).apply {
+//                prepareEncoder(0)?.let { surface ->
+//                    screenCaptureManager?.capture(surface,dimensions.width, dimensions.height)
+//                }
+//            }
     }
 
     private fun stopCapture() {

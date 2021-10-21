@@ -904,7 +904,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp, StreamManager.Stre
         streamManager?.managerDestroy()
     }
 
-    override fun fileSavedSuccessfully() {
+    override fun onRecordingSaved() {
         sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STOPPED.action))
         overlayManager?.removeView()
         mainHandler.post {

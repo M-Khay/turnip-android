@@ -1,0 +1,42 @@
+package gg.turnip.android.recorder
+
+import android.content.Context
+import android.media.projection.MediaProjection
+import gg.turnip.android.recorder_api.CallbackListener
+import gg.turnip.android.recorder_api.ScreenRecorderApi
+import gg.turnip.android.recorder_api.data.RecorderData
+import gg.turnip.android.recorder_api.data.TrackData
+
+class ScreenRecorderApiImpl : ScreenRecorderApi {
+    private var recorderManager : RecorderManager? = null
+
+
+    override fun initializeRecorder(context: Context, callbackListener: CallbackListener,mediaProjection: MediaProjection) {
+        recorderManager = RecorderManager(context,callbackListener)
+        recorderManager?.initializeRecorderManager(mediaProjection)
+    }
+
+    override fun startVideoRecorder() {
+        recorderManager?.startVideoRecording()
+    }
+
+    override fun startAudioRecorder() {
+       recorderManager?.startAudioRecording()
+    }
+
+
+    override fun stopRecorder() {
+        recorderManager?.stopRecording()
+
+    }
+
+    override fun onNewVideoDataAvailable(data: RecorderData) {
+        recorderManager?.onNewVideoDataAvailable(data)
+    }
+
+    override fun addVideoTrack(trackData: TrackData) {
+        recorderManager?.addVideoTrack(trackData)
+    }
+
+
+}

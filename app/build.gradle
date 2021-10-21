@@ -171,6 +171,9 @@ dependencies {
     implementation project(path: ':auth:turnip-auth')
     implementation project(path: ':features:tunrip-rooms-api')
     implementation project(path: ':features:tunrip-rooms-api')
+    implementation project(path: ':features:turnip-screen-recorder:recorder-api')
+    implementation project(path: ':features:turnip-screen-recorder:recorder')
+    implementation project(path: ':features:turnip-screen-recorder:recorder')
     annotationProcessor 'com.github.bumptech.glide:compiler:4.11.0'
     testImplementation 'junit:junit:4.12'
     androidTestImplementation 'androidx.test.ext:junit:1.1.1'

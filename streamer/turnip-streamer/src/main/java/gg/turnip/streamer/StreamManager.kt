@@ -19,16 +19,22 @@ import android.provider.MediaStore
 import android.util.DisplayMetrics
 import android.view.Surface
 import android.view.WindowManager
-import android.widget.Toast
 import androidx.annotation.RequiresApi
 import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.AnalyticsApiImpl.track
 import gg.turnip.analytics.Property
+import gg.turnip.android.recorder_api.CallbackListener
+import gg.turnip.android.recorder_api.ScreenRecorderApi
+import gg.turnip.android.recorder_api.data.RecorderData
+import gg.turnip.android.recorder_api.data.TrackData
+import gg.turnip.android.recorder_api.data.TrackType
+//import gg.turnip.android.recorder.VideoRecorder
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
+import gg.turnip.platform.App
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.platform.TurnipPlatformApiImpl.getApp
-import gg.turnip.screenRecorder.recorder.MediaMP4Recorder
+//import gg.turnip.screenRecorder.recorder.VideoRecorder
 import gg.turnip.streamer.camera.TurnipCameraManager
 import gg.turnip.streamer.donation.DonationBitmapGenerator
 import gg.turnip.streamer.donation.DonationEffect
@@ -72,14 +78,19 @@ import java.util.concurrent.LinkedBlockingQueue
 import kotlin.math.roundToInt
 
 
-class StreamManager(context: Context, private val connectCheckerRtmp: ConnectCheckerRtmp, val callback: StreamServiceCallback) :
+class StreamManager(
+    context: Context,
+    private val connectCheckerRtmp: ConnectCheckerRtmp,
+    val callback: StreamServiceCallback
+) :
     StreamAction, RecordAction,
-    ImageAnimationObjectFilterRender.ImageAnimationObjectFilterRenderListener {
+    ImageAnimationObjectFilterRender.ImageAnimationObjectFilterRenderListener, CallbackListener {
 
 
     interface StreamServiceCallback {
-        fun fileSavedSuccessfully()
+        fun onRecordingSaved()
     }
+
     private val coroutineScope = CoroutineScope(Dispatchers.Default + Job())
 
     private var streaming = false
@@ -94,7 +105,9 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
         })
 
     private var screenCaptureManager: ScreenCaptureManager? = null
-    private var recorder: MediaMP4Recorder? = null
+//    private var recorder: VideoRecorder? = null
+
+    private var screenRecorder = App.getAPI(ScreenRecorderApi::class.java)
     private val recorderThread = HandlerThread("Recording Thread")
 
     private val microphoneData = GetMicrophoneData { frame -> audioEncoder2.inputPCMData(frame) }
@@ -190,19 +203,19 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
         override fun getVideoData(h264Buffer: ByteBuffer, info: MediaCodec.BufferInfo) {
             if (streaming) rtmpPublisher.writeVideo(h264Buffer, info)
 
-            recorder?.writeData(
-                MediaMP4Recorder.RecorderData(
+            screenRecorder?.onNewVideoDataAvailable(
+                RecorderData(
                     h264Buffer,
                     info,
-                    MediaMP4Recorder.TrackType.VIDEO
+                    TrackType.VIDEO
                 )
             )
         }
 
         override fun onVideoFormat(mediaFormat: MediaFormat) {
-            recorder?.addTrack(
-                MediaMP4Recorder.TrackData(
-                    MediaMP4Recorder.TrackType.VIDEO,
+            screenRecorder?.addVideoTrack(
+                TrackData(
+                    TrackType.VIDEO,
                     mediaFormat
                 )
             )
@@ -213,22 +226,22 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     private val audioData = object : GetAacData {
         override fun getAacData(aacBuffer: ByteBuffer, info: MediaCodec.BufferInfo) {
             if (streaming) rtmpPublisher.writeAudio(aacBuffer, info)
-            recorder?.writeData(
-                MediaMP4Recorder.RecorderData(
-                    aacBuffer,
-                    info,
-                    MediaMP4Recorder.TrackType.AUDIO
-                )
-            )
+//            recorder?.writeData(
+//                VideoRecorder.RecorderData(
+//                    aacBuffer,
+//                    info,
+//                    VideoRecorder.TrackType.AUDIO
+//                )
+//            )
         }
 
         override fun onAudioFormat(mediaFormat: MediaFormat) {
-            recorder?.addTrack(
-                MediaMP4Recorder.TrackData(
-                    MediaMP4Recorder.TrackType.AUDIO,
-                    mediaFormat
-                )
-            )
+//            recorder?.addTrack(
+//                VideoRecorder.TrackData(
+//                    VideoRecorder.TrackType.AUDIO,
+//                    mediaFormat
+//                )
+//            )
         }
     }
     private val audioEncoder2: AudioEncoder = AudioEncoder(audioData, context)
@@ -530,10 +543,10 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
         ) {
             recorderThread.start()
 
-            recorder = MediaMP4Recorder(
-                connectCheckerRtmp as Context,
-                recorderThread.looper
-            ).apply { startRecording() }
+//            recorder = VideoRecorder(
+//                connectCheckerRtmp as Context,
+//                recorderThread.looper
+//            ).apply { startRecording() }
         }
     }
 
@@ -548,7 +561,9 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
         screenCaptureManager?.stopCapture()
         glInterface?.stop()
         rtmpPublisher.close()
-        return recorder?.stopRecording()
+//        return recorder?.stopRecording()
+        return ""
+
     }
 
     @RequiresApi(Build.VERSION_CODES.Q)
@@ -573,18 +588,18 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
 
         mMediaProjection?.registerCallback(mMediaProjectionCallback, null)
 
-        recorderThread.start()
+//        recorderThread.start()
 
+        screenRecorder?.initializeRecorder(context, this,mMediaProjection!!)
 
-        createInternalMicrophone(mMediaProjection!!, sampleRate, isStereo)
-        createMicRecorder()
+//        createInternalMicrophone(mMediaProjection!!, sampleRate, isStereo)
+//        createMicRecorder()
 
-
-
-        recorder = MediaMP4Recorder(
-            connectCheckerRtmp as Context,
-            recorderThread.looper
-        ).apply { startRecording() }
+        screenRecorder?.startVideoRecorder()
+//        recorder = VideoRecorder(
+//            connectCheckerRtmp as Context,
+//            recorderThread.looper
+//        ).apply { startRecording() }
         this@StreamManager.screenCaptureManager = screenCaptureManager
         if (prepareEncoder(dimensions)) {
             recording = true
@@ -597,58 +612,60 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
             )
         }
 
-        val internalAudioThread = Thread {
-            val BUFFER_SIZE = 2 * AudioRecord.getMinBufferSize(
-                sampleRate,
-                AudioFormat.CHANNEL_IN_STEREO,
-                AudioFormat.ENCODING_PCM_16BIT
-            );
-            val buffer = ByteArray(BUFFER_SIZE)
-            internalAudioRecord?.startRecording()
+            screenRecorder?.startAudioRecorder()
 
-
-            while (recording) {
-                synchronized(internalAudioFileOutputStream!!) {
-                    val read = internalAudioRecord?.read(buffer, 0, buffer.size)
-                    internalAudioFileOutputStream?.write(buffer, 0, read!!)
-                }
-
-            }
-            internalAudioRecord?.stop()
-            internalAudioRecord?.release()
-//            if (file != null) {
-            internalAudioFileOutputStream?.close()
+//        val internalAudioThread = Thread {
+//            val BUFFER_SIZE = 2 * AudioRecord.getMinBufferSize(
+//                sampleRate,
+//                AudioFormat.CHANNEL_IN_STEREO,
+//                AudioFormat.ENCODING_PCM_16BIT
+//            );
+//            val buffer = ByteArray(BUFFER_SIZE)
+//            internalAudioRecord?.startRecording()
+//
+//
+//            while (recording) {
+//                synchronized(internalAudioFileOutputStream!!) {
+//                    val read = internalAudioRecord?.read(buffer, 0, buffer.size)
+//                    internalAudioFileOutputStream?.write(buffer, 0, read!!)
+//                }
 //
 //            }
-        }
-        internalAudioThread.start()
-
-        val micAudioRecordThread = Thread {
-
-            val BUFFER_SIZE = 2 * AudioRecord.getMinBufferSize(
-                sampleRate,
-                AudioFormat.CHANNEL_IN_STEREO,
-                AudioFormat.ENCODING_PCM_16BIT
-            );
-            val buffer = ByteArray(BUFFER_SIZE)
-            micAudioRecord?.startRecording()
-
-            while (recording) {
-                synchronized(micAudioFileOutputStream!!) {
-                    val read = micAudioRecord?.read(buffer, 0, buffer.size)
-                    micAudioFileOutputStream?.write(buffer, 0, read!!)
-                }
-
-            }
-            micAudioRecord?.stop()
-            micAudioRecord?.release()
-//            if (file != null) {
-                micAudioFileOutputStream?.close()
+//            internalAudioRecord?.stop()
+//            internalAudioRecord?.release()
+////            if (file != null) {
+//            internalAudioFileOutputStream?.close()
+////
+////            }
+//        }
+//        internalAudioThread.start()
+//
+//        val micAudioRecordThread = Thread {
+//
+//            val BUFFER_SIZE = 2 * AudioRecord.getMinBufferSize(
+//                sampleRate,
+//                AudioFormat.CHANNEL_IN_STEREO,
+//                AudioFormat.ENCODING_PCM_16BIT
+//            );
+//            val buffer = ByteArray(BUFFER_SIZE)
+//            micAudioRecord?.startRecording()
+//
+//            while (recording) {
+//                synchronized(micAudioFileOutputStream!!) {
+//                    val read = micAudioRecord?.read(buffer, 0, buffer.size)
+//                    micAudioFileOutputStream?.write(buffer, 0, read!!)
+//                }
 //
 //            }
-        }
-
-        micAudioRecordThread.start()
+//            micAudioRecord?.stop()
+//            micAudioRecord?.release()
+////            if (file != null) {
+//                micAudioFileOutputStream?.close()
+////
+////            }
+//        }
+//
+//        micAudioRecordThread.start()
 
     }
 
@@ -721,7 +738,8 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
                 .build()
             val chl = if (isStereo) "Stereo" else "Mono"
             i(TAG, "Internal microphone created, " + sampleRate + "hz, " + chl)
-            val audioPostProcessEffect = AudioPostProcessEffect(internalAudioRecord?.audioSessionId ?: 0)
+            val audioPostProcessEffect =
+                AudioPostProcessEffect(internalAudioRecord?.audioSessionId ?: 0)
             audioPostProcessEffect.enableEchoCanceler()
             audioPostProcessEffect.enableNoiseSuppressor()
             audioPostProcessEffect.enableAutoGainControl()
@@ -982,17 +1000,21 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
 
         Log.d(TAG, "Stop Recording called")
         recording = false
-        recordingStopped =  true
+        recordingStopped = true
         videoEncoder2.stop()
         Log.d(TAG, "Video Encoder stopped successfully")
         screenCaptureManager?.stopCapture()
         glInterface?.stop()
 
-        synchronized(internalAudioFileOutputStream!!) {
-            Log.d(TAG, "ConvertAndSaveMp4File called")
-            mergeAndSaveRecording()
-            Log.d(TAG, "ConvertAndSaveMp4File Successful")
-        }
+        destroyMediaProjection()
+        screenRecorder?.stopRecorder()
+
+
+//        synchronized(internalAudioFileOutputStream!!) {
+//            Log.d(TAG, "ConvertAndSaveMp4File called")
+//            mergeAndSaveRecording()
+//            Log.d(TAG, "ConvertAndSaveMp4File Successful")
+//        }
         return "path"
     }
 
@@ -1100,9 +1122,8 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
         internalAudioFileOutputStream?.close()
 
         internalAudioFileOutputStream = null
-        destroyMediaProjection()
         Log.d(TAG, "Stop recording processing called")
-        SAVEPATH = recorder?.stopRecordingProcessing()
+//        SAVEPATH = recorder?.stopRecordingProcessing()
         Log.d(TAG, "Stop recording processing successfull")
 //        mergeTwop4Files(convertedFilePath, SAVEPATH!!)
 
@@ -1143,7 +1164,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
             muxing(convertedFilePath)
             Log.d(TAG, "Muxing successful")
             mainHandler.post {
-                callback.fileSavedSuccessfully()
+                callback.onRecordingSaved()
             }
 
 
@@ -1193,7 +1214,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
         val Final_AUDIO_FILE = finalFileLocation
 
         val file = File(Final_AUDIO_FILE)
-       val  finalAudioOutputStream = file.outputStream()
+        val finalAudioOutputStream = file.outputStream()
         var micBytesRead: Int? = 0
         var internalBytesRead: Int? = 0
         val micBuffer = ByteArray(1024 * 1024)
@@ -1221,7 +1242,6 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
 
         return Final_AUDIO_FILE!!
     }
-
 
 
     //Stop and destroy all the objects used for screen recording
@@ -1381,13 +1401,16 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     }
 
 
-
     inner class MediaProjectionCallback : MediaProjection.Callback() {
         @RequiresApi(Build.VERSION_CODES.Q)
         override fun onStop() {
             Log.v(TAG, "Recording Stopped")
             destroyMediaProjection()
         }
+    }
+
+    override fun onRecordingSaved() {
+        callback.onRecordingSaved()
     }
 
 }

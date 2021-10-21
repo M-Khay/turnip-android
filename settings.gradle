@@ -1,3 +1,5 @@
+include ':features:turnip-screen-recorder:recorder'
+include ':features:turnip-screen-recorder:recorder-api'
 include ':features:turnip-screen-recorder'
 include ':features:tunrip-rooms-api'
 include ':core:in-app-notification'

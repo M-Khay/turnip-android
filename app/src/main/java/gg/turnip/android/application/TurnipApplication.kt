@@ -15,6 +15,8 @@ import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.android.BuildConfig
 import gg.turnip.android.`attribution-partner`.AttributionApi
 import gg.turnip.android.`attribution-partner`.AttributionApiImpl
+import gg.turnip.android.recorder.ScreenRecorderApiImpl
+import gg.turnip.android.recorder_api.ScreenRecorderApi
 import gg.turnip.api.StreamerApi
 import gg.turnip.app.update.AppUpdateApi
 import gg.turnip.app.update.AppUpdateApiImpl
@@ -71,6 +73,7 @@ class TurnipApplication : Application() {
             setUpModuleAPI(TurnipAudioApi::class.java, TurnipAudioImpl())
             setUpModuleAPI(TurnipPaymentsApi::class.java, TurnipPaymentsImpl())
             setUpModuleAPI(InAppNotificationApi::class.java, InAppNotificationApiImpl())
+            setUpModuleAPI(ScreenRecorderApi::class.java, ScreenRecorderApiImpl())
         }
 
         if (BuildConfig.DEBUG) Stetho.initializeWithDefaults(this)

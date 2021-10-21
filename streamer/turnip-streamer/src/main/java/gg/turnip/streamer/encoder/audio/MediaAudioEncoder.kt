@@ -4,15 +4,15 @@ import android.media.*
 import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.encoder.audio.AudioRecorderThread.Companion.bufferSize
 import gg.turnip.streamer.network.RtmpPublisher
-import gg.turnip.screenRecorder.recorder.MediaMP4Recorder
+//import gg.turnip.screenRecorder.recorder.VideoRecorder
 import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.BlockingQueue
 
 
 class MediaAudioEncoder(
     private val rtmpPublisher: RtmpPublisher,
-    private val presentationTimeStampOffset: Long,
-    private val recorder: MediaMP4Recorder? = null
+    private val presentationTimeStampOffset: Long
+//    private val recorder: VideoRecorder? = null
 ) {
     private val TAG = MediaAudioEncoder::class.java.name
     companion object {

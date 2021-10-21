@@ -1,4 +1,4 @@
-package gg.turnip.screenRecorder.recorder
+package gg.turnip.android.recorder
 
 import android.content.ContentValues
 import android.content.Context
@@ -13,17 +13,19 @@ import android.os.Looper
 import android.os.Message
 import android.provider.MediaStore
 import android.provider.OpenableColumns
-import gg.turnip.screenRecorder.util.Log
+import android.util.Log
+import gg.turnip.android.recorder_api.data.RecorderData
+import gg.turnip.android.recorder_api.data.TrackData
+import gg.turnip.android.recorder_api.data.TrackType
 import java.io.File
 import java.io.IOException
-import java.lang.Exception
 import java.lang.Long
 import java.nio.ByteBuffer
 
+class VideoRecorder(val context: Context, looper: Looper) : Handler(looper) {
 
-class MediaMP4Recorder(val context: Context, looper: Looper) : Handler(looper) {
 
-    private val TAG = MediaMP4Recorder::class.java.name
+    private val TAG = VideoRecorder::class.java.name
 
     private var muxer: MediaMuxer? = null
     private var muxerRunning = false
@@ -32,13 +34,7 @@ class MediaMP4Recorder(val context: Context, looper: Looper) : Handler(looper) {
         System.nanoTime() / 1000
     }
 
-    data class RecorderData(
-        val byteBuffer: ByteBuffer,
-        val info: MediaCodec.BufferInfo,
-        val trackType: TrackType
-    )
 
-    data class TrackData(val trackType: TrackType, val format: MediaFormat)
 
     enum class Action(val action: Int) {
         START(0),
@@ -47,10 +43,6 @@ class MediaMP4Recorder(val context: Context, looper: Looper) : Handler(looper) {
         ADD_TRACK(4),
     }
 
-    enum class TrackType(val type: Int) {
-        VIDEO(0),
-        AUDIO(1)
-    }
 
     private val trackMap = mutableMapOf(TrackType.VIDEO to -1, TrackType.AUDIO to -1)
     private var startwriting = false
@@ -91,10 +83,10 @@ class MediaMP4Recorder(val context: Context, looper: Looper) : Handler(looper) {
                     )
                 path = getImageFilePath(uri!!)
 //                contentResolver.openFile(uri!!, "wrt", null)?.use {
-                    MediaMuxer(
-                        path!!,
-                        MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4
-                    )
+                MediaMuxer(
+                    path!!,
+                    MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4
+                )
 //                }
             } else {
                 val filePath =
@@ -144,7 +136,7 @@ class MediaMP4Recorder(val context: Context, looper: Looper) : Handler(looper) {
         }
     }
 
-    fun stopRecordingProcessing() :String{
+    fun stopRecordingProcessing(): String {
         if (muxerRunning) {
 //            contentValues?.clear()
 //            contentValues?.put(MediaStore.Video.Media.IS_PENDING, 0)
@@ -165,20 +157,23 @@ class MediaMP4Recorder(val context: Context, looper: Looper) : Handler(looper) {
 //        val atrackId = trackMap[TrackType.AUDIO] ?: -1
         val vtrackId = trackMap[TrackType.VIDEO] ?: -1
 
-        return  vtrackId > -1
+        return vtrackId > -1
     }
 
 
-    private  fun writeDataProcessing(data: RecorderData) {
+    private fun writeDataProcessing(data: RecorderData) {
         val RecorderDataCopy = data
         if (isTrackIDsPresent()) {
             // if tracks were not added at the time of starting, then recorder will not start. So we need to ensure that it is started before adding data
             startRecordingProcessing()
 //          RecorderDataCopy.info.presentationTimeUs = ((System.currentTimeMillis()/1000) - startTime) +1000
-            Log.d(TAG, "WritingData ${RecorderDataCopy.trackType.name} RecorderDataCopy |  pst: ${RecorderDataCopy.info.presentationTimeUs}")
+            Log.d(
+                TAG,
+                "WritingData ${RecorderDataCopy.trackType.name} RecorderDataCopy |  pst: ${RecorderDataCopy.info.presentationTimeUs}"
+            )
             trackMap[RecorderDataCopy.trackType]?.let {
-                    muxer?.writeSampleData(it, RecorderDataCopy.byteBuffer, RecorderDataCopy.info)
-                }
+                muxer?.writeSampleData(it, RecorderDataCopy.byteBuffer, RecorderDataCopy.info)
+            }
         }
 
     }

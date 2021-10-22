@@ -23,7 +23,8 @@ object FileUtil {
     fun mergeAudioFiles(
         micAudioFilePath: String,
         internalAudioFilePath: String,
-        context: Context
+        context: Context,
+        internalAudioFactor:Float
     ): String {
         val micInputfile: File = File(micAudioFilePath)
         var micInputStream: FileInputStream? = null

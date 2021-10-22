@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.SeekBar
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Observer
 import gg.turnip.streamer.BaseNavFragment
@@ -140,6 +141,21 @@ class ScreenRecorderFragment : BaseNavFragment() {
             recorderSharedViewModel.recordInternalAudio = isChecked
 
         }
+
+        seekBarAudioSlider.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
+                recorderSharedViewModel.internalAudioFactor = progress.toFloat()/100
+            }
+
+            override fun onStartTrackingTouch(seekBar: SeekBar?) {
+
+            }
+
+            override fun onStopTrackingTouch(seekBar: SeekBar?) {
+            }
+
+        })
+
 
     }
 

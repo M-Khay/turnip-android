@@ -32,6 +32,7 @@ RecorderFrameRateDialog.RecorderFrameRateViewModelContract{
     var recordAudio: Boolean = true
     var recordMicAudio: Boolean = true
     var recordInternalAudio: Boolean = true
+    var internalAudioFactor: Float = 1.0f
 
 
     val recordQualityList = mutableListOf<StreamQualityModel>().apply {

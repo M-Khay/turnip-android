@@ -12,6 +12,7 @@ import android.os.Build
 import android.util.DisplayMetrics
 import android.view.Surface
 import android.view.WindowManager
+import android.widget.Toast
 import androidx.annotation.RequiresApi
 import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.analytics.AnalyticsApiImpl
@@ -23,6 +24,7 @@ import gg.turnip.android.recorder_api.data.TrackData
 import gg.turnip.android.recorder_api.data.TrackType
 import gg.turnip.platform.App
 import gg.turnip.platform.TurnipPlatformApiImpl
+import gg.turnip.streamer.StreamerNavHostFragment.Companion.INTERNAL_AUDIO_FACTOR
 import gg.turnip.streamer.StreamerNavHostFragment.Companion.RECORD_AUDIO
 import gg.turnip.streamer.StreamerNavHostFragment.Companion.RECORD_BITRATE
 import gg.turnip.streamer.StreamerNavHostFragment.Companion.RECORD_FRAME_RATE
@@ -568,8 +570,9 @@ class StreamManager(
         val recordAudio = intent?.getBooleanExtra(RECORD_AUDIO, true)?:true
         val recordInternalAudio = intent?.getBooleanExtra(RECORD_INTERNAL_AUDIO, true)?:true
         val recordMicAudio = intent?.getBooleanExtra(RECORD_MIC_AUDIO, true)?:true
+        val internalAudioFactor = intent?.getFloatExtra(INTERNAL_AUDIO_FACTOR, 1.0f)?:1.0f
 
-        screenRecorder?.startAudioRecorder(recordAudio,recordInternalAudio,recordMicAudio)
+        screenRecorder?.startAudioRecorder(recordAudio,recordInternalAudio,recordMicAudio,internalAudioFactor)
 
     }
 
@@ -644,11 +647,11 @@ class StreamManager(
 
 
     override fun stopRecording(): String? {
-        Log.d(TAG, "Stop Recording called")
+        Toast.makeText(context, "Your Recording will be saved shortly @ Internal Storage/ DCIM/ Turinp ", Toast.LENGTH_SHORT).show()
+
         recording = false
         recordingStopped = true
         videoEncoder2.stop()
-        Log.d(TAG, "Video Encoder stopped successfully")
         screenCaptureManager?.stopCapture()
         glInterface?.stop()
         destroyMediaProjection()

@@ -118,7 +118,7 @@ public class PCMToMp4Convertor {
                 }
             }
             percentComplete = (int) Math.round(((float) totalBytesRead / (float) inputFile.length()) * 100.0);
-            Log.v("AUDIO", "Conversion % - " + percentComplete);
+//            Log.v("AUDIO", "Conversion % - " + percentComplete);
             int update = 60+ percentComplete/3;
             progress.update(update);
         } while (outBuffInfo.flags != MediaCodec.BUFFER_FLAG_END_OF_STREAM);

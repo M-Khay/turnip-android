@@ -214,6 +214,7 @@ class StreamerNavHostFragment() : Fragment(), ActivityCompat.OnRequestPermission
                     putExtra(RECORD_AUDIO, recorderSharedViewModel.recordAudio)
                     putExtra(RECORD_MIC_AUDIO, recorderSharedViewModel.recordMicAudio)
                     putExtra(RECORD_INTERNAL_AUDIO, recorderSharedViewModel.recordInternalAudio)
+                    putExtra(INTERNAL_AUDIO_FACTOR, recorderSharedViewModel.internalAudioFactor)
 
                     putExtra(STREAM_ID, streamerSharedViewModel.getStreamId())
                     putExtra(STREAM_CAMERA, streamerSharedViewModel.streamCamera)
@@ -469,6 +470,7 @@ class StreamerNavHostFragment() : Fragment(), ActivityCompat.OnRequestPermission
         const val RECORD_AUDIO = "record_audio"
         const val RECORD_INTERNAL_AUDIO = "record_internal_audio"
         const val RECORD_MIC_AUDIO = "record_mic_audio"
+        const val INTERNAL_AUDIO_FACTOR = "internal_audio_factor"
 
 
         const val STARTING_ACTIVITY = "starting_activity"

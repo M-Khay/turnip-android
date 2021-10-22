@@ -38,6 +38,7 @@ class RecorderManager(val context: Context, val callbackListener: CallbackListen
     private var MIC_AUDIO_FILE_PATH: String? = null
     private var VIDEO_FILE_PATH: String? = null
 
+    private var AUDIO_FILE_DIR : String? = null
 
     var internalAudioFileOutputStream: FileOutputStream? = null
     var micAudioFileOutputStream: FileOutputStream? = null
@@ -54,6 +55,8 @@ class RecorderManager(val context: Context, val callbackListener: CallbackListen
     private var recordAudio: Boolean = true
     private var recordMicAudio: Boolean = true
     private var recordInternalAudio: Boolean = true
+    private var internalAudioFactor:Float = 1.0f
+
 
 
     fun initializeRecorderManager(mediaProjection: MediaProjection?) {
@@ -76,12 +79,14 @@ class RecorderManager(val context: Context, val callbackListener: CallbackListen
     fun startAudioRecording(
         recordAudio: Boolean,
         recordInternalAudio: Boolean,
-        recordMicAudio: Boolean
+        recordMicAudio: Boolean,
+        internalAudioFactor: Float
     ) {
         recording = true
         this.recordAudio = recordAudio
         this.recordInternalAudio = recordInternalAudio
         this.recordMicAudio = recordMicAudio
+        this.internalAudioFactor = internalAudioFactor
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             val internalAudioThread = Thread {
                 val BUFFER_SIZE = 2 * AudioRecord.getMinBufferSize(
@@ -181,7 +186,7 @@ class RecorderManager(val context: Context, val callbackListener: CallbackListen
         sampleRate: Int,
         isStereo: Boolean
     ) {
-        val folderName = "Turnip Audio"
+        val folderName = "Audio"
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             this.sampleRate = sampleRate
             if (isStereo) channel = AudioFormat.CHANNEL_IN_MONO
@@ -265,7 +270,7 @@ class RecorderManager(val context: Context, val callbackListener: CallbackListen
 
         val micFileName = "Mic-Audio-record-" +
                 java.lang.Long.toHexString(System.currentTimeMillis())
-        val folderName = "Turnip Audio"
+        val folderName = "Audio"
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
 
@@ -321,7 +326,7 @@ class RecorderManager(val context: Context, val callbackListener: CallbackListen
             val contentResolver = context.contentResolver
             var convertedFilePath: String? = null
             var dstMediaPath: String? = null
-            val folderName: String = "Turnip Audio"
+            val folderName: String = "Audio"
             mainHandler.post {
                 callbackListener.onRecordingSavingProgress(10)
             }
@@ -373,7 +378,8 @@ class RecorderManager(val context: Context, val callbackListener: CallbackListen
                                 mergeAudioFiles(
                                     MIC_AUDIO_FILE_PATH!!,
                                     INTERNAL_AUDIO_FILE_PATH!!,
-                                    context
+                                    context,
+                                    internalAudioFactor
                                 )
                             mainHandler.post {
                                 callbackListener.onRecordingSavingProgress(30)
@@ -451,6 +457,8 @@ class RecorderManager(val context: Context, val callbackListener: CallbackListen
             }
 //            FileUtil.mergeMp4Files(context, convertedFilePath, VIDEO_FILE_PATH!!)
             Log.d(TAG, "Muxing successful")
+
+
             mainHandler.post {
                 callbackListener.onRecordingSavingProgress(100)
                 callbackListener.onRecordingSaved()
@@ -460,6 +468,15 @@ class RecorderManager(val context: Context, val callbackListener: CallbackListen
 
         }
         saveFileThread.start()
+    }
+
+    fun deleteRecursive(fileOrDirectory: File) {
+        if (fileOrDirectory.isDirectory) {
+            for (child in fileOrDirectory.listFiles()) {
+                deleteRecursive(child)
+            }
+        }
+        fileOrDirectory.delete()
     }
 
     private fun getPcmBufferSize(): Int {

@@ -24,8 +24,8 @@ class ScreenRecorderApiImpl : ScreenRecorderApi {
         recorderManager?.startVideoRecording()
     }
 
-    override fun startAudioRecorder() {
-        recorderManager?.startAudioRecording()
+    override fun startAudioRecorder(recordAudio: Boolean, recordInternalAudio:Boolean, recordMicAudio:Boolean){
+        recorderManager?.startAudioRecording(recordAudio,recordInternalAudio,recordMicAudio)
     }
 
 

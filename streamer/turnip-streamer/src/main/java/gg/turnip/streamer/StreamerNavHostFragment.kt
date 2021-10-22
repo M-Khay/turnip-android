@@ -205,12 +205,18 @@ class StreamerNavHostFragment() : Fragment(), ActivityCompat.OnRequestPermission
                     putExtra(STARTING_ACTIVITY, requireActivity().javaClass)
                     putExtra(SCREEN_CAPTURE_TYPE, StreamService.ScreenCaptureType.RECORDING)
                     // put other things here.
-//                    putExtra(
-//                        STREAM_QUALITY,
-//                        streamerSharedViewModel.getQuality()?.quality ?: "1080"
-//                    )
-//                    putExtra(STREAM_AUDIO, streamerSharedViewModel.streamAudio)
+                    putExtra(
+                        RECORDING_RESOLUTION,
+                        recorderSharedViewModel.getSelectedQuality()?.quality ?: "1080p"
+                    )
+                    putExtra(RECORD_BITRATE, recorderSharedViewModel.getSelectedBitrate()?.bitrateValue)
+                    putExtra(RECORD_FRAME_RATE, recorderSharedViewModel.getSelectedFrameRate()?.frameRateValue?:30)
+                    putExtra(RECORD_AUDIO, recorderSharedViewModel.recordAudio)
+                    putExtra(RECORD_MIC_AUDIO, recorderSharedViewModel.recordMicAudio)
+                    putExtra(RECORD_INTERNAL_AUDIO, recorderSharedViewModel.recordInternalAudio)
 
+                    putExtra(STREAM_ID, streamerSharedViewModel.getStreamId())
+                    putExtra(STREAM_CAMERA, streamerSharedViewModel.streamCamera)
                     ScreenCaptureManager.startService(requireContext(), Activity.RESULT_OK, intent)
                     requireActivity().finishAndRemoveTask()
 

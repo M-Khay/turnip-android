@@ -17,7 +17,11 @@ public class PCMToMp4Convertor {
     MediaMuxer mux = null;
     private  String COMPRESSED_AUDIO_FILE_MIME_TYPE = MediaFormat.MIMETYPE_AUDIO_AAC;
 
-    public String convertFile(String inputFilePath, String outputFilePath)   {
+   public interface ProgressUpdater {
+        void update(int progress);
+
+    }
+    public String convertFile(String inputFilePath, String outputFilePath, ProgressUpdater progress)   {
         File inputFile = new File(inputFilePath);
         FileInputStream fis = null;
         try {
@@ -115,6 +119,8 @@ public class PCMToMp4Convertor {
             }
             percentComplete = (int) Math.round(((float) totalBytesRead / (float) inputFile.length()) * 100.0);
             Log.v("AUDIO", "Conversion % - " + percentComplete);
+            int update = 60+ percentComplete/3;
+            progress.update(update);
         } while (outBuffInfo.flags != MediaCodec.BUFFER_FLAG_END_OF_STREAM);
 
         try {

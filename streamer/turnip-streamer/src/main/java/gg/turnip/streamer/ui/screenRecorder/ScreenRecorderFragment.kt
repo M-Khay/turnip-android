@@ -130,6 +130,17 @@ class ScreenRecorderFragment : BaseNavFragment() {
             audioSettings.visibility = if(isChecked) View.VISIBLE else View.GONE
         }
 
+
+        mircophoneSelector.setOnCheckedChangeListener { buttonView, isChecked ->
+            recorderSharedViewModel.recordMicAudio = isChecked
+
+        }
+
+        internalAudioSelector.setOnCheckedChangeListener { buttonView, isChecked ->
+            recorderSharedViewModel.recordInternalAudio = isChecked
+
+        }
+
     }
 
     fun onStartRecordingClicked(){

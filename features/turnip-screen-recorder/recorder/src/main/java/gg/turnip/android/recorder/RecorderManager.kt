@@ -21,7 +21,8 @@ import java.io.File
 import java.io.FileOutputStream
 import java.lang.Long
 
-class RecorderManager(val context: Context, val callbackListener: CallbackListener) {
+class RecorderManager(val context: Context, val callbackListener: CallbackListener) :
+    PCMToMp4Convertor.ProgressUpdater {
 
     val TAG = RecorderManager::class.java.name
 
@@ -50,6 +51,10 @@ class RecorderManager(val context: Context, val callbackListener: CallbackListen
     private var recording = false
     private var isRecordingStopped = false
 
+    private var recordAudio: Boolean = true
+    private var recordMicAudio: Boolean = true
+    private var recordInternalAudio: Boolean = true
+
 
     fun initializeRecorderManager(mediaProjection: MediaProjection?) {
         mediaProjection?.let {
@@ -68,8 +73,15 @@ class RecorderManager(val context: Context, val callbackListener: CallbackListen
     }
 
 
-    fun startAudioRecording() {
+    fun startAudioRecording(
+        recordAudio: Boolean,
+        recordInternalAudio: Boolean,
+        recordMicAudio: Boolean
+    ) {
         recording = true
+        this.recordAudio = recordAudio
+        this.recordInternalAudio = recordInternalAudio
+        this.recordMicAudio = recordMicAudio
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             val internalAudioThread = Thread {
                 val BUFFER_SIZE = 2 * AudioRecord.getMinBufferSize(
@@ -92,7 +104,8 @@ class RecorderManager(val context: Context, val callbackListener: CallbackListen
                 internalAudioRecord?.release()
                 internalAudioFileOutputStream?.close()
             }
-            internalAudioThread.start()
+            if (recordInternalAudio)
+                internalAudioThread.start()
 
         }
         val micAudioRecordThread = Thread {
@@ -117,7 +130,8 @@ class RecorderManager(val context: Context, val callbackListener: CallbackListen
             micAudioFileOutputStream?.close()
         }
 
-        micAudioRecordThread.start()
+        if (recordMicAudio)
+            micAudioRecordThread.start()
     }
 
     fun stopRecording() {
@@ -302,15 +316,16 @@ class RecorderManager(val context: Context, val callbackListener: CallbackListen
 
 
     private fun mergeAndSaveRecording() {
-        internalAudioFileOutputStream?.close()
-
-        internalAudioFileOutputStream = null
 
         val saveFileThread = Thread {
             val contentResolver = context.contentResolver
             var convertedFilePath: String? = null
-            var dstMediaPath :String ? = null
-            val folderName : String  = "Turnip Audio"
+            var dstMediaPath: String? = null
+            val folderName: String = "Turnip Audio"
+            mainHandler.post {
+                callbackListener.onRecordingSavingProgress(10)
+            }
+
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
 
                 val contentValues = ContentValues().apply {
@@ -330,7 +345,7 @@ class RecorderManager(val context: Context, val callbackListener: CallbackListen
                         MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
                         contentValues
                     )
-              dstMediaPath = getFileFromUri(uri!!, context)
+                dstMediaPath = getFileFromUri(uri!!, context)
             } else {
 
                 val filePath =
@@ -351,25 +366,95 @@ class RecorderManager(val context: Context, val callbackListener: CallbackListen
             }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 Log.d(TAG, "MergePcmFile caled")
-                val finalMergedFile =
-                    mergeAudioFiles(MIC_AUDIO_FILE_PATH!!, INTERNAL_AUDIO_FILE_PATH!!, context)
-                Log.d(TAG, "MergePcmFile Successful")
-                Log.d(TAG, "PCMToMp4convertor called")
+                when (recordAudio) {
+                    true -> {
+                        if (recordInternalAudio && recordMicAudio) {
+                            val finalMergedFile =
+                                mergeAudioFiles(
+                                    MIC_AUDIO_FILE_PATH!!,
+                                    INTERNAL_AUDIO_FILE_PATH!!,
+                                    context
+                                )
+                            mainHandler.post {
+                                callbackListener.onRecordingSavingProgress(30)
+                            }
+
+                            Log.d(TAG, "MergePcmFile Successful")
+                            Log.d(TAG, "PCMToMp4convertor called")
 
 
-                convertedFilePath = PCMToMp4Convertor().convertFile(finalMergedFile, dstMediaPath)
-                FileUtil.mergeMp4Files(context, convertedFilePath, VIDEO_FILE_PATH!!)
+                            convertedFilePath =
+                                PCMToMp4Convertor().convertFile(finalMergedFile, dstMediaPath, this)
+                            FileUtil.mergeMp4Files(context, convertedFilePath, VIDEO_FILE_PATH!!)
+
+                        } else {
+                            if (recordInternalAudio) {
+                                convertedFilePath =
+                                    PCMToMp4Convertor().convertFile(
+                                        INTERNAL_AUDIO_FILE_PATH,
+                                        dstMediaPath,
+                                        this
+                                    )
+                                callbackListener.onRecordingSavingProgress(80)
+                                FileUtil.mergeMp4Files(
+                                    context,
+                                    convertedFilePath,
+                                    VIDEO_FILE_PATH!!
+                                )
+                            }
+                            if (recordAudio) {
+
+                                convertedFilePath =
+                                    PCMToMp4Convertor().convertFile(
+                                        MIC_AUDIO_FILE_PATH,
+                                        dstMediaPath,
+                                        this
+                                    )
+                                callbackListener.onRecordingSavingProgress(80)
+
+                                FileUtil.mergeMp4Files(
+                                    context,
+                                    convertedFilePath,
+                                    VIDEO_FILE_PATH!!
+                                )
+                            }
+
+
+                        }
+                    }
+                    false -> {
+
+                        FileUtil.mergeMp4Files(context, null, VIDEO_FILE_PATH!!)
+
+                    }
+                }
+
+                callbackListener.onRecordingSavingProgress(80)
+
 
             } else {
-                convertedFilePath =
-                    PCMToMp4Convertor().convertFile(MIC_AUDIO_FILE_PATH, dstMediaPath)
+                when (recordMicAudio) {
+                    true -> {
+                        convertedFilePath =
+                            PCMToMp4Convertor().convertFile(MIC_AUDIO_FILE_PATH, dstMediaPath, this)
+                        callbackListener.onRecordingSavingProgress(80)
+
+                    }
+                    false -> {
+                        convertedFilePath = null
+
+                    }
+                }
+
                 FileUtil.mergeMp4Files(context, convertedFilePath, VIDEO_FILE_PATH!!)
 
             }
 //            FileUtil.mergeMp4Files(context, convertedFilePath, VIDEO_FILE_PATH!!)
             Log.d(TAG, "Muxing successful")
             mainHandler.post {
+                callbackListener.onRecordingSavingProgress(100)
                 callbackListener.onRecordingSaved()
+
             }
 
 
@@ -386,6 +471,11 @@ class RecorderManager(val context: Context, val callbackListener: CallbackListen
     fun isRecording() = recording
 
     fun isRecordingStopped() = isRecordingStopped
+    override fun update(progress: Int) {
+        mainHandler.post {
+            callbackListener.onRecordingSavingProgress(progress)
+        }
+    }
 
 
 }

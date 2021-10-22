@@ -5,14 +5,10 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.drawable.BitmapDrawable
-import android.hardware.display.VirtualDisplay
 import android.media.*
 import android.media.projection.MediaProjection
 import android.media.projection.MediaProjectionManager
 import android.os.Build
-import android.os.Handler
-import android.os.HandlerThread
-import android.os.Looper
 import android.util.DisplayMetrics
 import android.view.Surface
 import android.view.WindowManager
@@ -27,6 +23,11 @@ import gg.turnip.android.recorder_api.data.TrackData
 import gg.turnip.android.recorder_api.data.TrackType
 import gg.turnip.platform.App
 import gg.turnip.platform.TurnipPlatformApiImpl
+import gg.turnip.streamer.StreamerNavHostFragment.Companion.RECORD_AUDIO
+import gg.turnip.streamer.StreamerNavHostFragment.Companion.RECORD_BITRATE
+import gg.turnip.streamer.StreamerNavHostFragment.Companion.RECORD_FRAME_RATE
+import gg.turnip.streamer.StreamerNavHostFragment.Companion.RECORD_INTERNAL_AUDIO
+import gg.turnip.streamer.StreamerNavHostFragment.Companion.RECORD_MIC_AUDIO
 import gg.turnip.streamer.camera.TurnipCameraManager
 import gg.turnip.streamer.donation.DonationBitmapGenerator
 import gg.turnip.streamer.donation.DonationEffect
@@ -57,7 +58,6 @@ import gg.turnip.streamer.utils.Log
 import kotlinx.coroutines.*
 import net.ossrs.rtmp.ConnectCheckerRtmp
 import net.ossrs.rtmp.FLVMuxerListener
-import java.io.FileOutputStream
 import java.nio.ByteBuffer
 import java.util.concurrent.LinkedBlockingQueue
 import kotlin.math.roundToInt
@@ -74,6 +74,7 @@ class StreamManager(
 
     interface StreamServiceCallback {
         fun onRecordingSaved()
+        fun recordingSavingProgress(updatedProgress: Int)
     }
 
     private val coroutineScope = CoroutineScope(Dispatchers.Default + Job())
@@ -131,7 +132,6 @@ class StreamManager(
     private val source = MediaRecorder.AudioSource.MIC
     private val isStereo = false
     private var created = false
-
 
 
     private enum class STREAMING_MODE {
@@ -263,6 +263,25 @@ class StreamManager(
                     echoCanceler = true,
                     noiseSuppressor = true
                 )
+    }
+
+
+    private fun prepareVideoEncoderForRecorder(
+        dimensions: ScreenCaptureManager.ProjectionDimensions,
+        frameRate: Int,
+        bitRate: Float
+    ): Boolean {
+
+
+        projectionDimension = dimensions
+        return prepareVideo(
+            dimensions.width,
+            dimensions.height,
+            frameRate,
+            Resolution.gtBitrate(bitRate),
+            0,
+            dimensions.density
+        )
     }
 
 
@@ -533,7 +552,9 @@ class StreamManager(
         screenRecorder?.initializeRecorder(context, this, mMediaProjection)
         screenRecorder?.startVideoRecorder()
         this@StreamManager.screenCaptureManager = screenCaptureManager
-        if (prepareEncoder(dimensions)) {
+        val frameRate = intent?.getIntExtra(RECORD_FRAME_RATE, 30) ?: 30
+        val bitrate = intent?.getFloatExtra(RECORD_BITRATE, 5f) ?: 5f
+        if (prepareVideoEncoderForRecorder(dimensions, frameRate, bitrate)) {
             recording = true
             videoEncoder2.start()
             //Always start assuming it as LITE mode
@@ -543,7 +564,12 @@ class StreamManager(
                 videoEncoder2.height
             )
         }
-        screenRecorder?.startAudioRecorder()
+
+        val recordAudio = intent?.getBooleanExtra(RECORD_AUDIO, true)?:true
+        val recordInternalAudio = intent?.getBooleanExtra(RECORD_INTERNAL_AUDIO, true)?:true
+        val recordMicAudio = intent?.getBooleanExtra(RECORD_MIC_AUDIO, true)?:true
+
+        screenRecorder?.startAudioRecorder(recordAudio,recordInternalAudio,recordMicAudio)
 
     }
 
@@ -748,6 +774,10 @@ class StreamManager(
 
     override fun onRecordingSaved() {
         callback.onRecordingSaved()
+    }
+
+    override fun onRecordingSavingProgress(progress: Int) {
+        callback.recordingSavingProgress(progress)
     }
 
 }

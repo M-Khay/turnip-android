@@ -27,6 +27,7 @@ import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamManager
 import gg.turnip.streamer.StreamerNavHostFragment.Companion.CHANNEL_ID
+import gg.turnip.streamer.StreamerNavHostFragment.Companion.RECORDING_RESOLUTION
 import gg.turnip.streamer.StreamerNavHostFragment.Companion.SCREEN_CAPTURE_TYPE
 import gg.turnip.streamer.StreamerNavHostFragment.Companion.STARTING_ACTIVITY
 import gg.turnip.streamer.StreamerNavHostFragment.Companion.STREAM_ACTIVE
@@ -107,6 +108,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp, StreamManager.Stre
     private val mainHandler = Handler(Looper.getMainLooper())
     private val streamManager = StreamManager(this, this, this)
     private val NOTIFICATION = SystemClock.uptimeMillis().toInt()
+    private val RECRODER_NOTIFICATION_ID = SystemClock.uptimeMillis().toInt()
     private val NOTIFICATION_CAHNNEL_ID =
         "${NOTIFICATION}_${R.string.channel_name}"
 
@@ -236,15 +238,17 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp, StreamManager.Stre
 
                 override fun startRecording() {
                     startScreenRecorder(captureIntentData)
+                    showRecordingSavingNotification()
                 }
 
                 override fun stopRecording() {
-                  stopRecordingAndProcessing()
+                    stopRecordingAndProcessing()
                 }
 
                 override fun isRecording(): Boolean {
-                   return streamManager.isRecording()
+                    return streamManager.isRecording()
                 }
+
                 override fun isRecordingStopped(): Boolean {
                     return streamManager.isRecordingStopped()
                 }
@@ -258,7 +262,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp, StreamManager.Stre
                 ScreenCaptureType.RECORDING -> {
                     setupBubbleViewForRecording(R.layout.streamer_overlay_recording_ui)
                 }
-                ScreenCaptureType.STREAMING->{
+                ScreenCaptureType.STREAMING -> {
                     setUpBubbleViewLiveStreaming(R.layout.streamer_overlay_streaming_ui)
 
                 }
@@ -449,6 +453,24 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp, StreamManager.Stre
         )
     }
 
+    private fun getProjectionDimensionsForRecording() = resources.displayMetrics.run {
+        val resolution = Resolution.streamResolution(
+            this.widthPixels, this.heightPixels, captureIntentData?.getStringExtra(
+                RECORDING_RESOLUTION
+            )
+        )
+        Log.d(
+            "Dimension",
+            "Stream width: ${resolution.screenWidth} and height: ${resolution.screenHeight}"
+        )
+
+        ScreenCaptureManager.ProjectionDimensions(
+            resolution.screenWidth,
+            resolution.screenHeight,
+            this.densityDpi
+        )
+    }
+
     private fun getScreenDimensions() = resources.displayMetrics.run {
         Log.d("Dimension", "Screen width: ${this.widthPixels} and height: ${this.heightPixels}")
         ScreenCaptureManager.ProjectionDimensions(
@@ -494,7 +516,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp, StreamManager.Stre
     private fun startScreenRecorder(intent: Intent?) {
         intent?.let {
             createScreenManager(it)
-            streamManager.startRecording(getScreenDimensions(), screenCaptureManager, intent)
+            streamManager.startRecording(getProjectionDimensionsForRecording(), screenCaptureManager, intent)
         }
 
     }
@@ -573,6 +595,28 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp, StreamManager.Stre
                 startForeground(NOTIFICATION, notification)
                 notify(NOTIFICATION, notification)
             }
+        }
+    }
+
+    private fun showRecordingSavingNotification() {
+        notificationBuilder = NotificationCompat.Builder(this, NOTIFICATION_CAHNNEL_ID)
+        notificationBuilder?.let {
+            val notification = it
+                .setSmallIcon(R.drawable.ic_turnip_small)
+                .setContentTitle("Your Recording is being saved @ InternalStorage/DCIM/Turnip/ folder. ")
+                .setContentText("Screen Recording")
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setContentIntent(getPendingIntent())
+                .setAutoCancel(false)
+                .setOngoing(true)
+                .build()
+
+            with(NotificationManagerCompat.from(this)) {
+                startForeground(NOTIFICATION, notification)
+                notify(RECRODER_NOTIFICATION_ID, notification)
+            }
+
+
         }
     }
 
@@ -660,10 +704,12 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp, StreamManager.Stre
         }
     }
 
-    private fun stopRecordingAndProcessing(){
+    private fun stopRecordingAndProcessing() {
         val recordPath = streamManager.stopRecording()
+        overlayManager?.removeView()
 
     }
+
     private fun stopCapturingAndProcessing() {
 //        stopLoggingStreamPerformance()
         sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STOPPED.action))
@@ -905,9 +951,28 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp, StreamManager.Stre
 
     override fun onRecordingSaved() {
         sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STOPPED.action))
-        overlayManager?.removeView()
         mainHandler.post {
-            Toast.makeText(this, "Recording Stored @ Turnip Final", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, "Recording Stored @ Internal Storage/ DCIM/ Turnip Screen Recording", Toast.LENGTH_LONG).show()
         }
-        stopServiceNotification(true)    }
+        stopServiceNotification(true)
+    }
+
+    override fun recordingSavingProgress(updatedProgress: Int) {
+
+        when(updatedProgress){
+            100->{
+                notificationBuilder?.setProgress(0, 0, false)
+            }
+            else->{
+                notificationBuilder?.setProgress(100, updatedProgress, false)
+            }
+        }
+        notificationBuilder?.let {
+            val updatedNotification = it.build()
+            with(NotificationManagerCompat.from(this)) {
+                notify(RECRODER_NOTIFICATION_ID, updatedNotification)
+            }
+        }
+
+    }
 }

@@ -8,7 +8,7 @@ import gg.turnip.android.recorder_api.data.TrackData
 interface ScreenRecorderApi{
     fun initializeRecorder(context: Context,callbackListener :CallbackListener ,mediaProjection: MediaProjection?)
     fun startVideoRecorder()
-    fun startAudioRecorder()
+    fun startAudioRecorder(recordAudio: Boolean, recordInternalAudio:Boolean, recordMicAudio:Boolean)
     fun stopRecorder()
     fun onNewVideoDataAvailable(  data: RecorderData)
     fun addVideoTrack(trackData: TrackData)
@@ -19,4 +19,5 @@ interface ScreenRecorderApi{
 
 interface CallbackListener{
     fun onRecordingSaved()
+    fun onRecordingSavingProgress(progress:Int)
 }

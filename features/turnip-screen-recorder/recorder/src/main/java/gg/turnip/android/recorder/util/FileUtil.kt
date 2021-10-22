@@ -11,7 +11,6 @@ import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
 import android.util.Log
-import androidx.annotation.RequiresApi
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileNotFoundException
@@ -21,7 +20,11 @@ import java.nio.ByteBuffer
 
 object FileUtil {
     val TAG = FileUtil::class.java.name
-    fun mergeAudioFiles(micAudioFilePath : String, internalAudioFilePath: String, context: Context): String {
+    fun mergeAudioFiles(
+        micAudioFilePath: String,
+        internalAudioFilePath: String,
+        context: Context
+    ): String {
         val micInputfile: File = File(micAudioFilePath)
         var micInputStream: FileInputStream? = null
 
@@ -92,10 +95,10 @@ object FileUtil {
         return Final_AUDIO_FILE!!
     }
 
-     fun mergeMp4Files(context:Context,audioFilePath: String,videoFilePath: String) {
+    fun mergeMp4Files(context: Context, audioFilePath: String?, videoFilePath: String) {
         try {
-            var dstMediaPath : String? = null
-            val folderName= "Turnip Final"
+            var dstMediaPath: String? = null
+            val folderName = "Turnip Screen Recording"
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
 
                 val contentResolver = context.contentResolver
@@ -116,9 +119,9 @@ object FileUtil {
                     )
 //            val afdd: FileDescriptor? =
 //                contentResolver.openFile(uri!!, "wrt", null)?.fileDescriptor
-               dstMediaPath = getFileFromUri(uri!!, context)
+                dstMediaPath = getFileFromUri(uri!!, context)
 
-            }else{
+            } else {
                 val filePath =
                     Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DCIM + File.separator + folderName)
                         .toString()
@@ -140,7 +143,9 @@ object FileUtil {
 
 
             val audioExtractor = MediaExtractor()
-            audioExtractor.setDataSource(audioFilePath)
+            audioFilePath?.let {
+                audioExtractor.setDataSource(audioFilePath)
+            }
 
 //            Log.d(TAG, "Video Extractor Track Count " + videoExtractor.trackCount)
 //            Log.d(TAG, "Audio Extractor Track Count " + audioExtractor.trackCount)
@@ -154,11 +159,14 @@ object FileUtil {
             var videoTrack = muxer.addTrack(videoFormat)
 
 
-            audioExtractor.selectTrack(0)
-            val audioFormat = audioExtractor.getTrackFormat(0)
-            val audioTrack = muxer.addTrack(audioFormat)
+            var audioTrack :Int? = null
+            audioFilePath?.let {
 
-            Log.d(TAG, "Audio Format $audioFormat")
+                audioExtractor.selectTrack(0)
+                val audioFormat = audioExtractor.getTrackFormat(0)
+                audioTrack = muxer.addTrack(audioFormat)
+            }
+
 
             var sawEOS = false
             var frameCount = 0
@@ -205,35 +213,38 @@ object FileUtil {
 //            Toast.makeText(context, "frame:$frameCount", Toast.LENGTH_SHORT).show()
 
 
-            var sawEOS2 = false
-            var frameCount2 = 0
-            while (!sawEOS2) {
-                frameCount2++
-                audioBufferInfo.offset = offset
+            audioFilePath?.let {
 
-                audioBufferInfo.size = audioExtractor.readSampleData(audioBuf, offset)
-                if (audioBufferInfo.size < 0) {
-                    Log.d(TAG, "saw input EOS.")
-                    sawEOS2 = true
-                    audioBufferInfo.size = 0
-                } else {
-                    audioBufferInfo.presentationTimeUs = audioExtractor.sampleTime
-                    audioBufferInfo.flags = audioExtractor.sampleFlags
+                var sawEOS2 = false
+                var frameCount2 = 0
+                while (!sawEOS2) {
+                    frameCount2++
+                    audioBufferInfo.offset = offset
 
-                    muxer.writeSampleData(
-                        audioTrack,
-                        audioBuf,
-                        audioBufferInfo
-                    )
-                    audioExtractor.advance()
-                    Log.d(
-                        TAG,
-                        "Frame (" + frameCount + ") Video PresentationTimeUs:" + videoBufferInfo.presentationTimeUs + " Flags:" + videoBufferInfo.flags + " Size(KB) " + videoBufferInfo.size / 1024
-                    )
-                    Log.d(
-                        TAG,
-                        "Frame (" + frameCount + ") Audio PresentationTimeUs:" + audioBufferInfo.presentationTimeUs + " Flags:" + audioBufferInfo.flags + " Size(KB) " + audioBufferInfo.size / 1024
-                    )
+                    audioBufferInfo.size = audioExtractor.readSampleData(audioBuf, offset)
+                    if (audioBufferInfo.size < 0) {
+                        Log.d(TAG, "saw input EOS.")
+                        sawEOS2 = true
+                        audioBufferInfo.size = 0
+                    } else {
+                        audioBufferInfo.presentationTimeUs = audioExtractor.sampleTime
+                        audioBufferInfo.flags = audioExtractor.sampleFlags
+
+                        muxer.writeSampleData(
+                            audioTrack!!,
+                            audioBuf,
+                            audioBufferInfo
+                        )
+                        audioExtractor.advance()
+                        Log.d(
+                            TAG,
+                            "Frame (" + frameCount + ") Video PresentationTimeUs:" + videoBufferInfo.presentationTimeUs + " Flags:" + videoBufferInfo.flags + " Size(KB) " + videoBufferInfo.size / 1024
+                        )
+                        Log.d(
+                            TAG,
+                            "Frame (" + frameCount + ") Audio PresentationTimeUs:" + audioBufferInfo.presentationTimeUs + " Flags:" + audioBufferInfo.flags + " Size(KB) " + audioBufferInfo.size / 1024
+                        )
+                    }
                 }
             }
 //            Toast.makeText(

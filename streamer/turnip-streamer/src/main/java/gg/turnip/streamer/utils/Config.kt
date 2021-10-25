@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.content.res.Resources.Theme
 import android.graphics.*
 import android.graphics.drawable.Drawable
@@ -72,10 +73,11 @@ object Config {
     ).toInt()
 
     fun showCustomToastWhileStreaming(message: String, context: Context) {
+        val isPortrait = context.resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT
         GlobalScope.launch(Dispatchers.Main) {
             val layoutInflater =
                 LayoutInflater.from(context)
-                    .inflate(R.layout.custom_toast_while_streaming, null) as RelativeLayout
+                    .inflate(if (isPortrait) R.layout.custom_toast_while_streaming_portrait else R.layout.custom_toast_while_streaming, null) as RelativeLayout
             (layoutInflater.findViewById<TextView>(R.id.toastText)).text = message
             val toast = Toast(context)
             toast.duration = Toast.LENGTH_SHORT

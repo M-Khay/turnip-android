@@ -42,6 +42,7 @@ import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.platform.TurnipPlatformApiImpl
+import gg.turnip.realtime.*
 import gg.turnip.streamer.R
 import gg.turnip.streamer.donation.DonationEffect
 import gg.turnip.streamer.encoder.video.Resolution
@@ -74,6 +75,7 @@ class OverlayManager(
     private val repository: ApiClient
 ) : View.OnClickListener, ExpandedOverlay.ExpandedOverlayListener,
     ExpandedPortraitOverlay.ExpandedPortraitOverlayListener {
+
     companion object {
         const val TAG = "OverlayManager"
         const val CODE_DRAW_OVER_OTHER_APP_PERMISSION = 2084
@@ -168,8 +170,10 @@ class OverlayManager(
         y = 200
 
     }
+    protected val realTimeApi = TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
 
     init {
+        realTimeApi?.connect()
         viewModel.setInternalAudioPercentage(internalAudioPercentage)
     }
 
@@ -286,7 +290,33 @@ class OverlayManager(
     }
 
     fun subscribeEvents(channelId: String) {
-        expandedOverlay?.subscribeEvents(channelId)
+        subscribePusherEvents(channelId)
+
+    }
+
+    fun subscribePusherEvents(channelId: String) {
+        //TODO: change channel as it will be something related to stream id or user id
+        val subscribe = Subscribe(
+            channelId ?: "",
+            listOf<EventType>(
+                EventType.CHAT,
+                EventType.DONATION,
+                EventType.SUBSCRIPTION,
+                EventType.STATS,
+                EventType.RECONNECT
+            )
+        )
+        realTimeApi?.subscribe(subscribe, object : TurnipRealTimeEventListener {
+            override fun onEvent(channelType: ChannelType, eventType: EventType, data: String) {
+                Log.d(
+                    "Pusher Event",
+                    "channel: ${channelType.channelName}  event: ${eventType.eventName} data: $data"
+                )
+                expandedOverlay?.parseJson(channelType, eventType, data)
+                expandedPortraitOverlay?.parseJson(channelType, eventType, data)
+
+            }
+        })
     }
 
     fun configurationChange(orientation: Int) {
@@ -478,6 +508,8 @@ class OverlayManager(
         listenForExternalSpeakerDetail()
 
         floatingView?.let {
+            validatePusher()
+
             it.setOnTouchListener(object : View.OnTouchListener {
                 private var initialX = 0
                 private var initialY = 0
@@ -505,6 +537,7 @@ class OverlayManager(
                             //The check for Xdiff <10 && YDiff< 10 because sometime elements moves a little while clicking.
                             //So that is click event.
                             if (Xdiff < 10 && Ydiff < 10) {
+                                validatePusher()
                                 listener?.run {
                                     if (isStreaming()) {
                                         val orientation: Int =
@@ -1012,5 +1045,9 @@ class OverlayManager(
 
     override fun applyDonationEffect(donationEffect: DonationEffect) {
         listener?.embedDonationEffect(donationEffect)
+    }
+
+    private fun validatePusher() {
+        realTimeApi?.connectIfNotConnected()
     }
 }

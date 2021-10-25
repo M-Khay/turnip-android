@@ -13,11 +13,8 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.Observer
 import gg.turnip.analytics.AnalyticsApiImpl
-import gg.turnip.platform.TurnipPlatformApi
 import gg.turnip.realtime.ChannelType
 import gg.turnip.realtime.EventType
-import gg.turnip.realtime.Subscribe
-import gg.turnip.realtime.TurnipRealTimeEventListener
 import gg.turnip.streamer.R
 import gg.turnip.streamer.donation.DonationEffect
 import gg.turnip.streamer.encoder.video.Resolution
@@ -34,7 +31,6 @@ import gg.turnip.streamer.ui.overlay.expanded.panel.effectsOverlay.EffectsOverla
 import gg.turnip.streamer.ui.overlay.expanded.panel.roomsOverlay.RoomsOverlayPanel
 import gg.turnip.streamer.ui.overlay.expanded.panel.subscribersOverlay.SubscribersOverlayPanel
 import gg.turnip.streamer.utils.Constants
-import gg.turnip.streamer.utils.Log
 import kotlinx.android.synthetic.main.streamer_overlay_expanded_footer_ui.view.*
 import kotlinx.android.synthetic.main.streamer_overlay_expanded_footer_ui.view.adjust_bitrate_info
 import kotlinx.android.synthetic.main.streamer_overlay_expanded_footer_ui.view.coachmark_reconnect_stream
@@ -91,13 +87,13 @@ class ExpandedOverlay(
     private var subscribersOverlayPanel: SubscribersOverlayPanel? = null
     private var donationOverlayPanel: DonationOverlayPanel? = null
     private var effectsOverlayPanel: EffectsOverlayPanel? = null
+    private var roomOverlayPanel: RoomsOverlayPanel? = null
+
     private var effects = ArrayList<EffectsOverlayModel>()
     private var footerPanel: OverlayFooterPanel? = null
     private var frameDropCoolDownTime: Long = System.currentTimeMillis() + INITIAL_FRAME_DROP_ALERT_COOLDOWN
-    private var roomOverlayPanel: RoomsOverlayPanel? = null
 
     init {
-        realTimeApi?.connect()
         wireObserver()
     }
 
@@ -173,29 +169,6 @@ class ExpandedOverlay(
 
     fun isOverlayShown() = overlayVisible
 
-    fun subscribeEvents(channelId: String) {
-        //TODO: change channel as it will be something related to stream id or user id
-        val subscribe = Subscribe(
-            channelId ?: "",
-            listOf<EventType>(
-                EventType.CHAT,
-                EventType.DONATION,
-                EventType.SUBSCRIPTION,
-                EventType.STATS,
-                EventType.RECONNECT
-            )
-        )
-        realTimeApi?.subscribe(subscribe, object : TurnipRealTimeEventListener {
-            override fun onEvent(channelType: ChannelType, eventType: EventType, data: String) {
-                Log.d(
-                    "Pusher Event",
-                    "channel: ${channelType.channelName}  event: ${eventType.eventName} data: $data"
-                )
-                viewModel.parseJSON(channelType, eventType, data, context)
-            }
-        })
-    }
-
     fun setActionViewsInitState(streamCamera: Boolean, streamAudio: Boolean, screenShare: Boolean) {
         viewModel.overlayFooterPanelViewModel.setActionViewsInitState(
             streamCamera,
@@ -258,7 +231,7 @@ class ExpandedOverlay(
                 donationOverlayPanel =
                     DonationOverlayPanel(this, lifecycleOwner, viewModel.donationViewModel)
                 effectsOverlayPanel = EffectsOverlayPanel(this, effects)
-                roomOverlayPanel = RoomsOverlayPanel(this,lifecycleOwner, viewModel.roomViewModel)
+                roomOverlayPanel = RoomsOverlayPanel(this,lifecycleOwner, viewModel.roomViewModel,null)
                 //  removeView(this)
                 addView(chatOverlayPanel!!.getView())
             }
@@ -278,7 +251,6 @@ class ExpandedOverlay(
     }
 
     private fun drawExpandedUI() {
-        validatePusher()
         overlayVisible = true
         listener.repositionBubble()
         val displayMetrics = context.resources.displayMetrics
@@ -332,10 +304,6 @@ class ExpandedOverlay(
         params.y = 0
         windowManager.addView(overlayView, params)
         footerPanel?.setupView(null)
-    }
-
-    private fun validatePusher() {
-        realTimeApi?.connectIfNotConnected()
     }
 
     private fun removeExpandedUI() {

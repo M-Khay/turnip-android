@@ -39,6 +39,7 @@ import gg.turnip.streamer.StreamerNavHostFragment
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.network.data.kyc.EarningsResponse
 import gg.turnip.streamer.network.remote.Success
+import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamerError.ErrorParam
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamingAccount
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerFBAuthParam
@@ -57,6 +58,8 @@ class ProfileFragment() : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
     private val profileViewModel: ProfileViewModel by viewModels()
     private var fbConnectHelper = FbConnectHelper(this, this)
 
+    private val streamerSharedViewModel: StreamerSharedViewModel by activityViewModels()
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -74,6 +77,7 @@ class ProfileFragment() : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
             Constants.PROP_PROFILE
         )
         onMeDataUpdated(view)
+        wireClickListeners(view)
         wireObserver(view)
 
         /**
@@ -100,6 +104,46 @@ class ProfileFragment() : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
         setUpTabsView()
         onTabSelected(true)
     }
+
+    private fun wireClickListeners(view: View) {
+        view.findViewById<AppCompatButton>(R.id.btnGotoRecordings).setOnClickListener {
+            openRecordingsFolder()
+        }
+    }
+
+    private fun openRecordingsFolder(): Boolean {
+        if (PermissionHelper.shouldAskPermission() && !PermissionHelper.hasPermissionsGranted(
+                requireContext(),
+                PermissionHelper.RECORDER_PERMISSIONS
+            )
+        ) {
+            streamerSharedViewModel.permissionRequested.clear()
+            streamerSharedViewModel.permissionRequested.addAll(PermissionHelper.RECORDER_PERMISSIONS)
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
+                PermissionHelper.requestPermissions(
+                    requireParentFragment().requireParentFragment(),
+                    PermissionHelper.RECORDER_PERMISSIONS, PermissionHelper.REQUEST_CODE_PERMISSION
+                ) {
+                    PermissionConfirmationDialog.getInstance(
+                        "Require these permission to stream",
+                        it
+                    ).show(
+                        requireParentFragment().requireParentFragment().childFragmentManager,
+                        "Permission Dialog"
+                    )
+                }
+            }
+        } else {
+            gotoRecordingsList()
+        }
+        return true
+    }
+
+
+    private fun gotoRecordingsList() {
+        findNavController().navigate(R.id.action_ProfileFragment_to_recordingListFragment)
+    }
+
 
     override fun onStart() {
         super.onStart()

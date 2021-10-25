@@ -228,6 +228,10 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp, StreamManager.Stre
                     stopStreamConfirmationDialog()
                 }
 
+                override fun showStopRecordingDialog() {
+                    stopRecordingConfirmationDialog()
+                }
+
                 override fun forceReconnect() {
                     streamManager.forceReconnect()
                 }
@@ -459,20 +463,28 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp, StreamManager.Stre
                 RECORDING_RESOLUTION
             )
         )
-        Log.d(
-            "Dimension",
-            "Stream width: ${resolution.screenWidth} and height: ${resolution.screenHeight}"
-        )
+
+//        Log.d(
+//            "Dimension",
+//            "Stream width: ${resolution.screenWidth} and height: ${resolution.screenHeight}"
+//        )
+
+        val heightFactor = (this.widthPixels * 16).toFloat() / (this.heightPixels * 9).toFloat()
+        val newHeight = this.heightPixels * heightFactor
+        // height : width closed to 16:9
+        // density  = height / resolution.
+//        val densityDpi = newHeight/ resolution.screenHeight
 
         ScreenCaptureManager.ProjectionDimensions(
-            resolution.screenWidth,
-            resolution.screenHeight,
+            this.widthPixels,
+            newHeight.toInt(),
             this.densityDpi
         )
     }
 
     private fun getScreenDimensions() = resources.displayMetrics.run {
         Log.d("Dimension", "Screen width: ${this.widthPixels} and height: ${this.heightPixels}")
+
         ScreenCaptureManager.ProjectionDimensions(
             this.widthPixels,
             this.heightPixels,
@@ -516,7 +528,11 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp, StreamManager.Stre
     private fun startScreenRecorder(intent: Intent?) {
         intent?.let {
             createScreenManager(it)
-            streamManager.startRecording(getProjectionDimensionsForRecording(), screenCaptureManager, intent)
+            streamManager.startRecording(
+                getProjectionDimensionsForRecording(),
+                screenCaptureManager,
+                intent
+            )
         }
 
     }
@@ -630,6 +646,36 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp, StreamManager.Stre
                     stopCapture(streamRunning)
                 }) // A null listener allows the button to dismiss the dialog and take no further action.
             .setNegativeButton(android.R.string.no, null)
+            .create()
+        alertDialog?.apply {
+            window?.setType(OverlayManager.getAlertWindowFlag())
+            if (!isShowing) {
+                TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)
+                    ?.track(
+                        this@StreamService,
+                        END_STREAM_DIALOG,
+                        Property(
+                            Constants.Analytics.Property.IS_STREAMING,
+                            streamRunning.toString()
+                        )
+                    )
+                show()
+            }
+        }
+    }
+
+    private fun stopRecordingConfirmationDialog() {
+        if (alertDialog == null) alertDialog = AlertDialog.Builder(this)
+            .setTitle("Stop Recording")
+            .setMessage("Do you want to stop streaming")
+            .setPositiveButton(android.R.string.yes,
+                DialogInterface.OnClickListener { dialog, which ->
+                    overlayManager?.finallStopRecording()
+//                    stopCapture(streamRunning)
+                }) // A null listener allows the button to dismiss the dialog and take no further action.
+            .setNegativeButton(android.R.string.no, DialogInterface.OnClickListener { dialog, which->
+                overlayManager?.removeSpinner()
+            })
             .create()
         alertDialog?.apply {
             window?.setType(OverlayManager.getAlertWindowFlag())
@@ -952,18 +998,22 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp, StreamManager.Stre
     override fun onRecordingSaved() {
         sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STOPPED.action))
         mainHandler.post {
-            Toast.makeText(this, "Recording Stored @ Internal Storage/ DCIM/ Turnip Screen Recording", Toast.LENGTH_LONG).show()
+            Toast.makeText(
+                this,
+                "Recording Stored @ Internal Storage/ DCIM/ Turnip Screen Recording",
+                Toast.LENGTH_LONG
+            ).show()
         }
         stopServiceNotification(true)
     }
 
     override fun recordingSavingProgress(updatedProgress: Int) {
 
-        when(updatedProgress){
-            100->{
+        when (updatedProgress) {
+            100 -> {
                 notificationBuilder?.setProgress(0, 0, false)
             }
-            else->{
+            else -> {
                 notificationBuilder?.setProgress(100, updatedProgress, false)
             }
         }

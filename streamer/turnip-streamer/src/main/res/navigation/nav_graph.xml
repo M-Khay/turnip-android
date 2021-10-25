@@ -87,6 +87,9 @@
         <action
             android:id="@+id/action_ProfileFragment_to_KYCDetailsFragment"
             app:destination="@id/KYCDetailsFragment" />
+        <action
+            android:id="@+id/action_ProfileFragment_to_recordingListFragment"
+            app:destination="@id/recordingListFragment" />
     </fragment>
 
     <fragment
@@ -213,6 +216,11 @@
         android:id="@+id/screenRecorderFragment"
         android:name="gg.turnip.streamer.ui.screenRecorder.ScreenRecorderFragment"
         android:label="ScreenRecorderFragment" />
+    <fragment
+        android:id="@+id/recordingListFragment"
+        android:name="gg.turnip.streamer.ui.screenRecorder.RecordingListFragment"
+        android:label="fragment_recroding_list"
+        tools:layout="@layout/fragment_recroding_list" />
 
 
 </navigation>

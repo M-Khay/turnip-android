@@ -567,12 +567,17 @@ class StreamManager(
             )
         }
 
-        val recordAudio = intent?.getBooleanExtra(RECORD_AUDIO, true)?:true
-        val recordInternalAudio = intent?.getBooleanExtra(RECORD_INTERNAL_AUDIO, true)?:true
-        val recordMicAudio = intent?.getBooleanExtra(RECORD_MIC_AUDIO, true)?:true
-        val internalAudioFactor = intent?.getFloatExtra(INTERNAL_AUDIO_FACTOR, 1.0f)?:1.0f
+        val recordAudio = intent?.getBooleanExtra(RECORD_AUDIO, true) ?: true
+        val recordInternalAudio = intent?.getBooleanExtra(RECORD_INTERNAL_AUDIO, true) ?: true
+        val recordMicAudio = intent?.getBooleanExtra(RECORD_MIC_AUDIO, true) ?: true
+        val internalAudioFactor = intent?.getFloatExtra(INTERNAL_AUDIO_FACTOR, 1.0f) ?: 1.0f
 
-        screenRecorder?.startAudioRecorder(recordAudio,recordInternalAudio,recordMicAudio,internalAudioFactor)
+        screenRecorder?.startAudioRecorder(
+            recordAudio,
+            recordInternalAudio,
+            recordMicAudio,
+            internalAudioFactor
+        )
 
     }
 
@@ -647,7 +652,11 @@ class StreamManager(
 
 
     override fun stopRecording(): String? {
-        Toast.makeText(context, "Your Recording will be saved shortly @ Internal Storage/ DCIM/ Turinp ", Toast.LENGTH_SHORT).show()
+        Toast.makeText(
+            context,
+            "Your Recording will be saved shortly @ Internal Storage/ DCIM/ Turinp ",
+            Toast.LENGTH_SHORT
+        ).show()
 
         recording = false
         recordingStopped = true
@@ -726,6 +735,12 @@ class StreamManager(
     fun configurationChanged(orientation: Int = getOrientation()) {
         this.currentOrientation = orientation
         surfaceFilterRender?.orientationChanges(getOrientation())
+//        when (orientation) {
+//            90, 270 -> {
+//                resetVideoEncoder()
+//            }
+//        }
+
     }
 
     private fun getOrientation(): Int =

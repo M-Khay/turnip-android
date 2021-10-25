@@ -311,11 +311,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp, StreamManager.Stre
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         super.onStartCommand(intent, flags, startId)
         var result = Service.START_REDELIVER_INTENT
-
-
-
-        showNotification()
-
+        showNotification(intent)
         when (intent?.action) {
             Action.START_CAPTURE.name -> {
 
@@ -621,8 +617,8 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp, StreamManager.Stre
         }
     }
 
-    private fun showNotification() {
-        val screenCaptureType = captureIntentData?.let {
+    private fun showNotification(intent :Intent?) {
+        val screenCaptureType = intent?.let {
             it.getSerializableExtra(SCREEN_CAPTURE_TYPE) as ScreenCaptureType
         }
         when(screenCaptureType){

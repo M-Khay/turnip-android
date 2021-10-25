@@ -16,7 +16,7 @@ import com.rooms.network.data.roomList.PersonalRoomListResponse
 import com.rooms.network.data.roomList.Room
 import com.rooms.network.data.roomhome.Club
 import com.rooms.ui.BaseNavFragment
-import com.rooms.ui.bottomSheetDialog.CreateNewRoomDialogFragment
+import com.rooms.ui.bottomSheetDialog.createRoom.CreateNewRoomDialogFragment
 import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationDialogFragment
 import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationListener
 import com.rooms.ui.main.*
@@ -30,7 +30,6 @@ import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import kotlinx.android.synthetic.main.fragment_personal_room_list.*
 import kotlinx.android.synthetic.main.fragment_personal_room_list.loading_view
-import kotlinx.android.synthetic.main.fragment_rooms_list.*
 import kotlinx.android.synthetic.main.fragment_rooms_list.roomList
 import kotlinx.android.synthetic.main.rooms_header_layout.*
 

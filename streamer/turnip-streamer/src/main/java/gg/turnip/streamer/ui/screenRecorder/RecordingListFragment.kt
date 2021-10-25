@@ -6,7 +6,6 @@ import android.os.Parcelable
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import gg.turnip.streamer.BaseNavFragment
 import gg.turnip.streamer.R
@@ -14,15 +13,14 @@ import gg.turnip.streamer.ui.RecordingListAdapter
 import gg.turnip.streamer.utils.Log
 import kotlinx.android.parcel.Parcelize
 import kotlinx.android.synthetic.main.fragment_recroding_list.*
-import kotlinx.android.synthetic.main.fragment_recroding_list.btnBack
-import kotlinx.android.synthetic.main.fragment_screen_recorder.*
 import java.io.File
 import java.text.SimpleDateFormat
 
 class RecordingListFragment : BaseNavFragment() {
 
     @Parcelize
-    data class RecordingListModel(val fileName: String, val timeStamp: String, val path: String):Parcelable
+    data class RecordingListModel(val fileName: String, val timeStamp: String, val path: String) :
+        Parcelable
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -45,28 +43,37 @@ class RecordingListFragment : BaseNavFragment() {
         Log.d("Files", "Path: $path")
         val f = File(path)
         val file = f.listFiles()
+
+        file?.let {
+
 //        Log.d("Files", "Size: " + file.size)
-        val recordingList: ArrayList<RecordingListFragment.RecordingListModel> = ArrayList()
-        for (i in file.indices) {
-            //here populate your listview
+            val recordingList: ArrayList<RecordingListFragment.RecordingListModel> = ArrayList()
+            for (i in file.indices) {
+                //here populate your listview
 
-            val sdf = SimpleDateFormat("MM/dd/yyyy HH:mm:ss")
+                val sdf = SimpleDateFormat("MM/dd/yyyy HH:mm:ss")
 
-            recordingList.add(
-                RecordingListFragment.RecordingListModel(
-                    file[i].name,
-                    sdf.format(file[i].lastModified()),
-                    file[i].path
+                recordingList.add(
+                    RecordingListFragment.RecordingListModel(
+                        file[i].name,
+                        sdf.format(file[i].lastModified()),
+                        file[i].path
+                    )
                 )
-            )
-        }
-        if(recordingList.isEmpty() || recordingList.size == 0){
-            emptyView.visibility = View.VISIBLE
-        }else{
+            }
 
-            emptyView.visibility = View.GONE
+            if (recordingList.isEmpty() || recordingList.size == 0) {
+                emptyView.visibility = View.VISIBLE
+            } else {
+                emptyView.visibility = View.GONE
+            }
+            showRecordingsList(recordingList)
         }
-        showRecordingsList(recordingList)
+        if (file == null) {
+            emptyView.visibility = View.VISIBLE
+        }
+
+
         wireClickListener()
     }
 
@@ -78,7 +85,7 @@ class RecordingListFragment : BaseNavFragment() {
 
     private fun showRecordingsList(recordingList: List<RecordingListModel>) {
 //        val recordingList = arguments?.getParcelableArrayList<RecordingListModel>("ARG_PARAM1")
-        if(rvRecordingList.adapter == null){
+        if (rvRecordingList.adapter == null) {
             this.rvRecordingList.layoutManager = LinearLayoutManager(requireContext())
             rvRecordingList.itemAnimator = null
             val recordingListAdapter = RecordingListAdapter(

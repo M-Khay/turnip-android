@@ -18,7 +18,7 @@ import kotlinx.android.synthetic.main.fragment_stream_overlay_widget_home.view.*
 
 class StreamAddOverlayWidgetContainerFragment : Fragment() {
 
-    private val viewModel: StreamOverlayWidgetContainerViewModel by navGraphViewModels(R.id.streamer_widget_setup_nav_graph)
+    private val viewModelAdd: StreamAddOverlayWidgetContainerViewModel by navGraphViewModels(R.id.streamer_widget_setup_nav_graph)
     private val sharedViewModel: StreamOverlayWidgetBottomSheetViewModel by viewModels(ownerProducer = { requireParentFragment().requireParentFragment() })
 
     override fun onCreateView(
@@ -44,17 +44,17 @@ class StreamAddOverlayWidgetContainerFragment : Fragment() {
         } ?: false
         if (shouldOpenInfoBarSetting) {
             //when user will click setting from the tooltip - infobar details should open
-            if (sharedViewModel.tempInfoBar != null) viewModel.selectedInfoBarBanner =
+            if (sharedViewModel.tempInfoBar != null) viewModelAdd.selectedInfoBarBanner =
                 InfoBarBanner(0, sharedViewModel.tempInfoBar!!)
             val bundle =
                 bundleOf(Constants.SHOULD_OPEN_INFOBAR_SETTINGS to shouldOpenInfoBarSetting)
             findNavController().navigate(
-                R.id.action_StreamOverlayWidgetContainerFragment_to_StreamerOverlayPaymentDetailsFragment,
+                R.id.action_StreamAddOverlayWidgetContainerFragment_to_StreamerOverlayPaymentDetailsFragment,
                 bundle
             )
         } else {
             view.view_pager.adapter =
-                StreamOverlayWidgetContainerFragmentPagerAdapter(
+                StreamAddOverlayWidgetContainerFragmentPagerAdapter(
                     this
                 )
             TabLayoutMediator(view.tab_layout, view.view_pager) { tab, position ->

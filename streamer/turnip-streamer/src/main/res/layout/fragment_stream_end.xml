@@ -1,72 +1,228 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/color150">
+    android:background="@color/turnip_grey_darkest">
 
-    <ImageView
-        android:id="@+id/ivProfile"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_alignParentRight="true"
-        android:layout_margin="@dimen/sixteen_dp"
-        android:src="@drawable/ic_profile_placeholder" />
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <ImageView
+            android:id="@+id/logo"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/forty_dp"
+            android:src="@drawable/stream_end_celebration"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <TextView
+            android:id="@+id/title"
+            style="@style/SpaceBold20spWhiteBold"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/sixteen_dp"
+            android:text="@string/op_turnip_stream"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/logo" />
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/time_container"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/sixteen_dp"
+            android:layout_marginTop="@dimen/twenty_four_dp"
+            android:layout_marginEnd="@dimen/sixteen_dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/title">
+
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/stream_time_bg"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent"
+                android:adjustViewBounds="true"/>
 
 
-    <ImageView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_above="@id/stream_end"
-        android:layout_centerHorizontal="true"
-        android:layout_marginTop="@dimen/sixteen_dp"
-        android:layout_marginBottom="@dimen/forty_dp"
-        android:src="@drawable/ic_end_stream" />
+            <TextView
+                android:id="@+id/stream_time"
+                style="@style/SpaceBold18spGreyDarkest"
+                android:layout_width="@dimen/eighty_dp"
+                android:layout_height="wrap_content"
+                android:lineSpacingExtra="@dimen/four_dp"
+                android:layout_marginStart="@dimen/sixteen_dp"
+                android:text="Stream Time"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                android:layout_marginTop="@dimen/twenty_dp"/>
 
-    <TextView
-        android:id="@+id/stream_end"
-        style="@style/Space20spWhiteBold"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_centerInParent="true"
-        android:gravity="center"
-        android:text="@string/stream_end" />
+            <TextView
+                android:id="@+id/min"
+                style="@style/SpaceMedium16spGreyDarkestBold"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:lineSpacingExtra="8dp"
+                android:text="min"
+                android:textColor="#2f6069"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="@id/stream_time"
+                android:layout_marginEnd="@dimen/twenty_dp"/>
 
-    <TextView
-        android:id="@+id/stream_end_desc"
-        style="@style/Rubik16spGreyMediumNormal"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_below="@id/stream_end"
-        android:layout_marginLeft="@dimen/thirty_two_dp"
-        android:layout_marginTop="@dimen/twelve_dp"
-        android:layout_marginRight="@dimen/thirty_two_dp"
-        android:letterSpacing="0.02"
-        android:lineSpacingExtra="8sp"
-        android:text="@string/you_were_simply_amazing_there_it_s_time_to_take_a_break"
-        android:textAlignment="center" />
+            <TextView
+                android:id="@+id/min_text_second"
+                style="@style/Space32spWhiteBold"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="@dimen/four_dp"
+                android:background="@drawable/ic_min_bg"
+                android:padding="@dimen/four_dp"
+                app:layout_constraintEnd_toStartOf="@id/min"
+                app:layout_constraintTop_toTopOf="@id/stream_time"
+                tools:text="8" />
 
+            <TextView
+                android:id="@+id/min_text_first"
+                style="@style/Space32spWhiteBold"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/ic_min_bg"
+                android:padding="@dimen/four_dp"
+                android:layout_marginEnd="@dimen/two_dp"
+                app:layout_constraintEnd_toStartOf="@id/min_text_second"
+                app:layout_constraintTop_toTopOf="@id/stream_time"
+                tools:text="4" />
 
-    <androidx.appcompat.widget.AppCompatButton
-        android:id="@+id/btnSetupStream"
-        android:layout_width="wrap_content"
-        android:layout_height="@dimen/forty_eight_dp"
-        android:layout_below="@id/stream_end_desc"
-        android:layout_centerHorizontal="true"
-        android:layout_marginTop="@dimen/forty_eight_dp"
-        android:background="@drawable/background_round_corner_accent_20_dp"
-        android:drawableStart="@drawable/ic_play_arrow_24_px"
-        android:fontFamily="@font/space_semibold"
-        android:maxLines="1"
-        android:paddingLeft="@dimen/forty_eight_dp"
-        android:paddingRight="@dimen/forty_eight_dp"
-        android:text="@string/stream_again"
-        android:textAllCaps="false"
-        android:textSize="@dimen/sixteen_sp"
-        app:autoSizeMaxTextSize="16sp"
-        app:autoSizeMinTextSize="10sp"
-        app:autoSizeStepGranularity="2sp"
-        app:autoSizeTextType="uniform" />
-</RelativeLayout>
+            <TextView
+                android:id="@+id/hr"
+                style="@style/SpaceMedium16spGreyDarkestBold"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="@dimen/sixteen_dp"
+                android:lineSpacingExtra="8dp"
+                android:text="hr"
+                app:layout_constraintEnd_toStartOf="@id/min_text_first"
+                app:layout_constraintTop_toTopOf="@id/stream_time" />
 
+            <TextView
+                android:id="@+id/hr_text_second"
+                style="@style/Space32spWhiteBold"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/ic_number_bg"
+                android:padding="@dimen/four_dp"
+                android:layout_marginEnd="@dimen/four_dp"
+                app:layout_constraintEnd_toStartOf="@id/hr"
+                app:layout_constraintTop_toTopOf="@id/stream_time"
+                tools:text="2" />
+
+            <TextView
+                android:id="@+id/hr_text_first"
+                style="@style/Space32spWhiteBold"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/ic_number_bg"
+                android:padding="@dimen/four_dp"
+                app:layout_constraintEnd_toStartOf="@id/hr_text_second"
+                app:layout_constraintTop_toTopOf="@id/stream_time"
+                android:layout_marginEnd="@dimen/two_dp"
+                tools:text="1" />
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/views_container"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/sixteen_dp"
+            android:layout_marginTop="@dimen/sixteen_dp"
+            android:layout_marginEnd="@dimen/sixteen_dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/time_container"
+            android:visibility="gone">
+
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:src="@drawable/view_counter_bg"
+                android:adjustViewBounds="true"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent"/>
+
+            <TextView
+                android:id="@+id/view_counter"
+                style="@style/SpaceBold18spGreyDarkest"
+                android:layout_width="@dimen/eighty_dp"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/thirty_dp"
+                android:lineSpacingExtra="@dimen/four_dp"
+                android:text="View Counter"
+                android:layout_marginStart="@dimen/sixteen_dp"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintStart_toStartOf="parent" />
+
+            <LinearLayout
+                android:id="@+id/view_count"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                app:layout_constraintEnd_toEndOf="parent"
+                android:layout_marginEnd="@dimen/twenty_dp"
+                app:layout_constraintTop_toTopOf="@id/view_counter" />
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+        <ImageView
+            android:id="@+id/footer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/sixty_dp"
+            android:adjustViewBounds="true"
+            android:scaleType="fitXY"
+            android:src="@drawable/stream_footer_strip"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/views_container" />
+
+        <TextView
+            android:id="@+id/share_tv"
+            style="@style/SpaceSemiBold14spWhiteNormal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/forty_eight_dp"
+            android:layout_marginTop="@dimen/thirty_two_dp"
+            android:layout_marginEnd="@dimen/forty_eight_dp"
+            android:gravity="center"
+            android:text="@string/share_screenshot_stream"
+            app:layout_constraintTop_toBottomOf="@id/footer" />
+
+        <TextView
+            android:id="@+id/go_to_home"
+            style="@style/ButtonStateWhiteGreyTextDarkestBGBG16"
+            android:layout_width="@dimen/one_hundred_thirty_six"
+            android:layout_height="@dimen/forty_dp"
+            android:layout_marginTop="@dimen/sixty_dp"
+            android:layout_marginBottom="@dimen/twenty_four_dp"
+            android:gravity="center"
+            android:text="Go to Home"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/share_tv" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</ScrollView>
 

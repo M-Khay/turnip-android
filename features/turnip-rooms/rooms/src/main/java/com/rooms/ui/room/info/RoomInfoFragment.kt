@@ -5,6 +5,7 @@ import android.text.method.ScrollingMovementMethod
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
@@ -284,6 +285,15 @@ class RoomInfoFragment : BaseNavFragment(),
                 event_details_container.visibility = View.VISIBLE
                 event_details_tv.text = it
                 add_edit_details.text = resources.getString(R.string.edit_details_text)
+            }
+        }
+        roomInfo?.details?.coverImageUrl?.let {
+            if(it.isNotEmpty()){
+                roomCoverImageIv.visibility = View.VISIBLE
+                Glide.with(requireContext())
+                    .load(it)
+                    .transform(CenterCrop(), RoundedCorners(36))
+                    .into(roomCoverImageIv as ImageView)
             }
         }
     }

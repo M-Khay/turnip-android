@@ -23,6 +23,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.Observer
 import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
+import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.app.update.AppUpdateApi
 import gg.turnip.app.update.DownloadState
 import gg.turnip.app.update.UpdateType
@@ -42,7 +43,7 @@ import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerTwitchAut
 import gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container.infobar.StreamerAddOverlayWidgetViewModel
 import gg.turnip.streamer.utils.*
 
-class StreamerNavHostFragment() : Fragment(), ActivityCompat.OnRequestPermissionsResultCallback {
+class StreamerNavHostFragment : Fragment(), ActivityCompat.OnRequestPermissionsResultCallback {
 
 
     //    private val viewModel: StreamerSharedViewModel by navGraphViewModels(R.id.nav_graph)
@@ -175,8 +176,11 @@ class StreamerNavHostFragment() : Fragment(), ActivityCompat.OnRequestPermission
                             streamerSharedViewModel.getQuality()?.quality ?: "1080"
                         )
                         putExtra(STREAM_ID, streamerSharedViewModel.getStreamId())
+                        putExtra(STREAM_KEY, streamerSharedViewModel.streamKey)
                         putExtra(STREAM_CAMERA, streamerSharedViewModel.streamCamera)
                         putExtra(STREAM_AUDIO, streamerSharedViewModel.streamAudio)
+                        putExtra(STREAM_OVERLAY, streamerSharedViewModel.streamOverlay)
+                        putExtra(CLIENT_STREAM, streamerSharedViewModel.clientStream)
                         putExtra(STARTING_ACTIVITY, requireActivity().javaClass)
                         putExtra(SCREEN_CAPTURE_TYPE, StreamService.ScreenCaptureType.STREAMING)
 
@@ -302,12 +306,8 @@ class StreamerNavHostFragment() : Fragment(), ActivityCompat.OnRequestPermission
                     streamerSharedViewModel.googleAuth(StreamerGoogleAuthParam(code), requireActivity())
                     streamerSharedViewModel.googleAuthToken.postValue(code)
                     streamerSharedViewModel.selectedStreamingPlatform.add(StreamerSharedViewModel.StreamingPlatform.YOUTUBE)
-                    streamerSharedViewModel.isChromeCustomTabClosed.postValue(
-                        Pair(
-                            StreamerSharedViewModel.StreamingPlatform.YOUTUBE,
-                            true
-                        )
-                    )
+                    streamerSharedViewModel.isChromeCustomTabClosed.postValue(Pair(StreamerSharedViewModel.StreamingPlatform.YOUTUBE,true))
+                    AnalyticsApiImpl.trackOnFirebase(requireContext(),"Login",null)
                 } else {
                     val error = intent.data?.getQueryParameter("error")
                     streamerSharedViewModel.isChromeCustomTabClosed.postValue(
@@ -457,6 +457,7 @@ class StreamerNavHostFragment() : Fragment(), ActivityCompat.OnRequestPermission
         const val RTMP_URL = "rtmp_url"
         const val CHANNEL_ID = "channel_id"
         const val STREAM_ID = "stream_id"
+        const val STREAM_KEY = "stream_key"
         const val STREAM_QUALITY = "stream_quality"
         const val STREAM_CAMERA = "stream_camera"
         const val STREAM_TIMER = "stream_timer"
@@ -472,7 +473,8 @@ class StreamerNavHostFragment() : Fragment(), ActivityCompat.OnRequestPermission
         const val RECORD_MIC_AUDIO = "record_mic_audio"
         const val INTERNAL_AUDIO_FACTOR = "internal_audio_factor"
 
-
+        const val STREAM_OVERLAY = "stream_overlay"
+        const val CLIENT_STREAM = "client_stream"
         const val STARTING_ACTIVITY = "starting_activity"
 
         const val SCREEN_CAPTURE_TYPE = "screen_capture_type"

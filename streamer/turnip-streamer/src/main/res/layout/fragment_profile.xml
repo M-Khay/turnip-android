@@ -2,6 +2,7 @@
 <androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    xmlns:tools="http://schemas.android.com/tools"
     android:background="@color/colorPrimaryDark">
 
     <RelativeLayout
@@ -10,13 +11,35 @@
         android:padding="@dimen/sixteen_dp">
 
         <ImageView
-            android:id="@+id/ivTurnip"
+            android:id="@+id/ivProfilePic"
             android:layout_width="@dimen/seventy_eight_dp"
             android:layout_height="@dimen/seventy_eight_dp"
             android:layout_centerHorizontal="true"
             android:layout_marginTop="@dimen/forty_eight_dp"
-            android:layout_marginBottom="@dimen/forty_eight_dp"
             android:src="@drawable/ic_turnip_profile" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:id="@+id/tvUserName"
+            android:layout_below="@id/ivProfilePic"
+            android:text="Turnip"
+            android:layout_marginTop="@dimen/eight_dp"
+            android:layout_centerHorizontal="true"
+            style="@style/SpaceBold20spWhiteBold" />
+
+        <TextView
+            android:id="@+id/tvEditName"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/twelve_dp"
+            android:text="Edit Profile"
+            android:visibility="gone"
+
+            android:layout_centerHorizontal="true"
+            android:layout_below="@id/tvUserName"
+            style="@style/SpaceBold16spAccentNormal"/>
+
 
         <ImageView
             android:id="@+id/ivBack"
@@ -27,7 +50,8 @@
         <include
             layout="@layout/view_profile_tabs"
             android:id="@+id/profileTabs"
-            android:layout_below="@+id/ivTurnip"
+            android:layout_marginTop="@dimen/thirty_two_dp"
+            android:layout_below="@id/tvEditName"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"/>
 

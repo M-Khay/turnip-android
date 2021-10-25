@@ -24,13 +24,23 @@ object ApiConstant {
     const val UPLOAD_THUMBNAIL = ""
     const val GET_THUMBNAIL_INFO = "/api/v1/streams/thumbnails"
     const val DELETE_THUMBNAIL = "/api/v1/streams/thumbnails/"
+    const val COMMENT = "/api/v1/streams/{streamId}/comment"
 
     const val USER_EARNINGS = "/api/v1/users/earnings"
+    const val UPDATE_USER = "/api/v1/users"
 
     const val CUSTOM_RTMP = "/api/v1/streaming_accounts/custom_rtmp"
 
+    const val STREAM_STAT = "/api/v1/streams/{streamId}/stats"
+    const val CLIENT_RTMP_UPDATE = "/api/v1/rtmp/update"
+    const val CLIENT_RTMP_PUBLISH = "/api/v1/rtmp/publish"
+    const val CLIENT_RTMP_PUBLISH_DONE = "/api/v1/rtmp/publishdone"
+
     //kyc
     const val REGISTER_KYC = "/api/v1/users/kyc"
+
+    //stream home
+    const val STREAM_HOME = "api/v1/streams/home"
 
     val context = Dispatchers.IO + CoroutineExceptionHandler { _, t ->
         t.printStackTrace()

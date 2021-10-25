@@ -38,7 +38,7 @@
             android:layout_marginTop="@dimen/sixteen_dp"
             android:visibility="gone"
             android:paddingBottom="@dimen/ten_dp"
-            android:background="@drawable/background_rounded_corner_20dp_gray_darkest_with_border_gray_black"
+            android:background="@drawable/background_rounded_corner_grey_darkest_with_border_grey_black"
             android:paddingStart="@dimen/eight_dp"
             android:paddingEnd="@dimen/sixteen_dp"
             app:layout_constraintTop_toTopOf="parent">
@@ -134,20 +134,23 @@
     <include
         android:id="@+id/create_fab_option"
         layout="@layout/fab_option_view"
-        android:layout_width="@dimen/two_hundred_ninety_six"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginLeft="@dimen/thirty_two_dp"
-        android:layout_marginEnd="@dimen/eight_dp"
+        app:layout_constraintRight_toRightOf="parent"
+        android:layout_marginEnd="@dimen/sixteen_dp"
         android:visibility="invisible"
-        app:layout_constraintBottom_toBottomOf="@id/create_fab"
-        app:layout_constraintRight_toLeftOf="@id/create_fab" />
+        android:layout_marginBottom="@dimen/twelve_dp"
+        app:layout_constraintBottom_toTopOf="@id/create_fab"
+        />
 
     <include
         android:id="@+id/login_signup_view"
         layout="@layout/rooms_login_signpu_view"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="0dp"
         android:visibility="gone"
-        android:layout_marginTop="@dimen/fifty_six_dp" />
+        app:layout_constraintTop_toBottomOf="@id/ivProfile"
+        app:layout_constraintBottom_toBottomOf="parent"
+        android:layout_marginTop="@dimen/thirty_two_dp" />
 </androidx.constraintlayout.widget.ConstraintLayout>
 </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>

@@ -105,8 +105,10 @@ class StreamManager(
         private set
     var muteMic: Boolean = false
         private set
+    private var attachOverlay: Boolean = false
     private var shieldModeOn: Boolean = false
     private var donationEffectOn: Boolean = false
+    private var overlayAttached: Boolean = false
     private var internalAudioPercentage: Int = 100
     private var surfaceFilterRender: SurfaceFilterRender? = null
     private var cameraManager: TurnipCameraManager? = null
@@ -309,7 +311,10 @@ class StreamManager(
                 startCamera(cameraManager)
             }
 
-//            attachInfoBar()
+            if (attachOverlay) {
+                AnalyticsApiImpl.track(context, Constants.Analytics.ATTACH_CLIENT_OVERLAY)
+                attachInfoBar()
+            }
 
             microphoneManager.start()
             if (muteMic) microphoneManager.mute()
@@ -319,14 +324,15 @@ class StreamManager(
     }
 
     private fun getCurrentStreamMode(): STREAMING_MODE {
-        return if (!muteCamera || shieldModeOn || donationEffectOn) STREAMING_MODE.HEAVY else STREAMING_MODE.LITE
+        return if (!muteCamera || shieldModeOn || donationEffectOn || overlayAttached) STREAMING_MODE.HEAVY else STREAMING_MODE.LITE
     }
 
     private fun attachInfoBar() {
         InfoBarBitmapPool.bitmap?.let {
+            overlayAttached = true
             enableOrDisableOpenGL()
             val imageObjectFilterRender = ImageObjectFilterRender()
-            glInterface?.setFilter(1, imageObjectFilterRender)
+            glInterface?.setFilter(2, imageObjectFilterRender)
             when (InfoBarBitmapPool.overlayType) {
                 OverlayBannerType.CUSTOM_BANNER -> {
                     val scaledBitmap = scaleKeepingAspect(it, videoEncoder2.width)
@@ -337,6 +343,7 @@ class StreamManager(
                         100.toFloat(),
                         scaleY
                     )
+                    AnalyticsApiImpl.track(context, Constants.Analytics.CUSTOM_OVERLAY_ATTACHED)
                 }
                 OverlayBannerType.INFO_BAR_BANNER -> {
                     val bitmap = Bitmap.createScaledBitmap(
@@ -356,9 +363,12 @@ class StreamManager(
                         videoEncoder2.width,
                         bitmap.height * 12
                     )
+                    AnalyticsApiImpl.track(context, Constants.Analytics.DEFAULT_OVERLAY_ATTACHED)
                 }
             }
             imageObjectFilterRender.setPosition(TranslateTo.BOTTOM)
+        } ?: run {
+            AnalyticsApiImpl.track(context, Constants.Analytics.OVERLAY_NOT_PRESENT)
         }
     }
 
@@ -690,7 +700,7 @@ class StreamManager(
 
     override fun muteCamera() {
         muteCamera = true
-        glInterface?.setFilter(2, NoFilterRender())
+        glInterface?.setFilter(3, NoFilterRender())
         cameraManager?.stopCamera()
         enableOrDisableOpenGL()
     }
@@ -710,7 +720,7 @@ class StreamManager(
                   mediaPlayer.start()*/
             }
         })
-        glInterface?.setFilter(2, surfaceFilterRender)
+        glInterface?.setFilter(3, surfaceFilterRender)
         val scale = context.resources.displayMetrics.density
 
         /*val screenWidthAtFullScale = videoEncoder2.width / 0.8
@@ -727,9 +737,10 @@ class StreamManager(
     }
 
 
-    fun setInitialState(streamCamera: Boolean, streamAudio: Boolean) {
+    fun setInitialState(streamCamera: Boolean, streamAudio: Boolean, attachOverlay: Boolean = false) {
         muteCamera = !streamCamera
         muteMic = !streamAudio
+        this.attachOverlay = attachOverlay
     }
 
     fun configurationChanged(orientation: Int = getOrientation()) {

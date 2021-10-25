@@ -1,6 +1,7 @@
 package gg.turnip.auth.helper
 
 import android.app.Activity
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -11,6 +12,7 @@ import com.facebook.login.LoginManager
 import com.facebook.login.LoginResult
 import com.facebook.share.model.ShareLinkContent
 import com.facebook.share.widget.ShareDialog
+import gg.turnip.analytics.AnalyticsApiImpl
 
 
 class FbConnectHelper {
@@ -60,6 +62,10 @@ class FbConnectHelper {
         shareDialog = ShareDialog(fragment)
     }
 
+    fun getContext() : Context? {
+        return if (activity != null) activity!!.baseContext else fragment?.requireContext()
+    }
+
     fun connect(takePublishPermission : Boolean) {
         callbackManager = CallbackManager.Factory.create()
         loginManager = LoginManager.getInstance()
@@ -76,7 +82,7 @@ class FbConnectHelper {
                 override fun onSuccess(loginResult: LoginResult?) {
                     if (loginResult != null) {
                         if (!takePublishPermission) {
-                            fbSignInListener!!.OnFbSuccess(null, loginResult.accessToken)
+                            onLoginSuccess(loginResult)
                         } else if (loginResult.recentlyGrantedPermissions.contains("public_profile")) {
                             if (fragment != null) {
                                 loginManager?.logInWithPublishPermissions(fragment , writePermissions)
@@ -84,9 +90,16 @@ class FbConnectHelper {
                                 loginManager?.logInWithPublishPermissions(activity,writePermissions)
                             }
                         } else {// getting publish permission granted here
-                            fbSignInListener!!.OnFbSuccess(null, loginResult.accessToken)
+                            onLoginSuccess(loginResult)
                         }
                     }
+                }
+
+                private fun onLoginSuccess(loginResult: LoginResult) {
+                    getContext()?.let {
+                        AnalyticsApiImpl.trackOnFirebase(it,"Login",null)
+                    }
+                    fbSignInListener!!.OnFbSuccess(null, loginResult.accessToken)
                 }
 
                 override fun onCancel() {
@@ -111,22 +124,6 @@ class FbConnectHelper {
         loginManager?.logInWithReadPermissions(fragment, readPermissions)
     }
 
-    private fun callGraphAPI(accessToken: AccessToken) {
-        val request = GraphRequest.newMeRequest(
-            accessToken
-        ) { _, response ->
-            Log.e("FB", response.toString())
-
-        }
-        val parameters = Bundle()
-        //Explicitly we need to specify the fields to get values else some values will be null.
-        parameters.putString(
-            "fields",
-            "id,birthday,email,first_name,gender,last_name,link,location,name"
-        )
-        request.parameters = parameters
-        request.executeAsync()
-    }
 
 
     fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {

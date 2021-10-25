@@ -23,11 +23,12 @@ data class RoomInfo(
     var publisherCount: Int,
     var host: Boolean,
     var roomEntryAllowed: Boolean,
+    var isBanned: Boolean,
     var inviteDynamicLink: String,
     var members: MutableList<RoomMemberInfo>,
     var club: ClubDetails?,
     var rtmToken: String,
-    var details: RoomDetails,
+        var details: RoomDetails,
     var hasRegistration: Boolean,
     var hasDonation: Boolean,
     @SerializedName("items")
@@ -38,12 +39,13 @@ data class RoomInfo(
     var hasAudience: Boolean,
     var publisher: Boolean,
     var hostNote : String?,
-    var kycStatus : String?
+    var kycStatus : String?,
+    var leaderBoard: RoomLeaderBoard
+
     ) : Serializable {
 
     fun updateData(payload: RoomEventMetadata?) {
         payload?.let {
-            memberCount = it.memberCount
             it.members?.let { list ->
                 updateMembers(list)
             }
@@ -55,6 +57,17 @@ data class RoomInfo(
             it.role?.let { r ->
                     role = r
             }
+        }
+    }
+
+    fun memberListUpdate(payload: RoomEventMetadata?) {
+        payload?.let {
+            memberCount = it.memberCount
+            it.members?.let { list ->
+                updateMembers(list)
+            }
+            audienceCount = it.audienceCount
+            publisherCount = it.publisherCount
         }
     }
 
@@ -74,6 +87,7 @@ data class RoomInfo(
         roomMembers.let { membersAll ->
             members.addAll(membersAll)
         }
+        memberCount = members.size
     }
 
     fun addMember(member : RoomMemberInfo) {
@@ -89,11 +103,18 @@ data class RoomInfo(
         payload?.members?.let {
             updateMembers(it)
         }
-        val self = members.find { it.agoraUid == Prefs.getInt(Constants.ROOM_UID) }
+        val self = findSelfFromMemberList()
         self?.let { user ->
             publisher = user.publisher
+            role = user.role
         }
     }
+    fun updateAudienceSection(payload: RoomEventMetadata?) {
+        hasAudience = payload?.hasAudience ?: hasAudience
+    }
+
+    private fun findSelfFromMemberList() =
+        members.find { it.agoraUid == Prefs.getInt(Constants.ROOM_UID) }
 
     fun updateAllData(meta: RoomEventMetadata) {
         try {
@@ -122,6 +143,16 @@ data class RoomInfo(
             Log.e(RoomDetailsContainerFragment.TAG, "onPusherEvent: ExceptionParsing",e )
         }
     }
+
+    fun updateInfoFromFirebase(memberList: List<RoomMemberInfo>) {
+        updateMembers(memberList)
+        val user = findSelfFromMemberList()
+        user?.let {
+            publisher = user.publisher
+            role = user.role
+
+        }
+    }
 }
 
 @Keep
@@ -135,11 +166,19 @@ data class RoomMemberInfo(
     val host: Boolean,
     val active : Boolean,
     val role : String,
-    val handRaised: Boolean?
-) : Serializable
+    val handRaised: Boolean?,
+    val score : Double?,
+    val interaction : String?,
+    var muted: Boolean = false,
+    var volumeInfo: Int? = null
+) : Serializable {
+    constructor(): this("","","","",-1,false,false,false,"",false,1.0,"")
+
+    fun getVolumeInfoInt() = volumeInfo ?: 0
+}
 
 @Keep
-data class RoomDetails(val description: String?, val eventTime: String?, val prizeMoney: Int?) :
+data class RoomDetails(val description: String?, val eventTime: String?, val prizeMoney: Int?,val coverImageUrl:String?) :
     Serializable
 
 @Keep
@@ -187,6 +226,10 @@ data class Fields(
     }
 }
 
+
+@Keep
+data class RoomLeaderBoard(val  imageUrls: List<String>?): Serializable
+
 @Keep
 enum class RegistrationState(val value: String) {
     ACTIVE("active"),
@@ -206,7 +249,8 @@ enum class FieldName(val value: String) {
 @Keep
 enum class FieldType(val value: String){
     TEXT("text"),
-    TEXT_AREA("textArea")
+    TEXT_AREA("textArea"),
+    SELECT("select")
 }
 
 
@@ -215,4 +259,3 @@ enum class ItemType(val value: String){
     ROOM_ENTRY("roomEntry"),
     DONATION("donation")
 }
-

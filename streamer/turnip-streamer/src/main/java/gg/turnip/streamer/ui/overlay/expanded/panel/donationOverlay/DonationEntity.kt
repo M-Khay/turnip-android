@@ -1,10 +1,12 @@
 package gg.turnip.streamer.ui.overlay.expanded.panel.donationOverlay
 
+import androidx.annotation.Keep
 import com.squareup.moshi.Json
 import com.squareup.moshi.JsonClass
 import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.Message
 import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.User
 
+@Keep
 @JsonClass(generateAdapter = true)
 data class DonationEntity(
     val eventType: String?,
@@ -18,9 +20,11 @@ data class DonationEntity(
     val user: User?
 )
 
+@Keep
 @JsonClass(generateAdapter = true)
 data class Payload(val message: Message?, val donation: Donation?)
 
+@Keep
 @JsonClass(generateAdapter = true)
 data class Donation(
     val amount: Double?,

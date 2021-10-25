@@ -19,3 +19,4 @@ object RoomRemoteConfigHelper {
 
 const val KEY_ROOM_ANNOUNCEMENT = "room_announcement"
 const val KEY_ROOM_ANNOUNCEMENT_TITLE = "room_announcement_title"
+const val KEY_ROOM_ANNOUNCEMENT_TYPE = "room_announcement_type"

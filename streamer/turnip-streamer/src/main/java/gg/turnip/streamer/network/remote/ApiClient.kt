@@ -2,9 +2,10 @@ package gg.turnip.streamer.network.remote
 
 import android.content.Context
 import com.facebook.stetho.okhttp3.StethoInterceptor
+import com.readystatesoftware.chuck.ChuckInterceptor
 import gg.turnip.streamer.BuildConfig
-import gg.turnip.streamer.network.data.CreateStreamRequest
-import gg.turnip.streamer.network.data.CustomRTMPRequestBody
+import gg.turnip.streamer.network.data.*
+import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatReplyOverlayModel
 import gg.turnip.streamer.network.data.kyc.KYCMetaData
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamDescParam
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerTwitchAuthParam
@@ -23,7 +24,7 @@ import java.util.concurrent.TimeUnit
 class ApiClient(context: Context) {
     private lateinit var apiService: ApiService
    // private var testUrl = "https://7998ad8b-adbf-479c-a259-bd951a33c8bf.mock.pstmn.io/"
-    private var baseUrl = if (BuildConfig.DEBUG)"https://asphalt.turnip.gg/" else "https://asphalt.turnip.gg"
+    private var baseUrl = Config.getURL(Config.API.TURNIP_BASE)
 
     init {
         val retrofit = initRetrofit(context)
@@ -63,6 +64,7 @@ class ApiClient(context: Context) {
                     })
                 if (BuildConfig.DEBUG) {
                     addInterceptor(interceptor)
+                    addInterceptor(ChuckInterceptor(context))
                     addNetworkInterceptor(StethoInterceptor())
                 }
 //                addInterceptor(ConnectivityAwareClient(context))
@@ -114,14 +116,23 @@ class ApiClient(context: Context) {
     suspend fun getThumbnailInfo() = apiService.getThumbnailInfo()
     suspend fun deleteThumbnail(thumbnailUrl : String) = apiService.deleteThumbnail(thumbnailUrl)
     suspend fun deleteOverlay(overlayUrl : String) = apiService.deleteOverlay(overlayUrl)
+    suspend fun replyInChat(streamId : String, chatReplyOverlayModel: ChatReplyOverlayModel) = apiService.replyInChat(streamId,chatReplyOverlayModel)
 
     suspend fun registerForKYC(request: KYCMetaData) = apiService.registerForKYC(request)
 
     suspend fun getKYCData() = apiService.getKYCData()
 
     suspend fun getEarnings() = apiService.getEarnings()
+    suspend fun updateUserProfile(updateUserRequest: UpdateUserRequest) = apiService.updateUser(updateUserRequest)
 
     suspend fun updateCustomRTMP(customRTMPRequestBody: CustomRTMPRequestBody) = apiService.updateCustomRTMP(customRTMPRequestBody)
     suspend fun downloadDonationEffect(url: String) = apiService.downloadFile(url)
+    suspend fun rtmpUpdate(data: ClientRTMPUpdate) = apiService.clientRTMPUpdate(data)
+    suspend fun rtmpPublish(data: ClientRTMPPublish) = apiService.clientRTMPPublish(data)
+    suspend fun rtmpPublishDone(data: ClientRTMPPublishDone) = apiService.clientRTMPPublishDone(data)
+
+    suspend fun getStreamHome() = apiService.getStreamHome()
+
+    suspend fun getStreamStat(streamId : String) = apiService.getStreamStat(streamId)
 
 }

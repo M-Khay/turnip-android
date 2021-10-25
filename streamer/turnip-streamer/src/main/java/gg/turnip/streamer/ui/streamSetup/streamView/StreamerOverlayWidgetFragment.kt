@@ -52,7 +52,7 @@ import kotlinx.android.synthetic.main.fragment_streamer_overlay_widget.*
 import java.lang.Exception
 
 
-class StreamerOverlayWidgetFragment() : BaseNavFragment() {
+class StreamerOverlayWidgetFragment : BaseNavFragment() {
 
     companion object {
         val TAG = StreamerOverlayWidgetFragment::class.java.name
@@ -447,6 +447,7 @@ class StreamerOverlayWidgetFragment() : BaseNavFragment() {
                             info_bar.tag = OverlayBannerType.CUSTOM_BANNER
                             InfoBarBitmapPool.bitmap = generatedBitmap
                             InfoBarBitmapPool.overlayType = OverlayBannerType.CUSTOM_BANNER
+                            sharedViewModel.infobarModel.isCustomOverlay = true // set this if user has not streamed yet after setting overlay
                         }
                     }
                     OverlayBannerType.INFO_BAR_BANNER -> {
@@ -484,6 +485,7 @@ class StreamerOverlayWidgetFragment() : BaseNavFragment() {
                                 }
                             }
                             sharedViewModel.infoBarSet = true
+                            sharedViewModel.infobarModel.isCustomOverlay = false // set this if user has not streamed yet after setting default overlay
                         }
 
                     }

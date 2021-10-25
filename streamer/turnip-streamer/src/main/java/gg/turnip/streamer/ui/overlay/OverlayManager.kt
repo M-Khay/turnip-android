@@ -42,6 +42,7 @@ import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.platform.TurnipPlatformApiImpl
+import gg.turnip.realtime.*
 import gg.turnip.streamer.R
 import gg.turnip.streamer.donation.DonationEffect
 import gg.turnip.streamer.encoder.video.Resolution
@@ -49,6 +50,7 @@ import gg.turnip.streamer.network.remote.ApiClient
 import gg.turnip.streamer.ui.overlay.expanded.ExpandedOverlay
 import gg.turnip.streamer.ui.overlay.expanded.ExpandedPortraitOverlay
 import gg.turnip.streamer.ui.overlay.expanded.footer.OverlayFooterPanelViewModel
+import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatReplyOverlayModel
 import gg.turnip.streamer.utils.Config
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Constants.Analytics.BUBBLE_NOT_VISIBLE
@@ -118,6 +120,7 @@ class OverlayManager(
         fun getSelectedResolution(): Resolution.ResolutionValue
         fun onNewBitrateSelected(newBitrate: Int)
         fun getCurrentStreamVideoBitrate(): LiveData<Long?>
+        fun sendChatReply(chatReplyOverlayModel: ChatReplyOverlayModel)
         fun getFrameDropData(): LiveData<Long>
         fun showStopStreamDialog()
         fun showStopRecordingDialog()
@@ -144,9 +147,10 @@ class OverlayManager(
     private var cameraControl: View? = null
     private var micControl: View? = null
     private var streamControl: View? = null
-    private var speakerContainer: LinearLayout? = null
-    var speakerNameTV: TextView? = null
-    var memberCountTV: TextView? = null
+    private var speakerContainer : LinearLayout? = null
+    var speakerSeparatorView : View? = null
+    var speakerNameTV : TextView? = null
+    var memberCountTV : TextView? = null
     private val windowManager = context.getSystemService(WINDOW_SERVICE) as WindowManager
 
     private var alertDialog: AlertDialog? = null
@@ -172,8 +176,10 @@ class OverlayManager(
         y = 200
 
     }
+    protected val realTimeApi = TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
 
     init {
+        realTimeApi?.connect()
         viewModel.setInternalAudioPercentage(internalAudioPercentage)
     }
 
@@ -204,7 +210,6 @@ class OverlayManager(
         if (it.volume < 20) {
             logo?.alpha = 0.7f
             speakerNameTV?.alpha = 0.7f
-            return@Observer
         } else {
             logo?.alpha = 1f
             speakerNameTV?.alpha = 1f
@@ -215,6 +220,9 @@ class OverlayManager(
             if (speakerNameTV?.text != name) {
                 speakerNameTV?.text = name
             }
+            speakerSeparatorView?.visibility = View.VISIBLE
+        } else {
+            speakerSeparatorView?.visibility = View.GONE
         }
         val profilePic: String? = it.displayPic
 
@@ -246,7 +254,8 @@ class OverlayManager(
             it.tag = ""
             it.alpha = 1f
         }
-        speakerNameTV?.text = ""
+        speakerNameTV?.text= ""
+        speakerSeparatorView?.visibility = View.GONE
         speakerNameTV?.alpha = 1f
 
     }
@@ -287,7 +296,33 @@ class OverlayManager(
     }
 
     fun subscribeEvents(channelId: String) {
-        expandedOverlay?.subscribeEvents(channelId)
+        subscribePusherEvents(channelId)
+
+    }
+
+    fun subscribePusherEvents(channelId: String) {
+        //TODO: change channel as it will be something related to stream id or user id
+        val subscribe = Subscribe(
+            channelId ?: "",
+            listOf<EventType>(
+                EventType.CHAT,
+                EventType.DONATION,
+                EventType.SUBSCRIPTION,
+                EventType.STATS,
+                EventType.RECONNECT
+            )
+        )
+        realTimeApi?.subscribe(subscribe, object : TurnipRealTimeEventListener {
+            override fun onEvent(channelType: ChannelType, eventType: EventType, data: String) {
+                Log.d(
+                    "Pusher Event",
+                    "channel: ${channelType.channelName}  event: ${eventType.eventName} data: $data"
+                )
+                expandedOverlay?.parseJson(channelType, eventType, data)
+                expandedPortraitOverlay?.parseJson(channelType, eventType, data)
+
+            }
+        })
     }
 
     fun configurationChange(orientation: Int) {
@@ -372,6 +407,10 @@ class OverlayManager(
         viewModel.selectedBitrate.observe(lifecycleOwner, Observer {
             selectedBitrateFactor = it
             listener?.onNewBitrateSelected(it)
+        })
+
+        viewModel.chatReplyEvents.observe(lifecycleOwner, Observer {
+            listener?.sendChatReply(it)
         })
     }
 
@@ -479,6 +518,8 @@ class OverlayManager(
         listenForExternalSpeakerDetail()
 
         floatingView?.let {
+            validatePusher()
+
             it.setOnTouchListener(object : View.OnTouchListener {
                 private var initialX = 0
                 private var initialY = 0
@@ -506,6 +547,7 @@ class OverlayManager(
                             //The check for Xdiff <10 && YDiff< 10 because sometime elements moves a little while clicking.
                             //So that is click event.
                             if (Xdiff < 10 && Ydiff < 10) {
+                                validatePusher()
                                 listener?.run {
                                     if (isStreaming()) {
                                         val orientation: Int =
@@ -679,6 +721,7 @@ class OverlayManager(
     private fun listenForExternalSpeakerDetail() {
         memberCountTV = floatingView?.findViewById(R.id.member_count)
         speakerNameTV = floatingView?.findViewById(R.id.speaker_name)
+        speakerSeparatorView = floatingView?.findViewById(R.id.separator)
         TurnipPlatformApiImpl.getApp().getAPI(TurnipAudioApi::class.java)
             ?.registerAudioSpeakerListener(speakerListener)
     }
@@ -908,6 +951,7 @@ class OverlayManager(
                 Constants.TRACK_START_STREAM,
                 Property(Constants.initiatedFrom, Constants.bubble)
             )
+            AnalyticsApiImpl.trackOnFirebase(context,Constants.FA_START_STREAM,null)
             listener?.startStream()
             connectingStream()
             context.getDrawable(R.drawable.stop_stream)
@@ -1135,5 +1179,9 @@ class OverlayManager(
 
     override fun applyDonationEffect(donationEffect: DonationEffect) {
         listener?.embedDonationEffect(donationEffect)
+    }
+
+    private fun validatePusher() {
+        realTimeApi?.connectIfNotConnected()
     }
 }

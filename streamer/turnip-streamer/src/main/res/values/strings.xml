@@ -70,6 +70,7 @@
     <string name="chat">Chat</string>
     <string name="subscribers">Subscribers</string>
     <string name="donations">Donations</string>
+    <string name="leaderboard">Leaderboard</string>
     <string name="effects">Effects</string>
     <string name="not_installed">Game Not Installed</string>
     <string name="install">Install</string>
@@ -264,6 +265,11 @@
     <string name="stream_delay_60_sec_sub_title">No more stream sniping</string>
     <string name="stream_delay_90_sec_title">105 Seconds</string>
     <string name="stream_delay_90_sec_sub_title">For hosting tournaments</string>
+    <string name="op_turnip_stream">Woohoo! OP Turnip Stream 🎊</string>
+    <string name="share_screenshot_stream">Take a screenshot and share your win. Tag us @turnip_live for a surprise 😉</string>
+    <string name="no_active_room">No active room 😴</string>
+    <string name="join_a_room">Start or join a Turnip audio room, invite your viewers and have fun.</string>
+    <string name="sending_only_youtube">Sending messages is currently supported only on YouTube</string>
 
     <string name="record_quality_title">Recording Resolution</string>
     <string name="record_quality_sub_title">Higher recording resolution means better quality and higher file size</string>

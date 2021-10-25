@@ -8,20 +8,33 @@ import android.view.*
 import android.widget.Chronometer
 import android.widget.FrameLayout
 import android.widget.ImageView
+import android.widget.TextView
 import androidx.core.view.isVisible
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.Observer
 import com.bumptech.glide.Glide
 import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.realtime.ChannelType
+import gg.turnip.realtime.EventType
+import gg.turnip.realtime.Subscribe
+import gg.turnip.realtime.TurnipRealTimeEventListener
 import gg.turnip.streamer.R
+import gg.turnip.streamer.donation.DonationEffect
 import gg.turnip.streamer.encoder.video.Resolution
 import gg.turnip.streamer.network.remote.ApiClient
 import gg.turnip.streamer.service.FRAME_DROP_ALERT_THRESHOLD
 import gg.turnip.streamer.ui.overlay.OverlaySharedViewModel
 import gg.turnip.streamer.ui.overlay.expanded.audioSlider.AudioSliderView
 import gg.turnip.streamer.ui.overlay.expanded.bitrateSlider.BitrateSliderView
+import gg.turnip.streamer.ui.overlay.expanded.footer.OverlayFooterPanelViewModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayPanel
+import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatOverlayPanel
+import gg.turnip.streamer.ui.overlay.expanded.panel.donationOverlay.DonationOverlayPanel
+import gg.turnip.streamer.ui.overlay.expanded.panel.effectsOverlay.EffectsOverlayModel
+import gg.turnip.streamer.ui.overlay.expanded.panel.effectsOverlay.EffectsOverlayPanel
+import gg.turnip.streamer.ui.overlay.expanded.panel.roomsOverlay.RoomsOverlayPanel
+import gg.turnip.streamer.ui.overlay.expanded.panel.subscribersOverlay.SubscribersOverlayPanel
 import gg.turnip.streamer.ui.overlay.expanded.streamReconnect.StreamReconnectView
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Log
@@ -65,6 +78,7 @@ class ExpandedPortraitOverlay(
 
     interface ExpandedPortraitOverlayListener {
         fun repositionBubble()
+        fun applyDonationEffect(donationEffect: DonationEffect)
     }
 
     private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
@@ -79,13 +93,21 @@ class ExpandedPortraitOverlay(
     private var streamReconnectView: StreamReconnectView? = null
 
     private var showAudioControls = false
-    private var frameDropCoolDownTime: Long = 0
+    private var frameDropCoolDownTime: Long = System.currentTimeMillis() + INITIAL_FRAME_DROP_ALERT_COOLDOWN
 
     private val additionalUIComponentList = mutableListOf<View>()
 
+    private var overlaySidePanel: OverlaySidePanel? = null
+    private var chatOverlayPanel: ChatOverlayPanel? = null
+    private var subscribersOverlayPanel: SubscribersOverlayPanel? = null
+    private var donationOverlayPanel: DonationOverlayPanel? = null
+    private var effectsOverlayPanel: EffectsOverlayPanel? = null
+    private var roomOverlayPanel: RoomsOverlayPanel? = null
+    private var effects = ArrayList<EffectsOverlayModel>()
+
+
     init {
         wireObserver()
-
     }
 
 
@@ -115,6 +137,28 @@ class ExpandedPortraitOverlay(
 
         viewModel.overlayFooterPanelViewModel.controllerEvent.observe(lifecycleOwner, Observer {
             configureViews(null)
+        })
+
+        viewModel.overlayFooterPanelViewModel.totalViewers.observe(lifecycleOwner, Observer {
+            overlayView?.findViewById<TextView>(R.id.total_viewer_count)?.text = it.toString()
+        })
+
+        viewModel.overlayFooterPanelViewModel.currentViewers.observe(lifecycleOwner, Observer {
+            overlayView?.findViewById<TextView>(R.id.live_count)?.text = it.toString()
+        })
+
+        viewModel.chatViewModel.chatReplyEvents.observe(lifecycleOwner, Observer {
+            sharedViewModel.sendChatReply(it)
+        })
+
+        viewModel.donationViewModel.donationEvent.observe(lifecycleOwner, Observer { donation ->
+            donation?.let { listener.applyDonationEffect(it) }
+        })
+
+        viewModel.forceReconnect.observe(lifecycleOwner, Observer {
+            if (it) {
+                sharedViewModel.handleEvent(OverlayFooterPanelViewModel.Controller.FORCE_RECONNECT)
+            }
         })
     }
 
@@ -209,7 +253,6 @@ class ExpandedPortraitOverlay(
                     .into(this)
             }
 
-
         }
 
     }
@@ -296,6 +339,29 @@ class ExpandedPortraitOverlay(
                     ) View.VISIBLE else View.GONE
             })
 
+            findViewById<FrameLayout>(R.id.content)?.apply {
+                overlaySidePanel = OverlaySidePanel(overlayView,this@ExpandedPortraitOverlay)
+                chatOverlayPanel = ChatOverlayPanel(this, lifecycleOwner, viewModel.chatViewModel)
+                subscribersOverlayPanel =
+                    SubscribersOverlayPanel(this, lifecycleOwner, viewModel.subscriberViewModel)
+                donationOverlayPanel =
+                    DonationOverlayPanel(this, lifecycleOwner, viewModel.donationViewModel)
+                effectsOverlayPanel = EffectsOverlayPanel(this, effects)
+                roomOverlayPanel = RoomsOverlayPanel(this,lifecycleOwner, viewModel.roomViewModel,::removeExpandedUI)
+                //  removeView(this)
+                addView(chatOverlayPanel!!.getView())
+            }
+
+
+            val listOfOverlays = ArrayList<OverlayPanel>()
+            chatOverlayPanel?.let { listOfOverlays.add(it) }
+            subscribersOverlayPanel?.let { listOfOverlays.add(it) }
+            effectsOverlayPanel?.let { listOfOverlays.add(it) }
+            donationOverlayPanel?.let { listOfOverlays.add(it) }
+            roomOverlayPanel?.let { listOfOverlays.add(it) }
+            overlaySidePanel?.pushOverlayPanelObject(listOfOverlays)
+
+
 
         }
     }
@@ -361,7 +427,7 @@ class ExpandedPortraitOverlay(
         if (overlayView == null) {
             overlayView =
                 LayoutInflater.from(context)
-                    .inflate(R.layout.streamer_overlay_expended_potrait_ui, null)
+                    .inflate(R.layout.streamer_portrait_overlay, null)
             initializeViews(overlayView)
 
             overlayView?.setOnTouchListener(object : View.OnTouchListener {
@@ -376,7 +442,7 @@ class ExpandedPortraitOverlay(
             })
         }
 
-        var flag: Int = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY;
+        var flag: Int = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY or WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
             flag = WindowManager.LayoutParams.TYPE_PHONE;
         }
@@ -384,8 +450,7 @@ class ExpandedPortraitOverlay(
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.MATCH_PARENT,
             WindowManager.LayoutParams.MATCH_PARENT,
-            flag,
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH,
+            flag, WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH,
             PixelFormat.TRANSLUCENT
         )
 
@@ -435,4 +500,5 @@ class ExpandedPortraitOverlay(
 
     override fun overlayCleanUp() {
     }
+
 }

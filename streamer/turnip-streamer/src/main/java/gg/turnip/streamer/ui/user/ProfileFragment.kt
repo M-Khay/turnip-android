@@ -24,6 +24,8 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager.widget.ViewPager
 import com.bumptech.glide.Glide
+import com.bumptech.glide.load.resource.bitmap.CenterCrop
+import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.facebook.AccessToken
 import com.facebook.GraphResponse
 import gg.turnip.analytics.AnalyticsApiImpl
@@ -51,7 +53,7 @@ import kotlinx.android.synthetic.main.view_profile_content.*
 import kotlinx.android.synthetic.main.view_profile_content.view.*
 import kotlinx.android.synthetic.main.view_profile_tabs.*
 
-class ProfileFragment() : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
+class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
     View.OnClickListener {
 
     private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
@@ -96,11 +98,10 @@ class ProfileFragment() : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
         ivBack.setOnClickListener(this)
         tvFAQ.setOnClickListener(this)
         tvConnectToDiscord.setOnClickListener(this)
-
         tvVersion.text = Config.getVersion(requireActivity())
         tvFAQ.visibility = if (isStreamModule()) View.VISIBLE else View.GONE
+        tvEditName.setOnClickListener(this)
         loading_view.visibility = View.GONE
-
         setUpTabsView()
         onTabSelected(true)
     }
@@ -144,6 +145,19 @@ class ProfileFragment() : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
         findNavController().navigate(R.id.recordingListFragment)
     }
 
+    private fun showLoggedInView() {
+        val profilePicUrl = Prefs.getString(Constants.PROFILE_PIC)
+
+        Glide.with(requireContext()).load(profilePicUrl)
+            .fitCenter()
+            .error(R.drawable.ic_turnip_icon_rounded)
+            .transform(CenterCrop(), RoundedCorners(72))
+            .placeholder(R.drawable.ic_turnip_icon_rounded)
+            .into(ivProfilePic as ImageView)
+
+        tvUserName.text = Prefs.getString(Constants.USER_NAME, "Turnip")
+        tvEditName.visibility = if (AuthUtils.isUserTokenPresent()) View.VISIBLE else View.GONE
+    }
 
     override fun onStart() {
         super.onStart()
@@ -255,7 +269,6 @@ class ProfileFragment() : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
 
             if (it != null) {
                 it.data.streamingAccounts?.let { it1 -> sharedViewModel.processStreamingAccounts(it1) }
-
                 onMeDataUpdated(view)
             } else {
                 sharedViewModel.selectedStreamingPlatform.remove(StreamerSharedViewModel.StreamingPlatform.YOUTUBE)
@@ -392,12 +405,14 @@ class ProfileFragment() : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
         configureFBLayout(requireActivity(), view)
         configureTwitchLayout(requireActivity(), view)
         showLogoutButton()
+        showLoggedInView()
         updateKYCView()
         profile_tab_switcher.adapter?.notifyDataSetChanged()
     }
 
     override fun onResume() {
         super.onResume()
+        showLoggedInView()
         App.getAPI(InAppNotificationApi::class.java)?.hideInAppHeaderNotification()
     }
 
@@ -689,6 +704,8 @@ class ProfileFragment() : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
             R.id.tvConnectToDiscord -> Config.openLink(requireActivity(), Constants.Links.DISCORD)
 
             R.id.ivBack -> findNavController().popBackStack()
+
+            R.id.tvEditName -> findNavController().navigate(R.id.editProfileFragment)
         }
     }
 

@@ -1,10 +1,17 @@
 package gg.turnip.realtime
 
+import android.content.Context
+import com.google.firebase.database.ValueEventListener
+
 interface TurnipRealTimeApi {
     fun connect()
     fun subscribe(subscribe: Subscribe, eventListener: TurnipRealTimeEventListener)
     fun unSubscribe(channelId: String);
     fun connectIfNotConnected()
+
+    //firebase database
+    fun subscribeToAudioRoom(channelKey: String?, valueEventListener : ValueEventListener)
+    fun unsubscribeToAudioRoom(channelKey: String?, valueEventListener : ValueEventListener)
 }
 
 interface TurnipRealTimeEventListener {
@@ -30,7 +37,8 @@ enum class EventType(val eventName: String) {
     SWITCH_TO_HOST("room.switchToHost"),
     SWITCH_TO_AUDIENCE("room.switchToAudience"),
     ROOM_UPDATE_MEMBERS("room.memberListUpdate"),
-    ROOM_UPDATE("room.update")
+    ROOM_UPDATE("room.update"),
+    ROOM_TOGGLE_AUDIENCE("room.toggleAudience")
 }
 
 enum class ChannelType(val channelName: String) {

@@ -6,6 +6,7 @@ import android.content.res.Resources
 import android.graphics.Bitmap
 import android.os.Build
 import androidx.fragment.app.FragmentActivity
+import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
@@ -26,8 +27,11 @@ import gg.turnip.streamer.encoder.video.Resolution
 import gg.turnip.streamer.infobar.InfoBarModel
 import gg.turnip.streamer.network.data.*
 import gg.turnip.streamer.network.data.kyc.EarningsResponse
+import gg.turnip.streamer.network.data.stream.StreamHomeData
+import gg.turnip.streamer.network.data.stream.StreamHomeResponse
 import gg.turnip.streamer.network.enitity.UserInfo
 import gg.turnip.streamer.network.remote.*
+import gg.turnip.streamer.ui.streamEnd.StreamStatResponse
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.StreamChannelDialog
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.selectLanguage.StreamSelectLanguageDialog
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamDelay.StreamDelayBottomSheet
@@ -75,6 +79,9 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     private val scope = CoroutineScope(coroutineContext)
     private val repository = ApiClient(context)
     private var streamId: String? = null
+
+    var streamKey: String? = null
+        private set
     var channelId: String? = null
     val selectedStreamingPlatform = mutableListOf<StreamingPlatform>()
     var streamTitle: String? = null
@@ -240,6 +247,8 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     var rtmpUrl: String? = null
     var streamCamera: Boolean? = null
     var streamAudio: Boolean? = null
+    var streamOverlay: Boolean = false
+    var clientStream: Boolean = false
 
 
     var googleAuthToken = MutableLiveData<String>()
@@ -358,10 +367,20 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                         versionDetails.first
                     ),
                     selectedGame.value!!.title!!,
-                    InfoBar(infoBarId, socialInfo),
+                    InfoBar(infoBarId, socialInfo?.apply {
+                        SocialInfo(
+                            paytm?.takeIf { it.isNotEmpty() },
+                            upiHandle?.takeIf { it.isNotEmpty() },
+                            twitterHandle?.takeIf { it.isNotEmpty() },
+                            facebookHandle?.takeIf { it.isNotEmpty() },
+                            instagramHandle?.takeIf { it.isNotEmpty() }
+                        )
+                    }
+                    ),
                     if (infoBarSet) infobarModel.overlayUrl?.split("?")?.get(0) else null,
                     if (thumbnailSet) thumbnailUrl?.split("?")?.get(0) else null,
-                    selectedStreamDelay.value?.delayValueInSec ?: 0
+                    selectedStreamDelay.value?.delayValueInSec ?: 0,
+                    infobarModel.isCustomOverlay
                 )
             )
         }
@@ -382,8 +401,12 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                     )
                 if (data != null) {
                     rtmpUrl = data.data.rtmp.url
+                    streamKey = data.data.rtmp.streamkey
                     streamId = data.data._id
                     channelId = data.data.channelId
+                    streamOverlay = (data.data.clientOverlay ?: false)
+                    clientStream = data.data.clientStream ?: false
+
                     _showLoader.postValue(false)
                 } else {
                     rtmpUrl = null
@@ -426,7 +449,6 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     }
 
     fun getStreamId() = streamId
-
 
     fun meData(accessToken: String) {
         accessToken.takeIf { it.isNotEmpty() }?.apply { getMeData(this) }
@@ -600,7 +622,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     private fun setUpOverlayInfo(response: StreamMeDataResponse) {
         response.data.customOverlay?.let { infobarModel.isCustomOverlay = it }
         response.data.overlayUrl?.let {
-            if (it.isNotEmpty()) it[0] else null
+            if (it.isNotEmpty()) it.last() else null
         }?.also {
             infobarModel.overlayUrl = it
             viewModelScope.launch(Dispatchers.IO) {
@@ -704,6 +726,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
         Prefs.putString(Constants.ACCESS_TOKEN, userData.accessToken)
         Prefs.putString(Constants.USER_ID, userData.id)
         Prefs.putString(Constants.FIRST_NAME, userData.name.firstName)
+        Prefs.putString(Constants.USER_NAME, userData.name.firstName + " "+ userData.name.lastName ?: "")
         Prefs.putString(Constants.LAST_NAME, userData.name.lastName)
         Prefs.putString(Constants.PROFILE_PIC, userData.profilePicUrl)
         Prefs.putString(Constants.EMAIL, userData.email)
@@ -790,6 +813,44 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     var loginWithFB = MutableLiveData<Boolean>()
     var loginWithYt = MutableLiveData<Boolean>()
     var loginWithTwitch = MutableLiveData<Boolean>()
+
+
+    val streamHome: LiveData<StatefulResult<StreamHomeResponse>>
+        get() = _streamHome
+    private val _streamHome = MutableLiveData<StatefulResult<StreamHomeResponse>>()
+
+    fun getStreamHome() {
+        scope.launch(ApiConstant.context) {
+            try {
+                val data =
+                    StatefulResponseHandler(_streamHome) {
+                       repository.getStreamHome()
+                    }.handleResponse(context)
+            } catch (e: Exception) {
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : api/v1/streams/homep")
+            }
+        }
+    }
+
+
+    val streamEndStat: LiveData<StatefulResult<StreamStatResponse>>
+        get() = _streamEndStat
+    private val _streamEndStat = MutableLiveData<StatefulResult<StreamStatResponse>>()
+
+    fun getStreamHome(streamId : String) {
+        scope.launch(ApiConstant.context) {
+            try {
+                val data =
+                    StatefulResponseHandler(_streamEndStat) {
+                       repository.getStreamStat(streamId)
+                    }.handleResponse(context)
+            } catch (e: Exception) {
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : api/v1/streams/$streamId/stats")
+            }
+        }
+    }
 
 
 }

@@ -59,7 +59,7 @@
         android:id="@+id/StreamGameEndFragment"
         android:name="gg.turnip.streamer.ui.streamEnd.StreamEndFragment"
         android:label="@string/stream_start_fragment_label"
-        tools:layout="@layout/fragment_game_start_stream">
+        tools:layout="@layout/fragment_stream_end">
 
         <action
             android:id="@+id/action_StreamGameStartFragment_to_StreamGameSelectFragment"
@@ -93,6 +93,9 @@
         <action
             android:id="@+id/action_ProfileFragment_to_recordingListFragment"
             app:destination="@id/recordingListFragment" />
+        <action
+            android:id="@+id/action_ProfileFragment_to_editProfileFragment"
+            app:destination="@id/editProfileFragment" />
     </fragment>
 
     <fragment
@@ -228,6 +231,11 @@
         android:id="@+id/recordingOngoingFragment"
         android:name="gg.turnip.streamer.ui.screenRecorder.RecordingOngoingFragment"
         android:label="RecordingOngoingFragment" />
+    <fragment
+        android:id="@+id/editProfileFragment"
+        android:name="gg.turnip.streamer.ui.user.EditProfileFragment"
+        android:label="fragment_edit_profile"
+        tools:layout="@layout/fragment_edit_profile" />
 
 
 </navigation>

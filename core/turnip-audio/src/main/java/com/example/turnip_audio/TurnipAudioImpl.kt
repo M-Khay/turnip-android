@@ -2,6 +2,7 @@ package com.example.turnip_audio
 
 import android.util.Log
 import androidx.lifecycle.MutableLiveData
+import com.example.turnip_audio.data.RoomData
 import com.example.turnip_audio.data.SpeakerData
 import java.util.*
 
@@ -11,6 +12,7 @@ class TurnipAudioImpl : TurnipAudioApi {
     private var listeners: MutableList<AudioSourceListener> = mutableListOf()
     private var speakerData : MutableLiveData<SpeakerData>? = null
     private var speakerListeners: MutableList<AudioSpeakerListener> = mutableListOf()
+    private var roomData : RoomData? = null
 
 
     override fun addAudioSourceBuffer(buffer: Queue<ByteArray>) {
@@ -85,6 +87,12 @@ class TurnipAudioImpl : TurnipAudioApi {
             }
         }
     }
+
+    override fun updateRoomInfo(data: RoomData?) {
+        roomData = data
+    }
+
+    override fun getCurrentRoomInfo() = roomData
 
     companion object {
         const val TAG = "TurnipAudioApiImpl"

@@ -27,8 +27,9 @@ class StreamerOverlayPaymentDetailsFragmentViewModel : ViewModel() {
         dataList.forEach { data ->
             data.takeIf { it.value.isNotEmpty() }?.let {
                 _infoWidgetDataList.add(it)
-                infoBarList.add(InfoBar(it.infoType, it.value))
             }
+            //update database list with complete data
+            infoBarList.add(InfoBar(data.infoType, data.value))
         }
         // save infoBar data to DB.
         viewModelScope.launch(Dispatchers.IO) {

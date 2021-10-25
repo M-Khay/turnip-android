@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.content.res.Resources.Theme
 import android.graphics.*
 import android.graphics.drawable.Drawable
@@ -22,6 +23,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.browser.customtabs.CustomTabsIntent
 import androidx.fragment.app.FragmentActivity
+import gg.turnip.streamer.BuildConfig
 import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamerError.ErrorParam
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamerError.StreamerErrorBottomSheet
@@ -71,10 +73,11 @@ object Config {
     ).toInt()
 
     fun showCustomToastWhileStreaming(message: String, context: Context) {
+        val isPortrait = context.resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT
         GlobalScope.launch(Dispatchers.Main) {
             val layoutInflater =
                 LayoutInflater.from(context)
-                    .inflate(R.layout.custom_toast_while_streaming, null) as RelativeLayout
+                    .inflate(if (isPortrait) R.layout.custom_toast_while_streaming_portrait else R.layout.custom_toast_while_streaming, null) as RelativeLayout
             (layoutInflater.findViewById<TextView>(R.id.toastText)).text = message
             val toast = Toast(context)
             toast.duration = Toast.LENGTH_SHORT
@@ -235,4 +238,21 @@ object Config {
         return output
     }
 
+    fun getURL(api: API): String {
+        val debug = BuildConfig.DEBUG
+         return when(api) {
+            API.YT_LOGIN -> if(debug) "https://accounts.google.com/o/oauth2/v2/auth?access_type=offline&scope=https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fyoutube%20https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.email%20https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.profile&response_type=code&client_id=980128397010-p88ejh3u65bv4qs7gcqelp04024ve1p9.apps.googleusercontent.com&redirect_uri=https%3A%2F%2Ffortnite.turnip.gg%2Fapi%2Fv1%2Foauth%2Fredirect%2Fgoogle&prompt=consent" else
+                "https://accounts.google.com/o/oauth2/v2/auth?access_type=offline&scope=https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fyoutube%20https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.email%20https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.profile&response_type=code&client_id=980128397010-p88ejh3u65bv4qs7gcqelp04024ve1p9.apps.googleusercontent.com&redirect_uri=https%3A%2F%2Fasphalt.turnip.gg%2Fapi%2Fv1%2Foauth%2Fredirect%2Fgoogle&prompt=consent"
+            API.TWITCH_LOGIN -> if(debug) "https://id.twitch.tv/oauth2/authorize?client_id=eell16ys90q2oaiwjdiwvp7k5onmws&redirect_uri=https://fortnite.turnip.gg/api/v1/oauth/redirect/twitch&response_type=code&scope=channel:read:stream_key%20user:read:email%20chat:read%20chat:edit%20channel:manage:broadcast&force_verify=true" else
+            "https://id.twitch.tv/oauth2/authorize?client_id=eell16ys90q2oaiwjdiwvp7k5onmws&redirect_uri=https://asphalt.turnip.gg/api/v1/oauth/redirect/twitch&response_type=code&scope=channel:read:stream_key%20user:read:email%20chat:read%20chat:edit%20channel:manage:broadcast&force_verify=true"
+
+            API.TURNIP_BASE -> if (debug) "https://fortnite.turnip.gg/" else "https://asphalt.turnip.gg"
+        }
+    }
+
+    sealed class API {
+        object YT_LOGIN : API()
+        object TWITCH_LOGIN : API()
+        object TURNIP_BASE : API()
+    }
 }

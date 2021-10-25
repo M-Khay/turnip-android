@@ -1115,7 +1115,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp, StreamManager.Stre
         mainHandler.post {
             Toast.makeText(
                 this,
-                "Recording Stored @ Internal Storage/ DCIM/ Turnip Screen Recording",
+                "Recording saved successfully. You can view your recorded file from Turnip app.",
                 Toast.LENGTH_LONG
             ).show()
         }

@@ -6,6 +6,6 @@ interface ContainerFragmentListener {
     fun onDoneClicked()
 }
 
-open class InfoContainerBaseFragment(containerFragmentListener: ContainerFragmentListener) : Fragment() {
+open class InfoContainerBaseFragment(containerFragmentListener: ContainerFragmentListener?) : Fragment() {
     val mContainerFragmentListener = containerFragmentListener
 }

@@ -267,5 +267,6 @@
     <string name="share_screenshot_stream">Take a screenshot and share your win. Tag us @turnip_live for a surprise 😉</string>
     <string name="no_active_room">No active room 😴</string>
     <string name="join_a_room">Start or join a Turnip audio room, invite your viewers and have fun.</string>
+    <string name="sending_only_youtube">Sending messages is currently supported only on YouTube</string>
 
 </resources>

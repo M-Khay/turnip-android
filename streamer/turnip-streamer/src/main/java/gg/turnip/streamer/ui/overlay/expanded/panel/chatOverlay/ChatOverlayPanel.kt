@@ -9,7 +9,6 @@ import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.*
 import androidx.appcompat.widget.SwitchCompat
-import androidx.core.content.ContentProviderCompat.requireContext
 import androidx.core.widget.addTextChangedListener
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.Observer
@@ -41,7 +40,7 @@ class ChatOverlayPanel(
     private var recyclerView: RecyclerView? = null
     private var emptyState: View? = null
     private var replyInChat: View? = null
-    private var chatText: EditText? = null
+    private var chatEditText: EditText? = null
     private var submitBtn: ImageView? = null
     private var chatAlertSwitchCompat: SwitchCompat? = null
     private var overlayChatControllerView: View? = null
@@ -90,6 +89,7 @@ class ChatOverlayPanel(
         chatViewModel.chatEvents.observe(lifecycleOwner, Observer {
             populateChat(it)
         })
+
     }
 
     private fun fillContent(view: View): View {
@@ -119,7 +119,7 @@ class ChatOverlayPanel(
 
 
             replyInChat?.run {
-                chatText = this.findViewById(
+                chatEditText = this.findViewById(
                     R.id.chat_text
                 )
                 submitBtn = this.findViewById(R.id.submit_btn)
@@ -232,14 +232,14 @@ class ChatOverlayPanel(
     }
 
     private fun sendReplyAndCloseKeyboard() {
-        chatText?.text.toString().run {
+        chatEditText?.text.toString().run {
             if (isNotEmpty()) {
-                chatText?.hideKeyboard()
+                chatEditText?.hideKeyboard()
                 if (chatViewModel.isUserFirstReply) {
                     showReplyInChatNotes()
                 }
                 chatViewModel.sendChatReply(this)
-                chatText?.text?.clear()
+                chatEditText?.text?.clear()
                 lastEnteredText = ""
             }
 

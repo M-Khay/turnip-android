@@ -43,6 +43,7 @@ import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
 import gg.turnip.streamer.screenCapture.ScreenCaptureManager
 import gg.turnip.streamer.ui.overlay.OverlayManager
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.PermissionDescriptionBottomSheet
+import gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container.infobar.StreamerAddOverlayWidgetViewModel
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.PermissionHelper
 import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_SCREEN_CAPTURE
@@ -137,7 +138,7 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
             setUpPreviousSelections()
         }
 
-        viewModel.getOverlayInfo()
+        //viewModel.getOverlayInfo()
     }
 
     private fun setUpPreviousSelections() {

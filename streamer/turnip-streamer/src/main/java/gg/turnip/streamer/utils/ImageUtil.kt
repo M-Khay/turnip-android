@@ -5,14 +5,19 @@ import android.content.ContextWrapper
 import android.content.res.Resources
 import android.graphics.Bitmap
 import android.graphics.ImageDecoder
+import android.graphics.drawable.AnimatedImageDrawable
 import android.graphics.drawable.BitmapDrawable
 import android.net.Uri
 import android.os.Build
 import android.provider.MediaStore
 import android.provider.OpenableColumns
 import androidx.appcompat.app.AppCompatActivity
-import java.io.File
-import java.io.FileOutputStream
+import com.bumptech.glide.gifdecoder.GifDecoder
+import com.bumptech.glide.gifdecoder.StandardGifDecoder
+import com.bumptech.glide.load.resource.gif.GifBitmapProvider
+import com.bumptech.glide.load.resource.gif.GifDrawableEncoder
+import gg.turnip.streamer.network.data.overlay.GetOverlayUrlRequestBody
+import java.io.*
 
 object ImageUtil {
     const val MAX_THUMBNAIL_SIZE: Long = 2000000
@@ -25,7 +30,32 @@ object ImageUtil {
                 if (cursor.getLong(sizeIndex) > MAX_THUMBNAIL_SIZE) return false
             }
         return true
+    }
 
+    fun getImageUploadSize(imageUri: Uri, context: Context): Long {
+        context.contentResolver.query(imageUri, null, null, null, null)
+            ?.use { cursor ->
+                val sizeIndex = cursor.getColumnIndex(OpenableColumns.SIZE)
+                cursor.moveToFirst()
+                return cursor.getLong(sizeIndex)
+            }
+        return 0
+    }
+
+    fun getRequestBodyForUpload(context: Context, imageUri: Uri?, reason : String) : GetOverlayUrlRequestBody? {
+        try {
+            val mimeType = context.contentResolver.getType(imageUri!!)
+            val size = context.contentResolver.query(imageUri, null, null, null, null)
+                ?.use { cursor ->
+                    val sizeIndex = cursor.getColumnIndex(OpenableColumns.SIZE)
+                    cursor.moveToFirst()
+                    cursor.getLong(sizeIndex)
+                }
+            return GetOverlayUrlRequestBody(mimeType!!, size!!,reason )
+        } catch (e : java.lang.Exception) {
+            Log.e("ImageUtil", "getRequestBodyForUpload: ${e.localizedMessage}",e )
+        }
+        return null
     }
 
     fun validateOverlayImageProperties(imageUri: Uri, context: Context): Boolean {
@@ -93,6 +123,62 @@ object ImageUtil {
             Log.e("SAVE_IMAGE", e.message!!, e)
         }
         return myCustomOverlayFile
+    }
+
+    fun saveCustomOverlayGifBitmapFromUri(context: Context, uri: Uri): File {
+        val cw = ContextWrapper(context)
+        val directory = cw.getDir("profile", AppCompatActivity.MODE_PRIVATE)
+        if (!directory.exists()) {
+            directory.mkdir()
+        }
+        val myCustomOverlayFile = File(directory, "custom_overlay.gif")
+        val inputStream : InputStream? = context.contentResolver.openInputStream(uri)
+        copyStreamToFile(inputStream!!,myCustomOverlayFile)
+        return myCustomOverlayFile
+    }
+
+    private fun copyStreamToFile(inputStream: InputStream, outputFile: File) {
+        inputStream.use { input ->
+            val outputStream = FileOutputStream(outputFile)
+            outputStream.use { output ->
+                val buffer = ByteArray(4 * 1024) // buffer size
+                while (true) {
+                    val byteCount = input.read(buffer)
+                    if (byteCount < 0) break
+                    output.write(buffer, 0, byteCount)
+                }
+                output.flush()
+            }
+        }
+    }
+
+    fun getBytesFromFile(file: File): ByteArray? {
+        try {
+            val length = file.length()
+            if (length > Int.MAX_VALUE) {
+                throw IOException("File is too large!")
+            }
+            val bytes = ByteArray(length.toInt())
+            var offset = 0
+            var numRead = 0
+            val `is`: InputStream = FileInputStream(file)
+            try {
+                while (offset < bytes.size
+                    && `is`.read(bytes, offset, bytes.size - offset).also({ numRead = it }) >= 0
+                ) {
+                    offset += numRead
+                }
+            } finally {
+                `is`.close()
+            }
+            if (offset < bytes.size) {
+                throw IOException("Could not completely read file " + file.name)
+            }
+            return bytes
+        } catch (e :Exception) {
+            Log.e("ImageUtil", "getBytesFromFile: ${e.localizedMessage}", e)
+        }
+        return null
     }
 
 

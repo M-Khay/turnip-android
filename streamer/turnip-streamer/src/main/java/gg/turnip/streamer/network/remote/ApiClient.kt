@@ -7,6 +7,7 @@ import gg.turnip.streamer.BuildConfig
 import gg.turnip.streamer.network.data.*
 import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatReplyOverlayModel
 import gg.turnip.streamer.network.data.kyc.KYCMetaData
+import gg.turnip.streamer.network.data.overlay.GetOverlayUrlRequestBody
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamDescParam
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerTwitchAuthParam
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerFBAuthParam
@@ -134,5 +135,7 @@ class ApiClient(context: Context) {
     suspend fun getStreamHome() = apiService.getStreamHome()
 
     suspend fun getStreamStat(streamId : String) = apiService.getStreamStat(streamId)
+
+    suspend fun getUploadUrl(data : GetOverlayUrlRequestBody) = apiService.getUploadUrl(data.mimeType,data.size,data.reason)
 
 }

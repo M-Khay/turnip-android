@@ -4,7 +4,9 @@ import android.app.Application
 import android.content.Intent
 import android.content.res.Resources
 import android.graphics.Bitmap
+import android.net.Uri
 import android.os.Build
+import android.widget.Toast
 import androidx.fragment.app.FragmentActivity
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.AndroidViewModel
@@ -27,6 +29,8 @@ import gg.turnip.streamer.encoder.video.Resolution
 import gg.turnip.streamer.infobar.InfoBarModel
 import gg.turnip.streamer.network.data.*
 import gg.turnip.streamer.network.data.kyc.EarningsResponse
+import gg.turnip.streamer.network.data.overlay.GetOverlayUrlRequestBody
+import gg.turnip.streamer.network.data.overlay.GetOverlayUrlResponse
 import gg.turnip.streamer.network.data.stream.StreamHomeData
 import gg.turnip.streamer.network.data.stream.StreamHomeResponse
 import gg.turnip.streamer.network.enitity.UserInfo
@@ -48,6 +52,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import okhttp3.ResponseBody
+import java.io.File
 import kotlin.coroutines.CoroutineContext
 
 class StreamerSharedViewModel(private val context: Application) : AndroidViewModel(context),
@@ -107,6 +113,10 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     var meDataResponse = MutableLiveData<StreamMeDataResponse>()
     var stopStreamService = MutableLiveData<Boolean>()
     val infobarModel = InfoBarModel(repository, context)
+
+    val selectedImageURI: LiveData<Uri>
+        get() = _selectedImageURI
+    val _selectedImageURI = MutableLiveData<Uri>()
 
     var earningResponse = MutableLiveData<StatefulResult<EarningsResponse>>()
 
@@ -329,7 +339,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
             val versionDetails = Config.getVersionAndBuildNumber(context)
             return CreateStreamRequest(
                 CreateStreamRequestData(
-                    streamTitle ?: "Default Title",
+                    /*streamTitle ?: "Default Title",*/"testgif321",
                     streamDescription ?: "Default description",
                     getStreamTargets(),
                     Video(
@@ -848,6 +858,42 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
             } catch (e: Exception) {
                 TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
                     ?.logExceptionWithMessage(e, "API : api/v1/streams/$streamId/stats")
+            }
+        }
+    }
+
+    fun fetchOverlayInfoForDetails(data: GetOverlayUrlRequestBody, selectedImage: Uri) {
+        _showLoader.postValue(true)
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                ResponseHandler(repository.getUploadUrl(data)).handleResponse(context)?.let {
+                    val customOverlayFile =
+                        ImageUtil.saveCustomOverlayGifBitmapFromUri(context, selectedImage)
+                    _selectedImageURI.postValue(selectedImage)
+                    uploadOverlay(it.data!!.uploadUrl,customOverlayFile)
+                }
+            } catch (e: java.lang.Exception) {
+                _showLoader.postValue(false)
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : /api/v1/stream`s/overlays")
+            }
+        }
+    }
+
+    private fun uploadOverlay(thumbnailUploadUrl : String, thumbnailFile : File) {
+        viewModelScope.launch(ApiConstant.context) {
+            try {
+                thumbnailUploadUrl.let {
+                    val data = ResponseHandler(repository.uploadImage(it, thumbnailFile))
+                        .handleResponse(context)
+                    if (data != null) {
+                        _showLoader.postValue(false)
+                    }
+                }
+            }catch (e: java.lang.Exception) {
+                _showLoader.postValue(false)
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : Upload Image $thumbnailUploadUrl")
             }
         }
     }

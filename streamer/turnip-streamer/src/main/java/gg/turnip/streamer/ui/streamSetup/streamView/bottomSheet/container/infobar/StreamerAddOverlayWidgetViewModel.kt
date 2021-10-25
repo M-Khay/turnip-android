@@ -1,30 +1,32 @@
 package gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container.infobar
 
+import android.app.Application
 import android.content.Context
 import android.graphics.ImageDecoder
 import android.net.Uri
 import android.os.Build
 import android.provider.MediaStore
+import androidx.core.net.toFile
 import androidx.core.net.toUri
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.ViewModel
+import androidx.lifecycle.*
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.R
 import gg.turnip.streamer.db.CustomBanner
 import gg.turnip.streamer.infobar.InfoBarModel
-import gg.turnip.streamer.network.remote.ApiClient
+import gg.turnip.streamer.network.data.overlay.GetOverlayUrlRequestBody
+import gg.turnip.streamer.network.data.overlay.GetOverlayUrlResponse
+import gg.turnip.streamer.network.remote.*
 import gg.turnip.streamer.ui.streamSetup.streamView.*
 import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.ImageUtil
 import gg.turnip.streamer.utils.Prefs
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import okhttp3.ResponseBody
+import java.io.File
 
-class StreamerAddOverlayWidgetViewModel : ViewModel() {
-
-    val selectedImageURI: LiveData<Uri>
-        get() = _selectedImageURI
-    val _selectedImageURI = MutableLiveData<Uri>()
-
+class StreamerAddOverlayWidgetViewModel(private val context: Application) : AndroidViewModel(context) {
 
     private val listOfInfoBar: List<InfoBar>
         get() = listOf(

@@ -25,11 +25,16 @@ import gg.turnip.streamer.ui.overlay.expanded.footer.OverlayFooterPanel
 import gg.turnip.streamer.ui.overlay.expanded.footer.OverlayFooterPanelViewModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayPanel
 import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatOverlayPanel
+import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatOverlayViewModel
+import gg.turnip.streamer.ui.overlay.expanded.panel.donationOverlay.DonationOverlayModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.donationOverlay.DonationOverlayPanel
+import gg.turnip.streamer.ui.overlay.expanded.panel.donationOverlay.DonationOverlayViewModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.effectsOverlay.EffectsOverlayModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.effectsOverlay.EffectsOverlayPanel
 import gg.turnip.streamer.ui.overlay.expanded.panel.roomsOverlay.RoomsOverlayPanel
+import gg.turnip.streamer.ui.overlay.expanded.panel.roomsOverlay.RoomsOverlayViewModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.subscribersOverlay.SubscribersOverlayPanel
+import gg.turnip.streamer.ui.overlay.expanded.panel.subscribersOverlay.SubscribersOverlayViewModel
 import gg.turnip.streamer.utils.Constants
 import kotlinx.android.synthetic.main.streamer_overlay_expanded_footer_ui.view.*
 import kotlinx.android.synthetic.main.streamer_overlay_expanded_footer_ui.view.adjust_bitrate_info
@@ -47,6 +52,11 @@ class ExpandedOverlay(
     lifecycleOwner: LifecycleOwner,
     private val listener: ExpandedOverlayListener,
     sharedViewModel: OverlaySharedViewModel,
+    val chatViewModel : ChatOverlayViewModel,
+    val donationViewModel : DonationOverlayViewModel,
+    val subscriberViewModel : SubscribersOverlayViewModel,
+    val roomViewModel : RoomsOverlayViewModel,
+    private val expandedOverlayViewModel : ExpandedOverlayViewModel,
     micOn: Boolean,
     cameraOn: Boolean,
     screenShareOn: Boolean,
@@ -67,7 +77,8 @@ class ExpandedOverlay(
         selectedBitrateFactor,
         selectedResolution,
         streamOn,
-        repository
+        repository,
+        expandedOverlayViewModel
     ) {
 
     interface ExpandedOverlayListener {
@@ -98,7 +109,7 @@ class ExpandedOverlay(
     }
 
     private fun wireObserver() {
-        viewModel.chatViewModel.chatReplyEvents.observe(lifecycleOwner, Observer {
+        chatViewModel.chatReplyEvents.observe(lifecycleOwner, Observer {
             sharedViewModel.sendChatReply(it)
         })
         viewModel.overlayFooterPanelViewModel.controllerEvent.observe(lifecycleOwner, Observer {
@@ -120,7 +131,7 @@ class ExpandedOverlay(
                 sharedViewModel.setSelectedBitrate(it)
             })
 
-        viewModel.donationViewModel.donationEvent.observe(lifecycleOwner, Observer { donation ->
+        donationViewModel.donationEvent.observe(lifecycleOwner, Observer { donation ->
             donation?.let { listener.applyDonationEffect(it) }
         })
 
@@ -161,10 +172,6 @@ class ExpandedOverlay(
             viewModel.overlayFooterPanelViewModel.micOn,
             viewModel.overlayFooterPanelViewModel.cameraOn
         )
-    }
-
-    override fun overlayCleanUp() {
-        viewModel.cleanUp()
     }
 
     fun isOverlayShown() = overlayVisible
@@ -225,13 +232,13 @@ class ExpandedOverlay(
 
             findViewById<FrameLayout>(R.id.content)?.apply {
 
-                chatOverlayPanel = ChatOverlayPanel(this, lifecycleOwner, viewModel.chatViewModel)
+                chatOverlayPanel = ChatOverlayPanel(this, lifecycleOwner, chatViewModel)
                 subscribersOverlayPanel =
-                    SubscribersOverlayPanel(this, lifecycleOwner, viewModel.subscriberViewModel)
+                    SubscribersOverlayPanel(this, lifecycleOwner, subscriberViewModel)
                 donationOverlayPanel =
-                    DonationOverlayPanel(this, lifecycleOwner, viewModel.donationViewModel)
+                    DonationOverlayPanel(this, lifecycleOwner, donationViewModel)
                 effectsOverlayPanel = EffectsOverlayPanel(this, effects)
-                roomOverlayPanel = RoomsOverlayPanel(this,lifecycleOwner, viewModel.roomViewModel,null)
+                roomOverlayPanel = RoomsOverlayPanel(this,lifecycleOwner, roomViewModel,null)
                 //  removeView(this)
                 addView(chatOverlayPanel!!.getView())
             }

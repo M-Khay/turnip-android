@@ -17,24 +17,9 @@ import gg.turnip.streamer.ui.overlay.expanded.panel.subscribersOverlay.Subscribe
 import gg.turnip.streamer.utils.Constants
 import kotlinx.coroutines.*
 
-class ExpandedOverlayViewModel(micOn: Boolean, cameraOn: Boolean, screenShareOn: Boolean,streamOn: () -> Boolean,internalAudioFactor : Int, selectedBitrateFactor : Int, repository: ApiClient) {
-    private val moshi = Moshi.Builder().build()
-    private val coroutineScope = CoroutineScope(Dispatchers.Default+Job())
+class ExpandedOverlayViewModel(micOn: Boolean, cameraOn: Boolean, screenShareOn: Boolean,streamOn: () -> Boolean,internalAudioFactor : Int, selectedBitrateFactor : Int, repository: ApiClient,
+val overlayFooterPanelViewModel : OverlayFooterPanelViewModel) {
 
-    val chatViewModel: ChatOverlayViewModel = ChatOverlayViewModel(moshi)
-    val donationViewModel: DonationOverlayViewModel = DonationOverlayViewModel(repository, moshi)
-    val subscriberViewModel: SubscribersOverlayViewModel = SubscribersOverlayViewModel(moshi)
-    val overlayFooterPanelViewModel: OverlayFooterPanelViewModel =
-        OverlayFooterPanelViewModel(
-            moshi,
-            micOn,
-            cameraOn,
-            screenShareOn,
-            streamOn,
-            internalAudioFactor,
-            selectedBitrateFactor
-        )
-    val roomViewModel : RoomsOverlayViewModel = RoomsOverlayViewModel()
 
     var currentVideoBitrate : LiveData<Long?>? = null
 
@@ -43,7 +28,8 @@ class ExpandedOverlayViewModel(micOn: Boolean, cameraOn: Boolean, screenShareOn:
     val forceReconnect: LiveData<Boolean>
         get() = _forceReconnect
 
-    private val _forceReconnect = MutableLiveData<Boolean>()
+    val _forceReconnect = MutableLiveData<Boolean>()
+
 
     fun updateState(stateEventExpanded: ExpandedOverlayUpdateStateEvent) {
         when(stateEventExpanded) {
@@ -56,25 +42,6 @@ class ExpandedOverlayViewModel(micOn: Boolean, cameraOn: Boolean, screenShareOn:
         }
     }
 
-    fun parseJSON(channelType: ChannelType, eventType: EventType, data: String, context: Context) {
-        coroutineScope.launch(Dispatchers.Default) {
-            when (eventType) {
-                EventType.CHAT -> chatViewModel.parseJSON(data,context)
-                EventType.DONATION -> donationViewModel.parseJSON(data, context)
-                EventType.SUBSCRIPTION -> subscriberViewModel.parseJSON(data)
-                EventType.STATS -> overlayFooterPanelViewModel.parseJSON(data)
-                EventType.RECONNECT -> {
-                    _forceReconnect.postValue(true)
-                    TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)
-                        ?.track(context, Constants.Analytics.FORCE_RECONNECT_PUSHER_EVENT)
-                }
-            }
-        }
-    }
-
-    fun cleanUp() {
-        coroutineScope.cancel()
-    }
 }
 
 sealed class ExpandedOverlayUpdateStateEvent {

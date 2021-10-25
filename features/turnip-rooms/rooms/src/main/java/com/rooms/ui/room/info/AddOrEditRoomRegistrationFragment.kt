@@ -25,7 +25,7 @@ import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Log
 import kotlinx.android.synthetic.main.fragment_add_or_edit_registration.*
 
-class AddOrEditRoomRegistrationFragment(containerFragmentListener: ContainerFragmentListener) :
+class AddOrEditRoomRegistrationFragment(containerFragmentListener: ContainerFragmentListener?) :
     InfoContainerBaseFragment(containerFragmentListener), RegistrationItemClickListener,
     ConfirmationDialogFragment.PositiveNegativeConfirmationListener {
 
@@ -36,6 +36,8 @@ class AddOrEditRoomRegistrationFragment(containerFragmentListener: ContainerFrag
     val allRegistrationItems = mutableListOf<Fields>()
     val usedRegistrationItems = mutableListOf<Fields>()
     val unUsedRegistrationItems = mutableListOf<Fields>()
+
+    constructor() : this(null)
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -120,7 +122,7 @@ class AddOrEditRoomRegistrationFragment(containerFragmentListener: ContainerFrag
                     is Success<RoomDetailsResponse> -> {
                         Log.d("RoomRegistrationSuccess", state.data.toString())
                         if (state.data.data != null)
-                            mContainerFragmentListener.onDoneClicked()
+                            mContainerFragmentListener?.onDoneClicked()
                         viewModel._roomDetails.value = null
                     }
                     is Failed -> {
@@ -182,12 +184,12 @@ class AddOrEditRoomRegistrationFragment(containerFragmentListener: ContainerFrag
             // if state is inactive, just dismiss the bottom sheet.
             val registrationItem = getRoomItemFromItems()
             if (registrationItem?.state == RegistrationState.INACTIVE.value) {
-                mContainerFragmentListener.onDoneClicked()
+                mContainerFragmentListener?.onDoneClicked()
                 return@setOnClickListener
             }
 
             if (registrationSwitch.isChecked.not() && slotSwitch.isChecked.not() && roomInfo?.hasRegistration == false) {
-                mContainerFragmentListener.onDoneClicked()
+                mContainerFragmentListener?.onDoneClicked()
                 return@setOnClickListener
             }
             if (validateInput()) {

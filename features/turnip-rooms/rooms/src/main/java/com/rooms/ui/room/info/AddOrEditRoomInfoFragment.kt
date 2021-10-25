@@ -22,7 +22,7 @@ import java.text.SimpleDateFormat
 import java.util.*
 
 
-class AddOrEditRoomInfoFragment(containerFragmentListener: ContainerFragmentListener) :
+class AddOrEditRoomInfoFragment(containerFragmentListener: ContainerFragmentListener?) :
     InfoContainerBaseFragment(containerFragmentListener),
     EnterPrizeMoneyDialogFragment.PrizeMoneyDialogFragmentListener {
     val ROOM_INFO = "room_info"
@@ -34,6 +34,8 @@ class AddOrEditRoomInfoFragment(containerFragmentListener: ContainerFragmentList
     var selectedDate: String? = null
 
     var roomInfo: RoomInfo? = null
+
+    constructor() : this(null)
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -90,7 +92,7 @@ class AddOrEditRoomInfoFragment(containerFragmentListener: ContainerFragmentList
                     EditRoomInfoRequest(editRoomInfoRequest),
                     roomId
                 )
-                mContainerFragmentListener.onDoneClicked()
+                mContainerFragmentListener?.onDoneClicked()
             }
         }
 

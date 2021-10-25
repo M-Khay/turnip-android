@@ -53,6 +53,9 @@ class RecorderBitrateDialog  : BottomSheetDialogFragment() {
             var positionToSelect = list.indexOf(recorderSharedViewModel.selectedBitrate.value)
 
 
+            if(positionToSelect==-1){
+                positionToSelect =   list.indexOf(recorderSharedViewModel.defaultBitrate)
+            }
             val recorderQualityAdapter =
                 RecorderBitrateAdapter(
                     list,

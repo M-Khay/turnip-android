@@ -53,6 +53,9 @@ class RecorderQualityDialog  : BottomSheetDialogFragment() {
             rvRecordingQuality.itemAnimator = null
             var positionToSelect = list.indexOf(recorderSharedViewModel.selectedRecordQuality.value)
 
+            if(positionToSelect==-1){
+                positionToSelect =    list.indexOf(recorderSharedViewModel.defaultRecorderQuality)
+            }
 
             val recorderQualityAdapter =
                 RecorderQualityAdapter(

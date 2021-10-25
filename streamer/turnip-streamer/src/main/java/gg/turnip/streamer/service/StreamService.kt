@@ -82,6 +82,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp, StreamManager.Stre
         const val STREAM_CRASH_MESSAGE = "STREAM_CRASH_MESSAGE"
         val TAG = StreamService::class.java.name
         var streamRunning = false
+        var recordingRunning = false
         var endStreamDone = false
 
     }
@@ -91,7 +92,8 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp, StreamManager.Stre
         STOP_CAPTURE,
         STOP_CAPTURE_BEFORE_LIVE,
         STOP_SERVICE,
-        NOTIFICATION_ACTION
+        NOTIFICATION_ACTION_FOR_STREAMING,
+        NOTIFICATION_ACTION_FOR_RECORDING
     }
 
     enum class ScreenCaptureType() {
@@ -131,7 +133,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp, StreamManager.Stre
 
     override fun onCreate() {
         prepareNotificationChannel()
-        showNotification()
+//        showNotification()
 
         Thread.setDefaultUncaughtExceptionHandler(
             TurnipUncaughtExceptionHandler(
@@ -147,6 +149,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp, StreamManager.Stre
             getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
         wireObserver()
     }
+
 
     private fun setupOverlayManager(screenCaptureType: ScreenCaptureType) {
         overlayManager = OverlayManager(
@@ -241,11 +244,12 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp, StreamManager.Stre
                 }
 
                 override fun startRecording() {
+                    showRecordingOngoignNotification()
                     startScreenRecorder(captureIntentData)
-                    showRecordingSavingNotification()
                 }
 
                 override fun stopRecording() {
+                    showRecordingSavingNotification()
                     stopRecordingAndProcessing()
                 }
 
@@ -291,6 +295,11 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp, StreamManager.Stre
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         super.onStartCommand(intent, flags, startId)
         var result = Service.START_REDELIVER_INTENT
+
+
+
+        showNotification()
+
         when (intent?.action) {
             Action.START_CAPTURE.name -> {
 
@@ -353,7 +362,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp, StreamManager.Stre
                 stopCapture(false)
                 result = START_NOT_STICKY
             }
-            Action.NOTIFICATION_ACTION.name -> when (streamRunning) {
+            Action.NOTIFICATION_ACTION_FOR_STREAMING.name -> when (streamRunning) {
                 true -> {
                     AnalyticsApiImpl.track(
                         applicationContext,
@@ -379,6 +388,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp, StreamManager.Stre
                     launchApp(true)
                 }
             }
+
         }
         Log.d(TAG, "in service onStartCommand")
         return result
@@ -527,6 +537,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp, StreamManager.Stre
 
     private fun startScreenRecorder(intent: Intent?) {
         intent?.let {
+            recordingRunning = true
             createScreenManager(it)
             streamManager.startRecording(
                 getProjectionDimensionsForRecording(),
@@ -595,23 +606,49 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp, StreamManager.Stre
     }
 
     private fun showNotification() {
-        notificationBuilder = NotificationCompat.Builder(this, NOTIFICATION_CAHNNEL_ID)
-        notificationBuilder?.let {
-            val notification = it
-                .setSmallIcon(R.drawable.ic_turnip_small)
-                .setContentTitle("All set for an awesome live stream?")
-                .setContentText("Tap here to go live")
-                .setPriority(NotificationCompat.PRIORITY_LOW)
-                .setContentIntent(getPendingIntent())
-                .setAutoCancel(false)
-                .setOngoing(true)
-                .build()
+        val screenCaptureType = captureIntentData?.let {
+            it.getSerializableExtra(SCREEN_CAPTURE_TYPE) as ScreenCaptureType
+        }
+        when(screenCaptureType){
+            ScreenCaptureType.STREAMING->{
+                notificationBuilder = NotificationCompat.Builder(this, NOTIFICATION_CAHNNEL_ID)
+                notificationBuilder?.let {
+                    val notification = it
+                        .setSmallIcon(R.drawable.ic_turnip_small)
+                        .setContentTitle("All set for an awesome live stream?")
+                        .setContentText("Tap here to go live")
+                        .setPriority(NotificationCompat.PRIORITY_LOW)
+                        .setContentIntent(getPendingIntentForStreamingNotification())
+                        .setAutoCancel(false)
+                        .setOngoing(true)
+                        .build()
 
-            with(NotificationManagerCompat.from(this)) {
-                startForeground(NOTIFICATION, notification)
-                notify(NOTIFICATION, notification)
+                    with(NotificationManagerCompat.from(this)) {
+                        startForeground(NOTIFICATION, notification)
+                        notify(NOTIFICATION, notification)
+                    }
+                }
+            }
+            ScreenCaptureType.RECORDING->{
+                notificationBuilder = NotificationCompat.Builder(this, NOTIFICATION_CAHNNEL_ID)
+                notificationBuilder?.let {
+                    val notification = it
+                        .setSmallIcon(R.drawable.ic_turnip_small)
+                        .setContentTitle("All set to start recording")
+                        .setPriority(NotificationCompat.PRIORITY_LOW)
+                        .setContentIntent(getPendingIntentForRecordingNotification())
+                        .setAutoCancel(false)
+                        .setOngoing(true)
+                        .build()
+
+                    with(NotificationManagerCompat.from(this)) {
+                        startForeground(NOTIFICATION, notification)
+                        notify(NOTIFICATION, notification)
+                    }
+                }
             }
         }
+
     }
 
     private fun showRecordingSavingNotification() {
@@ -622,7 +659,29 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp, StreamManager.Stre
                 .setContentTitle("Your Recording is being saved @ InternalStorage/DCIM/Turnip/ folder. ")
                 .setContentText("Screen Recording")
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
-                .setContentIntent(getPendingIntent())
+                .setContentIntent(getPendingIntentForStreamingNotification())
+                .setAutoCancel(false)
+                .setOngoing(true)
+                .build()
+
+            with(NotificationManagerCompat.from(this)) {
+                startForeground(NOTIFICATION, notification)
+                notify(RECRODER_NOTIFICATION_ID, notification)
+            }
+
+
+        }
+    }
+
+    private fun showRecordingOngoignNotification() {
+        notificationBuilder = NotificationCompat.Builder(this, NOTIFICATION_CAHNNEL_ID)
+        notificationBuilder?.let {
+            val notification = it
+                .setSmallIcon(R.drawable.ic_turnip_small)
+                .setContentTitle("Your recording is in progress")
+                .setContentText("Screen Recording")
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setContentIntent(getPendingIntentForRecordingNotification())
                 .setAutoCancel(false)
                 .setOngoing(true)
                 .build()
@@ -729,10 +788,16 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp, StreamManager.Stre
         }
     }
 
-    private fun getPendingIntent() =
+    private fun getPendingIntentForStreamingNotification() =
 
         PendingIntent.getService(this, 0, Intent(this, StreamService::class.java).apply {
-            action = Action.NOTIFICATION_ACTION.name
+            action = Action.NOTIFICATION_ACTION_FOR_STREAMING.name
+        }, PendingIntent.FLAG_UPDATE_CURRENT)
+
+    private fun getPendingIntentForRecordingNotification() =
+
+        PendingIntent.getService(this, 0, Intent(this, StreamService::class.java).apply {
+            action = Action.NOTIFICATION_ACTION_FOR_RECORDING.name
         }, PendingIntent.FLAG_UPDATE_CURRENT)
 
     private fun prepareNotificationChannel() {
@@ -751,6 +816,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp, StreamManager.Stre
     }
 
     private fun stopRecordingAndProcessing() {
+        recordingRunning = false
         val recordPath = streamManager.stopRecording()
         overlayManager?.removeView()
 

@@ -3,17 +3,26 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/colorPrimaryDark"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:padding="@dimen/sixteen_dp"
     tools:context=".ui.screenRecorder.RecordingListFragment">
 
-    <!-- TODO: Update blank fragment layout -->
+
+    <include
+        android:id="@+id/btnBack"
+        layout="@layout/stream_setup_header_layout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_alignParentTop="true" />
+
     <TextView
         android:id="@+id/heading"
         android:layout_width="match_parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
+        android:layout_marginTop="@dimen/sixteen_dp"
         android:layout_height="wrap_content"
+        app:layout_constraintTop_toBottomOf="@id/btnBack"
         style="@style/SpaceBold20spWhiteBold"
         android:text="Your Recordings" />
 
@@ -31,7 +40,7 @@
 
     <androidx.recyclerview.widget.RecyclerView
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="0dp"
         app:layout_constraintVertical_bias="0"
         app:layout_constraintTop_toBottomOf="@id/heading"
         app:layout_constraintBottom_toBottomOf="parent"

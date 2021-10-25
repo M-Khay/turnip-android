@@ -135,7 +135,7 @@ class StreamerNavHostFragment() : Fragment(), ActivityCompat.OnRequestPermission
     private fun wireNavControllerListener(navController: NavController) {
         navController.addOnDestinationChangedListener { _, destination, _ ->
             when (destination.id) {
-                R.id.StreamGameStartFragment, R.id.StreamOngoingFragment, R.id.StreamGameEndFragment -> (requireActivity() as TurnipActivity).toggleBottomNavigationViewVisibility(
+                R.id.StreamGameStartFragment, R.id.StreamOngoingFragment,  R.id.StreamGameEndFragment ,R.id.recordingOngoingFragment-> (requireActivity() as TurnipActivity).toggleBottomNavigationViewVisibility(
                     true
                 )
                 else -> (requireActivity() as TurnipActivity).toggleBottomNavigationViewVisibility(

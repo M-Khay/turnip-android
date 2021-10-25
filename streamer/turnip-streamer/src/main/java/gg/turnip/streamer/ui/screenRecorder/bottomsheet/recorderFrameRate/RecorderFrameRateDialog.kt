@@ -53,6 +53,9 @@ class RecorderFrameRateDialog  : BottomSheetDialogFragment() {
             rvFrameRate.itemAnimator = null
             var positionToSelect = list.indexOf(recorderSharedViewModel.selectedFrameRate.value)
 
+            if(positionToSelect==-1){
+                positionToSelect = list.indexOf(recorderSharedViewModel.defaultFrameRate)
+            }
 
             val recorderFrameRateAdapter =
                 RecorderFrameRateAdapter(

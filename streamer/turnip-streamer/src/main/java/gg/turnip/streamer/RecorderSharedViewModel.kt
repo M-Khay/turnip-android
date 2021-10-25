@@ -15,7 +15,7 @@ import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamQuality.StreamQuality
 class RecorderSharedViewModel(private val context: Application) : AndroidViewModel(context),
     RecorderQualityDialog.RecorderQualityViewModelContract,
     RecorderBitrateDialog.RecorderBitrateViewModelContract,
-RecorderFrameRateDialog.RecorderFrameRateViewModelContract{
+    RecorderFrameRateDialog.RecorderFrameRateViewModelContract {
     private val TAG = RecorderSharedViewModel::class.java.simpleName
 
 
@@ -26,8 +26,12 @@ RecorderFrameRateDialog.RecorderFrameRateViewModelContract{
     val _startRecording = MutableLiveData<Boolean>()
 
     var selectedRecordQuality = MutableLiveData<StreamQualityModel>()
+    var defaultRecorderQuality: StreamQualityModel =
+        StreamQualityModel("1080p", "Needs 4 Mbps", false, false, false, 1080, 4096)
     var selectedBitrate = MutableLiveData<BitrateModel>()
+    var defaultBitrate: BitrateModel = BitrateModel("6 Mpbs", 6f, false)
     var selectedFrameRate = MutableLiveData<FrameRateModel>()
+    var defaultFrameRate = FrameRateModel("30 FPS", 30, false)
 
     var recordAudio: Boolean = true
     var recordMicAudio: Boolean = true
@@ -44,21 +48,21 @@ RecorderFrameRateDialog.RecorderFrameRateViewModelContract{
     }
 
     val bitrateList = mutableListOf<BitrateModel>().apply {
-        add(BitrateModel("500 Kbps",0.5f,false))
-        add(BitrateModel("1 Mbps",1.0f,false))
-        add(BitrateModel("2.5 Mbps",2.5f,false))
-        add(BitrateModel("4 Mpbs",4f,false))
-        add(BitrateModel("6 Mpbs",6f,false))
+        add(BitrateModel("500 Kbps", 0.5f, false))
+        add(BitrateModel("1 Mbps", 1.0f, false))
+        add(BitrateModel("2.5 Mbps", 2.5f, false))
+        add(BitrateModel("4 Mpbs", 4f, false))
+        add(BitrateModel("6 Mpbs", 6f, false))
     }
 
 
     val frameRateList = mutableListOf<FrameRateModel>().apply {
-        add(FrameRateModel("Auto",30,false))
-        add(FrameRateModel("20 FPS",20,false))
-        add(FrameRateModel("30 FPS",30,false))
-        add(FrameRateModel("48 FPS",48,false))
-        add(FrameRateModel("50 FPS",50,false))
-        add(FrameRateModel("60 FPS",60,false))
+        add(FrameRateModel("Auto", 30, false))
+        add(FrameRateModel("20 FPS", 20, false))
+        add(FrameRateModel("30 FPS", 30, false))
+        add(FrameRateModel("48 FPS", 48, false))
+        add(FrameRateModel("50 FPS", 50, false))
+        add(FrameRateModel("60 FPS", 60, false))
     }
 
     fun getRecorderQualityList(): List<StreamQualityModel> = recordQualityList

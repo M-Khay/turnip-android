@@ -8,15 +8,18 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
+import gg.turnip.streamer.BaseNavFragment
 import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.RecordingListAdapter
 import gg.turnip.streamer.utils.Log
 import kotlinx.android.parcel.Parcelize
 import kotlinx.android.synthetic.main.fragment_recroding_list.*
+import kotlinx.android.synthetic.main.fragment_recroding_list.btnBack
+import kotlinx.android.synthetic.main.fragment_screen_recorder.*
 import java.io.File
 import java.text.SimpleDateFormat
 
-class RecordingListFragment : Fragment() {
+class RecordingListFragment : BaseNavFragment() {
 
     @Parcelize
     data class RecordingListModel(val fileName: String, val timeStamp: String, val path: String):Parcelable
@@ -64,6 +67,13 @@ class RecordingListFragment : Fragment() {
             emptyView.visibility = View.GONE
         }
         showRecordingsList(recordingList)
+        wireClickListener()
+    }
+
+    private fun wireClickListener() {
+        btnBack.setOnClickListener {
+            requireActivity().onBackPressed()
+        }
     }
 
     private fun showRecordingsList(recordingList: List<RecordingListModel>) {

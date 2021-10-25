@@ -49,9 +49,10 @@ class StreamGameStartFragment() : BaseNavFragment() {
                     StreamService::class.java
                 )
             ) {
-                if (!StreamService.endStreamDone) findNavController().navigate(
+                if (StreamService.streamRunning) findNavController().navigate(
                     R.id.action_StreamGameStartFragment_to_StreamOngoingFragment
                 )
+                if(StreamService.recordingRunning) findNavController().navigate(R.id.action_StreamGameStartFragment_to_recordingOngoingFragment)
             }
 
 

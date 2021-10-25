@@ -141,7 +141,7 @@ class ProfileFragment() : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
 
 
     private fun gotoRecordingsList() {
-        findNavController().navigate(R.id.action_ProfileFragment_to_recordingListFragment)
+        findNavController().navigate(R.id.recordingListFragment)
     }
 
 

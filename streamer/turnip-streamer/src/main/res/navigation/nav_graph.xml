@@ -43,6 +43,9 @@
         <action
             android:id="@+id/action_StreamGameStartFragment_to_screenRecorderFragment"
             app:destination="@id/screenRecorderFragment" />
+        <action
+            android:id="@+id/action_StreamGameStartFragment_to_recordingOngoingFragment"
+            app:destination="@id/recordingOngoingFragment" />
     </fragment>
 
     <fragment
@@ -221,6 +224,10 @@
         android:name="gg.turnip.streamer.ui.screenRecorder.RecordingListFragment"
         android:label="fragment_recroding_list"
         tools:layout="@layout/fragment_recroding_list" />
+    <fragment
+        android:id="@+id/recordingOngoingFragment"
+        android:name="gg.turnip.streamer.ui.screenRecorder.RecordingOngoingFragment"
+        android:label="RecordingOngoingFragment" />
 
 
 </navigation>

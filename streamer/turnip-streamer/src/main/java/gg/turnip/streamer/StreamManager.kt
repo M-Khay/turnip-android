@@ -654,8 +654,8 @@ class StreamManager(
     override fun stopRecording(): String? {
         Toast.makeText(
             context,
-            "Your Recording will be saved shortly @ Internal Storage/ DCIM/ Turinp ",
-            Toast.LENGTH_SHORT
+            "Your Recording will be saved shortly check notification's for status update.",
+            Toast.LENGTH_LONG
         ).show()
 
         recording = false

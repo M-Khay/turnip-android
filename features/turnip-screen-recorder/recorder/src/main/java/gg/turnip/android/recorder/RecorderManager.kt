@@ -408,7 +408,7 @@ class RecorderManager(val context: Context, val callbackListener: CallbackListen
                                     VIDEO_FILE_PATH!!
                                 )
                             }
-                            if (recordAudio) {
+                            if (recordMicAudio) {
 
                                 convertedFilePath =
                                     PCMToMp4Convertor().convertFile(
@@ -439,10 +439,18 @@ class RecorderManager(val context: Context, val callbackListener: CallbackListen
 
 
             } else {
-                when (recordMicAudio) {
+                when (recordAudio) {
                     true -> {
-                        convertedFilePath =
-                            PCMToMp4Convertor().convertFile(MIC_AUDIO_FILE_PATH, dstMediaPath, this)
+                        if(recordMicAudio) {
+                            convertedFilePath =
+                                PCMToMp4Convertor().convertFile(
+                                    MIC_AUDIO_FILE_PATH,
+                                    dstMediaPath,
+                                    this
+                                )
+                        } else{
+                            convertedFilePath = null
+                        }
                         callbackListener.onRecordingSavingProgress(80)
 
                     }

@@ -166,6 +166,10 @@ class ScreenRecorderFragment : BaseNavFragment() {
         ) {
             OverlayManager.requestOverlayPermission(requireParentFragment().requireParentFragment())
         } else {
+
+            recorderSharedViewModel.recordAudio = recordAudioSwitch.isChecked
+            recorderSharedViewModel.recordInternalAudio =  internalAudioSelector.isChecked
+            recorderSharedViewModel.recordMicAudio = mircophoneSelector.isChecked
             startScreenCapture()
         }
     }

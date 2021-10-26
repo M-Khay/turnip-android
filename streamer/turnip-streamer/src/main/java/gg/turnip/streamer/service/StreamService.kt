@@ -496,6 +496,13 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp, StreamManager.Stre
         // density  = height / resolution.
 //        val densityDpi = newHeight/ resolution.screenHeight
 
+        if(this.widthPixels>this.heightPixels){
+            return@run   ScreenCaptureManager.ProjectionDimensions(
+                resolution.screenWidth,
+                resolution.screenHeight,
+                this.densityDpi
+            )
+        }
         ScreenCaptureManager.ProjectionDimensions(
             this.widthPixels,
             newHeight.toInt(),
@@ -618,9 +625,11 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp, StreamManager.Stre
     }
 
     private fun showNotification(intent :Intent?) {
-        val screenCaptureType = intent?.let {
-            it.getSerializableExtra(SCREEN_CAPTURE_TYPE) as ScreenCaptureType
-        }
+        val screenCaptureType =
+            intent?.getSerializableExtra(SCREEN_CAPTURE_TYPE)?.let {
+                it as ScreenCaptureType
+            }
+
         when(screenCaptureType){
             ScreenCaptureType.STREAMING->{
                 notificationBuilder = NotificationCompat.Builder(this, NOTIFICATION_CAHNNEL_ID)
@@ -646,7 +655,8 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp, StreamManager.Stre
                 notificationBuilder?.let {
                     val notification = it
                         .setSmallIcon(R.drawable.ic_turnip_small)
-                        .setContentTitle("All set to start recording")
+                        .setContentTitle("Your recording is in progress")
+                        .setContentText("Screen Recording")
                         .setPriority(NotificationCompat.PRIORITY_LOW)
                         .setContentIntent(getPendingIntentForRecordingNotification())
                         .setAutoCancel(false)

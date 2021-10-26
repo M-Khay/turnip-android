@@ -246,7 +246,7 @@ object Config {
             API.TWITCH_LOGIN -> if(debug) "https://id.twitch.tv/oauth2/authorize?client_id=eell16ys90q2oaiwjdiwvp7k5onmws&redirect_uri=https://fortnite.turnip.gg/api/v1/oauth/redirect/twitch&response_type=code&scope=channel:read:stream_key%20user:read:email%20chat:read%20chat:edit%20channel:manage:broadcast&force_verify=true" else
             "https://id.twitch.tv/oauth2/authorize?client_id=eell16ys90q2oaiwjdiwvp7k5onmws&redirect_uri=https://asphalt.turnip.gg/api/v1/oauth/redirect/twitch&response_type=code&scope=channel:read:stream_key%20user:read:email%20chat:read%20chat:edit%20channel:manage:broadcast&force_verify=true"
 
-            API.TURNIP_BASE -> if (debug) "https://fortnite.turnip.gg/" else "https://asphalt.turnip.gg"
+            API.TURNIP_BASE -> if (debug) "https://`fortnite`.turnip.gg/" else "https://asphalt.turnip.gg"
         }
     }
 

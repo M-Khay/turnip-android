@@ -98,6 +98,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     var infoBarSet: Boolean = false
     var thumbnailUrl: String? = null
     var thumbnailSet: Boolean = false
+    var overlayUploadUrl : String? = null
 
     // var gamePackageName = MutableLiveData<String>()
     var selectedGamePackageName = MutableLiveData<String>()
@@ -328,6 +329,9 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
             )
         }.filter { it.isNotEmpty() }
 
+        fun getCustomOverlayUrl() =
+             infobarModel.overlayUrl?.split("?")?.get(0) ?: overlayUploadUrl?.split("?")?.get(0)
+
         fun preparePayload(): CreateStreamRequest {
             val streamQuality = context.resources.displayMetrics.run {
                 Resolution.streamResolution(
@@ -387,7 +391,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                         )
                     }
                     ),
-                    if (infoBarSet) infobarModel.overlayUrl?.split("?")?.get(0) else null,
+                    getCustomOverlayUrl(),
                     if (thumbnailSet) thumbnailUrl?.split("?")?.get(0) else null,
                     selectedStreamDelay.value?.delayValueInSec ?: 0,
                     infobarModel.isCustomOverlay
@@ -888,6 +892,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                         .handleResponse(context)
                     if (data != null) {
                         _showLoader.postValue(false)
+                        overlayUploadUrl = thumbnailUploadUrl
                     }
                 }
             }catch (e: java.lang.Exception) {

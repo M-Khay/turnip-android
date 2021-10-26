@@ -215,6 +215,8 @@ class StreamGameStartFragment() : BaseNavFragment() {
                 if (findNavController().currentDestination?.id == R.id.StreamGameStartFragment)
                     findNavController().navigate(R.id.action_StreamGameStartFragment_to_screenRecorderFragment)
             }
+            rootScroll.scrollTo(0,400)
+
         }
     }
 

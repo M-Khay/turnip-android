@@ -17,6 +17,7 @@
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
+        android:id="@+id/rootScroll"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintBottom_toBottomOf="parent"
@@ -48,7 +49,6 @@
                 android:layout_marginStart="@dimen/sixteen_dp"
                 android:layout_marginTop="@dimen/thirty_two_dp"
                 android:layout_marginEnd="@dimen/sixteen_dp"
-                android:layout_marginBottom="@dimen/twelve_dp"
                 android:orientation="vertical"
                 app:layout_constraintTop_toBottomOf="@id/stream_announcement">
 
@@ -65,7 +65,6 @@
                     android:id="@+id/promo_container"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="@dimen/fifty_six_dp"
                     android:orientation="vertical"
                     android:visibility="gone">
 
@@ -125,7 +124,7 @@
                     style="@style/SpaceBold20spWhiteBold"
                     android:layout_width="wrap_content"
                     android:layout_height="match_parent"
-                    android:layout_marginTop="@dimen/twenty_four_dp"
+                    android:layout_marginTop="@dimen/twelve_dp"
                     android:layout_marginBottom="@dimen/eight_dp"
                     android:letterSpacing="0.02"
                     android:text="@string/start_streaming" />
@@ -136,7 +135,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="@dimen/sixteen_dp"
-                    android:layout_marginTop="@dimen/twelve_dp"
+                    android:layout_marginTop="@dimen/eight_dp"
                     android:layout_marginEnd="@dimen/sixteen_dp"
                     android:lineSpacingExtra="5.6sp"
                     android:text="@string/select_a_game_add_your_stream_accounts_and_start_streaming"
@@ -146,7 +145,7 @@
                     android:id="@+id/btnSetupStream"
                     android:layout_width="wrap_content"
                     android:layout_height="@dimen/forty_eight_dp"
-                    android:layout_marginTop="@dimen/thirty_two_dp"
+                    android:layout_marginTop="@dimen/twenty_four_dp"
                     android:background="@drawable/background_round_corner_accent_20_dp"
                     android:drawableStart="@drawable/ic_play_arrow_24_px"
                     android:fontFamily="@font/space_semibold"

@@ -30,11 +30,16 @@ import gg.turnip.streamer.ui.overlay.expanded.bitrateSlider.BitrateSliderView
 import gg.turnip.streamer.ui.overlay.expanded.footer.OverlayFooterPanelViewModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayPanel
 import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatOverlayPanel
+import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatOverlayViewModel
+import gg.turnip.streamer.ui.overlay.expanded.panel.donationOverlay.DonationOverlayModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.donationOverlay.DonationOverlayPanel
+import gg.turnip.streamer.ui.overlay.expanded.panel.donationOverlay.DonationOverlayViewModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.effectsOverlay.EffectsOverlayModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.effectsOverlay.EffectsOverlayPanel
 import gg.turnip.streamer.ui.overlay.expanded.panel.roomsOverlay.RoomsOverlayPanel
+import gg.turnip.streamer.ui.overlay.expanded.panel.roomsOverlay.RoomsOverlayViewModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.subscribersOverlay.SubscribersOverlayPanel
+import gg.turnip.streamer.ui.overlay.expanded.panel.subscribersOverlay.SubscribersOverlayViewModel
 import gg.turnip.streamer.ui.overlay.expanded.streamReconnect.StreamReconnectView
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Log
@@ -53,6 +58,11 @@ class ExpandedPortraitOverlay(
     lifecycleOwner: LifecycleOwner,
     private val listener: ExpandedPortraitOverlayListener,
     sharedViewModel: OverlaySharedViewModel,
+    val chatViewModel : ChatOverlayViewModel,
+    val donationViewModel : DonationOverlayViewModel,
+    val subscriberViewModel : SubscribersOverlayViewModel,
+    val roomViewModel : RoomsOverlayViewModel,
+    val expandedOverlayViewModel : ExpandedOverlayViewModel,
     micOn: Boolean,
     cameraOn: Boolean,
     screenShareOn: Boolean,
@@ -73,7 +83,8 @@ class ExpandedPortraitOverlay(
         selectedBitrateFactor,
         selectedResolution,
         streamOn,
-        repository
+        repository,
+        expandedOverlayViewModel
     ) {
 
     interface ExpandedPortraitOverlayListener {
@@ -147,11 +158,11 @@ class ExpandedPortraitOverlay(
             overlayView?.findViewById<TextView>(R.id.live_count)?.text = it.toString()
         })
 
-        viewModel.chatViewModel.chatReplyEvents.observe(lifecycleOwner, Observer {
+        chatViewModel.chatReplyEvents.observe(lifecycleOwner, Observer {
             sharedViewModel.sendChatReply(it)
         })
 
-        viewModel.donationViewModel.donationEvent.observe(lifecycleOwner, Observer { donation ->
+        donationViewModel.donationEvent.observe(lifecycleOwner, Observer { donation ->
             donation?.let { listener.applyDonationEffect(it) }
         })
 
@@ -341,13 +352,13 @@ class ExpandedPortraitOverlay(
 
             findViewById<FrameLayout>(R.id.content)?.apply {
                 overlaySidePanel = OverlaySidePanel(overlayView,this@ExpandedPortraitOverlay)
-                chatOverlayPanel = ChatOverlayPanel(this, lifecycleOwner, viewModel.chatViewModel)
+                chatOverlayPanel = ChatOverlayPanel(this, lifecycleOwner, chatViewModel)
                 subscribersOverlayPanel =
-                    SubscribersOverlayPanel(this, lifecycleOwner, viewModel.subscriberViewModel)
+                    SubscribersOverlayPanel(this, lifecycleOwner, subscriberViewModel)
                 donationOverlayPanel =
-                    DonationOverlayPanel(this, lifecycleOwner, viewModel.donationViewModel)
+                    DonationOverlayPanel(this, lifecycleOwner,donationViewModel)
                 effectsOverlayPanel = EffectsOverlayPanel(this, effects)
-                roomOverlayPanel = RoomsOverlayPanel(this,lifecycleOwner, viewModel.roomViewModel,::removeExpandedUI)
+                roomOverlayPanel = RoomsOverlayPanel(this,lifecycleOwner, roomViewModel,::removeExpandedUI)
                 //  removeView(this)
                 addView(chatOverlayPanel!!.getView())
             }
@@ -496,9 +507,6 @@ class ExpandedPortraitOverlay(
 
     fun resetViews() {
         bitrateSlider?.resetView()
-    }
-
-    override fun overlayCleanUp() {
-    }
+    };
 
 }

@@ -22,7 +22,6 @@ import com.rooms.service.RoomService
 import com.rooms.ui.navcontainer.RoomContainerFragment
 import com.rooms.util.RoomCommonUtils
 import com.skydoves.balloon.balloon
-import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.android.R
 import gg.turnip.android.`attribution-partner`.AttributionApi
 import gg.turnip.android.ui.bottomsheet.WelcomeDialogFragment
@@ -86,8 +85,14 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
             bottomNavigationMenu.selectedItemId = R.id.navigation_streamer
         }, 100)
 
-        setUpInAppHeaderNotificationView()
-        setUpInAppFloatingNotificationView()
+        try {
+            setUpInAppHeaderNotificationView()
+            setUpInAppFloatingNotificationView()
+        } catch (ise: IllegalStateException) {
+            TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                ?.logExceptionWithMessage(ise, "HomeActivity OnCreate()")
+
+        }
 
 
     }
@@ -99,9 +104,10 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
     }
 
     private fun showAudioIssueNudge() {
-        val showAudioIssueCoachmark = Coachmark.showAudioIssueCoachmark(Coachmark.COACHMARK_1_AUDIO_ISSUES)
+        val showAudioIssueCoachmark =
+            Coachmark.showAudioIssueCoachmark(Coachmark.COACHMARK_1_AUDIO_ISSUES)
 
-        if (showAudioIssueCoachmark ) {
+        if (showAudioIssueCoachmark) {
             val audioIssueCoachmark by balloon(AudioIssueCoachmark::class)
             val cross: ImageView? = audioIssueCoachmark.getContentView().findViewById(R.id.cross)
             cross?.setOnClickListener { audioIssueCoachmark.dismiss() }
@@ -116,11 +122,11 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
 
         inAppHeaderNotificationFragment?.let {
             if (inAppHeaderNotificationFragment.isAdded.not()) {
-                    fragmentTransaction.replace(
-                        R.id.in_app_header_notification_container,
-                        it
-                    )
-                    fragmentTransaction.commit()
+                fragmentTransaction.replace(
+                    R.id.in_app_header_notification_container,
+                    it
+                )
+                fragmentTransaction.commit()
             }
         }
 
@@ -175,12 +181,12 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         Prefs.putString(Constants.USER_ID, userId)
         Prefs.putString(Constants.FIRST_NAME, userData.firstName ?: "")
         Prefs.putString(Constants.LAST_NAME, userData.lastName ?: "")
-        Prefs.putString(Constants.USER_NAME, userData.firstName +" "+ userData.lastName ?: "")
+        Prefs.putString(Constants.USER_NAME, userData.firstName + " " + userData.lastName ?: "")
         Prefs.putString(Constants.PROFILE_PIC, userData.profilePicUrl ?: "")
         Prefs.putString(Constants.EMAIL, userData.email ?: "")
         Prefs.putInt(Constants.ROOM_UID, userData.agoraUid ?: 0)
         Prefs.putBoolean(Constants.NEW_USER, userData.newUser)
-        Prefs.putStringSet(Constants.ROOM_PUSHER_CHANNELS,userData.roomPusherChannel)
+        Prefs.putStringSet(Constants.ROOM_PUSHER_CHANNELS, userData.roomPusherChannel)
         storeKYCData(userData)
         Prefs.putBoolean(
             Constants.FEATURE_REGISTRATION,
@@ -261,7 +267,7 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
 
-        when(requestCode) {
+        when (requestCode) {
             SignInActivity.RC_SIGN_IN -> {
                 val token = data?.getStringExtra(SignInActivity.ACCESS_TOKEN)
                 token?.let {

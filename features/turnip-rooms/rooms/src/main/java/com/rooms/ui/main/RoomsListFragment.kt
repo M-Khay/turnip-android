@@ -61,6 +61,7 @@ import com.turnipstyle.data.AnnouncementType
 import com.turnipstyle.util.RandomUtils
 import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.in_app_notification.InAppNotificationApi
 import gg.turnip.platform.App
 import gg.turnip.platform.TurnipPlatformApiImpl
@@ -74,6 +75,7 @@ import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.error_tryagain_state_rooms.*
 import kotlinx.android.synthetic.main.fragment_rooms_list.*
 import kotlinx.android.synthetic.main.rooms_login_signpu_view.*
+import java.lang.IllegalStateException
 
 class RoomsListFragment() : BaseNavFragment(), RoomListAdapter.RoomListItemSelectedListener,
     ClubListAdapter.ClubListItemSelectedListener,
@@ -601,7 +603,13 @@ class RoomsListFragment() : BaseNavFragment(), RoomListAdapter.RoomListItemSelec
         super.onResume()
         UserStateManager.registerAppStateListener(this)
         fetchRoomsList()
-        setupInAppHeaderNotification()
+        try {
+            setupInAppHeaderNotification()
+        }catch (ise:IllegalStateException){
+            TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                ?.logExceptionWithMessage(ise, "RoomListFragment OnResume()")
+
+        }
         checkForAnnouncements()
     }
 

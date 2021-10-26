@@ -25,8 +25,10 @@ import kotlinx.android.synthetic.main.fragment_add_room_payment.registration_clo
 import kotlinx.android.synthetic.main.registration_closed_view.view.*
 import kotlinx.android.synthetic.main.view_set_up_payments.*
 
-class AddRoomPaymentFragment(containerFragmentListener: ContainerFragmentListener) :
+class AddRoomPaymentFragment(containerFragmentListener: ContainerFragmentListener?) :
     InfoContainerBaseFragment(containerFragmentListener), RegistrationItemClickListener {
+
+    constructor() : this(null)
 
     val ROOM_INFO = "room_info"
     var roomInfo: RoomInfo? = null
@@ -99,7 +101,7 @@ class AddRoomPaymentFragment(containerFragmentListener: ContainerFragmentListene
 
     private fun wireListenersDefaultView() {
         done.setOnClickListener {
-            mContainerFragmentListener.onDoneClicked()
+            mContainerFragmentListener?.onDoneClicked()
         }
     }
 
@@ -108,10 +110,10 @@ class AddRoomPaymentFragment(containerFragmentListener: ContainerFragmentListene
         viewModel.roomDetails.observe(viewLifecycleOwner, Observer { state ->
             if (state is Success<RoomDetailsResponse>) {
                 Log.d(TAG, "room update Success")
-                mContainerFragmentListener.onDoneClicked()
+                mContainerFragmentListener?.onDoneClicked()
             } else if (state is Failed) {
                 Log.d(TAG, "room update failed")
-                mContainerFragmentListener.onDoneClicked()
+                mContainerFragmentListener?.onDoneClicked()
             }
         })
 
@@ -132,7 +134,7 @@ class AddRoomPaymentFragment(containerFragmentListener: ContainerFragmentListene
         done.setOnClickListener {
             // if state is inactive, just dismiss the bottom sheet.
             if(roomInfo?.registrationDetails?.getOrNull(0)?.state == RegistrationState.INACTIVE.value){
-                mContainerFragmentListener.onDoneClicked()
+                mContainerFragmentListener?.onDoneClicked()
                 return@setOnClickListener
             }
 
@@ -149,7 +151,7 @@ class AddRoomPaymentFragment(containerFragmentListener: ContainerFragmentListene
             } else if (roomInfo?.hasRegistration == true) {
                 updatePriceInfo(0.toString())
             } else {
-               mContainerFragmentListener.onDoneClicked()
+               mContainerFragmentListener?.onDoneClicked()
             }
         }
 

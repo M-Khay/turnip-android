@@ -8,6 +8,7 @@ import android.os.Bundle
 import android.util.Log
 import androidx.fragment.app.Fragment
 import com.facebook.*
+import com.facebook.appevents.AppEventsConstants
 import com.facebook.login.LoginManager
 import com.facebook.login.LoginResult
 import com.facebook.share.model.ShareLinkContent
@@ -98,6 +99,7 @@ class FbConnectHelper {
                 private fun onLoginSuccess(loginResult: LoginResult) {
                     getContext()?.let {
                         AnalyticsApiImpl.trackOnFirebase(it,"Login",null)
+                        AnalyticsApiImpl.trackOnFacebook(it, AppEventsConstants.EVENT_NAME_COMPLETED_REGISTRATION)
                     }
                     fbSignInListener!!.OnFbSuccess(null, loginResult.accessToken)
                 }

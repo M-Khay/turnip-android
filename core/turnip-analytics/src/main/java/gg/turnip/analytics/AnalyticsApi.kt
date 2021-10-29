@@ -33,6 +33,8 @@ interface AnalyticsApi {
     fun reset(context: Context)
 
     fun trackOnFirebase(context: Context, name: String, property: Property?)
+
+    fun trackOnFacebook(context: Context,name: String)
 }
 
 data class Trait(val key: String, val value: String)

@@ -317,6 +317,9 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
         liveStream()
     }
 
+    fun getCustomOverlayUrl() =
+        overlayUploadUrl?.split("?")?.get(0) ?: infobarModel.overlayUrl?.split("?")?.get(0)
+
     var streamDescParam = MutableLiveData<StreamDescParam>()
     var selectedGame = MutableLiveData<Games>()
     var sharedGames = MutableLiveData<ArrayList<Games>>()
@@ -329,8 +332,6 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
             )
         }.filter { it.isNotEmpty() }
 
-        fun getCustomOverlayUrl() =
-             infobarModel.overlayUrl?.split("?")?.get(0) ?: overlayUploadUrl?.split("?")?.get(0)
 
         fun preparePayload(): CreateStreamRequest {
             val streamQuality = context.resources.displayMetrics.run {

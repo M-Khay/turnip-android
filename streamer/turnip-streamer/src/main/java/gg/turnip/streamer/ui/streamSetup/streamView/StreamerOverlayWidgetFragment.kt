@@ -436,15 +436,10 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
                 when (it) {
                     OverlayBannerType.CUSTOM_BANNER -> {
                         rootView?.let {
-                            val generatedBitmap = setBitmapToViewFromURI(
+                            val generatedBitmap = setBitmapToViewFromCustomURI(
                                 requireContext(),
                                 info_bar, viewModel.customBanner?.imageUri!!
                             )
-
-                            // if downloaded Overlay is shown then don't upload
-                            if (viewModel.overlayUpdated) {
-                                generatedBitmap?.let { bitmap -> viewModel.uploadOverlay(bitmap) }
-                            }
                             sharedViewModel.infoBarSet = true
 
                             info_bar.visibility = View.VISIBLE

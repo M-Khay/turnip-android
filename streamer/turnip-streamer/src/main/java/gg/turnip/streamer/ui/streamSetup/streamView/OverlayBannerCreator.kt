@@ -16,6 +16,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.core.view.updatePadding
+import com.bumptech.glide.Glide
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.R
@@ -78,6 +79,38 @@ fun setBitmapToViewFromURI(context: Context, view: View, imageUri: String): Bitm
         gg.turnip.streamer.utils.Log.d("Exception while reading image", e.message)
     }
         return resultingBitmap?.bitmap
+}
+
+fun setBitmapToViewFromCustomURI(context: Context, view: View, imageUri: String): Bitmap? {
+
+    val imageUri: Uri = Uri.parse(imageUri)
+    var resultingBitmap : BitmapDrawable? = null
+    try {
+        val bitmap = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            ImageDecoder.decodeBitmap(ImageDecoder.createSource(context.contentResolver, imageUri))
+        } else {
+            MediaStore.Images.Media.getBitmap(context.contentResolver, imageUri)
+        }
+        val screenWidth = context.resources.displayMetrics.widthPixels
+
+        resultingBitmap = ImageUtil.scaleKeepingAspect(
+            view.resources,
+            bitmap,
+            screenWidth
+        )
+        Glide.with(context).load(imageUri).into(view.overlay_banner_background)
+
+        view.background = null
+        view.rupee.visibility = View.GONE
+        view.instagram.visibility = View.GONE
+        view.twitter.visibility = View.GONE
+        view.facebook.visibility = View.GONE
+        view.upi.visibility = View.GONE
+    } catch (e: Exception) {
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)?.logException(e)
+        gg.turnip.streamer.utils.Log.d("Exception while reading image", e.message)
+    }
+    return resultingBitmap?.bitmap
 }
 
 fun setBitmapToView(context: Context, view: View, infoBar: InfoBar?) {

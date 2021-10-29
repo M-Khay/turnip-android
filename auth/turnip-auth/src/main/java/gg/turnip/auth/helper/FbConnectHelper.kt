@@ -8,6 +8,7 @@ import android.os.Bundle
 import android.util.Log
 import androidx.fragment.app.Fragment
 import com.facebook.*
+import com.facebook.login.LoginBehavior
 import com.facebook.login.LoginManager
 import com.facebook.login.LoginResult
 import com.facebook.share.model.ShareLinkContent
@@ -69,14 +70,7 @@ class FbConnectHelper {
     fun connect(takePublishPermission : Boolean) {
         callbackManager = CallbackManager.Factory.create()
         loginManager = LoginManager.getInstance()
-        if (activity != null) loginManager?.logInWithReadPermissions(
-            activity,
-            readPermissions
-        ) else {
-            loginManager?.logInWithReadPermissions(fragment, readPermissions)
-            //   loginManager?.logInWithPublishPermissions(fragment, writePermissions)
-        }
-
+        loginManager?.logOut()
         loginManager?.registerCallback(callbackManager,
             object : FacebookCallback<LoginResult?> {
                 override fun onSuccess(loginResult: LoginResult?) {
@@ -96,6 +90,7 @@ class FbConnectHelper {
                 }
 
                 private fun onLoginSuccess(loginResult: LoginResult) {
+                    Log.d(TAG, "onLoginSuccess: ${loginResult.accessToken}")
                     getContext()?.let {
                         AnalyticsApiImpl.trackOnFirebase(it,"Login",null)
                     }
@@ -103,10 +98,12 @@ class FbConnectHelper {
                 }
 
                 override fun onCancel() {
+                    Log.d(TAG, "onCancel: ")
                     fbSignInListener!!.OnFbError("User cancelled.")
                 }
 
                 override fun onError(exception: FacebookException) {
+                    Log.d(TAG, "onError: ${exception.localizedMessage } ${exception.stackTrace}")
                     if (exception is FacebookAuthorizationException) {
                         if (AccessToken.getCurrentAccessToken() != null) {
                             LoginManager.getInstance().logOut()
@@ -115,6 +112,15 @@ class FbConnectHelper {
                     fbSignInListener!!.OnFbError(exception.message)
                 }
             })
+        if (activity != null) loginManager?.logInWithReadPermissions(
+            activity,
+            readPermissions
+        ) else {
+            loginManager?.logInWithReadPermissions(fragment, readPermissions)
+            //   loginManager?.logInWithPublishPermissions(fragment, writePermissions)
+        }
+
+
     }
     fun logout() {
         LoginManager.getInstance().logOut()
@@ -132,5 +138,9 @@ class FbConnectHelper {
             resultCode,
             data
         )
+    }
+
+    companion object {
+        const val TAG = "FbConnectHelper"
     }
 }

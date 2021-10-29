@@ -18,6 +18,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.LifecycleService
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.Observer
+import com.facebook.appevents.AppEventsConstants
 import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
@@ -401,6 +402,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
             i.flags = Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NEW_TASK
             AnalyticsApiImpl.track(applicationContext, Constants.TRACK_END_STREAM)
             AnalyticsApiImpl.trackOnFirebase(applicationContext,Constants.FA_END_STREAM,null)
+            AnalyticsApiImpl.trackOnFacebook(applicationContext,AppEventsConstants.EVENT_NAME_PURCHASED)
             this.startActivity(i)
         }
     }
@@ -821,6 +823,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                 Property(Constants.initiatedFrom, Constants.notification)
             )
             AnalyticsApiImpl.trackOnFirebase(applicationContext, Constants.FA_START_STREAM, null)
+            AnalyticsApiImpl.trackOnFacebook(applicationContext,AppEventsConstants.EVENT_NAME_INITIATED_CHECKOUT)
             mStreamLive = true
         }
     }

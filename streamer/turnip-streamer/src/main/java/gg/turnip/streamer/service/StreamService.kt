@@ -859,7 +859,6 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
 //                mainHandler.post {
 //                    Toast.makeText(this, "RTMP connection Failed", Toast.LENGTH_LONG).show()
 //                }
-                stopCapture(streamRunning)
             }
         }, 2000)
         Log.e("Turnip Stream", "Streaming failed")

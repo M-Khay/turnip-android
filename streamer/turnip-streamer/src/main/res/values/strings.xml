@@ -137,6 +137,7 @@
     <string name="private_stream">Private Stream:</string>
     <string name="logout">Logout</string>
     <string name="stream_retry_dialog_description">Live stream interrupted due to bad or no internet connection. Please try again.</string>
+    <string name="stream_connect_retry_dialog_description">Unable to connect due to bad or no internet connection. Please try again.</string>
     <string name="stream_retry_dialog_retry_button">Retry</string>
     <string name="stream_retry_dialog_stop_button">End Stream</string>
     <string name="more">More</string>

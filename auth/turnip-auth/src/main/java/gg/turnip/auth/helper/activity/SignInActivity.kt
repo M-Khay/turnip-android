@@ -7,6 +7,7 @@ import android.util.Log
 import android.widget.Toast
 import com.facebook.AccessToken
 import com.facebook.GraphResponse
+import com.facebook.appevents.AppEventsConstants
 import com.google.android.gms.auth.api.signin.GoogleSignIn
 import com.google.android.gms.auth.api.signin.GoogleSignInAccount
 import com.google.android.gms.auth.api.signin.GoogleSignInClient
@@ -83,6 +84,7 @@ class SignInActivity : Activity(), FbConnectHelper.OnFbSignInListener {
     private fun onGoogleSignInSuccess(account: GoogleSignInAccount) {
         Log.d(TAG, "google sign in success $account")
         AnalyticsApiImpl.trackOnFirebase(baseContext,"Login",null)
+        AnalyticsApiImpl.trackOnFacebook(baseContext, AppEventsConstants.EVENT_NAME_COMPLETED_REGISTRATION)
         mGoogleSignInClient.signOut()
         setResult(RESULT_OK,getIntentData(account.serverAuthCode, GOOGLE_SIGN_IN))
         finish()

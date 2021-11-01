@@ -1,15 +1,20 @@
 package gg.turnip.analytics
 
 import android.content.Context
+import android.os.Bundle
 import android.util.Log
+import com.facebook.appevents.AppEventsLogger
 import com.google.firebase.analytics.FirebaseAnalytics
 import com.google.firebase.analytics.ktx.logEvent
 import com.segment.analytics.Analytics
 import com.segment.analytics.AnalyticsContext
 import com.segment.analytics.Properties
 import com.segment.analytics.Traits
+import java.util.*
 
 object AnalyticsApiImpl : AnalyticsApi {
+
+    var fbEventsLogger : AppEventsLogger? = null
 
 
     override fun register(context: Context) {
@@ -106,6 +111,14 @@ object AnalyticsApiImpl : AnalyticsApi {
         }
     }
 
+    override fun trackOnFacebook(context: Context, name: String) {
+        getFBEventsLogger(context).logEvent(name)
+    }
+
+    override fun trackPurchaseOnFacebook(context: Context, amount : Int,currency : Currency) {
+        getFBEventsLogger(context).logPurchase(amount.toBigDecimal(),currency)
+    }
+
     private fun trackOnFirebase(context: Context,name: String) {
         FirebaseAnalytics.getInstance(context).logEvent(name,null)
     }
@@ -163,6 +176,13 @@ object AnalyticsApiImpl : AnalyticsApi {
             "AnalyticsApiImpl ", "reset"
         )
         Analytics.with(context).reset()
+    }
+
+    fun getFBEventsLogger(context: Context) : AppEventsLogger {
+        if (fbEventsLogger == null) {
+            fbEventsLogger = AppEventsLogger.newLogger(context)
+        }
+        return fbEventsLogger!!
     }
 
 

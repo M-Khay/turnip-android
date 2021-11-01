@@ -27,11 +27,9 @@
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/content_container"
         android:layout_width="match_parent"
-        android:layout_height="0dp"
+        android:layout_height="500dp"
         android:background="@color/overlayBackground"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintHeight_percent="0.65"
-        >
+        app:layout_constraintBottom_toBottomOf="parent">
 
         <include
             android:id="@+id/controls_bar"

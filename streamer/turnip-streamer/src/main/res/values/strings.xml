@@ -154,17 +154,14 @@
     <string name="shield_model_label_on">Shield Mode is ON</string>
     <!-- FAQ Mode -->
     <string name="faq_heading">Frequently Asked Questions</string>
-    <string name="faq_question_one">Facing issues with internal audio / game sound not heard in stream?</string>
-    <string name="faq_answer_one">● Internal audio / Game sound works only in Android 10 and 11 phones.\n\n\n● Turnip allows streaming of internal game sound, but games need to also allow internal audio access.\n\n\n● PubG, COD, Free Fire, Among Us, Minecraft, Clash of Clans have enabled internal game audio.\n\n\n● For Android 9 and below users not getting game sound on stream, try streaming without earphones/headphones. Use your phone speaker instead..</string>
-    <string name="faq_question_two">Android 10 users: Teammates can’t hear you in game while using game mic and Turnip app?</string>
-    <string name="faq_answer_two">● Ensure only Turnip and the game have microphone access. No other background app has microphone access\n\n\n● Try switching on and off the game mic a couple of times and see if they can hear you.\n\n\n● Make sure when you go live by clicking on the Turnip bubble, the game mic is off (and no other app has mic access). Only after going live, switch on the game mic. [ Watch video: https://www.youtube.com/watch?v=JEz7JVZJLFw ].</string>
-    <string name="faq_question_three">Android 10 users: Internal game audio and teammates sound not heard in stream when game mic is on?</string>
-    <string name="faq_answer_three">● For PubG, COD, if game sound is not coming then try streaming with earphones/headphones. Try removing and reconnecting earphones if already using. \n\n\n● For Free Fire, if game sound is not coming then do the following: Make sure when you go live by clicking on the Turnip bubble, the game mic is off (and no other app has mic access). Only after going live, switch on the game mic.</string>
-    <string name="faq_question_four">Android 11, 9 and below 9: Cannot talk to teammates in game and stream at the same time?</string>
-    <string name="faq_answer_four">● Unfortunately Android 11 doesn\'t support mic sharing. So, if you switch on the game mic your viewers can\'t hear you on stream.\n\n\n● Talk to teammates on Turnip Audio Rooms and Stream at same time. No mic issues. Viewers can hear you and your teammates both on stream.\n\n\n● Note: Do not switch on the game mic while using Turnip Audio Rooms.</string>
-    <string name="faq_question_five">Facing issues when Streaming with Turnip and using Discord?</string>
-    <string name="faq_answer_five">● If you are facing problems like voice not going to discord teammates, voice not going to stream, or teammates not heard on stream, try Turnip Audio Rooms instead\n\n\n● Talk to teammates on Turnip Audio Rooms and Stream at same time. No mic issues. Plus viewers can also hear your teammates sound.\n\n\n● Note: Do not switch on the game mic while using Turnip Audio Rooms.</string>
-
+    <string name="faq_question_one">Game sound / internal audio not heard in stream?</string>
+    <string name="faq_answer_one">● Game sound / Internal audio works only in Android 10 and above versions..\n\n\n● Not all games support internal audio streaming. Games like PubG, BGMI, COD, Free Fire, Among Us, Minecraft, Clash of Clans have it enabled. Many don’t.\n\n\n● For Android 9 and below users if you want game sound on stream, try streaming without earphones/headphones. Use your phone speaker instead.\n\n\n● If you still face this issue and are using Game mic, then please ensure you go live first on turnip and only then switch on game mic.</string>
+    <string name="faq_question_two">Cannot talk to teammates in-game and stream at the same time?</string>
+    <string name="faq_answer_two">● Android 11 and Android 9 and below devices do not support 2 apps to have mic access at once. If you switch on the game mic your viewers can\'t hear you on stream and vice versa.\n\n\n● Solution: Invite your teammates on Turnip Audio Rooms. Talk to them and stream at the same time. Viewers can hear you and your teammates both on stream. [ Video: https://www.youtube.com/watch?v=EpsixQBYO28 ].\n\n\n● Note: Do not switch on the game mic if you are using Turnip Audio Rooms.</string>
+    <string name="faq_question_three">Teammate\'s sound is not heard on stream??</string>
+    <string name="faq_answer_three">● For Free Fire, Mobile Legends: FreeFire, Mobile Legends doesn’t allow teammates\' voices to be heard on stream when your game mic is on.\n\n\n● Solution: Invite your teammates on Turnip Audio Rooms. Talk to them and stream at the same time. Now their voices will be heard on stream. [ Video: https://www.youtube.com/watch?v=nJ7m6ijDOic ].\n\n\n● Note: Do not switch on the game mic if you are using Turnip Audio Rooms.</string>
+    <string name="faq_question_four">Mic issues: using Discord while Streaming?</string>
+    <string name="faq_answer_four">● If you are facing problems like voice not going to discord teammates, voice not going to stream, or teammates not heard on stream, try Turnip Audio Rooms instead.\n\n\n● Solution: Talk to teammates on Turnip Audio Rooms and stream at same time. No mic issues. [ Video: https://www.youtube.com/watch?v=EpsixQBYO28 ].\n\n\n● Note: Do not switch on the game mic while using Turnip Audio Rooms.</string>
     <!-- Reconnect Stream -->
     <string name="reconnect_title">Reconnect Stream</string>
     <string name="reconnect_text">Reconnect</string>
@@ -268,5 +265,8 @@
     <string name="no_active_room">No active room 😴</string>
     <string name="join_a_room">Start or join a Turnip audio room, invite your viewers and have fun.</string>
     <string name="sending_only_youtube">Sending messages is currently supported only on YouTube</string>
+    <string name="additional_permission_title">Permission Missing</string>
+    <string name="additional_permission_subtitle">Please give Turnip "Display pop-up windows while running in the background" permission.</string>
+
 
 </resources>

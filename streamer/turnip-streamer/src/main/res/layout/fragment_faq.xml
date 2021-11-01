@@ -80,6 +80,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_below="@id/thirdQuestion"
+            android:autoLink="web"
             android:layout_marginTop="@dimen/twelve_dp"
             android:text="@string/faq_answer_three" />
 
@@ -102,23 +103,6 @@
             android:layout_marginTop="@dimen/twelve_dp"
             android:text="@string/faq_answer_four" />
 
-        <TextView
-            android:id="@+id/fifthQuestion"
-            style="@style/AppTextViewTitleStyle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_below="@id/fourthAnswer"
-            android:layout_marginTop="@dimen/forty_dp_image"
-            android:text="@string/faq_question_five" />
-
-        <TextView
-            android:id="@+id/fifthAnswer"
-            style="@style/AppTextViewStyleRegular"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_below="@id/fifthQuestion"
-            android:layout_marginTop="@dimen/twelve_dp"
-            android:text="@string/faq_answer_five" />
 
     </RelativeLayout>
 

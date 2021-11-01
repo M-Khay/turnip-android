@@ -30,7 +30,7 @@ class DonationOverlayPanel(
 
 
     init {
-        fillContent(view)
+        //fillContent(view)
     }
 
     private fun populateDonation(list: List<DonationOverlayModel>) {
@@ -133,9 +133,12 @@ class DonationOverlayPanel(
 
 
     override fun getView(): View {
-        wireObserver()
-        donationViewModel.setupInitialValue()
-        return fillContent(view)
+        if (parentLayout == null) {
+            wireObserver()
+            donationViewModel.setupInitialValue()
+            fillContent(view)
+        }
+        return parentLayout!!
     }
 
 }

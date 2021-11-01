@@ -7,10 +7,7 @@ import android.content.Intent
 import android.content.Intent.FILL_IN_DATA
 import android.content.res.Configuration
 import android.media.projection.MediaProjectionManager
-import android.os.Build
-import android.os.Handler
-import android.os.Looper
-import android.os.SystemClock
+import android.os.*
 import android.view.OrientationEventListener
 import android.widget.Toast
 import androidx.core.app.NotificationCompat
@@ -18,6 +15,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.LifecycleService
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.Observer
+import com.facebook.appevents.AppEventsConstants
 import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
@@ -74,6 +72,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import net.ossrs.rtmp.ConnectCheckerRtmp
+import java.util.*
 
 const val DEFAULT_INTERNAL_AUDIO_PERCENTAGE = 100
 const val FRAME_DROP_ALERT_THRESHOLD = 20
@@ -401,6 +400,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
             i.flags = Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NEW_TASK
             AnalyticsApiImpl.track(applicationContext, Constants.TRACK_END_STREAM)
             AnalyticsApiImpl.trackOnFirebase(applicationContext,Constants.FA_END_STREAM,null)
+            AnalyticsApiImpl.trackPurchaseOnFacebook(applicationContext,1,Currency.getInstance("INR"))
             this.startActivity(i)
         }
     }
@@ -821,6 +821,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                 Property(Constants.initiatedFrom, Constants.notification)
             )
             AnalyticsApiImpl.trackOnFirebase(applicationContext, Constants.FA_START_STREAM, null)
+            AnalyticsApiImpl.trackOnFacebook(applicationContext,AppEventsConstants.EVENT_NAME_INITIATED_CHECKOUT)
             mStreamLive = true
         }
     }

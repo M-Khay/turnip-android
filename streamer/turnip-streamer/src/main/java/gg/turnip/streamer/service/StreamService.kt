@@ -591,8 +591,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                                 "$streamRunning"
                             )
                         )
-                    if (streamRunning)
-                        streamManager.reconnect(10)
+                    streamManager.reconnect(10)
                 })
             .setNegativeButton(
                 this.getString(R.string.stream_retry_dialog_stop_button),
@@ -849,8 +848,6 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                         REASON, reason
                     )
                 )
-
-                overlayManager?.streamOffline()
 
                 if (!streamManager.reconnect(null, reason)) {
                     showRetryDialog(false)

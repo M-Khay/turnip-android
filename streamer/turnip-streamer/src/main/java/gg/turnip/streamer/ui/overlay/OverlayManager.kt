@@ -66,6 +66,10 @@ import gg.turnip.streamer.utils.Constants.Analytics.SHOWING_BUBBLE
 import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.Prefs
 import gg.turnip.streamer.utils.ui.InfoTooltip
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.launch
+import java.util.*
 import kotlinx.coroutines.*
 
 class OverlayManager(
@@ -99,6 +103,23 @@ class OverlayManager(
                 CODE_DRAW_OVER_OTHER_APP_PERMISSION
             )
         }
+
+
+         fun requestAdditionalOverlayPermission(fragment: Fragment){
+
+             if ("xiaomi" == Build.MANUFACTURER.toLowerCase(Locale.ROOT)) {
+                 val intent = Intent("miui.intent.action.APP_PERM_EDITOR")
+                 intent.setClassName(
+                     "com.miui.securitycenter",
+                     "com.miui.permcenter.permissions.PermissionsEditorActivity"
+                 )
+                 intent.putExtra("extra_pkgname", fragment.requireContext().packageName)
+                 fragment.startActivity(intent)
+             }
+        }
+
+
+
 
         fun getAlertWindowFlag(): Int =
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {

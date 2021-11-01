@@ -569,11 +569,18 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         }
     }
 
-    private fun showRetryDialog() {
+    private fun showRetryDialog(streamLive: Boolean) {
         TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)
             ?.track(this, Constants.Analytics.STREAM_RETRY_DIALOG_TO_BE_SHOWN)
         if (retryDialog == null) retryDialog = AlertDialog.Builder(this)
-            .setMessage(this.getString(R.string.stream_retry_dialog_description))
+            .setMessage(
+                this.getString(
+                    if (streamLive)
+                        R.string.stream_retry_dialog_description
+                    else
+                        R.string.stream_connect_retry_dialog_description
+                )
+            )
             .setCancelable(false)
             .setPositiveButton(this.getString(R.string.stream_retry_dialog_retry_button),
                 DialogInterface.OnClickListener { dialog, which ->
@@ -584,8 +591,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                                 "$streamRunning"
                             )
                         )
-                    if (streamRunning)
-                        streamManager.reconnect(10)
+                    streamManager.reconnect(10)
                 })
             .setNegativeButton(
                 this.getString(R.string.stream_retry_dialog_stop_button),
@@ -835,7 +841,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                 overlayManager?.streamOffline()
 
                 if (!streamManager.reconnect(null, reason)) {
-                    showRetryDialog()
+                    showRetryDialog(true)
                 }
             } else {
                 AnalyticsApiImpl.track(
@@ -843,11 +849,14 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                         REASON, reason
                     )
                 )
+
+                if (!streamManager.reconnect(null, reason)) {
+                    showRetryDialog(false)
+                }
 //                sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STOPPED.action))
 //                mainHandler.post {
 //                    Toast.makeText(this, "RTMP connection Failed", Toast.LENGTH_LONG).show()
 //                }
-                stopCapture(streamRunning)
             }
         }, 2000)
         Log.e("Turnip Stream", "Streaming failed")

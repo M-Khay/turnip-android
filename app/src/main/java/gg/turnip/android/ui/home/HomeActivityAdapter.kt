@@ -20,8 +20,8 @@ class HomeActivityAdapter(fragmentActivity: FragmentActivity) : FragmentStateAda
 
     override fun createFragment(position: Int): Fragment {
         when (position) {
-            0 -> return roomContainerFragment.value
-            1 -> return streamerNavHostFragment.value
+            0 -> return streamerNavHostFragment.value
+            1 -> return roomContainerFragment.value
         }
         return streamerNavHostFragment.value
     }

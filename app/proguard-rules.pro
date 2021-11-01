@@ -117,7 +117,7 @@
 -keepnames class com.rooms.network.*
 -keepnames class com.rooms.service.event.*
 -keepnames class com.rooms.util.*
--keepnames class com.rooms.ui.main.RoomListAdapter.*
+-keepnames class com.rooms.ui.*
 -keep class com.rooms.network.data.roomList.RoomsListResponse{<fields>;}
 -keep class com.rooms.network.data.roomList.RoomsList{<fields>;}
 -keep class com.rooms.network.data.roomList.Room{<fields>;}

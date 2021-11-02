@@ -129,6 +129,7 @@
 -keep class com.rooms.network.data.pusher.RoomPusherEvent{<fields>;}
 
 -keepnames class gg.turnip.streamer.ui.*
+-keepnames class gg.turnip.in_app_notification.ui.*
 
 
 # Prevent proguard from stripping interface information from TypeAdapter, TypeAdapterFactory,

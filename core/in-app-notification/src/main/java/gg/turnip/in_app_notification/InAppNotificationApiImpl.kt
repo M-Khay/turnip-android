@@ -7,27 +7,27 @@ import gg.turnip.in_app_notification.ui.InAppHeaderNotificationFragment
 
 class InAppNotificationApiImpl:InAppNotificationApi {
 
-    val inAppFloatingNotificationFragment = InAppFloatingNotificationFragment()
-    val inAppHeaderNotificationFragment = InAppHeaderNotificationFragment()
+    private val inAppFloatingNotificationFragment = lazy {  InAppFloatingNotificationFragment() }
+    private val inAppHeaderNotificationFragment = lazy {  InAppHeaderNotificationFragment() }
 
     override fun getInAppHeaderNotificationFragment(): Fragment {
-        return inAppHeaderNotificationFragment
+        return inAppHeaderNotificationFragment.value
     }
 
     override fun getInAppFloatingNotificationFragment():Fragment {
-        return inAppFloatingNotificationFragment
+        return inAppFloatingNotificationFragment.value
     }
 
     override fun setupInAppHeaderNotification(view: View?) {
-       inAppHeaderNotificationFragment.setupHeaderView(view)
+       inAppHeaderNotificationFragment.value.setupHeaderView(view)
     }
 
     override fun showInAppHeaderNotification() {
-       inAppHeaderNotificationFragment.showHeader()
+       inAppHeaderNotificationFragment.value.showHeader()
     }
 
     override fun hideInAppHeaderNotification() {
-        inAppHeaderNotificationFragment.hideHeader()
+        inAppHeaderNotificationFragment.value.hideHeader()
     }
 
 
@@ -36,19 +36,19 @@ class InAppNotificationApiImpl:InAppNotificationApi {
     }
 
     override fun setupInAppFloatingNotification(view: View?) {
-        inAppFloatingNotificationFragment.setupFloatingNotificationView(view)
+        inAppFloatingNotificationFragment.value.setupFloatingNotificationView(view)
     }
 
     override fun showInAppFloatingNotification() {
-       inAppFloatingNotificationFragment.showFloatingNotificationView()
+       inAppFloatingNotificationFragment.value.showFloatingNotificationView()
     }
 
     override fun showInAppFloatingNotification(timeInMilli: Long) {
-        inAppFloatingNotificationFragment.showFloatingNotificationView(timeInMilli = timeInMilli)
+        inAppFloatingNotificationFragment.value.showFloatingNotificationView(timeInMilli = timeInMilli)
     }
 
     override fun hideInAppFloatingNotification() {
-        inAppFloatingNotificationFragment.hideFloatNotificationView()
+        inAppFloatingNotificationFragment.value.hideFloatNotificationView()
     }
 
     override fun updateInAppFloatingNotification() {

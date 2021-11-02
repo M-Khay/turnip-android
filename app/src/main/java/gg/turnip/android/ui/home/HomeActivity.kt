@@ -120,7 +120,7 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
                     R.id.in_app_header_notification_container,
                     it
                 )
-                fragmentTransaction.commit()
+                fragmentTransaction.commitAllowingStateLoss()
             }
         }
 
@@ -135,7 +135,7 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
                 R.id.in_app_floating_notification_container,
                 it
             )
-            fragmentTransaction.commit()
+            fragmentTransaction.commitAllowingStateLoss()
         }
 
     }

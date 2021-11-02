@@ -33,8 +33,8 @@ import gg.turnip.streamer.utils.PermissionHelper
 class RoomContainerFragment : Fragment(), ActivityCompat.OnRequestPermissionsResultCallback {
 
     private val viewModel: StreamerSharedViewModel by activityViewModels()
-    private lateinit var mNavController: NavController
-
+    private var mNavController: NavController? = null
+    var navHostFragment : NavHostFragment? = null
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -47,11 +47,11 @@ class RoomContainerFragment : Fragment(), ActivityCompat.OnRequestPermissionsRes
 
         // val toolbar = view.findViewById<Toolbar>(R.id.room_toolbar)
 
-        val navHostFragment =
+        navHostFragment =
             childFragmentManager.findFragmentById(R.id.room_nav_host_container) as NavHostFragment?
                 ?: return
 
-        mNavController = navHostFragment.navController
+        mNavController = navHostFragment?.navController
 
 
         //val appBarConfig = AppBarConfiguration(navController.graph)
@@ -61,15 +61,19 @@ class RoomContainerFragment : Fragment(), ActivityCompat.OnRequestPermissionsRes
         wireNavControllerListener(mNavController)
     }
 
-    private fun wireNavControllerListener(navController: NavController) {
-        navController.addOnDestinationChangedListener { _, destination, _ ->
+    private fun wireNavControllerListener(navController: NavController?) {
+        navController?.addOnDestinationChangedListener { _, destination, _ ->
             when (destination.id) {
-                R.id.roomsListFragment -> (requireActivity() as TurnipActivity).toggleBottomNavigationViewVisibility(
-                    true
-                )
-                else -> (requireActivity() as TurnipActivity).toggleBottomNavigationViewVisibility(
+                R.id.roomsListFragment -> {
+                 if( navHostFragment?.childFragmentManager?.fragments?.get(0)?.isVisible == true)
+                    (requireActivity() as TurnipActivity).toggleBottomNavigationViewVisibility(
+                        true
+                    )
+                }
+                else -> {(requireActivity() as TurnipActivity).toggleBottomNavigationViewVisibility(
                     false
                 )
+                }
             }
         }
     }
@@ -143,13 +147,13 @@ class RoomContainerFragment : Fragment(), ActivityCompat.OnRequestPermissionsRes
         if (RoomCommonUtils.isRoomDeeplink(intent)) {
             try {
                 // hardcoded for fest, to be revisited
-                if (mNavController.currentDestination?.id == R.id.roomsListFragment) {
+                if (mNavController?.currentDestination?.id == R.id.roomsListFragment) {
                 val fragment = childFragmentManager.findFragmentById(R.id.room_nav_host_container)!!.childFragmentManager.findFragmentById(R.id.room_nav_host_container)
                 if (fragment is RoomsListFragment) {
                     fragment.onNewIntent(intent)
                 }
             } else {
-                mNavController.navigateUp()
+                mNavController?.navigateUp()
                 isRoomDeeplink(intent)
             }
             return true
@@ -164,10 +168,10 @@ class RoomContainerFragment : Fragment(), ActivityCompat.OnRequestPermissionsRes
     private fun isFromRoomNotification(intent: Intent?): Boolean {
         if (intent?.getStringExtra(RoomService.ROOM_ID)?.isBlank() == false) {
 
-            while (mNavController.currentDestination?.id != R.id.roomsListFragment){
-                mNavController.navigateUp()
+            while (mNavController?.currentDestination?.id != R.id.roomsListFragment){
+                mNavController?.navigateUp()
             }
-                if (mNavController.currentDestination?.id == R.id.roomsListFragment) {
+                if (mNavController?.currentDestination?.id == R.id.roomsListFragment) {
                     val action =
                         RoomsListFragmentDirections.actionRoomsListFragmentToRoomDetailsContainerFragment(
                             intent.getStringExtra(RoomService.ROOM_ID) ?: "",
@@ -177,7 +181,7 @@ class RoomContainerFragment : Fragment(), ActivityCompat.OnRequestPermissionsRes
                             intent.getStringExtra(RoomService.THUMBNAIL) ?: "",
                             false
                         )
-                    mNavController.navigate(action)
+                    mNavController?.navigate(action)
                     return true
                 }
         }

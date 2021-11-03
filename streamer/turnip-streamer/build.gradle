@@ -6,7 +6,6 @@ apply plugin: "androidx.navigation.safeargs"
 
 android {
     compileSdkVersion rootProject.compileSdk
-    buildToolsVersion rootProject.buildTools
 
     compileOptions {
         sourceCompatibility = 1.8

@@ -147,7 +147,7 @@ class MediaVideoEncoder(
             TAG,
             "Video Encoder Output format changes width:${format.getInteger(MediaFormat.KEY_WIDTH)} height:${format.getInteger(MediaFormat.KEY_HEIGHT)}"
         )
-        rtmpPublisher.setSpsPPs(format.getByteBuffer("csd-0"), format.getByteBuffer("csd-1"))
+        rtmpPublisher.setSpsPPs(format.getByteBuffer("csd-0")!!, format.getByteBuffer("csd-1")!!)
 //        recorder?.apply {
 //            addTrack(MediaMP4Recorder.TrackData(MediaMP4Recorder.TrackType.VIDEO, format))
 //            startRecording()

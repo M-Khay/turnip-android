@@ -24,7 +24,7 @@
         android:layout_marginStart="@dimen/forty_dp"
         android:layout_marginEnd="@dimen/forty_dp"
         android:layout_marginTop="@dimen/twenty_four_dp"
-        android:text="Support streamer by donating stickers "
+        android:text="@string/support_stream_title"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/enable_donation_iv" />
@@ -41,7 +41,7 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         android:gravity="center"
-        android:text="Fans can support their favourite streamer by donating Turnip stickers ❣️"
+        android:text="@string/support_stream_desc"
         />
 
     <androidx.constraintlayout.widget.ConstraintLayout
@@ -108,7 +108,7 @@
             android:layout_marginStart="@dimen/twelve_dp"
             android:background="@color/transparent"
             android:lineHeight="20sp"
-            android:text="You can start donating as soon as the room owner enables donations"
+            android:text="@string/start_donating"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toEndOf="@id/donated_iv"
             app:layout_constraintTop_toTopOf="parent" />

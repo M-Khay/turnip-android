@@ -1,6 +1,5 @@
 package gg.turnip.android.ui.onBoarding
 
-import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -8,13 +7,8 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import androidx.fragment.app.Fragment
 import com.bumptech.glide.Glide
-import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.android.R
-import gg.turnip.android.ui.home.HomeActivity
-import gg.turnip.android.util.Constants
-import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.fragment_first_introduction.*
-import kotlinx.android.synthetic.main.onboarding_bottom_layout.*
 
 class FirstOnBoardIntroFragment : Fragment() {
 

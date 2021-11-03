@@ -23,7 +23,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/sixteen_dp"
-        android:text="Vibe with your community on Clubs"
+        android:text="@string/view_with_community"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/club_iv" />
@@ -54,7 +54,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:lineHeight="@dimen/twenty_sp"
-            android:text="Run fun community events"
+            android:text="@string/run_fun_events"
             app:layout_constraintEnd_toEndOf="parent"
             android:gravity="center"
             app:layout_constraintStart_toStartOf="parent"
@@ -88,7 +88,7 @@
             style="@style/SpaceSemiBold14spWhiteNormal"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Invite your loyal fans and interact"
+            android:text="@string/invite_fans"
             android:gravity="center"
             app:layout_constraintEnd_toEndOf="parent"
             android:lineHeight="@dimen/twenty_sp"
@@ -125,7 +125,7 @@
             style="@style/SpaceSemiBold14spWhiteNormal"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Talk to teammates while gaming"
+            android:text="@string/talk_to_teammates"
             app:layout_constraintEnd_toEndOf="parent"
             android:gravity="center"
             app:layout_constraintStart_toStartOf="parent"
@@ -161,7 +161,7 @@
             style="@style/SpaceSemiBold14spWhiteNormal"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Grow your community superfast"
+            android:text="@string/grow_superfast"
             android:gravity="center"
             android:lineHeight="@dimen/twenty_sp"
             app:layout_constraintEnd_toEndOf="parent"
@@ -179,7 +179,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/constraintLayout6"
         android:layout_marginTop="@dimen/forty_eight_dp"
-        android:text="Here’s how others are using Clubs"
+        android:text="@string/user_club_desc"
         style="@style/SpaceBold16spGreyMediumNormal"/>
 
     <androidx.recyclerview.widget.RecyclerView
@@ -201,7 +201,7 @@
 
         android:layout_marginTop="@dimen/fifty_six_dp"
         style="@style/SpaceBold16spWhiteNormal"
-        android:text="Got it, thnx"
+        android:text="@string/got_it"
         android:background="@drawable/background_rounded_corner_gray_black_16dp"
         android:paddingTop="@dimen/ten_dp"
         android:paddingBottom="@dimen/ten_dp"

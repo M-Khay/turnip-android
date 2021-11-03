@@ -69,7 +69,7 @@
                 android:layout_weight="1"
                 android:background="@drawable/background_rounded_corner_white_20dp"
                 android:fontFamily="@font/space_bold"
-                android:text="Continue"
+                android:text="@string/continue_text"
                 android:textAllCaps="false"
                 android:textColor="@color/colorPrimaryDark"
                 android:textSize="@dimen/sixteen_sp" />

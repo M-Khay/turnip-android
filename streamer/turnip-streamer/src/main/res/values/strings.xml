@@ -268,6 +268,21 @@
     <string name="sending_only_youtube">Sending messages is currently supported only on YouTube</string>
     <string name="additional_permission_title">Permission Missing</string>
     <string name="additional_permission_subtitle">Please give Turnip "Display pop-up windows while running in the background" permission.</string>
+    <string name="internet_connection_unstable">Your internet connection is unstable. Try reducing the bitrate.</string>
+    <string name="audio_coachmark_title">Teammates/viewers can’t hear you?</string>
+    <string name="audio_coachmark_desc">It’s not us, it’s Android 😕 Use Turnip Audio Rooms instead of game mic to talk to your team and your viewers!</string>
+    <string name="custom_rtmp_title">Add Custom RTMP</string>
+    <string name="enter_url_text">Enter URL</string>
+    <string name="enter_key_text">Enter Key</string>
+    <string name="error_text">Error</string>
+    <string name="no_channels">No Channels</string>
+    <string name="signup_now_text">Signup now</string>
+    <string name="custom_rtmp_signup_text">You need to signup to add Custom RTMP</string>
+    <string name="signup_with_facebook">Signup with Facebook</string>
+    <string name="signup_with_gmail">Signup with Gmail</string>
 
+
+    <string name="permissions_description">In order to live stream, please allow ‘Turnip’ access to audio. \n Don’t worry, you can turn off your audio before going live.</string>
+    <string name="reconnect_notification_text">Click here to reconnect your Youtube stream if you face non-stop buffering.</string>
 
 </resources>

@@ -23,7 +23,7 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/eight_dp"
         android:lineHeight="@dimen/twenty_sp"
-        android:text="Created and joined clubs will show up here."
+        android:text="@string/club_coachmark1"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@id/club_iv"
         app:layout_constraintTop_toTopOf="parent" />
@@ -34,7 +34,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/sixteen_dp"
-        android:text="Skip"
+        android:text="@string/skip"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toBottomOf="@id/club_onboarding_tv" />
 
@@ -45,7 +45,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/sixteen_dp"
         android:layout_marginEnd="@dimen/twenty_four_dp"
-        android:text="Next"
+        android:text="@string/next"
         app:layout_constraintEnd_toStartOf="@id/skip"
         app:layout_constraintTop_toBottomOf="@id/club_onboarding_tv" />
 

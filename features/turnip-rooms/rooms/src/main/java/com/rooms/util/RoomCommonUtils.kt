@@ -5,7 +5,6 @@ import android.content.Intent
 import android.util.TypedValue
 import android.widget.TextView
 import com.example.rooms_ui.R
-import com.google.firebase.dynamiclinks.PendingDynamicLinkData
 import com.rooms.network.data.roomList.Room
 import com.rooms.service.event.RoomEvent
 import com.rooms.service.event.RoomRxBus
@@ -129,14 +128,5 @@ object RoomCommonUtils {
     fun isRoomDeeplink(intent: Intent?): Boolean {
         return (intent?.dataString?.contains("https://clubs.turnip.gg/") ?: false) || (intent?.dataString?.contains("https://rooms.turnip.gg/") ?: false)
     }
-
-    fun isRoomDeeplink(pendingDynamicLinkData: PendingDynamicLinkData?): Boolean {
-
-        val deepLink = pendingDynamicLinkData?.link
-       return (deepLink?.toString()
-                ?.contains("rooms.turnip.gg") == true ||
-            deepLink?.toString()?.contains("clubs.turnip.gg")== true)
-    }
-
 
 }

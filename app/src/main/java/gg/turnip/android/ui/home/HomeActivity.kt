@@ -65,21 +65,27 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         bottomNavigationMenu.setOnNavigationItemSelectedListener {
 
             when (it.itemId) {
-                R.id.navigation_streamer -> {
+                R.id.navigation_room -> {
                     viewPager.setCurrentItem(0, false)
                     return@setOnNavigationItemSelectedListener true
+
                 }
-                R.id.navigation_room -> {
+                R.id.navigation_streamer -> {
                     viewPager.setCurrentItem(1, false)
                     return@setOnNavigationItemSelectedListener true
-
                 }
             }
             false
         }
 
+
         viewPager.isUserInputEnabled = false
-         try {
+        //always open streamer as primary TODO to be removed in future
+        viewPager.postDelayed({
+            bottomNavigationMenu.selectedItemId = R.id.navigation_streamer
+        }, 100)
+
+        try {
             setUpInAppHeaderNotificationView()
             setUpInAppFloatingNotificationView()
         } catch (ise: IllegalStateException) {
@@ -214,7 +220,7 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         intent?.let {
             when {
                 RoomCommonUtils.isRoomDeeplink(intent) -> {
-                    viewPager.currentItem = 1
+                    viewPager.currentItem = 0
                     bottomNavigationMenu.selectedItemId = R.id.navigation_room
                     App.getAPI(InAppNotificationApi::class.java)?.hideInAppHeaderNotification()
                     supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem)?.run {
@@ -223,7 +229,7 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
                     }
                 }
                 isFromRoomNotification(intent) -> {
-                    viewPager.currentItem = 1
+                    viewPager.currentItem = 0
                     bottomNavigationMenu.selectedItemId = R.id.navigation_room
                     App.getAPI(InAppNotificationApi::class.java)?.hideInAppHeaderNotification()
                     supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem)?.run {
@@ -233,14 +239,14 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
                 }
                 else -> {
                     when (viewPager.currentItem) {
-                        1 -> {
+                        0 -> {
                             supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem)
                                 ?.run {
                                     this as RoomContainerFragment
                                     onNewIntent(intent)
                                 }
                         }
-                        0 -> {
+                        1 -> {
                             supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem)
                                 ?.run {
                                     this as StreamerNavHostFragment
@@ -310,27 +316,22 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
 
     private val dynamicLinkSuccessCallback =
         OnSuccessListener<PendingDynamicLinkData> {
-
-            initUI(true, it)
+            initUI(true)
 
         }
 
     private val dynamicLinkFailureCallback =
         OnFailureListener {
-            initUI(false,null)
+            initUI(false)
         }
 
-    private fun initUI(showBottomSheet: Boolean, pendingDynamicLinkData: PendingDynamicLinkData?) {
+    private fun initUI(showBottomSheet: Boolean) {
         val adapter = HomeActivityAdapter(this)
         viewPager.adapter = adapter
         if (showBottomSheet && Prefs.getBoolean(Constants.IS_FIRST_TIME_USER) && resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT) {
             showWelcomeBottomSheet()
         }
         Prefs.putBoolean(Constants.IS_FIRST_TIME_USER, false)
-        if(RoomCommonUtils.isRoomDeeplink(pendingDynamicLinkData)){
-            viewPager.currentItem = 1
-            bottomNavigationMenu.selectedItemId = R.id.navigation_room
-        }
     }
 
     private fun showWelcomeBottomSheet() {

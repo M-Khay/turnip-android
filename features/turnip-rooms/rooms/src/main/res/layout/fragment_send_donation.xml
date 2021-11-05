@@ -62,7 +62,7 @@
         android:layout_marginStart="@dimen/thirty_two_dp"
         app:layout_constraintTop_toBottomOf="@id/donation_success_tv"
         android:layout_marginTop="@dimen/twelve_dp"
-        android:text="The donated amount and sticker are sent to the streamer. Keep supporting 😍."
+        android:text="@string/donated_sticker_notification"
         />
 
     <TextView

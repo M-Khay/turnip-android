@@ -130,7 +130,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/twelve_dp"
-                android:text="What are Clubs?"
+                android:text="@string/what_are_clubs"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintStart_toEndOf="@id/what_are_club_iv"
                 app:layout_constraintTop_toTopOf="parent" />
@@ -152,7 +152,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/twenty_four_dp"
-            android:text="Already a member?"
+            android:text="@string/already_a_member"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintHorizontal_bias=".4"
             app:layout_constraintStart_toStartOf="parent"
@@ -165,7 +165,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/eight_dp"
             android:layout_marginTop="@dimen/twenty_four_dp"
-            android:text="Login"
+            android:text="@string/login_text"
             app:layout_constraintStart_toEndOf="@id/already_memeber_tv"
             app:layout_constraintTop_toBottomOf="@id/what_are_club_view" />
     </androidx.constraintlayout.widget.ConstraintLayout>

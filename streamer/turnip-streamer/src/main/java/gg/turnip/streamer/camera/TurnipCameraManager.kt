@@ -29,9 +29,14 @@ import java.util.concurrent.TimeUnit
 class TurnipCameraManager(
     val context: Context,
     val textureView: AutoFitTextureView,
+    val turnipCameraManagerStateListener: TurnipCameraManagerStateListener?,
     val bubbleView: Boolean = false
 ) {
 
+    interface TurnipCameraManagerStateListener{
+        fun onCameraAccessSuccessful()
+        fun onCameraAccessFailed(exception: Exception)
+    }
     private val TAG = TurnipCameraManager::class.java.name
 
     private var previewSurface: Surface? = null
@@ -277,7 +282,6 @@ class TurnipCameraManager(
         manager.cameraIdList.forEach { cameraId ->
             val cameraCharacteristics: CameraCharacteristics =
                 manager.getCameraCharacteristics(cameraId)
-                    ?: throw java.lang.NullPointerException("No camera with id $cameraId")
             if (cameraCharacteristics.get(CameraCharacteristics.LENS_FACING) == CameraCharacteristics.LENS_FACING_FRONT)
                 return cameraId
         }
@@ -300,7 +304,7 @@ class TurnipCameraManager(
         )
         try {
             if (!cameraOpenCloseLock.tryAcquire(2500, TimeUnit.MILLISECONDS)) {
-                throw RuntimeException("Time out waiting to lock camera opening.")
+                turnipCameraManagerStateListener?.onCameraAccessFailed(RuntimeException("Time out waiting to lock camera opening."))
             }
             getFrontCamera(manager)?.let { cameraId ->
                 Log.d(TAG, "camera id: $cameraId")
@@ -331,20 +335,23 @@ class TurnipCameraManager(
                 manager.openCamera(cameraId, stateCallback, backgroundHandler)
             }
         } catch (e: CameraAccessException) {
+            turnipCameraManagerStateListener?.onCameraAccessFailed(e)
             // TODO: add listener to update
             Log.e(TAG, "CameraAccessException: " + e.stackTrace)
             /*showToast("Cannot access the camera.")
             cameraActivity.finish()*/
         } catch (e: NullPointerException) {
             Log.e(TAG, "NullPointerException: " + e.stackTrace)
+            turnipCameraManagerStateListener?.onCameraAccessFailed(e)
+
             // Currently an NPE is thrown when the Camera2API is used but not supported on the
             // device this code runs.
             //TODO: add listener to update
             /* ErrorDialog.newInstance(getString(R.string.camera_error))
                  .show(childFragmentManager, FRAGMENT_DIALOG)*/
         } catch (e: InterruptedException) {
+            turnipCameraManagerStateListener?.onCameraAccessFailed(e)
             Log.e(TAG, "InterruptedException: " + e.stackTrace)
-            throw RuntimeException("Interrupted while trying to lock camera opening.")
         }
     }
 

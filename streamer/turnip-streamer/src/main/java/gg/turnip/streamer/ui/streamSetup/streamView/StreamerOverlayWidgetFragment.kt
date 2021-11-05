@@ -155,7 +155,14 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
             } else true
         )
 
-        cameraManager = TurnipCameraManager(requireContext(), camera_preview)
+        cameraManager = TurnipCameraManager(requireContext(), camera_preview, object: TurnipCameraManager.TurnipCameraManagerStateListener{
+            override fun onCameraAccessSuccessful() {
+            }
+
+            override fun onCameraAccessFailed(exception: Exception) {
+            }
+
+        })
         //Called here in case ViewModel is created before View is created
         enableMic(true)
     }

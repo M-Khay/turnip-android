@@ -133,7 +133,7 @@
                     style="@style/SpaceBold14spWhiteNormal"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Teammates"
+                    android:text="@string/teammates"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent" />
@@ -163,7 +163,7 @@
                     style="@style/SpaceBold14spWhiteNormal"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Viewers"
+                    android:text="@string/viewers"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent" />
@@ -236,7 +236,7 @@
         android:layout_marginStart="@dimen/sixteen_dp"
         android:layout_marginEnd="@dimen/sixteen_dp"
         android:lineSpacingExtra="5.6sp"
-        android:text="You can edit the room details anytime later"
+        android:text="@string/edit_room_later"
         app:layout_constraintBottom_toTopOf="@id/create_bt"
         app:layout_constraintLeft_toLeftOf="parent"
         app:layout_constraintRight_toRightOf="parent"

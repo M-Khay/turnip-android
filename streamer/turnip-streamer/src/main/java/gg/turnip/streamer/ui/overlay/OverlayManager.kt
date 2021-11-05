@@ -46,6 +46,7 @@ import gg.turnip.analytics.Property
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.*
 import gg.turnip.streamer.R
+import gg.turnip.streamer.camera.TurnipCameraManager
 import gg.turnip.streamer.donation.DonationEffect
 import gg.turnip.streamer.encoder.video.Resolution
 import gg.turnip.streamer.network.remote.ApiClient
@@ -83,7 +84,8 @@ class OverlayManager(
     private var selectedBitrateFactor: Int,
     private val repository: ApiClient
 ) : View.OnClickListener, ExpandedOverlay.ExpandedOverlayListener,
-    ExpandedPortraitOverlay.ExpandedPortraitOverlayListener {
+    ExpandedPortraitOverlay.ExpandedPortraitOverlayListener,
+TurnipCameraManager.TurnipCameraManagerStateListener{
 
     companion object {
         const val TAG = "OverlayManager"
@@ -1137,5 +1139,16 @@ class OverlayManager(
 
     private fun validatePusher() {
         realTimeApi?.connectIfNotConnected()
+    }
+
+    override fun onCameraAccessSuccessful() {
+        // Nothing exclusive needs to be done currently
+    }
+
+    override fun onCameraAccessFailed(exception: Exception) {
+        Toast.makeText(context,"Oopps!! Something went while trying to open camera, Please try again.",Toast.LENGTH_SHORT).show()
+        cameraOn = false
+        cameraControl?.background =  context.getDrawable(R.drawable.videocam_off)
+
     }
 }

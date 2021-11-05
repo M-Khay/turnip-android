@@ -243,7 +243,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
 
             textureView?.let { view ->
                 cameraManager =
-                    TurnipCameraManager(this@StreamService, view as AutoFitTextureView, true)
+                    TurnipCameraManager(this@StreamService, view as AutoFitTextureView,  this,true)
 //                cameraManager?.startCamera()
             }
         }

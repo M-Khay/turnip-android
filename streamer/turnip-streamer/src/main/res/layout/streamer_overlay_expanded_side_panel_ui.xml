@@ -167,7 +167,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/four_dp"
             android:fontFamily="@font/space_semibold"
-            android:text="Your Room"
+            android:text="@string/your_room_text"
             android:textColor="@color/overlaySection"
             android:textSize="@dimen/twelve_sp" />
     </LinearLayout>

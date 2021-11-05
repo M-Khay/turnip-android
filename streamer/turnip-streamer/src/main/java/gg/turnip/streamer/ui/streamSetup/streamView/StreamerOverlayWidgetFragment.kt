@@ -145,14 +145,7 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
 
     override fun onActivityCreated(savedInstanceState: Bundle?) {
         super.onActivityCreated(savedInstanceState)
-       /* viewModel.isCameraPermissionGranted(
-            if (PermissionHelper.shouldAskPermission()) {
-                PermissionHelper.hasPermissionsGranted(
-                    requireContext(),
-                    listOf<String>(Manifest.permission.CAMERA)
-                )
-            } else true
-        )*/
+
         viewModel.isAudioPermissionGranted(
             if (PermissionHelper.shouldAskPermission()) {
                 PermissionHelper.hasPermissionsGranted(

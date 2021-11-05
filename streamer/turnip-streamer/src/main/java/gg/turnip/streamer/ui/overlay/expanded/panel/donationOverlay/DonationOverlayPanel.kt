@@ -50,7 +50,7 @@ class DonationOverlayPanel(
             }
         }
         if (list.isNotEmpty()) recyclerView?.adapter.let {
-            (it as DonationOverlayAdapter).updateDonationList(list)
+            (it as DonationOverlayAdapter?)?.updateDonationList(list)
             donationCount = list.size
         }
     }

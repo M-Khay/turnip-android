@@ -137,11 +137,14 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         val inAppFloatingNotificationFragment =
             App.getAPI(InAppNotificationApi::class.java)?.getInAppFloatingNotificationFragment()
         inAppFloatingNotificationFragment?.let {
-            fragmentTransaction.replace(
-                R.id.in_app_floating_notification_container,
-                it
-            )
-            fragmentTransaction.commitAllowingStateLoss()
+            if (it.isAdded.not()) {
+                fragmentTransaction.replace(
+                    R.id.in_app_floating_notification_container,
+                    it
+                )
+                fragmentTransaction.commitAllowingStateLoss()
+            }
+
         }
 
     }

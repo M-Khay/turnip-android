@@ -465,36 +465,39 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
     }
 
     private fun startCapture(intent: Intent?) {
-        intent?.let {
-            val rtmpUrl = it.getRTMUrl()
-            createScreenManager(it)
-            streamManager.setInitialState(
-                captureIntentData?.getBooleanExtra(STREAM_CAMERA, true) ?: true,
-                captureIntentData?.getBooleanExtra(STREAM_AUDIO, true) ?: true,
-                captureIntentData?.getBooleanExtra(STREAM_OVERLAY, false) ?: false
-            )
-            overlayManager?.setActionViewsInitState(
-                captureIntentData?.getBooleanExtra(STREAM_CAMERA, true) ?: true,
-                captureIntentData?.getBooleanExtra(STREAM_AUDIO, true) ?: true,
-                true // initially screen share should be started with enabled state.
-            )
+        mainHandler.postDelayed(Runnable {
+            intent?.let {
+                val rtmpUrl = it.getRTMUrl()
+                createScreenManager(it)
+                streamManager.setInitialState(
+                    captureIntentData?.getBooleanExtra(STREAM_CAMERA, true) ?: true,
+                    captureIntentData?.getBooleanExtra(STREAM_AUDIO, true) ?: true,
+                    captureIntentData?.getBooleanExtra(STREAM_OVERLAY, false) ?: false
+                )
+                overlayManager?.setActionViewsInitState(
+                    captureIntentData?.getBooleanExtra(STREAM_CAMERA, true) ?: true,
+                    captureIntentData?.getBooleanExtra(STREAM_AUDIO, true) ?: true,
+                    true // initially screen share should be started with enabled state.
+                )
 
-            if (rtmpUrl != null) {
+                if (rtmpUrl != null) {
 //                startLoggingStreamPerformance()
-                if (!streamManager.startStreaming(
-                        rtmpUrl,
-                        getProjectionDimensions(),
-                        screenCaptureManager,
-                        cameraManager
-                    )
-                ) {
+                    if (!streamManager.startStreaming(
+                            rtmpUrl,
+                            getProjectionDimensions(),
+                            screenCaptureManager,
+                            cameraManager
+                        )
+                    ) {
+                        stopCapture(streamRunning)
+                    }
+                } else {
+                    Log.e("Stream Service", "rtmpUrl is null")
                     stopCapture(streamRunning)
                 }
-            } else {
-                Log.e("Stream Service", "rtmpUrl is null")
-                stopCapture(streamRunning)
             }
-        }
+        }, 200)
+
     }
 
     private fun createScreenManager(intent: Intent) {

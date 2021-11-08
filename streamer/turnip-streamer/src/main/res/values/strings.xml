@@ -268,5 +268,6 @@
     <string name="no_active_room">No active room 😴</string>
     <string name="join_a_room">Start or join a Turnip audio room, invite your viewers and have fun.</string>
     <string name="sending_only_youtube">Sending messages is currently supported only on YouTube</string>
+    <string name="overlay">Overlay</string>
 
 </resources>

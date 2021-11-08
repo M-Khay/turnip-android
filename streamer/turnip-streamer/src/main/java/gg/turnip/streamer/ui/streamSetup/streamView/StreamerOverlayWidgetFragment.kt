@@ -16,7 +16,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.annotation.RequiresApi
-import androidx.core.content.ContextCompat
 import androidx.core.os.bundleOf
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
@@ -41,6 +40,7 @@ import gg.turnip.streamer.db.CustomBanner
 import gg.turnip.streamer.infobar.InfoBarModel
 import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
 import gg.turnip.streamer.screenCapture.ScreenCaptureManager
+import gg.turnip.streamer.ui.coachmark.CustomOverlayCoachmark
 import gg.turnip.streamer.ui.overlay.OverlayManager
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.PermissionDescriptionBottomSheet
 import gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container.infobar.StreamerAddOverlayWidgetViewModel
@@ -136,9 +136,19 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
             wireObserver()
             // setting up previously selected options for streaming like infoBar,micEnabled,cam
             setUpPreviousSelections()
+
+            showAnimatedOverlayOnboarding()
         }
 
         //viewModel.getOverlayInfo()
+    }
+
+    private fun showAnimatedOverlayOnboarding() {
+        if (Coachmark.showAudioIssueCoachmark("COACHMARK_GIF_OVERLAY")) {
+                val coachmarkGifOverlay by balloon(CustomOverlayCoachmark::class)
+                coachmarkGifOverlay?.showAlignBottom(widget,480,160)
+        }
+
     }
 
     private fun setUpPreviousSelections() {

@@ -85,6 +85,7 @@
     <dimen name="one_ninety_two">192dp</dimen>
     <dimen name="one_hundred_fifteen">115dp</dimen>
     <dimen name="one_hundred_twenty_eight">128dp</dimen>
+    <dimen name="two_hundred_seventy">270dp</dimen>
 
 
 </resources>

@@ -19,6 +19,7 @@ import androidx.navigation.fragment.findNavController
 import com.bumptech.glide.Glide
 import com.facebook.AccessToken
 import com.facebook.GraphResponse
+import com.facebook.appevents.AppEventsConstants
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.auth.helper.FbConnectHelper
@@ -67,7 +68,6 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
         savedInstanceState: Bundle?
     ): View? {
         // Inflate the layout for this fragment
-
         return inflater.inflate(R.layout.fragment_stream_setup, container, false)
     }
 
@@ -186,9 +186,7 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        AnalyticsApiImpl.setScreen(
-            requireContext(), Constants.STREAM_SETUP, Constants.PROP_STREAM_SETTINGS
-        )
+        logAnalytics()
 
         recommendedQuality = sharedViewModel.getRecommendedQuality()
         recommendedQuality?.let {
@@ -217,6 +215,14 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
             tvNewHighlighter.visibility = View.GONE
             delayNewHighlighter.visibility = View.GONE
         }
+    }
+
+    private fun logAnalytics() {
+        AnalyticsApiImpl.setScreen(
+            requireContext(), Constants.STREAM_SETUP, Constants.PROP_STREAM_SETTINGS
+        )
+        AnalyticsApiImpl.trackOnFirebase(requireContext(),Constants.FA_STREAM_SETTINGS,null)
+        AnalyticsApiImpl.trackOnFacebook(requireContext(),Constants.FA_STREAM_SETTINGS)
     }
 
     private fun wireListeners() {

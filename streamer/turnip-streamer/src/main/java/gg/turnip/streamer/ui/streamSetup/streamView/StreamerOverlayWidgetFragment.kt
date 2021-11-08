@@ -106,12 +106,18 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
                 decorView.systemUiVisibility = flags
             }
         }
+        logAnalytics()
+        return inflater.inflate(R.layout.fragment_streamer_overlay_widget, container, false)
+    }
+
+    private fun logAnalytics() {
         AnalyticsApiImpl.setScreen(
             requireContext(),
             Constants.STREAM_SETUP,
             Constants.PROP_STREAM_PREVIEW
         )
-        return inflater.inflate(R.layout.fragment_streamer_overlay_widget, container, false)
+        AnalyticsApiImpl.trackOnFirebase(requireContext(),Constants.FA_STREAM_PREVIEW,null)
+        AnalyticsApiImpl.trackOnFacebook(requireContext(),Constants.FA_STREAM_PREVIEW)
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {

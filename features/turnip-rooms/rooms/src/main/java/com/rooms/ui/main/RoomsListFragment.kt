@@ -690,6 +690,9 @@ class RoomsListFragment() : Fragment(), RoomListAdapter.RoomListItemSelectedList
                     isNewleyCreatedRoom
                 )
             findNavController().navigate(action)
+
+            AnalyticsApiImpl.trackOnFirebase(requireContext(), Analytics.FA_ENTER_ROOM,null)
+            AnalyticsApiImpl.trackOnFacebook(requireContext(), Analytics.FA_ENTER_ROOM)
         }
     }
 

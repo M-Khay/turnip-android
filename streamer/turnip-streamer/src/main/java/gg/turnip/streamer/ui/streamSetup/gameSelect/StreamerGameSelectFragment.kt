@@ -63,16 +63,22 @@ class StreamerGameSelectFragment() : BaseNavFragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        AnalyticsApiImpl.setScreen(
-            requireContext(),
-            Constants.STREAM_SETUP,
-            Constants.PROP_GAME_SELECTION
-        )
+        logAnalytics()
 
         create_bt.text = resources.getString(R.string.next_stream_info_text)
 
         configureUI()
         wireListeners()
+    }
+
+    private fun logAnalytics() {
+        AnalyticsApiImpl.setScreen(
+            requireContext(),
+            Constants.STREAM_SETUP,
+            Constants.PROP_GAME_SELECTION
+        )
+        AnalyticsApiImpl.trackOnFirebase(requireContext(),Constants.FA_SETUP_STREAM,null)
+        AnalyticsApiImpl.trackOnFacebook(requireContext(),Constants.FA_SETUP_STREAM)
     }
 
     override fun onResume() {

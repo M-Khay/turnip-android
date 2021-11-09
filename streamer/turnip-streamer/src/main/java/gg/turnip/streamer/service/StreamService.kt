@@ -133,9 +133,10 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
     private var publishUpdates = false
 
     override fun onCreate() {
-        repository = ApiClient(application.applicationContext)
         prepareNotificationChannel()
         showNotification()
+
+        repository = ApiClient(application.applicationContext)
 
         Thread.setDefaultUncaughtExceptionHandler(
             TurnipUncaughtExceptionHandler(

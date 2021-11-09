@@ -37,9 +37,11 @@ import com.rooms.service.event.RoomEvent
 import com.rooms.service.event.RoomRxBus
 import com.rooms.ui.room.details.RoomAudioLobbyViewModel
 import com.rooms.service.event.RoomUpdateType
+import com.rooms.util.Analytics
 import com.turnip.rooms_api.RoomManager
 import com.turnip.rooms_api.RoomManager.Companion.AGORA_CLIENT_ROLE_AUDIENCE
 import com.turnip.rooms_api.listener.RoomAPIListener
+import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.chats_api.ChatsManager
 import gg.turnip.chats_api.ChatsManagerApi
 import gg.turnip.chats_api.data.Message
@@ -219,6 +221,8 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
             )
             subscribeToPusherEvent()
         }
+        AnalyticsApiImpl.trackOnFirebase(baseContext, Analytics.FA_ENTER_AUDIO_LOBBY,null)
+        AnalyticsApiImpl.trackOnFacebook(baseContext, Analytics.FA_ENTER_AUDIO_LOBBY)
     }
 
     private fun joinChatChannel(intent: Intent) {
@@ -298,6 +302,8 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
             )
             mRoomManager?.leaveChannel()
             leaveChatChannel()
+            AnalyticsApiImpl.trackOnFirebase(baseContext, Analytics.FA_LEAVE_ROOM,null)
+            AnalyticsApiImpl.trackOnFacebook(baseContext, Analytics.FA_LEAVE_ROOM)
         }
     }
 

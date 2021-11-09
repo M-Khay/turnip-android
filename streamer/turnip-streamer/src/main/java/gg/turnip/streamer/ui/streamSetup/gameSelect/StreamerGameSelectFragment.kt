@@ -1,8 +1,11 @@
 package gg.turnip.streamer.ui.streamSetup.gameSelect
 
+import android.content.DialogInterface
+import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
+import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -45,11 +48,12 @@ class StreamerGameSelectFragment() : BaseNavFragment() {
     private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
     private var streamDescParam = StreamDescParam()
 
+    private val bubbleDisappearingNotificationDevices = listOf<String>("xiaomi", "oppo")
     private val dialogStreamMoreGames =
         StreamMoreGamesDialog()
     private val dialogGameNotInstalled =
         StreamGameInstallDialog()
-    private  var dialogSelectLanguage: StreamSelectLanguageDialog? = null
+    private var dialogSelectLanguage: StreamSelectLanguageDialog? = null
 
     private var streamerGameListAdapter: StreamerGameListAdapter? = null
 
@@ -65,9 +69,15 @@ class StreamerGameSelectFragment() : BaseNavFragment() {
 
         logAnalytics()
 
+
         create_bt.text = resources.getString(R.string.next_stream_info_text)
 
+
+        if (bubbleDisappearingNotificationDevices.contains(Build.MANUFACTURER.toLowerCase(Locale.ROOT))){
+            notification.visibility = View.VISIBLE
+        }
         configureUI()
+        wireObservers()
         wireListeners()
     }
 
@@ -80,6 +90,66 @@ class StreamerGameSelectFragment() : BaseNavFragment() {
         AnalyticsApiImpl.trackOnFirebase(requireContext(),Constants.FA_SETUP_STREAM,null)
         AnalyticsApiImpl.trackOnFacebook(requireContext(),Constants.FA_SETUP_STREAM)
     }
+
+    private fun wireListeners() {
+        notification.setOnClickListener {
+
+            when(Build.MANUFACTURER.toLowerCase(Locale.ROOT)){
+                "oppo"->{
+                    val packageName = "com.coloros.phonemanager"
+                    val title = context?.getString(R.string.bubble_disappearing_title)
+                    val message = context?.getString(R.string.bubble_disappearing_desc_oppo)
+                    showAlertDialog(title, message,packageName)
+                }
+                "xiaomi"->{
+                    val packageName = "com.miui.securitycenter"
+                    val title = context?.getString(R.string.bubble_disappearing_title)
+                    val message = context?.getString(R.string.bubble_disappearing_desc_xiaomi)
+                    showAlertDialog(title, message,packageName)
+
+                }
+            }
+
+
+        }
+
+    }
+
+    private fun showAlertDialog(title :String?,  message: String? , packageName : String) {
+        val alert = android.app.AlertDialog.Builder(
+            requireContext(),
+            android.R.style.Theme_DeviceDefault_Light_Dialog_Alert
+        )
+            .setTitle(title)
+            .setCancelable(true)
+            .setMessage(message)
+            .setNegativeButton(R.string.read_faq_text,
+                DialogInterface.OnClickListener { dialog, which ->
+                    findNavController().navigate(R.id.action_StreamGameSelectFragment_to_FAQFragment)
+                })
+
+            .setPositiveButton(
+                R.string.enable_now_text,
+                DialogInterface.OnClickListener { dialog, which ->
+                    try {
+                        val intent =
+                            context?.packageManager?.getLaunchIntentForPackage(packageName)
+                        startActivity(intent)
+                    }catch (exception : java.lang.Exception){
+
+                    }
+                })
+            .create()
+        alert.show()
+
+        val positiveButton = alert.getButton(DialogInterface.BUTTON_POSITIVE)
+        positiveButton?.setTextColor(resources.getColor(R.color.colorTurnipGreen))
+        val negativeButton = alert.getButton(DialogInterface.BUTTON_NEGATIVE)
+        negativeButton?.setTextColor(resources.getColor(R.color.colorTurnipGreen))
+
+    }
+
+
 
     override fun onResume() {
         super.onResume()
@@ -148,7 +218,7 @@ class StreamerGameSelectFragment() : BaseNavFragment() {
 
     }
 
-    private fun wireListeners() {
+    private fun wireObservers() {
         viewModel = ViewModelProvider(this).get(StreamerGameSelectViewModel::class.java)
 
         viewModel.moodBeforeGame.observe(viewLifecycleOwner, Observer {

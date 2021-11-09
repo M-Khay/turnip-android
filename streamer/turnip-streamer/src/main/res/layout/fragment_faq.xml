@@ -104,6 +104,45 @@
             android:text="@string/faq_answer_four" />
 
 
+        <TextView
+            android:id="@+id/fourthdQuestion"
+            style="@style/AppTextViewTitleStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_below="@id/thridAnswer"
+            android:layout_marginTop="@dimen/forty_dp_image"
+            android:text="@string/faq_question_four" />
+
+        <TextView
+            android:id="@+id/fourthAnswer"
+            style="@style/AppTextViewStyleRegular"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_below="@id/fourthdQuestion"
+            android:autoLink="web"
+            android:layout_marginTop="@dimen/twelve_dp"
+            android:text="@string/faq_answer_four" />
+
+        <TextView
+            android:id="@+id/fifthQuestion"
+            style="@style/AppTextViewTitleStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_below="@id/fourthAnswer"
+            android:layout_marginTop="@dimen/forty_dp_image"
+            android:text="@string/faq_question_five" />
+
+        <TextView
+            android:id="@+id/fifthAnswer"
+            style="@style/AppTextViewStyleRegular"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_below="@id/fifthQuestion"
+            android:autoLink="web"
+            android:layout_marginTop="@dimen/twelve_dp"
+            android:text="@string/faq_answer_five" />
+
+
     </RelativeLayout>
 
 </androidx.core.widget.NestedScrollView>

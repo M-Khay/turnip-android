@@ -853,6 +853,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                         REASON, reason
                     )
                 )
+                AnalyticsApiImpl.trackOnFirebase(this,Constants.FA_STREAM_CONNECTED,null)
 
                 if (!streamManager.reconnect(null, reason)) {
                     showRetryDialog(false)

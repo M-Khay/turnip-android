@@ -193,7 +193,12 @@ object Constants {
     const val FA_START_STREAM = "START_STREAM"
     const val FA_END_STREAM = "END_STREAM"
     const val FA_STREAM_CONNECTED = "STREAM_CONNECTED"
+    const val FA_STREAM_FAILED = "STREAM_FAILED"
 
+    const val FA_SETUP_STREAM = "STREAM_SETUP"
+    const val FA_STREAM_INFO = "STREAM_INFO"
+    const val FA_STREAM_SETTINGS = "STREAM_SETTINGS"
+    const val FA_STREAM_PREVIEW = "STREAM_PREVIEW"
 
 
     object Analytics {

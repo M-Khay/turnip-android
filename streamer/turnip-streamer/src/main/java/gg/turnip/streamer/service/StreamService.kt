@@ -133,9 +133,10 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
     private var publishUpdates = false
 
     override fun onCreate() {
-        repository = ApiClient(application.applicationContext)
         prepareNotificationChannel()
         showNotification()
+
+        repository = ApiClient(application.applicationContext)
 
         Thread.setDefaultUncaughtExceptionHandler(
             TurnipUncaughtExceptionHandler(
@@ -243,7 +244,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
 
             textureView?.let { view ->
                 cameraManager =
-                    TurnipCameraManager(this@StreamService, view as AutoFitTextureView, true)
+                    TurnipCameraManager(this@StreamService, view as AutoFitTextureView,  this,true)
 //                cameraManager?.startCamera()
             }
         }
@@ -465,36 +466,39 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
     }
 
     private fun startCapture(intent: Intent?) {
-        intent?.let {
-            val rtmpUrl = it.getRTMUrl()
-            createScreenManager(it)
-            streamManager.setInitialState(
-                captureIntentData?.getBooleanExtra(STREAM_CAMERA, true) ?: true,
-                captureIntentData?.getBooleanExtra(STREAM_AUDIO, true) ?: true,
-                captureIntentData?.getBooleanExtra(STREAM_OVERLAY, false) ?: false
-            )
-            overlayManager?.setActionViewsInitState(
-                captureIntentData?.getBooleanExtra(STREAM_CAMERA, true) ?: true,
-                captureIntentData?.getBooleanExtra(STREAM_AUDIO, true) ?: true,
-                true // initially screen share should be started with enabled state.
-            )
+        mainHandler.postDelayed(Runnable {
+            intent?.let {
+                val rtmpUrl = it.getRTMUrl()
+                createScreenManager(it)
+                streamManager.setInitialState(
+                    captureIntentData?.getBooleanExtra(STREAM_CAMERA, true) ?: true,
+                    captureIntentData?.getBooleanExtra(STREAM_AUDIO, true) ?: true,
+                    captureIntentData?.getBooleanExtra(STREAM_OVERLAY, false) ?: false
+                )
+                overlayManager?.setActionViewsInitState(
+                    captureIntentData?.getBooleanExtra(STREAM_CAMERA, true) ?: true,
+                    captureIntentData?.getBooleanExtra(STREAM_AUDIO, true) ?: true,
+                    true // initially screen share should be started with enabled state.
+                )
 
-            if (rtmpUrl != null) {
+                if (rtmpUrl != null) {
 //                startLoggingStreamPerformance()
-                if (!streamManager.startStreaming(
-                        rtmpUrl,
-                        getProjectionDimensions(),
-                        screenCaptureManager,
-                        cameraManager
-                    )
-                ) {
+                    if (!streamManager.startStreaming(
+                            rtmpUrl,
+                            getProjectionDimensions(),
+                            screenCaptureManager,
+                            cameraManager
+                        )
+                    ) {
+                        stopCapture(streamRunning)
+                    }
+                } else {
+                    Log.e("Stream Service", "rtmpUrl is null")
                     stopCapture(streamRunning)
                 }
-            } else {
-                Log.e("Stream Service", "rtmpUrl is null")
-                stopCapture(streamRunning)
             }
-        }
+        }, 200)
+
     }
 
     private fun createScreenManager(intent: Intent) {
@@ -569,11 +573,18 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         }
     }
 
-    private fun showRetryDialog() {
+    private fun showRetryDialog(streamLive: Boolean) {
         TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)
             ?.track(this, Constants.Analytics.STREAM_RETRY_DIALOG_TO_BE_SHOWN)
         if (retryDialog == null) retryDialog = AlertDialog.Builder(this)
-            .setMessage(this.getString(R.string.stream_retry_dialog_description))
+            .setMessage(
+                this.getString(
+                    if (streamLive)
+                        R.string.stream_retry_dialog_description
+                    else
+                        R.string.stream_connect_retry_dialog_description
+                )
+            )
             .setCancelable(false)
             .setPositiveButton(this.getString(R.string.stream_retry_dialog_retry_button),
                 DialogInterface.OnClickListener { dialog, which ->
@@ -584,8 +595,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                                 "$streamRunning"
                             )
                         )
-                    if (streamRunning)
-                        streamManager.reconnect(10)
+                    streamManager.reconnect(10)
                 })
             .setNegativeButton(
                 this.getString(R.string.stream_retry_dialog_stop_button),
@@ -835,7 +845,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                 overlayManager?.streamOffline()
 
                 if (!streamManager.reconnect(null, reason)) {
-                    showRetryDialog()
+                    showRetryDialog(true)
                 }
             } else {
                 AnalyticsApiImpl.track(
@@ -843,11 +853,15 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                         REASON, reason
                     )
                 )
+                AnalyticsApiImpl.trackOnFirebase(this,Constants.FA_STREAM_CONNECTED,null)
+
+                if (!streamManager.reconnect(null, reason)) {
+                    showRetryDialog(false)
+                }
 //                sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STOPPED.action))
 //                mainHandler.post {
 //                    Toast.makeText(this, "RTMP connection Failed", Toast.LENGTH_LONG).show()
 //                }
-                stopCapture(streamRunning)
             }
         }, 2000)
         Log.e("Turnip Stream", "Streaming failed")

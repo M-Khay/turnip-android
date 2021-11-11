@@ -43,11 +43,13 @@ import com.rooms.ui.room.container.RoomDetailsContainerFragment
 import com.rooms.ui.room.container.RoomDetailsContainerViewModel
 import com.rooms.ui.room.roomreactions.RoomReactions
 import com.rooms.ui.room.roomreactions.RoomReactionsPopUp
+import com.rooms.util.Analytics
 import com.rooms.util.RoomCommonUtils
 import com.rooms.util.RoomPrefsUtil
 import com.rooms.util.RoomPrefsUtil.getUID
 import com.skydoves.balloon.balloon
 import com.turnip.rooms_api.RoomManager
+import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.EventType
 import gg.turnip.realtime.TurnipRealTimeApi
@@ -98,6 +100,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         args = arguments?.getParcelable(ROOM_DETAILS_ARGS)
+
     }
 
     override fun onCreateView(

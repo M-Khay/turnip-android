@@ -9,7 +9,10 @@ import gg.turnip.streamer.ui.streamSetup.gameStart.StreamGameStartFragment
 
 class HomeActivityAdapter(fragmentActivity: FragmentActivity) : FragmentStateAdapter(fragmentActivity) {
 
-    private val CARD_ITEM_SIZE = 2
+    private  val CARD_ITEM_SIZE = 2
+
+    private val roomContainerFragment  =  lazy { RoomContainerFragment() }
+    private val streamerNavHostFragment = lazy { StreamerNavHostFragment() }
 
     override fun getItemCount(): Int {
         return CARD_ITEM_SIZE
@@ -20,6 +23,6 @@ class HomeActivityAdapter(fragmentActivity: FragmentActivity) : FragmentStateAda
             0 -> return RoomContainerFragment()
             1 -> return StreamerNavHostFragment()
         }
-        return StreamGameStartFragment()
+        return streamerNavHostFragment.value
     }
 }

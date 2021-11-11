@@ -123,7 +123,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginLeft="@dimen/twelve_dp"
                 android:gravity="center"
-                android:text="Remove from club"/>
+                android:text="@string/remove_from_club_text"/>
         </LinearLayout>
 
 

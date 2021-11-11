@@ -16,6 +16,7 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.content.ContextCompat
+import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
@@ -77,7 +78,7 @@ import kotlinx.android.synthetic.main.fragment_rooms_list.*
 import kotlinx.android.synthetic.main.rooms_login_signpu_view.*
 import java.lang.IllegalStateException
 
-class RoomsListFragment() : BaseNavFragment(), RoomListAdapter.RoomListItemSelectedListener,
+class RoomsListFragment() : Fragment(), RoomListAdapter.RoomListItemSelectedListener,
     ClubListAdapter.ClubListItemSelectedListener,
     AppEventListener, CreateNewRoomDialogFragment.CreateNewRoomListener {
 
@@ -689,6 +690,9 @@ class RoomsListFragment() : BaseNavFragment(), RoomListAdapter.RoomListItemSelec
                     isNewleyCreatedRoom
                 )
             findNavController().navigate(action)
+
+            AnalyticsApiImpl.trackOnFirebase(requireContext(), Analytics.FA_ENTER_ROOM,null)
+            AnalyticsApiImpl.trackOnFacebook(requireContext(), Analytics.FA_ENTER_ROOM)
         }
     }
 

@@ -90,7 +90,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/four_dp"
-                android:text="Total Views" />
+                android:text="@string/total_view_text" />
         </LinearLayout>
 
         <LinearLayout

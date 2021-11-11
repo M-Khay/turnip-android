@@ -23,7 +23,6 @@ import gg.turnip.streamer.utils.Constants.NEW_FEATURE_NUMBER
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.activity_main.*
 import kotlinx.android.synthetic.main.activity_onboarding.*
-import kotlinx.android.synthetic.main.onboarding_bottom_layout.*
 
 
 class OnBoardingActivity : AppCompatActivity() {

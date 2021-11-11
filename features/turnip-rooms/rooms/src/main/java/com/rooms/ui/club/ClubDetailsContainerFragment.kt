@@ -4,7 +4,6 @@ import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.text.SpannableStringBuilder
 import android.text.TextUtils
 import android.util.Log
 import android.view.LayoutInflater
@@ -12,8 +11,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
-import androidx.core.text.color
-import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
@@ -41,7 +38,9 @@ import com.rooms.ui.main.RoomSharedViewModel
 import com.rooms.ui.room.container.ContainerFragmentPagerAdapter
 import com.rooms.ui.settings.DeleteConfirmBottomSheet
 import com.rooms.ui.settings.RoomSettingsFragment
+import com.rooms.util.Analytics
 import com.rooms.util.RoomCommonUtils
+import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.realtime.EventType
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
@@ -111,6 +110,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             ).show(
                 childFragmentManager, tag
             )
+            logCreateRoom()
         }
         empty_ghost_view_cta.setOnClickListener {
             CreateNewRoomDialogFragment.newInstance(
@@ -135,6 +135,11 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
         room_list_swipe_container.setOnRefreshListener { scheduleFetchClubDetails() }
 
+    }
+
+    private fun logCreateRoom() {
+        AnalyticsApiImpl.trackOnFirebase(requireContext(), Analytics.FA_START_ROOM,null)
+        AnalyticsApiImpl.trackOnFacebook(requireContext(), Analytics.FA_START_ROOM)
     }
 
     fun leaveClubCTA() {

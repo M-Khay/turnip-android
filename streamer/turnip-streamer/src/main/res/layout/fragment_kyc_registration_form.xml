@@ -23,7 +23,7 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="16dp"
         android:layout_marginTop="16dp"
-        android:text="Complete KYC"
+        android:text="@string/complete_kyc_text"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/back_icon" />
 
@@ -42,7 +42,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="8dp"
-        android:text="STEP 1"
+        android:text="@string/step_1_text"
         app:layout_constraintStart_toEndOf="@+id/info_step"
         app:layout_constraintTop_toTopOf="@+id/info_step"
         android:textColor="@drawable/selector_text_color_turnip_grey_med_and_white"/>
@@ -52,7 +52,7 @@
         android:id="@+id/presonal_info_text"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Personal Info."
+        android:text="@string/personal_info_text"
         app:layout_constraintStart_toStartOf="@+id/step_1"
         app:layout_constraintTop_toBottomOf="@+id/step_1"
         android:textColor="@drawable/selector_text_color_turnip_grey_med_and_white"/>
@@ -82,7 +82,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="8dp"
-        android:text="STEP 2"
+        android:text="@string/step_2_text"
         app:layout_constraintStart_toEndOf="@+id/icon_account_step"
         app:layout_constraintTop_toTopOf="@+id/icon_account_step"
         android:textColor="@drawable/selector_text_color_turnip_grey_med_and_white"/>
@@ -92,7 +92,7 @@
         android:id="@+id/account_info"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Bank A/c Info."
+        android:text="@string/bank_acc_info_text"
         app:layout_constraintStart_toStartOf="@+id/step2"
         app:layout_constraintTop_toBottomOf="@+id/step2"
         android:textColor="@drawable/selector_text_color_turnip_grey_med_and_white"/>
@@ -150,7 +150,7 @@
                 android:layout_height="wrap_content"
                 android:lineHeight="@dimen/twenty_sp"
                 android:lineSpacingExtra="4.8sp"
-                android:text="By submitting, I hereby declare that the above information is correct and I bear the responsibility for the correctness of the above details."
+                android:text="@string/submitting_note"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent" />
 
@@ -180,7 +180,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="match_parent"
                 android:gravity="center"
-                android:text="Submit"
+                android:text="@string/submit_text"
                 android:layout_weight="1"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/textView8" />

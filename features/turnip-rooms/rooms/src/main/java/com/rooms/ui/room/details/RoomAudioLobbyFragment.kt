@@ -21,6 +21,10 @@ import androidx.recyclerview.widget.GridLayoutManager.SpanSizeLookup
 import androidx.recyclerview.widget.SimpleItemAnimator
 import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.FragmentRoomAudioLobbyBinding
+import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.YouTubePlayer
+import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.listeners.AbstractYouTubePlayerListener
+import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.utils.loadOrCueVideo
+import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.views.YouTubePlayerView
 import com.rooms.network.data.audioLobby.ChangeUserAudioLobbyRoleRequest
 import com.rooms.network.data.clubsettings.UpdateClubDetailsRequest
 import com.rooms.network.data.editroom.EditAudioLobbySettings
@@ -43,6 +47,7 @@ import com.rooms.ui.room.container.RoomDetailsContainerFragment
 import com.rooms.ui.room.container.RoomDetailsContainerViewModel
 import com.rooms.ui.room.roomreactions.RoomReactions
 import com.rooms.ui.room.roomreactions.RoomReactionsPopUp
+import com.rooms.ui.room.watchparty.utils.CustomUIController
 import com.rooms.util.Analytics
 import com.rooms.util.RoomCommonUtils
 import com.rooms.util.RoomPrefsUtil
@@ -97,6 +102,9 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
 
     private val reactionBalloon by balloon(RoomReactionsPopUp::class)
 
+    private val videoIds = arrayOf("6JYIGclVQdw", "LvetJ9U_tVY", "S0Q4gqBUs7c", "zOa-rSM4nms")
+
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         args = arguments?.getParcelable(ROOM_DETAILS_ARGS)
@@ -122,6 +130,27 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
             inviteUsingLink()
         }
         setUpReactionView()
+        setUpYoutubeView()
+    }
+
+    private fun setUpYoutubeView() {
+        lifecycle.addObserver(youtube_player_view)
+
+        val customPlayerUi = youtube_player_view.inflateCustomPlayerUi(R.layout.custom_youtube_controls)
+
+        youtube_player_view.addYouTubePlayerListener(object : AbstractYouTubePlayerListener() {
+            override fun onReady(youTubePlayer: YouTubePlayer) {
+                val customPlayerUiController = CustomUIController(
+                    requireContext(),
+                    customPlayerUi,
+                    youTubePlayer,
+                    youtube_player_view
+                )
+                youTubePlayer.addListener(customPlayerUiController)
+                youtube_player_view.addFullScreenListener(customPlayerUiController)
+                youTubePlayer.loadOrCueVideo(lifecycle, videoIds[0], 0f)
+            }
+        })
     }
 
     private fun setUpReactionView() {

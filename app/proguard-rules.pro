@@ -118,6 +118,8 @@
 -keepnames class com.rooms.service.event.*
 -keepnames class com.rooms.util.*
 -keepnames class com.rooms.ui.*
+-keepnames class gg.turnip.android.ui.*
+
 -keep class com.rooms.network.data.roomList.RoomsListResponse{<fields>;}
 -keep class com.rooms.network.data.roomList.RoomsList{<fields>;}
 -keep class com.rooms.network.data.roomList.Room{<fields>;}
@@ -130,6 +132,7 @@
 
 -keepnames class gg.turnip.streamer.ui.*
 -keepnames class gg.turnip.in_app_notification.ui.*
+-keepnames class com.turnipstyle.bottomsheet.*
 
 
 # Prevent proguard from stripping interface information from TypeAdapter, TypeAdapterFactory,

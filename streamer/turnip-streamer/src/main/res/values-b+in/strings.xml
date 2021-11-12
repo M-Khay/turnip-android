@@ -1,0 +1,288 @@
+<?xml version='1.0' encoding='UTF-8'?><resources>
+    <string name="start_stream">Mulai Streaming</string>
+    <string name="stop_stream">Berhenti Streaming</string>
+    <string name="channel_name">turnip_stream</string>
+    <string name="channel_description">turnip streaming layanan latar depan</string>
+    <string name="permission_request">Turnip memerlukan izin Audio untuk merekam audio saat streaming</string>
+
+    <string name="stream_select_fragment_label">Stream Game Fragmen</string>
+    <string name="stream_start_fragment_label">Mulai Stream Fragmen</string>
+    <string name="stream_end_fragment_label">Mulai Akhir Fragmen</string>
+
+    <string name="stream_already_live_fragment_label">Mulai Fragmen yang Berkelanjutan</string>
+
+    <string name="profile_fragment_label">Fragmen Profil</string>
+    <string name="stream_title_label">Judul Streaming</string>
+    <string name="stream_desc_label">Deskripsi Streaming</string>
+    <string name="prefilled_last_used_text">Isi ulang terakhir digunakan</string>
+
+    <string name="stream_mood_label">Bagaimana kabarmu?</string>
+    <string name="stream_team_option_label">Apa gaya bermain kamu?</string>
+    <string name="stream_language_label">Bahasa apa yang akan kamu gunakan untuk streaming?</string>
+    <string name="stream_quality_title_label">Kualitas Streaming</string>
+    <string name="stream_on_label">Streaming aktif</string>
+    <string name="stream_game_label">Pilih sebuah Game</string>
+    <string name="stream_select_language_text">Pilih Bahasa</string>
+    <string name="stream_type_solo">TUNGGAL</string>
+    <string name="stream_type_team">TIM</string>
+    <string name="next">Lanjut</string>
+    <string name="back">Kembali</string>
+    <string name="previous">Sebelumnya</string>
+
+    <string name="hello_first_fragment">Halo bagian pertama</string>
+    <string name="hello_second_fragment">Halo bagian kedua. Arg: %1$s</string>
+
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="hello_blank_fragment">Halo bagian kosong</string>
+    <string name="stream_setup_fragment_label">"Bagian Pengaturan Streaming"</string>
+    <string name="high">Tinggi</string>
+    <string name="medium">Sedang</string>
+    <string name="low">Rendah</string>
+    <string name="camera"> Kamera </string>
+    <string name="microphone">Mikrofon</string>
+    <string name="relaxed">Santai</string>
+    <string name="afternoon_fun">Kesenangan Sore</string>
+    <string name="stream_game_fragment_label">StreamerSetupGameDescriptionFragment</string>
+    <string name="auto">Auto</string>
+    <string name="stream_details_label">Detail Streaming</string>
+    <string name="youtube">Youtube</string>
+    <string name="facebook">Facebook</string>
+    <string name="twitch">Twitch</string>
+    <string name="custom_rtmp">RTMP Khusus</string>
+    <string name="stream_quality_label">Kualitas Streaming</string>
+    <string name="stream_quality_info">Pilih kualitas streaming yang lebih rendah jika kamu memiliki koneksi internet yang lambat atau jika kamu ingin menghemat data.</string>
+    <string name="_240p">240p</string>
+    <string name="_360p">360p</string>
+    <string name="_480p">480p</string>
+    <string name="_480p_autoselect">480p . Butuh 1 Mbps</string>
+    <string name="_720p">720p</string>
+    <string name="_1080p">1080p</string>
+    <string name="needs_1_mbps"> . Butuh 1 Mbps</string>
+    <string name="needs_500_kbps"> . Butuh 500 Kbps</string>
+    <string name="needs_250_kbps"> . Butuh 250 Kbps</string>
+    <string name="needs_1_5_mbps"> . Butuh 1,5 Mbps</string>
+    <string name="needs_2_mbps"> . Butuh 2 Mbps</string>
+    <string name="recommended_for_current_connection_auto">Direkomendasikan</string>
+    <string name="all">SEMUA</string>
+    <string name="no_subscribers_emptystate">Belum ada subscriber</string>
+    <string name="no_donations_emptystate">Belum ada donasi</string>
+    <string name="no_chat_emptystate">Belum ada obrolan</string>
+    <string name="chat">Obrolan</string>
+    <string name="subscribers">Subscriber</string>
+    <string name="donations">Donasi</string>
+    <string name="leaderboard">Papan peringkat</string>
+    <string name="effects">Efek</string>
+    <string name="not_installed">Game belum diinstal</string>
+    <string name="install">Instal</string>
+    <string name="game_not_installed">Buka play store dan unduh game untuk live streaming.</string>
+    <string name="stream_desc_note">✨ Streaming dengan judul dan deskripsi yang menarik memiliki peluang lebih tinggi untuk dilihat.</string>
+    <string name="stream_setup_note">😍 Kamu dapat melakukan streaming di beberapa platform secara bersamaan</string>
+    <string name="start_streaming">Mulai Streaming</string>
+
+    <string name="stream_channel_title_youtube">Kanal YouTube</string>
+    <string name="stream_channel_info_youtube">Pilih kanal yang ingin kamu streaming di YouTube.</string>
+
+    <string name="stream_channel_title_facebook">Halaman Facebook</string>
+    <string name="stream_channel_info_facebook">Pilih halaman yang ingin kamu streaming di Facebook.</string>
+    <string name="stream_channel_title_twitch">Kanal Twitch</string>
+    <string name="stream_channel_info_twitch">Pilih kanal yang ingin kamu streaming di Twitch.</string>
+    <string name="select_a_game_add_your_stream_accounts_and_start_streaming">Pilih game, tambahkan akun streamingmu, dan mulai streaming.</string>
+    <string name="setup_stream">Pengaturan Streaming</string>
+    <string name="live_stream_ended">Live Streaming Berakhir</string>
+    <string name="excited_emoji">🤩</string>
+    <string name="you_were_simply_amazing_there_it_s_time_to_take_a_break">Kamu sangat luar biasa! Jangan lupa minum air putih dan istirahat.</string>
+    <string name="stream_again">Streaming Lagi</string>
+    <string name="no_more_games">Tidak Ada Game Lagi</string>
+    <string name="game_not_installed_note">️ ⚠️ Jika game tidak diinstal, kamu akan dibawa ke layar beranda setelah pengaturan.</string>
+    <string name="continue_anyway">Lanjutkan Pokoknya</string>
+    <string name="install_game">Instal Game</string>
+    <string name="info_bar_details">Detail Bar Info</string>
+    <string name="save">Simpan</string>
+    <string name="mute">   Matikan audio </string>
+
+    <string name="stop"> Berhenti </string>
+    <string name="overlay_portrait_desc">👉 Kami hanya mendukung mode lanskap sekarang. Beralih ke lanskap untuk melihat obrolan streaming, donasi, dll.</string>
+    <string name="settings">Pengaturan</string>
+    <string name="remove">Hapus</string>
+    <string name="select">Pilih</string>
+    <string name="replace">Gantikan</string>
+    <string name="stop_streaming">Berhenti streaming?</string>
+    <string name="cancel_streaming">Batalkan streaming?</string>
+    <string name="cancel_streaming_desc">"Apakah kamu yakin ingin membatalkan Streaming?"</string>
+    <string name="stop_streaming_desc">“Apakah kamu ingin berhenti streaming?”</string>
+    <string name="camera_bubble_tooltip_text">Klik di sini untuk mulai streaming</string>
+    <string name="add_overlay_tooltip_text">Klik di sini untuk menambahkan overlay</string>
+    <string name="choose_another_account">Pilih Akun Lain</string>
+    <string name="more_games">Game yang lain</string>
+    <string name="stream_preview">Pratinjau Streaming</string>
+    <string name="live">LIVE</string>
+    <string name="ongoing_live_stream">Live Streaming yang Sedang Berlangsung</string>
+    <string name="looks_like_you_have_an_ongoing_live_stream_end_stream_and_try_again">Sepertinya kamu memiliki streaming langsung yang sedang berlangsung. Akhiri streaming dan coba lagi.</string>
+    <string name="end_stream">Akhiri Streaming</string>
+
+    <string name="your_streaming_accounts">Akun Streaming Kamu</string>
+    <string name="no_account_added_yet">Tidak ada akun yang ditambahkan</string>
+    <string name="add_account">Tambahkan Akun Lain</string>
+    <string name="write_to_us">Kirim Pesan kepada Kami</string>
+    <string name="give_feedback">Beri Masukan</string>
+    <string name="terms_amp_conditions"><![CDATA[Syarat & Ketentuan]]></string>
+    <string name="privacy">Privasi</string>
+    <string name="faq">Pertanyaan Umum</string>
+    <string name="stream_end">Live Streaming Berakhir</string>
+    <string name="are_you_sure_you_want_to_remove">Kamu yakin ingin menghapus?</string>
+    <string name="remove_account">Hapus Akun</string>
+    <string name="all_chats">Semua Obrolan</string>
+    <string name="stream_will_only_be_visible_to">Streaming hanya akan terlihat oleh </string>
+    <string name="stream_will_be_visible_to">Streaming akan terlihat oleh </string>
+    <string name="private_stream">Streaming privat:</string>
+    <string name="logout">Keluar</string>
+    <string name="stream_retry_dialog_description">Live Streaming terputus karena koneksi internet buruk atau tidak ada. Silakan coba lagi.</string>
+    <string name="stream_connect_retry_dialog_description">Tidak dapat terhubung karena koneksi internet buruk atau tidak ada. Silakan coba lagi.</string>
+    <string name="stream_retry_dialog_retry_button">Coba lagi</string>
+    <string name="stream_retry_dialog_stop_button">Akhiri Streaming</string>
+    <string name="more">Tampilkan Lebih</string>
+    <string name="less">Tampilkan Sebagian</string>
+    <string name="tab_layout_widget_title">Widget</string>
+    <string name="tab_layout_add_overlay_title">Pilih overlay</string>
+
+    <!-- DND Mode -->
+    <string name="dnd_mode_label_off">Nyalakan \'Jangan Ganggu\' </string>
+    <string name="dnd_mode_label_on">Mode \'Jangan Ganggu\' diaktifkan </string>
+    <string name="dnd_enable">Aktifkan</string>
+
+
+    <!-- Shield Mode -->
+    <string name="shield_model_label_on">Mode Perisai AKTIF</string>
+    <!-- FAQ Mode -->
+    <string name="faq_heading">Pertanyaan Umum</string>
+    <string name="faq_question_one">Suara game / audio internal tidak terdengar saat streaming?</string>
+    <string name="faq_answer_one">● Suara game / Audio internal hanya berfungsi di Android 10 dan versi di atasnya..\n\n\n● Tidak semua game mendukung streaming audio internal. Game seperti PubG, BGMI, COD, Free Fire, Among Us, Minecraft, Clash of Clans mengaktifkannya. Banyak yang tidak. \n\n\n● Untuk pengguna Android 9 dan di bawahnya jika kamu ingin streaming suara game, coba streaming tanpa earphone/headphone. Gunakan speaker ponsel kamu sebagai gantinya. \n\n\n● Jika kamu masih menghadapi masalah ini dan menggunakan mikrofon Game, pastikan kamu siaran langsung pada turnip dan baru mengaktifkan mikrofon game.</string>
+    <string name="faq_question_two">Tidak dapat berbicara dengan rekan satu tim dalam game dan streaming secara bersamaan?</string>
+    <string name="faq_answer_two">● Perangkat Android 11 dan Android 9 dan di bawahnya tidak mendukung 2 aplikasi untuk memiliki akses mikrofon sekaligus. Jika kamu mengaktifkan mikrofon game, pemirsa tidak dapat mendengar kamu saat streaming dan sebaliknya. \n\n\n● Solusi: Undang rekan tim kamu di Turnip Room Audio. Bicaralah dengan mereka dan streaming secara bersamaan. Pemirsa dapat mendengar kamu dan rekan satu tim kamu di streaming. [Video: https://www.youtube.com/watch?v=EpsixQBYO28 ]. \n\n\n ● Catatan: Jangan aktifkan mikrofon game jika kamu menggunakan Turnip Room Audio.</string>
+    <string name="faq_question_three">Suara rekan setim tidak terdengar di streaming??</string>
+    <string name="faq_answer_three">● Untuk Free Fire, Mobile Legends: FreeFire, Mobile Legends tidak mengizinkan suara rekan satu tim terdengar di streaming saat mic game kamu aktif. \n\n\n● Solusi: Undang rekan tim kamu di Turnip Room Audio. Bicaralah dengan mereka dan streaming secara bersamaan. Sekarang suara mereka akan terdengar di streaming. [Video: https://www.youtube.com/watch?v=nJ7m6ijDOic ].\n\n\n ● Catatan: Jangan aktifkan mikrofon game jika kamu menggunakan Turnip Room Audio.</string>
+    <string name="faq_question_four">Masalah mikrofon: menggunakan Discord saat Streaming?</string>
+    <string name="faq_answer_four">● Jika kamu menghadapi masalah seperti suara tidak akan mengganggu rekan satu tim, suara tidak ada di streaming, atau rekan tim tidak terdengar saat streaming, coba Room Audio sebagai gantinya. ● Solusi: Bicaralah dengan rekan satu tim di Room Audio dan streaming secara bersamaan. Tidak ada masalah mikrofon. [Video: https://www.youtube.com/watch?v=EpsixQBYO28 ]. ● Catatan: Jangan aktifkan mikrofon game saat menggunakan Room Audio.</string>
+    <!-- Reconnect Stream -->
+    <string name="reconnect_title">Sambungkan Kembali Streaming</string>
+    <string name="reconnect_text">Sambungkan Kembali </string>
+    <string name="reconnect_description">Jika kamu menghadapi buffering tanpa henti di YouTube, sambungkan kembali streaming. Dengan cara ini mungkin akan menyelesaikan masalahmu. </string>
+
+    <!-- FAQ -->
+    <string name="faqs">Pertanyaan Umum</string>
+    <string name="discord_support">Ngobrol Dengan Kami di Discord</string>
+    <string name="audio_issues">Mendapatkan masalah audio? </string>
+    <string name="view_faqs">Liat Pertanyaan Umum</string>
+    <string name="stream_time_min">00:%s</string>
+    <string name="stream_time_hour">0%s</string>
+    <string name="use_slider_to_adjust_the_volume">\u00b7 Gunakan penggeser untuk menyesuaikan volume</string>
+    <string name="internal_audio">Audio Internal</string>
+    <string name="bit_rate_description">Jika streaming mengalami buffering, coba gunakan bitrate yang lebih rendah</string>
+    <string name="bit_rate_title">Sesuaikan Bitrate</string>
+    <string name="restart_stream_msg">Streaming itu tiba-tiba crash. Haruskah kita mencoba menyambung kembali ke streaming?</string>
+    <string name="restart_stream_reconnect_btn">Sambungkan Kembali </string>
+
+    <!-- Thumbnail Strings -->
+
+    <string name="thumbnail_label">Tambahkan Thumbnail</string>
+    <string name="guideline_label">Pedoman</string>
+    <string name="upload_thumbnail_title">Unggah Thumbnail</string>
+    <string name="upload_thumbnail_sub_title">Mendukung file .jpg, dan .png </string>
+    <string name="thumbnail_supported_format_label">Mendukung file .jpg, dan .png </string>
+    <string name="change_thumbnail_label">Ketuk untuk mengubah atau menghapus</string>
+    <string name="thumbnail_preview">Pratinjau Thumbnail</string>
+
+    <string name="thumbnail_guideline1">Gambar harus memiliki resolusi minimum 1280x720 piksel.</string>
+    <string name="thumbnail_guideline2">Coba gunakan rasio aspek 16:9 karena ini paling banyak digunakan di YouTube &amp; Facebook.</string>
+    <string name="thumbnail_guideline3">Format gambar yang didukung adalah .jpg, dan .png.</string>
+    <string name="thumbnail_guideline4">Ukuran gambar harus tetap di bawah 2MB.</string>
+
+    <string name="thumbnail_guideline_label">Panduan Thumbnail</string>
+    <string name="thumbnail_guideline_dot">●</string>
+    <string name="thumbnail_uploading_label">Mengunggah...</string>
+
+    <string name="thumbnail_error_uploading">Terjadi kesalahan ketika mengunggah</string>
+    <string name="thumbnail_error_uploading_details">Ukuran gambar harus kurang dari 2MB. Coba unggah lagi.</string>
+    <string name="thumbnail_upload_again">Unggah Lagi</string>
+    <string name="thumbnail_change">Ganti gambar</string>
+    <string name="thumbnail_remove">Hapus gambar</string>
+
+
+    <!-- Custom Banner Strings -->
+    <string name="add_custom_banner">Unggah Overlay Khusus</string>
+    <string name="custom_banner_allowed_properties_hint">Mendukung file .jpg, dan .png | Resolusi yang disarankan adalah 1920x96 piksel | Maks. Tinggi 120px diperbolehkan</string>
+
+    <string name="next_stream_info_text">Selanjutnya: Info Streaming</string>
+    <string name="next_stream_setting_text">Selanjutnya: Pengaturan Streaming</string>
+    <string name="next_stream_preview_text">Selanjutnya: Pratinjau Streaming</string>
+
+    <string name="adjust_bitrate_title">Sesuaikan Bitrate</string>
+    <string name="adjust_bitrate_description">Jika streaming mengalami buffering, coba gunakan bitrate yang lebih rendah</string>
+    <string name="frame_drop_warning">"Koneksi internet kamu tampaknya tidak stabil, sesuaikan bitrate untuk pengalaman streaming yang lebih baik!!"</string>
+    <string name="confirm_delete_room">Kamu tidak akan dapat mengakses room setelah \n dihapus. Apa kamu yakin?</string>
+    <string name="delete_room">Hapus Room</string>
+    <string name="cancel">Batalkan</string>
+    <string name="end_now_text">Batalkan</string>
+    <string name="delete_room_sure">Hapus Room?</string>
+    <string name="delete_club">Hapus Club?</string>
+    <string name="confirm_delete_club">Kamu tidak akan dapat mengakses club setelah \n dihapus. Apa kamu yakin?</string>
+    <string name="delete_club_confirm">Hapus Club</string>
+    <string name="delete_room_confirm">Hapus Room</string>
+    <string name="confirm_muteUser">Pengguna masih dapat mengaktifkan suara</string>
+    <string name="mute_user">Matikan Audio Pengguna</string>
+    <string name="mute_user_name">Matikan audio %s?</string>
+
+    <string name="create_a_room_hint_text">Masukkan nama room</string>
+    <string name="create_a_club_hint_text">Masukkan nama club</string>
+
+    <string name="chat_alert_box_text">Kotak peringatan obrolan</string>
+    <string name="new_text">BARU</string>
+    <string name="account_number_not_match">Nomor akun tidak cocok</string>
+    <string name="age_18_error">Usia tidak boleh kurang dari 18 tahun</string>
+    <string name="account_8_digit_error">Nomor akun harus minimal 8 digit</string>
+    <string name="name_pan_4_digit_error">Nama harus minimal 4 karakter</string>
+    <string name="phone_10_digit_error">Nomor telepon harus minimal 10 digit</string>
+    <string name="edit">Edit</string>
+    <string name="rtmp_note"><![CDATA[💡 Obrolan, Subscriber & Donasi dari sumber RTMP tidak dapat ditampilkan selama streaming.]]></string>
+    <string name="add_link">Tambahkan Tautan</string>
+    <string name="rtmp_url">RTMP URL</string>
+    <string name="stream_key">Kunci Streaming</string>
+    <string name="click_here_text">Klik di sini</string>
+
+
+    <string name="stream_delay_title">Tambahkan Penundaan</string>
+    <string name="stream_delay_sub_title">Waktu tunda streaming dapat bervariasi</string>
+
+    <string name="stream_delay_none_title">Tidak ada</string>
+    <string name="stream_delay_none_sub_title">Untuk interaksi waktu nyata</string>
+    <string name="stream_delay_30_sec_title">45 Detik</string>
+    <string name="stream_delay_30_sec_sub_title">Untuk game kasual</string>
+    <string name="stream_delay_60_sec_title">75 Detik</string>
+    <string name="stream_delay_60_sec_sub_title">Tidak ada lagi streaming sniping</string>
+    <string name="stream_delay_90_sec_title">105 Detik</string>
+    <string name="stream_delay_90_sec_sub_title">Untuk menyelenggarakan turnamen</string>
+    <string name="op_turnip_stream">Hore! OP Turnip Streaming 🎊</string>
+    <string name="share_screenshot_stream">Ambil tangkapan layar dan bagikan kemenanganmu. Tag kami @turnip_live sebagai kejutan 😉</string>
+    <string name="no_active_room">Tidak ada room yang aktif 😴</string>
+    <string name="join_a_room">Mulai atau bergabung dengan Turnip room audio, undang pemirsamu dan bersenang-senanglah.</string>
+    <string name="sending_only_youtube">Mengirim pesan saat ini hanya didukung di YouTube</string>
+    <string name="additional_permission_title">Izin Hilang</string>
+    <string name="additional_permission_subtitle">Tolong beri izin Turnip "Tampilkan window pop-up saat berjalan di latar belakang".</string>
+    <string name="internet_connection_unstable">Koneksi internetmu tidak stabil. Coba kurangi bitratenya.</string>
+    <string name="audio_coachmark_title">Rekan tim/pemirsa tidak dapat mendengarmu?</string>
+    <string name="audio_coachmark_desc">Bukan kami, ini karena Android 😕 Gunakan Turnip Room Audio alih-alih mikrofon game untuk berbicara dengan tim dan pemirsa!</string>
+    <string name="custom_rtmp_title">Tambahkan RTMP Khusus</string>
+    <string name="enter_url_text">Masukkan URL</string>
+    <string name="enter_key_text">Masukkan Kunci</string>
+    <string name="error_text">Terjadi Kesalahan</string>
+    <string name="no_channels">Tidak Ada Kanal</string>
+    <string name="signup_now_text">Daftar sekarang</string>
+    <string name="custom_rtmp_signup_text">Kamu perlu mendaftar untuk menambahkan RTMP Khusus</string>
+    <string name="signup_with_facebook">Daftar dengan Facebook</string>
+    <string name="signup_with_gmail">Daftar dengan Gmail</string>
+
+
+    <string name="permissions_description">Untuk melakukan streaming langsung, izinkan akses ‘Turnip’ ke audio. \n Jangan khawatir, kamu dapat mematikan audio sebelum melakukan siaran langsung.</string>
+    <string name="reconnect_notification_text">Klik di sini untuk menyambungkan kembali streaming Youtube jika kamu menghadapi buffering tanpa henti.</string>
+
+</resources>

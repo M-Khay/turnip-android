@@ -2,9 +2,12 @@ package com.rooms.ui.room.watchparty.utils
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.util.Log
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
+import android.widget.SeekBar
 import android.widget.TextView
 import com.example.rooms_ui.R
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.PlayerConstants.PlayerState
@@ -13,6 +16,7 @@ import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.listeners.Abs
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.listeners.YouTubePlayerFullScreenListener
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.utils.YouTubePlayerTracker
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.views.YouTubePlayerView
+import com.turnipstyle.util.RandomUtils.getMinutesFromSeconds
 
 internal class CustomUIController(
     private val context: Context,
@@ -26,11 +30,13 @@ internal class CustomUIController(
     private var progressbar: View? = null
     private var playPauseButton: ImageView? = null
     private var videoCurrentTimeTextView: TextView? = null
+    private var progressSeekbar : SeekBar? = null
     private val playerTracker: YouTubePlayerTracker = YouTubePlayerTracker()
     private var fullscreen = false
+    private var controlsView : View? = null
 
     private var videoDuration : String? = null
-
+    private var seekbarActive = false
 
     private fun initViews(playerUi: View) {
         panel = playerUi.findViewById(R.id.panel)
@@ -40,6 +46,42 @@ internal class CustomUIController(
         val enterExitFullscreenButton = playerUi.findViewById<ImageView>(R.id.full_screen_toggle)
         playPauseButton?.setOnClickListener { onPlayToggle() }
         enterExitFullscreenButton.setOnClickListener { toggleFullScreen() }
+        progressSeekbar = playerUi.findViewById(R.id.player_seekbar)
+        controlsView = playerUi.findViewById(R.id.youtube_controls_container)
+
+        progressSeekbar?.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
+                //
+            }
+
+            override fun onStartTrackingTouch(seekBar: SeekBar?) {
+                seekbarActive = true
+            }
+
+            override fun onStopTrackingTouch(seekBar: SeekBar?) {
+                val progress = seekBar!!.progress
+                Log.d(TAG, "onStopTrackingTouch: $progress")
+                youTubePlayer.seekTo(progress.toFloat())
+                seekbarActive = false
+            }
+
+        })
+        playerUi.findViewById<View>(R.id.go_forwards).setOnClickListener { forward10sec() }
+        playerUi.findViewById<View>(R.id.go_backwards).setOnClickListener { rewind10sec() }
+
+        panel?.setOnClickListener {
+            controlsView?.let {
+                it.visibility = if (it.visibility == View.GONE) View.VISIBLE else View.GONE
+            }
+        }
+    }
+
+    private fun rewind10sec() {
+        youTubePlayer.seekTo(progressSeekbar!!.progress.toFloat() - 10)
+    }
+
+    private fun forward10sec() {
+        youTubePlayer.seekTo(progressSeekbar!!.progress.toFloat() + 10)
     }
 
     private fun toggleFullScreen() {
@@ -89,12 +131,16 @@ internal class CustomUIController(
 
     @SuppressLint("SetTextI18n")
     override fun onCurrentSecond(youTubePlayer: YouTubePlayer, second: Float) {
-        videoCurrentTimeTextView!!.text = context.getString(R.string.video_progress,String.format("%.02f", second/60),videoDuration)
+        videoCurrentTimeTextView!!.text = context.getString(R.string.video_progress, getMinutesFromSeconds(second),videoDuration)
+        if (seekbarActive.not()) {
+            progressSeekbar?.progress = second.toInt()
+        }
     }
 
     @SuppressLint("SetTextI18n")
     override fun onVideoDuration(youTubePlayer: YouTubePlayer, duration: Float) {
-        videoDuration = String.format("%.02f", duration/60)
+        videoDuration = getMinutesFromSeconds(duration)
+        progressSeekbar?.max = duration.toInt()
     }
 
     override fun onYouTubePlayerEnterFullScreen() {
@@ -112,7 +158,11 @@ internal class CustomUIController(
     }
 
     init {
-        youTubePlayer.addListener(playerTracker)
         initViews(playerUi)
+        youTubePlayer.addListener(playerTracker)
+    }
+
+    companion object {
+        const val TAG = "CustomUiController"
     }
 }

@@ -4,6 +4,7 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import kotlin.math.roundToInt
 
 object RandomUtils {
 
@@ -20,5 +21,11 @@ object RandomUtils {
 
     fun showAppUpdateAnnouncement( timestamp : Long) : Boolean {
         return System.currentTimeMillis() - 24*60*60*1000 > timestamp
+    }
+
+    fun getMinutesFromSeconds(time : Float) : String{
+        val minutes : Int = (time/ 60).toInt()
+        val remainingSeconds : Int= (time%60).toInt()
+        return if (remainingSeconds > 9 ) "$minutes:$remainingSeconds" else "$minutes:0$remainingSeconds"
     }
 }

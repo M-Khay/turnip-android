@@ -34,7 +34,7 @@ data class MeData(
     val customOverlay: Boolean?,
     val kycStatus: String?,
     val kycDetails : KYCInfo?,
-    val roomPusherChannel : Set<String>
+    val roomPusherChannel : Set<String>,
 )
 
 @Keep

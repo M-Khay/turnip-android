@@ -187,6 +187,7 @@ class StreamerNavHostFragment : Fragment(), ActivityCompat.OnRequestPermissionsR
                         putExtra(STREAM_AUDIO, viewModel.streamAudio)
                         putExtra(STREAM_OVERLAY, viewModel.streamOverlay)
                         putExtra(CLIENT_STREAM, viewModel.clientStream)
+                        putExtra(STREAM_LANDSCAPE, viewModel.landScapeMode)
                         putExtra(STARTING_ACTIVITY, requireActivity().javaClass)
                     }
 
@@ -400,6 +401,7 @@ class StreamerNavHostFragment : Fragment(), ActivityCompat.OnRequestPermissionsR
         const val STREAM_ACTIVE = "stream_active"
         const val STREAM_AUDIO = "stream_audio"
         const val STREAM_OVERLAY = "stream_overlay"
+        const val STREAM_LANDSCAPE = "stream_landscape"
         const val CLIENT_STREAM = "client_stream"
         const val STARTING_ACTIVITY = "starting_activity"
 

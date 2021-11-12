@@ -93,6 +93,8 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     var thumbnailUrl: String? = null
     var thumbnailSet: Boolean = false
 
+    var landScapeMode : Boolean = true
+
     // var gamePackageName = MutableLiveData<String>()
     var selectedGamePackageName = MutableLiveData<String>()
     var dataIntentForScreenCapture = Intent()
@@ -380,7 +382,8 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                     if (infoBarSet) infobarModel.overlayUrl?.split("?")?.get(0) else null,
                     if (thumbnailSet) thumbnailUrl?.split("?")?.get(0) else null,
                     selectedStreamDelay.value?.delayValueInSec ?: 0,
-                    infobarModel.isCustomOverlay
+                    infobarModel.isCustomOverlay,
+                    if (landScapeMode)  "landscape" else "portrait"
                 )
             )
         }

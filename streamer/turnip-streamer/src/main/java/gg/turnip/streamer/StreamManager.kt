@@ -77,6 +77,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
         private set
     var muteMic: Boolean = false
         private set
+    private var landscapeMode = true;
     private var attachOverlay: Boolean = false
     private var shieldModeOn: Boolean = false
     private var donationEffectOn: Boolean = false
@@ -210,10 +211,10 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
         projectionDimension = dimensions
 
         return prepareVideo(
-            dimensions.width,
-            dimensions.height,
+            if (landscapeMode) dimensions.height else dimensions.width,
+            if (landscapeMode) dimensions.width else dimensions.height,
             30,
-            Resolution.gtBitrate(dimensions.height, 30),
+            Resolution.gtBitrate(if (landscapeMode) dimensions.width else dimensions.height, 30),
             0,
             dimensions.density
         ) &&
@@ -541,10 +542,11 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     }
 
 
-    fun setInitialState(streamCamera: Boolean, streamAudio: Boolean, attachOverlay: Boolean = false) {
+    fun setInitialState(streamCamera: Boolean, streamAudio: Boolean, attachOverlay: Boolean = false, landscape : Boolean) {
         muteCamera = !streamCamera
         muteMic = !streamAudio
         this.attachOverlay = attachOverlay
+        this.landscapeMode = landscape
     }
 
     fun configurationChanged(orientation: Int = getOrientation()) {

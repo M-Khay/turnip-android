@@ -179,7 +179,20 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
                 delayNewHighlighter.visibility = View.GONE
                 StreamDelayBottomSheet().show(childFragmentManager, StreamDelayBottomSheet().tag)
             }
+
+            R.id.landscape_toggle -> {
+                toggleStreamMode(true)
+            }
+
+            R.id.portrait_toggle -> {
+                toggleStreamMode(false)
+            }
         }
+    }
+
+    private fun toggleStreamMode(landscape : Boolean) {
+        sharedViewModel.landScapeMode = landscape
+        updateStreamModeView()
     }
 
     @SuppressLint("SetTextI18n")
@@ -214,6 +227,24 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
         if (userSessionCounter >= 3) {
             tvNewHighlighter.visibility = View.GONE
             delayNewHighlighter.visibility = View.GONE
+        }
+        setUpStreamMode()
+    }
+
+    private fun setUpStreamMode() {
+        updateStreamModeView()
+        portrait_toggle.setOnClickListener(this)
+        landscape_toggle.setOnClickListener(this)
+    }
+
+    private fun updateStreamModeView() {
+        val isLandscape = sharedViewModel.landScapeMode
+        if (isLandscape) {
+            portrait_toggle.isSelected = false
+            landscape_toggle.isSelected = true
+        } else {
+            portrait_toggle.isSelected = true
+            landscape_toggle.isSelected = false
         }
     }
 

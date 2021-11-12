@@ -211,10 +211,10 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
         projectionDimension = dimensions
 
         return prepareVideo(
-            if (landscapeMode) dimensions.height else dimensions.width,
             if (landscapeMode) dimensions.width else dimensions.height,
+            if (landscapeMode) dimensions.height else dimensions.width,
             30,
-            Resolution.gtBitrate(if (landscapeMode) dimensions.width else dimensions.height, 30),
+            Resolution.gtBitrate(if (landscapeMode) dimensions.height else dimensions.width, 30),
             0,
             dimensions.density
         ) &&

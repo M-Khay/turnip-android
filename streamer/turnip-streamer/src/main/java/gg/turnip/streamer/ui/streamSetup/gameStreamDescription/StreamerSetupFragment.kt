@@ -242,9 +242,11 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
         if (isLandscape) {
             portrait_toggle.isSelected = false
             landscape_toggle.isSelected = true
+            tvStreamModeDesc.text = getString(R.string.landscape)
         } else {
             portrait_toggle.isSelected = true
             landscape_toggle.isSelected = false
+            tvStreamModeDesc.text = getString(R.string.portrait)
         }
     }
 

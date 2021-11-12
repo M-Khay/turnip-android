@@ -1,0 +1,27 @@
+<?xml version='1.0' encoding='UTF-8'?><resources>
+    <string name="app_name">Turnip</string>
+    <string name="action_settings">Pengaturan</string>
+
+    <!-- Strings used for fragments for navigation -->
+    <string name="first_fragment_label">Bagian Pertama</string>
+    <string name="second_fragment_label">Bagian Kedua</string>
+    <string name="onboarding_first_lable">Game multi-streaming, acara</string>
+    <string name="onboarding_first_desc">Youtube, Facebook &amp; Twitch GRATIS!</string>
+    <string name="onboarding_second_lable">Pengaturan mudah dengan overlay bertema, judul </string>
+    <string name="onboarding_second_desc">saran dan banyak lagi! </string>
+    <string name="onboarding_third_lable">bergaul di dalam club dan jalankan acara yang menyenangkan</string>
+    <string name="onboarding_third_desc">dengan komunitas kamu</string>
+    <string name="get_started">Mulai</string>
+    <string name="try_it">Coba</string>
+    <string name="my_room">Room</string>
+    <string name="stream_now">Streaming sekarang</string>
+    <string name="audio_rooms_introducing_text">MEMPERKENALKAN</string>
+    <string name="audio_room_title_text">Room Audio</string>
+    <string name="welcome_text_heading">Selamat datang di Turnip!</string>
+    <string name="welcome_text_sub_heading">Live streaming dan terlibat dengan komunitasmu sangatlah mudah di Turnip</string>
+    <string name="welcome_text_point_1">Jalankan acara komunitas di dalam Club dan Room</string>
+    <string name="welcome_text_point_2">Streaming 1000+ game di Youtube, Facebook, &amp; Twitch</string>
+    <string name="run_clubs">Jalankan Club</string>
+    <string name="facebook_client_token">4e7dabb4811ccbbb6e6e7c7b0f1559c4</string>
+
+</resources>

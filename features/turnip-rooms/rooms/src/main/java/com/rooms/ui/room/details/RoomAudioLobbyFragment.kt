@@ -148,7 +148,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                 )
                 youTubePlayer.addListener(customPlayerUiController)
                 youtube_player_view.addFullScreenListener(customPlayerUiController)
-                youTubePlayer.loadOrCueVideo(lifecycle, videoIds[0], 0f)
+                youTubePlayer.loadOrCueVideo(lifecycle, "cX6g4cbVBwI", 0f)
             }
         })
     }

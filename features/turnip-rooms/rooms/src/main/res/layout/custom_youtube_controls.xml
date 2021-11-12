@@ -18,7 +18,8 @@
         android:id="@+id/youtube_controls_container"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:padding="@dimen/eight_dp">
+        android:padding="@dimen/eight_dp"
+        android:visibility="gone">
 
         <ProgressBar
             android:id="@+id/progressbar"
@@ -41,22 +42,23 @@
 
         <ImageView
             android:id="@+id/full_screen_toggle"
-            android:layout_width="@dimen/twenty_dp"
-            android:layout_height="@dimen/twenty_dp"
-            android:layout_marginBottom="@dimen/twelve_dp"
+            android:layout_width="@dimen/thirty_two_dp"
+            android:layout_height="@dimen/thirty_two_dp"
             app:layout_constraintBottom_toTopOf="@id/player_seekbar"
             app:layout_constraintEnd_toEndOf="parent"
-            app:srcCompat="@drawable/ic_expand_icon" />
+            app:srcCompat="@drawable/ic_expand_icon"
+            android:layout_marginEnd="@dimen/eight_dp"
+            android:padding="@dimen/four_dp"/>
 
         <ImageView
             android:id="@+id/speaker_control"
-            android:layout_width="@dimen/twenty_dp"
-            android:layout_height="@dimen/twenty_dp"
-            android:layout_marginEnd="@dimen/eight_dp"
-            android:layout_marginBottom="@dimen/twelve_dp"
+            android:layout_width="@dimen/thirty_two_dp"
+            android:layout_height="@dimen/thirty_two_dp"
+            android:layout_marginEnd="@dimen/four_dp"
             app:layout_constraintBottom_toTopOf="@id/player_seekbar"
             app:layout_constraintEnd_toStartOf="@id/full_screen_toggle"
-            app:srcCompat="@drawable/ic_speaker_icon" />
+            app:srcCompat="@drawable/ic_speaker_icon"
+            android:padding="@dimen/four_dp"/>
 
         <ImageView
             android:id="@+id/toggle_play_pause"
@@ -103,10 +105,27 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/twelve_dp"
-            android:layout_marginBottom="@dimen/twelve_dp"
+            android:layout_marginBottom="@dimen/eight_dp"
             app:layout_constraintBottom_toTopOf="@id/player_seekbar"
             app:layout_constraintStart_toStartOf="@id/player_seekbar"
             tools:text="1:00:34 / 2:05:34" />
+
+        <SeekBar
+            android:id="@+id/audio_seekbar"
+            android:layout_width="200dp"
+            android:layout_height="wrap_content"
+            android:progressDrawable="@drawable/seekbar_progress_red"
+            android:thumb="@drawable/youtube_seekbar_thumb"
+            app:layout_constraintBottom_toBottomOf="@id/speaker_control"
+            app:layout_constraintTop_toTopOf="@id/speaker_control"
+            app:layout_constraintEnd_toStartOf="@id/speaker_control"
+            android:progress="100"
+            android:thumbTint="@color/colorAccent"
+            android:progressTint="@color/colorAccent"
+            android:max="100"
+            android:visibility="gone"/>
+
+
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

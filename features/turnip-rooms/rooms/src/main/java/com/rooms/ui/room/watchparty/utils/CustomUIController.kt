@@ -31,6 +31,7 @@ internal class CustomUIController(
     private var playPauseButton: ImageView? = null
     private var videoCurrentTimeTextView: TextView? = null
     private var progressSeekbar : SeekBar? = null
+    private var audioSeekbar : SeekBar? = null
     private val playerTracker: YouTubePlayerTracker = YouTubePlayerTracker()
     private var fullscreen = false
     private var controlsView : View? = null
@@ -46,9 +47,31 @@ internal class CustomUIController(
         val enterExitFullscreenButton = playerUi.findViewById<ImageView>(R.id.full_screen_toggle)
         playPauseButton?.setOnClickListener { onPlayToggle() }
         enterExitFullscreenButton.setOnClickListener { toggleFullScreen() }
-        progressSeekbar = playerUi.findViewById(R.id.player_seekbar)
-        controlsView = playerUi.findViewById(R.id.youtube_controls_container)
 
+        progressSeekbar = playerUi.findViewById(R.id.player_seekbar)
+        audioSeekbar = playerUi.findViewById(R.id.audio_seekbar)
+        controlsView = playerUi.findViewById(R.id.youtube_controls_container)
+        setUpSeekBars()
+
+        playerUi.findViewById<View>(R.id.go_forwards).setOnClickListener { forward10sec() }
+        playerUi.findViewById<View>(R.id.go_backwards).setOnClickListener { rewind10sec() }
+        playerUi.findViewById<View>(R.id.speaker_control).setOnClickListener { toggleSpeakerSeekbar() }
+
+        panel?.setOnClickListener {
+            controlsView?.let {
+                audioSeekbar?.visibility = View.GONE
+                it.visibility = if (it.visibility == View.GONE) View.VISIBLE else View.GONE
+            }
+        }
+    }
+
+    private fun toggleSpeakerSeekbar() {
+        audioSeekbar?.let {
+            it.visibility = if (it.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+        }
+    }
+
+    private fun setUpSeekBars() {
         progressSeekbar?.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
                 //
@@ -66,14 +89,23 @@ internal class CustomUIController(
             }
 
         })
-        playerUi.findViewById<View>(R.id.go_forwards).setOnClickListener { forward10sec() }
-        playerUi.findViewById<View>(R.id.go_backwards).setOnClickListener { rewind10sec() }
 
-        panel?.setOnClickListener {
-            controlsView?.let {
-                it.visibility = if (it.visibility == View.GONE) View.VISIBLE else View.GONE
+        audioSeekbar?.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
+                //
             }
-        }
+
+            override fun onStartTrackingTouch(seekBar: SeekBar?) {
+                //
+            }
+
+            override fun onStopTrackingTouch(seekBar: SeekBar?) {
+                val progress = seekBar!!.progress
+                Log.d(TAG, "onStopTrackingTouch audio: $progress")
+                youTubePlayer.setVolume(progress)
+            }
+
+        })
     }
 
     private fun rewind10sec() {

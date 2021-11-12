@@ -54,6 +54,7 @@ import com.rooms.util.RoomPrefsUtil
 import com.rooms.util.RoomPrefsUtil.getUID
 import com.skydoves.balloon.balloon
 import com.turnip.rooms_api.RoomManager
+import com.turnipstyle.util.RandomUtils.getYoutubeVideoIDFromURL
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.EventType
@@ -130,27 +131,35 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
             inviteUsingLink()
         }
         setUpReactionView()
-        setUpYoutubeView()
     }
 
     private fun setUpYoutubeView() {
-        lifecycle.addObserver(youtube_player_view)
+        val videoUrl: String? = roomInfo?.watchParty?.url
+        val youtubeID = getYoutubeVideoIDFromURL(videoUrl)
 
-        val customPlayerUi = youtube_player_view.inflateCustomPlayerUi(R.layout.custom_youtube_controls)
+        if (youtubeID.isNotEmpty()) {
+            youtube_player_view.visibility = View.VISIBLE
+            lifecycle.addObserver(youtube_player_view)
+            val customPlayerUi =
+                youtube_player_view.inflateCustomPlayerUi(R.layout.custom_youtube_controls)
 
-        youtube_player_view.addYouTubePlayerListener(object : AbstractYouTubePlayerListener() {
-            override fun onReady(youTubePlayer: YouTubePlayer) {
-                val customPlayerUiController = CustomUIController(
-                    requireContext(),
-                    customPlayerUi,
-                    youTubePlayer,
-                    youtube_player_view
-                )
-                youTubePlayer.addListener(customPlayerUiController)
-                youtube_player_view.addFullScreenListener(customPlayerUiController)
-                youTubePlayer.loadOrCueVideo(lifecycle, "cX6g4cbVBwI", 0f)
-            }
-        })
+            youtube_player_view.addYouTubePlayerListener(object : AbstractYouTubePlayerListener() {
+                override fun onReady(youTubePlayer: YouTubePlayer) {
+                    val customPlayerUiController = CustomUIController(
+                        requireContext(),
+                        customPlayerUi,
+                        youTubePlayer,
+                        youtube_player_view
+                    )
+                    youTubePlayer.addListener(customPlayerUiController)
+                    youtube_player_view.addFullScreenListener(customPlayerUiController)
+                    youTubePlayer.loadOrCueVideo(lifecycle, youtubeID, 0f)
+                }
+            })
+        } else {
+            youtube_player_view.visibility = View.GONE
+        }
+
     }
 
     private fun setUpReactionView() {
@@ -354,6 +363,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                         roomInfo = state.data.data
                         updateMicStatus()
                         updateSettingsView()
+                        setUpYoutubeView()
                         binding.errorView.visibility = View.GONE
                         binding.roomDetailsContainer.visibility = View.VISIBLE
                         if (roomInfo != null) {

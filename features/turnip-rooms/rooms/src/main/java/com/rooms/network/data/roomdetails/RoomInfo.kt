@@ -40,7 +40,8 @@ data class RoomInfo(
     var publisher: Boolean,
     var hostNote : String?,
     var kycStatus : String?,
-    var leaderBoard: RoomLeaderBoard
+    var leaderBoard: RoomLeaderBoard,
+    var watchParty : WatchParty?
 
     ) : Serializable {
 
@@ -229,6 +230,11 @@ data class Fields(
 
 @Keep
 data class RoomLeaderBoard(val  imageUrls: List<String>?): Serializable
+
+@Keep
+data class WatchParty(val _id : String,val hostUserId : String, val url : String, val title : String,
+                      val platform : String, val thumbnailUrl : String, val type : String,
+                      val active : Boolean, val startTime : String)
 
 @Keep
 enum class RegistrationState(val value: String) {

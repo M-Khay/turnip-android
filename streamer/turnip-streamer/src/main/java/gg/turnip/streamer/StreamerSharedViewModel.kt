@@ -451,6 +451,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     fun getStreamId() = streamId
 
     fun meData(accessToken: String) {
+
         accessToken.takeIf { it.isNotEmpty() }?.apply { getMeData(this) }
     }
 
@@ -495,11 +496,11 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
 
     fun getSelectedChannel(platform: StreamingPlatform) = selectedStreamingAccount[platform]
 
-    private fun getMeData(accessToken: String) {
+    private fun getMeData(accessToken: String ) {
         scope.launch(ApiConstant.context) {
             try {
                 val data =
-                    ResponseHandler(repository.getMeData(accessToken)).handleResponse(context)
+                    ResponseHandler(repository.getMeData(accessToken, UserUtil.getUserCountry(context))).handleResponse(context)
                 if (data != null) {
                     processMeResponse(data)
                 }

@@ -84,7 +84,7 @@ class ApiClient(context: Context) {
 
 
     suspend fun getStreamOptions() = apiService.getStreamOptions()
-    suspend fun getMeData(accessToken :String) = apiService.getMeData(accessToken)
+    suspend fun getMeData(accessToken :String,userCountry:String) = apiService.getMeData(accessToken, userCountry)
     suspend fun streamDescription(streamDescParam: StreamDescParam) =
         apiService.gameDescription(streamDescParam)
 

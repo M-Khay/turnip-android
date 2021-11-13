@@ -8,6 +8,7 @@ import android.os.Bundle
 import android.os.Parcelable
 import android.text.TextUtils
 import android.util.Log
+import android.view.DragEvent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -133,29 +134,36 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         setUpReactionView()
     }
 
+    private var customPlayerUiController : CustomUIController? = null
+
     private fun setUpYoutubeView() {
         val videoUrl: String? = roomInfo?.watchParty?.url
         val youtubeID = getYoutubeVideoIDFromURL(videoUrl)
 
         if (youtubeID.isNotEmpty()) {
             youtube_player_view.visibility = View.VISIBLE
-            lifecycle.addObserver(youtube_player_view)
-            val customPlayerUi =
-                youtube_player_view.inflateCustomPlayerUi(R.layout.custom_youtube_controls)
+            youtube_player_view.setOnDragListener { v, _ -> false }
+            activity?.lifecycle?.addObserver(youtube_player_view)
 
-            youtube_player_view.addYouTubePlayerListener(object : AbstractYouTubePlayerListener() {
-                override fun onReady(youTubePlayer: YouTubePlayer) {
-                    val customPlayerUiController = CustomUIController(
-                        requireContext(),
-                        customPlayerUi,
-                        youTubePlayer,
-                        youtube_player_view
-                    )
-                    youTubePlayer.addListener(customPlayerUiController)
-                    youtube_player_view.addFullScreenListener(customPlayerUiController)
-                    youTubePlayer.loadOrCueVideo(lifecycle, youtubeID, 0f)
-                }
-            })
+            if (customPlayerUiController == null) {
+                val customPlayerUi = youtube_player_view.inflateCustomPlayerUi(R.layout.custom_youtube_controls)
+                youtube_player_view.addYouTubePlayerListener(object :
+                    AbstractYouTubePlayerListener() {
+                    override fun onReady(youTubePlayer: YouTubePlayer) {
+                        customPlayerUiController = CustomUIController(
+                            requireContext(),
+                            customPlayerUi,
+                            youTubePlayer,
+                            youtube_player_view
+                        )
+                        youTubePlayer.addListener(customPlayerUiController!!)
+                        youtube_player_view.addFullScreenListener(customPlayerUiController!!)
+                        youTubePlayer.loadOrCueVideo(lifecycle, youtubeID, 0f)
+                    }
+                })
+            } else {
+                customPlayerUiController?.getYoutubePlayer()?.loadVideo(youtubeID,0f)
+            }
         } else {
             youtube_player_view.visibility = View.GONE
         }

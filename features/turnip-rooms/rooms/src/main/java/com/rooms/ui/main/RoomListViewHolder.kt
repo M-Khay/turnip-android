@@ -232,18 +232,23 @@ class AllRoomsViewHolder(
         }
 
 
-        var roomEntryDetails : RegistrationDetails? = data.registrationDetails?.firstOrNull { it.type == ROOM_ENTRY.value }
+        var roomEntryDetails: RegistrationDetails? =
+            data.registrationDetails?.firstOrNull { it.type == ROOM_ENTRY.value }
         if (roomEntryDetails == null) {
             itemView.event_registration_container.visibility = View.GONE
         } else {
             roomEntryDetails.let {
                 if (it.limitedInventory) {
-                    itemView.room_member_count.text = "${it.totalInventory - it.inventoryBought}/${it.totalInventory} slots left"
+                    itemView.room_member_count.text =
+                        "${it.totalInventory - it.inventoryBought}/${it.totalInventory} slots left"
                 }
                 if (it.price > 0) {
                     itemView.event_registration_container.visibility = View.VISIBLE
                     itemView.registration_fee_tv.text =
-                        itemView.context.resources.getString((R.string.entry_amount_text), it.price.toInt())
+                        itemView.context.resources.getString(
+                            (R.string.entry_amount_text),
+                            it.price.toInt()
+                        )
                 }
             }
         }
@@ -264,6 +269,7 @@ class AllRoomsViewHolder(
         itemView.add_members.setOnClickListener {
             shareRoomIconSelectedListener(data.name, data.inviteDynamicLink)
         }
+        itemView.live.visibility = if (data.watchParty == null) View.GONE else View.VISIBLE
     }
 }
 

@@ -189,8 +189,11 @@ internal class CustomUIController(
         playerUi.layoutParams = viewParams
     }
 
+    fun getYoutubePlayer() = youTubePlayer
+
     init {
         initViews(playerUi)
+        youTubePlayerView.enableBackgroundPlayback(true)
         youTubePlayer.addListener(playerTracker)
     }
 

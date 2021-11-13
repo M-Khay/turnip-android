@@ -300,7 +300,7 @@ object Coachmark {
 
     const val COACHMARK_1_AUDIO_ISSUES = "coachmark_1_audio_issues"
 
-    fun showAudioIssueCoachmark(coachMarkName: String): Boolean {
+    fun shouldShowCoachmark(coachMarkName: String): Boolean {
         val isUserLoggedIn = AuthUtils.isUserTokenPresent()
         val isFirstSession = Prefs.getInt(Constants.SESSION_COUNT, 0) < 1
         val correctAndroidVersion =

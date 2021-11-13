@@ -347,9 +347,17 @@ class StreamerNavHostFragment : Fragment(), ActivityCompat.OnRequestPermissionsR
 
 
     private fun onOverlayImageSelected(selectedImage: Uri?) {
-        ImageUtil.getRequestBodyForUpload(requireContext(),selectedImage,"overlay")?.let {
-            viewModel.fetchOverlayInfoForDetails(it,selectedImage!!)
+        selectedImage?.let { uri ->
+            requireContext().contentResolver.takePersistableUriPermission(
+                uri, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+            )
+            ImageUtil.getRequestBodyForUpload(requireContext(),selectedImage,"overlay")?.let {
+                viewModel.fetchOverlayInfoForDetails(it,uri)
+            }
         }
+
+
+
     }
 
     override fun onRequestPermissionsResult(

@@ -163,8 +163,7 @@ class StreamerAddOverlayWidgetViewModel(private val context: Application) : Andr
             // To save/retrieve multiple custom banner, use Database.
             // val savedCustomBanner = StreamerDatabaseClient.instance.customBannerDao().getCustomBannerList()
             val savedCustomBanner = Prefs.getString(Constants.CUSTOM_BANNER_URI)
-
-            if (savedCustomBanner == "" || true)
+            if (savedCustomBanner == "" )
                 list.add(OverlayType(OverlayBannerType.ADD_NEW_OVERLAY, null))
             else list.add(OverlayType(OverlayBannerType.CUSTOM_BANNER, CustomBanner(savedCustomBanner)))
             listOfInfoBarBanner.forEach {

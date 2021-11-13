@@ -105,7 +105,7 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
 
     private fun showAudioIssueNudge() {
         val showAudioIssueCoachmark =
-            Coachmark.showAudioIssueCoachmark(Coachmark.COACHMARK_1_AUDIO_ISSUES)
+            Coachmark.shouldShowCoachmark(Coachmark.COACHMARK_1_AUDIO_ISSUES)
 
         if (showAudioIssueCoachmark) {
             val audioIssueCoachmark by balloon(AudioIssueCoachmark::class)

@@ -3,13 +3,11 @@ package gg.turnip.streamer.ui.streamSetup.streamView
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
-import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.graphics.Bitmap
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
-import android.provider.Settings
 import android.text.TextUtils
 import android.view.LayoutInflater
 import android.view.OrientationEventListener
@@ -45,7 +43,6 @@ import gg.turnip.streamer.ui.coachmark.CustomOverlayCoachmark
 import gg.turnip.streamer.ui.overlay.OverlayManager
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.AdditionalPermissionRationalBottomSheet
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.PermissionDescriptionBottomSheet
-import gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container.infobar.StreamerAddOverlayWidgetViewModel
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.PermissionHelper
 import gg.turnip.streamer.utils.*
@@ -152,9 +149,10 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
     }
 
     private fun showAnimatedOverlayOnboarding() {
-        if (Coachmark.showAudioIssueCoachmark("COACHMARK_GIF_OVERLAY")) {
+        if (Coachmark.shouldShowCoachmark("COACHMARK_GIF_OVERLAY")) {
                 val coachmarkGifOverlay by balloon(CustomOverlayCoachmark::class)
                 coachmarkGifOverlay?.showAlignBottom(widget,480,160)
+
         }
 
     }

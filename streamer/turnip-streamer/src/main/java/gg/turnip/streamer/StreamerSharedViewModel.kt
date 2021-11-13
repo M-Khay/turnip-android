@@ -346,7 +346,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
             val versionDetails = Config.getVersionAndBuildNumber(context)
             return CreateStreamRequest(
                 CreateStreamRequestData(
-                    /*streamTitle ?: "Default Title",*/"testgif321",
+                    streamTitle ?: "Default Title",
                     streamDescription ?: "Default description",
                     getStreamTargets(),
                     Video(

@@ -24,7 +24,7 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/eight_dp"
         android:lineSpacingExtra="4sp"
-        android:text="Click here to reconnect your Youtube stream if you face non-stop buffering."
+        android:text="@string/reconnect_notification_text"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@id/image"
         app:layout_constraintTop_toTopOf="parent" />

@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/permissions_container"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="@dimen/thirty_two_dp"
+    android:background="@drawable/top_left_right_corners_round_color150"
+    android:paddingLeft="@dimen/sixteen_dp"
+    android:paddingTop="@dimen/eight_dp"
+    android:minHeight="@dimen/one_hundred_dp"
+    android:paddingRight="@dimen/sixteen_dp"
+    android:paddingBottom="@dimen/sixteen_dp">
+
+
+    <include
+        android:id="@+id/handle"
+        layout="@layout/bottomsheet_handle"
+        android:layout_width="@dimen/twenty_four_dp"
+        android:layout_height="@dimen/four_dp"
+        android:layout_marginBottom="24dp"
+        app:layout_constraintBottom_toTopOf="@+id/tvTitle"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <TextView
+        android:id="@+id/tvTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_below="@+id/handle"
+        android:layout_marginBottom="8dp"
+        android:fontFamily="@font/space_bold"
+        android:gravity="center"
+        android:text="@string/additional_permission_title"
+        android:textColor="@color/colorWhite"
+        android:textSize="@dimen/twenty_four_sp"
+        app:layout_constraintBottom_toTopOf="@+id/tvDesc"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <TextView
+        android:id="@+id/tvDesc"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_below="@+id/tvTitle"
+        android:layout_marginBottom="32dp"
+        android:fontFamily="@font/rubik_regular"
+        android:text="@string/additional_permission_subtitle"
+        android:textColor="@color/colorTextTitle"
+        android:gravity="center"
+        android:textSize="@dimen/fourteen_sp"
+        app:layout_constraintBottom_toTopOf="@+id/give_access_btn"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/give_access_btn"
+        android:layout_width="@dimen/one_hundred_eighty_dp"
+        android:layout_height="@dimen/forty_eight_dp"
+        android:layout_marginBottom="@dimen/sixteen_dp"
+        android:background="@drawable/background__rounded_corners_white_fill_8dp"
+        android:fontFamily="@font/space_bold"
+        android:text="@string/enable_now"
+        android:textAllCaps="false"
+        android:textColor="@color/colorPrimaryDark"
+        android:textSize="@dimen/sixteen_sp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>

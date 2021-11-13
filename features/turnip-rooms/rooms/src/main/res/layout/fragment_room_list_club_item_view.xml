@@ -10,7 +10,6 @@
         android:id="@+id/clubImage"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-
         android:minHeight="@dimen/fifty_six_dp"
         android:minWidth="@dimen/fifty_six_dp"
         app:srcCompat="@drawable/ic_personal_club"

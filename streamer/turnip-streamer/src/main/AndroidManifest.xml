@@ -25,7 +25,7 @@
         <service
             android:name=".service.StreamService"
             android:exported="false"
-            android:foregroundServiceType="mediaProjection" />
+            android:foregroundServiceType="mediaProjection|camera|microphone" />
 
         <activity
             android:name=".StreamerActivity"

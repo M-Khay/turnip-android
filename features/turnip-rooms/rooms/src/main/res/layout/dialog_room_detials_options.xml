@@ -53,7 +53,7 @@
                 android:id="@+id/room_members"
                 style="@style/SpaceSemiBold16spWhiteNormal"
                 android:layout_width="wrap_content"
-                android:text="Participants"
+                android:text="@string/participants"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="16dp"
                 app:layout_constraintBottom_toBottomOf="@+id/members_icon"

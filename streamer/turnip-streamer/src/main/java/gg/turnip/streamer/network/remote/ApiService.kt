@@ -11,10 +11,7 @@ import gg.turnip.streamer.network.data.stream.StreamHomeResponse
 import gg.turnip.streamer.network.data.thumbnail.GetThumbnailInfoResponse
 import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatReplyOverlayModel
 import gg.turnip.streamer.ui.streamEnd.StreamStatResponse
-import gg.turnip.streamer.ui.streamSetup.gameSelect.GameSetupStreamOptionsResponse
-import gg.turnip.streamer.ui.streamSetup.gameSelect.MeData
-import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamDescParam
-import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamMeDataResponse
+import gg.turnip.streamer.ui.streamSetup.gameSelect.*
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerFBAuthParam
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerGameDescResponse
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerGoogleAuthParam
@@ -33,7 +30,8 @@ interface ApiService {
 
     @GET(ApiConstant.ME_DATA)
     suspend fun getMeData(
-        @Header("Token") accessToken: String
+        @Header("Token") accessToken: String,
+        @Query("userCountry") userCountry: String
     ): Response<StreamMeDataResponse>
 
     @POST(ApiConstant.GAME_DESCRIPTION)

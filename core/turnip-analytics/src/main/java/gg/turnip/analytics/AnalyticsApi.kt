@@ -1,6 +1,7 @@
 package gg.turnip.analytics
 
 import android.content.Context
+import java.util.*
 
 interface AnalyticsApi {
     fun register(context: Context)
@@ -33,6 +34,10 @@ interface AnalyticsApi {
     fun reset(context: Context)
 
     fun trackOnFirebase(context: Context, name: String, property: Property?)
+
+    fun trackOnFacebook(context: Context,name: String)
+
+    fun trackPurchaseOnFacebook(context: Context, amount : Int,currency : Currency)
 }
 
 data class Trait(val key: String, val value: String)

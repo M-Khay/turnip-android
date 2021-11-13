@@ -28,6 +28,7 @@ import com.turnipstyle.data.AnnouncementType
 import com.turnipstyle.util.RandomUtils
 import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.in_app_notification.InAppNotificationApi
 import gg.turnip.platform.App
 import gg.turnip.platform.TurnipPlatformApiImpl
@@ -45,6 +46,7 @@ import gg.turnip.streamer.utils.Constants.STREAM_ANNOUNCEMENT
 import gg.turnip.tunrip_rooms_api.RoomsApi
 import kotlinx.android.synthetic.main.fragment_game_start_stream.*
 import java.lang.Error
+import java.lang.IllegalStateException
 
 class StreamGameStartFragment() : BaseNavFragment() {
 
@@ -211,11 +213,18 @@ class StreamGameStartFragment() : BaseNavFragment() {
 
     override fun onResume() {
         super.onResume()
-        if (App.getAPI(RoomsApi::class.java)?.isCurrentlyInAnyRooms() == true)
-            App.getAPI(InAppNotificationApi::class.java)?.showInAppHeaderNotification()
-        else
-            App.getAPI(InAppNotificationApi::class.java)?.hideInAppHeaderNotification()
+        try {
 
+            if (App.getAPI(RoomsApi::class.java)?.isCurrentlyInAnyRooms() == true)
+                App.getAPI(InAppNotificationApi::class.java)?.showInAppHeaderNotification()
+            else
+                App.getAPI(InAppNotificationApi::class.java)?.hideInAppHeaderNotification()
+
+        }catch (ise: IllegalStateException){
+            TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                ?.logExceptionWithMessage(ise, "StreamerGameStart OnResume()")
+
+        }
         Glide.with(requireContext()).load(Prefs.getString(Constants.PROFILE_PIC))
             .transform(CenterCrop(), RoundedCorners(40))
             .error(R.drawable.ic_profile_placeholder)

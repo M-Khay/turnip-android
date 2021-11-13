@@ -16,6 +16,7 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.content.ContextCompat
+import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
@@ -61,6 +62,7 @@ import com.turnipstyle.data.AnnouncementType
 import com.turnipstyle.util.RandomUtils
 import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.in_app_notification.InAppNotificationApi
 import gg.turnip.platform.App
 import gg.turnip.platform.TurnipPlatformApiImpl
@@ -74,8 +76,9 @@ import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.error_tryagain_state_rooms.*
 import kotlinx.android.synthetic.main.fragment_rooms_list.*
 import kotlinx.android.synthetic.main.rooms_login_signpu_view.*
+import java.lang.IllegalStateException
 
-class RoomsListFragment() : BaseNavFragment(), RoomListAdapter.RoomListItemSelectedListener,
+class RoomsListFragment() : Fragment(), RoomListAdapter.RoomListItemSelectedListener,
     ClubListAdapter.ClubListItemSelectedListener,
     AppEventListener, CreateNewRoomDialogFragment.CreateNewRoomListener {
 
@@ -601,7 +604,13 @@ class RoomsListFragment() : BaseNavFragment(), RoomListAdapter.RoomListItemSelec
         super.onResume()
         UserStateManager.registerAppStateListener(this)
         fetchRoomsList()
-        setupInAppHeaderNotification()
+        try {
+            setupInAppHeaderNotification()
+        }catch (ise:IllegalStateException){
+            TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                ?.logExceptionWithMessage(ise, "RoomListFragment OnResume()")
+
+        }
         checkForAnnouncements()
     }
 
@@ -681,6 +690,9 @@ class RoomsListFragment() : BaseNavFragment(), RoomListAdapter.RoomListItemSelec
                     isNewleyCreatedRoom
                 )
             findNavController().navigate(action)
+
+            AnalyticsApiImpl.trackOnFirebase(requireContext(), Analytics.FA_ENTER_ROOM,null)
+            AnalyticsApiImpl.trackOnFacebook(requireContext(), Analytics.FA_ENTER_ROOM)
         }
     }
 

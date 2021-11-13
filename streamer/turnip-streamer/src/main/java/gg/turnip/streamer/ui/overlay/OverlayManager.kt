@@ -38,19 +38,27 @@ import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.turnip_audio.AudioSpeakerListener
 import com.example.turnip_audio.TurnipAudioApi
 import com.example.turnip_audio.data.SpeakerData
+import com.facebook.appevents.AppEventsConstants
+import com.squareup.moshi.Moshi
 import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.*
 import gg.turnip.streamer.R
+import gg.turnip.streamer.camera.TurnipCameraManager
 import gg.turnip.streamer.donation.DonationEffect
 import gg.turnip.streamer.encoder.video.Resolution
 import gg.turnip.streamer.network.remote.ApiClient
 import gg.turnip.streamer.ui.overlay.expanded.ExpandedOverlay
+import gg.turnip.streamer.ui.overlay.expanded.ExpandedOverlayViewModel
 import gg.turnip.streamer.ui.overlay.expanded.ExpandedPortraitOverlay
 import gg.turnip.streamer.ui.overlay.expanded.footer.OverlayFooterPanelViewModel
+import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatOverlayViewModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatReplyOverlayModel
+import gg.turnip.streamer.ui.overlay.expanded.panel.donationOverlay.DonationOverlayViewModel
+import gg.turnip.streamer.ui.overlay.expanded.panel.roomsOverlay.RoomsOverlayViewModel
+import gg.turnip.streamer.ui.overlay.expanded.panel.subscribersOverlay.SubscribersOverlayViewModel
 import gg.turnip.streamer.utils.Config
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Constants.Analytics.BUBBLE_NOT_VISIBLE
@@ -62,6 +70,8 @@ import gg.turnip.streamer.utils.ui.InfoTooltip
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
+import java.util.*
+import kotlinx.coroutines.*
 
 class OverlayManager(
     val context: Context,
@@ -74,7 +84,8 @@ class OverlayManager(
     private var selectedBitrateFactor: Int,
     private val repository: ApiClient
 ) : View.OnClickListener, ExpandedOverlay.ExpandedOverlayListener,
-    ExpandedPortraitOverlay.ExpandedPortraitOverlayListener {
+    ExpandedPortraitOverlay.ExpandedPortraitOverlayListener,
+TurnipCameraManager.TurnipCameraManagerStateListener{
 
     companion object {
         const val TAG = "OverlayManager"
@@ -94,6 +105,23 @@ class OverlayManager(
                 CODE_DRAW_OVER_OTHER_APP_PERMISSION
             )
         }
+
+
+         fun requestAdditionalOverlayPermission(fragment: Fragment){
+
+             if ("xiaomi" == Build.MANUFACTURER.toLowerCase(Locale.ROOT)) {
+                 val intent = Intent("miui.intent.action.APP_PERM_EDITOR")
+                 intent.setClassName(
+                     "com.miui.securitycenter",
+                     "com.miui.permcenter.permissions.PermissionsEditorActivity"
+                 )
+                 intent.putExtra("extra_pkgname", fragment.requireContext().packageName)
+                 fragment.startActivity(intent)
+             }
+        }
+
+
+
 
         fun getAlertWindowFlag(): Int =
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -172,9 +200,45 @@ class OverlayManager(
     }
     protected val realTimeApi = TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
 
+    private val moshi = Moshi.Builder().build()
+
+    val overlayFooterPanelViewModel: OverlayFooterPanelViewModel =
+        OverlayFooterPanelViewModel(
+            moshi,
+            micOn,
+            cameraOn,
+            screenShareOn,
+            {listener?.isStreaming() ?: false},
+            internalAudioPercentage,
+            selectedBitrateFactor
+        )
+
+    val chatViewModel: ChatOverlayViewModel = ChatOverlayViewModel(moshi)
+    val donationViewModel: DonationOverlayViewModel = DonationOverlayViewModel(repository, moshi)
+    val subscriberViewModel: SubscribersOverlayViewModel = SubscribersOverlayViewModel(moshi)
+    val roomViewModel : RoomsOverlayViewModel = RoomsOverlayViewModel()
+
+    val expandedOverlayViewModel = ExpandedOverlayViewModel(
+        micOn,
+        cameraOn,
+        screenShareOn,
+        {listener?.isStreaming() ?: false},
+        internalAudioPercentage,
+        selectedBitrateFactor,
+        repository,
+        overlayFooterPanelViewModel
+    )
+
+    private val coroutineScope = CoroutineScope(Dispatchers.Default+ Job())
+
     init {
         realTimeApi?.connect()
         viewModel.setInternalAudioPercentage(internalAudioPercentage)
+    }
+
+
+    fun cleanUp() {
+        coroutineScope.cancel()
     }
 
     private val speakerListener = object : AudioSpeakerListener {
@@ -312,12 +376,27 @@ class OverlayManager(
                     "Pusher Event",
                     "channel: ${channelType.channelName}  event: ${eventType.eventName} data: $data"
                 )
-                expandedOverlay?.parseJson(channelType, eventType, data)
-                expandedPortraitOverlay?.parseJson(channelType, eventType, data)
-
+                parseJSON(channelType, eventType, data,context)
             }
         })
     }
+
+    fun parseJSON(channelType: ChannelType, eventType: EventType, data: String, context: Context) {
+        coroutineScope.launch(Dispatchers.Default) {
+            when (eventType) {
+                EventType.CHAT -> chatViewModel.parseJSON(data,context)
+                EventType.DONATION -> donationViewModel.parseJSON(data, context)
+                EventType.SUBSCRIPTION -> subscriberViewModel.parseJSON(data)
+                EventType.STATS -> overlayFooterPanelViewModel.parseJSON(data)
+                EventType.RECONNECT -> {
+                    expandedOverlayViewModel._forceReconnect.postValue(true)
+                    TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)
+                        ?.track(context, Constants.Analytics.FORCE_RECONNECT_PUSHER_EVENT)
+                }
+            }
+        }
+    }
+
 
     fun configurationChange(orientation: Int) {
         shouldUpdateUI = true
@@ -425,6 +504,11 @@ class OverlayManager(
                 lifecycleOwner,
                 this,
                 viewModel,
+                chatViewModel,
+                donationViewModel,
+                subscriberViewModel,
+                roomViewModel,
+                expandedOverlayViewModel,
                 micOn,
                 cameraOn,
                 screenShareOn,
@@ -432,6 +516,7 @@ class OverlayManager(
                 selectedBitrateFactor,
                 listener?.getSelectedResolution(),
                 repository
+
             ) {
                 listener?.isStreaming() ?: false
             }
@@ -440,6 +525,11 @@ class OverlayManager(
                 lifecycleOwner,
                 this,
                 viewModel,
+                chatViewModel,
+                donationViewModel,
+                subscriberViewModel,
+                roomViewModel,
+                expandedOverlayViewModel,
                 micOn,
                 cameraOn,
                 screenShareOn,
@@ -863,6 +953,7 @@ class OverlayManager(
                 Property(Constants.initiatedFrom, Constants.bubble)
             )
             AnalyticsApiImpl.trackOnFirebase(context,Constants.FA_START_STREAM,null)
+            AnalyticsApiImpl.trackOnFacebook(context, AppEventsConstants.EVENT_NAME_INITIATED_CHECKOUT)
             listener?.startStream()
             connectingStream()
             context.getDrawable(R.drawable.stop_stream)
@@ -925,12 +1016,11 @@ class OverlayManager(
         )
         expandedOverlay?.run {
             removeView()
-            overlayCleanUp()
         }
         expandedPortraitOverlay?.run {
             removeView()
-            overlayCleanUp()
         }
+        cleanUp()
         turnipToastInfoView?.run {
             windowManager.removeView(this)
             turnipToastInfoView = null
@@ -1049,5 +1139,16 @@ class OverlayManager(
 
     private fun validatePusher() {
         realTimeApi?.connectIfNotConnected()
+    }
+
+    override fun onCameraAccessSuccessful() {
+        // Nothing exclusive needs to be done currently
+    }
+
+    override fun onCameraAccessFailed(exception: Exception) {
+        Toast.makeText(context,"Oopps!! Something went while trying to open camera, Please try again.",Toast.LENGTH_SHORT).show()
+        cameraOn = false
+        cameraControl?.background =  context.getDrawable(R.drawable.videocam_off)
+
     }
 }

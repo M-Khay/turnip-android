@@ -38,7 +38,7 @@
             android:id="@+id/rupee_icon"
             android:layout_width="@dimen/eighteen_dp"
             android:layout_height="@dimen/eighteen_dp"
-            android:background="@drawable/infobar_type1_ruppee_logo" />
+            />
 
         <TextView
             android:id="@+id/rupee_text"
@@ -71,7 +71,7 @@
             android:id="@+id/instagram_icon"
             android:layout_width="@dimen/fourteen_dp"
             android:layout_height="@dimen/fourteen_dp"
-            android:background="@drawable/infobar_type1_instagram_logo" />
+          />
 
         <TextView
             android:id="@+id/instagram_text"
@@ -104,7 +104,7 @@
             android:id="@+id/facebook_icon"
             android:layout_width="@dimen/fourteen_dp"
             android:layout_height="@dimen/fourteen_dp"
-            android:background="@drawable/infobar_type1_facebook_logo" />
+           />
 
         <TextView
             android:id="@+id/facebook_text"
@@ -137,7 +137,7 @@
             android:id="@+id/twitter_icon"
             android:layout_width="@dimen/fourteen_dp"
             android:layout_height="@dimen/fourteen_dp"
-            android:background="@drawable/infobar_type1_twitter_logo" />
+            />
 
         <TextView
             android:id="@+id/twitter_text"
@@ -170,7 +170,7 @@
             android:id="@+id/upi_icon"
             android:layout_width="@dimen/fourteen_dp"
             android:layout_height="@dimen/fourteen_dp"
-            android:background="@drawable/infobar_type1_upi_logo" />
+             />
 
         <TextView
             android:id="@+id/upi_text"

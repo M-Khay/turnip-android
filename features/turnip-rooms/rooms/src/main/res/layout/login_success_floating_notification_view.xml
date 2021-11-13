@@ -18,7 +18,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center"
-        android:text="Woohoo! You claimed your first club"
+        android:text="@string/woho_club_claimed"
         style="@style/SpaceSemiBold14spGreyDarkest"/>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

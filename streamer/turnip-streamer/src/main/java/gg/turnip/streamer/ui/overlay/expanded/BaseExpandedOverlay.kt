@@ -22,20 +22,11 @@ abstract class BaseExpandedOverlay(
     selectedBitrateFactor: Int,
     protected val selectedResolution: Resolution.ResolutionValue?,
     streamOn: () -> Boolean,
-    repository: ApiClient
+    repository: ApiClient,
+    val viewModel : ExpandedOverlayViewModel
 ) : OverlaySidePanel.OverlaySidePanelClickListener {
 
     private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
-
-    val viewModel = ExpandedOverlayViewModel(
-        micOn,
-        cameraOn,
-        screenShareOn,
-        streamOn,
-        internalAudioFactor,
-        selectedBitrateFactor,
-        repository
-    )
 
     fun updateInternalAudioPercentage(percentage: Int) {
         viewModel.updateState(
@@ -58,11 +49,5 @@ abstract class BaseExpandedOverlay(
         Prefs.putBoolean(Constants.RECONNECT_STREAM_COACHMARK, false)
         return show
     }
-
-    fun parseJson(channelType: ChannelType, eventType: EventType, data: String) {
-        viewModel.parseJSON(channelType, eventType, data, this.context)
-    }
-
-    abstract fun overlayCleanUp()
 
 }

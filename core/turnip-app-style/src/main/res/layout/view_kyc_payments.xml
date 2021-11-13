@@ -23,7 +23,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/twelve_dp"
-            android:text="Earnings so far"
+            android:text="@string/earnings_so_Far"
             app:layout_constraintEnd_toStartOf="@+id/rs_symbol"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
@@ -65,7 +65,7 @@
             android:layout_marginTop="@dimen/four_dp"
             android:layout_marginRight="@dimen/four_dp"
             android:fontFamily="@font/space_medium"
-            android:text="₹"
+            android:text="@string/currency_symbol"
             android:textColor="@color/yellow_amount"
             android:textFontWeight="700"
             android:textSize="24sp"
@@ -92,7 +92,7 @@
                 style="@style/SpaceMedium14spTurnipWhite"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="View breakup"
+                android:text="@string/view_breakup"
                 app:layout_constraintStart_toStartOf="parent"
               />
 
@@ -121,7 +121,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/sixteen_dp"
-                android:text="Paid Events"
+                android:text="@string/paid_events"
                 app:layout_constraintTop_toTopOf="parent" />
 
 
@@ -146,7 +146,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/twelve_dp"
-                android:text="Donation Stickers"
+                android:text="@string/donation_stickers"
                 app:layout_constraintTop_toBottomOf="@id/paid_event_tv" />
 
 
@@ -181,7 +181,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/sixteen_dp"
             android:layout_marginTop="@dimen/sixteen_dp"
-            android:text="Settled into account"
+            android:text="@string/settled_account"
             app:layout_constraintEnd_toStartOf="@id/rupee_symbol"
             app:layout_constraintHorizontal_bias="0"
             app:layout_constraintStart_toStartOf="parent"
@@ -230,7 +230,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/eight_dp"
-            android:text="⚡️ Instant settlements"
+            android:text="@string/instant_settlement"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/separator" />

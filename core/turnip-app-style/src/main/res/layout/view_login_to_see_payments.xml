@@ -25,7 +25,7 @@
         android:fontFamily="@font/space_medium"
         android:letterSpacing="0.02"
         android:lineSpacingExtra="8sp"
-        android:text="Login to see payments"
+        android:text="@string/login_payments"
         android:textColor="@color/turnip_white"
         android:textSize="@dimen/twenty_two_sp"
         android:layout_marginTop="@dimen/twenty_four_dp"

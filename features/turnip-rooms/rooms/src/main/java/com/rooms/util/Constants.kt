@@ -15,6 +15,11 @@ object Analytics {
     const val DRAW_ANNOUNCEMENT = "Created Announcement View for Stream"
     const val RUN_CLUBS_OPEN_ANNOUNCEMENT = "Run clubs open announcement"
 
+    const val FA_START_ROOM = "START_ROOM"
+    const val FA_ENTER_ROOM = "ENTER_ROOM"
+    const val FA_ENTER_AUDIO_LOBBY = "ENTER_AUDIO_LOBBY"
+    const val FA_LEAVE_ROOM = "LEAVE_ROOM"
+
 }
 
 object Coachmark {

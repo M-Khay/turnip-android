@@ -14,7 +14,6 @@ import gg.turnip.android.ui.home.HomeActivity
 import gg.turnip.android.util.Constants
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.fragment_first_introduction.*
-import kotlinx.android.synthetic.main.onboarding_bottom_layout.*
 
 class SecondOnBoardIntroFragment : Fragment() {
 

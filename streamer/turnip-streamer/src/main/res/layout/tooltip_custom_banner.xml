@@ -12,7 +12,7 @@
         android:layout_height="wrap_content"
         android:layout_marginBottom="@dimen/eight_dp"
         android:padding="@dimen/two_dp"
-        android:text="Change"
+        android:text="@string/change_text"
         android:textSize="@dimen/sixteen_dp" />
 
     <TextView

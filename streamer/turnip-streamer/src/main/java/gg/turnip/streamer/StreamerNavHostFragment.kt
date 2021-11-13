@@ -23,6 +23,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.Observer
 import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
+import com.facebook.appevents.AppEventsConstants
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.app.update.AppUpdateApi
 import gg.turnip.app.update.DownloadState
@@ -135,12 +136,18 @@ class StreamerNavHostFragment : Fragment(), ActivityCompat.OnRequestPermissionsR
     private fun wireNavControllerListener(navController: NavController) {
         navController.addOnDestinationChangedListener { _, destination, _ ->
             when (destination.id) {
-                R.id.StreamGameStartFragment, R.id.StreamOngoingFragment-> (requireActivity() as TurnipActivity).toggleBottomNavigationViewVisibility(
-                    true
-                )
-                else -> (requireActivity() as TurnipActivity).toggleBottomNavigationViewVisibility(
-                    false
-                )
+                R.id.StreamGameStartFragment, R.id.StreamOngoingFragment-> {
+                    (requireActivity() as TurnipActivity).toggleBottomNavigationViewVisibility(
+                        true
+                    )
+
+                }
+                else -> {
+                    (requireActivity() as TurnipActivity).toggleBottomNavigationViewVisibility(
+                        false
+                    )
+
+                }
             }
         }
     }
@@ -180,6 +187,7 @@ class StreamerNavHostFragment : Fragment(), ActivityCompat.OnRequestPermissionsR
                         putExtra(STREAM_AUDIO, viewModel.streamAudio)
                         putExtra(STREAM_OVERLAY, viewModel.streamOverlay)
                         putExtra(CLIENT_STREAM, viewModel.clientStream)
+                        putExtra(STREAM_LANDSCAPE, viewModel.landScapeMode)
                         putExtra(STARTING_ACTIVITY, requireActivity().javaClass)
                     }
 
@@ -265,6 +273,7 @@ class StreamerNavHostFragment : Fragment(), ActivityCompat.OnRequestPermissionsR
                     viewModel.selectedStreamingPlatform.add(StreamerSharedViewModel.StreamingPlatform.YOUTUBE)
                     viewModel.isChromeCustomTabClosed.postValue(Pair(StreamerSharedViewModel.StreamingPlatform.YOUTUBE,true))
                     AnalyticsApiImpl.trackOnFirebase(requireContext(),"Login",null)
+                    AnalyticsApiImpl.trackOnFacebook(requireContext(), AppEventsConstants.EVENT_NAME_COMPLETED_REGISTRATION)
                 } else {
                     val error = intent.data?.getQueryParameter("error")
                     viewModel.isChromeCustomTabClosed.postValue(Pair(StreamerSharedViewModel.StreamingPlatform.YOUTUBE,false))
@@ -390,6 +399,7 @@ class StreamerNavHostFragment : Fragment(), ActivityCompat.OnRequestPermissionsR
         const val STREAM_ACTIVE = "stream_active"
         const val STREAM_AUDIO = "stream_audio"
         const val STREAM_OVERLAY = "stream_overlay"
+        const val STREAM_LANDSCAPE = "stream_landscape"
         const val CLIENT_STREAM = "client_stream"
         const val STARTING_ACTIVITY = "starting_activity"
 

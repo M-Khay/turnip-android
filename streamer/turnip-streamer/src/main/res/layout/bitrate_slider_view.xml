@@ -52,14 +52,16 @@
                 android:id="@+id/textView2"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:maxWidth="340dp"
                 android:layout_marginTop="@dimen/four_dp"
                 android:fontFamily="@font/space_semibold"
                 android:text="@string/adjust_bitrate_description"
                 android:textColor="@color/grey_med"
                 android:textSize="12sp"
                 android:lineSpacingExtra="2.4sp"
+                app:layout_constraintEnd_toEndOf="parent"
+                android:layout_marginEnd="@dimen/thirty_two_dp"
                 android:layout_marginStart="12dp"
-                android:paddingEnd="@dimen/sixty_eight_dp"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/textView" />
 

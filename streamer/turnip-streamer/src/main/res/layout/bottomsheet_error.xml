@@ -23,7 +23,7 @@
         android:layout_below="@+id/handle"
         android:layout_marginBottom="@dimen/eight_dp"
         android:fontFamily="@font/space_bold"
-        android:text="Error"
+        android:text="@string/error_text"
         android:gravity="center"
         android:textColor="@color/colorText"
         android:textSize="@dimen/twenty_four_sp" />

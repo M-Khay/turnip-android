@@ -24,7 +24,8 @@ data class CreateStreamRequestData(
     val overlayUrl: String?,
     val thumbnailUrl: String?,
     val delayInSeconds: Int,
-    val customOverlay: Boolean?
+    val customOverlay: Boolean?,
+    val orientation : String
 )
 
 data class InfoBar(val infobarId: String?, val socialInfo: SocialInfo?)

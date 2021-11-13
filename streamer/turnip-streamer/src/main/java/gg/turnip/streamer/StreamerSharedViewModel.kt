@@ -100,6 +100,8 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     var thumbnailSet: Boolean = false
     var overlayUploadUrl : String? = null
 
+    var landScapeMode : Boolean = true
+
     // var gamePackageName = MutableLiveData<String>()
     var selectedGamePackageName = MutableLiveData<String>()
     var dataIntentForScreenCapture = Intent()
@@ -395,7 +397,8 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                     getCustomOverlayUrl(),
                     if (thumbnailSet) thumbnailUrl?.split("?")?.get(0) else null,
                     selectedStreamDelay.value?.delayValueInSec ?: 0,
-                    infobarModel.isCustomOverlay
+                    infobarModel.isCustomOverlay,
+                    if (landScapeMode)  "landscape" else "portrait"
                 )
             )
         }
@@ -466,6 +469,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     fun getStreamId() = streamId
 
     fun meData(accessToken: String) {
+
         accessToken.takeIf { it.isNotEmpty() }?.apply { getMeData(this) }
     }
 
@@ -510,11 +514,11 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
 
     fun getSelectedChannel(platform: StreamingPlatform) = selectedStreamingAccount[platform]
 
-    private fun getMeData(accessToken: String) {
+    private fun getMeData(accessToken: String ) {
         scope.launch(ApiConstant.context) {
             try {
                 val data =
-                    ResponseHandler(repository.getMeData(accessToken)).handleResponse(context)
+                    ResponseHandler(repository.getMeData(accessToken, UserUtil.getUserCountry(context))).handleResponse(context)
                 if (data != null) {
                     processMeResponse(data)
                 }

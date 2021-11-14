@@ -36,6 +36,7 @@ import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.screenCapture.ScreenCaptureBroadcastReceiver
 import gg.turnip.streamer.screenCapture.ScreenCaptureManager
 import gg.turnip.streamer.service.StreamService
+import gg.turnip.streamer.service.isStreaming
 import gg.turnip.streamer.ui.overlay.OverlayManager
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamerError.ErrorParam
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerTwitchAuthParam
@@ -102,7 +103,7 @@ class StreamerNavHostFragment : Fragment(), ActivityCompat.OnRequestPermissionsR
                 StreamService::class.java
             )
         )
-            StreamService.streamRunning
+            StreamService.streamState.isStreaming()
         else false
         TurnipPlatformApiImpl.getApp()
             .getAPI<TurnipCrashReportingApi>(TurnipCrashReportingApi::class.java)?.setCustomKey(
@@ -156,7 +157,7 @@ class StreamerNavHostFragment : Fragment(), ActivityCompat.OnRequestPermissionsR
         viewModel.stopStreamService.observe(viewLifecycleOwner, Observer {
             it?.apply {
                 if (this) {
-                    if (StreamService.streamRunning) ScreenCaptureManager.stopService(requireContext()) else ScreenCaptureManager.stopServiceBeforeLive(
+                    if (StreamService.streamState.isStreaming()) ScreenCaptureManager.stopService(requireContext()) else ScreenCaptureManager.stopServiceBeforeLive(
                         requireContext(),
                         requireActivity().javaClass
                     )

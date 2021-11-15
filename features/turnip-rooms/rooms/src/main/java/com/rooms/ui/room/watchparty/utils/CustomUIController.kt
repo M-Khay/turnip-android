@@ -208,10 +208,15 @@ internal class CustomUIController(
         youTubePlayerView.release()
     }
 
+    fun isVideoPlaying() : Boolean = playerTracker.state == PlayerState.PLAYING || playerTracker.state == PlayerState.ENDED
+
+    fun onStreamEnd() {
+    }
+
     init {
         initViews(playerUi)
-        youTubePlayerView.enableBackgroundPlayback(true)
         youTubePlayer.addListener(playerTracker)
+        youTubePlayerView.enableBackgroundPlayback(true)
     }
 
     companion object {

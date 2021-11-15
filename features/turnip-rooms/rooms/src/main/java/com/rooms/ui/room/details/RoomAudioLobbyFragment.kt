@@ -8,7 +8,6 @@ import android.os.Bundle
 import android.os.Parcelable
 import android.text.TextUtils
 import android.util.Log
-import android.view.DragEvent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -26,7 +25,7 @@ import com.example.rooms_ui.databinding.FragmentRoomAudioLobbyBinding
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.YouTubePlayer
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.listeners.AbstractYouTubePlayerListener
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.utils.loadOrCueVideo
-import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.views.YouTubePlayerView
+import com.rooms.firebaseDatabase.data.WatchPartyResponse
 import com.rooms.network.data.audioLobby.ChangeUserAudioLobbyRoleRequest
 import com.rooms.network.data.clubsettings.UpdateClubDetailsRequest
 import com.rooms.network.data.editroom.EditAudioLobbySettings
@@ -50,14 +49,12 @@ import com.rooms.ui.room.container.RoomDetailsContainerViewModel
 import com.rooms.ui.room.roomreactions.RoomReactions
 import com.rooms.ui.room.roomreactions.RoomReactionsPopUp
 import com.rooms.ui.room.watchparty.utils.CustomUIController
-import com.rooms.util.Analytics
 import com.rooms.util.RoomCommonUtils
 import com.rooms.util.RoomPrefsUtil
 import com.rooms.util.RoomPrefsUtil.getUID
 import com.skydoves.balloon.balloon
 import com.turnip.rooms_api.RoomManager
 import com.turnipstyle.util.RandomUtils.getYoutubeVideoIDFromURL
-import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.EventType
 import gg.turnip.realtime.TurnipRealTimeApi
@@ -137,38 +134,47 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
 
     private var customPlayerUiController : CustomUIController? = null
 
-    private fun setUpYoutubeView() {
-        val videoUrl: String? = roomInfo?.watchParty?.url
+    private fun setUpYoutubeView(watchPartyResponse: WatchPartyResponse?) {
+        val videoUrl: String? = watchPartyResponse?.url
         val youtubeID = getYoutubeVideoIDFromURL(videoUrl)
-
         if (youtubeID.isNotEmpty()) {
-            youtube_player_view.visibility = View.VISIBLE
-            youtube_player_view.setOnDragListener { v, _ -> false }
-            activity?.lifecycle?.addObserver(youtube_player_view)
-
-            if (customPlayerUiController == null) {
-                val customPlayerUi = youtube_player_view.inflateCustomPlayerUi(R.layout.custom_youtube_controls)
-                youtube_player_view.addYouTubePlayerListener(object :
-                    AbstractYouTubePlayerListener() {
-                    override fun onReady(youTubePlayer: YouTubePlayer) {
-                        customPlayerUiController = CustomUIController(
-                            requireContext(),
-                            customPlayerUi,
-                            youTubePlayer,
-                            youtube_player_view
-                        )
-                        youTubePlayer.addListener(customPlayerUiController!!)
-                        youtube_player_view.addFullScreenListener(customPlayerUiController!!)
-                        youTubePlayer.loadOrCueVideo(lifecycle, youtubeID, 0f)
-                    }
-                })
-            } else {
-                customPlayerUiController?.getYoutubePlayer()?.loadVideo(youtubeID,0f)
-            }
+            playVideo(youtubeID)
         } else {
             youtube_player_view.visibility = View.GONE
         }
     }
+
+    private fun playVideo(youtubeID: String) {
+        youtube_player_view.visibility = View.VISIBLE
+        if (customPlayerUiController == null) {
+            cueVideo(youtubeID)
+        } else {
+            customPlayerUiController?.getYoutubePlayer()?.loadOrCueVideo(getLifecycleForVideo(), youtubeID, 0f)
+        }
+    }
+
+    private fun cueVideo(youtubeID : String) {
+        youtube_player_view.setOnDragListener { v, _ -> false }
+        getLifecycleForVideo().addObserver(youtube_player_view)
+        customPlayerUi = youtube_player_view.inflateCustomPlayerUi(R.layout.custom_youtube_controls)
+        youtube_player_view.addYouTubePlayerListener(object : AbstractYouTubePlayerListener() {
+            override fun onReady(youTubePlayer: YouTubePlayer) {
+                customPlayerUiController = CustomUIController(
+                    requireContext(),
+                    customPlayerUi!!,
+                    youTubePlayer,
+                    youtube_player_view
+                )
+                youTubePlayer.addListener(customPlayerUiController!!)
+                youtube_player_view.addFullScreenListener(customPlayerUiController!!)
+                customPlayerUiController?.getYoutubePlayer()?.loadOrCueVideo(getLifecycleForVideo(), youtubeID, 0f)
+            }
+        })
+    }
+
+    var customPlayerUi : View? = null
+
+    private fun getLifecycleForVideo() = lifecycle
 
     private fun setUpReactionView() {
         reactionBalloon?.let {
@@ -445,16 +451,16 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         })
 
         viewModel.watchPartyFirebaseDBData.observe(viewLifecycleOwner, Observer {
-            if (it == null && customPlayerUiController != null) {
+            if (it == null && customPlayerUiController != null && customPlayerUiController!!.isVideoPlaying()) {
                 closeYoutubePlayerOnEnd()
             } else if (it?.roomId == args?.roomID ) {
-                setUpYoutubeView()
+                setUpYoutubeView(it)
             }
         })
     }
 
     private fun closeYoutubePlayerOnEnd() {
-        customPlayerUiController?.onVideoEnd()
+        customPlayerUiController?.onStreamEnd()
         youtube_player_view.visibility = View.GONE
         Toast.makeText(requireContext(),getString(R.string.watch_party_end),Toast.LENGTH_SHORT).show()
     }
@@ -478,6 +484,12 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         locked_state_view.visibility = View.GONE
         joinUpdateChannel(viewModel.roomStatusEvent.value)
         updateMembersView()
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        customPlayerUiController?.onVideoEnd()
+        customPlayerUiController = null
     }
 
     private fun onApiError() {

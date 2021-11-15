@@ -154,11 +154,11 @@ dependencies {
     implementation 'com.google.android.gms:play-services-ads-identifier:16+'
 
     // Import the BoM for the Firebase platform, you dont need to add version number for any firebase library used in this module.
-    implementation platform('com.google.firebase:firebase-bom:26.0.0')
+    implementation platform("com.google.firebase:firebase-bom:$rootProject.firebase_version")
+
 
 
     implementation 'com.google.firebase:firebase-analytics-ktx'
-    implementation 'com.google.firebase:firebase-crashlytics'
     implementation 'com.google.firebase:firebase-appindexing'
     implementation 'com.google.firebase:firebase-dynamic-links-ktx'
     implementation 'com.google.firebase:firebase-analytics-ktx'

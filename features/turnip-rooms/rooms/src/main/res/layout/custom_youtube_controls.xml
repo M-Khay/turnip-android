@@ -89,7 +89,7 @@
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toEndOf="@id/toggle_play_pause"
             app:layout_constraintTop_toTopOf="parent"
-            app:srcCompat="@drawable/ic_rewind_button" />
+            app:srcCompat="@drawable/ic_forward_button" />
 
         <SeekBar
             android:id="@+id/player_seekbar"

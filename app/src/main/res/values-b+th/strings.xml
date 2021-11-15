@@ -1,0 +1,27 @@
+<?xml version='1.0' encoding='UTF-8'?><resources>
+    <string name="app_name">Turnip</string>
+    <string name="action_settings">การตั้งค่า</string>
+
+    <!-- Strings used for fragments for navigation -->
+    <string name="first_fragment_label">ส่วนย่อยแรก</string>
+    <string name="second_fragment_label">ส่วนย่อยที่สอง</string>
+    <string name="onboarding_first_lable">สตรีมเกมและกิจกรรมมากมายไปยัง</string>
+    <string name="onboarding_first_desc">Youtube, Facebook และ Twitch ได้ฟรี!</string>
+    <string name="onboarding_second_lable">ตั้งค่าง่ายดายด้วยโอเวอร์เลย์ที่มีธีม </string>
+    <string name="onboarding_second_desc">การแนะนำหัวข้อ และอื่นๆ อีกมากมาย! </string>
+    <string name="onboarding_third_lable">เพลิดเพลินไปกับบรรยากาศภายในคลับ และจัดกิจกรรมแสนสนุก</string>
+    <string name="onboarding_third_desc">ร่วมกับชุมชนของคุณ</string>
+    <string name="get_started">เริ่มต้น</string>
+    <string name="try_it">ลองเลย</string>
+    <string name="my_room">ห้อง</string>
+    <string name="stream_now">สตรีมเลย</string>
+    <string name="audio_rooms_introducing_text">ขอนำเสนอ</string>
+    <string name="audio_room_title_text">ห้องสนทนาเสียง</string>
+    <string name="welcome_text_heading">ยินดีต้อนรับสู่ Turnip!</string>
+    <string name="welcome_text_sub_heading">สตรีมสดและมีส่วนร่วมกับชุมชนของคุณได้อย่างง่ายดายบน Turnip</string>
+    <string name="welcome_text_point_1">จัดกิจกรรมชุมชนภายในคลับและห้อง</string>
+    <string name="welcome_text_point_2">สตรีมเกมกว่า 1000 รายการบน Youtube, Facebook, และ Twitch</string>
+    <string name="run_clubs">บริหารจัดการคลับ</string>
+    <string name="facebook_client_token">4e7dabb4811ccbbb6e6e7c7b0f1559c4</string>
+
+</resources>

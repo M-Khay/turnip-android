@@ -1,0 +1,288 @@
+<?xml version='1.0' encoding='UTF-8'?><resources>
+    <string name="start_stream">Bắt đầu Stream</string>
+    <string name="stop_stream">Dừng Stream</string>
+    <string name="channel_name">turnip_stream</string>
+    <string name="channel_description">Dịch vụ nền trước stream turnip</string>
+    <string name="permission_request">Turnip yêu cầu quyền truy cập Âm thanh để ghi lại âm thanh trong khi stream</string>
+
+    <string name="stream_select_fragment_label">Stream Game Fragment</string>
+    <string name="stream_start_fragment_label">Bắt đầu Stream Fragment</string>
+    <string name="stream_end_fragment_label">Bắt đầu Kết thúc Fragment</string>
+
+    <string name="stream_already_live_fragment_label">Bắt đầu Fragment Đang diễn ra</string>
+
+    <string name="profile_fragment_label">Hồ sơ Fragment</string>
+    <string name="stream_title_label">Tiêu đề Stream</string>
+    <string name="stream_desc_label">Mô tả Stream</string>
+    <string name="prefilled_last_used_text">Điền trước sử dụng gần nhất</string>
+
+    <string name="stream_mood_label">Bạn cảm thấy thế nào?</string>
+    <string name="stream_team_option_label">Phong cách chơi của bạn là gì?</string>
+    <string name="stream_language_label">Bạn sẽ stream bằng ngôn ngữ nào?</string>
+    <string name="stream_quality_title_label">Chất lượng Stream</string>
+    <string name="stream_on_label">Stream trên</string>
+    <string name="stream_game_label">Chọn Game</string>
+    <string name="stream_select_language_text">Chọn ngôn ngữ</string>
+    <string name="stream_type_solo">SOLO</string>
+    <string name="stream_type_team">ĐỘI</string>
+    <string name="next">Kế tiếp</string>
+    <string name="back">Quay lại</string>
+    <string name="previous">Trước</string>
+
+    <string name="hello_first_fragment">Fragment Xin chào đầu tiên</string>
+    <string name="hello_second_fragment">Fragment Xin chào thứ hai. Arg: %1$s</string>
+
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="hello_blank_fragment">Bỏ trống lời chào fragment</string>
+    <string name="stream_setup_fragment_label">"Thiết lập Stream Fragment"</string>
+    <string name="high">Cao</string>
+    <string name="medium">Trung bình</string>
+    <string name="low">Thấp</string>
+    <string name="camera"> Camera </string>
+    <string name="microphone">Micrô</string>
+    <string name="relaxed">Thư thái</string>
+    <string name="afternoon_fun">Buổi chiều vui vẻ</string>
+    <string name="stream_game_fragment_label">StreamerSetupGameDescriptionFragment</string>
+    <string name="auto">Tự động</string>
+    <string name="stream_details_label">Chi tiết Stream</string>
+    <string name="youtube">Youtube</string>
+    <string name="facebook">Facebook</string>
+    <string name="twitch">Twitch</string>
+    <string name="custom_rtmp">RTMP tùy chỉnh</string>
+    <string name="stream_quality_label">Chất lượng Stream</string>
+    <string name="stream_quality_info">Hãy chọn chất lượng stream thấp hơn nếu bạn có kết nối internet chậm hoặc nếu bạn muốn tiết kiệm dữ liệu.</string>
+    <string name="_240p">240p</string>
+    <string name="_360p">360p</string>
+    <string name="_480p">480p</string>
+    <string name="_480p_autoselect">480p. Cần 1 Mbps</string>
+    <string name="_720p">720p</string>
+    <string name="_1080p">1080p</string>
+    <string name="needs_1_mbps"> . Cần 1 Mbps</string>
+    <string name="needs_500_kbps"> . Cần 500 Kbps</string>
+    <string name="needs_250_kbps"> . Cần 250 Kbps</string>
+    <string name="needs_1_5_mbps"> . Cần 1.5 Mbps</string>
+    <string name="needs_2_mbps"> . Cần 2 Mbps</string>
+    <string name="recommended_for_current_connection_auto">Khuyến nghị</string>
+    <string name="all">TẤT CẢ</string>
+    <string name="no_subscribers_emptystate">Chưa có người đăng ký mới</string>
+    <string name="no_donations_emptystate">Chưa có quà tặng nào</string>
+    <string name="no_chat_emptystate">Chưa có cuộc trò chuyện nào</string>
+    <string name="chat">Trò chuyện</string>
+    <string name="subscribers">Người đăng ký</string>
+    <string name="donations">Tặng tiền</string>
+    <string name="leaderboard">Bảng xếp hạng</string>
+    <string name="effects">Hiệu ứng</string>
+    <string name="not_installed">Game chưa cài đặt</string>
+    <string name="install">Cài đặt</string>
+    <string name="game_not_installed">Hãy vào cửa hàng ứng dụng và tải game để live stream.</string>
+    <string name="stream_desc_note">✨ Các stream có tiêu đề và mô tả hấp dẫn sẽ có cơ hội được chú ý cao hơn.</string>
+    <string name="stream_setup_note">Bạn có thể stream trên nhiều nền tảng cùng lúc</string>
+    <string name="start_streaming">Bắt đầu Stream</string>
+
+    <string name="stream_channel_title_youtube">Kênh Youtube</string>
+    <string name="stream_channel_info_youtube">Chọn kênh bạn muốn stream trên YouTube.</string>
+
+    <string name="stream_channel_title_facebook">Trang Facebook</string>
+    <string name="stream_channel_info_facebook">Chọn trang mà bạn muốn stream trên Facebook.</string>
+    <string name="stream_channel_title_twitch">Kênh Twitch</string>
+    <string name="stream_channel_info_twitch">Chọn kênh bạn muốn stream trên Twitch</string>
+    <string name="select_a_game_add_your_stream_accounts_and_start_streaming">Chọn game, thêm các tài khoản stream và bắt đầu stream.</string>
+    <string name="setup_stream">Thiết lập Stream</string>
+    <string name="live_stream_ended">Live Stream đã kết thúc</string>
+    <string name="excited_emoji"></string>
+    <string name="you_were_simply_amazing_there_it_s_time_to_take_a_break">Bạn thật là tuyệt! Đừng quên uống nước và nghỉ ngơi nhé.</string>
+    <string name="stream_again">Stream lại</string>
+    <string name="no_more_games">Không có thêm game</string>
+    <string name="game_not_installed_note">⚠️ Nếu game chưa được cài đặt, bạn sẽ được đưa về màn hình chính sau khi thiết lập.</string>
+    <string name="continue_anyway">Vẫn tiếp tục</string>
+    <string name="install_game">Cài đặt Game</string>
+    <string name="info_bar_details">Chi tiết thanh thông tin</string>
+    <string name="save">Lưu</string>
+    <string name="mute">   Tắt tiếng </string>
+
+    <string name="stop"> Dừng </string>
+    <string name="overlay_portrait_desc">Hiện tại cChúng tôi chỉ hỗ trợ chế độ ngang. Hãy chuyển sang chế độ ngang để xem các cuộc trò chuyện trong stream, các quà tặng, v.v.</string>
+    <string name="settings">Cài đặt</string>
+    <string name="remove">Loại bỏ</string>
+    <string name="select">Chọn</string>
+    <string name="replace">Thay thế</string>
+    <string name="stop_streaming">Dừng stream?</string>
+    <string name="cancel_streaming">Hủy stream?</string>
+    <string name="cancel_streaming_desc">"Bạn có chắc chắn muốn hủy Stream này không?"</string>
+    <string name="stop_streaming_desc">"Bạn có muốn dừng stream không?"</string>
+    <string name="camera_bubble_tooltip_text">Nhấn vào đây để bắt đầu stream</string>
+    <string name="add_overlay_tooltip_text">Nhấn vào đây để thêm lớp phủ</string>
+    <string name="choose_another_account">Chọn một tài khoản khác</string>
+    <string name="more_games">Các game khác</string>
+    <string name="stream_preview">Xem trước Stream</string>
+    <string name="live">TRỰC TIẾP</string>
+    <string name="ongoing_live_stream">Live Stream đang diễn ra</string>
+    <string name="looks_like_you_have_an_ongoing_live_stream_end_stream_and_try_again">Có vẻ như bạn có một live stream đang diễn ra. Hãy kết thúc stream và thử lại.</string>
+    <string name="end_stream">Kết thúc Stream</string>
+
+    <string name="your_streaming_accounts">Tài khoản Stream của bạn</string>
+    <string name="no_account_added_yet">Chưa có tài khoản nào được thêm vào.</string>
+    <string name="add_account">Thêm tài khoản khác</string>
+    <string name="write_to_us">Gửi thư cho chúng tôi</string>
+    <string name="give_feedback">Đưa ra phản hồi</string>
+    <string name="terms_amp_conditions"><![CDATA[Điều khoản & Điều kiện]]></string>
+    <string name="privacy">Bảo mật</string>
+    <string name="faq">Câu hỏi thường gặp</string>
+    <string name="stream_end">Live Stream đã kết thúc</string>
+    <string name="are_you_sure_you_want_to_remove">Bạn có chắc chắn muốn xóa</string>
+    <string name="remove_account">Xoá tài khoản</string>
+    <string name="all_chats">Tất cả Trò chuyện</string>
+    <string name="stream_will_only_be_visible_to">Stream sẽ chỉ hiển thị với </string>
+    <string name="stream_will_be_visible_to">Stream sẽ hiển thị với </string>
+    <string name="private_stream">Stream riêng tư:</string>
+    <string name="logout">Đăng xuất</string>
+    <string name="stream_retry_dialog_description">Stream trực tiếp bị gián đoạn do kết nối kém hoặc không có internet. Vui lòng thử lại.</string>
+    <string name="stream_connect_retry_dialog_description">Không thể kết nối do kết nối kém hoặc không có internet. Vui lòng thử lại.</string>
+    <string name="stream_retry_dialog_retry_button">Thử lại</string>
+    <string name="stream_retry_dialog_stop_button">Kết thúc Stream</string>
+    <string name="more">Nhiều hơn</string>
+    <string name="less">Ít hơn</string>
+    <string name="tab_layout_widget_title">Tiện ích</string>
+    <string name="tab_layout_add_overlay_title">Chọn lớp phủ</string>
+
+    <!-- DND Mode -->
+    <string name="dnd_mode_label_off">Bật ‘Không làm phiền’ </string>
+    <string name="dnd_mode_label_on">Chế độ ‘Không làm phiền’ đã được bật </string>
+    <string name="dnd_enable">Bật</string>
+
+
+    <!-- Shield Mode -->
+    <string name="shield_model_label_on">Chế độ Shield đang BẬT</string>
+    <!-- FAQ Mode -->
+    <string name="faq_heading">Câu hỏi thường gặp</string>
+    <string name="faq_question_one">Âm thanh game / âm thanh bên trong không nghe thấy trong stream?</string>
+    <string name="faq_answer_one">● Âm thanh game / Âm thanh bên trong chỉ hoạt động trong các phiên bản Android 10 trở lên.\n\n\n● Không phải tất cả các game đều hỗ trợ stream âm thanh bên trong. Các game như PubG, BGMI, COD, Free Fire, Among Us, Minecraft, Clash of Clans đã bật tính năng này. Nhiều game khác thì không.\n\n\n● Đối với người dùng Android 9 trở xuống, nếu bạn muốn stream âm thanh game, hãy thử stream mà không có tai nghe. Sử dụng loa điện thoại của bạn để thay thế.\n\n\n● Nếu bạn vẫn gặp sự cố này và đang sử dụng micrô của Game thì trước tiên hãy đảm bảo rằng bạn phát trực tiếp trên turnip và sau đó mới được bật micrô của game.</string>
+    <string name="faq_question_two">Không thể nói chuyện với đồng đội trong game và stream cùng một lúc đúng không?</string>
+    <string name="faq_answer_two">● Các thiết bị Android 11 và Android 9 trở xuống không hỗ trợ 2 ứng dụng có quyền truy cập micrô cùng một lúc. Nếu bạn bật micrô của game, người xem sẽ không thể nghe thấy bạn trên stream và ngược lại.\n\n\n● Giải pháp: Hãy mời đồng đội của bạn vào Turnip Room âm thanh. Nói chuyện với họ và stream cùng một lúc. Người xem có thể nghe thấy cả bạn và đồng đội của bạn trên stream. [ Video: https://www.youtube.com/watch?v=EpsixQBYO28 ].\n\n\n● Lưu ý: Không bật micrô của game nếu bạn đang sử dụng Turnip Room âm thanh.</string>
+    <string name="faq_question_three">Không nghe thấy âm thanh của đồng đội trên stream??</string>
+    <string name="faq_answer_three">● Đối với Free Fire, Mobile Legends: FreeFire, Mobile Legends không cho phép nghe thấy giọng nói của đồng đội trên stream khi micrô game của bạn đang bật.\n\n\n● Giải pháp: Mời đồng đội của bạn vào Turnip Room âm thanh. Nói chuyện với họ và stream cùng một lúc. Bây giờ giọng nói của họ sẽ được nghe thấy trên stream. [ Video: https://www.youtube.com/watch?v=nJ7m6ijDOic ].\n\n\n● Lưu ý: Không bật micrô game nếu bạn đang sử dụng Turnip Room âm thanh.</string>
+    <string name="faq_question_four">Sự cố micrô: sử dụng Discord trong khi Stream?</string>
+    <string name="faq_answer_four">● Nếu bạn đang gặp phải các vấn đề như giọng nói không khớp với đồng đội, giọng nói không xuất hiện trong stream hoặc không nghe thấy đồng đội nói gì khi đang stream, hãy thử Turnip Room âm thanh để thay thế.\n\n\n● Giải pháp: Nói chuyện với đồng đội trên Turnip Room âm thanh và stream cùng một lúc. Không có vấn đề về micrô. [ Video: https://www.youtube.com/watch?v=EpsixQBYO28 ].\n\n\n● Lưu ý: Không bật micrô game khi đang sử dụng Turnip Room âm thanh.</string>
+    <!-- Reconnect Stream -->
+    <string name="reconnect_title">Kết nối lại Stream</string>
+    <string name="reconnect_text">Kết nối lại</string>
+    <string name="reconnect_description">Nếu bạn đang gặp phải tình trạng tải vào bộ đệm không ngừng trên YouTube, hãy kết nối lại stream. Điều này có thể sẽ giải quyết được vấn đề của bạn. </string>
+
+    <!-- FAQ -->
+    <string name="faqs">Câu hỏi thường gặp</string>
+    <string name="discord_support">Trò chuyện với chúng tôi trên Discord</string>
+    <string name="audio_issues">Bạn gặp sự cố âm thanh? </string>
+    <string name="view_faqs">Hãy xem Câu hỏi thường gặp</string>
+    <string name="stream_time_min">00:%s</string>
+    <string name="stream_time_hour">0%s</string>
+    <string name="use_slider_to_adjust_the_volume">\u00b7 Sử dụng thanh trượt để điều chỉnh âm lượng</string>
+    <string name="internal_audio">Âm thanh bên trong</string>
+    <string name="bit_rate_description">Nếu stream tải vào bộ đệm, hãy thử sử dụng bitrate thấp hơn</string>
+    <string name="bit_rate_title">Điều chỉnh Bitrate</string>
+    <string name="restart_stream_msg">Stream bị dừng đột ngột. Chúng ta có nên cố gắng kết nối lại với stream không?</string>
+    <string name="restart_stream_reconnect_btn">Kết nối lại</string>
+
+    <!-- Thumbnail Strings -->
+
+    <string name="thumbnail_label">Thêm hình thu nhỏ</string>
+    <string name="guideline_label">Hướng dẫn</string>
+    <string name="upload_thumbnail_title">Tải lên hình thu nhỏ</string>
+    <string name="upload_thumbnail_sub_title">Hỗ trợ tệp .jpg và .png</string>
+    <string name="thumbnail_supported_format_label">Hỗ trợ tệp .jpg và .png</string>
+    <string name="change_thumbnail_label">Nhấn để thay đổi hoặc xóa</string>
+    <string name="thumbnail_preview">Xem trước hình thu nhỏ</string>
+
+    <string name="thumbnail_guideline1">Hình ảnh phải có độ phân giải tối thiểu là 1280x720 px.</string>
+    <string name="thumbnail_guideline2">Hãy cố gắng sử dụng tỷ lệ khung hình 16:9 vì đây là tỷ lệ được sử dụng nhiều nhất trên YouTube và Facebook.</string>
+    <string name="thumbnail_guideline3">Định dạng hình ảnh được hỗ trợ là .jpg và .png.</string>
+    <string name="thumbnail_guideline4">Kích thước hình ảnh nên duy trì dưới 2MB.</string>
+
+    <string name="thumbnail_guideline_label">Hướng dẫn về Hình thu nhỏ</string>
+    <string name="thumbnail_guideline_dot">●</string>
+    <string name="thumbnail_uploading_label">Đang tải lên...</string>
+
+    <string name="thumbnail_error_uploading">Lỗi khi tải lên</string>
+    <string name="thumbnail_error_uploading_details">Kích thước hình ảnh phải nhỏ hơn 2MB. Vui lòng thử tải lên lại.</string>
+    <string name="thumbnail_upload_again">Tải lên lại</string>
+    <string name="thumbnail_change">Thay đổi hình ảnh</string>
+    <string name="thumbnail_remove">Xóa hình ảnh</string>
+
+
+    <!-- Custom Banner Strings -->
+    <string name="add_custom_banner">Tải lên lớp phủ tùy chỉnh</string>
+    <string name="custom_banner_allowed_properties_hint">Hỗ trợ tệp .jpg và .png | Độ phân giải đề xuất là 1920x96 px | Chiều cao tối đa cho phép là 120px</string>
+
+    <string name="next_stream_info_text">Tiếp theo: Thông tin Stream</string>
+    <string name="next_stream_setting_text">Tiếp theo: Cài đặt Stream</string>
+    <string name="next_stream_preview_text">Tiếp theo: Xem trước Stream</string>
+
+    <string name="adjust_bitrate_title">Điều chỉnh Bitrate</string>
+    <string name="adjust_bitrate_description">Nếu stream tải vào bộ đệm, hãy thử sử dụng bitrate thấp hơn</string>
+    <string name="frame_drop_warning">"Kết nối internet của bạn có vẻ không ổn định, hãy điều chỉnh bitrate để có trải nghiệm stream tốt hơn!!"</string>
+    <string name="confirm_delete_room">Bạn sẽ không thể vào room khi \n bị xóa. Bạn có chắc không?</string>
+    <string name="delete_room">Xóa Room</string>
+    <string name="cancel">Hủy bỏ</string>
+    <string name="end_now_text">Hủy bỏ</string>
+    <string name="delete_room_sure">Xóa Room?</string>
+    <string name="delete_club">Xóa Club?</string>
+    <string name="confirm_delete_club">Bạn sẽ không thể vào club khi \n bị xóa. Bạn có chắc không?</string>
+    <string name="delete_club_confirm">Xóa Club</string>
+    <string name="delete_room_confirm">Xóa Room</string>
+    <string name="confirm_muteUser">Người dùng vẫn có thể bật tiếng</string>
+    <string name="mute_user">Tắt tiếng Người dùng</string>
+    <string name="mute_user_name">Tắt tiếng %s?</string>
+
+    <string name="create_a_room_hint_text">Nhập tên room</string>
+    <string name="create_a_club_hint_text">Nhập tên club</string>
+
+    <string name="chat_alert_box_text">Hộp cảnh báo trò chuyện</string>
+    <string name="new_text">MỚI</string>
+    <string name="account_number_not_match">Số tài khoản không khớp</string>
+    <string name="age_18_error">Tuổi không được nhỏ hơn 18 tuổi</string>
+    <string name="account_8_digit_error">Số tài khoản tối thiểu phải dài 8 chữ số</string>
+    <string name="name_pan_4_digit_error">Tên phải có tối thiểu 4 ký tự</string>
+    <string name="phone_10_digit_error">Số điện thoại tối thiểu phải dài 10 chữ số</string>
+    <string name="edit">Chỉnh sửa</string>
+    <string name="rtmp_note"><![CDATA[Không thể hiển thị Trò chuyện, Người đăng ký và Tặng tiền từ nguồn RTMP trong khi stream.]]></string>
+    <string name="add_link">Thêm liên kết</string>
+    <string name="rtmp_url">URL RTMP</string>
+    <string name="stream_key">Chìa khóa Stream</string>
+    <string name="click_here_text">Bấm vào đây</string>
+
+
+    <string name="stream_delay_title">Thêm độ trễ</string>
+    <string name="stream_delay_sub_title">Thời gian trễ stream thực tế có thể sẽ thay đổi</string>
+
+    <string name="stream_delay_none_title">Không có</string>
+    <string name="stream_delay_none_sub_title">Để tương tác thời gian thực</string>
+    <string name="stream_delay_30_sec_title">45 giây</string>
+    <string name="stream_delay_30_sec_sub_title">Để chơi game thông thường</string>
+    <string name="stream_delay_60_sec_title">75 giây</string>
+    <string name="stream_delay_60_sec_sub_title">Không còn gian lận “đá hình”</string>
+    <string name="stream_delay_90_sec_title">105 giây</string>
+    <string name="stream_delay_90_sec_sub_title">Để tổ chức các giải đấu</string>
+    <string name="op_turnip_stream">Tuyệt vời! OP Turnip Stream </string>
+    <string name="share_screenshot_stream">Hãy chụp ảnh màn hình và chia sẻ chiến thắng của bạn. Tag chúng tôi @turnip_live để nhận bất ngờ</string>
+    <string name="no_active_room">Không có room hoạt động</string>
+    <string name="join_a_room">Bắt đầu hoặc tham gia một Turnip room âm thanh, mời người xem của bạn và cùng vui chơi.</string>
+    <string name="sending_only_youtube">Hiện tại chỉ hỗ trợ gửi tin nhắn trên YouTube</string>
+    <string name="additional_permission_title">Thiếu quyền</string>
+    <string name="additional_permission_subtitle">Vui lòng cấp Turnip quyền "Hiển thị cửa sổ bật lên trong khi chạy ở chế độ nền".</string>
+    <string name="internet_connection_unstable">Kết nối internet của bạn không ổn định. Hãy thử giảm bitrate.</string>
+    <string name="audio_coachmark_title">Đồng đội/người xem không thể nghe thấy bạn?</string>
+    <string name="audio_coachmark_desc">Đó không phải là do chúng tôi, đó là do Android. Hãy dùng Turnip Room âm thanh thay vì micrô game để nói chuyện với đội và người xem của bạn!</string>
+    <string name="custom_rtmp_title">Thêm RTMP tùy chỉnh</string>
+    <string name="enter_url_text">Nhập URL</string>
+    <string name="enter_key_text">Nhập chìa khóa</string>
+    <string name="error_text">Lỗi</string>
+    <string name="no_channels">Không có kênh</string>
+    <string name="signup_now_text">Đăng ký ngay</string>
+    <string name="custom_rtmp_signup_text">Bạn cần đăng ký để thêm RTMP tùy chỉnh</string>
+    <string name="signup_with_facebook">Đăng ký bằng Facebook</string>
+    <string name="signup_with_gmail">Đăng ký bằng Gmail</string>
+
+
+    <string name="permissions_description">Để stream trực tiếp, vui lòng cho phép ‘Turnip’ truy cập âm thanh. \n Đừng lo lắng, bạn có thể tắt âm thanh của mình trước khi phát trực tiếp.</string>
+    <string name="reconnect_notification_text">Nhấn vào đây để kết nối lại Youtube stream của bạn nếu bạn gặp phải tình trạng tải vào bộ đệm liên tục.</string>
+
+</resources>

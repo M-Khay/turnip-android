@@ -171,8 +171,14 @@ internal class CustomUIController(
 
     @SuppressLint("SetTextI18n")
     override fun onVideoDuration(youTubePlayer: YouTubePlayer, duration: Float) {
-        videoDuration = getMinutesFromSeconds(duration)
-        progressSeekbar?.max = duration.toInt()
+        if (duration == 3600.0f) {
+            videoDuration = ""
+            progressSeekbar?.max = duration.toInt()
+        } else {
+            videoDuration = "/ ${getMinutesFromSeconds(duration)}"
+            progressSeekbar?.max = duration.toInt()
+        }
+
     }
 
     override fun onYouTubePlayerEnterFullScreen() {
@@ -190,6 +196,17 @@ internal class CustomUIController(
     }
 
     fun getYoutubePlayer() = youTubePlayer
+
+    fun resumeIfPaused() {
+        if (playerTracker.state == PlayerState.PAUSED) {
+            youTubePlayer.play()
+        }
+    }
+
+    fun onVideoEnd() {
+        youTubePlayer.removeListener(playerTracker)
+        youTubePlayerView.release()
+    }
 
     init {
         initViews(playerUi)

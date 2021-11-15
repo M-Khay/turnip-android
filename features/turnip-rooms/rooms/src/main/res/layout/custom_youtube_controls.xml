@@ -38,7 +38,8 @@
             android:layout_height="@dimen/twenty_dp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            app:srcCompat="@drawable/ic_cross_video" />
+            app:srcCompat="@drawable/ic_cross_video"
+            android:visibility="gone"/>
 
         <ImageView
             android:id="@+id/full_screen_toggle"
@@ -97,7 +98,8 @@
             android:layout_marginBottom="@dimen/six_dp"
             android:progressDrawable="@drawable/seekbar_progress_red"
             android:thumb="@drawable/youtube_seekbar_thumb"
-            app:layout_constraintBottom_toBottomOf="parent" />
+            app:layout_constraintBottom_toBottomOf="parent"
+            android:visibility="gone"/>
 
         <TextView
             android:id="@+id/video_current_progress"

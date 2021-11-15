@@ -13,6 +13,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
+import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.viewModels
@@ -167,7 +168,6 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         } else {
             youtube_player_view.visibility = View.GONE
         }
-
     }
 
     private fun setUpReactionView() {
@@ -221,6 +221,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
 
     override fun onResume() {
         super.onResume()
+        customPlayerUiController?.resumeIfPaused()
         updateView()
     }
 
@@ -371,7 +372,6 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                         roomInfo = state.data.data
                         updateMicStatus()
                         updateSettingsView()
-                        setUpYoutubeView()
                         binding.errorView.visibility = View.GONE
                         binding.roomDetailsContainer.visibility = View.VISIBLE
                         if (roomInfo != null) {
@@ -443,6 +443,20 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                 updateView()
             }
         })
+
+        viewModel.watchPartyFirebaseDBData.observe(viewLifecycleOwner, Observer {
+            if (it == null && customPlayerUiController != null) {
+                closeYoutubePlayerOnEnd()
+            } else if (it?.roomId == args?.roomID ) {
+                setUpYoutubeView()
+            }
+        })
+    }
+
+    private fun closeYoutubePlayerOnEnd() {
+        customPlayerUiController?.onVideoEnd()
+        youtube_player_view.visibility = View.GONE
+        Toast.makeText(requireContext(),getString(R.string.watch_party_end),Toast.LENGTH_SHORT).show()
     }
 
     private fun sortMemberList(list: List<RoomMemberInfo>): List<RoomMemberInfo> {

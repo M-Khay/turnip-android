@@ -12,6 +12,9 @@ interface TurnipRealTimeApi {
     //firebase database
     fun subscribeToAudioRoom(channelKey: String?, valueEventListener : ValueEventListener)
     fun unsubscribeToAudioRoom(channelKey: String?, valueEventListener : ValueEventListener)
+    fun subscribeToWatchParty(key: String?, valueEventListener : ValueEventListener)
+    fun unsubscribeToWatchParty(key: String?, valueEventListener : ValueEventListener)
+
 }
 
 interface TurnipRealTimeEventListener {

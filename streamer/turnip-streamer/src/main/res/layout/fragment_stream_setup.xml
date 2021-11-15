@@ -141,7 +141,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_below="@id/llPrivateStreamLayout"
-                android:layout_marginBottom="@dimen/thirty_two_dp"
+                android:layout_marginBottom="@dimen/twelve_dp"
                 android:background="@drawable/background_rounded_corners_gray_black_12dp"
                 android:padding="@dimen/twelve_dp">
 
@@ -190,12 +190,62 @@
 
             </RelativeLayout>
 
+            <RelativeLayout
+                android:id="@+id/llWatchPartyLayout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_below="@id/StreamModeLayout"
+                android:layout_marginBottom="@dimen/thirty_two_dp"
+                android:background="@drawable/background_rounded_corners_gray_black_12dp"
+                android:padding="@dimen/twelve_dp">
+
+                <ImageView
+                    android:id="@+id/viewStreamWatchParty"
+                    android:layout_width="@dimen/twenty_eight_dp"
+                    android:layout_height="@dimen/twenty_eight_dp"
+                    android:layout_marginEnd="@dimen/eight_dp"
+                    android:src="@drawable/ic_watch_party_stream_on" />
+
+                <TextView
+                    android:id="@+id/tvStreamWatchParty"
+                    style="@style/AppTextViewHeadlineStyle"
+                    android:layout_marginTop="@dimen/two_dp"
+                    android:layout_marginBottom="0dp"
+                    android:layout_toEndOf="@+id/viewStreamWatchParty"
+                    android:text="@string/watch_party" />
+
+                <androidx.appcompat.widget.AppCompatCheckBox
+                    android:id="@+id/checkBoxWatchParty"
+                    android:layout_width="@dimen/twenty_eight_dp"
+                    android:layout_height="@dimen/twenty_four_dp"
+                    android:layout_alignParentEnd="true"
+                    android:layout_marginTop="@dimen/two_dp"
+                    android:layout_marginRight="@dimen/two_dp"
+                    android:layout_marginBottom="@dimen/two_dp"
+                    android:buttonTint="@drawable/checkbox_selector_normal"
+                    android:checked="false"
+                    android:paddingBottom="@dimen/two_dp" />
+
+                <TextView
+                    android:id="@+id/tvWatchPartyDesc"
+                    style="@style/AppTextViewTitleStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_below="@+id/checkBoxWatchParty"
+                    android:layout_marginBottom="@dimen/zero_dp"
+                    android:layout_toRightOf="@+id/viewStreamWatchParty"
+                    android:text="@string/watch_party_desc" />
+
+
+            </RelativeLayout>
+
+
             <TextView
                 android:id="@+id/tvStreamPlatforms"
                 style="@style/Space18spGreyLightBold"
                 android:padding="@dimen/two_dp"
                 android:layout_marginBottom="@dimen/eight_dp"
-                android:layout_below="@+id/StreamModeLayout"
+                android:layout_below="@+id/llWatchPartyLayout"
                 android:text="@string/stream_on_label" />
 
             <RelativeLayout

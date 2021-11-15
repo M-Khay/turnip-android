@@ -167,6 +167,11 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
                     isPressed = true
                     performClick()
                 }
+            R.id.llWatchPartyLayout ->
+                checkBoxWatchParty.apply {
+                    isPressed = true
+                    performClick()
+                }
             R.id.editRTMP -> {
                 AddCustomRTMPBottomSheet.newInstance(
                     rtmp_url.text.toString(),
@@ -338,7 +343,12 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
             )
             enablePrivateStream(isChecked, requireActivity())
         }
-
+        checkBoxWatchParty.setOnCheckedChangeListener { buttonView, isChecked ->
+            if (!buttonView.isPressed) {
+                return@setOnCheckedChangeListener
+            }
+            sharedViewModel.isWatchPartyEnabled = isChecked
+        }
 
         if (sharedViewModel.isFbSelected.value == true) showFBChannel(
             sharedViewModel.getSelectedChannel(

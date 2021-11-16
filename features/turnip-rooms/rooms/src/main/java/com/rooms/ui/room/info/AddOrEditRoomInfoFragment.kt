@@ -33,6 +33,8 @@ class AddOrEditRoomInfoFragment(containerFragmentListener: ContainerFragmentList
     var selectedDay = 0
     var selectedDate: String? = null
 
+    var prizeValueAmount :String? = null
+
     var roomInfo: RoomInfo? = null
 
     constructor() : this(null)
@@ -66,6 +68,7 @@ class AddOrEditRoomInfoFragment(containerFragmentListener: ContainerFragmentList
 
 
         roomInfo?.details?.prizeMoney?.let {
+            prizeValueAmount = it.toString()
             prize_value.text = it.toString()
             prize_value.isSelected = true
         }
@@ -77,7 +80,7 @@ class AddOrEditRoomInfoFragment(containerFragmentListener: ContainerFragmentList
             val roomName = roomInfo?.name
             val roomId = roomInfo?._id
             var prizeMoney: Int? = null
-            if (prize_value.text.toString().equals("Add").not()) {
+            if (prizeValueAmount != null) {
                 prizeMoney = prize_value.text.toString().toInt()
             }
             if (!roomName.isNullOrEmpty() && roomId != null) {
@@ -173,7 +176,10 @@ class AddOrEditRoomInfoFragment(containerFragmentListener: ContainerFragmentList
 
 
     companion object {
-        fun newInstance(roomInfo: RoomInfo?,containerFragmentListener: ContainerFragmentListener): AddOrEditRoomInfoFragment =
+        fun newInstance(
+            roomInfo: RoomInfo?,
+            containerFragmentListener: ContainerFragmentListener
+        ): AddOrEditRoomInfoFragment =
             AddOrEditRoomInfoFragment(containerFragmentListener).apply {
                 arguments = Bundle().apply {
                     putSerializable(ROOM_INFO, roomInfo)
@@ -184,6 +190,7 @@ class AddOrEditRoomInfoFragment(containerFragmentListener: ContainerFragmentList
     override fun enteredAmount(amount: String) {
         prize_value.text = amount
         prize_value.isSelected = true
+        prizeValueAmount = amount
 
     }
 
@@ -198,6 +205,7 @@ class AddOrEditRoomInfoFragment(containerFragmentListener: ContainerFragmentList
                         DateTimeUtil.getFormattedDateTime(roomInfo?.details?.eventTime) != time_value.text.toString()
                         )
             done.isClickable = done.isSelected
+            done.visibility = View.VISIBLE
         }
 
         override fun afterTextChanged(s: Editable?) {

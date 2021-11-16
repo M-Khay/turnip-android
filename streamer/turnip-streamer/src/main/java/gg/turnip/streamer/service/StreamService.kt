@@ -33,6 +33,7 @@ import gg.turnip.streamer.StreamerNavHostFragment.Companion.STREAM_BITRATE
 import gg.turnip.streamer.StreamerNavHostFragment.Companion.STREAM_CAMERA
 import gg.turnip.streamer.StreamerNavHostFragment.Companion.STREAM_ID
 import gg.turnip.streamer.StreamerNavHostFragment.Companion.STREAM_INTERNAL_AUDIO_PERCENTAGE
+import gg.turnip.streamer.StreamerNavHostFragment.Companion.STREAM_LANDSCAPE
 import gg.turnip.streamer.StreamerNavHostFragment.Companion.STREAM_OVERLAY
 import gg.turnip.streamer.StreamerNavHostFragment.Companion.STREAM_QUALITY
 import gg.turnip.streamer.StreamerNavHostFragment.Companion.STREAM_TIMER
@@ -473,7 +474,8 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                 streamManager.setInitialState(
                     captureIntentData?.getBooleanExtra(STREAM_CAMERA, true) ?: true,
                     captureIntentData?.getBooleanExtra(STREAM_AUDIO, true) ?: true,
-                    captureIntentData?.getBooleanExtra(STREAM_OVERLAY, false) ?: false
+                    captureIntentData?.getBooleanExtra(STREAM_OVERLAY, false) ?: false,
+                    captureIntentData?.getBooleanExtra(STREAM_LANDSCAPE, true) ?: true
                 )
                 overlayManager?.setActionViewsInitState(
                     captureIntentData?.getBooleanExtra(STREAM_CAMERA, true) ?: true,

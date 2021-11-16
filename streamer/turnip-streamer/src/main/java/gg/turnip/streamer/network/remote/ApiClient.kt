@@ -54,6 +54,7 @@ class ApiClient(context: Context) {
                             .addHeader("OS", android.os.Build.VERSION.RELEASE)
                             .addHeader("App-Version", Config.getVersionAndBuildNumber(context).first)
                             .addHeader("Build-Number", Config.getVersionAndBuildNumber(context).second)
+                            .addHeader("Accept-Language",Config.getDeviceLocale())
                         if (AuthUtils.isUserTokenPresent() && isAuthenticatedRequest(original.url().toString())) {
                             requestBuilder.addHeader(
                                 "Authorization", "Bearer ${AuthUtils.getAccessToken()}"
@@ -83,7 +84,7 @@ class ApiClient(context: Context) {
 
 
     suspend fun getStreamOptions() = apiService.getStreamOptions()
-    suspend fun getMeData(accessToken :String) = apiService.getMeData(accessToken)
+    suspend fun getMeData(accessToken :String,userCountry:String) = apiService.getMeData(accessToken, userCountry)
     suspend fun streamDescription(streamDescParam: StreamDescParam) =
         apiService.gameDescription(streamDescParam)
 

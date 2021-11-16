@@ -296,5 +296,8 @@
 
     <string name="permissions_description">In order to live stream, please allow ‘Turnip’ access to audio. \n Don’t worry, you can turn off your audio before going live.</string>
     <string name="reconnect_notification_text">Click here to reconnect your Youtube stream if you face non-stop buffering.</string>
+    <string name="stream_mode">Stream Mode</string>
+    <string name="portrait">Portrait</string>
+    <string name="landscape">landscape</string>
 
 </resources>

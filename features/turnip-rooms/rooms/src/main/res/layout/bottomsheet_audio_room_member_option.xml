@@ -20,6 +20,7 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent" />
 
+
     <LinearLayout
         android:id="@+id/user_container"
         android:layout_width="match_parent"
@@ -47,16 +48,68 @@
         app:layout_constraintStart_toEndOf="@id/user_image"
         android:layout_marginStart="@dimen/twelve_dp"/>
 
+
     </LinearLayout>
+
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/user_volume_container"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/sixteen_dp"
+        android:orientation="horizontal"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/user_container">
+
+        <ImageView
+            android:id="@+id/volume_image"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/eighteen_dp"
+            android:layout_marginTop="@dimen/two_dp"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:srcCompat="@drawable/ic_mic_icon_no_background" />
+
+        <com.google.android.material.slider.Slider
+            android:id="@+id/userVolumeSlider"
+            android:layout_width="0dp"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            android:layout_height="wrap_content"
+            app:thumbStrokeWidth="0dp"
+            android:valueFrom="0"
+            android:valueTo="400"
+            app:thumbRadius="7dp"
+            app:layout_constraintStart_toEndOf="@id/volume_image"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:thumbColor="@color/colorWhite"
+            app:trackColorActive="@color/colorAccent"
+            app:trackColorInactive="@color/turnipGreyMedium"
+         />
+        
+        <ImageView
+            android:layout_width="4dp"
+            android:layout_height="16dp"
+            android:background="@drawable/white_bg"
+            app:layout_constraintStart_toStartOf="@id/userVolumeSlider"
+            app:layout_constraintEnd_toEndOf="@id/userVolumeSlider"
+            app:layout_constraintTop_toTopOf="@id/userVolumeSlider"
+            app:layout_constraintBottom_toBottomOf="@id/userVolumeSlider"/>
+
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+
 
     <LinearLayout
         android:id="@+id/mute_action_container"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/thirty_two_dp"
+        android:layout_marginTop="@dimen/twenty_dp"
         android:orientation="horizontal"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/user_container">
+        app:layout_constraintTop_toBottomOf="@id/user_volume_container">
 
         <ImageView
             android:id="@+id/mute_image"
@@ -173,7 +226,7 @@
         android:id="@+id/club_role_container"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/thirty_two_dp"
+        android:layout_marginTop="@dimen/twenty_eight_dp"
         app:layout_constraintStart_toStartOf="@+id/display_pic"
         app:layout_constraintTop_toBottomOf="@+id/audio_looby_role_container"
         android:orientation="horizontal"

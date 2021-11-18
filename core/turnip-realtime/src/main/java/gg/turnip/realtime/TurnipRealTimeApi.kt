@@ -1,6 +1,5 @@
 package gg.turnip.realtime
 
-import android.content.Context
 import com.google.firebase.database.ValueEventListener
 
 interface TurnipRealTimeApi {
@@ -14,6 +13,8 @@ interface TurnipRealTimeApi {
     fun unsubscribeToAudioRoom(channelKey: String?, valueEventListener : ValueEventListener)
     fun subscribeToWatchParty(key: String?, valueEventListener : ValueEventListener)
     fun unsubscribeToWatchParty(key: String?, valueEventListener : ValueEventListener)
+    fun loginWithFirebaseApp(firebaseToken: String)
+    fun updateName(roomID: String, member: Int)
 
 }
 

@@ -17,7 +17,8 @@ data class UserInfo(
     val featureFlags: FeatureFlags?,
     val kycStatus : String?,
     val kycDetails : KYCInfo?,
-    val roomPusherChannel : Set<String>
+    val roomPusherChannel : Set<String>,
+    val firebaseToken : String
     ) {
     companion object {
 
@@ -32,7 +33,8 @@ data class UserInfo(
                 data.featureFlags,
                 data.kycStatus,
                 data.kycDetails,
-                data.roomPusherChannel
+                data.roomPusherChannel,
+                data.firebaseToken
             )
         }
     }

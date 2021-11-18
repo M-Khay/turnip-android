@@ -1,17 +1,12 @@
 package gg.turnip.realtime.firebaseDatabase
 
-import android.content.Context
 import android.util.Log
-import android.widget.Toast
-import androidx.lifecycle.LifecycleObserver
-import androidx.lifecycle.LiveData
-import com.google.firebase.database.DatabaseReference
+import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.FirebaseDatabase
 import com.google.firebase.database.Query
 import com.google.firebase.database.ValueEventListener
 
 class RealtimeDatabaseManager {
-
 
     fun unsubscribeToAudioRoom(channelKey: String?, valueEventListener : ValueEventListener) {
         channelKey?.let {
@@ -47,6 +42,23 @@ class RealtimeDatabaseManager {
 
     private fun getWatchPartyToObserve(roomID: String) : Query {
         return FirebaseDatabase.getInstance().reference.child("channels").child(roomID).child("watchParty")
+    }
+
+    fun authenticate(token : String) {
+        FirebaseAuth.getInstance().signInWithCustomToken(token).addOnCompleteListener {
+           if (it.isSuccessful) {
+               // Sign in success, update UI with the signed-in user's information
+               Log.d(TAG, "signInWithCustomToken:success");
+           } else {
+               Log.w(TAG, "signInWithCustomToken:failure", it.exception);
+           }
+        }
+    }
+
+    fun updateName(roomID: String, member: Int) {
+        Log.d(TAG, "updateName: $roomID $member")
+        FirebaseDatabase.getInstance().reference.child("channels").child(roomID)
+            .child("members").child(member.toString()).child("firstName").setValue("Testing")
     }
 
     companion object {

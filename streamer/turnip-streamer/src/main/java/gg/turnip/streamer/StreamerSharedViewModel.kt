@@ -738,6 +738,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
         Prefs.putString(Constants.PROFILE_PIC, userData.profilePicUrl)
         Prefs.putString(Constants.EMAIL, userData.email)
         Prefs.putInt(Constants.ROOM_UID, userData.agoraUid)
+        Prefs.putString(Constants.FIREBASE_AUTH,userData.firebaseToken)
         Prefs.putStringSet(Constants.ROOM_PUSHER_CHANNELS, userData.roomPusherChannel)
         Prefs.putBoolean(
             Constants.FEATURE_REGISTRATION,

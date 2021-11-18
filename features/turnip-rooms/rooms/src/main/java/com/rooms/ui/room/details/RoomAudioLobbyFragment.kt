@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
 import android.os.Parcelable
 import android.text.TextUtils
 import android.util.Log
@@ -327,6 +328,18 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         mRooMembersViewAdapter?.toggleAudienceSection(roomInfo?.hasAudience)
         mRooMembersViewAdapter?.updateMembersView(getMembersList())
 
+        if (shouldTest) {
+            shouldTest = false
+            test()
+        }
+    }
+
+    var shouldTest = true
+
+    private fun test() {
+        Handler().postDelayed({
+            TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.updateName(args!!.channelKey,roomInfo!!.members[0].agoraUid)
+        },3000)
     }
 
     private fun onUserImageTap(

@@ -26,6 +26,7 @@ import gg.turnip.android.R
 import gg.turnip.android.`attribution-partner`.AttributionApi
 import gg.turnip.android.ui.bottomsheet.WelcomeDialogFragment
 import gg.turnip.app.update.AppUpdateApi
+import gg.turnip.app.update.AppUpdateApiImpl
 import gg.turnip.app.update.DownloadState
 import gg.turnip.app.update.UpdateType
 import gg.turnip.auth.helper.activity.SignInActivity
@@ -33,7 +34,9 @@ import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.in_app_notification.InAppNotificationApi
 import gg.turnip.platform.App
 import gg.turnip.platform.TurnipActivity
+import gg.turnip.platform.TurnipPlatformApi
 import gg.turnip.platform.TurnipPlatformApiImpl
+import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.streamer.BuildConfig
 import gg.turnip.streamer.StreamerNavHostFragment
 import gg.turnip.streamer.network.remote.Failed
@@ -175,6 +178,7 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
 
     private fun saveMeResponse(meResponse: MeResponse) {
         storeUserDataToPreference(meResponse.data)
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.loginWithFirebaseApp(meResponse.data.firebaseToken)
     }
 
     //TODO move to central Prefs Util
@@ -189,6 +193,7 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         Prefs.putString(Constants.EMAIL, userData.email ?: "")
         Prefs.putInt(Constants.ROOM_UID, userData.agoraUid ?: 0)
         Prefs.putBoolean(Constants.NEW_USER, userData.newUser)
+        Prefs.putString(Constants.FIREBASE_AUTH, userData.firebaseToken)
         Prefs.putStringSet(Constants.ROOM_PUSHER_CHANNELS, userData.roomPusherChannel)
         storeKYCData(userData)
         Prefs.putBoolean(

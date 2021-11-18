@@ -1,6 +1,5 @@
 package gg.turnip.realtime
 
-import android.content.Context
 import com.google.firebase.database.ValueEventListener
 import gg.turnip.realtime.firebaseDatabase.RealtimeDatabaseManager
 import gg.turnip.realtime.pusher.PusherListener
@@ -75,5 +74,13 @@ class TurnipRealTimeApiImpl : TurnipRealTimeApi {
 
     override fun unsubscribeToWatchParty(key: String?, valueEventListener: ValueEventListener) {
         firebaseDatabaseManager.unsubscribeToWatchParty( key, valueEventListener)
+    }
+
+    override fun loginWithFirebaseApp(firebaseToken: String) {
+        firebaseDatabaseManager.authenticate(firebaseToken)
+    }
+
+    override fun updateName(roomID: String, member: Int) {
+        firebaseDatabaseManager.updateName(roomID, member)
     }
 }

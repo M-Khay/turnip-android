@@ -1,6 +1,7 @@
 package gg.turnip.realtime
 
 import com.google.firebase.database.ValueEventListener
+import com.rooms.network.data.watchparty.WatchPartyPlayerInfo
 import gg.turnip.realtime.firebaseDatabase.RealtimeDatabaseManager
 import gg.turnip.realtime.pusher.PusherListener
 import gg.turnip.realtime.pusher.PusherManager
@@ -80,7 +81,7 @@ class TurnipRealTimeApiImpl : TurnipRealTimeApi {
         firebaseDatabaseManager.authenticate(firebaseToken)
     }
 
-    override fun updateName(roomID: String, member: Int) {
-        firebaseDatabaseManager.updateName(roomID, member)
+    override fun updatePlayerInfo(roomID: String,info: WatchPartyPlayerInfo) {
+        firebaseDatabaseManager.updatePlayerInfo(roomID,info)
     }
 }

@@ -5,6 +5,7 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.FirebaseDatabase
 import com.google.firebase.database.Query
 import com.google.firebase.database.ValueEventListener
+import com.rooms.network.data.watchparty.WatchPartyPlayerInfo
 
 class RealtimeDatabaseManager {
 
@@ -55,10 +56,9 @@ class RealtimeDatabaseManager {
         }
     }
 
-    fun updateName(roomID: String, member: Int) {
-        Log.d(TAG, "updateName: $roomID $member")
-        FirebaseDatabase.getInstance().reference.child("channels").child(roomID)
-            .child("members").child(member.toString()).child("firstName").setValue("Testing")
+    fun updatePlayerInfo(roomID: String,info: WatchPartyPlayerInfo) {
+        Log.d(TAG, "updatePlayerInfo: $info")
+        getRoomToObserve(roomID).ref.child("playerInfo").setValue(info)
     }
 
     companion object {

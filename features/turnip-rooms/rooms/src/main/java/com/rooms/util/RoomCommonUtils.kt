@@ -129,4 +129,12 @@ object RoomCommonUtils {
         return (intent?.dataString?.contains("https://clubs.turnip.gg/") ?: false) || (intent?.dataString?.contains("https://rooms.turnip.gg/") ?: false)
     }
 
+    fun canAddWatchParty(permissions: List<String>): Boolean {
+        return permissions.firstOrNull { it == "createWatchParty_room" } != null
+    }
+
+    fun hasWatchPartyModifyAccess(permissions: List<String>): Boolean {
+        return permissions.firstOrNull { it == "createWatchParty_room" } != null
+    }
+
 }

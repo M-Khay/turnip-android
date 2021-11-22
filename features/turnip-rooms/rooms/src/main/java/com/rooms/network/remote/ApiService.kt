@@ -20,6 +20,7 @@ import com.rooms.network.data.roomList.RoomsListResponse
 import com.rooms.network.data.roomdetails.RaiseHandRequestBody
 import com.rooms.network.data.roomdetails.RoomMembersResponse
 import com.rooms.network.data.roomsettings.UpdateRoomInfoRequest
+import com.rooms.network.data.watchparty.CreateWatchPartyRequest
 import com.rooms.network.remote.data.*
 import okhttp3.ResponseBody
 import retrofit2.Response
@@ -201,6 +202,17 @@ interface ApiService {
     suspend fun updateRoomReaction(
         @Path("roomId") roomId: String,
         @Body request : ChangeRoomReactionRequest
+    ): Response<Any>
+
+    @POST(ApiConstant.CREATE_WATCH_PARTY)
+    suspend fun createWatchParty(
+        @Path("roomId") roomId: String,
+        @Body request: CreateWatchPartyRequest
+    ) : Response<Any>
+
+    @DELETE(ApiConstant.CREATE_WATCH_PARTY)
+    suspend fun deleteWatchParty(
+        @Path("roomId") roomId: String,
     ): Response<Any>
 
 }

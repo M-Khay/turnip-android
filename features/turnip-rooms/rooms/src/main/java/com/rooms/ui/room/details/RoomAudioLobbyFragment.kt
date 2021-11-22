@@ -35,6 +35,8 @@ import com.rooms.network.data.pusher.RoomPusherEvent
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.network.data.roomdetails.RoomMemberInfo
+import com.rooms.network.data.watchparty.PlayerStatus
+import com.rooms.network.data.watchparty.WatchPartyPlayerInfo
 import com.rooms.service.RoomService
 import com.rooms.service.event.RoomEvent
 import com.rooms.service.event.RoomRxBus
@@ -47,6 +49,7 @@ import com.rooms.ui.bottomSheetDialog.ChangeAudioSourceDialogFragment
 import com.rooms.ui.main.RoomSharedViewModel
 import com.rooms.ui.room.container.RoomDetailsContainerFragment
 import com.rooms.ui.room.container.RoomDetailsContainerViewModel
+import com.rooms.ui.room.dialog.AddWatchPartyDialogFragment
 import com.rooms.ui.room.roomreactions.RoomReactions
 import com.rooms.ui.room.roomreactions.RoomReactionsPopUp
 import com.rooms.ui.room.watchparty.utils.CustomUIController
@@ -68,6 +71,7 @@ import kotlinx.android.synthetic.main.bottomview_room_details_control.*
 import kotlinx.android.synthetic.main.bottomview_room_details_control.view.*
 import kotlinx.android.synthetic.main.empty_audio_room_ghost_view.*
 import kotlinx.android.synthetic.main.error_tryagain_room_details.*
+import kotlinx.android.synthetic.main.fab_option_view.*
 import kotlinx.android.synthetic.main.fragment_room_audio_lobby.*
 import kotlin.collections.isNullOrEmpty as isNullOrEmpty1
 
@@ -102,9 +106,6 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     private var isJoined = false
 
     private val reactionBalloon by balloon(RoomReactionsPopUp::class)
-
-    private val videoIds = arrayOf("6JYIGclVQdw", "LvetJ9U_tVY", "S0Q4gqBUs7c", "zOa-rSM4nms")
-
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -154,6 +155,22 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         }
     }
 
+    val watchPartyActions = object :CustomUIController.VideoCustomActions {
+
+        override fun onCloseVideo() {
+            removeWatchParty()
+        }
+
+        override fun onPlayerStateUpdate(playerInfo: WatchPartyPlayerInfo) {
+            viewModel.updateWatchPartyPlayerInfo(args!!.roomID,playerInfo)
+        }
+
+    }
+
+    private fun removeWatchParty() {
+        viewModel.deleteWatchParty(args!!.roomID)
+    }
+
     private fun cueVideo(youtubeID : String) {
         youtube_player_view.setOnDragListener { v, _ -> false }
         getLifecycleForVideo().addObserver(youtube_player_view)
@@ -164,7 +181,9 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                     requireContext(),
                     customPlayerUi!!,
                     youTubePlayer,
-                    youtube_player_view
+                    youtube_player_view,
+                    RoomCommonUtils.hasWatchPartyModifyAccess(roomInfo!!.permissions),
+                    watchPartyActions
                 )
                 youTubePlayer.addListener(customPlayerUiController!!)
                 youtube_player_view.addFullScreenListener(customPlayerUiController!!)
@@ -255,6 +274,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         }
         binding.membersView.layoutManager = layoutManager
         binding.roomContainerSwipe.setOnRefreshListener { onPullToRefresh() }
+        binding.controlsView.watch_party_button.setOnClickListener { showWatchParty() }
     }
 
     private fun onPullToRefresh() {
@@ -327,19 +347,6 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
 
         mRooMembersViewAdapter?.toggleAudienceSection(roomInfo?.hasAudience)
         mRooMembersViewAdapter?.updateMembersView(getMembersList())
-
-        if (shouldTest) {
-            shouldTest = false
-            test()
-        }
-    }
-
-    var shouldTest = true
-
-    private fun test() {
-        Handler().postDelayed({
-            TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.updateName(args!!.channelKey,roomInfo!!.members[0].agoraUid)
-        },3000)
     }
 
     private fun onUserImageTap(
@@ -645,7 +652,8 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         roomInfo?.let { roomInfo ->
             if (RoomCommonUtils.isAdminOrOwner(roomInfo.role)) {
                 binding.controlsView.audio_room_settings.apply {
-                    visibility = View.VISIBLE
+                    //TODO uncomment
+                    //visibility = View.VISIBLE
                     setOnClickListener {
                         ChangeAudioLobbySettingsDialogFragment.newInstance(
                             roomInfo.hasAudience, roomInfo.memberCount,
@@ -656,6 +664,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
             } else {
                 binding.controlsView.audio_room_settings.visibility = View.GONE
             }
+            binding.controlsView.watch_party_button.visibility = if (RoomCommonUtils.canAddWatchParty(roomInfo.permissions)) View.VISIBLE else View.GONE
             updateControlView()
         }
     }
@@ -874,5 +883,12 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     private fun getRegistrationItemDetails() =
         roomInfo?.registrationDetails?.firstOrNull { it.type == "roomEntry" }
 
+    private fun showWatchParty() {
+        AddWatchPartyDialogFragment().show(childFragmentManager,tag)
+    }
+
+    fun addWatchParty(link: String) {
+        viewModel.createWatchParty(args!!.roomID,link,getString(R.string.default_watchparty_title))
+    }
 
 }

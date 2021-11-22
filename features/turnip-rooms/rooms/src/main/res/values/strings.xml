@@ -290,6 +290,11 @@
     <string name="incoming_payments_notify_text">All incoming payments in this room will go to the club owner’s bank account.</string>
     <string name="minium_payment_hint">Minimum amount ₹2 </string>
     <string name="watch_party_end">Host Ended The watch Party</string>
+    <string name="watch_together">Watch Together</string>
+    <string name="play_video">Play Video</string>
+    <string name="watch_party_hint">Paste a youtube video link to watch in the \n room with fans/friends.</string>
+    <string name="paste_link_hint">Paste link here...</string>
+    <string name="default_watchparty_title">Join in Watch Party</string>
 
 
 </resources>

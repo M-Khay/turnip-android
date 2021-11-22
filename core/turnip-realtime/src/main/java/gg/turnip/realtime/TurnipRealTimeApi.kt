@@ -1,6 +1,7 @@
 package gg.turnip.realtime
 
 import com.google.firebase.database.ValueEventListener
+import com.rooms.network.data.watchparty.WatchPartyPlayerInfo
 
 interface TurnipRealTimeApi {
     fun connect()
@@ -14,7 +15,7 @@ interface TurnipRealTimeApi {
     fun subscribeToWatchParty(key: String?, valueEventListener : ValueEventListener)
     fun unsubscribeToWatchParty(key: String?, valueEventListener : ValueEventListener)
     fun loginWithFirebaseApp(firebaseToken: String)
-    fun updateName(roomID: String, member: Int)
+    fun updatePlayerInfo(roomID: String,info : WatchPartyPlayerInfo)
 
 }
 

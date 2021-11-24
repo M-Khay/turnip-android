@@ -1,12 +1,15 @@
 package gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay
 
 import android.content.Context
+import android.os.Build
 import androidx.annotation.VisibleForTesting
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.squareup.moshi.Moshi
+import gg.turnip.streamer.data.TurnipToastModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayViewModel
 import gg.turnip.streamer.utils.Config
+import gg.turnip.streamer.utils.ToastUtil
 
 class ChatOverlayViewModel(moshi: Moshi) : OverlayViewModel {
     private val chatModelList = mutableListOf<ChatOverlayModel>()
@@ -16,7 +19,7 @@ class ChatOverlayViewModel(moshi: Moshi) : OverlayViewModel {
         get() = _chatReplyEvents
     private val _chatReplyEvents = MutableLiveData<ChatReplyOverlayModel>()
 
-     var isUserFirstReply = true
+    var isUserFirstReply = true
 
     val chatEvents: LiveData<List<ChatOverlayModel>>
         get() = _chatEvents
@@ -27,7 +30,7 @@ class ChatOverlayViewModel(moshi: Moshi) : OverlayViewModel {
 
     var showChatPopup: Boolean = true
 
-    fun toggleShowChatPopup() {
+    fun toggleShowChatPopup(context: Context) {
         showChatPopup = !showChatPopup
     }
 
@@ -62,11 +65,20 @@ class ChatOverlayViewModel(moshi: Moshi) : OverlayViewModel {
 
     private fun showChatToast(username: String, text: String, context: Context) {
         if (showChatPopup)
-            Config.showCustomToastWhileStreaming("$username: $text", context)
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+                Config.showCustomToastWhileStreaming("$username: $text", context)
+            } else {
+                ToastUtil.showTurnipToastForChats(
+                    context,
+                    TurnipToastModel("$username: $text")
+                )
+
+            }
     }
 
     fun sendChatReply(comment: String) {
         isUserFirstReply = false
         _chatReplyEvents.postValue(ChatReplyOverlayModel(comment))
     }
+
 }

@@ -1,7 +1,7 @@
 package gg.turnip.realtime
 
 import com.google.firebase.database.ValueEventListener
-import com.rooms.network.data.watchparty.WatchPartyPlayerInfo
+import gg.turnip.realtime.firebaseDatabase.data.WatchPartyPlayerInfo
 
 interface TurnipRealTimeApi {
     fun connect()

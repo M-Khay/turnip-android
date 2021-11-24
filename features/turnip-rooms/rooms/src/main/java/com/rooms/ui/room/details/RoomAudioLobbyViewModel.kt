@@ -2,7 +2,6 @@ package com.rooms.ui.room.details
 
 import android.app.Application
 import android.content.Context
-import android.icu.text.CaseMap
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
@@ -19,7 +18,7 @@ import com.rooms.network.data.roomdetails.RoomMembersResponse
 import com.rooms.network.data.roomsettings.UpdateRoomInfoRequest
 import com.rooms.network.data.roomsettings.UpdateRoomRequestBody
 import com.rooms.network.data.watchparty.CreateWatchPartyRequest
-import com.rooms.network.data.watchparty.WatchPartyPlayerInfo
+import gg.turnip.realtime.firebaseDatabase.data.WatchPartyPlayerInfo
 import com.rooms.network.remote.ApiClient
 import com.rooms.service.event.RoomEvent
 import com.rooms.service.event.RoomRxBus

@@ -2,10 +2,8 @@ package gg.turnip.realtime.firebaseDatabase
 
 import android.util.Log
 import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.database.FirebaseDatabase
-import com.google.firebase.database.Query
-import com.google.firebase.database.ValueEventListener
-import com.rooms.network.data.watchparty.WatchPartyPlayerInfo
+import com.google.firebase.database.*
+import gg.turnip.realtime.firebaseDatabase.data.WatchPartyPlayerInfo
 
 class RealtimeDatabaseManager {
 
@@ -58,7 +56,12 @@ class RealtimeDatabaseManager {
 
     fun updatePlayerInfo(roomID: String,info: WatchPartyPlayerInfo) {
         Log.d(TAG, "updatePlayerInfo: $info")
-        getRoomToObserve(roomID).ref.child("playerInfo").setValue(info)
+        getWatchPartyToObserve(roomID).ref.child("playerInfo").setValue(info, object : DatabaseReference.CompletionListener {
+
+            override fun onComplete(error: DatabaseError?, ref: DatabaseReference) {
+                Log.d(TAG, "onComplete: $error")
+            }
+        })
     }
 
     companion object {

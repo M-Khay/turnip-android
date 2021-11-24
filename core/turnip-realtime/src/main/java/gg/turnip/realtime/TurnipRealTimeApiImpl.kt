@@ -1,7 +1,7 @@
 package gg.turnip.realtime
 
 import com.google.firebase.database.ValueEventListener
-import com.rooms.network.data.watchparty.WatchPartyPlayerInfo
+import gg.turnip.realtime.firebaseDatabase.data.WatchPartyPlayerInfo
 import gg.turnip.realtime.firebaseDatabase.RealtimeDatabaseManager
 import gg.turnip.realtime.pusher.PusherListener
 import gg.turnip.realtime.pusher.PusherManager

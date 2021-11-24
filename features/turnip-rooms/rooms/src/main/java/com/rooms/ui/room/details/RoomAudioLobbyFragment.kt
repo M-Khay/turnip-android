@@ -5,7 +5,6 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
-import android.os.Handler
 import android.os.Parcelable
 import android.text.TextUtils
 import android.util.Log
@@ -25,7 +24,6 @@ import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.FragmentRoomAudioLobbyBinding
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.YouTubePlayer
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.listeners.AbstractYouTubePlayerListener
-import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.utils.loadOrCueVideo
 import com.rooms.firebaseDatabase.data.WatchPartyResponse
 import com.rooms.network.data.audioLobby.ChangeUserAudioLobbyRoleRequest
 import com.rooms.network.data.clubsettings.UpdateClubDetailsRequest
@@ -35,8 +33,7 @@ import com.rooms.network.data.pusher.RoomPusherEvent
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.network.data.roomdetails.RoomMemberInfo
-import com.rooms.network.data.watchparty.PlayerStatus
-import com.rooms.network.data.watchparty.WatchPartyPlayerInfo
+import gg.turnip.realtime.firebaseDatabase.data.WatchPartyPlayerInfo
 import com.rooms.service.RoomService
 import com.rooms.service.event.RoomEvent
 import com.rooms.service.event.RoomRxBus
@@ -140,18 +137,19 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         val videoUrl: String? = watchPartyResponse?.url
         val youtubeID = getYoutubeVideoIDFromURL(videoUrl)
         if (youtubeID.isNotEmpty()) {
-            playVideo(youtubeID)
+            playVideo(youtubeID,watchPartyResponse?.playerInfo)
         } else {
+            customPlayerUiController?.onVideoEnd()
             youtube_player_view.visibility = View.GONE
         }
     }
 
-    private fun playVideo(youtubeID: String) {
+    private fun playVideo(youtubeID: String, playerInfo: WatchPartyPlayerInfo?) {
         youtube_player_view.visibility = View.VISIBLE
         if (customPlayerUiController == null) {
-            cueVideo(youtubeID)
+            cueVideo(youtubeID,playerInfo)
         } else {
-            customPlayerUiController?.getYoutubePlayer()?.loadOrCueVideo(getLifecycleForVideo(), youtubeID, 0f)
+            customPlayerUiController?.playVideo(getLifecycleForVideo(), youtubeID, 0f, playerInfo)
         }
     }
 
@@ -162,7 +160,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         }
 
         override fun onPlayerStateUpdate(playerInfo: WatchPartyPlayerInfo) {
-            viewModel.updateWatchPartyPlayerInfo(args!!.roomID,playerInfo)
+            viewModel.updateWatchPartyPlayerInfo(args!!.channelKey,playerInfo)
         }
 
     }
@@ -171,7 +169,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         viewModel.deleteWatchParty(args!!.roomID)
     }
 
-    private fun cueVideo(youtubeID : String) {
+    private fun cueVideo(youtubeID: String, playerInfo: WatchPartyPlayerInfo?) {
         youtube_player_view.setOnDragListener { v, _ -> false }
         getLifecycleForVideo().addObserver(youtube_player_view)
         customPlayerUi = youtube_player_view.inflateCustomPlayerUi(R.layout.custom_youtube_controls)
@@ -187,7 +185,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                 )
                 youTubePlayer.addListener(customPlayerUiController!!)
                 youtube_player_view.addFullScreenListener(customPlayerUiController!!)
-                customPlayerUiController?.getYoutubePlayer()?.loadOrCueVideo(getLifecycleForVideo(), youtubeID, 0f)
+                customPlayerUiController?.playVideo(getLifecycleForVideo(), youtubeID, 0f, playerInfo)
             }
         })
     }
@@ -347,6 +345,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
 
         mRooMembersViewAdapter?.toggleAudienceSection(roomInfo?.hasAudience)
         mRooMembersViewAdapter?.updateMembersView(getMembersList())
+
     }
 
     private fun onUserImageTap(

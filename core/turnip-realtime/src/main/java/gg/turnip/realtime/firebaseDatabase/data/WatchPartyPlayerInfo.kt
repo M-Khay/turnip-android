@@ -1,4 +1,4 @@
-package com.rooms.network.data.watchparty
+package gg.turnip.realtime.firebaseDatabase.data
 
 import androidx.annotation.Keep
 
@@ -7,7 +7,9 @@ data class WatchPartyPlayerInfo(
     val status : String,
     val seek : Long,
     val updateTimeStamp : Long
-)
+) {
+    constructor() : this(PlayerStatus.PLAYING.name,0,0)
+}
 
 @Keep
 enum class PlayerStatus(status: String) {

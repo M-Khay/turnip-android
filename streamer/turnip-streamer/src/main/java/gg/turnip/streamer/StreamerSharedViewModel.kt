@@ -319,8 +319,21 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
         liveStream()
     }
 
+    fun isSavedOverlayGif() : Boolean = infobarModel.isCustomOverlay && Prefs.getBoolean(Constants.IS_CUSTOM_BANNER_URI_GIF,false)
+
+    //heck till we re-write it
     fun getCustomOverlayUrl() =
-        overlayUploadUrl?.split("?")?.get(0) ?: infobarModel.overlayUrl?.split("?")?.get(0)
+        overlayUploadUrl?.split("?")?.get(0) ?:
+        if (isSavedOverlayGif()) addGifExtension(infobarModel.overlayUrl?.split("?")?.get(0)) else
+            infobarModel.overlayUrl?.split("?")?.get(0)
+
+    private fun addGifExtension(url : String?) : String {
+        return if (url.isNullOrEmpty()) {
+            ""
+        } else {
+            "$url.gif"
+        }
+    }
 
     var streamDescParam = MutableLiveData<StreamDescParam>()
     var selectedGame = MutableLiveData<Games>()

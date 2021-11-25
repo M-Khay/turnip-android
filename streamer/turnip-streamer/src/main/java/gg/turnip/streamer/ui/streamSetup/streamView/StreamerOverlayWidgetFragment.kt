@@ -145,6 +145,9 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
             showAnimatedOverlayOnboarding()
         }
 
+        viewModel.getOverlayInfo()
+
+
         //viewModel.getOverlayInfo()
     }
 
@@ -456,6 +459,11 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
                                 requireContext(),
                                 info_bar, viewModel.customBanner?.imageUri!!
                             )
+
+                            // if downloaded Overlay is shown then don't upload
+                            if (viewModel.overlayUpdated) {
+                                generatedBitmap?.let { bitmap -> viewModel.uploadOverlay(bitmap) }
+                            }
                             sharedViewModel.infoBarSet = true
 
                             info_bar.visibility = View.VISIBLE

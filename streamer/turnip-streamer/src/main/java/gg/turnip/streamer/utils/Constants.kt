@@ -177,6 +177,7 @@ object Constants {
     const val TRACK_DND_ENABLE = "DND Enable"
     const val DID_APP_ENABLE_DND = "did_app_enable_dnd"
     const val CUSTOM_BANNER_URI = "custom_banner_uri"
+    const val IS_CUSTOM_BANNER_URI_GIF = "is_custom_banner_uri_gif"
     const val ROOM_UID = "agoraUid"
     const val FEATURE_REGISTRATION = "FEATURE_REGISTRATION"
     const val KYC_STATUS = "kycStatus"

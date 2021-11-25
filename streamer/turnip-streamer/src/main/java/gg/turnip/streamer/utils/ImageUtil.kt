@@ -136,7 +136,7 @@ object ImageUtil {
         if (!directory.exists()) {
             directory.mkdir()
         }
-        val myCustomOverlayFile = File(directory, "custom_overlay.gif")
+        val myCustomOverlayFile = File(directory, "custom_overlay.png")
         val inputStream : InputStream? = context.contentResolver.openInputStream(uri)
         copyStreamToFile(inputStream!!,myCustomOverlayFile)
         return myCustomOverlayFile

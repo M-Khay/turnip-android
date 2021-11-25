@@ -8,6 +8,7 @@ import android.graphics.ImageDecoder
 import android.graphics.drawable.BitmapDrawable
 import android.net.Uri
 import android.os.Build
+import android.os.Handler
 import android.provider.MediaStore
 import android.util.Log
 import android.util.TypedValue
@@ -17,11 +18,18 @@ import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.core.view.updatePadding
 import com.bumptech.glide.Glide
+import com.bumptech.glide.load.DataSource
+import com.bumptech.glide.load.Key
+import com.bumptech.glide.load.engine.DiskCacheStrategy
+import com.bumptech.glide.load.engine.GlideException
+import com.bumptech.glide.load.resource.gif.GifDrawable
+import com.bumptech.glide.request.RequestListener
+import com.bumptech.glide.request.target.Target
+import com.bumptech.glide.signature.ObjectKey
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.R
 import gg.turnip.streamer.utils.ImageUtil
-import gg.turnip.streamer.utils.Log.Companion.d
 import kotlinx.android.synthetic.main.infobar_widget_layout.view.*
 import kotlin.math.max
 
@@ -98,7 +106,32 @@ fun setBitmapToViewFromCustomURI(context: Context, view: View, imageUri: String)
             bitmap,
             screenWidth
         )
-        Glide.with(context).load(imageUri).into(view.overlay_banner_background)
+        Glide.with(context).asGif().load(imageUri).signature(ObjectKey(System.currentTimeMillis()))
+            .listener(object :
+            RequestListener<GifDrawable> {
+            override fun onLoadFailed(
+                e: GlideException?,
+                model: Any?,
+                target: Target<GifDrawable>?,
+                isFirstResource: Boolean
+            ): Boolean {
+                Handler().post {
+                    Glide.with(context).load(imageUri).signature(ObjectKey(System.currentTimeMillis()))
+                        .into(view.overlay_banner_background)
+                }
+                return false
+            }
+
+            override fun onResourceReady(
+                resource: GifDrawable?,
+                model: Any?,
+                target: Target<GifDrawable>?,
+                dataSource: DataSource?,
+                isFirstResource: Boolean
+            ): Boolean {
+                return false
+            }
+        }).into(view.overlay_banner_background)
 
         view.background = null
         view.rupee.visibility = View.GONE
@@ -109,6 +142,23 @@ fun setBitmapToViewFromCustomURI(context: Context, view: View, imageUri: String)
     } catch (e: Exception) {
         TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)?.logException(e)
         gg.turnip.streamer.utils.Log.d("Exception while reading image", e.message)
+    }
+    return resultingBitmap?.bitmap
+}
+
+fun setBitmapToViewFromCustomURIForURL(context: Context, view: View, url: String): Bitmap? {
+
+    var resultingBitmap : BitmapDrawable? = null
+    try {
+        Glide.with(context).load(url).into(view.overlay_banner_background)
+        view.background = null
+        view.rupee.visibility = View.GONE
+        view.instagram.visibility = View.GONE
+        view.twitter.visibility = View.GONE
+        view.facebook.visibility = View.GONE
+        view.upi.visibility = View.GONE
+    } catch (e: Exception) {
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)?.logException(e)
     }
     return resultingBitmap?.bitmap
 }

@@ -3,6 +3,8 @@ package gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container.infob
 import android.app.Application
 import android.content.Context
 import android.graphics.ImageDecoder
+import android.graphics.Movie
+import android.graphics.drawable.AnimatedImageDrawable
 import android.net.Uri
 import android.os.Build
 import android.provider.MediaStore
@@ -25,6 +27,13 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import okhttp3.ResponseBody
 import java.io.File
+import android.webkit.MimeTypeMap
+
+
+import android.content.ContentResolver
+
+
+
 
 class StreamerAddOverlayWidgetViewModel(private val context: Application) : AndroidViewModel(context) {
 
@@ -240,18 +249,30 @@ class StreamerAddOverlayWidgetViewModel(private val context: Application) : Andr
             val inforBarModel = InfoBarModel(ApiClient(context),context)
             val file = inforBarModel.writeOverlayToDisc(bitmap)
             Prefs.putString(Constants.CUSTOM_BANNER_URI, uri.toString())
+            Prefs.putBoolean(Constants.IS_CUSTOM_BANNER_URI_GIF,isGifResource(uri, context))
 
         }catch (e: Exception) {
             TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)?.logException(e)
             gg.turnip.streamer.utils.Log.d("Exception while reading image", e.message)
         }
-        // To  Store multiple custom banner, use Database.
-        /*
-        viewModelScope.launch(Dispatchers.IO) {
-            StreamerDatabaseClient.instance.customBannerDao()
-                    .insertCustomBanner(CustomBanner(uri.toString()))
+
+    }
+
+    fun isGifResource(uri: Uri, context: Context): Boolean {
+        var mimeType: String? = null
+        mimeType = if (ContentResolver.SCHEME_CONTENT == uri.scheme) {
+            val cr: ContentResolver = context.contentResolver
+            cr.getType(uri)
+        } else {
+            val fileExtension = MimeTypeMap.getFileExtensionFromUrl(
+                uri
+                    .toString()
+            )
+            MimeTypeMap.getSingleton().getMimeTypeFromExtension(
+                fileExtension.toLowerCase()
+            )
         }
-        */
+        return mimeType == "image/gif"
     }
 
 }

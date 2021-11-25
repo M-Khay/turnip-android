@@ -299,5 +299,7 @@
     <string name="stream_mode">Stream Mode</string>
     <string name="portrait">Portrait</string>
     <string name="landscape">landscape</string>
+    <string name="watch_party">Watch Party</string>
+    <string name="watch_party_desc">People can watch the stream in your club when you go live</string>
 
 </resources>

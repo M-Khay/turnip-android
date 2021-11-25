@@ -7,6 +7,7 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.google.firebase.database.*
 import com.rooms.firebaseDatabase.data.RoomInfoResponse
+import com.rooms.firebaseDatabase.data.WatchPartyResponse
 import com.rooms.network.data.audioLobby.ChangeRoomReactionRequest
 import com.rooms.network.data.audioLobby.ChangeUserAudioLobbyRoleRequest
 import com.rooms.network.data.clubsettings.UpdateClubDetailsRequest
@@ -85,6 +86,8 @@ class RoomAudioLobbyViewModel(val context: Application) : AndroidViewModel(conte
     val roomStatusEvent: MutableLiveData<RoomEvent> = MutableLiveData()
 
     val roomFirebaseDBData: MutableLiveData<RoomInfoResponse> = MutableLiveData()
+
+    val watchPartyFirebaseDBData: MutableLiveData<WatchPartyResponse> = MutableLiveData()
 
     var audioSource: AudioSource = AudioSource.SPEAKER
 
@@ -304,11 +307,13 @@ class RoomAudioLobbyViewModel(val context: Application) : AndroidViewModel(conte
 
     fun subscribeToFirebaseDB(channelKey: String?) {
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.subscribeToAudioRoom(channelKey,valueEventListener)
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.subscribeToWatchParty(channelKey,watchPartyListener)
     }
 
 
     fun unsubscribeToFirebase(channelKey: String?) {
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.unsubscribeToAudioRoom(channelKey,valueEventListener)
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.unsubscribeToWatchParty(channelKey,watchPartyListener)
     }
 
     fun addReactionForRoom(roomID: String, reaction: String) {
@@ -337,6 +342,23 @@ class RoomAudioLobbyViewModel(val context: Application) : AndroidViewModel(conte
                 Log.d(TAG, "onDataChange: members ${data?.members}")
             } catch (e: Exception) {
                 Log.e(TAG, "onDataChange: ${e.localizedMessage}", e)
+            }
+
+        }
+
+        override fun onCancelled(error: DatabaseError) {
+            Log.e(TAG, "Can't listen to query $error", error.toException())
+        }
+    }
+
+    private val watchPartyListener: ValueEventListener = object : ValueEventListener {
+        override fun onDataChange(snapshot: DataSnapshot) {
+            try {
+                val data: WatchPartyResponse? = snapshot.getValue(WatchPartyResponse::class.java)
+                watchPartyFirebaseDBData.postValue(data)
+                Log.d(TAG, "onWatchPartyDataChange:  ${data}")
+            } catch (e: Exception) {
+                Log.e(TAG, "onWatchPartyDataChange: ${e.localizedMessage}", e)
             }
 
         }

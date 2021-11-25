@@ -245,7 +245,7 @@ public class Camera2ApiManager extends CameraDevice.StateCallback {
     int facing = cameraFacing == CameraHelper.Facing.BACK ? CameraMetadata.LENS_FACING_BACK
         : CameraMetadata.LENS_FACING_FRONT;
     try {
-      cameraCharacteristics = cameraManager.getCameraCharacteristics("0");
+         cameraCharacteristics = cameraManager.getCameraCharacteristics("0");
       if (cameraCharacteristics.get(CameraCharacteristics.LENS_FACING) == facing) {
         openCameraId(0);
       } else {

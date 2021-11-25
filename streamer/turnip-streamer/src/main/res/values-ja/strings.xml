@@ -1,0 +1,288 @@
+<?xml version='1.0' encoding='UTF-8'?><resources>
+    <string name="start_stream">配信を開始</string>
+    <string name="stop_stream">配信を停止</string>
+    <string name="channel_name">turnip配信</string>
+    <string name="channel_description">turnip配信フォアグラウンドサービス</string>
+    <string name="permission_request">配信中に録音するためTurnipによってオーディオへのアクセス許可が求められています</string>
+
+    <string name="stream_select_fragment_label">ゲームFragmentを配信</string>
+    <string name="stream_start_fragment_label">Fragmentの配信開始</string>
+    <string name="stream_end_fragment_label">Fragmentの開始/停止</string>
+
+    <string name="stream_already_live_fragment_label">継続中のFragmentを開始</string>
+
+    <string name="profile_fragment_label">プロフィールFragment</string>
+    <string name="stream_title_label">配信タイトル</string>
+    <string name="stream_desc_label">配信の説明</string>
+    <string name="prefilled_last_used_text">前回使用した内容を事前入力</string>
+
+    <string name="stream_mood_label">今日の気分は？</string>
+    <string name="stream_team_option_label">あなたのプレイスタイルとは？</string>
+    <string name="stream_language_label">配信言語は？</string>
+    <string name="stream_quality_title_label">配信品質</string>
+    <string name="stream_on_label">配信先：</string>
+    <string name="stream_game_label">ゲームを選択</string>
+    <string name="stream_select_language_text">言語を選択</string>
+    <string name="stream_type_solo">ソロ</string>
+    <string name="stream_type_team">チーム</string>
+    <string name="next">次へ</string>
+    <string name="back">戻る</string>
+    <string name="previous">前へ</string>
+
+    <string name="hello_first_fragment">Hello、最初のFragment</string>
+    <string name="hello_second_fragment">Hello、2番目のFragment。Arg：%1$s</string>
+
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="hello_blank_fragment">Hello blank fragment</string>
+    <string name="stream_setup_fragment_label">「配信設定Fragment」</string>
+    <string name="high">高</string>
+    <string name="medium">中</string>
+    <string name="low">低</string>
+    <string name="camera"> カメラ </string>
+    <string name="microphone">マイク</string>
+    <string name="relaxed">のんびり</string>
+    <string name="afternoon_fun">午後の楽しみ</string>
+    <string name="stream_game_fragment_label">StreamerSetupGameDescriptionFragment</string>
+    <string name="auto">自動</string>
+    <string name="stream_details_label">配信の詳細</string>
+    <string name="youtube">Youtube</string>
+    <string name="facebook">Facebook</string>
+    <string name="twitch">Twitch</string>
+    <string name="custom_rtmp">Custom RTMP</string>
+    <string name="stream_quality_label">配信品質</string>
+    <string name="stream_quality_info">インターネットの接続が遅い場合やデータ使用量を減らしたい場合は、低配信品質を選択してください。</string>
+    <string name="_240p">240p</string>
+    <string name="_360p">360p</string>
+    <string name="_480p">480p</string>
+    <string name="_480p_autoselect">480p（1Mbpsが必要）</string>
+    <string name="_720p">720p</string>
+    <string name="_1080p">1080p</string>
+    <string name="needs_1_mbps"> . 1Mbpsが必要</string>
+    <string name="needs_500_kbps"> . 500Mbpsが必要</string>
+    <string name="needs_250_kbps"> . 250Mbpsが必要</string>
+    <string name="needs_1_5_mbps"> . 1.5Mbpsが必要</string>
+    <string name="needs_2_mbps"> . 2Mbpsが必要</string>
+    <string name="recommended_for_current_connection_auto">推奨</string>
+    <string name="all">すべて</string>
+    <string name="no_subscribers_emptystate">新しいサブスクライバーがいません</string>
+    <string name="no_donations_emptystate">寄付がありません</string>
+    <string name="no_chat_emptystate">チャットがありません</string>
+    <string name="chat">チャット</string>
+    <string name="subscribers">サブスクライバー</string>
+    <string name="donations">寄付</string>
+    <string name="leaderboard">リーダーボード</string>
+    <string name="effects">効果</string>
+    <string name="not_installed">ゲームがインストールされていません</string>
+    <string name="install">インストール</string>
+    <string name="game_not_installed">Google Playにアクセスして、ライブ配信するゲームをダウンロードしよう。</string>
+    <string name="stream_desc_note">✨ 興味を引くタイトルと説明を付けて配信すれば、注目される可能性が高まります。</string>
+    <string name="stream_setup_note">😍 同時に複数のプラットフォームで配信できます</string>
+    <string name="start_streaming">配信を開始</string>
+
+    <string name="stream_channel_title_youtube">YouTubeチャンネル</string>
+    <string name="stream_channel_info_youtube">配信するYouTubeチャンネルを選択してください。</string>
+
+    <string name="stream_channel_title_facebook">Facebookページ</string>
+    <string name="stream_channel_info_facebook">配信するFacebookページを選択してください。</string>
+    <string name="stream_channel_title_twitch">Twitchチャンネル</string>
+    <string name="stream_channel_info_twitch">配信するTwitchチャンネルを選択してください。</string>
+    <string name="select_a_game_add_your_stream_accounts_and_start_streaming">ゲームを選択し、配信アカウントを追加し、配信を開始してください。</string>
+    <string name="setup_stream">配信の設定</string>
+    <string name="live_stream_ended">ライブ配信終了</string>
+    <string name="excited_emoji">🤩</string>
+    <string name="you_were_simply_amazing_there_it_s_time_to_take_a_break">最高の配信でした！水分補給して、ゆっくり休みましょう。</string>
+    <string name="stream_again">もう一度配信</string>
+    <string name="no_more_games">他にゲームはありません</string>
+    <string name="game_not_installed_note">⚠️ ゲームがインストールされていない場合、設定後、ホーム画面が表示されます。</string>
+    <string name="continue_anyway">続ける</string>
+    <string name="install_game">ゲームをインストール</string>
+    <string name="info_bar_details">情報バーの詳細</string>
+    <string name="save">保存</string>
+    <string name="mute">   ミュート </string>
+
+    <string name="stop"> 停止 </string>
+    <string name="overlay_portrait_desc">👉 現在サポートされているのは横向きのみです。横向きに切り替え、配信チャットや寄付などををご確認ください。</string>
+    <string name="settings">設定</string>
+    <string name="remove">削除</string>
+    <string name="select">選択</string>
+    <string name="replace">置換</string>
+    <string name="stop_streaming">配信を停止しますか？</string>
+    <string name="cancel_streaming">配信をキャンセルしますか？</string>
+    <string name="cancel_streaming_desc">「配信をキャンセルしますか？」</string>
+    <string name="stop_streaming_desc">「配信を停止しますか？」</string>
+    <string name="camera_bubble_tooltip_text">ここをクリックして配信を開始します</string>
+    <string name="add_overlay_tooltip_text">ここをクリックしてオーバーレイを追加します</string>
+    <string name="choose_another_account">別のアカウントを選択</string>
+    <string name="more_games">さらにゲームを表示</string>
+    <string name="stream_preview">配信プレビュー</string>
+    <string name="live">ライブ</string>
+    <string name="ongoing_live_stream">現在進行中のライブ配信</string>
+    <string name="looks_like_you_have_an_ongoing_live_stream_end_stream_and_try_again">現在進行中のライブ配信があるようです。配信を終了してもう一度試してみよう。</string>
+    <string name="end_stream">配信を終了</string>
+
+    <string name="your_streaming_accounts">配信アカウント</string>
+    <string name="no_account_added_yet">アカウントが追加されていません。</string>
+    <string name="add_account">別のアカウントを追加</string>
+    <string name="write_to_us">当社へのメールでのお問い合わせ</string>
+    <string name="give_feedback">フィードバックを提供</string>
+    <string name="terms_amp_conditions"><![CDATA[利用規約]]></string>
+    <string name="privacy">プライバシー</string>
+    <string name="faq">よくある質問</string>
+    <string name="stream_end">ライブ配信終了</string>
+    <string name="are_you_sure_you_want_to_remove">削除しますか？</string>
+    <string name="remove_account">アカウントを削除</string>
+    <string name="all_chats">すべてのチャット</string>
+    <string name="stream_will_only_be_visible_to">配信表示対象： </string>
+    <string name="stream_will_be_visible_to">配信表示対象： </string>
+    <string name="private_stream">非公開配信：</string>
+    <string name="logout">ログアウト</string>
+    <string name="stream_retry_dialog_description">インターネットの接続状況が不安定なため、もしくは切断されたため、ライブ配信が中断されました。もう一度試してみよう。</string>
+    <string name="stream_connect_retry_dialog_description">インターネットの接続状況が不安定なため、もしくは切断されたため、接続できません。もう一度試してみよう。</string>
+    <string name="stream_retry_dialog_retry_button">再試行</string>
+    <string name="stream_retry_dialog_stop_button">配信を終了</string>
+    <string name="more">さらに表示</string>
+    <string name="less">表示を減らす</string>
+    <string name="tab_layout_widget_title">ウィジェット</string>
+    <string name="tab_layout_add_overlay_title">オーバーレイを選択</string>
+
+    <!-- DND Mode -->
+    <string name="dnd_mode_label_off">「取り込み中」をオンに設定 </string>
+    <string name="dnd_mode_label_on">「取り込み中」モードがオンに設定されています </string>
+    <string name="dnd_enable">オン</string>
+
+
+    <!-- Shield Mode -->
+    <string name="shield_model_label_on">シールドモード オン</string>
+    <!-- FAQ Mode -->
+    <string name="faq_heading">よくある質問</string>
+    <string name="faq_question_one">ゲーム音/ゲーム内音声は配信では聞こえないのでしょうか？</string>
+    <string name="faq_answer_one">● ゲーム音/ゲーム内音声はAndroid 10以降のバージョンでのみ機能します。\n\n\n● すべてのゲームがゲーム内音声の配信に対応しているわけではありません。PubG、BGMI、COD、Free Fire、Among Us、Minecraft、Clash of Clansなどのゲームはゲーム内音声の配信に対応していますが、多くのゲームが対応していません。\n\n\n● Android 9以前をお使いでゲーム音を配信したい場合は、イヤホン/ヘッドホンを使用せずに配信してみてください。代わりにスマートフォンのスピーカーを使用してください。\n\n\n● この問題が解決せず、ゲームのマイクをお使いの場合は、turnipでライブ接続後、ゲームのマイクをオンに切り換えてください。</string>
+    <string name="faq_question_two">ゲーム内と配信で同時にチームメイトと会話することはできないのでしょうか？</string>
+    <string name="faq_answer_two">● Android 11とAndroid 9以前のデバイスは、2つのアプリからのマイクへの同時アクセスに対応していません。ゲームのマイクをオンにしている場合、視聴者には配信であなたの声は聞こえず、あなたにも視聴者からの声は聞こえません。\n\n\n● 解決策：Turnipオーディオルームでチームメイトを招待します。チームメイトと話し、同時に配信します。これで配信中、視聴者はあなたの声とチームメイトの声の両方を聞くことができます。[ 動画：https://www.youtube.com/watch?v=EpsixQBYO28 ]\n\n\n● 注記：Turnipオーディオルームを使用している場合、ゲームのマイクをオンに切り替えないでください。</string>
+    <string name="faq_question_three">チームメイトの音声は配信では聞こえないのでしょうか？</string>
+    <string name="faq_answer_three">● Free Fire、Mobile Legendsの場合：ゲームのマイクをオンに設定している場合、FreeFire、Mobile Legendsでは配信中にチームメイトの音声の配信は許可されていません。\n\n\n● 解決策：Turnipオーディオルームでチームメイトを招待します。チームメイトと話し、同時に配信します。これで配信中、視聴者はあなたの声とチームメイトの声の両方を聞くことができます。[ 動画：https://www.youtube.com/watch?v=nJ7m6ijDOic ]\n\n\n● 注記：Turnipオーディオルームを使用している場合、ゲームのマイクをオンに切り替えないでください。</string>
+    <string name="faq_question_four">マイクの問題：配信中にDiscordを使用できますか？</string>
+    <string name="faq_answer_four">● 音声がDiscordチームメイトに聞こえていない、音声が配信されない、チームメイトの音声が配信で聞こえないといった問題が発生している場合、代わりにTurnipオーディオルームをお試しください。\n\n\n● 解決策：Turnipオーディオルームでチームメイトと話し、同時に配信します。これでマイクの問題は解決します。[ 動画：https://www.youtube.com/watch?v=EpsixQBYO28 ]\n\n\n● Turnipオーディオルームを使用している場合、ゲームのマイクをオンに切り替えないでください。</string>
+    <!-- Reconnect Stream -->
+    <string name="reconnect_title">配信に再接続</string>
+    <string name="reconnect_text">再接続</string>
+    <string name="reconnect_description">YouTubeでノンストップでバッファリングが発生している場合、配信を再接続してください。これで問題が解決する可能性があります。</string>
+
+    <!-- FAQ -->
+    <string name="faqs">よくある質問</string>
+    <string name="discord_support">Discordで当社とチャット</string>
+    <string name="audio_issues">音声の問題が発生していますか？</string>
+    <string name="view_faqs">よくある質問を見る</string>
+    <string name="stream_time_min">00:%s</string>
+    <string name="stream_time_hour">0%s</string>
+    <string name="use_slider_to_adjust_the_volume">\u00b7 スライダーを使用して音量を調整してください</string>
+    <string name="internal_audio">内部音声</string>
+    <string name="bit_rate_description">配信でバッファリングが発生している場合、低いビットレートを使用してください</string>
+    <string name="bit_rate_title">ビットレートを調整</string>
+    <string name="restart_stream_msg">配信が予期せずクラッシュしました。配信に再接続すべきでしょうか？</string>
+    <string name="restart_stream_reconnect_btn">再接続</string>
+
+    <!-- Thumbnail Strings -->
+
+    <string name="thumbnail_label">サムネイルを追加</string>
+    <string name="guideline_label">ガイドライン</string>
+    <string name="upload_thumbnail_title">サムネイルをアップロード</string>
+    <string name="upload_thumbnail_sub_title">対応ファイル：.jpg,、.pngファイル</string>
+    <string name="thumbnail_supported_format_label">対応ファイル：.jpg,、.pngファイル</string>
+    <string name="change_thumbnail_label">タップして変更または削除</string>
+    <string name="thumbnail_preview">サムネイルのプレビュー</string>
+
+    <string name="thumbnail_guideline1">画像の解像度は必ず1280×720px以上に設定してください。</string>
+    <string name="thumbnail_guideline2">アスペクト比はYouTubeとFacebookで最も使用されている「16:9」を使用してください。</string>
+    <string name="thumbnail_guideline3">対応画像形式は.jpgと、.pngです。</string>
+    <string name="thumbnail_guideline4">必ず2MB以下の画像サイズの画像を使用してください。</string>
+
+    <string name="thumbnail_guideline_label">サムネイルに関するガイドライン</string>
+    <string name="thumbnail_guideline_dot">●</string>
+    <string name="thumbnail_uploading_label">アップロード中...</string>
+
+    <string name="thumbnail_error_uploading">アップロード中にエラーが発生しました</string>
+    <string name="thumbnail_error_uploading_details">必ず2MB以下の画像サイズの画像を使用してください。もう一度アップロードしてください。</string>
+    <string name="thumbnail_upload_again">もう一度アップロード</string>
+    <string name="thumbnail_change">画像を変更</string>
+    <string name="thumbnail_remove">画像を削除</string>
+
+
+    <!-- Custom Banner Strings -->
+    <string name="add_custom_banner">カスタムオーバーレイをアップロード</string>
+    <string name="custom_banner_allowed_properties_hint">対応ファイル形式：.jpg,、.png | 推奨解像度：1920×96px | 最大許容高さ：120px</string>
+
+    <string name="next_stream_info_text">次へ：配信に関する情報</string>
+    <string name="next_stream_setting_text">次へ：配信の設定</string>
+    <string name="next_stream_preview_text">次へ：配信プレビュー</string>
+
+    <string name="adjust_bitrate_title">ビットレートを調整</string>
+    <string name="adjust_bitrate_description">配信でバッファリングが発生している場合、低いビットレートを使用してください</string>
+    <string name="frame_drop_warning">「インターネットの接続状態が不安定です。ビットレートを調整して、配信体験を改善してください！！」</string>
+    <string name="confirm_delete_room">削除すると\nルームにアクセスできなくなります。操作を続けますか？</string>
+    <string name="delete_room">ルームを削除</string>
+    <string name="cancel">キャンセル</string>
+    <string name="end_now_text">キャンセル</string>
+    <string name="delete_room_sure">ルームを削除しますか？</string>
+    <string name="delete_club">クラブを削除しますか？</string>
+    <string name="confirm_delete_club">削除すると\nクラブにアクセスできなくなります。操作を続けますか？</string>
+    <string name="delete_club_confirm">クラブを削除</string>
+    <string name="delete_room_confirm">ルームを削除</string>
+    <string name="confirm_muteUser">ユーザーはミュートを解除できます</string>
+    <string name="mute_user">ユーザーのミュートを解除</string>
+    <string name="mute_user_name">%sをミュートしますか？</string>
+
+    <string name="create_a_room_hint_text">ルーム名を入力</string>
+    <string name="create_a_club_hint_text">クラブ名を入力</string>
+
+    <string name="chat_alert_box_text">チャットアラートボックス</string>
+    <string name="new_text">NEW</string>
+    <string name="account_number_not_match">口座番号が一致しません</string>
+    <string name="age_18_error">18歳未満の年齢は許可されません</string>
+    <string name="account_8_digit_error">アカウント番号は最低8桁で入力してください</string>
+    <string name="name_pan_4_digit_error">名前は最低4文字で入力してください</string>
+    <string name="phone_10_digit_error">電話番号は最低10桁で入力してください</string>
+    <string name="edit">編集</string>
+    <string name="rtmp_note"><![CDATA[💡 配信中、RTMPソースからのチャット、サブスクライバー、寄付は表示されません。]]></string>
+    <string name="add_link">リンクを追加</string>
+    <string name="rtmp_url">RTMP URL</string>
+    <string name="stream_key">配信キー</string>
+    <string name="click_here_text">ここをクリック</string>
+
+
+    <string name="stream_delay_title">遅延を追加</string>
+    <string name="stream_delay_sub_title">実際の配信の遅延時間は異なる場合があります</string>
+
+    <string name="stream_delay_none_title">なし</string>
+    <string name="stream_delay_none_sub_title">リアルタイムでの交流</string>
+    <string name="stream_delay_30_sec_title">45秒</string>
+    <string name="stream_delay_30_sec_sub_title">カジュアルゲーム</string>
+    <string name="stream_delay_60_sec_title">75秒</string>
+    <string name="stream_delay_60_sec_sub_title">ストリームスナイピング撲滅</string>
+    <string name="stream_delay_90_sec_title">105秒</string>
+    <string name="stream_delay_90_sec_sub_title">トーナメント開催</string>
+    <string name="op_turnip_stream">わぉ！見事なTurnip配信だね🎊</string>
+    <string name="share_screenshot_stream">スクリーンショットをとって、成果をシェアしよう。@turnip_liveをタグ付けすればサプライズが起こるかも😉</string>
+    <string name="no_active_room">活動中のルームがありません😴</string>
+    <string name="join_a_room">Turnipオーディオルームをはじめるか参加して、視聴者を招待して楽しもう。</string>
+    <string name="sending_only_youtube">メッセージの送信は現在YouTubeでのみ対応されています</string>
+    <string name="additional_permission_title">許可不足</string>
+    <string name="additional_permission_subtitle">「バックグラウンドで実行中、ポップアップウィンドウを表示する」許可をTurnipに付与してください。</string>
+    <string name="internet_connection_unstable">インターネットの接続状態が不安定です。ビットレートを下げてみよう。</string>
+    <string name="audio_coachmark_title">チームメイト/視聴者にあなたの声は聞こえていますか？</string>
+    <string name="audio_coachmark_desc">聞こえていない場合、それはAndroidの問題です😕 。ゲームのマイクの代わりにTurnipオーディオルームを使用して、チームメイトや視聴者と話しましょう！</string>
+    <string name="custom_rtmp_title">Custom RTMPを追加</string>
+    <string name="enter_url_text">URLを入力</string>
+    <string name="enter_key_text">キーを入力</string>
+    <string name="error_text">エラー</string>
+    <string name="no_channels">チャンネルがありません</string>
+    <string name="signup_now_text">今すぐ登録</string>
+    <string name="custom_rtmp_signup_text">Custom RTMPを追加するには登録が必要です</string>
+    <string name="signup_with_facebook">Facebookで登録</string>
+    <string name="signup_with_gmail">Gmailで登録</string>
+
+
+    <string name="permissions_description">ライブ配信を行うには、「Turnip」によるオーディオへのアクセスを許可してください。\nライブ配信前にオーディオをオフに設定できますのでご安心ください。</string>
+    <string name="reconnect_notification_text">ノンストップでバッファリングが発生している場合は、ここをクリックしてYouTubeの配信に再接続してください。</string>
+
+</resources>

@@ -101,6 +101,8 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     var overlayUploadUrl : String? = null
 
     var landScapeMode : Boolean = true
+    var isWatchPartyEnabled: Boolean = false
+
 
     // var gamePackageName = MutableLiveData<String>()
     var selectedGamePackageName = MutableLiveData<String>()
@@ -411,7 +413,8 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                     if (thumbnailSet) thumbnailUrl?.split("?")?.get(0) else null,
                     selectedStreamDelay.value?.delayValueInSec ?: 0,
                     infobarModel.isCustomOverlay,
-                    if (landScapeMode)  "landscape" else "portrait"
+                    if (landScapeMode)  "landscape" else "portrait",
+                    watchParty = isWatchPartyEnabled
                 )
             )
         }

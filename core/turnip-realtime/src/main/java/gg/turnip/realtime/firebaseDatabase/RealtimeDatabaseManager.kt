@@ -28,8 +28,25 @@ class RealtimeDatabaseManager {
         }
     }
 
+    fun unsubscribeToWatchParty(channelKey: String?, valueEventListener : ValueEventListener) {
+        channelKey?.let {
+            getWatchPartyToObserve(it).removeEventListener(valueEventListener)
+        }
+    }
+
+    fun subscribeToWatchParty(channelKey: String?, valueEventListener : ValueEventListener) {
+        channelKey?.let {
+            getWatchPartyToObserve(channelKey)
+                .addValueEventListener(valueEventListener)
+        }
+    }
+
     private fun getRoomToObserve(roomID: String) : Query {
         return FirebaseDatabase.getInstance().reference.child("channels").child(roomID).orderByChild("score")
+    }
+
+    private fun getWatchPartyToObserve(roomID: String) : Query {
+        return FirebaseDatabase.getInstance().reference.child("channels").child(roomID).child("watchParty")
     }
 
     companion object {

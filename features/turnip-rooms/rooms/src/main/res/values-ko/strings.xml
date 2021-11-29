@@ -1,0 +1,294 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_name">turnip_룸</string>
+    <string name="channel_description">Turnip 룸</string>
+    <string name="pause">일시 중지</string>
+    <string name="start">시작</string>
+    <string name="mute">음소거</string>
+    <string name="leave">룸 나가기</string>
+    <string name="join">입장</string>
+    <string name="kill">TURNIP-룸 탈퇴</string>
+
+    <!--  Audio rooms list page  -->
+    <string name="your_audio_room_header">내 오디오 룸</string>
+    <string name="turnip_audio_room_title">turnip 룸에서 즐겨 보세요</string>
+    <string name="others_audio_room_title">이용할 수 있는 룸</string>
+    <string name="enter_button_text">입력</string>
+    <string name="claim_audio_room">룸 신청</string>
+    <string name="claim_now_text">지금 신청</string>
+    <string name="your_audio_room_title">오디오 룸</string>
+    <string name="get_started_with_clubs_tex">클럽을 시작해 보세요</string>
+    <string name="get_started_with_clubs_sub_heading_tex">첫 번째 클럽을 신청할 준비가 되었습니다. 어서 시작하여 즐겨 보세요!</string>
+    <string name="your_club_title">내 클럽</string>
+    <string name="your_audio_room_sub_title">가입하여 신청</string>
+    <string name="leave_room">나가기</string>
+    <string name="dot">\u00b7</string>
+    <string name="getting_room_info">룸 정보를 가져오는 중…</string>
+
+    <string name="login_with_facebook">Facebook으로 로그인</string>
+    <string name="signup_with_facebook">Facebook으로 가입</string>
+    <string name="login_with_gmail">Gmail로 로그인</string>
+    <string name="signup_with_gmail">Gmail로 가입</string>
+    <string name="signup_to_claim_your_audio_room">오디오 룸을 신청하려면 가입하세요</string>
+    <string name="signup_to_claim_club">클럽을 신청하려면 가입하세요</string>
+    <string name="login_to_claim_club">로그인하여 클럽 확인</string>
+    <string name="signup_to_claim_club_sub_heading">클럽을 이용하려면 먼저 가입해야 합니다</string>
+    <string name="login_to_claim_club_sub_heading">클럽을 보시려면 먼저 로그인해야 합니다</string>
+    <string name="signup_now">지금 가입</string>
+    <string name="room_switch_warning">한 번에 하나의 룸에만 참가할 수 있습니다.\n새 룸에 입장하면 \n이 방을 나가게 됩니다.</string>
+    <string name="room_continue">계속</string>
+    <string name="leave_room_of">%s에서 나갈까요?</string>
+    <string name="room_details_host_name">%s 👑</string>
+    <string name="room_details_admin_name">%s</string>
+    <string name="tap_to_return_to_room">탭 하여 룸으로 돌아가기</string>
+    <string name="empty_audio_room_invite_text">여기엔 아무도 없어요. 나중에 다시 오거나 링크를 통해 사람들을 초대하세요.</string>
+    <string name="empty_audio_room_owner_invite_text">여긴 우리뿐이에요. 가서 다른 친구들을 초대해 보세요 :(.</string>
+    <string name="share_invite_text">초대 공유</string>
+    <string name="error_accessing_room">오디오 룸에 접근하는 동안 예기치 않은 오류가 발생했습니다. 다시 시도해 주세요.</string>
+    <string name="try_again">다시 시도하세요</string>
+    <string name="oopsie_something_s_wrong">이런! 뭔가 잘못되었습니다</string>
+    <string name="shhh_the_cat_s_awake">이런! 뭔가가 잘못되었어요</string>
+    <string name="error_desc_room_details">룸에 입장하는 동안 예기치 않은 오류가 발생했습니다. 다시 시도해 주세요.</string>
+    <string name="audio_off">오디오 끄기</string>
+
+    <string name="speaker_text">발표자</string>
+    <string name="phone_text">전화</string>
+    <string name="audio_off_text">오디오 끄기</string>
+
+    <string name="empty_club_no_room_title">아직 생성된 룸이 없습니다</string>
+    <string name="empty_club_no_room_sub_title">새 룸을 만들어 클럽을 시작해 보세요</string>
+    <string name="empty_club_no_room_cta_text">첫 번째 룸 생성</string>
+
+
+    <string name="select_a_club_title">클럽 선택</string>
+    <string name="select_a_club_sub_title">이 룸을 어디에 만들까요?</string>
+    <string name="start_a_new_club_tet">새 클럽 시작</string>
+
+    <string name="personal_text">개인</string>
+    <string name="personal_room_text">개인 룸</string>
+    <string name="club_room_text">클럽 룸</string>
+    <string name="create_a_room_title">룸 시작하기</string>
+    <string name="name_your_room_title">룸 이름 지정</string>
+    <string name="set_room_icon_title">룸 아이콘 설정</string>
+    <string name="create_room_info_text">개인 룸은 기본적으로 비공개입니다</string>
+    <string name="create_room_inside_club_info_text">룸 정보는 언제든지 수정할 수 있습니다</string>
+    <string name="room_about_text">주제는 무엇인가요?</string>
+    <string name="with_text">누구와?</string>
+    <string name="where_text">어디서?</string>
+
+    <string name="create_a_club_title">클럽 시작</string>
+    <string name="create_a_club_room_title">클럽 룸 생성</string>
+    <string name="name_your_room_text">무엇에 관한 룸인가요?</string>
+    <string name="name_your_club_title">클럽 이름</string>
+    <string name="set_club_icon_title">클럽 아이콘 설정</string>
+    <string name="create_club_info_text">클럽은 항상 비공개입니다. 클럽을 생성한 후 사용자를 초대할 수 있습니다.</string>
+    <string name="club_about_text">무엇에 관한 클럽인가요?</string>
+
+    <string name="now_owned_club_title">내 소유의 클럽</string>
+    <string name="now_owned_club_sub_title">클럽을 가지고 있지 않으시네요. 클럽 룸을 만들려면 새 클럽을 시작하세요</string>
+    <string name="create_a_club_button_text">시작</string>
+    <string name="create_a_room_button_text">룸 시작</string>
+    <string name="no_club_owned_start_button_text">클럽 시작</string>
+
+    <string name="create_club_room_button_text">시작</string>
+    <string name="create_personal_room_button_text">룸 시작</string>
+    <string name="create_personal_room_text">개인 룸 생성</string>
+    <string name="create_a_new_room">새 룸 생성</string>
+    <string name="club_name">클럽 이름</string>
+    <string name="share_club_invite">클럽 초대 공유</string>
+    <string name="share_room_invite">룸 초대 공유</string>
+    <string name="delete_club_permanently">클럽 영구 삭제</string>
+    <string name="room_name">룸 이름</string>
+    <string name="delete_room_permanently">룸 삭제</string>
+    <string name="participants">참가자</string>
+    <string name="member_host_tag">%s (호스트) 📌</string>
+    <string name="remove">삭제</string>
+    <string name="remove_user_desc">이 사용자를 추방하면\n초대 링크에서 다시 참여할 수 있습니다.</string>
+    <string name="remove_from_room">%s 님을 룸에서 추방</string>
+    <string name="remove_from_club">%s 님을 클럽에서 추방</string>
+
+    <string name="club_members">클럽 멤버(%s)</string>
+    <string name="room_members">참가자(%s)</string>
+    <string name="members">멤버</string>
+    <string name="owner">%s(방장)</string>
+
+    <string name="leave_club">클럽을 나갈까요?</string>
+    <string name="confirm_leave_club">클럽을 나가면 모든 클럽 룸을 이용할 수 있습니다.</string>
+    <string name="leave_club_cta">클럽 나가기</string>
+    <string name="permissions_description">생방송을 하려면 ‘Turnip’ 오디오 접근 권한을 허용하세요. \n걱정 마세요. 라이브를 시작하기 전에 오디오를 끌 수 있으니까요.</string>
+    <string name="audio_lobby_text">오디오 로비</string>
+    <string name="room_details_text">룸 정보</string>
+    <string name="chat_text">채팅</string>
+    <string name="event_start_Text">이벤트 시작</string>
+    <string name="win_prize_text">가치 있는 상금 획득</string>
+    <string name="slot_left_text">남은 총 슬롯</string>
+    <string name="whats_happening_text">주제는 무엇인가요?</string>
+    <string name="add_details_text">정보 추가</string>
+    <string name="edit_details_text">정보 수정</string>
+
+    <string name="tell_us_more_text">자세히...</string>
+    <string name="club_info_description_details">이벤트를 설명하고 규칙 등을 추가합니다.</string>
+    <string name="when_text">언제 시작하나요</string>
+    <string name="prize_money_text">상금( ₹ )</string>
+    <string name="add_text">추가</string>
+    <string name="maybe_later_text">나중에</string>
+    <string name="prize_money_title">상금( ₹ )</string>
+
+    <string name="basic_info_text">기본 정보</string>
+    <string name="registrations_title_text">등록</string>
+    <string name="require_registration_text">등록 필요</string>
+    <string name="register_text">등록</string>
+    <string name="payments_text">결제금</string>
+    <string name="register_now_text">지금 등록</string>
+
+    <string name="no_chats_yet_text">아직 채팅이 없습니다</string>
+    <string name="user_registered_title">축하해요! 참여했어요</string>
+    <string name="user_registered_sub_title">이제 오디오 로비와 채팅 영역을 이용할 수 있어요.</string>
+    <string name="empty_chat_details_text">아무도 없는 공간은 무서워요! 인사👋를 하거나 키우는 고양이😻에 대해 이야기하며 turnip를 따뜻하게 데워 보세요🔥.</string>
+    <string name="you_are_now_a_club_admin">클럽 관리자가 되었습니다</string>
+    <string name="as_an_admin_you_can_now">관리자는 다음을 수행할 수 있습니다.</string>
+    <string name="create_and_delete_rooms">룸 생성 및 삭제</string>
+    <string name="remove_members_for_bad_behaviour">잘못된 행동을 한 멤버 제거</string>
+    <string name="learn_more">자세히 보기</string>
+    <string name="make_club_admin">클럽 관리자로 설정</string>
+    <string name="make_room_admin">클럽 관리자로 설정</string>
+    <string name="remove_club_admin">관리자 권한 해제</string>
+    <string name="edit_club_details">클럽 정보 수정</string>
+    <string name="edit_room_details">룸 정보 수정</string>
+    <string name="exit_club_permanently">클럽 영구 탈퇴</string>
+
+
+    <string name="require_registration_title">등록 필요</string>
+    <string name="require_registration__unchecked_desc">선택 시 참가자로부터 원하는 세부 정보를 선택해야 합니다</string>
+    <string name="require_registration__checked_desc">등록 시 참가자에게 원하는 정보를 선택하세요</string>
+    <string name="mandatory_text">필수 사항인가요?</string>
+    <string name="end_registration_title">💡 나중에 언제든지 등록을 마칠 수 있습니다.</string>
+    <string name="limited_slots_title">제한된 슬롯</string>
+    <string name="limited_slots_uncheck_desc">선택 시 이벤트에서 원하는 최대 용량을 입력해야 합니다</string>
+    <string name="limited_slots_checked_desc">이벤트에서 원하는 최대 용량을 입력하세요</string>
+    <string name="total_slots_title">🎰 총 슬롯</string>
+    <string name="enter_number_text">번호 입력</string>
+    <string name="entry_fee_text">참가비</string>
+    <string name="total_slots_desc">💡 참가자 등록이 완료되면 슬롯이 채워집니다. 슬롯은 나중에 수동으로 늘릴 수 있습니다.</string>
+    <string name="audio_locked_title">오디오 로비 잠금</string>
+    <string name="audio_locked_desc">먼저 이벤트에 등록하면 오디오 로비를 이용할 수 있습니다</string>
+    <string name="chat_locked_title">채팅 잠김</string>
+    <string name="chat_locked_desc">먼저 이벤트에 등록하면 채팅을 이용할 수 있습니다</string>
+
+    <string name="proceed_to_pay_text">결제 진행</string>
+    <string name="donate_for_free">무료로 후원 </string>
+    <string name="donate_for_price">%d₹ 후원</string>
+    <string name="proceed_to_donate_subtitle">결제 게이트웨이로 리디렉션됩니다</string>
+    <string name="proceed_to_pay_subtitle_text">보안 결제 게이트웨이로 리디렉션됩니다</string>
+    <string name="payment_warning_text">🚨 유의사항: 결제 완료 후에는 취소 및 환불이 불가능합니다.</string>
+    <string name="done_text">완료</string>
+    <string name="registration_full">이런! 모든 슬롯이 꽉 찼어요.</string>
+    <string name="registration_ended">이런! 등록이 끝났어요!</string>
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="all_entries_text">모든 참가자 보기</string>
+    <string name="all_entries_text_with_count">모든 참가자 보기(%d)</string>
+    <string name="view_all_entries_toast_message">등록자에 대한 자세한 내용을 보시려면 Turnip 팀에 문의하거나 hello@turnip로 이메일을 보내세요</string>
+    <string name="end_registration_text">등록 마침</string>
+    <string name="end_registration_with_elipses_text">등록을 마칩니다...</string>
+    <string name="will_you_be_charging_for_this">청구하시겠습니까?</string>
+    <string name="payment_enable_subtitle">금액을 INR로 입력하세요.</string>
+    <string name="payment_disable_subtitle">선택 시 금액을 INR로 입력해야 합니다</string>
+    <string name="entry_amount">💳 참가비 ( ₹ )</string>
+    <string name="payment_hint">💡 결제가 시작되면 금액은 언제든지 수정할 수 있습니다.</string>
+    <string name="cancel_text">취소</string>
+    <string name="disable_button_text">네, 사용 안 함</string>
+    <string name="end_now_text">지금 종료</string>
+    <string name="end_registration_desc_text">종료하면 참가자가 더 이상 등록을 할 수 없으며 등록을 재시작할 수도 없습니다.</string>
+    <string name="registration_closed_title">등록 종료</string>
+    <string name="registration_closed_desc">일단 종료하면 다시 등록할 수 없습니다</string>
+    <string name="disable_registration_title">등록을 비활성화할까요?</string>
+    <string name="disable_registration_desc">등록을 끄더라도 링크를 가진 사용자는 여전히 오디오와 채팅 로비에 접속하기 위해 금액을 지불할 수 있습니다. 정말 비활성화하시겠습니까?</string>
+    <string name="entry_amount_text">₹ %d</string>
+
+    <string name="cannot_edit_payment_title">결제를 수정할 수 없습니다!</string>
+    <string name="cannot_edit_payment_subtitle">등록이 종료되면 결제금액을 수정할 수 없습니다.</string>
+    <string name="you_can_edit_or_remove_the_note_anytime">💡 고정 노트는 언제든지 수정하거나 제거할 수 있습니다.</string>
+    <string name="add_note">노트 추가</string>
+    <string name="hint_enter_message_here">이곳에 메시지를 입력하세요...</string>
+    <string name="pinned_note">고정 노트</string>
+    <string name="remove_pinned_note">고정 노트를 제거할까요?</string>
+    <string name="confirm_remove_note">노트를 제거할까요?</string>
+    <string name="edit_note">노트 수정</string>
+    <string name="response_summary">응답 요약</string>
+    <string name="this_is_mandatory">이 칸은 필수입니다</string>
+
+    <string name="audio_lobby_setting_text">오디오 로비 설정</string>
+    <string name="enable_audience_title">청취자 섹션 사용</string>
+    <string name="enable_audience_desc">오디오 로비에 청취자 섹션이 생성됩니다</string>
+    <string name="enable_audience_info1">방장 및 관리자는 발표자가 됩니다.</string>
+    <string name="enable_audience_info2">다른 참여자는 모두 청취자가 됩니다.</string>
+    <string name="enable_audience_info3">방장 및 관리자는 청취자가 발언을 할 수 있도록 초대할 수 있습니다.</string>
+
+    <string name="remove_from_room_text">룸에서 제거</string>
+    <string name="ban_from_club_text">룸에서 차단</string>
+    <string name="report_text">신고</string>
+    <string name="move_audience_text">청취자로 돌아가기</string>
+    <string name="mute_text">음소거</string>
+    <string name="move_publisher_text">발표자 지명</string>
+    <string name="publisher_notification_text">발표자가 되었습니다. 이제 음소거를 해제하고 말할 수 있습니다. </string>
+    <string name="audience_notification_text">방장에 의해 음소거되었습니다</string>
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="hello_blank_fragment">Hello blank fragment</string>
+
+
+    <string name="donate_title_text">스티커 후원</string>
+    <string name="sticker_received">스티커 받음(%d)</string>
+    <string name="donation_sent">내 후원(%d)</string>
+    <string name="no_sticker_received">스티커 받음</string>
+    <string name="donate_subtitle_text">후원할 스티커를 선택하여 좋아하는 크리에이터를 응원하세요</string>
+    <string name="donated_stickers_text">생방송 중 후원한 금액은 생방송에 스티커로 표시됩니다</string>
+    <string name="donated_stickers_participant_text">스트리머가 생방송 중인 경우 생방송에서도 후원 스티커를 확인할 수 있습니다</string>
+
+    <string name="no_stickers_text">아직 받은 스티커가 없어요</string>
+    <string name="no_sticker_desc_text">커뮤니티 또는 팬에게 스티커 후원을 요청하세요 ❣️</string>
+
+    <string name="all_sticers_text">모든 스티커</string>
+    <string name="your_donations">내 후원</string>
+    <string name="your_donations_desc_text">후원한 모든 스티커가 여기에 표시됩니다</string>
+    <string name="all_stickers_desc_text">팬이 이 스티커 중 하나를 후원함으로써 사랑과 응원을 보낼 수 있습니다</string>
+    <string name="new_text">신규</string>
+    <string name="payment_success_text">👏 야호! %d을(를) 후원했어요 </string>
+    <string name="donation_success_text">👏 야호! 후원을 했어요 </string>
+    <string name="user_role">사용자 역할</string>
+    <string name="remove_from_club_text">클럽에서 추방</string>
+    <string name="teammates">팀원</string>
+    <string name="viewers">시청자</string>
+    <string name="enter_amount">금액 입력</string>
+    <string name="edit_room_later">룸 정보는 언제든지 수정할 수 있습니다</string>
+    <string name="view_with_community">클럽에서 커뮤니티에 활기를 불어넣으세요</string>
+    <string name="run_fun_events">재미있는 커뮤니티 이벤트 개최</string>
+    <string name="invite_fans">재미있는 커뮤니티 이벤트 개최</string>
+    <string name="talk_to_teammates">게임 중 팀원들과 대화</string>
+    <string name="grow_superfast">커뮤니티를 빠르게 성장</string>
+    <string name="user_club_desc">다른 사람들이 클럽을 어떻게 사용하는지 확인해 봐요</string>
+    <string name="got_it">알겠어요. 고마워요</string>
+    <string name="club_coachmark1">생성 및 가입한 클럽은 여기에 표시됩니다.</string>
+    <string name="skip">건너뛰기</string>
+    <string name="donation_stickers_title">후원 스티커</string>
+    <string name="donation_stickers_desc">이제 팬들이 스티커를 후원하여 응원할 수 있습니다</string>
+    <string name="donate_sticker_title">스티커 후원</string>
+    <string name="donate_sticker_desc">스티커 후원</string>
+    <string name="donated_by">후원: </string>
+    <string name="woho_club_claimed">야호! 첫 번째 클럽을 받았어요</string>
+    <string name="support_stream_title">스티커 후원으로 스트리머 응원하기 </string>
+    <string name="support_stream_desc">팬은 Turnip 스티커를 후원하여 좋아하는 스트리머를 응원할 수 있어요 ❣️</string>
+    <string name="start_donating">방장이 후원을 활성화하는 즉시 후원을 시작할 수 있습니다</string>
+    <string name="getting_you_in">입장 중...</string>
+    <string name="all_rooms">모든 룸</string>
+    <string name="sneak_peak">맛보기</string>
+    <string name="what_are_clubs">클럽이 뭐예요?</string>
+    <string name="donated_sticker_notification">후원한 금액과 스티커는 스트리머에게 전송됩니다. 계속 응원하세요 😍.</string>
+    <string name="audience_text">청취자</string>
+    <string name="club_coachmark_text2">여기에서 생성 및 가입한 모든 클럽 룸을 이용할 수 있습니다.</string>
+    <string name="already_a_member">이미 가입하셨나요?</string>
+    <string name="login_text">로그인</string>
+    <string name="incoming_payments_notify_text">이 룸에 들어오는 모든 지불금은 클럽 주인의 은행 계좌로 전송됩니다.</string>
+    <string name="minium_payment_hint">최소 금액 ₹2 </string>
+
+
+</resources>

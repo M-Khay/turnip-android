@@ -1,0 +1,27 @@
+<?xml version='1.0' encoding='UTF-8'?><resources>
+    <string name="app_name">Turnip</string>
+    <string name="action_settings">設定</string>
+
+    <!-- Strings used for fragments for navigation -->
+    <string name="first_fragment_label">最初のFragment</string>
+    <string name="second_fragment_label">2番目のFragment</string>
+    <string name="onboarding_first_lable">Youtube、Facebook、Twitchへの</string>
+    <string name="onboarding_first_desc">ゲームやイベントのマルチ配信無料！</string>
+    <string name="onboarding_second_lable">テーマ別のオーバーレイやタイトル </string>
+    <string name="onboarding_second_desc">案などを使って簡単に設定できちゃう！</string>
+    <string name="onboarding_third_lable">クラブ内のノリを楽しみコミュニティと</string>
+    <string name="onboarding_third_desc">楽しいイベントを開催しよう</string>
+    <string name="get_started">はじめる</string>
+    <string name="try_it">試す</string>
+    <string name="my_room">ルーム</string>
+    <string name="stream_now">今すぐ配信</string>
+    <string name="audio_rooms_introducing_text">ご紹介：</string>
+    <string name="audio_room_title_text">オーディオルーム</string>
+    <string name="welcome_text_heading">Turnipへようこそ！</string>
+    <string name="welcome_text_sub_heading">Turnipでは驚くほど簡単にライブ配信をはじめて、コミュニティとつながることができます</string>
+    <string name="welcome_text_point_1">クラブやルームの中でコミュニティイベントを開催</string>
+    <string name="welcome_text_point_2">Youtube、Facebook、Twitchで1,000タイトル以上のゲームを配信</string>
+    <string name="run_clubs">クラブを運営</string>
+    <string name="facebook_client_token">4e7dabb4811ccbbb6e6e7c7b0f1559c4</string>
+
+</resources>

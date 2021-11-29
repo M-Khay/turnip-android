@@ -80,11 +80,10 @@ object ToastUtil {
 
 
     private fun onToastMessageDurationCompleted() {
-
         if (chatsToastQueue.isNotEmpty()) {
             applyTurnipToastView(chatsToastQueue.remove())
         } else {
-            viewGoneAnimator(turnipToastView!!)
+            turnipToastView?.visibility = View.GONE
             turnipToastShowing = false
             turnipToastView = null
         }
@@ -111,6 +110,8 @@ object ToastUtil {
             .setListener(object : AnimatorListenerAdapter() {
                 override fun onAnimationEnd(animation: Animator?) {
                     view.visibility = View.GONE
+                    turnipToastShowing = false
+                    turnipToastView = null
                 }
             })
     }

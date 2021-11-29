@@ -330,10 +330,16 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
             infobarModel.overlayUrl?.split("?")?.get(0)
 
     private fun addGifExtension(url : String?) : String {
-        return if (url.isNullOrEmpty()) {
-            ""
-        } else {
-            "$url.gif"
+        return when {
+            url.isNullOrEmpty() -> {
+                ""
+            }
+            url.contains("gif") -> {
+                "$url"
+            }
+            else -> {
+                "$url.gif"
+            }
         }
     }
 

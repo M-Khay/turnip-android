@@ -1,0 +1,27 @@
+<?xml version='1.0' encoding='UTF-8'?><resources>
+    <string name="app_name">Turnip</string>
+    <string name="action_settings">설정</string>
+
+    <!-- Strings used for fragments for navigation -->
+    <string name="first_fragment_label">첫 번째 조각</string>
+    <string name="second_fragment_label">두 번째 조각</string>
+    <string name="onboarding_first_lable">멀티 스트리밍 게임, Youtube, Facebook 및 Twitch</string>
+    <string name="onboarding_first_desc">에서 무료로 이벤트를 해 보세요!</string>
+    <string name="onboarding_second_lable">테마 오버레이, 제목 제안 등을 통해 </string>
+    <string name="onboarding_second_desc">간단하게 설정할 수 있습니다! </string>
+    <string name="onboarding_third_lable">클럽에서 즐거운 시간을 보내고, 커뮤니티에서</string>
+    <string name="onboarding_third_desc">재미있는 이벤트도 열어 보세요</string>
+    <string name="get_started">시작하기</string>
+    <string name="try_it">시도하기</string>
+    <string name="my_room">룸</string>
+    <string name="stream_now">방송하기</string>
+    <string name="audio_rooms_introducing_text">소개</string>
+    <string name="audio_room_title_text">오디오 룸</string>
+    <string name="welcome_text_heading">Turnip 입장을 환영합니다!</string>
+    <string name="welcome_text_sub_heading">Turnip에서 커뮤니티와의 상호 작용 및 생방송을 간단하게 해 보세요</string>
+    <string name="welcome_text_point_1">클럽 및 룸 내에서 커뮤니티 이벤트 실행</string>
+    <string name="welcome_text_point_2">Youtube, Facebook 및 Twitch에서 1000개 이상의 게임 스트리밍</string>
+    <string name="run_clubs">클럽 관리</string>
+    <string name="facebook_client_token">4e7dabb4811ccbbb6e6e7c7b0f1559c4</string>
+
+</resources>

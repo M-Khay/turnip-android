@@ -1,0 +1,288 @@
+<?xml version='1.0' encoding='UTF-8'?><resources>
+    <string name="start_stream">방송 시작</string>
+    <string name="stop_stream">방송 중지</string>
+    <string name="channel_name">turnip_방송</string>
+    <string name="channel_description">turnip 방송 포어그라운드 서비스</string>
+    <string name="permission_request">Turnip은 방송 중 오디오를 녹음하기 위해 오디오 권한이 필요합니다</string>
+
+    <string name="stream_select_fragment_label">게임 방송 조각</string>
+    <string name="stream_start_fragment_label">방송 시작 조각</string>
+    <string name="stream_end_fragment_label">시작 종료 조각</string>
+
+    <string name="stream_already_live_fragment_label">진행 중인 조각 시작</string>
+
+    <string name="profile_fragment_label">프로필 조각</string>
+    <string name="stream_title_label">방송 이름</string>
+    <string name="stream_desc_label">방송 소개</string>
+    <string name="prefilled_last_used_text">마지막에 사용한 프로필</string>
+
+    <string name="stream_mood_label">기분은 어때요?</string>
+    <string name="stream_team_option_label">플레이 스타일은 어떤가요?</string>
+    <string name="stream_language_label">어떤 언어로 방송할 건가요?</string>
+    <string name="stream_quality_title_label">방송 품질</string>
+    <string name="stream_on_label">방송 켜기</string>
+    <string name="stream_game_label">게임 선택</string>
+    <string name="stream_select_language_text">언어 선택</string>
+    <string name="stream_type_solo">혼자</string>
+    <string name="stream_type_team">팀</string>
+    <string name="next">다음</string>
+    <string name="back">뒤로</string>
+    <string name="previous">이전</string>
+
+    <string name="hello_first_fragment">Hello first fragment</string>
+    <string name="hello_second_fragment">두 번째 조각. Arg: %1$s</string>
+
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="hello_blank_fragment">Hello blank fragment</string>
+    <string name="stream_setup_fragment_label">“방송 설정 조각”</string>
+    <string name="high">높음</string>
+    <string name="medium">보통</string>
+    <string name="low">낮음</string>
+    <string name="camera"> 카메라 </string>
+    <string name="microphone">마이크</string>
+    <string name="relaxed">편안함</string>
+    <string name="afternoon_fun">오후의 즐거움</string>
+    <string name="stream_game_fragment_label">StreamerSetupGameDescriptionFragment</string>
+    <string name="auto">자동</string>
+    <string name="stream_details_label">방송 정보</string>
+    <string name="youtube">Youtube</string>
+    <string name="facebook">Facebook</string>
+    <string name="twitch">Twitch</string>
+    <string name="custom_rtmp">사용자 지정 RTMP</string>
+    <string name="stream_quality_label">방송 품질</string>
+    <string name="stream_quality_info">인터넷 연결이 느리거나 데이터를 절약하려면 방송 품질을 더 낮게 설정하세요.</string>
+    <string name="_240p">240p</string>
+    <string name="_360p">360p</string>
+    <string name="_480p">480p</string>
+    <string name="_480p_autoselect">480p . 1Mbps 필요</string>
+    <string name="_720p">720p</string>
+    <string name="_1080p">1080p</string>
+    <string name="needs_1_mbps"> . 1Mbps 필요</string>
+    <string name="needs_500_kbps"> . 500Kbps 필요</string>
+    <string name="needs_250_kbps"> . 250Kbps 필요</string>
+    <string name="needs_1_5_mbps"> . 1.5Mbps 필요</string>
+    <string name="needs_2_mbps"> . 2Mbps 필요</string>
+    <string name="recommended_for_current_connection_auto">권장</string>
+    <string name="all">모두</string>
+    <string name="no_subscribers_emptystate">아직 신규 구독자가 없습니다</string>
+    <string name="no_donations_emptystate">아직 후원이 없습니다</string>
+    <string name="no_chat_emptystate">아직 채팅이 없습니다</string>
+    <string name="chat">채팅</string>
+    <string name="subscribers">구독자</string>
+    <string name="donations">후원</string>
+    <string name="leaderboard">리더보드</string>
+    <string name="effects">효과</string>
+    <string name="not_installed">게임이 설치되지 않음</string>
+    <string name="install">설치</string>
+    <string name="game_not_installed">플레이 스토어에서 게임을 다운로드하여 생방송을 해 보세요.</string>
+    <string name="stream_desc_note">✨ 눈에 띄는 제목과 소개가 있는 방송은 주목받을 확률이 더 높아요.</string>
+    <string name="stream_setup_note">😍 여러 플랫폼에서 동시에 스트리밍할 수 있습니다</string>
+    <string name="start_streaming">방송 시작</string>
+
+    <string name="stream_channel_title_youtube">Youtube 채널</string>
+    <string name="stream_channel_info_youtube">YouTube에서 방송할 채널을 선택하세요.</string>
+
+    <string name="stream_channel_title_facebook">Facebook 페이지</string>
+    <string name="stream_channel_info_facebook">Facebook에서 방송할 페이지를 선택하세요.</string>
+    <string name="stream_channel_title_twitch">Twitch 채널</string>
+    <string name="stream_channel_info_twitch">Facebook에서 방송할 채널을 선택하세요.</string>
+    <string name="select_a_game_add_your_stream_accounts_and_start_streaming">게임을 선택하고 방송 계정을 추가한 뒤 방송을 시작하세요.</string>
+    <string name="setup_stream">방송 설정</string>
+    <string name="live_stream_ended">생방송 종료됨</string>
+    <string name="excited_emoji">🤩</string>
+    <string name="you_were_simply_amazing_there_it_s_time_to_take_a_break">정말 대단했어요! 물을 마시고 휴식을 취하는 것을 잊지 마세요.</string>
+    <string name="stream_again">다시 방송하기</string>
+    <string name="no_more_games">게임이 더 이상 없습니다</string>
+    <string name="game_not_installed_note">⚠️ 게임을 설치하지 않았다면, 설정 후 홈 화면으로 이동합니다.</string>
+    <string name="continue_anyway">무시하고 계속</string>
+    <string name="install_game">게임 설치</string>
+    <string name="info_bar_details">정보 표시줄 정보</string>
+    <string name="save">저장</string>
+    <string name="mute">   음소거 </string>
+
+    <string name="stop"> 중지 </string>
+    <string name="overlay_portrait_desc">👉 지금은 가로 모드만 지원됩니다. 방송 채팅, 후원 등을 확인하려면 가로 모드로 전환하세요.</string>
+    <string name="settings">설정</string>
+    <string name="remove">삭제</string>
+    <string name="select">선택</string>
+    <string name="replace">교체</string>
+    <string name="stop_streaming">방송을 중지하시겠습니까?</string>
+    <string name="cancel_streaming">방송을 취소하시겠습니까?</string>
+    <string name="cancel_streaming_desc">"정말로 방송을 취소하시겠습니까?"</string>
+    <string name="stop_streaming_desc">“방송을 중지하시겠습니까?”</string>
+    <string name="camera_bubble_tooltip_text">여기를 클릭하여 방송 시작</string>
+    <string name="add_overlay_tooltip_text">여기를 클릭하여 오버레이 추가</string>
+    <string name="choose_another_account">다른 계정 선택</string>
+    <string name="more_games">기타 게임</string>
+    <string name="stream_preview">방송 미리 보기</string>
+    <string name="live">생방송</string>
+    <string name="ongoing_live_stream">진행 중인 생방송</string>
+    <string name="looks_like_you_have_an_ongoing_live_stream_end_stream_and_try_again">진행 중인 생방송이 있는 것 같습니다. 방송을 종료한 후 다시 시도하세요.</string>
+    <string name="end_stream">방송 종료</string>
+
+    <string name="your_streaming_accounts">내 스트리밍 계정</string>
+    <string name="no_account_added_yet">추가된 계정이 없습니다.</string>
+    <string name="add_account">다른 계정 추가</string>
+    <string name="write_to_us">메일 보내기</string>
+    <string name="give_feedback">피드백 보내기</string>
+    <string name="terms_amp_conditions"><![CDATA[이용약관]]></string>
+    <string name="privacy">개인 정보 보호 정책</string>
+    <string name="faq">FAQ</string>
+    <string name="stream_end">생방송 종료됨</string>
+    <string name="are_you_sure_you_want_to_remove">정말 제거하시겠습니까</string>
+    <string name="remove_account">계정 삭제</string>
+    <string name="all_chats">모든 채팅</string>
+    <string name="stream_will_only_be_visible_to">다음 사용자에게만 방송 표시:  </string>
+    <string name="stream_will_be_visible_to">다음 사용자에게 방송 표시:  </string>
+    <string name="private_stream">비공개 방송:</string>
+    <string name="logout">로그아웃</string>
+    <string name="stream_retry_dialog_description">인터넷 연결이 좋지 않거나 연결되지 않아 생방송이 중단되었습니다. 다시 시도하세요.</string>
+    <string name="stream_connect_retry_dialog_description">인터넷 연결이 좋지 않거나 연결되지 않아 연결할 수 없습니다. 다시 시도하세요.</string>
+    <string name="stream_retry_dialog_retry_button">재시도</string>
+    <string name="stream_retry_dialog_stop_button">방송 종료</string>
+    <string name="more">더 많이</string>
+    <string name="less">더 적게</string>
+    <string name="tab_layout_widget_title">위젯</string>
+    <string name="tab_layout_add_overlay_title">오버레이 선택</string>
+
+    <!-- DND Mode -->
+    <string name="dnd_mode_label_off">\'방해 금지\'를 켭니다 </string>
+    <string name="dnd_mode_label_on">\'방해 금지\' 모드가 켜져 있습니다 </string>
+    <string name="dnd_enable">활성화</string>
+
+
+    <!-- Shield Mode -->
+    <string name="shield_model_label_on">보호 모드 켜짐</string>
+    <!-- FAQ Mode -->
+    <string name="faq_heading">자주 묻는 질문</string>
+    <string name="faq_question_one">방송에서 게임 사운드/내부 오디오가 들리지 않아요.</string>
+    <string name="faq_answer_one">● 게임 사운드/내부 오디오는 Android 10 이상 버전에서만 작동합니다.\n\n\n● 일부 게임은 내부 오디오 스트리밍을 지원하지 않습니다. PubG, BGMI, COD, Free Fire, Among Us, Minecraft, 클래시 오브 클랜과 같은 게임에서는 이 기능이 활성화되어 있지만 기타 다른 게임에서는 비활성화됩니다.\n\n\n● Android 9 이하 사용자의 경우 게임 사운드를 송출하려면 이어폰/헤드폰 없이 모바일 스피커를 사용하여 방송하세요.\n\n\n● 여전히 이 문제가 계속되는 경우, 먼저 turnip 에서 생방송을 시작한 후 게임 마이크로 전환하세요.</string>
+    <string name="faq_question_two">게임 내에서 팀원과 대화하는 동시에 방송을 할 수 있나요?</string>
+    <string name="faq_answer_two">● Android 11 및 Android 9 이하의 기기는 2개의 앱이 동시에 마이크에 액세스하는 것을 지원하지 않습니다. 게임 마이크를 켜면 시청자는 방송에서 사용자의 소리를 들을 수 없으며 그 반대의 경우도 마찬가지입니다.\n\n\n● 해결책: 팀원들을 Turnip 오디오 룸으로 초대하세요. 대화하면서 동시에 방송을 할 수 있습니다. 시청자들은 귀하와 귀하의 팀 동료들의 목소리를 방송에서 들을 수 있습니다[비디오: https://www.youtube.com/watch?v=EpsixQBYO28 ].\n\n\n● 참고: Turnip 오디오 룸을 사용하는 경우 게임 마이크를 켜지 마세요.</string>
+    <string name="faq_question_three">팀원의 사운드가 방송에 들리지 않아요.</string>
+    <string name="faq_answer_three">● Free Fire, Mobile Legends의 경우: 게임 마이크가 켜져 있는 상태로는 FreeFire, Mobile Legends에서 팀원들의 음성이 송출되지 않습니다.\n\n\n● 해결책: 팀원들을 Turnip오디오 룸으로 초대하세요. 대화하면서 동시에 방송을 할 수 있습니다. 이제 팀원의 목소리가 들리게 될 것입니다[비디오: https://www.youtube.com/watch?v=nJ7m6ijDOic ].\n\n\n● 참고: Turnip 오디오 룸을 사용하는 경우 게임 마이크를 켜지 마세요.</string>
+    <string name="faq_question_four">마이크 문제: 방송하는 동안 Discord를 사용할 수 있나요?</string>
+    <string name="faq_answer_four">● 팀원에게 Discord가 들리지 않거나, 방송이 되지 않거나, 팀원이 방송을 듣지 못하는 등의 문제가 발생하는 경우, 대신 Turnip 오디오 룸을 사용하세요.\n\n\n● 해결책: Turnip 오디오 룸과 방송에서 동시에 팀원들과 대화하세요. 마이크 문제가 일어나지 않습니다[비디오: https://www.youtube.com/watch?v=EpsixQBYO28 ].\n\n\n● 참고: Turnip 오디오 룸을 사용하는 경우 게임 마이크를 켜지 마세요.</string>
+    <!-- Reconnect Stream -->
+    <string name="reconnect_title">방송 재연결</string>
+    <string name="reconnect_text">재연결</string>
+    <string name="reconnect_description">YouTube에서 논스톱 버퍼링이 발생하는 경우 방송을 재연결하세요. 문제가 해결될 수 있습니다. </string>
+
+    <!-- FAQ -->
+    <string name="faqs">FAQ</string>
+    <string name="discord_support">Discord로 연락하기</string>
+    <string name="audio_issues">오디오 문제가 있습니까? </string>
+    <string name="view_faqs">FAQ 보기</string>
+    <string name="stream_time_min">00:%s</string>
+    <string name="stream_time_hour">0%s</string>
+    <string name="use_slider_to_adjust_the_volume">\u00b7 슬라이더를 사용하여 볼륨 조정</string>
+    <string name="internal_audio">내부 오디오</string>
+    <string name="bit_rate_description">방송 버퍼링 문제가 있을 경우 더 낮은 비트레이트를 사용해 보세요</string>
+    <string name="bit_rate_title">비트레이트 조정</string>
+    <string name="restart_stream_msg">방송이 예기치 않게 중단되었습니다. 방송에 다시 연결할까요?</string>
+    <string name="restart_stream_reconnect_btn">재연결</string>
+
+    <!-- Thumbnail Strings -->
+
+    <string name="thumbnail_label">썸네일 추가</string>
+    <string name="guideline_label">가이드라인</string>
+    <string name="upload_thumbnail_title">썸네일 업로드</string>
+    <string name="upload_thumbnail_sub_title">.jpg 및 .png 파일 지원</string>
+    <string name="thumbnail_supported_format_label">.jpg 및 .png 파일 지원</string>
+    <string name="change_thumbnail_label">탭 하여 변경 또는 제거</string>
+    <string name="thumbnail_preview">썸네일 미리 보기</string>
+
+    <string name="thumbnail_guideline1">이미지의 최소 해상도는 1280x720px이어야 합니다.</string>
+    <string name="thumbnail_guideline2">YouTube 및 Facebook에서 가장 많이 사용되는 16:9 화면비를 사용해 보세요.</string>
+    <string name="thumbnail_guideline3">지원되는 이미지 형식은 .jpg 및 .png입니다.</string>
+    <string name="thumbnail_guideline4">이미지 크기는 2MB 미만이어야 합니다.</string>
+
+    <string name="thumbnail_guideline_label">썸네일 가이드라인</string>
+    <string name="thumbnail_guideline_dot">●</string>
+    <string name="thumbnail_uploading_label">업로드 중...</string>
+
+    <string name="thumbnail_error_uploading">업로드 오류</string>
+    <string name="thumbnail_error_uploading_details">이미지 크기는 2MB 미만이어야 합니다. 다시 업로드하세요.</string>
+    <string name="thumbnail_upload_again">다시 업로드</string>
+    <string name="thumbnail_change">이미지 변경</string>
+    <string name="thumbnail_remove">이미지 삭제</string>
+
+
+    <!-- Custom Banner Strings -->
+    <string name="add_custom_banner">사용자 지정 오버레이 업로드</string>
+    <string name="custom_banner_allowed_properties_hint">.jpg, 및 .png 파일 지원 | 권장 해상도는 1920x96 px | 허용 높이 최대 120px</string>
+
+    <string name="next_stream_info_text">다음: 스트리밍 정보</string>
+    <string name="next_stream_setting_text">다음: 스트리밍 설정</string>
+    <string name="next_stream_preview_text">다음: 스트리밍 미리 보기</string>
+
+    <string name="adjust_bitrate_title">비트레이트 조정</string>
+    <string name="adjust_bitrate_description">방송 버퍼링 문제가 있을 경우 더 낮은 비트레이트를 사용해 보세요</string>
+    <string name="frame_drop_warning">“인터넷 연결이 불안정한 것 같습니다. 더 나은 방송 경험을 위해 비트레이트를 조정해 주세요!!”</string>
+    <string name="confirm_delete_room">룸은 한번 삭제하면 더 이상 이용할 수 없습니다.\n정말 삭제할까요?</string>
+    <string name="delete_room">룸 삭제</string>
+    <string name="cancel">취소</string>
+    <string name="end_now_text">취소</string>
+    <string name="delete_room_sure">룸을 삭제할까요?</string>
+    <string name="delete_club">클럽을 삭제할까요?</string>
+    <string name="confirm_delete_club">한번 삭제하면 클럽을 이용할 수 없습니다.\n정말 삭제할까요?</string>
+    <string name="delete_club_confirm">클럽 삭제</string>
+    <string name="delete_room_confirm">룸 삭제</string>
+    <string name="confirm_muteUser">사용자는 아직 음소거를 해제할 수 있습니다</string>
+    <string name="mute_user">사용자 음소거</string>
+    <string name="mute_user_name">%s 음소거?</string>
+
+    <string name="create_a_room_hint_text">룸 이름 입력</string>
+    <string name="create_a_club_hint_text">클럽 이름 입력</string>
+
+    <string name="chat_alert_box_text">채팅 알림 상자</string>
+    <string name="new_text">신규</string>
+    <string name="account_number_not_match">계좌번호가 일치하지 않아요</string>
+    <string name="age_18_error">나이는 18세 이하일 수 없어요</string>
+    <string name="account_8_digit_error">계좌번호는 최소 8자리여야 합니다</string>
+    <string name="name_pan_4_digit_error">이름은 최소 4자여야 합니다</string>
+    <string name="phone_10_digit_error">전화번호는 최소 10자리여야 합니다</string>
+    <string name="edit">편집</string>
+    <string name="rtmp_note"><![CDATA[💡 방송 중에 RTMP 소스의 채팅, 구독자 및 후원은 표시되지 않습니다]]></string>
+    <string name="add_link">링크 추가</string>
+    <string name="rtmp_url">RTMP URL</string>
+    <string name="stream_key">방송 키</string>
+    <string name="click_here_text">여기를 클릭</string>
+
+
+    <string name="stream_delay_title">지연 추가</string>
+    <string name="stream_delay_sub_title">실제 방송 지연 시간은 다를 수 있습니다</string>
+
+    <string name="stream_delay_none_title">없음</string>
+    <string name="stream_delay_none_sub_title">실시간 상호작용 용</string>
+    <string name="stream_delay_30_sec_title">45초</string>
+    <string name="stream_delay_30_sec_sub_title">캐주얼 게임용</string>
+    <string name="stream_delay_60_sec_title">75초</string>
+    <string name="stream_delay_60_sec_sub_title">방송 저격 방지</string>
+    <string name="stream_delay_90_sec_title">105초</string>
+    <string name="stream_delay_90_sec_sub_title">대회 호스팅용</string>
+    <string name="op_turnip_stream">야호! Turnip 방송을 시작해요 🎊</string>
+    <string name="share_screenshot_stream">스크린샷을 찍어 승리를 공유해 보세요. 서프라이즈를 위해 @turnip_live를 태그하세요 😉</string>
+    <string name="no_active_room">활동 중인 룸이 없습니다 😴</string>
+    <string name="join_a_room">Turnip 오디오 룸을 시작하거나 참여하고 시청자를 초대하여 즐겨 보세요.</string>
+    <string name="sending_only_youtube">메시지 보내기는 현재 YouTube에서만 지원됩니다</string>
+    <string name="additional_permission_title">권한 누락</string>
+    <string name="additional_permission_subtitle">Turnip에게 ‘백그라운드에서 실행 중 팝업 창 표시’ 권한을 부여하세요.</string>
+    <string name="internet_connection_unstable">인터넷 연결이 불안정합니다. 비트레이트를 줄여보세요.</string>
+    <string name="audio_coachmark_title">팀원/시청자가 내 목소리를 들을 수 없나요?</string>
+    <string name="audio_coachmark_desc">안드로이드 문제인 것 같아요 😕 게임 마이크 대신 Turnip 오디오 룸을 사용하여 팀 및 시청자와 대화하세요!</string>
+    <string name="custom_rtmp_title">사용자 지정 RTMP 추가</string>
+    <string name="enter_url_text">URL 입력</string>
+    <string name="enter_key_text">키 입력</string>
+    <string name="error_text">오류</string>
+    <string name="no_channels">채널 없음</string>
+    <string name="signup_now_text">지금 가입</string>
+    <string name="custom_rtmp_signup_text">사용자 지정 RTMP를 추가하려면 가입해야 합니다</string>
+    <string name="signup_with_facebook">Facebook으로 가입</string>
+    <string name="signup_with_gmail">Gmail로 가입</string>
+
+
+    <string name="permissions_description">생방송을 하려면 ‘Turnip’ 오디오 접근 권한을 허용하세요. \n걱정 마세요. 라이브를 시작하기 전에 오디오를 끌 수 있으니까요.</string>
+    <string name="reconnect_notification_text">버퍼링이 계속되는 경우 여기를 클릭하여 YouTube 방송을 다시 연결하세요.</string>
+
+</resources>

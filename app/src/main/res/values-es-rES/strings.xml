@@ -1,0 +1,27 @@
+<?xml version='1.0' encoding='UTF-8'?><resources>
+    <string name="app_name">Turnip</string>
+    <string name="action_settings">Ajustes</string>
+
+    <!-- Strings used for fragments for navigation -->
+    <string name="first_fragment_label">Primer fragmento</string>
+    <string name="second_fragment_label">Segundo fragmento</string>
+    <string name="onboarding_first_lable">¡Haz streaming en múltiples plataformas</string>
+    <string name="onboarding_first_desc">como Youtube, Facebook y Twitch, gratis!</string>
+    <string name="onboarding_second_lable">¡Fácil instalación con temas, títulos </string>
+    <string name="onboarding_second_desc">sugerencias y mucho más! </string>
+    <string name="onboarding_third_lable">diviértete en clubs y organiza eventos divertidos</string>
+    <string name="onboarding_third_desc">con tu comunidad</string>
+    <string name="get_started">Empezar</string>
+    <string name="try_it">Probar</string>
+    <string name="my_room">Rooms</string>
+    <string name="stream_now">Haz streaming ahora</string>
+    <string name="audio_rooms_introducing_text">PRESENTANDO</string>
+    <string name="audio_room_title_text">Audio Rooms</string>
+    <string name="welcome_text_heading">¡Bienvenido a Turnip!</string>
+    <string name="welcome_text_sub_heading">¡Streamings y participar con tu comunidad es super divertido en Turnip!</string>
+    <string name="welcome_text_point_1">Aloja eventos de comunidad desde los Clubs y Rooms</string>
+    <string name="welcome_text_point_2">Haz streaming de más de 1000 juegos en Youtube, Facebook, y Twitch</string>
+    <string name="run_clubs">Organiza Clubs</string>
+    <string name="facebook_client_token">4e7dabb4811ccbbb6e6e7c7b0f1559c4</string>
+
+</resources>

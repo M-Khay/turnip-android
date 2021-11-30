@@ -685,6 +685,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
         viewModelScope.launch(Dispatchers.IO) {
             infobarModel.uploadOverlay(url, bitmap)
         }
+        overlayUploadUrl = null
     }
 
     fun facebookAuth(streamerFBAuthParam: StreamerFBAuthParam, activity: FragmentActivity) {
@@ -919,7 +920,9 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                         .handleResponse(context)
                     if (data != null) {
                         _showLoader.postValue(false)
-                        overlayUploadUrl = thumbnailUploadUrl
+                        if (infobarModel.isCustomOverlay) {
+                            overlayUploadUrl = thumbnailUploadUrl
+                        }
                     }
                 }
             }catch (e: java.lang.Exception) {

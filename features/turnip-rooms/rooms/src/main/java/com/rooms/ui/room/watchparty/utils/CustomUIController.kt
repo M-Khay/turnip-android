@@ -17,6 +17,7 @@ import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.listeners.You
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.utils.YouTubePlayerTracker
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.utils.loadOrCueVideo
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.views.YouTubePlayerView
+import com.rooms.util.RoomCommonUtils.getElapsedSecondsFromEpoc
 import gg.turnip.realtime.firebaseDatabase.data.WatchPartyPlayerInfo
 import com.turnipstyle.util.RandomUtils.getMinutesFromSeconds
 import gg.turnip.realtime.firebaseDatabase.data.PlayerStatus
@@ -115,7 +116,10 @@ class CustomUIController(
             progressSeekbar?.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
                     Log.d(TAG, "onProgressChanged: $progress")
-                    //
+
+                    if (freshStart && progress == 1 && syncedPlayerInfo == null) {
+                        onActionChangeState(WatchPartyPlayerInfo(getStatusForUpdate(isPlaying()), progress.toLong(),System.currentTimeMillis()))
+                    }
                 }
 
                 override fun onStartTrackingTouch(seekBar: SeekBar?) {
@@ -234,11 +238,11 @@ class CustomUIController(
 
     @SuppressLint("SetTextI18n")
     override fun onCurrentSecond(youTubePlayer: YouTubePlayer, second: Float) {
+        Log.d(TAG, "onCurrentSecond: $second")
         videoCurrentTimeTextView!!.text = context.getString(R.string.video_progress, getMinutesFromSeconds(second),videoDuration)
         if (seekbarActive.not()) {
             progressSeekbar?.progress = second.toInt()
         }
-        //onActionChangeState(WatchPartyPlayerInfo(getStatusForUpdate(isPlaying()), second.toLong(),System.currentTimeMillis()))
     }
 
     private fun getStatusForUpdate(play: Boolean) = if (play) PlayerStatus.PLAYING.name else PlayerStatus.PAUSED.name
@@ -289,18 +293,21 @@ class CustomUIController(
         youTubePlayerView.release()
     }
 
+    var freshStart = true
+
     fun playVideo(
         lifecycle: Lifecycle,
         videoId: String,
         playerInfo: WatchPartyPlayerInfo?
     ) {
-        syncedPlayerInfo = playerInfo
+        freshStart = playerInfo == null
         Log.d(TAG, "playVideo: current state ${lifecycle.currentState}")
         youTubePlayer.addListener(this)
+
         if (playerInfo != null) {
             val sameVideo = currentVideo == videoId
             if (sameVideo.not()) {
-                play(videoId, lifecycle)
+                play(videoId, lifecycle, playerInfo.seek + getElapsedSecondsFromEpoc(playerInfo.updateTimeStamp))
             }
             if (playerTracker.state == PlayerState.PLAYING || playerTracker.state == PlayerState.PAUSED) {
                 updateToState(playerInfo)
@@ -308,17 +315,18 @@ class CustomUIController(
                 pendingSyncInfo = playerInfo
             }
         } else {
-            play(videoId, lifecycle)
+            play(videoId, lifecycle,0)
         }
     }
 
     private fun play(
         videoId: String,
-        lifecycle: Lifecycle
+        lifecycle: Lifecycle,
+        startWith: Long
     ) {
-        Log.d(TAG, "play: ")
+        Log.d(TAG, "play: start $startWith")
         currentVideo = videoId
-        youTubePlayer.loadOrCueVideo(lifecycle, videoId, 0f)
+        youTubePlayer.loadOrCueVideo(lifecycle, videoId, startWith.toFloat())
     }
 
     private fun updateToState(playerInfo: WatchPartyPlayerInfo) {
@@ -329,10 +337,13 @@ class CustomUIController(
         } else if (playerInfo.status == PlayerStatus.PAUSED.name && playerTracker.state == PlayerState.PLAYING){
             actionTogglePlay(play = false, syncToDB = false)
         }
-
-        val seekTime = playerInfo.seek + (System.currentTimeMillis() - playerInfo.updateTimeStamp)/1000
+        val diff =  getElapsedSecondsFromEpoc(playerInfo.updateTimeStamp).toInt()
+        val seekTime : Int= playerInfo.seek.toInt() + diff
         if (abs(playerTracker.currentSecond - seekTime) > TOLERANCE_SEEK) {
+            Log.d(TAG, "updateToState: seeking $seekTime  elapsed $diff")
             youTubePlayer.seekTo(seekTime.toFloat() + 1)
+        } else {
+            Log.d(TAG, "updateToState: not needed $seekTime  elapsed $diff")
         }
     }
 

@@ -56,12 +56,8 @@ class RealtimeDatabaseManager {
 
     fun updatePlayerInfo(roomID: String,info: WatchPartyPlayerInfo) {
         Log.d(TAG, "updatePlayerInfo: $info")
-        getWatchPartyToObserve(roomID).ref.child("playerInfo").setValue(info, object : DatabaseReference.CompletionListener {
-
-            override fun onComplete(error: DatabaseError?, ref: DatabaseReference) {
-                Log.d(TAG, "onComplete: $error")
-            }
-        })
+        getWatchPartyToObserve(roomID).ref.child("playerInfo").setValue(info
+        ) { error, ref -> Log.d(TAG, "onComplete: $error") }
     }
 
     companion object {

@@ -65,6 +65,10 @@ class AudioLobbyMemberOptionDialogFragment(
             dismiss()
 
         }
+        report_container.setOnClickListener {
+            (parentFragment as? RoomAudioLobbyFragment)?.reportUser(userId = user.id)
+            dismiss()
+        }
 
         ban_container.setOnClickListener {
             (parentFragment as? RoomAudioLobbyFragment)?.banUser(userId = user.id)
@@ -78,6 +82,14 @@ class AudioLobbyMemberOptionDialogFragment(
                 makeAdmin = RoomCommonUtils.isAdmin(user.role).not()
             )
             dismiss()
+        }
+
+        userVolumeSlider.addOnChangeListener { slider, value, fromUser ->
+            (parentFragment as? RoomAudioLobbyFragment)?.changeOtherMemberAudioVolume(
+                user.id,
+                user.agoraUid,
+                slider.value.toInt()
+            )
         }
 
 
@@ -116,11 +128,12 @@ class AudioLobbyMemberOptionDialogFragment(
         } else {
             club_role_container.visibility = View.GONE
         }
-        if (RoomCommonUtils.hasBanMemeberPermission(permissions ?: emptyList())) {
+        if (RoomCommonUtils.hasBanMemeberPermission(permissions ?: emptyList()) && RoomCommonUtils.isOwner(user.role).not()) {
             ban_container.visibility = View.VISIBLE
         } else {
             ban_container.visibility = View.GONE
         }
+
 
         if (RoomCommonUtils.isAdmin(user.role)) {
             Glide.with(requireContext()).load(R.drawable.ic_admin_remove)
@@ -132,6 +145,20 @@ class AudioLobbyMemberOptionDialogFragment(
                 .into(room_role_iv)
         }
 
+        if (RoomCommonUtils.hasMuteUserPermission(permissions)  && RoomCommonUtils.isOwner(user.role).not()) {
+            mute_action_container.visibility = View.VISIBLE
+        } else {
+            mute_action_container.visibility = View.GONE
+        }
+
+        if (RoomCommonUtils.hasRemoveUserPermission(permissions) && RoomCommonUtils.isOwner(user.role).not()) {
+            remove_container.visibility = View.VISIBLE
+        } else {
+            remove_container.visibility = View.GONE
+        }
+
+        userVolumeSlider.setLabelFormatter { value -> "${value.toInt()}%" }
+        userVolumeSlider.value = user.audioOutputVolumeInfo?.toFloat() ?: 100.0F
 
     }
 }

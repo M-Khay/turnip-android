@@ -27,16 +27,14 @@ import com.example.turnip_audio.data.SpeakerData
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.ValueEventListener
+import com.google.gson.Gson
 import com.rooms.appState.PusherEventListener
 import com.rooms.database.ChatMessages
 import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.firebaseDatabase.data.RoomInfoResponse
 import com.rooms.network.data.pusher.RoomPusherEvent
 import com.rooms.network.data.roomdetails.RoomMemberInfo
-import com.rooms.service.event.RoomEvent
-import com.rooms.service.event.RoomRxBus
-import com.rooms.ui.room.details.RoomAudioLobbyViewModel
-import com.rooms.service.event.RoomUpdateType
+import com.rooms.service.event.*
 import com.rooms.util.Analytics
 import com.turnip.rooms_api.RoomManager
 import com.turnip.rooms_api.RoomManager.Companion.AGORA_CLIENT_ROLE_AUDIENCE
@@ -47,7 +45,6 @@ import gg.turnip.chats_api.ChatsManagerApi
 import gg.turnip.chats_api.data.Message
 import gg.turnip.chats_api.data.UserInfo
 import gg.turnip.chats_api.listener.ChatsApiListener
-import gg.turnip.platform.TurnipPlatformApi
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.EventType
 import gg.turnip.realtime.TurnipRealTimeApi
@@ -59,8 +56,7 @@ import gg.turnip.streamer.utils.Prefs
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.disposables.Disposable
 import kotlinx.coroutines.*
-import kotlinx.coroutines.Dispatchers.IO
-import kotlinx.coroutines.Dispatchers.Main
+import java.util.HashMap
 import kotlin.coroutines.CoroutineContext
 
 
@@ -125,6 +121,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             prepareNotificationChannel()
         }
+        listenForRoomServiceEvents()
     }
 
     private fun setChatUserAttributes() {
@@ -138,7 +135,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         super.onStartCommand(intent, flags, startId)
         Log.d(TAG, "onStartCommand: ${intent?.action}")
-
+        fireRoomEvent(isJoined = true, updateType = RoomUpdateType.REFRESH)
         var result = Service.START_STICKY
         when (intent?.action) {
 
@@ -192,6 +189,18 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
             }
         }
         return result
+    }
+
+
+    private fun listenForRoomServiceEvents() {
+        RoomRxBus.listen(RoomServiceEvent::class.java).subscribe {
+            when(it.eventType){
+                RoomServiceEventType.USER_VOLUME_CHANGED ->{
+                    val userVolumeUpdate : UserVolumeUpdate = Gson().fromJson(it.data, UserVolumeUpdate::class.java)
+                    mRoomManager?.updateUserAudioVolume( userVolumeUpdate.agoraId, userVolumeUpdate.newVolume)
+                }
+            }
+        }
     }
 
     private fun muteMic() {
@@ -286,6 +295,16 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
                             mRoomManager?.unMuteMic()
                         }
                     }
+                }
+                EventType.ROOM_UPDATE_MEMBERS.eventName->{
+//                    mRoomManager?.getUsersAudioOutputVolume()?.keys?.forEach {
+//
+//                    }
+//                    mRoomManager?.updateUserAudioVolumeLocalState( )
+//                    it.payload?.members?.forEach {
+//
+//
+//                    }
                 }
                 else -> {
                     // do nothing
@@ -568,6 +587,11 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
         }
     }
 
+    override fun onUserAudioOutputVolumeChanged() {
+        Log.d(TAG, "onUserAudioOutputVolumeChanged ")
+        fireRoomEvent(isJoined = true, updateType = RoomUpdateType.USER_VOLUME_CHANGE)
+    }
+
     private fun fireRoomEvent(
         isJoined: Boolean,
         updateType: RoomUpdateType,
@@ -587,7 +611,8 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
                     channelThumbnail = if (this::mThumnailUrl.isInitialized) mThumnailUrl else "",
                     userAudioState = it.getAudioState(),
                     userAudioVolume = it.getAudioVolume(),
-                    remoteAudioOn = it.isRemoteAudioOn()
+                    remoteAudioOn = it.isRemoteAudioOn(),
+                    usersAudioOutputVolume = it.getUsersAudioOutputVolume()
                 )
             )
             Log.d(
@@ -650,6 +675,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
                         membersList = data.members
                         updateRoomInfo()
                         onProminentSpeakerChanged(-1,0)
+//                        clearUserRoomAudioVolume(data.members)
                         Log.d(TAG, "onDataChange: members ${membersList?.size}")
                     }
                 } catch (e: Exception) {
@@ -662,6 +688,11 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
                 gg.turnip.streamer.utils.Log.e(TAG, "Can't listen to query $error", error.toException())
             }
         }
+
+//    private fun clearUserRoomAudioVolume(membersList: HashMap<String, RoomMemberInfo>?) {
+//
+//        mRoomManager?.clearUserRoomAudioVolumneData(membersList?.keys)
+//    }
 
     private fun getMemberCount() : Int = if (membersList.isNullOrEmpty()) mRoomManager!!.getMemberCount() else membersList!!.size
 

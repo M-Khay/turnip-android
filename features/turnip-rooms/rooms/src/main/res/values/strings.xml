@@ -262,7 +262,7 @@
     <string name="edit_room_later">You can edit the room details anytime later</string>
     <string name="view_with_community">Vibe with your community on Clubs</string>
     <string name="run_fun_events">Run fun community events</string>
-    <string name="invite_fans">Run fun community events</string>
+    <string name="invite_fans">Invite your loyal fans and interact</string>
     <string name="talk_to_teammates">Talk to teammates while gaming</string>
     <string name="grow_superfast">Grow your community superfast</string>
     <string name="user_club_desc">Here’s how others are using Clubs</string>
@@ -290,6 +290,11 @@
     <string name="incoming_payments_notify_text">All incoming payments in this room will go to the club owner’s bank account.</string>
     <string name="minium_payment_hint">Minimum amount ₹2 </string>
     <string name="watch_party_end">Host Ended The watch Party</string>
+    <string name="report_user_title">Tell us what happened</string>
+    <string name="report_user_hint">Describe the report here in detail</string>
+    <string name="report_submit">Submit Report</string>
+    <string name="report_submitted_title">Report Submitted</string>
+    <string name="report_submitted_sub_title">We will look into it and try to resolve the issue within the next 24 hours.</string>
 
 
 </resources>

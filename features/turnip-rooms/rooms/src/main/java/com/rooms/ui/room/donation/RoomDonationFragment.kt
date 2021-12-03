@@ -123,7 +123,6 @@ class RoomDonationFragment : Fragment(), DonationListItemAdapter.DonationItemCli
                 when (state) {
                     is Success<RoomDetailsResponse> -> {
                         loading_view.visibility = View.GONE
-
                         roomInfo = state.data.data
                         if (roomInfo?.hasDonation == true)
                             fetchDonations()

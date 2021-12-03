@@ -21,6 +21,7 @@ class RoomMembersViewAdapter    (
     private val members: MutableList<RoomMembersInfoWithViewType>,
     var muteStatusInfo: Map<Int, Boolean>?,
     var audioVolumeInfo: Map<Int, Int>?,
+    var usersAudioOutputVolumeInfo: Map<Int, Int>?,
     val selfUID: Int,
     private val listener: RoomMemberEventListener?
 ) : RecyclerView.Adapter<BaseViewHolder>() {
@@ -34,6 +35,11 @@ class RoomMembersViewAdapter    (
         members.updateVolumeInfo(volumeInfo,::notifyPositionItemUpdate)
     }
 
+    fun updateUserAudioOutputVolumeInfo( audioVolumeInfo: Map<Int, Int>) {
+        usersAudioOutputVolumeInfo = audioVolumeInfo
+        members.updateUserAudioOutputVolumeInfo(audioVolumeInfo,::notifyPositionItemUpdate)
+    }
+
     fun updateMuteInfo(muteInfo: Map<Int, Boolean>) {
         muteStatusInfo = muteInfo
         members.updateMuteState(muteInfo,::notifyPositionItemUpdate)
@@ -43,7 +49,7 @@ class RoomMembersViewAdapter    (
         user: RoomMemberInfo,
         isMuted: Boolean
     ) {
-        if (RoomCommonUtils.isOwner(user.role).not() && selfUID != user.agoraUid) {
+        if (selfUID != user.agoraUid) {
             listener?.onUserProfileClick(user, isMuted)
         }
     }
@@ -67,6 +73,7 @@ class RoomMembersViewAdapter    (
         }
         muteStatusInfo?.let { members.updateMuteState(it,null) }
         audioVolumeInfo?.let { members.updateVolumeInfo(it, null) }
+        usersAudioOutputVolumeInfo?.let { members.updateUserAudioOutputVolumeInfo(it, null) }
         notifyDataSetChanged()
     }
 
@@ -213,6 +220,26 @@ fun MutableList<RoomMembersInfoWithViewType>.updateVolumeInfo(
             }
         }
     }
+
+
+fun MutableList<RoomMembersInfoWithViewType>.updateUserAudioOutputVolumeInfo(
+    audioOutputVolumeInfo: Map<Int, Int>,
+    itemUpdated: ((index: Int) -> Unit)?
+) =
+    this.forEachIndexed { index,member ->
+        member.data?.let {
+            audioOutputVolumeInfo[it.agoraUid]?.let { volumeInfo ->
+                if (volumeInfo != it.audioOutputVolumeInfo) {
+                    it.audioOutputVolumeInfo = volumeInfo
+                    itemUpdated?.let {
+                        it(index)
+                    }
+                }
+            }
+        }
+    }
+
+
 
 fun RoomMemberInfo.isSpeaking(): Boolean {
     return !muted && getVolumeInfoInt() > SOUND_THRESHOLD_FOR_SPEECH_INDICATOR

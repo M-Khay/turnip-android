@@ -21,6 +21,7 @@ import com.rooms.network.data.roomdetails.RaiseHandRequestBody
 import com.rooms.network.data.roomdetails.RoomMembersResponse
 import com.rooms.network.data.roomsettings.UpdateRoomInfoRequest
 import com.rooms.network.remote.data.*
+import com.rooms.network.reportUser.ReportUserRequest
 import okhttp3.ResponseBody
 import retrofit2.Response
 import retrofit2.http.*
@@ -180,6 +181,12 @@ interface ApiService {
     suspend fun sendDonation(
         @Body sendDonationRequest: SendDonationRequest
     ): Response<DoRegistrationResponse>
+
+
+    @POST(ApiConstant.REPORT_USER)
+    suspend fun reportUser( @Path("roomId") roomId: String, @Path("memberId")  memberId: String,
+        @Body reportUserRequest: ReportUserRequest
+    ): Response<ResponseBody>
 
     @GET(ApiConstant.GET_DONATION)
     suspend fun getDonations(

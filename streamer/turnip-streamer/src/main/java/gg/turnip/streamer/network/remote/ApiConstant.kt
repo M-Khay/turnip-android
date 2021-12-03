@@ -36,6 +36,8 @@ object ApiConstant {
     const val CLIENT_RTMP_PUBLISH = "/api/v1/rtmp/publish"
     const val CLIENT_RTMP_PUBLISH_DONE = "/api/v1/rtmp/publishdone"
 
+    const val GET_UPLOAD_URL = "/api/v1/uploadUrl"
+
     //kyc
     const val REGISTER_KYC = "/api/v1/users/kyc"
 

@@ -10,6 +10,8 @@ import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.db.CustomBanner
+import gg.turnip.streamer.network.data.overlay.GetOverlayUrlRequestBody
+import gg.turnip.streamer.network.data.overlay.GetOverlayUrlResponse
 import gg.turnip.streamer.network.remote.ApiClient
 import gg.turnip.streamer.network.remote.ResponseHandler
 import gg.turnip.streamer.ui.streamSetup.streamView.model.StreamSelections
@@ -74,6 +76,7 @@ class StreamerOverlayWidgetViewModel(private val context: Application) : Android
     fun getOverlayInfo() {
         _actionEvent.postValue(StreamerOverlayWidgetActionEvent.FetchOverlayInfo)
     }
+
     fun fetchOverlayInfo() {
         _showLoader.postValue(true)
         viewModelScope.launch(Dispatchers.IO) {
@@ -89,6 +92,7 @@ class StreamerOverlayWidgetViewModel(private val context: Application) : Android
             }
         }
     }
+
 
     fun uploadOverlay(bitmap: Bitmap) {
         infobarUploadUrl?.let {
@@ -224,6 +228,7 @@ class StreamerOverlayWidgetViewModel(private val context: Application) : Android
             Log.e("StreamerOverlayVM", "initPreset: ${e.localizedMessage}" )
         }
 }
+
 }
 
 open class StreamerOverlayWidgetActionEvent {

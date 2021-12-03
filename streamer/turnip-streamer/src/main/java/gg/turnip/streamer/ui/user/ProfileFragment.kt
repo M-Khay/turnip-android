@@ -164,7 +164,7 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
     private fun updateKYCView() {
         val status = Prefs.getString(Constants.KYC_STATUS, "")
         when {
-            UserUtil.getUserCountry(requireContext()).toLowerCase() != "in" -> {
+            UserUtil.getUserCountry(requireContext()).toLowerCase() != "in" &&  UserUtil.getUserCountry(requireContext()).toLowerCase() != "" -> {
                 no_payments_view.visibility = View.INVISIBLE
                 updateKYC.visibility = View.INVISIBLE
                 no_login_payments.visibility = View.INVISIBLE

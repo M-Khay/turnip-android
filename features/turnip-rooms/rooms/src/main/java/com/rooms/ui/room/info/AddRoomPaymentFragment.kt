@@ -60,7 +60,7 @@ class AddRoomPaymentFragment(containerFragmentListener: ContainerFragmentListene
 
     private fun setupView(roomInfo: RoomInfo) {
         when(UserUtil.getUserCountry(requireContext()).toLowerCase()){
-            "in"->{
+            "in",""->{
                 if (roomInfo.kycStatus == "completed") {
                     view_stub.layoutResource = R.layout.view_set_up_payments
                     view_stub.inflate()
@@ -102,6 +102,7 @@ class AddRoomPaymentFragment(containerFragmentListener: ContainerFragmentListene
             else->{
                 view_stub.layoutResource = R.layout.payments_coming_soon_view
                 view_stub.inflate()
+                wireListenersDefaultView()
             }
         }
 

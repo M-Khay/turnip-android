@@ -39,10 +39,7 @@ import com.rooms.service.event.RoomEvent
 import com.rooms.service.event.RoomRxBus
 import com.rooms.service.event.RoomUpdateType
 import com.rooms.ui.BaseNavFragment
-import com.rooms.ui.bottomSheetDialog.AudioLobbyMemberOptionDialogFragment
-import com.rooms.ui.bottomSheetDialog.AudioSource
-import com.rooms.ui.bottomSheetDialog.ChangeAudioLobbySettingsDialogFragment
-import com.rooms.ui.bottomSheetDialog.ChangeAudioSourceDialogFragment
+import com.rooms.ui.bottomSheetDialog.*
 import com.rooms.ui.main.RoomSharedViewModel
 import com.rooms.ui.room.container.RoomDetailsContainerFragment
 import com.rooms.ui.room.container.RoomDetailsContainerViewModel
@@ -731,6 +728,10 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         })
     }
 
+    fun sendUserReport(userId: String){
+
+    }
+
     private fun toggleMic() {
         requireActivity().startService(Intent(context, RoomService::class.java).apply {
             action =
@@ -792,6 +793,10 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         roomInfo?.let {
             viewModel.removeMember(it._id, userId, requireContext())
         }
+    }
+
+    fun reportUser(userId: String) {
+        ReportUserDialogFragment.newInstance(userId).show(childFragmentManager, tag)
     }
 
     fun banUser(userId: String) {

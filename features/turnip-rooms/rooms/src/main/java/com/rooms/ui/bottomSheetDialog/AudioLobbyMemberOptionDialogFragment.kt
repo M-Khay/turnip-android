@@ -65,6 +65,10 @@ class AudioLobbyMemberOptionDialogFragment(
             dismiss()
 
         }
+        report_container.setOnClickListener {
+            (parentFragment as? RoomAudioLobbyFragment)?.reportUser(userId = user.id)
+            dismiss()
+        }
 
         ban_container.setOnClickListener {
             (parentFragment as? RoomAudioLobbyFragment)?.banUser(userId = user.id)

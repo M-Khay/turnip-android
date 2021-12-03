@@ -20,6 +20,7 @@ import com.rooms.ui.room.info.adapter.RegistrationItemClickListener
 import com.rooms.util.RoomCommonUtils.isOwner
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Success
+import gg.turnip.streamer.utils.UserUtil
 import kotlinx.android.synthetic.main.fragment_add_room_payment.*
 import kotlinx.android.synthetic.main.fragment_add_room_payment.registration_closed_view
 import kotlinx.android.synthetic.main.registration_closed_view.view.*
@@ -58,43 +59,53 @@ class AddRoomPaymentFragment(containerFragmentListener: ContainerFragmentListene
     }
 
     private fun setupView(roomInfo: RoomInfo) {
-        if (roomInfo.kycStatus == "completed") {
-            view_stub.layoutResource = R.layout.view_set_up_payments
-            view_stub.inflate()
+        when(UserUtil.getUserCountry(requireContext()).toLowerCase()){
+            "in"->{
+                if (roomInfo.kycStatus == "completed") {
+                    view_stub.layoutResource = R.layout.view_set_up_payments
+                    view_stub.inflate()
 
-            val registrationDetails = roomInfo.registrationDetails
-            registrationDetails?.get(0)?.let {
-                if (it.state == RegistrationState.INACTIVE.value) {
-                    registration_closed_view.visibility = View.VISIBLE
-                    registration_closed_view.userRegisteredStatetitle.text = resources.getString(R.string.cannot_edit_payment_title)
-                    registration_closed_view.userRegisteredStateSubTitle.text = resources.getString(R.string.cannot_edit_payment_subtitle)
-                    payment_container_view.visibility = View.GONE
-                    return
-                }
-                val price = it.price
-                price.let {
-                    if (it > 0) {
-                        payment_details_container.visibility = View.VISIBLE
-                        paymentSwitch.isChecked = true
-                        amount_et.setText(it.toInt().toString())
+                    val registrationDetails = roomInfo.registrationDetails
+                    registrationDetails?.get(0)?.let {
+                        if (it.state == RegistrationState.INACTIVE.value) {
+                            registration_closed_view.visibility = View.VISIBLE
+                            registration_closed_view.userRegisteredStatetitle.text = resources.getString(R.string.cannot_edit_payment_title)
+                            registration_closed_view.userRegisteredStateSubTitle.text = resources.getString(R.string.cannot_edit_payment_subtitle)
+                            payment_container_view.visibility = View.GONE
+                            return
+                        }
+                        val price = it.price
+                        price.let {
+                            if (it > 0) {
+                                payment_details_container.visibility = View.VISIBLE
+                                paymentSwitch.isChecked = true
+                                amount_et.setText(it.toInt().toString())
+                            }
+                        }
                     }
-                }
-            }
-            wireListenersForPaymentsView()
-        } else {
-            if (isOwner(roomInfo.role)) {
-                view_stub.layoutResource =  R.layout.view_update_kyc
-                view_stub.inflate()
+                    wireListenersForPaymentsView()
+                } else {
+                    if (isOwner(roomInfo.role)) {
+                        view_stub.layoutResource =  R.layout.view_update_kyc
+                        view_stub.inflate()
 
-                view?.findViewById<TextView>(R.id.launch_kyc)?.setOnClickListener {
-                    findNavController().navigate(R.id.KYCRegistrationFragment)
+                        view?.findViewById<TextView>(R.id.launch_kyc)?.setOnClickListener {
+                            findNavController().navigate(R.id.KYCRegistrationFragment)
+                        }
+                    } else {
+                        view_stub.layoutResource = R.layout.view_payment_kyc_owner_note
+                        view_stub.inflate()
+                    }
+                    wireListenersDefaultView()
                 }
-            } else {
-                view_stub.layoutResource = R.layout.view_payment_kyc_owner_note
+            }
+            else->{
+                view_stub.layoutResource = R.layout.payments_coming_soon_view
                 view_stub.inflate()
             }
-            wireListenersDefaultView()
         }
+
+
 
 
     }

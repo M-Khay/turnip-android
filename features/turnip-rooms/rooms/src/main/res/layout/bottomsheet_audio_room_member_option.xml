@@ -79,7 +79,7 @@
             android:layout_height="wrap_content"
             app:thumbStrokeWidth="0dp"
             android:valueFrom="0"
-            android:valueTo="400"
+            android:valueTo="100"
             app:thumbRadius="7dp"
             app:layout_constraintStart_toEndOf="@id/volume_image"
             app:layout_constraintEnd_toEndOf="parent"
@@ -88,15 +88,6 @@
             app:trackColorInactive="@color/turnipGreyMedium"
          />
         
-        <ImageView
-            android:layout_width="4dp"
-            android:layout_height="16dp"
-            android:background="@drawable/white_bg"
-            app:layout_constraintStart_toStartOf="@id/userVolumeSlider"
-            app:layout_constraintEnd_toEndOf="@id/userVolumeSlider"
-            app:layout_constraintTop_toTopOf="@id/userVolumeSlider"
-            app:layout_constraintBottom_toBottomOf="@id/userVolumeSlider"/>
-
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
@@ -168,7 +159,6 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/twenty_eight_dp"
         android:orientation="horizontal"
-        android:visibility="gone"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/club_role_container">
 
@@ -191,6 +181,8 @@
             android:layout_marginStart="@dimen/twelve_dp"/>
 
     </LinearLayout>
+
+
 
     <LinearLayout
         android:id="@+id/remove_container"

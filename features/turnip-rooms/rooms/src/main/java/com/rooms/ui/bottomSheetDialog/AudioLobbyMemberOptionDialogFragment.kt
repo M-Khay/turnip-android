@@ -154,7 +154,7 @@ class AudioLobbyMemberOptionDialogFragment(
         }
 
         userVolumeSlider.setLabelFormatter { value -> "${value.toInt()}%" }
-        userVolumeSlider.value = user.audioOutputVolumeInfo?.toFloat() ?: 125.0F
+        userVolumeSlider.value = user.audioOutputVolumeInfo?.toFloat() ?: 100.0F
 
     }
 }

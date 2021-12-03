@@ -1,0 +1,288 @@
+<?xml version='1.0' encoding='UTF-8'?><resources>
+    <string name="start_stream">Yayına Başla</string>
+    <string name="stop_stream">Yayını Durdur</string>
+    <string name="channel_name">turnip_yayın</string>
+    <string name="channel_description">turnip yayın ön plan hizmeti</string>
+    <string name="permission_request">Yayındayken ses kaydetmek için Turnip Ses izni gerekiyor</string>
+
+    <string name="stream_select_fragment_label">Stream Game Fragment</string>
+    <string name="stream_start_fragment_label">Start Stream Fragment</string>
+    <string name="stream_end_fragment_label">Start End Fragment</string>
+
+    <string name="stream_already_live_fragment_label">Start Ongoing Fragment</string>
+
+    <string name="profile_fragment_label">Profile Fragment</string>
+    <string name="stream_title_label">Yayın Başlığı</string>
+    <string name="stream_desc_label">Yayın Tanımı</string>
+    <string name="prefilled_last_used_text">Son kullanılanı kullan</string>
+
+    <string name="stream_mood_label">Nasıl hissediyorsun?</string>
+    <string name="stream_team_option_label">Oynama tarzın nedir?</string>
+    <string name="stream_language_label">Hangi dilde yayın yapacaksın?</string>
+    <string name="stream_quality_title_label">Yayın Kalitesi</string>
+    <string name="stream_on_label">Yayını yap</string>
+    <string name="stream_game_label">Oyun Seç</string>
+    <string name="stream_select_language_text">Dil Seç</string>
+    <string name="stream_type_solo">SOLO</string>
+    <string name="stream_type_team">EKİP</string>
+    <string name="next">İleri</string>
+    <string name="back">Geri</string>
+    <string name="previous">Önceki</string>
+
+    <string name="hello_first_fragment">Hello first fragment</string>
+    <string name="hello_second_fragment">Hello second fragment. Arg: %1$s</string>
+
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="hello_blank_fragment">Hello blank fragment</string>
+    <string name="stream_setup_fragment_label">"Stream Setup Fragment"</string>
+    <string name="high">Yüksek</string>
+    <string name="medium">Orta</string>
+    <string name="low">Düşük</string>
+    <string name="camera"> Kamera </string>
+    <string name="microphone">Mikrofon</string>
+    <string name="relaxed">Relax</string>
+    <string name="afternoon_fun">Akşamüstü Eğlencesi</string>
+    <string name="stream_game_fragment_label">StreamerSetupGameDescriptionFragment</string>
+    <string name="auto">Otomatik</string>
+    <string name="stream_details_label">Yayın Detayları</string>
+    <string name="youtube">Youtube</string>
+    <string name="facebook">Facebook</string>
+    <string name="twitch">Twitch</string>
+    <string name="custom_rtmp">Özel RTMP</string>
+    <string name="stream_quality_label">Yayın Kalitesi</string>
+    <string name="stream_quality_info">Düşük internet bağlantın varsa veya fazla internet harcamak istemiyorsan daha düşük yayın kalitesini seç.</string>
+    <string name="_240p">240p</string>
+    <string name="_360p">360p</string>
+    <string name="_480p">480p</string>
+    <string name="_480p_autoselect">480p . 1 Mbps gerekli</string>
+    <string name="_720p">720p</string>
+    <string name="_1080p">1080p</string>
+    <string name="needs_1_mbps"> . 1 Mbps gerekli</string>
+    <string name="needs_500_kbps"> . 500 Kbps gerekli</string>
+    <string name="needs_250_kbps"> . 250 Kbps gerekli</string>
+    <string name="needs_1_5_mbps"> . 1.5 Mbps gerekli</string>
+    <string name="needs_2_mbps"> . 2 Mbps gerekli</string>
+    <string name="recommended_for_current_connection_auto">Tavsiye edilen</string>
+    <string name="all">HEPSİ</string>
+    <string name="no_subscribers_emptystate">Yeni abone yok</string>
+    <string name="no_donations_emptystate">Bağış yok</string>
+    <string name="no_chat_emptystate">Sohbet yok</string>
+    <string name="chat">Sohbet</string>
+    <string name="subscribers">Aboneler</string>
+    <string name="donations">Bağışların </string>
+    <string name="leaderboard">Skor tablosu</string>
+    <string name="effects">Etkiler</string>
+    <string name="not_installed">Oyun Kurulu Değil</string>
+    <string name="install">Kur</string>
+    <string name="game_not_installed">Canlı yayın yapmak için mağazaya git ve oyunu indir.</string>
+    <string name="stream_desc_note">✨İlginç bir başlık ve açıklama daha kolay fark edilir.</string>
+    <string name="stream_setup_note">😍 Aynı anda birden fazla platformda yayın yapabilirsin</string>
+    <string name="start_streaming">Yayına Başla</string>
+
+    <string name="stream_channel_title_youtube">YouTube Kanalı</string>
+    <string name="stream_channel_info_youtube">Youtube’da yayın yapmak istediğin kanalı seç.</string>
+
+    <string name="stream_channel_title_facebook">Facebook Sayfaları</string>
+    <string name="stream_channel_info_facebook">Facebook’ta yayın yapmak istediğin sayfayı seç.</string>
+    <string name="stream_channel_title_twitch">Twitch Kanalı</string>
+    <string name="stream_channel_info_twitch">Twitch’te yayın yapmak istediğin kanalı seç</string>
+    <string name="select_a_game_add_your_stream_accounts_and_start_streaming">Bir oyun seç, yayın hesaplarını ekle ve yayına başla.</string>
+    <string name="setup_stream">Yayını Kur</string>
+    <string name="live_stream_ended">Canlı Yayın Sonlandı</string>
+    <string name="excited_emoji">🤩</string>
+    <string name="you_were_simply_amazing_there_it_s_time_to_take_a_break">Harikaydın! Bir bardak su içip biraz dinlen.</string>
+    <string name="stream_again">Tekrar Yayın Yap</string>
+    <string name="no_more_games">Bu Kadar Oyun Yeter</string>
+    <string name="game_not_installed_note">⚠️ Oyun kurulu değilse kurulumdan sonra ana sayfaya döneceksin.</string>
+    <string name="continue_anyway">Yine de Devam Et</string>
+    <string name="install_game">Oyunu Kur</string>
+    <string name="info_bar_details">Bilgi Çubuğu Detayları</string>
+    <string name="save">Kaydet</string>
+    <string name="mute">   Sustur </string>
+
+    <string name="stop"> Durdur </string>
+    <string name="overlay_portrait_desc">👉 Şu anda sadece yatay modu destekliyoruz. Yayın sohbetlerini, bağışları vs. görmek için yatay moda geç.</string>
+    <string name="settings">Ayarlar</string>
+    <string name="remove">Çıkar</string>
+    <string name="select">Seç</string>
+    <string name="replace">Değiştir</string>
+    <string name="stop_streaming">Yayını durdur?</string>
+    <string name="cancel_streaming">Yayını iptal et?</string>
+    <string name="cancel_streaming_desc">"Yayını iptal etmek istediğine emin misin?"</string>
+    <string name="stop_streaming_desc">"Yayını durdurmak istiyor musun?"</string>
+    <string name="camera_bubble_tooltip_text">Yayına başlamak için buraya tıkla</string>
+    <string name="add_overlay_tooltip_text">Tema eklemek için buraya tıkla</string>
+    <string name="choose_another_account">Başka Bir Hesap Seç</string>
+    <string name="more_games">Daha Fazla Oyun</string>
+    <string name="stream_preview">Yayın Ön İzlemesi</string>
+    <string name="live">CANLI</string>
+    <string name="ongoing_live_stream">Devam Eden Canlı Yayın</string>
+    <string name="looks_like_you_have_an_ongoing_live_stream_end_stream_and_try_again">Devam eden bir canlı yayının var gibi. Yayını sonlandır ve tekrar dene.</string>
+    <string name="end_stream">Yayını Sonlandır</string>
+
+    <string name="your_streaming_accounts">Yayın Hesapların</string>
+    <string name="no_account_added_yet">Eklenen hesap yok.</string>
+    <string name="add_account">Başka Bir Hesap Ekle</string>
+    <string name="write_to_us">Bize Yaz</string>
+    <string name="give_feedback">Geri Bildirim Gönder</string>
+    <string name="terms_amp_conditions"><![CDATA[Şartlar & Koşullar]]></string>
+    <string name="privacy">Gizlilik</string>
+    <string name="faq">SSS</string>
+    <string name="stream_end">Canlı Yayın Sonlandı</string>
+    <string name="are_you_sure_you_want_to_remove">Kaldırmak istediğine emin misin:</string>
+    <string name="remove_account">Hesabı Kaldır</string>
+    <string name="all_chats">Tüm Sohbetler</string>
+    <string name="stream_will_only_be_visible_to">Yayının görünür olacağı kişi: </string>
+    <string name="stream_will_be_visible_to">Yayının görünür olacağı kişiler: </string>
+    <string name="private_stream">Özel Yayın:</string>
+    <string name="logout">Çıkış Yap</string>
+    <string name="stream_retry_dialog_description">İnternet bağlantısı nedeniyle yayın kesildi. Lütfen tekrar dene.</string>
+    <string name="stream_connect_retry_dialog_description">İnternet bağlantısındaki sorun nedeniyle bağlanılamadı. Lütfen tekrar dene.</string>
+    <string name="stream_retry_dialog_retry_button">Tekrar Dene</string>
+    <string name="stream_retry_dialog_stop_button">Yayını Sonlandır</string>
+    <string name="more">Daha Fazla</string>
+    <string name="less">Daha Az</string>
+    <string name="tab_layout_widget_title">Araçlar</string>
+    <string name="tab_layout_add_overlay_title">Tema Seç</string>
+
+    <!-- DND Mode -->
+    <string name="dnd_mode_label_off">‘Rahatsız Etme’ modunu aç </string>
+    <string name="dnd_mode_label_on">‘Rahatsız Etme’ Modu açık </string>
+    <string name="dnd_enable">Onayla</string>
+
+
+    <!-- Shield Mode -->
+    <string name="shield_model_label_on">Kalkan Modu AÇIK</string>
+    <!-- FAQ Mode -->
+    <string name="faq_heading">Sık Sorulan Sorular</string>
+    <string name="faq_question_one">Oyun sesi / iç ses yayında duyulmuyor mu?</string>
+    <string name="faq_answer_one">● Oyun sesi / İç ses, Android 10 ve üzeri sürümlerde mevcut.. \n\n\n● Yayın içi sesi her oyun desteklemiyor. PubG, BGMI, COD, Free Fire, Among Us, Minecraft, Clash of Clans gibi oyunlar bunu destekliyor. Çoğu oyun desteklemiyor. \n\n\n● Android 9 ve daha eski sürümlere sahip kullanıcılar olarak yayında oyun sesi istiyorsanız kulaklık kullanmadan yayın yapmayı deneyin. Telefon hoparlörünü kullanın. \n\n\n● Oyun mikrofonunu kullanırken bu sorunla karşılaşırsanız önce turnip üzerinde yayın açıp daha sonra oyun mikrofonuna geçmeyi deneyin.</string>
+    <string name="faq_question_two">Takım arkadaşlarınla oyun içinde ve yayında aynı anda konuşamıyor musun?</string>
+    <string name="faq_answer_two">● Android 11, 9 ve daha eski sürümlere sahip cihazlar aynı anda 2 uygulamanın mikrofon kullanmasını desteklemiyor. Oyun mikrofonunu açarsanız yayındaki seyirciler sizi duyamaz.\n\n\n● Çözüm: Takım arkadaşlarını Turnip Ses Odalarına davet et. Yayın yaparken arkadaşlarınla konuş. Seyirciler yayında seni ve takım arkadaşlarını duyabilir. [ Video: https://www.youtube.com/watch?v=EpsixQBYO28 ].\n\n\n● Not: Turnip Ses Odalarını kullanıyorsan oyun mikrofonunu açma.</string>
+    <string name="faq_question_three">Takım arkadaş(lar)ının sesi yayında duyulmuyor mu??</string>
+    <string name="faq_answer_three">● Free Fire, Mobile Legends: FreeFire ve Mobile Legends oyun mikrofonu açıkken yayında takım arkadaşlarının seslerinin duyulmasına izin vermez.\n\n\n● Çözüm: Takım arkadaşlarını Turnip Ses Odalarına davet et. Yayın yaparken arkadaşlarınla konuş. Artık yayında sesleri duyulabilir. [ Video: https://www.youtube.com/watch?v=nJ7m6ijDOic ].\n\n\n● Not: Turnip Ses Odalarını kullanıyorsan oyun mikrofonunu açma.</string>
+    <string name="faq_question_four">Mikrofon sorunları: Yayın sırasında Discord kullanıyor musun?</string>
+    <string name="faq_answer_four">● Discord’daki arkadaşlarına ses gitmemesi, yayına ses gitmemesi, takım arkadaşlarının yayında duyulmaması gibi sorunlar yaşıyorsan Turnip Ses Odalarını dene.\n\n\n● Çözüm: Turnip Ses Odalarında takım arkadaşlarınla konuşurken yayın yap. Mikrofon sorunu ortadan kalksın. [ Video: https://www.youtube.com/watch?v=EpsixQBYO28 ].\n\n\n● Not: Turnip Ses Odalarını kullanırken oyun mikrofonunu açma.</string>
+    <!-- Reconnect Stream -->
+    <string name="reconnect_title">Steam’e Yeniden Bağlan</string>
+    <string name="reconnect_text">Yeniden Bağlan</string>
+    <string name="reconnect_description">Youtube’da yayın sürekli takılıyorsa yayına yeniden bağlan. Bu sorununu çözebilir. </string>
+
+    <!-- FAQ -->
+    <string name="faqs">SSS</string>
+    <string name="discord_support">Discord’da Bizimle Sohbet Et</string>
+    <string name="audio_issues">Ses sorunları mı var? </string>
+    <string name="view_faqs">SSS’ları Görüntüle</string>
+    <string name="stream_time_min">00:%s</string>
+    <string name="stream_time_hour">0%s</string>
+    <string name="use_slider_to_adjust_the_volume">\u00b7 Çubuğu kaydırarak sesi ayarla</string>
+    <string name="internal_audio">İç Ses</string>
+    <string name="bit_rate_description">Yayın takılırsa daha düşük bitrate kullanmayı dene</string>
+    <string name="bit_rate_title">Bitrate Ayarla</string>
+    <string name="restart_stream_msg">Yayın beklenmedik şekilde kesildi. Yayına tekrar bağlanmayı deneyelim mi?</string>
+    <string name="restart_stream_reconnect_btn">Yeniden Bağlan</string>
+
+    <!-- Thumbnail Strings -->
+
+    <string name="thumbnail_label">Thumbnail Ekle</string>
+    <string name="guideline_label">Kılavuzlar</string>
+    <string name="upload_thumbnail_title">Thumbnail Yükle</string>
+    <string name="upload_thumbnail_sub_title">.jpg ve .png dosyaları destekleniyor</string>
+    <string name="thumbnail_supported_format_label">.jpg ve .png dosyaları destekleniyor</string>
+    <string name="change_thumbnail_label">Değiştirmek veya kaldırmak için tıkla</string>
+    <string name="thumbnail_preview">Thumbnail Ön İzlemesi</string>
+
+    <string name="thumbnail_guideline1">Görselin sahip olması gereken minimum piksel 1280x720.</string>
+    <string name="thumbnail_guideline2">Youtube &amp; Facebook’ta en sık kullanılan 16:9 en-boy oranını kullanmayı dene.</string>
+    <string name="thumbnail_guideline3">Desteklenen resim formatları .jpg ve .png.</string>
+    <string name="thumbnail_guideline4">Görüntü boyutu 2MB‘tan az olmalıdır.</string>
+
+    <string name="thumbnail_guideline_label">Thumbnail Kılavuzlar</string>
+    <string name="thumbnail_guideline_dot">●</string>
+    <string name="thumbnail_uploading_label">Yükleniyor...</string>
+
+    <string name="thumbnail_error_uploading">Yüklenirken hata oluştu</string>
+    <string name="thumbnail_error_uploading_details">Görüntü boyutu 2MB’tan az olmalıdır. Lütfen tekrar yüklemeyi dene.</string>
+    <string name="thumbnail_upload_again">Tekrar Yükle</string>
+    <string name="thumbnail_change">Resmi değiştir</string>
+    <string name="thumbnail_remove">Resmi kaldır</string>
+
+
+    <!-- Custom Banner Strings -->
+    <string name="add_custom_banner">Özel Tema Yükle</string>
+    <string name="custom_banner_allowed_properties_hint">.jpg ve .png dosyaları desteklenmektedir | Tavsiye edilen çözünürlük 1920x96 piksel | Maks. 120 piksel yükseklik kullanılabilir</string>
+
+    <string name="next_stream_info_text">Sıradaki: Yayın Bilgisi.</string>
+    <string name="next_stream_setting_text">Sıradaki: Yayın Ayarları</string>
+    <string name="next_stream_preview_text">Sıradaki: Yayın Ön İzlemesi</string>
+
+    <string name="adjust_bitrate_title">Bitrate Ayarla</string>
+    <string name="adjust_bitrate_description">Yayın takılırsa daha düşük bitrate kullanmayı dene</string>
+    <string name="frame_drop_warning">"İnternet bağlantın biraz sıkıntılı gibi. Daha iyi bir yayın tecrübesi için bitrate ayarını değiştir!!"</string>
+    <string name="confirm_delete_room">\n silindikten sonra odaya erişemeyeceksin. Emin misin?</string>
+    <string name="delete_room">Odayı Sil</string>
+    <string name="cancel">İptal</string>
+    <string name="end_now_text">İptal</string>
+    <string name="delete_room_sure">Odayı Sil?</string>
+    <string name="delete_club">Kulübü Sil?</string>
+    <string name="confirm_delete_club">\n silindikten sonra kulübe erişemeyeceksin. Emin misin?</string>
+    <string name="delete_club_confirm">Kulübü Sil</string>
+    <string name="delete_room_confirm">Odayı Sil</string>
+    <string name="confirm_muteUser">Kullanıcı sesini açabilecek</string>
+    <string name="mute_user">Kullanıcıyı Sustur</string>
+    <string name="mute_user_name">Sustur: %s?</string>
+
+    <string name="create_a_room_hint_text">Oda Adı Gir</string>
+    <string name="create_a_club_hint_text">Kulüp Adı Gir</string>
+
+    <string name="chat_alert_box_text">Sohbet uyarı kutusu</string>
+    <string name="new_text">YENİ</string>
+    <string name="account_number_not_match">Hesap No. uyuşmuyor</string>
+    <string name="age_18_error">Yaş 18’den küçük olamaz</string>
+    <string name="account_8_digit_error">Hesap No. en az 8 rakamdan oluşmalıdır</string>
+    <string name="name_pan_4_digit_error">İsim en az 4 karakterden oluşmalıdır</string>
+    <string name="phone_10_digit_error">Telefon no. en az 10 rakamdan oluşmalıdır</string>
+    <string name="edit">Düzenle</string>
+    <string name="rtmp_note"><![CDATA[💡 RTMP Sohbetleri, Aboneleri & Bağışları yayın sırasında gösterilmez.]]></string>
+    <string name="add_link">Bağlantı Ekle</string>
+    <string name="rtmp_url">RTMP URL</string>
+    <string name="stream_key">Yayın Anahtarı</string>
+    <string name="click_here_text">Buraya tıkla</string>
+
+
+    <string name="stream_delay_title">Gecikme Ekle</string>
+    <string name="stream_delay_sub_title">Gerçek yayın gecikme zamanı değişebilir</string>
+
+    <string name="stream_delay_none_title">Yok</string>
+    <string name="stream_delay_none_sub_title">Gerçek zamanlı etkileşim için</string>
+    <string name="stream_delay_30_sec_title">45 Saniye</string>
+    <string name="stream_delay_30_sec_sub_title">Normal gaming için</string>
+    <string name="stream_delay_60_sec_title">75 Saniye</string>
+    <string name="stream_delay_60_sec_sub_title">Artık yayında ekran yapma yok</string>
+    <string name="stream_delay_90_sec_title">105 Saniye</string>
+    <string name="stream_delay_90_sec_sub_title">Turnuva düzenlemek için</string>
+    <string name="op_turnip_stream">Woohoo! OP Turnip Yayını 🎊</string>
+    <string name="share_screenshot_stream">Ekran görüntüsü al ve galibiyetini paylaş. Sürpriz için @turnip_live bizi etiketle 😉</string>
+    <string name="no_active_room">Aktif oda yok 😴</string>
+    <string name="join_a_room">Turnip ses odasına katıl ya da oda başlat, seyircileri davet et ve eğlen.</string>
+    <string name="sending_only_youtube">Şu an sadece Youtube üzerinden mesaj gönderebilirsin</string>
+    <string name="additional_permission_title">İzin Yok</string>
+    <string name="additional_permission_subtitle">Turnip için "Arka planda çalışırken açılır pencereleri görüntüle” izni ver.</string>
+    <string name="internet_connection_unstable">İnternet bağlantın stabil değil. Bitrate’i düşürmeyi dene.</string>
+    <string name="audio_coachmark_title">Takım arkadaşların/seyirciler seni duyamıyor mu?</string>
+    <string name="audio_coachmark_desc">Sorun bizde değil, Android’de 😕 Takımınla ve seyircilerinle konuşurken oyun mikrofonu yerine Turnip Ses Odalarını kullan!</string>
+    <string name="custom_rtmp_title">Özel RTMP Ekle</string>
+    <string name="enter_url_text">URL Gir</string>
+    <string name="enter_key_text">Anahtarı Gir</string>
+    <string name="error_text">Hata</string>
+    <string name="no_channels">Kanal Yok</string>
+    <string name="signup_now_text">Şimdi kaydol</string>
+    <string name="custom_rtmp_signup_text">Özel RTMP eklemek için kaydolman gerekiyor</string>
+    <string name="signup_with_facebook">Facebook ile kaydol</string>
+    <string name="signup_with_gmail">Gmail ile kaydol</string>
+
+
+    <string name="permissions_description">Canlı yayın yapmak için ‘Turnip’ ses erişimini aç. \n Merak etme, canlı yayın başlamadan sesini kapatabilirsin.</string>
+    <string name="reconnect_notification_text">Sürekli takılma yaşıyorsan Youtube yayınına tekrar bağlanmak için buraya tıkla.</string>
+
+</resources>

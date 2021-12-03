@@ -242,7 +242,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/eight_dp"
             android:layout_marginTop="2dp"
-            android:text="Start a Room" />
+            android:text="@string/start_a_room" />
 
     </LinearLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

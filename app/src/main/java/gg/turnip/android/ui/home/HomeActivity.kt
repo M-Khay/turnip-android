@@ -79,11 +79,6 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         }
 
 
-        viewPager.isUserInputEnabled = false
-        //always open streamer as primary TODO to be removed in future
-        viewPager.postDelayed({
-            bottomNavigationMenu.selectedItemId = R.id.navigation_streamer
-        }, 100)
 
         try {
             setUpInAppHeaderNotificationView()
@@ -105,7 +100,7 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
 
     private fun showAudioIssueNudge() {
         val showAudioIssueCoachmark =
-            Coachmark.showAudioIssueCoachmark(Coachmark.COACHMARK_1_AUDIO_ISSUES)
+            Coachmark.shouldShowCoachmark(Coachmark.COACHMARK_1_AUDIO_ISSUES)
 
         if (showAudioIssueCoachmark) {
             val audioIssueCoachmark by balloon(AudioIssueCoachmark::class)
@@ -319,22 +314,35 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
 
     private val dynamicLinkSuccessCallback =
         OnSuccessListener<PendingDynamicLinkData> {
-            initUI(true)
+            initUI(true, it)
 
         }
 
     private val dynamicLinkFailureCallback =
         OnFailureListener {
-            initUI(false)
+            initUI(false,null)
         }
 
-    private fun initUI(showBottomSheet: Boolean) {
+    private fun initUI(showBottomSheet: Boolean, pendingDynamicLinkData: PendingDynamicLinkData?) {
+
         val adapter = HomeActivityAdapter(this)
         viewPager.adapter = adapter
         if (showBottomSheet && Prefs.getBoolean(Constants.IS_FIRST_TIME_USER) && resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT) {
             showWelcomeBottomSheet()
         }
         Prefs.putBoolean(Constants.IS_FIRST_TIME_USER, false)
+
+        viewPager.isUserInputEnabled = false
+        //always open streamer as primary TODO to be removed in future
+        val deepLink = pendingDynamicLinkData?.link
+        if (!(deepLink.toString()
+                .contains(gg.turnip.android.util.Constants.ROOM_DEEP_LINK_HOST) ||
+            deepLink.toString().contains(gg.turnip.android.util.Constants.CLUB_DEEP_LINK_HOST))
+        ) {
+            viewPager.postDelayed({
+                bottomNavigationMenu.selectedItemId = R.id.navigation_streamer
+            }, 100)
+        }
     }
 
     private fun showWelcomeBottomSheet() {

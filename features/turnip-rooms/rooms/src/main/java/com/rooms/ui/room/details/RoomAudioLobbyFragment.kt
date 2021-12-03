@@ -22,6 +22,7 @@ import androidx.recyclerview.widget.GridLayoutManager.SpanSizeLookup
 import androidx.recyclerview.widget.SimpleItemAnimator
 import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.FragmentRoomAudioLobbyBinding
+import com.google.gson.Gson
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.YouTubePlayer
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.listeners.AbstractYouTubePlayerListener
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.utils.loadOrCueVideo
@@ -35,9 +36,7 @@ import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.network.data.roomdetails.RoomMemberInfo
 import com.rooms.service.RoomService
-import com.rooms.service.event.RoomEvent
-import com.rooms.service.event.RoomRxBus
-import com.rooms.service.event.RoomUpdateType
+import com.rooms.service.event.*
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.bottomSheetDialog.*
 import com.rooms.ui.main.RoomSharedViewModel
@@ -286,11 +285,13 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
 
         var muteState: Map<Int, Boolean>? = null
         var volumeState: Map<Int, Int>? = null
+        var usersAudioOutputVolumeState: Map<Int, Int>? = null
 
         viewModel.roomStatusEvent.value?.let {
             if (it.channelKey == args?.channelKey) {
                 muteState = it.userAudioState
                 volumeState = it.userAudioVolume
+                usersAudioOutputVolumeState = it.usersAudioOutputVolume
             }
         }
 
@@ -300,13 +301,14 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                 emptyList<RoomMembersInfoWithViewType>().toMutableList(),
                 muteState,
                 volumeState,
+                usersAudioOutputVolumeState,
                 getUID(),
                 object : RoomMembersViewAdapter.RoomMemberEventListener {
                     override fun onUserProfileClick(
                         user: RoomMemberInfo,
                         isMuted: Boolean
                     ) {
-                        onUserImageTap(user, isMuted, roomInfo?.permissions)
+                        onUserImageTap(user, isMuted, roomInfo?.permissions,)
                     }
                 }
             )
@@ -318,6 +320,9 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
             }
             volumeState?.let {
                 mRooMembersViewAdapter?.audioVolumeInfo = it
+            }
+            usersAudioOutputVolumeState?.let {
+                mRooMembersViewAdapter?.usersAudioOutputVolumeInfo = it
             }
         }
 
@@ -331,7 +336,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         isMuted: Boolean,
         permissionsList: List<String>?
     ) {
-        if (RoomCommonUtils.isAdminOrOwner(roomInfo?.role ?: "")) {
+//        if (RoomCommonUtils.isAdminOrOwner(roomInfo?.role ?: "")) {
             AudioLobbyMemberOptionDialogFragment(
                 user,
                 roomInfo?.hasAudience ?: false,
@@ -341,7 +346,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                 childFragmentManager,
                 tag
             )
-        }
+//        }
     }
 
     private fun getMembersList(): MutableList<RoomMemberInfo> {
@@ -443,6 +448,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         viewModel.roomFirebaseDBData.observe(viewLifecycleOwner, Observer {
             if (it?.roomId == args?.roomID && it?.members != null) {
                 roomInfo?.updateInfoFromFirebase(sortMemberList(it.members.values.toList()))
+
                 updateView()
             }
         })
@@ -564,6 +570,16 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                 RoomUpdateType.MEMBER_COUNT_CHANGE,RoomUpdateType.JOIN_CHANNEL,RoomUpdateType.LEAVE_CHANNEL -> {
                     //nothing
                 }
+
+                RoomUpdateType.USER_VOLUME_CHANGE->{
+                    mRooMembersViewAdapter?.updateUserAudioOutputVolumeInfo(roomEvent.usersAudioOutputVolume)
+                }
+
+                RoomUpdateType.REFRESH->{
+                    mRooMembersViewAdapter?.updateUserAudioOutputVolumeInfo(roomEvent.usersAudioOutputVolume)
+                }
+
+
             }
 
 
@@ -809,6 +825,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         roomInfo?.let {
             viewModel.muteMember(it._id, userId, requireContext())
         }
+
     }
 
     fun changeUserRole(userId: String, isPublisher: Boolean) {
@@ -831,6 +848,13 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
             )
         }
 
+    }
+
+    fun changeOtherMemberAudioVolume(uid: String,agorId:  Int, volume :Int){
+        val userVolumeUpdate  = Gson().toJson(UserVolumeUpdate(uid,agorId,volume))
+        RoomRxBus.publish(RoomServiceEvent(userVolumeUpdate,
+            RoomServiceEventType.USER_VOLUME_CHANGED
+        ))
     }
 
     override fun onRequestPermissionsResult(

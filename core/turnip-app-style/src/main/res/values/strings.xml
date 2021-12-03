@@ -74,6 +74,9 @@
     <string name="verify_pan_card_text">💡 We will verify your PAN to enable secure withdrawls to your account.</string>
     <string name="kyc_note">If you are below 18 years, please enter details of your parent/guardian below.</string>
     <string name="dob_hint">DD/MM/YYYY</string>
+    <string name="payments_coming_soon_title">Payments coming soon...</string>
+    <string name="payments_coming_soon_sub_title">Accepting payments in a room is not yet available in your region. We will enable it soon.</string>
+
     <string name="video_progress">%s %s</string>
 
 </resources>

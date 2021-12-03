@@ -10,4 +10,5 @@ interface RoomAPIListener  {
     fun onSpeakerInfoChanged()
     fun onUserRoleChanged()
     fun onProminentSpeakerChanged(uId: Int,  volume : Int)
+    fun onUserAudioOutputVolumeChanged()
 }

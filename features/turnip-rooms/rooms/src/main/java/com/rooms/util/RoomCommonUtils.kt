@@ -94,9 +94,14 @@ object RoomCommonUtils {
 
     }
 
-    fun allowMuteUser(permissions: List<String>?): Boolean {
+    fun hasMuteUserPermission(permissions: List<String>?): Boolean {
         if (permissions.isNullOrEmpty()) return false
         return permissions.firstOrNull { it == "muteMember_room" } != null
+    }
+
+    fun hasRemoveUserPermission(permissions: List<String>?): Boolean{
+        if (permissions.isNullOrEmpty()) return false
+        return permissions.firstOrNull { it == "removeMember_room" } != null
     }
 
     fun hasCreateRoomPermissions(permissions: List<String>): Boolean {

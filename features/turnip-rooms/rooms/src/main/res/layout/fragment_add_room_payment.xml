@@ -12,14 +12,16 @@
         android:layout_height="wrap_content"
         layout="@layout/registration_closed_view"
         android:visibility="gone"
+        tools:visibility="visible"
         android:layout_marginTop="@dimen/thirty_two_dp"/>
 
     <ViewStub
         android:id="@+id/view_stub"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="match_parent"
         android:layout_marginTop="@dimen/thirty_two_dp"
         android:layout_marginLeft="@dimen/sixteen_dp"
+
         android:layout_marginRight="@dimen/sixteen_dp"
         app:layout_constraintTop_toTopOf="parent"/>
 

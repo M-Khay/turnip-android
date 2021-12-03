@@ -17,6 +17,7 @@ import com.rooms.ui.room.info.AddRoomPaymentFragment
 import com.rooms.ui.room.info.ContainerFragmentListener
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Prefs
+import gg.turnip.streamer.utils.UserUtil
 import kotlinx.android.synthetic.main.bottomsheet_room_info_container.*
 
 class RoomInfoContainerDialogFragment() : BottomSheetDialogFragment(),

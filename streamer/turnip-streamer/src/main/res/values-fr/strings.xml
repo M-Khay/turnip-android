@@ -1,0 +1,288 @@
+<?xml version='1.0' encoding='UTF-8'?><resources>
+    <string name="start_stream">Lancer le streaming</string>
+    <string name="stop_stream">Arrêter le streaming</string>
+    <string name="channel_name">turnip_stream</string>
+    <string name="channel_description">Service d\'avant-plan de stream turnip</string>
+    <string name="permission_request">Turnip a besoin de la permission audio pour enregistrer l\'audio pendant le streaming</string>
+
+    <string name="stream_select_fragment_label">Streamer le jeu Fragment</string>
+    <string name="stream_start_fragment_label">Démarrer le stream Fragment</string>
+    <string name="stream_end_fragment_label">Début Fin Fragment</string>
+
+    <string name="stream_already_live_fragment_label">Début Fragment continu</string>
+
+    <string name="profile_fragment_label">Profil de Fragment</string>
+    <string name="stream_title_label">Titre de stream</string>
+    <string name="stream_desc_label">Description de stream</string>
+    <string name="prefilled_last_used_text">Préremplir avec la dernière utilisation</string>
+
+    <string name="stream_mood_label">Comment ça va ?</string>
+    <string name="stream_team_option_label">Quel est ton style de jeu ?</string>
+    <string name="stream_language_label">Dans quelle langue diffuseras-tu ton stream ?</string>
+    <string name="stream_quality_title_label">Qualité de streaming</string>
+    <string name="stream_on_label">Stream activé</string>
+    <string name="stream_game_label">Sélectionner un jeu</string>
+    <string name="stream_select_language_text">Sélectionner une langue</string>
+    <string name="stream_type_solo">SOLO</string>
+    <string name="stream_type_team">ÉQUIPE</string>
+    <string name="next">Suivant</string>
+    <string name="back">Retour</string>
+    <string name="previous">Précédent</string>
+
+    <string name="hello_first_fragment">Hello first fragment</string>
+    <string name="hello_second_fragment">Hello second fragment. Arg: %1$s</string>
+
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="hello_blank_fragment">Hello blank fragment</string>
+    <string name="stream_setup_fragment_label">« Configuration de stream de Fragment »</string>
+    <string name="high">Élevé</string>
+    <string name="medium">Moyen</string>
+    <string name="low">Bas</string>
+    <string name="camera"> Caméra </string>
+    <string name="microphone">Microphone</string>
+    <string name="relaxed">Détendu</string>
+    <string name="afternoon_fun">Un peu de fun l\'après-midi</string>
+    <string name="stream_game_fragment_label">StreamerSetupGameDescriptionFragment</string>
+    <string name="auto">Auto</string>
+    <string name="stream_details_label">Détails du stream</string>
+    <string name="youtube">Youtube</string>
+    <string name="facebook">Facebook</string>
+    <string name="twitch">Twitch</string>
+    <string name="custom_rtmp">RTMP personnalisé</string>
+    <string name="stream_quality_label">Qualité de stream</string>
+    <string name="stream_quality_info">Sélectionne une qualité de stream si tu as une connexion internet lente ou si tu veux conserver des données.</string>
+    <string name="_240p">240p</string>
+    <string name="_360p">360p</string>
+    <string name="_480p">480p</string>
+    <string name="_480p_autoselect">480p. Nécessite 1 Mbps</string>
+    <string name="_720p">720p</string>
+    <string name="_1080p">1080p</string>
+    <string name="needs_1_mbps"> . Nécessite 1 Mbps</string>
+    <string name="needs_500_kbps"> . Nécessite 500 Kbps</string>
+    <string name="needs_250_kbps"> . Nécessite 250 Kbps</string>
+    <string name="needs_1_5_mbps"> . Nécessite 1,5 Mbps</string>
+    <string name="needs_2_mbps"> . Nécessite 2 Mbps</string>
+    <string name="recommended_for_current_connection_auto">Recommandé</string>
+    <string name="all">TOUT</string>
+    <string name="no_subscribers_emptystate">Pas encore de nouveaux abonnés</string>
+    <string name="no_donations_emptystate">Pas encore de dons</string>
+    <string name="no_chat_emptystate">Pas encore de chats</string>
+    <string name="chat">Chat</string>
+    <string name="subscribers">Abonnés</string>
+    <string name="donations">Dons</string>
+    <string name="leaderboard">Classement</string>
+    <string name="effects">Effets</string>
+    <string name="not_installed">Jeu non installé</string>
+    <string name="install">Installer</string>
+    <string name="game_not_installed">Accède au Playstore et télécharge le jeu pour faire un live stream.</string>
+    <string name="stream_desc_note">✨ Les streams avec un titre accrocheur et une description intrigante ont plus de chance d\'être remarqués.</string>
+    <string name="stream_setup_note">😍 Tu peux faire un stream sur plusieurs plateformes en même temps.</string>
+    <string name="start_streaming">Lancer le streaming</string>
+
+    <string name="stream_channel_title_youtube">Chaîne YouTube</string>
+    <string name="stream_channel_info_youtube">Sélectionne la chaîne sur laquelle tu veux lancer le stream sur YouTube.</string>
+
+    <string name="stream_channel_title_facebook">Pages Facebook</string>
+    <string name="stream_channel_info_facebook">Sélectionne la page sur laquelle tu veux lancer le stream sur Facebook.</string>
+    <string name="stream_channel_title_twitch">Chaîne Twitch</string>
+    <string name="stream_channel_info_twitch">Sélectionne la chaîne sur laquelle tu veux lancer le stream sur Twitch</string>
+    <string name="select_a_game_add_your_stream_accounts_and_start_streaming">Sélectionne un jeu, ajoute tes comptes de streaming et lance le streaming.</string>
+    <string name="setup_stream">Configurer le stream</string>
+    <string name="live_stream_ended">Live stream terminé</string>
+    <string name="excited_emoji">🤩</string>
+    <string name="you_were_simply_amazing_there_it_s_time_to_take_a_break">Tu as juste été incroyable ! N\'oublie pas de boire de l\'eau et de faire des pauses.</string>
+    <string name="stream_again">Refaire un stream</string>
+    <string name="no_more_games">Il n\'y a plus de jeux</string>
+    <string name="game_not_installed_note">⚠️ Si le jeu n\'est pas installé, tu retourneras à l\'écran d\'accueil après la configuration.</string>
+    <string name="continue_anyway">Continuer quand même</string>
+    <string name="install_game">Installer le jeu</string>
+    <string name="info_bar_details">Détails de la barre d\'infos</string>
+    <string name="save">Sauvegarder</string>
+    <string name="mute">   Sourdine </string>
+
+    <string name="stop"> Arrêter </string>
+    <string name="overlay_portrait_desc">👉 Pour l\'instant nous prenons uniquement en charge le mode paysage. Passez en paysage pour voir les chats de stream, les dons, etc.</string>
+    <string name="settings">Paramètres</string>
+    <string name="remove">Supprimer</string>
+    <string name="select">Sélectionner</string>
+    <string name="replace">Remplacer</string>
+    <string name="stop_streaming">Arrêter le streaming ?</string>
+    <string name="cancel_streaming">Annuler le streaming ?</string>
+    <string name="cancel_streaming_desc">« Veux-tu vraiment annuler le stream ? »</string>
+    <string name="stop_streaming_desc">« Voulez-vous arrêter le streaming ? »</string>
+    <string name="camera_bubble_tooltip_text">Clique ici pour démarrer le streaming</string>
+    <string name="add_overlay_tooltip_text">Clique ici pour ajouter des overlays</string>
+    <string name="choose_another_account">Choisir un autre compte</string>
+    <string name="more_games">Plus de jeux</string>
+    <string name="stream_preview">Aperçu de stream</string>
+    <string name="live">LIVE</string>
+    <string name="ongoing_live_stream">Stream live en cours</string>
+    <string name="looks_like_you_have_an_ongoing_live_stream_end_stream_and_try_again">On dirait que tu as un stream live en cours. Termine le stream et réessaye.</string>
+    <string name="end_stream">Terminer le stream</string>
+
+    <string name="your_streaming_accounts">Tes comptes de streaming</string>
+    <string name="no_account_added_yet">Pas encore de compte ajouté.</string>
+    <string name="add_account">Ajouter un autre compte</string>
+    <string name="write_to_us">Nous écrire</string>
+    <string name="give_feedback">Donner ton avis</string>
+    <string name="terms_amp_conditions"><![CDATA[Conditions générales]]></string>
+    <string name="privacy">Confidentialité</string>
+    <string name="faq">FAQ</string>
+    <string name="stream_end">Live stream terminé</string>
+    <string name="are_you_sure_you_want_to_remove">Veux-tu vraiment supprimer</string>
+    <string name="remove_account">Supprimer le compte</string>
+    <string name="all_chats">Tous les chats</string>
+    <string name="stream_will_only_be_visible_to">Le stream ne sera visible que pour </string>
+    <string name="stream_will_be_visible_to">Le stream sera visible pour </string>
+    <string name="private_stream">Stream privé :</string>
+    <string name="logout">Déconnexion</string>
+    <string name="stream_retry_dialog_description">Stream live interrompu en raison d\'une connexion internet mauvaise ou inexistante. Réessaye.</string>
+    <string name="stream_connect_retry_dialog_description">Impossible de se connecter en raison d\'une connexion internet mauvaise ou inexistante. Réessaye.</string>
+    <string name="stream_retry_dialog_retry_button">Réessayer</string>
+    <string name="stream_retry_dialog_stop_button">Terminer le stream</string>
+    <string name="more">Plus</string>
+    <string name="less">Moins</string>
+    <string name="tab_layout_widget_title">Widgets</string>
+    <string name="tab_layout_add_overlay_title">Sélectionner overlay</string>
+
+    <!-- DND Mode -->
+    <string name="dnd_mode_label_off">Activer « Ne pas déranger » </string>
+    <string name="dnd_mode_label_on">Le mode « Ne pas déranger » est activé  </string>
+    <string name="dnd_enable">Activer</string>
+
+
+    <!-- Shield Mode -->
+    <string name="shield_model_label_on">Le mode Protection est ACTIVÉ</string>
+    <!-- FAQ Mode -->
+    <string name="faq_heading">Foire aux questions</string>
+    <string name="faq_question_one">Son du jeu / audio interne pas entendu dans le stream ?</string>
+    <string name="faq_answer_one">● Le son du jeu / audio interne fonctionne uniquement sur Android 10 et dans les versions supérieures.\n\n\n● Les jeux ne prennent pas tous en charge les streaming audio internes. Cette fonctionnalité est activée dans des jeux tels que PubG, BGMI, COD, Free Fire, Among Us, Minecraft, Clash of Clans. Ce n\'est pas le cas de nombreux autres jeux.\n\n\n● Si tu es un utilisateur d\'Android 9 et inférieurs et que tu veux activer le son du jeu en stream, essaye de faire un stream sans écouteurs/casques. Utilise plutôt le haut-parleur de ton téléphone.\n\n\n● Si tu rencontres encore ce problème et que tu utilises le micro du jeu, assure-toi d\'aller d\'abord en live sur turnip, puis d\'activer le micro du jeu ensuite.</string>
+    <string name="faq_question_two">Tu ne peux pas parler à tes coéquipiers dans le jeu et dans le stream en même temps ?</string>
+    <string name="faq_answer_two">● Android 11, Android 9 et les versions inférieures ne prennent pas en charge l\'accès micro à 2 applis simultanément. Si tu allumes le micro du jeu, tes viewers ne peuvent pas t\'entendre sur le stream et vice versa.\n\n\n● Solution : Invite tes coéquipiers dans les salons audio Turnip. Parle-leur et fais le stream en même temps. Les viewers peuvent t\'entendre, ainsi que tes coéquipiers dans le stream. [ Vidéo : https://www.youtube.com/watch?v=EpsixQBYO28 ].\n\n\n● Remarque : n\'allume pas le micro de jeu si tu utilises les salons audio Turnip.</string>
+    <string name="faq_question_three">L\'audio des coéquipiers ne s\'entend pas dans le stream ??</string>
+    <string name="faq_answer_three">● Pour Free Fire, Mobile Legends : FreeFire, Mobile Legends ne permet pas aux voix des coéquipiers d\'être entendues dans le stream lorsque ton micro de jeu est allumé.\n\n\n● Solution : Invite tes coéquipiers dans les salons audio Turnip. Parle-leur et fais le stream en même temps. Maintenant, leurs voix seront entendues dans le stream. [ Vidéo : https://www.youtube.com/watch?v=nJ7m6ijDOic ].\n\n\n● Remarque : n\'allume pas le micro de jeu si tu utilises les salons audio Turnip.</string>
+    <string name="faq_question_four">Problème de micro : en utilisant Discord pendant un streaming ?</string>
+    <string name="faq_answer_four">● Si tu rencontres des problèmes comme ta voix qui n\'est pas entendue par tes coéquipiers Discord, ta voix qui n\'est pas entendue dans le stream ou les coéquipiers ne sont pas entendus dans le stream, essaye les salons audio Turnip à la place.\n\n\n● Solution : Parle à tes coéquipiers dans les salons audio Turnip et fais le stream en même temps. Pas de problème de micro. [ Vidéo : https://www.youtube.com/watch?v=EpsixQBYO28 ].\n\n\n● Remarque : n\'allume pas le micro de jeu si tu utilises les salons audio Turnip.</string>
+    <!-- Reconnect Stream -->
+    <string name="reconnect_title">Reconnecter le stream</string>
+    <string name="reconnect_text">Reconnecter</string>
+    <string name="reconnect_description">Si tu as un problème de buffering continu sur YouTube, reconnecte le stream. Cela pourrait résoudre ce problème. </string>
+
+    <!-- FAQ -->
+    <string name="faqs">FAQ</string>
+    <string name="discord_support">Discute avec nous sur Discord</string>
+    <string name="audio_issues">Tu as des problèmes audio ? </string>
+    <string name="view_faqs">Voir les FAQ</string>
+    <string name="stream_time_min">00:%s</string>
+    <string name="stream_time_hour">0%s</string>
+    <string name="use_slider_to_adjust_the_volume">\u00b7 Utilise le curseur pour régler le volume</string>
+    <string name="internal_audio">Audio interne</string>
+    <string name="bit_rate_description">Si le stream rencontre des problèmes de buffering, essaye d\'utiliser un débit binaire inférieur</string>
+    <string name="bit_rate_title">Ajuster le débit binaire</string>
+    <string name="restart_stream_msg">Le stream a planté de manière inattendue. Veux-tu que nous tentions de reconnecter le stream ?</string>
+    <string name="restart_stream_reconnect_btn">Reconnecter</string>
+
+    <!-- Thumbnail Strings -->
+
+    <string name="thumbnail_label">Ajouter une vignette</string>
+    <string name="guideline_label">Indications</string>
+    <string name="upload_thumbnail_title">Charger une vignette</string>
+    <string name="upload_thumbnail_sub_title">Les fichiers .jpg et .png sont pris en charge</string>
+    <string name="thumbnail_supported_format_label">Les fichiers .jpg et .png sont pris en charge</string>
+    <string name="change_thumbnail_label">Tape pour changer ou supprimer</string>
+    <string name="thumbnail_preview">Aperçu de vignette</string>
+
+    <string name="thumbnail_guideline1">L\'image doit avoir une résolution minimum de 1280x720 px.</string>
+    <string name="thumbnail_guideline2">Essaye d\'utiliser un facteur de forme de 16:9 car c\'est le plus utilisé sur YouTube et Facebook.</string>
+    <string name="thumbnail_guideline3">Les formats d\'image pris en charge sont .jpg et .png.</string>
+    <string name="thumbnail_guideline4">La taille de l\'image doit rester inférieure à 2 Mo.</string>
+
+    <string name="thumbnail_guideline_label">Recommandations concernant les vignettes</string>
+    <string name="thumbnail_guideline_dot">●</string>
+    <string name="thumbnail_uploading_label">Chargement en cours...</string>
+
+    <string name="thumbnail_error_uploading">Erreur lors du chargement</string>
+    <string name="thumbnail_error_uploading_details">La taille de l\'image doit être inférieure à 2 Mo. Réessaye de la charger.</string>
+    <string name="thumbnail_upload_again">Charger de nouveau</string>
+    <string name="thumbnail_change">Changer l\'image</string>
+    <string name="thumbnail_remove">Supprimer l\'image</string>
+
+
+    <!-- Custom Banner Strings -->
+    <string name="add_custom_banner">Charger un overlay personnalisé</string>
+    <string name="custom_banner_allowed_properties_hint">Les fichiers .jpg et .png sont pris en charge | La résolution recommandée est 1920x96 px | Hauteur max. de 120 px autorisée</string>
+
+    <string name="next_stream_info_text">Ensuite : info de stream.</string>
+    <string name="next_stream_setting_text">Ensuite : paramètres de stream</string>
+    <string name="next_stream_preview_text">Ensuite : aperçu de stream</string>
+
+    <string name="adjust_bitrate_title">Ajuster le débit binaire</string>
+    <string name="adjust_bitrate_description">Si le stream rencontre des problèmes de buffering, essaye d\'utiliser un débit binaire inférieur</string>
+    <string name="frame_drop_warning">« Ta connexion internet semble être irrégulière, ajuste le débit binaire pour une meilleure expérience de streaming ! »</string>
+    <string name="confirm_delete_room">Tu ne pourras pas accéder au salon une fois \n supprimé. Veux-tu vraiment continuer ?</string>
+    <string name="delete_room">Supprimer le salon</string>
+    <string name="cancel">Annuler</string>
+    <string name="end_now_text">Annuler</string>
+    <string name="delete_room_sure">Supprimer le salon ?</string>
+    <string name="delete_club">Supprimer le club ?</string>
+    <string name="confirm_delete_club">Tu ne pourras pas accéder au club une fois \n supprimé. Veux-tu vraiment continuer ?</string>
+    <string name="delete_club_confirm">Supprimer le club</string>
+    <string name="delete_room_confirm">Supprimer le salon</string>
+    <string name="confirm_muteUser">L\'utilisateur pourra toujours désactiver la sourdine</string>
+    <string name="mute_user">Mettre l\'utilisateur en sourdine</string>
+    <string name="mute_user_name">Mettre %s en sourdine ?</string>
+
+    <string name="create_a_room_hint_text">Saisir le nom du salon</string>
+    <string name="create_a_club_hint_text">Saisir le nom du club</string>
+
+    <string name="chat_alert_box_text">Boite d\'alerte de chat</string>
+    <string name="new_text">NOUVEAU</string>
+    <string name="account_number_not_match">Le n° de compte ne correspond pas</string>
+    <string name="age_18_error">L\'âge ne peut pas être inférieur à 18 ans</string>
+    <string name="account_8_digit_error">Le n° de compte doit comporter au moins 8 chiffres</string>
+    <string name="name_pan_4_digit_error">Le nom doit comporter au moins 4 caractères</string>
+    <string name="phone_10_digit_error">Le n° de téléphone doit comporter au moins 10 chiffres</string>
+    <string name="edit">Modifier</string>
+    <string name="rtmp_note"><![CDATA[💡 Les chats, les abonnés et les dons de la source RTMP ne peuvent pas être affichés pendant le stream.]]></string>
+    <string name="add_link">Ajouter le lien</string>
+    <string name="rtmp_url">URL RTMP</string>
+    <string name="stream_key">Clé de stream</string>
+    <string name="click_here_text">Cliquer ici</string>
+
+
+    <string name="stream_delay_title">Ajouter un délai</string>
+    <string name="stream_delay_sub_title">Le temps de délai réel peut varier</string>
+
+    <string name="stream_delay_none_title">Aucun</string>
+    <string name="stream_delay_none_sub_title">Pour l\'interaction en temps réel</string>
+    <string name="stream_delay_30_sec_title">45 secondes</string>
+    <string name="stream_delay_30_sec_sub_title">Pour le casual gaming</string>
+    <string name="stream_delay_60_sec_title">75 secondes</string>
+    <string name="stream_delay_60_sec_sub_title">Finie la triche</string>
+    <string name="stream_delay_90_sec_title">105 secondes</string>
+    <string name="stream_delay_90_sec_sub_title">Pour héberger des tournois</string>
+    <string name="op_turnip_stream">Wou hou ! OPÉRATION Stream Turnip 🎊</string>
+    <string name="share_screenshot_stream">Fais une capture d\'écran et partage ta victoire. Identifie-nous @turnip_live pour obtenir une surprise 😉</string>
+    <string name="no_active_room">Pas de salon actif 😴</string>
+    <string name="join_a_room">Démarre ou rejoins un salon audio Turnip, invite tes viewers et amuse-toi.</string>
+    <string name="sending_only_youtube">Pour l\'instant, l\'envoi de messages n\'est pris en charge que sur YouTube</string>
+    <string name="additional_permission_title">Permission manquante</string>
+    <string name="additional_permission_subtitle">Donne la permission « Afficher des fenêtres contextuelles pendant l\'exécution en arrière-plan » à Turnip.</string>
+    <string name="internet_connection_unstable">Ta connexion internet n\'est pas stable. Essaye de réduire le débit binaire.</string>
+    <string name="audio_coachmark_title">Les coéquipiers/viewers ne peuvent pas t\'entendre ?</string>
+    <string name="audio_coachmark_desc">Ça ne vient pas de nous, c\'est Android 😕 Utilise les salons audio Turnip plutôt que le micro de jeu pour parler à ton équipe et à tes viewers !</string>
+    <string name="custom_rtmp_title">Ajouter RTMP personnalisé</string>
+    <string name="enter_url_text">Saisir l\'URL</string>
+    <string name="enter_key_text">Saisir la clé</string>
+    <string name="error_text">Erreur</string>
+    <string name="no_channels">Pas de chaînes</string>
+    <string name="signup_now_text">Inscrive-toi maintenant</string>
+    <string name="custom_rtmp_signup_text">Tu dois t\'inscrire pour ajouter un RTMP personnalisé</string>
+    <string name="signup_with_facebook">S\'inscrire avec Facebook</string>
+    <string name="signup_with_gmail">S\'inscrire avec Gmail</string>
+
+
+    <string name="permissions_description">Pour faire un live stream, tu dois donner l\'accès audio à « Turnip ». \n Ne t'inquiète pas, tu peux éteindre ton audio avant de passer en live.</string>
+    <string name="reconnect_notification_text">Clique ici pour reconnecter ton stream Youtube en cas de buffering continu.</string>
+
+</resources>

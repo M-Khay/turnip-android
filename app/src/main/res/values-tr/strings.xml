@@ -1,0 +1,27 @@
+<?xml version='1.0' encoding='UTF-8'?><resources>
+    <string name="app_name">Turnip</string>
+    <string name="action_settings">Ayarlar</string>
+
+    <!-- Strings used for fragments for navigation -->
+    <string name="first_fragment_label">First Fragment</string>
+    <string name="second_fragment_label">Second Fragment</string>
+    <string name="onboarding_first_lable">Çoklu oyun-etkinlik yayınları yap</string>
+    <string name="onboarding_first_desc">Youtube, Facebook &amp; Twitch ÜCRETSİZ!</string>
+    <string name="onboarding_second_lable">Temalar, başlık tavsiyeleri ve </string>
+    <string name="onboarding_second_desc">daha fazlası ile kolayca kurulumunu yap! </string>
+    <string name="onboarding_third_lable">topluluğun ile birlikte kulüplerde takıl ve</string>
+    <string name="onboarding_third_desc">eğlenceli etkinlikler düzenle</string>
+    <string name="get_started">Başla</string>
+    <string name="try_it">Dene</string>
+    <string name="my_room">Odalar</string>
+    <string name="stream_now">Yayın yap</string>
+    <string name="audio_rooms_introducing_text">KARŞINIZDA</string>
+    <string name="audio_room_title_text">Ses Odaları</string>
+    <string name="welcome_text_heading">Hoş geldin, Turnip güzeldir!</string>
+    <string name="welcome_text_sub_heading">Turnip ile canlı yayın yapmak ve topluluğun ile takılmak çok kolay</string>
+    <string name="welcome_text_point_1">Kulüplerde ve Odalarda topluluk etkinlikleri düzenle</string>
+    <string name="welcome_text_point_2">Youtube, Facebook, &amp; Twitch’te 1000+ oyun ile yayın yap</string>
+    <string name="run_clubs">Kulüpleri Yönet</string>
+    <string name="facebook_client_token">4e7dabb4811ccbbb6e6e7c7b0f1559c4</string>
+
+</resources>

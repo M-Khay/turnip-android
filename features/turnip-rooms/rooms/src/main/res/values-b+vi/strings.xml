@@ -1,0 +1,294 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_name">turnip_rooms</string>
+    <string name="channel_description">Turnip Room</string>
+    <string name="pause">Tạm dừng</string>
+    <string name="start">BẮT ĐẦU</string>
+    <string name="mute">TẮT TIẾNG</string>
+    <string name="leave">RỜI KHỎI ROOM</string>
+    <string name="join">THAM GIA</string>
+    <string name="kill">THOÁT TURNIP-ROOM</string>
+
+    <!--  Audio rooms list page  -->
+    <string name="your_audio_room_header">Room âm thanh của bạn</string>
+    <string name="turnip_audio_room_title">Chúc bạn vui vẻ với turnip room</string>
+    <string name="others_audio_room_title">Room bạn có quyền truy cập</string>
+    <string name="enter_button_text">Vào</string>
+    <string name="claim_audio_room">Nhận Room</string>
+    <string name="claim_now_text">Nhận ngay</string>
+    <string name="your_audio_room_title">Room âm thanh</string>
+    <string name="get_started_with_clubs_tex">Bắt đầu Club của bạn</string>
+    <string name="get_started_with_clubs_sub_heading_tex">Club đầu tiên của bạn đã sẵn sàng để được nhận. Hãy tiếp tục và bắt đầu tận hưởng!</string>
+    <string name="your_club_title">Club của bạn</string>
+    <string name="your_audio_room_sub_title">Đăng ký để nhận</string>
+    <string name="leave_room">Rời khỏi</string>
+    <string name="dot">\u00b7</string>
+    <string name="getting_room_info">đang tìm nạp thông tin room…</string>
+
+    <string name="login_with_facebook">Đăng nhập bằng Facebook</string>
+    <string name="signup_with_facebook">Đăng ký bằng Facebook</string>
+    <string name="login_with_gmail">Đăng nhập bằng Gmail</string>
+    <string name="signup_with_gmail">Đăng ký bằng Gmail</string>
+    <string name="signup_to_claim_your_audio_room">Đăng ký để xác nhận room âm thanh của bạn</string>
+    <string name="signup_to_claim_club">Đăng ký để nhận Club</string>
+    <string name="login_to_claim_club">Đăng nhập để xem các Club</string>
+    <string name="signup_to_claim_club_sub_heading">Trước tiên, bạn cần đăng ký để truy cập club của mình</string>
+    <string name="login_to_claim_club_sub_heading">Trước tiên bạn cần đăng nhập để xem các club của mình</string>
+    <string name="signup_now">Đăng ký ngay</string>
+    <string name="room_switch_warning">Bạn chỉ có thể tham gia một room tại một thời điểm. Khi \n vào room mới, bạn sẽ bị loại bỏ \n khỏi room này.</string>
+    <string name="room_continue">Tiếp tục</string>
+    <string name="leave_room_of">Rời khỏi %s?</string>
+    <string name="room_details_host_name">%s</string>
+    <string name="room_details_admin_name">%s</string>
+    <string name="tap_to_return_to_room">Nhấn để trở về room của bạn</string>
+    <string name="empty_audio_room_invite_text">Không có ai khác ở đây. Hãy quay lại sau hoặc mời mọi người từ liên kết.</string>
+    <string name="empty_audio_room_owner_invite_text">Chỉ có chúng ta ở đây. Hãy tiếp tục và mời những người bạn khác :(.</string>
+    <string name="share_invite_text">Chia sẻ lời mời</string>
+    <string name="error_accessing_room">Đã xảy ra lỗi không mong muốn khi vào room âm thanh. Hãy thử lại lần nữa.</string>
+    <string name="try_again">Thử lại</string>
+    <string name="oopsie_something_s_wrong">Rất tiếc! Đã xảy ra lỗi</string>
+    <string name="shhh_the_cat_s_awake">Suỵt! Con mèo đã thức</string>
+    <string name="error_desc_room_details">Đã xảy ra lỗi không mong muốn khi vào room. Hãy thử lại lần nữa.</string>
+    <string name="audio_off">ÂM THANH ĐANG TẮT</string>
+
+    <string name="speaker_text">Diễn giả</string>
+    <string name="phone_text">Điện thoại</string>
+    <string name="audio_off_text">Âm thanh đang Tắt</string>
+
+    <string name="empty_club_no_room_title">Chưa có room nào được tạo</string>
+    <string name="empty_club_no_room_sub_title">Khởi động club của bạn bằng cách tạo một room mới</string>
+    <string name="empty_club_no_room_cta_text">Tạo room đầu tiên</string>
+
+
+    <string name="select_a_club_title">Chọn Club</string>
+    <string name="select_a_club_sub_title">Bạn muốn tạo room này ở đâu?</string>
+    <string name="start_a_new_club_tet">Bắt đầu một club mới</string>
+
+    <string name="personal_text">Cá nhân</string>
+    <string name="personal_room_text">Room cá nhân</string>
+    <string name="club_room_text">Club Room</string>
+    <string name="create_a_room_title">Bắt đầu một room</string>
+    <string name="name_your_room_title">Đặt tên Room của bạn</string>
+    <string name="set_room_icon_title">Đặt biểu tượng Room</string>
+    <string name="create_room_info_text">Các room cá nhân theo mặc định là riêng tư</string>
+    <string name="create_room_inside_club_info_text">Sau này bạn có thể chỉnh sửa chi tiết room bất cứ lúc nào</string>
+    <string name="room_about_text">Điều gì sẽ diễn ra?</string>
+    <string name="with_text">Với?</string>
+    <string name="where_text">Ở đâu?</string>
+
+    <string name="create_a_club_title">Bắt đầu một club</string>
+    <string name="create_a_club_room_title">Tạo một club room</string>
+    <string name="name_your_room_text">Room này về chủ đề gì?</string>
+    <string name="name_your_club_title">Tên Club</string>
+    <string name="set_club_icon_title">Đặt biểu tượng Club</string>
+    <string name="create_club_info_text">Club luôn riêng tư. Bạn có thể mời mọi người sau khi club được tạo.</string>
+    <string name="club_about_text">Club này về chủ đề gì?</string>
+
+    <string name="now_owned_club_title">Không có club nào thuộc sở hữu</string>
+    <string name="now_owned_club_sub_title">Bạn chưa sở hữu club nào. Bắt đầu một club mới để tạo club room</string>
+    <string name="create_a_club_button_text">Bắt đầu</string>
+    <string name="create_a_room_button_text">Bắt đầu Room</string>
+    <string name="no_club_owned_start_button_text">Bắt đầu một club</string>
+
+    <string name="create_club_room_button_text">Bắt đầu</string>
+    <string name="create_personal_room_button_text">Bắt đầu Room</string>
+    <string name="create_personal_room_text">Tạo room cá nhân</string>
+    <string name="create_a_new_room">Tạo Room mới</string>
+    <string name="club_name">Tên Club</string>
+    <string name="share_club_invite">Chia sẻ lời mời Club</string>
+    <string name="share_room_invite">Chia sẻ lời mời Room</string>
+    <string name="delete_club_permanently">Xóa Club vĩnh viễn</string>
+    <string name="room_name">Tên Room</string>
+    <string name="delete_room_permanently">Xóa Room</string>
+    <string name="participants">Người tham gia</string>
+    <string name="member_host_tag">%s (Chủ)</string>
+    <string name="remove">Loại bỏ</string>
+    <string name="remove_user_desc">Khi đuổi người này, họ có thể \n tham gia lại từ liên kết lời mời.</string>
+    <string name="remove_from_room">Loại bỏ %s khỏi Room</string>
+    <string name="remove_from_club">Loại bỏ %s khỏi Club</string>
+
+    <string name="club_members">Thành viên Club (%s)</string>
+    <string name="room_members">Người tham gia (%s)</string>
+    <string name="members">Thành viên</string>
+    <string name="owner">%s (Người sở hữu)</string>
+
+    <string name="leave_club">Rời khỏi Club?</string>
+    <string name="confirm_leave_club">Khi rời khỏi club, bạn cũng sẽ mất quyền truy cập vào tất cả các club room.</string>
+    <string name="leave_club_cta">Rời khỏi Club</string>
+    <string name="permissions_description">Để stream trực tiếp, vui lòng cho phép ‘Turnip’ truy cập âm thanh. \n Đừng lo lắng, bạn có thể tắt âm thanh của mình trước khi phát trực tiếp.</string>
+    <string name="audio_lobby_text">Sảnh âm thanh</string>
+    <string name="room_details_text">Chi tiết Room</string>
+    <string name="chat_text">Trò chuyện</string>
+    <string name="event_start_Text">Sự kiện bắt đầu</string>
+    <string name="win_prize_text">Giành giải thưởng trị giá</string>
+    <string name="slot_left_text">Tổng số Slot còn lại</string>
+    <string name="whats_happening_text">Điều gì sẽ diễn ra?</string>
+    <string name="add_details_text">Thêm chi tiết</string>
+    <string name="edit_details_text">Chỉnh sửa chi tiết</string>
+
+    <string name="tell_us_more_text">Hãy mô tả thêm...</string>
+    <string name="club_info_description_details">Mô tả sự kiện, thêm quy tắc, v.v.</string>
+    <string name="when_text">Khi nào nó sẽ xảy ra</string>
+    <string name="prize_money_text">Tiền thưởng (₹)</string>
+    <string name="add_text">Thêm</string>
+    <string name="maybe_later_text">Để sau</string>
+    <string name="prize_money_title">Tiền thưởng (₹)</string>
+
+    <string name="basic_info_text">Thông tin cơ bản</string>
+    <string name="registrations_title_text">Đăng ký</string>
+    <string name="require_registration_text">Yêu cầu đăng ký</string>
+    <string name="register_text">Đăng ký</string>
+    <string name="payments_text">Thanh toán</string>
+    <string name="register_now_text">Đăng ký ngay</string>
+
+    <string name="no_chats_yet_text">Chưa có cuộc trò chuyện nào</string>
+    <string name="user_registered_title">Xin chúc mừng! Bạn đã vào</string>
+    <string name="user_registered_sub_title">Bây giờ bạn có thể truy cập sảnh âm thanh và các khu vực trò chuyện.</string>
+    <string name="empty_chat_details_text">Trống rỗng thật đáng sợ! Hãy thả nhẹ một lời chào hoặc nói về con mèo của bạn và turnip sức nóng hiện nay.</string>
+    <string name="you_are_now_a_club_admin">Bạn hiện là quản trị viên của club</string>
+    <string name="as_an_admin_you_can_now">Là quản trị viên, giờ bạn có thể:</string>
+    <string name="create_and_delete_rooms">Tạo và xóa room</string>
+    <string name="remove_members_for_bad_behaviour">Xóa thành viên có hành vi xấu</string>
+    <string name="learn_more">Tìm hiểu thêm</string>
+    <string name="make_club_admin">Đặt làm Quản trị viên Club</string>
+    <string name="make_room_admin">Đặt làm Quản trị viên Club</string>
+    <string name="remove_club_admin">Loại bỏ tư cách Quản trị viên</string>
+    <string name="edit_club_details">Chỉnh sửa chi tiết Club</string>
+    <string name="edit_room_details">Chỉnh sửa chi tiết Room</string>
+    <string name="exit_club_permanently">Rời khỏi Club vĩnh viễn</string>
+
+
+    <string name="require_registration_title">Yêu cầu đăng ký</string>
+    <string name="require_registration__unchecked_desc">Khi chọn, bạn phải chọn thông tin chi tiết bạn muốn từ những người tham gia</string>
+    <string name="require_registration__checked_desc">Chọn thông tin chi tiết bạn muốn từ những người tham gia trong quá trình đăng ký</string>
+    <string name="mandatory_text">Điều này có phải là Bắt buộc không?</string>
+    <string name="end_registration_title">Bạn có thể hoàn thành phần đăng ký bất cứ lúc nào sau này.</string>
+    <string name="limited_slots_title">Slot giới hạn</string>
+    <string name="limited_slots_uncheck_desc">Khi chọn, bạn phải nhập số lượng người tối đa bạn muốn trong sự kiện</string>
+    <string name="limited_slots_checked_desc">Nhập số lượng tối đa bạn muốn trong sự kiện</string>
+    <string name="total_slots_title">Tổng số Slot</string>
+    <string name="enter_number_text">Nhập số</string>
+    <string name="entry_fee_text">Phí vào cửa</string>
+    <string name="total_slots_desc">Sau khi người tham gia đăng ký, một slot sẽ được chiếm. Sau này bạn có thể tăng số lượng slot theo cách thủ công.</string>
+    <string name="audio_locked_title">Sảnh âm thanh bị khóa</string>
+    <string name="audio_locked_desc">Trước tiên, hãy đăng ký tham gia sự kiện để được vào sảnh âm thanh</string>
+    <string name="chat_locked_title">Trò chuyện bị khóa</string>
+    <string name="chat_locked_desc">Trước tiên, hãy đăng ký tham gia sự kiện để được vào khu vực trò chuyện</string>
+
+    <string name="proceed_to_pay_text">Tiến hành thanh toán</string>
+    <string name="donate_for_free">Tặng MIỄN PHÍ </string>
+    <string name="donate_for_price">Tặng ₹%d</string>
+    <string name="proceed_to_donate_subtitle">Bạn sẽ được chuyển hướng đến cổng thanh toán</string>
+    <string name="proceed_to_pay_subtitle_text">Bạn sẽ được chuyển hướng đến cổng thanh toán bảo mật</string>
+    <string name="payment_warning_text">Xin lưu ý: khi đã thực hiện thanh toán, bạn sẽ không thể hủy bỏ hoặc hoàn lại tiền.</string>
+    <string name="done_text">Xong</string>
+    <string name="registration_full">Rất tiếc! Tất cả các slot hiện đã đầy.</string>
+    <string name="registration_ended">Rất tiếc! Các đăng ký hiện đã đóng!</string>
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="all_entries_text">Xem tất cả mục nhập</string>
+    <string name="all_entries_text_with_count">Xem tất cả mục nhập (%d)</string>
+    <string name="view_all_entries_toast_message">Để biết chi tiết về những người đăng ký của bạn, vui lòng liên hệ với đội ngũ Turnip hoặc gửi email cho chúng tôi theo địa chỉ hello@turnip.gg</string>
+    <string name="end_registration_text">Kết thúc đăng ký</string>
+    <string name="end_registration_with_elipses_text">Kết thúc đăng ký...</string>
+    <string name="will_you_be_charging_for_this">Bạn sẽ phải trả phí cho điều này?</string>
+    <string name="payment_enable_subtitle">Nhập số tiền tham gia theo INR</string>
+    <string name="payment_disable_subtitle">Khi chọn, bạn phải nhập số tiền tham gia theo INR</string>
+    <string name="entry_amount">Số tiền tham gia (₹)</string>
+    <string name="payment_hint">Khi các khoản thanh toán đổ về, bạn có thể chỉnh sửa số tiền bất kỳ lúc nào sau đó.</string>
+    <string name="cancel_text">Hủy bỏ</string>
+    <string name="disable_button_text">Có, tắt</string>
+    <string name="end_now_text">Kết thúc ngay</string>
+    <string name="end_registration_desc_text">Khi kết thúc, người tham gia sẽ không thể đăng ký và bạn không thể bắt đầu lại quá trình đăng ký.</string>
+    <string name="registration_closed_title">Đăng ký đã đóng</string>
+    <string name="registration_closed_desc">Sau khi kết thúc, không thể bắt đầu lại quá trình đăng</string>
+    <string name="disable_registration_title">Tắt đăng ký?</string>
+    <string name="disable_registration_desc">Khi tắt đăng ký, những người có liên kết vẫn có thể trả tiền để truy cập vào sảnh trò chuyện và âm thanh. Bạn có chắc không?</string>
+    <string name="entry_amount_text">₹ %d</string>
+
+    <string name="cannot_edit_payment_title">Không thể chỉnh sửa thanh toán!</string>
+    <string name="cannot_edit_payment_subtitle">Sau khi đăng ký kết thúc, bạn không thể chỉnh sửa số tiền thanh toán.</string>
+    <string name="you_can_edit_or_remove_the_note_anytime">Bạn có thể chỉnh sửa hoặc xóa ghi chú đã ghim bất cứ lúc nào.</string>
+    <string name="add_note">Thêm ghi chú</string>
+    <string name="hint_enter_message_here">Nhập tin nhắn ở đây...</string>
+    <string name="pinned_note">Ghi chú được ghim</string>
+    <string name="remove_pinned_note">Xóa ghi chú được ghim?</string>
+    <string name="confirm_remove_note">Bạn có chắc chắn muốn xóa ghi chú này không?</string>
+    <string name="edit_note">Chỉnh sửa ghi chú</string>
+    <string name="response_summary">Tóm tắt phản hồi</string>
+    <string name="this_is_mandatory">Phần thông tin này là bắt buộc</string>
+
+    <string name="audio_lobby_setting_text">Cài đặt Sảnh âm thanh</string>
+    <string name="enable_audience_title">Bật phần khán giả</string>
+    <string name="enable_audience_desc">Phần khán giả sẽ được tạo trong sảnh âm thanh</string>
+    <string name="enable_audience_info1">Chủ sở hữu và (các) quản trị viên sẽ là diễn giả.</string>
+    <string name="enable_audience_info2">Mọi người khác sẽ tham gia với tư cách là khán giả.</string>
+    <string name="enable_audience_info3">Chủ sở hữu và (các) quản trị viên có thể mời một thành viên khán giả phát biểu.</string>
+
+    <string name="remove_from_room_text">Loại bỏ khỏi Room</string>
+    <string name="ban_from_club_text">Cấm vào Room</string>
+    <string name="report_text">Báo cáo</string>
+    <string name="move_audience_text">Quay lại khán giả</string>
+    <string name="mute_text">Tắt tiếng</string>
+    <string name="move_publisher_text">Chọn làm diễn giả</string>
+    <string name="publisher_notification_text">Bạn được thêm vào với tư cách là diễn giả. Giờ bạn có thể tự bật tiếng và phát biểu. </string>
+    <string name="audience_notification_text">Bạn đã bị chủ room tắt tiếng</string>
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="hello_blank_fragment">Bỏ trống lời chào fragment</string>
+
+
+    <string name="donate_title_text">Tặng nhãn dán</string>
+    <string name="sticker_received">Nhãn dán đã nhận(%d)</string>
+    <string name="donation_sent">Tiền tặng của bạn (%d)</string>
+    <string name="no_sticker_received">Nhãn dán đã nhận</string>
+    <string name="donate_subtitle_text">Ủng hộ người tạo nội dung yêu thích của bạn bằng cách chọn nhãn dán để tặng</string>
+    <string name="donated_stickers_text">Các khoản tiền tặng được thực hiện trong khi bạn đang stream trực tiếp sẽ xuất hiện dưới dạng nhãn dán trên livestream</string>
+    <string name="donated_stickers_participant_text">Nhãn dán tặng tiền cũng sẽ hiển thị trên live-stream nếu streamer đang phát trực tiếp</string>
+
+    <string name="no_stickers_text">Chưa nhận được nhãn dán nào</string>
+    <string name="no_sticker_desc_text">Đề nghị cộng đồng hoặc người hâm mộ ủng hộ bạn bằng cách tặng nhãn dán ❣️</string>
+
+    <string name="all_sticers_text">Tất cả nhãn dán</string>
+    <string name="your_donations">Tiền tặng của bạn</string>
+    <string name="your_donations_desc_text">Tất cả các nhãn dán được tặng của bạn sẽ hiển thị ở đây</string>
+    <string name="all_stickers_desc_text">Người hâm mộ có thể thể hiện tình yêu và sự ủng hộ dành cho bạn bằng cách tặng bất kỳ nhãn dán nào trong số này</string>
+    <string name="new_text">MỚI</string>
+    <string name="payment_success_text">Tuyệt! Bạn đã tặng %d </string>
+    <string name="donation_success_text">Tuyệt! Bạn đã tặng </string>
+    <string name="user_role">Vai trò người dùng</string>
+    <string name="remove_from_club_text">Loại bỏ khỏi club</string>
+    <string name="teammates">Đồng đội</string>
+    <string name="viewers">Người xem</string>
+    <string name="enter_amount">Nhập số tiền</string>
+    <string name="edit_room_later">Sau này bạn có thể chỉnh sửa chi tiết room bất cứ lúc nào</string>
+    <string name="view_with_community">Cùng vui với cộng đồng của bạn trong Club</string>
+    <string name="run_fun_events">Tổ chức sự kiện cộng đồng vui nhộn</string>
+    <string name="invite_fans">Tổ chức sự kiện cộng đồng vui nhộn</string>
+    <string name="talk_to_teammates">Nói chuyện với đồng đội khi chơi game</string>
+    <string name="grow_superfast">Phát triển cộng đồng của bạn siêu nhanh</string>
+    <string name="user_club_desc">Đây là cách những người khác đang sử dụng Club</string>
+    <string name="got_it">Đã hiểu, cảm ơn</string>
+    <string name="club_coachmark1">Các Club đã tạo và tham gia sẽ hiển thị ở đây.</string>
+    <string name="skip">Bỏ qua</string>
+    <string name="donation_stickers_title">Nhãn dán tặng tiền</string>
+    <string name="donation_stickers_desc">Giờ đây, người hâm mộ có thể ủng hộ bạn bằng cách tặng nhãn dán</string>
+    <string name="donate_sticker_title">Tặng nhãn dán</string>
+    <string name="donate_sticker_desc">Tặng nhãn dán</string>
+    <string name="donated_by">Được tặng bởi</string>
+    <string name="woho_club_claimed">Tuyệt vời! Bạn đã nhận club đầu tiên của mình</string>
+    <string name="support_stream_title">Hỗ trợ streamer bằng cách tặng nhãn dán </string>
+    <string name="support_stream_desc">Người hâm mộ có thể ủng hộ streamer yêu thích của họ bằng cách tặng Turnip nhãn dán ❣️</string>
+    <string name="start_donating">Bạn có thể bắt đầu tặng ngay khi chủ room cho phép tặng quà</string>
+    <string name="getting_you_in">Đang đưa bạn vào...</string>
+    <string name="all_rooms">Tất cả các room</string>
+    <string name="sneak_peak">Hé lộ</string>
+    <string name="what_are_clubs">Club là gì?</string>
+    <string name="donated_sticker_notification">Số tiền và nhãn dán được tặng sẽ được gửi đến streamer. Hãy tiếp tục ủng hộ.</string>
+    <string name="audience_text">Khán giả</string>
+    <string name="club_coachmark_text2">Truy cập tất cả các club room đã tạo và tham gia của bạn từ đây</string>
+    <string name="already_a_member">Bạn đã là thành viên hay chưa?</string>
+    <string name="login_text">Đăng nhập</string>
+    <string name="incoming_payments_notify_text">Tất cả các khoản thanh toán đến trong room này sẽ được chuyển vào tài khoản ngân hàng của chủ sở hữu club.</string>
+    <string name="minium_payment_hint">Số tiền tối thiểu ₹2 </string>
+
+
+</resources>

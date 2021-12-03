@@ -289,6 +289,7 @@
     <string name="login_text">Login</string>
     <string name="incoming_payments_notify_text">All incoming payments in this room will go to the club owner’s bank account.</string>
     <string name="minium_payment_hint">Minimum amount ₹2 </string>
+    <string name="watch_party_end">Host Ended The watch Party</string>
 
 
 </resources>

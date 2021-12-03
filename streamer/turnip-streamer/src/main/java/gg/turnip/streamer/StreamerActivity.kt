@@ -247,9 +247,7 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
                 val selectedImage: Uri? = data?.data
                 selectedImage?.let {
                     val customOverlayFile = ImageUtil.saveCustomOverlayBitmapFromUri(this,it)
-
-                    val streamerAddOverlayWidgetViewModel: StreamerAddOverlayWidgetViewModel by viewModels()
-                    streamerAddOverlayWidgetViewModel._selectedImageURI.value =
+                    viewModel._selectedImageURI.value =
                         customOverlayFile.toUri()
                 }
 

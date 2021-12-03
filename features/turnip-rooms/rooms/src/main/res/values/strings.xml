@@ -293,6 +293,8 @@
     <string name="report_user_title">Tell us what happened</string>
     <string name="report_user_hint">Describe the report here in detail</string>
     <string name="report_submit">Submit Report</string>
+    <string name="report_submitted_title">Report Submitted</string>
+    <string name="report_submitted_sub_title">We will look into it and try to resolve the issue within the next 24 hours.</string>
 
 
 </resources>

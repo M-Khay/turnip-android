@@ -20,6 +20,7 @@ import com.rooms.network.remote.data.CreateNewClubRequest
 import com.rooms.network.remote.data.CreateNewRoomRequest
 import com.rooms.network.remote.data.FacebookAuthParam
 import com.rooms.network.remote.data.GoogleAuthParam
+import com.rooms.network.reportUser.ReportUserRequest
 import gg.turnip.streamer.utils.AuthUtils
 import gg.turnip.streamer.utils.Config
 import okhttp3.Interceptor
@@ -166,6 +167,9 @@ class ApiClient(context: Context) {
 
     suspend fun sendDonation(sendDonationRequest: SendDonationRequest) =
         apiService.sendDonation(sendDonationRequest)
+
+    suspend fun reportUser(roomId: String, memberId: String,reportUserRequest: ReportUserRequest) =
+        apiService.reportUser(roomId,memberId,reportUserRequest)
 
     suspend fun getDonations(roomId: String) =
         apiService.getDonations(roomId)

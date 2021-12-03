@@ -139,8 +139,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         if (youtubeID.isNotEmpty()) {
             playVideo(youtubeID,watchPartyResponse?.playerInfo)
         } else {
-            customPlayerUiController?.onVideoEnd()
-            youtube_player_view.visibility = View.GONE
+            closeYoutubePlayerOnEnd()
         }
     }
 
@@ -149,7 +148,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         if (customPlayerUiController == null) {
             cueVideo(youtubeID,playerInfo)
         } else {
-            customPlayerUiController?.playVideo(getLifecycleForVideo(), youtubeID, 0f, playerInfo)
+            customPlayerUiController?.playVideo(getLifecycleForVideo(), youtubeID,  playerInfo)
         }
     }
 
@@ -183,9 +182,8 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                     RoomCommonUtils.hasWatchPartyModifyAccess(roomInfo!!.permissions),
                     watchPartyActions
                 )
-                youTubePlayer.addListener(customPlayerUiController!!)
                 youtube_player_view.addFullScreenListener(customPlayerUiController!!)
-                customPlayerUiController?.playVideo(getLifecycleForVideo(), youtubeID, 0f, playerInfo)
+                customPlayerUiController?.playVideo(getLifecycleForVideo(), youtubeID,  playerInfo)
             }
         })
     }
@@ -470,7 +468,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         })
 
         viewModel.watchPartyFirebaseDBData.observe(viewLifecycleOwner, Observer {
-            if (it == null && customPlayerUiController != null && customPlayerUiController!!.isVideoPlaying()) {
+            if (it == null && customPlayerUiController != null) {
                 closeYoutubePlayerOnEnd()
             } else if (it?.roomId == args?.roomID ) {
                 setUpYoutubeView(it)
@@ -479,7 +477,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     }
 
     private fun closeYoutubePlayerOnEnd() {
-        customPlayerUiController?.onStreamEnd()
+        customPlayerUiController?.onVideoEnd()
         youtube_player_view.visibility = View.GONE
         Toast.makeText(requireContext(),getString(R.string.watch_party_end),Toast.LENGTH_SHORT).show()
     }
@@ -507,7 +505,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
-        customPlayerUiController?.onVideoEnd()
+        customPlayerUiController?.onDestroy()
         customPlayerUiController = null
     }
 

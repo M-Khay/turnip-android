@@ -206,7 +206,6 @@ class StreamerNavHostFragment : Fragment(), ActivityCompat.OnRequestPermissionsR
 
             }
         })
-
     }
 
     override fun onResume() {
@@ -341,17 +340,24 @@ class StreamerNavHostFragment : Fragment(), ActivityCompat.OnRequestPermissionsR
             }
             PermissionHelper.REQUEST_CODE_SELECT_OVERLAY_IMAGE -> {
                 val selectedImage: Uri? = data?.data
-                selectedImage?.let {
-                    val customOverlayFile =
-                        ImageUtil.saveCustomOverlayBitmapFromUri(requireContext(), it)
-
-                    val streamerAddOverlayWidgetViewModel: StreamerAddOverlayWidgetViewModel by viewModels()
-                    streamerAddOverlayWidgetViewModel._selectedImageURI.value =
-                        customOverlayFile.toUri()
-                }
-
+                onOverlayImageSelected(selectedImage)
             }
         }
+    }
+
+
+    private fun onOverlayImageSelected(selectedImage: Uri?) {
+        selectedImage?.let { uri ->
+            requireContext().contentResolver.takePersistableUriPermission(
+                uri, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+            )
+            ImageUtil.getRequestBodyForUpload(requireContext(),selectedImage,"overlay")?.let {
+                viewModel.fetchOverlayInfoForDetails(it,uri)
+            }
+        }
+
+
+
     }
 
     override fun onRequestPermissionsResult(

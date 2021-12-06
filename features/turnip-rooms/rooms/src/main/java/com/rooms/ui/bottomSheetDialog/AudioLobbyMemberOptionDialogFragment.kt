@@ -103,24 +103,23 @@ class AudioLobbyMemberOptionDialogFragment(
 
 
         if (hasAudience) {
-            audio_looby_role_container.visibility = View.VISIBLE
-            if (user.publisher) {
-                mute_action_container.visibility = View.VISIBLE
-                role_text.text = resources.getString(R.string.move_audience_text)
-            } else {
-
-                mute_action_container.visibility = View.GONE
-                role_image.setImageDrawable(resources.getDrawable(R.drawable.ic_publisher))
-                role_text.text = resources.getString(R.string.move_publisher_text)
+            if (RoomCommonUtils.hasUpdatePublisherRoomPermission(permissions ?: emptyList())) {
+                audio_looby_role_container.visibility = View.VISIBLE
+                if (user.publisher) {
+                    mute_action_container.visibility = View.VISIBLE
+                    role_text.text = resources.getString(R.string.move_audience_text)
+                } else {
+                    mute_action_container.visibility = View.GONE
+                    role_image.setImageDrawable(resources.getDrawable(R.drawable.ic_publisher))
+                    role_text.text = resources.getString(R.string.move_publisher_text)
+                }
             }
+
         } else {
             audio_looby_role_container.visibility = View.GONE
             mute_action_container.visibility = View.VISIBLE
         }
 
-        if (isMuted) {
-            mute_action_container.visibility = View.GONE
-        }
 
 
         if (RoomCommonUtils.hasChangeClubRolePermission(permissions ?: emptyList())) {
@@ -128,7 +127,10 @@ class AudioLobbyMemberOptionDialogFragment(
         } else {
             club_role_container.visibility = View.GONE
         }
-        if (RoomCommonUtils.hasBanMemeberPermission(permissions ?: emptyList()) && RoomCommonUtils.isOwner(user.role).not()) {
+        if (RoomCommonUtils.hasBanMemeberPermission(
+                permissions ?: emptyList()
+            ) && RoomCommonUtils.isOwner(user.role).not()
+        ) {
             ban_container.visibility = View.VISIBLE
         } else {
             ban_container.visibility = View.GONE
@@ -145,20 +147,28 @@ class AudioLobbyMemberOptionDialogFragment(
                 .into(room_role_iv)
         }
 
-        if (RoomCommonUtils.hasMuteUserPermission(permissions)  && RoomCommonUtils.isOwner(user.role).not()) {
+        if (RoomCommonUtils.hasMuteUserPermission(permissions) && RoomCommonUtils.isOwner(user.role).not() && !isMuted
+        ) {
             mute_action_container.visibility = View.VISIBLE
         } else {
             mute_action_container.visibility = View.GONE
         }
 
-        if (RoomCommonUtils.hasRemoveUserPermission(permissions) && RoomCommonUtils.isOwner(user.role).not()) {
+        if (RoomCommonUtils.hasRemoveUserPermission(permissions) && RoomCommonUtils.isOwner(user.role)
+                .not()
+        ) {
             remove_container.visibility = View.VISIBLE
         } else {
             remove_container.visibility = View.GONE
         }
 
-        userVolumeSlider.setLabelFormatter { value -> "${value.toInt()}%" }
-        userVolumeSlider.value = user.audioOutputVolumeInfo?.toFloat() ?: 100.0F
+        if (user.publisher) {
+            user_volume_container.visibility = View.VISIBLE
+            userVolumeSlider.setLabelFormatter { value -> "${value.toInt()}%" }
+            userVolumeSlider.value = user.audioOutputVolumeInfo?.toFloat() ?: 100.0F
+        } else {
+            user_volume_container.visibility = View.GONE
+        }
 
     }
 }

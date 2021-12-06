@@ -600,6 +600,11 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
                 }
         })
 
+        sharedViewModel.overlayUploadLoader.observe(viewLifecycleOwner, {
+            if (it) loading_view.visibility = View.VISIBLE
+            else loading_view.visibility = View.GONE
+        })
+
         viewModel.showLoader.observe(viewLifecycleOwner, Observer {
             if (it) loading_view.visibility =
                 View.VISIBLE

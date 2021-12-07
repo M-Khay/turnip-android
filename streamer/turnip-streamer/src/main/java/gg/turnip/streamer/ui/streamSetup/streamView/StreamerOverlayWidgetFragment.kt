@@ -3,13 +3,11 @@ package gg.turnip.streamer.ui.streamSetup.streamView
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
-import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.graphics.Bitmap
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
-import android.provider.Settings
 import android.text.TextUtils
 import android.view.LayoutInflater
 import android.view.OrientationEventListener
@@ -41,9 +39,12 @@ import gg.turnip.streamer.infobar.InfoBarModel
 import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
 import gg.turnip.streamer.screenCapture.ScreenCaptureManager
 import gg.turnip.streamer.ui.overlay.AdditionalPermissionOverlay
+import gg.turnip.streamer.ui.coachmark.CustomOverlayCoachmark
 import gg.turnip.streamer.ui.overlay.OverlayManager
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.AdditionalPermissionRationalBottomSheet
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.PermissionDescriptionBottomSheet
+import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.PermissionHelper
 import gg.turnip.streamer.utils.*
 import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_SCREEN_CAPTURE
 import gg.turnip.streamer.utils.ui.CustomBannerTooltipHelper
@@ -140,9 +141,23 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
             wireObserver()
             // setting up previously selected options for streaming like infoBar,micEnabled,cam
             setUpPreviousSelections()
+
+            showAnimatedOverlayOnboarding()
         }
 
         viewModel.getOverlayInfo()
+
+
+        //viewModel.getOverlayInfo()
+    }
+
+    private fun showAnimatedOverlayOnboarding() {
+        if (Coachmark.shouldShowCoachmark("COACHMARK_GIF_OVERLAY")) {
+                val coachmarkGifOverlay by balloon(CustomOverlayCoachmark::class)
+                coachmarkGifOverlay?.showAlignBottom(widget,480,160)
+
+        }
+
     }
 
     private fun setUpPreviousSelections() {
@@ -440,7 +455,7 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
                 when (it) {
                     OverlayBannerType.CUSTOM_BANNER -> {
                         rootView?.let {
-                            val generatedBitmap = setBitmapToViewFromURI(
+                            val generatedBitmap = setBitmapToViewFromCustomURI(
                                 requireContext(),
                                 info_bar, viewModel.customBanner?.imageUri!!
                             )
@@ -583,6 +598,11 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
                         }
                     View.GONE
                 }
+        })
+
+        sharedViewModel.overlayUploadLoader.observe(viewLifecycleOwner, {
+            if (it) loading_view.visibility = View.VISIBLE
+            else loading_view.visibility = View.GONE
         })
 
         viewModel.showLoader.observe(viewLifecycleOwner, Observer {

@@ -300,14 +300,14 @@ class StreamerGameSelectFragment() : BaseNavFragment() {
             )
         }
         if (moodOptions.isNotEmpty()) {
-            onMoodSelected(moodOptions[0].contentText ?: "")
+            onMoodSelected(("${moodOptions[0].contentText} ${moodOptions[0].descText}"))
         }
         mood_options.adapter = StreamGameOptionsAdapter(
             requireContext(),
             moodOptions,
             object : StreamGameOptionsAdapter.OptionClickListener {
                 override fun onSelected(selectionData: StreamGameOptionsAdapter.SelectionData) {
-                    onMoodSelected(selectionData.contentText ?: "")
+                    onMoodSelected(("${selectionData.contentText} ${selectionData.descText}"))
                 }
             },
             0

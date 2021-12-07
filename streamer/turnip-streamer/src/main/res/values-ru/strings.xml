@@ -1,0 +1,288 @@
+<?xml version='1.0' encoding='UTF-8'?><resources>
+    <string name="start_stream">Начать трансляцию</string>
+    <string name="stop_stream">Прекратить трансляцию</string>
+    <string name="channel_name">turnip_трансляция</string>
+    <string name="channel_description">сервис трансляций turnip на первом плане</string>
+    <string name="permission_request">Turnip требуется разрешение для записи звука во время трансляции</string>
+
+    <string name="stream_select_fragment_label">Транслируемая игра Fragment</string>
+    <string name="stream_start_fragment_label">Начать трансляцию Fragment</string>
+    <string name="stream_end_fragment_label">Закончить трансляцию Fragment</string>
+
+    <string name="stream_already_live_fragment_label">Продолжить трансляцию Fragment</string>
+
+    <string name="profile_fragment_label">Профиль Fragment</string>
+    <string name="stream_title_label">Название трансляции</string>
+    <string name="stream_desc_label">Описание трансляции</string>
+    <string name="prefilled_last_used_text">Последнее автозаполнение</string>
+
+    <string name="stream_mood_label">Как самочувствие?</string>
+    <string name="stream_team_option_label">Какой у вас стиль игры?</string>
+    <string name="stream_language_label">На каком языке будет трансляция?</string>
+    <string name="stream_quality_title_label">Качество трансляции</string>
+    <string name="stream_on_label">Трансляция вкл.</string>
+    <string name="stream_game_label">Выберите игру</string>
+    <string name="stream_select_language_text">Выберите язык</string>
+    <string name="stream_type_solo">В ОДИНОЧКУ</string>
+    <string name="stream_type_team">С КОМАНДОЙ</string>
+    <string name="next">Далее</string>
+    <string name="back">Назад</string>
+    <string name="previous">Предыдущий</string>
+
+    <string name="hello_first_fragment">Привет, first fragment</string>
+    <string name="hello_second_fragment">Привет, second fragment. Arg: %1$s</string>
+
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="hello_blank_fragment">Привет, blank fragment</string>
+    <string name="stream_setup_fragment_label">"Stream Setup Fragment"</string>
+    <string name="high">Выс.</string>
+    <string name="medium">Средн.</string>
+    <string name="low">Низк.</string>
+    <string name="camera"> Камера </string>
+    <string name="microphone">Микрофон</string>
+    <string name="relaxed">Чилаут</string>
+    <string name="afternoon_fun">Дневное веселье</string>
+    <string name="stream_game_fragment_label">StreamerSetupGameDescriptionFragment</string>
+    <string name="auto">Авто</string>
+    <string name="stream_details_label">Данные трансляции</string>
+    <string name="youtube">Youtube</string>
+    <string name="facebook">Facebook</string>
+    <string name="twitch">Twitch</string>
+    <string name="custom_rtmp">Пользовательский протокол RTMP</string>
+    <string name="stream_quality_label">Качество трансляции</string>
+    <string name="stream_quality_info">Выберите разрешение ниже, если у вас медленное интернет-соединение или вы хотите сэкономить данные.</string>
+    <string name="_240p">240p</string>
+    <string name="_360p">360p</string>
+    <string name="_480p">480p</string>
+    <string name="_480p_autoselect">480p . Требуется 1 Mbps</string>
+    <string name="_720p">720p</string>
+    <string name="_1080p">1080p</string>
+    <string name="needs_1_mbps"> . Требуется 1 Mbps</string>
+    <string name="needs_500_kbps"> . Требуется 500 Kbps</string>
+    <string name="needs_250_kbps"> . Требуется 250 Kbps</string>
+    <string name="needs_1_5_mbps"> . Требуется 1,5 Mbps</string>
+    <string name="needs_2_mbps"> . Требуется 2 Mbps</string>
+    <string name="recommended_for_current_connection_auto">Рекомендуется</string>
+    <string name="all">ВСЕ</string>
+    <string name="no_subscribers_emptystate">Нет новых подписок</string>
+    <string name="no_donations_emptystate">Нет пожертвований</string>
+    <string name="no_chat_emptystate">Нет чатов</string>
+    <string name="chat">Чат</string>
+    <string name="subscribers">Подписчики</string>
+    <string name="donations">Пожертвования</string>
+    <string name="leaderboard">Таблица лидеров</string>
+    <string name="effects">Эффекты</string>
+    <string name="not_installed">Игра не установлена</string>
+    <string name="install">Установить</string>
+    <string name="game_not_installed">Зайдите в магазин и загрузите игру для трансляции.</string>
+    <string name="stream_desc_note">✨ Трансляции с запоминающимся названием и описанием имеют больше шансов быть замеченными.</string>
+    <string name="stream_setup_note">😍 Вы можете транслировать на нескольких платформах одновременно</string>
+    <string name="start_streaming">Начать трансляцию</string>
+
+    <string name="stream_channel_title_youtube">Канал YouTube</string>
+    <string name="stream_channel_info_youtube">Выберите канал YouTube, на который хотите транслировать.</string>
+
+    <string name="stream_channel_title_facebook">Страницы Facebook</string>
+    <string name="stream_channel_info_facebook">Выберите Страницу Facebook, на которую хотите транслировать.</string>
+    <string name="stream_channel_title_twitch">Канал Twitch</string>
+    <string name="stream_channel_info_twitch">Выберите канал Twitch, на который хотите транслировать.</string>
+    <string name="select_a_game_add_your_stream_accounts_and_start_streaming">Выберите игру, добавьте свои учетные записи и начните трансляцию.</string>
+    <string name="setup_stream">Настроить трансляцию</string>
+    <string name="live_stream_ended">Трансляция завершена</string>
+    <string name="excited_emoji">🤩</string>
+    <string name="you_were_simply_amazing_there_it_s_time_to_take_a_break">Отлично! Не забывайте пить воду и отдыхать.</string>
+    <string name="stream_again">Новая трансляция</string>
+    <string name="no_more_games">Больше игр нет</string>
+    <string name="game_not_installed_note">⚠️ Если игра не установлена, после установки вы попадете на главный экран.</string>
+    <string name="continue_anyway">Продолжить</string>
+    <string name="install_game">Установить игру</string>
+    <string name="info_bar_details">Информация на панели данных</string>
+    <string name="save">Сохранить</string>
+    <string name="mute">   Выключить звук </string>
+
+    <string name="stop"> Остановить </string>
+    <string name="overlay_portrait_desc">👉 Сейчас мы поддерживаем только альбомный режим. Переключитесь на альбомную ориентацию, чтобы увидеть чаты, пожертвования и прочее.</string>
+    <string name="settings">Настройки</string>
+    <string name="remove">Удалить</string>
+    <string name="select">Выбрать</string>
+    <string name="replace">Заменить</string>
+    <string name="stop_streaming">Прекратить трансляцию?</string>
+    <string name="cancel_streaming">Отменить трансляцию?</string>
+    <string name="cancel_streaming_desc">"Вы уверены, что хотите отменить трансляцию?"</string>
+    <string name="stop_streaming_desc">"Хотите прекратить трансляцию?"</string>
+    <string name="camera_bubble_tooltip_text">Коснитесь здесь, чтобы начать трансляцию</string>
+    <string name="add_overlay_tooltip_text">Нажмите здесь, чтобы добавить темы</string>
+    <string name="choose_another_account">Выбрать другой аккаунт</string>
+    <string name="more_games">Больше игр</string>
+    <string name="stream_preview">Предпросмотр трансляции</string>
+    <string name="live">ПРЯМОЙ ЭФИР</string>
+    <string name="ongoing_live_stream">Текущая прямая трансляция</string>
+    <string name="looks_like_you_have_an_ongoing_live_stream_end_stream_and_try_again">Похоже, у вас идет прямая трансляция. Завершите ее и повторите попытку.</string>
+    <string name="end_stream">Завершить трансляцию</string>
+
+    <string name="your_streaming_accounts">Ваши аккаунты для трансляции</string>
+    <string name="no_account_added_yet">Не добавлен ни один аккаунт.</string>
+    <string name="add_account">Добавить другой аккаунт</string>
+    <string name="write_to_us">Написать нам</string>
+    <string name="give_feedback">Оставить отзыв</string>
+    <string name="terms_amp_conditions"><![CDATA[Условия и положения]]></string>
+    <string name="privacy">Политика конфиденциальности</string>
+    <string name="faq">Часто задаваемые вопросы</string>
+    <string name="stream_end">Трансляция завершена</string>
+    <string name="are_you_sure_you_want_to_remove">Вы уверены, что хотите удалить</string>
+    <string name="remove_account">Удалить аккаунт</string>
+    <string name="all_chats">Все чаты</string>
+    <string name="stream_will_only_be_visible_to">Трансляцию будут видеть только </string>
+    <string name="stream_will_be_visible_to">Трансляцию будут видеть </string>
+    <string name="private_stream">Приватная трансляция:</string>
+    <string name="logout">Выйти</string>
+    <string name="stream_retry_dialog_description">Прямая трансляция прервана из-за плохого подключения к сети или его отсутствия. Повторите попытку.</string>
+    <string name="stream_connect_retry_dialog_description">Не удалось подключиться из-за плохого интернет-соединения или его отсутствия. Повторите попытку.</string>
+    <string name="stream_retry_dialog_retry_button">Повторить попытку</string>
+    <string name="stream_retry_dialog_stop_button">Завершить трансляцию</string>
+    <string name="more">Больше</string>
+    <string name="less">Меньше</string>
+    <string name="tab_layout_widget_title">Виджеты</string>
+    <string name="tab_layout_add_overlay_title">Выберите тему</string>
+
+    <!-- DND Mode -->
+    <string name="dnd_mode_label_off">Включить режим «Не беспокоить» </string>
+    <string name="dnd_mode_label_on">Режим «Не беспокоить» включен </string>
+    <string name="dnd_enable">Разрешить</string>
+
+
+    <!-- Shield Mode -->
+    <string name="shield_model_label_on">Режим щита ВКЛ.</string>
+    <!-- FAQ Mode -->
+    <string name="faq_heading">Часто задаваемые вопросы</string>
+    <string name="faq_question_one">Во время трансляции не слышен звук игры / внутренний звук?</string>
+    <string name="faq_answer_one">● Звук игры / внутренний звук работает только в версиях Android 10 и выше.\n\n\n● Не все игры поддерживают внутреннюю потоковую передачу звука. В таких играх, как PubG, BGMI, Call of Duty, Free Fire, Among Us, Minecraft и Clash of Clans, аудио доступно. Во многих других — нет.\n\n\n● Если пользователи Android 9 и ниже хотят транслировать звук из игры, стоит попробовать потоковое воспроизведение без наушников / другой аудиогарнитуры. Вместо этого используйте громкоговоритель телефона.\n\n\n● Если проблема по-прежнему не решена и вы используете микрофон в игре, сначала начните трансляцию в turnip, только после этого включите микрофон в игре.</string>
+    <string name="faq_question_two">Не можете разговаривать с командой в игре и вести трансляцию одновременно?</string>
+    <string name="faq_answer_two">● Устройства Android версий 9, 11 и ниже не поддерживают подключение микрофонов из 2 приложений одновременно. Если вы включите микрофон в игре, зрители не смогут вас слышать во время трансляции, и наоборот.\n\n\n● Решение: пригласите членов команды в аудиокомнаты Turnip. Общайтесь и транслируйте одновременно, ведь зрители смогут слышать как вас, так и вашу команду. [ Video: https://www.youtube.com/watch?v=EpsixQBYO28 ].\n\n\n● Совет! Не включайте микрофон в игре во время использования аудиокомнат Turnip.</string>
+    <string name="faq_question_three">Аудио членов команды не слышно во время трансляции?</string>
+    <string name="faq_answer_three">● Такие игры, как Free Fire, Mobile Legends: FreeFire и Mobile Legends, не позволяют передавать голоса членов команды во время трансляции, когда микрофон в игре включен.\n\n\n● Решение: пригласите друзей в аудиокомнаты Turnip. Общайтесь с ними и проводите трансляцию одновременно. Теперь их голоса будут слышны во время эфира. [ Video: https://www.youtube.com/watch?v=nJ7m6ijDOic ].\n\n\n● Совет! Не включайте микрофон в игре во время использования аудиокомнат Turnip.</string>
+    <string name="faq_question_four">Проблемы с микрофоном: использование Discord во время трансляции.</string>
+    <string name="faq_answer_four">● Столкнулись с аудио-проблемой? Команда не слышит вас во время трансляции или в Discord? Микрофон не работает во время трансляции? Попробуйте аудиокомнаты Turnip.\n\n\n● Решение: общайтесь с командой в аудиокомнатах Turnip и проводите трансляцию одновременно. Итог: никаких проблем со звуком! [ Видео: https://www.youtube.com/watch?v=EpsixQBYO28 ].\n\n\n● Совет! Не включайте микрофон в игре во время использования аудиокомнат Turnip.</string>
+    <!-- Reconnect Stream -->
+    <string name="reconnect_title">Повторное подключение к трансляции</string>
+    <string name="reconnect_text">Подключиться</string>
+    <string name="reconnect_description">Если вы столкнулись с непрерывной буферизацией на YouTube, повторно подключите трансляцию. Это может решить вашу проблему. </string>
+
+    <!-- FAQ -->
+    <string name="faqs">Часто задаваемые вопросы</string>
+    <string name="discord_support">Пообщаться с нами в Discord</string>
+    <string name="audio_issues">Проблемы с аудио? </string>
+    <string name="view_faqs">Посмотреть часто задаваемые вопросы</string>
+    <string name="stream_time_min">00:%s</string>
+    <string name="stream_time_hour">0%s</string>
+    <string name="use_slider_to_adjust_the_volume">\u00b7 Используйте ползунок для регулировки громкости</string>
+    <string name="internal_audio">Внутреннее аудио</string>
+    <string name="bit_rate_description">Если вы столкнулись с буферизацией, попробуйте использовать более низкую скорость потока</string>
+    <string name="bit_rate_title">Настроить скорость потока</string>
+    <string name="restart_stream_msg">Трансляция неожиданно прервалась. Повторно подключиться к ней?</string>
+    <string name="restart_stream_reconnect_btn">Подключиться</string>
+
+    <!-- Thumbnail Strings -->
+
+    <string name="thumbnail_label">Добавить миниатюру</string>
+    <string name="guideline_label">Рекомендации</string>
+    <string name="upload_thumbnail_title">Загрузите миниатюру</string>
+    <string name="upload_thumbnail_sub_title">Поддерживаются файлы .jpg, и .png</string>
+    <string name="thumbnail_supported_format_label">Поддерживаются файлы .jpg, и .png</string>
+    <string name="change_thumbnail_label">Коснитесь, чтобы изменить или убрать</string>
+    <string name="thumbnail_preview">Предпросмотр миниатюры</string>
+
+    <string name="thumbnail_guideline1">Минимальное разрешение изображения: 1280×720 пикс.</string>
+    <string name="thumbnail_guideline2">Попробуйте использовать соотношение сторон 16:9, так как оно наиболее часто используется на YouTube и Facebook.</string>
+    <string name="thumbnail_guideline3">Поддерживаемые форматы изображений: .jpg, .png.</string>
+    <string name="thumbnail_guideline4">Максимальный размер изображения: 2 МБ.</string>
+
+    <string name="thumbnail_guideline_label">Рекомендации по созданию миниатюры</string>
+    <string name="thumbnail_guideline_dot">●</string>
+    <string name="thumbnail_uploading_label">Загрузка…</string>
+
+    <string name="thumbnail_error_uploading">Ошибка при загрузке</string>
+    <string name="thumbnail_error_uploading_details">Размер изображения не должен превышать 2 МБ. Повторите попытку.</string>
+    <string name="thumbnail_upload_again">Загрузить еще раз</string>
+    <string name="thumbnail_change">Изменить изображение</string>
+    <string name="thumbnail_remove">Убрать изображение</string>
+
+
+    <!-- Custom Banner Strings -->
+    <string name="add_custom_banner">Загрузить собственную тему</string>
+    <string name="custom_banner_allowed_properties_hint">Поддерживаются файлы .jpg и .png | Рекомендуемое разрешение: 1920 × 96 пикс. | Допустимая высота: не более 120 пикс.</string>
+
+    <string name="next_stream_info_text">Далее: Данные о трансляции.</string>
+    <string name="next_stream_setting_text">Далее: Настройки трансляции</string>
+    <string name="next_stream_preview_text">Далее: Предпросмотр трансляции</string>
+
+    <string name="adjust_bitrate_title">Настроить скорость потока</string>
+    <string name="adjust_bitrate_description">Если вы столкнулись с буферизацией, попробуйте использовать более низкую скорость потока</string>
+    <string name="frame_drop_warning">"У вас нестабильное интернет-соединение, настройте скорость потока для лучшего качества трансляции!"</string>
+    <string name="confirm_delete_room">После удаления вы не сможете получить доступ \n к комнате. Вы уверены?</string>
+    <string name="delete_room">Удалить комнату</string>
+    <string name="cancel">Отмена</string>
+    <string name="end_now_text">Отмена</string>
+    <string name="delete_room_sure">Удалить комнату?</string>
+    <string name="delete_club">Удалить клуб?</string>
+    <string name="confirm_delete_club">После удаления вы не сможете получить доступ \n к клубу. Вы уверены?</string>
+    <string name="delete_club_confirm">Удалить клуб</string>
+    <string name="delete_room_confirm">Удалить комнату</string>
+    <string name="confirm_muteUser">Пользователь по-прежнему сможет включить звук</string>
+    <string name="mute_user">Выключить звук пользователя</string>
+    <string name="mute_user_name">Выключить звук «%s»?</string>
+
+    <string name="create_a_room_hint_text">Введите название комнаты</string>
+    <string name="create_a_club_hint_text">Введите название клуба</string>
+
+    <string name="chat_alert_box_text">Окно оповещения в чате</string>
+    <string name="new_text">НОВИНКА</string>
+    <string name="account_number_not_match">Номер аккаунта не совпадает</string>
+    <string name="age_18_error">Возраст не может быть менее 18 лет</string>
+    <string name="account_8_digit_error">Номер аккаунта состоит из 8 цифр или более</string>
+    <string name="name_pan_4_digit_error">Длина должна быть не менее 4 символов</string>
+    <string name="phone_10_digit_error">Номер телефона состоит из 10 цифр или более</string>
+    <string name="edit">Изменить</string>
+    <string name="rtmp_note"><![CDATA[💡 Чаты, подписчики и пожертвования из источника протокола RTMP не могут отображаться во время трансляции.]]></string>
+    <string name="add_link">Добавить ссылку</string>
+    <string name="rtmp_url">URL протокола RTMP</string>
+    <string name="stream_key">Ключ трансляции</string>
+    <string name="click_here_text">Нажмите сюда</string>
+
+
+    <string name="stream_delay_title">Добавить задержку</string>
+    <string name="stream_delay_sub_title">Фактическое время задержки трансляции может отличаться</string>
+
+    <string name="stream_delay_none_title">Нет</string>
+    <string name="stream_delay_none_sub_title">Для взаимодействия в реальном времени</string>
+    <string name="stream_delay_30_sec_title">45 сек.</string>
+    <string name="stream_delay_30_sec_sub_title">Для игр</string>
+    <string name="stream_delay_60_sec_title">75 сек.</string>
+    <string name="stream_delay_60_sec_sub_title">Больше никакого снайпинга</string>
+    <string name="stream_delay_90_sec_title">105 сек.</string>
+    <string name="stream_delay_90_sec_sub_title">Для проведения турниров</string>
+    <string name="op_turnip_stream">Вау! Крутая трансляция Turnip 🎊</string>
+    <string name="share_screenshot_stream">Сделайте снимок экрана и поделитесь победой. Отметьте нас тегом «@turnip_live» и ждите сюрприза 😉</string>
+    <string name="no_active_room">Нет активных комнат 😴</string>
+    <string name="join_a_room">Запустите аудио-комнату Turnip или присоединитесь к ней, пригласите зрителей и получайте удовольствие.</string>
+    <string name="sending_only_youtube">В настоящее время отправка сообщений поддерживается только на YouTube.</string>
+    <string name="additional_permission_title">Разрешение отсутствует</string>
+    <string name="additional_permission_subtitle">Пожалуйста, предоставьте Turnip разрешение «Отображать всплывающие окна при работе в фоновом режиме».</string>
+    <string name="internet_connection_unstable">Ваше интернет-соединение нестабильно. Попробуйте уменьшить скорость потока.</string>
+    <string name="audio_coachmark_title">Члены команды / зрители вас не слышат?</string>
+    <string name="audio_coachmark_desc">Мы не виноваты, это Android 😕 Используйте аудиокомнаты Turnip вместо микрофона в игре, чтобы общаться с командой и зрителями!</string>
+    <string name="custom_rtmp_title">Пользовательский протокол RTMP</string>
+    <string name="enter_url_text">Введите URL</string>
+    <string name="enter_key_text">Введите ключ</string>
+    <string name="error_text">Ошибка</string>
+    <string name="no_channels">Нет каналов</string>
+    <string name="signup_now_text">Зарегистрироваться</string>
+    <string name="custom_rtmp_signup_text">Зарегистрируйтесь, чтобы добавить собственный протокол RTMP</string>
+    <string name="signup_with_facebook">Регистрация с Facebook</string>
+    <string name="signup_with_gmail">Регистрация с Gmail</string>
+
+
+    <string name="permissions_description">Для прямой трансляции разрешите ‘Turnip’ доступ к аудио. \n Не волнуйтесь, вы сможете выключить звук перед выходом в эфир.</string>
+    <string name="reconnect_notification_text">Нажмите здесь, чтобы повторно подключить трансляцию Youtube, если вы столкнулись с непрерывной буферизацией.</string>
+
+</resources>

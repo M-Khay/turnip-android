@@ -218,7 +218,7 @@ class ChatOverlayPanel(
 
     private fun wireListener() {
         chatAlertSwitchCompat?.setOnCheckedChangeListener { _, _ ->
-            chatViewModel.toggleShowChatPopup()
+            chatViewModel.toggleShowChatPopup(view.context)
         }
     }
 

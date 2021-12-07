@@ -34,6 +34,7 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
     private var mIsChannelJoined = false
     private val userAudioState = hashMapOf<Int, Boolean>()
     private val userAudioVolume = hashMapOf<Int, Int>()
+    private val usersAudioOutputVolume = hashMapOf<Int, Int>()
     private var mUID = 0
     private val leaveChannelQueue : Queue<String> = LinkedList<String>()
     private lateinit var mChannelKey : String
@@ -192,6 +193,8 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
     fun leaveChannel() {
         if (mIsChannelJoined) {
             initiateLeaveChannel(mChannelKey)
+            // clear locally stored values of any variable here.
+            usersAudioOutputVolume.clear()
         } else {
             roomAPIListener?.onLeaveChannel(0, if (this::mChannelKey.isInitialized) mChannelKey else null)
         }
@@ -260,6 +263,23 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
         computeProminentSpeaker()
     }
 
+    fun updateUserAudioVolume(agoraId:Int, volume : Int){
+        mRtcEngine?.adjustUserPlaybackSignalVolume(agoraId, volume);
+        usersAudioOutputVolume[agoraId] = volume
+        roomAPIListener?.onUserAudioOutputVolumeChanged()
+    }
+
+//    fun clearUserRoomAudioVolumneData(membersListKeys: Set<String>?) {
+//        val memberList = membersListKeys?.map { it.toInt() }
+//        val nonExistingUser = usersAudioOutputVolume.keys.minus(memberList!!)
+//        nonExistingUser.forEach {
+//            usersAudioOutputVolume.remove(it)
+//        }
+
+//    }
+    fun removeUserAudioVolumeLocalState(uid: Int){
+        usersAudioOutputVolume.remove(uid)
+    }
     private fun registerEventHandler(handler: EventHandler?) {
         mHandler.addHandler(handler)
     }
@@ -366,7 +386,7 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
         }
 
         audioVolumeInfos.forEach {
-            userAudioVolume[    if(it.uid == 0) mUID else it.uid ] = it.volume
+            userAudioVolume[ if(it.uid == 0) mUID else it.uid ] = it.volume
 //            Log.d(
 //                TAG,
 //                "#### onAudioVolumeIndicationUser: uid : ${it.uid} user sound : ${it.volume} total sound $totalSound"
@@ -376,9 +396,7 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
         if (oldData != userAudioVolume) {
             roomAPIListener?.onSpeakerInfoChanged()
             computeProminentSpeaker()
-
         }
-
     }
 
     private fun computeProminentSpeaker() {
@@ -417,6 +435,8 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
 
     fun getAudioVolume() = userAudioVolume
 
+    fun getUsersAudioOutputVolume() = usersAudioOutputVolume
+
     fun resetDefaults() {
         mMicOn = true
         mSpeakerOn = true
@@ -434,4 +454,5 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
     }
 
     fun getMemberCount() : Int = memberCount
+
 }

@@ -49,7 +49,7 @@ class ChatDetailsFragmentViewModel (val context: Application) : AndroidViewModel
 
     fun sendMessage(channelKey: String?, clubId :String?,roomChatMessage: RoomChatMessage) {
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.sendMessage(channelKey,clubId,
-            ChatMessage(roomChatMessage.message,roomChatMessage.sender,roomChatMessage.serverTimestamp,roomChatMessage.clientTimestamp)
+            ChatMessage("",roomChatMessage.message,roomChatMessage.sender,roomChatMessage.serverTimestamp,roomChatMessage.clientTimestamp)
         )
     }
 

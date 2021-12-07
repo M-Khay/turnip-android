@@ -3,6 +3,7 @@ package gg.turnip.realtime.firebaseDatabase
 import android.util.Log
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.*
+import gg.turnip.realtime.firebaseDatabase.data.ChatMessage
 import gg.turnip.realtime.firebaseDatabase.data.WatchPartyPlayerInfo
 
 class RealtimeDatabaseManager {
@@ -37,6 +38,7 @@ class RealtimeDatabaseManager {
 
     fun subscribeToRoomChat(channelKey: String?,clubKey : String?, childEventListener: ChildEventListener ) {
         if (channelKey != null && clubKey != null) {
+            Log.d(TAG, "subscribeToRoomChat: $channelKey $clubKey")
             getRoomChatToObserve(channelKey,clubKey)
                 .addChildEventListener(childEventListener)
         }
@@ -44,6 +46,7 @@ class RealtimeDatabaseManager {
 
     fun unsubscribeToRoomChat(channelKey: String?,clubKey : String?, childEventListener : ChildEventListener) {
         if (channelKey != null && clubKey != null) {
+            Log.d(TAG, "unSubscribeToRoomChat: $channelKey $clubKey")
             getRoomChatToObserve(channelKey,clubKey).removeEventListener(childEventListener)
         }
     }
@@ -77,8 +80,15 @@ class RealtimeDatabaseManager {
         return FirebaseDatabase.getInstance().reference.child("room-chat").child(clubKey).child(roomID).child("message")
     }
 
-    fun sendMessage(channelKey: String?, clubId: String?, roomChatMessage: ChatMessage) {
-
+    fun sendMessage(channelKey: String?, clubId: String?, message: ChatMessage) {
+        if (channelKey != null && clubId != null) {
+            val ref = getRoomChatToObserve(channelKey,clubId).ref.push()
+            message.pushKey= ref.key
+            Log.d(TAG, "sendMessage: $channelKey $clubId $message")
+            ref.setValue(message) {
+                    error, reference -> Log.d(TAG, "chat onComplete: $reference $error ")
+            }
+        }
     }
 
     companion object {

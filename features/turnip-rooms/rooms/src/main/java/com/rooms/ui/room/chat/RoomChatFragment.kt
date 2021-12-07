@@ -110,7 +110,7 @@ class RoomChatFragment : Fragment() {
         }
     }
 
-    val uid = RoomPrefsUtil.getUID()
+    private val userName = RoomPrefsUtil.getUserFirstName() + RoomPrefsUtil.getUserLastName()
 
     private fun wireListener() {
         submit_btn.setOnClickListener {
@@ -121,7 +121,7 @@ class RoomChatFragment : Fragment() {
                 requireActivity().startService(Intent(context, RoomService::class.java).apply {
                     action = RoomService.ChatAction.SEND_MESSAGE.name
                 }.putExtras(messageData))*/
-                    roomChatVieModel.sendMessage(args!!.channelKey,roomInfo?.club?._id ?: "",RoomChatMessage(payments_text.text.toString(),uid,System.currentTimeMillis(),System.currentTimeMillis()))
+                    roomChatVieModel.sendMessage(args!!.channelKey,roomInfo?.club?._id ?: "",RoomChatMessage(payments_text.text.toString(),userName,System.currentTimeMillis(),System.currentTimeMillis()))
                 payments_text.text.clear()
                 shouldSmoothScroll = true
             }
@@ -247,6 +247,7 @@ class RoomChatFragment : Fragment() {
                 when (state) {
                     is Success<RoomDetailsResponse> -> {
                         roomInfo = state.data.data
+                        subscribeToFirebaseForChat()
                         setupView()
                     }
                 }
@@ -262,6 +263,14 @@ class RoomChatFragment : Fragment() {
                 }
             }
         })
+    }
+
+    private fun subscribeToFirebaseForChat() {
+        roomChatVieModel.subscribeToFirebaseDB(args!!.channelKey,roomInfo?.club?._id)
+    }
+
+    private fun unSubscribeToFirebaseForChat() {
+        roomChatVieModel.unSubscribeToFirebaseDB(args!!.channelKey,roomInfo?.club?._id)
     }
 
     companion object {
@@ -285,6 +294,11 @@ class RoomChatFragment : Fragment() {
     override fun onResume() {
         super.onResume()
         setupView()
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        unSubscribeToFirebaseForChat()
     }
 
     // Scroll listener.

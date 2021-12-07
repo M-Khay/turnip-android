@@ -2,6 +2,7 @@ package com.rooms.util
 
 import android.content.Context
 import android.content.Intent
+import android.util.Log
 import android.util.TypedValue
 import android.widget.TextView
 import com.example.rooms_ui.R
@@ -10,6 +11,8 @@ import com.rooms.service.event.RoomEvent
 import com.rooms.service.event.RoomRxBus
 
 object RoomCommonUtils {
+
+    const val TAG = "RoomCommonUtils"
 
     fun getCurrentlyJoinedChannel(): String {
         val roomEvent = RoomRxBus.getLatestValue()
@@ -135,5 +138,22 @@ object RoomCommonUtils {
     fun isRoomDeeplink(intent: Intent?): Boolean {
         return (intent?.dataString?.contains("https://clubs.turnip.gg/") ?: false) || (intent?.dataString?.contains("https://rooms.turnip.gg/") ?: false)
     }
+
+    fun canAddWatchParty(permissions: List<String>): Boolean {
+        return permissions.firstOrNull { it == "createWatchParty_room" } != null
+    }
+
+    fun hasWatchPartyModifyAccess(permissions: List<String>): Boolean {
+        return permissions.firstOrNull { it == "createWatchParty_room" } != null
+    }
+
+    fun getElapsedSecondsFromEpoc(time : Long) : Long {
+        val currentTIme = System.currentTimeMillis()
+        val secs =  (currentTIme - time)
+        val diff = secs/1000
+        Log.d(TAG, "getElapsedSecondsFromEpoc: time $time current : $currentTIme difference : $secs secs : $diff")
+        return diff
+    }
+
 
 }

@@ -1,8 +1,8 @@
 package gg.turnip.realtime
 
-import android.content.Context
 import com.google.firebase.database.ChildEventListener
 import com.google.firebase.database.ValueEventListener
+import gg.turnip.realtime.firebaseDatabase.data.WatchPartyPlayerInfo
 import gg.turnip.realtime.firebaseDatabase.RealtimeDatabaseManager
 import gg.turnip.realtime.firebaseDatabase.data.ChatMessage
 import gg.turnip.realtime.pusher.PusherListener
@@ -77,6 +77,14 @@ class TurnipRealTimeApiImpl : TurnipRealTimeApi {
 
     override fun unsubscribeToWatchParty(key: String?, valueEventListener: ValueEventListener) {
         firebaseDatabaseManager.unsubscribeToWatchParty( key, valueEventListener)
+    }
+
+    override fun loginWithFirebaseApp(firebaseToken: String) {
+        firebaseDatabaseManager.authenticate(firebaseToken)
+    }
+
+    override fun updatePlayerInfo(roomID: String,info: WatchPartyPlayerInfo) {
+        firebaseDatabaseManager.updatePlayerInfo(roomID,info)
     }
 
     override fun subscribeToRoomChat(channelKey: String?,clubKey : String?, childEventListener: ChildEventListener) {

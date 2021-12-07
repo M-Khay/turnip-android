@@ -16,6 +16,7 @@ import com.rooms.network.data.registration.EndRegistrationRequest
 import com.rooms.network.data.registration.UpdateItemPriceRequest
 import com.rooms.network.data.roomdetails.RaiseHandRequestBody
 import com.rooms.network.data.roomsettings.UpdateRoomInfoRequest
+import com.rooms.network.data.watchparty.CreateWatchPartyRequest
 import com.rooms.network.remote.data.CreateNewClubRequest
 import com.rooms.network.remote.data.CreateNewRoomRequest
 import com.rooms.network.remote.data.FacebookAuthParam
@@ -36,7 +37,7 @@ class ApiClient(context: Context) {
 
     // private var testUrl = "https://7998ad8b-adbf-479c-a259-bd951a33c8bf.mock.pstmn.io/"
     private var baseUrl =
-        if (gg.turnip.streamer.BuildConfig.DEBUG) "https://fortnite.turnip.gg/" else "https://asphalt.turnip.gg"
+        if (gg.turnip.streamer.BuildConfig.DEBUG && false) "https://fortnite.turnip.gg/" else "https://asphalt.turnip.gg"
 
 
     init {
@@ -199,6 +200,10 @@ class ApiClient(context: Context) {
     suspend fun raiseHandForRoom(roomId: String, raiseHandRequestBody: RaiseHandRequestBody) = apiService.raiseHandForRoom(roomId,raiseHandRequestBody)
 
     suspend fun updateRoomReaction(roomID: String, reaction: ChangeRoomReactionRequest) = apiService.updateRoomReaction(roomID,reaction)
+
+    suspend fun createWatchParty(roomId: String,request: CreateWatchPartyRequest) = apiService.createWatchParty(roomId, request)
+
+    suspend fun deleteWatchParty(roomId: String) = apiService.deleteWatchParty(roomId)
 
 }
 

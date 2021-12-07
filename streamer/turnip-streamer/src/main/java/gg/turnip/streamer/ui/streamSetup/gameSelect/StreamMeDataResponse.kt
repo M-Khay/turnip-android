@@ -35,6 +35,7 @@ data class MeData(
     val kycStatus: String?,
     val kycDetails : KYCInfo?,
     val roomPusherChannel : Set<String>,
+    val firebaseToken : String
 )
 
 @Keep

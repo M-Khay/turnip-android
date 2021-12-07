@@ -44,6 +44,17 @@
         app:srcCompat="@drawable/ic_audio_speaker_enabled"
         tools:visibility="visible" />
 
+    <ImageView
+        android:id="@+id/watch_party_button"
+        android:layout_width="@dimen/forty_dp"
+        android:layout_height="@dimen/forty_dp"
+        android:layout_marginStart="@dimen/sixteen_dp"
+        android:layout_marginEnd="@dimen/sixteen_dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toEndOf="@+id/speaker_control"
+        app:layout_constraintTop_toTopOf="parent"
+        android:background="@drawable/ic_youtube" />
+
 
     <ImageView
         android:id="@+id/audio_room_reactions"
@@ -52,7 +63,7 @@
         android:layout_marginStart="@dimen/sixteen_dp"
         android:layout_marginEnd="@dimen/sixteen_dp"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toEndOf="@+id/speaker_control"
+        app:layout_constraintStart_toEndOf="@+id/watch_party_button"
         app:layout_constraintTop_toTopOf="parent"
         android:background="@drawable/selector_room_emoji" />
 
@@ -67,7 +78,8 @@
         app:layout_constraintStart_toEndOf="@+id/audio_room_reactions"
         app:layout_constraintTop_toTopOf="parent"
         app:srcCompat="@drawable/ic_setting_with_gray_backgound"
-        tools:visibility="visible" />
+        tools:visibility="visible"
+        />
 
 
     <TextView

@@ -25,7 +25,6 @@ import com.example.rooms_ui.databinding.FragmentRoomAudioLobbyBinding
 import com.google.gson.Gson
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.YouTubePlayer
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.listeners.AbstractYouTubePlayerListener
-import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.utils.loadOrCueVideo
 import com.rooms.firebaseDatabase.data.WatchPartyResponse
 import com.rooms.network.data.audioLobby.ChangeUserAudioLobbyRoleRequest
 import com.rooms.network.data.clubsettings.UpdateClubDetailsRequest
@@ -36,6 +35,7 @@ import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.network.data.roomdetails.RoomMemberInfo
 import com.rooms.network.reportUser.ReportUserRequest
+import gg.turnip.realtime.firebaseDatabase.data.WatchPartyPlayerInfo
 import com.rooms.service.RoomService
 import com.rooms.service.event.*
 import com.rooms.ui.BaseNavFragment
@@ -48,6 +48,7 @@ import com.rooms.ui.room.container.RoomDetailsContainerFragment
 import com.rooms.ui.room.container.RoomDetailsContainerViewModel
 import com.rooms.ui.room.report.ReportUserDialogFragment
 import com.rooms.ui.room.report.RoomUserReportFragment
+import com.rooms.ui.room.dialog.AddWatchPartyDialogFragment
 import com.rooms.ui.room.roomreactions.RoomReactions
 import com.rooms.ui.room.roomreactions.RoomReactionsPopUp
 import com.rooms.ui.room.watchparty.utils.CustomUIController
@@ -69,6 +70,7 @@ import kotlinx.android.synthetic.main.bottomview_room_details_control.*
 import kotlinx.android.synthetic.main.bottomview_room_details_control.view.*
 import kotlinx.android.synthetic.main.empty_audio_room_ghost_view.*
 import kotlinx.android.synthetic.main.error_tryagain_room_details.*
+import kotlinx.android.synthetic.main.fab_option_view.*
 import kotlinx.android.synthetic.main.fragment_room_audio_lobby.*
 import kotlin.collections.isNullOrEmpty as isNullOrEmpty1
 
@@ -104,9 +106,6 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
 
     private val reactionBalloon by balloon(RoomReactionsPopUp::class)
 
-    private val videoIds = arrayOf("6JYIGclVQdw", "LvetJ9U_tVY", "S0Q4gqBUs7c", "zOa-rSM4nms")
-
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         args = arguments?.getParcelable(ROOM_DETAILS_ARGS)
@@ -134,29 +133,44 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         setUpReactionView()
     }
 
-    private var customPlayerUiController: CustomUIController? = null
+    private var customPlayerUiController : CustomUIController? = null
 
     private fun setUpYoutubeView(watchPartyResponse: WatchPartyResponse?) {
         val videoUrl: String? = watchPartyResponse?.url
         val youtubeID = getYoutubeVideoIDFromURL(videoUrl)
         if (youtubeID.isNotEmpty()) {
-            playVideo(youtubeID)
+            playVideo(youtubeID,watchPartyResponse?.playerInfo)
         } else {
-            youtube_player_view.visibility = View.GONE
+            closeYoutubePlayerOnEnd()
         }
     }
 
-    private fun playVideo(youtubeID: String) {
+    private fun playVideo(youtubeID: String, playerInfo: WatchPartyPlayerInfo?) {
         youtube_player_view.visibility = View.VISIBLE
         if (customPlayerUiController == null) {
-            cueVideo(youtubeID)
+            cueVideo(youtubeID,playerInfo)
         } else {
-            customPlayerUiController?.getYoutubePlayer()
-                ?.loadOrCueVideo(getLifecycleForVideo(), youtubeID, 0f)
+            customPlayerUiController?.playVideo(getLifecycleForVideo(), youtubeID,  playerInfo)
         }
     }
 
-    private fun cueVideo(youtubeID: String) {
+    val watchPartyActions = object :CustomUIController.VideoCustomActions {
+
+        override fun onCloseVideo() {
+            removeWatchParty()
+        }
+
+        override fun onPlayerStateUpdate(playerInfo: WatchPartyPlayerInfo) {
+            viewModel.updateWatchPartyPlayerInfo(args!!.channelKey,playerInfo)
+        }
+
+    }
+
+    private fun removeWatchParty() {
+        viewModel.deleteWatchParty(args!!.roomID)
+    }
+
+    private fun cueVideo(youtubeID: String, playerInfo: WatchPartyPlayerInfo?) {
         youtube_player_view.setOnDragListener { v, _ -> false }
         getLifecycleForVideo().addObserver(youtube_player_view)
         customPlayerUi = youtube_player_view.inflateCustomPlayerUi(R.layout.custom_youtube_controls)
@@ -166,17 +180,17 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                     requireContext(),
                     customPlayerUi!!,
                     youTubePlayer,
-                    youtube_player_view
+                    youtube_player_view,
+                    RoomCommonUtils.hasWatchPartyModifyAccess(roomInfo!!.permissions),
+                    watchPartyActions
                 )
-                youTubePlayer.addListener(customPlayerUiController!!)
                 youtube_player_view.addFullScreenListener(customPlayerUiController!!)
-                customPlayerUiController?.getYoutubePlayer()
-                    ?.loadOrCueVideo(getLifecycleForVideo(), youtubeID, 0f)
+                customPlayerUiController?.playVideo(getLifecycleForVideo(), youtubeID,  playerInfo)
             }
         })
     }
 
-    var customPlayerUi: View? = null
+    var customPlayerUi : View? = null
 
     private fun getLifecycleForVideo() = lifecycle
 
@@ -258,6 +272,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         }
         binding.membersView.layoutManager = layoutManager
         binding.roomContainerSwipe.setOnRefreshListener { onPullToRefresh() }
+        binding.controlsView.watch_party_button.setOnClickListener { showWatchParty() }
     }
 
     private fun onPullToRefresh() {
@@ -463,19 +478,18 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         })
 
         viewModel.watchPartyFirebaseDBData.observe(viewLifecycleOwner, Observer {
-            if (it == null && customPlayerUiController != null && customPlayerUiController!!.isVideoPlaying()) {
+            if (it == null && customPlayerUiController != null) {
                 closeYoutubePlayerOnEnd()
-            } else if (it?.roomId == args?.roomID) {
+            } else if (it?.roomId == args?.roomID ) {
                 setUpYoutubeView(it)
             }
         })
     }
 
     private fun closeYoutubePlayerOnEnd() {
-        customPlayerUiController?.onStreamEnd()
+        customPlayerUiController?.onVideoEnd()
         youtube_player_view.visibility = View.GONE
-        Toast.makeText(requireContext(), getString(R.string.watch_party_end), Toast.LENGTH_SHORT)
-            .show()
+        Toast.makeText(requireContext(),getString(R.string.watch_party_end),Toast.LENGTH_SHORT).show()
     }
 
     private fun sortMemberList(list: List<RoomMemberInfo>): List<RoomMemberInfo> {
@@ -501,7 +515,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
-        customPlayerUiController?.onVideoEnd()
+        customPlayerUiController?.onDestroy()
         customPlayerUiController = null
     }
 
@@ -655,7 +669,8 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         roomInfo?.let { roomInfo ->
             if (RoomCommonUtils.isAdminOrOwner(roomInfo.role)) {
                 binding.controlsView.audio_room_settings.apply {
-                    visibility = View.VISIBLE
+                    //TODO uncomment
+                    //visibility = View.VISIBLE
                     setOnClickListener {
                         ChangeAudioLobbySettingsDialogFragment.newInstance(
                             roomInfo.hasAudience, roomInfo.memberCount,
@@ -666,6 +681,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
             } else {
                 binding.controlsView.audio_room_settings.visibility = View.GONE
             }
+            binding.controlsView.watch_party_button.visibility = if (RoomCommonUtils.canAddWatchParty(roomInfo.permissions)) View.VISIBLE else View.GONE
             updateControlView()
         }
     }
@@ -906,5 +922,12 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     private fun getRegistrationItemDetails() =
         roomInfo?.registrationDetails?.firstOrNull { it.type == "roomEntry" }
 
+    private fun showWatchParty() {
+        AddWatchPartyDialogFragment().show(childFragmentManager,tag)
+    }
+
+    fun addWatchParty(link: String) {
+        viewModel.createWatchParty(args!!.roomID,link,getString(R.string.default_watchparty_title))
+    }
 
 }

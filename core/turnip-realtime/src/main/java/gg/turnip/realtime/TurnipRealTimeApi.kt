@@ -1,7 +1,8 @@
 package gg.turnip.realtime
 
-import android.content.Context
+import com.google.firebase.database.ChildEventListener
 import com.google.firebase.database.ValueEventListener
+import gg.turnip.realtime.firebaseDatabase.data.ChatMessage
 
 interface TurnipRealTimeApi {
     fun connect()
@@ -15,6 +16,19 @@ interface TurnipRealTimeApi {
     fun subscribeToWatchParty(key: String?, valueEventListener : ValueEventListener)
     fun unsubscribeToWatchParty(key: String?, valueEventListener : ValueEventListener)
 
+    fun subscribeToRoomChat(
+        channelKey: String?,
+        clubKey: String?,
+        childEventListener: ChildEventListener
+    )
+
+    fun unsubscribeToRoomChat(
+        channelKey: String?,
+        clubKey: String?,
+        childEventListener: ChildEventListener
+    )
+
+    fun sendMessage(channelKey: String?, clubId: String?, roomChatMessage: ChatMessage)
 }
 
 interface TurnipRealTimeEventListener {

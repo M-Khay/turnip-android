@@ -5,10 +5,8 @@ import android.util.Log
 import android.widget.Toast
 import androidx.lifecycle.LifecycleObserver
 import androidx.lifecycle.LiveData
-import com.google.firebase.database.DatabaseReference
-import com.google.firebase.database.FirebaseDatabase
-import com.google.firebase.database.Query
-import com.google.firebase.database.ValueEventListener
+import com.google.firebase.database.*
+import gg.turnip.realtime.firebaseDatabase.data.ChatMessage
 
 class RealtimeDatabaseManager {
 
@@ -41,12 +39,33 @@ class RealtimeDatabaseManager {
         }
     }
 
+    fun subscribeToRoomChat(channelKey: String?,clubKey : String?, childEventListener: ChildEventListener ) {
+        if (channelKey != null && clubKey != null) {
+            getRoomChatToObserve(channelKey,clubKey)
+                .addChildEventListener(childEventListener)
+        }
+    }
+
+    fun unsubscribeToRoomChat(channelKey: String?,clubKey : String?, childEventListener : ChildEventListener) {
+        if (channelKey != null && clubKey != null) {
+            getRoomChatToObserve(channelKey,clubKey).removeEventListener(childEventListener)
+        }
+    }
+
     private fun getRoomToObserve(roomID: String) : Query {
         return FirebaseDatabase.getInstance().reference.child("channels").child(roomID).orderByChild("score")
     }
 
     private fun getWatchPartyToObserve(roomID: String) : Query {
         return FirebaseDatabase.getInstance().reference.child("channels").child(roomID).child("watchParty")
+    }
+
+    private fun getRoomChatToObserve(roomID: String, clubKey: String) : Query {
+        return FirebaseDatabase.getInstance().reference.child("room-chat").child(clubKey).child(roomID).child("message")
+    }
+
+    fun sendMessage(channelKey: String?, clubId: String?, roomChatMessage: ChatMessage) {
+
     }
 
     companion object {

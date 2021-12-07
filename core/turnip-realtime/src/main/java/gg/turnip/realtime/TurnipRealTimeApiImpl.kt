@@ -1,8 +1,10 @@
 package gg.turnip.realtime
 
 import android.content.Context
+import com.google.firebase.database.ChildEventListener
 import com.google.firebase.database.ValueEventListener
 import gg.turnip.realtime.firebaseDatabase.RealtimeDatabaseManager
+import gg.turnip.realtime.firebaseDatabase.data.ChatMessage
 import gg.turnip.realtime.pusher.PusherListener
 import gg.turnip.realtime.pusher.PusherManager
 
@@ -75,5 +77,17 @@ class TurnipRealTimeApiImpl : TurnipRealTimeApi {
 
     override fun unsubscribeToWatchParty(key: String?, valueEventListener: ValueEventListener) {
         firebaseDatabaseManager.unsubscribeToWatchParty( key, valueEventListener)
+    }
+
+    override fun subscribeToRoomChat(channelKey: String?,clubKey : String?, childEventListener: ChildEventListener) {
+        firebaseDatabaseManager.subscribeToRoomChat(channelKey, clubKey, childEventListener)
+    }
+
+    override fun unsubscribeToRoomChat(channelKey: String?,clubKey : String?, childEventListener : ChildEventListener) {
+        firebaseDatabaseManager.unsubscribeToRoomChat(channelKey,clubKey,childEventListener)
+    }
+
+    override fun sendMessage(channelKey: String?, clubId: String?, roomChatMessage: ChatMessage) {
+        firebaseDatabaseManager.sendMessage(channelKey,clubId,roomChatMessage)
     }
 }

@@ -1,7 +1,5 @@
 package com.rooms.ui.room.chat
 
-import android.content.Context
-import android.content.Intent
 import android.os.Bundle
 import android.text.TextUtils
 import android.util.Log
@@ -9,7 +7,6 @@ import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
-import android.view.inputmethod.InputMethodManager
 import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -19,9 +16,9 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.rooms_ui.R
 import com.rooms.database.ChatMessages
 import com.rooms.database.TurnipRoomDatabaseClient
+import com.rooms.firebaseDatabase.data.RoomChatMessage
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RoomInfo
-import com.rooms.service.RoomService
 import com.rooms.ui.room.container.RoomDetailsContainerFragment
 import com.rooms.ui.room.container.RoomDetailsContainerViewModel
 import com.rooms.ui.room.details.ROOM_DETAILS_ARGS
@@ -29,7 +26,7 @@ import com.rooms.ui.room.details.RoomDetailsArgs
 import com.rooms.ui.room.hostnote.RemoveHostNoteBottomSheet
 import com.rooms.ui.room.hostnote.RoomHostNoteBottomSheet
 import com.rooms.util.RoomCommonUtils
-import gg.turnip.streamer.network.remote.StatefulResult
+import com.rooms.util.RoomPrefsUtil
 import gg.turnip.streamer.network.remote.Success
 import kotlinx.android.synthetic.main.fragment_room_audio_lobby.*
 import kotlinx.android.synthetic.main.fragment_room_chat.*
@@ -42,6 +39,7 @@ class RoomChatFragment : Fragment() {
     private var shouldUpdateBadgeCount: Boolean = false
     private var chatsListAdapter: ChatsListAdapter? = null
     private val roomContainerViewModel: RoomDetailsContainerViewModel by viewModels(ownerProducer = { requireParentFragment() })
+    private val roomChatVieModel : ChatDetailsFragmentViewModel by viewModels(ownerProducer = {this})
     private var roomInfo: RoomInfo? = null
     private var args: RoomDetailsArgs? = null
     private val chatList = mutableListOf<ChatMessages>()
@@ -112,15 +110,18 @@ class RoomChatFragment : Fragment() {
         }
     }
 
+    val uid = RoomPrefsUtil.getUID()
+
     private fun wireListener() {
         submit_btn.setOnClickListener {
             if (!TextUtils.isEmpty(payments_text.text)) {
 
-                val messageData = Bundle()
+/*                val messageData = Bundle()
                 messageData.putString(RoomService.MESSAGE_KEY, payments_text.text.toString())
                 requireActivity().startService(Intent(context, RoomService::class.java).apply {
                     action = RoomService.ChatAction.SEND_MESSAGE.name
-                }.putExtras(messageData))
+                }.putExtras(messageData))*/
+                    roomChatVieModel.sendMessage(args!!.channelKey,roomInfo?.club?._id ?: "",RoomChatMessage(payments_text.text.toString(),uid,System.currentTimeMillis(),System.currentTimeMillis()))
                 payments_text.text.clear()
                 shouldSmoothScroll = true
             }
@@ -205,14 +206,20 @@ class RoomChatFragment : Fragment() {
         args = arguments?.getParcelable(ROOM_DETAILS_ARGS)
         TurnipRoomDatabaseClient.instance.chatMessageDao().getAllMessages(args?.roomID ?: "")
             .observe(viewLifecycleOwner, Observer<List<ChatMessages>>() {
-                if (it.isNotEmpty()) {
+
+            })
+
+        roomChatVieModel.roomChatFirebaseData.observe(viewLifecycleOwner,object : Observer<List<RoomChatMessage>> {
+            override fun onChanged(list: List<RoomChatMessage>?) {
+
+                if (list.isNullOrEmpty().not()) {
                     empty_chat_state.visibility = View.GONE
                     payments.visibility = View.VISIBLE
                     chatList.clear()
-                    chatList.addAll(it)
+                    chatList.addAll(getChatMessagesForPresentation(list!!))
                     chatsListAdapter?.notifyDataSetChanged()
                     if (shouldSmoothScroll)
-                        payments.smoothScrollToPosition(it.size - 1)
+                        payments.smoothScrollToPosition(list.size - 1)
                     if (isVisible.not() && shouldUpdateBadgeCount) {
                         (parentFragment as RoomDetailsContainerFragment).showChatBadge()
                     }
@@ -221,11 +228,22 @@ class RoomChatFragment : Fragment() {
                     payments.visibility = View.GONE
                 }
                 shouldUpdateBadgeCount = true
-            })
+            }
+
+            private fun getChatMessagesForPresentation(list: List<RoomChatMessage>): Collection<ChatMessages> {
+                val chats : List<ChatMessages> = mutableListOf()
+                var counter = 0
+                list.forEach { chats.plus(ChatMessages(counter++,args!!.roomID,it.message,it.clientTimestamp,"",it.sender)) }
+                return emptyList()
+            }
+
+        })
+
+
 
         roomContainerViewModel.roomDetails.observe(
             viewLifecycleOwner,
-            Observer<StatefulResult<RoomDetailsResponse>> { state ->
+            { state ->
                 when (state) {
                     is Success<RoomDetailsResponse> -> {
                         roomInfo = state.data.data
@@ -258,14 +276,6 @@ class RoomChatFragment : Fragment() {
             }
     }
 
-    private fun hideSoftKeyboard() {
-        view?.let { v ->
-            val imm =
-                activity?.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager // or context
-            imm.hideSoftInputFromWindow(v.windowToken, 0)
-        }
-    }
-
     fun addTextNoteFromHost(text: String) {
         roomInfo?._id?.let {
             roomContainerViewModel.updateNoteFromHost(requireContext(), text, it)
@@ -287,12 +297,7 @@ class RoomChatFragment : Fragment() {
                 override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
                     super.onScrollStateChanged(recyclerView, newState)
 
-                    if (recyclerView.canScrollVertically(scrollDirectionDown)) {
-                        // Get more posts.
-                        shouldSmoothScroll = false
-                    } else { // List comes limit.
-                        shouldSmoothScroll = true
-                    }
+                    shouldSmoothScroll = !recyclerView.canScrollVertically(scrollDirectionDown)
                 }
             })
     }

@@ -301,7 +301,7 @@ class CustomUIController(
         playerInfo: WatchPartyPlayerInfo?
     ) {
         freshStart = playerInfo == null
-        Log.d(TAG, "playVideo: current state ${lifecycle.currentState}")
+        Log.d(TAG, "playVideo: current state ${lifecycle.currentState} $playerInfo")
         youTubePlayer.addListener(this)
 
         if (playerInfo != null) {

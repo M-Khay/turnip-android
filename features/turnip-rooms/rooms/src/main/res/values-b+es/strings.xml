@@ -289,6 +289,7 @@
     <string name="login_text">Iniciar sesión</string>
     <string name="incoming_payments_notify_text">Todos los pagos entrantes en esta sala irán a la cuenta bancaria del propietario del club.</string>
     <string name="minium_payment_hint">Monto mínimo ₹2 </string>
+    <string name="audio_lobby_settings">Audio Lobby Settings</string>
 
 
 </resources>

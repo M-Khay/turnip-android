@@ -45,10 +45,6 @@ class RoomAudioLobbyViewModel(val context: Application) : AndroidViewModel(conte
     private val coroutineContext: CoroutineContext get() = Job() + Dispatchers.Default
     private val scope = CoroutineScope(coroutineContext)
 
-    private val _audioLobbySetting: MutableLiveData<StatefulResult<RoomDetailsResponse>> =
-        MutableLiveData()
-    val audioLobbySetting: LiveData<StatefulResult<RoomDetailsResponse>> get() = _audioLobbySetting
-
     private val _roomMembers: MutableLiveData<StatefulResult<RoomMembersResponse>> =
         MutableLiveData()
     val roomMembers: LiveData<StatefulResult<RoomMembersResponse>> get() = _roomMembers
@@ -256,25 +252,6 @@ class RoomAudioLobbyViewModel(val context: Application) : AndroidViewModel(conte
 
             }
 
-        }
-    }
-
-    fun editAudioLobbySettings(roomId: String,context: Context, editAudioLobbySettingsRequest : EditAudioLobbySettingsRequest) {
-        scope.launch(ApiConstant.context) {
-            try {
-                val data =
-                    StatefulResponseHandler(_audioLobbySetting) {
-                        repository.editAudioLobbySettings(roomId, editAudioLobbySettingsRequest)
-                    }.handleResponse(
-                        context
-                    )
-                Log.d(TAG, data.toString())
-
-            } catch (e: Exception) {
-                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
-                    ?.logExceptionWithMessage(e, "API : /api/v1/rooms/{roomId}")
-
-            }
         }
     }
 

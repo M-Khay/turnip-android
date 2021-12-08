@@ -289,6 +289,7 @@
     <string name="login_text">Connexion</string>
     <string name="incoming_payments_notify_text">Tous les paiements entrants dans ce salon iront sur le compte bancaire du/de la propriétaire du club.</string>
     <string name="minium_payment_hint">Montant minimum ₹2 </string>
+    <string name="audio_lobby_settings">Audio Lobby Settings</string>
 
 
 </resources>

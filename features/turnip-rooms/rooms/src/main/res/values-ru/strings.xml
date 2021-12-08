@@ -289,6 +289,7 @@
     <string name="login_text">Войдите</string>
     <string name="incoming_payments_notify_text">Все входящие платежи в этой комнате будут поступать на банковский счет владельца клуба.</string>
     <string name="minium_payment_hint">Минимальная сумма: ₹2 </string>
+    <string name="audio_lobby_settings">Audio Lobby Settings</string>
 
 
 </resources>

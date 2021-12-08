@@ -289,6 +289,7 @@
     <string name="login_text">로그인</string>
     <string name="incoming_payments_notify_text">이 룸에 들어오는 모든 지불금은 클럽 주인의 은행 계좌로 전송됩니다.</string>
     <string name="minium_payment_hint">최소 금액 ₹2 </string>
+    <string name="audio_lobby_settings">Audio Lobby Settings</string>
 
 
 </resources>

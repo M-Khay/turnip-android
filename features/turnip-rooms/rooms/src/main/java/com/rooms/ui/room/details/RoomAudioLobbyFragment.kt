@@ -455,7 +455,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         sharedViewModel.pusherRoomEvent.observe(viewLifecycleOwner, Observer {
             onPusherRoomEvent(it.getContentIfNotHandled())
         })
-        viewModel.audioLobbySetting.observe(viewLifecycleOwner, Observer { state ->
+        roomContainerViewModel.audioLobbySetting.observe(viewLifecycleOwner, Observer { state ->
             when (state) {
                 is Success<RoomDetailsResponse> -> {
                     loading_view.visibility = View.GONE
@@ -667,20 +667,6 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
 
     private fun updateSettingsView() {
         roomInfo?.let { roomInfo ->
-            if (RoomCommonUtils.isAdminOrOwner(roomInfo.role)) {
-                binding.controlsView.audio_room_settings.apply {
-                    //TODO uncomment
-                    //visibility = View.VISIBLE
-                    setOnClickListener {
-                        ChangeAudioLobbySettingsDialogFragment.newInstance(
-                            roomInfo.hasAudience, roomInfo.memberCount,
-                            audioRoomSettingListener
-                        ).show(childFragmentManager, this@RoomAudioLobbyFragment.tag)
-                    }
-                }
-            } else {
-                binding.controlsView.audio_room_settings.visibility = View.GONE
-            }
             binding.controlsView.watch_party_button.visibility = if (RoomCommonUtils.canAddWatchParty(roomInfo.permissions)) View.VISIBLE else View.GONE
             updateControlView()
         }
@@ -704,25 +690,6 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         roomInfo?.let {
             updateMicControlVisibility(it)
         }
-    }
-
-    private val audioRoomSettingListener = object :
-        ChangeAudioLobbySettingsDialogFragment.AudioRoomSettingListener {
-        override fun onDoneClicked(audienceEnabled: Boolean) {
-            roomInfo?.let {
-                if (audienceEnabled != it.hasAudience) {
-                    viewModel.editAudioLobbySettings(
-                        it._id, requireContext(),
-                        EditAudioLobbySettingsRequest(
-                            EditAudioLobbySettings(
-                                "Room", audienceEnabled
-                            )
-                        )
-                    )
-                }
-            }
-        }
-
     }
 
     private fun onLeaveChannelClick() {

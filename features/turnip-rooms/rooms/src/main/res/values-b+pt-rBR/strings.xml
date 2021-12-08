@@ -289,6 +289,7 @@
     <string name="login_text">Fazer login</string>
     <string name="incoming_payments_notify_text">Todos os pagamentos efetuados neste room serão depositados na conta bancária do dono do club.</string>
     <string name="minium_payment_hint">Valor mínimo de ₹2 </string>
+    <string name="audio_lobby_settings">Audio Lobby Settings</string>
 
 
 </resources>

@@ -289,6 +289,7 @@
     <string name="login_text">Iniciar sesión</string>
     <string name="incoming_payments_notify_text">Todos los pagos que llegan a esta Room irán a la cuenta bancaria del dueño.</string>
     <string name="minium_payment_hint">Cantidad mínima: ₹2 </string>
+    <string name="audio_lobby_settings">Audio Lobby Settings</string>
 
 
 </resources>

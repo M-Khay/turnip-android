@@ -170,7 +170,8 @@ data class RoomMemberInfo(
     val score : Double?,
     val interaction : String?,
     var muted: Boolean = false,
-    var volumeInfo: Int? = null
+    var volumeInfo: Int? = null,
+    var audioOutputVolumeInfo : Int?=null
 ) : Serializable {
     constructor(): this("","","","",-1,false,false,false,"",false,1.0,"")
 

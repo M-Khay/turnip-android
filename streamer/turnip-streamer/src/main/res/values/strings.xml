@@ -215,7 +215,7 @@
 
     <!-- Custom Banner Strings -->
     <string name="add_custom_banner">Upload Custom Overlay</string>
-    <string name="custom_banner_allowed_properties_hint">.jpg,.png and .gif files supported | Recommended resolution is 1920x96 px | Max. 120px height allowed</string>
+    <string name="custom_banner_allowed_properties_hint">Supported formats: .jpg, .png, .gif |  Overlay resolution upto: 1920x1080px  |  Size: &lt; 10 MB</string>
 
     <string name="next_stream_info_text">Next: Stream Info.</string>
     <string name="next_stream_setting_text">Next: Stream Settings</string>
@@ -302,5 +302,8 @@
     <string name="watch_party">Watch Party</string>
     <string name="watch_party_desc">People can watch the stream in your club when you go live</string>
     <string name="overlay">Overlay</string>
+
+    <string name="payments_coming_soon_title">Payments coming soon...</string>
+    <string name="payments_coming_soon_sub_title">Accepting payments in a room is not yet available in your region. We will enable it soon.</string>
 
 </resources>

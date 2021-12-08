@@ -255,6 +255,10 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
         get() = _showLoader
     private val _showLoader = MutableLiveData<Boolean>()
 
+    val overlayUploadLoader: LiveData<Boolean>
+        get() = _overlayUploadLoader
+    private val _overlayUploadLoader = MutableLiveData<Boolean>()
+
     val overlayPermissionGranted: LiveData<Boolean>
         get() = _overlayPermissionGranted
     private val _overlayPermissionGranted = MutableLiveData<Boolean>()
@@ -895,7 +899,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     }
 
     fun fetchOverlayInfoForDetails(data: GetOverlayUrlRequestBody, selectedImage: Uri) {
-        _showLoader.postValue(true)
+        _overlayUploadLoader.postValue(true)
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 ResponseHandler(repository.getUploadUrl(data)).handleResponse(context)?.let {
@@ -905,7 +909,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                     uploadOverlay(it.data!!.uploadUrl,customOverlayFile)
                 }
             } catch (e: java.lang.Exception) {
-                _showLoader.postValue(false)
+                _overlayUploadLoader.postValue(false)
                 TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
                     ?.logExceptionWithMessage(e, "API : /api/v1/stream`s/overlays")
             }
@@ -919,14 +923,15 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                     val data = ResponseHandler(repository.uploadImage(it, thumbnailFile))
                         .handleResponse(context)
                     if (data != null) {
-                        _showLoader.postValue(false)
                         if (infobarModel.isCustomOverlay) {
                             overlayUploadUrl = thumbnailUploadUrl
                         }
+                    } else {
+                        _overlayUploadLoader.postValue(false)
                     }
                 }
             }catch (e: java.lang.Exception) {
-                _showLoader.postValue(false)
+                _overlayUploadLoader.postValue(false)
                 TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
                     ?.logExceptionWithMessage(e, "API : Upload Image $thumbnailUploadUrl")
             }

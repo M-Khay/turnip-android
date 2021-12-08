@@ -163,31 +163,41 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
 
     private fun updateKYCView() {
         val status = Prefs.getString(Constants.KYC_STATUS, "")
-        if (AuthUtils.isUserTokenPresent().not()) {
-            no_payments_view.visibility = View.INVISIBLE
-            updateKYC.visibility = View.INVISIBLE
-            no_login_payments.visibility = View.VISIBLE
-            view?.findViewById<RelativeLayout>(R.id.google_sign_in)?.setOnClickListener {
-                loginWithYoutube()
+        when {
+            UserUtil.getUserCountry(requireContext()).toLowerCase() != "in" &&  UserUtil.getUserCountry(requireContext()).toLowerCase() != "" -> {
+                no_payments_view.visibility = View.INVISIBLE
+                updateKYC.visibility = View.INVISIBLE
+                no_login_payments.visibility = View.INVISIBLE
+                payments_coming_soon.visibility = View.VISIBLE
             }
-            view?.findViewById<RelativeLayout>(R.id.fb_sign_in)?.setOnClickListener {
-                loginWithFacebook()
-            }
+            AuthUtils.isUserTokenPresent().not() -> {
+                no_payments_view.visibility = View.INVISIBLE
+                updateKYC.visibility = View.INVISIBLE
+                no_login_payments.visibility = View.VISIBLE
+                view?.findViewById<RelativeLayout>(R.id.google_sign_in)?.setOnClickListener {
+                    loginWithYoutube()
+                }
+                view?.findViewById<RelativeLayout>(R.id.fb_sign_in)?.setOnClickListener {
+                    loginWithFacebook()
+                }
 
-        } else if (status == "completed") {
-            sharedViewModel.fetchEarningDetails()
-            no_login_payments.visibility = View.INVISIBLE
-            updateKYC.visibility = View.INVISIBLE
-            view?.findViewById<TextView>(R.id.launch_kyc_details)?.setOnClickListener {
-                launchKYCDetails()
             }
-        } else {
-            no_payments_view.visibility = View.INVISIBLE
-            updateKYC.visibility = View.VISIBLE
-            no_login_payments.visibility = View.INVISIBLE
+            status == "completed" -> {
+                sharedViewModel.fetchEarningDetails()
+                no_login_payments.visibility = View.INVISIBLE
+                updateKYC.visibility = View.INVISIBLE
+                view?.findViewById<TextView>(R.id.launch_kyc_details)?.setOnClickListener {
+                    launchKYCDetails()
+                }
+            }
+            else -> {
+                no_payments_view.visibility = View.INVISIBLE
+                updateKYC.visibility = View.VISIBLE
+                no_login_payments.visibility = View.INVISIBLE
 
-            view?.findViewById<TextView>(R.id.launch_kyc)?.setOnClickListener {
-                findNavController().navigate(R.id.KYCRegistrationFragment)
+                view?.findViewById<TextView>(R.id.launch_kyc)?.setOnClickListener {
+                    findNavController().navigate(R.id.KYCRegistrationFragment)
+                }
             }
         }
     }

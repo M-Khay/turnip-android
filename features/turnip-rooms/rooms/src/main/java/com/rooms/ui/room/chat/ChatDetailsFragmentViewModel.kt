@@ -14,25 +14,33 @@ import gg.turnip.streamer.utils.Log
 
 class ChatDetailsFragmentViewModel (val context: Application) : AndroidViewModel(context) {
 
-    val roomChatFirebaseData: MutableLiveData<List<RoomChatMessage>> = MutableLiveData()
+    val roomChatFirebaseData: MutableLiveData<MutableList<RoomChatMessage>> = MutableLiveData()
+
+    private val messages : MutableList<RoomChatMessage> = mutableListOf()
 
     private val roomChatChildListener: ChildEventListener = object : ChildEventListener {
 
         override fun onChildAdded(snapshot: DataSnapshot, previousChildName: String?) {
-            val data = snapshot.getValue(Any::class.java)
-            Log.d(TAG, "roomChatChildListener:  $data")        }
+            val data = snapshot.getValue(RoomChatMessage::class.java)
+            data?.let {
+                messages.add(it)
+                roomChatFirebaseData.postValue(messages)
+            }
+            Log.d(TAG, "onChildAdded:  $data")
+
+        }
 
         override fun onChildChanged(snapshot: DataSnapshot, previousChildName: String?) {
             val data = snapshot.getValue(Any::class.java)
-            Log.d(TAG, "roomChatChildListener:  $data")        }
+            Log.d(TAG, "onChildChanged:  $data")        }
 
         override fun onChildRemoved(snapshot: DataSnapshot) {
-            val data = snapshot.getValue(Any::class.java)
-            Log.d(TAG, "roomChatChildListener:  $data")        }
+            val data = snapshot.getValue(RoomChatMessage::class.java)
+            Log.d(TAG, "onChildRemoved:  $data")        }
 
         override fun onChildMoved(snapshot: DataSnapshot, previousChildName: String?) {
             val data = snapshot.getValue(Any::class.java)
-            Log.d(TAG, "roomChatChildListener:  $data")        }
+            Log.d(TAG, "onChildMoved:  $data")        }
 
         override fun onCancelled(error: DatabaseError) {
             Log.e(TAG, "Can't listen to query $error", error.toException())
@@ -49,7 +57,7 @@ class ChatDetailsFragmentViewModel (val context: Application) : AndroidViewModel
 
     fun sendMessage(channelKey: String?, clubId :String?,roomChatMessage: RoomChatMessage) {
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.sendMessage(channelKey,clubId,
-            ChatMessage("",roomChatMessage.message,roomChatMessage.sender,roomChatMessage.serverTimestamp,roomChatMessage.clientTimestamp)
+            ChatMessage("",roomChatMessage.message,roomChatMessage.sender,roomChatMessage.serverTimestamp,roomChatMessage.clientTimestamp,roomChatMessage.profilePic)
         )
     }
 

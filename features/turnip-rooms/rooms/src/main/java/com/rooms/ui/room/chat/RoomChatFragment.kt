@@ -39,7 +39,7 @@ class RoomChatFragment : Fragment() {
     private var shouldUpdateBadgeCount: Boolean = false
     private var chatsListAdapter: ChatsListAdapter? = null
     private val roomContainerViewModel: RoomDetailsContainerViewModel by viewModels(ownerProducer = { requireParentFragment() })
-    private val roomChatVieModel : ChatDetailsFragmentViewModel by viewModels(ownerProducer = {this})
+    private val roomChatVieModel : ChatDetailsFragmentViewModel by viewModels(ownerProducer = {requireParentFragment()})
     private var roomInfo: RoomInfo? = null
     private var args: RoomDetailsArgs? = null
     private val chatList = mutableListOf<ChatMessages>()
@@ -110,7 +110,9 @@ class RoomChatFragment : Fragment() {
         }
     }
 
-    private val userName = RoomPrefsUtil.getUserFirstName() + RoomPrefsUtil.getUserLastName()
+    private val userName = "${RoomPrefsUtil.getUserFirstName()} ${RoomPrefsUtil.getUserLastName()}"
+
+    private val profilePic :String = RoomPrefsUtil.getProfileUrl()
 
     private fun wireListener() {
         submit_btn.setOnClickListener {
@@ -121,7 +123,7 @@ class RoomChatFragment : Fragment() {
                 requireActivity().startService(Intent(context, RoomService::class.java).apply {
                     action = RoomService.ChatAction.SEND_MESSAGE.name
                 }.putExtras(messageData))*/
-                    roomChatVieModel.sendMessage(args!!.channelKey,roomInfo?.club?._id ?: "",RoomChatMessage(payments_text.text.toString(),userName,System.currentTimeMillis(),System.currentTimeMillis()))
+                    roomChatVieModel.sendMessage(args!!.channelKey,roomInfo?.club?._id ?: "",RoomChatMessage(payments_text.text.toString(),userName,System.currentTimeMillis(),System.currentTimeMillis(),profilePic))
                 payments_text.text.clear()
                 shouldSmoothScroll = true
             }
@@ -210,6 +212,7 @@ class RoomChatFragment : Fragment() {
             })
 
         roomChatVieModel.roomChatFirebaseData.observe(viewLifecycleOwner,object : Observer<List<RoomChatMessage>> {
+
             override fun onChanged(list: List<RoomChatMessage>?) {
 
                 if (list.isNullOrEmpty().not()) {
@@ -231,10 +234,10 @@ class RoomChatFragment : Fragment() {
             }
 
             private fun getChatMessagesForPresentation(list: List<RoomChatMessage>): Collection<ChatMessages> {
-                val chats : List<ChatMessages> = mutableListOf()
+                val chats : MutableList<ChatMessages> = mutableListOf()
                 var counter = 0
-                list.forEach { chats.plus(ChatMessages(counter++,args!!.roomID,it.message,it.clientTimestamp,"",it.sender)) }
-                return emptyList()
+                list.forEach { chats.add(ChatMessages(counter++,args!!.roomID,it.message,it.clientTimestamp,it.profilePic,it.sender)) }
+                return chats
             }
 
         })

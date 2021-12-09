@@ -45,15 +45,15 @@ object RandomUtils {
     fun getYoutubeVideoIDFromURL(url: String?): String {
         if (url.isNullOrEmpty().not()) {
 
-            val paths: List<String> = url!!.split("/")
-            val pathSize = paths.size
-            if (pathSize > 1) {
-                return paths[pathSize - 1]
-            }
-            val paths2: List<String> = url.split("=")
+            val paths2: List<String> = url!!.split("=")
             val pathSize2 = paths2.size
             if (pathSize2 > 1) {
                 return paths2[pathSize2 - 1]
+            }
+            val paths: List<String> = url.split("/")
+            val pathSize = paths.size
+            if (pathSize > 1) {
+                return paths[pathSize - 1]
             }
         }
 

@@ -189,8 +189,8 @@ class CustomUIController(
 
     private fun shouldSync(watchPartyPlayerInfo: WatchPartyPlayerInfo): Boolean {
         return watchPartyPlayerInfo.status != syncedPlayerInfo?.status ||
-                (abs(watchPartyPlayerInfo.seek - syncedPlayerInfo!!.seek)) >
-                TOLERANCE_SEEK + (watchPartyPlayerInfo.updateTimeStamp - syncedPlayerInfo!!.updateTimeStamp)/1000
+                abs(abs(watchPartyPlayerInfo.seek - syncedPlayerInfo!!.seek) - abs(watchPartyPlayerInfo.updateTimeStamp - syncedPlayerInfo!!.updateTimeStamp)/1000)  > TOLERANCE_SEEK
+               
     }
 
     override fun onReady(youTubePlayer: YouTubePlayer) {

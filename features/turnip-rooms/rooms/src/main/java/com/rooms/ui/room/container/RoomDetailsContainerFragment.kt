@@ -337,6 +337,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
 
     private fun setupFragments() {
         if (viewPager.adapter == null) {
+            viewPager.isUserInputEnabled = false
             roomDetailsFragmentList = mutableListOf()
             val mRoomDetailsArgs = RoomDetailsArgs(
                 navigationArgs.channelName,

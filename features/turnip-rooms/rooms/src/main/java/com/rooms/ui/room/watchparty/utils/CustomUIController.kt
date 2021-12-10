@@ -133,6 +133,8 @@ class CustomUIController(
                     seekbarActive = false
                 }
             })
+        } else {
+            progressSeekbar?.visibility = View.GONE
         }
 
         audioSeekbar?.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {

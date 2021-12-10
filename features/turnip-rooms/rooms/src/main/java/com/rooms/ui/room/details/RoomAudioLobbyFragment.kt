@@ -146,11 +146,11 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     }
 
     private fun playVideo(youtubeID: String, playerInfo: WatchPartyPlayerInfo?) {
-        youtube_player_view.visibility = View.VISIBLE
+        youtube_player_view_container.visibility = View.VISIBLE
         if (customPlayerUiController == null) {
             cueVideo(youtubeID,playerInfo)
         } else {
-            customPlayerUiController?.playVideo(getLifecycleForVideo(), youtubeID,  playerInfo)
+            customPlayerUiController?.playVideoOnReady(youtubeID,  playerInfo)
         }
     }
 
@@ -174,25 +174,24 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         youtube_player_view.setOnDragListener { v, _ -> false }
         getLifecycleForVideo().addObserver(youtube_player_view)
         customPlayerUi = youtube_player_view.inflateCustomPlayerUi(R.layout.custom_youtube_controls)
-        youtube_player_view.addYouTubePlayerListener(object : AbstractYouTubePlayerListener() {
-            override fun onReady(youTubePlayer: YouTubePlayer) {
-                customPlayerUiController = CustomUIController(
-                    requireContext(),
-                    customPlayerUi!!,
-                    youTubePlayer,
-                    youtube_player_view,
-                    RoomCommonUtils.hasWatchPartyModifyAccess(roomInfo!!.permissions),
-                    watchPartyActions
-                )
-                youtube_player_view.addFullScreenListener(customPlayerUiController!!)
-                customPlayerUiController?.playVideo(getLifecycleForVideo(), youtubeID,  playerInfo)
-            }
-        })
+        customPlayerUiController = CustomUIController(
+            requireContext(),
+            customPlayerUi!!,
+            youtube_player_view,
+            RoomCommonUtils.hasWatchPartyModifyAccess(roomInfo!!.permissions),
+            watchPartyActions,
+            getLifecycleForVideo()
+        )
+        customPlayerUiController?.playVideoOnReady(youtubeID,  playerInfo)
+
+        youtube_player_view.addYouTubePlayerListener(customPlayerUiController!!)
+        youtube_player_view.addFullScreenListener(customPlayerUiController!!)
+
     }
 
     var customPlayerUi : View? = null
 
-    private fun getLifecycleForVideo() = requireActivity().lifecycle
+    private fun getLifecycleForVideo() = lifecycle
 
     private fun setUpReactionView() {
         reactionBalloon?.let {
@@ -488,7 +487,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
 
     private fun closeYoutubePlayerOnEnd() {
         customPlayerUiController?.onVideoEnd()
-        youtube_player_view.visibility = View.GONE
+        youtube_player_view_container.visibility = View.GONE
         Toast.makeText(requireContext(),getString(R.string.watch_party_end),Toast.LENGTH_SHORT).show()
     }
 

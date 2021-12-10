@@ -28,10 +28,10 @@ private const val TOLERANCE_SEEK = 2
 class CustomUIController(
     private val context: Context,
     private val playerUi: View,
-    private val youTubePlayer: YouTubePlayer,
     private val youTubePlayerView: YouTubePlayerView,
     private val allowUpdate : Boolean,
-    private val actions : VideoCustomActions
+    private val actions : VideoCustomActions,
+    private val lifecycle: Lifecycle
 ) :
     AbstractYouTubePlayerListener(), YouTubePlayerFullScreenListener {
     // panel is used to intercept clicks on the WebView, I don't want the user to be able to click the WebView directly.
@@ -57,6 +57,12 @@ class CustomUIController(
 
     private var syncedPlayerInfo : WatchPartyPlayerInfo? = null
     private var pendingSyncInfo : WatchPartyPlayerInfo? = null
+
+    private var youTubePlayer : YouTubePlayer? = null
+
+    private var isReady = false
+
+    private var toPlayOnReady : (() -> Unit)? = null
 
     private fun initViews(playerUi: View) {
         panel = playerUi.findViewById(R.id.panel)
@@ -148,7 +154,7 @@ class CustomUIController(
 
             override fun onStopTrackingTouch(seekBar: SeekBar?) {
                 val progress = seekBar!!.progress
-                youTubePlayer.setVolume(progress)
+                youTubePlayer?.setVolume(progress)
             }
 
         })
@@ -172,9 +178,9 @@ class CustomUIController(
     private fun actionTogglePlay(play: Boolean, syncToDB: Boolean) {
         Log.d(TAG, "actionTogglePlay: ")
         if (play) {
-            youTubePlayer.play()
+            youTubePlayer?.play()
         } else {
-            youTubePlayer.pause()
+            youTubePlayer?.pause()
         }
         if (syncToDB) {
             onActionChangeState(WatchPartyPlayerInfo(getStatusForUpdate(play),playerTracker.currentSecond.toLong() ,System.currentTimeMillis()))
@@ -196,7 +202,17 @@ class CustomUIController(
     }
 
     override fun onReady(youTubePlayer: YouTubePlayer) {
+        isReady = true
+        Log.d(TAG, "onReady: ")
+        this.youTubePlayer = youTubePlayer
+        youTubePlayer.addListener(playerTracker)
+        youTubePlayerView.addFullScreenListener(this)
         progressbar?.visibility = View.GONE
+
+        toPlayOnReady?.let {
+            it()
+            toPlayOnReady = null
+        }
     }
 
     override fun onStateChange(youTubePlayer: YouTubePlayer, state: PlayerState) {
@@ -286,8 +302,8 @@ class CustomUIController(
 
     fun resumeIfPaused() {
         Log.d(TAG, "resumeIfPaused: ")
-        if (playerTracker.state == PlayerState.PAUSED) {
-            youTubePlayer.play()
+        if ( currentVideo != null && playerTracker.state == PlayerState.PAUSED) {
+            youTubePlayer?.play()
             syncedPlayerInfo?.let {
                 updateToState(it)
             }
@@ -297,28 +313,44 @@ class CustomUIController(
     fun isPlaying() = playerTracker.state == PlayerState.PLAYING
 
     fun onVideoEnd() {
-        youTubePlayer.pause()
-        youTubePlayer.removeListener(this)
+        currentVideo = null
+        toPlayOnReady = null
+        syncedPlayerInfo = null
+        youTubePlayer?.pause()
+        youTubePlayer?.removeListener(this)
     }
 
     fun onDestroy() {
         youTubePlayerView.release()
     }
 
-
-    fun playVideo(
-        lifecycle: Lifecycle,
+    fun playVideoOnReady(
         videoId: String,
         playerInfo: WatchPartyPlayerInfo?
     ) {
+        Log.d(TAG, "playVideoOnReady: $videoId")
         syncedPlayerInfo = playerInfo
+
+        if (isReady) {
+            playVideo(videoId, playerInfo)
+        } else {
+            toPlayOnReady = { playVideo(videoId, playerInfo) }
+            youTubePlayerView.initialize(this, true)
+            youTubePlayerView
+        }
+    }
+
+    private fun playVideo(
+        videoId: String,
+        playerInfo: WatchPartyPlayerInfo?
+    ) {
         Log.d(TAG, "playVideo: current state ${lifecycle.currentState} $playerInfo")
-        youTubePlayer.addListener(this)
+        youTubePlayer?.addListener(this)
 
         if (playerInfo != null) {
             val sameVideo = currentVideo == videoId
             if (sameVideo.not()) {
-                play(videoId, lifecycle, playerInfo.seek + getElapsedSecondsFromEpoc(playerInfo.updateTimeStamp))
+                play(videoId, playerInfo.seek + getElapsedSecondsFromEpoc(playerInfo.updateTimeStamp))
             }
             if (playerTracker.state == PlayerState.PLAYING || playerTracker.state == PlayerState.PAUSED) {
                 updateToState(playerInfo)
@@ -326,18 +358,17 @@ class CustomUIController(
                 pendingSyncInfo = playerInfo
             }
         } else {
-            play(videoId, lifecycle,0)
+            play(videoId,0)
         }
     }
 
     private fun play(
         videoId: String,
-        lifecycle: Lifecycle,
         startWith: Long
     ) {
         Log.d(TAG, "play: start $startWith")
         currentVideo = videoId
-        youTubePlayer.loadOrCueVideo(lifecycle, videoId, startWith.toFloat())
+        youTubePlayer?.loadOrCueVideo(lifecycle, videoId, startWith.toFloat())
     }
 
     private fun updateToState(playerInfo: WatchPartyPlayerInfo) {
@@ -348,7 +379,7 @@ class CustomUIController(
         val seekTime : Int= playerInfo.seek.toInt() + diff
         if (abs(playerTracker.currentSecond - seekTime) > TOLERANCE_SEEK) {
             Log.d(TAG, "updateToState: seeking $seekTime  elapsed $diff")
-            youTubePlayer.seekTo(seekTime.toFloat() + 1)
+            youTubePlayer?.seekTo(seekTime.toFloat() + 1)
         } else {
             Log.d(TAG, "updateToState: not needed $seekTime  elapsed $diff")
         }
@@ -363,10 +394,9 @@ class CustomUIController(
         }
     }
 
+
     init {
         initViews(playerUi)
-        youTubePlayer.addListener(playerTracker)
-        youTubePlayerView.enableBackgroundPlayback(true)
     }
 
     companion object {

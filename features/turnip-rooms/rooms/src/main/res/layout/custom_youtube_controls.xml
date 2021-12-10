@@ -68,7 +68,6 @@
             android:background="@drawable/selector_play_pause"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
-            android:padding="@dimen/four_dp"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
@@ -76,23 +75,21 @@
             android:id="@+id/go_backwards"
             android:layout_width="@dimen/thirty_two_dp"
             android:layout_height="@dimen/thirty_two_dp"
-            android:layout_marginEnd="@dimen/thirty_dp"
-            android:padding="@dimen/four_dp"
+            android:layout_marginEnd="@dimen/twenty_four_dp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toStartOf="@id/toggle_play_pause"
             app:layout_constraintTop_toTopOf="parent"
-            app:srcCompat="@drawable/ic_rewind_button"/>
+            app:srcCompat="@drawable/ic_rewind"/>
 
         <ImageView
             android:id="@+id/go_forwards"
             android:layout_width="@dimen/thirty_two_dp"
             android:layout_height="@dimen/thirty_two_dp"
-            android:layout_marginStart="@dimen/thirty_dp"
-            android:padding="@dimen/four_dp"
+            android:layout_marginStart="@dimen/twenty_four_dp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toEndOf="@id/toggle_play_pause"
             app:layout_constraintTop_toTopOf="parent"
-            app:srcCompat="@drawable/ic_forward_button"/>
+            app:srcCompat="@drawable/ic_forward"/>
 
         <LinearLayout
             android:id="@+id/host_paused_ui"

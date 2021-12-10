@@ -2,10 +2,10 @@
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="oval">
-            <solid android:color="@color/textRed"/>
+            <solid android:color="#FF0000"/>
             <size
-                android:width="@dimen/sixteen_dp"
-                android:height="@dimen/sixteen_dp"/>
+                android:width="@dimen/twenty_dp"
+                android:height="@dimen/twenty_dp"/>
         </shape>
     </item>
 

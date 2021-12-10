@@ -63,19 +63,21 @@
 
         <ImageView
             android:id="@+id/toggle_play_pause"
-            android:layout_width="@dimen/twenty_two_dp"
-            android:layout_height="@dimen/twenty_two_dp"
+            android:layout_width="@dimen/thirty_two_dp"
+            android:layout_height="@dimen/thirty_two_dp"
             android:background="@drawable/selector_play_pause"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
+            android:padding="@dimen/four_dp"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
         <ImageView
             android:id="@+id/go_backwards"
-            android:layout_width="@dimen/twenty_two_dp"
-            android:layout_height="@dimen/twenty_two_dp"
+            android:layout_width="@dimen/thirty_two_dp"
+            android:layout_height="@dimen/thirty_two_dp"
             android:layout_marginEnd="@dimen/thirty_dp"
+            android:padding="@dimen/four_dp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toStartOf="@id/toggle_play_pause"
             app:layout_constraintTop_toTopOf="parent"
@@ -83,13 +85,46 @@
 
         <ImageView
             android:id="@+id/go_forwards"
-            android:layout_width="@dimen/twenty_two_dp"
-            android:layout_height="@dimen/twenty_two_dp"
+            android:layout_width="@dimen/thirty_two_dp"
+            android:layout_height="@dimen/thirty_two_dp"
             android:layout_marginStart="@dimen/thirty_dp"
+            android:padding="@dimen/four_dp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toEndOf="@id/toggle_play_pause"
             app:layout_constraintTop_toTopOf="parent"
             app:srcCompat="@drawable/ic_forward_button"/>
+
+        <LinearLayout
+            android:id="@+id/host_paused_ui"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            android:background="@drawable/background_rounded_corner_grey_darkest_opacity70_16dp"
+            android:paddingStart="@dimen/twelve_dp"
+            android:paddingEnd="@dimen/twelve_dp"
+            android:paddingTop="@dimen/four_dp"
+            android:paddingBottom="@dimen/four_dp"
+            android:gravity="center"
+            android:visibility="gone">
+
+            <ImageView
+                app:srcCompat="@drawable/overlay_pause"
+                android:layout_width="@dimen/twelve_dp"
+                android:layout_height="@dimen/twelve_dp"
+                app:tint="@color/turnip_white"
+                android:layout_marginEnd="@dimen/four_dp"/>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Host paused the video"
+                style="@style/Space12spWhiteBold"/>
+
+        </LinearLayout>
 
         <SeekBar
             android:id="@+id/player_seekbar"

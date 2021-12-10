@@ -44,6 +44,7 @@ class CustomUIController(
     private val playerTracker: YouTubePlayerTracker = YouTubePlayerTracker()
     private var fullscreen = false
     private var controlsView : View? = null
+    private var hostPauseUi : View? = null
 
     private var forward10 : View? = null
     private var backwards10 : View? = null
@@ -72,6 +73,7 @@ class CustomUIController(
         progressSeekbar = playerUi.findViewById(R.id.player_seekbar)
         audioSeekbar = playerUi.findViewById(R.id.audio_seekbar)
         controlsView = playerUi.findViewById(R.id.youtube_controls_container)
+        hostPauseUi = playerUi.findViewById(R.id.host_paused_ui)
 
         forward10 = playerUi.findViewById(R.id.go_forwards)
         backwards10 = playerUi.findViewById(R.id.go_backwards)
@@ -115,9 +117,7 @@ class CustomUIController(
             progressSeekbar?.visibility = View.VISIBLE
             progressSeekbar?.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
-                    Log.d(TAG, "onProgressChanged: $progress")
-
-                    if (freshStart && progress == 1 && syncedPlayerInfo == null) {
+                    if (progress == 1 && syncedPlayerInfo == null) {
                         onActionChangeState(WatchPartyPlayerInfo(getStatusForUpdate(isPlaying()), progress.toLong(),System.currentTimeMillis()))
                     }
                 }
@@ -209,11 +209,19 @@ class CustomUIController(
             }
             PlayerState.PLAYING -> {
                 progressbar?.visibility = View.GONE
-                playPauseButton?.isSelected = false
+                if (allowUpdate) {
+                    playPauseButton?.isSelected = false
+                } else {
+                    hostPauseUi?.visibility = View.GONE
+                }
                 checkSyncState()
             }
             PlayerState.PAUSED -> {
-                playPauseButton?.isSelected = true
+                if (allowUpdate) {
+                    playPauseButton?.isSelected = true
+                } else {
+                    hostPauseUi?.visibility = View.VISIBLE
+                }
                 checkSyncState()
             }
             PlayerState.UNKNOWN -> {
@@ -230,22 +238,24 @@ class CustomUIController(
 
     private fun checkSyncState() {
         Log.d(TAG, "checkSyncState: ")
-        pendingSyncInfo?.let {
-            updateToState(it)
+        if (pendingSyncInfo != null) {
+            updateToState(pendingSyncInfo!!)
             pendingSyncInfo = null
+        } else if (syncedPlayerInfo != null){
+            syncPlayPause(syncedPlayerInfo!!)
         }
+
     }
 
     @SuppressLint("SetTextI18n")
     override fun onCurrentSecond(youTubePlayer: YouTubePlayer, second: Float) {
-        Log.d(TAG, "onCurrentSecond: $second")
         videoCurrentTimeTextView!!.text = context.getString(R.string.video_progress, getMinutesFromSeconds(second),videoDuration)
         if (seekbarActive.not()) {
             progressSeekbar?.progress = second.toInt()
         }
     }
 
-    private fun getStatusForUpdate(play: Boolean) = if (play) PlayerStatus.PLAYING.name else PlayerStatus.PAUSED.name
+    private fun getStatusForUpdate(play: Boolean) = if (play) PlayerStatus.PLAYING.status else PlayerStatus.PAUSED.status
 
     @SuppressLint("SetTextI18n")
     override fun onVideoDuration(youTubePlayer: YouTubePlayer, duration: Float) {
@@ -293,14 +303,13 @@ class CustomUIController(
         youTubePlayerView.release()
     }
 
-    var freshStart = true
 
     fun playVideo(
         lifecycle: Lifecycle,
         videoId: String,
         playerInfo: WatchPartyPlayerInfo?
     ) {
-        freshStart = playerInfo == null
+        syncedPlayerInfo = playerInfo
         Log.d(TAG, "playVideo: current state ${lifecycle.currentState} $playerInfo")
         youTubePlayer.addListener(this)
 
@@ -332,11 +341,7 @@ class CustomUIController(
     private fun updateToState(playerInfo: WatchPartyPlayerInfo) {
         Log.d(TAG, "updateToState: current = ${playerTracker.state}  infoState = ${playerInfo.status}")
 
-        if (playerInfo.status == PlayerStatus.PLAYING.name && playerTracker.state == PlayerState.PAUSED) {
-            actionTogglePlay(play = true, syncToDB = false)
-        } else if (playerInfo.status == PlayerStatus.PAUSED.name && playerTracker.state == PlayerState.PLAYING){
-            actionTogglePlay(play = false, syncToDB = false)
-        }
+
         val diff =  getElapsedSecondsFromEpoc(playerInfo.updateTimeStamp).toInt()
         val seekTime : Int= playerInfo.seek.toInt() + diff
         if (abs(playerTracker.currentSecond - seekTime) > TOLERANCE_SEEK) {
@@ -344,6 +349,15 @@ class CustomUIController(
             youTubePlayer.seekTo(seekTime.toFloat() + 1)
         } else {
             Log.d(TAG, "updateToState: not needed $seekTime  elapsed $diff")
+        }
+        syncPlayPause(playerInfo)
+    }
+
+    private fun syncPlayPause(playerInfo: WatchPartyPlayerInfo) {
+        if (playerInfo.status == PlayerStatus.PLAYING.status && (playerTracker.state == PlayerState.PAUSED || playerTracker.state == PlayerState.BUFFERING)) {
+            actionTogglePlay(play = true, syncToDB = false)
+        } else if (playerInfo.status == PlayerStatus.PAUSED.status && (playerTracker.state == PlayerState.PLAYING || playerTracker.state == PlayerState.BUFFERING)) {
+            actionTogglePlay(play = false, syncToDB = false)
         }
     }
 

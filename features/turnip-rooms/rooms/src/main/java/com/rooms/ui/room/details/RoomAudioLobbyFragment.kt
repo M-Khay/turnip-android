@@ -192,7 +192,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
 
     var customPlayerUi : View? = null
 
-    private fun getLifecycleForVideo() = lifecycle
+    private fun getLifecycleForVideo() = requireActivity().lifecycle
 
     private fun setUpReactionView() {
         reactionBalloon?.let {

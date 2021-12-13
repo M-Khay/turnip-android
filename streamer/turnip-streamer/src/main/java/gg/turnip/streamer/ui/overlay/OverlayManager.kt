@@ -571,13 +571,13 @@ TurnipCameraManager.TurnipCameraManagerStateListener{
             LAYOUT_FLAG = WindowManager.LayoutParams.TYPE_PHONE
         }
         val params = bubbleViewInitialParams(LAYOUT_FLAG)
-        streamControl = floatingView?.findViewById<View>(R.id.stream_control)
+       /* streamControl = floatingView?.findViewById<View>(R.id.stream_control)
             ?.apply { setOnClickListener(this@OverlayManager) }
         micControl = floatingView?.findViewById<View>(R.id.mic_control)
             ?.apply { setOnClickListener(this@OverlayManager) }
         cameraControl = floatingView?.findViewById<View>(R.id.camera_control)
             ?.apply { setOnClickListener(this@OverlayManager) }
-
+*/
         windowManager.addView(floatingView, params)
 
         //setting up dismiss bubble UI
@@ -942,7 +942,26 @@ TurnipCameraManager.TurnipCameraManagerStateListener{
         }
     }
 
-    fun toggleStreamPlay() {
+    fun stopStream() {
+        endStream()
+        streamControl?.background = context.getDrawable(R.drawable.start_stream)
+
+    }
+
+    fun startStream() {
+        AnalyticsApiImpl.track(
+            context,
+            Constants.TRACK_START_STREAM,
+            Property(Constants.initiatedFrom, Constants.bubble)
+        )
+        AnalyticsApiImpl.trackOnFirebase(context, Constants.FA_START_STREAM, null)
+        AnalyticsApiImpl.trackOnFacebook(context, AppEventsConstants.EVENT_NAME_INITIATED_CHECKOUT)
+        listener?.startStream()
+        connectingStream()
+        streamControl?.background = context.getDrawable(R.drawable.stop_stream)
+    }
+
+    /*fun toggleStreamPlay() {
         streamControl?.background = if (listener?.isStreaming() == true) {
             endStream()
             context.getDrawable(R.drawable.start_stream)
@@ -958,13 +977,12 @@ TurnipCameraManager.TurnipCameraManagerStateListener{
             connectingStream()
             context.getDrawable(R.drawable.stop_stream)
         }
-    }
+    }*/
 
     override fun onClick(v: View?) {
         when (v?.id) {
             R.id.camera_control -> toggleCamera()
             R.id.mic_control -> toggleMic()
-            R.id.stream_control -> toggleStreamPlay()
         }
     }
 

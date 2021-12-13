@@ -85,9 +85,9 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         const val STREAM_CRASHED = "STREAM_CRASHED"
         const val STREAM_CRASH_MESSAGE = "STREAM_CRASH_MESSAGE"
         val TAG = StreamService::class.java.name
-        var streamRunning = false
+        //var streamRunning = false
         var endStreamDone = false
-
+        var streamState: StreamState = StreamState.Ready
     }
 
     enum class Action {
@@ -117,6 +117,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
     private var alertDialog: AlertDialog? = null
     private var retryDialog: AlertDialog? = null
     private var notificationBuilder: NotificationCompat.Builder? = null
+    private var reconnectStreamRunnable: Runnable? = null
 
     private var currentVideoStreamBitrate: MutableLiveData<Long?> = MutableLiveData(null)
     private var frameDropData: MutableLiveData<Long> = MutableLiveData(0)
@@ -159,15 +160,15 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                 }
 
                 override fun stopStreamAndService() {
-                    stopCapture(true)
+                    stopCapture()
                 }
 
                 override fun stopInactiveStreamAndService() {
-                    stopCapture(false)
+                    stopCapture()
                 }
 
                 override fun isStreaming(): Boolean {
-                    return streamRunning
+                    return streamState.isStreaming()
                 }
 
                 override fun muteMic() {
@@ -226,7 +227,9 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                     sendReplyInChat(chatReplyOverlayModel)
                 }
                 override fun showStopStreamDialog() {
-                    stopStreamConfirmationDialog()
+                    if (streamState.isStreaming()) {
+                        stopStreamConfirmationDialog()
+                    } //TODO: log else case
                 }
 
                 override fun forceReconnect() {
@@ -286,6 +289,10 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
 
                 if (captureIntentData?.getBooleanExtra(STREAM_CRASHED, false) == true) {
                     AnalyticsApiImpl.track(this, Constants.Analytics.STREAM_CRASH_RECONNECTING)
+                     if(captureIntentData?.getBooleanExtra(STREAM_ACTIVE, false) == true) {
+                         // since before crashing stream was live
+                         streamState = StreamState.Reconnecting
+                    }
                     overlayManager?.restartStream(captureIntentData?.getLongExtra(STREAM_TIMER, 0))
                     captureIntentData?.apply {
                         getIntExtra(
@@ -308,7 +315,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                     Constants.TRACK_CLICK_STOP,
                     Property(Constants.initiatedFrom, "Stream Ongoing End Button")
                 )
-                stopCapture(true)
+                stopCapture()
                 result = START_NOT_STICKY
             }
 
@@ -318,28 +325,25 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                     Constants.TRACK_CLICK_STOP,
                     Property(Constants.initiatedFrom, "Stream Ongoing End Button")
                 )
-                stopCapture(false)
+                stopCapture()
                 result = START_NOT_STICKY
             }
-            Action.NOTIFICATION_ACTION.name -> when (streamRunning) {
-                true -> {
-                    AnalyticsApiImpl.track(
-                        applicationContext,
-                        Constants.TRACK_CLICK_STOP,
-                        Property(Constants.initiatedFrom, Constants.notification)
-                    )
-                    stopStreamConfirmationDialog()
-                }
-                else -> if (overlayManager?.isBubbleVisible() == true) {
-                    overlayManager?.toggleStreamPlay()
-                } else {
-                    AnalyticsApiImpl.track(
-                        applicationContext,
-                        Constants.TRACK_CLICK_STOP,
-                        Property(Constants.initiatedFrom, Constants.notification)
-                    )
-                    stopServiceNotification(true)
-                    launchApp(true)
+            Action.NOTIFICATION_ACTION.name ->{
+                AnalyticsApiImpl.track(
+                    applicationContext,
+                    Constants.TRACK_CLICK_STOP,
+                    Property(Constants.initiatedFrom, Constants.notification)
+                )
+
+                when (streamState.isStreaming()) {
+                    true -> stopStreamConfirmationDialog()
+                    false -> if (overlayManager?.isBubbleVisible() == true && streamState == StreamState.Ready) {
+                        overlayManager?.startStream()
+                    } /*else {
+                        //TODO: look into, if stream was not live then why to take such action
+                        stopServiceNotification(true)
+                        launchApp(true)
+                    }*/
                 }
             }
         }
@@ -374,7 +378,10 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         Log.d(TAG, "Stop service")
         endStream(isStreamEnd)
         rtmpPublishDoneCall()
-        mainHandler.removeCallbacks(rtmpUpdateCallback)
+        mainHandler.run {
+            reconnectStreamRunnable?.let { removeCallbacks(it) }
+            removeCallbacks(rtmpUpdateCallback)
+        }
     }
 
     private fun stopServiceBeforeLive(isStreamEnd: Boolean) {
@@ -484,7 +491,11 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                 )
 
                 if (rtmpUrl != null) {
-//                startLoggingStreamPerformance()
+//                startLoggingStreamPerformance() 
+    // If stream is starting first time then change state otherwise remain be the previous 
+        // state which will be already set by the flow like crash restart will be reconnecting
+                    streamState =
+                        streamState.takeIf { state -> state != StreamState.Ready } ?: StreamState.Connecting
                     if (!streamManager.startStreaming(
                             rtmpUrl,
                             getProjectionDimensions(),
@@ -492,11 +503,13 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                             cameraManager
                         )
                     ) {
-                        stopCapture(streamRunning)
+                        stopCapture()
                     }
                 } else {
+
+                    //TODO: if RTMP url is null then throw a non-fatal exception
                     Log.e("Stream Service", "rtmpUrl is null")
-                    stopCapture(streamRunning)
+                    stopCapture()
                 }
             }
         }, 200)
@@ -553,8 +566,8 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
             .setMessage(this.getString(R.string.stop_streaming_desc))
             .setPositiveButton(android.R.string.yes,
                 DialogInterface.OnClickListener { dialog, which ->
-                    overlayManager?.toggleStreamPlay()
-                    stopCapture(streamRunning)
+                    overlayManager?.endStream()
+                    stopCapture()
                 }) // A null listener allows the button to dismiss the dialog and take no further action.
             .setNegativeButton(android.R.string.no, null)
             .create()
@@ -567,7 +580,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                         END_STREAM_DIALOG,
                         Property(
                             Constants.Analytics.Property.IS_STREAMING,
-                            streamRunning.toString()
+                            streamState.isStreaming().toString()
                         )
                     )
                 show()
@@ -594,7 +607,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                         ?.track(
                             this, STREAM_RETRY_DIALOG_RECONNECT, Property(
                                 STREAM_RUNNING,
-                                "$streamRunning"
+                                "${streamState.isStreaming()}"
                             )
                         )
                     streamManager.reconnect(10)
@@ -604,8 +617,8 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                 DialogInterface.OnClickListener { dialog, which ->
                     TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)
                         ?.track(this, STREAM_RETRY_DIALOG_STOP)
-                    overlayManager?.toggleStreamPlay()
-                    stopCapture(streamRunning)
+                    overlayManager?.endStream()
+                    stopCapture()
                 })
             .create()
         retryDialog!!.window!!.setType(OverlayManager.getAlertWindowFlag())
@@ -645,13 +658,11 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
             overlayManager?.streamStopped()
 
         }
-        streamRunning = false
-        val recordPath = stopStreaming()
-        if (streamRunning && recordPath?.isNotEmpty() == true) {
-            mainHandler.post {
-                Toast.makeText(this, "Stored @$recordPath", Toast.LENGTH_LONG).show()
-            }
+        streamState = when(streamState.isStreaming()) { 
+            true -> StreamState.End // If stream was live atleast once
+            false -> StreamState.Cancel // If stream never went live
         }
+        val recordPath = stopStreaming()
         InfoBarBitmapPool.bitmap = null
         overlayManager?.removeView()
         cameraManager?.stopCamera()
@@ -660,7 +671,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
     }
 
     fun streamCrashed(crashMessage: String?) {
-        val activeStream = streamRunning
+        val activeStream = streamState.isStreaming()
         stopCapturingAndProcessing()
 
         val i = Intent(this, StreamerRestartActivity::class.java)
@@ -682,19 +693,20 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         stopServiceNotification(true)
     }
 
-    private fun stopCapture(isStreamEnd: Boolean) {
+    private fun stopCapture() {
         Log.d(TAG, "Stop capture")
-        stopCapturingAndProcessing()
-        launchApp(isStreamEnd)
-
-        if (isStreamEnd) {
-            updateNotificationToInformCapturingStopped()
-            stopService(true)
-        } else {
-            updateNotificationToInformCapturingCancel()
-            stopServiceBeforeLive(false)
+        when(streamState.isStreaming()) {
+            true -> {
+                updateNotificationToInformCapturingStopped()
+                stopService(true)
+            }
+            false -> {
+                updateNotificationToInformCapturingCancel()
+                stopServiceBeforeLive(false)
+            }
         }
-
+        stopCapturingAndProcessing()
+        launchApp(streamState.isStreaming())
     }
 
     private fun stopStreaming(): String? = streamManager.stopStreaming()
@@ -760,7 +772,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                         e,
                         "API :api/v1/streams/{streamId}/end"
                     )
-
+                stopServiceNotification(isStreamEnd)
             }
         }
     }
@@ -775,34 +787,34 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
             } catch (e: java.lang.Exception) {
                 TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
                     ?.logExceptionWithMessage(e, "API : api/v1/streams/{streamId}/cancel")
-
+                stopServiceNotification(isStreamEnd)
             }
         }
     }
 
     override fun onForceReconnect() {
-        if (streamRunning || captureIntentData?.getBooleanExtra(STREAM_ACTIVE, false) == true) {
+        if (streamState.isStreaming()) {
             overlayManager?.streamOffline()
             AnalyticsApiImpl.track(this, Constants.Analytics.STREAM_FORCE_RECONNECT)
         }
     }
 
     override fun onConnectionSuccessRtmp() {
-        Log.d(TAG, "onConnectionSuccessRtmp | Streaming: $streamRunning")
+        Log.d(TAG, "onConnectionSuccessRtmp | Streaming: $streamState.isStreaming()")
         sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STARTED.action))
 
         publishUpdates = true
         rtmpPublishCall()
-        if (!streamRunning) {
+        if (streamState == StreamState.Connecting) {
             // start update publish when the stream start first time
             mainHandler.postDelayed(rtmpUpdateCallback, 30000)
         }
 
-        streamRunning = true
+        streamState = StreamState.Live
         updateNotificationToInformStreamLive()
         TurnipPlatformApiImpl.getApp()
             .getAPI<TurnipCrashReportingApi>(TurnipCrashReportingApi::class.java)?.setCustomKey(
-                Pair(Constants.STREAM_LIVE, streamRunning.toString())
+                Pair(Constants.STREAM_LIVE, streamState.isStreaming().toString())
             )
         mainHandler.post {
             overlayManager?.streamStarted()
@@ -839,33 +851,18 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
     }
 
     override fun onConnectionFailedRtmp(reason: String) {
-        Log.d(TAG, "onConnectionFailedRtmp | Streaming: $streamRunning | reason: $reason")
+        Log.d(TAG, "onConnectionFailedRtmp | Streaming: ${streamState.isStreaming()} | reason: $reason")
         takeIf { publishUpdates }?.let { rtmpPublishDoneCall() }
         publishUpdates = false
-        mainHandler.postDelayed({
-            if (streamRunning || captureIntentData?.getBooleanExtra(STREAM_ACTIVE, false) == true) {
-                overlayManager?.streamOffline()
 
-                if (!streamManager.reconnect(null, reason)) {
-                    showRetryDialog(true)
-                }
-            } else {
-                AnalyticsApiImpl.track(
-                    this, Constants.Analytics.STREAM_FAILED, Property(
-                        REASON, reason
-                    )
-                )
-                AnalyticsApiImpl.trackOnFirebase(this,Constants.FA_STREAM_CONNECTED,null)
+        streamState = when(streamState) {
+            StreamState.Live -> StreamState.Reconnecting
+            else -> streamState
+        }
 
-                if (!streamManager.reconnect(null, reason)) {
-                    showRetryDialog(false)
-                }
-//                sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STOPPED.action))
-//                mainHandler.post {
-//                    Toast.makeText(this, "RTMP connection Failed", Toast.LENGTH_LONG).show()
-//                }
-            }
-        }, 2000)
+        //TODO: cancel runnable if stream is cancelled or ended
+        reconnectStreamRunnable = getReconnectStreamJob(reason)
+        reconnectStreamRunnable?.let { mainHandler.postDelayed(it, 500) }
         Log.e("Turnip Stream", "Streaming failed")
     }
 
@@ -876,7 +873,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
     }
 
     override fun onDisconnectRtmp() {
-        Log.d(TAG, "onDisconnectRtmp | Streaming: $streamRunning")
+        Log.d(TAG, "onDisconnectRtmp | Streaming: ${streamState.isStreaming()}")
     }
 
     override fun onAuthErrorRtmp() {
@@ -964,6 +961,31 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                             mainHandler.postDelayed(rtmpUpdateCallback, 30000)
                         }
                     }
+                }
+            }
+        }
+    }
+
+    private fun getReconnectStreamJob(reason: String): Runnable = Runnable {
+        when {
+            streamState.isStreaming() -> {
+                overlayManager?.streamOffline()
+
+                if (!streamManager.reconnect(null, reason)) {
+                    showRetryDialog(true)
+                }
+            }
+
+            streamState is StreamState.Connecting -> {
+                AnalyticsApiImpl.track(
+                    this, Constants.Analytics.STREAM_FAILED, Property(
+                        REASON, reason
+                    )
+                )
+                AnalyticsApiImpl.trackOnFirebase(this,Constants.FA_STREAM_CONNECTED,null)
+
+                if (!streamManager.reconnect(null, reason)) {
+                    showRetryDialog(false)
                 }
             }
         }

@@ -16,6 +16,7 @@ import gg.turnip.streamer.BaseNavFragment
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.service.StreamService
+import gg.turnip.streamer.service.isStreaming
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.fragment_stream_already_live.*
@@ -39,7 +40,7 @@ class StreamOngoingFragment : BaseNavFragment() {
         //changing status bar color
         requireActivity().window.statusBarColor =
             ContextCompat.getColor(requireContext(), R.color.color150)
-        if (!StreamService.streamRunning) {
+        if (!StreamService.streamState.isStreaming()) {
             btnEndStream.text = "Cancel Stream"
             tvTitle.text = "Upcoming Live Stream"
             tvDesc.text =
@@ -59,7 +60,7 @@ class StreamOngoingFragment : BaseNavFragment() {
         }
 
         btnEndStream.setOnClickListener {
-            stopStreamConfirmationDialog(requireContext(), StreamService.streamRunning)
+            stopStreamConfirmationDialog(requireContext(), StreamService.streamState.isStreaming())
         }
 
     }

@@ -163,6 +163,7 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
     }
 
     fun joinChannel(channelKey: String, token: String, uid: Int, clientRole : Int ) {
+        Log.d(TAG, "joinChannel: $channelKey  $token  $uid  $clientRole")
         mRtcEngine?.setClientRole(clientRole)
         // Notify the Rtc Engine that we want to use external
         // audio sources, instead of creating a recorder inside

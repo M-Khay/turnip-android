@@ -53,6 +53,7 @@ import com.rooms.ui.room.roomreactions.RoomReactions
 import com.rooms.ui.room.roomreactions.RoomReactionsPopUp
 import com.rooms.ui.room.watchparty.utils.CustomUIController
 import com.rooms.util.RoomCommonUtils
+import com.rooms.util.RoomCommonUtils.clientRole
 import com.rooms.util.RoomPrefsUtil
 import com.rooms.util.RoomPrefsUtil.getUID
 import com.skydoves.balloon.balloon
@@ -762,7 +763,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         channelData.putString(RoomService.THUMBNAIL, args?.thumbnail)
         channelData.putString(RoomService.RTM_TOKEN, rtmToken)
         channelData.putBoolean(RoomService.JOIN_CHANNEL_MUTED, shouldJoinMuted())
-        channelData.putInt(RoomService.CLIENT_ROLE, clientRole())
+        channelData.putInt(RoomService.CLIENT_ROLE, clientRole(roomInfo))
         requireActivity().startService(Intent(context, RoomService::class.java).apply {
             action = RoomService.RoomAction.JOIN_ROOM.name
         }.putExtras(channelData))
@@ -771,18 +772,6 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
 
 
     private fun shouldJoinMuted() = roomInfo?.joinMuted ?: true
-
-    private fun clientRole(): Int {
-        roomInfo?.let {
-            if (RoomCommonUtils.isAdminOrOwner(it.role) || it.hasAudience.not() || roomInfo?.publisher == true) {
-                return RoomManager.AGORA_CLIENT_ROLE_BROADCASTER
-            }
-            if (it.hasAudience)
-                return RoomManager.AGORA_CLIENT_ROLE_AUDIENCE
-        }
-
-        return RoomManager.AGORA_CLIENT_ROLE_BROADCASTER
-    }
 
     private fun checkAudioPermission(): Boolean {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M &&

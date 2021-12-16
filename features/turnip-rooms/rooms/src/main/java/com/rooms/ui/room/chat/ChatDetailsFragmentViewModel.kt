@@ -10,6 +10,7 @@ import com.rooms.firebaseDatabase.data.RoomChatMessage
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.realtime.firebaseDatabase.data.ChatMessage
+import gg.turnip.realtime.firebaseDatabase.data.ReadOffsetChat
 import gg.turnip.streamer.utils.Log
 
 class ChatDetailsFragmentViewModel (val context: Application) : AndroidViewModel(context) {
@@ -59,6 +60,10 @@ class ChatDetailsFragmentViewModel (val context: Application) : AndroidViewModel
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.sendMessage(channelKey,clubId,
             ChatMessage("",roomChatMessage.message,roomChatMessage.sender,roomChatMessage.serverTimestamp,roomChatMessage.clientTimestamp,roomChatMessage.profilePic)
         )
+    }
+
+    fun setRoomOffset(userId: String,roomID: String, clubId: String? , readOffsetChat: ReadOffsetChat) {
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.setReadOffsetForRoom(userId, roomID, clubId, readOffsetChat)
     }
 
     companion object {

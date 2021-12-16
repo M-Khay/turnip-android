@@ -4,6 +4,7 @@ import android.util.Log
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.*
 import gg.turnip.realtime.firebaseDatabase.data.ChatMessage
+import gg.turnip.realtime.firebaseDatabase.data.ReadOffsetChat
 import gg.turnip.realtime.firebaseDatabase.data.WatchPartyPlayerInfo
 
 class RealtimeDatabaseManager {
@@ -39,7 +40,7 @@ class RealtimeDatabaseManager {
     fun subscribeToRoomChat(channelKey: String?,clubKey : String?, childEventListener: ChildEventListener ) {
         if (channelKey != null && clubKey != null) {
             Log.d(TAG, "subscribeToRoomChat: $channelKey $clubKey")
-            getRoomChatToObserve(channelKey,clubKey)
+            getRoomChatToObserve(channelKey,clubKey).ref.child("message")
                 .addChildEventListener(childEventListener)
         }
     }
@@ -47,7 +48,7 @@ class RealtimeDatabaseManager {
     fun unsubscribeToRoomChat(channelKey: String?,clubKey : String?, childEventListener : ChildEventListener) {
         if (channelKey != null && clubKey != null) {
             Log.d(TAG, "unSubscribeToRoomChat: $channelKey $clubKey")
-            getRoomChatToObserve(channelKey,clubKey).removeEventListener(childEventListener)
+            getRoomChatToObserve(channelKey,clubKey).ref.child("message").removeEventListener(childEventListener)
         }
     }
 
@@ -77,19 +78,31 @@ class RealtimeDatabaseManager {
     }
 
     private fun getRoomChatToObserve(roomID: String, clubKey: String) : Query {
-        return FirebaseDatabase.getInstance().reference.child("room-chat").child(clubKey).child(roomID).child("message")
+        return FirebaseDatabase.getInstance().reference.child("room-chat").child(clubKey).child(roomID)
     }
 
     fun sendMessage(channelKey: String?, clubId: String?, message: ChatMessage) {
         if (channelKey != null && clubId != null) {
-            val ref = getRoomChatToObserve(channelKey,clubId).ref.push()
+            val messageRef = getRoomChatToObserve(channelKey,clubId).ref
+            val ref = messageRef.child("message").ref.push()
             message.pushKey= ref.key
             Log.d(TAG, "sendMessage: $channelKey $clubId $message")
             ref.setValue(message) {
                     error, reference -> Log.d(TAG, "chat onComplete: $reference $error ")
             }
+            messageRef.child("meta").child("counter").setValue(ServerValue.increment(1))
         }
     }
+
+    fun setReadOffsetForRoom(userId: String,roomID: String, clubId: String? , readOffsetChat: ReadOffsetChat) {
+        if (clubId != null) {
+            FirebaseDatabase.getInstance().reference.child("room-offset").child(userId).child(clubId).child(roomID)
+                .setValue(readOffsetChat){
+                        error, reference -> Log.d(TAG, " setReadOffsetForRoom: $reference $error ")
+                }
+        }
+    }
+
 
     companion object {
         const val TAG = "RealtimeDatabaseManager"

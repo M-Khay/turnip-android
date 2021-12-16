@@ -27,6 +27,7 @@ import com.rooms.ui.room.hostnote.RemoveHostNoteBottomSheet
 import com.rooms.ui.room.hostnote.RoomHostNoteBottomSheet
 import com.rooms.util.RoomCommonUtils
 import com.rooms.util.RoomPrefsUtil
+import gg.turnip.realtime.firebaseDatabase.data.ReadOffsetChat
 import gg.turnip.streamer.network.remote.Success
 import kotlinx.android.synthetic.main.fragment_room_audio_lobby.*
 import kotlinx.android.synthetic.main.fragment_room_chat.*
@@ -221,6 +222,7 @@ class RoomChatFragment : Fragment() {
                     chatList.clear()
                     chatList.addAll(getChatMessagesForPresentation(list!!))
                     chatsListAdapter?.notifyDataSetChanged()
+                    setReadOffset(list.last(), list.size)
                     if (shouldSmoothScroll)
                         payments.smoothScrollToPosition(list.size - 1)
                     if (isVisible.not() && shouldUpdateBadgeCount) {
@@ -266,6 +268,11 @@ class RoomChatFragment : Fragment() {
                 }
             }
         })
+    }
+
+    private fun setReadOffset(last: RoomChatMessage, size: Int) {
+        roomChatVieModel.setRoomOffset(RoomPrefsUtil.getUID().toString(),args!!.roomID,roomInfo!!.club!!._id, ReadOffsetChat(last.pushKey,size)
+        )
     }
 
     private fun subscribeToFirebaseForChat() {

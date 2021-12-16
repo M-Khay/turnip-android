@@ -5,6 +5,7 @@ import com.google.firebase.database.ValueEventListener
 import gg.turnip.realtime.firebaseDatabase.data.WatchPartyPlayerInfo
 import gg.turnip.realtime.firebaseDatabase.RealtimeDatabaseManager
 import gg.turnip.realtime.firebaseDatabase.data.ChatMessage
+import gg.turnip.realtime.firebaseDatabase.data.ReadOffsetChat
 import gg.turnip.realtime.pusher.PusherListener
 import gg.turnip.realtime.pusher.PusherManager
 
@@ -97,5 +98,9 @@ class TurnipRealTimeApiImpl : TurnipRealTimeApi {
 
     override fun sendMessage(channelKey: String?, clubId: String?, roomChatMessage: ChatMessage) {
         firebaseDatabaseManager.sendMessage(channelKey,clubId,roomChatMessage)
+    }
+
+    override fun setReadOffsetForRoom(userId: String,roomID: String, clubId: String? , readOffsetChat: ReadOffsetChat) {
+        firebaseDatabaseManager.setReadOffsetForRoom(userId, roomID, clubId, readOffsetChat)
     }
 }

@@ -4,6 +4,7 @@ import com.google.firebase.database.ChildEventListener
 import com.google.firebase.database.ValueEventListener
 import gg.turnip.realtime.firebaseDatabase.data.WatchPartyPlayerInfo
 import gg.turnip.realtime.firebaseDatabase.data.ChatMessage
+import gg.turnip.realtime.firebaseDatabase.data.ReadOffsetChat
 
 interface TurnipRealTimeApi {
     fun connect()
@@ -32,6 +33,8 @@ interface TurnipRealTimeApi {
     )
 
     fun sendMessage(channelKey: String?, clubId: String?, roomChatMessage: ChatMessage)
+
+    fun setReadOffsetForRoom(userId: String,roomID: String, clubId: String? , readOffsetChat: ReadOffsetChat)
 }
 
 interface TurnipRealTimeEventListener {

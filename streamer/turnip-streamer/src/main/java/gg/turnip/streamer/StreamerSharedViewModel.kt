@@ -22,6 +22,7 @@ import gg.turnip.analytics.Property
 import gg.turnip.analytics.Trait
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
+import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.streamer.data.CustomRTMP
 import gg.turnip.streamer.db.StreamerDatabaseClient
 import gg.turnip.streamer.encoder.video.Resolution
@@ -573,6 +574,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
         data.data.streamingAccounts?.let { processStreamingAccounts(it) }
         storeInfoBarDataToDB(SocialInfo.getSocialInfo(data.data))
         storeUserDataToPreference(UserInfo.getUserInfo(data.data))
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.loginWithFirebaseApp(data.data.firebaseToken)
         setUpOverlayInfo(data)
         meDataResponse.postValue(data)
     }

@@ -1,10 +1,7 @@
 package com.rooms.service
 
 import android.annotation.SuppressLint
-import android.app.NotificationChannel
-import android.app.NotificationManager
-import android.app.PendingIntent
-import android.app.Service
+import android.app.*
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
@@ -33,9 +30,12 @@ import com.rooms.database.ChatMessages
 import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.firebaseDatabase.data.RoomInfoResponse
 import com.rooms.network.data.pusher.RoomPusherEvent
+import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RoomMemberInfo
+import com.rooms.network.remote.ApiClient
 import com.rooms.service.event.*
 import com.rooms.util.Analytics
+import com.rooms.util.RoomCommonUtils.clientRole
 import com.turnip.rooms_api.RoomManager
 import com.turnip.rooms_api.RoomManager.Companion.AGORA_CLIENT_ROLE_AUDIENCE
 import com.turnip.rooms_api.listener.RoomAPIListener
@@ -45,9 +45,14 @@ import gg.turnip.chats_api.ChatsManagerApi
 import gg.turnip.chats_api.data.Message
 import gg.turnip.chats_api.data.UserInfo
 import gg.turnip.chats_api.listener.ChatsApiListener
+import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.EventType
 import gg.turnip.realtime.TurnipRealTimeApi
+import gg.turnip.streamer.network.remote.ApiConstant
+import gg.turnip.streamer.network.remote.StatefulResponseHandler
+import gg.turnip.streamer.network.remote.StatefulResult
+import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Constants.LAST_NAME
 import gg.turnip.streamer.utils.Constants.PROFILE_PIC
@@ -79,6 +84,9 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
     private val scope = CoroutineScope(coroutineContext)
     private var speakerNameLiveData : MutableLiveData<SpeakerData>? = MutableLiveData()
     private var membersList : Map<String, RoomMemberInfo>? = null
+    private lateinit var repository : ApiClient
+    private val _roomDetails: MutableLiveData<StatefulResult<RoomDetailsResponse>> =
+        MutableLiveData()
 
 
     companion object {
@@ -106,7 +114,8 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
         SPEAKER_OFF,
         REMOTE_AUDIO_OFF,
         REMOTE_AUDIO_ON,
-        NOTIFICATION_EXPAND
+        NOTIFICATION_EXPAND,
+        JOIN_ROOM_FOR_ID
     }
 
     enum class ChatAction {
@@ -122,7 +131,16 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
             prepareNotificationChannel()
         }
         listenForRoomServiceEvents()
+
+        repository = ApiClient(baseContext)
+
+        _roomDetails.observe(this,{
+            if (it is Success<RoomDetailsResponse>) {
+                onRoomDetailsFetched(it)
+            }
+        })
     }
+
 
     private fun setChatUserAttributes() {
         mChatsManager?.setUserAttributes(
@@ -187,6 +205,15 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
                     sendChatMessage(Message(receivedMessage, System.currentTimeMillis()))
                 }
             }
+            RoomAction.JOIN_ROOM_FOR_ID.name -> {
+                val data = intent.extras
+                if (data != null) {
+                    val roomId = data.getString(ROOM_ID, null)
+                    roomId?.let {
+                        fetchRoomDetails(roomId,baseContext)
+                    }
+                }
+            }
         }
         return result
     }
@@ -215,6 +242,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
         mChatsManager?.leaveAndReleaseChannel()
     }
 
+    //TODO 1 : from actual
     private fun joinAudioChannel(intent: Intent) {
         val data = intent.extras
         if (data != null) {
@@ -223,15 +251,47 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
             mThumnailUrl = data.getString(THUMBNAIL, "")
             mRoomId = data.getString(ROOM_ID, "")
             mJoinMuted = data.getBoolean(JOIN_CHANNEL_MUTED, false)
-            mRoomManager?.joinChannel(
-                mChannelKey, data.getString(AUTH_TOKEN, ""),
-                data.getInt(UID, 0),
-                data.getInt(CLIENT_ROLE, AGORA_CLIENT_ROLE_AUDIENCE)
-            )
-            subscribeToPusherEvent()
+            val authToken = data.getString(AUTH_TOKEN, "")
+            val role = data.getInt(CLIENT_ROLE, AGORA_CLIENT_ROLE_AUDIENCE)
+            joinChannel(authToken, data.getInt(UID, 0), role)
         }
+    }
+
+    //TODO 2
+    private fun onRoomDetailsFetched(it: Success<RoomDetailsResponse>) {
+        val data = it.data.data
+        mChannelKey = data.agoraChannel
+        mChannelName = data.name
+        mThumnailUrl = data.thumbnailUrl
+        mRoomId = data._id
+        mJoinMuted = data.joinMuted
+        val authToken = data.token
+        joinChannel(authToken, Prefs.getInt(ROOM_UID, 0), clientRole(data))
+    }
+
+    private fun joinChannel(authToken : String, uid : Int, role : Int) {
+        mRoomManager?.joinChannel(mChannelKey, authToken, uid, role)
+        subscribeToPusherEvent()
         AnalyticsApiImpl.trackOnFirebase(baseContext, Analytics.FA_ENTER_AUDIO_LOBBY,null)
         AnalyticsApiImpl.trackOnFacebook(baseContext, Analytics.FA_ENTER_AUDIO_LOBBY)
+    }
+
+    private fun fetchRoomDetails(roomId: String?, context: Context) {
+        scope.launch(ApiConstant.context) {
+            try {
+                val data =
+                    StatefulResponseHandler(_roomDetails) {
+                        repository.getRoomDetails(roomId)
+                    }.handleResponse(
+                        context
+                    )
+                gg.turnip.streamer.utils.Log.d("RoomsDetailsResponse", data.toString())
+            } catch (e: Exception) {
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : api/v1/rooms/{roomId}")
+
+            }
+        }
     }
 
     private fun joinChatChannel(intent: Intent) {

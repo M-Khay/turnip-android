@@ -15,7 +15,7 @@ const val MEMBER_COUNT = "member_count"
 class ChangeAudioLobbySettingsDialogFragment : BottomSheetDialogFragment() {
 
     interface AudioRoomSettingListener {
-        fun onDoneClicked(boolean: Boolean)
+        fun onDoneClicked(audienceEnabled: Boolean)
     }
 
     var audioRoomSettingListener: AudioRoomSettingListener? = null

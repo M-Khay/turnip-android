@@ -8,11 +8,11 @@ data class WatchPartyPlayerInfo(
     val seek : Long,
     val updateTimeStamp : Long
 ) {
-    constructor() : this(PlayerStatus.PLAYING.name,0,0)
+    constructor() : this(PlayerStatus.PLAYING.status,0,0)
 }
 
 @Keep
-enum class PlayerStatus(status: String) {
+enum class PlayerStatus(val status: String) {
     PLAYING("playing"),
     PAUSED("paused")
 }

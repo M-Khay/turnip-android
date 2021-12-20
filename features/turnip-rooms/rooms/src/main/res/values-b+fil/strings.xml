@@ -289,6 +289,7 @@
     <string name="login_text">Mag-login</string>
     <string name="incoming_payments_notify_text">Mapupunta sa bank account ng may-ari ng club ang lahat ng papasok na bayad sa room na ito.</string>
     <string name="minium_payment_hint">Minimum na halaga ₹2 </string>
+    <string name="audio_lobby_settings">Audio Lobby Settings</string>
 
 
 </resources>

@@ -6,9 +6,8 @@ import android.content.res.Resources
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Build
-import android.widget.Toast
+import android.os.Bundle
 import androidx.fragment.app.FragmentActivity
-import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
@@ -23,6 +22,7 @@ import gg.turnip.analytics.Property
 import gg.turnip.analytics.Trait
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
+import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.streamer.data.CustomRTMP
 import gg.turnip.streamer.db.StreamerDatabaseClient
 import gg.turnip.streamer.encoder.video.Resolution
@@ -30,8 +30,6 @@ import gg.turnip.streamer.infobar.InfoBarModel
 import gg.turnip.streamer.network.data.*
 import gg.turnip.streamer.network.data.kyc.EarningsResponse
 import gg.turnip.streamer.network.data.overlay.GetOverlayUrlRequestBody
-import gg.turnip.streamer.network.data.overlay.GetOverlayUrlResponse
-import gg.turnip.streamer.network.data.stream.StreamHomeData
 import gg.turnip.streamer.network.data.stream.StreamHomeResponse
 import gg.turnip.streamer.network.enitity.UserInfo
 import gg.turnip.streamer.network.remote.*
@@ -52,7 +50,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
-import okhttp3.ResponseBody
 import java.io.File
 import kotlin.coroutines.CoroutineContext
 
@@ -450,8 +447,8 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                     channelId = data.data.channelId
                     streamOverlay = (data.data.clientOverlay ?: false)
                     clientStream = data.data.clientStream ?: false
-
                     _showLoader.postValue(false)
+                    joinRoomChannel(data.data.watchPartyRoomId)
                 } else {
                     rtmpUrl = null
                     streamId = null
@@ -464,6 +461,23 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
 
             }
         }
+    }
+
+    private fun joinRoomChannel(watchPartyRoomId: String?) {
+        if (isWatchPartyEnabled && watchPartyRoomId != null) {
+            context.baseContext.startService(getIntent(watchPartyRoomId))
+        }
+    }
+
+    private fun getIntent(watchPartyRoomId: String): Intent {
+        val channelData = Bundle()
+        channelData.putString("ROOM_ID",watchPartyRoomId)
+        return Intent(
+            context.applicationContext,
+            Class.forName("com.rooms.service.RoomService")
+        ).apply {
+            action = "JOIN_ROOM_FOR_ID"
+        }.putExtras(channelData)
     }
 
     private fun liveStream() {
@@ -560,6 +574,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
         data.data.streamingAccounts?.let { processStreamingAccounts(it) }
         storeInfoBarDataToDB(SocialInfo.getSocialInfo(data.data))
         storeUserDataToPreference(UserInfo.getUserInfo(data.data))
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.loginWithFirebaseApp(data.data.firebaseToken)
         setUpOverlayInfo(data)
         meDataResponse.postValue(data)
     }

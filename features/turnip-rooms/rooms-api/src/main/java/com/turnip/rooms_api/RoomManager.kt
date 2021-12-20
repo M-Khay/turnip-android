@@ -17,7 +17,7 @@ import io.agora.rtc.RtcEngine
 import java.util.*
 
 const val SOUND_OUTPUT_LEVEL = 125
-val APP_ID: String =  if (BuildConfig.DEBUG ) "827ae7f1d13b438c8e3ba51d5db386ba" else "0192de18ed5449848a2e407a38749122"
+val APP_ID: String =  if (BuildConfig.DEBUG) "827ae7f1d13b438c8e3ba51d5db386ba" else "0192de18ed5449848a2e407a38749122"
 
 private const val SAMPLES_PER_CALL = 1024
 const val DEFAULT_SAMPLE_RATE = 44100

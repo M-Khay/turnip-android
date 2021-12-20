@@ -24,6 +24,8 @@ import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
 import com.rooms.appState.PusherEventListener
+import com.rooms.network.data.editroom.EditAudioLobbySettings
+import com.rooms.network.data.editroom.EditAudioLobbySettingsRequest
 import com.rooms.network.data.pusher.RoomPusherEvent
 import com.rooms.network.data.registration.DoRegistrationResponse
 import com.rooms.network.data.registration.DoRoomRegistrationRequest
@@ -33,6 +35,7 @@ import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.service.RoomService
 import com.rooms.ui.BaseNavFragment
+import com.rooms.ui.bottomSheetDialog.ChangeAudioLobbySettingsDialogFragment
 import com.rooms.ui.coachmark.DonationCoachmarkRoomOwner
 import com.rooms.ui.coachmark.DonationCoachmarkRoomParticipant
 import com.rooms.ui.onboarding.FEATURE_NAME
@@ -337,6 +340,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
 
     private fun setupFragments() {
         if (viewPager.adapter == null) {
+            viewPager.isUserInputEnabled = false
             roomDetailsFragmentList = mutableListOf()
             val mRoomDetailsArgs = RoomDetailsArgs(
                 navigationArgs.channelName,
@@ -447,7 +451,6 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
     }
 
     private fun onSettingsClicked() {
-
 
         roomInfo?.let {
             roomDetailsContainerViewModel.delayedFetch = true
@@ -630,6 +633,36 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
                 )
             )
         }
+    }
+
+    override fun audioLobbySettingsClicked() {
+        roomInfo?.let {
+            ChangeAudioLobbySettingsDialogFragment.newInstance(
+                it.hasAudience, it.memberCount,
+                audioRoomSettingListener
+            ).show(childFragmentManager, this.tag)
+        }
+
+    }
+
+
+    private val audioRoomSettingListener = object :
+        ChangeAudioLobbySettingsDialogFragment.AudioRoomSettingListener {
+        override fun onDoneClicked(audienceEnabled: Boolean) {
+            roomInfo?.let {
+                if (audienceEnabled != it.hasAudience) {
+                    roomDetailsContainerViewModel.editAudioLobbySettings(
+                        it._id, requireContext(),
+                        EditAudioLobbySettingsRequest(
+                            EditAudioLobbySettings(
+                                "Room", audienceEnabled
+                            )
+                        )
+                    )
+                }
+            }
+        }
+
     }
 
     private fun inviteUsingLink() {

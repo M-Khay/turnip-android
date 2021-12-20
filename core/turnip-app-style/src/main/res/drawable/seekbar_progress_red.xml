@@ -3,7 +3,7 @@
     <item android:id="@android:id/background">
         <shape android:shape="line">
             <stroke
-                android:width="@dimen/four_dp"
+                android:width="@dimen/two_dp"
                 android:color="@color/turnipGreyMedium" />
         </shape>
     </item>
@@ -11,8 +11,8 @@
         <clip>
             <shape android:shape="line">
                 <stroke
-                    android:width="@dimen/six_dp"
-                    android:color="@color/textRed"/>
+                    android:width="@dimen/two_dp"
+                    android:color="#FF0000"/>
 
             </shape>
         </clip>

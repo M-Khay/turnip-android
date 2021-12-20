@@ -289,6 +289,7 @@
     <string name="login_text">Masuk</string>
     <string name="incoming_payments_notify_text">Semua pembayaran yang masuk di room ini akan masuk ke rekening bank pemilik club.</string>
     <string name="minium_payment_hint">Jumlah minimal ₹2 </string>
+    <string name="audio_lobby_settings">Audio Lobby Settings</string>
 
 
 </resources>

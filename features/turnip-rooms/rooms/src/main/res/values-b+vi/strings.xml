@@ -289,6 +289,7 @@
     <string name="login_text">Đăng nhập</string>
     <string name="incoming_payments_notify_text">Tất cả các khoản thanh toán đến trong room này sẽ được chuyển vào tài khoản ngân hàng của chủ sở hữu club.</string>
     <string name="minium_payment_hint">Số tiền tối thiểu ₹2 </string>
+    <string name="audio_lobby_settings">Audio Lobby Settings</string>
 
 
 </resources>

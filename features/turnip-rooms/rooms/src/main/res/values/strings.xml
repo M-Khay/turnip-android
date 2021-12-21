@@ -289,6 +289,7 @@
     <string name="login_text">Login</string>
     <string name="incoming_payments_notify_text">All incoming payments in this room will go to the club owner’s bank account.</string>
     <string name="minium_payment_hint">Minimum amount ₹2 </string>
+
     <string name="watch_party_end">Host Ended The watch Party</string>
     <string name="report_user_title">Tell us what happened</string>
     <string name="report_user_hint">Describe the report here in detail</string>
@@ -301,6 +302,7 @@
     <string name="paste_link_hint">Paste link here...</string>
     <string name="default_watchparty_title">Join in Watch Party</string>
     <string name="audio_lobby_settings">Audio Lobby Settings</string>
+    <string name="message_deleted">This message was deleted</string>
 
 
 </resources>

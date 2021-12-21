@@ -96,7 +96,7 @@ class RealtimeDatabaseManager {
 
     fun deleteChatMessageNode(roomID: String?, clubId: String?, pushKey: String) {
         if (roomID != null && clubId != null) {
-            getRoomChatToObserve(roomID,clubId).ref.child("message").child(pushKey).removeValue {
+            getRoomChatToObserve(roomID,clubId).ref.child("message").child(pushKey).child("deleted").setValue(true) {
                     error, reference -> Log.d(TAG, " deleteChatMessageNode: $reference $error ")
             }
         }

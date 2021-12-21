@@ -24,7 +24,7 @@ class ChatsListAdapter(private val chatMessageList: MutableList<ChatMessages>,va
 
     override fun onBindViewHolder(holder: ChatListItemViewHolder, position: Int) {
         val pushKey = chatMessageList[position].pushKey
-        holder.bind(chatMessageList[position]){copiedText ->
+        holder.bind(chatMessageList[position],context){copiedText ->
             val clipBoard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
             val clipData = ClipData.newPlainText("label",copiedText)
             clipBoard.setPrimaryClip(clipData)

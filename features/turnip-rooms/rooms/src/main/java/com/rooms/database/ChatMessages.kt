@@ -25,6 +25,9 @@ data class ChatMessages (
     val userName : String?,
 
     @ColumnInfo(name = "push_key")
-    val pushKey : String?
+    val pushKey : String?,
+
+    @ColumnInfo(name = "deleted")
+    val deleted : Boolean?
 
 )

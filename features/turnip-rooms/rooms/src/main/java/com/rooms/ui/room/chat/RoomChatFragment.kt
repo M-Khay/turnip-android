@@ -64,7 +64,9 @@ class RoomChatFragment : Fragment() {
         chatsListAdapter =
             ChatsListAdapter(chatList, requireContext(), object : ChatsListAdapter.ChatAdapterListener {
                 override fun onLongPress(pushKey: String) {
-                    roomChatVieModel.deleteMessage(args!!.roomID,roomInfo!!.club!!._id, pushKey)
+                    if (RoomCommonUtils.hasMuteUserPermission(roomInfo?.permissions)) {
+                        roomChatVieModel.deleteMessage(args!!.roomID,roomInfo!!.club!!._id, pushKey)
+                    }
                 }
 
             })
@@ -133,9 +135,9 @@ class RoomChatFragment : Fragment() {
                 requireActivity().startService(Intent(context, RoomService::class.java).apply {
                     action = RoomService.ChatAction.SEND_MESSAGE.name
                 }.putExtras(messageData))*/
-                    roomChatVieModel.sendMessage(args!!.roomID,roomInfo?.club?._id ?: "",RoomChatMessage(payments_text.text.toString(),userName,System.currentTimeMillis(),System.currentTimeMillis(),profilePic))
+                    roomChatVieModel.sendMessage(args!!.roomID,roomInfo?.club?._id ?: "",
+                        RoomChatMessage(payments_text.text.toString(),userName,System.currentTimeMillis(),System.currentTimeMillis(),profilePic,deleted = false,senderId = Prefs.getString(Constants.USER_ID)))
                 payments_text.text.clear()
-                shouldSmoothScroll = true
             }
         }
         payments_text.addTextChangedListener {
@@ -214,19 +216,21 @@ class RoomChatFragment : Fragment() {
     }
 
     private fun updateChatList(list: List<RoomChatMessage>?) {
+        val count = chatList.size
         empty_chat_state.visibility = View.GONE
         payments.visibility = View.VISIBLE
         chatList.clear()
         chatList.addAll(getChatMessagesForPresentation(list!!))
         chatsListAdapter?.notifyDataSetChanged()
-        if (shouldSmoothScroll)
-            payments.smoothScrollToPosition(list.size - 1)
+        if (count != chatList.size) {
+            payments.scrollToPosition(list.size - 1)
+        }
     }
 
     private fun getChatMessagesForPresentation(list: List<RoomChatMessage>): Collection<ChatMessages> {
         val chats : MutableList<ChatMessages> = mutableListOf()
         var counter = 0
-        list.forEach { chats.add(ChatMessages(counter++,args!!.roomID,it.message,it.clientTimestamp,it.profilePic,it.sender,it.pushKey)) }
+        list.forEach { chats.add(ChatMessages(counter++,args!!.roomID,it.message,it.clientTimestamp,it.profilePic,it.sender,it.pushKey,it.deleted)) }
         return chats
     }
 
@@ -334,7 +338,7 @@ class RoomChatFragment : Fragment() {
                 override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
                     super.onScrollStateChanged(recyclerView, newState)
 
-                    shouldSmoothScroll = !recyclerView.canScrollVertically(scrollDirectionDown)
+//                    shouldSmoothScroll = !recyclerView.canScrollVertically(scrollDirectionDown)
                     if (newState == SCROLL_STATE_IDLE) {
                         val pos = (payments.layoutManager as? LinearLayoutManager)?.findLastVisibleItemPosition()
                         pos?.let {

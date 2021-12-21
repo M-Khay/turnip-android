@@ -126,7 +126,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
         super.onCreate()
         Log.d(TAG, "onCreate: ")
         mRoomManager = RoomManager(this, this)
-        mChatsManager = ChatsManager(this, this, Prefs.getInt(ROOM_UID).toString())
+        //mChatsManager = ChatsManager(this, this, Prefs.getInt(ROOM_UID).toString())
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             prepareNotificationChannel()
         }
@@ -162,7 +162,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
                     imageBitmap = null
                 }
                 joinAudioChannel(intent)
-                joinChatChannel(intent)
+                //joinChatChannel(intent)
 
             }
             RoomAction.LEAVE_ROOM.name -> {
@@ -694,7 +694,8 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
                 timeStamp = message?.timeStamp,
                 profilePic = userInfo?.thumbnailImage,
                 userName = userInfo?.firstName,
-                pushKey = null
+                pushKey = null,
+                deleted = false
             )
         )
     }
@@ -722,7 +723,8 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
                         timeStamp = message.timeStamp,
                         profilePic = userInfo?.thumbnailImage,
                         userName = userInfo?.firstName,
-                        pushKey = null
+                        pushKey = null,
+                        deleted = false
                     )
                 )
             }

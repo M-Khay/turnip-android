@@ -30,8 +30,13 @@ class ChatDetailsFragmentViewModel (val context: Application) : AndroidViewModel
         }
 
         override fun onChildChanged(snapshot: DataSnapshot, previousChildName: String?) {
-            val data = snapshot.getValue(Any::class.java)
-            Log.d(TAG, "onChildChanged:  $data")        }
+            val data = snapshot.getValue(RoomChatMessage::class.java)
+            data?.let { message ->
+                val index = messages.indexOfFirst { it.pushKey == message.pushKey }
+                messages[index] = message
+            }
+            roomChatFirebaseData.postValue(messages)
+        }
 
         override fun onChildRemoved(snapshot: DataSnapshot) {
             val data = snapshot.getValue(RoomChatMessage::class.java)
@@ -59,7 +64,7 @@ class ChatDetailsFragmentViewModel (val context: Application) : AndroidViewModel
 
     fun sendMessage(roomID: String?, clubId :String?,roomChatMessage: RoomChatMessage) {
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.sendMessage(roomID,clubId,
-            ChatMessage("",roomChatMessage.message,roomChatMessage.sender,roomChatMessage.serverTimestamp,roomChatMessage.clientTimestamp,roomChatMessage.profilePic)
+            ChatMessage("",roomChatMessage.message,roomChatMessage.sender,roomChatMessage.serverTimestamp,roomChatMessage.clientTimestamp,roomChatMessage.profilePic,false,roomChatMessage.senderId)
         )
     }
 

@@ -494,26 +494,35 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp, StreamManager.Stre
 
     private fun startScreenRecorder(intent: Intent?) {
         intent?.let {
-            createScreenManager(it)
-            streamManager.startRecording(getProjectionDimensions(), screenCaptureManager, intent)
+            initialiseManagers(it)
+            streamManager.startRecording(getProjectionDimensions(), screenCaptureManager, cameraManager)
         }
 
     }
 
 
+    private fun initialiseManagers(intent: Intent) {
+        createScreenManager(intent)
+        streamManager.setInitialState(
+            intent.getBooleanExtra(
+                STREAM_CAMERA,
+                intent.getSerializableExtra(SCREEN_CAPTURE_TYPE) == ScreenCaptureType.STREAMING
+            ) ?: true,
+            intent.getBooleanExtra(STREAM_AUDIO, true) ?: true
+        )
+        if (intent.getSerializableExtra(SCREEN_CAPTURE_TYPE) == ScreenCaptureType.STREAMING) {
+            overlayManager?.setActionViewsInitState(
+                intent.getBooleanExtra(STREAM_CAMERA, true) ?: true,
+                intent.getBooleanExtra(STREAM_AUDIO, true) ?: true,
+                true // initially screen share should be started with enabled state.
+            )
+        }
+    }
+
     private fun startCapture(intent: Intent?) {
         intent?.let {
             val rtmpUrl = it.getRTMUrl()
-            createScreenManager(it)
-            streamManager.setInitialState(
-                captureIntentData?.getBooleanExtra(STREAM_CAMERA, true) ?: true,
-                captureIntentData?.getBooleanExtra(STREAM_AUDIO, true) ?: true
-            )
-            overlayManager?.setActionViewsInitState(
-                captureIntentData?.getBooleanExtra(STREAM_CAMERA, true) ?: true,
-                captureIntentData?.getBooleanExtra(STREAM_AUDIO, true) ?: true,
-                true // initially screen share should be started with enabled state.
-            )
+            initialiseManagers(it)
 
             if (rtmpUrl != null) {
 //                startLoggingStreamPerformance()

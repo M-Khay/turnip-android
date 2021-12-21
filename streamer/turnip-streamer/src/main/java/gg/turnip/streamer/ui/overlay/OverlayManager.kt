@@ -916,11 +916,10 @@ class OverlayManager(
 
     fun toggleRecordingPlay() {
         if(listener?.isRecordingStopped()== false) {
-            if (listener?.isRecording() == true)
-                recordingProgressBar?.visibility = View.VISIBLE
-
-            streamControl?.background = if (listener?.isRecording() == true) {
+            streamControl?.background = if (listener?.isRecording()) {
                 listener.stopRecording()
+                live?.visibility = View.INVISIBLE
+                play?.setBackgroundResource(R.drawable.start_stream)
                 context.getDrawable(R.drawable.start_stream)
             } else {
                 recordingProgressBar?.visibility = View.INVISIBLE
@@ -935,6 +934,9 @@ class OverlayManager(
                 play?.setBackgroundResource(R.drawable.stop_stream)
                 context.getDrawable(R.drawable.stop_stream)
             }
+        } else {
+            streamControl?.background = context.getDrawable(R.drawable.start_stream)
+            live?.visibility = View.INVISIBLE
         }
     }
 

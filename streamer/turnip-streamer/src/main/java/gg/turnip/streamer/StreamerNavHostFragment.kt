@@ -306,6 +306,8 @@ class StreamerNavHostFragment() : Fragment(), ActivityCompat.OnRequestPermission
                         val intent= data
                         intent?.apply {
                             putExtra(STARTING_ACTIVITY, requireActivity().javaClass)
+                            putExtra(STREAM_CAMERA, viewModel.streamCamera)
+                            putExtra(STREAM_AUDIO, viewModel.streamAudio)
                             putExtra(SCREEN_CAPTURE_TYPE, StreamService.ScreenCaptureType.RECORDING )
                         }
 

@@ -19,7 +19,6 @@ import android.provider.MediaStore
 import android.util.DisplayMetrics
 import android.view.Surface
 import android.view.WindowManager
-import android.widget.Toast
 import androidx.annotation.RequiresApi
 import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.analytics.AnalyticsApiImpl
@@ -51,7 +50,6 @@ import gg.turnip.streamer.gles.util.PCMUtil
 import gg.turnip.streamer.gles.util.gl.TranslateTo
 import gg.turnip.streamer.network.RtmpPublisher
 import gg.turnip.streamer.screenCapture.ScreenCaptureManager
-import gg.turnip.streamer.service.StreamService
 import gg.turnip.streamer.ui.streamSetup.streamView.InfoBarBitmapPool
 import gg.turnip.streamer.ui.streamSetup.streamView.OverlayBannerType
 import gg.turnip.streamer.utils.Constants
@@ -86,6 +84,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     private var recording = false
     private var recordingStopped = false
     private var context = context
+    private var turnipRecorder: gg.turnip.screenRecorder.recorder.MediaRecorder? = null
     private var currentOrientation: Int = 90//getOrientation()
 
     private val rtmpPublisher = RtmpPublisher(connectCheckerRtmp,
@@ -94,8 +93,8 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
         })
 
     private var screenCaptureManager: ScreenCaptureManager? = null
-    private var recorder: MediaMP4Recorder? = null
-    private val recorderThread = HandlerThread("Recording Thread")
+    /*private var recorder: MediaMP4Recorder? = null
+    private val recorderThread = HandlerThread("Recording Thread")*/
 
     private val microphoneData = GetMicrophoneData { frame -> audioEncoder2.inputPCMData(frame) }
     private val microphoneManager: MicrophoneManager = MicrophoneManager(microphoneData, context)
@@ -146,7 +145,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     private var saveLocation: String? = null
 
 
-    private var isRecording = false
+//    private var isRecording = false
     private var useFloatingControls = false
     private var showCameraOverlay = false
     private var showTouches = false
@@ -172,6 +171,10 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
         HEAVY
     }
 
+    private enum class SCREEN_ORIENTATION {
+        PORTRAIT,
+        LANDSCAPE
+    }
     init {
         glInterface = OffScreenGlThread(context).apply {
             init()
@@ -190,22 +193,25 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
         override fun getVideoData(h264Buffer: ByteBuffer, info: MediaCodec.BufferInfo) {
             if (streaming) rtmpPublisher.writeVideo(h264Buffer, info)
 
-            recorder?.writeData(
+            /*recorder?.writeData(
                 MediaMP4Recorder.RecorderData(
                     h264Buffer,
                     info,
                     MediaMP4Recorder.TrackType.VIDEO
                 )
-            )
+            )*/
+
+            if (recording) turnipRecorder?.recordVideo(h264Buffer, info)
         }
 
         override fun onVideoFormat(mediaFormat: MediaFormat) {
-            recorder?.addTrack(
+           /* recorder?.addTrack(
                 MediaMP4Recorder.TrackData(
                     MediaMP4Recorder.TrackType.VIDEO,
                     mediaFormat
                 )
-            )
+            )*/
+            turnipRecorder?.setVideoFormat(mediaFormat)
         }
     }
     private val videoEncoder2: VideoEncoder = VideoEncoder(videoData, context)
@@ -213,22 +219,25 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
     private val audioData = object : GetAacData {
         override fun getAacData(aacBuffer: ByteBuffer, info: MediaCodec.BufferInfo) {
             if (streaming) rtmpPublisher.writeAudio(aacBuffer, info)
-            recorder?.writeData(
+            /*recorder?.writeData(
                 MediaMP4Recorder.RecorderData(
                     aacBuffer,
                     info,
                     MediaMP4Recorder.TrackType.AUDIO
                 )
-            )
+            )*/
+            if (recording) turnipRecorder?.recordAudio(aacBuffer, info)
         }
 
         override fun onAudioFormat(mediaFormat: MediaFormat) {
-            recorder?.addTrack(
+            /*recorder?.addTrack(
                 MediaMP4Recorder.TrackData(
                     MediaMP4Recorder.TrackType.AUDIO,
                     mediaFormat
                 )
-            )
+            )*/
+
+            turnipRecorder?.setAudioFormat(mediaFormat)
         }
     }
     private val audioEncoder2: AudioEncoder = AudioEncoder(audioData, context)
@@ -278,10 +287,16 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
 
     private fun prepareEncoder(dimensions: ScreenCaptureManager.ProjectionDimensions): Boolean {
         projectionDimension = dimensions
+        val orientation = when(getOrientation()) {
+            90,180 -> SCREEN_ORIENTATION.LANDSCAPE
+            else -> SCREEN_ORIENTATION.PORTRAIT
+        }
 
+        val width: Int = if (orientation ==SCREEN_ORIENTATION.LANDSCAPE) dimensions.width else dimensions.height
+        val height: Int = if (orientation ==SCREEN_ORIENTATION.LANDSCAPE) dimensions.height else dimensions.width
         return prepareVideo(
-            dimensions.width,
-            dimensions.height,
+            width,
+            height,
             30,
             Resolution.gtBitrate(dimensions.height, 30),
             0,
@@ -302,9 +317,21 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
         screenCaptureManager: ScreenCaptureManager?,
         cameraManager: TurnipCameraManager?
     ): Boolean {
-        this@StreamManager.screenCaptureManager = screenCaptureManager
-        if (prepareEncoder(dimensions)) {
+
+        if (setupEncoderAndStartCapture(dimensions, screenCaptureManager, cameraManager)) {
             streaming = true
+            rtmpPublisher.connect(rtmpUrl, videoEncoder2.width, videoEncoder2.height, 10)
+        }
+        return streaming
+    }
+
+    private fun setupEncoderAndStartCapture(
+        dimensions: ScreenCaptureManager.ProjectionDimensions,
+        screenCaptureManager: ScreenCaptureManager?,
+        cameraManager: TurnipCameraManager?
+    ): Boolean {
+        this@StreamManager.screenCaptureManager = screenCaptureManager
+        return if (prepareEncoder(dimensions)) {
 //            recordStream()
             videoEncoder2.start()
             audioEncoder2.start()
@@ -322,9 +349,8 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
 
             microphoneManager.start()
             if (muteMic) microphoneManager.mute()
-            rtmpPublisher.connect(rtmpUrl, videoEncoder2.width, videoEncoder2.height, 10)
-        }
-        return streaming
+            true
+        } else false
     }
 
     private fun getCurrentStreamMode(): STREAMING_MODE {
@@ -522,7 +548,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
         }
     }
 
-    private fun recordStream() {
+   /* private fun recordStream() {
         if (BuildConfig.DEBUG && PermissionHelper.hasPermissionsGranted(
                 context,
                 listOf(Manifest.permission.WRITE_EXTERNAL_STORAGE)
@@ -535,46 +561,44 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
                 recorderThread.looper
             ).apply { startRecording() }
         }
-    }
+    }*/
 
     @Override
     override fun stopStreaming(): String? {
         streaming = false
         TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)
             ?.track(context, STREAM_MANAGER_STOPPING)
+        stopEncoderAndCapture()
+        rtmpPublisher.close()
+        return null //recorder?.stopRecording()
+    }
+
+    private fun stopEncoderAndCapture() {
         if (microphoneManager.isRunning) microphoneManager.stop(true)
         videoEncoder2.stop()
         audioEncoder2.stop()
         screenCaptureManager?.stopCapture()
         glInterface?.stop()
-        rtmpPublisher.close()
-        return recorder?.stopRecording()
     }
 
-    @RequiresApi(Build.VERSION_CODES.Q)
+//    @RequiresApi(Build.VERSION_CODES.Q)
     override fun startRecording(
         dimensions: ScreenCaptureManager.ProjectionDimensions,
         screenCaptureManager: ScreenCaptureManager?,
-        intent: Intent?
+        turnipCameraManager: TurnipCameraManager?
     ) {
+        turnipRecorder = gg.turnip.screenRecorder.recorder.MediaRecorder(context)
+        if(setupEncoderAndStartCapture(dimensions, screenCaptureManager, turnipCameraManager)) {
+            recording = true
+            turnipRecorder?.startRecord()
+        } else {
+        //TODO: Recording cannot be started, handle properly
+            throw Exception("Recorder cannot be started")
 
-        //Set Callback for MediaProjection
-        mMediaProjectionCallback = MediaProjectionCallback()
-        val mProjectionManager =
-            context.getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
 
+        }
 
-        //Initialize MediaProjection using data received from Intent
-
-        //Initialize MediaProjection using data received from Intent
-        val result = intent?.getIntExtra(StreamService.EXTRA_RESULT_CODE, 0)
-
-        mMediaProjection = mProjectionManager.getMediaProjection(result!!, intent)
-
-        mMediaProjection?.registerCallback(mMediaProjectionCallback, null)
-
-        recorderThread.start()
-
+        /*//TODO: remove below
 
         createInternalMicrophone(mMediaProjection!!, sampleRate, isStereo)
         createMicRecorder()
@@ -648,7 +672,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
 //            }
         }
 
-        micAudioRecordThread.start()
+        micAudioRecordThread.start()*/
 
     }
 
@@ -977,13 +1001,16 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
         return 44100
     }
 
-    @RequiresApi(Build.VERSION_CODES.Q)
+//    @RequiresApi(Build.VERSION_CODES.Q)
     override fun stopRecording(): String? {
+        stopEncoderAndCapture()
+        turnipRecorder?.stopRecord()
+    turnipRecorder = null
 
         Log.d(TAG, "Stop Recording called")
         recording = false
         recordingStopped =  true
-        videoEncoder2.stop()
+        /*videoEncoder2.stop()
         Log.d(TAG, "Video Encoder stopped successfully")
         screenCaptureManager?.stopCapture()
         glInterface?.stop()
@@ -992,7 +1019,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
             Log.d(TAG, "ConvertAndSaveMp4File called")
             mergeAndSaveRecording()
             Log.d(TAG, "ConvertAndSaveMp4File Successful")
-        }
+        }*/
         return "path"
     }
 
@@ -1095,7 +1122,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
 
     }
 
-    @RequiresApi(Build.VERSION_CODES.Q)
+    /*@RequiresApi(Build.VERSION_CODES.Q)
     private fun mergeAndSaveRecording() {
         internalAudioFileOutputStream?.close()
 
@@ -1149,7 +1176,7 @@ class StreamManager(context: Context, private val connectCheckerRtmp: ConnectChe
 
         }
         saveFileThread.start()
-    }
+    }*/
 
     private fun mergeAudioFiles(): String {
         val micInputfile: File = File(MIC_AUDIO_FILE_PATH)
@@ -1396,7 +1423,7 @@ interface RecordAction {
     fun startRecording(
         dimensions: ScreenCaptureManager.ProjectionDimensions,
         screenCaptureManager: ScreenCaptureManager?,
-        intent: Intent?
+        turnipCameraManager: TurnipCameraManager?
     )
 
 

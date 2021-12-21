@@ -77,7 +77,7 @@ class ChatDetailsFragmentViewModel (val context: Application) : AndroidViewModel
     }
 
     fun getPushKeyForItem(pos: Int): String {
-        if (messages.size > pos) {
+        if (messages.size > pos && pos >= 0) {
             return messages[pos].pushKey
         }
         return  ""

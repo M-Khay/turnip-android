@@ -22,6 +22,9 @@ data class ChatMessages (
     val profilePic :String?,
 
     @ColumnInfo(name = "user_name")
-    val userName : String?
+    val userName : String?,
+
+    @ColumnInfo(name = "push_key")
+    val pushKey : String?
 
 )

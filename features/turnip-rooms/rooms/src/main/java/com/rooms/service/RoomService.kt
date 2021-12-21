@@ -693,7 +693,8 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
                 message = message?.text,
                 timeStamp = message?.timeStamp,
                 profilePic = userInfo?.thumbnailImage,
-                userName = userInfo?.firstName
+                userName = userInfo?.firstName,
+                pushKey = null
             )
         )
     }
@@ -720,7 +721,8 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
                         message = message.text,
                         timeStamp = message.timeStamp,
                         profilePic = userInfo?.thumbnailImage,
-                        userName = userInfo?.firstName
+                        userName = userInfo?.firstName,
+                        pushKey = null
                     )
                 )
             }

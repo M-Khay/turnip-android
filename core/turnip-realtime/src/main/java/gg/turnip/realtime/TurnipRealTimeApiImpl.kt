@@ -96,11 +96,15 @@ class TurnipRealTimeApiImpl : TurnipRealTimeApi {
         firebaseDatabaseManager.unsubscribeToRoomChat(channelKey,clubKey,childEventListener)
     }
 
-    override fun sendMessage(channelKey: String?, clubId: String?, roomChatMessage: ChatMessage) {
-        firebaseDatabaseManager.sendMessage(channelKey,clubId,roomChatMessage)
+    override fun sendMessage(roomID: String?, clubId: String?, roomChatMessage: ChatMessage) {
+        firebaseDatabaseManager.sendMessage(roomID,clubId,roomChatMessage)
     }
 
     override fun setReadOffsetForRoom(userId: String,roomID: String, clubId: String? , readOffsetChat: ReadOffsetChat) {
         firebaseDatabaseManager.setReadOffsetForRoom(userId, roomID, clubId, readOffsetChat)
+    }
+
+    override fun deleteChatMessageNode(roomID: String?, clubId: String?, pushKey: String) {
+        firebaseDatabaseManager.deleteChatMessageNode(roomID, clubId, pushKey)
     }
 }

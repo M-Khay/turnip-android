@@ -7,12 +7,14 @@ import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import androidx.recyclerview.widget.RecyclerView.SCROLL_STATE_IDLE
 import com.example.rooms_ui.R
 import com.rooms.database.ChatMessages
 import com.rooms.database.TurnipRoomDatabaseClient
@@ -29,6 +31,8 @@ import com.rooms.util.RoomCommonUtils
 import com.rooms.util.RoomPrefsUtil
 import gg.turnip.realtime.firebaseDatabase.data.ReadOffsetChat
 import gg.turnip.streamer.network.remote.Success
+import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.fragment_room_audio_lobby.*
 import kotlinx.android.synthetic.main.fragment_room_chat.*
 import kotlinx.android.synthetic.main.fragment_room_chat.locked_state_view
@@ -44,6 +48,7 @@ class RoomChatFragment : Fragment() {
     private var roomInfo: RoomInfo? = null
     private var args: RoomDetailsArgs? = null
     private val chatList = mutableListOf<ChatMessages>()
+    private var chatOffset = 0
 
     private var shouldSmoothScroll: Boolean = true
     override fun onCreateView(
@@ -52,13 +57,17 @@ class RoomChatFragment : Fragment() {
     ): View? {
         // Inflate the layout for this fragment
         return inflater.inflate(R.layout.fragment_room_chat, container, false)
-
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         chatsListAdapter =
-            ChatsListAdapter(chatList, requireContext())
+            ChatsListAdapter(chatList, requireContext(), object : ChatsListAdapter.ChatAdapterListener {
+                override fun onLongPress(pushKey: String) {
+                    roomChatVieModel.deleteMessage(args!!.roomID,roomInfo!!.club!!._id, pushKey)
+                }
+
+            })
         payments.layoutManager =
             LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false).apply {
 
@@ -124,7 +133,7 @@ class RoomChatFragment : Fragment() {
                 requireActivity().startService(Intent(context, RoomService::class.java).apply {
                     action = RoomService.ChatAction.SEND_MESSAGE.name
                 }.putExtras(messageData))*/
-                    roomChatVieModel.sendMessage(args!!.channelKey,roomInfo?.club?._id ?: "",RoomChatMessage(payments_text.text.toString(),userName,System.currentTimeMillis(),System.currentTimeMillis(),profilePic))
+                    roomChatVieModel.sendMessage(args!!.roomID,roomInfo?.club?._id ?: "",RoomChatMessage(payments_text.text.toString(),userName,System.currentTimeMillis(),System.currentTimeMillis(),profilePic))
                 payments_text.text.clear()
                 shouldSmoothScroll = true
             }
@@ -204,28 +213,34 @@ class RoomChatFragment : Fragment() {
             pin_place.visibility = View.VISIBLE
     }
 
+    private fun updateChatList(list: List<RoomChatMessage>?) {
+        empty_chat_state.visibility = View.GONE
+        payments.visibility = View.VISIBLE
+        chatList.clear()
+        chatList.addAll(getChatMessagesForPresentation(list!!))
+        chatsListAdapter?.notifyDataSetChanged()
+        if (shouldSmoothScroll)
+            payments.smoothScrollToPosition(list.size - 1)
+    }
+
+    private fun getChatMessagesForPresentation(list: List<RoomChatMessage>): Collection<ChatMessages> {
+        val chats : MutableList<ChatMessages> = mutableListOf()
+        var counter = 0
+        list.forEach { chats.add(ChatMessages(counter++,args!!.roomID,it.message,it.clientTimestamp,it.profilePic,it.sender,it.pushKey)) }
+        return chats
+    }
 
     private fun setupObserver() {
         args = arguments?.getParcelable(ROOM_DETAILS_ARGS)
         TurnipRoomDatabaseClient.instance.chatMessageDao().getAllMessages(args?.roomID ?: "")
-            .observe(viewLifecycleOwner, Observer<List<ChatMessages>>() {
+            .observe(viewLifecycleOwner, {})
 
-            })
-
-        roomChatVieModel.roomChatFirebaseData.observe(viewLifecycleOwner,object : Observer<List<RoomChatMessage>> {
-
-            override fun onChanged(list: List<RoomChatMessage>?) {
-
+        roomChatVieModel.roomChatFirebaseData.observe(viewLifecycleOwner,
+            { list ->
                 if (list.isNullOrEmpty().not()) {
-                    empty_chat_state.visibility = View.GONE
-                    payments.visibility = View.VISIBLE
-                    chatList.clear()
-                    chatList.addAll(getChatMessagesForPresentation(list!!))
-                    chatsListAdapter?.notifyDataSetChanged()
-                    setReadOffset(list.last(), list.size)
-                    if (shouldSmoothScroll)
-                        payments.smoothScrollToPosition(list.size - 1)
-                    if (isVisible.not() && shouldUpdateBadgeCount) {
+                    if (isVisible) {
+                        updateChatList(list)
+                    } else if (isVisible.not() && shouldUpdateBadgeCount) {
                         (parentFragment as RoomDetailsContainerFragment).showChatBadge()
                     }
                 } else {
@@ -233,16 +248,7 @@ class RoomChatFragment : Fragment() {
                     payments.visibility = View.GONE
                 }
                 shouldUpdateBadgeCount = true
-            }
-
-            private fun getChatMessagesForPresentation(list: List<RoomChatMessage>): Collection<ChatMessages> {
-                val chats : MutableList<ChatMessages> = mutableListOf()
-                var counter = 0
-                list.forEach { chats.add(ChatMessages(counter++,args!!.roomID,it.message,it.clientTimestamp,it.profilePic,it.sender)) }
-                return chats
-            }
-
-        })
+            })
 
 
 
@@ -270,17 +276,20 @@ class RoomChatFragment : Fragment() {
         })
     }
 
-    private fun setReadOffset(last: RoomChatMessage, size: Int) {
-        roomChatVieModel.setRoomOffset(RoomPrefsUtil.getUID().toString(),args!!.roomID,roomInfo!!.club!!._id, ReadOffsetChat(last.pushKey,size)
-        )
+    private fun setReadOffset(pushKey: String, size: Int) {
+        Log.d(TAG, "setReadOffset: size")
+        if (size > chatOffset) {
+            chatOffset = size-1
+            roomChatVieModel.setRoomOffset(Prefs.getString(Constants.USER_ID),args!!.roomID,roomInfo!!.club!!._id, ReadOffsetChat(pushKey,size-1))
+        }
     }
 
     private fun subscribeToFirebaseForChat() {
-        roomChatVieModel.subscribeToFirebaseDB(args!!.channelKey,roomInfo?.club?._id)
+        roomChatVieModel.subscribeToFirebaseDB(args!!.roomID,roomInfo?.club?._id)
     }
 
     private fun unSubscribeToFirebaseForChat() {
-        roomChatVieModel.unSubscribeToFirebaseDB(args!!.channelKey,roomInfo?.club?._id)
+        roomChatVieModel.unSubscribeToFirebaseDB(args!!.roomID,roomInfo?.club?._id)
     }
 
     companion object {
@@ -304,6 +313,10 @@ class RoomChatFragment : Fragment() {
     override fun onResume() {
         super.onResume()
         setupView()
+        val chats = roomChatVieModel.roomChatFirebaseData.value
+        if (chats.isNullOrEmpty().not()) {
+            updateChatList(chats)
+        }
     }
 
     override fun onDestroy() {
@@ -322,6 +335,13 @@ class RoomChatFragment : Fragment() {
                     super.onScrollStateChanged(recyclerView, newState)
 
                     shouldSmoothScroll = !recyclerView.canScrollVertically(scrollDirectionDown)
+                    if (newState == SCROLL_STATE_IDLE) {
+                        val pos = (payments.layoutManager as? LinearLayoutManager)?.findLastVisibleItemPosition()
+                        pos?.let {
+                            setReadOffset(roomChatVieModel.getPushKeyForItem(pos),it)
+                        }
+                    }
+
                 }
             })
     }

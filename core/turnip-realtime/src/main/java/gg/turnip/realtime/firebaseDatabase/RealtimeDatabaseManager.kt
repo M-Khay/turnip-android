@@ -81,12 +81,12 @@ class RealtimeDatabaseManager {
         return FirebaseDatabase.getInstance().reference.child("room-chat").child(clubKey).child(roomID)
     }
 
-    fun sendMessage(channelKey: String?, clubId: String?, message: ChatMessage) {
-        if (channelKey != null && clubId != null) {
-            val messageRef = getRoomChatToObserve(channelKey,clubId).ref
+    fun sendMessage(roomID: String?, clubId: String?, message: ChatMessage) {
+        if (roomID != null && clubId != null) {
+            val messageRef = getRoomChatToObserve(roomID,clubId).ref
             val ref = messageRef.child("message").ref.push()
             message.pushKey= ref.key
-            Log.d(TAG, "sendMessage: $channelKey $clubId $message")
+            Log.d(TAG, "sendMessage: $roomID $clubId $message")
             ref.setValue(message) {
                     error, reference -> Log.d(TAG, "chat onComplete: $reference $error ")
             }
@@ -94,7 +94,17 @@ class RealtimeDatabaseManager {
         }
     }
 
+    fun deleteChatMessageNode(roomID: String?, clubId: String?, pushKey: String) {
+        if (roomID != null && clubId != null) {
+            getRoomChatToObserve(roomID,clubId).ref.child("message").child(pushKey).removeValue {
+                    error, reference -> Log.d(TAG, " deleteChatMessageNode: $reference $error ")
+            }
+        }
+
+    }
+
     fun setReadOffsetForRoom(userId: String,roomID: String, clubId: String? , readOffsetChat: ReadOffsetChat) {
+        Log.d(TAG, "setReadOffsetForRoom: $userId $roomID")
         if (clubId != null) {
             FirebaseDatabase.getInstance().reference.child("room-offset").child(userId).child(clubId).child(roomID)
                 .setValue(readOffsetChat){

@@ -32,9 +32,11 @@ interface TurnipRealTimeApi {
         childEventListener: ChildEventListener
     )
 
-    fun sendMessage(channelKey: String?, clubId: String?, roomChatMessage: ChatMessage)
+    fun sendMessage(roomID: String?, clubId: String?, roomChatMessage: ChatMessage)
 
     fun setReadOffsetForRoom(userId: String,roomID: String, clubId: String? , readOffsetChat: ReadOffsetChat)
+
+    fun deleteChatMessageNode(roomID: String?, clubId: String?, pushKey: String)
 }
 
 interface TurnipRealTimeEventListener {

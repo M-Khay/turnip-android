@@ -63,6 +63,7 @@ class StreamManager(
     private var recordingStopped = false
     private var context = context
     private var currentOrientation: Int = 90//getOrientation()
+    private var currentScreenOrientation: SCREEN_ORIENTATION? = null
 
     private val rtmpPublisher = RtmpPublisher(connectCheckerRtmp,
         FLVMuxerListener { droppedVideoFrames ->
@@ -256,6 +257,11 @@ class StreamManager(
         return streaming
     }
 
+    private fun getCurrentScreenOrientationState(): SCREEN_ORIENTATION = when(getOrientation()) {
+        90,180 -> SCREEN_ORIENTATION.LANDSCAPE
+        else -> SCREEN_ORIENTATION.PORTRAIT
+    }
+
     private fun setupEncoderAndStartCapture(
         dimensions: ScreenCaptureManager.ProjectionDimensions,
         screenCaptureManager: ScreenCaptureManager?,
@@ -265,13 +271,10 @@ class StreamManager(
     ): Boolean {
         this@StreamManager.screenCaptureManager = screenCaptureManager
 
-        val orientation = when(getOrientation()) {
-            90,180 -> SCREEN_ORIENTATION.LANDSCAPE
-            else -> SCREEN_ORIENTATION.PORTRAIT
-        }
+        currentScreenOrientation = getCurrentScreenOrientationState()
 
-        val width: Int = if (orientation ==SCREEN_ORIENTATION.LANDSCAPE) dimensions.width else dimensions.height
-        val height: Int = if (orientation ==SCREEN_ORIENTATION.LANDSCAPE) dimensions.height else dimensions.width
+        val width: Int = if (currentScreenOrientation == SCREEN_ORIENTATION.LANDSCAPE) dimensions.width else dimensions.height
+        val height: Int = if (currentScreenOrientation == SCREEN_ORIENTATION.LANDSCAPE) dimensions.height else dimensions.width
         Log.d("RecorderConfig", "FrameRate: $frameRate | bitrate: $bitrate")
 
         return if (prepareVideo(
@@ -646,6 +649,16 @@ class StreamManager(
     }
 
     fun configurationChanged(orientation: Int = getOrientation()) {
+
+        if (recording && currentScreenOrientation != getCurrentScreenOrientationState()) {
+            Log.d("RecorderConfig", "Orientation changed from ${currentScreenOrientation} to ${getCurrentScreenOrientationState()}")
+            currentScreenOrientation = getCurrentScreenOrientationState()
+            val width: Int = if (currentScreenOrientation == SCREEN_ORIENTATION.LANDSCAPE) videoEncoder2.width else videoEncoder2.height
+            val height: Int = if (currentScreenOrientation == SCREEN_ORIENTATION.LANDSCAPE) videoEncoder2.height else videoEncoder2.width
+            //TODO Recorder:on orientation change handle screen of recording
+//            videoEncoder2.reset(width, height)
+        }
+
         this.currentOrientation = orientation
         surfaceFilterRender?.orientationChanges(getOrientation())
 //        when (orientation) {

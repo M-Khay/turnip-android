@@ -240,6 +240,9 @@ public class VideoEncoder extends BaseEncoder implements GetCameraData, BaseEnco
   }
 
   public void reset() {
+    reset(this.width, this.height);
+  }
+  public void reset(int width, int height) {
     AnalyticsApiImpl.INSTANCE.track(context, Constants.Analytics.VIDEO_ENCODER_RESET);
     stop();
     prepareVideoEncoder(width, height, fps, bitRate, rotation, hardwareRotation, iFrameInterval,

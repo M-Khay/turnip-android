@@ -559,7 +559,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
             initialiseManagers(it)
             streamManager.startRecording(
                 getProjectionDimensionsForRecording(), screenCaptureManager, cameraManager,
-                (it.getFloatExtra(RECORD_BITRATE, 5f) ?: 5f).toInt(),
+                it.getFloatExtra(RECORD_BITRATE, 5f).toInt(),
                 it.getIntExtra(RECORD_FRAME_RATE, 30) ?: 30
             )
         }

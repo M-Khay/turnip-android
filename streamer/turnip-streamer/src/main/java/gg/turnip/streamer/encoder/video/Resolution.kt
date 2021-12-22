@@ -39,8 +39,8 @@ data class Resolution(var screenWidth: Int, var screenHeight: Int) {
             return resolution.maxBitRate.toInt() * BITRATE_MB_TO_BITS_CONVERTOR
         }
 
-        fun gtBitrate(selectedBitRate: Float): Int {
-            return selectedBitRate.toInt() * BITRATE_MB_TO_BITS_CONVERTOR
+        fun gtBitrate(selectedBitRate: Int): Int {
+            return selectedBitRate * BITRATE_MB_TO_BITS_CONVERTOR
         }
 
 

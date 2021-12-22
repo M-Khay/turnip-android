@@ -70,7 +70,7 @@ class RecorderSharedViewModel(private val context: Application) : AndroidViewMod
     fun getRecorderFrameRateList(): List<FrameRateModel> = frameRateList
 
     fun getSelectedQuality(): StreamQualityModel? = selectedRecordQuality.value
-    fun getSelectedBitrate(): BitrateModel? = selectedBitrate.value
+    fun getSelectedBitrate(): BitrateModel? = selectedBitrate.value ?: defaultBitrate
     fun getSelectedFrameRate(): FrameRateModel? = selectedFrameRate.value
     override fun setSelectedQuality(quality: StreamQualityModel) {
         selectedRecordQuality.value = quality

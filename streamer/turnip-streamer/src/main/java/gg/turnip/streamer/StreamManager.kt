@@ -238,26 +238,6 @@ class StreamManager(
                 )
     }
 
-
-    private fun prepareVideoEncoderForRecorder(
-        dimensions: ScreenCaptureManager.ProjectionDimensions,
-        frameRate: Int,
-        bitRate: Float
-    ): Boolean {
-
-
-        projectionDimension = dimensions
-        return prepareVideo(
-            dimensions.width,
-            dimensions.height,
-            frameRate,
-            Resolution.gtBitrate(bitRate),
-            0,
-            dimensions.density
-        )
-    }
-
-
     override fun startStreaming(
         rtmpUrl: String,
         dimensions: ScreenCaptureManager.ProjectionDimensions,
@@ -292,6 +272,7 @@ class StreamManager(
 
         val width: Int = if (orientation ==SCREEN_ORIENTATION.LANDSCAPE) dimensions.width else dimensions.height
         val height: Int = if (orientation ==SCREEN_ORIENTATION.LANDSCAPE) dimensions.height else dimensions.width
+        Log.d("RecorderConfig", "FrameRate: $frameRate | bitrate: $bitrate")
 
         return if (prepareVideo(
                 dimensions.width,
@@ -562,7 +543,7 @@ class StreamManager(
         fps: Int
     ) {
         screenRecorder?.initializeRecorder()
-        if(setupEncoderAndStartCapture(dimensions, screenCaptureManager, turnipCameraManager, bitrate, fps)) {
+        if(setupEncoderAndStartCapture(dimensions, screenCaptureManager, turnipCameraManager, Resolution.gtBitrate(bitrate), fps)) {
             recording = true
             screenRecorder?.startRecorder( object : RecorderCallbackListener {
                 override fun onStatusChange(status: Status?) {

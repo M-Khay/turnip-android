@@ -76,7 +76,7 @@ class CustomBannerViewHolder(
                 ))
             )
         } catch (e: Exception) {
-            gg.turnip.streamer.utils.Log.d("Exception while reading image", e.message)
+            gg.turnip.streamer.utils.Log.d("Exception while reading image", e.message!!)
         }
         itemView.setOnClickListener {
             customOverlaySelectedListener(imageUri, itemView)

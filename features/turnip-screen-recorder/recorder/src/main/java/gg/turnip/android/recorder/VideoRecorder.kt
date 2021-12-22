@@ -1,3 +1,4 @@
+/*
 package gg.turnip.android.recorder
 
 import android.content.ContentValues
@@ -202,9 +203,11 @@ class VideoRecorder(val context: Context, looper: Looper) : Handler(looper) {
         sendMessage(obtainMessage(Action.ADD_TRACK.action, trackData))
     }
 
-    /**
+    */
+/**
      * Returns storage path
-     */
+     *//*
+
     fun stopRecording(): String? {
         sendMessage(obtainMessage(Action.STOP.action))
         return path
@@ -214,3 +217,4 @@ class VideoRecorder(val context: Context, looper: Looper) : Handler(looper) {
         sendMessage(obtainMessage(Action.WRITE.action, recordData))
     }
 }
+*/

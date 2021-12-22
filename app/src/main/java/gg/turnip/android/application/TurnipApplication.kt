@@ -73,7 +73,7 @@ class TurnipApplication : Application() {
             setUpModuleAPI(TurnipAudioApi::class.java, TurnipAudioImpl())
             setUpModuleAPI(TurnipPaymentsApi::class.java, TurnipPaymentsImpl())
             setUpModuleAPI(InAppNotificationApi::class.java, InAppNotificationApiImpl())
-            setUpModuleAPI(ScreenRecorderApi::class.java, ScreenRecorderApiImpl())
+            setUpModuleAPI(ScreenRecorderApi::class.java, ScreenRecorderApiImpl(applicationContext))
         }
 
         if (BuildConfig.DEBUG) Stetho.initializeWithDefaults(this)

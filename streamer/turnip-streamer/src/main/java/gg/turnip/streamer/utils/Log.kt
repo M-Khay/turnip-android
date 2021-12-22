@@ -21,7 +21,7 @@ interface Logger {
 class Log {
     companion object {
         @JvmStatic
-        fun v(tag: String?, msg: String?) {
+        fun v(tag: String?, msg: String) {
             if (BuildConfig.DEBUG) {
                 Log.v(tag, msg)
             }
@@ -35,7 +35,7 @@ class Log {
         }
 
         @JvmStatic
-        fun d(tag: String?, msg: String?) {
+        fun d(tag: String?, msg: String) {
             if (BuildConfig.DEBUG) {
                 Log.d(tag, msg)
             }
@@ -49,7 +49,7 @@ class Log {
         }
 
         @JvmStatic
-        fun i(tag: String?, msg: String?) {
+        fun i(tag: String?, msg: String) {
             if (BuildConfig.DEBUG) {
                 Log.i(tag, msg)
             }
@@ -63,7 +63,7 @@ class Log {
         }
 
         @JvmStatic
-        fun w(tag: String?, msg: String?) {
+        fun w(tag: String?, msg: String) {
             if (BuildConfig.DEBUG) {
                 Log.w(tag, msg)
             }
@@ -84,7 +84,7 @@ class Log {
         }
 
         @JvmStatic
-        fun e(tag: String?, msg: String?) {
+        fun e(tag: String?, msg: String) {
             if (BuildConfig.DEBUG) {
                 Log.e(tag, msg)
             }

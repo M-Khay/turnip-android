@@ -234,13 +234,13 @@ class TurnipCameraManager(
             }
             if (previewSurface == null) {
                 val texture = textureView.surfaceTexture
-                previewSize?.let { texture.setDefaultBufferSize(it.width, it.height) }
+                previewSize?.let { texture?.setDefaultBufferSize(it.width, it.height) }
                 previewSurface = Surface(texture)
             }
             previewSurface?.let { try {
                 bindSurfaceToCamera(listOf(it, surface))
             } catch (e: Exception) {
-                Log.e(TAG, e.message)
+                Log.e(TAG, e.message!!)
             }
             }
         } else {
@@ -254,7 +254,7 @@ class TurnipCameraManager(
     private fun startBackgroundThread() {
         backgroundThread = HandlerThread("CameraBackground")
         backgroundThread?.start()
-        backgroundHandler = Handler(backgroundThread?.looper)
+        backgroundHandler = Handler(backgroundThread!!.looper)
     }
 
     /**
@@ -380,7 +380,7 @@ class TurnipCameraManager(
             try {
                 closePreviewSession()
                 val texture = textureView.surfaceTexture
-                previewSize?.let { texture.setDefaultBufferSize(it.width, it.height) }
+                previewSize?.let { texture?.setDefaultBufferSize(it.width, it.height) }
                 previewRequestBuilder =
                     it.createCaptureRequest(CameraDevice.TEMPLATE_PREVIEW)
 

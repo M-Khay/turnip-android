@@ -242,7 +242,7 @@ class StreamerAddOverlayWidgetViewModel : ViewModel() {
 
         }catch (e: Exception) {
             TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)?.logException(e)
-            gg.turnip.streamer.utils.Log.d("Exception while reading image", e.message)
+            gg.turnip.streamer.utils.Log.d("Exception while reading image", e.message!!)
         }
         // To  Store multiple custom banner, use Database.
         /*

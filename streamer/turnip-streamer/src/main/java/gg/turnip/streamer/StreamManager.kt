@@ -1,35 +1,18 @@
 package gg.turnip.streamer
 
 import android.content.Context
-import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.drawable.BitmapDrawable
 import android.media.*
-import android.media.projection.MediaProjection
-import android.media.projection.MediaProjectionManager
-import android.os.Build
-import android.util.DisplayMetrics
 import android.view.Surface
 import android.view.WindowManager
-import android.widget.Toast
-import androidx.annotation.RequiresApi
 import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
-import gg.turnip.android.recorder_api.CallbackListener
-import gg.turnip.android.recorder_api.ScreenRecorderApi
-import gg.turnip.android.recorder_api.data.RecorderData
-import gg.turnip.android.recorder_api.data.TrackData
-import gg.turnip.android.recorder_api.data.TrackType
+import gg.turnip.android.recorder_api.RecorderCallbackListener
 import gg.turnip.platform.App
 import gg.turnip.platform.TurnipPlatformApiImpl
-import gg.turnip.streamer.StreamerNavHostFragment.Companion.INTERNAL_AUDIO_FACTOR
-import gg.turnip.streamer.StreamerNavHostFragment.Companion.RECORD_AUDIO
-import gg.turnip.streamer.StreamerNavHostFragment.Companion.RECORD_BITRATE
-import gg.turnip.streamer.StreamerNavHostFragment.Companion.RECORD_FRAME_RATE
-import gg.turnip.streamer.StreamerNavHostFragment.Companion.RECORD_INTERNAL_AUDIO
-import gg.turnip.streamer.StreamerNavHostFragment.Companion.RECORD_MIC_AUDIO
 import gg.turnip.streamer.camera.TurnipCameraManager
 import gg.turnip.streamer.donation.DonationBitmapGenerator
 import gg.turnip.streamer.donation.DonationEffect
@@ -50,7 +33,6 @@ import gg.turnip.streamer.gles.render.NoFilterRender
 import gg.turnip.streamer.gles.util.gl.TranslateTo
 import gg.turnip.streamer.network.RtmpPublisher
 import gg.turnip.streamer.screenCapture.ScreenCaptureManager
-import gg.turnip.streamer.service.StreamService
 import gg.turnip.streamer.ui.streamSetup.streamView.InfoBarBitmapPool
 import gg.turnip.streamer.ui.streamSetup.streamView.OverlayBannerType
 import gg.turnip.streamer.utils.Constants
@@ -63,21 +45,16 @@ import net.ossrs.rtmp.FLVMuxerListener
 import java.nio.ByteBuffer
 import java.util.concurrent.LinkedBlockingQueue
 import kotlin.math.roundToInt
+import gg.turnip.android.recorder_api.ScreenRecorderApi
+import gg.turnip.android.recorder_api.Status
 
 
 class StreamManager(
     context: Context,
-    private val connectCheckerRtmp: ConnectCheckerRtmp,
-    val callback: StreamServiceCallback
+    private val connectCheckerRtmp: ConnectCheckerRtmp
 ) :
     StreamAction, RecordAction,
-    ImageAnimationObjectFilterRender.ImageAnimationObjectFilterRenderListener, CallbackListener {
-
-
-    interface StreamServiceCallback {
-        fun onRecordingSaved()
-        fun recordingSavingProgress(updatedProgress: Int)
-    }
+    ImageAnimationObjectFilterRender.ImageAnimationObjectFilterRenderListener{
 
     private val coroutineScope = CoroutineScope(Dispatchers.Default + Job())
 
@@ -93,8 +70,6 @@ class StreamManager(
         })
 
     private var screenCaptureManager: ScreenCaptureManager? = null
-//    private var recorder: VideoRecorder? = null
-
     private var screenRecorder = App.getAPI(ScreenRecorderApi::class.java)
 
     private val microphoneData = GetMicrophoneData { frame -> audioEncoder2.inputPCMData(frame) }
@@ -123,6 +98,7 @@ class StreamManager(
 
     private var projectionDimension: ScreenCaptureManager.ProjectionDimensions? = null
 
+/*
     private var screenOrientation = 0
 
     private var mMediaProjection: MediaProjection? = null
@@ -136,6 +112,7 @@ class StreamManager(
     private val source = MediaRecorder.AudioSource.MIC
     private val isStereo = false
     private var created = false
+*/
 
 
     private enum class STREAMING_MODE {
@@ -146,6 +123,10 @@ class StreamManager(
         HEAVY
     }
 
+    private enum class SCREEN_ORIENTATION {
+        PORTRAIT,
+        LANDSCAPE
+    }
     init {
         glInterface = OffScreenGlThread(context).apply {
             init()
@@ -164,22 +145,11 @@ class StreamManager(
         override fun getVideoData(h264Buffer: ByteBuffer, info: MediaCodec.BufferInfo) {
             if (streaming) rtmpPublisher.writeVideo(h264Buffer, info)
 
-            screenRecorder?.onNewVideoDataAvailable(
-                RecorderData(
-                    h264Buffer,
-                    info,
-                    TrackType.VIDEO
-                )
-            )
+            if (recording) screenRecorder?.writeVideo(h264Buffer, info)
         }
 
         override fun onVideoFormat(mediaFormat: MediaFormat) {
-            screenRecorder?.addVideoTrack(
-                TrackData(
-                    TrackType.VIDEO,
-                    mediaFormat
-                )
-            )
+            screenRecorder?.setVideoFormat(mediaFormat)
         }
     }
     private val videoEncoder2: VideoEncoder = VideoEncoder(videoData, context)
@@ -187,22 +157,11 @@ class StreamManager(
     private val audioData = object : GetAacData {
         override fun getAacData(aacBuffer: ByteBuffer, info: MediaCodec.BufferInfo) {
             if (streaming) rtmpPublisher.writeAudio(aacBuffer, info)
-//            recorder?.writeData(
-//                VideoRecorder.RecorderData(
-//                    aacBuffer,
-//                    info,
-//                    VideoRecorder.TrackType.AUDIO
-//                )
-//            )
+            if (recording) screenRecorder?.writeAudio(aacBuffer, info)
         }
 
         override fun onAudioFormat(mediaFormat: MediaFormat) {
-//            recorder?.addTrack(
-//                VideoRecorder.TrackData(
-//                    VideoRecorder.TrackType.AUDIO,
-//                    mediaFormat
-//                )
-//            )
+            screenRecorder?.setAudioFormat(mediaFormat)
         }
     }
     private val audioEncoder2: AudioEncoder = AudioEncoder(audioData, context)
@@ -250,12 +209,22 @@ class StreamManager(
         return encoderPrepared
     }
 
+    //TODO: recorder | add custom bitrate nand FPS
+    //val frameRate = intent?.getIntExtra(RECORD_FRAME_RATE, 30) ?: 30
+    //        val bitrate = intent?.getFloatExtra(RECORD_BITRATE, 5f) ?: 5f
     private fun prepareEncoder(dimensions: ScreenCaptureManager.ProjectionDimensions): Boolean {
         projectionDimension = dimensions
+        val orientation = SCREEN_ORIENTATION.LANDSCAPE
+        /*when(getOrientation()) {
+            90,180 -> SCREEN_ORIENTATION.LANDSCAPE
+            else -> SCREEN_ORIENTATION.PORTRAIT
+        }*/
 
+        val width: Int = if (orientation ==SCREEN_ORIENTATION.LANDSCAPE) dimensions.width else dimensions.height
+        val height: Int = if (orientation ==SCREEN_ORIENTATION.LANDSCAPE) dimensions.height else dimensions.width
         return prepareVideo(
-            dimensions.width,
-            dimensions.height,
+            width,
+            height,
             30,
             Resolution.gtBitrate(dimensions.height, 30),
             0,
@@ -295,9 +264,49 @@ class StreamManager(
         screenCaptureManager: ScreenCaptureManager?,
         cameraManager: TurnipCameraManager?
     ): Boolean {
-        this@StreamManager.screenCaptureManager = screenCaptureManager
-        if (prepareEncoder(dimensions)) {
+
+        if (setupEncoderAndStartCapture(
+                dimensions, screenCaptureManager, cameraManager, 30,
+                Resolution.gtBitrate(dimensions.height, 30)
+            )
+        ) {
             streaming = true
+            rtmpPublisher.connect(rtmpUrl, videoEncoder2.width, videoEncoder2.height, 10)
+        }
+        return streaming
+    }
+
+    private fun setupEncoderAndStartCapture(
+        dimensions: ScreenCaptureManager.ProjectionDimensions,
+        screenCaptureManager: ScreenCaptureManager?,
+        cameraManager: TurnipCameraManager?,
+        bitrate: Int,
+        frameRate: Int
+    ): Boolean {
+        this@StreamManager.screenCaptureManager = screenCaptureManager
+
+        val orientation = when(getOrientation()) {
+            90,180 -> SCREEN_ORIENTATION.LANDSCAPE
+            else -> SCREEN_ORIENTATION.PORTRAIT
+        }
+
+        val width: Int = if (orientation ==SCREEN_ORIENTATION.LANDSCAPE) dimensions.width else dimensions.height
+        val height: Int = if (orientation ==SCREEN_ORIENTATION.LANDSCAPE) dimensions.height else dimensions.width
+
+        return if (prepareVideo(
+                dimensions.width,
+                dimensions.height,
+                frameRate,
+                bitrate,
+                0,
+                dimensions.density
+            ) &&
+            prepareAudio(
+                128 * 1024, 44100,
+                isStereo = true,
+                echoCanceler = true,
+                noiseSuppressor = true
+            )) {
 //            recordStream()
             videoEncoder2.start()
             audioEncoder2.start()
@@ -318,9 +327,8 @@ class StreamManager(
 
             microphoneManager.start()
             if (muteMic) microphoneManager.mute()
-            rtmpPublisher.connect(rtmpUrl, videoEncoder2.width, videoEncoder2.height, 10)
-        }
-        return streaming
+            true
+        } else false
     }
 
     private fun getCurrentStreamMode(): STREAMING_MODE {
@@ -508,6 +516,10 @@ class StreamManager(
         microphoneManager.internalAudioPercentage = percentage
     }
 
+    fun muteInternalAudio() {
+        changeInternalAudioPercentage(0)
+    }
+
     fun getInternalAudioPercentage(): Int = microphoneManager.internalAudioPercentage
 
     private fun resetVideoEncoder() {
@@ -528,153 +540,47 @@ class StreamManager(
         streaming = false
         TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)
             ?.track(context, STREAM_MANAGER_STOPPING)
+        stopEncoderAndCapture()
+        rtmpPublisher.close()
+        return null //recorder?.stopRecording()
+    }
+
+    private fun stopEncoderAndCapture() {
         if (microphoneManager.isRunning) microphoneManager.stop(true)
         videoEncoder2.stop()
         audioEncoder2.stop()
         screenCaptureManager?.stopCapture()
         glInterface?.stop()
-        rtmpPublisher.close()
-//        return recorder?.stopRecording()
-        return ""
-
     }
+
 
     override fun startRecording(
         dimensions: ScreenCaptureManager.ProjectionDimensions,
         screenCaptureManager: ScreenCaptureManager?,
-        intent: Intent?
+        turnipCameraManager: TurnipCameraManager?,
+        bitrate: Int,
+        fps: Int
     ) {
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            //Set Callback for MediaProjection
-            mMediaProjectionCallback = MediaProjectionCallback()
-            val mProjectionManager =
-                context.getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
-
-
-            //Initialize MediaProjection using data received from Intent
-            //Initialize MediaProjection using data received from Intent
-            val result = intent?.getIntExtra(StreamService.EXTRA_RESULT_CODE, 0)
-
-            mMediaProjection = mProjectionManager.getMediaProjection(result!!, intent)
-
-            mMediaProjection?.registerCallback(mMediaProjectionCallback, null)
-
-        }
-        screenRecorder?.initializeRecorder(context, this, mMediaProjection)
-        screenRecorder?.startVideoRecorder()
-        this@StreamManager.screenCaptureManager = screenCaptureManager
-        val frameRate = intent?.getIntExtra(RECORD_FRAME_RATE, 30) ?: 30
-        val bitrate = intent?.getFloatExtra(RECORD_BITRATE, 5f) ?: 5f
-        if (prepareVideoEncoderForRecorder(dimensions, frameRate, bitrate)) {
+        screenRecorder?.initializeRecorder()
+        if(setupEncoderAndStartCapture(dimensions, screenCaptureManager, turnipCameraManager, bitrate, fps)) {
             recording = true
-            videoEncoder2.start()
-            //Always start assuming it as LITE mode
-            screenCaptureManager?.capture(
-                videoEncoder2.inputSurface,
-                videoEncoder2.width,
-                videoEncoder2.height
-            )
-        }
+            screenRecorder?.startRecorder( object : RecorderCallbackListener {
+                override fun onStatusChange(status: Status?) {
+                }
 
-        val recordAudio = intent?.getBooleanExtra(RECORD_AUDIO, true) ?: true
-        val recordInternalAudio = intent?.getBooleanExtra(RECORD_INTERNAL_AUDIO, true) ?: true
-        val recordMicAudio = intent?.getBooleanExtra(RECORD_MIC_AUDIO, true) ?: true
-        val internalAudioFactor = intent?.getFloatExtra(INTERNAL_AUDIO_FACTOR, 1.0f) ?: 1.0f
-
-        screenRecorder?.startAudioRecorder(
-            recordAudio,
-            recordInternalAudio,
-            recordMicAudio,
-            internalAudioFactor
-        )
-
-    }
-
-
-    private fun getPcmBufferSize(): Int {
-        val pcmBufSize =
-            AudioRecord.getMinBufferSize(sampleRate, channel, AudioFormat.ENCODING_PCM_16BIT)
-        return pcmBufSize * 5
-    }
-
-    private fun getMediaCodecFor(format: String): Boolean {
-        val list = MediaCodecList(MediaCodecList.REGULAR_CODECS)
-        val mediaFormat = MediaFormat.createVideoFormat(
-            format,
-            WIDTH,
-            HEIGHT
-        )
-        val encoder = list.findEncoderForFormat(mediaFormat)
-        if (encoder == null) {
-            android.util.Log.d("Null Encoder: ", format)
-            return false
-        }
-        android.util.Log.d("Encoder", encoder)
-        return !encoder.startsWith("OMX.google")
-    }
-
-
-    private fun getAspectRatio(metrics: DisplayMetrics): Float {
-        val screen_width = metrics.widthPixels.toFloat()
-        val screen_height = metrics.heightPixels.toFloat()
-        val aspectRatio: Float
-        aspectRatio = if (screen_width > screen_height) {
-            screen_width / screen_height
+            })
         } else {
-            screen_height / screen_width
+        //TODO: Recording cannot be started, handle properly
+            throw Exception("Recorder cannot be started")
         }
-        return aspectRatio
-    }
-
-    private fun setWidthHeight(res: String?) {
-        val widthHeight = res?.split("x".toRegex())?.toTypedArray()
-        val orientationPrefs: String = "auto"
-        widthHeight?.let {
-            when (orientationPrefs) {
-                "auto" -> if (screenOrientation == 0 || screenOrientation == 2) {
-                    WIDTH = widthHeight.get(0).toInt()
-                    HEIGHT = widthHeight.get(1).toInt()
-                } else {
-                    HEIGHT = widthHeight[0].toInt()
-                    WIDTH = widthHeight[1].toInt()
-                }
-                "portrait" -> {
-                    WIDTH = widthHeight[0].toInt()
-                    HEIGHT = widthHeight[1].toInt()
-                }
-                "landscape" -> {
-                    HEIGHT = widthHeight[0].toInt()
-                    WIDTH = widthHeight[1].toInt()
-                }
-            }
-        }
-    }
-
-    private fun calculateClosestHeight(width: Int, aspectRatio: Float): Int {
-        var calculatedHeight = (width * aspectRatio).toInt()
-        if (calculatedHeight / 16 != 0) {
-            val quotient = calculatedHeight / 16
-            calculatedHeight = 16 * quotient
-        }
-        return calculatedHeight
     }
 
 
     override fun stopRecording(): String? {
-        Toast.makeText(
-            context,
-            "Your Recording will be saved shortly check notification's for status update.",
-            Toast.LENGTH_LONG
-        ).show()
-
+        stopEncoderAndCapture()
+        screenRecorder?.stopRecorder()
         recording = false
         recordingStopped = true
-        videoEncoder2.stop()
-        screenCaptureManager?.stopCapture()
-        glInterface?.stop()
-        destroyMediaProjection()
-        screenRecorder?.stopRecorder()
         return "path"
     }
 
@@ -737,10 +643,25 @@ class StreamManager(
     }
 
 
-    fun setInitialState(streamCamera: Boolean, streamAudio: Boolean, attachOverlay: Boolean = false) {
-        muteCamera = !streamCamera
-        muteMic = !streamAudio
-        this.attachOverlay = attachOverlay
+    fun setInitialState(initialState: InitialStreamConfig) {
+        muteCamera = !initialState.enableCamera
+        muteMic = !initialState.enableAudio
+        this.attachOverlay = initialState.enableOverlay
+    }
+
+    fun setRecorderInitialState(initialState: InitialRecorderConfig) {
+        muteCamera = !initialState.enableCamera
+        muteMic = !initialState.enableAudio
+        this.attachOverlay = initialState.enableOverlay
+
+        if (muteMic) {
+            muteInternalAudio()
+        } else {
+            muteMic = !initialState.enableMic
+            initialState.enableInternalAudio.takeIf { it }?.run {
+                changeInternalAudioPercentage((initialState.internalAudioFactor * 100).toInt())
+            }
+        }
     }
 
     fun configurationChanged(orientation: Int = getOrientation()) {
@@ -783,39 +704,15 @@ class StreamManager(
         const val TAG = "StreamManager"
 
     }
-
-    private fun destroyMediaProjection() {
-        if (mMediaProjection != null) {
-            mMediaProjection?.unregisterCallback(mMediaProjectionCallback)
-            mMediaProjection?.stop()
-            mMediaProjection = null
-        }
-    }
-
-
-    inner class MediaProjectionCallback : MediaProjection.Callback() {
-        @RequiresApi(Build.VERSION_CODES.Q)
-        override fun onStop() {
-            Log.v(TAG, "Recording Stopped")
-            destroyMediaProjection()
-        }
-    }
-
-    override fun onRecordingSaved() {
-        callback.onRecordingSaved()
-    }
-
-    override fun onRecordingSavingProgress(progress: Int) {
-        callback.recordingSavingProgress(progress)
-    }
-
 }
 
 interface RecordAction {
     fun startRecording(
         dimensions: ScreenCaptureManager.ProjectionDimensions,
         screenCaptureManager: ScreenCaptureManager?,
-        intent: Intent?
+        turnipCameraManager: TurnipCameraManager?,
+        bitrate: Int,
+        fps: Int
     )
 
     fun stopRecording(): String?
@@ -842,3 +739,21 @@ interface StreamAction {
     fun closeConnection()
     fun changeInternalAudioPercentage(percentage: Int)
 }
+
+abstract class InitialBaseConfig {
+    abstract val enableCamera: Boolean
+    abstract val enableAudio: Boolean
+    abstract val enableOverlay: Boolean
+}
+data class InitialRecorderConfig(override val enableCamera: Boolean,
+                                 override val enableAudio: Boolean,
+                                 val enableMic: Boolean,
+                                 val enableInternalAudio: Boolean,
+                                 val internalAudioFactor: Float,
+                                 override val enableOverlay: Boolean = false
+                                 ) : InitialBaseConfig()
+
+class InitialStreamConfig(
+    override val enableCamera: Boolean,
+    override val enableAudio: Boolean,
+    override val enableOverlay: Boolean = false) : InitialBaseConfig()

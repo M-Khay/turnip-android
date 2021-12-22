@@ -24,11 +24,11 @@ import gg.turnip.analytics.Property
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.performance.monitoring.TurnipPerformanceMonitoringApi
 import gg.turnip.platform.TurnipPlatformApiImpl
-import gg.turnip.streamer.R
-import gg.turnip.streamer.StreamManager
-import gg.turnip.streamer.StreamerNavHostFragment
+import gg.turnip.streamer.*
 import gg.turnip.streamer.StreamerNavHostFragment.Companion.CHANNEL_ID
 import gg.turnip.streamer.StreamerNavHostFragment.Companion.RECORDING_RESOLUTION
+import gg.turnip.streamer.StreamerNavHostFragment.Companion.RECORD_BITRATE
+import gg.turnip.streamer.StreamerNavHostFragment.Companion.RECORD_FRAME_RATE
 import gg.turnip.streamer.StreamerNavHostFragment.Companion.SCREEN_CAPTURE_TYPE
 import gg.turnip.streamer.StreamerNavHostFragment.Companion.STARTING_ACTIVITY
 import gg.turnip.streamer.StreamerNavHostFragment.Companion.STREAM_ACTIVE
@@ -81,7 +81,7 @@ const val DEFAULT_INTERNAL_AUDIO_PERCENTAGE = 100
 const val FRAME_DROP_ALERT_THRESHOLD = 20
 const val FRAME_DROP_WARNING_TOAST_INTERVAL = 5 * 60 * 1000
 
-class StreamService : LifecycleService(), ConnectCheckerRtmp, StreamManager.StreamServiceCallback {
+class StreamService : LifecycleService(), ConnectCheckerRtmp {
     companion object {
         const val EXTRA_RESULT_CODE = "SCREEN_CAPTURE_RESULT_CODE"
         const val STREAM_CRASHED = "STREAM_CRASHED"
@@ -114,7 +114,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp, StreamManager.Stre
     private var screenCaptureManager: ScreenCaptureManager? = null
     private lateinit var mediaProjectionManager: MediaProjectionManager
     private val mainHandler = Handler(Looper.getMainLooper())
-    private val streamManager = StreamManager(this, this, this)
+    private val streamManager = StreamManager(this, this)
     private val NOTIFICATION = SystemClock.uptimeMillis().toInt()
     private val RECRODER_NOTIFICATION_ID = SystemClock.uptimeMillis().toInt()
     private val NOTIFICATION_CAHNNEL_ID =
@@ -556,31 +556,68 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp, StreamManager.Stre
     private fun startScreenRecorder(intent: Intent?) {
         intent?.let {
             recordingRunning = true
-            createScreenManager(it)
+            initialiseManagers(it)
             streamManager.startRecording(
-                getProjectionDimensionsForRecording(),
-                screenCaptureManager,
-                intent
+                getProjectionDimensionsForRecording(), screenCaptureManager, cameraManager,
+                (it.getFloatExtra(RECORD_BITRATE, 5f) ?: 5f).toInt(),
+                it.getIntExtra(RECORD_FRAME_RATE, 30) ?: 30
             )
         }
 
     }
 
+    private fun initialiseManagers(intent: Intent) {
+        createScreenManager(intent)
+
+        when (intent.getSerializableExtra(SCREEN_CAPTURE_TYPE)) {
+            ScreenCaptureType.STREAMING -> {
+
+
+                streamManager.setInitialState(
+                    InitialStreamConfig(
+                        intent.getBooleanExtra(
+                            STREAM_CAMERA,
+                            true
+                        ),
+                        intent.getBooleanExtra(STREAM_AUDIO, true)
+                    )
+                )
+                overlayManager?.setActionViewsInitState(
+                    intent.getBooleanExtra(STREAM_CAMERA, true) ?: true,
+                    intent.getBooleanExtra(STREAM_AUDIO, true) ?: true,
+                    true // initially screen share should be started with enabled state.
+                )
+            }
+
+            ScreenCaptureType.RECORDING -> {
+                val audioOn = intent.getBooleanExtra(StreamerNavHostFragment.RECORD_AUDIO, true)
+
+                streamManager.setRecorderInitialState(
+                    InitialRecorderConfig(
+                        intent.getBooleanExtra(
+                            STREAM_CAMERA,
+                            false
+                        ),
+                        audioOn,
+                        audioOn && intent.getBooleanExtra(
+                            StreamerNavHostFragment.RECORD_MIC_AUDIO,
+                            true
+                        ),
+                        audioOn && intent.getBooleanExtra(
+                            StreamerNavHostFragment.RECORD_INTERNAL_AUDIO,
+                            true
+                        ),
+                        intent.getFloatExtra(StreamerNavHostFragment.INTERNAL_AUDIO_FACTOR, 1.0f)
+                    )
+                )
+            }
+        }
+    }
 
     private fun startCapture(intent: Intent?) {
         intent?.let {
             val rtmpUrl = it.getRTMUrl()
-            createScreenManager(it)
-            streamManager.setInitialState(
-                captureIntentData?.getBooleanExtra(STREAM_CAMERA, true) ?: true,
-                captureIntentData?.getBooleanExtra(STREAM_AUDIO, true) ?: true,
-                captureIntentData?.getBooleanExtra(STREAM_OVERLAY, false) ?: false
-            )
-            overlayManager?.setActionViewsInitState(
-                captureIntentData?.getBooleanExtra(STREAM_CAMERA, true) ?: true,
-                captureIntentData?.getBooleanExtra(STREAM_AUDIO, true) ?: true,
-                true // initially screen share should be started with enabled state.
-            )
+            initialiseManagers(it)
 
             if (rtmpUrl != null) {
 //                startLoggingStreamPerformance()
@@ -839,9 +876,17 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp, StreamManager.Stre
 
     private fun stopRecordingAndProcessing() {
         recordingRunning = false
+        sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STOPPED.action))
+        mainHandler.post {
+            Toast.makeText(
+                this,
+                "Recording saved successfully. You can view your recorded file from Turnip app.",
+                Toast.LENGTH_LONG
+            ).show()
+        }
         val recordPath = streamManager.stopRecording()
         overlayManager?.removeView()
-
+        stopServiceNotification(true)
     }
 
     private fun stopCapturingAndProcessing() {
@@ -1116,35 +1161,6 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp, StreamManager.Stre
         streamManager?.managerDestroy()
     }
 
-    override fun onRecordingSaved() {
-        sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STOPPED.action))
-        mainHandler.post {
-            Toast.makeText(
-                this,
-                "Recording saved successfully. You can view your recorded file from Turnip app.",
-                Toast.LENGTH_LONG
-            ).show()
-        }
-        stopServiceNotification(true)
-    }
-
-    override fun recordingSavingProgress(updatedProgress: Int) {
-
-        when (updatedProgress) {
-            100 -> {
-                notificationBuilder?.setProgress(0, 0, false)
-            }
-            else -> {
-                notificationBuilder?.setProgress(100, updatedProgress, false)
-            }
-        }
-        notificationBuilder?.let {
-            val updatedNotification = it.build()
-            with(NotificationManagerCompat.from(this)) {
-                notify(RECRODER_NOTIFICATION_ID, updatedNotification)
-            }
-        }
-    }
     private fun rtmpPublishCall() {
         coroutineScope.launch(ApiConstant.context) {
             captureIntentData?.run {

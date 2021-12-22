@@ -1190,7 +1190,7 @@ class OverlayManager(
             intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
             context.startActivity(intent)
         } catch (exception: Exception) {
-            Log.d("Error", exception.message)
+            Log.d("Error", exception.message!!)
             // Should work for all devices with Android Version > 6.0
             val intent = Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)
             intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK

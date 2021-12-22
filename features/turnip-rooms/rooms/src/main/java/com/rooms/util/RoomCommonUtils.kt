@@ -2,14 +2,19 @@ package com.rooms.util
 
 import android.content.Context
 import android.content.Intent
+import android.util.Log
 import android.util.TypedValue
 import android.widget.TextView
 import com.example.rooms_ui.R
 import com.rooms.network.data.roomList.Room
+import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.service.event.RoomEvent
 import com.rooms.service.event.RoomRxBus
+import com.turnip.rooms_api.RoomManager
 
 object RoomCommonUtils {
+
+    const val TAG = "RoomCommonUtils"
 
     fun getCurrentlyJoinedChannel(): String {
         val roomEvent = RoomRxBus.getLatestValue()
@@ -135,5 +140,33 @@ object RoomCommonUtils {
     fun isRoomDeeplink(intent: Intent?): Boolean {
         return (intent?.dataString?.contains("https://clubs.turnip.gg/") ?: false) || (intent?.dataString?.contains("https://rooms.turnip.gg/") ?: false)
     }
+
+    fun canAddWatchParty(permissions: List<String>): Boolean {
+        return permissions.firstOrNull { it == "createWatchParty_room" } != null
+    }
+
+    fun hasWatchPartyModifyAccess(permissions: List<String>): Boolean {
+        return permissions.firstOrNull { it == "createWatchParty_room" } != null
+    }
+
+    fun getElapsedSecondsFromEpoc(time : Long) : Long {
+        val currentTIme = System.currentTimeMillis()
+        val secs =  (currentTIme - time)
+        val diff = secs/1000
+        Log.d(TAG, "getElapsedSecondsFromEpoc: time $time current : $currentTIme difference : $secs secs : $diff")
+        return diff
+    }
+
+    fun clientRole(roomInfo : RoomInfo?): Int {
+        roomInfo?.let {
+            if (isAdminOrOwner(it.role) || it.hasAudience.not() || roomInfo.publisher == true) {
+                return RoomManager.AGORA_CLIENT_ROLE_BROADCASTER
+            }
+            if (it.hasAudience)
+                return RoomManager.AGORA_CLIENT_ROLE_AUDIENCE
+        }
+        return RoomManager.AGORA_CLIENT_ROLE_BROADCASTER
+    }
+
 
 }

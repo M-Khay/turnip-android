@@ -41,7 +41,8 @@ data class RoomInfo(
     var hostNote : String?,
     var kycStatus : String?,
     var leaderBoard: RoomLeaderBoard,
-    var watchParty : WatchParty?
+    var watchParty : WatchParty?,
+    val token: String,
     ) : Serializable {
 
     fun updateData(payload: RoomEventMetadata?) {
@@ -173,6 +174,7 @@ data class RoomMemberInfo(
     var volumeInfo: Int? = null,
     var audioOutputVolumeInfo : Int?=null
 ) : Serializable {
+
     constructor(): this("","","","",-1,false,false,false,"",false,1.0,"")
 
     fun getVolumeInfoInt() = volumeInfo ?: 0

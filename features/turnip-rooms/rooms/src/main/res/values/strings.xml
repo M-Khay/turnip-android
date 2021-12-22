@@ -295,6 +295,12 @@
     <string name="report_submit">Submit Report</string>
     <string name="report_submitted_title">Report Submitted</string>
     <string name="report_submitted_sub_title">We will look into it and try to resolve the issue within the next 24 hours.</string>
+    <string name="watch_together">Watch Together</string>
+    <string name="play_video">Play Video</string>
+    <string name="watch_party_hint">Paste a youtube video link to watch in the \n room with fans/friends.</string>
+    <string name="paste_link_hint">Paste link here...</string>
+    <string name="default_watchparty_title">Join in Watch Party</string>
+    <string name="audio_lobby_settings">Audio Lobby Settings</string>
 
 
 </resources>

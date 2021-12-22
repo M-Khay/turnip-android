@@ -187,6 +187,7 @@ object Constants {
     // increment this number everytime you want to show onboarding screen/screen's for a new feature.
     const val NEW_FEATURE_NUMBER = "2"
     const val NEW_USER = "new_user"
+    const val FIREBASE_AUTH = "firebase_token"
     const val SESSION_COUNT = "session_count"
     const val CUSTOM_RTMP = "custom"
     const val RECONNECT_STREAM_COACHMARK = "reconnect_stream_coachmark"

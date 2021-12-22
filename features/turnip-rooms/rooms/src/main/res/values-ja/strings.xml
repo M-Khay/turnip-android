@@ -289,6 +289,7 @@
     <string name="login_text">ログイン</string>
     <string name="incoming_payments_notify_text">このルームへの支払いはすべて、クラブ所有者の銀行口座に入金されます。</string>
     <string name="minium_payment_hint">最低金額₹2 </string>
+    <string name="audio_lobby_settings">Audio Lobby Settings</string>
 
 
 </resources>

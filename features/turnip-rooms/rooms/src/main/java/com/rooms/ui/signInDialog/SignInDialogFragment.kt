@@ -2,14 +2,28 @@ package com.rooms.ui.signInDialog
 
 import android.content.Intent
 import android.os.Bundle
+import android.text.method.LinkMovementMethod
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.RelativeLayout
+import android.widget.TextView
 import com.example.rooms_ui.R
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import gg.turnip.auth.helper.activity.SignInActivity
 import kotlinx.android.synthetic.main.dialog_bottom_sheet_sign_in.*
+import android.text.TextPaint
+
+import android.text.style.URLSpan
+
+import android.text.Spannable
+import android.text.SpannableString
+
+
+
+
+
+
 
 open class SignInDialogFragment : BottomSheetDialogFragment() {
 
@@ -41,6 +55,22 @@ open class SignInDialogFragment : BottomSheetDialogFragment() {
         show_login.setOnClickListener {
             showSignInView()
         }
+
+        val linkTextView = view.findViewById<TextView>(R.id.textView6)
+
+        linkTextView.movementMethod = LinkMovementMethod.getInstance();
+        linkTextView.setLinkTextColor(resources.getColor(R.color.colorAccent))
+        stripUnderlines(linkTextView)
+//
+//        val s = Html.fromHtml(linkTextView.text.toString()) as Spannable
+//        for (u in s.getSpans(0, s.length, URLSpan::class.java)) {
+//            s.setSpan(object : UnderlineSpan() {
+//                override fun updateDrawState(tp: TextPaint) {
+//                    tp.isUnderlineText = false
+//                }
+//            }, s.getSpanStart(u), s.getSpanEnd(u), 0)
+//        }
+//        linkTextView.text = s
     }
 
     private fun showSignInView() {
@@ -87,4 +117,25 @@ open class SignInDialogFragment : BottomSheetDialogFragment() {
             }
         }
     }
+
+    private fun stripUnderlines(textView: TextView) {
+        val s: Spannable = SpannableString(textView.text)
+        var spans = s.getSpans(0, s.length, URLSpan::class.java)
+        for (span in spans) {
+            val start = s.getSpanStart(span)
+            val end = s.getSpanEnd(span)
+            s.removeSpan(span)
+            val  newSpan = URLSpanNoUnderline(span.url)
+            s.setSpan(newSpan, start, end, 0)
+        }
+        textView.text = s
+    }
+
+    private class URLSpanNoUnderline(url: String?) : URLSpan(url) {
+        override fun updateDrawState(ds: TextPaint) {
+            super.updateDrawState(ds)
+            ds.isUnderlineText = false
+        }
+    }
+
 }

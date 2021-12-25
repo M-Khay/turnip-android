@@ -6,7 +6,7 @@ import gg.turnip.streamer.db.*
 
 
 
-@Database(entities = [RoomIcons::class, ClubIcons::class, ChatMessages::class], version = 3)
+@Database(entities = [RoomIcons::class, ClubIcons::class, ChatMessages::class], version = 4)
 abstract class TurnipRoomDatabase : RoomDatabase() {
 
     abstract fun roomIconsDao() : RoomIconsDao

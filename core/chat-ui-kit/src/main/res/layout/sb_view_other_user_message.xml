@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:bind="http://schemas.android.com/tools">
+
+    <gg.turnip.chat.ui.widgets.OtherUserMessageView
+        android:id="@+id/otherMessageView"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        bind:message="@{message}"
+        />
+
+    <data>
+
+        <variable
+            name="message"
+            type="gg.turnip.chat.ui.data.RoomChatMessage" />
+
+    </data>
+</layout>

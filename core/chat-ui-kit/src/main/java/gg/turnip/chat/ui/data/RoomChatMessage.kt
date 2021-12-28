@@ -1,4 +1,4 @@
-package com.rooms.firebaseDatabase.data
+package gg.turnip.chat.ui.data
 
 import androidx.annotation.Keep
 

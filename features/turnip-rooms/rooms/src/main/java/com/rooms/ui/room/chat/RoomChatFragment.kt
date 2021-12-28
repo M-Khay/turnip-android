@@ -1,13 +1,15 @@
 package com.rooms.ui.room.chat
 
 import android.os.Bundle
+import android.text.Spannable
+import android.text.Spanned
 import android.text.TextUtils
+import android.text.style.ClickableSpan
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Toast
 import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -16,9 +18,9 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.RecyclerView.SCROLL_STATE_IDLE
 import com.example.rooms_ui.R
+import com.google.android.material.textview.MaterialTextView
 import com.rooms.database.ChatMessages
 import com.rooms.database.TurnipRoomDatabaseClient
-import com.rooms.firebaseDatabase.data.RoomChatMessage
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.ui.room.container.RoomDetailsContainerFragment
@@ -29,10 +31,14 @@ import com.rooms.ui.room.hostnote.RemoveHostNoteBottomSheet
 import com.rooms.ui.room.hostnote.RoomHostNoteBottomSheet
 import com.rooms.util.RoomCommonUtils
 import com.rooms.util.RoomPrefsUtil
+import gg.turnip.chat.ui.data.RoomChatMessage
+import gg.turnip.chat.ui.interfaces.OnItemClickListener
+import gg.turnip.chat.ui.interfaces.OnItemLongClickListener
 import gg.turnip.realtime.firebaseDatabase.data.ReadOffsetChat
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Prefs
+import kotlinx.android.synthetic.main.fragment_chat_details_list_item_view.view.*
 import kotlinx.android.synthetic.main.fragment_room_audio_lobby.*
 import kotlinx.android.synthetic.main.fragment_room_chat.*
 import kotlinx.android.synthetic.main.fragment_room_chat.locked_state_view
@@ -44,7 +50,7 @@ class RoomChatFragment : Fragment() {
     private var shouldUpdateBadgeCount: Boolean = false
     private var chatsListAdapter: ChatsListAdapter? = null
     private val roomContainerViewModel: RoomDetailsContainerViewModel by viewModels(ownerProducer = { requireParentFragment() })
-    private val roomChatVieModel : ChatDetailsFragmentViewModel by viewModels(ownerProducer = {requireParentFragment()})
+    private val roomChatVieModel: ChatDetailsFragmentViewModel by viewModels(ownerProducer = { requireParentFragment() })
     private var roomInfo: RoomInfo? = null
     private var args: RoomDetailsArgs? = null
     private val chatList = mutableListOf<ChatMessages>()
@@ -62,31 +68,65 @@ class RoomChatFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         chatsListAdapter =
-            ChatsListAdapter(chatList, requireContext(), object : ChatsListAdapter.ChatAdapterListener {
-                override fun onLongPress(pushKey: String) {
-                    if (RoomCommonUtils.hasMuteUserPermission(roomInfo?.permissions)) {
-                        roomChatVieModel.deleteMessage(args!!.roomID,roomInfo!!.club!!._id, pushKey)
-                    }
-                }
-
-            })
+            ChatsListAdapter()
         payments.layoutManager =
             LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false).apply {
 
             }
+        chatsListAdapter?.setOnItemLongClickListener(object :
+            OnItemLongClickListener<RoomChatMessage> {
+            override fun onItemLongClick(view: View?, position: Int, data: RoomChatMessage?) {
+                roomChatVieModel.deleteMessage(
+                    args?.roomID,
+                    roomInfo?.club?._id,
+                    data?.pushKey ?: ""
+                )
+            }
+
+        })
+
+        chatsListAdapter?.setOnItemClickListener(object : OnItemClickListener<RoomChatMessage> {
+            override fun onItemClick(view: View?, position: Int, data: RoomChatMessage?) {
+                getUrl((view as MaterialTextView)?.text, view)
+
+            }
+
+        })
         payments.adapter = chatsListAdapter
         setupListenerPostListScroll()
         setupObserver()
         wireListener()
     }
 
+
+    fun getUrl(text: CharSequence, widget: View?): Boolean {
+        if (text is Spanned) {
+            val buffer = text as Spannable
+            gg.turnip.streamer.utils.Log.d("onTouchEvent", "On touch cliked 3")
+
+            val link = buffer.getSpans(
+                0, text.length,
+                ClickableSpan::class.java
+            )
+
+            if (link.isNotEmpty()) {
+                gg.turnip.streamer.utils.Log.d("onTouchEvent", "Linked found and launched")
+                widget?.let {
+                    link[0].onClick(widget)
+                }
+            }
+            return true
+        }
+        return false
+    }
+
     private fun setupView() {
         if (roomInfo?.roomEntryAllowed == false) {
             locked_state_view.visibility = View.VISIBLE
         } else {
-            if(roomInfo?.isBanned == true){
+            if (roomInfo?.isBanned == true) {
                 locked_state_view.visibility = View.VISIBLE
-            }else {
+            } else {
                 locked_state_view.visibility = View.GONE
             }
         }
@@ -124,7 +164,7 @@ class RoomChatFragment : Fragment() {
 
     private val userName = "${RoomPrefsUtil.getUserFirstName()} ${RoomPrefsUtil.getUserLastName()}"
 
-    private val profilePic :String = RoomPrefsUtil.getProfileUrl()
+    private val profilePic: String = RoomPrefsUtil.getProfileUrl()
 
     private fun wireListener() {
         submit_btn.setOnClickListener {
@@ -135,8 +175,18 @@ class RoomChatFragment : Fragment() {
                 requireActivity().startService(Intent(context, RoomService::class.java).apply {
                     action = RoomService.ChatAction.SEND_MESSAGE.name
                 }.putExtras(messageData))*/
-                    roomChatVieModel.sendMessage(args!!.roomID,roomInfo?.club?._id ?: "",
-                        RoomChatMessage(payments_text.text.toString(),userName,System.currentTimeMillis(),System.currentTimeMillis(),profilePic,deleted = false,senderId = Prefs.getString(Constants.USER_ID)))
+                roomChatVieModel.sendMessage(
+                    args!!.roomID, roomInfo?.club?._id ?: "",
+                    RoomChatMessage(
+                        payments_text.text.toString(),
+                        userName,
+                        System.currentTimeMillis(),
+                        System.currentTimeMillis(),
+                        profilePic,
+                        deleted = false,
+                        senderId = Prefs.getString(Constants.USER_ID)
+                    )
+                )
                 payments_text.text.clear()
             }
         }
@@ -215,12 +265,14 @@ class RoomChatFragment : Fragment() {
             pin_place.visibility = View.VISIBLE
     }
 
+
     private fun updateChatList(list: List<RoomChatMessage>?) {
         val count = chatList.size
         empty_chat_state.visibility = View.GONE
         payments.visibility = View.VISIBLE
         chatList.clear()
         chatList.addAll(getChatMessagesForPresentation(list!!))
+        chatsListAdapter?.setItems(list)
         chatsListAdapter?.notifyDataSetChanged()
         if (count != chatList.size) {
             payments.scrollToPosition(list.size - 1)
@@ -228,9 +280,22 @@ class RoomChatFragment : Fragment() {
     }
 
     private fun getChatMessagesForPresentation(list: List<RoomChatMessage>): Collection<ChatMessages> {
-        val chats : MutableList<ChatMessages> = mutableListOf()
+        val chats: MutableList<ChatMessages> = mutableListOf()
         var counter = 0
-        list.forEach { chats.add(ChatMessages(counter++,args!!.roomID,it.message,it.clientTimestamp,it.profilePic,it.sender,it.pushKey,it.deleted)) }
+        list.forEach {
+            chats.add(
+                ChatMessages(
+                    counter++,
+                    args!!.roomID,
+                    it.message,
+                    it.clientTimestamp,
+                    it.profilePic,
+                    it.sender,
+                    it.pushKey,
+                    it.deleted
+                )
+            )
+        }
         return chats
     }
 
@@ -283,17 +348,22 @@ class RoomChatFragment : Fragment() {
     private fun setReadOffset(pushKey: String, size: Int) {
         Log.d(TAG, "setReadOffset: size")
         if (size > chatOffset) {
-            chatOffset = size-1
-            roomChatVieModel.setRoomOffset(Prefs.getString(Constants.USER_ID),args!!.roomID,roomInfo!!.club!!._id, ReadOffsetChat(pushKey,size-1))
+            chatOffset = size - 1
+            roomChatVieModel.setRoomOffset(
+                Prefs.getString(Constants.USER_ID),
+                args!!.roomID,
+                roomInfo!!.club!!._id,
+                ReadOffsetChat(pushKey, size - 1)
+            )
         }
     }
 
     private fun subscribeToFirebaseForChat() {
-        roomChatVieModel.subscribeToFirebaseDB(args!!.roomID,roomInfo?.club?._id)
+        roomChatVieModel.subscribeToFirebaseDB(args!!.roomID, roomInfo?.club?._id)
     }
 
     private fun unSubscribeToFirebaseForChat() {
-        roomChatVieModel.unSubscribeToFirebaseDB(args!!.roomID,roomInfo?.club?._id)
+        roomChatVieModel.unSubscribeToFirebaseDB(args!!.roomID, roomInfo?.club?._id)
     }
 
     companion object {
@@ -340,9 +410,10 @@ class RoomChatFragment : Fragment() {
 
 //                    shouldSmoothScroll = !recyclerView.canScrollVertically(scrollDirectionDown)
                     if (newState == SCROLL_STATE_IDLE) {
-                        val pos = (payments.layoutManager as? LinearLayoutManager)?.findLastVisibleItemPosition()
+                        val pos =
+                            (payments.layoutManager as? LinearLayoutManager)?.findLastVisibleItemPosition()
                         pos?.let {
-                            setReadOffset(roomChatVieModel.getPushKeyForItem(pos),it)
+                            setReadOffset(roomChatVieModel.getPushKeyForItem(pos), it)
                         }
                     }
 

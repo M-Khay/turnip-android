@@ -1,49 +1,186 @@
 package com.rooms.ui.room.chat
 
-import android.content.ClipData
-import android.content.ClipboardManager
-import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
+import android.view.View.OnLongClickListener
 import android.view.ViewGroup
-import android.widget.AdapterView
-import android.widget.Toast
 import androidx.recyclerview.widget.RecyclerView
-import com.example.rooms_ui.R
-import com.rooms.database.ChatMessages
+import gg.turnip.chat.ui.ClickableViewIdentifier
+import gg.turnip.chat.ui.adapter.BaseMessageAdapter
+import gg.turnip.chat.ui.data.RoomChatMessage
+import gg.turnip.chat.ui.interfaces.OnItemClickListener
+import gg.turnip.chat.ui.interfaces.OnItemLongClickListener
+import gg.turnip.chat.ui.viewholder.MessageType
+import gg.turnip.chat.ui.viewholder.MessageViewHolder
+import gg.turnip.chat.ui.viewholder.MessageViewHolderFactory
+import java.util.*
 
-class ChatsListAdapter(private val chatMessageList: MutableList<ChatMessages>,val  context: Context, val chatAdapterListener: ChatAdapterListener) :
-    RecyclerView.Adapter<ChatListItemViewHolder>() {
+//class ChatsListAdapter(private val chatMessageList: MutableList<ChatMessages>,val  context: Context, val chatAdapterListener: ChatAdapterListener) :
+class ChatsListAdapter :
+    BaseMessageAdapter<RoomChatMessage, MessageViewHolder>() {
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ChatListItemViewHolder {
-        return ChatListItemViewHolder(
-            LayoutInflater.from(parent.context)
-                .inflate(R.layout.fragment_chat_details_list_item_view, parent, false)
+    private val messageList: MutableList<RoomChatMessage> = mutableListOf<RoomChatMessage>()
+
+    private val profileClickListener: OnItemClickListener<RoomChatMessage>? = null
+    private var listener: OnItemClickListener<RoomChatMessage>? = null
+    private var longClickListener: OnItemLongClickListener<RoomChatMessage>? = null
+
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): MessageViewHolder {
+//        return ChatListItemViewHolder(
+//            LayoutInflater.from(parent.context)
+//                .inflate(R.layout.fragment_chat_details_list_item_view, parent, false)
+//        )
+
+        val inflater = LayoutInflater.from(parent.context)
+        val viewHolder: MessageViewHolder = MessageViewHolderFactory.createViewHolder(
+            inflater,
+            parent,
+            MessageType.from(viewType),
         )
+
+        val views = viewHolder.clickableViewMap
+        if (views != null) {
+            for ((identifier, value) in views) {
+                value.setOnClickListener { v: View? ->
+                    val messagePosition = viewHolder.adapterPosition
+                    if (messagePosition != RecyclerView.NO_POSITION) {
+//                        if (listItemClickListener != null) {
+//                            listItemClickListener.onIdentifiableItemClick(
+//                                v,
+//                                identifier,
+//                                messagePosition,
+//                                getItem(messagePosition)
+//                            )
+//                        }
+
+                        // for backward compatibilities
+
+                        // for backward compatibilities
+                        if (listener != null && identifier == ClickableViewIdentifier.Chat.name) {
+                            listener!!.onItemClick(v, messagePosition, getItem(messagePosition))
+                        }
+//                        listener?.onItemClick(v, messagePosition, getItem(messagePosition))
+//                        if (profileClickListener != null && identifier == ClickableViewIdentifier.Chat.name()) {
+//                            profileClickListener.onItemClick(
+//                                v,
+//                                messagePosition,
+//                                getItem(messagePosition)
+//                            )
+//                        }
+                    }
+                }
+                value.setOnLongClickListener { v: View? ->
+                    val messagePosition = viewHolder.adapterPosition
+                    if (messagePosition != RecyclerView.NO_POSITION) {
+//                        if (listItemLongClickListener != null) {
+//                            listItemLongClickListener.onIdentifiableItemLongClick(
+//                                v,
+//                                identifier,
+//                                messagePosition,
+//                                getItem(messagePosition)
+//                            )
+//                        }
+
+                        // for backward compatibilities
+                        longClickListener?.onItemLongClick(
+                            v,
+                            messagePosition,
+                            getItem(messagePosition)
+                        )
+                        return@setOnLongClickListener true
+                    }
+                    false
+                }
+            }
+        }
+        return viewHolder
+
     }
 
-    override fun onBindViewHolder(holder: ChatListItemViewHolder, position: Int) {
-        val pushKey = chatMessageList[position].pushKey
-        holder.bind(chatMessageList[position],context){copiedText ->
-            val clipBoard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-            val clipData = ClipData.newPlainText("label",copiedText)
-            clipBoard.setPrimaryClip(clipData)
-            Toast.makeText(context, "Message Copied to Clipboard",Toast.LENGTH_SHORT).show()
+    override fun onBindViewHolder(holder: MessageViewHolder, position: Int) {
+//        val pushKey = chatMessageList[position].pushKey
+//        holder.bind(chatMessageList[position],context){copiedText ->
+//            val clipBoard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+//            val clipData = ClipData.newPlainText("label",copiedText)
+//            clipBoard.setPrimaryClip(clipData)
+//            Toast.makeText(context, "Message Copied to Clipboard",Toast.LENGTH_SHORT).show()
+//        }
+//        holder.itemView.setOnLongClickListener {
+//            pushKey?.let {
+//                chatAdapterListener.onLongPress(it)
+//            }
+//            true;
+//        }
+        var prev: RoomChatMessage? = null
+        var next: RoomChatMessage? = null
+        val current: RoomChatMessage = getItem(position)
+        val itemCount = itemCount
+        if (position < itemCount - 1) {
+            prev = getItem(position + 1)
         }
-        holder.itemView.setOnLongClickListener {
-            pushKey?.let {
-                chatAdapterListener.onLongPress(it)
-            }
-            true;
+
+        if (position > 0) {
+            next = getItem(position - 1)
         }
+        holder.onBindViewHolder(prev, current)
     }
 
     override fun getItemCount(): Int {
-        return chatMessageList.size
+        return messageList?.size ?: 0
     }
 
+
     interface ChatAdapterListener {
-        fun onLongPress(pushKey : String)
+        fun onLongPress(pushKey: String)
+    }
+
+    override fun getItem(position: Int): RoomChatMessage {
+        return messageList[position]
+    }
+
+    override fun getItems(): MutableList<RoomChatMessage> {
+        return if (messageList != null) Collections.unmodifiableList(messageList) else emptyList<RoomChatMessage>().toMutableList()
+    }
+
+    public fun setItems(chatMessageList: List<RoomChatMessage>) {
+        messageList.clear()
+        messageList.addAll(chatMessageList)
+
+    }
+
+//    override fun getItemId(position: Int): Long {
+//        val item: RoomChatMessage = getItem(position)
+//
+//        // When itemId of the pending message and the sent message are the same,
+//        // there is no flickering.
+//        // (The hashcode of the message is different from pending and sent)
+//
+//        // When itemId of the pending message and the sent message are the same,
+//        // there is no flickering.
+//        // (The hashcode of the message is different from pending and sent)
+//        return if (TextUtils.isEmpty(item.id())) {
+//            item.getMessageId()
+//        } else {
+//            try {
+//                item.getRequestId().toLong()
+//            } catch (e: Exception) {
+//                item.getMessageId()
+//            }
+//        }
+//    }
+
+    fun setOnItemClickListener(listener: OnItemClickListener<RoomChatMessage>?) {
+        this.listener = listener
+    }
+
+    /**
+     * Register a callback to be invoked when the [MessageViewHolder.itemView] is long clicked and held.
+     *
+     * @param listener The callback that will run
+     */
+    fun setOnItemLongClickListener(listener: OnItemLongClickListener<RoomChatMessage>?) {
+        longClickListener = listener
     }
 
 

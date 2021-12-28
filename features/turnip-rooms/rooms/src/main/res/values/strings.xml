@@ -303,7 +303,6 @@
     <string name="paste_link_hint">Paste link here...</string>
     <string name="default_watchparty_title">Join in Watch Party</string>
     <string name="audio_lobby_settings">Audio Lobby Settings</string>
-    <string name="message_deleted">This message was deleted</string>
 
 
 </resources>

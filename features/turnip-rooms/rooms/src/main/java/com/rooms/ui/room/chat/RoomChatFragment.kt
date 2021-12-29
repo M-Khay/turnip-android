@@ -73,25 +73,22 @@ class RoomChatFragment : Fragment() {
             LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false).apply {
 
             }
-        chatsListAdapter?.setOnItemLongClickListener(object :
-            OnItemLongClickListener<RoomChatMessage> {
-            override fun onItemLongClick(view: View?, position: Int, data: RoomChatMessage?) {
+        chatsListAdapter?.setOnItemLongClickListener { view, position, data ->
+            if (RoomCommonUtils.hasDeleteRoomChatPermission(roomInfo?.permissions)) {
                 roomChatVieModel.deleteMessage(
                     args?.roomID,
                     roomInfo?.club?._id,
                     data?.pushKey ?: ""
                 )
             }
+        }
 
-        })
-
-        chatsListAdapter?.setOnItemClickListener(object : OnItemClickListener<RoomChatMessage> {
-            override fun onItemClick(view: View?, position: Int, data: RoomChatMessage?) {
-                getUrl((view as MaterialTextView)?.text, view)
-
-            }
-
-        })
+        chatsListAdapter?.setOnItemClickListener { view, position, data ->
+            getUrl(
+                (view as MaterialTextView)?.text,
+                view
+            )
+        }
         payments.adapter = chatsListAdapter
         setupListenerPostListScroll()
         setupObserver()

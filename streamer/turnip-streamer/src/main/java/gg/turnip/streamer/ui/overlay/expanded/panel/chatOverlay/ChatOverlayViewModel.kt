@@ -14,6 +14,7 @@ import gg.turnip.streamer.utils.ToastUtil
 class ChatOverlayViewModel(moshi: Moshi) : OverlayViewModel {
     private val chatModelList = mutableListOf<ChatOverlayModel>()
 
+    private  val toastUtil  = ToastUtil()
 
     val chatReplyEvents: LiveData<ChatReplyOverlayModel>
         get() = _chatReplyEvents
@@ -68,7 +69,7 @@ class ChatOverlayViewModel(moshi: Moshi) : OverlayViewModel {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
                 Config.showCustomToastWhileStreaming("$username: $text", context)
             } else {
-                ToastUtil.showTurnipToastForChats(
+               toastUtil.showTurnipToastForChats(
                     context,
                     TurnipToastModel("$username: $text")
                 )

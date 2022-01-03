@@ -30,7 +30,7 @@ class DonationOverlayPanel(
 
 
     init {
-        fillContent(view)
+        //fillContent(view)
     }
 
     private fun populateDonation(list: List<DonationOverlayModel>) {
@@ -50,7 +50,7 @@ class DonationOverlayPanel(
             }
         }
         if (list.isNotEmpty()) recyclerView?.adapter.let {
-            (it as DonationOverlayAdapter).updateDonationList(list)
+            (it as DonationOverlayAdapter?)?.updateDonationList(list)
             donationCount = list.size
         }
     }
@@ -133,9 +133,12 @@ class DonationOverlayPanel(
 
 
     override fun getView(): View {
-        wireObserver()
-        donationViewModel.setupInitialValue()
-        return fillContent(view)
+        if (parentLayout == null) {
+            wireObserver()
+            donationViewModel.setupInitialValue()
+            fillContent(view)
+        }
+        return parentLayout!!
     }
 
 }

@@ -14,5 +14,6 @@ class ShowFeatureCoachmark {
 
 }
 enum class FEATURE_NAME(val value: String){
-    FEATURE_DONATION("feature_donation")
+    FEATURE_DONATION("feature_donation"),
+    FEATURE_CUSTOM_OVERLAY("feature_custom_overlay")
 }

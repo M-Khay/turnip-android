@@ -7,6 +7,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.LinearLayoutManager
+import gg.turnip.android.recorder_api.ScreenRecorderApi.Companion.RECORD_FOLDER
 import gg.turnip.streamer.BaseNavFragment
 import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.RecordingListAdapter
@@ -39,7 +40,7 @@ class RecordingListFragment : BaseNavFragment() {
         super.onViewCreated(view, savedInstanceState)
 
         val path = Environment.getExternalStorageDirectory()
-            .toString() + File.separator + Environment.DIRECTORY_DCIM + File.separator + "Turnip Screen Recording"
+            .toString() + File.separator + Environment.DIRECTORY_DCIM + File.separator + RECORD_FOLDER
         Log.d("Files", "Path: $path")
         val f = File(path)
         val file = f.listFiles()

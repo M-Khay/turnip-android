@@ -19,6 +19,7 @@ import androidx.navigation.fragment.findNavController
 import com.bumptech.glide.Glide
 import com.facebook.AccessToken
 import com.facebook.GraphResponse
+import com.facebook.appevents.AppEventsConstants
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.auth.helper.FbConnectHelper
@@ -67,7 +68,6 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
         savedInstanceState: Bundle?
     ): View? {
         // Inflate the layout for this fragment
-
         return inflater.inflate(R.layout.fragment_stream_setup, container, false)
     }
 
@@ -167,6 +167,11 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
                     isPressed = true
                     performClick()
                 }
+            R.id.llWatchPartyLayout ->
+                checkBoxWatchParty.apply {
+                    isPressed = true
+                    performClick()
+                }
             R.id.editRTMP -> {
                 AddCustomRTMPBottomSheet.newInstance(
                     rtmp_url.text.toString(),
@@ -179,16 +184,27 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
                 delayNewHighlighter.visibility = View.GONE
                 StreamDelayBottomSheet().show(childFragmentManager, StreamDelayBottomSheet().tag)
             }
+
+            R.id.landscape_toggle -> {
+                toggleStreamMode(true)
+            }
+
+            R.id.portrait_toggle -> {
+                toggleStreamMode(false)
+            }
         }
+    }
+
+    private fun toggleStreamMode(landscape : Boolean) {
+        sharedViewModel.landScapeMode = landscape
+        updateStreamModeView()
     }
 
     @SuppressLint("SetTextI18n")
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        AnalyticsApiImpl.setScreen(
-            requireContext(), Constants.STREAM_SETUP, Constants.PROP_STREAM_SETTINGS
-        )
+        logAnalytics()
 
         recommendedQuality = sharedViewModel.getRecommendedQuality()
         recommendedQuality?.let {
@@ -217,6 +233,34 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
             tvNewHighlighter.visibility = View.GONE
             delayNewHighlighter.visibility = View.GONE
         }
+        setUpStreamMode()
+    }
+
+    private fun setUpStreamMode() {
+        updateStreamModeView()
+        portrait_toggle.setOnClickListener(this)
+        landscape_toggle.setOnClickListener(this)
+    }
+
+    private fun updateStreamModeView() {
+        val isLandscape = sharedViewModel.landScapeMode
+        if (isLandscape) {
+            portrait_toggle.isSelected = false
+            landscape_toggle.isSelected = true
+            tvStreamModeDesc.text = getString(R.string.landscape)
+        } else {
+            portrait_toggle.isSelected = true
+            landscape_toggle.isSelected = false
+            tvStreamModeDesc.text = getString(R.string.portrait)
+        }
+    }
+
+    private fun logAnalytics() {
+        AnalyticsApiImpl.setScreen(
+            requireContext(), Constants.STREAM_SETUP, Constants.PROP_STREAM_SETTINGS
+        )
+        AnalyticsApiImpl.trackOnFirebase(requireContext(),Constants.FA_STREAM_SETTINGS,null)
+        AnalyticsApiImpl.trackOnFacebook(requireContext(),Constants.FA_STREAM_SETTINGS)
     }
 
     private fun wireListeners() {
@@ -299,7 +343,12 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
             )
             enablePrivateStream(isChecked, requireActivity())
         }
-
+        checkBoxWatchParty.setOnCheckedChangeListener { buttonView, isChecked ->
+            if (!buttonView.isPressed) {
+                return@setOnCheckedChangeListener
+            }
+            sharedViewModel.isWatchPartyEnabled = isChecked
+        }
 
         if (sharedViewModel.isFbSelected.value == true) showFBChannel(
             sharedViewModel.getSelectedChannel(

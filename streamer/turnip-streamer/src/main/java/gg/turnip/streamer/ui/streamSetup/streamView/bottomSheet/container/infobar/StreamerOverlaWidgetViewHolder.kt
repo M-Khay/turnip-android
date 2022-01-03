@@ -12,7 +12,9 @@ import android.provider.MediaStore
 import android.util.Log
 import android.view.View
 import android.widget.ImageView
+import androidx.core.graphics.drawable.toBitmap
 import androidx.recyclerview.widget.RecyclerView
+import com.bumptech.glide.Glide
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.streamer.db.CustomBanner
 import gg.turnip.streamer.utils.Constants
@@ -54,20 +56,12 @@ class CustomBannerViewHolder(
 ) :
     BaseViewHolder(itemView) {
     override fun bind(data: Any?) {
+        val context = itemView.context
         val widget = data as CustomBanner
         val imageUri: Uri = Uri.parse(widget.imageUri)
         try {
-            val bitmap = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                ImageDecoder.decodeBitmap(
-                    ImageDecoder.createSource(
-                        itemView.context.contentResolver,
-                        imageUri
-                    )
-                )
-            } else {
-                MediaStore.Images.Media.getBitmap(itemView.context.contentResolver, imageUri)
-            }
-            val screenWidth = itemView.context.resources.displayMetrics.widthPixels
+            val bitmap = ImageUtil.getBitmapFromUri(context,imageUri)
+            val screenWidth = context.resources.displayMetrics.widthPixels
             (itemView.widget_image as ImageView).setImageDrawable(
                 (ImageUtil.scaleKeepingAspect(
                     itemView.resources,
@@ -76,7 +70,12 @@ class CustomBannerViewHolder(
                 ))
             )
         } catch (e: Exception) {
-            gg.turnip.streamer.utils.Log.d("Exception while reading image", e.message!!)
+            try {
+                val drawable= Drawable.createFromStream(context.contentResolver.openInputStream(imageUri),null)
+                itemView.widget_image.setImageDrawable(drawable)
+            } catch (e : Exception) {
+                Log.e("ImageView",e.localizedMessage,e)
+            }
         }
         itemView.setOnClickListener {
             customOverlaySelectedListener(imageUri, itemView)

@@ -4,9 +4,10 @@ import android.app.Application
 import android.content.Intent
 import android.content.res.Resources
 import android.graphics.Bitmap
+import android.net.Uri
 import android.os.Build
+import android.os.Bundle
 import androidx.fragment.app.FragmentActivity
-import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
@@ -21,13 +22,14 @@ import gg.turnip.analytics.Property
 import gg.turnip.analytics.Trait
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
+import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.streamer.data.CustomRTMP
 import gg.turnip.streamer.db.StreamerDatabaseClient
 import gg.turnip.streamer.encoder.video.Resolution
 import gg.turnip.streamer.infobar.InfoBarModel
 import gg.turnip.streamer.network.data.*
 import gg.turnip.streamer.network.data.kyc.EarningsResponse
-import gg.turnip.streamer.network.data.stream.StreamHomeData
+import gg.turnip.streamer.network.data.overlay.GetOverlayUrlRequestBody
 import gg.turnip.streamer.network.data.stream.StreamHomeResponse
 import gg.turnip.streamer.network.enitity.UserInfo
 import gg.turnip.streamer.network.remote.*
@@ -48,6 +50,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import java.io.File
 import kotlin.coroutines.CoroutineContext
 
 class StreamerSharedViewModel(private val context: Application) : AndroidViewModel(context),
@@ -92,6 +95,11 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     var infoBarSet: Boolean = false
     var thumbnailUrl: String? = null
     var thumbnailSet: Boolean = false
+    var overlayUploadUrl : String? = null
+
+    var landScapeMode : Boolean = true
+    var isWatchPartyEnabled: Boolean = false
+
 
     // var gamePackageName = MutableLiveData<String>()
     var selectedGamePackageName = MutableLiveData<String>()
@@ -107,6 +115,10 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     var meDataResponse = MutableLiveData<StreamMeDataResponse>()
     var stopStreamService = MutableLiveData<Boolean>()
     val infobarModel = InfoBarModel(repository, context)
+
+    val selectedImageURI: LiveData<Uri>
+        get() = _selectedImageURI
+    val _selectedImageURI = MutableLiveData<Uri>()
 
     var earningResponse = MutableLiveData<StatefulResult<EarningsResponse>>()
 
@@ -240,6 +252,10 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
         get() = _showLoader
     private val _showLoader = MutableLiveData<Boolean>()
 
+    val overlayUploadLoader: LiveData<Boolean>
+        get() = _overlayUploadLoader
+    private val _overlayUploadLoader = MutableLiveData<Boolean>()
+
     val overlayPermissionGranted: LiveData<Boolean>
         get() = _overlayPermissionGranted
     private val _overlayPermissionGranted = MutableLiveData<Boolean>()
@@ -306,6 +322,28 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
         liveStream()
     }
 
+    private fun isSavedOverlayGif() : Boolean = infobarModel.isCustomOverlay && Prefs.getBoolean(Constants.IS_CUSTOM_BANNER_URI_GIF,false)
+
+    //heck till we re-write it
+    private fun getCustomOverlayUrl() =
+        overlayUploadUrl?.split("?")?.get(0) ?:
+        if (isSavedOverlayGif()) addGifExtension(infobarModel.overlayUrl?.split("?")?.get(0)) else
+            infobarModel.overlayUrl?.split("?")?.get(0)
+
+    private fun addGifExtension(url : String?) : String {
+        return when {
+            url.isNullOrEmpty() -> {
+                ""
+            }
+            url.contains("gif") -> {
+                "$url"
+            }
+            else -> {
+                "$url.gif"
+            }
+        }
+    }
+
     var streamDescParam = MutableLiveData<StreamDescParam>()
     var selectedGame = MutableLiveData<Games>()
     var sharedGames = MutableLiveData<ArrayList<Games>>()
@@ -317,6 +355,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                 selectedStreamingAccount[it]?._id ?: ""
             )
         }.filter { it.isNotEmpty() }
+
 
         fun preparePayload(): CreateStreamRequest {
             val streamQuality = context.resources.displayMetrics.run {
@@ -360,12 +399,12 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                         Resources.getSystem().displayMetrics.heightPixels,
                         Resources.getSystem().displayMetrics.widthPixels
                     ),
-                    App(
-                        versionDetails.second,
-                        "Turnip",
-                        context.packageName,
-                        versionDetails.first
-                    ),
+                        App(
+                            versionDetails.second,
+                            "Turnip",
+                            context.packageName,
+                            versionDetails.first
+                        ),
                     selectedGame.value!!.title!!,
                     InfoBar(infoBarId, socialInfo?.apply {
                         SocialInfo(
@@ -377,10 +416,12 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                         )
                     }
                     ),
-                    if (infoBarSet) infobarModel.overlayUrl?.split("?")?.get(0) else null,
+                    if (infoBarSet) getCustomOverlayUrl() else "",
                     if (thumbnailSet) thumbnailUrl?.split("?")?.get(0) else null,
                     selectedStreamDelay.value?.delayValueInSec ?: 0,
-                    infobarModel.isCustomOverlay
+                    infobarModel.isCustomOverlay,
+                    if (landScapeMode)  "landscape" else "portrait",
+                    watchParty = isWatchPartyEnabled
                 )
             )
         }
@@ -406,8 +447,8 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                     channelId = data.data.channelId
                     streamOverlay = (data.data.clientOverlay ?: false)
                     clientStream = data.data.clientStream ?: false
-
                     _showLoader.postValue(false)
+                    joinRoomChannel(data.data.watchPartyRoomId)
                 } else {
                     rtmpUrl = null
                     streamId = null
@@ -420,6 +461,23 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
 
             }
         }
+    }
+
+    private fun joinRoomChannel(watchPartyRoomId: String?) {
+        if (isWatchPartyEnabled && watchPartyRoomId != null) {
+            context.baseContext.startService(getIntent(watchPartyRoomId))
+        }
+    }
+
+    private fun getIntent(watchPartyRoomId: String): Intent {
+        val channelData = Bundle()
+        channelData.putString("ROOM_ID",watchPartyRoomId)
+        return Intent(
+            context.applicationContext,
+            Class.forName("com.rooms.service.RoomService")
+        ).apply {
+            action = "JOIN_ROOM_FOR_ID"
+        }.putExtras(channelData)
     }
 
     private fun liveStream() {
@@ -451,6 +509,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     fun getStreamId() = streamId
 
     fun meData(accessToken: String) {
+
         accessToken.takeIf { it.isNotEmpty() }?.apply { getMeData(this) }
     }
 
@@ -495,11 +554,11 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
 
     fun getSelectedChannel(platform: StreamingPlatform) = selectedStreamingAccount[platform]
 
-    private fun getMeData(accessToken: String) {
+    private fun getMeData(accessToken: String ) {
         scope.launch(ApiConstant.context) {
             try {
                 val data =
-                    ResponseHandler(repository.getMeData(accessToken)).handleResponse(context)
+                    ResponseHandler(repository.getMeData(accessToken, UserUtil.getUserCountry(context))).handleResponse(context)
                 if (data != null) {
                     processMeResponse(data)
                 }
@@ -515,6 +574,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
         data.data.streamingAccounts?.let { processStreamingAccounts(it) }
         storeInfoBarDataToDB(SocialInfo.getSocialInfo(data.data))
         storeUserDataToPreference(UserInfo.getUserInfo(data.data))
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.loginWithFirebaseApp(data.data.firebaseToken)
         setUpOverlayInfo(data)
         meDataResponse.postValue(data)
     }
@@ -644,6 +704,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
         viewModelScope.launch(Dispatchers.IO) {
             infobarModel.uploadOverlay(url, bitmap)
         }
+        overlayUploadUrl = null
     }
 
     fun facebookAuth(streamerFBAuthParam: StreamerFBAuthParam, activity: FragmentActivity) {
@@ -731,6 +792,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
         Prefs.putString(Constants.PROFILE_PIC, userData.profilePicUrl)
         Prefs.putString(Constants.EMAIL, userData.email)
         Prefs.putInt(Constants.ROOM_UID, userData.agoraUid)
+        Prefs.putString(Constants.FIREBASE_AUTH,userData.firebaseToken)
         Prefs.putStringSet(Constants.ROOM_PUSHER_CHANNELS, userData.roomPusherChannel)
         Prefs.putBoolean(
             Constants.FEATURE_REGISTRATION,
@@ -848,6 +910,46 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
             } catch (e: Exception) {
                 TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
                     ?.logExceptionWithMessage(e, "API : api/v1/streams/$streamId/stats")
+            }
+        }
+    }
+
+    fun fetchOverlayInfoForDetails(data: GetOverlayUrlRequestBody, selectedImage: Uri) {
+        _overlayUploadLoader.postValue(true)
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                ResponseHandler(repository.getUploadUrl(data)).handleResponse(context)?.let {
+                    val customOverlayFile =
+                        ImageUtil.saveCustomOverlayGifBitmapFromUri(context, selectedImage)
+                    _selectedImageURI.postValue(selectedImage)
+                    uploadOverlay(it.data!!.uploadUrl,customOverlayFile)
+                }
+            } catch (e: java.lang.Exception) {
+                _overlayUploadLoader.postValue(false)
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : /api/v1/stream`s/overlays")
+            }
+        }
+    }
+
+    private fun uploadOverlay(thumbnailUploadUrl : String, thumbnailFile : File) {
+        viewModelScope.launch(ApiConstant.context) {
+            try {
+                thumbnailUploadUrl.let {
+                    val data = ResponseHandler(repository.uploadImage(it, thumbnailFile))
+                        .handleResponse(context)
+                    if (data != null) {
+                        if (infobarModel.isCustomOverlay) {
+                            overlayUploadUrl = thumbnailUploadUrl
+                        }
+                    } else {
+                        _overlayUploadLoader.postValue(false)
+                    }
+                }
+            }catch (e: java.lang.Exception) {
+                _overlayUploadLoader.postValue(false)
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : Upload Image $thumbnailUploadUrl")
             }
         }
     }

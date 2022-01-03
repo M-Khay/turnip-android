@@ -1,17 +1,11 @@
 package gg.turnip.realtime.firebaseDatabase
 
-import android.content.Context
 import android.util.Log
-import android.widget.Toast
-import androidx.lifecycle.LifecycleObserver
-import androidx.lifecycle.LiveData
-import com.google.firebase.database.DatabaseReference
-import com.google.firebase.database.FirebaseDatabase
-import com.google.firebase.database.Query
-import com.google.firebase.database.ValueEventListener
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.database.*
+import gg.turnip.realtime.firebaseDatabase.data.WatchPartyPlayerInfo
 
 class RealtimeDatabaseManager {
-
 
     fun unsubscribeToAudioRoom(channelKey: String?, valueEventListener : ValueEventListener) {
         channelKey?.let {
@@ -28,8 +22,42 @@ class RealtimeDatabaseManager {
         }
     }
 
+    fun unsubscribeToWatchParty(channelKey: String?, valueEventListener : ValueEventListener) {
+        channelKey?.let {
+            getWatchPartyToObserve(it).removeEventListener(valueEventListener)
+        }
+    }
+
+    fun subscribeToWatchParty(channelKey: String?, valueEventListener : ValueEventListener) {
+        channelKey?.let {
+            getWatchPartyToObserve(channelKey)
+                .addValueEventListener(valueEventListener)
+        }
+    }
+
     private fun getRoomToObserve(roomID: String) : Query {
         return FirebaseDatabase.getInstance().reference.child("channels").child(roomID).orderByChild("score")
+    }
+
+    private fun getWatchPartyToObserve(roomID: String) : Query {
+        return FirebaseDatabase.getInstance().reference.child("channels").child(roomID).child("watchParty")
+    }
+
+    fun authenticate(token : String) {
+        FirebaseAuth.getInstance().signInWithCustomToken(token).addOnCompleteListener {
+           if (it.isSuccessful) {
+               // Sign in success, update UI with the signed-in user's information
+               Log.d(TAG, "signInWithCustomToken:success");
+           } else {
+               Log.w(TAG, "signInWithCustomToken:failure", it.exception);
+           }
+        }
+    }
+
+    fun updatePlayerInfo(roomID: String,info: WatchPartyPlayerInfo) {
+        Log.d(TAG, "updatePlayerInfo: $info")
+        getWatchPartyToObserve(roomID).ref.child("playerInfo").setValue(info
+        ) { error, ref -> Log.d(TAG, "onComplete: $error") }
     }
 
     companion object {

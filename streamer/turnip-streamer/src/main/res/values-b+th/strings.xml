@@ -1,0 +1,288 @@
+<?xml version='1.0' encoding='UTF-8'?><resources>
+    <string name="start_stream">เริ่มสตรีม</string>
+    <string name="stop_stream">หยุดสตรีม</string>
+    <string name="channel_name">turnip_สตรีม</string>
+    <string name="channel_description">turnip สตรีมบริการเบื้องหน้า</string>
+    <string name="permission_request">Turnip จำเป็นต้องมีการอนุญาตเข้าถึงเสียงเพื่อบันทึกเสียง ในขณะที่สตรีม</string>
+
+    <string name="stream_select_fragment_label">ส่วนย่อยสตรีมเกม</string>
+    <string name="stream_start_fragment_label">ส่วนย่อยเริ่มสตรีม</string>
+    <string name="stream_end_fragment_label">ส่วนย่อยเริ่มต้น/สิ้นสุด</string>
+
+    <string name="stream_already_live_fragment_label">ส่วนย่อยเริ่มต่อ</string>
+
+    <string name="profile_fragment_label">ส่วนย่อยโปรไฟล์</string>
+    <string name="stream_title_label">หัวข้อสตรีม</string>
+    <string name="stream_desc_label">คำอธิบายสตรีม</string>
+    <string name="prefilled_last_used_text">กรอกข้อมูลที่ใช้ล่าสุด</string>
+
+    <string name="stream_mood_label">คุณรู้สึกเป็นอย่างไรบ้าง</string>
+    <string name="stream_team_option_label">สไตล์การเล่นของคุณเป็นอย่างไร</string>
+    <string name="stream_language_label">คุณจะสตรีมเป็นภาษาอะไร</string>
+    <string name="stream_quality_title_label">คุณภาพสตรีมมิ่ง</string>
+    <string name="stream_on_label">สตรีมบน</string>
+    <string name="stream_game_label">เลือกเกม</string>
+    <string name="stream_select_language_text">เลือกภาษา</string>
+    <string name="stream_type_solo">ฉายเดี่ยว</string>
+    <string name="stream_type_team">ทีม</string>
+    <string name="next">ถัดไป</string>
+    <string name="back">ย้อนกลับ</string>
+    <string name="previous">ก่อนหน้า</string>
+
+    <string name="hello_first_fragment">สวัสดี ส่วนย่อยแรก</string>
+    <string name="hello_second_fragment">สวัสดี ส่วนย่อยที่สอง Arg: %1$s</string>
+
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="hello_blank_fragment">สวัสดี ส่วนย่อยที่ว่างเปล่า</string>
+    <string name="stream_setup_fragment_label">"ส่วนย่อยการตั้งค่าสตรีม"</string>
+    <string name="high">สูง</string>
+    <string name="medium">ปานกลาง</string>
+    <string name="low">ต่ำ</string>
+    <string name="camera"> กล้อง </string>
+    <string name="microphone">ไมโครโฟน</string>
+    <string name="relaxed">ผ่อนคลาย</string>
+    <string name="afternoon_fun">สนุกสนานยามบ่าย</string>
+    <string name="stream_game_fragment_label">StreamerSetupGameDescriptionFragment</string>
+    <string name="auto">อัตโนมัติ</string>
+    <string name="stream_details_label">รายละเอียดสตรีม</string>
+    <string name="youtube">Youtube</string>
+    <string name="facebook">Facebook</string>
+    <string name="twitch">Twitch</string>
+    <string name="custom_rtmp">RTMP แบบกำหนดเอง</string>
+    <string name="stream_quality_label">คุณภาพการสตรีม</string>
+    <string name="stream_quality_info">เลือกคุณภาพการสตรีมที่ต่ำลงมา หากคุณมีการเชื่อมต่ออินเทอร์เน็ตที่ช้า หรือคุณอยากที่จะประหยัดข้อมูล</string>
+    <string name="_240p">240p</string>
+    <string name="_360p">360p</string>
+    <string name="_480p">480p</string>
+    <string name="_480p_autoselect">480p จำเป็นต้องใช้ 1 Mbps</string>
+    <string name="_720p">720p</string>
+    <string name="_1080p">1080p</string>
+    <string name="needs_1_mbps"> จำเป็นต้องใช้ 1 Mbps</string>
+    <string name="needs_500_kbps"> จำเป็นต้องใช้ 500 Kbps</string>
+    <string name="needs_250_kbps"> จำเป็นต้องใช้ 250 Kbps</string>
+    <string name="needs_1_5_mbps"> จำเป็นต้องใช้ 1.5 Mbps</string>
+    <string name="needs_2_mbps"> จำเป็นต้องใช้ 2 Mbps</string>
+    <string name="recommended_for_current_connection_auto">แนะนำ</string>
+    <string name="all">ทั้งหมด</string>
+    <string name="no_subscribers_emptystate">ยังไม่มีสมาชิกใหม่</string>
+    <string name="no_donations_emptystate">ยังไม่มียอดเงินบริจาค</string>
+    <string name="no_chat_emptystate">ยังไม่มีแชท</string>
+    <string name="chat">แชท</string>
+    <string name="subscribers">สมาชิก</string>
+    <string name="donations">การบริจาค</string>
+    <string name="leaderboard">กระดานผู้นำ</string>
+    <string name="effects">เอฟเฟ็กต์</string>
+    <string name="not_installed">ยังไม่ได้ติดตั้งเกม</string>
+    <string name="install">ติดตั้ง</string>
+    <string name="game_not_installed">ไปที่ Play Store แล้วดาวน์โหลดเกมมาเพื่อไลฟ์สตรีมเลยสิ</string>
+    <string name="stream_desc_note">✨ สตรีมโดยใช้ชื่อหัวข้อและคำอธิบายที่สะดุดตาจะช่วยเพิ่มโอกาสในการเป็นที่สังเกตได้มากขึ้น</string>
+    <string name="stream_setup_note">😍 คุณสามารถสตรีมบนหลายแพลตฟอร์ม พร้อมกันได้นะ</string>
+    <string name="start_streaming">เริ่มสตรีม</string>
+
+    <string name="stream_channel_title_youtube">ช่อง YouTube</string>
+    <string name="stream_channel_info_youtube">เลือกช่องที่คุณต้องการสตรีมบน YouTube</string>
+
+    <string name="stream_channel_title_facebook">หน้าเพจ Facebook</string>
+    <string name="stream_channel_info_facebook">เลือกหน้าเพจที่คุณต้องการสตรีมบน Facebook</string>
+    <string name="stream_channel_title_twitch">ช่อง Twitch</string>
+    <string name="stream_channel_info_twitch">เลือกช่องที่คุณต้องการสตรีมบน Twitch</string>
+    <string name="select_a_game_add_your_stream_accounts_and_start_streaming">เลือกเกม เพิ่มบัญชีสตรีม แล้วเริ่มสตรีมมิ่งได้เลย</string>
+    <string name="setup_stream">ตั้งค่าสตรีม</string>
+    <string name="live_stream_ended">ไลฟ์สตรีมได้จบลงแล้ว</string>
+    <string name="excited_emoji">🤩</string>
+    <string name="you_were_simply_amazing_there_it_s_time_to_take_a_break">คุณนี่มันเจ๋งจริงๆ! อย่าลืมดื่มน้ำ และพักผ่อนด้วยล่ะ</string>
+    <string name="stream_again">สตรีมอีกครั้ง</string>
+    <string name="no_more_games">ไม่มีเกม</string>
+    <string name="game_not_installed_note">⚠️ หากเกมไม่ได้รับการติดตั้งเอาไว้ คุณจะถูกนำไปยังหน้าหลักของคุณ หลังจากตั้งค่าเสร็จ</string>
+    <string name="continue_anyway">ดำเนินการต่อ</string>
+    <string name="install_game">ติดตั้งเกม</string>
+    <string name="info_bar_details">รายละเอียดแถบข้อมูล</string>
+    <string name="save">บันทึก</string>
+    <string name="mute">   ปิดเสียง </string>
+
+    <string name="stop"> หยุด </string>
+    <string name="overlay_portrait_desc">👉 ในตอนนี้ เรารองรับเฉพาะโหมดแนวนอนเท่านั้น สลับเป็นแนวนอนเพื่อดูแชทของสตรีม การบริจาค ฯลฯ เลยสิ</string>
+    <string name="settings">การตั้งค่า</string>
+    <string name="remove">ลบ</string>
+    <string name="select">เลือก</string>
+    <string name="replace">แทนที่</string>
+    <string name="stop_streaming">หยุดสตรีมหรือไม่</string>
+    <string name="cancel_streaming">ยกเลิกการสตรีมหรือไม่</string>
+    <string name="cancel_streaming_desc">"คุณแน่ใจว่าต้องการยกเลิกการสตรีมหรือไม่"</string>
+    <string name="stop_streaming_desc">"คุณต้องการหยุดสตรีมหรือไม่"</string>
+    <string name="camera_bubble_tooltip_text">คลิกที่นี่เพื่อเริ่มสตรีม</string>
+    <string name="add_overlay_tooltip_text">คลิกที่นี่เพื่อเพิ่มโอเวอร์เลย์</string>
+    <string name="choose_another_account">เลือกบัญชีอื่น</string>
+    <string name="more_games">เกมเพิ่มเติม</string>
+    <string name="stream_preview">ดูตัวอย่างสตรีม</string>
+    <string name="live">ไลฟ์</string>
+    <string name="ongoing_live_stream">ไลฟ์สตรีมที่ดำเนินอยู่</string>
+    <string name="looks_like_you_have_an_ongoing_live_stream_end_stream_and_try_again">ดูเหมือนว่าคุณมีไลฟ์สตรีมที่ดำเนินอยู่ ยุติการสตรีมแล้วลองใหม่อีกครั้ง</string>
+    <string name="end_stream">สิ้นสุดการสตรีม</string>
+
+    <string name="your_streaming_accounts">บัญชีสตรีมมิ่งของคุณ</string>
+    <string name="no_account_added_yet">ยังไม่ได้เพิ่มบัญชี</string>
+    <string name="add_account">เพิ่มอีกบัญชี</string>
+    <string name="write_to_us">ส่งข้อความถึงเรา</string>
+    <string name="give_feedback">ให้ข้อเสนอแนะ</string>
+    <string name="terms_amp_conditions"><![CDATA[ข้อกำหนดและเงื่อนไข]]></string>
+    <string name="privacy">ความเป็นส่วนตัว</string>
+    <string name="faq">คำถามที่ถามบ่อย</string>
+    <string name="stream_end">ไลฟ์สตรีมได้จบลงแล้ว</string>
+    <string name="are_you_sure_you_want_to_remove">คุณแน่ใจหรือไม่ว่าต้องการลบ</string>
+    <string name="remove_account">ลบบัญชี</string>
+    <string name="all_chats">แชททั้งหมด</string>
+    <string name="stream_will_only_be_visible_to">สตรีมจะเฉพาะแก่ </string>
+    <string name="stream_will_be_visible_to">สตรีมจะปรากฏแก่ </string>
+    <string name="private_stream">สตรีมส่วนตัว:</string>
+    <string name="logout">ออกจากระบบ</string>
+    <string name="stream_retry_dialog_description">ไลฟ์สตรีมถูกจัดจังหวะ อันเนื่องมาจาการเชื่อมต่อที่ไม่ดีหรือไม่มีการเชื่อมต่ออินเทอร์เน็จ โปรดลองใหม่อีกครั้ง</string>
+    <string name="stream_connect_retry_dialog_description">ไม่สามารถเชื่อมต่อได้ อันเนื่องมาจาการเชื่อมต่อที่ไม่ดีหรือไม่มีการเชื่อมต่ออินเทอร์เน็จ โปรดลองใหม่อีกครั้ง</string>
+    <string name="stream_retry_dialog_retry_button">ลองอีกครั้ง</string>
+    <string name="stream_retry_dialog_stop_button">สิ้นสุดการสตรีม</string>
+    <string name="more">เพิ่มเติม</string>
+    <string name="less">ย่อ</string>
+    <string name="tab_layout_widget_title">วิดเจ็ต</string>
+    <string name="tab_layout_add_overlay_title">เลือกโอเวอร์เลย์</string>
+
+    <!-- DND Mode -->
+    <string name="dnd_mode_label_off">เปิด ‘ห้ามรบกวน’ </string>
+    <string name="dnd_mode_label_on">เปิดโหมด ‘ห้ามรบกวน’ แล้ว </string>
+    <string name="dnd_enable">เปิดใช้งาน</string>
+
+
+    <!-- Shield Mode -->
+    <string name="shield_model_label_on">เปิดโหมดป้องกันแล้ว</string>
+    <!-- FAQ Mode -->
+    <string name="faq_heading">คำถามที่ถามบ่อย</string>
+    <string name="faq_question_one">ไม่ได้ยินเสียงภายใน / เสียงในเกมในสตรีมใช่ไหม</string>
+    <string name="faq_answer_one">● เสียงในเกม / เสียงภายในจะทำงานเฉพาะใน Android 10 และรุ่นที่ใหม่กว่าเท่านั้น..\n\n\n● ไม่ใช่ทุกเกมที่รองรับการสตรีมมิ่งเสียงภายใน เกมอย่าง PubG, BGMI, COD, Free Fire, Among Us, Minecraft, Clash of Clans จะมีการเปิดใช้งานระบบดังกล่าว แต่ก็มีเกมมากมายที่ไมได้เปิดใช้งาน \n\n\n● สำรับผู้ใช้งาน Android 9 และรุ่นที่เก่ากว่า ในกรณีที่คุณต้องการใช้เสียงเกมในสตรีม ให้ลองสตรีมมิ่งโดยไม่ใช้หูฟัง แต่ใช้ลำโพงโทรศัพท์ของคุณแทน\n\n\n● หากคุณยังประสบปัญหานี้ และใช้งานไมโครโฟนของเกมอยู่ ให้ไลฟ์บน turnip ก่อน แล้วจึงสลับไปใช้ไมโครโฟนในเกม</string>
+    <string name="faq_question_two">ไม่สามารถพูดคุยกับเพื่อนร่วมทีมในเกม และสตรีมไปพร้อมกันได้ใช่ไหม</string>
+    <string name="faq_answer_two">● อุปกรณ์ Android 11 และ Android 9 และรุ่นที่เก่ากว่าไม่รองรับการเข้าถึงไมโครโฟนผ่าน 2 แอปพร้อมกัน ดังนั้น หากคุณสลับไปใช้ไมโครโฟนในเกม ผู้ชมของคุณจะไม่สามารถได้ยินเสียงของคุณบนสตรีมได้\n\n\n● วิธีแก้ไข: เชิญเพื่อนร่วมทีมเข้าไปยังห้องสนทนาเสียง Turnip แล้วจึงพูดคุยกับพวกเขาและสตรีมไปพร้อมกัน ซึ่งจะทำให้ผู้ชมสามารถได้ยินคุณ และเพื่อนร่วมทีมบนสตรีมได้ [ วิดีโอ: https://www.youtube.com/watch?v=EpsixQBYO28 ].\n\n\n● หมายเหตุ: ห้ามสลับไปใช้ไมโครโฟนของเกม หากคุณใช้งานห้องสนทนาเสียง Turnip</string>
+    <string name="faq_question_three">ไม่ได้ยินเสียงของเพื่อนร่วมทีมบนสตรีมอย่างนั้นเหรอ</string>
+    <string name="faq_answer_three">● สำหรับเกม Free Fire, Mobile Legends: FreeFire, Mobile Legends จะไม่อนุญาตให้เผยแพร่เสียงเพื่อนร่วมทีมของคุณ ในขณะที่ไมโครโฟนเกมของคุณเปิดอยู่\n\n\n● วิธีแก้ปัญหา: เชิญเพื่อนร่วมทีมเข้าไปที่ห้องสนทนาเสียง Turnipแล้วจึงพูดคุยกับพวกเขาและสตรีมไปพร้อมกัน เพียงแค่นี้ ทุกคนก็จะได้ยินเสียงของพวกเขาบนสตรีมได้แล้ว [ วิดีโอ: https://www.youtube.com/watch?v=nJ7m6ijDOic ].\n\n\n● หมายเหตุ: ห้ามสลับไปใช้ไมโครโฟนของเกม หากคุณใช้งานห้องสนทนาเสียง Turnip</string>
+    <string name="faq_question_four">ปัญหาเกี่ยวกับไมโครโฟน: ใช้งาน Discord ในระหว่างสตรีมมิ่งอยู่รึเปล่า</string>
+    <string name="faq_answer_four">● หากคุณกำลังประสบปัญหา เช่น เสียงไม่เข้า Discord ของเพื่อนร่วมทีม เสียงไม่เข้าสตรีม หรือไม่ได้ยินเสียงเพื่อนร่วมทีมบนสตรีม ลองใช้ห้องสนทนาเสียง Turnip แทนสิ\n\n\n● วิธีแก้ปัญหา: พูดคุยกับเพื่อนร่วมทีมในห้องสนทนาเสียง Turnip และไม่มีปัญหาเรื่องไมโครโฟนอีกต่อไป [ วิดีโอ: https://www.youtube.com/watch?v=EpsixQBYO28 ].\n\n\n● หมายเหตุ: ห้ามสลับไปใช้ไมโครโฟนของเกม ในขณะที่ใช้งานห้องสนทนาเสียง Turnip</string>
+    <!-- Reconnect Stream -->
+    <string name="reconnect_title">เชื่อมต่อสตรีมใหม่อีกครั้ง</string>
+    <string name="reconnect_text">เชื่อมต่อใหม่</string>
+    <string name="reconnect_description">หากคุณประสบกับปัญหาการบัฟเฟอร์บน Youtube ไม่หยุด ให้เชื่อมต่อการสตรีมใหม่อีกครั้ง ซึ่งอาจช่วยแก้ปัญหาของคุณได้ </string>
+
+    <!-- FAQ -->
+    <string name="faqs">คำถามที่ถามบ่อย</string>
+    <string name="discord_support">แชทกับเราบน Discord</string>
+    <string name="audio_issues">กำลังประสบปัญหาเกี่ยวกับเสียงอยู่รึเปล่า </string>
+    <string name="view_faqs">ดูคำถามที่ถามบ่อย</string>
+    <string name="stream_time_min">00:%s</string>
+    <string name="stream_time_hour">0%s</string>
+    <string name="use_slider_to_adjust_the_volume">\u00b7 ใช้แถบเลื่อนเพื่อปรับระดับเสียง</string>
+    <string name="internal_audio">เสียงภายใน</string>
+    <string name="bit_rate_description">หากสตรีมมีภาวะบัฟเฟอร์ ให้ลองใช้บิตเรตที่ต่ำลงมา</string>
+    <string name="bit_rate_title">ปรับค่าบิตเรต</string>
+    <string name="restart_stream_msg">สตรีมเกิดข้อผิดพลาดที่ไม่คาดคิดขึ้น ให้เราเชื่อมต่อกับสตรีมอีกครั้งหรือไม่</string>
+    <string name="restart_stream_reconnect_btn">เชื่อมต่อใหม่</string>
+
+    <!-- Thumbnail Strings -->
+
+    <string name="thumbnail_label">เพิ่มภาพขนาดย่อ</string>
+    <string name="guideline_label">แนวทาง</string>
+    <string name="upload_thumbnail_title">อัปโหลดภาพขนาดย่อ</string>
+    <string name="upload_thumbnail_sub_title">รองรับไฟล์ .jpg และ .png</string>
+    <string name="thumbnail_supported_format_label">รองรับไฟล์ .jpg และ .png</string>
+    <string name="change_thumbnail_label">แตะเพื่อเปลี่ยนหรือลบ</string>
+    <string name="thumbnail_preview">ดูตัวอย่างภาพขนาดย่อ</string>
+
+    <string name="thumbnail_guideline1">รูปภาพควรมีความละเอียดขั้นต่ำที่ 1280x720 px</string>
+    <string name="thumbnail_guideline2">ลองใช้อัตราส่วนภาพ 16:9 เนื่องจากนี่เป็นอัตราส่วนที่มักถูกใช้งานมากที่สุดใน YouTube และ Facebook</string>
+    <string name="thumbnail_guideline3">รูปแบบภาพที่รองรับคือ .jpg และ .png</string>
+    <string name="thumbnail_guideline4">ภาพไม่ควรมีขนาดเกิน 2 MB</string>
+
+    <string name="thumbnail_guideline_label">แนวทางภาพขนาดย่อ</string>
+    <string name="thumbnail_guideline_dot">●</string>
+    <string name="thumbnail_uploading_label">กำลังอัปโหลด...</string>
+
+    <string name="thumbnail_error_uploading">เกิดข้อผิดพลาดขณะอัปโหลด</string>
+    <string name="thumbnail_error_uploading_details">ขนาดภาพห้ามเกิน 2 MB โปรดลองอัปโหลดใหม่อีกครั้ง</string>
+    <string name="thumbnail_upload_again">อัปโหลดอีกครั้ง</string>
+    <string name="thumbnail_change">เปลี่ยนรูปภาพ</string>
+    <string name="thumbnail_remove">ลบรูปภาพ</string>
+
+
+    <!-- Custom Banner Strings -->
+    <string name="add_custom_banner">อัปโหลดโอเวอร์เลย์แบบกำหนดเอง</string>
+    <string name="custom_banner_allowed_properties_hint">รองรับไฟล์ .jpg และ .png | ความละเอียดที่แนะนำคือ 1920x96 px | อนุญาตให้มีความสูงไม่เกิน 120px</string>
+
+    <string name="next_stream_info_text">ถัดไป: ข้อมูลสตรีม</string>
+    <string name="next_stream_setting_text">ถัดไป: การตั้งค่าสตรีม</string>
+    <string name="next_stream_preview_text">ถัดไป: ดูตัวอย่างสตรีม</string>
+
+    <string name="adjust_bitrate_title">ปรับค่าบิตเรต</string>
+    <string name="adjust_bitrate_description">หากสตรีมมีภาวะบัฟเฟอร์ ให้ลองใช้บิตเรตที่ต่ำลงมา</string>
+    <string name="frame_drop_warning">"ดูเหมือนว่าการเชื่อมต่ออินเทอร์เน็ตของคุณจะไม่สม่ำเสมอ โปรดปรับค่าบิตเรตเพื่อประสบการณ์การสตรีมที่ดียิ่งขึ้น!!"</string>
+    <string name="confirm_delete_room">คุณจะไม่สามารถเข้าถึงห้องได้ หลังจากที่ \n ถูกลบไปแล้ว คุณแน่ใจหรือไม่</string>
+    <string name="delete_room">ลบห้อง</string>
+    <string name="cancel">ยกเลิก</string>
+    <string name="end_now_text">ยกเลิก</string>
+    <string name="delete_room_sure">ลบห้องหรือไม่</string>
+    <string name="delete_club">ลบคลับหรือไม่</string>
+    <string name="confirm_delete_club">คุณจะไม่สามารถเข้าถึงคลับได้ หลังจากที่ \n ถูกลบไปแล้ว คุณแน่ใจหรือไม่</string>
+    <string name="delete_club_confirm">ลบคลับ</string>
+    <string name="delete_room_confirm">ลบห้อง</string>
+    <string name="confirm_muteUser">ผู้ใช้จะยังคงเปิดเสียงได้อยู่</string>
+    <string name="mute_user">ปิดเสียงผู้ใช้</string>
+    <string name="mute_user_name">ปิดเสียง %s หรือไม่</string>
+
+    <string name="create_a_room_hint_text">ป้อนชื่อห้อง</string>
+    <string name="create_a_club_hint_text">ป้อนชื่อคลับ</string>
+
+    <string name="chat_alert_box_text">กล่องแจ้งเตือนแชท</string>
+    <string name="new_text">ใหม่</string>
+    <string name="account_number_not_match">หมายเลข A/c ไม่ตรงกัน</string>
+    <string name="age_18_error">อายุห้ามน้อยกว่า 18 ปี</string>
+    <string name="account_8_digit_error">หมายเลข A/c ต้องมี 8 หลักเป็นอย่างน้อย</string>
+    <string name="name_pan_4_digit_error">ชื่อต้องมีอักขระอย่างน้อย 4 ตัว</string>
+    <string name="phone_10_digit_error">หมายเลขโทรศัพท์ต้องมี 10 หลักเป็นอย่างน้อย</string>
+    <string name="edit">แก้ไข</string>
+    <string name="rtmp_note"><![CDATA[💡 ไม่สามารถแสดงแชท สมาชิก และยอดบริจาคจากแหล่ง RTMP ในระหว่างสตรีมได้]]></string>
+    <string name="add_link">เพิ่มลิงก์</string>
+    <string name="rtmp_url">RTMP URL</string>
+    <string name="stream_key">คีย์สตรีม</string>
+    <string name="click_here_text">คลิกที่นี่</string>
+
+
+    <string name="stream_delay_title">เพิ่มดีเลย์</string>
+    <string name="stream_delay_sub_title">เวลาดีเลย์จริงของสตรีมอาจแตกต่างกันไป</string>
+
+    <string name="stream_delay_none_title">ไม่มี</string>
+    <string name="stream_delay_none_sub_title">สำหรับการโต้ตอบแบบเรียลไทม์</string>
+    <string name="stream_delay_30_sec_title">45 วินาที</string>
+    <string name="stream_delay_30_sec_sub_title">สำหรับการเล่นเกมแคชชวล</string>
+    <string name="stream_delay_60_sec_title">75 วินาที</string>
+    <string name="stream_delay_60_sec_sub_title">ไม่มีการแอบส่องสตรีมอีกต่อไป</string>
+    <string name="stream_delay_90_sec_title">105 วินาที</string>
+    <string name="stream_delay_90_sec_sub_title">สำหรับการจัดทัวร์นาเมนต์</string>
+    <string name="op_turnip_stream">เย้! Turnip สตรีมแล้ว 🎊</string>
+    <string name="share_screenshot_stream">ถ่ายภาพหน้าจอและแชร์ชัยชนะของคุณ แท็กเรา @turnip_live เพื่อรับเซอร์ไพรส์เลยสิ 😉</string>
+    <string name="no_active_room">ไม่มีห้องที่ใช้งานอยู่ 😴</string>
+    <string name="join_a_room">เริ่มหรือเข้าร่วมห้องสนทนาเสียง Turnip แล้วเชิญผู้ชมของคุณมาสนุกกันได้เลย</string>
+    <string name="sending_only_youtube">ขณะนี้รองรับการส่งข้อความบน YouTube เท่านั้น</string>
+    <string name="additional_permission_title">การให้สิทธิ์หายไป</string>
+    <string name="additional_permission_subtitle">โปรดให้สิทธิ์ "แสดงหน้าต่างป็อปอัพ ในขณะที่ใช้งานบนพื้นหลัง" แก่ Turnip</string>
+    <string name="internet_connection_unstable">การเชื่อมต่ออินเทอร์เน็ตของคุณไม่เสถียร ลองลดบิตเรคดูสิ</string>
+    <string name="audio_coachmark_title">เพื่อนร่วมทีม/ผู้ชมไม่ได้ยินคุณงั้นเหรอ</string>
+    <string name="audio_coachmark_desc">นี่ไม่ใช่เรา แต่เป็น Android ต่างหาก 😕 ใช้ห้องสนทนาเสียง Turnip แทนไมโครโฟนในเกมเพื่อพูดคุยกับทีม และผู้ชมของคุณเลยสิ!</string>
+    <string name="custom_rtmp_title">เพิ่ม RTMP แบบกำหนดเอง</string>
+    <string name="enter_url_text">ป้อน URL</string>
+    <string name="enter_key_text">ป้อนคีย์</string>
+    <string name="error_text">ข้อผิดพลาด</string>
+    <string name="no_channels">ไม่มีช่อง</string>
+    <string name="signup_now_text">สมัครเลย</string>
+    <string name="custom_rtmp_signup_text">คุณจำเป็นต้องสมัครใช้งานเพื่อเพิ่ม RTMP แบบกำหนดเอง</string>
+    <string name="signup_with_facebook">สมัครใช้งานด้วย Facebook</string>
+    <string name="signup_with_gmail">สมัครใช้งานด้วย Gmail</string>
+
+
+    <string name="permissions_description">โปรดอนุญาตให้ ‘Turnip’ เข้าถึงเสียงเพื่อทำการไลฟ์สตรีม \n ไม่ต้องกังวลไป คุณสามารถปิดเสียงของคุณก่อนที่จะไลฟ์ได้</string>
+    <string name="reconnect_notification_text">คลิกที่นี่เพื่อเชื่อมต่อสตรีม Youtube ของคุณอีกครั้ง หากคุณประสบปัญหาการบัฟเฟอร์ไม่หยุด</string>
+
+</resources>

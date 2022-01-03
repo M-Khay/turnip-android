@@ -31,6 +31,7 @@ import gg.turnip.streamer.ui.user.EmailParam
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
+import java.util.*
 
 
 object Config {
@@ -73,17 +74,26 @@ object Config {
     ).toInt()
 
     fun showCustomToastWhileStreaming(message: String, context: Context) {
-        val isPortrait = context.resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT
+        val isPortrait =
+            context.resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT
         GlobalScope.launch(Dispatchers.Main) {
-            val layoutInflater =
-                LayoutInflater.from(context)
-                    .inflate(if (isPortrait) R.layout.custom_toast_while_streaming_portrait else R.layout.custom_toast_while_streaming, null) as RelativeLayout
-            (layoutInflater.findViewById<TextView>(R.id.toastText)).text = message
-            val toast = Toast(context)
-            toast.duration = Toast.LENGTH_SHORT
-            toast.setGravity(Gravity.TOP or Gravity.HORIZONTAL_GRAVITY_MASK, 0, 0)
-            toast.view = layoutInflater //setting the view of custom toast layout
-            toast.show()
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+
+                val layoutInflater =
+                    LayoutInflater.from(context)
+                        .inflate(
+                            if (isPortrait) R.layout.custom_toast_while_streaming_portrait else R.layout.custom_toast_while_streaming,
+                            null
+                        ) as RelativeLayout
+                (layoutInflater.findViewById<TextView>(R.id.toastText)).text = message
+                val toast = Toast(context)
+                toast.duration = Toast.LENGTH_SHORT
+                toast.setGravity(Gravity.TOP or Gravity.HORIZONTAL_GRAVITY_MASK, 0, 0)
+                toast.view = layoutInflater //setting the view of custom toast layout
+                toast.show()
+            } else {
+                Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+            }
         }
     }
 
@@ -193,6 +203,10 @@ object Config {
             e.printStackTrace()
         }
         return Pair("", "")
+    }
+
+    fun getDeviceLocale(): String{
+        return "${Locale.getDefault().language}-${Locale.getDefault().country}"
     }
 
     fun colorFromReference(context: Context, attr: Int): Int {

@@ -38,6 +38,7 @@ import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.turnip_audio.AudioSpeakerListener
 import com.example.turnip_audio.TurnipAudioApi
 import com.example.turnip_audio.data.SpeakerData
+import com.facebook.appevents.AppEventsConstants
 import com.squareup.moshi.Moshi
 import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.analytics.AnalyticsApiImpl
@@ -45,6 +46,7 @@ import gg.turnip.analytics.Property
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.*
 import gg.turnip.streamer.R
+import gg.turnip.streamer.camera.TurnipCameraManager
 import gg.turnip.streamer.donation.DonationEffect
 import gg.turnip.streamer.encoder.video.Resolution
 import gg.turnip.streamer.network.remote.ApiClient
@@ -65,6 +67,10 @@ import gg.turnip.streamer.utils.Constants.Analytics.SHOWING_BUBBLE
 import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.Prefs
 import gg.turnip.streamer.utils.ui.InfoTooltip
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.launch
+import java.util.*
 import kotlinx.coroutines.*
 
 class OverlayManager(
@@ -78,7 +84,8 @@ class OverlayManager(
     private var selectedBitrateFactor: Int,
     private val repository: ApiClient
 ) : View.OnClickListener, ExpandedOverlay.ExpandedOverlayListener,
-    ExpandedPortraitOverlay.ExpandedPortraitOverlayListener {
+    ExpandedPortraitOverlay.ExpandedPortraitOverlayListener,
+TurnipCameraManager.TurnipCameraManagerStateListener{
 
     companion object {
         const val TAG = "OverlayManager"
@@ -98,6 +105,23 @@ class OverlayManager(
                 CODE_DRAW_OVER_OTHER_APP_PERMISSION
             )
         }
+
+
+         fun requestAdditionalOverlayPermission(fragment: Fragment){
+
+             if ("xiaomi" == Build.MANUFACTURER.toLowerCase(Locale.ROOT)) {
+                 val intent = Intent("miui.intent.action.APP_PERM_EDITOR")
+                 intent.setClassName(
+                     "com.miui.securitycenter",
+                     "com.miui.permcenter.permissions.PermissionsEditorActivity"
+                 )
+                 intent.putExtra("extra_pkgname", fragment.requireContext().packageName)
+                 fragment.startActivity(intent)
+             }
+        }
+
+
+
 
         fun getAlertWindowFlag(): Int =
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -558,13 +582,13 @@ class OverlayManager(
             LAYOUT_FLAG = WindowManager.LayoutParams.TYPE_PHONE
         }
         val params = bubbleViewInitialParams(LAYOUT_FLAG)
-        streamControl = floatingView?.findViewById<View>(R.id.stream_control)
+       /* streamControl = floatingView?.findViewById<View>(R.id.stream_control)
             ?.apply { setOnClickListener(this@OverlayManager) }
         micControl = floatingView?.findViewById<View>(R.id.mic_control)
             ?.apply { setOnClickListener(this@OverlayManager) }
         cameraControl = floatingView?.findViewById<View>(R.id.camera_control)
             ?.apply { setOnClickListener(this@OverlayManager) }
-
+*/
         windowManager.addView(floatingView, params)
 
         //setting up dismiss bubble UI
@@ -1008,7 +1032,26 @@ class OverlayManager(
         }
     }
 
-    fun toggleStreamPlay() {
+    fun stopStream() {
+        endStream()
+        streamControl?.background = context.getDrawable(R.drawable.start_stream)
+
+    }
+
+    fun startStream() {
+        AnalyticsApiImpl.track(
+            context,
+            Constants.TRACK_START_STREAM,
+            Property(Constants.initiatedFrom, Constants.bubble)
+        )
+        AnalyticsApiImpl.trackOnFirebase(context, Constants.FA_START_STREAM, null)
+        AnalyticsApiImpl.trackOnFacebook(context, AppEventsConstants.EVENT_NAME_INITIATED_CHECKOUT)
+        listener?.startStream()
+        connectingStream()
+        streamControl?.background = context.getDrawable(R.drawable.stop_stream)
+    }
+
+    /*fun toggleStreamPlay() {
         streamControl?.background = if (listener?.isStreaming() == true) {
             endStream()
             context.getDrawable(R.drawable.start_stream)
@@ -1019,11 +1062,12 @@ class OverlayManager(
                 Property(Constants.initiatedFrom, Constants.bubble)
             )
             AnalyticsApiImpl.trackOnFirebase(context,Constants.FA_START_STREAM,null)
+            AnalyticsApiImpl.trackOnFacebook(context, AppEventsConstants.EVENT_NAME_INITIATED_CHECKOUT)
             listener?.startStream()
             connectingStream()
             context.getDrawable(R.drawable.stop_stream)
         }
-    }
+    }*/
 
     fun toggleRecordingPlay() {
         if(listener?.isRecordingStopped()== false) {
@@ -1067,7 +1111,6 @@ class OverlayManager(
         when (v?.id) {
             R.id.camera_control -> toggleCamera()
             R.id.mic_control -> toggleMic()
-            R.id.stream_control -> toggleStreamPlay()
             R.id.play_button -> toggleRecordingPlay()
         }
     }
@@ -1249,5 +1292,16 @@ class OverlayManager(
 
     private fun validatePusher() {
         realTimeApi?.connectIfNotConnected()
+    }
+
+    override fun onCameraAccessSuccessful() {
+        // Nothing exclusive needs to be done currently
+    }
+
+    override fun onCameraAccessFailed(exception: Exception) {
+        Toast.makeText(context,"Oopps!! Something went while trying to open camera, Please try again.",Toast.LENGTH_SHORT).show()
+        cameraOn = false
+        cameraControl?.background =  context.getDrawable(R.drawable.videocam_off)
+
     }
 }

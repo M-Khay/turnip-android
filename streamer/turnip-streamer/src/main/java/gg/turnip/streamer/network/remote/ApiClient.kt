@@ -7,6 +7,9 @@ import gg.turnip.streamer.BuildConfig
 import gg.turnip.streamer.network.data.*
 import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatReplyOverlayModel
 import gg.turnip.streamer.network.data.kyc.KYCMetaData
+import gg.turnip.streamer.network.data.overlay.GetOverlayUrlRequestBody
+import gg.turnip.streamer.network.data.recording.CreateRecordingRequest
+import gg.turnip.streamer.network.data.recording.CreateRecordingRequestData
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamDescParam
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerTwitchAuthParam
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerFBAuthParam
@@ -54,6 +57,7 @@ class ApiClient(context: Context) {
                             .addHeader("OS", android.os.Build.VERSION.RELEASE)
                             .addHeader("App-Version", Config.getVersionAndBuildNumber(context).first)
                             .addHeader("Build-Number", Config.getVersionAndBuildNumber(context).second)
+                            .addHeader("Accept-Language",Config.getDeviceLocale())
                         if (AuthUtils.isUserTokenPresent() && isAuthenticatedRequest(original.url().toString())) {
                             requestBuilder.addHeader(
                                 "Authorization", "Bearer ${AuthUtils.getAccessToken()}"
@@ -83,7 +87,7 @@ class ApiClient(context: Context) {
 
 
     suspend fun getStreamOptions() = apiService.getStreamOptions()
-    suspend fun getMeData(accessToken :String) = apiService.getMeData(accessToken)
+    suspend fun getMeData(accessToken :String,userCountry:String) = apiService.getMeData(accessToken, userCountry)
     suspend fun streamDescription(streamDescParam: StreamDescParam) =
         apiService.gameDescription(streamDescParam)
 
@@ -134,5 +138,12 @@ class ApiClient(context: Context) {
     suspend fun getStreamHome() = apiService.getStreamHome()
 
     suspend fun getStreamStat(streamId : String) = apiService.getStreamStat(streamId)
+
+    suspend fun getUploadUrl(data : GetOverlayUrlRequestBody) = apiService.getUploadUrl(data.mimeType,data.size,data.reason)
+
+    suspend fun createRecording(recordingData: CreateRecordingRequest) =
+        apiService.createRecording(recordingData)
+
+    suspend fun endRecording(recordId: String) = apiService.endRecording(recordId)
 
 }

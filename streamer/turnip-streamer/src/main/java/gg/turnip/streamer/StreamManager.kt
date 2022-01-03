@@ -81,6 +81,7 @@ class StreamManager(
         private set
     var muteMic: Boolean = false
         private set
+    private var landscapeMode = true;
     private var attachOverlay: Boolean = false
     private var shieldModeOn: Boolean = false
     private var donationEffectOn: Boolean = false
@@ -224,10 +225,10 @@ class StreamManager(
         val width: Int = if (orientation ==SCREEN_ORIENTATION.LANDSCAPE) dimensions.width else dimensions.height
         val height: Int = if (orientation ==SCREEN_ORIENTATION.LANDSCAPE) dimensions.height else dimensions.width
         return prepareVideo(
-            width,
-            height,
+            if (landscapeMode) dimensions.width else dimensions.height,
+            if (landscapeMode) dimensions.height else dimensions.width,
             30,
-            Resolution.gtBitrate(dimensions.height, 30),
+            Resolution.gtBitrate(if (landscapeMode) dimensions.height else dimensions.width, 30),
             0,
             dimensions.density
         ) &&
@@ -631,6 +632,7 @@ class StreamManager(
         muteCamera = !initialState.enableCamera
         muteMic = !initialState.enableAudio
         this.attachOverlay = initialState.enableOverlay
+        this.landscapeMode = initialState.landscape
     }
 
     fun setRecorderInitialState(initialState: InitialRecorderConfig) {
@@ -738,9 +740,11 @@ abstract class InitialBaseConfig {
     abstract val enableCamera: Boolean
     abstract val enableAudio: Boolean
     abstract val enableOverlay: Boolean
+    abstract val landscape : Boolean
 }
 data class InitialRecorderConfig(override val enableCamera: Boolean,
                                  override val enableAudio: Boolean,
+                                 override val landscape: Boolean,
                                  val enableMic: Boolean,
                                  val enableInternalAudio: Boolean,
                                  val internalAudioFactor: Float,
@@ -750,4 +754,5 @@ data class InitialRecorderConfig(override val enableCamera: Boolean,
 class InitialStreamConfig(
     override val enableCamera: Boolean,
     override val enableAudio: Boolean,
+    override val landscape: Boolean,
     override val enableOverlay: Boolean = false) : InitialBaseConfig()

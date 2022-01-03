@@ -68,7 +68,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/ten_dp"
             android:gravity="center_vertical"
-            android:hint="Minimum amount ₹2 "
+            android:hint="@string/minium_payment_hint"
             android:inputType="number"
             android:maxLength="8"
             android:padding="@dimen/twelve_dp"
@@ -113,7 +113,7 @@
                 android:layout_marginLeft="@dimen/twelve_dp"
                 android:lineHeight="@dimen/twenty_sp"
                 android:lineSpacingExtra="5.6sp"
-                android:text="All incoming payments in this room will go to the club owner’s bank account." />
+                android:text="@string/incoming_payments_notify_text" />
         </LinearLayout>
 
 

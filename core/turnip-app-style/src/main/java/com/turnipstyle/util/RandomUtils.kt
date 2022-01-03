@@ -1,24 +1,61 @@
 package com.turnipstyle.util
 
+import android.R.attr
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import kotlin.math.roundToInt
+import android.R.attr.path
+import java.util.regex.Matcher
+import java.util.regex.Pattern
+
 
 object RandomUtils {
 
     const val PACKAGE = "gg.turnip.android"
     const val APP_UPDATE_CHECK_TIMESTAMP = "app_update_check_timestamp"
 
-     fun openPlayStore(context : Context) {
+    fun openPlayStore(context: Context) {
         try {
-            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$PACKAGE")))
+            context.startActivity(
+                Intent(
+                    Intent.ACTION_VIEW,
+                    Uri.parse("market://details?id=$PACKAGE")
+                )
+            )
         } catch (e: ActivityNotFoundException) {
-            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=$PACKAGE")))
+            context.startActivity(
+                Intent(
+                    Intent.ACTION_VIEW,
+                    Uri.parse("https://play.google.com/store/apps/details?id=$PACKAGE")
+                )
+            )
         }
     }
 
-    fun showAppUpdateAnnouncement( timestamp : Long) : Boolean {
-        return System.currentTimeMillis() - 24*60*60*1000 > timestamp
+    fun showAppUpdateAnnouncement(timestamp: Long): Boolean {
+        return System.currentTimeMillis() - 24 * 60 * 60 * 1000 > timestamp
+    }
+
+    fun getMinutesFromSeconds(time: Float): String {
+        val minutes: Int = (time / 60).toInt()
+        val remainingSeconds: Int = (time % 60).toInt()
+        return if (remainingSeconds > 9) "$minutes:$remainingSeconds" else "$minutes:0$remainingSeconds"
+    }
+
+
+    fun getYoutubeVideoIDFromURL(youTubeUrl: String?): String {
+        if (youTubeUrl.isNullOrEmpty().not()) {
+            val pattern = "(?<=youtu.be/|watch\\?v=|/videos/|embed\\/)[^#\\&\\?]*"
+            val compiledPattern: Pattern = Pattern.compile(pattern)
+            val matcher: Matcher = compiledPattern.matcher(youTubeUrl)
+            return if (matcher.find()) {
+                matcher.group()
+            } else {
+                ""
+            }
+        }
+        return ""
     }
 }

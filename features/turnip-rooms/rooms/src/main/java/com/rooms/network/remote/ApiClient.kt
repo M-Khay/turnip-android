@@ -16,10 +16,12 @@ import com.rooms.network.data.registration.EndRegistrationRequest
 import com.rooms.network.data.registration.UpdateItemPriceRequest
 import com.rooms.network.data.roomdetails.RaiseHandRequestBody
 import com.rooms.network.data.roomsettings.UpdateRoomInfoRequest
+import com.rooms.network.data.watchparty.CreateWatchPartyRequest
 import com.rooms.network.remote.data.CreateNewClubRequest
 import com.rooms.network.remote.data.CreateNewRoomRequest
 import com.rooms.network.remote.data.FacebookAuthParam
 import com.rooms.network.remote.data.GoogleAuthParam
+import com.rooms.network.reportUser.ReportUserRequest
 import gg.turnip.streamer.utils.AuthUtils
 import gg.turnip.streamer.utils.Config
 import okhttp3.Interceptor
@@ -71,6 +73,8 @@ class ApiClient(context: Context) {
                                 "Build-Number",
                                 Config.getVersionAndBuildNumber(context).second
                             )
+                            .addHeader("Accept-Language",Config.getDeviceLocale())
+
                         if (AuthUtils.isUserTokenPresent()) {
                             requestBuilder.addHeader(
                                 "Authorization", "Bearer ${AuthUtils.getAccessToken()}"
@@ -165,6 +169,9 @@ class ApiClient(context: Context) {
     suspend fun sendDonation(sendDonationRequest: SendDonationRequest) =
         apiService.sendDonation(sendDonationRequest)
 
+    suspend fun reportUser(roomId: String, memberId: String,reportUserRequest: ReportUserRequest) =
+        apiService.reportUser(roomId,memberId,reportUserRequest)
+
     suspend fun getDonations(roomId: String) =
         apiService.getDonations(roomId)
 
@@ -193,6 +200,10 @@ class ApiClient(context: Context) {
     suspend fun raiseHandForRoom(roomId: String, raiseHandRequestBody: RaiseHandRequestBody) = apiService.raiseHandForRoom(roomId,raiseHandRequestBody)
 
     suspend fun updateRoomReaction(roomID: String, reaction: ChangeRoomReactionRequest) = apiService.updateRoomReaction(roomID,reaction)
+
+    suspend fun createWatchParty(roomId: String,request: CreateWatchPartyRequest) = apiService.createWatchParty(roomId, request)
+
+    suspend fun deleteWatchParty(roomId: String) = apiService.deleteWatchParty(roomId)
 
 }
 

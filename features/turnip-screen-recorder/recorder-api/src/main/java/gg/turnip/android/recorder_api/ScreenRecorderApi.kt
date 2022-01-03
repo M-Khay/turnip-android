@@ -3,6 +3,9 @@ package gg.turnip.android.recorder_api
 import android.media.MediaFormat
 
 interface ScreenRecorderApi{
+    companion object {
+        const val RECORD_FOLDER = "Turnip Recording"
+    }
     fun initializeRecorder()
     fun startRecorder(callbackListener :RecorderCallbackListener)
     fun setVideoFormat(videoFormat: MediaFormat?)

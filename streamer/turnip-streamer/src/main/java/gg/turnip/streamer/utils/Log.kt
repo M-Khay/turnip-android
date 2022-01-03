@@ -23,7 +23,7 @@ class Log {
         @JvmStatic
         fun v(tag: String?, msg: String) {
             if (BuildConfig.DEBUG) {
-                Log.v(tag, msg)
+                Log.v(tag, msg.toString())
             }
         }
 
@@ -37,7 +37,7 @@ class Log {
         @JvmStatic
         fun d(tag: String?, msg: String) {
             if (BuildConfig.DEBUG) {
-                Log.d(tag, msg)
+                Log.d(tag, msg.toString())
             }
         }
 
@@ -51,7 +51,7 @@ class Log {
         @JvmStatic
         fun i(tag: String?, msg: String) {
             if (BuildConfig.DEBUG) {
-                Log.i(tag, msg)
+                Log.i(tag, msg.toString())
             }
         }
 
@@ -65,7 +65,7 @@ class Log {
         @JvmStatic
         fun w(tag: String?, msg: String) {
             if (BuildConfig.DEBUG) {
-                Log.w(tag, msg)
+                Log.w(tag, msg.toString())
             }
         }
 
@@ -86,7 +86,7 @@ class Log {
         @JvmStatic
         fun e(tag: String?, msg: String) {
             if (BuildConfig.DEBUG) {
-                Log.e(tag, msg)
+                Log.e(tag, msg.toString())
             }
         }
 

@@ -10,6 +10,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.navigation.findNavController
@@ -39,7 +40,7 @@ class StreamerAddOverlayWidgetFragment : Fragment(),
     private val viewModel: StreamerAddOverlayWidgetViewModel by viewModels(ownerProducer = { requireParentFragment().requireParentFragment().requireParentFragment().requireParentFragment().requireParentFragment() })
     private val bottomSheetViewModel: StreamOverlayWidgetBottomSheetViewModel by viewModels(ownerProducer = { requireParentFragment().requireParentFragment().requireParentFragment().requireParentFragment().requireParentFragment() })
     private val sharedViewModelAdd: StreamAddOverlayWidgetContainerViewModel by navGraphViewModels(R.id.streamer_widget_setup_nav_graph)
-    private val streamerSharedViewModel: StreamerSharedViewModel by viewModels(ownerProducer = { requireParentFragment().requireParentFragment().requireParentFragment().requireParentFragment().requireParentFragment() })
+    private val streamerSharedViewModel: StreamerSharedViewModel by activityViewModels()
 
     override fun onCreateView(
             inflater: LayoutInflater, container: ViewGroup?,
@@ -61,11 +62,10 @@ class StreamerAddOverlayWidgetFragment : Fragment(),
     }
 
     private fun wireObserver() {
-        viewModel.selectedImageURI.observe(viewLifecycleOwner, Observer {
+        streamerSharedViewModel.selectedImageURI.observe(viewLifecycleOwner, Observer {
             it?.run {
                 if (ImageUtil.validateOverlayImageProperties(this, requireContext())) {
-                    viewModel.saveCustomBanner(this,requireContext())
-                    bottomSheetViewModel.setSelectedCustomBanner(CustomBanner(it.toString()))
+                    onValidOverlayUrl(this)
                 } else {
                     Config.showErrorBottomSheetWithCallback(
                             ErrorParam("Error while uploading", "Image resolution is not as per guidelines, Please try uploading again with a resolution of 1920*96 px", "Upload Again", null),
@@ -74,10 +74,15 @@ class StreamerAddOverlayWidgetFragment : Fragment(),
                         openGalleryView()
                     }
                 }
-                viewModel._selectedImageURI.value = null
+                streamerSharedViewModel._selectedImageURI.value = null
             }
         })
 
+    }
+
+    private fun onValidOverlayUrl(uri: Uri) {
+        viewModel.saveCustomBanner(uri,requireContext())
+        bottomSheetViewModel.setSelectedCustomBanner(CustomBanner(uri.toString()))
     }
 
 
@@ -132,13 +137,13 @@ class StreamerAddOverlayWidgetFragment : Fragment(),
         }
         customBannerChange.setOnClickListener {
             bannerSelectionTooltip?.dismiss()
-            viewModel._selectedImageURI.value = uri
+            streamerSharedViewModel._selectedImageURI.value = uri
         }
     }
 
     private fun openGalleryView() {
         if (isAdded) {
-            val mimeTypes = arrayOf("image/jpeg", "image/png")
+            val mimeTypes = arrayOf("image/jpeg", "image/png","image/gif")
             val pickPhoto =
                 Intent(Intent.ACTION_OPEN_DOCUMENT, MediaStore.Images.Media.EXTERNAL_CONTENT_URI)
                     .putExtra(Intent.EXTRA_MIME_TYPES, mimeTypes)

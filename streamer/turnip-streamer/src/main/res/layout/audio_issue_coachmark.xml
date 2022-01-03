@@ -21,7 +21,7 @@
         android:layout_marginStart="@dimen/twelve_dp"
         android:layout_marginEnd="@dimen/twelve_dp"
         android:lineHeight="24sp"
-        android:text="Teammates/viewers can’t hear you?"
+        android:text="@string/audio_coachmark_title"
         app:layout_constraintEnd_toStartOf="@id/cross"
         app:layout_constraintStart_toEndOf="@id/coachmark_iv"
         app:layout_constraintTop_toTopOf="parent" />
@@ -40,7 +40,7 @@
         android:id="@+id/coachmark_content_tv"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:text="It’s not us, it’s Android 😕 Use Turnip Audio Rooms instead of game mic to talk to your team and your viewers!"
+        android:text="@string/audio_coachmark_desc"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@id/coachmark_iv"
         app:layout_constraintTop_toBottomOf="@id/coachmark_title_tv"

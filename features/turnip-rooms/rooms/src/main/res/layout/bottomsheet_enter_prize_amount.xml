@@ -32,7 +32,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/ten_dp"
         android:gravity="top"
-        android:hint="Enter Amount"
+        android:hint="@string/enter_amount"
         android:inputType="number"
         android:maxLength="8"
         android:padding="@dimen/twelve_dp"

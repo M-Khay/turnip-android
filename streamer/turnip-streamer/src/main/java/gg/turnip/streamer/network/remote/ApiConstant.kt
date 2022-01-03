@@ -36,11 +36,17 @@ object ApiConstant {
     const val CLIENT_RTMP_PUBLISH = "/api/v1/rtmp/publish"
     const val CLIENT_RTMP_PUBLISH_DONE = "/api/v1/rtmp/publishdone"
 
+    const val GET_UPLOAD_URL = "/api/v1/uploadUrl"
+
     //kyc
     const val REGISTER_KYC = "/api/v1/users/kyc"
 
     //stream home
     const val STREAM_HOME = "api/v1/streams/home"
+    
+    //Screen recording
+    const val CREATE_RECORDING = "api/v1/recording"
+    const val END_RECORDING = "api/v1/{recordId}/end"
 
     val context = Dispatchers.IO + CoroutineExceptionHandler { _, t ->
         t.printStackTrace()

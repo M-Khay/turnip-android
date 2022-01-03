@@ -31,7 +31,7 @@ class SubscribersOverlayPanel(
     private var subscribersCount = 0
 
     init {
-        fillContent(view)
+        //fillContent(view)
     }
 
     private fun populateSubscribers(list: List<SubscribersOverlayModel>) {
@@ -141,9 +141,11 @@ class SubscribersOverlayPanel(
          * */
 
         Log.e("SubscribersOverlayPanel", "----")
-        wireObserver()
-        subscriberViewModel.setupInitialValue()
-
-        return fillContent(view)
+        if (parentLayout == null) {
+            wireObserver()
+            subscriberViewModel.setupInitialValue()
+            fillContent(view)
+        }
+        return parentLayout!!
     }
 }

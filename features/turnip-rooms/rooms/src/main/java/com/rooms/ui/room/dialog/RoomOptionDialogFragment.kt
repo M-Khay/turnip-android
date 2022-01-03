@@ -19,6 +19,7 @@ class RoomOptionDialogFragment(
         fun shareRoomInvite()
         fun editRoom()
         fun showRoomMembersList()
+        fun audioLobbySettingsClicked()
     }
 
     override fun onCreateView(
@@ -61,14 +62,24 @@ class RoomOptionDialogFragment(
             listener.editRoom()
             dismiss()
         }
+
+        audio_lobby_settings.setOnClickListener {
+            listener.audioLobbySettingsClicked()
+            dismiss()
+        }
     }
 
     private fun setupView() {
-        if (RoomCommonUtils.hasDeleteRoomPermission(permissionList?.toList() ?: arrayListOf())) {
+        if (RoomCommonUtils.hasDeleteRoomPermission(permissionList.toList())) {
             delete_room.visibility = View.VISIBLE
         }
-        if (RoomCommonUtils.hasFetchMemberPermission(permissionList?.toList() ?: arrayListOf())) {
+        if (RoomCommonUtils.hasFetchMemberPermission(permissionList.toList())) {
             room_members.visibility = View.VISIBLE
+        }
+
+        if (RoomCommonUtils.hasEditRoomPermissions(permissionList).not()) {
+            audio_lobby_settings.visibility = View.GONE
+            audio_lobby_settings_icon.visibility = View.GONE
         }
     }
 

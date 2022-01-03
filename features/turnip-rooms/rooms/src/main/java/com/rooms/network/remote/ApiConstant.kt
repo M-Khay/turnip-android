@@ -38,6 +38,7 @@ object ApiConstant {
 
     const val CREATE_ROOM_REGISTRATION = "api/v1/rooms/{roomId}/registration"
     const val CREATE_ORDER = "api/v1/order/"
+    const val REPORT_USER = "api/v1/rooms/{roomId}/members/{memberId}/report"
     const val REGISTRATION_FIELDS = "api/v1/rooms/registrationDefault"
     const val CLUB_ROLE = "/api/v1/clubs/{clubId}/members/{memberId}/roles"
     const val AUDIO_ROOM_ROLE = "/api/v1/rooms/{roomId}/members/{memberId}/publisher"
@@ -45,6 +46,7 @@ object ApiConstant {
     const val ENABLE_DONATION = "api/v1/rooms/{roomId}/donations"
     const val RAISE_HAND = "/api/v1/rooms/{roomId}/raise_hand"
     const val UPDATE_ROOM_REACTION = "/api/v1/rooms/{roomId}/interaction"
+    const val CREATE_WATCH_PARTY = "/api/v1/rooms/{roomId}/watchParty"
 
 
     const val GOOGLE_AUTH = "api/v1/oauth/callback/google"

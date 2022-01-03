@@ -20,7 +20,9 @@ import com.rooms.network.data.roomList.RoomsListResponse
 import com.rooms.network.data.roomdetails.RaiseHandRequestBody
 import com.rooms.network.data.roomdetails.RoomMembersResponse
 import com.rooms.network.data.roomsettings.UpdateRoomInfoRequest
+import com.rooms.network.data.watchparty.CreateWatchPartyRequest
 import com.rooms.network.remote.data.*
+import com.rooms.network.reportUser.ReportUserRequest
 import okhttp3.ResponseBody
 import retrofit2.Response
 import retrofit2.http.*
@@ -181,6 +183,12 @@ interface ApiService {
         @Body sendDonationRequest: SendDonationRequest
     ): Response<DoRegistrationResponse>
 
+
+    @POST(ApiConstant.REPORT_USER)
+    suspend fun reportUser( @Path("roomId") roomId: String, @Path("memberId")  memberId: String,
+        @Body reportUserRequest: ReportUserRequest
+    ): Response<ResponseBody>
+
     @GET(ApiConstant.GET_DONATION)
     suspend fun getDonations(
         @Path("id") id : String
@@ -201,6 +209,17 @@ interface ApiService {
     suspend fun updateRoomReaction(
         @Path("roomId") roomId: String,
         @Body request : ChangeRoomReactionRequest
+    ): Response<Any>
+
+    @POST(ApiConstant.CREATE_WATCH_PARTY)
+    suspend fun createWatchParty(
+        @Path("roomId") roomId: String,
+        @Body request: CreateWatchPartyRequest
+    ) : Response<Any>
+
+    @DELETE(ApiConstant.CREATE_WATCH_PARTY)
+    suspend fun deleteWatchParty(
+        @Path("roomId") roomId: String,
     ): Response<Any>
 
 }

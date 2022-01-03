@@ -1,16 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    xmlns:tools="http://schemas.android.com/tools"
     android:background="@color/color150">
 
     <include
-        layout="@layout/stream_setup_header_layout"
         android:id="@+id/btnBack"
+        layout="@layout/stream_setup_header_layout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_alignParentTop="true" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/colorWhite"
+        android:gravity="center"
+        android:visibility="gone"
+        tools:visibility="visible"
+        android:layout_below="@id/btnBack"
+        android:id="@+id/notification"
+        android:padding="@dimen/eight_dp">
+
+        <ImageView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginRight="@dimen/eight_dp"
+            android:src="@drawable/ic_question_mark_with_red_background" />
+
+        <TextView
+            style="@style/SpaceMedium12spGreyBlack"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text="@string/live_bubble_disappearing" />
+    </LinearLayout>
+
 
     <include
         android:id="@+id/llProgressBar"
@@ -21,19 +47,19 @@
         android:id="@+id/nestedScrollView"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_below="@+id/btnBack"
+        android:layout_below="@+id/notification"
         android:paddingLeft="@dimen/sixteen_dp"
         android:paddingRight="@dimen/sixteen_dp">
 
         <RelativeLayout
             android:layout_width="match_parent"
-            android:layout_marginTop="@dimen/sixteen_dp"
-            android:layout_height="match_parent">
+            android:layout_height="match_parent"
+            android:layout_marginTop="@dimen/sixteen_dp">
 
             <TextView
                 android:id="@+id/tvMood"
-                android:layout_below="@+id/tvMoreGames"
                 style="@style/Space18spGreyLightBold"
+                android:layout_below="@+id/tvMoreGames"
                 android:layout_marginBottom="@dimen/eight_dp"
                 android:text="@string/stream_mood_label" />
 
@@ -42,14 +68,14 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_below="@+id/tvMood"
-                android:layout_marginBottom="@dimen/twenty_four_dp"
-                android:layout_marginTop="@dimen/eight_dp"/>
+                android:layout_marginTop="@dimen/eight_dp"
+                android:layout_marginBottom="@dimen/twenty_four_dp" />
 
             <TextView
                 android:id="@+id/tvTeamOption"
                 style="@style/Space18spGreyLightBold"
-                android:layout_marginBottom="@dimen/ten_dp"
                 android:layout_below="@+id/mood_options"
+                android:layout_marginBottom="@dimen/ten_dp"
                 android:text="@string/stream_team_option_label" />
 
             <androidx.recyclerview.widget.RecyclerView
@@ -57,26 +83,26 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_below="@+id/tvTeamOption"
-                android:layout_marginBottom="@dimen/twenty_four_dp"
-                android:layout_marginTop="@dimen/eight_dp"/>
+                android:layout_marginTop="@dimen/eight_dp"
+                android:layout_marginBottom="@dimen/twenty_four_dp" />
 
             <TextView
                 android:id="@+id/tvLanguages"
                 style="@style/Space18spGreyLightBold"
-                android:layout_marginBottom="@dimen/eight_dp"
                 android:layout_below="@+id/teamOptions"
+                android:layout_marginBottom="@dimen/eight_dp"
                 android:text="@string/stream_language_label" />
 
             <TextView
                 android:id="@+id/languageOptions"
                 style="@style/TVBackgroundGrayBlack12dpSpaceMedium16sp"
+                android:layout_below="@+id/tvLanguages"
+                android:layout_marginTop="@dimen/eight_dp"
+                android:layout_marginBottom="@dimen/one_hundred_twenty_dp"
                 android:drawableEnd="@drawable/ic_down"
                 android:gravity="center_vertical"
                 android:paddingLeft="@dimen/sixteen_dp"
-                android:paddingEnd="@dimen/sixteen_dp"
-                android:layout_below="@+id/tvLanguages"
-                android:layout_marginBottom="@dimen/one_hundred_twenty_dp"
-                android:layout_marginTop="@dimen/eight_dp"/>
+                android:paddingEnd="@dimen/sixteen_dp" />
 
 
             <TextView

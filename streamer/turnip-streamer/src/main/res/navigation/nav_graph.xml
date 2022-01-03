@@ -116,6 +116,9 @@
             android:id="@+id/action_StreamGameSelectFragment_to_StreamMoreGamesDialog"
             app:destination="@id/StreamMoreGamesDialog"
          />
+        <action
+            android:id="@+id/action_StreamGameSelectFragment_to_FAQFragment"
+            app:destination="@id/FAQFragment" />
     </fragment>
     <dialog
         android:id="@+id/StreamGameInstallDialog"

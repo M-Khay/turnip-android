@@ -1,0 +1,27 @@
+<?xml version='1.0' encoding='UTF-8'?><resources>
+    <string name="app_name">Turnip</string>
+    <string name="action_settings">Mga setting</string>
+
+    <!-- Strings used for fragments for navigation -->
+    <string name="first_fragment_label">Unang Fragment</string>
+    <string name="second_fragment_label">Ikalawang Fragment</string>
+    <string name="onboarding_first_lable">Multi-stream na games, mga event sa</string>
+    <string name="onboarding_first_desc">Youtube, Facebook at Twitch LIBRE!</string>
+    <string name="onboarding_second_lable">Madaling i-setup na may mga temang overlay, pamagat </string>
+    <string name="onboarding_second_desc">mungkahi at marami pa! </string>
+    <string name="onboarding_third_lable">mag-vibe sa loob ng mga club at magpatakbo ng masasayang event</string>
+    <string name="onboarding_third_desc">sa iyong komunidad</string>
+    <string name="get_started">Magsimula</string>
+    <string name="try_it">Subukan Ito</string>
+    <string name="my_room">Mga Room</string>
+    <string name="stream_now">Stream na</string>
+    <string name="audio_rooms_introducing_text">IPINAKIKILALA</string>
+    <string name="audio_room_title_text">Audio Rooms</string>
+    <string name="welcome_text_heading">Welcome sa Turnip!</string>
+    <string name="welcome_text_sub_heading">Napakadali ng live streaming at pakikilahok sa iyong komunidad sa Turnip</string>
+    <string name="welcome_text_point_1">Magpatakbo ng mga event na pangkomunidad sa loob ng Clubs at Rooms</string>
+    <string name="welcome_text_point_2">Stream 1000+ na game sa Youtube, Facebook, at Twitch</string>
+    <string name="run_clubs">Magpatakbo ng Clubs</string>
+    <string name="facebook_client_token">4e7dabb4811ccbbb6e6e7c7b0f1559c4</string>
+
+</resources>

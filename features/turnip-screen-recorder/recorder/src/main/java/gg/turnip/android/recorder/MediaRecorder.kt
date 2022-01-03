@@ -1,19 +1,13 @@
 package gg.turnip.screenRecorder.recorder
 
-import android.content.ContentValues
-import android.content.Context
-import android.database.Cursor
 import android.media.MediaCodec
 import android.media.MediaFormat
 import android.media.MediaMuxer
-import android.net.Uri
-import android.os.Environment
-import android.provider.MediaStore
+import android.util.Log
 import gg.turnip.android.recorder_api.RecorderCallbackListener
 import gg.turnip.android.recorder_api.Status
 import gg.turnip.android.util.CodecUtil
 import gg.turnip.screenRecorder.recorder.RtpConstants.IDR
-import java.io.File
 import kotlin.experimental.and
 
 
@@ -44,6 +38,7 @@ class MediaRecorder() {
         this.listener = listener
 
         path?.let { it ->
+            Log.d(TAG, "PAth: $it")
             mediaMuxer = MediaMuxer(it, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
             this.listener = listener
             status = Status.STARTED

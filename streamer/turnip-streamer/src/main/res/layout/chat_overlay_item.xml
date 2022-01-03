@@ -33,27 +33,28 @@
         android:id="@+id/tvUserName"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/five_dp"
+        style="@style/SpaceSemiBold12spGreyMediumNormal"
+        android:lines="1"
+        android:ellipsize="end"
         android:layout_marginEnd="@dimen/ten_dp"
+        android:lineSpacingExtra="4sp"
         android:layout_toEndOf="@+id/flUser"
-        android:fontFamily="@font/space_semibold"
-        tools:text="hello  world"
-        android:textColor="@color/turnipGreyMedium"
-        android:textSize="@dimen/sixteen_sp" />
+        tools:text="hello  asd fsafsadasd asd fasdfdsaf sa asdfasdfasdf sfdfasdfaworld"
+        />
 
     <TextView
         android:id="@+id/tvChatText"
         android:layout_width="wrap_content"
-        tools:text="hello  world"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/five_dp"
+        android:layout_marginTop="@dimen/two_dp"
         android:layout_marginEnd="@dimen/ten_dp"
-
-        android:layout_toEndOf="@+id/tvUserName"
-        android:fontFamily="@font/rubik_regular"
+        android:layout_toEndOf="@+id/flUser"
+        style="@style/Rubik12spWhiteNormal"
+        android:lineSpacingExtra="4sp"
+        android:layout_below="@+id/tvUserName"
         android:maxLines="10"
+        tools:text="hello  asd fsafsadasd asd fasdfdsaf sa asdf asdf asdf sfdfasdfaworld"
         android:paddingTop="1dp"
-        android:textColor="@color/colorWhite"
-        android:textSize="@dimen/sixteen_sp" />
+        />
 
 </RelativeLayout>

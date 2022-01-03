@@ -5,14 +5,16 @@ import gg.turnip.streamer.network.data.*
 import gg.turnip.streamer.network.data.kyc.EarningsResponse
 import gg.turnip.streamer.network.data.kyc.KYCDetailsResponse
 import gg.turnip.streamer.network.data.kyc.KYCMetaData
+import gg.turnip.streamer.network.data.overlay.GetOverlayUrlRequestBody
+import gg.turnip.streamer.network.data.overlay.GetOverlayUrlResponse
+import gg.turnip.streamer.network.data.recording.CreateRecordingRequest
+import gg.turnip.streamer.network.data.recording.CreateRecordingRequestData
+import gg.turnip.streamer.network.data.recording.CreateRecordingResponse
 import gg.turnip.streamer.network.data.stream.StreamHomeResponse
 import gg.turnip.streamer.network.data.thumbnail.GetThumbnailInfoResponse
 import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatReplyOverlayModel
 import gg.turnip.streamer.ui.streamEnd.StreamStatResponse
-import gg.turnip.streamer.ui.streamSetup.gameSelect.GameSetupStreamOptionsResponse
-import gg.turnip.streamer.ui.streamSetup.gameSelect.MeData
-import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamDescParam
-import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamMeDataResponse
+import gg.turnip.streamer.ui.streamSetup.gameSelect.*
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerFBAuthParam
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerGameDescResponse
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerGoogleAuthParam
@@ -31,7 +33,8 @@ interface ApiService {
 
     @GET(ApiConstant.ME_DATA)
     suspend fun getMeData(
-        @Header("Token") accessToken: String
+        @Header("Token") accessToken: String,
+        @Query("userCountry") userCountry: String
     ): Response<StreamMeDataResponse>
 
     @POST(ApiConstant.GAME_DESCRIPTION)
@@ -148,4 +151,18 @@ interface ApiService {
 
     @POST(ApiConstant.CLIENT_RTMP_PUBLISH_DONE)
     suspend fun clientRTMPPublishDone(@Body data: ClientRTMPPublishDone): Response<ResponseBody>
+
+    @GET(ApiConstant.GET_UPLOAD_URL)
+    suspend fun getUploadUrl(
+        @Query("mimeType") mimeType : String,
+        @Query("size") size : Long,
+        @Query("reason") reason : String): Response<GetOverlayUrlResponse>
+
+    @POST(ApiConstant.CREATE_RECORDING)
+    suspend fun createRecording(
+        @Body recordingData: CreateRecordingRequest
+    ) : Response<CreateRecordingResponse>
+
+    @POST(ApiConstant.END_RECORDING)
+    suspend fun endRecording(@Path("recordId") recordId: String) : Response<TurnipResponse>
 }

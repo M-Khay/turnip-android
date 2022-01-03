@@ -8,6 +8,7 @@ import kotlinx.coroutines.Dispatchers
 object Constants {
 
     const val TOOLTIP_TEXT = "tooltip_text"
+    const val SHOW_ADDITIONAL_PERMISSION_FOR_MI = "show_additional_permission_for_mi"
 
     const val UPDATE_VERSION_CODE = "update_versionCode"
     const val ACCESS_TOKEN = "access_token"
@@ -176,6 +177,7 @@ object Constants {
     const val TRACK_DND_ENABLE = "DND Enable"
     const val DID_APP_ENABLE_DND = "did_app_enable_dnd"
     const val CUSTOM_BANNER_URI = "custom_banner_uri"
+    const val IS_CUSTOM_BANNER_URI_GIF = "is_custom_banner_uri_gif"
     const val ROOM_UID = "agoraUid"
     const val FEATURE_REGISTRATION = "FEATURE_REGISTRATION"
     const val KYC_STATUS = "kycStatus"
@@ -185,6 +187,7 @@ object Constants {
     // increment this number everytime you want to show onboarding screen/screen's for a new feature.
     const val NEW_FEATURE_NUMBER = "2"
     const val NEW_USER = "new_user"
+    const val FIREBASE_AUTH = "firebase_token"
     const val SESSION_COUNT = "session_count"
     const val CUSTOM_RTMP = "custom"
     const val RECONNECT_STREAM_COACHMARK = "reconnect_stream_coachmark"
@@ -192,7 +195,12 @@ object Constants {
     const val FA_START_STREAM = "START_STREAM"
     const val FA_END_STREAM = "END_STREAM"
     const val FA_STREAM_CONNECTED = "STREAM_CONNECTED"
+    const val FA_STREAM_FAILED = "STREAM_FAILED"
 
+    const val FA_SETUP_STREAM = "STREAM_SETUP"
+    const val FA_STREAM_INFO = "STREAM_INFO"
+    const val FA_STREAM_SETTINGS = "STREAM_SETTINGS"
+    const val FA_STREAM_PREVIEW = "STREAM_PREVIEW"
 
 
     object Analytics {
@@ -294,7 +302,7 @@ object Coachmark {
 
     const val COACHMARK_1_AUDIO_ISSUES = "coachmark_1_audio_issues"
 
-    fun showAudioIssueCoachmark(coachMarkName: String): Boolean {
+    fun shouldShowCoachmark(coachMarkName: String): Boolean {
         val isUserLoggedIn = AuthUtils.isUserTokenPresent()
         val isFirstSession = Prefs.getInt(Constants.SESSION_COUNT, 0) < 1
         val correctAndroidVersion =

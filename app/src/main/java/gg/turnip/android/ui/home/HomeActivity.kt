@@ -26,6 +26,7 @@ import gg.turnip.android.R
 import gg.turnip.android.`attribution-partner`.AttributionApi
 import gg.turnip.android.ui.bottomsheet.WelcomeDialogFragment
 import gg.turnip.app.update.AppUpdateApi
+import gg.turnip.app.update.AppUpdateApiImpl
 import gg.turnip.app.update.DownloadState
 import gg.turnip.app.update.UpdateType
 import gg.turnip.auth.helper.activity.SignInActivity
@@ -33,7 +34,9 @@ import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.in_app_notification.InAppNotificationApi
 import gg.turnip.platform.App
 import gg.turnip.platform.TurnipActivity
+import gg.turnip.platform.TurnipPlatformApi
 import gg.turnip.platform.TurnipPlatformApiImpl
+import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.streamer.BuildConfig
 import gg.turnip.streamer.StreamerNavHostFragment
 import gg.turnip.streamer.network.remote.Failed
@@ -79,11 +82,6 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         }
 
 
-        viewPager.isUserInputEnabled = false
-        //always open streamer as primary TODO to be removed in future
-        viewPager.postDelayed({
-            bottomNavigationMenu.selectedItemId = R.id.navigation_streamer
-        }, 100)
 
         try {
             setUpInAppHeaderNotificationView()
@@ -105,7 +103,7 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
 
     private fun showAudioIssueNudge() {
         val showAudioIssueCoachmark =
-            Coachmark.showAudioIssueCoachmark(Coachmark.COACHMARK_1_AUDIO_ISSUES)
+            Coachmark.shouldShowCoachmark(Coachmark.COACHMARK_1_AUDIO_ISSUES)
 
         if (showAudioIssueCoachmark) {
             val audioIssueCoachmark by balloon(AudioIssueCoachmark::class)
@@ -126,7 +124,7 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
                     R.id.in_app_header_notification_container,
                     it
                 )
-                fragmentTransaction.commit()
+                fragmentTransaction.commitAllowingStateLoss()
             }
         }
 
@@ -137,11 +135,14 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         val inAppFloatingNotificationFragment =
             App.getAPI(InAppNotificationApi::class.java)?.getInAppFloatingNotificationFragment()
         inAppFloatingNotificationFragment?.let {
-            fragmentTransaction.replace(
-                R.id.in_app_floating_notification_container,
-                it
-            )
-            fragmentTransaction.commit()
+            if (it.isAdded.not()) {
+                fragmentTransaction.replace(
+                    R.id.in_app_floating_notification_container,
+                    it
+                )
+                fragmentTransaction.commitAllowingStateLoss()
+            }
+
         }
 
     }
@@ -172,6 +173,7 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
 
     private fun saveMeResponse(meResponse: MeResponse) {
         storeUserDataToPreference(meResponse.data)
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.loginWithFirebaseApp(meResponse.data.firebaseToken)
     }
 
     //TODO move to central Prefs Util
@@ -186,6 +188,7 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         Prefs.putString(Constants.EMAIL, userData.email ?: "")
         Prefs.putInt(Constants.ROOM_UID, userData.agoraUid ?: 0)
         Prefs.putBoolean(Constants.NEW_USER, userData.newUser)
+        Prefs.putString(Constants.FIREBASE_AUTH, userData.firebaseToken)
         Prefs.putStringSet(Constants.ROOM_PUSHER_CHANNELS, userData.roomPusherChannel)
         storeKYCData(userData)
         Prefs.putBoolean(
@@ -316,22 +319,35 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
 
     private val dynamicLinkSuccessCallback =
         OnSuccessListener<PendingDynamicLinkData> {
-            initUI(true)
+            initUI(true, it)
 
         }
 
     private val dynamicLinkFailureCallback =
         OnFailureListener {
-            initUI(false)
+            initUI(false,null)
         }
 
-    private fun initUI(showBottomSheet: Boolean) {
+    private fun initUI(showBottomSheet: Boolean, pendingDynamicLinkData: PendingDynamicLinkData?) {
+
         val adapter = HomeActivityAdapter(this)
         viewPager.adapter = adapter
         if (showBottomSheet && Prefs.getBoolean(Constants.IS_FIRST_TIME_USER) && resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT) {
             showWelcomeBottomSheet()
         }
         Prefs.putBoolean(Constants.IS_FIRST_TIME_USER, false)
+
+        viewPager.isUserInputEnabled = false
+        //always open streamer as primary TODO to be removed in future
+        val deepLink = pendingDynamicLinkData?.link
+        if (!(deepLink.toString()
+                .contains(gg.turnip.android.util.Constants.ROOM_DEEP_LINK_HOST) ||
+            deepLink.toString().contains(gg.turnip.android.util.Constants.CLUB_DEEP_LINK_HOST))
+        ) {
+            viewPager.postDelayed({
+                bottomNavigationMenu.selectedItemId = R.id.navigation_streamer
+            }, 100)
+        }
     }
 
     private fun showWelcomeBottomSheet() {

@@ -82,6 +82,9 @@ public class OffScreenGlThread
   @Override
   public void addMediaCodecSurface(Surface surface) {
     synchronized (sync) {
+      if (surfaceManager == null) {
+        surfaceManager = new SurfaceManager();
+      }
       surfaceManagerEncoder = new SurfaceManager(surface, surfaceManager);
     }
   }

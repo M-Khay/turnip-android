@@ -72,11 +72,7 @@ class StreamerSetupGameDescriptionFragment : BaseNavFragment(),
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        AnalyticsApiImpl.setScreen(
-            requireContext(),
-            Constants.STREAM_SETUP,
-            Constants.PROP_STREAM_DESCRIPTION
-        )
+        logAnalytics()
 
         showLoadingUI(true)//loader
 
@@ -84,6 +80,16 @@ class StreamerSetupGameDescriptionFragment : BaseNavFragment(),
         wireListeners()
         wireObservers()
 
+    }
+
+    private fun logAnalytics() {
+        AnalyticsApiImpl.setScreen(
+            requireContext(),
+            Constants.STREAM_SETUP,
+            Constants.PROP_STREAM_DESCRIPTION
+        )
+        AnalyticsApiImpl.trackOnFirebase(requireContext(),Constants.FA_STREAM_INFO,null)
+        AnalyticsApiImpl.trackOnFacebook(requireContext(),Constants.FA_STREAM_INFO)
     }
 
     private fun wireListeners() {

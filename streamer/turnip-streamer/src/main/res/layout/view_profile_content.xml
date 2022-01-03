@@ -79,6 +79,9 @@
             <include layout="@layout/view_kyc_payments"
                 android:id="@+id/view_kyc_payments"
                 android:visibility="invisible"/>
+            <include layout="@layout/payments_coming_soon_view"
+                android:id="@+id/payments_coming_soon"
+                android:visibility="gone"/>
 
         </FrameLayout>
 

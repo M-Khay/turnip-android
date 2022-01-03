@@ -1,0 +1,27 @@
+<?xml version='1.0' encoding='UTF-8'?><resources>
+    <string name="app_name">Turnip</string>
+    <string name="action_settings">Настройки</string>
+
+    <!-- Strings used for fragments for navigation -->
+    <string name="first_fragment_label">Первый фрагмент</string>
+    <string name="second_fragment_label">Второй фрагмент</string>
+    <string name="onboarding_first_lable">Транслируйте игры и события на Youtube,</string>
+    <string name="onboarding_first_desc">Facebook и Twitch одновременно и БЕСПЛАТНО!</string>
+    <string name="onboarding_second_lable">Готовые темы, рекомендации </string>
+    <string name="onboarding_second_desc">и прочие настройки — проще простого! </string>
+    <string name="onboarding_third_lable">Играйте в клубах или проводите крутые события</string>
+    <string name="onboarding_third_desc">со своим сообществом!</string>
+    <string name="get_started">Начать</string>
+    <string name="try_it">Попробуйте</string>
+    <string name="my_room">Комнаты</string>
+    <string name="stream_now">Транслировать</string>
+    <string name="audio_rooms_introducing_text">ПРЕДСТАВЛЯЕМ</string>
+    <string name="audio_room_title_text">Аудиокомнаты</string>
+    <string name="welcome_text_heading">Добро пожаловать в Turnip!</string>
+    <string name="welcome_text_sub_heading">Общаться с сообществом и проводить трансляции проще с Turnip</string>
+    <string name="welcome_text_point_1">Проводите события с сообществом в клубах и комнатах</string>
+    <string name="welcome_text_point_2">Транслируйте более 1000 игр на Youtube, Facebook и Twitch</string>
+    <string name="run_clubs">Создать клубы</string>
+    <string name="facebook_client_token">4e7dabb4811ccbbb6e6e7c7b0f1559c4</string>
+
+</resources>

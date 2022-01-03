@@ -8,6 +8,7 @@ import android.os.Environment
 import android.provider.MediaStore
 import gg.turnip.android.recorder_api.RecorderCallbackListener
 import gg.turnip.android.recorder_api.ScreenRecorderApi
+import gg.turnip.android.recorder_api.ScreenRecorderApi.Companion.RECORD_FOLDER
 import gg.turnip.screenRecorder.recorder.MediaRecorder
 import java.io.File
 
@@ -15,7 +16,7 @@ class ScreenRecorderApiImpl(val context: android.content.Context) : ScreenRecord
     private var recorder: MediaRecorder? = null
 
     private fun getRecordingPath(): String? {
-        val folderName = "Turnip Video"
+        val folderName = RECORD_FOLDER
         return if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
 
             val contentResolver = context.contentResolver
@@ -60,7 +61,7 @@ class ScreenRecorderApiImpl(val context: android.content.Context) : ScreenRecord
             var cursor: Cursor? = context.contentResolver.query(this, null, null, null, null)
             if (cursor != null) {
                 cursor.moveToFirst()
-                path = cursor.getString(cursor.getColumnIndex(MediaStore.Images.Media.DATA))
+                path = cursor.getString(cursor.getColumnIndex(MediaStore.Images.Media.RELATIVE_PATH))
                 cursor.close()
             }
         }

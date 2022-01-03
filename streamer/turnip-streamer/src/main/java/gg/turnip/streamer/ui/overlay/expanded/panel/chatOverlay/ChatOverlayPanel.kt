@@ -47,7 +47,7 @@ class ChatOverlayPanel(
     private var chatCount = 0
 
     init {
-        fillContent(view)
+        //fillContent(view)
     }
 
     private fun populateChat(list: List<ChatOverlayModel>) {
@@ -207,16 +207,18 @@ class ChatOverlayPanel(
     }
 
     override fun getView(): View {
-        chatViewModel.setupInitialValue()
-        val view = fillContent(view)
-        wireObserver()
-        wireListener()
-        return view
+        if (parentLayout == null) {
+            chatViewModel.setupInitialValue()
+            fillContent(view)
+            wireObserver()
+            wireListener()
+        }
+        return parentLayout!!
     }
 
     private fun wireListener() {
         chatAlertSwitchCompat?.setOnCheckedChangeListener { _, _ ->
-            chatViewModel.toggleShowChatPopup()
+            chatViewModel.toggleShowChatPopup(view.context)
         }
     }
 

@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <View
+        android:id="@+id/panel"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@android:color/transparent"
+        android:clickable="true"
+        android:focusable="true" />
+
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/youtube_controls_container"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:padding="@dimen/eight_dp"
+        android:visibility="gone"
+        tools:visibility="visible">
+
+        <ProgressBar
+            android:id="@+id/progressbar"
+            style="?android:attr/progressBarStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <ImageView
+            android:id="@+id/close_video"
+            android:layout_width="@dimen/twenty_dp"
+            android:layout_height="@dimen/twenty_dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:srcCompat="@drawable/ic_cross_video"/>
+
+        <ImageView
+            android:id="@+id/full_screen_toggle"
+            android:layout_width="@dimen/thirty_two_dp"
+            android:layout_height="@dimen/thirty_two_dp"
+            app:layout_constraintBottom_toTopOf="@id/player_seekbar"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:srcCompat="@drawable/ic_expand_icon"
+            android:layout_marginEnd="@dimen/eight_dp"
+            android:padding="@dimen/four_dp"/>
+
+        <ImageView
+            android:id="@+id/speaker_control"
+            android:layout_width="@dimen/thirty_two_dp"
+            android:layout_height="@dimen/thirty_two_dp"
+            android:layout_marginEnd="@dimen/four_dp"
+            app:layout_constraintBottom_toTopOf="@id/player_seekbar"
+            app:layout_constraintEnd_toStartOf="@id/full_screen_toggle"
+            app:srcCompat="@drawable/ic_speaker_icon"
+            android:padding="@dimen/four_dp"/>
+
+        <ImageView
+            android:id="@+id/toggle_play_pause"
+            android:layout_width="@dimen/thirty_two_dp"
+            android:layout_height="@dimen/thirty_two_dp"
+            android:background="@drawable/selector_play_pause"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <ImageView
+            android:id="@+id/go_backwards"
+            android:layout_width="@dimen/thirty_two_dp"
+            android:layout_height="@dimen/thirty_two_dp"
+            android:layout_marginEnd="@dimen/twenty_four_dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/toggle_play_pause"
+            app:layout_constraintTop_toTopOf="parent"
+            app:srcCompat="@drawable/ic_rewind"/>
+
+        <ImageView
+            android:id="@+id/go_forwards"
+            android:layout_width="@dimen/thirty_two_dp"
+            android:layout_height="@dimen/thirty_two_dp"
+            android:layout_marginStart="@dimen/twenty_four_dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toEndOf="@id/toggle_play_pause"
+            app:layout_constraintTop_toTopOf="parent"
+            app:srcCompat="@drawable/ic_forward"/>
+
+        <LinearLayout
+            android:id="@+id/host_paused_ui"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            android:background="@drawable/background_rounded_corner_grey_darkest_opacity70_16dp"
+            android:paddingStart="@dimen/twelve_dp"
+            android:paddingEnd="@dimen/twelve_dp"
+            android:paddingTop="@dimen/four_dp"
+            android:paddingBottom="@dimen/four_dp"
+            android:gravity="center"
+            android:visibility="gone">
+
+            <ImageView
+                app:srcCompat="@drawable/overlay_pause"
+                android:layout_width="@dimen/twelve_dp"
+                android:layout_height="@dimen/twelve_dp"
+                app:tint="@color/turnip_white"
+                android:layout_marginEnd="@dimen/four_dp"/>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Host paused the video"
+                style="@style/Space12spWhiteBold"/>
+
+        </LinearLayout>
+
+        <SeekBar
+            android:id="@+id/player_seekbar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/six_dp"
+            android:progressDrawable="@drawable/seekbar_progress_red"
+            android:thumb="@drawable/youtube_seekbar_thumb"
+            app:layout_constraintBottom_toBottomOf="parent"/>
+
+        <TextView
+            android:id="@+id/video_current_progress"
+            style="@style/Space10spWhiteMedium"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/twelve_dp"
+            android:layout_marginBottom="@dimen/eight_dp"
+            app:layout_constraintBottom_toTopOf="@id/player_seekbar"
+            app:layout_constraintStart_toStartOf="@id/player_seekbar"
+            tools:text="1:00:34 / 2:05:34" />
+
+        <SeekBar
+            android:id="@+id/audio_seekbar"
+            android:layout_width="200dp"
+            android:layout_height="wrap_content"
+            android:progressDrawable="@drawable/seekbar_progress_red"
+            android:thumb="@drawable/youtube_seekbar_thumb"
+            app:layout_constraintBottom_toBottomOf="@id/speaker_control"
+            app:layout_constraintTop_toTopOf="@id/speaker_control"
+            app:layout_constraintEnd_toStartOf="@id/speaker_control"
+            android:progress="100"
+            android:thumbTint="@color/colorAccent"
+            android:progressTint="@color/colorAccent"
+            android:max="100"
+            android:visibility="gone"/>
+
+
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>

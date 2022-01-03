@@ -10,7 +10,7 @@
         style="@style/SpaceSemiBold14spGreyMediumNormal"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Audience"
+        android:text="@string/audience_text"
         app:layout_constraintStart_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 

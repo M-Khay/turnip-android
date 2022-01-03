@@ -33,7 +33,7 @@ class RoomsOverlayPanel(
     private var roomView : View? = null
 
     init {
-        fillContent(view)
+        //fillContent(view)
     }
 
     private fun fillContent(view: View): View {
@@ -107,10 +107,11 @@ class RoomsOverlayPanel(
     }
 
     override fun getView(): View {
-        val view = fillContent(view)
-        wireObserver(view)
-        wireListener()
-        return view
+        if (parentLayout == null) {
+            fillContent(view)
+            wireObserver(view)
+        }
+        return parentLayout!!
     }
 
     private fun updateView() {
@@ -132,10 +133,6 @@ class RoomsOverlayPanel(
             }
         }
         return
-    }
-
-    private fun wireListener() {
-
     }
 
     private fun wireObserver(view: View) {

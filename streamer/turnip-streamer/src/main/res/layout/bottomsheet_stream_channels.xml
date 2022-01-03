@@ -52,7 +52,7 @@
             android:id="@+id/emptyChannel"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="No Channels"
+            android:text="@string/no_channels"
             android:layout_marginBottom="@dimen/twenty_four_dp"
             android:fontFamily="@font/space_semibold"
             android:textColor="@color/colorWhite"

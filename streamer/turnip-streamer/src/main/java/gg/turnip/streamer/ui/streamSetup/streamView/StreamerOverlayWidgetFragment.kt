@@ -20,6 +20,7 @@ import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.Observer
+import androidx.lifecycle.observe
 import androidx.navigation.fragment.findNavController
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.engine.DiskCacheStrategy
@@ -38,18 +39,18 @@ import gg.turnip.streamer.db.CustomBanner
 import gg.turnip.streamer.infobar.InfoBarModel
 import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
 import gg.turnip.streamer.screenCapture.ScreenCaptureManager
+import gg.turnip.streamer.ui.overlay.AdditionalPermissionOverlay
+import gg.turnip.streamer.ui.coachmark.CustomOverlayCoachmark
 import gg.turnip.streamer.ui.overlay.OverlayManager
+import gg.turnip.streamer.ui.streamSetup.bottomSheet.AdditionalPermissionRationalBottomSheet
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.PermissionDescriptionBottomSheet
-import gg.turnip.streamer.utils.Constants
-import gg.turnip.streamer.utils.PermissionHelper
-import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_SCREEN_CAPTURE_FOR_STREAMING
-import gg.turnip.streamer.utils.Prefs
-import gg.turnip.streamer.utils.ui.CustomBannerTooltipHelper
 import gg.turnip.streamer.utils.*
+import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_SCREEN_CAPTURE_FOR_STREAMING
+import gg.turnip.streamer.utils.ui.CustomBannerTooltipHelper
 import gg.turnip.streamer.utils.ui.InfoBarTooltipHelper
 import gg.turnip.streamer.utils.ui.InfoTooltip
 import kotlinx.android.synthetic.main.fragment_streamer_overlay_widget.*
-import java.lang.Exception
+import java.util.*
 
 
 class StreamerOverlayWidgetFragment : BaseNavFragment() {
@@ -63,6 +64,7 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
     private var cameraManager: TurnipCameraManager? = null
     private var rootView: View? = null
     private var firstLoad: Boolean = true
+    var additionalPermissionView : AdditionalPermissionOverlay? = null
 
 
     @SuppressLint("SourceLockedOrientationActivity")
@@ -104,12 +106,18 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
                 decorView.systemUiVisibility = flags
             }
         }
+        logAnalytics()
+        return inflater.inflate(R.layout.fragment_streamer_overlay_widget, container, false)
+    }
+
+    private fun logAnalytics() {
         AnalyticsApiImpl.setScreen(
             requireContext(),
             Constants.STREAM_SETUP,
             Constants.PROP_STREAM_PREVIEW
         )
-        return inflater.inflate(R.layout.fragment_streamer_overlay_widget, container, false)
+        AnalyticsApiImpl.trackOnFirebase(requireContext(),Constants.FA_STREAM_PREVIEW,null)
+        AnalyticsApiImpl.trackOnFacebook(requireContext(),Constants.FA_STREAM_PREVIEW)
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -132,9 +140,23 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
             wireObserver()
             // setting up previously selected options for streaming like infoBar,micEnabled,cam
             setUpPreviousSelections()
+
+            showAnimatedOverlayOnboarding()
         }
 
         viewModel.getOverlayInfo()
+
+
+        //viewModel.getOverlayInfo()
+    }
+
+    private fun showAnimatedOverlayOnboarding() {
+        if (Coachmark.shouldShowCoachmark("COACHMARK_GIF_OVERLAY")) {
+                val coachmarkGifOverlay by balloon(CustomOverlayCoachmark::class)
+                coachmarkGifOverlay?.showAlignBottom(widget,480,160)
+
+        }
+
     }
 
     private fun setUpPreviousSelections() {
@@ -143,14 +165,7 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
 
     override fun onActivityCreated(savedInstanceState: Bundle?) {
         super.onActivityCreated(savedInstanceState)
-       /* viewModel.isCameraPermissionGranted(
-            if (PermissionHelper.shouldAskPermission()) {
-                PermissionHelper.hasPermissionsGranted(
-                    requireContext(),
-                    listOf<String>(Manifest.permission.CAMERA)
-                )
-            } else true
-        )*/
+
         viewModel.isAudioPermissionGranted(
             if (PermissionHelper.shouldAskPermission()) {
                 PermissionHelper.hasPermissionsGranted(
@@ -160,7 +175,14 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
             } else true
         )
 
-        cameraManager = TurnipCameraManager(requireContext(), camera_preview)
+        cameraManager = TurnipCameraManager(requireContext(), camera_preview, object: TurnipCameraManager.TurnipCameraManagerStateListener{
+            override fun onCameraAccessSuccessful() {
+            }
+
+            override fun onCameraAccessFailed(exception: Exception) {
+            }
+
+        })
         //Called here in case ViewModel is created before View is created
         enableMic(true)
     }
@@ -432,7 +454,7 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
                 when (it) {
                     OverlayBannerType.CUSTOM_BANNER -> {
                         rootView?.let {
-                            val generatedBitmap = setBitmapToViewFromURI(
+                            val generatedBitmap = setBitmapToViewFromCustomURI(
                                 requireContext(),
                                 info_bar, viewModel.customBanner?.imageUri!!
                             )
@@ -458,10 +480,11 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
                                     requireContext(),
                                     info_bar, viewModel.infoBar?.imageUri!!
                                 )
-                                if(generatedBitmap == null) {
-                                    TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)?.logException(
-                                        Exception("Default InfoBar bitmap generation from image is null")
-                                    )
+                                if (generatedBitmap == null) {
+                                    TurnipPlatformApiImpl.getApp()
+                                        .getAPI(TurnipCrashReportingApi::class.java)?.logException(
+                                            Exception("Default InfoBar bitmap generation from image is null")
+                                        )
                                 }
                             } else {
                                 setBitmapToView(
@@ -485,7 +508,8 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
                                 }
                             }
                             sharedViewModel.infoBarSet = true
-                            sharedViewModel.infobarModel.isCustomOverlay = false // set this if user has not streamed yet after setting default overlay
+                            sharedViewModel.infobarModel.isCustomOverlay =
+                                false // set this if user has not streamed yet after setting default overlay
                         }
 
                     }
@@ -507,7 +531,11 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
                 ) {
                     OverlayManager.requestOverlayPermission(requireParentFragment().requireParentFragment())
                 } else {
-                    startScreenCapture()
+                    if (requireAdditionalPermission()) {
+                        showRationalForAddtionalPermission()
+                    } else {
+                        startScreenCapture()
+                    }
                 }
                 //sharedViewModel.fetchStreamDetails()
             }
@@ -539,11 +567,11 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
             }
         })
 
-        sharedViewModel.overlayPermissionGranted.observe(viewLifecycleOwner, Observer {
-            if (it && !OverlayManager.requireDrawOverlaysPermission(requireContext())) {
-                startScreenCapture()
-            }
-        })
+//        sharedViewModel.overlayPermissionGranted.observe(viewLifecycleOwner, Observer {
+//            if (it && !OverlayManager.requireDrawOverlaysPermission(requireContext())) {
+//                startScreenCapture()
+//            }
+//        })
 
         sharedViewModel.infobarModel.overlayDownloadState.observe(viewLifecycleOwner, Observer {
             loading_view.visibility =
@@ -571,6 +599,11 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
                 }
         })
 
+        sharedViewModel.overlayUploadLoader.observe(viewLifecycleOwner) {
+            if (it) loading_view.visibility = View.VISIBLE
+            else loading_view.visibility = View.GONE
+        }
+
         viewModel.showLoader.observe(viewLifecycleOwner, Observer {
             if (it) loading_view.visibility =
                 View.VISIBLE
@@ -594,6 +627,11 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
         viewModel.clearOverlay.observe(viewLifecycleOwner, Observer {
             //TODO: overlay got removed from server, update if required
         })
+    }
+
+    private fun showRationalForAddtionalPermission() {
+        val dialog = AdditionalPermissionRationalBottomSheet()
+        dialog.show(childFragmentManager, "request_dditional_permission")
     }
 
     private fun showCameraPreview(show: Boolean) {
@@ -644,10 +682,39 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         // specific request code for audio permission when asked from dialog
         if (requestCode == PermissionHelper.REQUEST_CODE_AUDIO) {
-            if (PermissionHelper.hasPermissionsGranted(requireContext(), listOf(Manifest.permission.RECORD_AUDIO))) {
+            if (PermissionHelper.hasPermissionsGranted(
+                    requireContext(),
+                    listOf(Manifest.permission.RECORD_AUDIO)
+                )
+            ) {
                 onStartStreamClicked()
             }
         }
+    }
+
+    fun requireAdditionalPermission(): Boolean {
+        val hasShownPermission = Prefs.getBoolean(Constants.SHOW_ADDITIONAL_PERMISSION_FOR_MI, true)
+        return hasShownPermission && ("xiaomi" == Build.MANUFACTURER.toLowerCase(Locale.ROOT))
+    }
+
+    fun destroyAdditionalPermissionView(){
+        additionalPermissionView?.destroyAdditionalPermissionView()
+    }
+    fun requestAdditionalPermission(){
+//         additionalPermissionView  = AdditionalPermissionOverlay(requireContext())
+//        additionalPermissionView?.showAdditionalPermissionOverlayView()
+        Prefs.putBoolean(Constants.SHOW_ADDITIONAL_PERMISSION_FOR_MI, false)
+        try{
+        OverlayManager.requestAdditionalOverlayPermission(this)
+        }catch (exception :Exception){
+            TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                ?.logExceptionWithMessage(
+                    java.lang.Exception("Error While showing additional Permission page"),
+                    "${exception.message}"
+                )
+        }
+//        val intent = Intent(Settings.ACTION_SECURITY_SETTINGS)
+//        startActivity(intent)
     }
 
 }

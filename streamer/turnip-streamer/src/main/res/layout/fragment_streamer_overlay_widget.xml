@@ -154,7 +154,6 @@
                 android:layout_height="@dimen/zero_dp"
                 android:background="@color/overlayBackground"
                 android:scaleType="centerInside"
-                android:src="@drawable/game_preview_placeholder"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintHorizontal_bias="0.0"
                 app:layout_constraintStart_toStartOf="parent"

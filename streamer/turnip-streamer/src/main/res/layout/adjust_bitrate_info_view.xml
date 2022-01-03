@@ -24,7 +24,7 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/eight_dp"
         android:lineSpacingExtra="4sp"
-        android:text="Your internet connection is unstable. Try reducing the bitrate."
+        android:text="@string/internet_connection_unstable"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@id/image"
         app:layout_constraintTop_toTopOf="parent" />

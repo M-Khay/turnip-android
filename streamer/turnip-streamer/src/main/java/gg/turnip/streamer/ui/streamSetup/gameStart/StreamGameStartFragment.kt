@@ -41,6 +41,7 @@ import gg.turnip.streamer.network.data.stream.StreamHomeResponse
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.service.StreamService
+import gg.turnip.streamer.service.isStreaming
 import gg.turnip.streamer.utils.*
 import gg.turnip.streamer.utils.Constants.STREAM_ANNOUNCEMENT
 import gg.turnip.tunrip_rooms_api.RoomsApi
@@ -68,7 +69,7 @@ class StreamGameStartFragment() : BaseNavFragment() {
                     StreamService::class.java
                 )
             ) {
-                if (StreamService.streamRunning) findNavController().navigate(
+                if (StreamService.streamState.isStreaming()) findNavController().navigate(
                     R.id.action_StreamGameStartFragment_to_StreamOngoingFragment
                 )
                 if(StreamService.recordingRunning) findNavController().navigate(R.id.action_StreamGameStartFragment_to_recordingOngoingFragment)

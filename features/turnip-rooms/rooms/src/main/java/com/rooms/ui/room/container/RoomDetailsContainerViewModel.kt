@@ -7,6 +7,7 @@ import android.os.Handler
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import com.rooms.network.data.editroom.EditAudioLobbySettingsRequest
 import com.rooms.network.data.editroom.HostNoteData
 import com.rooms.network.data.editroom.UpdateHostNote
 import com.rooms.network.data.registration.DoRegistrationResponse
@@ -16,6 +17,7 @@ import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.remote.ApiClient
 import com.rooms.service.event.RoomEvent
 import com.rooms.service.event.RoomRxBus
+import com.rooms.ui.room.details.RoomAudioLobbyViewModel
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.ApiConstant
@@ -58,8 +60,11 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
         MutableLiveData()
     val roomRegistrationDetails: LiveData<StatefulResult<RoomRegistrationResponseDetails>> get() = _roomRegistrationDetails
 
-    val roomStatusEvent: MutableLiveData<RoomEvent> = MutableLiveData()
+    private val _audioLobbySetting: MutableLiveData<StatefulResult<RoomDetailsResponse>> =
+        MutableLiveData()
+    val audioLobbySetting: LiveData<StatefulResult<RoomDetailsResponse>> get() = _audioLobbySetting
 
+    val roomStatusEvent: MutableLiveData<RoomEvent> = MutableLiveData()
 
     fun onCreate() {
         listenForRoomEvents()
@@ -176,6 +181,25 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
             } catch (e: Exception) {
                 TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
                     ?.logExceptionWithMessage(e, "API : /api/v1/rooms/{roomId}/members")
+
+            }
+        }
+    }
+
+    fun editAudioLobbySettings(roomId: String,context: Context, editAudioLobbySettingsRequest : EditAudioLobbySettingsRequest) {
+        scope.launch(ApiConstant.context) {
+            try {
+                val data =
+                    StatefulResponseHandler(_audioLobbySetting) {
+                        repository.editAudioLobbySettings(roomId, editAudioLobbySettingsRequest)
+                    }.handleResponse(
+                        context
+                    )
+                Log.d(RoomAudioLobbyViewModel.TAG, data.toString())
+
+            } catch (e: Exception) {
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : /api/v1/rooms/{roomId}")
 
             }
         }

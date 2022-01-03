@@ -5,20 +5,14 @@ import android.content.Context
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
-import com.google.firebase.database.*
-import com.rooms.firebaseDatabase.data.RoomInfoResponse
-import com.rooms.firebaseDatabase.data.WatchPartyResponse
 import com.rooms.network.data.audioLobby.ChangeRoomReactionRequest
 import com.rooms.network.data.audioLobby.ChangeUserAudioLobbyRoleRequest
 import com.rooms.network.data.clubsettings.UpdateClubDetailsRequest
-import com.rooms.network.data.editroom.EditAudioLobbySettingsRequest
 import com.rooms.network.data.roomdetails.RaiseHandRequestBody
-import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RoomMembersResponse
 import com.rooms.network.data.roomsettings.UpdateRoomInfoRequest
 import com.rooms.network.data.roomsettings.UpdateRoomRequestBody
 import com.rooms.network.data.watchparty.CreateWatchPartyRequest
-import gg.turnip.realtime.firebaseDatabase.data.WatchPartyPlayerInfo
 import com.rooms.network.remote.ApiClient
 import com.rooms.service.event.RoomEvent
 import com.rooms.service.event.RoomRxBus
@@ -27,6 +21,7 @@ import com.rooms.ui.bottomSheetDialog.AudioSource
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
+import gg.turnip.realtime.firebaseDatabase.data.WatchPartyPlayerInfo
 import gg.turnip.streamer.network.remote.ApiConstant
 import gg.turnip.streamer.network.remote.StatefulResponseHandler
 import gg.turnip.streamer.network.remote.StatefulResult
@@ -81,17 +76,7 @@ class RoomAudioLobbyViewModel(val context: Application) : AndroidViewModel(conte
         MutableLiveData()
     val roomReactionResponse: LiveData<StatefulResult<Any>> get() = _roomReactionResponse
 
-    //add watch party
-    private val _addWatchPartyResponse: MutableLiveData<StatefulResult<Any>> =
-        MutableLiveData()
-    val addWatchPartyResponse: LiveData<StatefulResult<Any>> get() = _addWatchPartyResponse
-
-
     val roomStatusEvent: MutableLiveData<RoomEvent> = MutableLiveData()
-
-    val roomFirebaseDBData: MutableLiveData<RoomInfoResponse> = MutableLiveData()
-
-    val watchPartyFirebaseDBData: MutableLiveData<WatchPartyResponse> = MutableLiveData()
 
     var audioSource: AudioSource = AudioSource.SPEAKER
 
@@ -116,18 +101,6 @@ class RoomAudioLobbyViewModel(val context: Application) : AndroidViewModel(conte
     private fun onNewRoomEvent(it: RoomEvent) {
         roomStatusEvent.postValue(it)
     }
-
-//    fun getRoomDetails(roomId: String?, activity: Activity) {
-//        scope.launch(ApiConstant.context) {
-//            val data =
-//                StatefulResponseHandler(_roomDetails) {
-//                    repository.getRoomDetails(roomId)
-//                }.handleResponse(
-//                    activity
-//                )
-//            Log.d("RoomsDetailsResponse", data.toString())
-//        }
-//    }
 
     fun fetchMemberList(roomId: String, context: Context) {
         scope.launch(ApiConstant.context) {
@@ -290,17 +263,6 @@ class RoomAudioLobbyViewModel(val context: Application) : AndroidViewModel(conte
         }
     }
 
-    fun subscribeToFirebaseDB(channelKey: String?) {
-        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.subscribeToAudioRoom(channelKey,valueEventListener)
-        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.subscribeToWatchParty(channelKey,watchPartyListener)
-    }
-
-
-    fun unsubscribeToFirebase(channelKey: String?) {
-        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.unsubscribeToAudioRoom(channelKey,valueEventListener)
-        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.unsubscribeToWatchParty(channelKey,watchPartyListener)
-    }
-
     fun addReactionForRoom(roomID: String, reaction: String) {
         scope.launch(ApiConstant.context) {
             try{
@@ -316,79 +278,6 @@ class RoomAudioLobbyViewModel(val context: Application) : AndroidViewModel(conte
                     ?.logExceptionWithMessage(e, "API : api/v1/rooms/$roomID/interaction")
 
             }
-        }
-    }
-
-    fun createWatchParty(roomID: String, url : String, title: String) {
-        scope.launch(ApiConstant.context) {
-            try{
-                val data =
-                    StatefulResponseHandler(_addWatchPartyResponse) {
-                        repository.createWatchParty(roomID, CreateWatchPartyRequest(url,title))
-                    }.handleResponse(
-                        context
-                    )
-                Log.d("createWatchParty", data.toString())
-            } catch (e: Exception) {
-                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
-                    ?.logExceptionWithMessage(e, "API : api/v1/rooms/$roomID/watchParty")
-            }
-        }
-    }
-
-    fun deleteWatchParty(roomID: String) {
-        scope.launch(ApiConstant.context) {
-            try{
-                val data =
-                    StatefulResponseHandler(_addWatchPartyResponse) {
-                        repository.deleteWatchParty(roomID)
-                    }.handleResponse(
-                        context
-                    )
-                Log.d("deleteWatchParty", data.toString())
-            } catch (e: Exception) {
-                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
-                    ?.logExceptionWithMessage(e, "API : api/v1/rooms/$roomID/watchParty")
-            }
-        }
-    }
-
-    fun updateWatchPartyPlayerInfo(roomId: String,playerInfo: WatchPartyPlayerInfo) {
-        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.updatePlayerInfo(roomId,playerInfo)
-    }
-
-
-    private val valueEventListener: ValueEventListener = object : ValueEventListener {
-        override fun onDataChange(snapshot: DataSnapshot) {
-            try {
-                val data: RoomInfoResponse? = snapshot.getValue(RoomInfoResponse::class.java)
-                roomFirebaseDBData.postValue(data)
-                Log.d(TAG, "onDataChange: members ${data?.members}")
-            } catch (e: Exception) {
-                Log.e(TAG, "onDataChange: ${e.localizedMessage}", e)
-            }
-
-        }
-
-        override fun onCancelled(error: DatabaseError) {
-            Log.e(TAG, "Can't listen to query $error", error.toException())
-        }
-    }
-
-    private val watchPartyListener: ValueEventListener = object : ValueEventListener {
-        override fun onDataChange(snapshot: DataSnapshot) {
-            try {
-                val data: WatchPartyResponse? = snapshot.getValue(WatchPartyResponse::class.java)
-                watchPartyFirebaseDBData.postValue(data)
-                Log.d(TAG, "onWatchPartyDataChange:  $data")
-            } catch (e: Exception) {
-                Log.e(TAG, "onWatchPartyDataChange: ${e.localizedMessage}", e)
-            }
-
-        }
-
-        override fun onCancelled(error: DatabaseError) {
-            Log.e(TAG, "Can't listen to query $error", error.toException())
         }
     }
 

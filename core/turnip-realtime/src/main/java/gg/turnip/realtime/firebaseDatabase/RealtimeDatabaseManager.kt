@@ -40,7 +40,7 @@ class RealtimeDatabaseManager {
     fun subscribeToRoomChat(channelKey: String?,clubKey : String?, childEventListener: ChildEventListener ) {
         if (channelKey != null && clubKey != null) {
             Log.d(TAG, "subscribeToRoomChat: $channelKey $clubKey")
-            getRoomChatToObserve(channelKey,clubKey).ref.child("message")
+            getRoomChatToObserve(channelKey,clubKey).ref.child("message").limitToLast(500)
                 .addChildEventListener(childEventListener)
         }
     }

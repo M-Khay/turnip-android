@@ -32,8 +32,6 @@ import com.rooms.ui.room.hostnote.RoomHostNoteBottomSheet
 import com.rooms.util.RoomCommonUtils
 import com.rooms.util.RoomPrefsUtil
 import gg.turnip.chat.ui.data.RoomChatMessage
-import gg.turnip.chat.ui.interfaces.OnItemClickListener
-import gg.turnip.chat.ui.interfaces.OnItemLongClickListener
 import gg.turnip.realtime.firebaseDatabase.data.ReadOffsetChat
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Constants
@@ -49,6 +47,9 @@ class RoomChatFragment : Fragment() {
 
     private var shouldUpdateBadgeCount: Boolean = false
     private var chatsListAdapter: ChatsListAdapter? = null
+    private val rvLayoutManager: LinearLayoutManager by lazy {
+        LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
+    }
     private val roomContainerViewModel: RoomDetailsContainerViewModel by viewModels(ownerProducer = { requireParentFragment() })
     private val roomChatVieModel: ChatDetailsFragmentViewModel by viewModels(ownerProducer = { requireParentFragment() })
     private var roomInfo: RoomInfo? = null
@@ -69,10 +70,7 @@ class RoomChatFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         chatsListAdapter =
             ChatsListAdapter()
-        payments.layoutManager =
-            LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false).apply {
-
-            }
+        payments.layoutManager = rvLayoutManager
         chatsListAdapter?.setOnItemLongClickListener { view, position, data ->
             if (RoomCommonUtils.hasDeleteRoomChatPermission(roomInfo?.permissions)) {
                 roomChatVieModel.deleteMessage(
@@ -271,7 +269,7 @@ class RoomChatFragment : Fragment() {
         chatList.addAll(getChatMessagesForPresentation(list!!))
         chatsListAdapter?.setItems(list)
         chatsListAdapter?.notifyDataSetChanged()
-        if (count != chatList.size) {
+        if (rvLayoutManager.findLastCompletelyVisibleItemPosition() == -1 || rvLayoutManager.findLastCompletelyVisibleItemPosition() >= chatList.size -3) {
             payments.scrollToPosition(list.size - 1)
         }
     }

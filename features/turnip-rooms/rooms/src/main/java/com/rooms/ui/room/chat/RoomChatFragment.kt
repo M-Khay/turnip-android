@@ -1,5 +1,8 @@
 package com.rooms.ui.room.chat
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.os.Bundle
 import android.text.Spannable
 import android.text.Spanned
@@ -10,6 +13,7 @@ import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -23,6 +27,7 @@ import com.rooms.database.ChatMessages
 import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RoomInfo
+import com.rooms.ui.bottomSheetDialog.ChatItemLongClickBottomSheet
 import com.rooms.ui.room.container.RoomDetailsContainerFragment
 import com.rooms.ui.room.container.RoomDetailsContainerViewModel
 import com.rooms.ui.room.details.ROOM_DETAILS_ARGS
@@ -43,7 +48,7 @@ import kotlinx.android.synthetic.main.fragment_room_chat.locked_state_view
 import kotlinx.android.synthetic.main.room_chat_pinned.*
 
 
-class RoomChatFragment : Fragment() {
+class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottomSheetListener {
 
     private var shouldUpdateBadgeCount: Boolean = false
     private var chatsListAdapter: ChatsListAdapter? = null
@@ -72,13 +77,10 @@ class RoomChatFragment : Fragment() {
             ChatsListAdapter()
         payments.layoutManager = rvLayoutManager
         chatsListAdapter?.setOnItemLongClickListener { view, position, data ->
-            if (RoomCommonUtils.hasDeleteRoomChatPermission(roomInfo?.permissions)) {
-                roomChatVieModel.deleteMessage(
-                    args?.roomID,
-                    roomInfo?.club?._id,
-                    data?.pushKey ?: ""
-                )
-            }
+
+            val showDelete =RoomCommonUtils.hasDeleteRoomChatPermission(roomInfo?.permissions)
+            ChatItemLongClickBottomSheet.newInstance(this, data?.pushKey,data.message,showDelete).show(childFragmentManager, tag)
+
         }
 
         chatsListAdapter?.setOnItemClickListener { view, position, data ->
@@ -269,7 +271,7 @@ class RoomChatFragment : Fragment() {
         chatList.addAll(getChatMessagesForPresentation(list!!))
         chatsListAdapter?.setItems(list)
         chatsListAdapter?.notifyDataSetChanged()
-        if (rvLayoutManager.findLastCompletelyVisibleItemPosition() == -1 || rvLayoutManager.findLastCompletelyVisibleItemPosition() >= chatList.size -3) {
+        if (rvLayoutManager.findLastCompletelyVisibleItemPosition() == -1 || rvLayoutManager.findLastCompletelyVisibleItemPosition() >= chatList.size - 3) {
             payments.scrollToPosition(list.size - 1)
         }
     }
@@ -414,6 +416,25 @@ class RoomChatFragment : Fragment() {
 
                 }
             })
+    }
+
+    override fun onDeleteClicked(pushKey: String?) {
+        if (RoomCommonUtils.hasDeleteRoomChatPermission(roomInfo?.permissions)) {
+            roomChatVieModel.deleteMessage(
+                args?.roomID,
+                roomInfo?.club?._id,
+                pushKey ?: ""
+            )
+        }
+
+    }
+
+    override fun onCopyClicked(message:String?) {
+        val clipBoard = context?.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+            val clipData = ClipData.newPlainText("label",message)
+            clipBoard.setPrimaryClip(clipData)
+            Toast.makeText(context, "Message Copied to Clipboard",Toast.LENGTH_SHORT).show()
+
     }
 
 }

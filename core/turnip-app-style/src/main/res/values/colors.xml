@@ -50,6 +50,7 @@
     <color name="colorTransparentPrimaryTextBackground">#b328333f</color>
     <color name="colorTimerRedBackground">#e03e3e</color>
     <color name="colorLightRed">#eb5757</color>
+    <color name="colorTurnipTextRed">#e75656</color>
     <color name="colorTurnipGreen">#27ae60</color>
     <color name="colorTimerText">#FBE4E4</color>
     <color name="grey_med">#8b98a4</color>

@@ -13,6 +13,27 @@
         app:layout_constraintBottom_toBottomOf="parent"
         tools:layout_editor_absoluteX="1dp">
 
+
+        <TextView
+            android:id="@+id/textView6"
+            style="@style/SpaceMedium14spGreyMediumNormal"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            app:layout_constraintBottom_toBottomOf="parent"
+            android:textColorHint="@color/colorAccent"
+            android:layout_marginBottom="48dp"
+            android:text="@string/terms_and_condition_text"
+            android:textColor="@color/turnip_grey_med"
+            android:gravity="center"
+            android:layout_marginLeft="@dimen/twenty_dp"
+            android:layout_marginRight="@dimen/twenty_dp"
+            android:textSize="@dimen/sixteen_sp"
+            android:fontFamily="@font/space_medium"
+            android:lineSpacingExtra="5.6sp"
+            app:layout_constraintEnd_toEndOf="parent"
+            android:layout_marginTop="@dimen/sixteen_dp"
+            app:layout_constraintStart_toStartOf="parent" />
+
         <RelativeLayout
             android:id="@+id/fb_sign_in"
             android:layout_width="match_parent"
@@ -21,8 +42,8 @@
             android:layout_marginLeft="@dimen/twenty_dp"
             android:layout_marginRight="@dimen/twenty_dp"
             android:background="@drawable/background_rounded_corner_gray_black_20dp"
-            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintBottom_toTopOf="@id/textView6"
             app:layout_constraintHorizontal_bias="0.515"
             app:layout_constraintStart_toStartOf="parent">
 
@@ -45,6 +66,8 @@
                 android:letterSpacing="0.02"
                 android:textSize="@dimen/fourteen_sp" />
         </RelativeLayout>
+
+
 
 
         <ImageView
@@ -136,6 +159,7 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             android:src="@drawable/ic_close_icon" />
+
     </androidx.constraintlayout.widget.ConstraintLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

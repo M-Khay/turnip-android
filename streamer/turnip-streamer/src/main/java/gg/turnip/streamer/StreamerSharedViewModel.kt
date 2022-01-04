@@ -405,7 +405,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                         context.packageName,
                         versionDetails.first
                     ),
-                    selectedGame.value!!.title!!,
+                    selectedGame.value?.title ?: "",
                     InfoBar(infoBarId, socialInfo?.apply {
                         SocialInfo(
                             paytm?.takeIf { it.isNotEmpty() },

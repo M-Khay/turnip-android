@@ -8,34 +8,43 @@ import android.graphics.PixelFormat
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
-import android.view.*
+import android.view.Gravity
+import android.view.LayoutInflater
+import android.view.View
+import android.view.WindowManager
 import android.widget.TextView
 import gg.turnip.streamer.R
 import gg.turnip.streamer.data.TurnipToastModel
-import java.lang.Exception
 import java.util.concurrent.LinkedBlockingQueue
 
 
-object ToastUtil {
+class ToastUtil {
 
     private val chatsToastQueue = LinkedBlockingQueue<TurnipToastModel>()
-
     private var turnipToastShowing: Boolean = false
-    private var turnipToastView: View? = null
 
-    fun showTurnipToastForChats(context: Context, message: TurnipToastModel) {
-        chatsToastQueue.add(message)
-        try {
-            addTurnipToastViewToWindow(context)
-        }catch (exception: Exception){
-            // DO nothing
-        }
-        if (turnipToastShowing.not()) {
-            turnipToastShowing = true
-            applyTurnipToastView(chatsToastQueue.remove())
-        }
+    private val synchronizatiionObject =  emptyArray<Any>()
+    companion object {
+        private var turnipToastView: View? = null
 
     }
+
+    fun showTurnipToastForChats(context: Context, message: TurnipToastModel) {
+
+        synchronized(synchronizatiionObject) {
+            chatsToastQueue.add(message)
+            try {
+                addTurnipToastViewToWindow(context)
+            } catch (exception: Exception) {
+                // DO nothing
+            }
+            if (turnipToastShowing.not()) {
+                turnipToastShowing = true
+                applyTurnipToastView(chatsToastQueue.remove())
+            }
+        }
+    }
+
 
     private fun addTurnipToastViewToWindow(context: Context) {
         if (turnipToastView == null) {
@@ -58,7 +67,7 @@ object ToastUtil {
             Handler(Looper.getMainLooper()).post {
                 try {
                     windowManager.addView(turnipToastView, params)
-                }catch (e :Exception){
+                } catch (e: Exception) {
 
                 }
                 turnipToastView?.visibility = View.GONE
@@ -70,7 +79,7 @@ object ToastUtil {
     private fun applyTurnipToastView(message: TurnipToastModel) {
         Handler(Looper.getMainLooper()).post {
             (turnipToastView?.findViewById<TextView>(R.id.toastText))?.text = message.message
-            viewVisibleAnimator(turnipToastView!!)
+            turnipToastView?.visibility = View.VISIBLE
         }
 
         Handler(Looper.getMainLooper()).postDelayed({
@@ -85,7 +94,7 @@ object ToastUtil {
         } else {
             turnipToastView?.visibility = View.GONE
             turnipToastShowing = false
-            turnipToastView = null
+//            turnipToastView = null
         }
     }
 
@@ -97,7 +106,7 @@ object ToastUtil {
         PixelFormat.TRANSLUCENT
     ).apply {
         gravity =
-           Gravity.CENTER_HORIZONTAL or  Gravity.TOP or Gravity.HORIZONTAL_GRAVITY_MASK
+            Gravity.CENTER_HORIZONTAL or Gravity.TOP or Gravity.HORIZONTAL_GRAVITY_MASK
         x = 0
         y = 80
     }

@@ -328,11 +328,13 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                 overlayManager?.setupOverlayExpandedView()
                 captureIntentData?.getStringExtra(CHANNEL_ID)
                     ?.let { overlayManager?.subscribeEvents(it) }
-//                overlayManager?.setActionViewsInitState(
-//                    captureIntentData?.getBooleanExtra(STREAM_CAMERA, true) ?: true,
-//                    captureIntentData?.getBooleanExtra(STREAM_AUDIO, true) ?: true,
-//                    true //  initially ScreenShare view should be only enabled if stream is running.
-//                )
+                if (screenCaptureType == ScreenCaptureType.STREAMING) {
+                    overlayManager?.setActionViewsInitState(
+                        captureIntentData?.getBooleanExtra(STREAM_CAMERA, true) ?: true,
+                        captureIntentData?.getBooleanExtra(STREAM_AUDIO, true) ?: true,
+                        true //  initially ScreenShare view should be only enabled if stream is running.
+                    )
+                }
 
                 if (captureIntentData?.getBooleanExtra(STREAM_CAMERA, false) != false) {
                     cameraManager?.startCamera()

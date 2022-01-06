@@ -248,8 +248,8 @@ class StreamManager(
     ): Boolean {
 
         if (setupEncoderAndStartCapture(
-                dimensions, screenCaptureManager, cameraManager, 30,
-                Resolution.gtBitrate(dimensions.height, 30)
+                dimensions, screenCaptureManager, cameraManager, Resolution.gtBitrate(dimensions.height, 30),
+                30
             )
         ) {
             streaming = true

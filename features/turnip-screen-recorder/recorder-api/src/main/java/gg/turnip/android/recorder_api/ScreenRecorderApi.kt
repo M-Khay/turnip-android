@@ -4,7 +4,7 @@ import android.media.MediaFormat
 
 interface ScreenRecorderApi{
     companion object {
-        const val RECORD_FOLDER = "Turnip Recording"
+        const val RECORD_FOLDER = "Turnip"
     }
     fun initializeRecorder()
     fun startRecorder(callbackListener :RecorderCallbackListener)

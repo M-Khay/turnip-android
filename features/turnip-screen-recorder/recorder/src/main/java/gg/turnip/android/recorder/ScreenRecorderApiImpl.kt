@@ -5,7 +5,9 @@ import android.database.Cursor
 import android.media.MediaFormat
 import android.net.Uri
 import android.os.Environment
+import android.os.ParcelFileDescriptor
 import android.provider.MediaStore
+import android.provider.MediaStore.MediaColumns.DISPLAY_NAME
 import gg.turnip.android.recorder_api.RecorderCallbackListener
 import gg.turnip.android.recorder_api.ScreenRecorderApi
 import gg.turnip.android.recorder_api.ScreenRecorderApi.Companion.RECORD_FOLDER
@@ -17,19 +19,22 @@ class ScreenRecorderApiImpl(val context: android.content.Context) : ScreenRecord
 
     private fun getRecordingPath(): String? {
         val folderName = RECORD_FOLDER
-        return if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+        return if (false && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
 
             val contentResolver = context.contentResolver
 
             val contentValues = ContentValues().apply {
 
                 put(
-                    MediaStore.MediaColumns.DISPLAY_NAME, "Screen-record-" +
+                    MediaStore.Video.Media.DISPLAY_NAME, "Screen-record-" +
                             java.lang.Long.toHexString(System.currentTimeMillis()) + ".mp4"
                 )
                 put(
-                    MediaStore.MediaColumns.RELATIVE_PATH,
+                    MediaStore.Video.Media.RELATIVE_PATH,
                     Environment.DIRECTORY_DCIM + File.separator + folderName
+                )
+                put(
+                    MediaStore.Video.Media.MIME_TYPE,"video/mp4"
                 )
             }
 
@@ -61,7 +66,7 @@ class ScreenRecorderApiImpl(val context: android.content.Context) : ScreenRecord
             var cursor: Cursor? = context.contentResolver.query(this, null, null, null, null)
             if (cursor != null) {
                 cursor.moveToFirst()
-                path = cursor.getString(cursor.getColumnIndex(MediaStore.Images.Media.RELATIVE_PATH))
+                path = cursor.getString(cursor.getColumnIndex(MediaStore.Video.Media.DATA))
                 cursor.close()
             }
         }

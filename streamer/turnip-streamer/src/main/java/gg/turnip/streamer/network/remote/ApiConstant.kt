@@ -46,7 +46,7 @@ object ApiConstant {
     
     //Screen recording
     const val CREATE_RECORDING = "api/v1/recording"
-    const val END_RECORDING = "api/v1/{recordId}/end"
+    const val END_RECORDING = "api/v1/recording/{recordId}/end"
 
     val context = Dispatchers.IO + CoroutineExceptionHandler { _, t ->
         t.printStackTrace()

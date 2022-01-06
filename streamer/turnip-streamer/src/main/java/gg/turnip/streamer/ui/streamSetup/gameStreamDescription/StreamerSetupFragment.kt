@@ -992,12 +992,7 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
 
     fun onCustomRTMPAdded(customRTMP: CustomRTMP) {
         sharedViewModel.syncCustomRTMP(customRTMP)
-        updateCustomRTMPLocally(customRTMP)
     }
-    private fun updateCustomRTMPLocally(customRTMP: CustomRTMP) {
-            rtmp_url.text = customRTMP.url
-            rtmp_key.text = customRTMP.key
-        }
 
 
     private fun initiateLogin() {

@@ -860,9 +860,9 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                     )
                         .handleResponse(context)
                 if (data != null) {
+                    isCustomRtmpSelected.postValue(true)
                     selectedStreamingPlatform.add(StreamingPlatform.CUSTOM)
                     processMeResponse(data)
-                    isCustomRtmpSelected.postValue(true)
                 }
             } catch (e: Exception) {
                 TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)

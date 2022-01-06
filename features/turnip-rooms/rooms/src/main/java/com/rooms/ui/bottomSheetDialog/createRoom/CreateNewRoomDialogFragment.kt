@@ -1,8 +1,6 @@
 package com.rooms.ui.bottomSheetDialog.createRoom
 
 import android.content.Context
-import android.graphics.PorterDuff
-import android.os.Build
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
@@ -10,12 +8,10 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
-import androidx.annotation.RequiresApi
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.bumptech.glide.Glide
 import com.example.rooms_ui.R
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.gson.Gson
@@ -23,11 +19,11 @@ import com.rooms.database.RoomIcons
 import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.network.data.createroom.CreateRoomResponse
 import com.rooms.network.data.roomList.Room
+import com.rooms.network.data.roomdetails.RoomType
 import com.rooms.network.data.roomhome.Club
 import com.rooms.network.remote.data.CreateNewRoom
 import com.rooms.ui.bottomSheetDialog.CreateNewClubOrRoomViewModel
 import com.rooms.ui.bottomSheetDialog.SelectClubDialogFragment
-import com.rooms.ui.bottomSheetDialog.adapter.IconsOptionsAdapter
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
@@ -63,6 +59,7 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
     var ownedClubList: List<Club>? = null
 
     var selectedClubId: String? = null
+    var roomType: RoomType? = null
 
     var listener: CreateNewRoomListener? = null
 
@@ -114,15 +111,17 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
             isAClubRoom: Boolean,
             clubId: String?,
             clubList: List<Club>,
-            createNewRoomListener: CreateNewRoomListener
+            createNewRoomListener: CreateNewRoomListener,
+            roomType : RoomType?
         ): CreateNewRoomDialogFragment =
             CreateNewRoomDialogFragment().apply {
                 arguments = Bundle().apply {
                     putBoolean(IS_A_CLUB_ROOM, isAClubRoom)
                     putString(CLUB_ID, clubId)
-                    ownedClubList = clubList
                     listener = createNewRoomListener
                 }
+                    this.roomType = roomType
+                    ownedClubList = clubList
             }
     }
 
@@ -140,7 +139,20 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        showCreateRoomFromHomePageFlow()
+
+        when(roomType){
+            RoomType.AUDIO->{
+        showCreateAudioRoomFromHomePageFlow()
+
+            }
+            RoomType.CHAT->{
+                showCreateChatRoomFromHomePageFlow()
+            }
+            else ->{
+                showCreateAudioRoomFromHomePageFlow()
+
+            }
+        }
 
         arguments?.getString(CLUB_ID)?.let {
             selectedClubId = it
@@ -168,7 +180,7 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
             val clubID: String? = selectedClubId
 
             val createNewRoomRequest =
-                CreateNewRoom(type, name, thumbnailType, thumbnailUrl ?: "", clubID)
+                CreateNewRoom(type, name, thumbnailType, thumbnailUrl ?: "", clubID,roomType?.value?:RoomType.AUDIO.value)
             createNewClubOrRoomViewModel.createNewRoom(createNewRoomRequest)
         }
 
@@ -190,7 +202,7 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
         deleteText.setOnClickListener {
             roomTitleTv.setText("")
             hideSoftKeyboard()
-            showCreateRoomFromHomePageFlow()
+            showCreateAudioRoomFromHomePageFlow()
         }
 
         roomTitleTv.addTextChangedListener(textWatcher)
@@ -230,8 +242,50 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
 
         }
     }
+    private fun showCreateChatRoomFromHomePageFlow() {
+        roomNameOptionsRV.visibility = View.GONE
+        choose_with_container.visibility = View.GONE
+        select_club_container.visibility = View.GONE
+        roomTitleContainer.visibility = View.GONE
+        deleteText.visibility = View.GONE
 
-    private fun showCreateRoomFromHomePageFlow() {
+        anyone_can_post_container.visibility = View.VISIBLE
+        create_room_title.text = requireContext().getString(R.string.set_topic_text)
+//        if (ownedClubList?.isNotEmpty() == true) {
+        selectedClubId = ownedClubList?.getOrNull(0)?._id
+        select_club_container.visibility = View.GONE
+        val layoutManager = LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
+        rv_club_list.layoutManager = layoutManager
+
+        rv_club_list.setOnTouchListener { v, event ->
+            v.getParent().requestDisallowInterceptTouchEvent(true);
+            v.onTouchEvent(event);
+
+        }
+        ownedClubList?.let { clubList ->
+            val ownedClubListItem = mutableListOf<OwnedClubListItem>()
+            clubList.forEachIndexed { index, club ->
+                if (index == 0) {
+                    selectedClubId = club._id
+                    ownedClubListItem.add(OwnedClubListItem(club, true))
+                } else {
+                    ownedClubListItem.add(OwnedClubListItem(club, false))
+                }
+            }
+            rv_club_list.adapter = OwnedClubListAdapter(
+                ownedClubListItem,
+                object : OwnedClubListAdapter.ClubListItemSelectedListener {
+                    override fun onClubSelected(clubSelected: ClubSelected?) {
+
+                        selectedClubId = clubSelected?._id
+                    }
+                })
+        }
+
+        showSuggestedRoomNameView()
+    }
+
+    private fun showCreateAudioRoomFromHomePageFlow() {
         roomNameOptionsRV.visibility = View.VISIBLE
         choose_with_container.visibility = View.GONE
         select_club_container.visibility = View.GONE

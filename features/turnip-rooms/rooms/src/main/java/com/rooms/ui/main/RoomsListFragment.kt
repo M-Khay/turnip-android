@@ -4,7 +4,6 @@ import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.LinearGradient
 import android.graphics.Shader
-import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -42,7 +41,6 @@ import com.rooms.network.data.roomhome.RoomsHomeResponse
 import com.rooms.service.RoomService
 import com.rooms.service.event.RoomEvent
 import com.rooms.service.event.RoomRxBus
-import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.bottomSheetDialog.*
 import com.rooms.ui.bottomSheetDialog.createRoom.CreateNewRoomDialogFragment
 import com.rooms.ui.coachmark.ClubOnboardingCoachmark
@@ -162,17 +160,33 @@ class RoomsListFragment() : Fragment(), RoomListAdapter.RoomListItemSelectedList
                 showFab()
             }
         }
-        create_fab_option.findViewById<ConstraintLayout>(R.id.room).setOnClickListener {
+        create_fab_option.findViewById<ConstraintLayout>(R.id.audio_room).setOnClickListener {
             dismissFab()
             CreateNewRoomDialogFragment.newInstance(
                 false,
                 null,
                 ownedClubList,
-                this
+                this,
+                com.rooms.network.data.roomdetails.RoomType.AUDIO
+
             ).show(
                 childFragmentManager, tag
             )
         }
+
+        create_fab_option.findViewById<ConstraintLayout>(R.id.chat_room).setOnClickListener {
+            dismissFab()
+            CreateNewRoomDialogFragment.newInstance(
+                false,
+                null,
+                ownedClubList,
+                this,
+                com.rooms.network.data.roomdetails.RoomType.CHAT
+            ).show(
+                childFragmentManager, tag
+            )
+        }
+
 
         create_fab_option.findViewById<ConstraintLayout>(R.id.club).setOnClickListener {
             dismissFab()

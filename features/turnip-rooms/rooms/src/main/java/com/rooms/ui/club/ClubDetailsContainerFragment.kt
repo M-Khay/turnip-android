@@ -25,6 +25,7 @@ import com.rooms.network.data.clubdetail.ClubDetails
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
 import com.rooms.network.data.pusher.RoomPusherEvent
 import com.rooms.network.data.roomList.Room
+import com.rooms.network.data.roomdetails.RoomType
 import com.rooms.network.data.roomhome.Club
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.bottomSheetDialog.LeaveClubDialogFragment
@@ -106,7 +107,8 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                 true,
                 args.roomId,
                 emptyList<Club>(),
-                this
+                this,
+                RoomType.AUDIO
             ).show(
                 childFragmentManager, tag
             )
@@ -117,7 +119,9 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                 true,
                 args.roomId,
                 emptyList<Club>(),
-                this
+                this,
+                RoomType.AUDIO
+
             ).show(
                 childFragmentManager, tag
             )

@@ -267,3 +267,13 @@ enum class ItemType(val value: String){
     ROOM_ENTRY("roomEntry"),
     DONATION("donation")
 }
+
+
+
+@Keep
+enum class RoomType(val value: String){
+    AUDIO("audio"),
+    CHAT("chat")
+}
+
+

@@ -787,12 +787,17 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
         Prefs.putString(Constants.ACCESS_TOKEN, userData.accessToken)
         Prefs.putString(Constants.USER_ID, userData.id)
         Prefs.putString(Constants.FIRST_NAME, userData.name.firstName)
-        Prefs.putString(Constants.USER_NAME, userData.name.firstName + " "+ userData.name.lastName ?: "")
+        Prefs.putString(
+            Constants.USER_NAME,
+            userData.name.firstName + " " + userData.name.lastName ?: ""
+        )
         Prefs.putString(Constants.LAST_NAME, userData.name.lastName)
         Prefs.putString(Constants.PROFILE_PIC, userData.profilePicUrl)
         Prefs.putString(Constants.EMAIL, userData.email)
         Prefs.putInt(Constants.ROOM_UID, userData.agoraUid)
-        Prefs.putString(Constants.FIREBASE_AUTH,userData.firebaseToken)
+        userData.firebaseToken?.let {
+            Prefs.putString(Constants.FIREBASE_AUTH, it)
+        }
         Prefs.putStringSet(Constants.ROOM_PUSHER_CHANNELS, userData.roomPusherChannel)
         Prefs.putBoolean(
             Constants.FEATURE_REGISTRATION,
@@ -862,7 +867,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                 if (data != null) {
                     isCustomRtmpSelected.postValue(true)
                     selectedStreamingPlatform.add(StreamingPlatform.CUSTOM)
-                    processMeResponse(data)
+                    data.data.streamingAccounts?.let { processStreamingAccounts(it) }
                 }
             } catch (e: Exception) {
                 TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)

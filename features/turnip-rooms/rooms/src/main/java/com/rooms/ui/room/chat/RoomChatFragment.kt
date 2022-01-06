@@ -52,9 +52,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
     private var shouldUpdateBadgeCount: Boolean = false
     private var chatsListAdapter: ChatsListAdapter? = null
-    private val rvLayoutManager: LinearLayoutManager by lazy {
-        LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
-    }
+
     private val roomContainerViewModel: RoomDetailsContainerViewModel by viewModels(ownerProducer = { requireParentFragment() })
     private val roomChatVieModel: ChatDetailsFragmentViewModel by viewModels(ownerProducer = { requireParentFragment() })
     private var roomInfo: RoomInfo? = null
@@ -75,11 +73,13 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         super.onViewCreated(view, savedInstanceState)
         chatsListAdapter =
             ChatsListAdapter()
-        payments.layoutManager = rvLayoutManager
+        payments.layoutManager =
+            LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
         chatsListAdapter?.setOnItemLongClickListener { view, position, data ->
 
-            val showDelete =RoomCommonUtils.hasDeleteRoomChatPermission(roomInfo?.permissions)
-            ChatItemLongClickBottomSheet.newInstance(this, data?.pushKey,data.message,showDelete).show(childFragmentManager, tag)
+            val showDelete = RoomCommonUtils.hasDeleteRoomChatPermission(roomInfo?.permissions)
+            ChatItemLongClickBottomSheet.newInstance(this, data?.pushKey, data.message, showDelete)
+                .show(childFragmentManager, tag)
 
         }
 
@@ -271,6 +271,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         chatList.addAll(getChatMessagesForPresentation(list!!))
         chatsListAdapter?.setItems(list)
         chatsListAdapter?.notifyDataSetChanged()
+        val rvLayoutManager = payments.layoutManager as LinearLayoutManager
         if (rvLayoutManager.findLastCompletelyVisibleItemPosition() == -1 || rvLayoutManager.findLastCompletelyVisibleItemPosition() >= chatList.size - 3) {
             payments.scrollToPosition(list.size - 1)
         }
@@ -429,11 +430,11 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
     }
 
-    override fun onCopyClicked(message:String?) {
+    override fun onCopyClicked(message: String?) {
         val clipBoard = context?.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-            val clipData = ClipData.newPlainText("label",message)
-            clipBoard.setPrimaryClip(clipData)
-            Toast.makeText(context, "Message Copied to Clipboard",Toast.LENGTH_SHORT).show()
+        val clipData = ClipData.newPlainText("label", message)
+        clipBoard.setPrimaryClip(clipData)
+        Toast.makeText(context, "Message Copied to Clipboard", Toast.LENGTH_SHORT).show()
 
     }
 

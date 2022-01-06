@@ -865,8 +865,8 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                     )
                         .handleResponse(context)
                 if (data != null) {
+                    selectedStreamingPlatform.remove(StreamerSharedViewModel.StreamingPlatform.CUSTOM)
                     isCustomRtmpSelected.postValue(true)
-                    selectedStreamingPlatform.add(StreamingPlatform.CUSTOM)
                     data.data.streamingAccounts?.let { processStreamingAccounts(it) }
                 }
             } catch (e: Exception) {

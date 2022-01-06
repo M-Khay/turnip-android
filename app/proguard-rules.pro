@@ -130,7 +130,7 @@
 -keep class com.rooms.network.data.roomInvite.RoomInviteDetails{<fields>;}
 -keep class com.rooms.network.data.pusher.RoomPusherEvent{<fields>;}
 
--keepnames class gg.turnip.streamer.ui.*
+-keepnames class gg.turnip.streamer.*
 -keepnames class gg.turnip.in_app_notification.ui.*
 -keepnames class com.turnipstyle.bottomsheet.*
 

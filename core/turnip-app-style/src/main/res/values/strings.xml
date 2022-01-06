@@ -76,6 +76,7 @@
     <string name="dob_hint">DD/MM/YYYY</string>
     <string name="payments_coming_soon_title">Payments coming soon...</string>
     <string name="payments_coming_soon_sub_title">Accepting payments in a room is not yet available in your region. We will enable it soon.</string>
+    <string name="message_deleted">This message was deleted</string>
 
     <string name="video_progress">%s %s</string>
 

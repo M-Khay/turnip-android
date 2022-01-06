@@ -634,6 +634,13 @@
         <item name="android:textSize">@dimen/sixteen_sp</item>
         <item name="android:fontFamily">@font/space_bold</item>
     </style>
+    <style name="SpaceBold16spRedNormal" parent="@android:style/TextAppearance">
+        <item name="android:textColor">@color/colorTurnipTextRed</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:textSize">@dimen/sixteen_sp</item>
+        <item name="android:fontFamily">@font/space_bold</item>
+    </style>
     <style name="SpaceBold16spAccentNormal" parent="@android:style/TextAppearance">
         <item name="android:textColor">@color/colorAccent</item>
         <item name="android:layout_height">wrap_content</item>

@@ -121,6 +121,12 @@ object RoomCommonUtils {
         if (permissions.isNullOrEmpty()) return false
         return permissions.firstOrNull { it == "delete_room" } != null    }
 
+    fun hasDeleteRoomChatPermission(permissions: List<String>?): Boolean {
+        if (permissions.isNullOrEmpty()) return false
+        return permissions.firstOrNull { it == "deleteChat_room" } != null
+    }
+
+
     fun hasFetchMemberPermission(permissions: List<String>): Boolean {
         if (permissions.isNullOrEmpty()) return false
         return permissions.firstOrNull { it == "fetchMember_room" } != null    }

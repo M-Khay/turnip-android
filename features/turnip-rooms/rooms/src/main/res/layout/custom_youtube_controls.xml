@@ -49,7 +49,8 @@
             app:layout_constraintEnd_toEndOf="parent"
             app:srcCompat="@drawable/ic_expand_icon"
             android:layout_marginEnd="@dimen/eight_dp"
-            android:padding="@dimen/four_dp"/>
+            android:padding="@dimen/four_dp"
+            android:visibility="gone"/>
 
         <ImageView
             android:id="@+id/speaker_control"

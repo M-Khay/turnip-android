@@ -33,6 +33,7 @@
     <string name="signup_to_claim_club">Signup to claim Club</string>
     <string name="login_to_claim_club">Login to see Clubs</string>
     <string name="signup_to_claim_club_sub_heading">You need to signup first to access your club</string>
+    <string name="terms_and_condition_text">By signing up, you agree to the <a href="https://turnip.gg/terms">Terms  &amp; Conditions </a> and <a href="https://turnip.gg/privacy"> Privacy Policy</a></string>
     <string name="login_to_claim_club_sub_heading">You need to login first to see your clubs</string>
     <string name="signup_now">Signup now</string>
     <string name="room_switch_warning">You can only join one room at a time. On \n entering the new room, you will be removed \n from this room.</string>
@@ -289,6 +290,7 @@
     <string name="login_text">Login</string>
     <string name="incoming_payments_notify_text">All incoming payments in this room will go to the club owner’s bank account.</string>
     <string name="minium_payment_hint">Minimum amount ₹2 </string>
+
     <string name="watch_party_end">Host Ended The watch Party</string>
     <string name="report_user_title">Tell us what happened</string>
     <string name="report_user_hint">Describe the report here in detail</string>
@@ -301,6 +303,8 @@
     <string name="paste_link_hint">Paste link here...</string>
     <string name="default_watchparty_title">Join in Watch Party</string>
     <string name="audio_lobby_settings">Audio Lobby Settings</string>
+    <string name="copy_chat">Copy</string>
+    <string name="delete_chat">Delete</string>
 
 
 </resources>

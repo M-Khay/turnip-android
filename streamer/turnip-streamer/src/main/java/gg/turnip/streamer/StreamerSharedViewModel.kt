@@ -399,13 +399,13 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                         Resources.getSystem().displayMetrics.heightPixels,
                         Resources.getSystem().displayMetrics.widthPixels
                     ),
-                        App(
-                            versionDetails.second,
-                            "Turnip",
-                            context.packageName,
-                            versionDetails.first
-                        ),
-                    selectedGame.value!!.title!!,
+                    App(
+                        versionDetails.second,
+                        "Turnip",
+                        context.packageName,
+                        versionDetails.first
+                    ),
+                    selectedGame.value?.title ?: "",
                     InfoBar(infoBarId, socialInfo?.apply {
                         SocialInfo(
                             paytm?.takeIf { it.isNotEmpty() },

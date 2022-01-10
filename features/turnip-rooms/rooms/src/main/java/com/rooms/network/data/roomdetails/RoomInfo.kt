@@ -43,6 +43,7 @@ data class RoomInfo(
     var leaderBoard: RoomLeaderBoard,
     var watchParty : WatchParty?,
     val token: String,
+    val roomType: String,
     ) : Serializable {
 
     fun updateData(payload: RoomEventMetadata?) {

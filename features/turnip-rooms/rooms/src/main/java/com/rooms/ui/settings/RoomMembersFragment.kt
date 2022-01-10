@@ -15,7 +15,8 @@ import com.rooms.network.data.roomdetails.*
 import com.rooms.service.event.RoomEvent
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.room.details.RoomAudioLobbyViewModel
-import com.rooms.ui.settings.adapter.MembersListAdapter
+import com.rooms.ui.settings.adapter.AudioRoomMembersListAdapter
+import com.rooms.ui.settings.adapter.ChatRoomMemberListAdapter
 import com.rooms.ui.settings.adapter.MuteUserBottomSheet
 import com.rooms.util.RoomCommonUtils
 import gg.turnip.streamer.network.remote.Failed
@@ -29,7 +30,8 @@ import okhttp3.ResponseBody
 class RoomMembersFragment : BaseNavFragment() {
 
     private val viewModel: RoomAudioLobbyViewModel by viewModels()
-    private var mMembersViewAdapter: MembersListAdapter? = null
+    private var audioRoomMembersListAdapter: AudioRoomMembersListAdapter? = null
+    private var chatRoomMemberListAdapter: ChatRoomMemberListAdapter? = null
     private var roomMembers : RoomMembersList? = null
     private val args : RoomMembersFragmentArgs by navArgs()
 
@@ -109,21 +111,28 @@ class RoomMembersFragment : BaseNavFragment() {
     }
 
     private fun updateView(it: RoomEvent?) {
-        it?.userAudioState?.let { audioInfo -> mMembersViewAdapter?.updateSpeakerStatus(audioInfo) }
+        it?.userAudioState?.let { audioInfo -> audioRoomMembersListAdapter?.updateSpeakerStatus(audioInfo) }
     }
 
     private fun populateData() {
-        populateMembers()
+        if(args.roomType == RoomType.CHAT.value){
+            populateMembersForChatRoom()
+        }else{
+
+        populateMembersForAudioRoom()
+        }
 
     }
 
-    private fun populateMembers() {
-        val members = getMemberList()
-        if (mMembersViewAdapter == null) {
-            mMembersViewAdapter = MembersListAdapter(
+    private fun populateMembersForAudioRoom() {
+        val members =
+            getAudioRoomMemberList()
+
+        if (audioRoomMembersListAdapter == null) {
+            audioRoomMembersListAdapter = AudioRoomMembersListAdapter(
                 requireContext(), args.isOwner,members.first,members.second,mutableMapOf(), object :
 
-                    MembersListAdapter.MemberListEventListener{
+                    AudioRoomMembersListAdapter.MemberListEventListener{
                     override fun onRemoveMember(user: RoomMemberInfo) {
                         val dialog = RemoveUserBottomSheet.newInstance(user,true)
                         dialog.show(childFragmentManager, "remove_user_bottom_sheet")
@@ -136,11 +145,41 @@ class RoomMembersFragment : BaseNavFragment() {
 
                 }
             )
-            members_recycler_view.adapter = mMembersViewAdapter
+            members_recycler_view.adapter = audioRoomMembersListAdapter
         } else {
-            mMembersViewAdapter?.updateMembersView(members.first,members.second)
+            audioRoomMembersListAdapter?.updateMembersView(members.first,members.second)
         }
     }
+
+
+    private fun populateMembersForChatRoom() {
+        val members =
+            getChatRoomMemberList()
+
+        if (chatRoomMemberListAdapter == null) {
+            chatRoomMemberListAdapter = ChatRoomMemberListAdapter(
+                requireContext(), args.isOwner,members.second,mutableMapOf(), object :
+
+                    AudioRoomMembersListAdapter.MemberListEventListener{
+                    override fun onRemoveMember(user: RoomMemberInfo) {
+                        val dialog = RemoveUserBottomSheet.newInstance(user,true)
+                        dialog.show(childFragmentManager, "remove_user_bottom_sheet")
+                    }
+
+                    override fun onMuteUser(user: RoomMemberInfo) {
+                        val dialog = MuteUserBottomSheet.newInstance(user)
+                        dialog.show(childFragmentManager, "mute_user_bottom_sheet")
+                    }
+
+                }
+            )
+            members_recycler_view.adapter = chatRoomMemberListAdapter
+        } else {
+//            mMembersViewAdapter?.updateMembersView(members.first,members.second)
+        }
+    }
+
+
 
     fun removeMemberFromRoom(userId: String) {
         viewModel.removeMember(args.roomId,userId,requireContext())
@@ -150,7 +189,7 @@ class RoomMembersFragment : BaseNavFragment() {
             viewModel.muteMember(args.roomId,userId,requireContext())
     }
 
-    private fun getMemberList(): Pair<MutableList<RoomMemberInfo>,MutableList<RoomMemberInfo>> {
+    private fun getAudioRoomMemberList(): Pair<MutableList<RoomMemberInfo>,MutableList<RoomMemberInfo>> {
         val activeList : MutableList<RoomMemberInfo> = mutableListOf()
         val inactiveList : MutableList<RoomMemberInfo> = mutableListOf()
         var owner : RoomMemberInfo? = null
@@ -167,6 +206,28 @@ class RoomMembersFragment : BaseNavFragment() {
             }
             owner?.let { host ->
                 activeList.add(0,host)
+            }
+        }
+        return Pair(activeList,inactiveList)
+    }
+
+    private fun getChatRoomMemberList(): Pair<MutableList<RoomMemberInfo>,MutableList<RoomMemberInfo>> {
+        val activeList : MutableList<RoomMemberInfo> = mutableListOf()
+        val inactiveList : MutableList<RoomMemberInfo> = mutableListOf()
+        var owner : RoomMemberInfo? = null
+
+        roomMembers?.let {
+            it.members.forEach { member ->
+                if (RoomCommonUtils.isOwner(member.role)) {
+                    owner = member
+                } else if (member.active) {
+                    activeList.add(member)
+                } else {
+                    inactiveList.add(member)
+                }
+            }
+            owner?.let { host ->
+                inactiveList.add(0,host)
             }
         }
         return Pair(activeList,inactiveList)

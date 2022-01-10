@@ -109,6 +109,9 @@
         <argument
             android:name="isOwner"
             app:argType="boolean" />
+        <argument
+            android:name="roomType"
+            app:argType="string" />
 
     </fragment>
 

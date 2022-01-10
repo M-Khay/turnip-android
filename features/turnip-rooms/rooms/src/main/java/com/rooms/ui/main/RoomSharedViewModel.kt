@@ -14,7 +14,6 @@ import io.reactivex.rxjava3.disposables.Disposable
 
 class RoomSharedViewModel(val context: Application) : AndroidViewModel(context) {
 
-
     var pusherRoomEvent :MutableLiveData<LiveEvent<RoomPusherEvent>> = MutableLiveData(LiveEvent(
         RoomPusherEvent("","",0,null)
     ))

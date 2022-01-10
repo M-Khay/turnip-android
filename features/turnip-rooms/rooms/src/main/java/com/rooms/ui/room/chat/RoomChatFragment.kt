@@ -25,18 +25,24 @@ import com.example.rooms_ui.R
 import com.google.android.material.textview.MaterialTextView
 import com.rooms.database.ChatMessages
 import com.rooms.database.TurnipRoomDatabaseClient
+import com.rooms.network.data.pusher.RoomPusherEvent
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RoomInfo
+import com.rooms.network.data.roomdetails.RoomType
 import com.rooms.ui.bottomSheetDialog.ChatItemLongClickBottomSheet
+import com.rooms.ui.bottomSheetDialog.ChatRoomMemberOptionsDialogFragment
+import com.rooms.ui.main.RoomSharedViewModel
 import com.rooms.ui.room.container.RoomDetailsContainerFragment
 import com.rooms.ui.room.container.RoomDetailsContainerViewModel
 import com.rooms.ui.room.details.ROOM_DETAILS_ARGS
 import com.rooms.ui.room.details.RoomDetailsArgs
 import com.rooms.ui.room.hostnote.RemoveHostNoteBottomSheet
 import com.rooms.ui.room.hostnote.RoomHostNoteBottomSheet
+import com.rooms.ui.room.report.ReportUserDialogFragment
 import com.rooms.util.RoomCommonUtils
 import com.rooms.util.RoomPrefsUtil
 import gg.turnip.chat.ui.data.RoomChatMessage
+import gg.turnip.realtime.EventType
 import gg.turnip.realtime.firebaseDatabase.data.ReadOffsetChat
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Constants
@@ -52,10 +58,8 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
     private var shouldUpdateBadgeCount: Boolean = false
     private var chatsListAdapter: ChatsListAdapter? = null
-    private val rvLayoutManager: LinearLayoutManager by lazy {
-        LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
-    }
     private val roomContainerViewModel: RoomDetailsContainerViewModel by viewModels(ownerProducer = { requireParentFragment() })
+    private val sharedViewModel: RoomSharedViewModel by viewModels(ownerProducer = { requireActivity() })
     private val roomChatVieModel: ChatDetailsFragmentViewModel by viewModels(ownerProducer = { requireParentFragment() })
     private var roomInfo: RoomInfo? = null
     private var args: RoomDetailsArgs? = null
@@ -75,12 +79,12 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         super.onViewCreated(view, savedInstanceState)
         chatsListAdapter =
             ChatsListAdapter()
-        payments.layoutManager = rvLayoutManager
+        payments.layoutManager =
+            LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
         chatsListAdapter?.setOnItemLongClickListener { view, position, data ->
-
-            val showDelete =RoomCommonUtils.hasDeleteRoomChatPermission(roomInfo?.permissions)
-            ChatItemLongClickBottomSheet.newInstance(this, data?.pushKey,data.message,showDelete).show(childFragmentManager, tag)
-
+            val showDelete = RoomCommonUtils.hasDeleteRoomChatPermission(roomInfo?.permissions)
+            ChatItemLongClickBottomSheet.newInstance(this, data?.pushKey, data.message, showDelete)
+                .show(childFragmentManager, tag)
         }
 
         chatsListAdapter?.setOnItemClickListener { view, position, data ->
@@ -89,9 +93,18 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                 view
             )
         }
+        chatsListAdapter?.setOnProfileClickListener { view, position, data ->
+            ChatRoomMemberOptionsDialogFragment(
+                data,
+                roomInfo?.permissions
+            ).show(
+                childFragmentManager,
+                tag
+            )
+        }
         payments.adapter = chatsListAdapter
         setupListenerPostListScroll()
-        setupObserver()
+        wireObserver()
         wireListener()
     }
 
@@ -271,6 +284,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         chatList.addAll(getChatMessagesForPresentation(list!!))
         chatsListAdapter?.setItems(list)
         chatsListAdapter?.notifyDataSetChanged()
+        val rvLayoutManager = payments.layoutManager as LinearLayoutManager
         if (rvLayoutManager.findLastCompletelyVisibleItemPosition() == -1 || rvLayoutManager.findLastCompletelyVisibleItemPosition() >= chatList.size - 3) {
             payments.scrollToPosition(list.size - 1)
         }
@@ -296,7 +310,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         return chats
     }
 
-    private fun setupObserver() {
+    private fun wireObserver() {
         args = arguments?.getParcelable(ROOM_DETAILS_ARGS)
         TurnipRoomDatabaseClient.instance.chatMessageDao().getAllMessages(args?.roomID ?: "")
             .observe(viewLifecycleOwner, {})
@@ -340,6 +354,26 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                 }
             }
         })
+
+        // only subscribe to pusher events for rooms that are of type chat.
+        // For rooms types, these events are handled by the RoomService.
+        if (roomInfo?.roomType == RoomType.CHAT.value)
+            sharedViewModel.pusherRoomEvent.observe(viewLifecycleOwner, {
+                onPusherRoomEvent(it.getContentIfNotHandled())
+            })
+    }
+
+    private fun onPusherRoomEvent(event: RoomPusherEvent?) {
+        event?.let {
+            roomInfo?.let { info ->
+                when (it.eventType) {
+                    EventType.KICK_ROOM.eventName -> {
+                        requireActivity().onBackPressed()
+                    }
+                }
+            }
+        }
+
     }
 
     private fun setReadOffset(pushKey: String, size: Int) {
@@ -429,12 +463,29 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
     }
 
-    override fun onCopyClicked(message:String?) {
+    override fun onCopyClicked(message: String?) {
         val clipBoard = context?.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-            val clipData = ClipData.newPlainText("label",message)
-            clipBoard.setPrimaryClip(clipData)
-            Toast.makeText(context, "Message Copied to Clipboard",Toast.LENGTH_SHORT).show()
+        val clipData = ClipData.newPlainText("label", message)
+        clipBoard.setPrimaryClip(clipData)
+        Toast.makeText(context, "Message Copied to Clipboard", Toast.LENGTH_SHORT).show()
 
+    }
+
+
+    fun kickUser(userId: String) {
+        roomInfo?.let {
+            roomContainerViewModel.removeMember(it._id, userId, requireContext())
+        }
+    }
+
+    fun reportUser(userId: String) {
+        ReportUserDialogFragment.newInstance(userId).show(childFragmentManager, tag)
+    }
+
+    fun banUser(userId: String) {
+        roomInfo?.let {
+            roomContainerViewModel.banMember(it._id, userId, requireContext())
+        }
     }
 
 }

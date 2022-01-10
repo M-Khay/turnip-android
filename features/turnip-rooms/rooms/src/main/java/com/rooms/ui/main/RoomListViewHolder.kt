@@ -179,7 +179,7 @@ class OtherRoomsViewHolder(
 }
 
 
-class AllRoomsViewHolder(
+class AudioRoomsWithClubViewHolder(
     itemView: View,
     val itemSelectedListener: (roomSelected: RoomSelected) -> Unit,
     val shareRoomIconSelectedListener: (roomName: String, inviteDynamicLink: String) -> Unit
@@ -274,7 +274,7 @@ class AllRoomsViewHolder(
 }
 
 
-class AllRoomsWithoutClubViewHolder(
+class AudioRoomsWithoutClubViewHolder(
     itemView: View,
     val itemSelectedListener: (roomSelected: RoomSelected) -> Unit,
     val shareRoomIconSelectedListener: (roomName: String, inviteDynamicLink: String) -> Unit
@@ -335,6 +335,175 @@ class AllRoomsWithoutClubViewHolder(
                 }
             }
         }
+
+        itemView.setOnClickListener {
+            data?.let {
+                itemSelectedListener(
+                    RoomSelected(
+                        it._id,
+                        it.agoraChannel,
+                        it.token ?: "",
+                        it.name,
+                        it.thumbnailUrl
+                    )
+                )
+            }
+        }
+        itemView.add_members.setOnClickListener {
+            shareRoomIconSelectedListener(data.name, data.inviteDynamicLink)
+        }
+    }
+}
+
+
+
+class ChatRoomsWithClubViewHolder(
+    itemView: View,
+    val itemSelectedListener: (roomSelected: RoomSelected) -> Unit,
+    val shareRoomIconSelectedListener: (roomName: String, inviteDynamicLink: String) -> Unit
+) : BaseViewHolder(itemView) {
+    override fun bind(data: Any?) {
+        val data = data as Room
+
+        Glide.with(itemView.context).load(data.thumbnailUrl)
+            .transform(CenterCrop(), RoundedCorners(48))
+            .error(
+                Glide.with(itemView.context).load(R.drawable.ic_placeholder_room_club)
+                    .transform(CenterCrop(), RoundedCorners(48))
+            )
+            .into(itemView.room_image)
+
+        val roomName =
+            data.name.substring(0, 1).toUpperCase(Locale.ROOT) + data.name.substring(1)
+
+        itemView.room_name.text = roomName
+
+        if (data.club != null) {
+            itemView.findViewById<TextView>(R.id.club_name).text = data.club.name
+//            Glide.with(itemView.context).load(data.club.thumbnailUrl)
+//                .transform(CenterCrop(), RoundedCorners(20))
+//                .into(itemView.findViewById<ImageView>(R.id.club_image))
+        }
+        if (data.memberCount > 0) {
+            itemView.room_member_count.text =
+               "${data.memberCount} has joined"
+        } else {
+            itemView.room_member_count.text = "No one has joined"
+        }
+
+//        if (data.details?.prizeMoney != null) {
+//            itemView.event_prize_tv.text = data.details.prizeMoney.toString()
+//            itemView.event_price_container.visibility = View.VISIBLE
+//        } else {
+//            itemView.event_price_container.visibility = View.GONE
+//        }
+//        if (data.details?.eventTime != null) {
+//            itemView.event_time_tv.text = DateTimeUtil.getFormattedDateTime(data.details.eventTime)
+//            itemView.event_time_container.visibility = View.VISIBLE
+//        } else {
+//            itemView.event_time_container.visibility = View.GONE
+//        }
+
+
+//        var roomEntryDetails: RegistrationDetails? =
+//            data.registrationDetails?.firstOrNull { it.type == ROOM_ENTRY.value }
+//        if (roomEntryDetails == null) {
+//            itemView.event_registration_container.visibility = View.GONE
+//        } else {
+//            roomEntryDetails.let {
+//                if (it.limitedInventory) {
+//                    itemView.room_member_count.text =
+//                        "${it.totalInventory - it.inventoryBought}/${it.totalInventory} slots left"
+//                }
+//                if (it.price > 0) {
+//                    itemView.event_registration_container.visibility = View.VISIBLE
+//                    itemView.registration_fee_tv.text =
+//                        itemView.context.resources.getString(
+//                            (R.string.entry_amount_text),
+//                            it.price.toInt()
+//                        )
+//                }
+//            }
+//        }
+        itemView.setOnClickListener {
+            data?.let {
+                val roomData = data as Room
+                itemSelectedListener(
+                    RoomSelected(
+                        roomData._id,
+                        roomData.agoraChannel,
+                        roomData.token,
+                        roomData.name,
+                        roomData.thumbnailUrl
+                    )
+                )
+            }
+        }
+        itemView.add_members.setOnClickListener {
+            shareRoomIconSelectedListener(data.name, data.inviteDynamicLink)
+        }
+//        itemView.live.visibility = if (data.watchParty == null) View.GONE else View.VISIBLE
+    }
+}
+
+
+
+class ChatRoomsWithoutClubViewHolder(
+    itemView: View,
+    val itemSelectedListener: (roomSelected: RoomSelected) -> Unit,
+    val shareRoomIconSelectedListener: (roomName: String, inviteDynamicLink: String) -> Unit
+) : BaseViewHolder(itemView) {
+    override fun bind(data: Any?) {
+        val data = data as Room
+
+        Glide.with(itemView.context).load(data.thumbnailUrl)
+            .transform(CenterCrop(), RoundedCorners(48))
+            .error(
+                Glide.with(itemView.context).load(R.drawable.ic_placeholder_room_club)
+                    .transform(CenterCrop(), RoundedCorners(48))
+            )
+            .into(itemView.room_image)
+
+        val roomName =
+            data.name.substring(0, 1).toUpperCase(Locale.ROOT) + data.name.substring(1)
+
+        itemView.room_name.text = roomName
+
+        if (data.memberCount > 0) {
+            itemView.room_member_count.text =
+                "${data.memberCount} people joined"
+        } else {
+            itemView.room_member_count.text = "No one has joined"
+        }
+
+//        if (data.details?.prizeMoney != null) {
+//            itemView.event_prize_tv.text = data.details.prizeMoney.toString()
+//            itemView.event_price_container.visibility = View.VISIBLE
+//        } else {
+//            itemView.event_price_container.visibility = View.GONE
+//        }
+//        if (data.details?.eventTime != null) {
+//            itemView.event_time_tv.text = DateTimeUtil.getFormattedDateTime(data.details.eventTime)
+//            itemView.event_time_container.visibility = View.VISIBLE
+//        } else {
+//            itemView.event_time_container.visibility = View.GONE
+//        }
+
+//        var roomEntryDetails : RegistrationDetails? = data.registrationDetails?.firstOrNull { it.type == ROOM_ENTRY.value }
+//        if (roomEntryDetails == null) {
+//            itemView.event_registration_container.visibility = View.GONE
+//        } else {
+//            roomEntryDetails.let {
+//                if (it.limitedInventory) {
+//                    itemView.room_member_count.text = "${it.totalInventory - it.inventoryBought}/${it.totalInventory} slots left"
+//                }
+//                if (it.price > 0) {
+//                    itemView.event_registration_container.visibility = View.VISIBLE
+//                    itemView.registration_fee_tv.text =
+//                        itemView.context.resources.getString((R.string.entry_amount_text), it.price.toInt())
+//                }
+//            }
+//        }
 
         itemView.setOnClickListener {
             data?.let {

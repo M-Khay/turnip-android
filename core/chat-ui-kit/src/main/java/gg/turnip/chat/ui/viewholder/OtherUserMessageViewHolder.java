@@ -22,7 +22,7 @@ public final class OtherUserMessageViewHolder extends GroupChannelMessageViewHol
 //        emojiReactionListView = ((OtherUserMessageView) binding.getRoot()).getBinding().rvEmojiReactionList;
 
         final OtherUserMessageView root = ((OtherUserMessageView) binding.getRoot());
-        clickableViewMap.put(ClickableViewIdentifier.Parent.name(), root.getBinding().parentView);
+        clickableViewMap.put(ClickableViewIdentifier.Profile.name(), root.getBinding().userImage);
         clickableViewMap.put(ClickableViewIdentifier.Chat.name(), root.getBinding().message);
 //        clickableViewMap.put(ClickableViewIdentifier.QuoteReply.name(), root.getBinding().quoteReplyPanel);
     }

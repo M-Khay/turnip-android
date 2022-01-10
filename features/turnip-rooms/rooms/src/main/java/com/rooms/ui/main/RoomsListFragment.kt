@@ -491,20 +491,38 @@ class RoomsListFragment() : Fragment(), RoomListAdapter.RoomListItemSelectedList
                     if (it[count].club == null) {
                         if (!personalRoomList.contains(it[count]))
                             personalRoomList.add(it[count])
-                        roomListWithType.add(
-                            RoomsListWithType(
-                                RoomType.ALL_ROOMS_WITHOUT_CLUB,
-                                allRoomsList[count]
+                        if(it[count].roomType == com.rooms.network.data.roomdetails.RoomType.CHAT.value){
+                            roomListWithType.add(
+                                RoomsListWithType(
+                                    RoomType.CHAT_ROOMS_WITHOUT_CLUB,
+                                    allRoomsList[count]
+                                )
                             )
-                        )
+                        }else {
+                            roomListWithType.add(
+                                RoomsListWithType(
+                                    RoomType.AUDIO_ROOMS_WITHOUT_CLUB,
+                                    allRoomsList[count]
+                                )
+                            )
+                        }
 
                     } else {
-                        roomListWithType.add(
-                            RoomsListWithType(
-                                RoomType.ALL_ROOMS_WITH_CLUB,
-                                allRoomsList[count]
+                        if(it[count].roomType == com.rooms.network.data.roomdetails.RoomType.CHAT.value) {
+                            roomListWithType.add(
+                                RoomsListWithType(
+                                    RoomType.CHAT_ROOMS_WITH_CLUB,
+                                    allRoomsList[count]
+                                )
                             )
-                        )
+                        }else {
+                            roomListWithType.add(
+                                RoomsListWithType(
+                                    RoomType.AUDIO_ROOMS_WITH_CLUB,
+                                    allRoomsList[count]
+                                )
+                            )
+                        }
                     }
 
                 }

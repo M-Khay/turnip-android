@@ -1,6 +1,7 @@
 package com.rooms.ui.club
 
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -11,6 +12,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
@@ -49,6 +51,11 @@ import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import kotlinx.android.synthetic.main.empty_club_view_with_button.*
 import kotlinx.android.synthetic.main.fragment_club_details.*
+import kotlinx.android.synthetic.main.fragment_club_details.create_fab_option
+import kotlinx.android.synthetic.main.fragment_club_details.fab_overlay
+import kotlinx.android.synthetic.main.fragment_club_details.loading_view
+import kotlinx.android.synthetic.main.fragment_club_details.room_list_swipe_container
+import kotlinx.android.synthetic.main.fragment_rooms_list.*
 
 val TAG = ClubDetailsFragment::class.java.name
 
@@ -103,6 +110,28 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         }
 
         addNewRoomToClub.setOnClickListener {
+                if (create_fab_option.visibility == View.VISIBLE) {
+                    dismissFab()
+                } else {
+                    showFab()
+                }
+//            CreateNewRoomDialogFragment.newInstance(
+//                true,
+//                args.roomId,
+//                emptyList<Club>(),
+//                this,
+//                RoomType.AUDIO
+//            ).show(
+//                childFragmentManager, tag
+//            )
+//            logCreateRoom()
+        }
+        fab_overlay.setOnClickListener {
+            dismissFab()
+        }
+
+        create_fab_option.findViewById<ConstraintLayout>(R.id.audio_room).setOnClickListener {
+            dismissFab()
             CreateNewRoomDialogFragment.newInstance(
                 true,
                 args.roomId,
@@ -112,8 +141,22 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             ).show(
                 childFragmentManager, tag
             )
-            logCreateRoom()
         }
+
+        create_fab_option.findViewById<ConstraintLayout>(R.id.chat_room).setOnClickListener {
+            dismissFab()
+            CreateNewRoomDialogFragment.newInstance(
+                true,
+                args.roomId,
+                emptyList<Club>(),
+                this,
+                RoomType.CHAT
+            ).show(
+                childFragmentManager, tag
+            )
+        }
+
+
         empty_ghost_view_cta.setOnClickListener {
             CreateNewRoomDialogFragment.newInstance(
                 true,
@@ -540,6 +583,23 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 //            App.getAPI(InAppNotificationApi::class.java)?.hideInAppHeaderNotification()
 //        }
 //    }
+
+    private fun dismissFab() {
+        ivAddNewRoom.setImageResource(R.drawable.ic_fab_open)
+        tvAddNewRoom.visibility = View.VISIBLE
+        addNewRoomToClub.setBackgroundResource(R.drawable.background_round_corner_accent_18dp)
+        fab_overlay.visibility = View.GONE
+        create_fab_option.visibility = View.GONE
+
+    }
+
+    private fun showFab() {
+        addNewRoomToClub.setBackgroundResource(R.drawable.background_rounded_corner_gray_black_14dp)
+        ivAddNewRoom.setImageResource(R.drawable.ic_fab_close)
+        tvAddNewRoom.visibility = View.GONE
+        create_fab_option.visibility = View.VISIBLE
+        fab_overlay.visibility = View.VISIBLE
+    }
 
 
 }

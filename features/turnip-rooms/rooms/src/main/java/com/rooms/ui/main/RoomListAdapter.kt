@@ -81,7 +81,7 @@ class RoomListAdapter(
                     false
                 )
             )
-            RoomType.ALL_ROOMS_WITH_CLUB.value -> holder = AllRoomsViewHolder(
+            RoomType.AUDIO_ROOMS_WITH_CLUB.value -> holder = AudioRoomsWithClubViewHolder(
                 LayoutInflater.from(context)
                     .inflate(R.layout.fragment_room_list_all_room_item, parent, false),
                 {
@@ -89,9 +89,25 @@ class RoomListAdapter(
                 }, { name, inviteDynamicLink ->
                     roomListItemSelectedListener.onShareButtonClicked(name, inviteDynamicLink)
                 })
-            RoomType.ALL_ROOMS_WITHOUT_CLUB.value -> holder = AllRoomsWithoutClubViewHolder(
+            RoomType.AUDIO_ROOMS_WITHOUT_CLUB.value -> holder = AudioRoomsWithoutClubViewHolder(
                 LayoutInflater.from(context)
                     .inflate(R.layout.fragment_room_list_all_room_without_club_item, parent, false),
+                {
+                    roomListItemSelectedListener.onRoomSelected(it,false)
+                }, { name, inviteDynamicLink ->
+                    roomListItemSelectedListener.onShareButtonClicked(name, inviteDynamicLink)
+                })
+            RoomType.CHAT_ROOMS_WITHOUT_CLUB.value -> holder = ChatRoomsWithoutClubViewHolder(
+                LayoutInflater.from(context)
+                    .inflate(R.layout.fragment_chat_room_without_club_item, parent, false),
+                {
+                    roomListItemSelectedListener.onRoomSelected(it,false)
+                }, { name, inviteDynamicLink ->
+                    roomListItemSelectedListener.onShareButtonClicked(name, inviteDynamicLink)
+                })
+            RoomType.CHAT_ROOMS_WITH_CLUB.value -> holder = ChatRoomsWithClubViewHolder(
+                LayoutInflater.from(context)
+                    .inflate(R.layout.fragment_chat_room_with_club_item, parent, false),
                 {
                     roomListItemSelectedListener.onRoomSelected(it,false)
                 }, { name, inviteDynamicLink ->
@@ -121,6 +137,8 @@ enum class RoomType(val value: Int) {
     ALL_ROOMS_HEADER(3),
     GET_START_HEADER(4),
     FOOTER(5),
-    ALL_ROOMS_WITH_CLUB(6),
-    ALL_ROOMS_WITHOUT_CLUB(7)
+    AUDIO_ROOMS_WITH_CLUB(6),
+    AUDIO_ROOMS_WITHOUT_CLUB(7),
+    CHAT_ROOMS_WITHOUT_CLUB(8),
+    CHAT_ROOMS_WITH_CLUB(9)
 }

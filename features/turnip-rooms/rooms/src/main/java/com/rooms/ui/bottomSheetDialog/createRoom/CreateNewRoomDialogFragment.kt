@@ -249,7 +249,7 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
         roomTitleContainer.visibility = View.GONE
         deleteText.visibility = View.GONE
 
-        anyone_can_post_container.visibility = View.VISIBLE
+//        anyone_can_post_container.visibility = View.VISIBLE
         create_room_title.text = requireContext().getString(R.string.set_topic_text)
 //        if (ownedClubList?.isNotEmpty() == true) {
         selectedClubId = ownedClubList?.getOrNull(0)?._id

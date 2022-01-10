@@ -3,11 +3,10 @@ package com.rooms.ui.club
 import android.content.Intent
 import android.os.Bundle
 import android.text.TextUtils
-import android.util.Log
-import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
@@ -24,7 +23,6 @@ import com.rooms.ui.main.*
 import com.rooms.util.RoomCommonUtils
 import gg.turnip.in_app_notification.InAppNotificationApi
 import gg.turnip.platform.App
-import gg.turnip.realtime.EventType
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
@@ -32,7 +30,7 @@ import gg.turnip.streamer.network.remote.Success
 import kotlinx.android.synthetic.main.fragment_club_rooms_list.*
 
 class ClubRoomsListFragment : Fragment(),
-    RoomListAdapter.RoomListItemSelectedListener{
+    RoomListAdapter.RoomListItemSelectedListener {
 
     private var updatedRoomList: MutableList<Room>? = null
     private val clubDetailsViewModel: ClubDetailsViewModel by viewModels(ownerProducer = { requireActivity() })
@@ -109,12 +107,21 @@ class ClubRoomsListFragment : Fragment(),
                     repeat(it.size) { count ->
                         allRoomsList[count].joined =
                             currentJoinedChannel == allRoomsList[count].agoraChannel
-                        roomListWithType.add(
-                            RoomsListWithType(
-                                RoomType.ALL_ROOMS_WITHOUT_CLUB,
-                                allRoomsList[count]
+                        if (it[count].roomType == com.rooms.network.data.roomdetails.RoomType.CHAT.value) {
+                            roomListWithType.add(
+                                RoomsListWithType(
+                                    RoomType.CHAT_ROOMS_WITHOUT_CLUB,
+                                    allRoomsList[count]
+                                )
                             )
-                        )
+                        } else {
+                            roomListWithType.add(
+                                RoomsListWithType(
+                                    RoomType.AUDIO_ROOMS_WITHOUT_CLUB,
+                                    allRoomsList[count]
+                                )
+                            )
+                        }
                     }
                 }
             }
@@ -141,31 +148,31 @@ class ClubRoomsListFragment : Fragment(),
     private fun onPusherRoomEvent(event: RoomPusherEvent?) {
         event?.payload?.let { eventMetadata ->
 
-                clubDetails?.let { clubDetails ->
-                    var itemIndex = -1
-                    var roomInfo: Room? = null
-                    clubDetails.rooms.forEachIndexed { index, room ->
-                        if (eventMetadata._id == room._id) {
-                            itemIndex = index
-                            roomInfo = room
-                        }
+            clubDetails?.let { clubDetails ->
+                var itemIndex = -1
+                var roomInfo: Room? = null
+                clubDetails.rooms.forEachIndexed { index, room ->
+                    if (eventMetadata._id == room._id) {
+                        itemIndex = index
+                        roomInfo = room
                     }
-                    if (itemIndex > -1 && updatedRoomList != null && roomInfo != null) {
-                        updatedRoomList!![itemIndex] =
-                            roomInfo!!.copy(
-                                members = eventMetadata.members,
-                                memberCount = eventMetadata.memberCount,
-                                score = eventMetadata.score
-                            )
-                        updatedRoomList?.sortByDescending { it.score }
-                        populateRoomList()
-                    }
-
+                }
+                if (itemIndex > -1 && updatedRoomList != null && roomInfo != null) {
+                    updatedRoomList!![itemIndex] =
+                        roomInfo!!.copy(
+                            members = eventMetadata.members,
+                            memberCount = eventMetadata.memberCount,
+                            score = eventMetadata.score
+                        )
+                    updatedRoomList?.sortByDescending { it.score }
+                    populateRoomList()
                 }
 
             }
 
         }
+
+    }
 
 
     companion object {
@@ -186,7 +193,6 @@ class ClubRoomsListFragment : Fragment(),
                 launchRoomDetails(roomSelected, isNewleCreatedRoom)
         }
     }
-
 
 
     private fun showSwitchChannelDialog(roomSelected: RoomSelected, isNewleyCreatedRoom: Boolean) {
@@ -214,6 +220,7 @@ class ClubRoomsListFragment : Fragment(),
             findNavController().navigate(action)
         }
     }
+
     override fun onShareButtonClicked(roomName: String, inviteDynamicLink: String) {
         if (!TextUtils.isEmpty(inviteDynamicLink)) {
             val shareRoomInviteLink = Intent(Intent.ACTION_SEND)

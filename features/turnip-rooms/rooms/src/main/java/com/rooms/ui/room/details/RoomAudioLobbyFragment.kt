@@ -437,7 +437,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         }
         binding.controlsView.visibility = View.VISIBLE
     }
-
+    
     private fun subscribeToFirebaseDB() {
         roomContainerViewModel.subscribeToFirebaseDB(args?.channelKey, object : RoomDetailsContainerViewModel.MembersEventListener {
             override fun onMemberJoined(memberInfo: RoomMemberInfo) {

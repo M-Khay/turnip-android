@@ -4,13 +4,13 @@ import android.content.Context
 import android.view.View
 import android.view.animation.Animation
 import android.view.animation.AnimationUtils
+import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
 import com.rooms.network.data.roomdetails.RoomMemberInfo
-import com.rooms.ui.room.roomreactions.RoomReactions
 import com.rooms.ui.room.roomreactions.getInteractionDrawable
 import com.rooms.util.RoomCommonUtils
 import kotlinx.android.synthetic.main.item_audio_lobby_audience_view.view.*
@@ -94,10 +94,11 @@ open class PublisherViewHolder(
 class AudienceCounterViewHolder(
     private val view: View,
     private val context: Context,
+    val adapter: RoomMembersViewAdapter,
     ) : BaseViewHolder(view) {
 
     override fun bind(data: Any?) {
-
+        view.findViewById<TextView>(R.id.count).text  = adapter.getCollapsedItemsCount().toString()
     }
 
 }

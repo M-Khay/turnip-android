@@ -7,6 +7,7 @@ import android.os.Handler
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import com.google.firebase.database.ChildEventListener
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.ValueEventListener
@@ -19,11 +20,11 @@ import com.rooms.network.data.registration.DoRegistrationResponse
 import com.rooms.network.data.registration.DoRoomRegistrationRequest
 import com.rooms.network.data.registration.RoomRegistrationResponseDetails
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
+import com.rooms.network.data.roomdetails.RoomMemberInfo
 import com.rooms.network.data.watchparty.CreateWatchPartyRequest
 import com.rooms.network.remote.ApiClient
 import com.rooms.service.event.RoomEvent
 import com.rooms.service.event.RoomRxBus
-import com.rooms.ui.room.details.RoomAudioLobbyViewModel
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
@@ -74,9 +75,9 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
     val roomStatusEvent: MutableLiveData<RoomEvent> = MutableLiveData()
 
     val watchPartyFirebaseDBData: MutableLiveData<WatchPartyResponse> = MutableLiveData()
-    val roomFirebaseDBData: MutableLiveData<RoomInfoResponse> = MutableLiveData()
+//    val roomFirebaseDBData: MutableLiveData<RoomInfoResponse> = MutableLiveData()
 
-    //add watch party
+    // add watch party
     private val _addWatchPartyResponse: MutableLiveData<StatefulResult<Any>> =
         MutableLiveData()
     val addWatchPartyResponse: LiveData<StatefulResult<Any>> get() = _addWatchPartyResponse
@@ -272,13 +273,13 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
 
     fun subscribeToFirebaseDB(channelKey: String?) {
         Log.d(TAG, "subscribeToFirebaseDB: ")
-        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.subscribeToAudioRoom(channelKey,valueEventListener)
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.subscribeToAudioRoomChild(channelKey,roomChildListener)
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.subscribeToWatchParty(channelKey,watchPartyListener)
     }
 
     fun unsubscribeToFirebase(channelKey: String?) {
         Log.d(TAG, "unsubscribeToFirebase: ")
-        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.unsubscribeToAudioRoom(channelKey,valueEventListener)
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.unsubscribeToAudioRoomChild(channelKey,roomChildListener)
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.unsubscribeToWatchParty(channelKey,watchPartyListener)
     }
 
@@ -287,7 +288,7 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
     }
 
 
-
+/*
     private val valueEventListener: ValueEventListener = object : ValueEventListener {
         override fun onDataChange(snapshot: DataSnapshot) {
             try {
@@ -302,6 +303,43 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
 
         override fun onCancelled(error: DatabaseError) {
             Log.e(TAG, "Can't listen to query $error", error.toException())
+        }
+    }*/
+
+    val roomMembersFirebaseData: MutableLiveData<MutableList<RoomMemberInfo>> = MutableLiveData()
+
+    private val members : MutableList<RoomMemberInfo> = mutableListOf()
+
+    private val roomChildListener : ChildEventListener = object : ChildEventListener {
+        override fun onChildAdded(snapshot: DataSnapshot, previousChildName: String?) {
+            val data = snapshot.getValue(RoomMemberInfo::class.java)
+            if (data != null && members.find { it.id == data.id } == null)
+                members.add(data)
+                roomMembersFirebaseData.postValue(members)
+            Log.d(TAG, "onChildAdded:  $data")
+        }
+
+        override fun onChildChanged(snapshot: DataSnapshot, previousChildName: String?) {
+            val data = snapshot.getValue(RoomMemberInfo::class.java)
+            data?.let { roomData ->
+                val index = members.indexOfFirst { it.id == roomData.id }
+                members[index] = roomData
+            }
+            roomMembersFirebaseData.postValue(members)
+        }
+
+        override fun onChildRemoved(snapshot: DataSnapshot) {
+            val data = snapshot.getValue(RoomMemberInfo::class.java)
+            Log.d(TAG, "onChildRemoved:  $data")
+            members.remove(data)
+            roomMembersFirebaseData.postValue(members)
+        }
+
+        override fun onChildMoved(snapshot: DataSnapshot, previousChildName: String?) {
+            Log.d(TAG, "onChildMoved:  $snapshot")             }
+
+        override fun onCancelled(error: DatabaseError) {
+            Log.d(TAG, "onCancelled: $error")
         }
     }
 

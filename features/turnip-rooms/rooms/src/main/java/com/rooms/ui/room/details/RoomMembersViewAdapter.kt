@@ -30,6 +30,8 @@ class RoomMembersViewAdapter    (
     private var hasAudience: Boolean = false
     private var audienceCount : Int? = null
 
+    var membersToShow L
+
     fun updateAudioInfo( volumeInfo: Map<Int, Int>) {
         audioVolumeInfo = volumeInfo
         members.updateVolumeInfo(volumeInfo,::notifyPositionItemUpdate)
@@ -77,6 +79,25 @@ class RoomMembersViewAdapter    (
         notifyDataSetChanged()
     }
 
+    fun updateMembers(memberList: List<RoomMemberInfo>) {
+        Log.d(TAG, "updateMembersView: notify members count ${memberList.size}")
+        members.clear()
+
+        val partitions = memberList.partition { it.publisher }
+
+        memberList.filter { it.publisher }.forEach {
+            members.add(RoomMembersInfoWithViewType(RoomMemberViewType.PUBLISHER, it))
+        }
+        if (hasAudience) {
+            members.add(RoomMembersInfoWithViewType(RoomMemberViewType.AUDIENCE_HEADER, null))
+            audienceCount =   partitions.second.size
+        }
+        muteStatusInfo?.let { members.updateMuteState(it,null) }
+        audioVolumeInfo?.let { members.updateVolumeInfo(it, null) }
+        usersAudioOutputVolumeInfo?.let { members.updateUserAudioOutputVolumeInfo(it, null) }
+        notifyDataSetChanged()
+    }
+
     private fun notifyPositionItemUpdate(index : Int) {
         notifyItemChanged(index)
     }
@@ -87,7 +108,7 @@ class RoomMembersViewAdapter    (
         return members.size
     }
     
-    fun getAudienceCount() = audienceCount
+    fun getAudienc0leCount() = audienceCount
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): BaseViewHolder {
         val holder: BaseViewHolder?

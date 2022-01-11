@@ -396,11 +396,13 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
             }
         })
 
-        roomContainerViewModel.roomFirebaseDBData.observe(viewLifecycleOwner, {
-            if (it?.roomId == args?.roomID && it?.members != null) {
-                roomInfo?.updateInfoFromFirebase(sortMemberList(it.members.values.toList()))
-                updateView()
-            }
+        roomContainerViewModel.roomMembersFirebaseData.observe(viewLifecycleOwner, {
+            roomInfo?.updateInfoFromFirebase(it)
+            updateView()
+//            if (it?.roomId == args?.roomID && it?.members != null) {
+//                roomInfo?.updateInfoFromFirebase(sortMemberList(it.members.values.toList()))
+//                updateView()
+//            }
         })
     }
 

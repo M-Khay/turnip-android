@@ -112,6 +112,9 @@
         <argument
             android:name="roomType"
             app:argType="string" />
+        <argument
+            android:name="clubId"
+            app:argType="string" />
 
     </fragment>
 

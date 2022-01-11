@@ -21,7 +21,7 @@ class ChatRoomMemberListAdapter(
     private val isOwner: Boolean,
     private var membersList: MutableList<RoomMemberInfo>,
     private val muteStatusInfo: MutableMap<Int, Boolean>,
-    private val eventListener : AudioRoomMembersListAdapter.MemberListEventListener
+    private val eventListener : MemberListEventListener
 
 ) : RecyclerView.Adapter<BaseViewHolder>() {
 
@@ -100,16 +100,12 @@ class ChatRoomMemberListAdapter(
         return value
     }
 //
-//    fun updateMembersView(
-//        activeMembers: List<RoomMemberInfo>,
-//        inactiveMembers: List<RoomMemberInfo>
-//    ) {
-//        membersList.clear()
-//        membersList.addAll(activeMembers)
-//        membersList.clear()
-//        membersList.addAll(inactiveMembers)
-//        notifyDataSetChanged()
-//    }
+    fun updateMembersView(
+        newMembersList: List<RoomMemberInfo>) {
+        membersList.clear()
+        membersList.addAll(newMembersList)
+        notifyDataSetChanged()
+    }
 
 //    fun updateSpeakerStatus(userAudioState: Map<Int, Boolean>) {
 //        with(muteStatusInfo) {
@@ -128,7 +124,7 @@ class ChatRoomMemberListAdapter(
     }
 
     class MemberViewHolder(val view: View, val isActive: Boolean, val context: Context, val  isOwner: Boolean,
-                           private val listener : AudioRoomMembersListAdapter.MemberListEventListener, val isMuted : (id : Int) -> Boolean) :
+                           private val listener : MemberListEventListener, val isMuted : (id : Int) -> Boolean) :
         BaseViewHolder(view) {
 
         override fun bind(data: Any?) {
@@ -139,8 +135,8 @@ class ChatRoomMemberListAdapter(
                     view.remove.visibility = View.GONE
                 } else {
                     view.remove.setOnClickListener {
-//                        listener.onOptionsClicked(user = data)
-                        listener.onRemoveMember(user = data)
+                        listener.onOptionsClicked(user = data)
+//                        listener.onRemoveMember(user = data)
 
                     }
                 }
@@ -159,7 +155,7 @@ class ChatRoomMemberListAdapter(
                     view.speaker_state.visibility = View.GONE
                 }
 
-                view.tvUserName.text = data.firstName
+                RoomCommonUtils.getRoomDisplayName(context, data.role, data.firstName,view.tvUserName)
 
                 Glide.with(context).load(data.profilePicUrl)
                     .error(Glide.with(context).load(R.drawable.room_member_placeholder)
@@ -195,6 +191,12 @@ class ChatRoomMemberListAdapter(
     }
 
 
+
+    interface MemberListEventListener {
+        fun onOptionsClicked(user: RoomMemberInfo)
+        fun onRemoveMember(user : RoomMemberInfo)
+        fun onMuteUser(user: RoomMemberInfo)
+    }
 
     companion object {
         const val TAG = "MembersListAdapter"

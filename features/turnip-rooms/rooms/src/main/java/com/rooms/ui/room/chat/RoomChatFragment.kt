@@ -13,6 +13,7 @@ import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.InputMethodManager
 import android.widget.Toast
 import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.Fragment
@@ -340,6 +341,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                         roomInfo = state.data.data
                         subscribeToFirebaseForChat()
                         setupView()
+                        subscribeToPusher()
                     }
                 }
             })
@@ -355,6 +357,10 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
             }
         })
 
+
+    }
+
+    private fun subscribeToPusher() {
         // only subscribe to pusher events for rooms that are of type chat.
         // For rooms types, these events are handled by the RoomService.
         if (roomInfo?.roomType == RoomType.CHAT.value)
@@ -368,6 +374,8 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
             roomInfo?.let { info ->
                 when (it.eventType) {
                     EventType.KICK_ROOM.eventName -> {
+                        Toast.makeText(requireContext(), it.payload?.toast, Toast.LENGTH_LONG).show()
+                        hideKeyboard()
                         requireActivity().onBackPressed()
                     }
                 }
@@ -486,6 +494,12 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         roomInfo?.let {
             roomContainerViewModel.banMember(it._id, userId, requireContext())
         }
+    }
+
+    private fun hideKeyboard(){
+        val imm = requireContext().getSystemService(Context.INPUT_METHOD_SERVICE) as
+                InputMethodManager
+        imm.hideSoftInputFromWindow(view?.windowToken, 0)
     }
 
 }

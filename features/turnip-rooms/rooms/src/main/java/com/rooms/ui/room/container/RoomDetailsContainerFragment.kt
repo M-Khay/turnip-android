@@ -786,7 +786,8 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
                 RoomDetailsContainerFragmentDirections.actionRoomDetailsContainerFragmentToRoomMembersFragment(
                     it._id,
                     RoomCommonUtils.isOwner(it.role),
-                    it.roomType
+                    it.roomType,
+                    it.club?._id?:""
                 )
             )
         }

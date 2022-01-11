@@ -271,8 +271,10 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
         }
     }
 
-    fun subscribeToFirebaseDB(channelKey: String?) {
-        Log.d(TAG, "subscribeToFirebaseDB: ")
+    var membersEventListener : MembersEventListener? = null
+
+    fun subscribeToFirebaseDB(channelKey: String?, eventListener: MembersEventListener) {
+        membersEventListener = eventListener
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.subscribeToAudioRoomChild(channelKey,roomChildListener)
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.subscribeToWatchParty(channelKey,watchPartyListener)
     }
@@ -306,33 +308,27 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
         }
     }*/
 
-    val roomMembersFirebaseData: MutableLiveData<MutableList<RoomMemberInfo>> = MutableLiveData()
-
-    private val members : MutableList<RoomMemberInfo> = mutableListOf()
-
     private val roomChildListener : ChildEventListener = object : ChildEventListener {
         override fun onChildAdded(snapshot: DataSnapshot, previousChildName: String?) {
             val data = snapshot.getValue(RoomMemberInfo::class.java)
-            if (data != null && members.find { it.id == data.id } == null)
-                members.add(data)
-                roomMembersFirebaseData.postValue(members)
-            Log.d(TAG, "onChildAdded:  $data")
+            if (data != null) {
+                membersEventListener?.onMemberJoined(data)
+            }
+
         }
 
         override fun onChildChanged(snapshot: DataSnapshot, previousChildName: String?) {
             val data = snapshot.getValue(RoomMemberInfo::class.java)
-            data?.let { roomData ->
-                val index = members.indexOfFirst { it.id == roomData.id }
-                members[index] = roomData
+            data?.let {
+                membersEventListener?.onMemberUpdated(it)
             }
-            roomMembersFirebaseData.postValue(members)
         }
 
         override fun onChildRemoved(snapshot: DataSnapshot) {
             val data = snapshot.getValue(RoomMemberInfo::class.java)
-            Log.d(TAG, "onChildRemoved:  $data")
-            members.remove(data)
-            roomMembersFirebaseData.postValue(members)
+            data?.let {
+                membersEventListener?.onMemberLeft(it)
+            }
         }
 
         override fun onChildMoved(snapshot: DataSnapshot, previousChildName: String?) {
@@ -345,5 +341,11 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
 
     companion object {
         const val TAG = "RoomDetailsContainerViewModel"
+    }
+
+    interface MembersEventListener {
+        fun onMemberJoined(memberInfo: RoomMemberInfo)
+        fun onMemberLeft(memberInfo: RoomMemberInfo)
+        fun onMemberUpdated(memberInfo: RoomMemberInfo)
     }
 }

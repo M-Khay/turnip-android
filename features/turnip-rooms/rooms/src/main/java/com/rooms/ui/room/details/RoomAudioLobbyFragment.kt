@@ -193,7 +193,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                     RoomMemberViewType.PUBLISHER.value -> 4
                     RoomMemberViewType.AUDIENCE_HEADER.value -> 12
                     RoomMemberViewType.AUDIENCE.value -> 3
-                    else -> 1
+                    else -> 3
                 }
             }
         }
@@ -248,7 +248,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         if (mRooMembersViewAdapter == null) {
             mRooMembersViewAdapter = RoomMembersViewAdapter(
                 requireContext(),
-                emptyList<RoomMembersInfoWithViewType>().toMutableList(),
+                emptyList<RoomMemberInfo>().toMutableList(),
                 muteState,
                 volumeState,
                 usersAudioOutputVolumeState,
@@ -395,15 +395,6 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                 }
             }
         })
-
-        roomContainerViewModel.roomMembersFirebaseData.observe(viewLifecycleOwner, {
-            roomInfo?.updateInfoFromFirebase(it)
-            updateView()
-//            if (it?.roomId == args?.roomID && it?.members != null) {
-//                roomInfo?.updateInfoFromFirebase(sortMemberList(it.members.values.toList()))
-//                updateView()
-//            }
-        })
     }
 
 
@@ -448,7 +439,20 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     }
 
     private fun subscribeToFirebaseDB() {
-        roomContainerViewModel.subscribeToFirebaseDB(args?.channelKey)
+        roomContainerViewModel.subscribeToFirebaseDB(args?.channelKey, object : RoomDetailsContainerViewModel.MembersEventListener {
+            override fun onMemberJoined(memberInfo: RoomMemberInfo) {
+                mRooMembersViewAdapter?.onMemberJoined(memberInfo)
+            }
+
+            override fun onMemberLeft(memberInfo: RoomMemberInfo) {
+                mRooMembersViewAdapter?.onMemberLeft(memberInfo)
+            }
+
+            override fun onMemberUpdated(memberInfo: RoomMemberInfo) {
+                mRooMembersViewAdapter?.onMemberUpdated(memberInfo)
+            }
+
+        })
     }
 
     private fun onPusherRoomEvent(event: RoomPusherEvent?) {

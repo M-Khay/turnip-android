@@ -91,6 +91,17 @@ open class PublisherViewHolder(
     }
 }
 
+class AudienceCounterViewHolder(
+    private val view: View,
+    private val context: Context,
+    ) : BaseViewHolder(view) {
+
+    override fun bind(data: Any?) {
+
+    }
+
+}
+
 
 class AudienceViewHolder(
     private val view: View,

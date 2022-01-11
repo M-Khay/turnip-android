@@ -18,7 +18,7 @@ private const val SOUND_THRESHOLD_FOR_SPEECH_INDICATOR = 20
 
 class RoomMembersViewAdapter    (
     val context: Context,
-    private val members: MutableList<RoomMembersInfoWithViewType>,
+    private var members: MutableList<RoomMemberInfo>,
     var muteStatusInfo: Map<Int, Boolean>?,
     var audioVolumeInfo: Map<Int, Int>?,
     var usersAudioOutputVolumeInfo: Map<Int, Int>?,
@@ -28,23 +28,24 @@ class RoomMembersViewAdapter    (
 
     val mItemSpeakingAnimation = getItemAnimation()
     private var hasAudience: Boolean = false
-    private var audienceCount : Int? = null
+    private var audienceCount : Int = 0
+    private var publisherCount : Int = 0
 
-    var membersToShow L
+    private var membersToShow : MutableList<RoomMembersInfoWithViewType> = mutableListOf()
 
     fun updateAudioInfo( volumeInfo: Map<Int, Int>) {
         audioVolumeInfo = volumeInfo
-        members.updateVolumeInfo(volumeInfo,::notifyPositionItemUpdate)
+        membersToShow.updateVolumeInfo(volumeInfo,::notifyPositionItemUpdate)
     }
 
     fun updateUserAudioOutputVolumeInfo( audioVolumeInfo: Map<Int, Int>) {
         usersAudioOutputVolumeInfo = audioVolumeInfo
-        members.updateUserAudioOutputVolumeInfo(audioVolumeInfo,::notifyPositionItemUpdate)
+        membersToShow.updateUserAudioOutputVolumeInfo(audioVolumeInfo,::notifyPositionItemUpdate)
     }
 
     fun updateMuteInfo(muteInfo: Map<Int, Boolean>) {
         muteStatusInfo = muteInfo
-        members.updateMuteState(muteInfo,::notifyPositionItemUpdate)
+        membersToShow.updateMuteState(muteInfo,::notifyPositionItemUpdate)
     }
 
     private fun onUserProfileClicked(
@@ -57,44 +58,77 @@ class RoomMembersViewAdapter    (
     }
 
     override fun getItemViewType(position: Int): Int {
-        return members[position].memberViewType.value
+        return membersToShow[position].memberViewType.value
     }
 
-    fun updateMembersView(memberList: List<RoomMemberInfo>) {
-        Log.d(TAG, "updateMembersView: notify members count ${memberList.size}")
-        members.clear()
-        memberList.filter { it.publisher }.forEach {
-            members.add(RoomMembersInfoWithViewType(RoomMemberViewType.PUBLISHER, it))
-        }
-        if (hasAudience) {
-            members.add(RoomMembersInfoWithViewType(RoomMemberViewType.AUDIENCE_HEADER, null))
-            memberList.filter { !it.publisher }.forEach {
-                members.add(RoomMembersInfoWithViewType(RoomMemberViewType.AUDIENCE, it))
-            }
-            audienceCount =   memberList.filter { !it.publisher }.size
-        }
-        muteStatusInfo?.let { members.updateMuteState(it,null) }
-        audioVolumeInfo?.let { members.updateVolumeInfo(it, null) }
-        usersAudioOutputVolumeInfo?.let { members.updateUserAudioOutputVolumeInfo(it, null) }
-        notifyDataSetChanged()
+    fun updateMembersView(memberList: MutableList<RoomMemberInfo>) {
+//        Log.d(TAG, "updateMembersView: notify members count ${memberList.size}")
+//        members.clear()
+//        memberList.filter { it.publisher }.forEach {
+//            members.add(RoomMembersInfoWithViewType(RoomMemberViewType.PUBLISHER, it))
+//        }
+//        if (hasAudience) {
+//            members.add(RoomMembersInfoWithViewType(RoomMemberViewType.AUDIENCE_HEADER, null))
+//            memberList.filter { !it.publisher }.forEach {
+//                members.add(RoomMembersInfoWithViewType(RoomMemberViewType.AUDIENCE, it))
+//            }
+//            audienceCount =   memberList.filter { !it.publisher }.size
+//        }
+//        muteStatusInfo?.let { members.updateMuteState(it,null) }
+//        audioVolumeInfo?.let { members.updateVolumeInfo(it, null) }
+//        usersAudioOutputVolumeInfo?.let { members.updateUserAudioOutputVolumeInfo(it, null) }
+//        notifyDataSetChanged()
+        updateMembers(memberList)
     }
 
-    fun updateMembers(memberList: List<RoomMemberInfo>) {
+    private val SHOW_LIMIT = 100
+    val MIN_SHOW = 100
+
+    private fun updateMembers(memberList: MutableList<RoomMemberInfo>) {
         Log.d(TAG, "updateMembersView: notify members count ${memberList.size}")
         members.clear()
+        members = memberList
 
         val partitions = memberList.partition { it.publisher }
+        recreateList(partitions)
 
-        memberList.filter { it.publisher }.forEach {
-            members.add(RoomMembersInfoWithViewType(RoomMemberViewType.PUBLISHER, it))
+    }
+
+    private fun recreateList(partitions: Pair<List<RoomMemberInfo>, List<RoomMemberInfo>>) {
+        membersToShow.clear()
+        partitions.first.forEach {
+            membersToShow.add(RoomMembersInfoWithViewType(RoomMemberViewType.PUBLISHER, it))
+            publisherCount = partitions.first.size
         }
         if (hasAudience) {
-            members.add(RoomMembersInfoWithViewType(RoomMemberViewType.AUDIENCE_HEADER, null))
-            audienceCount =   partitions.second.size
+            membersToShow.add(RoomMembersInfoWithViewType(RoomMemberViewType.AUDIENCE_HEADER, null))
+
+            audienceCount = partitions.second.size
+            if (partitions.second.size > SHOW_LIMIT) {
+                partitions.second.slice(0 until SHOW_LIMIT - 1).forEach { data ->
+                    membersToShow.add(
+                        RoomMembersInfoWithViewType(
+                            RoomMemberViewType.AUDIENCE,
+                            data
+                        )
+                    )
+                }
+                membersToShow.add(RoomMembersInfoWithViewType(RoomMemberViewType.AUDIENCE_COUNTER,null))
+            } else {
+                partitions.second.forEach { data ->
+                    membersToShow.add(
+                        RoomMembersInfoWithViewType(
+                            RoomMemberViewType.AUDIENCE,
+                            data
+                        )
+                    )
+                }
+            }
         }
-        muteStatusInfo?.let { members.updateMuteState(it,null) }
-        audioVolumeInfo?.let { members.updateVolumeInfo(it, null) }
-        usersAudioOutputVolumeInfo?.let { members.updateUserAudioOutputVolumeInfo(it, null) }
+
+        muteStatusInfo?.let { membersToShow.updateMuteState(it, null) }
+        audioVolumeInfo?.let { membersToShow.updateVolumeInfo(it, null) }
+        usersAudioOutputVolumeInfo?.let { membersToShow.updateUserAudioOutputVolumeInfo(it, null) }
         notifyDataSetChanged()
     }
 
@@ -104,11 +138,10 @@ class RoomMembersViewAdapter    (
 
 
     override fun getItemCount(): Int {
-        Log.d(TAG, "getItemCount: ${members.size}")
-        return members.size
+        return membersToShow.size
     }
     
-    fun getAudienc0leCount() = audienceCount
+    fun getAudienceCount() = audienceCount
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): BaseViewHolder {
         val holder: BaseViewHolder?
@@ -136,6 +169,13 @@ class RoomMembersViewAdapter    (
                     ), this, context, ::onUserProfileClicked
                 )
             }
+            RoomMemberViewType.AUDIENCE_COUNTER.value -> {
+                holder = AudienceCounterViewHolder(
+                    LayoutInflater.from(parent.context).inflate(
+                        R.layout.item_audio_lobby_expand_audience, parent, false
+                    ), context
+                )
+            }
             else -> {
                 holder = PublisherViewHolder(
                     LayoutInflater.from(parent.context).inflate(
@@ -149,12 +189,10 @@ class RoomMembersViewAdapter    (
     }
 
     override fun onBindViewHolder(holder: BaseViewHolder, position: Int) {
-        val data = members[position]
-//        data.data?.let {
+        val data = membersToShow[position]
             holder.bind(
                 data.data
             )
-//        }
     }
 
     private fun getItemAnimation(): Animation {
@@ -192,20 +230,58 @@ class RoomMembersViewAdapter    (
     fun toggleAudienceSection(isEnabled: Boolean?) {
         hasAudience = isEnabled ?: false
     }
+
+    fun onMemberJoined(memberInfo: RoomMemberInfo) {
+        Log.d(TAG, "onMemberJoined: $memberInfo")
+        val member = membersToShow.firstOrNull { it.data?.agoraUid == memberInfo.agoraUid }
+        if (member != null) { return }
+        if (memberInfo.publisher) {
+            membersToShow.add(publisherCount, RoomMembersInfoWithViewType(RoomMemberViewType.PUBLISHER,memberInfo))
+            notifyItemInserted(publisherCount)
+            publisherCount++
+        } else {
+            val size = membersToShow.size
+            membersToShow.add(size, RoomMembersInfoWithViewType(RoomMemberViewType.AUDIENCE,memberInfo))
+            notifyItemInserted(size)
+            audienceCount++
+        }
+    }
+
+    fun onMemberLeft(memberInfo: RoomMemberInfo) {
+        Log.d(TAG, "onMemberLeft: $memberInfo")
+        val index = membersToShow.indexOfFirst { it.data?.agoraUid == memberInfo.agoraUid }
+        if (memberInfo.publisher) {
+            publisherCount--
+        } else {
+            audienceCount--
+        }
+        if (index > -1) {
+            membersToShow.removeAt(index)
+            notifyItemRemoved(index)
+        }
+    }
+
+    fun onMemberUpdated(memberInfo: RoomMemberInfo) {
+        Log.d(TAG, "onMemberUpdated: $memberInfo")
+        val index = membersToShow.indexOfFirst { it.data?.agoraUid == memberInfo.agoraUid }
+        membersToShow[index].data = memberInfo
+        notifyItemChanged(index)
+    }
 }
 
 
 @Keep
 data class RoomMembersInfoWithViewType(
     val memberViewType: RoomMemberViewType,
-    val data: RoomMemberInfo?
+    var data: RoomMemberInfo?
 )
 
 @Keep
 enum class RoomMemberViewType(val value: Int) {
     PUBLISHER(0),
     AUDIENCE_HEADER(1),
-    AUDIENCE(2)
+    AUDIENCE(2),
+    AUDIENCE_COUNTER(3)
 }
 
 fun MutableList<RoomMembersInfoWithViewType>.updateMuteState(

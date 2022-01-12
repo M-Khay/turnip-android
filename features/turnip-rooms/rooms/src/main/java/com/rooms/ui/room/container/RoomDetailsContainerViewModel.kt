@@ -289,45 +289,55 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.updatePlayerInfo(roomId,playerInfo)
     }
 
+    fun getMembersCount() = publisherList.size + audienceList.size
 
-/*
-    private val valueEventListener: ValueEventListener = object : ValueEventListener {
-        override fun onDataChange(snapshot: DataSnapshot) {
-            try {
-                val data: RoomInfoResponse? = snapshot.getValue(RoomInfoResponse::class.java)
-                roomFirebaseDBData.postValue(data)
-                Log.d(TAG, "onDataChange: members ${data?.members}")
-            } catch (e: Exception) {
-                Log.e(TAG, "onDataChange: ${e.localizedMessage}", e)
-            }
-
-        }
-
-        override fun onCancelled(error: DatabaseError) {
-            Log.e(TAG, "Can't listen to query $error", error.toException())
-        }
-    }*/
+    val publisherList : MutableList<RoomMemberInfo> = mutableListOf()
+    val audienceList : MutableList<RoomMemberInfo> = mutableListOf()
 
     private val roomChildListener : ChildEventListener = object : ChildEventListener {
         override fun onChildAdded(snapshot: DataSnapshot, previousChildName: String?) {
             val data = snapshot.getValue(RoomMemberInfo::class.java)
             if (data != null) {
+                if (data.publisher) {
+                    publisherList.add(data)
+                } else {
+                    audienceList.add(data)
+                }
                 membersEventListener?.onMemberJoined(data)
             }
-
         }
 
         override fun onChildChanged(snapshot: DataSnapshot, previousChildName: String?) {
             val data = snapshot.getValue(RoomMemberInfo::class.java)
-            data?.let {
-                membersEventListener?.onMemberUpdated(it)
+            data?.let { info ->
+                val indexP = publisherList.indexOfFirst { info.agoraUid == it.agoraUid }
+                if (indexP > -1) {
+                    publisherList[indexP] = info
+                } else {
+                    val indexA = audienceList.indexOfFirst { info.agoraUid == it.agoraUid }
+                    if (indexA > -1) {
+                        audienceList[indexA] = info
+                    }
+                }
+                membersEventListener?.onMemberUpdated(info)
             }
         }
 
         override fun onChildRemoved(snapshot: DataSnapshot) {
             val data = snapshot.getValue(RoomMemberInfo::class.java)
-            data?.let {
-                membersEventListener?.onMemberLeft(it)
+            data?.let { info ->
+                if (info.publisher) {
+                    val index = publisherList.indexOfFirst { info.agoraUid == it.agoraUid }
+                    if (index > -1) {
+                        publisherList.removeAt(index)
+                    }
+                } else {
+                    val index = audienceList.indexOfFirst { info.agoraUid == it.agoraUid }
+                    if (index > -1) {
+                        audienceList.removeAt(index)
+                    }
+                }
+                membersEventListener?.onMemberLeft(info)
             }
         }
 

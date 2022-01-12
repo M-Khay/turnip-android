@@ -15,7 +15,6 @@ import android.widget.ImageView
 import androidx.core.content.ContextCompat
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.viewModels
-import androidx.lifecycle.Observer
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.GridLayoutManager.SpanSizeLookup
 import androidx.recyclerview.widget.SimpleItemAnimator
@@ -53,7 +52,6 @@ import gg.turnip.realtime.EventType
 import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
-import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import kotlinx.android.parcel.Parcelize
 import kotlinx.android.synthetic.main.bottomview_room_details_control.*
@@ -210,24 +208,27 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
 
     private fun updateMembersView() {
         Log.d(TAG, " #### updateMembersView: ")
-        (parentFragment as RoomDetailsContainerFragment).updateHeaderView(roomInfo)
         if (roomInfo?.members?.isNotEmpty() == true) {
             entering_room.visibility = View.GONE
-            //member's list
-            roomInfo?.let {
-                if (it.memberCount > 1) {
-                    empty_room_invite_view.visibility = View.GONE
-                } else {
-                    empty_room_invite_view.visibility = View.VISIBLE
-                    if (it.host) {
-                        empty_room_invite_button.visibility = View.VISIBLE
-                        empty_room_invite_image.setImageResource(R.drawable.owner_invite_icon)
-                        empty_room_invite_text.text =
-                            resources.getString(R.string.empty_audio_room_owner_invite_text)
-                    }
+            updateViewOnMemberCountUpdate()
+            populateMembers()
+        }
+    }
+
+    private fun updateViewOnMemberCountUpdate() {
+        roomInfo?.let {
+            if (it.memberCount > 1) {
+                empty_room_invite_view.visibility = View.GONE
+            } else {
+                empty_room_invite_view.visibility = View.VISIBLE
+                if (it.host) {
+                    empty_room_invite_button.visibility = View.VISIBLE
+                    empty_room_invite_image.setImageResource(R.drawable.owner_invite_icon)
+                    empty_room_invite_text.text =
+                        resources.getString(R.string.empty_audio_room_owner_invite_text)
                 }
             }
-            populateMembers()
+            (parentFragment as RoomDetailsContainerFragment).updateHeaderView(it)
         }
     }
 
@@ -248,7 +249,8 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         if (mRooMembersViewAdapter == null) {
             mRooMembersViewAdapter = RoomMembersViewAdapter(
                 requireContext(),
-                emptyList<RoomMemberInfo>().toMutableList(),
+                roomContainerViewModel.publisherList,
+                roomContainerViewModel.audienceList,
                 muteState,
                 volumeState,
                 usersAudioOutputVolumeState,
@@ -278,7 +280,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         }
 
         mRooMembersViewAdapter?.toggleAudienceSection(roomInfo?.hasAudience)
-        mRooMembersViewAdapter?.updateMembersView(getMembersList())
+        mRooMembersViewAdapter?.updateMembersView()
 
     }
 
@@ -397,11 +399,6 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         })
     }
 
-
-    private fun sortMemberList(list: List<RoomMemberInfo>): List<RoomMemberInfo> {
-        return list.sortedBy { it.score }
-    }
-
     private fun toggleAudienceHand() {
         roomInfo?.let {
             viewModel.raiseHandForRoom(handRaised.not(), it._id, requireContext())
@@ -442,10 +439,12 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         roomContainerViewModel.subscribeToFirebaseDB(args?.channelKey, object : RoomDetailsContainerViewModel.MembersEventListener {
             override fun onMemberJoined(memberInfo: RoomMemberInfo) {
                 mRooMembersViewAdapter?.onMemberJoined(memberInfo)
+                onMemberCountUpdated()
             }
 
             override fun onMemberLeft(memberInfo: RoomMemberInfo) {
                 mRooMembersViewAdapter?.onMemberLeft(memberInfo)
+                onMemberCountUpdated()
             }
 
             override fun onMemberUpdated(memberInfo: RoomMemberInfo) {
@@ -453,6 +452,11 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
             }
 
         })
+    }
+
+    private fun onMemberCountUpdated() {
+        roomInfo?.updateCount(roomContainerViewModel.getMembersCount())
+        updateViewOnMemberCountUpdate()
     }
 
     private fun onPusherRoomEvent(event: RoomPusherEvent?) {

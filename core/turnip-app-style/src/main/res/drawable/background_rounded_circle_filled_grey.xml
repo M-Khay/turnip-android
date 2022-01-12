@@ -12,5 +12,5 @@
     <!--            <stroke-->
     <!--                android:width="16dp"-->
     <!--                android:color="@color/colorPrimaryDark" />-->
-    <solid android:color="@color/colorPrimaryDark" />
+    <solid android:color="@color/turnipGreyBlack" />
 </shape>

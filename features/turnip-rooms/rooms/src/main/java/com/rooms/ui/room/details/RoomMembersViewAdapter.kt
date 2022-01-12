@@ -15,9 +15,13 @@ import com.rooms.network.data.roomdetails.RoomMemberInfo
 
 private const val SOUND_THRESHOLD_FOR_SPEECH_INDICATOR = 20
 
-class RoomMembersViewAdapter    (
+private const val SHOW_LIMIT = 10
+private const val MIN_SHOW = 5
+
+class RoomMembersViewAdapter(
     val context: Context,
-    private var members: MutableList<RoomMemberInfo>,
+    private val publisherMembers: MutableList<RoomMemberInfo>,
+    private val audienceMembers: MutableList<RoomMemberInfo>,
     var muteStatusInfo: Map<Int, Boolean>?,
     var audioVolumeInfo: Map<Int, Int>?,
     var usersAudioOutputVolumeInfo: Map<Int, Int>?,
@@ -27,8 +31,6 @@ class RoomMembersViewAdapter    (
 
     val mItemSpeakingAnimation = getItemAnimation()
     private var hasAudience: Boolean = false
-    private var audienceCount : Int = 0
-    private var publisherCount : Int = 0
 
     private var membersToShow : MutableList<RoomMembersInfoWithViewType> = mutableListOf()
 
@@ -60,51 +62,17 @@ class RoomMembersViewAdapter    (
         return membersToShow[position].memberViewType.value
     }
 
-    fun updateMembersView(memberList: MutableList<RoomMemberInfo>) {
-//        Log.d(TAG, "updateMembersView: notify members count ${memberList.size}")
-//        members.clear()
-//        memberList.filter { it.publisher }.forEach {
-//            members.add(RoomMembersInfoWithViewType(RoomMemberViewType.PUBLISHER, it))
-//        }
-//        if (hasAudience) {
-//            members.add(RoomMembersInfoWithViewType(RoomMemberViewType.AUDIENCE_HEADER, null))
-//            memberList.filter { !it.publisher }.forEach {
-//                members.add(RoomMembersInfoWithViewType(RoomMemberViewType.AUDIENCE, it))
-//            }
-//            audienceCount =   memberList.filter { !it.publisher }.size
-//        }
-//        muteStatusInfo?.let { members.updateMuteState(it,null) }
-//        audioVolumeInfo?.let { members.updateVolumeInfo(it, null) }
-//        usersAudioOutputVolumeInfo?.let { members.updateUserAudioOutputVolumeInfo(it, null) }
-//        notifyDataSetChanged()
-        updateMembers(memberList)
-    }
-
-    private val SHOW_LIMIT = 10
-    val MIN_SHOW = 5
-
-    private fun updateMembers(memberList: MutableList<RoomMemberInfo>) {
-        Log.d(TAG, "updateMembersView: notify members count ${memberList.size}")
-        members.clear()
-        members = memberList
-
-        val partitions = memberList.partition { it.publisher }
-        recreateList(partitions)
-
-    }
-
-    private fun recreateList(partitions: Pair<List<RoomMemberInfo>, List<RoomMemberInfo>>) {
+    fun updateMembersView() {
+        Log.d(TAG, "updateMembersView: ${audienceMembers.size}")
         membersToShow.clear()
-        partitions.first.forEach {
+        publisherMembers.forEach {
             membersToShow.add(RoomMembersInfoWithViewType(RoomMemberViewType.PUBLISHER, it))
-            publisherCount = partitions.first.size
         }
         if (hasAudience) {
             membersToShow.add(RoomMembersInfoWithViewType(RoomMemberViewType.AUDIENCE_HEADER, null))
 
-            audienceCount = partitions.second.size
-            if (partitions.second.size > SHOW_LIMIT) {
-                partitions.second.slice(0 until SHOW_LIMIT).forEach { data ->
+            if (getAudienceCount() > SHOW_LIMIT) {
+                audienceMembers.slice(0 until SHOW_LIMIT).forEach { data ->
                     membersToShow.add(
                         RoomMembersInfoWithViewType(
                             RoomMemberViewType.AUDIENCE,
@@ -114,7 +82,7 @@ class RoomMembersViewAdapter    (
                 }
                 membersToShow.add(RoomMembersInfoWithViewType(RoomMemberViewType.AUDIENCE_COUNTER,null))
             } else {
-                partitions.second.forEach { data ->
+                audienceMembers.forEach { data ->
                     membersToShow.add(
                         RoomMembersInfoWithViewType(
                             RoomMemberViewType.AUDIENCE,
@@ -140,7 +108,8 @@ class RoomMembersViewAdapter    (
         return membersToShow.size
     }
     
-    fun getAudienceCount() = audienceCount
+    fun getAudienceCount() = audienceMembers.size
+    fun getPublishersCount() = publisherMembers.size
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): BaseViewHolder {
         val holder: BaseViewHolder?
@@ -233,36 +202,37 @@ class RoomMembersViewAdapter    (
     fun onMemberJoined(memberInfo: RoomMemberInfo) {
         Log.d(TAG, "onMemberJoined: $memberInfo")
         val member = membersToShow.firstOrNull { it.data?.agoraUid == memberInfo.agoraUid }
-        if (member != null) {
+        if (memberInfo.publisher.not() && shownAudienceMembersCount() > MIN_SHOW && getAudienceCount() > SHOW_LIMIT){
+            onCountUpdatedCollapsedMember()
             return
-        } else if (memberInfo.publisher.not() && audienceCount > MIN_SHOW){
-            audienceCount++
-            notifyItemChanged(itemCount - 1)
+        } else if (getAudienceCount() == SHOW_LIMIT + 1) {
+            updateMembersView()
+            return
+        }
+        if (member != null) {
             return
         }
         if (memberInfo.publisher) {
-            membersToShow.add(publisherCount, RoomMembersInfoWithViewType(RoomMemberViewType.PUBLISHER,memberInfo))
-            notifyItemInserted(publisherCount)
-            publisherCount++
+            membersToShow.add(publisherMembers.size, RoomMembersInfoWithViewType(RoomMemberViewType.PUBLISHER,memberInfo))
+            notifyItemInserted(getPublishersCount())
         } else {
             val size = membersToShow.size
             membersToShow.add(size, RoomMembersInfoWithViewType(RoomMemberViewType.AUDIENCE,memberInfo))
             notifyItemInserted(size)
-            audienceCount++
         }
+    }
+
+    private fun onCountUpdatedCollapsedMember() {
+        notifyItemChanged(itemCount - 1)
+        notifyItemChanged(publisherMembers.size)
     }
 
     fun onMemberLeft(memberInfo: RoomMemberInfo) {
         Log.d(TAG, "onMemberLeft: $memberInfo")
         val index = membersToShow.indexOfFirst { it.data?.agoraUid == memberInfo.agoraUid }
-        if (memberInfo.publisher) {
-            publisherCount--
-        } else {
-            audienceCount--
-        }
-        if (audienceCount <= MIN_SHOW) {
-            //updateMembers()
-            //return
+        if (shownAudienceMembersCount() < MIN_SHOW) {
+            updateMembersView()
+            return
         }
         if (index > -1) {
             membersToShow.removeAt(index)
@@ -280,8 +250,11 @@ class RoomMembersViewAdapter    (
     }
 
     fun getCollapsedItemsCount(): Int {
-        return (audienceCount -SHOW_LIMIT)
+        val audienceShown = shownAudienceMembersCount()
+        return (getAudienceCount() - audienceShown)
     }
+
+    private fun shownAudienceMembersCount() = itemCount - publisherMembers.size
 }
 
 

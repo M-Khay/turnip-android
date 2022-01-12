@@ -154,6 +154,10 @@ data class RoomInfo(
 
         }
     }
+
+    fun updateCount(membersCount: Int) {
+        memberCount = membersCount
+    }
 }
 
 @Keep

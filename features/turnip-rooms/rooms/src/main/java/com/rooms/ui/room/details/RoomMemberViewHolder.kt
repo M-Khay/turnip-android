@@ -8,6 +8,7 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
+import com.bumptech.glide.load.resource.bitmap.CircleCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
 import com.rooms.network.data.roomdetails.RoomMemberInfo
@@ -57,7 +58,7 @@ open class PublisherViewHolder(
             )
 
             Glide.with(context).load(member.profilePicUrl)
-                .transform(CenterCrop(), RoundedCorners(96))
+                .transform(CircleCrop())
                 .placeholder(R.drawable.ic_turnip_logo)
                 .into(view.profile_icon)
         }
@@ -138,7 +139,7 @@ class AudienceViewHolder(
             )
 
             Glide.with(context).load(member.profilePicUrl)
-                .transform(CenterCrop(), RoundedCorners(60))
+                .transform(CircleCrop())
                 .placeholder(R.drawable.ic_turnip_logo)
                 .into(view.profile_icon_audience)
 

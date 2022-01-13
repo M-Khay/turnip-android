@@ -12,9 +12,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import okhttp3.ResponseBody
 import kotlin.coroutines.CoroutineContext
 
-class ProfileViewModel (private val context: Application) : AndroidViewModel(context) {
+class ProfileViewModel(private val context: Application) : AndroidViewModel(context) {
     private val repository = ApiClient(context)
     private val parentJob = Job()
     private val coroutineContext: CoroutineContext get() = parentJob + Dispatchers.Default
@@ -24,9 +25,15 @@ class ProfileViewModel (private val context: Application) : AndroidViewModel(con
     //update room info
     val _userEarnings: MutableLiveData<StatefulResult<EarningsResponse>> =
         MutableLiveData()
-    private  val userEarnings: LiveData<StatefulResult<EarningsResponse>> get() = _userEarnings
+    private val userEarnings: LiveData<StatefulResult<EarningsResponse>> get() = _userEarnings
 
-    fun getUserEarnings(){
+
+    //update room info
+    private val _logoutResponse: MutableLiveData<StatefulResult<ResponseBody>> =
+        MutableLiveData()
+    val logoutResponse: LiveData<StatefulResult<ResponseBody>> get() = _logoutResponse
+
+    fun getUserEarnings() {
         scope.launch {
             StatefulResponseHandler(_userEarnings) {
                 repository.getEarnings()
@@ -35,5 +42,17 @@ class ProfileViewModel (private val context: Application) : AndroidViewModel(con
             )
         }
     }
+
+
+    fun logoutUser() {
+        scope.launch {
+            StatefulResponseHandler(_logoutResponse) {
+                repository.logoutUser()
+            }.handleResponse(
+                context
+            )
+        }
+    }
+
 
 }

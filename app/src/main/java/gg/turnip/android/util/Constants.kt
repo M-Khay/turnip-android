@@ -24,4 +24,8 @@ object Constants {
     const val ROOM_DEEP_LINK_HOST = "rooms.turnip.gg"
     const val CLUB_DEEP_LINK_HOST = "clubs.turnip.gg"
     const val ATTRIBUTION_DEEP_LINK_HOST = "turnip.gg"
+
+    const val FCM_TOKEN= "FCM_TOKEN"
+
+
 }

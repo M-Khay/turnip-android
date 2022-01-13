@@ -11,6 +11,7 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.RelativeLayout
 import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.widget.AppCompatButton
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.content.ContextCompat
@@ -28,6 +29,7 @@ import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.facebook.AccessToken
 import com.facebook.GraphResponse
+import com.google.android.gms.tasks.OnCompleteListener
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.auth.helper.FbConnectHelper
@@ -40,6 +42,8 @@ import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerNavHostFragment
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.network.data.kyc.EarningsResponse
+import gg.turnip.streamer.network.remote.Failed
+import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamerError.ErrorParam
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamingAccount
@@ -51,6 +55,7 @@ import kotlinx.android.synthetic.main.fragment_profile.*
 import kotlinx.android.synthetic.main.view_profile_content.*
 import kotlinx.android.synthetic.main.view_profile_content.view.*
 import kotlinx.android.synthetic.main.view_profile_tabs.*
+import okhttp3.ResponseBody
 
 class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
     View.OnClickListener {
@@ -164,7 +169,9 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
     private fun updateKYCView() {
         val status = Prefs.getString(Constants.KYC_STATUS, "")
         when {
-            UserUtil.getUserCountry(requireContext()).toLowerCase() != "in" &&  UserUtil.getUserCountry(requireContext()).toLowerCase() != "" -> {
+            UserUtil.getUserCountry(requireContext())
+                .toLowerCase() != "in" && UserUtil.getUserCountry(requireContext())
+                .toLowerCase() != "" -> {
                 no_payments_view.visibility = View.INVISIBLE
                 updateKYC.visibility = View.INVISIBLE
                 no_login_payments.visibility = View.INVISIBLE
@@ -242,6 +249,7 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
             }
             loading_view.visibility = View.GONE
         })
+
 
 
 
@@ -353,6 +361,30 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
             }
         })
 
+        profileViewModel.logoutResponse.observe(viewLifecycleOwner, Observer {
+            when (it) {
+                is Success<ResponseBody> -> {
+                    loading_view.visibility = View.GONE
+                    // clear everything from prefs except. IS_FIRST_TIME_USER
+                    Prefs.clear()
+                    Prefs.putBoolean(Constants.NEW_FEATURE_NUMBER, false)
+                    // sharedViewModel.clearSelectedStreamAccount()
+                    sharedViewModel.clearStreamerDatabase()
+                    sharedViewModel.clearStreamingAccounts()
+                    sharedViewModel.fbAuthResponse.postValue(null)
+                    sharedViewModel.googleAuthResponse.postValue(null)
+                    findNavController().popBackStack()
+                }
+                is Loading->{
+                    loading_view.visibility = View.VISIBLE
+                }
+                is Failed->{
+
+                    loading_view.visibility = View.GONE
+                    Toast.makeText(requireContext(), "Something went wrong, please try again", Toast.LENGTH_LONG).show()
+                }
+            }
+        })
 
     }
 
@@ -595,6 +627,7 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
         )
     }
 
+
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         fbConnectHelper.onActivityResult(requestCode, resultCode, data)
@@ -635,15 +668,9 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
                 AnalyticsApiImpl.track(requireContext(), Constants.LOGOUT)
                 AnalyticsApiImpl.reset(requireContext())
 
-                // clear everything from prefs except. IS_FIRST_TIME_USER
-                Prefs.clear()
-                Prefs.putBoolean(Constants.NEW_FEATURE_NUMBER, false)
-                // sharedViewModel.clearSelectedStreamAccount()
-                sharedViewModel.clearStreamerDatabase()
-                sharedViewModel.clearStreamingAccounts()
-                sharedViewModel.fbAuthResponse.postValue(null)
-                sharedViewModel.googleAuthResponse.postValue(null)
-                findNavController().popBackStack()
+
+                profileViewModel.logoutUser()
+
             }
 
             R.id.tvWriteToUs -> Config.sendEmail(
@@ -682,4 +709,5 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
     private fun showLogoutButton() {
         btnLogout.visibility = if (AuthUtils.isUserTokenPresent()) View.VISIBLE else View.GONE
     }
+
 }

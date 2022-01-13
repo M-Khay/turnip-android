@@ -154,4 +154,8 @@ interface ApiService {
         @Query("mimeType") mimeType : String,
         @Query("size") size : Long,
         @Query("reason") reason : String): Response<GetOverlayUrlResponse>
+
+    @POST(ApiConstant.LOGOUT)
+    suspend fun logoutUser(): Response<ResponseBody>
+
 }

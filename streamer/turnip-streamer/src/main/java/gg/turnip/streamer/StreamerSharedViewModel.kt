@@ -110,6 +110,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     var googleAuthResponse = MutableLiveData<StreamMeDataResponse?>()
     var twitchAuthResponse = MutableLiveData<StreamMeDataResponse?>()
     var fbAuthResponse = MutableLiveData<StreamMeDataResponse?>()
+    var meDataSaved = MutableLiveData<Boolean?>()
 
     //medata
     var meDataResponse = MutableLiveData<StreamMeDataResponse>()
@@ -637,15 +638,17 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                     ResponseHandler(repository.googleAuth(streamerGoogleAuthParam)).handleResponse(
                         activity
                     )
-                googleAuthResponse.postValue(data)
 
+                googleAuthResponse.postValue(data)
                 if (data != null) {
                     setAnalyticsIdentifier(data)
                     Prefs.putString(Constants.ACCESS_TOKEN, data.data.accessToken)
                     storeInfoBarDataToDB(SocialInfo.getSocialInfo(data.data))
                     storeUserDataToPreference(UserInfo.getUserInfo(data.data))
                     setUpOverlayInfo(data)
+                    meDataSaved.postValue(true)
                 }
+
             } catch (e: Exception) {
                 TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
                     ?.logExceptionWithMessage(e, "API : api/v1/oauth/callback/google")
@@ -670,6 +673,8 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                     storeInfoBarDataToDB(SocialInfo.getSocialInfo(data.data))
                     storeUserDataToPreference(UserInfo.getUserInfo(data.data))
                     setUpOverlayInfo(data)
+                    meDataSaved.postValue(true)
+
                 }
             } catch (e: Exception) {
                 TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
@@ -714,8 +719,8 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                     ResponseHandler(repository.faceBookAuth(streamerFBAuthParam)).handleResponse(
                         activity
                     )
-
                 fbAuthResponse.postValue(data)
+
                 if (data != null) {
                     setAnalyticsIdentifier(data)
                     Prefs.putString(Constants.ACCESS_TOKEN, data.data.accessToken)
@@ -723,6 +728,8 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                     storeInfoBarDataToDB(SocialInfo.getSocialInfo(data.data))
                     setUpOverlayInfo(data)
                     Log.e(TAG, data.toString())
+                    meDataSaved.postValue(true)
+
                 }
             } catch (e: Exception) {
                 TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)

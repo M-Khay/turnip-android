@@ -8,7 +8,6 @@ import android.os.Bundle
 import android.provider.Settings
 import android.view.View
 import android.widget.ImageView
-import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.get
@@ -202,8 +201,6 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
             when (it) {
                 is Success<ResponseBody?> -> {
                     Prefs.putString(FCM_TOKEN, firebaseToken ?: "")
-                    Toast.makeText(this, "Fcm token sent $firebaseToken", Toast.LENGTH_LONG)
-                        .show()
                     viewModel.syncFirebaseToken.postValue(null)
                 }
             }

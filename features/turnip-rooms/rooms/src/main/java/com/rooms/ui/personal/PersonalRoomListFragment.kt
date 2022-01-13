@@ -165,14 +165,14 @@ class PersonalRoomListFragment : BaseNavFragment(), RoomListAdapter.RoomListItem
                     if (it[count].club == null) {
                         roomListWithType.add(
                             RoomsListWithType(
-                                RoomType.ALL_ROOMS_WITHOUT_CLUB,
+                                RoomType.AUDIO_ROOMS_WITHOUT_CLUB,
                                 it[count]
                             )
                         )
                     } else {
                         roomListWithType.add(
                             RoomsListWithType(
-                                RoomType.ALL_ROOMS_WITH_CLUB,
+                                RoomType.AUDIO_ROOMS_WITH_CLUB,
                                 it[count]
                             )
                         )

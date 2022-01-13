@@ -44,6 +44,7 @@ data class Room(
     val token: String,
     var joined: Boolean,
     val club : Club?,
+    val roomType: String,
     val score : Int?,
     val details: RoomDetails?,
     @SerializedName("items")

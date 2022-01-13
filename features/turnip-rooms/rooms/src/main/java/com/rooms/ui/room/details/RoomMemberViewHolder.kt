@@ -99,7 +99,7 @@ class AudienceCounterViewHolder(
     ) : BaseViewHolder(view) {
 
     override fun bind(data: Any?) {
-        view.findViewById<TextView>(R.id.count).text  = adapter.getCollapsedItemsCount().toString()
+        view.findViewById<TextView>(R.id.count).text  = "+${adapter.getCollapsedItemsCount()} "
     }
 
 }

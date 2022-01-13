@@ -12,11 +12,13 @@ import androidx.annotation.Keep
 import androidx.recyclerview.widget.RecyclerView
 import com.example.rooms_ui.R
 import com.rooms.network.data.roomdetails.RoomMemberInfo
+import com.rooms.util.RoomCommonUtils
+import com.rooms.util.RoomPrefsUtil
 
 private const val SOUND_THRESHOLD_FOR_SPEECH_INDICATOR = 20
 
-private const val SHOW_LIMIT = 10
-private const val MIN_SHOW = 5
+private const val SHOW_LIMIT = 11
+private const val MIN_SHOW = 8
 
 class RoomMembersViewAdapter(
     val context: Context,
@@ -25,7 +27,7 @@ class RoomMembersViewAdapter(
     var muteStatusInfo: Map<Int, Boolean>?,
     var audioVolumeInfo: Map<Int, Int>?,
     var usersAudioOutputVolumeInfo: Map<Int, Int>?,
-    val selfUID: Int,
+    private val selfUID: Int,
     private val listener: RoomMemberEventListener?
 ) : RecyclerView.Adapter<BaseViewHolder>() {
 
@@ -72,6 +74,13 @@ class RoomMembersViewAdapter(
             membersToShow.add(RoomMembersInfoWithViewType(RoomMemberViewType.AUDIENCE_HEADER, null))
 
             if (getAudienceCount() > SHOW_LIMIT) {
+                val selfIndex = audienceMembers.indexOfFirst { it.agoraUid == selfUID }
+                if (selfIndex > 0) {
+                    val self = audienceMembers[selfIndex]
+                    audienceMembers.removeAt(selfIndex)
+                    audienceMembers.add(0,self)
+                }
+
                 audienceMembers.slice(0 until SHOW_LIMIT).forEach { data ->
                     membersToShow.add(
                         RoomMembersInfoWithViewType(
@@ -200,13 +209,14 @@ class RoomMembersViewAdapter(
     }
 
     fun onMemberJoined(memberInfo: RoomMemberInfo) {
-        Log.d(TAG, "onMemberJoined: $memberInfo")
+        Log.d(TAG, "onMemberJoined: ${audienceMembers.size}")
         val member = membersToShow.firstOrNull { it.data?.agoraUid == memberInfo.agoraUid }
-        if (memberInfo.publisher.not() && shownAudienceMembersCount() > MIN_SHOW && getAudienceCount() > SHOW_LIMIT){
-            onCountUpdatedCollapsedMember()
-            return
-        } else if (getAudienceCount() == SHOW_LIMIT + 1) {
+        if (memberInfo.agoraUid == selfUID || getAudienceCount() == MIN_SHOW || getAudienceCount() == SHOW_LIMIT + 1) {
             updateMembersView()
+            return
+        }
+        if (memberInfo.publisher.not() && getAudienceCount() > SHOW_LIMIT){
+            onCountUpdatedCollapsedMember()
             return
         }
         if (member != null) {
@@ -237,6 +247,8 @@ class RoomMembersViewAdapter(
         if (index > -1) {
             membersToShow.removeAt(index)
             notifyItemRemoved(index)
+        } else {
+            onCountUpdatedCollapsedMember()
         }
     }
 
@@ -254,7 +266,8 @@ class RoomMembersViewAdapter(
         return (getAudienceCount() - audienceShown)
     }
 
-    private fun shownAudienceMembersCount() = itemCount - publisherMembers.size
+    // total minus (audience banner & collapsed item)
+    private fun shownAudienceMembersCount() = itemCount - publisherMembers.size -2
 }
 
 

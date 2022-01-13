@@ -28,7 +28,7 @@
 
     <TextView
         android:id="@+id/name_audience"
-        style="@style/Space14spWhiteBold"
+        style="@style/Space16spWhiteBold"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:drawablePadding="@dimen/four_dp"

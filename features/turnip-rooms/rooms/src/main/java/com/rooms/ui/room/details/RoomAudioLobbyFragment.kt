@@ -12,7 +12,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
-import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.viewModels
@@ -23,42 +22,32 @@ import androidx.recyclerview.widget.SimpleItemAnimator
 import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.FragmentRoomAudioLobbyBinding
 import com.google.gson.Gson
-import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.YouTubePlayer
-import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.listeners.AbstractYouTubePlayerListener
-import com.rooms.firebaseDatabase.data.WatchPartyResponse
 import com.rooms.network.data.audioLobby.ChangeUserAudioLobbyRoleRequest
 import com.rooms.network.data.clubsettings.UpdateClubDetailsRequest
-import com.rooms.network.data.editroom.EditAudioLobbySettings
-import com.rooms.network.data.editroom.EditAudioLobbySettingsRequest
 import com.rooms.network.data.pusher.RoomPusherEvent
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.network.data.roomdetails.RoomMemberInfo
 import com.rooms.network.reportUser.ReportUserRequest
-import gg.turnip.realtime.firebaseDatabase.data.WatchPartyPlayerInfo
 import com.rooms.service.RoomService
 import com.rooms.service.event.*
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.bottomSheetDialog.AudioLobbyMemberOptionDialogFragment
 import com.rooms.ui.bottomSheetDialog.AudioSource
-import com.rooms.ui.bottomSheetDialog.ChangeAudioLobbySettingsDialogFragment
 import com.rooms.ui.bottomSheetDialog.ChangeAudioSourceDialogFragment
 import com.rooms.ui.main.RoomSharedViewModel
 import com.rooms.ui.room.container.RoomDetailsContainerFragment
 import com.rooms.ui.room.container.RoomDetailsContainerViewModel
+import com.rooms.ui.room.dialog.AddWatchPartyDialogFragment
 import com.rooms.ui.room.report.ReportUserDialogFragment
 import com.rooms.ui.room.report.RoomUserReportFragment
-import com.rooms.ui.room.dialog.AddWatchPartyDialogFragment
 import com.rooms.ui.room.roomreactions.RoomReactions
 import com.rooms.ui.room.roomreactions.RoomReactionsPopUp
-import com.rooms.ui.room.watchparty.utils.CustomUIController
 import com.rooms.util.RoomCommonUtils
 import com.rooms.util.RoomCommonUtils.clientRole
 import com.rooms.util.RoomPrefsUtil
 import com.rooms.util.RoomPrefsUtil.getUID
 import com.skydoves.balloon.balloon
-import com.turnip.rooms_api.RoomManager
-import com.turnipstyle.util.RandomUtils.getYoutubeVideoIDFromURL
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.EventType
 import gg.turnip.realtime.TurnipRealTimeApi
@@ -71,7 +60,6 @@ import kotlinx.android.synthetic.main.bottomview_room_details_control.*
 import kotlinx.android.synthetic.main.bottomview_room_details_control.view.*
 import kotlinx.android.synthetic.main.empty_audio_room_ghost_view.*
 import kotlinx.android.synthetic.main.error_tryagain_room_details.*
-import kotlinx.android.synthetic.main.fab_option_view.*
 import kotlinx.android.synthetic.main.fragment_room_audio_lobby.*
 import kotlin.collections.isNullOrEmpty as isNullOrEmpty1
 
@@ -134,66 +122,6 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         setUpReactionView()
     }
 
-    private var customPlayerUiController : CustomUIController? = null
-
-    private fun setUpYoutubeView(watchPartyResponse: WatchPartyResponse?) {
-        val videoUrl: String? = watchPartyResponse?.url
-        val youtubeID = getYoutubeVideoIDFromURL(videoUrl)
-        if (youtubeID.isNotEmpty()) {
-            playVideo(youtubeID,watchPartyResponse?.playerInfo)
-        } else {
-            closeYoutubePlayerOnEnd()
-        }
-    }
-
-    private fun playVideo(youtubeID: String, playerInfo: WatchPartyPlayerInfo?) {
-        youtube_player_view_container.visibility = View.VISIBLE
-        if (customPlayerUiController == null) {
-            cueVideo(youtubeID,playerInfo)
-        } else {
-            customPlayerUiController?.playVideoOnReady(youtubeID,  playerInfo)
-        }
-    }
-
-    val watchPartyActions = object :CustomUIController.VideoCustomActions {
-
-        override fun onCloseVideo() {
-            removeWatchParty()
-        }
-
-        override fun onPlayerStateUpdate(playerInfo: WatchPartyPlayerInfo) {
-            viewModel.updateWatchPartyPlayerInfo(args!!.channelKey,playerInfo)
-        }
-
-    }
-
-    private fun removeWatchParty() {
-        viewModel.deleteWatchParty(args!!.roomID)
-    }
-
-    private fun cueVideo(youtubeID: String, playerInfo: WatchPartyPlayerInfo?) {
-        youtube_player_view.setOnDragListener { v, _ -> false }
-        getLifecycleForVideo().addObserver(youtube_player_view)
-        customPlayerUi = youtube_player_view.inflateCustomPlayerUi(R.layout.custom_youtube_controls)
-        customPlayerUiController = CustomUIController(
-            requireContext(),
-            customPlayerUi!!,
-            youtube_player_view,
-            RoomCommonUtils.hasWatchPartyModifyAccess(roomInfo!!.permissions),
-            watchPartyActions,
-            getLifecycleForVideo()
-        )
-        customPlayerUiController?.playVideoOnReady(youtubeID,  playerInfo)
-
-        youtube_player_view.addYouTubePlayerListener(customPlayerUiController!!)
-        youtube_player_view.addFullScreenListener(customPlayerUiController!!)
-
-    }
-
-    var customPlayerUi : View? = null
-
-    private fun getLifecycleForVideo() = lifecycle
-
     private fun setUpReactionView() {
         reactionBalloon?.let {
             val reactionClickListener: View.OnClickListener = View.OnClickListener { view ->
@@ -245,7 +173,6 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
 
     override fun onResume() {
         super.onResume()
-        customPlayerUiController?.resumeIfPaused()
         updateView()
     }
 
@@ -380,7 +307,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
 
     private fun wireObservers() {
 
-        viewModel.memberRaiseHandResponse.observe(viewLifecycleOwner, Observer {
+        viewModel.memberRaiseHandResponse.observe(viewLifecycleOwner, {
             when (it) {
                 is Success -> {
                     binding.controlsView.hand_control.isEnabled = true
@@ -397,7 +324,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
 
         roomContainerViewModel.roomDetails.observe(
             viewLifecycleOwner,
-            Observer<StatefulResult<RoomDetailsResponse>> { state ->
+            { state ->
                 when (state) {
                     is Success<RoomDetailsResponse> -> {
                         binding.roomContainerSwipe.isRefreshing = false
@@ -448,14 +375,13 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                 }
             })
 
-        viewModel.roomStatusEvent.observe(viewLifecycleOwner, Observer
-        {
+        viewModel.roomStatusEvent.observe(viewLifecycleOwner, {
             updateView(it)
         })
-        sharedViewModel.pusherRoomEvent.observe(viewLifecycleOwner, Observer {
+        sharedViewModel.pusherRoomEvent.observe(viewLifecycleOwner, {
             onPusherRoomEvent(it.getContentIfNotHandled())
         })
-        roomContainerViewModel.audioLobbySetting.observe(viewLifecycleOwner, Observer { state ->
+        roomContainerViewModel.audioLobbySetting.observe(viewLifecycleOwner, { state ->
             when (state) {
                 is Success<RoomDetailsResponse> -> {
                     loading_view.visibility = View.GONE
@@ -469,27 +395,15 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                 }
             }
         })
-        viewModel.roomFirebaseDBData.observe(viewLifecycleOwner, Observer {
+
+        roomContainerViewModel.roomFirebaseDBData.observe(viewLifecycleOwner, {
             if (it?.roomId == args?.roomID && it?.members != null) {
                 roomInfo?.updateInfoFromFirebase(sortMemberList(it.members.values.toList()))
                 updateView()
             }
         })
-
-        viewModel.watchPartyFirebaseDBData.observe(viewLifecycleOwner, Observer {
-            if (it == null && customPlayerUiController != null) {
-                closeYoutubePlayerOnEnd()
-            } else if (it?.roomId == args?.roomID ) {
-                setUpYoutubeView(it)
-            }
-        })
     }
 
-    private fun closeYoutubePlayerOnEnd() {
-        customPlayerUiController?.onVideoEnd()
-        youtube_player_view_container.visibility = View.GONE
-        Toast.makeText(requireContext(),getString(R.string.watch_party_end),Toast.LENGTH_SHORT).show()
-    }
 
     private fun sortMemberList(list: List<RoomMemberInfo>): List<RoomMemberInfo> {
         return list.sortedBy { it.score }
@@ -512,12 +426,6 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         updateMembersView()
     }
 
-    override fun onDestroyView() {
-        super.onDestroyView()
-        customPlayerUiController?.onDestroy()
-        customPlayerUiController = null
-    }
-
     private fun onApiError() {
         binding.errorView.visibility = View.VISIBLE
         binding.roomDetailsContainer.visibility = View.GONE
@@ -538,7 +446,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     }
 
     private fun subscribeToFirebaseDB() {
-        viewModel.subscribeToFirebaseDB(args?.channelKey)
+        roomContainerViewModel.subscribeToFirebaseDB(args?.channelKey)
     }
 
     private fun onPusherRoomEvent(event: RoomPusherEvent?) {
@@ -570,7 +478,6 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         eventInfo?.let { roomEvent ->
 
             if (!roomEvent.isJoined && isJoined && roomEvent.channelKey == args?.channelKey) {
-                viewModel.unsubscribeToFirebase(args!!.channelKey)
                 onBackPressed()
                 return
             } else {
@@ -881,7 +788,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     }
 
     fun addWatchParty(link: String) {
-        viewModel.createWatchParty(args!!.roomID,link,getString(R.string.default_watchparty_title))
+        roomContainerViewModel.createWatchParty(args!!.roomID,link,getString(R.string.default_watchparty_title))
     }
 
 }

@@ -24,6 +24,7 @@ import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
 import com.rooms.appState.PusherEventListener
+import com.rooms.firebaseDatabase.data.WatchPartyResponse
 import com.rooms.network.data.editroom.EditAudioLobbySettings
 import com.rooms.network.data.editroom.EditAudioLobbySettingsRequest
 import com.rooms.network.data.pusher.RoomPusherEvent
@@ -47,14 +48,17 @@ import com.rooms.ui.room.dialog.RoomOptionDialogFragment
 import com.rooms.ui.room.donation.RoomDonationFragment
 import com.rooms.ui.room.info.RoomInfoFragment
 import com.rooms.ui.room.leaderboard.RoomLeaderboardFragment
+import com.rooms.ui.room.watchparty.utils.CustomUIController
 import com.rooms.ui.settings.DeleteConfirmBottomSheet
 import com.rooms.ui.settings.RoomSettingsFragment
 import com.rooms.util.Constants
 import com.rooms.util.RoomCommonUtils
 import com.skydoves.balloon.balloon
+import com.turnipstyle.util.RandomUtils
 import gg.turnip.in_app_notification.InAppNotificationApi
 import gg.turnip.platform.App
 import gg.turnip.realtime.EventType
+import gg.turnip.realtime.firebaseDatabase.data.WatchPartyPlayerInfo
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
@@ -106,19 +110,86 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
         wireListeners()
         subscribeToPusherEvent()
 
-
-
         if (Prefs.getBoolean(Constants.DONATION_NEW_BADGE, true)) {
             newDonationTag.visibility = View.VISIBLE
+        }
+    }
+
+
+    private var customPlayerUiController : CustomUIController? = null
+
+    val watchPartyActions = object : CustomUIController.VideoCustomActions {
+
+        override fun onCloseVideo() {
+            removeWatchParty()
+        }
+
+        override fun onPlayerStateUpdate(playerInfo: WatchPartyPlayerInfo) {
+            roomDetailsContainerViewModel.updateWatchPartyPlayerInfo(navigationArgs.channelKey,playerInfo)
         }
 
     }
 
+    private fun removeWatchParty() {
+        roomDetailsContainerViewModel.deleteWatchParty(navigationArgs.roomID)
+    }
+
+    private fun cueVideo(youtubeID: String, playerInfo: WatchPartyPlayerInfo?) {
+        youtube_player_view.setOnDragListener { v, _ -> false }
+        getLifecycleForVideo().addObserver(youtube_player_view)
+        customPlayerUi = youtube_player_view.inflateCustomPlayerUi(R.layout.custom_youtube_controls)
+        customPlayerUiController = CustomUIController(
+            requireContext(),
+            customPlayerUi!!,
+            youtube_player_view,
+            RoomCommonUtils.hasWatchPartyModifyAccess(roomInfo!!.permissions),
+            watchPartyActions,
+            getLifecycleForVideo()
+        )
+        customPlayerUiController?.playVideoOnReady(youtubeID,  playerInfo)
+
+        youtube_player_view.addYouTubePlayerListener(customPlayerUiController!!)
+        youtube_player_view.addFullScreenListener(customPlayerUiController!!)
+
+    }
+
+    var customPlayerUi : View? = null
+
+    private fun getLifecycleForVideo() = lifecycle
+
+    private fun setUpYoutubeView(watchPartyResponse: WatchPartyResponse?) {
+        val videoUrl: String? = watchPartyResponse?.url
+        val youtubeID = RandomUtils.getYoutubeVideoIDFromURL(videoUrl)
+        if (youtubeID.isNotEmpty()) {
+            playVideo(youtubeID,watchPartyResponse?.playerInfo)
+        } else {
+            closeYoutubePlayerOnEnd()
+        }
+    }
+
+    private fun closeYoutubePlayerOnEnd() {
+        customPlayerUiController?.onVideoEnd()
+        youtube_player_view_container.visibility = View.GONE
+        Toast.makeText(requireContext(),getString(R.string.watch_party_end),Toast.LENGTH_SHORT).show()
+    }
+
+    private fun playVideo(youtubeID: String, playerInfo: WatchPartyPlayerInfo?) {
+        youtube_player_view_container.visibility = View.VISIBLE
+        if (customPlayerUiController == null) {
+            cueVideo(youtubeID,playerInfo)
+        } else {
+            customPlayerUiController?.playVideoOnReady(youtubeID,  playerInfo)
+        }
+    }
+
     override fun onDestroyView() {
+        android.util.Log.d(TAG, "onDestroyView: ")
         super.onDestroyView()
         if (roomPusherEventDisposable?.isDisposed == false) {
             roomPusherEventDisposable?.dispose()
         }
+        customPlayerUiController?.onDestroy()
+        customPlayerUiController = null
     }
 
 
@@ -247,6 +318,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
         }
     }
 
+
     private fun updateViewOnRoomInfoUpdate() {
         Handler(Looper.getMainLooper()).post {
             updateChildFragmentsView()
@@ -265,6 +337,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
 
     override fun onResume() {
         super.onResume()
+        customPlayerUiController?.resumeIfPaused()
         fetchRoomDetails()
     }
 
@@ -329,7 +402,16 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
                 }
             })
 
+        roomDetailsContainerViewModel.watchPartyFirebaseDBData.observe(viewLifecycleOwner, Observer {
+            if (it == null && customPlayerUiController != null) {
+                closeYoutubePlayerOnEnd()
+            } else if (it?.roomId == navigationArgs.roomID ) {
+                setUpYoutubeView(it)
+            }
+        })
+
     }
+
 
     private fun onDeleteRoomSuccess() {
         findNavController().popBackStack(R.id.roomsListFragment, false)
@@ -588,6 +670,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
 
     override fun onDestroy() {
         super.onDestroy()
+        roomDetailsContainerViewModel.unsubscribeToFirebase(navigationArgs.channelKey)
         if (roomInfo?.roomEntryAllowed == true)
             Prefs.putBoolean(navigationArgs.roomID, true)
     }

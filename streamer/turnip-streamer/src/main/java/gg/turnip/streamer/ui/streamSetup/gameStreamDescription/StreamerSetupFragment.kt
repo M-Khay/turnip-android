@@ -994,6 +994,7 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
         sharedViewModel.syncCustomRTMP(customRTMP)
     }
 
+
     private fun initiateLogin() {
         val loginDialog = SignUpDialogFragment.newInstance()
         loginDialog.show(childFragmentManager, "login_fragment")

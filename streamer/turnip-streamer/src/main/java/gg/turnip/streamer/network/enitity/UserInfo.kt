@@ -18,7 +18,7 @@ data class UserInfo(
     val kycStatus : String?,
     val kycDetails : KYCInfo?,
     val roomPusherChannel : Set<String>,
-    val firebaseToken : String
+    val firebaseToken : String?
     ) {
     companion object {
 

@@ -15,8 +15,12 @@ object RoomRemoteConfigHelper {
     fun getLong(key: String) : Long? = remoteConfigs?.getLong(key)
 
     fun getDouble(key: String) : Double? = remoteConfigs?.getDouble(key)
+
 }
 
 const val KEY_ROOM_ANNOUNCEMENT = "room_announcement"
 const val KEY_ROOM_ANNOUNCEMENT_TITLE = "room_announcement_title"
 const val KEY_ROOM_ANNOUNCEMENT_TYPE = "room_announcement_type"
+
+const val KEY_ROOM_MEMBER_MAX_ITEMS = "room_max_items"
+const val KEY_ROOM_MIN_ITEMS = "room_min_items"

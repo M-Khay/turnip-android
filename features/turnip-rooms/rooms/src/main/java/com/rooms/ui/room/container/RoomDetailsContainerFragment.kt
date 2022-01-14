@@ -330,7 +330,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
         notification_text.setBackgroundColor(resources.getColor(backgroundColor))
         notification_view.visibility = View.VISIBLE
         Handler(Looper.getMainLooper()).postDelayed({
-            notification_view.visibility = View.GONE
+            notification_view?.visibility = View.GONE
         }, 5000)
     }
 

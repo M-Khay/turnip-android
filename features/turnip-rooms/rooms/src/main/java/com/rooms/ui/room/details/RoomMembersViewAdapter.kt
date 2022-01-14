@@ -12,13 +12,13 @@ import androidx.annotation.Keep
 import androidx.recyclerview.widget.RecyclerView
 import com.example.rooms_ui.R
 import com.rooms.network.data.roomdetails.RoomMemberInfo
-import com.rooms.util.RoomCommonUtils
-import com.rooms.util.RoomPrefsUtil
+import com.rooms.util.KEY_ROOM_MEMBER_MAX_ITEMS
+import com.rooms.util.KEY_ROOM_MIN_ITEMS
+import com.rooms.util.RoomRemoteConfigHelper
 
 private const val SOUND_THRESHOLD_FOR_SPEECH_INDICATOR = 20
-
-private const val SHOW_LIMIT = 11
-private const val MIN_SHOW = 8
+private const val DEFAULT_MAX_ROOM_ITEMS = 11
+private const val DEFAULT_MIN_ROOM_ITEMS = 8
 
 class RoomMembersViewAdapter(
     val context: Context,
@@ -30,6 +30,9 @@ class RoomMembersViewAdapter(
     private val selfUID: Int,
     private val listener: RoomMemberEventListener?
 ) : RecyclerView.Adapter<BaseViewHolder>() {
+
+    private  val SHOW_LIMIT = (RoomRemoteConfigHelper.getLong(KEY_ROOM_MEMBER_MAX_ITEMS) ?: DEFAULT_MAX_ROOM_ITEMS).toInt()
+    private  val MIN_SHOW = (RoomRemoteConfigHelper.getLong(KEY_ROOM_MIN_ITEMS) ?: DEFAULT_MIN_ROOM_ITEMS).toInt()
 
     val mItemSpeakingAnimation = getItemAnimation()
     private var hasAudience: Boolean = false
@@ -65,7 +68,7 @@ class RoomMembersViewAdapter(
     }
 
     fun updateMembersView() {
-        Log.d(TAG, "updateMembersView: ${audienceMembers.size}")
+        Log.d(TAG, "updateMembersView: $audienceMembers")
         membersToShow.clear()
         publisherMembers.forEach {
             membersToShow.add(RoomMembersInfoWithViewType(RoomMemberViewType.PUBLISHER, it))
@@ -211,7 +214,7 @@ class RoomMembersViewAdapter(
     fun onMemberJoined(memberInfo: RoomMemberInfo) {
         Log.d(TAG, "onMemberJoined: ${audienceMembers.size}")
         val member = membersToShow.firstOrNull { it.data?.agoraUid == memberInfo.agoraUid }
-        if (memberInfo.agoraUid == selfUID || getAudienceCount() == MIN_SHOW || getAudienceCount() == SHOW_LIMIT + 1) {
+        if (memberInfo.agoraUid == selfUID || getAudienceCount() == SHOW_LIMIT + 1) {
             updateMembersView()
             return
         }
@@ -223,7 +226,7 @@ class RoomMembersViewAdapter(
             return
         }
         if (memberInfo.publisher) {
-            membersToShow.add(publisherMembers.size, RoomMembersInfoWithViewType(RoomMemberViewType.PUBLISHER,memberInfo))
+            membersToShow.add(publisherMembers.size -1, RoomMembersInfoWithViewType(RoomMemberViewType.PUBLISHER,memberInfo))
             notifyItemInserted(getPublishersCount())
         } else {
             val size = membersToShow.size
@@ -255,9 +258,11 @@ class RoomMembersViewAdapter(
     fun onMemberUpdated(memberInfo: RoomMemberInfo) {
         Log.d(TAG, "onMemberUpdated: $memberInfo")
         val index = membersToShow.indexOfFirst { it.data?.agoraUid == memberInfo.agoraUid }
-        if (index > -1) {
+        if (index > -1 && membersToShow[index].data?.publisher == memberInfo.publisher) {
             membersToShow[index].data = memberInfo
             notifyItemChanged(index)
+        } else {
+            updateMembersView()
         }
     }
 

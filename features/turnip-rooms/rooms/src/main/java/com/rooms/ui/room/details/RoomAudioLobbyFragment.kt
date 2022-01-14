@@ -218,9 +218,9 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     private fun updateViewOnMemberCountUpdate() {
         roomInfo?.let {
             if (it.memberCount > 1) {
-                empty_room_invite_view.visibility = View.GONE
+                empty_room_invite_view?.visibility = View.GONE
             } else {
-                empty_room_invite_view.visibility = View.VISIBLE
+                empty_room_invite_view?.visibility = View.VISIBLE
                 if (it.host) {
                     empty_room_invite_button.visibility = View.VISIBLE
                     empty_room_invite_image.setImageResource(R.drawable.owner_invite_icon)
@@ -228,7 +228,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                         resources.getString(R.string.empty_audio_room_owner_invite_text)
                 }
             }
-            (parentFragment as RoomDetailsContainerFragment).updateHeaderView(it)
+            (parentFragment as RoomDetailsContainerFragment?)?.updateHeaderView(it)
         }
     }
 

@@ -299,9 +299,13 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
             val data = snapshot.getValue(RoomMemberInfo::class.java)
             if (data != null) {
                 if (data.publisher) {
-                    publisherList.add(data)
+                    if (publisherList.indexOfFirst { it.agoraUid == data.agoraUid } == -1) {
+                        publisherList.add(data)
+                    }
                 } else {
-                    audienceList.add(data)
+                    if (audienceList.indexOfFirst { it.agoraUid == data.agoraUid } == -1) {
+                        audienceList.add(data)
+                    }
                 }
                 membersEventListener?.onMemberJoined(data)
             }
@@ -312,10 +316,19 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
             data?.let { info ->
                 val indexP = publisherList.indexOfFirst { info.agoraUid == it.agoraUid }
                 if (indexP > -1) {
-                    publisherList[indexP] = info
-                } else {
-                    val indexA = audienceList.indexOfFirst { info.agoraUid == it.agoraUid }
-                    if (indexA > -1) {
+                    if (data.publisher) {
+                        publisherList[indexP] = info
+                    } else {
+                        publisherList.removeAt(indexP)
+                        audienceList.add(info)
+                    }
+                }
+                val indexA = audienceList.indexOfFirst { info.agoraUid == it.agoraUid }
+                if (indexA > -1) {
+                    if (data.publisher) {
+                        audienceList.removeAt(indexA)
+                        publisherList.add(info)
+                    } else {
                         audienceList[indexA] = info
                     }
                 }

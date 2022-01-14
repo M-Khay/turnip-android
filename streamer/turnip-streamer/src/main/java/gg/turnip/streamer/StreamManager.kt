@@ -248,7 +248,16 @@ class StreamManager(
     ): Boolean {
 
         if (setupEncoderAndStartCapture(
-                dimensions, screenCaptureManager, cameraManager, Resolution.gtBitrate(dimensions.height, 30),
+                ScreenCaptureManager.ProjectionDimensions(
+                    if (landscapeMode) dimensions.width else dimensions.height,
+                    if (landscapeMode) dimensions.height else dimensions.width, dimensions.density
+                ),
+                screenCaptureManager,
+                cameraManager,
+                Resolution.gtBitrate(
+                    if (landscapeMode) dimensions.height else dimensions.width,
+                    30
+                ),
                 30
             )
         ) {

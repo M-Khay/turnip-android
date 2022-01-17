@@ -60,6 +60,7 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/sixteen_dp"
+        android:visibility="gone"
         android:layout_marginTop="@dimen/twenty_four_dp"
         android:lineSpacingExtra="4.8sp"
         app:layout_constraintStart_toStartOf="parent"

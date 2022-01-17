@@ -328,7 +328,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
     }
 
     private fun showInternalNotificationView(text: String?, backgroundColor: Int) {
-        notification_text.text = text
+        notification_text?.text = text
         notification_text.setBackgroundColor(resources.getColor(backgroundColor))
         notification_view.visibility = View.VISIBLE
         Handler(Looper.getMainLooper()).postDelayed({
@@ -437,13 +437,20 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
                 navigationArgs.token
             )
             roomDetailsFragmentList.add(RoomInfoFragment.newInstance(navigationArgs.isNewelyCreatedRoom))
-            // If its chat room only.
+            basic_info.visibility = View.VISIBLE
+            // If its Audio Room type
             if (roomInfo?.roomType == RoomType.AUDIO.value) {
                 roomDetailsFragmentList.add(RoomAudioLobbyFragment.newInstance(mRoomDetailsArgs))
+                registration.visibility = View.VISIBLE
             }
             roomDetailsFragmentList.add(RoomChatFragment.newInstance(mRoomDetailsArgs))
-            roomDetailsFragmentList.add(RoomDonationFragment.newInstance(mRoomDetailsArgs))
+            payments.visibility = View.VISIBLE
 
+            // If its Audio room type then only add Donations fragment.
+            if (roomInfo?.roomType == RoomType.AUDIO.value) {
+                roomDetailsFragmentList.add(RoomDonationFragment.newInstance(mRoomDetailsArgs))
+                donations.visibility = View.VISIBLE
+            }
             if (!roomInfo?.leaderBoard?.imageUrls.isNullOrEmpty()) {
                 leaderboard.visibility = View.VISIBLE
                 roomDetailsFragmentList.add(RoomLeaderboardFragment.newInstance())
@@ -481,7 +488,11 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
             })
 
             showFeatureCoachMark()
-            setupNavigatonHeaderWithViewPager()
+            if (roomInfo?.roomType == RoomType.AUDIO.value) {
+                setupNavigatonHeaderForAudioRooms()
+            }else {
+                setupNavigatonHeaderForChatRooms()
+            }
             initFragmentHeaderView()
 
             if (Prefs.getBoolean(navigationArgs.roomID, false)) {
@@ -595,7 +606,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
             )
             .into(profile_icon)
 
-        if( roomInfo?.roomType == RoomType.CHAT.value){
+        if (roomInfo?.roomType == RoomType.CHAT.value) {
             dot.visibility = View.GONE
             member_count.visibility = View.GONE
         }
@@ -634,13 +645,13 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
             if (i == selectedPage) {
                 highlighterList[i].isEnabled = true
                 textList[i].isSelected = true
-                if (i == 0 ) {
+                if (i == 0) {
                     // if the first page of view pager is selected don't show header.
                     // Or if its  a chat room don't show header.
                     header.visibility = View.INVISIBLE
                 } else {
                     // header should only be visible in Audio rooms
-                     header.visibility = View.VISIBLE
+                    header.visibility = View.VISIBLE
                 }
             } else {
                 highlighterList[i].isEnabled = false
@@ -650,10 +661,8 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
     }
 
 
-    private fun setupNavigatonHeaderWithViewPager() {
+    private fun setupNavigatonHeaderForAudioRooms() {
         val headerList = mutableListOf<View>()
-        val finalHeaderList = mutableListOf<View>()
-
 
         headerList.add(basic_info)
         headerList.add(registration)
@@ -674,54 +683,64 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
         textList.add(3, donation_text_header)
         textList.add(4, leaderboard_text_header)
 
-        for (i in 0 until headerList.size) {
+        setupHeaderOnClickListener(headerList)
+    }
 
-            if (headerList[i] != registration) {
-                finalHeaderList.add(headerList[i])
-            } else {
-                if (roomInfo?.roomType == RoomType.CHAT.value) {
-                    headerList[i].visibility = View.GONE
-                    highlighterList.removeAt(i)
-                    textList.removeAt(i)
-                } else {
-                    finalHeaderList.add(headerList[i])
-                }
-            }
+    private fun setupNavigatonHeaderForChatRooms() {
+        val headerList = mutableListOf<View>()
 
-        }
+        headerList.add(basic_info)
+        headerList.add(payments)
+        headerList.add(leaderboard)
 
-        for ((items, i) in (0 until finalHeaderList.size).withIndex()) {
+
+        highlighterList.add(0, room_detail_highlighter)
+        highlighterList.add(1, payments_highlighter)
+        highlighterList.add(2, leaderboard_highlighter)
+
+        textList.add(0, basic_info_text)
+        textList.add(1, chat_text_header)
+        textList.add(2, leaderboard_text_header)
+
+        setupHeaderOnClickListener(headerList)
+    }
+
+    fun setupHeaderOnClickListener(headerList: MutableList<View>) {
+        for ((items, i) in (0 until headerList.size).withIndex()) {
             when (items) {
                 0 -> {
-                    finalHeaderList[0].setOnClickListener {
+                    headerList[0].setOnClickListener {
                         viewPager.currentItem = 0
                     }
                 }
                 1 -> {
-                    finalHeaderList[1].setOnClickListener {
+                    headerList[1].setOnClickListener {
                         viewPager.currentItem = 1
                     }
                 }
                 2 -> {
-                    finalHeaderList[2].setOnClickListener {
+                    headerList[2].setOnClickListener {
                         viewPager.currentItem = 2
                     }
                 }
                 3 -> {
-                    finalHeaderList[3].setOnClickListener {
+                    headerList[3].setOnClickListener {
                         viewPager.currentItem = 3
                     }
                 }
                 4 -> {
-                    finalHeaderList[4].setOnClickListener {
+                    headerList[4].setOnClickListener {
                         viewPager.currentItem = 4
                     }
                 }
             }
         }
 
+        navigationHeaderSize = headerList.size
 
-        navigationHeaderSize = finalHeaderList.size
+    }
+
+
 //        basic_info.setOnClickListener {
 //            viewPager.currentItem = 0
 //        }
@@ -738,8 +757,6 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
 //            viewPager.currentItem = 4
 //        }
 //
-
-    }
 
     override fun onDestroy() {
         super.onDestroy()
@@ -787,7 +804,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
                     it._id,
                     RoomCommonUtils.isOwner(it.role),
                     it.roomType,
-                    it.club?._id?:""
+                    it.club?._id ?: ""
                 )
             )
         }

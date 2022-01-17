@@ -95,13 +95,15 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
             )
         }
         chatsListAdapter?.setOnProfileClickListener { view, position, data ->
-            ChatRoomMemberOptionsDialogFragment(
-                data,
-                roomInfo?.permissions
-            ).show(
-                childFragmentManager,
-                tag
-            )
+            if (roomInfo?.userId != data.senderId) {
+                ChatRoomMemberOptionsDialogFragment(
+                    data,
+                    roomInfo?.permissions
+                ).show(
+                    childFragmentManager,
+                    tag
+                )
+            }
         }
         payments.adapter = chatsListAdapter
         setupListenerPostListScroll()
@@ -374,7 +376,8 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
             roomInfo?.let { info ->
                 when (it.eventType) {
                     EventType.KICK_ROOM.eventName -> {
-                        Toast.makeText(requireContext(), it.payload?.toast, Toast.LENGTH_LONG).show()
+                        Toast.makeText(requireContext(), it.payload?.toast, Toast.LENGTH_LONG)
+                            .show()
                         hideKeyboard()
                         requireActivity().onBackPressed()
                     }
@@ -496,7 +499,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         }
     }
 
-    private fun hideKeyboard(){
+    private fun hideKeyboard() {
         val imm = requireContext().getSystemService(Context.INPUT_METHOD_SERVICE) as
                 InputMethodManager
         imm.hideSoftInputFromWindow(view?.windowToken, 0)

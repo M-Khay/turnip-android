@@ -467,7 +467,6 @@ class RoomsListFragment() : Fragment(), RoomListAdapter.RoomListItemSelectedList
             if (it.isEmpty()) {
                 showGetStartedWithClubsView(roomListWithType)
             } else {
-
                 login_signup_view.visibility = View.GONE
                 ivProfile.visibility = View.VISIBLE
                 Glide.with(requireContext()).load(Prefs.getString(Constants.PROFILE_PIC))

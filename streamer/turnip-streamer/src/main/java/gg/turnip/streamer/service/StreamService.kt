@@ -648,7 +648,8 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                             true
                         ),
                         intent.getBooleanExtra(STREAM_AUDIO, true),
-                        intent.getBooleanExtra(STREAM_LANDSCAPE, true)
+                        intent.getBooleanExtra(STREAM_LANDSCAPE, true),
+                        intent.getBooleanExtra(STREAM_OVERLAY, false)
                     )
                 )
                 overlayManager?.setActionViewsInitState(

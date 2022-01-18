@@ -95,7 +95,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
             )
         }
         chatsListAdapter?.setOnProfileClickListener { view, position, data ->
-            if (roomInfo?.userId != data.senderId) {
+            if (isSelf(data).not()) {
                 ChatRoomMemberOptionsDialogFragment(
                     data,
                     roomInfo?.permissions
@@ -109,6 +109,11 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         setupListenerPostListScroll()
         wireObserver()
         wireListener()
+    }
+
+    private fun isSelf(data: RoomChatMessage): Boolean {
+        return data.senderId == Prefs.getString(Constants.USER_ID)
+
     }
 
 

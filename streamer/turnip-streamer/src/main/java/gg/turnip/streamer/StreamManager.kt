@@ -247,6 +247,7 @@ class StreamManager(
         cameraManager: TurnipCameraManager?
     ): Boolean {
 
+        streaming = true
         if (setupEncoderAndStartCapture(
                 ScreenCaptureManager.ProjectionDimensions(
                     if (landscapeMode) dimensions.width else dimensions.height,
@@ -261,7 +262,6 @@ class StreamManager(
                 30
             )
         ) {
-            streaming = true
             rtmpPublisher.connect(rtmpUrl, videoEncoder2.width, videoEncoder2.height, 10)
         }
         return streaming

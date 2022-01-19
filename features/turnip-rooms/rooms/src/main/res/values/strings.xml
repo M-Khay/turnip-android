@@ -308,6 +308,7 @@
     <string name="copy_chat">Copy</string>
     <string name="delete_chat">Delete</string>
     <string name="anyone_can_post">Anyone can post?</string>
+    <string name="chat_max_limit_text">Character limit reached</string>
     <string name="set_topic_text">Set a Topic</string>
 
 

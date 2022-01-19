@@ -3,17 +3,17 @@ package com.rooms.ui.room.chat
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.graphics.Rect
 import android.os.Bundle
+import android.text.InputFilter
 import android.text.Spannable
 import android.text.Spanned
 import android.text.TextUtils
 import android.text.style.ClickableSpan
 import android.util.Log
-import android.view.LayoutInflater
-import android.view.MotionEvent
-import android.view.View
-import android.view.ViewGroup
+import android.view.*
 import android.view.inputmethod.InputMethodManager
+import android.widget.EditText
 import android.widget.Toast
 import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.Fragment
@@ -40,8 +40,7 @@ import com.rooms.ui.room.details.RoomDetailsArgs
 import com.rooms.ui.room.hostnote.RemoveHostNoteBottomSheet
 import com.rooms.ui.room.hostnote.RoomHostNoteBottomSheet
 import com.rooms.ui.room.report.ReportUserDialogFragment
-import com.rooms.util.RoomCommonUtils
-import com.rooms.util.RoomPrefsUtil
+import com.rooms.util.*
 import gg.turnip.chat.ui.data.RoomChatMessage
 import gg.turnip.realtime.EventType
 import gg.turnip.realtime.firebaseDatabase.data.ReadOffsetChat
@@ -57,6 +56,7 @@ import kotlinx.android.synthetic.main.room_chat_pinned.*
 
 class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottomSheetListener {
 
+    private var keyboardVisible: Boolean = false
     private var shouldUpdateBadgeCount: Boolean = false
     private var chatsListAdapter: ChatsListAdapter? = null
     private val roomContainerViewModel: RoomDetailsContainerViewModel by viewModels(ownerProducer = { requireParentFragment() })
@@ -67,7 +67,10 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
     private val chatList = mutableListOf<ChatMessages>()
     private var chatOffset = 0
 
+    private var CHAT_TEXT_MAX_COUNT: Int = 0
+
     private var shouldSmoothScroll: Boolean = true
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -178,6 +181,34 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                 pin_place.isActivated = false
             }
         }
+
+        when (roomInfo?.roomType) {
+            RoomType.CHAT.value -> {
+                CHAT_TEXT_MAX_COUNT =
+                    RoomRemoteConfigHelper.getDouble(KEY_CHAT_ROOM_CHAT_TEXT_MAX_COUNT)?.toInt()
+                        ?: 500
+            }
+            RoomType.AUDIO.value -> {
+                CHAT_TEXT_MAX_COUNT =
+                    RoomRemoteConfigHelper.getDouble(KEY_AUDIO_ROOM_CHAT_TEXT_MAX_COUNT)?.toInt()
+                        ?: 500
+            }
+            else -> {
+                CHAT_TEXT_MAX_COUNT =
+                    RoomRemoteConfigHelper.getDouble(KEY_AUDIO_ROOM_CHAT_TEXT_MAX_COUNT)?.toInt()
+                        ?: 500
+            }
+        }
+
+        /// only set max character limit for non admins/owners.
+        if (RoomCommonUtils.isAdminOrOwner(roomInfo?.role ?: "").not())
+            payments_text.maxLength(CHAT_TEXT_MAX_COUNT)
+
+        initializeChatReplyView()
+    }
+
+    fun EditText.maxLength(max: Int) {
+        this.filters = arrayOf<InputFilter>(InputFilter.LengthFilter(max))
     }
 
     private val userName = "${RoomPrefsUtil.getUserFirstName()} ${RoomPrefsUtil.getUserLastName()}"
@@ -185,14 +216,25 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
     private val profilePic: String = RoomPrefsUtil.getProfileUrl()
 
     private fun wireListener() {
+        activity?.window?.decorView?.viewTreeObserver?.addOnGlobalLayoutListener {
+            val r = Rect()
+            // only perform any action when fragment is visible.
+            if (isVisible) {
+                activity?.let {
+                    it.window.decorView.getWindowVisibleDisplayFrame(r)
+                    val height = it.window.decorView.height
+                    if (height - r.bottom > height * 0.1399) {
+                        adjustChatReplyView(true)
+                    } else {
+                        adjustChatReplyView(false)
+                    }
+                }
+            }
+        }
+
         submit_btn.setOnClickListener {
             if (!TextUtils.isEmpty(payments_text.text)) {
 
-/*                val messageData = Bundle()
-                messageData.putString(RoomService.MESSAGE_KEY, payments_text.text.toString())
-                requireActivity().startService(Intent(context, RoomService::class.java).apply {
-                    action = RoomService.ChatAction.SEND_MESSAGE.name
-                }.putExtras(messageData))*/
                 roomChatVieModel.sendMessage(
                     args!!.roomID, roomInfo?.club?._id ?: "",
                     RoomChatMessage(
@@ -205,14 +247,27 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                         senderId = Prefs.getString(Constants.USER_ID)
                     )
                 )
-                payments_text.text.clear()
+                resetSendChatView()
             }
         }
         payments_text.addTextChangedListener {
-            if (it.isNullOrEmpty()) {
-                showEnterChatView()
-            } else {
-                showSendChatView()
+            when (it?.length) {
+                0, null -> {
+                    character_count.text = "0/$CHAT_TEXT_MAX_COUNT"
+                    showEnterChatView()
+                    showMaxCharacterLimitReached(false)
+
+                }
+                CHAT_TEXT_MAX_COUNT -> {
+                    character_count.text = "${it.length}/$CHAT_TEXT_MAX_COUNT"
+                    showSendChatView()
+                    showMaxCharacterLimitReached(true)
+                }
+                else -> {
+                    character_count.text = "${it?.length}/${CHAT_TEXT_MAX_COUNT}"
+                    showSendChatView()
+                    showMaxCharacterLimitReached(false)
+                }
             }
         }
 
@@ -250,13 +305,60 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                 MotionEvent.ACTION_DOWN -> {
                     collapsePinnedNote()
                 }
-                MotionEvent.ACTION_UP -> v.performClick()
+                MotionEvent.ACTION_UP -> {
+                    v.performClick()
+                }
                 else -> {
                 }
             }
             return@setOnTouchListener false
         }
+    }
 
+    private fun resetSendChatView() {
+        char_max_limit_notification_container.visibility = View.GONE
+        character_count.text = "0/$CHAT_TEXT_MAX_COUNT"
+        payments_text.text.clear()
+        showEnterChatView()
+    }
+
+    private fun showMaxCharacterLimitReached(show: Boolean) {
+        if (RoomCommonUtils.isAdminOrOwner(roomInfo?.role ?: "").not())
+            if (show) {
+                char_max_limit_notification_container.visibility = View.VISIBLE
+                chat_text_container.background =
+                    resources.getDrawable(R.drawable.send_message_background_rounded_border_yellow)
+            } else {
+                char_max_limit_notification_container.visibility = View.GONE
+                chat_text_container.background =
+                    resources.getDrawable(R.drawable.send_message_background_rounded_border_grey_black)
+            }
+    }
+
+    private fun adjustChatReplyView(showItems: Boolean) {
+        if (RoomCommonUtils.isAdminOrOwner(roomInfo?.role ?: "")) {
+            character_count.visibility = View.GONE
+        } else {
+            character_count.visibility = if (showItems) View.VISIBLE else View.GONE
+        }
+        // only hide submit button if no text is present on screen
+        if (payments_text.text.isEmpty())
+            submit_btn.visibility = if (showItems) View.VISIBLE else View.GONE
+        else if (showItems) {
+            submit_btn.visibility = View.VISIBLE
+        }
+    }
+
+    private fun initializeChatReplyView() {
+        if (RoomCommonUtils.isAdminOrOwner(roomInfo?.role ?: ""))
+            character_count.visibility = View.GONE
+        else
+            character_count.visibility = View.GONE
+        if (character_count.text.isEmpty())
+            character_count.text = "0/$CHAT_TEXT_MAX_COUNT"
+
+        if (payments_text.text.isEmpty())
+            submit_btn.visibility = View.GONE
     }
 
     private fun collapsePinnedNote() {
@@ -447,15 +549,12 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
     // Scroll listener.
     private fun setupListenerPostListScroll() {
-        val scrollDirectionDown = 1 // Scroll down is +1, up is -1.
-
         payments.addOnScrollListener(
             object : RecyclerView.OnScrollListener() {
 
                 override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
                     super.onScrollStateChanged(recyclerView, newState)
 
-//                    shouldSmoothScroll = !recyclerView.canScrollVertically(scrollDirectionDown)
                     if (newState == SCROLL_STATE_IDLE) {
                         val pos =
                             (payments.layoutManager as? LinearLayoutManager)?.findLastVisibleItemPosition()

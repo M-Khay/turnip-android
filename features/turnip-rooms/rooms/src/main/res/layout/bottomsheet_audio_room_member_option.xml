@@ -36,6 +36,7 @@
         android:layout_height="@dimen/thirty_two_dp"
         tools:src="@drawable/ic_placeholder_room_club" />
 
+
     <TextView
         android:id="@+id/user_name"
         android:layout_width="wrap_content"

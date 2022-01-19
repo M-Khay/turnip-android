@@ -46,6 +46,7 @@ data class RoomInfo(
     ) : Serializable {
 
     fun updateData(payload: RoomEventMetadata?) {
+        Log.d("RoomInfo", "updateData: $payload")
         payload?.let {
             it.members?.let { list ->
                 updateMembers(list)
@@ -157,6 +158,12 @@ data class RoomInfo(
 
     fun updateCount(membersCount: Int) {
         memberCount = membersCount
+    }
+
+    fun updateDataOnMemberUpdated(memberInfo: RoomMemberInfo) {
+        publisher = memberInfo.publisher
+        role = memberInfo.role
+
     }
 }
 

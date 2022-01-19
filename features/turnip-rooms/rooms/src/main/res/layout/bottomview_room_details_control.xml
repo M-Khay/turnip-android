@@ -57,7 +57,7 @@
 
 
     <ImageView
-        android:id="@+id/audio_room_reactions"
+        android:id="@+id/expand_options"
         android:layout_width="@dimen/forty_dp"
         android:layout_height="@dimen/forty_dp"
         android:layout_marginStart="@dimen/sixteen_dp"
@@ -65,7 +65,7 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toEndOf="@+id/watch_party_button"
         app:layout_constraintTop_toTopOf="parent"
-        android:background="@drawable/selector_room_emoji" />
+        android:background="@drawable/ic_more_actions" />
 
     <TextView
         android:id="@+id/leave"

@@ -305,6 +305,8 @@
     <string name="audio_lobby_settings">Audio Lobby Settings</string>
     <string name="copy_chat">Copy</string>
     <string name="delete_chat">Delete</string>
+    <string name="raised_hands">Raised Hands</string>
+    <string name="reactions">Reactions</string>
 
 
 </resources>

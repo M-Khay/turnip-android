@@ -80,6 +80,8 @@ class RoomAudioLobbyViewModel(val context: Application) : AndroidViewModel(conte
 
     var audioSource: AudioSource = AudioSource.SPEAKER
 
+    var reaction : String? = null
+
     init {
         Log.d(TAG, " viewModel created")
     }
@@ -264,6 +266,7 @@ class RoomAudioLobbyViewModel(val context: Application) : AndroidViewModel(conte
     }
 
     fun addReactionForRoom(roomID: String, reaction: String) {
+        this.reaction = reaction
         scope.launch(ApiConstant.context) {
             try{
                 val data =

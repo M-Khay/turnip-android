@@ -218,7 +218,7 @@ class RoomMembersViewAdapter(
             updateMembersView()
             return
         }
-        if (memberInfo.publisher.not() && getAudienceCount() > SHOW_LIMIT){
+        if (memberInfo.publisher.not() && getItemViewType(itemCount-1) == RoomMemberViewType.AUDIENCE_COUNTER.value){
             onCountUpdatedCollapsedMember()
             return
         }
@@ -232,27 +232,33 @@ class RoomMembersViewAdapter(
             val size = membersToShow.size
             membersToShow.add(size, RoomMembersInfoWithViewType(RoomMemberViewType.AUDIENCE,memberInfo))
             notifyItemInserted(size)
+            updateAudienceCountTag()
         }
     }
 
     private fun onCountUpdatedCollapsedMember() {
         notifyItemChanged(itemCount - 1)
-        notifyItemChanged(publisherMembers.size)
+        updateAudienceCountTag()
     }
 
     fun onMemberLeft(memberInfo: RoomMemberInfo) {
         Log.d(TAG, "onMemberLeft: $memberInfo")
         val index = membersToShow.indexOfFirst { it.data?.agoraUid == memberInfo.agoraUid }
-        if (shownAudienceMembersCount() < MIN_SHOW) {
+        if (shownAudienceMembersCount() < MIN_SHOW+1 || getCollapsedItemsCount() == 0) {
             updateMembersView()
             return
         }
         if (index > -1) {
             membersToShow.removeAt(index)
             notifyItemRemoved(index)
+            updateAudienceCountTag()
         } else {
             onCountUpdatedCollapsedMember()
         }
+    }
+
+    private fun updateAudienceCountTag() {
+        notifyItemChanged(publisherMembers.size)
     }
 
     fun onMemberUpdated(memberInfo: RoomMemberInfo) {

@@ -34,10 +34,6 @@ import com.rooms.network.data.roomdetails.*
 import com.rooms.service.RoomService
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.bottomSheetDialog.ChangeAudioLobbySettingsDialogFragment
-import com.rooms.ui.coachmark.DonationCoachmarkRoomOwner
-import com.rooms.ui.coachmark.DonationCoachmarkRoomParticipant
-import com.rooms.ui.onboarding.FEATURE_NAME
-import com.rooms.ui.onboarding.ShowFeatureCoachmark
 import com.rooms.ui.room.chat.RoomChatFragment
 import com.rooms.ui.room.details.RoomAudioLobbyFragment
 import com.rooms.ui.room.details.RoomDetailsArgs
@@ -50,7 +46,6 @@ import com.rooms.ui.settings.DeleteConfirmBottomSheet
 import com.rooms.ui.settings.RoomSettingsFragment
 import com.rooms.util.Constants
 import com.rooms.util.RoomCommonUtils
-import com.skydoves.balloon.balloon
 import com.turnipstyle.util.RandomUtils
 import gg.turnip.in_app_notification.InAppNotificationApi
 import gg.turnip.platform.App
@@ -106,10 +101,10 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
         wireObserver()
         wireListeners()
         subscribeToPusherEvent()
-
-        if (Prefs.getBoolean(Constants.DONATION_NEW_BADGE, true)) {
-            newDonationTag.visibility = View.VISIBLE
-        }
+//
+//        if (Prefs.getBoolean(Constants.DONATION_NEW_BADGE, true)) {
+//            newDonationTag.visibility = View.VISIBLE
+//        }
     }
 
 
@@ -165,6 +160,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
         } else {
             closeYoutubePlayerOnEnd()
         }
+        viewPager.isUserInputEnabled = false
     }
 
     private fun closeYoutubePlayerOnEnd() {
@@ -172,6 +168,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
         youtube_player_view_container.visibility = View.GONE
         Toast.makeText(requireContext(), getString(R.string.watch_party_end), Toast.LENGTH_SHORT)
             .show()
+        viewPager.isUserInputEnabled = true
     }
 
     private fun playVideo(youtubeID: String, playerInfo: WatchPartyPlayerInfo?) {
@@ -184,7 +181,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
     }
 
     override fun onDestroyView() {
-        android.util.Log.d(TAG, "onDestroyView: ")
+        Log.d(TAG, "onDestroyView: ")
         super.onDestroyView()
         if (roomPusherEventDisposable?.isDisposed == false) {
             roomPusherEventDisposable?.dispose()
@@ -329,8 +326,8 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
 
     private fun showInternalNotificationView(text: String?, backgroundColor: Int) {
         notification_text?.text = text
-        notification_text.setBackgroundColor(resources.getColor(backgroundColor))
-        notification_view.visibility = View.VISIBLE
+        notification_text?.setBackgroundColor(resources.getColor(backgroundColor))
+        notification_view?.visibility = View.VISIBLE
         Handler(Looper.getMainLooper()).postDelayed({
             notification_view?.visibility = View.GONE
         }, 5000)
@@ -427,7 +424,6 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
 
     private fun setupFragments() {
         if (viewPager.adapter == null) {
-            viewPager.isUserInputEnabled = false
             roomDetailsFragmentList = mutableListOf()
             val mRoomDetailsArgs = RoomDetailsArgs(
                 navigationArgs.channelName,
@@ -479,7 +475,6 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
                             highlightSelectedPageHeader(2)
                         }
                         3 -> {
-                            hideNewTag()
                             highlightSelectedPageHeader(3)
                         }
                         4 -> highlightSelectedPageHeader(4)
@@ -487,10 +482,9 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
                 }
             })
 
-            showFeatureCoachMark()
             if (roomInfo?.roomType == RoomType.AUDIO.value) {
                 setupNavigatonHeaderForAudioRooms()
-            }else {
+            } else {
                 setupNavigatonHeaderForChatRooms()
             }
             initFragmentHeaderView()
@@ -503,22 +497,22 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
         setupView()
     }
 
-    private fun showFeatureCoachMark() {
-        if (ShowFeatureCoachmark().showNewFeatureCoachmark(FEATURE_NAME.FEATURE_DONATION)) {
-            if (RoomCommonUtils.isOwner(roomInfo?.role ?: "")) {
-                val donationCoachmarkOwner by balloon(DonationCoachmarkRoomOwner::class)
-                donationCoachmarkOwner?.showAlignBottom(donations, -300, -20)
-            } else {
-                val donationCoachmarkParticipant by balloon(DonationCoachmarkRoomParticipant::class)
-                donationCoachmarkParticipant?.showAlignBottom(donations, -300, -20)
-            }
-        }
-    }
+//    private fun showFeatureCoachMark() {
+//        if (ShowFeatureCoachmark().showNewFeatureCoachmark(FEATURE_NAME.FEATURE_DONATION)) {
+//            if (RoomCommonUtils.isOwner(roomInfo?.role ?: "")) {
+//                val donationCoachmarkOwner by balloon(DonationCoachmarkRoomOwner::class)
+//                donationCoachmarkOwner?.showAlignBottom(donations, -300, -20)
+//            } else {
+//                val donationCoachmarkParticipant by balloon(DonationCoachmarkRoomParticipant::class)
+//                donationCoachmarkParticipant?.showAlignBottom(donations, -300, -20)
+//            }
+//        }
+//    }
 
-    private fun hideNewTag() {
-        newDonationTag.visibility = View.GONE
-        Prefs.putBoolean(Constants.DONATION_NEW_BADGE, false)
-    }
+//    private fun hideNewTag() {
+//        newDonationTag.visibility = View.GONE
+//        Prefs.putBoolean(Constants.DONATION_NEW_BADGE, false)
+//    }
 
     private fun setupView() {
         if (roomInfo?.roomEntryAllowed == false) {
@@ -740,23 +734,6 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
 
     }
 
-
-//        basic_info.setOnClickListener {
-//            viewPager.currentItem = 0
-//        }
-//        registration.setOnClickListener {
-//            viewPager.currentItem = 1
-//        }
-//        payments.setOnClickListener {
-//            viewPager.currentItem = 2
-//        }
-//        donations.setOnClickListener {
-//            viewPager.currentItem = 3
-//        }
-//        leaderboard.setOnClickListener {
-//            viewPager.currentItem = 4
-//        }
-//
 
     override fun onDestroy() {
         super.onDestroy()

@@ -133,7 +133,7 @@
 
     <include
         android:id="@+id/create_fab_option"
-        layout="@layout/fab_option_view"
+        layout="@layout/fab_option_view_on_home"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         app:layout_constraintRight_toRightOf="parent"

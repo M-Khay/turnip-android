@@ -5,15 +5,18 @@ import android.content.DialogInterface
 import android.content.Intent
 import android.content.res.Configuration
 import android.os.Bundle
+import android.provider.Settings
 import android.view.View
 import android.widget.ImageView
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.get
 import androidx.lifecycle.Observer
+import com.google.android.gms.tasks.OnCompleteListener
 import com.google.android.gms.tasks.OnFailureListener
 import com.google.android.gms.tasks.OnSuccessListener
 import com.google.firebase.dynamiclinks.PendingDynamicLinkData
+import com.google.firebase.messaging.FirebaseMessaging
 import com.google.gson.Gson
 import com.rooms.impl.TurnipRoomAPI
 import com.rooms.network.remote.data.MeData
@@ -24,9 +27,10 @@ import com.rooms.util.RoomCommonUtils
 import com.skydoves.balloon.balloon
 import gg.turnip.android.R
 import gg.turnip.android.`attribution-partner`.AttributionApi
+import gg.turnip.android.network.data.SyncFCMTokenRequest
 import gg.turnip.android.ui.bottomsheet.WelcomeDialogFragment
+import gg.turnip.android.util.Constants.FCM_TOKEN
 import gg.turnip.app.update.AppUpdateApi
-import gg.turnip.app.update.AppUpdateApiImpl
 import gg.turnip.app.update.DownloadState
 import gg.turnip.app.update.UpdateType
 import gg.turnip.auth.helper.activity.SignInActivity
@@ -34,25 +38,26 @@ import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.in_app_notification.InAppNotificationApi
 import gg.turnip.platform.App
 import gg.turnip.platform.TurnipActivity
-import gg.turnip.platform.TurnipPlatformApi
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.streamer.BuildConfig
 import gg.turnip.streamer.StreamerNavHostFragment
+import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.ui.coachmark.AudioIssueCoachmark
-import gg.turnip.streamer.utils.Coachmark
-import gg.turnip.streamer.utils.Constants
-import gg.turnip.streamer.utils.Log
-import gg.turnip.streamer.utils.Prefs
+import gg.turnip.streamer.utils.*
 import kotlinx.android.synthetic.main.activity_main.*
+import okhttp3.ResponseBody
 
 
 class HomeActivity : AppCompatActivity(), TurnipActivity {
     private val viewModel: HomeViewModel by viewModels()
+    private val streamerSharedViewModel: StreamerSharedViewModel by viewModels()
+
     private var appUpdateType: UpdateType = UpdateType.APP_STORE
+    private var firebaseToken: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -81,8 +86,6 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
             false
         }
 
-
-
         try {
             setUpInAppHeaderNotificationView()
             setUpInAppFloatingNotificationView()
@@ -91,8 +94,31 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
                 ?.logExceptionWithMessage(ise, "HomeActivity OnCreate()")
 
         }
+        syncFirebaseToken()
+    }
 
+    private fun syncFirebaseToken() {
+        FirebaseMessaging.getInstance().token.addOnCompleteListener(OnCompleteListener { task ->
+            if (!task.isSuccessful) {
+                Log.w(TAG, "Fetching FCM registration token failed", task.exception)
+                return@OnCompleteListener
+            }
+            // Get current FCM registration token
+            firebaseToken = task.result
 
+            if (Prefs.getString(FCM_TOKEN) != firebaseToken && AuthUtils.isUserTokenPresent()) {
+                //send token to server.
+                val deviceID = Settings.Secure.getString(
+                    applicationContext.contentResolver,
+                    Settings.Secure.ANDROID_ID
+                )
+
+                val syncFCMTokenRequest = SyncFCMTokenRequest(firebaseToken ?: "", deviceID)
+                firebaseToken?.let {
+                    viewModel.syncFCMToken(syncFCMTokenRequest, this)
+                }
+            }
+        })
     }
 
     override fun onResume() {
@@ -156,6 +182,29 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         viewModel.meResponse.observe(this, Observer {
             onMeDataReceived(it)
         })
+
+        // To update firebase token whe you login to the app from Rooms home Page
+        viewModel.meDataSaved.observe(this, Observer {
+            syncFirebaseToken()
+        })
+
+        // To update firebase token when you login to the app from ProfileFragment
+        // or StreamerSetupFragment,
+        streamerSharedViewModel.meDataSaved.observe(this, Observer {
+            if (it != null) {
+                syncFirebaseToken()
+                streamerSharedViewModel.meDataSaved.postValue(null)
+            }
+        })
+
+        viewModel.syncFirebaseToken.observe(this, Observer {
+            when (it) {
+                is Success<ResponseBody?> -> {
+                    Prefs.putString(FCM_TOKEN, firebaseToken ?: "")
+                    viewModel.syncFirebaseToken.postValue(null)
+                }
+            }
+        })
     }
 
     private fun onMeDataReceived(it: StatefulResult<MeResponse>) {
@@ -173,7 +222,8 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
 
     private fun saveMeResponse(meResponse: MeResponse) {
         storeUserDataToPreference(meResponse.data)
-        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.loginWithFirebaseApp(meResponse.data.firebaseToken)
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
+            ?.loginWithFirebaseApp(meResponse.data.firebaseToken)
     }
 
     //TODO move to central Prefs Util
@@ -206,6 +256,7 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)?.setCustomKey(
             Pair(Constants.EMAIL, userData.email ?: "")
         )
+        viewModel.updateOnMeDataSaved(true)
     }
 
     private fun storeKYCData(userData: MeData) {
@@ -312,6 +363,7 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         viewModel.syncGoogleAccessToken(token, this)
     }
 
+
     companion object {
         const val TAG = "HomeActivity"
         const val APP_UPDATE_REQUEST_CODE = 3
@@ -325,7 +377,7 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
 
     private val dynamicLinkFailureCallback =
         OnFailureListener {
-            initUI(false,null)
+            initUI(false, null)
         }
 
     private fun initUI(showBottomSheet: Boolean, pendingDynamicLinkData: PendingDynamicLinkData?) {
@@ -342,7 +394,8 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         val deepLink = pendingDynamicLinkData?.link
         if (!(deepLink.toString()
                 .contains(gg.turnip.android.util.Constants.ROOM_DEEP_LINK_HOST) ||
-            deepLink.toString().contains(gg.turnip.android.util.Constants.CLUB_DEEP_LINK_HOST))
+                    deepLink.toString()
+                        .contains(gg.turnip.android.util.Constants.CLUB_DEEP_LINK_HOST))
         ) {
             viewPager.postDelayed({
                 bottomNavigationMenu.selectedItemId = R.id.navigation_streamer

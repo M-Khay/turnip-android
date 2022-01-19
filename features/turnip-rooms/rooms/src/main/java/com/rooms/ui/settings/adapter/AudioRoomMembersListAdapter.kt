@@ -16,7 +16,7 @@ import com.rooms.util.RoomCommonUtils
 import kotlinx.android.synthetic.main.item_member_tag.view.*
 import kotlinx.android.synthetic.main.item_members_list_view.view.*
 
-class MembersListAdapter(
+class AudioRoomMembersListAdapter(
     val context: Context,
     private val isOwner: Boolean,
     private var activeMemberList: MutableList<RoomMemberInfo>,

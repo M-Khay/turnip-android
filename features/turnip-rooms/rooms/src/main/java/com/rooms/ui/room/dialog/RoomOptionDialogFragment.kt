@@ -6,11 +6,12 @@ import android.os.Bundle
 import android.view.*
 import androidx.fragment.app.DialogFragment
 import com.example.rooms_ui.R
+import com.rooms.network.data.roomdetails.RoomType
 import com.rooms.util.RoomCommonUtils
 import kotlinx.android.synthetic.main.dialog_room_detials_options.*
 
 class RoomOptionDialogFragment(
-    private val permissionList: List<String>, private val memberCount: Int,
+    private val permissionList: List<String>, private val roomType: RoomType,
     val listener: RoomOptionDialogListener
 ) : DialogFragment() {
 
@@ -81,6 +82,12 @@ class RoomOptionDialogFragment(
             audio_lobby_settings.visibility = View.GONE
             audio_lobby_settings_icon.visibility = View.GONE
         }
+        if(roomType == RoomType.CHAT){
+            audio_lobby_settings.visibility = View.GONE
+            audio_lobby_settings_icon.visibility = View.GONE
+        }
+
+
     }
 
 }

@@ -219,6 +219,26 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
+    <ImageView
+        android:id="@+id/fab_overlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/turnipBlackOpacity70"
+        android:visibility="gone" />
+
+    <include
+        android:id="@+id/create_fab_option"
+        layout="@layout/fab_option_view_on_club_detials"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:layout_constraintRight_toRightOf="parent"
+        android:layout_marginEnd="@dimen/sixteen_dp"
+        android:visibility="invisible"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        android:layout_marginBottom="@dimen/twelve_dp"
+        app:layout_constraintBottom_toTopOf="@id/addNewRoomToClub" />
+
     <LinearLayout
         android:id="@+id/addNewRoomToClub"
         android:layout_width="wrap_content"
@@ -226,17 +246,18 @@
         android:layout_marginBottom="@dimen/twenty_four_dp"
         android:background="@drawable/background_round_corner_accent_18dp"
         android:padding="@dimen/twelve_dp"
-        android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent">
 
         <ImageView
+            android:id="@+id/ivAddNewRoom"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             app:srcCompat="@drawable/ic_add_white_solid" />
 
         <TextView
+            android:id="@+id/tvAddNewRoom"
             style="@style/SpaceBold16spWhiteNormal"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -245,4 +266,5 @@
             android:text="@string/start_a_room" />
 
     </LinearLayout>
+
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -20,7 +20,6 @@
         android:id="@+id/payments"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginStart="@dimen/sixteen_dp"
         android:layout_marginTop="@dimen/twelve_dp"
         android:layout_marginEnd="@dimen/sixteen_dp"
         android:layout_marginBottom="@dimen/twelve_dp"
@@ -85,27 +84,29 @@
             app:layout_constraintTop_toTopOf="parent"
             app:srcCompat="@drawable/ic_send_chat_disable" />
 
-        <EditText
-            android:id="@+id/payments_text"
-            style="@style/SpaceSemiBold16spWhiteNormal"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:background="@null"
-            android:gravity="center_vertical"
-            android:hint="Type a Message"
-            android:imeActionLabel="Send"
-            android:imeOptions="flagNoFullscreen|actionDone"
-            android:maxLines="5"
-            android:minLines="2"
-            android:paddingStart="@dimen/sixteen_dp"
-            android:paddingTop="@dimen/eight_dp"
-            android:paddingBottom="@dimen/eight_dp"
-            android:textColorHint="@color/turnipGreyMedium"
-            android:theme="@style/AppTheme"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintLeft_toLeftOf="parent"
-            app:layout_constraintRight_toLeftOf="@id/submit_btn"
-            app:layout_constraintTop_toTopOf="parent" />
+            <EditText
+                android:id="@+id/payments_text"
+                style="@style/SpaceSemiBold16spWhiteNormal"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:background="@null"
+                android:gravity="center_vertical"
+                android:hint="Type a Message"
+                android:imeActionLabel="Send"
+                android:imeOptions="flagNoFullscreen|actionDone"
+                android:maxLines="5"
+                android:minLines="2"
+                android:paddingStart="@dimen/sixteen_dp"
+                android:paddingTop="@dimen/eight_dp"
+                android:paddingBottom="@dimen/eight_dp"
+                android:textColorHint="@color/turnipGreyMedium"
+                android:theme="@style/AppTheme"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintHorizontal_bias="1.0"
+                app:layout_constraintLeft_toLeftOf="parent"
+                app:layout_constraintRight_toLeftOf="@id/submit_btn"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintVertical_bias="0.0" />
 
         </androidx.constraintlayout.widget.ConstraintLayout>
 

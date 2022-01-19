@@ -90,7 +90,7 @@ class RealtimeDatabaseManager {
             ref.setValue(message) {
                     error, reference -> Log.d(TAG, "chat onComplete: $reference $error ")
             }
-            messageRef.child("meta").child("counter").setValue(ServerValue.increment(1))
+            FirebaseDatabase.getInstance().reference.child("room-chat-meta").child(clubId).child(roomID).child("counter").setValue(ServerValue.increment(1))
         }
     }
 

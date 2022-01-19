@@ -68,7 +68,9 @@
     <string name="personal_text">Personal</string>
     <string name="personal_room_text">Personal Rooms</string>
     <string name="club_room_text">Club Room</string>
+    <string name="create_chat_room_title">Start Chat Room</string>
     <string name="create_a_room_title">Start a room</string>
+    <string name="create_audio_room_title">Start Audio Room</string>
     <string name="name_your_room_title">Name your Room</string>
     <string name="set_room_icon_title">Set a Room Icon</string>
     <string name="create_room_info_text">Personal rooms are private by default</string>
@@ -305,6 +307,8 @@
     <string name="audio_lobby_settings">Audio Lobby Settings</string>
     <string name="copy_chat">Copy</string>
     <string name="delete_chat">Delete</string>
+    <string name="anyone_can_post">Anyone can post?</string>
+    <string name="set_topic_text">Set a Topic</string>
     <string name="raised_hands">Raised Hands</string>
     <string name="react">React</string>
 

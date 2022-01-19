@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tool="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="@dimen/sixteen_dp"
+    android:background="@drawable/background_rounded_corner_grey_darkest_with_border_grey_black"
+    android:paddingBottom="@dimen/twenty_two_dp">
+
+    <ImageView
+        android:id="@+id/room_image"
+        android:layout_width="@dimen/forty_eight_dp"
+        android:layout_height="@dimen/forty_eight_dp"
+        android:layout_marginStart="@dimen/sixteen_dp"
+        android:layout_marginTop="@dimen/sixteen_dp"
+        android:src="@drawable/ic_avatar"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="@dimen/twelve_dp"
+        android:layout_marginTop="@dimen/sixteen_dp"
+        android:id="@+id/title_container"
+        app:layout_constraintStart_toEndOf="@id/room_image"
+        app:layout_constraintTop_toTopOf="parent">
+
+
+
+        <TextView
+            android:id="@+id/club_name"
+            style="@style/SpaceMedium16spGreyMediumNormal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:letterSpacing="0.02"
+            android:lineSpacingExtra="5.6sp"
+            android:maxWidth="@dimen/one_hundred_sixty_dp"
+            android:maxLines="1"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            tool:text="Dance club Dance clu bDance club" />
+
+        <TextView
+            android:id="@+id/room_name"
+            style="@style/SpaceSemiBold16spWhiteNormal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:letterSpacing="0.02"
+            android:layout_marginTop="@dimen/four_dp"
+            android:lineSpacingExtra="7sp"
+            android:maxWidth="@dimen/two_hundred_sixteen_dp"
+            android:maxLines="3"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/club_name"
+            tool:text="Talk to Teammates on Stream • 👨‍💼 🍻 Android 9/11 Mic Issue solved " />
+
+
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <ImageView
+        android:id="@+id/add_members"
+        android:layout_width="@dimen/twenty_four_dp"
+        android:layout_height="@dimen/twenty_four_dp"
+        android:layout_marginTop="@dimen/sixteen_dp"
+        android:layout_marginEnd="@dimen/sixteen_dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:srcCompat="@drawable/ic_room_card_share_icon"  />
+
+    <TextView
+        android:id="@+id/room_member_count"
+        style="@style/SpaceMedium16spGreyMediumNormal"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/sixteen_dp"
+        android:layout_marginTop="@dimen/twenty_four_dp"
+        android:visibility="gone"
+        android:lineSpacingExtra="4.8sp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/title_container"
+        tool:text="You and 16 Other Inside." />
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>

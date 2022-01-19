@@ -38,6 +38,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import okhttp3.ResponseBody
 import kotlin.coroutines.CoroutineContext
 
 class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel(context) {
@@ -77,7 +78,18 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
     val watchPartyFirebaseDBData: MutableLiveData<WatchPartyResponse> = MutableLiveData()
 //    val roomFirebaseDBData: MutableLiveData<RoomInfoResponse> = MutableLiveData()
 
-    // add watch party
+    //member remove
+    private val _memberRemoveResponse: MutableLiveData<StatefulResult<Any>> =
+        MutableLiveData()
+    val memberRemoveResponse: LiveData<StatefulResult<Any>> get() = _memberRemoveResponse
+
+
+    //member ban
+    private val _memberBanResponse: MutableLiveData<StatefulResult<ResponseBody>> =
+        MutableLiveData()
+    val memberBanResponse: LiveData<StatefulResult<ResponseBody>> get() = _memberBanResponse
+
+    //add watch party
     private val _addWatchPartyResponse: MutableLiveData<StatefulResult<Any>> =
         MutableLiveData()
     val addWatchPartyResponse: LiveData<StatefulResult<Any>> get() = _addWatchPartyResponse
@@ -361,6 +373,44 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
             Log.d(TAG, "onCancelled: $error")
         }
     }
+
+    fun removeMember(roomId: String,userId: String, context: Context) {
+        scope.launch(ApiConstant.context) {
+            try {
+                val data =
+                    StatefulResponseHandler(_memberRemoveResponse) {
+                        repository.removeUserFromRoom(roomId, userId)
+                    }.handleResponse(
+                        context
+                    )
+                Log.d("RoomsDetailsResponse", data.toString())
+            } catch (e: Exception) {
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : /api/v1/rooms/{roomId}/members/{userId}")
+
+            }
+        }
+    }
+
+
+    fun banMember(roomId : String,userId: String, context: Context) {
+        scope.launch(ApiConstant.context) {
+            try {
+                val data =
+                    StatefulResponseHandler(_memberBanResponse) {
+                        repository.banUserFromRoom(roomId, userId)
+                    }.handleResponse(
+                        context
+                    )
+                Log.d("Memeber Ban response", data.toString())
+            } catch (e: Exception) {
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : /api/v1/rooms/{roomId}/members/{userId}")
+
+            }
+        }
+    }
+
 
     companion object {
         const val TAG = "RoomDetailsContainerViewModel"

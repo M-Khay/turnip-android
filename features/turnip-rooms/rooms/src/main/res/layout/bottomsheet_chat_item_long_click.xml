@@ -33,7 +33,6 @@
         android:id="@+id/ic_delete"
         android:layout_width="@dimen/eighteen_dp"
         android:layout_height="@dimen/eighteen_dp"
-
         android:visibility="gone"
         android:layout_marginTop="@dimen/twenty_eight_dp"
         app:layout_constraintStart_toStartOf="parent"
@@ -44,7 +43,6 @@
         android:id="@+id/tv_delete"
         android:layout_width="wrap_content"
         android:visibility="gone"
-
         android:layout_height="wrap_content"
         style="@style/SpaceBold16spRedNormal"
         android:layout_marginTop="@dimen/twenty_four_dp"

@@ -125,6 +125,7 @@ class ApiClient(context: Context) {
     suspend fun getKYCData() = apiService.getKYCData()
 
     suspend fun getEarnings() = apiService.getEarnings()
+    suspend fun logoutUser() = apiService.logoutUser()
     suspend fun updateUserProfile(updateUserRequest: UpdateUserRequest) = apiService.updateUser(updateUserRequest)
 
     suspend fun updateCustomRTMP(customRTMPRequestBody: CustomRTMPRequestBody) = apiService.updateCustomRTMP(customRTMPRequestBody)

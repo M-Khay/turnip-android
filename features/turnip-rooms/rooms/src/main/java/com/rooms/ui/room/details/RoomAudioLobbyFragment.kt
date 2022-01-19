@@ -413,9 +413,9 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         viewModel.roomStatusEvent.observe(viewLifecycleOwner, {
             updateView(it)
         })
-        sharedViewModel.pusherRoomEvent.observe(viewLifecycleOwner, {
-            onPusherRoomEvent(it.getContentIfNotHandled())
-        })
+//        sharedViewModel.pusherRoomEvent.observe(viewLifecycleOwner, {
+//            onPusherRoomEvent(it.getContentIfNotHandled())
+//        })
         roomContainerViewModel.audioLobbySetting.observe(viewLifecycleOwner, { state ->
             when (state) {
                 is Success<RoomDetailsResponse> -> {
@@ -785,7 +785,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
 
     fun kickUser(userId: String) {
         roomInfo?.let {
-            viewModel.removeMember(it._id, userId, requireContext())
+            roomContainerViewModel.removeMember(it._id, userId, requireContext())
         }
     }
 
@@ -795,7 +795,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
 
     fun banUser(userId: String) {
         roomInfo?.let {
-            viewModel.banMember(it._id, userId, requireContext())
+            roomContainerViewModel.banMember(it._id, userId, requireContext())
         }
     }
 

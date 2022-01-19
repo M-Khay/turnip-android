@@ -106,6 +106,7 @@
             android:lineSpacingExtra="4.8sp"
             android:paddingRight="6dp"
             android:text="@string/dot"
+
             android:textColor="@color/turnip_grey_med"
             android:textSize="@dimen/fourteen_sp"
             app:layout_constraintBottom_toBottomOf="@+id/channel_name"
@@ -146,6 +147,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/sixteen_dp"
+                android:visibility="gone"
+
                 android:layout_marginTop="@dimen/thirty_two_dp"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent">
@@ -175,6 +178,7 @@
                 android:id="@+id/registration"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:visibility="gone"
                 android:layout_marginStart="@dimen/twenty_four_dp"
                 android:layout_marginTop="@dimen/thirty_two_dp"
                 app:layout_constraintStart_toEndOf="@id/basic_info"
@@ -206,6 +210,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/twenty_four_dp"
+                android:visibility="gone"
+
                 android:layout_marginTop="@dimen/thirty_two_dp"
                 app:layout_constraintStart_toEndOf="@id/registration"
                 app:layout_constraintTop_toTopOf="parent">
@@ -254,6 +260,8 @@
                 android:layout_marginStart="@dimen/twenty_four_dp"
                 android:layout_marginTop="@dimen/thirty_two_dp"
                 android:layout_marginEnd="@dimen/thirty_two_dp"
+                android:visibility="gone"
+
                 app:layout_constraintStart_toEndOf="@id/payments"
                 app:layout_constraintTop_toTopOf="parent">
 

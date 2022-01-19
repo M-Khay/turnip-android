@@ -11,14 +11,48 @@
     android:paddingBottom="@dimen/twelve_dp">
 
     <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/room"
+        android:id="@+id/chat_room"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/four_dp"
-        android:background="@drawable/background_round_corner_accent_16dp"
+        android:background="@drawable/background_rounded_corner_grey_darkest_with_border_grey_black"
         android:padding="@dimen/sixteen_dp"
         app:layout_constraintLeft_toLeftOf="parent"
         app:layout_constraintTop_toTopOf="parent">
+
+
+        <ImageView
+            android:id="@+id/create_chat_room_iv"
+            android:layout_width="@dimen/thirty_two_dp"
+            android:layout_height="@dimen/thirty_two_dp"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:srcCompat="@drawable/ic_create_chat_room" />
+
+        <TextView
+            android:id="@+id/create_chat_room_tv"
+            style="@style/SpaceSemiBold18spWhiteNormal"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:layout_marginStart="@dimen/twelve_dp"
+            android:text="@string/create_chat_room_title"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintLeft_toRightOf="@id/create_chat_room_iv"
+            />
+
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/audio_room"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/twelve_dp"
+        android:background="@drawable/background_rounded_corner_grey_darkest_with_border_grey_black"
+        android:padding="@dimen/sixteen_dp"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/chat_room">
 
 
         <ImageView
@@ -27,7 +61,7 @@
             android:layout_height="@dimen/thirty_two_dp"
             app:layout_constraintLeft_toLeftOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            app:srcCompat="@drawable/ic_fab_create_room" />
+            app:srcCompat="@drawable/ic_fab_create_audio_room" />
 
         <TextView
             android:id="@+id/create_room_tv"
@@ -35,7 +69,7 @@
             android:layout_width="wrap_content"
             android:layout_height="match_parent"
             android:layout_marginStart="@dimen/twelve_dp"
-            android:text="@string/create_a_room_title"
+            android:text="@string/create_audio_room_title"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintLeft_toRightOf="@id/create_room_iv"
@@ -56,7 +90,7 @@
         app:layout_constraintLeft_toLeftOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/room">
+        app:layout_constraintTop_toBottomOf="@id/audio_room">
 
 
         <ImageView

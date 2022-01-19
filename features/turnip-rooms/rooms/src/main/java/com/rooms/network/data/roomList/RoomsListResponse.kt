@@ -44,11 +44,13 @@ data class Room(
     val token: String,
     var joined: Boolean,
     val club : Club?,
+    val roomType: String,
     val score : Int?,
     val details: RoomDetails?,
     @SerializedName("items")
     val registrationDetails: MutableList<RegistrationDetails>?,
-    val watchParty : WatchParty?
+    val watchParty : WatchParty?,
+    val unReadChatCount : Int?
 ) : Parcelable,Serializable
 
 

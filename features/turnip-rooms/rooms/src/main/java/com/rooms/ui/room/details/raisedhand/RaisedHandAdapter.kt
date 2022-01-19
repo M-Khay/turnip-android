@@ -14,13 +14,12 @@ import com.rooms.network.data.roomdetails.RoomMemberInfo
 
 class RaisedHandAdapter(val context: Context,
                         val members : List<RoomMemberInfo>,
-                        val isMod : Boolean,
                         private val itemClickListener: ItemClickListener) : RecyclerView.Adapter<RaisedHandAdapter.MemberViewHolder>(){
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): MemberViewHolder {
         val itemView = LayoutInflater.from(parent.context)
             .inflate(R.layout.item_raise_hand_option, parent, false)
-        return MemberViewHolder(itemView,context, isMod, itemClickListener)
+        return MemberViewHolder(itemView,context, itemClickListener)
     }
 
     override fun onBindViewHolder(holder: MemberViewHolder, position: Int) {
@@ -33,7 +32,6 @@ class RaisedHandAdapter(val context: Context,
     class MemberViewHolder(
         val view: View,
         val context: Context,
-        val isMod: Boolean,
         private val itemClickListener: ItemClickListener
     ) : RecyclerView.ViewHolder(view) {
 
@@ -48,7 +46,6 @@ class RaisedHandAdapter(val context: Context,
                 context.getString(R.string.first_name_last_name, roomMemberInfo.firstName,roomMemberInfo.lastName)
 
             val speakerIcon = view.findViewById<ImageView>(R.id.make_speaker_icon)
-            if (isMod) {
                 speakerIcon.isSelected = false
                 speakerIcon.setOnClickListener {
                     val nextState = roomMemberInfo.publisher.not()
@@ -56,9 +53,6 @@ class RaisedHandAdapter(val context: Context,
                     itemClickListener.makeSpeakerClicked(roomMemberInfo)
                     roomMemberInfo.publisher = nextState
                 }
-            } else {
-                speakerIcon.visibility = View.GONE
-            }
         }
     }
 

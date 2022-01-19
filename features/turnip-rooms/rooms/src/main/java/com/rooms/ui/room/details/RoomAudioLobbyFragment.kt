@@ -10,7 +10,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
-import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.viewModels
@@ -174,7 +173,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                     .setOnClickListener(reactionClickListener)
 
                 it.setOnBalloonDismissListener {
-                    updateExpandIcon(false)
+                    updateExpandIcon(false, reactionsOpened = false)
                 }
             }
         }
@@ -195,7 +194,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
             }
 
             balloon.setOnBalloonDismissListener {
-                updateExpandIcon(false)
+                updateExpandIcon(optionsOpened = false, reactionsOpened = false)
             }
         }
     }
@@ -602,6 +601,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                 childFragmentManager, tag
             )
         }
+        binding.controlsView.audio_room_reactions.setOnClickListener { onEmojiIconClicked() }
         binding.controlsView.expand_options.setOnClickListener { showMoreOptions() }
     }
 
@@ -612,12 +612,12 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     }
 
     private fun onEmojiIconClicked() {
-        updateExpandIcon(true)
+        updateExpandIcon(true,true)
         reactionBalloon?.showAlignBottom(expand_options, 140, -16)
     }
 
     private fun onRaisedHandClicked() {
-        RaisedHandBottomSheet.newInstance(roomContainerViewModel.audienceList, isRoomModerator(),
+        RaisedHandBottomSheet.newInstance(roomContainerViewModel.audienceList,
             object : RaisedHandAdapter.ItemClickListener {
             override fun makeSpeakerClicked(roomMemberInfo: RoomMemberInfo) {
                 changeUserRole(
@@ -629,18 +629,21 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     }
 
     private fun showMoreOptions() {
-        updateExpandIcon(true)
+        updateExpandIcon(optionsOpened = true, reactionsOpened = false)
         moreOptionsBalloon?.showAlignBottom(expand_options, 140, -16)
     }
 
-    private fun updateExpandIcon(optionsOpened : Boolean) {
-        val reaction = viewModel.reaction
-        val resource =  if (reaction.isNullOrEmpty().not() && reaction != RoomReactions.NONE.reaction) {
-            R.drawable.ic_emoji_icon_selected
-        } else if (optionsOpened.not()) {
-            R.drawable.ic_more_actions
-        } else {
-            R.drawable.ic_more_actions_expanded
+    private fun updateExpandIcon(optionsOpened : Boolean, reactionsOpened : Boolean) {
+        val resource = when {
+            reactionsOpened -> {
+                R.drawable.ic_emoji_icon_active
+            }
+            optionsOpened.not() -> {
+                R.drawable.ic_more_actions
+            }
+            else -> {
+                R.drawable.ic_more_actions_expanded
+            }
         }
         binding.controlsView.expand_options.setImageResource(resource)
     }
@@ -652,6 +655,13 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     private fun updateSettingsView() {
         roomInfo?.let { roomInfo ->
             binding.controlsView.watch_party_button.visibility = if (RoomCommonUtils.canAddWatchParty(roomInfo.permissions)) View.VISIBLE else View.GONE
+            if (isRoomModerator() && roomInfo.hasAudience) {
+                binding.controlsView.expand_options.visibility = View.VISIBLE
+                binding.controlsView.audio_room_reactions.visibility = View.GONE
+            } else {
+                binding.controlsView.expand_options.visibility = View.GONE
+                binding.controlsView.audio_room_reactions.visibility = View.VISIBLE
+            }
             updateControlView()
         }
     }

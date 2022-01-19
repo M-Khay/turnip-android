@@ -13,8 +13,7 @@ import com.rooms.network.data.roomdetails.RoomMemberInfo
 
 class RaisedHandBottomSheet(
     private val audienceList: MutableList<RoomMemberInfo>,
-    private val itemClickListener: RaisedHandAdapter.ItemClickListener,
-    private val isMod : Boolean
+    private val itemClickListener: RaisedHandAdapter.ItemClickListener
     ) : BottomSheetDialogFragment() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -34,7 +33,7 @@ class RaisedHandBottomSheet(
         super.onViewCreated(view, savedInstanceState)
 
         val members = audienceList.filter { it.handRaised == true }
-        val adapter = RaisedHandAdapter(requireContext(), members, isMod,itemClickListener)
+        val adapter = RaisedHandAdapter(requireContext(), members,itemClickListener)
         val recyclerView = view.findViewById<RecyclerView>(R.id.raised_hand_members)
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
         recyclerView.adapter = adapter
@@ -43,9 +42,8 @@ class RaisedHandBottomSheet(
 
     companion object {
         fun newInstance(audienceList: MutableList<RoomMemberInfo>,
-                        isMod : Boolean,
                         itemClickListener: RaisedHandAdapter.ItemClickListener): RaisedHandBottomSheet {
-            return RaisedHandBottomSheet(audienceList,itemClickListener,isMod)
+            return RaisedHandBottomSheet(audienceList,itemClickListener)
         }
     }
 }

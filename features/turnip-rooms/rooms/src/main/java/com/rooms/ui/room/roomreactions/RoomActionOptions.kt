@@ -12,12 +12,12 @@ class RoomActionOptions : Balloon.Factory() {
 
     override fun create(context: Context, lifecycle: LifecycleOwner?) = createBalloon(context) {
         setLayout(R.layout.balloon_room_action_options)
-        setIsVisibleOverlay(true)
+        setIsVisibleOverlay(false)
         setDismissWhenOverlayClicked(true)
         setArrowVisible(false)
         isRtlSupport(BalloonUtils.isRtlLayout())
         setCornerRadius(10f)
-        setElevation(6)
+        setElevation(0)
         setBalloonAnimation(BalloonAnimation.ELASTIC)
         setDismissWhenTouchOutside(true)
         setDismissWhenClicked(true)

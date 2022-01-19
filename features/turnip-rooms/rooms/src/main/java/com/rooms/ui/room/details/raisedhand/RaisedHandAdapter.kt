@@ -4,6 +4,7 @@ import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
@@ -40,17 +41,23 @@ class RaisedHandAdapter(val context: Context,
             Glide.with(context)
                 .load(roomMemberInfo.profilePicUrl)
                 .transform(CircleCrop())
+                .placeholder(R.drawable.ic_placeholder_room_club)
                 .into(view.findViewById(R.id.display_pic))
 
             view.findViewById<TextView>(R.id.tvUserName).text =
                 context.getString(R.string.first_name_last_name, roomMemberInfo.firstName,roomMemberInfo.lastName)
 
+            val speakerIcon = view.findViewById<ImageView>(R.id.make_speaker_icon)
             if (isMod) {
-                view.findViewById<View>(R.id.make_speaker_icon).setOnClickListener {
+                speakerIcon.isSelected = false
+                speakerIcon.setOnClickListener {
+                    val nextState = roomMemberInfo.publisher.not()
+                    speakerIcon.isSelected = nextState
                     itemClickListener.makeSpeakerClicked(roomMemberInfo)
+                    roomMemberInfo.publisher = nextState
                 }
             } else {
-                view.findViewById<View>(R.id.make_speaker_icon).visibility = View.GONE
+                speakerIcon.visibility = View.GONE
             }
         }
     }

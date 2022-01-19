@@ -3,15 +3,14 @@ package com.rooms.ui.room.details
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.os.Build
-import android.os.Bundle
-import android.os.Parcelable
+import android.os.*
 import android.text.TextUtils
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
+import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.viewModels
@@ -181,13 +180,18 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         }
 
         moreOptionsBalloon?.let { balloon ->
+
             balloon.getContentView().findViewById<View>(R.id.interaction).setOnClickListener {
+                balloon.dismiss()
                 onEmojiIconClicked()
-                balloon.dismiss()
             }
-            balloon.getContentView().findViewById<View>(R.id.raise_hands).setOnClickListener {
-                onRaisedHandClicked()
-                balloon.dismiss()
+            if (roomInfo?.hasAudience == true) {
+                balloon.getContentView().findViewById<View>(R.id.raise_hands).setOnClickListener {
+                    onRaisedHandClicked()
+                    balloon.dismiss()
+                }
+            } else {
+                balloon.getContentView().findViewById<View>(R.id.raise_hands).visibility = View.GONE
             }
 
             balloon.setOnBalloonDismissListener {
@@ -608,6 +612,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     }
 
     private fun onEmojiIconClicked() {
+        updateExpandIcon(true)
         reactionBalloon?.showAlignBottom(expand_options, 140, -16)
     }
 
@@ -617,7 +622,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
             override fun makeSpeakerClicked(roomMemberInfo: RoomMemberInfo) {
                 changeUserRole(
                     userId = roomMemberInfo.id,
-                    isPublisher = true
+                    isPublisher = roomMemberInfo.publisher.not()
                 )
             }
         }).show(childFragmentManager,"RaisedHandBottomSheet")

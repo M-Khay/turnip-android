@@ -174,7 +174,7 @@ data class RoomMemberInfo(
     val lastName: String,
     val profilePicUrl: String,
     val agoraUid: Int,
-    val publisher: Boolean,
+    var publisher: Boolean,
     val host: Boolean,
     val active : Boolean,
     val role : String,

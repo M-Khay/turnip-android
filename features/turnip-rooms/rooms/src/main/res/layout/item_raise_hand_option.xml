@@ -38,8 +38,7 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:srcCompat="@drawable/ic_publisher"
-        android:tint="@color/white"
+        app:srcCompat="@drawable/selector_speaker_state"
         android:scaleType="fitXY"
         android:layout_marginEnd="@dimen/sixteen_dp"/>
 

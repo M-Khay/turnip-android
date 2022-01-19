@@ -306,7 +306,7 @@
     <string name="copy_chat">Copy</string>
     <string name="delete_chat">Delete</string>
     <string name="raised_hands">Raised Hands</string>
-    <string name="reactions">Reactions</string>
+    <string name="react">React</string>
 
 
 </resources>

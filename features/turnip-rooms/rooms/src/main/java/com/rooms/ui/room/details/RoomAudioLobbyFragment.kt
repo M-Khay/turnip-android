@@ -378,9 +378,9 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         viewModel.roomStatusEvent.observe(viewLifecycleOwner, {
             updateView(it)
         })
-//        sharedViewModel.pusherRoomEvent.observe(viewLifecycleOwner, {
-//            onPusherRoomEvent(it.getContentIfNotHandled())
-//        })
+        sharedViewModel.pusherRoomEvent.observe(viewLifecycleOwner, {
+            onPusherRoomEvent(it.getContentIfNotHandled())
+        })
         roomContainerViewModel.audioLobbySetting.observe(viewLifecycleOwner, { state ->
             when (state) {
                 is Success<RoomDetailsResponse> -> {
@@ -461,10 +461,17 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                             updateControlView()
                         }
                     }
-                    EventType.ROOM_TOGGLE_AUDIENCE.eventName -> {
+//                    EventType.ROOM_TOGGLE_AUDIENCE.eventName -> {
+//                        info.updateAudienceSection(it.payload)
+//                        info.updatePublisher(it.payload)
+//                        updateView()
+//
+//                    }
+
+                    EventType.ROOM_TOGGLE_AUDIENCE_V2.eventName -> {
                         info.updateAudienceSection(it.payload)
-                        info.updatePublisher(it.payload)
-                        updateView()
+//                        info.updatePublisher(it.payload)
+//                        updateView()
 
                     }
                 }

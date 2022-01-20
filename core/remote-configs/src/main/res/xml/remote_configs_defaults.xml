@@ -33,12 +33,12 @@
 
     <entry>
         <key>room_max_items</key>
-        <value>11</value>
+        <value>40</value>
     </entry>
 
     <entry>
         <key>room_min_items</key>
-        <value>8</value>
+        <value>20</value>
     </entry>
 
 </defaultsMap>

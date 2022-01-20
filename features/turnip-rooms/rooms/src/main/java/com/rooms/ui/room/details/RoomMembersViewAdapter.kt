@@ -264,7 +264,9 @@ class RoomMembersViewAdapter(
     fun onMemberUpdated(memberInfo: RoomMemberInfo) {
         Log.d(TAG, "onMemberUpdated: $memberInfo")
         val index = membersToShow.indexOfFirst { it.data?.agoraUid == memberInfo.agoraUid }
-        if (index > -1 && membersToShow[index].data?.publisher == memberInfo.publisher) {
+
+        if (index > -1 && if (memberInfo.publisher) (getItemViewType(index) == RoomMemberViewType.PUBLISHER.value)
+            else (getItemViewType(index) == RoomMemberViewType.AUDIENCE.value)) {
             membersToShow[index].data = memberInfo
             notifyItemChanged(index)
         } else {

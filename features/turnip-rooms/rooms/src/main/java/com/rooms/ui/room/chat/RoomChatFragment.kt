@@ -83,7 +83,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         super.onViewCreated(view, savedInstanceState)
         chatsListAdapter =
             ChatsListAdapter()
-        payments.layoutManager =
+        chatsRV.layoutManager =
             LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
         chatsListAdapter?.setOnItemLongClickListener { view, position, data ->
             val showDelete = RoomCommonUtils.hasDeleteRoomChatPermission(roomInfo?.permissions)
@@ -108,7 +108,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                 )
             }
         }
-        payments.adapter = chatsListAdapter
+        chatsRV.adapter = chatsListAdapter
         setupListenerPostListScroll()
         wireObserver()
         wireListener()
@@ -389,14 +389,14 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
     private fun updateChatList(list: List<RoomChatMessage>?) {
         val count = chatList.size
         empty_chat_state.visibility = View.GONE
-        payments.visibility = View.VISIBLE
+        chatsRV.visibility = View.VISIBLE
         chatList.clear()
         chatList.addAll(getChatMessagesForPresentation(list!!))
         chatsListAdapter?.setItems(list)
         chatsListAdapter?.notifyDataSetChanged()
-        val rvLayoutManager = payments.layoutManager as LinearLayoutManager
+        val rvLayoutManager = chatsRV.layoutManager as LinearLayoutManager
         if (rvLayoutManager.findLastCompletelyVisibleItemPosition() == -1 || rvLayoutManager.findLastCompletelyVisibleItemPosition() >= chatList.size - 3) {
-            payments.scrollToPosition(list.size - 1)
+            chatsRV.scrollToPosition(list.size - 1)
         }
     }
 
@@ -435,7 +435,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                     }
                 } else {
                     empty_chat_state.visibility = View.VISIBLE
-                    payments.visibility = View.GONE
+                    chatsRV.visibility = View.GONE
                 }
                 shouldUpdateBadgeCount = true
             })
@@ -549,7 +549,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
     // Scroll listener.
     private fun setupListenerPostListScroll() {
-        payments.addOnScrollListener(
+        chatsRV.addOnScrollListener(
             object : RecyclerView.OnScrollListener() {
 
                 override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
@@ -557,7 +557,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
                     if (newState == SCROLL_STATE_IDLE) {
                         val pos =
-                            (payments.layoutManager as? LinearLayoutManager)?.findLastVisibleItemPosition()
+                            (chatsRV.layoutManager as? LinearLayoutManager)?.findLastVisibleItemPosition()
                         pos?.let {
                             setReadOffset(roomChatVieModel.getPushKeyForItem(pos), it)
                         }
@@ -608,5 +608,6 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                 InputMethodManager
         imm.hideSoftInputFromWindow(view?.windowToken, 0)
     }
+
 
 }

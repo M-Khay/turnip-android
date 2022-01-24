@@ -190,8 +190,8 @@ class ApiClient(context: Context) {
         apiService.updateRoomPrice(roomId, request)
 
     suspend fun makeUserAsAdmin(clubId : String, memberId: String, updateClubRequest : UpdateClubDetailsRequest) = apiService.editUserClubRole(clubId,memberId,updateClubRequest)
-    suspend fun changeUserAudioLobbyRole(roomId : String, memberId: String, changeUserAudioLobbyRoleRequest: ChangeUserAudioLobbyRoleRequest) = apiService.changeUserAudioLobbyRole(roomId,memberId,changeUserAudioLobbyRoleRequest)
 
+    suspend fun changeUserAudioLobbyRole(roomId : String, memberId: String, changeUserAudioLobbyRoleRequest: ChangeUserAudioLobbyRoleRequest) = apiService.changeUserAudioLobbyRole(roomId,memberId,changeUserAudioLobbyRoleRequest)
 
     suspend fun updateHostNote(roomId: String,note : UpdateHostNote) = apiService.updateHostNote(roomId,note)
 

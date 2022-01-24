@@ -309,6 +309,7 @@
     <string name="delete_chat">Delete</string>
     <string name="anyone_can_post">Anyone can post?</string>
     <string name="chat_max_limit_text">Character limit reached</string>
+    <string name="chat_max_time_limit">Wait %d sec before sending same message</string>
     <string name="set_topic_text">Set a Topic</string>
 
 

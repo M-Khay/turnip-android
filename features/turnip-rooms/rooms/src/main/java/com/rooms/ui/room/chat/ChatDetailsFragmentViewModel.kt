@@ -13,20 +13,25 @@ import gg.turnip.realtime.firebaseDatabase.data.ChatMessage
 import gg.turnip.realtime.firebaseDatabase.data.ReadOffsetChat
 import gg.turnip.streamer.utils.Log
 
-class ChatDetailsFragmentViewModel (val context: Application) : AndroidViewModel(context) {
+class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(context) {
 
     val roomChatFirebaseData: MutableLiveData<MutableList<RoomChatMessage>> = MutableLiveData()
 
-    private val messages : MutableList<RoomChatMessage> = mutableListOf()
+    private val messages: MutableList<RoomChatMessage> = mutableListOf()
 
+    private var lastSentMessage: RoomChatMessage? = null
+
+    private var sameChatTimeOut : Int = 0
+
+    private var chatInputViewState : RoomChatFragment.ChatInputState = RoomChatFragment.ChatInputState.INITIALIZED
     private val roomChatChildListener: ChildEventListener = object : ChildEventListener {
 
         override fun onChildAdded(snapshot: DataSnapshot, previousChildName: String?) {
             val data = snapshot.getValue(RoomChatMessage::class.java)
             if (data != null && messages.find { it.pushKey == data.pushKey } == null)
                 messages.add(data)
-                roomChatFirebaseData.postValue(messages)
-                Log.d(TAG, "onChildAdded:  $data")
+            roomChatFirebaseData.postValue(messages)
+            Log.d(TAG, "onChildAdded:  $data")
         }
 
         override fun onChildChanged(snapshot: DataSnapshot, previousChildName: String?) {
@@ -47,40 +52,87 @@ class ChatDetailsFragmentViewModel (val context: Application) : AndroidViewModel
 
         override fun onChildMoved(snapshot: DataSnapshot, previousChildName: String?) {
             val data = snapshot.getValue(Any::class.java)
-            Log.d(TAG, "onChildMoved:  $data")        }
+            Log.d(TAG, "onChildMoved:  $data")
+        }
 
         override fun onCancelled(error: DatabaseError) {
             Log.e(TAG, "Can't listen to query $error", error.toException())
         }
     }
 
-    fun subscribeToFirebaseDB(channelKey: String?, clubId :String?) {
-        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.subscribeToRoomChat(channelKey,clubId,roomChatChildListener)
+    fun subscribeToFirebaseDB(channelKey: String?, clubId: String?) {
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
+            ?.subscribeToRoomChat(channelKey, clubId, roomChatChildListener)
     }
 
-    fun unSubscribeToFirebaseDB(channelKey: String?, clubId :String?) {
-        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.unsubscribeToRoomChat(channelKey,clubId,roomChatChildListener)
+    fun unSubscribeToFirebaseDB(channelKey: String?, clubId: String?) {
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
+            ?.unsubscribeToRoomChat(channelKey, clubId, roomChatChildListener)
     }
 
-    fun sendMessage(roomID: String?, clubId :String?,roomChatMessage: RoomChatMessage) {
-        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.sendMessage(roomID,clubId,
-            ChatMessage("",roomChatMessage.message,roomChatMessage.sender,roomChatMessage.serverTimestamp,roomChatMessage.clientTimestamp,roomChatMessage.profilePic,false,roomChatMessage.senderId)
+    fun sendMessage(roomID: String?, clubId: String?, roomChatMessage: RoomChatMessage) {
+        saveLastSentMessage(roomChatMessage)
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.sendMessage(
+            roomID, clubId,
+            ChatMessage(
+                "",
+                roomChatMessage.message,
+                roomChatMessage.sender,
+                roomChatMessage.serverTimestamp,
+                roomChatMessage.clientTimestamp,
+                roomChatMessage.profilePic,
+                false,
+                roomChatMessage.senderId
+            )
         )
     }
 
-    fun setRoomOffset(userId: String,roomID: String, clubId: String? , readOffsetChat: ReadOffsetChat) {
-        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.setReadOffsetForRoom(userId, roomID, clubId, readOffsetChat)
+    private fun saveLastSentMessage(roomChatMessage: RoomChatMessage) {
+        lastSentMessage = roomChatMessage
+    }
+
+    fun isSameAsLastMessage(roomChatMessage: RoomChatMessage): Boolean {
+        return if (System.currentTimeMillis().minus(lastSentMessage?.clientTimestamp ?: 0L) < sameChatTimeOut)
+            roomChatMessage.message == lastSentMessage?.message
+        else false
+    }
+
+    fun timeLeftForSameLastMessage() : Long {
+        return sameChatTimeOut - System.currentTimeMillis().minus(lastSentMessage?.clientTimestamp?:0L)
+    }
+
+    fun setChatInputViewState(chatInputState: RoomChatFragment.ChatInputState){
+        chatInputViewState = chatInputState
+    }
+
+    fun getChatInputViewState():RoomChatFragment.ChatInputState{
+        return chatInputViewState
+    }
+
+    fun setSameChatTimeOut(value: Int){
+        sameChatTimeOut = value * 1000 // time in milliseconds.
+    }
+
+    fun setRoomOffset(
+        userId: String,
+        roomID: String,
+        clubId: String?,
+        readOffsetChat: ReadOffsetChat
+    ) {
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
+            ?.setReadOffsetForRoom(userId, roomID, clubId, readOffsetChat)
     }
 
     fun deleteMessage(roomID: String?, clubId: String?, pushKey: String) {
-        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.deleteChatMessageNode(roomID, clubId, pushKey)
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
+            ?.deleteChatMessageNode(roomID, clubId, pushKey)
     }
 
     fun getPushKeyForItem(pos: Int): String {
         if (messages.size > pos && pos >= 0) {
             return messages[pos].pushKey
         }
-        return  ""
+        return ""
     }
 
     companion object {

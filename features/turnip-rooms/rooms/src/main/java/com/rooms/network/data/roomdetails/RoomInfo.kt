@@ -44,7 +44,8 @@ data class RoomInfo(
     var watchParty : WatchParty?,
     val token: String,
     val roomType: String,
-    val unReadChatCount : Int
+    val unReadChatCount : Int,
+    var slowModeChatInterval: Int
     ) : Serializable {
 
     fun updateData(payload: RoomEventMetadata?) {
@@ -112,7 +113,7 @@ data class RoomInfo(
             role = user.role
         }
     }
-    fun updateAudienceSection(payload: RoomEventMetadata?) {
+    fun  updateAudienceSection(payload: RoomEventMetadata?) {
         hasAudience = payload?.hasAudience ?: hasAudience
     }
 

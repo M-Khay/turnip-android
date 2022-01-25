@@ -92,6 +92,22 @@ class TurnipRealTimeApiImpl : TurnipRealTimeApi {
         firebaseDatabaseManager.subscribeToRoomChat(channelKey, clubKey, childEventListener)
     }
 
+    override fun subscribeToChatSlowMode(
+        channelKey: String?,
+        clubKey: String?,
+        eventListener: ValueEventListener
+    ) {
+        firebaseDatabaseManager.subscribeToChatSlowMode(channelKey,clubKey,eventListener)
+    }
+
+    override fun unsubscribeToChatSlowMode(
+        channelKey: String?,
+        clubKey: String?,
+        childEventListener: ValueEventListener
+    ) {
+        firebaseDatabaseManager.unsubscribeToChatSlowMode(channelKey,clubKey,childEventListener)
+    }
+
     override fun unsubscribeToRoomChat(channelKey: String?,clubKey : String?, childEventListener : ChildEventListener) {
         firebaseDatabaseManager.unsubscribeToRoomChat(channelKey,clubKey,childEventListener)
     }

@@ -73,6 +73,28 @@
 
         </LinearLayout>
 
+        <LinearLayout
+            android:id="@+id/slow_mode_alert"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@color/turnipGreyDarkest"
+            android:visibility="gone"
+            android:layout_marginBottom="@dimen/four_dp"
+            app:layout_constraintBottom_toTopOf="@id/chat_text_container"
+            app:layout_constraintStart_toStartOf="parent">
+
+            <TextView
+                android:id="@+id/slow_mode_text"
+                style="@style/Rubik12spGreyMediumNormal"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom"
+                android:layout_marginStart="@dimen/four_dp"
+                android:text="@string/slow_more_alert_text" />
+
+        </LinearLayout>
+
+
 
 
         <ImageView

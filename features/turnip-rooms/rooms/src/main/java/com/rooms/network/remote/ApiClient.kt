@@ -9,6 +9,7 @@ import com.rooms.network.data.clubsettings.UpdateClubDetailsRequest
 import com.rooms.network.data.donation.SendDonationRequest
 import com.rooms.network.data.editroom.EditAudioLobbySettingsRequest
 import com.rooms.network.data.editroom.EditRoomInfoRequest
+import com.rooms.network.data.editroom.ToggleSlowModelRequest
 import com.rooms.network.data.editroom.UpdateHostNote
 import com.rooms.network.data.registration.CreateRoomRegistrationRequest
 import com.rooms.network.data.registration.DoRoomRegistrationRequest
@@ -37,7 +38,7 @@ class ApiClient(context: Context) {
 
     // private var testUrl = "https://7998ad8b-adbf-479c-a259-bd951a33c8bf.mock.pstmn.io/"
     private var baseUrl =
-        if (gg.turnip.streamer.BuildConfig.DEBUG) "https://fortnite.turnip.gg/" else "https://asphalt.turnip.gg"
+        if (gg.turnip.streamer.BuildConfig.DEBUG) "https://asphalt.turnip.gg/" else "https://asphalt.turnip.gg"
 
 
     init {
@@ -204,6 +205,8 @@ class ApiClient(context: Context) {
     suspend fun createWatchParty(roomId: String,request: CreateWatchPartyRequest) = apiService.createWatchParty(roomId, request)
 
     suspend fun deleteWatchParty(roomId: String) = apiService.deleteWatchParty(roomId)
+
+    suspend fun toggleSlowModeForChats(roomId: String, toggleSlowModelRequest: ToggleSlowModelRequest) = apiService.toggleSlowModeForChats(roomId,toggleSlowModelRequest)
 
 }
 

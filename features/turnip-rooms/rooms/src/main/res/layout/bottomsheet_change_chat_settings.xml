@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/top_left_right_corners_round_color150"
+    android:paddingTop="@dimen/eight_dp"
+    android:paddingBottom="@dimen/sixteen_dp">
+
+
+    <include
+        android:id="@+id/handle"
+        layout="@layout/bottomsheet_handle"
+        android:layout_width="@dimen/twenty_four_dp"
+        android:layout_height="@dimen/four_dp"
+        android:layout_centerHorizontal="true"
+        android:layout_marginBottom="24dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <TextView
+        android:id="@+id/tvHeading"
+        style="@style/SpaceBold20spWhiteBold"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_below="@+id/handle"
+        android:layout_centerInParent="true"
+        android:layout_marginTop="24dp"
+        android:drawablePadding="@dimen/four_dp"
+        android:text="@string/chat_settings"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/handle" />
+
+
+    <TextView
+        android:id="@+id/tvTitle"
+        style="@style/SpaceBold16spWhiteNormal"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/sixteen_dp"
+        android:layout_marginTop="@dimen/twenty_four_dp"
+        android:text="@string/enable_slow_mode"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/tvHeading" />
+
+
+    <androidx.appcompat.widget.SwitchCompat
+        android:id="@+id/enableSlowModeSwitch"
+        android:layout_width="@dimen/forty_two_dp"
+        android:layout_height="@dimen/twenty_four_dp"
+        android:layout_alignParentEnd="true"
+        android:layout_centerVertical="true"
+        android:layout_marginTop="@dimen/twenty_four_dp"
+        android:layout_marginEnd="@dimen/sixteen_dp"
+        android:background="@drawable/toggle_switch_background_selector"
+        android:checked="false"
+        android:gravity="center"
+        android:theme="@style/Theme.AppCompat"
+        android:thumb="@null"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/tvHeading"
+        app:track="@null" />
+
+    <TextView
+        android:id="@+id/tvSubTitle"
+        style="@style/Rubik14spGreyMediumNormal"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/sixteen_dp"
+        android:layout_marginTop="@dimen/four_dp"
+        android:layout_marginEnd="@dimen/twelve_dp"
+        android:text="@string/enable_slow_mode_desc"
+        app:layout_constraintEnd_toStartOf="@id/enableSlowModeSwitch"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/tvTitle" />
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:id="@+id/infoContainer"
+        android:layout_height="wrap_content"
+        android:visibility="gone"
+        android:layout_marginTop="@dimen/twenty_four_dp"
+        app:layout_constraintTop_toBottomOf="@id/tvSubTitle">
+
+        <LinearLayout
+            android:id="@+id/info1"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/twenty_four_dp"
+            android:layout_marginEnd="@dimen/twenty_four_dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <ImageView
+                android:layout_width="@dimen/sixteen_dp"
+                android:layout_height="@dimen/sixteen_dp"
+                android:layout_marginRight="@dimen/twelve_dp"
+                android:padding="@dimen/zero_dp"
+                app:srcCompat="@drawable/ic_bulb" />
+
+            <TextView
+                android:id="@+id/create_tv"
+                style="@style/Space14spWhiteRegular"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:lineSpacingExtra="5.6sp"
+                android:text="@string/enable_slow_mode_info1" />
+        </LinearLayout>
+
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <TextView
+        android:id="@+id/done"
+        style="@style/SpaceBold14spWhiteNormal"
+        android:layout_width="156dp"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/sixteen_dp"
+        android:background="@drawable/background_rounded_corner_white_16dp"
+        android:gravity="center"
+        android:paddingStart="@dimen/thirty_six_dp"
+        android:paddingTop="@dimen/twelve_dp"
+        android:paddingEnd="@dimen/thirty_six_dp"
+        android:paddingBottom="@dimen/twelve_dp"
+        android:text="@string/done_text"
+        android:textColor="@color/turnipGreyDarkest"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/infoContainer"
+        android:layout_marginTop="@dimen/forty_eight_dp"
+        app:layout_constraintStart_toStartOf="parent" />
+</androidx.constraintlayout.widget.ConstraintLayout>

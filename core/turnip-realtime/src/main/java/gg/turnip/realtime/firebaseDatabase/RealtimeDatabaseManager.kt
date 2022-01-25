@@ -45,6 +45,24 @@ class RealtimeDatabaseManager {
         }
     }
 
+
+
+    fun subscribeToChatSlowMode(channelKey: String?,clubKey : String?, valueEventListener: ValueEventListener ) {
+        if (channelKey != null && clubKey != null) {
+            Log.d(TAG, "subscribeToRoomSlowMode: $channelKey $clubKey")
+            getChatSlowModeObserver(clubKey,channelKey).addValueEventListener(valueEventListener)
+        }
+    }
+
+    fun unsubscribeToChatSlowMode(channelKey: String?,clubKey : String?, valueEventListener: ValueEventListener ) {
+        if (channelKey != null && clubKey != null) {
+            Log.d(TAG, "subscribeToRoomSlowMode: $channelKey $clubKey")
+            getChatSlowModeObserver(channelKey,clubKey).removeEventListener(valueEventListener)
+        }
+    }
+
+
+
     fun unsubscribeToRoomChat(channelKey: String?,clubKey : String?, childEventListener : ChildEventListener) {
         if (channelKey != null && clubKey != null) {
             Log.d(TAG, "unSubscribeToRoomChat: $channelKey $clubKey")
@@ -58,6 +76,11 @@ class RealtimeDatabaseManager {
 
     private fun getWatchPartyToObserve(roomID: String) : Query {
         return FirebaseDatabase.getInstance().reference.child("channels").child(roomID).child("watchParty")
+    }
+
+
+    private fun getChatSlowModeObserver(clubId: String, roomID: String) : Query {
+        return FirebaseDatabase.getInstance().reference.child("room-chat-meta").child(clubId).child(roomID).child("slowModeChatInterval")
     }
 
     fun authenticate(token : String) {

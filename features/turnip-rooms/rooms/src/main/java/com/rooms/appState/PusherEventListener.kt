@@ -132,7 +132,9 @@ object PusherEventListener {
         EventType.ROOM_UPDATE,
         EventType.DONATION,
         EventType.ROOM_TOGGLE_AUDIENCE,
-        EventType.ROOM_TOGGLE_AUDIENCE_V2
+        EventType.ROOM_TOGGLE_AUDIENCE_V2,
+        EventType.SLOW_MODE
+
     )
 
 }

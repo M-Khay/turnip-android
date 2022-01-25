@@ -26,10 +26,22 @@ interface TurnipRealTimeApi {
         childEventListener: ChildEventListener
     )
 
+    fun subscribeToChatSlowMode(
+        channelKey: String?,
+        clubKey: String?,
+        eventListener: ValueEventListener
+    )
+
     fun unsubscribeToRoomChat(
         channelKey: String?,
         clubKey: String?,
         childEventListener: ChildEventListener
+    )
+
+    fun unsubscribeToChatSlowMode(
+        channelKey: String?,
+        clubKey: String?,
+        childEventListener: ValueEventListener
     )
 
     fun sendMessage(roomID: String?, clubId: String?, roomChatMessage: ChatMessage)

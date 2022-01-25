@@ -1,29 +1,64 @@
 package com.rooms.ui.room.chat
 
 import android.app.Application
+import android.widget.Toast
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.MutableLiveData
 import com.google.firebase.database.ChildEventListener
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
+import com.google.firebase.database.ValueEventListener
+import com.rooms.network.remote.ApiClient
 import gg.turnip.chat.ui.data.RoomChatMessage
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.realtime.firebaseDatabase.data.ChatMessage
 import gg.turnip.realtime.firebaseDatabase.data.ReadOffsetChat
 import gg.turnip.streamer.utils.Log
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlin.coroutines.CoroutineContext
 
 class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(context) {
 
+
+    private val repository = ApiClient(context)
+    private val coroutineContext: CoroutineContext get() = Job() + Dispatchers.Default
+    private val scope = CoroutineScope(coroutineContext)
+
     val roomChatFirebaseData: MutableLiveData<MutableList<RoomChatMessage>> = MutableLiveData()
+    val chatSlowModeValue: MutableLiveData<Boolean> = MutableLiveData()
 
     private val messages: MutableList<RoomChatMessage> = mutableListOf()
 
     private var lastSentMessage: RoomChatMessage? = null
 
-    private var sameChatTimeOut : Int = 0
+    private var sameChatTimeOut: Int = 0
+    private var slowModeTimeOut: Int = 0
 
-    private var chatInputViewState : RoomChatFragment.ChatInputState = RoomChatFragment.ChatInputState.INITIALIZED
+    private var chatInputViewState: RoomChatFragment.ChatInputState =
+        RoomChatFragment.ChatInputState.INITIALIZED
+
+    private val slowModeValueListener: ValueEventListener = object : ValueEventListener {
+        override fun onDataChange(snapshot: DataSnapshot) {
+            Toast.makeText(context, " Event Listener OnChildChanged ${snapshot}", Toast.LENGTH_LONG)
+                .show()
+            val value = snapshot.getValue(Int::class.java)
+            chatSlowModeValue.value = value?.equals(0)?.not() ?: false
+            Log.d(TAG, "Event Listener onChildChanged:  ${snapshot.toString()}")
+        }
+
+        override fun onCancelled(error: DatabaseError) {
+            Toast.makeText(
+                context,
+                " Event Listener  onCancelled ${error.message}",
+                Toast.LENGTH_LONG
+            ).show()
+            Log.e(TAG, "Event Listener  Can't listen to query $error", error.toException())
+        }
+
+    }
     private val roomChatChildListener: ChildEventListener = object : ChildEventListener {
 
         override fun onChildAdded(snapshot: DataSnapshot, previousChildName: String?) {
@@ -63,11 +98,18 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
     fun subscribeToFirebaseDB(channelKey: String?, clubId: String?) {
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
             ?.subscribeToRoomChat(channelKey, clubId, roomChatChildListener)
+
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
+            ?.subscribeToChatSlowMode(channelKey, clubId, slowModeValueListener)
+
     }
 
     fun unSubscribeToFirebaseDB(channelKey: String?, clubId: String?) {
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
             ?.unsubscribeToRoomChat(channelKey, clubId, roomChatChildListener)
+
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
+            ?.unsubscribeToChatSlowMode(channelKey, clubId, slowModeValueListener)
     }
 
     fun sendMessage(roomID: String?, clubId: String?, roomChatMessage: RoomChatMessage) {
@@ -92,24 +134,38 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
     }
 
     fun isSameAsLastMessage(roomChatMessage: RoomChatMessage): Boolean {
-        return if (System.currentTimeMillis().minus(lastSentMessage?.clientTimestamp ?: 0L) < sameChatTimeOut)
+        return if (System.currentTimeMillis()
+                .minus(lastSentMessage?.clientTimestamp ?: 0L) < sameChatTimeOut
+        )
             roomChatMessage.message == lastSentMessage?.message
         else false
     }
 
-    fun timeLeftForSameLastMessage() : Long {
-        return sameChatTimeOut - System.currentTimeMillis().minus(lastSentMessage?.clientTimestamp?:0L)
+    fun timeLeftForSameLastMessage(): Long {
+        return sameChatTimeOut - System.currentTimeMillis()
+            .minus(lastSentMessage?.clientTimestamp ?: 0L)
     }
 
-    fun setChatInputViewState(chatInputState: RoomChatFragment.ChatInputState){
+    // to check if slow mode timeout is over
+    fun isAllowedToSendMessage(): Boolean {
+       return  slowModeTimeOut - System.currentTimeMillis()
+            .minus(lastSentMessage?.clientTimestamp ?: 0L) < 0
+    }
+
+    fun timeLeftForSlowMode(): Long {
+        return slowModeTimeOut - System.currentTimeMillis()
+            .minus(lastSentMessage?.clientTimestamp ?: 0L)
+    }
+
+    fun setChatInputViewState(chatInputState: RoomChatFragment.ChatInputState) {
         chatInputViewState = chatInputState
     }
 
-    fun getChatInputViewState():RoomChatFragment.ChatInputState{
+    fun getChatInputViewState(): RoomChatFragment.ChatInputState {
         return chatInputViewState
     }
 
-    fun setSameChatTimeOut(value: Int){
+    fun setSameChatTimeOut(value: Int) {
         sameChatTimeOut = value * 1000 // time in milliseconds.
     }
 
@@ -133,6 +189,10 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
             return messages[pos].pushKey
         }
         return ""
+    }
+
+    fun setSlowModeValue(value : Int){
+        slowModeTimeOut = value
     }
 
     companion object {

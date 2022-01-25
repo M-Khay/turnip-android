@@ -56,7 +56,6 @@ import kotlinx.android.synthetic.main.room_chat_pinned.*
 
 class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottomSheetListener {
 
-    private var keyboardVisible: Boolean = false
     private var shouldUpdateBadgeCount: Boolean = false
     private var chatsListAdapter: ChatsListAdapter? = null
     private val roomContainerViewModel: RoomDetailsContainerViewModel by viewModels(ownerProducer = { requireParentFragment() })
@@ -65,11 +64,9 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
     private var roomInfo: RoomInfo? = null
     private var args: RoomDetailsArgs? = null
     private val chatList = mutableListOf<ChatMessages>()
-    private var chatOffset = 0
 
     private var CHAT_TEXT_MAX_COUNT: Int = 0
 
-    private var shouldSmoothScroll: Boolean = true
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -109,7 +106,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
             }
         }
         chatsRV.adapter = chatsListAdapter
-        setupListenerPostListScroll()
+        //setupListenerPostListScroll()
         wireObserver()
         wireListener()
     }
@@ -494,17 +491,9 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
     }
 
-    private fun setReadOffset(pushKey: String, size: Int) {
-        Log.d(TAG, "setReadOffset: size")
-        if (size > chatOffset) {
-            chatOffset = size - 1
-            roomChatVieModel.setRoomOffset(
-                Prefs.getString(Constants.USER_ID),
-                args!!.roomID,
-                roomInfo!!.club!!._id,
-                ReadOffsetChat(pushKey, size - 1)
-            )
-        }
+
+    private fun getRoomReadOffset() : Int {
+        return roomChatVieModel.totalMessagesCount
     }
 
     private fun subscribeToFirebaseForChat() {
@@ -559,7 +548,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                         val pos =
                             (chatsRV.layoutManager as? LinearLayoutManager)?.findLastVisibleItemPosition()
                         pos?.let {
-                            setReadOffset(roomChatVieModel.getPushKeyForItem(pos), it)
+                            //setReadOffset(roomChatVieModel.getPushKeyForItem(pos))
                         }
                     }
 
@@ -576,6 +565,13 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
             )
         }
 
+    }
+
+    override fun onPause() {
+        super.onPause()
+        roomInfo?.let {
+            roomChatVieModel.setRoomOffset(RoomPrefsUtil.getUID().toString(),it._id,it.club?._id)
+        }
     }
 
     override fun onCopyClicked(message: String?) {

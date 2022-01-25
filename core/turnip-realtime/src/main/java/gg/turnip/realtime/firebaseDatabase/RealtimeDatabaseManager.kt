@@ -1,6 +1,7 @@
 package gg.turnip.realtime.firebaseDatabase
 
 import android.util.Log
+import com.google.android.gms.tasks.OnCompleteListener
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.*
 import gg.turnip.realtime.firebaseDatabase.data.ChatMessage
@@ -122,15 +123,21 @@ class RealtimeDatabaseManager {
     }
 
     fun setReadOffsetForRoom(userId: String,roomID: String, clubId: String? , readOffsetChat: ReadOffsetChat) {
-        Log.d(TAG, "setReadOffsetForRoom: $userId $roomID")
+        Log.d(TAG, "setReadOffsetForRoom: $userId $roomID $clubId : $readOffsetChat")
         if (clubId != null) {
             FirebaseDatabase.getInstance().reference.child("room-offset").child(userId).child(clubId).child(roomID)
                 .setValue(readOffsetChat){
-                        error, reference -> Log.d(TAG, " setReadOffsetForRoom: $reference $error ")
+                        error, reference ->
                 }
         }
     }
 
+    fun getCurrentChatCount(channelKey: String?, clubId: String?, onCompleteListener: OnCompleteListener<DataSnapshot?>){
+        if (channelKey != null && clubId != null) {
+            FirebaseDatabase.getInstance().reference.child("room-chat-meta").child(clubId).child(channelKey)
+                .child("counter").get().addOnCompleteListener(onCompleteListener)
+        }
+    }
 
     companion object {
         const val TAG = "RealtimeDatabaseManager"

@@ -1,6 +1,8 @@
 package gg.turnip.realtime
 
+import com.google.android.gms.tasks.OnCompleteListener
 import com.google.firebase.database.ChildEventListener
+import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.ValueEventListener
 import gg.turnip.realtime.firebaseDatabase.data.WatchPartyPlayerInfo
 import gg.turnip.realtime.firebaseDatabase.RealtimeDatabaseManager
@@ -120,5 +122,9 @@ class TurnipRealTimeApiImpl : TurnipRealTimeApi {
 
     override fun deleteChatMessageNode(roomID: String?, clubId: String?, pushKey: String) {
         firebaseDatabaseManager.deleteChatMessageNode(roomID, clubId, pushKey)
+    }
+
+    override fun getCurrentChatCount(channelKey: String?, clubId: String?, onCompleteListener: OnCompleteListener<DataSnapshot?>){
+        return firebaseDatabaseManager.getCurrentChatCount(channelKey, clubId, onCompleteListener)
     }
 }

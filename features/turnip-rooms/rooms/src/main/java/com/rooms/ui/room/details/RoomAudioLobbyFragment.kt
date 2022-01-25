@@ -254,9 +254,9 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
             } else {
                 empty_room_invite_view?.visibility = View.VISIBLE
                 if (it.host) {
-                    empty_room_invite_button.visibility = View.VISIBLE
-                    empty_room_invite_image.setImageResource(R.drawable.owner_invite_icon)
-                    empty_room_invite_text.text =
+                    empty_room_invite_button?.visibility = View.VISIBLE
+                    empty_room_invite_image?.setImageResource(R.drawable.owner_invite_icon)
+                    empty_room_invite_text?.text =
                         resources.getString(R.string.empty_audio_room_owner_invite_text)
                 }
             }

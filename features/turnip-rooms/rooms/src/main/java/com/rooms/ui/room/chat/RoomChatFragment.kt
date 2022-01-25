@@ -525,6 +525,8 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
     private fun subscribeToPusher() {
 
+        // only subscribe to pusher events for rooms that are of type chat.
+        // For rooms types, these events are handled by the RoomService.
         if (roomInfo?.roomType == RoomType.CHAT.value)
             sharedViewModel.pusherRoomEvent.observe(viewLifecycleOwner, {
                 onPusherRoomEvent(it.getContentIfNotHandled())
@@ -535,20 +537,13 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         event?.let {
             roomInfo?.let { info ->
                 when (it.eventType) {
-                    // only Consume those pusher events here when they are exclusively for chat rooms like EventType.SLOW_MODE,
-                    // Only consume other Pusher Events like KickRoom check when roomType == Chat.
-                    // Otherwise it is handled by RoomService and AudioLobbyFragment.
                     EventType.KICK_ROOM.eventName -> {
-                        if (roomInfo?.roomType == RoomType.CHAT.value) {
                             Toast.makeText(requireContext(), it.payload?.toast, Toast.LENGTH_LONG)
                                 .show()
                             hideKeyboard()
                             requireActivity().onBackPressed()
                         }
-                    }
-                    EventType.SLOW_MODE.eventName -> {
 
-                    }
                 }
             }
         }

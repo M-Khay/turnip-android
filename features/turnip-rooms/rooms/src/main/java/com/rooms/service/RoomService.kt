@@ -40,7 +40,6 @@ import com.turnip.rooms_api.RoomManager
 import com.turnip.rooms_api.RoomManager.Companion.AGORA_CLIENT_ROLE_AUDIENCE
 import com.turnip.rooms_api.listener.RoomAPIListener
 import gg.turnip.analytics.AnalyticsApiImpl
-import gg.turnip.chats_api.ChatsManager
 import gg.turnip.chats_api.ChatsManagerApi
 import gg.turnip.chats_api.data.Message
 import gg.turnip.chats_api.data.UserInfo
@@ -61,7 +60,6 @@ import gg.turnip.streamer.utils.Prefs
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.disposables.Disposable
 import kotlinx.coroutines.*
-import java.util.HashMap
 import kotlin.coroutines.CoroutineContext
 
 

@@ -30,17 +30,10 @@ import com.rooms.network.data.editroom.EditAudioLobbySettingsRequest
 import com.rooms.network.data.pusher.RoomPusherEvent
 import com.rooms.network.data.registration.DoRegistrationResponse
 import com.rooms.network.data.registration.DoRoomRegistrationRequest
-import com.rooms.network.data.roomdetails.RegistrationDetails
-import com.rooms.network.data.roomdetails.RegistrationState
-import com.rooms.network.data.roomdetails.RoomDetailsResponse
-import com.rooms.network.data.roomdetails.RoomInfo
+import com.rooms.network.data.roomdetails.*
 import com.rooms.service.RoomService
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.bottomSheetDialog.ChangeAudioLobbySettingsDialogFragment
-import com.rooms.ui.coachmark.DonationCoachmarkRoomOwner
-import com.rooms.ui.coachmark.DonationCoachmarkRoomParticipant
-import com.rooms.ui.onboarding.FEATURE_NAME
-import com.rooms.ui.onboarding.ShowFeatureCoachmark
 import com.rooms.ui.room.chat.RoomChatFragment
 import com.rooms.ui.room.details.RoomAudioLobbyFragment
 import com.rooms.ui.room.details.RoomDetailsArgs
@@ -53,7 +46,6 @@ import com.rooms.ui.settings.DeleteConfirmBottomSheet
 import com.rooms.ui.settings.RoomSettingsFragment
 import com.rooms.util.Constants
 import com.rooms.util.RoomCommonUtils
-import com.skydoves.balloon.balloon
 import com.turnipstyle.util.RandomUtils
 import gg.turnip.in_app_notification.InAppNotificationApi
 import gg.turnip.platform.App
@@ -70,7 +62,6 @@ import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.disposables.Disposable
 import kotlinx.android.synthetic.main.bottomview_room_register.*
 import kotlinx.android.synthetic.main.fragment_room_details_container.*
-import kotlinx.android.synthetic.main.fragment_room_list_my_room_item.view.*
 import kotlinx.android.synthetic.main.internal_notification_view.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
@@ -92,6 +83,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
     var roomPusherEventDisposable: Disposable? = null
     var donationPusherEventDisposable: Disposable? = null
     lateinit var roomDetailsFragmentList: MutableList<Fragment>
+    var navigationHeaderSize: Int = 0
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -109,14 +101,14 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
         wireObserver()
         wireListeners()
         subscribeToPusherEvent()
-
-        if (Prefs.getBoolean(Constants.DONATION_NEW_BADGE, true)) {
-            newDonationTag.visibility = View.VISIBLE
-        }
+//
+//        if (Prefs.getBoolean(Constants.DONATION_NEW_BADGE, true)) {
+//            newDonationTag.visibility = View.VISIBLE
+//        }
     }
 
 
-    private var customPlayerUiController : CustomUIController? = null
+    private var customPlayerUiController: CustomUIController? = null
 
     val watchPartyActions = object : CustomUIController.VideoCustomActions {
 
@@ -125,7 +117,10 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
         }
 
         override fun onPlayerStateUpdate(playerInfo: WatchPartyPlayerInfo) {
-            roomDetailsContainerViewModel.updateWatchPartyPlayerInfo(navigationArgs.channelKey,playerInfo)
+            roomDetailsContainerViewModel.updateWatchPartyPlayerInfo(
+                navigationArgs.channelKey,
+                playerInfo
+            )
         }
 
     }
@@ -146,14 +141,14 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
             watchPartyActions,
             getLifecycleForVideo()
         )
-        customPlayerUiController?.playVideoOnReady(youtubeID,  playerInfo)
+        customPlayerUiController?.playVideoOnReady(youtubeID, playerInfo)
 
         youtube_player_view.addYouTubePlayerListener(customPlayerUiController!!)
         youtube_player_view.addFullScreenListener(customPlayerUiController!!)
 
     }
 
-    var customPlayerUi : View? = null
+    var customPlayerUi: View? = null
 
     private fun getLifecycleForVideo() = lifecycle
 
@@ -161,29 +156,32 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
         val videoUrl: String? = watchPartyResponse?.url
         val youtubeID = RandomUtils.getYoutubeVideoIDFromURL(videoUrl)
         if (youtubeID.isNotEmpty()) {
-            playVideo(youtubeID,watchPartyResponse?.playerInfo)
+            playVideo(youtubeID, watchPartyResponse?.playerInfo)
         } else {
             closeYoutubePlayerOnEnd()
         }
+        viewPager.isUserInputEnabled = false
     }
 
     private fun closeYoutubePlayerOnEnd() {
         customPlayerUiController?.onVideoEnd()
         youtube_player_view_container.visibility = View.GONE
-        Toast.makeText(requireContext(),getString(R.string.watch_party_end),Toast.LENGTH_SHORT).show()
+        Toast.makeText(requireContext(), getString(R.string.watch_party_end), Toast.LENGTH_SHORT)
+            .show()
+        viewPager.isUserInputEnabled = true
     }
 
     private fun playVideo(youtubeID: String, playerInfo: WatchPartyPlayerInfo?) {
         youtube_player_view_container.visibility = View.VISIBLE
         if (customPlayerUiController == null) {
-            cueVideo(youtubeID,playerInfo)
+            cueVideo(youtubeID, playerInfo)
         } else {
-            customPlayerUiController?.playVideoOnReady(youtubeID,  playerInfo)
+            customPlayerUiController?.playVideoOnReady(youtubeID, playerInfo)
         }
     }
 
     override fun onDestroyView() {
-        android.util.Log.d(TAG, "onDestroyView: ")
+        Log.d(TAG, "onDestroyView: ")
         super.onDestroyView()
         if (roomPusherEventDisposable?.isDisposed == false) {
             roomPusherEventDisposable?.dispose()
@@ -199,17 +197,18 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
                 onRoomPusherEvent(it)
             }
 
-        donationPusherEventDisposable = PusherEventListener.getDonationPusherEventObservable().subscribeOn(AndroidSchedulers.mainThread()).subscribe{
-            onDonationPusherEvent(it)
-        }
+        donationPusherEventDisposable = PusherEventListener.getDonationPusherEventObservable()
+            .subscribeOn(AndroidSchedulers.mainThread()).subscribe {
+                onDonationPusherEvent(it)
+            }
     }
 
     private fun onDonationPusherEvent(donationPusherEvent: DonationEntity?) {
         donationPusherEvent?.let {
-            when(it.eventType){
-                EventType.DONATION.eventName->{
-                    if(isVisible)
-                    showDonationToast(it.user?.name,it.payload?.donation?.imageUrlApp)
+            when (it.eventType) {
+                EventType.DONATION.eventName -> {
+                    if (isVisible)
+                        showDonationToast(it.user?.name, it.payload?.donation?.imageUrlApp)
 
                 }
             }
@@ -257,7 +256,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
                     return
                 }
                 EventType.ROOM_UPDATE.eventName -> {
-                     if (isSameRoom) {
+                    if (isSameRoom) {
                         it.payload?.let { meta ->
                             roomInfo?.updateAllData(meta)
                             updateViewOnRoomInfoUpdate()
@@ -288,7 +287,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
         }
     }
 
-    private fun showDonationToast(userName: String?, donationStickerUrl : String?) {
+    private fun showDonationToast(userName: String?, donationStickerUrl: String?) {
         GlobalScope.launch(Dispatchers.Main) {
             val layoutInflater =
                 LayoutInflater.from(context)
@@ -326,11 +325,11 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
     }
 
     private fun showInternalNotificationView(text: String?, backgroundColor: Int) {
-        notification_text.text = text
-        notification_text.setBackgroundColor(resources.getColor(backgroundColor))
-        notification_view.visibility = View.VISIBLE
+        notification_text?.text = text
+        notification_text?.setBackgroundColor(resources.getColor(backgroundColor))
+        notification_view?.visibility = View.VISIBLE
         Handler(Looper.getMainLooper()).postDelayed({
-            notification_view.visibility = View.GONE
+            notification_view?.visibility = View.GONE
         }, 5000)
     }
 
@@ -345,7 +344,8 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
         register.setOnClickListener {
             findNavController().navigate(
                 RoomDetailsContainerFragmentDirections.actionRoomDetailsContainerFragmentToRoomRegistrationFragment(
-                getRegistrationItemDetails())
+                    getRegistrationItemDetails()
+                )
             )
         }
         share_room.setOnClickListener {
@@ -402,13 +402,15 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
                 }
             })
 
-        roomDetailsContainerViewModel.watchPartyFirebaseDBData.observe(viewLifecycleOwner, Observer {
-            if (it == null && customPlayerUiController != null) {
-                closeYoutubePlayerOnEnd()
-            } else if (it?.roomId == navigationArgs.roomID ) {
-                setUpYoutubeView(it)
-            }
-        })
+        roomDetailsContainerViewModel.watchPartyFirebaseDBData.observe(
+            viewLifecycleOwner,
+            Observer {
+                if (it == null && customPlayerUiController != null) {
+                    closeYoutubePlayerOnEnd()
+                } else if (it?.roomId == navigationArgs.roomID) {
+                    setUpYoutubeView(it)
+                }
+            })
 
     }
 
@@ -422,7 +424,6 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
 
     private fun setupFragments() {
         if (viewPager.adapter == null) {
-            viewPager.isUserInputEnabled = false
             roomDetailsFragmentList = mutableListOf()
             val mRoomDetailsArgs = RoomDetailsArgs(
                 navigationArgs.channelName,
@@ -432,25 +433,25 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
                 navigationArgs.token
             )
             roomDetailsFragmentList.add(RoomInfoFragment.newInstance(navigationArgs.isNewelyCreatedRoom))
-            roomDetailsFragmentList.add(RoomAudioLobbyFragment.newInstance(mRoomDetailsArgs))
+            basic_info.visibility = View.VISIBLE
+            // If its Audio Room type
+            if (roomInfo?.roomType == RoomType.AUDIO.value) {
+                roomDetailsFragmentList.add(RoomAudioLobbyFragment.newInstance(mRoomDetailsArgs))
+                registration.visibility = View.VISIBLE
+            }
             roomDetailsFragmentList.add(RoomChatFragment.newInstance(mRoomDetailsArgs))
-            if (roomInfo?.club != null) {
+            payments.visibility = View.VISIBLE
+
+            // If its Audio room type then only add Donations fragment.
+            if (roomInfo?.roomType == RoomType.AUDIO.value) {
                 roomDetailsFragmentList.add(RoomDonationFragment.newInstance(mRoomDetailsArgs))
                 donations.visibility = View.VISIBLE
-                if (ShowFeatureCoachmark().showNewFeatureCoachmark(FEATURE_NAME.FEATURE_DONATION)) {
-                    if (RoomCommonUtils.isOwner(roomInfo?.role ?: "")) {
-                        val donationCoachmarkOwner by balloon(DonationCoachmarkRoomOwner::class)
-                        donationCoachmarkOwner?.showAlignBottom(donations,-300,-20)
-                    } else {
-                        val donationCoachmarkParticipant by balloon(DonationCoachmarkRoomParticipant::class)
-                        donationCoachmarkParticipant?.showAlignBottom(donations,-300,-20)
-                    }
-                }
             }
-            if(!roomInfo?.leaderBoard?.imageUrls.isNullOrEmpty()){
+            if (!roomInfo?.leaderBoard?.imageUrls.isNullOrEmpty()) {
                 leaderboard.visibility = View.VISIBLE
                 roomDetailsFragmentList.add(RoomLeaderboardFragment.newInstance())
             }
+
 
             val adapter = ContainerFragmentPagerAdapter(this, roomDetailsFragmentList)
             adapter.setRoomDetailsArgs(
@@ -474,37 +475,48 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
                             highlightSelectedPageHeader(2)
                         }
                         3 -> {
-                            hideNewTag()
                             highlightSelectedPageHeader(3)
                         }
-                        4-> highlightSelectedPageHeader(4)
+                        4 -> highlightSelectedPageHeader(4)
                     }
                 }
             })
 
-            setupNavigatonHeaderWithViewPager()
+            if (roomInfo?.roomType == RoomType.AUDIO.value) {
+                setupNavigatonHeaderForAudioRooms()
+            } else {
+                setupNavigatonHeaderForChatRooms()
+            }
             initFragmentHeaderView()
 
-//        Handler().postDelayed({
-//            if (isAdded) {
-        if (Prefs.getBoolean(navigationArgs.roomID, false)) {
-            viewPager.currentItem = 1
-        }
-//            }
-//        }, 200)
+            if (Prefs.getBoolean(navigationArgs.roomID, false)) {
+                viewPager.currentItem = 1
+            }
         }
 
         setupView()
     }
 
-    private fun hideNewTag() {
-        newDonationTag.visibility = View.GONE
-        Prefs.putBoolean(Constants.DONATION_NEW_BADGE, false)
-    }
+//    private fun showFeatureCoachMark() {
+//        if (ShowFeatureCoachmark().showNewFeatureCoachmark(FEATURE_NAME.FEATURE_DONATION)) {
+//            if (RoomCommonUtils.isOwner(roomInfo?.role ?: "")) {
+//                val donationCoachmarkOwner by balloon(DonationCoachmarkRoomOwner::class)
+//                donationCoachmarkOwner?.showAlignBottom(donations, -300, -20)
+//            } else {
+//                val donationCoachmarkParticipant by balloon(DonationCoachmarkRoomParticipant::class)
+//                donationCoachmarkParticipant?.showAlignBottom(donations, -300, -20)
+//            }
+//        }
+//    }
+
+//    private fun hideNewTag() {
+//        newDonationTag.visibility = View.GONE
+//        Prefs.putBoolean(Constants.DONATION_NEW_BADGE, false)
+//    }
 
     private fun setupView() {
         if (roomInfo?.roomEntryAllowed == false) {
-           getRegistrationItemDetails()?.let { registrationDetails ->
+            getRegistrationItemDetails()?.let { registrationDetails ->
                 if (registrationDetails.state == RegistrationState.ACTIVE.value)
                     if (registrationDetails.registrationRequired || registrationDetails.price > 0) {
                         setupRegisterOrPaymentBottomView(registrationDetails)
@@ -530,15 +542,18 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
             settings?.visibility = View.GONE
         }
 
+
     }
 
     private fun onSettingsClicked() {
 
+        val roomType =
+            if (roomInfo?.roomType == RoomType.CHAT.value) RoomType.CHAT else RoomType.AUDIO
         roomInfo?.let {
             roomDetailsContainerViewModel.delayedFetch = true
             RoomOptionDialogFragment(
                 it.permissions,
-                it.audienceCount + it.publisherCount,
+                roomType,
                 this
             ).show(childFragmentManager, tag)
 //            findNavController().navigate(
@@ -584,6 +599,11 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
                     .transform(CenterCrop(), RoundedCorners(28))
             )
             .into(profile_icon)
+
+        if (roomInfo?.roomType == RoomType.CHAT.value) {
+            dot.visibility = View.GONE
+            member_count.visibility = View.GONE
+        }
     }
 
     private fun fetchRoomDetails() {
@@ -615,14 +635,16 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
         val displacement = (selectedPage - lastSelectedPage) * 120
         lastSelectedPage = selectedPage
         view_pager_header.scrollBy(displacement, 0)
-        for (i in 0..4) {
+        for (i in 0 until navigationHeaderSize) {
             if (i == selectedPage) {
                 highlighterList[i].isEnabled = true
                 textList[i].isSelected = true
                 if (i == 0) {
                     // if the first page of view pager is selected don't show header.
+                    // Or if its  a chat room don't show header.
                     header.visibility = View.INVISIBLE
                 } else {
+                    // header should only be visible in Audio rooms
                     header.visibility = View.VISIBLE
                 }
             } else {
@@ -633,26 +655,14 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
     }
 
 
-    private fun setupNavigatonHeaderWithViewPager() {
+    private fun setupNavigatonHeaderForAudioRooms() {
+        val headerList = mutableListOf<View>()
 
-        donations.setOnClickListener {
-            viewPager.currentItem = 3
-        }
-
-        payments.setOnClickListener {
-            viewPager.currentItem = 2
-        }
-        registration.setOnClickListener {
-            viewPager.currentItem = 1
-        }
-
-        basic_info.setOnClickListener {
-            viewPager.currentItem = 0
-        }
-
-        leaderboard.setOnClickListener {
-            viewPager.currentItem = 4
-        }
+        headerList.add(basic_info)
+        headerList.add(registration)
+        headerList.add(payments)
+        headerList.add(donations)
+        headerList.add(leaderboard)
 
 
         highlighterList.add(0, room_detail_highlighter)
@@ -666,7 +676,64 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
         textList.add(2, chat_text_header)
         textList.add(3, donation_text_header)
         textList.add(4, leaderboard_text_header)
+
+        setupHeaderOnClickListener(headerList)
     }
+
+    private fun setupNavigatonHeaderForChatRooms() {
+        val headerList = mutableListOf<View>()
+
+        headerList.add(basic_info)
+        headerList.add(payments)
+        headerList.add(leaderboard)
+
+
+        highlighterList.add(0, room_detail_highlighter)
+        highlighterList.add(1, payments_highlighter)
+        highlighterList.add(2, leaderboard_highlighter)
+
+        textList.add(0, basic_info_text)
+        textList.add(1, chat_text_header)
+        textList.add(2, leaderboard_text_header)
+
+        setupHeaderOnClickListener(headerList)
+    }
+
+    fun setupHeaderOnClickListener(headerList: MutableList<View>) {
+        for ((items, i) in (0 until headerList.size).withIndex()) {
+            when (items) {
+                0 -> {
+                    headerList[0].setOnClickListener {
+                        viewPager.currentItem = 0
+                    }
+                }
+                1 -> {
+                    headerList[1].setOnClickListener {
+                        viewPager.currentItem = 1
+                    }
+                }
+                2 -> {
+                    headerList[2].setOnClickListener {
+                        viewPager.currentItem = 2
+                    }
+                }
+                3 -> {
+                    headerList[3].setOnClickListener {
+                        viewPager.currentItem = 3
+                    }
+                }
+                4 -> {
+                    headerList[4].setOnClickListener {
+                        viewPager.currentItem = 4
+                    }
+                }
+            }
+        }
+
+        navigationHeaderSize = headerList.size
+
+    }
+
 
     override fun onDestroy() {
         super.onDestroy()
@@ -712,7 +779,9 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
             findNavController().navigate(
                 RoomDetailsContainerFragmentDirections.actionRoomDetailsContainerFragmentToRoomMembersFragment(
                     it._id,
-                    RoomCommonUtils.isOwner(it.role)
+                    RoomCommonUtils.isOwner(it.role),
+                    it.roomType,
+                    it.club?._id ?: ""
                 )
             )
         }
@@ -761,7 +830,8 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
         }
     }
 
-    private fun getRegistrationItemDetails() = roomInfo?.registrationDetails?.firstOrNull { it.type == "roomEntry" }
+    private fun getRegistrationItemDetails() =
+        roomInfo?.registrationDetails?.firstOrNull { it.type == "roomEntry" }
 
     companion object {
         const val TAG = "RoomDetailsContainerFragment"

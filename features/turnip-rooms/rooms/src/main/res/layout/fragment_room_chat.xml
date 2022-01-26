@@ -1,6 +1,7 @@
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/root_layout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/turnipGreyDarkest"
@@ -10,23 +11,21 @@
     <include
         android:id="@+id/pin_chat"
         layout="@layout/room_chat_pinned"
-        android:layout_height="wrap_content"
         android:layout_width="match_parent"
-        app:layout_constraintTop_toTopOf="parent"
+        android:layout_height="wrap_content"
         android:layout_margin="@dimen/sixteen_dp"
-        android:visibility="gone"/>
+        android:visibility="gone"
+        app:layout_constraintTop_toTopOf="parent" />
 
     <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/payments"
+        android:id="@+id/chatsRV"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginStart="@dimen/sixteen_dp"
         android:layout_marginTop="@dimen/twelve_dp"
         android:layout_marginEnd="@dimen/sixteen_dp"
         android:layout_marginBottom="@dimen/twelve_dp"
         app:layout_constraintBottom_toTopOf="@id/reply_in_chat"
         app:layout_constraintTop_toBottomOf="@id/pin_chat" />
-
 
     <include
         android:id="@+id/empty_chat_state"
@@ -37,90 +36,125 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias=".4"
-        />
+        app:layout_constraintVertical_bias=".4" />
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/reply_in_chat"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/eighty_dp"
-        android:background="@drawable/background_rounded_corners_top_left_and_right_gray_black_20dp"
-        android:paddingLeft="@dimen/sixteen_dp"
-        android:paddingTop="@dimen/sixteen_dp"
+        android:layout_height="wrap_content"
+        android:paddingStart="@dimen/sixteen_dp"
         android:paddingBottom="@dimen/sixteen_dp"
         app:layout_constraintBottom_toBottomOf="parent">
+        <LinearLayout
+            android:id="@+id/char_max_limit_notification_container"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:visibility="gone"
+            tools:visibility="visible"
+            android:layout_marginBottom="@dimen/four_dp"
+            app:layout_constraintBottom_toTopOf="@id/chat_text_container"
+            app:layout_constraintStart_toStartOf="parent">
+
+            <ImageView
+                android:layout_width="@dimen/sixteen_dp"
+                android:layout_height="@dimen/sixteen_dp"
+                android:padding="@dimen/two_dp"
+                app:srcCompat="@drawable/ic_chat_limit_notification" />
+
+            <TextView
+                style="@style/Rubik12spGreyMediumNormal"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom"
+                android:layout_marginStart="@dimen/four_dp"
+                android:text="@string/chat_max_limit_text" />
+
+        </LinearLayout>
+
+
 
         <ImageView
             android:id="@+id/pin_place"
             android:layout_width="@dimen/forty_dp"
             android:layout_height="@dimen/forty_dp"
-            android:src="@drawable/selector_comment_state"
+            android:layout_marginEnd="@dimen/sixteen_dp"
+            android:src="@drawable/ic_pinned_note"
+            android:visibility="visible"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="@id/reply_in_chat"
-            app:layout_constraintTop_toTopOf="parent"
-            android:layout_marginRight="@dimen/sixteen_dp"
-            android:visibility="gone"/>
-
-        <androidx.constraintlayout.widget.ConstraintLayout
-            android:layout_width="0dp"
-            android:layout_height="@dimen/forty_dp"
-            android:background="@drawable/background_rounded_corners_gray_darkest_20dp"
-            android:paddingLeft="@dimen/four_dp"
-            android:paddingRight="@dimen/four_dp"
-            android:layout_marginRight="@dimen/sixteen_dp"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toStartOf="@id/pin_place"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            >
+           />
 
         <ImageView
             android:id="@+id/submit_btn"
             android:layout_width="40dp"
             android:layout_height="40dp"
+            android:layout_marginEnd="@dimen/four_dp"
             android:paddingTop="8dp"
             android:paddingBottom="8dp"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintRight_toRightOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintRight_toLeftOf="@id/pin_place"
             app:srcCompat="@drawable/ic_send_chat_disable" />
 
-        <EditText
-            android:id="@+id/payments_text"
-            style="@style/SpaceSemiBold16spWhiteNormal"
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/chat_text_container"
             android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:background="@null"
-            android:gravity="center_vertical"
-            android:hint="Type a Message"
-            android:imeActionLabel="Send"
-            android:imeOptions="flagNoFullscreen|actionDone"
-            android:maxLines="5"
-            android:minLines="2"
-            android:paddingStart="@dimen/sixteen_dp"
-            android:paddingTop="@dimen/eight_dp"
-            android:paddingBottom="@dimen/eight_dp"
-            android:textColorHint="@color/turnipGreyMedium"
-            android:theme="@style/AppTheme"
+            android:layout_height="@dimen/forty_dp"
+            android:layout_marginEnd="@dimen/twelve_dp"
+            android:background="@drawable/send_message_background_rounded_border_grey_black"
+            android:paddingLeft="@dimen/four_dp"
+            android:paddingRight="@dimen/four_dp"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintLeft_toLeftOf="parent"
-            app:layout_constraintRight_toLeftOf="@id/submit_btn"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintEnd_toStartOf="@id/submit_btn"
+            app:layout_constraintStart_toStartOf="parent"
+            >
+
+
+            <TextView
+                android:id="@+id/character_count"
+                style="@style/SpaceRegular12spGreyMedium"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginRight="@dimen/eight_dp"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+
+
+            <EditText
+                android:id="@+id/payments_text"
+                style="@style/SpaceSemiBold16spWhiteNormal"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:background="@null"
+                android:gravity="center_vertical"
+                android:hint="Type a Message"
+                android:imeActionLabel="Send"
+                android:imeOptions="flagNoFullscreen|actionDone"
+                android:maxLines="5"
+                android:minLines="2"
+                android:paddingStart="@dimen/sixteen_dp"
+                android:paddingTop="@dimen/eight_dp"
+                android:paddingBottom="@dimen/eight_dp"
+                android:textColorHint="@color/turnipGreyMedium"
+                android:theme="@style/AppTheme"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintHorizontal_bias="1.0"
+                app:layout_constraintLeft_toLeftOf="parent"
+                app:layout_constraintRight_toLeftOf="@id/character_count"
+                app:layout_constraintVertical_bias="0.0" />
 
         </androidx.constraintlayout.widget.ConstraintLayout>
 
 
-
-
     </androidx.constraintlayout.widget.ConstraintLayout>
 
-    <include android:id="@+id/locked_state_view"
+    <include
+        android:id="@+id/locked_state_view"
         layout="@layout/audio_chat_locked_state_view"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        />
+        app:layout_constraintTop_toTopOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

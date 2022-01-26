@@ -43,9 +43,12 @@ data class RoomInfo(
     var leaderBoard: RoomLeaderBoard,
     var watchParty : WatchParty?,
     val token: String,
+    val roomType: String,
+    val unReadChatCount : Int
     ) : Serializable {
 
     fun updateData(payload: RoomEventMetadata?) {
+        Log.d("RoomInfo", "updateData: $payload")
         payload?.let {
             it.members?.let { list ->
                 updateMembers(list)
@@ -154,6 +157,16 @@ data class RoomInfo(
 
         }
     }
+
+    fun updateCount(membersCount: Int) {
+        memberCount = membersCount
+    }
+
+    fun updateDataOnMemberUpdated(memberInfo: RoomMemberInfo) {
+        publisher = memberInfo.publisher
+        role = memberInfo.role
+
+    }
 }
 
 @Keep
@@ -163,7 +176,7 @@ data class RoomMemberInfo(
     val lastName: String,
     val profilePicUrl: String,
     val agoraUid: Int,
-    val publisher: Boolean,
+    var publisher: Boolean,
     val host: Boolean,
     val active : Boolean,
     val role : String,
@@ -267,3 +280,13 @@ enum class ItemType(val value: String){
     ROOM_ENTRY("roomEntry"),
     DONATION("donation")
 }
+
+
+
+@Keep
+enum class RoomType(val value: String){
+    AUDIO("audio"),
+    CHAT("chat")
+}
+
+

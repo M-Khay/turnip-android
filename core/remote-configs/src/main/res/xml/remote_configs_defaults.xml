@@ -30,4 +30,15 @@
         <key>room_announcement_type</key>
         <value></value>
     </entry>
+
+    <entry>
+        <key>room_max_items</key>
+        <value>40</value>
+    </entry>
+
+    <entry>
+        <key>room_min_items</key>
+        <value>20</value>
+    </entry>
+
 </defaultsMap>

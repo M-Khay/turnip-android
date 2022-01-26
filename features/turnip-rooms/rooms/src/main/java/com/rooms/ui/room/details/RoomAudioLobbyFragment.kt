@@ -3,9 +3,7 @@ package com.rooms.ui.room.details
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.os.Build
-import android.os.Bundle
-import android.os.Parcelable
+import android.os.*
 import android.text.TextUtils
 import android.util.Log
 import android.view.LayoutInflater
@@ -15,7 +13,6 @@ import android.widget.ImageView
 import androidx.core.content.ContextCompat
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.viewModels
-import androidx.lifecycle.Observer
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.GridLayoutManager.SpanSizeLookup
 import androidx.recyclerview.widget.SimpleItemAnimator
@@ -38,22 +35,26 @@ import com.rooms.ui.bottomSheetDialog.ChangeAudioSourceDialogFragment
 import com.rooms.ui.main.RoomSharedViewModel
 import com.rooms.ui.room.container.RoomDetailsContainerFragment
 import com.rooms.ui.room.container.RoomDetailsContainerViewModel
+import com.rooms.ui.room.details.raisedhand.RaisedHandAdapter
+import com.rooms.ui.room.details.raisedhand.RaisedHandBottomSheet
 import com.rooms.ui.room.dialog.AddWatchPartyDialogFragment
 import com.rooms.ui.room.report.ReportUserDialogFragment
 import com.rooms.ui.room.report.RoomUserReportFragment
+import com.rooms.ui.room.roomreactions.RoomActionOptions
 import com.rooms.ui.room.roomreactions.RoomReactions
 import com.rooms.ui.room.roomreactions.RoomReactionsPopUp
 import com.rooms.util.RoomCommonUtils
 import com.rooms.util.RoomCommonUtils.clientRole
+import com.rooms.util.RoomCommonUtils.isAdminOrOwner
 import com.rooms.util.RoomPrefsUtil
 import com.rooms.util.RoomPrefsUtil.getUID
+import com.skydoves.balloon.Balloon
 import com.skydoves.balloon.balloon
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.EventType
 import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
-import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import kotlinx.android.parcel.Parcelize
 import kotlinx.android.synthetic.main.bottomview_room_details_control.*
@@ -93,7 +94,8 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     private var mRooMembersViewAdapter: RoomMembersViewAdapter? = null
     private var isJoined = false
 
-    private val reactionBalloon by balloon(RoomReactionsPopUp::class)
+    private var reactionBalloon : Balloon? = null
+    private val moreOptionsBalloon by balloon(RoomActionOptions::class)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -119,57 +121,85 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         empty_room_invite_button.setOnClickListener {
             inviteUsingLink()
         }
-        setUpReactionView()
     }
 
     private fun setUpReactionView() {
-        reactionBalloon?.let {
-            val reactionClickListener: View.OnClickListener = View.OnClickListener { view ->
-                when (view.id) {
-                    R.id.love -> {
-                        updateReaction(RoomReactions.LOVE.reaction)
-                    }
-                    R.id.laugh -> {
-                        updateReaction(RoomReactions.LAUGH.reaction)
-                    }
-                    R.id.claps -> {
-                        updateReaction(RoomReactions.CLAPS.reaction)
-                    }
-                    R.id.hundred -> {
-                        updateReaction(RoomReactions.HUNDRED.reaction)
-                    }
-                    R.id.down_hand -> {
-                        updateReaction(RoomReactions.HAND_DOWN.reaction)
-                    }
-                    R.id.poop -> {
-                        updateReaction(RoomReactions.POOP.reaction)
-                    }
-                    else -> {
-                        updateReaction(RoomReactions.NONE.reaction)
-                    }
-                }
-                it.dismiss()
-            }
-            it.getContentView().findViewById<ImageView>(R.id.love)
-                .setOnClickListener(reactionClickListener)
-            it.getContentView().findViewById<ImageView>(R.id.laugh)
-                .setOnClickListener(reactionClickListener)
-            it.getContentView().findViewById<ImageView>(R.id.hundred)
-                .setOnClickListener(reactionClickListener)
-            it.getContentView().findViewById<ImageView>(R.id.claps)
-                .setOnClickListener(reactionClickListener)
-            it.getContentView().findViewById<ImageView>(R.id.poop)
-                .setOnClickListener(reactionClickListener)
-            it.getContentView().findViewById<ImageView>(R.id.down_hand)
-                .setOnClickListener(reactionClickListener)
-            it.getContentView().findViewById<ImageView>(R.id.none)
-                .setOnClickListener(reactionClickListener)
+        if (reactionBalloon == null) {
 
-            it.setOnBalloonDismissListener {
-                audio_room_reactions.isActivated = false
+            reactionBalloon = RoomReactionsPopUp(isRoomModerator()).create(
+                requireContext(),
+                viewLifecycleOwner
+            )
+            reactionBalloon?.let {
+                val reactionClickListener: View.OnClickListener = View.OnClickListener { view ->
+                    when (view.id) {
+                        R.id.love -> {
+                            updateReaction(RoomReactions.LOVE.reaction)
+                        }
+                        R.id.laugh -> {
+                            updateReaction(RoomReactions.LAUGH.reaction)
+                        }
+                        R.id.claps -> {
+                            updateReaction(RoomReactions.CLAPS.reaction)
+                        }
+                        R.id.hundred -> {
+                            updateReaction(RoomReactions.HUNDRED.reaction)
+                        }
+                        R.id.down_hand -> {
+                            updateReaction(RoomReactions.HAND_DOWN.reaction)
+                        }
+                        R.id.poop -> {
+                            updateReaction(RoomReactions.POOP.reaction)
+                        }
+                        else -> {
+                            updateReaction(RoomReactions.NONE.reaction)
+                        }
+                    }
+                    it.dismiss()
+                }
+                it.getContentView().findViewById<ImageView>(R.id.love)
+                    .setOnClickListener(reactionClickListener)
+                it.getContentView().findViewById<ImageView>(R.id.laugh)
+                    .setOnClickListener(reactionClickListener)
+                it.getContentView().findViewById<ImageView>(R.id.hundred)
+                    .setOnClickListener(reactionClickListener)
+                it.getContentView().findViewById<ImageView>(R.id.claps)
+                    .setOnClickListener(reactionClickListener)
+                it.getContentView().findViewById<ImageView>(R.id.poop)
+                    .setOnClickListener(reactionClickListener)
+                it.getContentView().findViewById<ImageView>(R.id.down_hand)
+                    .setOnClickListener(reactionClickListener)
+                it.getContentView().findViewById<ImageView>(R.id.none)
+                    .setOnClickListener(reactionClickListener)
+
+                it.setOnBalloonDismissListener {
+                    updateExpandIcon(false, reactionsOpened = false)
+                }
+            }
+        }
+
+        moreOptionsBalloon?.let { balloon ->
+
+            balloon.getContentView().findViewById<View>(R.id.interaction).setOnClickListener {
+                balloon.dismiss()
+                onEmojiIconClicked()
+            }
+            if (roomInfo?.hasAudience == true) {
+                balloon.getContentView().findViewById<View>(R.id.raise_hands).setOnClickListener {
+                    onRaisedHandClicked()
+                    balloon.dismiss()
+                }
+            } else {
+                balloon.getContentView().findViewById<View>(R.id.raise_hands).visibility = View.GONE
+            }
+
+            balloon.setOnBalloonDismissListener {
+                updateExpandIcon(optionsOpened = false, reactionsOpened = false)
             }
         }
     }
+
+    private fun isRoomModerator() = isAdminOrOwner(roomInfo?.role ?: "")
 
     override fun onResume() {
         super.onResume()
@@ -193,7 +223,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                     RoomMemberViewType.PUBLISHER.value -> 4
                     RoomMemberViewType.AUDIENCE_HEADER.value -> 12
                     RoomMemberViewType.AUDIENCE.value -> 3
-                    else -> 1
+                    else -> 3
                 }
             }
         }
@@ -210,24 +240,27 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
 
     private fun updateMembersView() {
         Log.d(TAG, " #### updateMembersView: ")
-        (parentFragment as RoomDetailsContainerFragment).updateHeaderView(roomInfo)
         if (roomInfo?.members?.isNotEmpty() == true) {
-            entering_room.visibility = View.GONE
-            //member's list
-            roomInfo?.let {
-                if (it.memberCount > 1) {
-                    empty_room_invite_view.visibility = View.GONE
-                } else {
-                    empty_room_invite_view.visibility = View.VISIBLE
-                    if (it.host) {
-                        empty_room_invite_button.visibility = View.VISIBLE
-                        empty_room_invite_image.setImageResource(R.drawable.owner_invite_icon)
-                        empty_room_invite_text.text =
-                            resources.getString(R.string.empty_audio_room_owner_invite_text)
-                    }
+            entering_room?.visibility = View.GONE
+            updateViewOnMemberCountUpdate()
+            populateMembers()
+        }
+    }
+
+    private fun updateViewOnMemberCountUpdate() {
+        roomInfo?.let {
+            if (it.memberCount > 1) {
+                empty_room_invite_view?.visibility = View.GONE
+            } else {
+                empty_room_invite_view?.visibility = View.VISIBLE
+                if (it.host) {
+                    empty_room_invite_button?.visibility = View.VISIBLE
+                    empty_room_invite_image?.setImageResource(R.drawable.owner_invite_icon)
+                    empty_room_invite_text?.text =
+                        resources.getString(R.string.empty_audio_room_owner_invite_text)
                 }
             }
-            populateMembers()
+            (parentFragment as RoomDetailsContainerFragment?)?.updateHeaderView(it)
         }
     }
 
@@ -248,7 +281,8 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         if (mRooMembersViewAdapter == null) {
             mRooMembersViewAdapter = RoomMembersViewAdapter(
                 requireContext(),
-                emptyList<RoomMembersInfoWithViewType>().toMutableList(),
+                roomContainerViewModel.publisherList,
+                roomContainerViewModel.audienceList,
                 muteState,
                 volumeState,
                 usersAudioOutputVolumeState,
@@ -278,7 +312,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         }
 
         mRooMembersViewAdapter?.toggleAudienceSection(roomInfo?.hasAudience)
-        mRooMembersViewAdapter?.updateMembersView(getMembersList())
+        mRooMembersViewAdapter?.updateMembersView()
 
     }
 
@@ -329,6 +363,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                     is Success<RoomDetailsResponse> -> {
                         binding.roomContainerSwipe.isRefreshing = false
                         roomInfo = state.data.data
+                        setUpReactionView()
                         updateMicStatus()
                         updateSettingsView()
                         binding.errorView.visibility = View.GONE
@@ -361,7 +396,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                         }
                     }
                     is Loading -> {
-                        entering_room.visibility = View.VISIBLE
+                        entering_room?.visibility = View.VISIBLE
                         Log.d(TAG, "room details Loading ")
                         binding.roomContainerSwipe.isRefreshing = true
                     }
@@ -378,9 +413,9 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         viewModel.roomStatusEvent.observe(viewLifecycleOwner, {
             updateView(it)
         })
-        sharedViewModel.pusherRoomEvent.observe(viewLifecycleOwner, {
-            onPusherRoomEvent(it.getContentIfNotHandled())
-        })
+//        sharedViewModel.pusherRoomEvent.observe(viewLifecycleOwner, {
+//            onPusherRoomEvent(it.getContentIfNotHandled())
+//        })
         roomContainerViewModel.audioLobbySetting.observe(viewLifecycleOwner, { state ->
             when (state) {
                 is Success<RoomDetailsResponse> -> {
@@ -395,18 +430,6 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                 }
             }
         })
-
-        roomContainerViewModel.roomFirebaseDBData.observe(viewLifecycleOwner, {
-            if (it?.roomId == args?.roomID && it?.members != null) {
-                roomInfo?.updateInfoFromFirebase(sortMemberList(it.members.values.toList()))
-                updateView()
-            }
-        })
-    }
-
-
-    private fun sortMemberList(list: List<RoomMemberInfo>): List<RoomMemberInfo> {
-        return list.sortedBy { it.score }
     }
 
     private fun toggleAudienceHand() {
@@ -444,9 +467,33 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         }
         binding.controlsView.visibility = View.VISIBLE
     }
-
+    
     private fun subscribeToFirebaseDB() {
-        roomContainerViewModel.subscribeToFirebaseDB(args?.channelKey)
+        roomContainerViewModel.subscribeToFirebaseDB(args?.channelKey, object : RoomDetailsContainerViewModel.MembersEventListener {
+            override fun onMemberJoined(memberInfo: RoomMemberInfo) {
+                mRooMembersViewAdapter?.onMemberJoined(memberInfo)
+                onMemberCountUpdated()
+            }
+
+            override fun onMemberLeft(memberInfo: RoomMemberInfo) {
+                mRooMembersViewAdapter?.onMemberLeft(memberInfo)
+                onMemberCountUpdated()
+            }
+
+            override fun onMemberUpdated(memberInfo: RoomMemberInfo) {
+                mRooMembersViewAdapter?.onMemberUpdated(memberInfo)
+                if (uid == memberInfo.agoraUid && (memberInfo.publisher != roomInfo?.publisher || memberInfo.role != roomInfo?.role)) {
+                    roomInfo?.updateDataOnMemberUpdated(memberInfo)
+                    updateView()
+                }
+            }
+
+        })
+    }
+
+    private fun onMemberCountUpdated() {
+        roomInfo?.updateCount(roomContainerViewModel.getMembersCount())
+        updateViewOnMemberCountUpdate()
     }
 
     private fun onPusherRoomEvent(event: RoomPusherEvent?) {
@@ -465,7 +512,6 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                         info.updateAudienceSection(it.payload)
                         info.updatePublisher(it.payload)
                         updateView()
-
                     }
                 }
             }
@@ -514,7 +560,6 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
 
 
             //hack to add self first
-            val uid = getUID()
 
             if (roomInfo?.members?.isEmpty() == true || roomInfo?.members?.find { it.agoraUid == uid } == null) {
                 roomInfo?.let { roomInfo ->
@@ -543,6 +588,9 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
 
     }
 
+    val uid = getUID()
+
+
     private fun initControlsView() {
         updateMicStatus()
         binding.controlsView.mic_control.setOnClickListener { toggleMic() }
@@ -554,6 +602,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
             )
         }
         binding.controlsView.audio_room_reactions.setOnClickListener { onEmojiIconClicked() }
+        binding.controlsView.expand_options.setOnClickListener { showMoreOptions() }
     }
 
     private fun updateMicStatus() {
@@ -563,8 +612,40 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     }
 
     private fun onEmojiIconClicked() {
-        reactionBalloon?.showAlignBottom(audio_room_reactions, 140, 0)
-        audio_room_reactions.isActivated = true
+        updateExpandIcon(true,true)
+        reactionBalloon?.showAlignBottom(expand_options, 140, -16)
+    }
+
+    private fun onRaisedHandClicked() {
+        RaisedHandBottomSheet.newInstance(roomContainerViewModel.audienceList,
+            object : RaisedHandAdapter.ItemClickListener {
+            override fun makeSpeakerClicked(roomMemberInfo: RoomMemberInfo) {
+                changeUserRole(
+                    userId = roomMemberInfo.id,
+                    isPublisher = roomMemberInfo.publisher.not()
+                )
+            }
+        }).show(childFragmentManager,"RaisedHandBottomSheet")
+    }
+
+    private fun showMoreOptions() {
+        updateExpandIcon(optionsOpened = true, reactionsOpened = false)
+        moreOptionsBalloon?.showAlignBottom(expand_options, 140, -16)
+    }
+
+    private fun updateExpandIcon(optionsOpened : Boolean, reactionsOpened : Boolean) {
+        val resource = when {
+            reactionsOpened -> {
+                R.drawable.ic_emoji_icon_active
+            }
+            optionsOpened.not() -> {
+                R.drawable.ic_more_actions
+            }
+            else -> {
+                R.drawable.ic_more_actions_expanded
+            }
+        }
+        binding.controlsView.expand_options.setImageResource(resource)
     }
 
     private fun updateReaction(reaction: String) {
@@ -574,6 +655,13 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     private fun updateSettingsView() {
         roomInfo?.let { roomInfo ->
             binding.controlsView.watch_party_button.visibility = if (RoomCommonUtils.canAddWatchParty(roomInfo.permissions)) View.VISIBLE else View.GONE
+            if (isRoomModerator() && roomInfo.hasAudience) {
+                binding.controlsView.expand_options.visibility = View.VISIBLE
+                binding.controlsView.audio_room_reactions.visibility = View.GONE
+            } else {
+                binding.controlsView.expand_options.visibility = View.GONE
+                binding.controlsView.audio_room_reactions.visibility = View.VISIBLE
+            }
             updateControlView()
         }
     }
@@ -697,7 +785,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
 
     fun kickUser(userId: String) {
         roomInfo?.let {
-            viewModel.removeMember(it._id, userId, requireContext())
+            roomContainerViewModel.removeMember(it._id, userId, requireContext())
         }
     }
 
@@ -707,7 +795,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
 
     fun banUser(userId: String) {
         roomInfo?.let {
-            viewModel.banMember(it._id, userId, requireContext())
+            roomContainerViewModel.banMember(it._id, userId, requireContext())
         }
     }
 

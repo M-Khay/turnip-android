@@ -157,7 +157,7 @@ interface ApiService {
         @Query("mimeType") mimeType : String,
         @Query("size") size : Long,
         @Query("reason") reason : String): Response<GetOverlayUrlResponse>
-
+    
     @POST(ApiConstant.CREATE_RECORDING)
     suspend fun createRecording(
         @Body recordingData: CreateRecordingRequest
@@ -165,4 +165,7 @@ interface ApiService {
 
     @POST(ApiConstant.END_RECORDING)
     suspend fun endRecording(@Path("recordId") recordId: String) : Response<TurnipResponse>
+
+    @POST(ApiConstant.LOGOUT)
+    suspend fun logoutUser(): Response<ResponseBody>
 }

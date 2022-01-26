@@ -18,10 +18,8 @@ import java.util.*
 //class ChatsListAdapter(private val chatMessageList: MutableList<ChatMessages>,val  context: Context, val chatAdapterListener: ChatAdapterListener) :
 class ChatsListAdapter :
     BaseMessageAdapter<RoomChatMessage, MessageViewHolder>() {
-
     private val messageList: MutableList<RoomChatMessage> = mutableListOf<RoomChatMessage>()
-
-    private val profileClickListener: OnItemClickListener<RoomChatMessage>? = null
+    private var profileClickListener: OnItemClickListener<RoomChatMessage>? = null
     private var listener: OnItemClickListener<RoomChatMessage>? = null
     private var longClickListener: OnItemLongClickListener<RoomChatMessage>? = null
 
@@ -54,12 +52,14 @@ class ChatsListAdapter :
 //                            )
 //                        }
 
-                        // for backward compatibilities
-
-                        // for backward compatibilities
                         if (listener != null && identifier == ClickableViewIdentifier.Chat.name) {
-                            listener!!.onItemClick(v, messagePosition, getItem(messagePosition))
+                            listener?.onItemClick(v, messagePosition, getItem(messagePosition))
                         }
+                        if (profileClickListener != null && identifier == ClickableViewIdentifier.Profile.name) {
+                            profileClickListener?.onItemClick(v, messagePosition, getItem(messagePosition))
+                        }
+
+
 //                        listener?.onItemClick(v, messagePosition, getItem(messagePosition))
 //                        if (profileClickListener != null && identifier == ClickableViewIdentifier.Chat.name()) {
 //                            profileClickListener.onItemClick(
@@ -172,6 +172,11 @@ class ChatsListAdapter :
 
     fun setOnItemClickListener(listener: OnItemClickListener<RoomChatMessage>?) {
         this.listener = listener
+    }
+
+
+    fun setOnProfileClickListener(profileClickListener: OnItemClickListener<RoomChatMessage>?) {
+        this.profileClickListener = profileClickListener
     }
 
     /**

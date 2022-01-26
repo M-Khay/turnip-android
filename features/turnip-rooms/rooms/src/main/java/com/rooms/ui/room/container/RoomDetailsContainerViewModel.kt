@@ -7,6 +7,7 @@ import android.os.Handler
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import com.google.firebase.database.ChildEventListener
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.ValueEventListener
@@ -19,11 +20,11 @@ import com.rooms.network.data.registration.DoRegistrationResponse
 import com.rooms.network.data.registration.DoRoomRegistrationRequest
 import com.rooms.network.data.registration.RoomRegistrationResponseDetails
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
+import com.rooms.network.data.roomdetails.RoomMemberInfo
 import com.rooms.network.data.watchparty.CreateWatchPartyRequest
 import com.rooms.network.remote.ApiClient
 import com.rooms.service.event.RoomEvent
 import com.rooms.service.event.RoomRxBus
-import com.rooms.ui.room.details.RoomAudioLobbyViewModel
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
@@ -37,6 +38,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import okhttp3.ResponseBody
 import kotlin.coroutines.CoroutineContext
 
 class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel(context) {
@@ -74,7 +76,18 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
     val roomStatusEvent: MutableLiveData<RoomEvent> = MutableLiveData()
 
     val watchPartyFirebaseDBData: MutableLiveData<WatchPartyResponse> = MutableLiveData()
-    val roomFirebaseDBData: MutableLiveData<RoomInfoResponse> = MutableLiveData()
+//    val roomFirebaseDBData: MutableLiveData<RoomInfoResponse> = MutableLiveData()
+
+    //member remove
+    private val _memberRemoveResponse: MutableLiveData<StatefulResult<Any>> =
+        MutableLiveData()
+    val memberRemoveResponse: LiveData<StatefulResult<Any>> get() = _memberRemoveResponse
+
+
+    //member ban
+    private val _memberBanResponse: MutableLiveData<StatefulResult<ResponseBody>> =
+        MutableLiveData()
+    val memberBanResponse: LiveData<StatefulResult<ResponseBody>> get() = _memberBanResponse
 
     //add watch party
     private val _addWatchPartyResponse: MutableLiveData<StatefulResult<Any>> =
@@ -270,15 +283,17 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
         }
     }
 
-    fun subscribeToFirebaseDB(channelKey: String?) {
-        Log.d(TAG, "subscribeToFirebaseDB: ")
-        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.subscribeToAudioRoom(channelKey,valueEventListener)
+    var membersEventListener : MembersEventListener? = null
+
+    fun subscribeToFirebaseDB(channelKey: String?, eventListener: MembersEventListener) {
+        membersEventListener = eventListener
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.subscribeToAudioRoomChild(channelKey,roomChildListener)
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.subscribeToWatchParty(channelKey,watchPartyListener)
     }
 
     fun unsubscribeToFirebase(channelKey: String?) {
         Log.d(TAG, "unsubscribeToFirebase: ")
-        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.unsubscribeToAudioRoom(channelKey,valueEventListener)
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.unsubscribeToAudioRoomChild(channelKey,roomChildListener)
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.unsubscribeToWatchParty(channelKey,watchPartyListener)
     }
 
@@ -286,26 +301,124 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.updatePlayerInfo(roomId,playerInfo)
     }
 
+    fun getMembersCount() = publisherList.size + audienceList.size
 
+    val publisherList : MutableList<RoomMemberInfo> = mutableListOf()
+    val audienceList : MutableList<RoomMemberInfo> = mutableListOf()
 
-    private val valueEventListener: ValueEventListener = object : ValueEventListener {
-        override fun onDataChange(snapshot: DataSnapshot) {
-            try {
-                val data: RoomInfoResponse? = snapshot.getValue(RoomInfoResponse::class.java)
-                roomFirebaseDBData.postValue(data)
-                Log.d(TAG, "onDataChange: members ${data?.members}")
-            } catch (e: Exception) {
-                Log.e(TAG, "onDataChange: ${e.localizedMessage}", e)
+    private val roomChildListener : ChildEventListener = object : ChildEventListener {
+        override fun onChildAdded(snapshot: DataSnapshot, previousChildName: String?) {
+            val data = snapshot.getValue(RoomMemberInfo::class.java)
+            if (data != null) {
+                if (data.publisher) {
+                    if (publisherList.indexOfFirst { it.agoraUid == data.agoraUid } == -1) {
+                        publisherList.add(data)
+                    }
+                } else {
+                    if (audienceList.indexOfFirst { it.agoraUid == data.agoraUid } == -1) {
+                        audienceList.add(data)
+                    }
+                }
+                membersEventListener?.onMemberJoined(data)
             }
-
         }
 
+        override fun onChildChanged(snapshot: DataSnapshot, previousChildName: String?) {
+            val data = snapshot.getValue(RoomMemberInfo::class.java)
+            data?.let { info ->
+                val indexP = publisherList.indexOfFirst { info.agoraUid == it.agoraUid }
+                if (indexP > -1) {
+                    if (data.publisher) {
+                        publisherList[indexP] = info
+                    } else {
+                        publisherList.removeAt(indexP)
+                        audienceList.add(info)
+                    }
+                }
+                val indexA = audienceList.indexOfFirst { info.agoraUid == it.agoraUid }
+                if (indexA > -1) {
+                    if (data.publisher) {
+                        audienceList.removeAt(indexA)
+                        publisherList.add(info)
+                    } else {
+                        audienceList[indexA] = info
+                    }
+                }
+                membersEventListener?.onMemberUpdated(info)
+            }
+        }
+
+        override fun onChildRemoved(snapshot: DataSnapshot) {
+            val data = snapshot.getValue(RoomMemberInfo::class.java)
+            data?.let { info ->
+                if (info.publisher) {
+                    val index = publisherList.indexOfFirst { info.agoraUid == it.agoraUid }
+                    if (index > -1) {
+                        publisherList.removeAt(index)
+                    }
+                } else {
+                    val index = audienceList.indexOfFirst { info.agoraUid == it.agoraUid }
+                    if (index > -1) {
+                        audienceList.removeAt(index)
+                    }
+                }
+                membersEventListener?.onMemberLeft(info)
+            }
+        }
+
+        override fun onChildMoved(snapshot: DataSnapshot, previousChildName: String?) {
+            Log.d(TAG, "onChildMoved:  $snapshot")             }
+
         override fun onCancelled(error: DatabaseError) {
-            Log.e(TAG, "Can't listen to query $error", error.toException())
+            Log.d(TAG, "onCancelled: $error")
         }
     }
 
+    fun removeMember(roomId: String,userId: String, context: Context) {
+        scope.launch(ApiConstant.context) {
+            try {
+                val data =
+                    StatefulResponseHandler(_memberRemoveResponse) {
+                        repository.removeUserFromRoom(roomId, userId)
+                    }.handleResponse(
+                        context
+                    )
+                Log.d("RoomsDetailsResponse", data.toString())
+            } catch (e: Exception) {
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : /api/v1/rooms/{roomId}/members/{userId}")
+
+            }
+        }
+    }
+
+
+    fun banMember(roomId : String,userId: String, context: Context) {
+        scope.launch(ApiConstant.context) {
+            try {
+                val data =
+                    StatefulResponseHandler(_memberBanResponse) {
+                        repository.banUserFromRoom(roomId, userId)
+                    }.handleResponse(
+                        context
+                    )
+                Log.d("Memeber Ban response", data.toString())
+            } catch (e: Exception) {
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : /api/v1/rooms/{roomId}/members/{userId}")
+
+            }
+        }
+    }
+
+
     companion object {
         const val TAG = "RoomDetailsContainerViewModel"
+    }
+
+    interface MembersEventListener {
+        fun onMemberJoined(memberInfo: RoomMemberInfo)
+        fun onMemberLeft(memberInfo: RoomMemberInfo)
+        fun onMemberUpdated(memberInfo: RoomMemberInfo)
     }
 }

@@ -863,8 +863,8 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
 
     private fun stopRecordingConfirmationDialog() {
         if (alertDialog == null) alertDialog = AlertDialog.Builder(this)
-            .setTitle("Stop Recording")
-            .setMessage("Do you want to stop streaming")
+            .setTitle(getString(R.string.stop_recording_confirmation_dialog_title))
+            .setMessage(getString(R.string.stop_recording_confirmation_dialog_desc))
             .setPositiveButton(android.R.string.yes,
                 DialogInterface.OnClickListener { dialog, which ->
                     overlayManager?.finallStopRecording()

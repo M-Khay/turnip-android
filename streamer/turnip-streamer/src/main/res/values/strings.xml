@@ -318,5 +318,7 @@
 
     <string name="record_frame_rate_title">Frame Rate</string>
     <string name="record_frame_rate_sub_title">Higher FPS means smoother video but can affect performance</string>
+    <string name="stop_recording_confirmation_dialog_desc">Do you want to stop recording?</string>
+    <string name="stop_recording_confirmation_dialog_title">Stop Recording</string>
 
 </resources>

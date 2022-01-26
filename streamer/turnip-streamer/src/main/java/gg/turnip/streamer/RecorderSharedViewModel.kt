@@ -57,12 +57,17 @@ class RecorderSharedViewModel(private val context: Application) : AndroidViewMod
 
 
     val frameRateList = mutableListOf<FrameRateModel>().apply {
-        add(FrameRateModel("Auto", 30, false))
         add(FrameRateModel("20 FPS", 20, false))
         add(FrameRateModel("30 FPS", 30, false))
         add(FrameRateModel("48 FPS", 48, false))
         add(FrameRateModel("50 FPS", 50, false))
         add(FrameRateModel("60 FPS", 60, false))
+    }
+
+    init {
+        selectedRecordQuality.value = defaultRecorderQuality
+        selectedBitrate.value = defaultBitrate
+        selectedFrameRate.value = defaultFrameRate
     }
 
     fun getRecorderQualityList(): List<StreamQualityModel> = recordQualityList

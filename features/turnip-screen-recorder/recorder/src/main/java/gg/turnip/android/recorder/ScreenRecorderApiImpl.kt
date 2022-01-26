@@ -3,6 +3,7 @@ package gg.turnip.android.recorder
 import android.content.ContentValues
 import android.database.Cursor
 import android.media.MediaFormat
+import android.media.MediaScannerConnection
 import android.net.Uri
 import android.os.Environment
 import android.os.ParcelFileDescriptor
@@ -13,9 +14,11 @@ import gg.turnip.android.recorder_api.ScreenRecorderApi
 import gg.turnip.android.recorder_api.ScreenRecorderApi.Companion.RECORD_FOLDER
 import gg.turnip.screenRecorder.recorder.MediaRecorder
 import java.io.File
+import java.util.*
 
 class ScreenRecorderApiImpl(val context: android.content.Context) : ScreenRecorderApi {
     private var recorder: MediaRecorder? = null
+    private var currentRecordingFilePath: File? = null
 
     private fun getRecordingPath(): String? {
         val folderName = RECORD_FOLDER
@@ -49,10 +52,11 @@ class ScreenRecorderApiImpl(val context: android.content.Context) : ScreenRecord
                     .toString()
 
             val outputFile = File(
-                filePath, "Screen-record-" +
+                filePath, "Turnip-Screen-record-" +
                         java.lang.Long.toHexString(System.currentTimeMillis()) + ".mp4"
             )
 
+            currentRecordingFilePath = outputFile
             if (outputFile.parentFile.exists().not()) {
                 outputFile.parentFile.mkdirs()
             }
@@ -105,6 +109,11 @@ class ScreenRecorderApiImpl(val context: android.content.Context) : ScreenRecord
 
     override fun stopRecorder() {
         recorder?.stopRecord()
+        currentRecordingFilePath?.let {
+            MediaScannerConnection.scanFile(context, arrayOf(it.toString()),
+                Array<String>(1) { "video/mp4" }, null
+            )
+        }
     }
 
     override fun isRecording(): Boolean = recorder?.isRecording ?: false

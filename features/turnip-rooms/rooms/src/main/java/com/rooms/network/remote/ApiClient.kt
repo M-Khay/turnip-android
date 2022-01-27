@@ -74,6 +74,10 @@ class ApiClient(context: Context) {
                                 "Build-Number",
                                 Config.getVersionAndBuildNumber(context).second
                             )
+                            .addHeader(
+                                "Unique-Device-Id",
+                                Config.getUniqueDeviceId(context)
+                            )
                             .addHeader("Accept-Language",Config.getDeviceLocale())
 
                         if (AuthUtils.isUserTokenPresent()) {

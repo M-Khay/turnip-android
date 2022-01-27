@@ -51,16 +51,17 @@ class RecordingListFragment : BaseNavFragment() {
             val recordingList: ArrayList<RecordingListFragment.RecordingListModel> = ArrayList()
             for (i in file.indices) {
                 //here populate your listview
+                if (!file[i].isHidden) {
+                    val sdf = SimpleDateFormat("MM/dd/yyyy HH:mm:ss")
 
-                val sdf = SimpleDateFormat("MM/dd/yyyy HH:mm:ss")
-
-                recordingList.add(
-                    RecordingListFragment.RecordingListModel(
-                        file[i].name,
-                        sdf.format(file[i].lastModified()),
-                        file[i].path
+                    recordingList.add(
+                        RecordingListFragment.RecordingListModel(
+                            file[i].name,
+                            sdf.format(file[i].lastModified()),
+                            file[i].path
+                        )
                     )
-                )
+                }
             }
 
             if (recordingList.isEmpty() || recordingList.size == 0) {

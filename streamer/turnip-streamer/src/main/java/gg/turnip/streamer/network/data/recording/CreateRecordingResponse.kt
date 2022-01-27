@@ -1,11 +1,15 @@
 package gg.turnip.streamer.network.data.recording
 
+import androidx.annotation.Keep
 import gg.turnip.streamer.network.data.Audio
 import gg.turnip.streamer.network.data.Device
 import gg.turnip.streamer.network.data.Screen
 import gg.turnip.streamer.network.data.Video
 
+@Keep
 data class CreateRecordingResponse(val data: Data)
+
+@Keep
 data class Data(
     val type: String?,
     val _id: String?,

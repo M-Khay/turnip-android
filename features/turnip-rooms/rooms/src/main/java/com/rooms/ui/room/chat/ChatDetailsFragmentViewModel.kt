@@ -42,19 +42,12 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
 
     private val slowModeValueListener: ValueEventListener = object : ValueEventListener {
         override fun onDataChange(snapshot: DataSnapshot) {
-            Toast.makeText(context, " Event Listener OnChildChanged ${snapshot}", Toast.LENGTH_LONG)
-                .show()
             val value = snapshot.getValue(Int::class.java)
             chatSlowModeValue.value = value?.equals(0)?.not() ?: false
-            Log.d(TAG, "Event Listener onChildChanged:  ${snapshot.toString()}")
+            Log.d(TAG, "Event Listener onChildChanged:  ${snapshot}")
         }
 
         override fun onCancelled(error: DatabaseError) {
-            Toast.makeText(
-                context,
-                " Event Listener  onCancelled ${error.message}",
-                Toast.LENGTH_LONG
-            ).show()
             Log.e(TAG, "Event Listener  Can't listen to query $error", error.toException())
         }
 

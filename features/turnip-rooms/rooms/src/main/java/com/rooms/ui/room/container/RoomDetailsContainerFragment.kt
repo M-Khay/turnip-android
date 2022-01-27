@@ -103,10 +103,6 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
         wireObserver()
         wireListeners()
         subscribeToPusherEvent()
-//
-//        if (Prefs.getBoolean(Constants.DONATION_NEW_BADGE, true)) {
-//            newDonationTag.visibility = View.VISIBLE
-//        }
     }
 
 
@@ -570,16 +566,6 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
                 roomType,
                 this
             ).show(childFragmentManager, tag)
-//            findNavController().navigate(
-//                RoomDetailsContainerFragmentDirections.actionRoomDetailsContainerFragmentToRoomSettingsFragment(
-//                    it._id,
-//                    it.name,
-//                    it.thumbnailUrl,
-//                    it.inviteDynamicLink,
-//                    it.permissions.toTypedArray(),
-//                    RoomCommonUtils.isOwner(it.role)
-//                )
-//            )
         }
     }
 

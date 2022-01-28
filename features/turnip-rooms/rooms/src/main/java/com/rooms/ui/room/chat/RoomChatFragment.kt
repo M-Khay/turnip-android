@@ -112,7 +112,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
     }
 
     private fun isSelf(data: RoomChatMessage): Boolean {
-        return data.senderId == Prefs.getString(Constants.USER_ID)
+        return data.senderId == userId
 
     }
 
@@ -241,7 +241,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                         System.currentTimeMillis(),
                         profilePic,
                         deleted = false,
-                        senderId = Prefs.getString(Constants.USER_ID)
+                        senderId = userId
                     )
                 )
                 resetSendChatView()
@@ -567,10 +567,12 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
     }
 
+    val userId = Prefs.getString(Constants.USER_ID)
+
     override fun onPause() {
         super.onPause()
         roomInfo?.let {
-            roomChatVieModel.setRoomOffset(RoomPrefsUtil.getUID().toString(),it._id,it.club?._id)
+            roomChatVieModel.setRoomOffset(userId,it._id,it.club?._id)
         }
     }
 

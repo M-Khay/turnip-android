@@ -245,7 +245,7 @@ class TurnipCameraManager(
             previewSurface?.let { try {
                 bindSurfaceToCamera(listOf(it, surface))
             } catch (e: Exception) {
-                Log.e(TAG, e.message)
+                Log.e(TAG, e.message!!)
             }
             }
         } else {

@@ -13,12 +13,13 @@ import gg.turnip.streamer.BuildConfig
 
 object PermissionHelper {
 
-    const val REQUEST_CODE_SCREEN_CAPTURE = 1
+    const val REQUEST_CODE_SCREEN_CAPTURE_FOR_STREAMING = 1
     const val REQUEST_CODE_PERMISSION = 2
     const val REQUEST_CODE_PERMISSION_READ_EXTERNAL_STORAGE = 4
     const val REQUEST_CODE_SELECT_THUMBNAIL_IMAGE = 8
     const val REQUEST_CODE_SELECT_OVERLAY_IMAGE = 16
     const val REQUEST_CODE_AUDIO = 32
+    const val REQUEST_CODE_SCREEN_CAPTURE_FOR_RECORDING = 64
 
     val PERMISSIONS: List<String>
         get() = if (BuildConfig.DEBUG) {
@@ -31,6 +32,22 @@ object PermissionHelper {
             listOf<String>(
                 Manifest.permission.CAMERA,
                 Manifest.permission.RECORD_AUDIO
+            )
+        }
+    val RECORDER_PERMISSIONS: List<String>
+        get() = if (BuildConfig.DEBUG) {
+            listOf<String>(
+                Manifest.permission.CAMERA,
+                Manifest.permission.RECORD_AUDIO,
+                Manifest.permission.WRITE_EXTERNAL_STORAGE,
+                Manifest.permission.READ_EXTERNAL_STORAGE
+            )
+        } else {
+            listOf<String>(
+                Manifest.permission.CAMERA,
+                Manifest.permission.RECORD_AUDIO,
+                Manifest.permission.WRITE_EXTERNAL_STORAGE,
+                Manifest.permission.READ_EXTERNAL_STORAGE
             )
         }
 

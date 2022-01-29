@@ -115,7 +115,7 @@
 
     </style>
 
-    <!--    nomeculature -->
+    <!--    nomenclature -->
     <!-- View(TV)_Background_Color_CornersDP_FontFamily_FontSize-->
 
     <style name="TVBackgroundGrayBlack12dpSpaceMedium16sp" parent="@android:style/TextAppearance">
@@ -465,6 +465,14 @@
         <item name="android:layout_width">wrap_content</item>
         <item name="android:textSize">@dimen/eighteen_sp</item>
         <item name="android:fontFamily">@font/space_bold</item>
+    </style>
+
+    <style name="SpaceRegular12spGreyMedium" parent="@android:style/TextAppearance">
+        <item name="android:textColor">@color/turnipGreyMedium</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:textSize">@dimen/twelve_sp</item>
+        <item name="android:fontFamily">@font/space_regular</item>
     </style>
 
     <style name="SpaceBold16spGreyDarkest" parent="@android:style/TextAppearance">

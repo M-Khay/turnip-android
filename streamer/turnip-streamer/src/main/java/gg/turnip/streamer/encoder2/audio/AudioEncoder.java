@@ -105,7 +105,9 @@ public class AudioEncoder extends BaseEncoder implements GetMicrophoneData, Base
 
   @Override
   public void start(boolean resetTs) {
-    presentTimeUs = System.nanoTime() / 1000;
+    if(resetTs) {
+      presentTimeUs = System.nanoTime() / 1000;
+    }
     codec.start();
     AnalyticsApiImpl.INSTANCE.track(context, Constants.Analytics.AUDIO_ENCODER_START);
     running = true;
@@ -179,13 +181,14 @@ public class AudioEncoder extends BaseEncoder implements GetMicrophoneData, Base
   public void inputPCMData(Frame frame) {
     if (running) {
       try {
-        getDataFromEncoder(frame, this);
+        getDataFromEncoder(frame, this,0);
       } catch (MediaCodec.CodecException e) {
         // more details about exception https://developer.android.com/reference/android/media/MediaCodec#error-handling
         Log.i(TAG, "Encoding error", e);
         codec.reset();
         prepareAudioEncoder();
-        start();
+        // when restarting the {presentTimeUs} should not be reset, otherwise audio/video sync issues will occur.
+        restart();
         AnalyticsApiImpl.INSTANCE.track(context, Constants.Analytics.MEDIA_CODEC_EXCEPTION + "| isRecoverable: " + e.isRecoverable() + " | isTransient: " + e.isTransient());
         TurnipCrashReportingApi reportingApi = TurnipPlatformApiImpl.INSTANCE.getApp().getAPI(TurnipCrashReportingApi.class);
         if (reportingApi != null) {

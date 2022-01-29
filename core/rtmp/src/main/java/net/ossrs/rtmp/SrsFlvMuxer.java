@@ -1039,6 +1039,7 @@ public class SrsFlvMuxer {
       // when sps or pps not sent, ignore the packet.
       // @see https://github.com/simple-rtmp-server/srs/issues/203
       if (Pps == null || Sps == null) {
+        Log.d(TAG, "Pps and Sps are null hence Video data omitted");
         return;
       }
       video_tag = avc.muxFlvTag(frames, frame_type, SrsCodecVideoAVCType.NALU);

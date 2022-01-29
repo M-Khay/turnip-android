@@ -37,7 +37,7 @@ class ApiClient(context: Context) {
 
     // private var testUrl = "https://7998ad8b-adbf-479c-a259-bd951a33c8bf.mock.pstmn.io/"
     private var baseUrl =
-        if (gg.turnip.streamer.BuildConfig.DEBUG) "https://asphalt.turnip.gg/" else "https://asphalt.turnip.gg"
+        if (gg.turnip.streamer.BuildConfig.DEBUG) "https://fortnite.turnip.gg/" else "https://asphalt.turnip.gg"
 
 
     init {
@@ -190,8 +190,8 @@ class ApiClient(context: Context) {
         apiService.updateRoomPrice(roomId, request)
 
     suspend fun makeUserAsAdmin(clubId : String, memberId: String, updateClubRequest : UpdateClubDetailsRequest) = apiService.editUserClubRole(clubId,memberId,updateClubRequest)
-    suspend fun changeUserAudioLobbyRole(roomId : String, memberId: String, changeUserAudioLobbyRoleRequest: ChangeUserAudioLobbyRoleRequest) = apiService.changeUserAudioLobbyRole(roomId,memberId,changeUserAudioLobbyRoleRequest)
 
+    suspend fun changeUserAudioLobbyRole(roomId : String, memberId: String, changeUserAudioLobbyRoleRequest: ChangeUserAudioLobbyRoleRequest) = apiService.changeUserAudioLobbyRole(roomId,memberId,changeUserAudioLobbyRoleRequest)
 
     suspend fun updateHostNote(roomId: String,note : UpdateHostNote) = apiService.updateHostNote(roomId,note)
 

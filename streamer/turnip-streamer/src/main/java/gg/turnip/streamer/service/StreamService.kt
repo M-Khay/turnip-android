@@ -9,6 +9,7 @@ import android.content.res.Configuration
 import android.content.res.Resources
 import android.media.projection.MediaProjectionManager
 import android.os.*
+import android.provider.Settings
 import android.view.OrientationEventListener
 import android.widget.Toast
 import androidx.core.app.NotificationCompat
@@ -625,7 +626,10 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                             versionDetails.first
                         ),
                         Device(
-                            Build.ID,
+                            Settings.Secure.getString(
+                                this@StreamService.applicationContext.contentResolver,
+                                Settings.Secure.ANDROID_ID
+                            ),
                             Build.MANUFACTURER,
                             Build.MODEL,
                             Build.PRODUCT,

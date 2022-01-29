@@ -7,6 +7,7 @@ import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
@@ -385,7 +386,10 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                     if (isStreamPrivate) "private" else "public",
                     listOf<Widget>(),
                     Device(
-                        Build.ID,
+                        Settings.Secure.getString(
+                            context.applicationContext.contentResolver,
+                            Settings.Secure.ANDROID_ID
+                        ),
                         Build.MANUFACTURER,
                         Build.MODEL,
                         Build.PRODUCT,

@@ -321,4 +321,10 @@
     <string name="stop_recording_confirmation_dialog_desc">Do you want to stop recording?</string>
     <string name="stop_recording_confirmation_dialog_title">Stop Recording</string>
 
+    <string name="restart_recorder_msg">The recorder crashed unexpectedly. Should we try to reconnect to the record?</string>
+    <string name="restart_recorder_reconnect_btn">Record</string>
+
+    <string name="cancel_recording">Cancel recording?</string>
+    <string name="cancel_recording_desc">"Are you sure you want to cancel the Recording?"</string>
+
 </resources>

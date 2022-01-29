@@ -85,6 +85,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         const val EXTRA_RESULT_CODE = "SCREEN_CAPTURE_RESULT_CODE"
         const val STREAM_CRASHED = "STREAM_CRASHED"
         const val STREAM_CRASH_MESSAGE = "STREAM_CRASH_MESSAGE"
+        const val RECORDING_ACTIVE = "RECORDING_ACTIVE"
 
         val TAG = StreamService::class.java.name
 //        var streamRunning = false
@@ -342,34 +343,45 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
 
                 setupOrientationListener()
 
-                if (screenCaptureType == ScreenCaptureType.STREAMING) {
                     if (captureIntentData?.getBooleanExtra(STREAM_CRASHED, false) == true) {
-                        AnalyticsApiImpl.track(this, Constants.Analytics.STREAM_CRASH_RECONNECTING)
-                        if (captureIntentData?.getBooleanExtra(STREAM_ACTIVE, false) == true) {
-                            // since before crashing stream was live
-                            streamState = StreamState.Reconnecting
-                        }
-                        overlayManager?.restartStream(
-                            captureIntentData?.getLongExtra(
-                                STREAM_TIMER,
-                                0
-                            )
-                        )
-                        captureIntentData?.apply {
-                            getIntExtra(
-                                STREAM_INTERNAL_AUDIO_PERCENTAGE,
-                                DEFAULT_INTERNAL_AUDIO_PERCENTAGE
-                            )
-                                ?.let { overlayManager?.updateInternalAudioPercentage(it) }
-                            getIntExtra(
-                                STREAM_BITRATE,
-                                Resolution.gtBitrate(getProjectionDimensions().height, 30)
-                            )?.let { overlayManager?.updateBitrateFactor(it) }
+                        when(screenCaptureType) {
+                            ScreenCaptureType.STREAMING -> {
+                                AnalyticsApiImpl.track(
+                                    this,
+                                    Constants.Analytics.STREAM_CRASH_RECONNECTING
+                                )
+                                if (captureIntentData?.getBooleanExtra(STREAM_ACTIVE, false) == true) {
+                                    // since before crashing stream was live
+                                    streamState = StreamState.Reconnecting
+                                }
+                                overlayManager?.restartStream(
+                                    captureIntentData?.getLongExtra(
+                                        STREAM_TIMER,
+                                        0
+                                    )
+                                )
+                                captureIntentData?.apply {
+                                    getIntExtra(
+                                        STREAM_INTERNAL_AUDIO_PERCENTAGE,
+                                        DEFAULT_INTERNAL_AUDIO_PERCENTAGE
+                                    )
+                                        ?.let { overlayManager?.updateInternalAudioPercentage(it) }
+                                    getIntExtra(
+                                        STREAM_BITRATE,
+                                        Resolution.gtBitrate(getProjectionDimensions().height, 30)
+                                    )?.let { overlayManager?.updateBitrateFactor(it) }
+                                }
+                            }
+                            ScreenCaptureType.RECORDING -> {
+                                if (captureIntentData?.getBooleanExtra(RECORDING_ACTIVE, false) == true) {
+                                    startScreenRecorder(captureIntentData)
+                                }
+                            }
                         }
                     } else {
                         overlayManager?.setupTurnipToastInfoView(OverlayManager.ToastInfoViewType.DND)
                     }
-                }
+
             }
             Action.STOP_CAPTURE.name -> {
                 AnalyticsApiImpl.track(
@@ -1043,7 +1055,13 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
 
     fun streamCrashed(crashMessage: String?) {
         val activeStream = streamState.isStreaming()
-        stopCapturingAndProcessing()
+        val screenCaptureType = captureIntentData?.let {
+            it.getSerializableExtra(SCREEN_CAPTURE_TYPE) as ScreenCaptureType
+        }
+        when(screenCaptureType) {
+            ScreenCaptureType.STREAMING -> stopCapturingAndProcessing()
+            ScreenCaptureType.RECORDING -> stopRecordingAndProcessing()
+        }
 
         val i = Intent(this, StreamerRestartActivity::class.java)
         captureIntentData?.apply {
@@ -1054,6 +1072,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
             putExtra(STREAM_INTERNAL_AUDIO_PERCENTAGE, streamManager?.getInternalAudioPercentage())
             putExtra(STREAM_BITRATE, streamManager?.getCurrentVideoBitrate())
             putExtra(STREAM_ACTIVE, activeStream)
+            putExtra(RECORDING_ACTIVE, recordingRunning)
             putExtra(STREAM_CRASHED, true)
             putExtra(STREAM_CRASH_MESSAGE, crashMessage ?: "No exception message")
 

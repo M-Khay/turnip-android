@@ -15,6 +15,7 @@ import com.bumptech.glide.load.resource.bitmap.RoundedCorners;
 import gg.turnip.chat.ui.R;
 import gg.turnip.chat.ui.data.RoomChatMessage;
 import gg.turnip.chat.ui.databinding.SbViewOtherUserMessageComponentBinding;
+import gg.turnip.chat.util.DateTimeUtil;
 
 
 public class OtherUserMessageView extends GroupChannelMessageView {
@@ -126,5 +127,6 @@ public class OtherUserMessageView extends GroupChannelMessageView {
                 )
                 .into(binding.userImage);
 
+        binding.timeStamp.setText( DateTimeUtil.INSTANCE.getChatMessageTimeStamp(message.getClientTimestamp()));
     }
 }

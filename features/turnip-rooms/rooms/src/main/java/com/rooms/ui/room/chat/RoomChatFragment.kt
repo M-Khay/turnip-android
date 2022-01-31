@@ -80,7 +80,8 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         ERROR_CHAR_LIMIT,
         ERROR_MSG_TIMEOUT,
         MESSAGE_SENT,
-        WAITING_SLOW_MODE
+        WAITING_SLOW_MODE,
+        WAITING_SLOW_MODE_END
     }
 
     @Keep
@@ -235,25 +236,13 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         }
 
         // only set max character limit for non admins/owners.
-        if (RoomCommonUtils.isAdminOrOwner(roomInfo?.role ?: "").not())
+        if (RoomCommonUtils.hasBypassMaxCharPermission(roomInfo?.permissions).not())
             payments_text.maxLength(CHAT_TEXT_MAX_COUNT)
         // initialize ChatInput View.
         setChatInputViewState(ChatInputState.INITIALIZED, null)
         sameChatTimeOut = RoomRemoteConfigHelper.getDouble(KEY_SAME_CHAT_TIMEOUT)?.toInt()
             ?: 30
         roomChatVieModel.setSameChatTimeOut(sameChatTimeOut)
-//        Handler(Looper.getMainLooper()).postDelayed({
-//            if(roomInfo?.slowModeChatInterval == null ||  roomInfo?.slowModeChatInterval ==0){
-//                roomChatVieModel.toggleSlowModeForChats(roomInfo?._id?:"", ToggleSlowModelRequest(
-//                    SlowMode(true )))
-//            }else{
-//                roomChatVieModel.toggleSlowModeForChats(roomInfo?._id?:"", ToggleSlowModelRequest(
-//                    SlowMode(false )))
-//            }
-//
-//        },5000)
-
-
     }
 
     private fun EditText.maxLength(max: Int) {
@@ -274,19 +263,16 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                     val height = it.window.decorView.height
                     if (height - r.bottom > height * 0.1399) {
                         setChatInputViewState(ChatInputState.KEYBOARD_OPEN, null)
-//                        adjustChatInputView(true) // KEYBOARD_OPEN
                     } else {
                         setChatInputViewState(ChatInputState.KEYBOARD_CLOSED, null)
-//                        adjustChatInputView(false) //  KEYBOARD_CLOSE
                     }
                 }
             }
         }
 
         submit_btn.setOnClickListener {
-            if(roomChatVieModel.isAllowedToSendMessage().not()){
-                setChatInputViewState(ChatInputState.WAITING_SLOW_MODE, null)
-            } else if (!TextUtils.isEmpty(payments_text.text)) {
+
+            if (!TextUtils.isEmpty(payments_text.text)) {
                 val roomChatMessage = RoomChatMessage(
                     payments_text.text.toString(),
                     userName,
@@ -297,52 +283,40 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                     senderId = Prefs.getString(Constants.USER_ID)
                 )
 
-                when (RoomCommonUtils.isAdminOrOwner(roomInfo?.role ?: "")) {
-                    true -> {
-                        roomChatVieModel.sendMessage(
-                            args!!.roomID, roomInfo?.club?._id ?: "",
-                            roomChatMessage
-                        )
-                        setChatInputViewState(ChatInputState.MESSAGE_SENT, null)
-
-                    }
-                    false -> {
-                        if (roomChatVieModel.isSameAsLastMessage(roomChatMessage)) {
-                            setChatInputViewState(
-                                ChatInputState.ERROR_MSG_TIMEOUT,
-                                InputStateMetaData(
-                                    null,
-                                    null,
-                                    resources.getString(
-                                        R.string.chat_max_time_limit,
-                                        sameChatTimeOut
-                                    )
+                if ((RoomCommonUtils.hasBypassSameChatTimeoutPermission(roomInfo?.permissions)).not()) {
+                    if (roomChatVieModel.isSameAsLastMessage(roomChatMessage)) {
+                        setChatInputViewState(
+                            ChatInputState.ERROR_MSG_TIMEOUT,
+                            InputStateMetaData(
+                                null,
+                                null,
+                                resources.getString(
+                                    R.string.chat_max_time_limit,
+                                    sameChatTimeOut
                                 )
                             )
-                        } else {
-                            roomChatVieModel.sendMessage(
-                                args!!.roomID, roomInfo?.club?._id ?: "",
-                                roomChatMessage
-                            )
-                            setChatInputViewState(ChatInputState.MESSAGE_SENT, null)
-                        }
+                        )
+                        return@setOnClickListener
                     }
                 }
-//               resetSendChatView() // MESSAGE_SENT
+
+                // otherwise send message.
+                roomChatVieModel.sendMessage(
+                    args!!.roomID, roomInfo?.club?._id ?: "",
+                    roomChatMessage
+                )
+                setChatInputViewState(ChatInputState.MESSAGE_SENT, null)
             }
         }
         payments_text.addTextChangedListener {
             when (it?.length) {
-                0, null -> { // TYPING_INITIALIZE
-//                    character_count.text = "0/$CHAT_TEXT_MAX_COUNT"
-//                    showEnterChatView()
-//                    showMaxCharacterLimitReached(false)
+                0, null -> {
+                    character_count.text = "0/$CHAT_TEXT_MAX_COUNT"
                     setChatInputViewState(ChatInputState.TYPING_INITIALIZED, null)
                 }
                 CHAT_TEXT_MAX_COUNT -> { // ERROR_CHAR_LIMIT
-//                    character_count.text = "${it.length}/$CHAT_TEXT_MAX_COUNT"
-//                    showSendChatView()
-//                    showChatInputError(true) // ERROR_MAX_CHAR_LIMIT
+                    character_count.text =
+                        "${it?.length}/${CHAT_TEXT_MAX_COUNT}"
                     setChatInputViewState(
                         ChatInputState.ERROR_CHAR_LIMIT,
                         InputStateMetaData(
@@ -354,9 +328,8 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
                 }
                 else -> { // TYPING_IN_PROGRESS
-//                    character_count.text = "${it?.length}/${CHAT_TEXT_MAX_COUNT}"
-//                    showSendChatView()  // TYPING_IN_PROGRESS
-//                    showMaxCharacterLimitReached(false)
+                    character_count.text =
+                        "${it?.length}/${CHAT_TEXT_MAX_COUNT}"
                     setChatInputViewState(
                         ChatInputState.TYPING_IN_PROGRESS,
                         InputStateMetaData(
@@ -538,11 +511,11 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
             roomInfo?.let { info ->
                 when (it.eventType) {
                     EventType.KICK_ROOM.eventName -> {
-                            Toast.makeText(requireContext(), it.payload?.toast, Toast.LENGTH_LONG)
-                                .show()
-                            hideKeyboard()
-                            requireActivity().onBackPressed()
-                        }
+                        Toast.makeText(requireContext(), it.payload?.toast, Toast.LENGTH_LONG)
+                            .show()
+                        hideKeyboard()
+                        requireActivity().onBackPressed()
+                    }
 
                 }
             }
@@ -662,7 +635,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
 
     private fun initializeChatInputView() {
-        if (RoomCommonUtils.isAdminOrOwner(roomInfo?.role ?: ""))
+        if (RoomCommonUtils.hasBypassMaxCharPermission(roomInfo?.permissions))
             character_count.visibility = View.GONE
         else
             character_count.visibility = View.GONE
@@ -674,17 +647,17 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
     }
 
     private fun showChatInputError(show: Boolean, errorMessage: String?) {
-        if (RoomCommonUtils.isAdminOrOwner(roomInfo?.role ?: "").not())
-            if (show) {
-                tv_chat_error.text = errorMessage
-                chat_Input_error_container.visibility = View.VISIBLE
-                chat_text_container.background =
-                    resources.getDrawable(R.drawable.send_message_background_rounded_border_yellow)
-            } else {
-                chat_Input_error_container.visibility = View.GONE
-                chat_text_container.background =
-                    resources.getDrawable(R.drawable.send_message_background_rounded_border_grey_black)
-            }
+//        if (RoomCommonUtils.isAdminOrOwner(roomInfo?.role ?: "").not())
+        if (show) {
+            tv_chat_error.text = errorMessage
+            chat_Input_error_container.visibility = View.VISIBLE
+            chat_text_container.background =
+                resources.getDrawable(R.drawable.send_message_background_rounded_border_yellow)
+        } else {
+            chat_Input_error_container.visibility = View.GONE
+            chat_text_container.background =
+                resources.getDrawable(R.drawable.send_message_background_rounded_border_grey_black)
+        }
     }
 
 
@@ -720,7 +693,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                     initializeChatInputView()
                 }
                 ChatInputState.KEYBOARD_OPEN -> {
-                    if (RoomCommonUtils.isAdminOrOwner(roomInfo?.role ?: "")) {
+                    if (RoomCommonUtils.hasBypassMaxCharPermission(roomInfo?.permissions)) {
                         character_count.visibility = View.GONE
                     } else {
                         if (timer_count.isVisible.not())
@@ -732,11 +705,10 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                     else
                         submit_btn.visibility = View.VISIBLE
 
-
                 }
 
                 ChatInputState.KEYBOARD_CLOSED -> {
-                    if (RoomCommonUtils.isAdminOrOwner(roomInfo?.role ?: "")) {
+                    if (RoomCommonUtils.hasBypassMaxCharPermission(roomInfo?.permissions)) {
                         character_count.visibility = View.GONE
                     } else {
                         character_count.visibility = View.GONE
@@ -747,65 +719,84 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                 }
 
                 ChatInputState.TYPING_INITIALIZED -> {
-                    character_count.text = "0/$CHAT_TEXT_MAX_COUNT"
-                    character_count.visibility = View.VISIBLE
-                    timer_count.visibility = View.GONE
-                    showEnterChatView()
-                    showChatInputError(false, null)
+                    if (roomChatVieModel.isSlowModeTimeOver()) {
+//                        character_count.text = "0/$CHAT_TEXT_MAX_COUNT"
+                        character_count.visibility = View.VISIBLE
+                        timer_count.visibility = View.GONE
+                        showEnterChatView()
+                        showChatInputError(false, null)
+                    }
                 }
 
                 ChatInputState.TYPING_IN_PROGRESS -> {
-                    character_count.text =
-                        "${inputStateMetaData?.textLength}/${CHAT_TEXT_MAX_COUNT}"
-                    character_count.visibility = View.VISIBLE
-                    timer_count.visibility = View.GONE
-                    showSendChatView()  // TYPING_IN_PROGRESS
-                    showChatInputError(false, null)
-                }
+                    if (roomChatVieModel.isSlowModeTimeOver()) {
+//                        character_count.text =
+//                            "${inputStateMetaData?.textLength}/${CHAT_TEXT_MAX_COUNT}"
+                        character_count.visibility = View.VISIBLE
+                        timer_count.visibility = View.GONE
 
+                        showSendChatView()  // TYPING_IN_PROGRESS
+                        showChatInputError(false, null)
+                    }
+                }
                 ChatInputState.ERROR_CHAR_LIMIT -> {
-                    character_count.text = "${inputStateMetaData?.textLength}/$CHAT_TEXT_MAX_COUNT"
-                    showSendChatView()
-                    showChatInputError(true, inputStateMetaData?.errorMessage ?: "")
+                    if (roomChatVieModel.isSlowModeTimeOver() && RoomCommonUtils.hasBypassMaxCharPermission(
+                            roomInfo?.permissions
+                        ).not()
+                    ) {
+//                        character_count.text =
+//                            "${inputStateMetaData?.textLength}/$CHAT_TEXT_MAX_COUNT"
+                        showSendChatView()
+                        showChatInputError(true, inputStateMetaData?.errorMessage ?: "")
+                    }
                 }
 
                 ChatInputState.ERROR_MSG_TIMEOUT -> {
-//                character_count.text = "${inputStateMetaData?.textLength}/$CHAT_TEXT_MAX_COUNT"
-                    showEnterChatView()
-                    showChatInputError(true, inputStateMetaData?.errorMessage ?: "")
-                    character_count.visibility = View.GONE
-                    timer_count.visibility = View.VISIBLE
-                    countDownTimer?.cancel()
-                    countDownTimer = object :
-                        CountDownTimer(roomChatVieModel.timeLeftForSameLastMessage(), 1000) {
-                        override fun onTick(duration: Long) {
-                            val Mmin = duration / 1000 / 60
-                            val Ssec = duration / 1000 % 60
-                            if (Ssec < 10) {
-                                timer_count.text = "$Mmin:0$Ssec"
-                            } else timer_count.text = ("$Mmin:$Ssec")
-                        }
+                    if (RoomCommonUtils.hasBypassSameChatTimeoutPermission(roomInfo?.permissions)
+                            .not()
+                    ) {
+                        showEnterChatView()
+                        showChatInputError(true, inputStateMetaData?.errorMessage ?: "")
+                        character_count.visibility = View.GONE
+                        timer_count.visibility = View.VISIBLE
+                        countDownTimer?.cancel()
+                        countDownTimer = object :
+                            CountDownTimer(roomChatVieModel.timeLeftForSameLastMessage(), 1000) {
+                            override fun onTick(duration: Long) {
+                                val Mmin = duration / 1000 / 60
+                                val Ssec = duration / 1000 % 60
+                                if (Ssec < 10) {
+                                    timer_count.text = "$Mmin:0$Ssec"
+                                } else timer_count.text = ("$Mmin:$Ssec")
+                            }
 
-                        override fun onFinish() {
-                            timer_count.visibility = View.GONE
-                            character_count.visibility = View.VISIBLE
-                            showChatInputError(false, null)
-                            showSendChatView()
-                        }
-                    }.start()
+                            override fun onFinish() {
+                                timer_count.visibility = View.GONE
+                                character_count.visibility = View.VISIBLE
+                                showChatInputError(false, null)
+                                showSendChatView()
+                            }
+                        }.start()
+                    }
                 }
 
                 ChatInputState.MESSAGE_SENT -> {
                     resetSendChatView()
-                    if (roomChatVieModel.chatSlowModeValue.value == true) {
+                    if (roomChatVieModel.chatSlowModeValue.value == true && RoomCommonUtils.hasBypassSlowModePermission(
+                            roomInfo?.permissions
+                        ).not()
+                    ) {
                         setChatInputViewState(ChatInputState.WAITING_SLOW_MODE, null)
                     }
                 }
                 ChatInputState.WAITING_SLOW_MODE -> {
                     showEnterChatView()
+                    submit_btn.isEnabled = false
+                    submit_btn.isClickable = false
                     character_count.visibility = View.INVISIBLE
                     timer_count.visibility = View.VISIBLE
                     countDownTimer?.cancel()
+                    roomChatVieModel.setIsSlowModeTimeOver(false)
                     countDownTimer = object :
                         CountDownTimer(roomChatVieModel.timeLeftForSlowMode(), 1000) {
                         override fun onTick(duration: Long) {
@@ -817,12 +808,18 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                         }
 
                         override fun onFinish() {
-                            timer_count.visibility = View.GONE
-                            character_count.visibility = View.VISIBLE
-//                            showChatInputError(false, null)
-                            showSendChatView()
+                            setChatInputViewState(ChatInputState.WAITING_SLOW_MODE_END, null)
                         }
                     }.start()
+                }
+
+                ChatInputState.WAITING_SLOW_MODE_END -> {
+                    submit_btn.isEnabled = true
+                    submit_btn.isClickable = true
+                    roomChatVieModel.setIsSlowModeTimeOver(true)
+                    timer_count.visibility = View.GONE
+                    character_count.visibility = View.VISIBLE
+                    showSendChatView()
                 }
             }
         }

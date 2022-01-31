@@ -37,6 +37,8 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
     private var sameChatTimeOut: Int = 0
     private var slowModeTimeOut: Int = 0
 
+    private var isSlowModeTimeOver = true
+
     private var chatInputViewState: RoomChatFragment.ChatInputState =
         RoomChatFragment.ChatInputState.INITIALIZED
 
@@ -187,6 +189,12 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
     fun setSlowModeValue(value : Int){
         slowModeTimeOut = value
     }
+
+    fun setIsSlowModeTimeOver(value : Boolean){
+        isSlowModeTimeOver = value
+    }
+
+    fun isSlowModeTimeOver() = isSlowModeTimeOver
 
     companion object {
         const val TAG = "ChatDetailsFragmentViewModel"

@@ -31,13 +31,13 @@
             app:layout_constraintEnd_toStartOf="@id/timeStamp"
             app:layout_constrainedWidth="true"
             app:layout_constraintTop_toTopOf="parent"
-            tools:text="This is My Name " />
+            tools:text="User name" />
 
         <TextView
             android:id="@+id/timeStamp"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="11: 54 a.m"
+            android:text="11:54 a.m"
             android:layout_marginStart="@dimen/eight_dp"
             style="@style/SpaceMedium10spGreyMediumNormal"
             app:layout_constraintBottom_toBottomOf="@id/userName"

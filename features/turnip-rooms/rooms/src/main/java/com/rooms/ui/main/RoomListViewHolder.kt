@@ -388,11 +388,6 @@ class ChatRoomsWithClubViewHolder(
         if (data.unReadChatCount ?: 0 > 0) {
             itemView.room_member_count.text =
                 "${data.unReadChatCount} unread messages"
-        } else if (data.memberCount > 0) {
-            itemView.room_member_count.text =
-                "${data.memberCount} members joined"
-        } else {
-            itemView.room_member_count.text = "No one has joined"
         }
 
 
@@ -477,11 +472,6 @@ class ChatRoomsWithoutClubViewHolder(
         if (data.unReadChatCount ?: 0 > 0) {
             itemView.room_member_count.text =
                 "${data.unReadChatCount} unread messages"
-        } else if (data.memberCount > 0) {
-            itemView.room_member_count.text =
-                "${data.memberCount} members joined"
-        } else {
-            itemView.room_member_count.text = "No one has joined"
         }
 
 //        if (data.details?.prizeMoney != null) {

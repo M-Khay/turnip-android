@@ -9,6 +9,7 @@ import gg.turnip.analytics.AnalyticsApi;
 import gg.turnip.analytics.AnalyticsApiImpl;
 import gg.turnip.crash_reporting.TurnipCrashReportingApi;
 import gg.turnip.platform.TurnipPlatformApiImpl;
+import gg.turnip.streamer.encoder2.audio.exception.AudioEncoderInitializationException;
 import gg.turnip.streamer.utils.Constants;
 import gg.turnip.streamer.utils.Log;
 import androidx.annotation.NonNull;
@@ -41,6 +42,7 @@ public class AudioEncoder extends BaseEncoder implements GetMicrophoneData, Base
   private int bitRate = 64 * 1024;  //in kbps
   private int sampleRate = 32000; //in hz
   private boolean isStereo = true;
+  private TurnipCrashReportingApi reportingApi = TurnipPlatformApiImpl.INSTANCE.getApp().getAPI(TurnipCrashReportingApi.class);
 
   public AudioEncoder(GetAacData getAacData, Context context) {
     this.getAacData = getAacData;
@@ -67,12 +69,16 @@ public class AudioEncoder extends BaseEncoder implements GetMicrophoneData, Base
         if (encoder != null) {
           codec = MediaCodec.createByCodecName(encoder.getName());
         } else {
-          Log.e(TAG, "Valid encoder not found");
+          String msg = "Valid encoder not found";
+          Log.e(TAG, msg);
+          reportingApi.logException(new AudioEncoderInitializationException(msg));
           return false;
         }
       } else {
         if (encoders.isEmpty()) {
-          Log.e(TAG, "Valid encoder not found");
+          String msg = "Valid encoder not found";
+          Log.e(TAG, msg);
+          reportingApi.logException(new AudioEncoderInitializationException(msg));
           return false;
         } else {
           codec = MediaCodec.createByCodecName(encoders.get(0).getName());
@@ -92,6 +98,7 @@ public class AudioEncoder extends BaseEncoder implements GetMicrophoneData, Base
       return true;
     } catch (IOException | IllegalStateException e) {
       Log.e(TAG, "Create AudioEncoder failed.", e);
+      reportingApi.logException(new AudioEncoderInitializationException(e));
       return false;
     }
   }

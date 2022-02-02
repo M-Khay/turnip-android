@@ -158,7 +158,6 @@ TurnipCameraManager.TurnipCameraManagerStateListener{
         fun stopRecording()
         fun isRecording(): Boolean
         fun isRecordingStopped(): Boolean
-
     }
 
     private val viewModel = OverlaySharedViewModel()
@@ -468,7 +467,7 @@ TurnipCameraManager.TurnipCameraManagerStateListener{
                         Property(Constants.initiatedFrom, Constants.bubble)
                     )
 
-                    stopStreamConfirmationDialog()
+                    stopConfirmationDialog()
                 }
                 OverlayFooterPanelViewModel.Controller.FORCE_RECONNECT -> {
                     listener?.forceReconnect()
@@ -683,7 +682,7 @@ TurnipCameraManager.TurnipCameraManagerStateListener{
                                         dismissBubbleView!!,
                                         v!!
                                     )
-                                ) stopStreamConfirmationDialog(
+                                ) stopConfirmationDialog(
                                     context.getString(R.string.cancel_streaming),
                                     context.getString(R.string.cancel_streaming_desc)
                                 )
@@ -755,6 +754,12 @@ TurnipCameraManager.TurnipCameraManagerStateListener{
         val params = bubbleViewInitialParams(LAYOUT_FLAG)
         windowManager.addView(floatingView, params)
 
+        dismissBubbleView =
+            LayoutInflater.from(context).inflate(R.layout.bubble_dismiss_layout, null)
+        val dismissBubbleParams = dismissViewInitialParams(LAYOUT_FLAG)
+        windowManager.addView(dismissBubbleView, dismissBubbleParams)
+        dismissBubbleView?.visibility = View.GONE
+
         floatingView?.let {
             it.setOnTouchListener(object : View.OnTouchListener {
                 private var initialX = 0
@@ -787,15 +792,41 @@ TurnipCameraManager.TurnipCameraManagerStateListener{
                                 }
 
                             } else {
+                                    //stop everything
 
+                                    if (!listener!!.isRecording() && isViewOverlapping(
+                                            dismissBubbleView!!,
+                                            v!!
+                                        )
+                                    ) stopConfirmationDialog(
+                                        context.getString(R.string.cancel_recording),
+                                        context.getString(R.string.cancel_recording_desc)
+                                    )
 
                             }
+                            dismissBubbleView?.visibility = View.GONE
+
                         }
                         MotionEvent.ACTION_MOVE -> {
                             //Calculate the X and Y coordinates of the view.
                             params.x = initialX + (event.rawX - initialTouchX).toInt()
                             params.y = initialY + (event.rawY - initialTouchY).toInt()
                             //Update the layout with new X & Y coordinate
+
+                            if (!listener!!.isRecording()) dismissBubbleView?.visibility =
+                                View.VISIBLE
+
+                            if (!listener!!.isRecording() && isViewOverlapping(
+                                    dismissBubbleView!!,
+                                    v!!
+                                )
+                            ) {
+                                if (!vibrateOn) {
+                                    vibrateOn = true
+                                    Config.doVibrate(context)
+                                }
+                            } else vibrateOn = false
+
                             windowManager.updateViewLayout(it, params)
                             return true
                         }
@@ -1180,7 +1211,7 @@ TurnipCameraManager.TurnipCameraManagerStateListener{
     }
 
 
-    private fun stopStreamConfirmationDialog() {
+    private fun stopConfirmationDialog() {
         listener?.showStopStreamDialog()
         /*if (alertDialog == null) {
             alertDialog = AlertDialog.Builder(context)
@@ -1198,7 +1229,7 @@ TurnipCameraManager.TurnipCameraManagerStateListener{
         alertDialog!!.show()*/
     }
 
-    private fun stopStreamConfirmationDialog(title: String, desc: String) {
+    private fun stopConfirmationDialog(title: String, desc: String) {
 
         //before going ive we are using it
         alertDialog = AlertDialog.Builder(context)

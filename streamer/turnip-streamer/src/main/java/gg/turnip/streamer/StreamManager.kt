@@ -47,6 +47,7 @@ import java.util.concurrent.LinkedBlockingQueue
 import kotlin.math.roundToInt
 import gg.turnip.android.recorder_api.ScreenRecorderApi
 import gg.turnip.android.recorder_api.Status
+import gg.turnip.crash_reporting.TurnipCrashReportingApi
 
 
 class StreamManager(
@@ -263,6 +264,9 @@ class StreamManager(
             )
         ) {
             rtmpPublisher.connect(rtmpUrl, videoEncoder2.width, videoEncoder2.height, 10)
+        } else {
+            TurnipPlatformApiImpl.getApp()
+                .getAPI<TurnipCrashReportingApi>(TurnipCrashReportingApi::class.java)?.logException(StreamStartException("Unable to start stream due to encoder failure"))
         }
         return streaming
     }
@@ -564,8 +568,9 @@ class StreamManager(
 
             })
         } else {
-        //TODO: Recording cannot be started, handle properly
-            throw Exception("Recorder cannot be started")
+            TurnipPlatformApiImpl.getApp()
+                .getAPI<TurnipCrashReportingApi>(TurnipCrashReportingApi::class.java)
+                ?.logException(RecorderStartException("Unable to start recording due to encoder failure"))
         }
     }
 

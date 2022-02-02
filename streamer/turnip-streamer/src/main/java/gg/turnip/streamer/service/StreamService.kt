@@ -9,6 +9,7 @@ import android.content.res.Configuration
 import android.content.res.Resources
 import android.media.projection.MediaProjectionManager
 import android.os.*
+import android.provider.Settings
 import android.view.OrientationEventListener
 import android.widget.Toast
 import androidx.core.app.NotificationCompat
@@ -85,10 +86,11 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         const val EXTRA_RESULT_CODE = "SCREEN_CAPTURE_RESULT_CODE"
         const val STREAM_CRASHED = "STREAM_CRASHED"
         const val STREAM_CRASH_MESSAGE = "STREAM_CRASH_MESSAGE"
+        const val RECORDING_ACTIVE = "RECORDING_ACTIVE"
+
         val TAG = StreamService::class.java.name
 //        var streamRunning = false
         var recordingRunning = false
-        var endStreamDone = false
         var streamState: StreamState = StreamState.Ready
     }
 
@@ -341,29 +343,46 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                 }
 
                 setupOrientationListener()
-                endStreamDone = false
 
-                if (captureIntentData?.getBooleanExtra(STREAM_CRASHED, false) == true) {
-                    AnalyticsApiImpl.track(this, Constants.Analytics.STREAM_CRASH_RECONNECTING)
-                     if(captureIntentData?.getBooleanExtra(STREAM_ACTIVE, false) == true) {
-                         // since before crashing stream was live
-                         streamState = StreamState.Reconnecting
+                    if (captureIntentData?.getBooleanExtra(STREAM_CRASHED, false) == true) {
+                        when(screenCaptureType) {
+                            ScreenCaptureType.STREAMING -> {
+                                AnalyticsApiImpl.track(
+                                    this,
+                                    Constants.Analytics.STREAM_CRASH_RECONNECTING
+                                )
+                                if (captureIntentData?.getBooleanExtra(STREAM_ACTIVE, false) == true) {
+                                    // since before crashing stream was live
+                                    streamState = StreamState.Reconnecting
+                                }
+                                overlayManager?.restartStream(
+                                    captureIntentData?.getLongExtra(
+                                        STREAM_TIMER,
+                                        0
+                                    )
+                                )
+                                captureIntentData?.apply {
+                                    getIntExtra(
+                                        STREAM_INTERNAL_AUDIO_PERCENTAGE,
+                                        DEFAULT_INTERNAL_AUDIO_PERCENTAGE
+                                    )
+                                        ?.let { overlayManager?.updateInternalAudioPercentage(it) }
+                                    getIntExtra(
+                                        STREAM_BITRATE,
+                                        Resolution.gtBitrate(getProjectionDimensions().height, 30)
+                                    )?.let { overlayManager?.updateBitrateFactor(it) }
+                                }
+                            }
+                            ScreenCaptureType.RECORDING -> {
+                                if (captureIntentData?.getBooleanExtra(RECORDING_ACTIVE, false) == true) {
+                                    startScreenRecorder(captureIntentData)
+                                }
+                            }
+                        }
+                    } else {
+                        overlayManager?.setupTurnipToastInfoView(OverlayManager.ToastInfoViewType.DND)
                     }
-                    overlayManager?.restartStream(captureIntentData?.getLongExtra(STREAM_TIMER, 0))
-                    captureIntentData?.apply {
-                        getIntExtra(
-                            STREAM_INTERNAL_AUDIO_PERCENTAGE,
-                            DEFAULT_INTERNAL_AUDIO_PERCENTAGE
-                        )
-                            ?.let { overlayManager?.updateInternalAudioPercentage(it) }
-                        getIntExtra(
-                            STREAM_BITRATE,
-                            Resolution.gtBitrate(getProjectionDimensions().height, 30)
-                        )?.let { overlayManager?.updateBitrateFactor(it) }
-                    }
-                } else {
-                    overlayManager?.setupTurnipToastInfoView(OverlayManager.ToastInfoViewType.DND)
-                }
+
             }
             Action.STOP_CAPTURE.name -> {
                 AnalyticsApiImpl.track(
@@ -452,8 +471,6 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         with(NotificationManagerCompat.from(this)) {
             cancel(NOTIFICATION)
         }
-        endStreamDone = true
-
         stopSelf()
     }
 
@@ -568,6 +585,10 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
     private fun startScreenRecorder(intent: Intent?) {
         intent?.let {
             recordingRunning = true
+            TurnipPlatformApiImpl.getApp()
+                .getAPI<TurnipCrashReportingApi>(TurnipCrashReportingApi::class.java)?.setCustomKey(
+                    Pair(Constants.RECORDING_ACTIVE, recordingRunning.toString())
+                )
             initialiseManagers(it)
             streamManager.startRecording(
                 getProjectionDimensionsForRecording(), screenCaptureManager, cameraManager,
@@ -605,7 +626,10 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                             versionDetails.first
                         ),
                         Device(
-                            Build.ID,
+                            Settings.Secure.getString(
+                                this@StreamService.applicationContext.contentResolver,
+                                Settings.Secure.ANDROID_ID
+                            ),
                             Build.MANUFACTURER,
                             Build.MODEL,
                             Build.PRODUCT,
@@ -691,7 +715,27 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
             val rtmpUrl = it.getRTMUrl()
             initialiseManagers(it)
 
-                if (rtmpUrl != null) {
+            rtmpUrl?.let {
+                streamState =
+                    streamState.takeIf { state -> state != StreamState.Ready }
+                        ?: StreamState.Connecting
+                if (!streamManager.startStreaming(
+                        it,
+                        getProjectionDimensions(),
+                        screenCaptureManager,
+                        cameraManager
+                    )
+                ) {
+                    stopCapture()
+                }
+            } ?: run {
+                //TODO: if RTMP url is null then throw a non-fatal exception
+                Log.e("Stream Service", "rtmpUrl is null")
+                //TODO: if RTMP url is null then throw a non-fatal exception
+                stopCapture()
+            }
+
+                /*if (rtmpUrl != null) {
 //                startLoggingStreamPerformance() 
     // If stream is starting first time then change state otherwise remain be the previous 
         // state which will be already set by the flow like crash restart will be reconnecting
@@ -711,7 +755,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                     //TODO: if RTMP url is null then throw a non-fatal exception
                     Log.e("Stream Service", "rtmpUrl is null")
                     stopCapture()
-                }
+                }*/
             }
         }, 200)
     }
@@ -961,6 +1005,10 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
 
     private fun stopRecordingAndProcessing() {
         recordingRunning = false
+        TurnipPlatformApiImpl.getApp()
+            .getAPI<TurnipCrashReportingApi>(TurnipCrashReportingApi::class.java)?.setCustomKey(
+                Pair(Constants.RECORDING_ACTIVE, recordingRunning.toString())
+            )
         sendBroadcast(Intent(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STOPPED.action))
         mainHandler.post {
             Toast.makeText(
@@ -1006,13 +1054,18 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         InfoBarBitmapPool.bitmap = null
         overlayManager?.removeView()
         cameraManager?.stopCamera()
-        endStreamDone = true
 
     }
 
     fun streamCrashed(crashMessage: String?) {
         val activeStream = streamState.isStreaming()
-        stopCapturingAndProcessing()
+        val screenCaptureType = captureIntentData?.let {
+            it.getSerializableExtra(SCREEN_CAPTURE_TYPE) as ScreenCaptureType
+        }
+        when(screenCaptureType) {
+            ScreenCaptureType.STREAMING -> stopCapturingAndProcessing()
+            ScreenCaptureType.RECORDING -> stopRecordingAndProcessing()
+        }
 
         val i = Intent(this, StreamerRestartActivity::class.java)
         captureIntentData?.apply {
@@ -1023,11 +1076,15 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
             putExtra(STREAM_INTERNAL_AUDIO_PERCENTAGE, streamManager?.getInternalAudioPercentage())
             putExtra(STREAM_BITRATE, streamManager?.getCurrentVideoBitrate())
             putExtra(STREAM_ACTIVE, activeStream)
+            putExtra(RECORDING_ACTIVE, recordingRunning)
+            putExtra(STREAM_CRASHED, true)
+            putExtra(STREAM_CRASH_MESSAGE, crashMessage ?: "No exception message")
+
             i.fillIn(this, FILL_IN_DATA)
+            i.flags = Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NEW_TASK
+
         }
-        i.putExtra(STREAM_CRASHED, true)
-        i.putExtra(STREAM_CRASH_MESSAGE, crashMessage ?: "No exception message")
-        i.flags = Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NEW_TASK
+
         this.startActivity(i)
 
         stopServiceNotification(true)

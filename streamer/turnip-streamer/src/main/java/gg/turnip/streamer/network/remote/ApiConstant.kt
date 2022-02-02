@@ -44,6 +44,10 @@ object ApiConstant {
 
     //stream home
     const val STREAM_HOME = "api/v1/streams/home"
+    
+    //Screen recording
+    const val CREATE_RECORDING = "api/v1/recording"
+    const val END_RECORDING = "api/v1/recording/{recordId}/end"
 
     val context = Dispatchers.IO + CoroutineExceptionHandler { _, t ->
         t.printStackTrace()

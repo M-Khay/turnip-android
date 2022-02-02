@@ -24,9 +24,16 @@ import org.jetbrains.annotations.NotNull;
 import gg.turnip.analytics.AnalyticsApiImpl;
 import gg.turnip.crash_reporting.TurnipCrashReportingApi;
 import gg.turnip.platform.TurnipPlatformApiImpl;
+import gg.turnip.streamer.StreamManager;
 import gg.turnip.streamer.gles.util.PCMUtil;
 import gg.turnip.streamer.utils.Constants;
 import gg.turnip.streamer.utils.Log;
+
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
+import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.util.List;
 import java.util.Queue;
@@ -42,7 +49,6 @@ import static gg.turnip.streamer.utils.Constants.Analytics.MIC_RETRY_LIMITER_LIM
  */
 
 public class MicrophoneManager {
-
   private final String TAG = "MicrophoneManager";
   private static final int BUFFER_SIZE = 4096;
   protected AudioRecord audioRecord;
@@ -58,7 +64,7 @@ public class MicrophoneManager {
   private AudioManager.AudioRecordingCallback recordingCallback = null;
 
   //default parameters for microphone
-  private int sampleRate = 44100; //hz
+  private int sampleRate = 48000; //hz
   private int audioFormat = AudioFormat.ENCODING_PCM_16BIT;
   private int channel = AudioFormat.CHANNEL_IN_STEREO;
   private int source = MediaRecorder.AudioSource.MIC;
@@ -325,13 +331,15 @@ public class MicrophoneManager {
       }
     }
 
+
     handler.post(new Runnable() {
       @Override
       public void run() {
         //roomPCM = new ExternalPCMFile(context.getApplicationContext(),"roomData.pcm");
+        // KUSH
+        // this is where you write the code to post data back to you screen recorder thread.
 
         while (running) {
-
           // if audio rooms joined
           if (!muted && isExternalAudioPresent && (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q)) {
             Frame extBufferData = readExternal();
@@ -528,6 +536,7 @@ public class MicrophoneManager {
       setToCamCorder = false;
     }
 
+
     running = false;
     internalRunning = false;
     created = false;
@@ -559,7 +568,9 @@ public class MicrophoneManager {
       audioPostProcessEffect.releaseNoiseSuppressor();
       audioPostProcessEffect.releaseAutoGainControl();
     }
+
     removeExternalAudioSourceListener();
+
     Log.i(TAG, "Microphone stopped");
   }
 

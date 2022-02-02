@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@color/transparent">
+        xmlns:app="http://schemas.android.com/apk/res-auto"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/transparent">
 
     <ImageView
         android:id="@+id/ivProfile"
@@ -17,12 +17,14 @@
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
+        android:id="@+id/rootScroll"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintTop_toBottomOf="@id/ivProfile">
 
-        <androidx.constraintlayout.widget.ConstraintLayout
+
+    <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/content_view"
             android:layout_width="match_parent"
             android:layout_height="wrap_content">
@@ -47,7 +49,6 @@
                 android:layout_marginStart="@dimen/sixteen_dp"
                 android:layout_marginTop="@dimen/thirty_two_dp"
                 android:layout_marginEnd="@dimen/sixteen_dp"
-                android:layout_marginBottom="@dimen/twelve_dp"
                 android:orientation="vertical"
                 app:layout_constraintTop_toBottomOf="@id/stream_announcement">
 
@@ -64,7 +65,6 @@
                     android:id="@+id/promo_container"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="@dimen/fifty_six_dp"
                     android:orientation="vertical"
                     android:visibility="gone">
 
@@ -108,15 +108,16 @@
                 android:id="@+id/startStreamContainer"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_margin="@dimen/twenty_four_dp"
+                android:layout_marginBottom="@dimen/twenty_four_dp"
                 android:background="@drawable/background_rounded_corner_grey_darkest_with_border_grey_black"
                 android:gravity="center"
                 android:orientation="vertical"
                 android:paddingLeft="@dimen/eight_dp"
+                android:layout_marginStart="@dimen/twenty_four_dp"
+                android:layout_marginEnd="@dimen/twenty_four_dp"
                 android:paddingRight="@dimen/eight_dp"
-                app:layout_constraintTop_toBottomOf="@id/top_container"
-                android:layout_marginBottom="@dimen/twenty_four_dp"
-                app:layout_constraintBottom_toBottomOf="parent">
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/top_container">
 
                 <TextView
                     android:id="@+id/start_streaming_tv"
@@ -149,7 +150,7 @@
                     android:id="@+id/btnSetupStream"
                     android:layout_width="wrap_content"
                     android:layout_height="@dimen/forty_eight_dp"
-                    android:layout_marginTop="@dimen/thirty_two_dp"
+                    android:layout_marginTop="@dimen/twenty_four_dp"
                     android:background="@drawable/background_round_corner_accent_20_dp"
                     android:drawableStart="@drawable/ic_play_arrow_24_px"
                     android:fontFamily="@font/space_semibold"
@@ -204,9 +205,91 @@
 
             </LinearLayout>
 
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="2dp"
+                android:layout_marginStart="@dimen/sixteen_dp"
+                android:layout_marginEnd="@dimen/sixteen_dp"
+                android:background="@drawable/background_gradient_start_grey_medium_end_grey_medium"
+                app:layout_constraintBottom_toBottomOf="@id/or"
+                app:layout_constraintTop_toTopOf="@id/or" />
+
+            <TextView
+                android:id="@+id/or"
+                style="@style/SpaceSemiBold12spGreyMediumNormal"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/sixteen_dp"
+                android:background="@drawable/background_rounded_corners_gray_black_20dp"
+                android:padding="@dimen/eight_dp"
+                android:text="OR"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/startStreamContainer" />
+
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/screenRecordContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/twenty_four_dp"
+                android:layout_marginTop="@dimen/sixteen_dp"
+                android:layout_marginBottom="@dimen/twenty_four_dp"
+                android:layout_marginEnd="@dimen/twenty_four_dp"
+                android:background="@drawable/background_rounded_corner_20dp_gray_darkest_with_border_gray_black"
+                android:padding="@dimen/twelve_dp"
+                app:layout_constraintTop_toBottomOf="@id/or">
+
+                <ImageView
+                    android:id="@+id/ivScreenRecorder"
+                    android:layout_width="@dimen/forty_dp"
+                    android:layout_height="@dimen/forty_dp"
+                    android:src="@drawable/ic_screen_recorder"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+                <TextView
+                    android:id="@+id/tvScreenRecorder"
+                    style="@style/Space16spWhiteBold"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/twelve_dp"
+                    android:text="Record video"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintStart_toEndOf="@id/ivScreenRecorder"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+                <ImageView
+                    android:layout_width="@dimen/twenty_four_dp"
+                    android:layout_height="@dimen/twenty_four_dp"
+                    android:layout_marginTop="@dimen/four_dp"
+                    android:layout_marginRight="@dimen/four_dp"
+                    android:layout_marginBottom="@dimen/four_dp"
+                    android:src="@drawable/ic_arrow_right"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+                <TextView
+                    android:id="@+id/newHighlighter"
+                    style="@style/SpaceBold10spWhiteNormal"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/eight_dp"
+                    android:background="@drawable/background_rounded_corner_light_red_eight_dp"
+                    android:paddingStart="@dimen/eight_dp"
+                    android:paddingTop="@dimen/two_dp"
+                    android:paddingEnd="@dimen/eight_dp"
+                    android:paddingBottom="@dimen/two_dp"
+                    android:text="@string/new_text"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintStart_toEndOf="@id/tvScreenRecorder"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
 
         </androidx.constraintlayout.widget.ConstraintLayout>
     </ScrollView>
-
-
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -29,13 +29,13 @@
         android:id="@+id/ProfileFragment"
         android:name="gg.turnip.streamer.ui.user.ProfileFragment"
         android:label="ProfileFragment"
-        tools:layout="@layout/fragment_profile"/>
+        tools:layout="@layout/fragment_profile" />
 
     <fragment
         android:id="@+id/clubDetailsFragment"
         android:name="com.rooms.ui.club.ClubDetailsFragment"
         android:label="fragment_club_details"
-        tools:layout="@layout/fragment_club_details" >
+        tools:layout="@layout/fragment_club_details">
         <argument
             android:name="roomId"
             app:argType="string" />
@@ -54,7 +54,7 @@
         android:id="@+id/personalRoomListFragment"
         android:name="com.rooms.ui.personal.PersonalRoomListFragment"
         android:label="fragment_personal_room_list"
-        tools:layout="@layout/fragment_personal_room_list" >
+        tools:layout="@layout/fragment_personal_room_list">
         <argument
             android:name="personalRoomList"
             app:argType="com.rooms.network.data.roomList.Room[]" />
@@ -69,7 +69,7 @@
     <fragment
         android:id="@+id/roomSettingsFragment"
         android:name="com.rooms.ui.settings.RoomSettingsFragment"
-        android:label="RoomSettingsFragment" >
+        android:label="RoomSettingsFragment">
 
         <argument
             android:name="roomId"
@@ -77,17 +77,17 @@
 
         <argument
             android:name="roomName"
-            app:argType="string"/>
+            app:argType="string" />
 
         <argument
             android:name="thumbnail"
             app:argType="string"
-            app:nullable="true"/>
+            app:nullable="true" />
 
         <argument
             android:name="inviteLink"
             app:argType="string"
-            app:nullable="true"/>
+            app:nullable="true" />
 
         <argument
             android:name="permissionList"
@@ -101,7 +101,7 @@
     <fragment
         android:id="@+id/roomMembersFragment"
         android:name="com.rooms.ui.settings.RoomMembersFragment"
-        android:label="RoomMembersFragment" >
+        android:label="RoomMembersFragment">
 
         <argument
             android:name="roomId"
@@ -121,17 +121,16 @@
     <fragment
         android:id="@+id/clubSettingsFragment"
         android:name="com.rooms.ui.club.setting.ClubSettingsFragment"
-        android:label="ClubSettingsFragment" >
-    </fragment>
+        android:label="ClubSettingsFragment"></fragment>
 
     <fragment
         android:id="@+id/clubMembersFragment"
         android:name="com.rooms.ui.club.setting.ClubMembersFragment"
-        android:label="ClubMembersFragment" >
+        android:label="ClubMembersFragment">
 
         <argument
             android:name="memberId"
-            app:argType="string"/>
+            app:argType="string" />
 
         <argument
             android:name="clubId"
@@ -139,7 +138,7 @@
 
         <argument
             android:name="isOwner"
-            app:argType="boolean"/>
+            app:argType="boolean" />
 
     </fragment>
     <fragment
@@ -154,18 +153,18 @@
 
         <argument
             android:name="channelName"
-            app:argType="string"  />
+            app:argType="string" />
         <argument
             android:name="token"
-            app:argType="string"/>
+            app:argType="string" />
 
         <argument
             android:name="channelKey"
-            app:argType="string"/>
+            app:argType="string" />
 
         <argument
             android:name="thumbnail"
-            app:argType="string"/>
+            app:argType="string" />
         <argument
             android:name="isNewelyCreatedRoom"
             app:argType="boolean" />
@@ -191,7 +190,7 @@
     <fragment
         android:id="@+id/RoomRegistrationFragment"
         android:name="com.rooms.ui.room.registration.RoomRegistrationFragment"
-        android:label="RoomRegistrationFragment" >
+        android:label="RoomRegistrationFragment">
         <argument
             android:name="registrationDetails"
             app:argType="com.rooms.network.data.roomdetails.RegistrationDetails"
@@ -205,16 +204,16 @@
     <fragment
         android:id="@+id/roomRegistrationDetailsFragment"
         android:name="com.rooms.ui.room.info.RoomRegistrationDetailsFragment"
-        android:label="RoomRegistrationDetailsFragment" >
+        android:label="RoomRegistrationDetailsFragment">
         <argument
             android:name="roomId"
             app:argType="string"
-            app:nullable="false"/>
+            app:nullable="false" />
     </fragment>
     <fragment
         android:id="@+id/inAppHeaderNotificationFragment"
         android:name="gg.turnip.in_app_notification.ui.InAppHeaderNotificationFragment"
-        android:label="InAppHeaderNotificationFragment" >
+        android:label="InAppHeaderNotificationFragment">
         <action
             android:id="@+id/action_inAppHeaderNotificationFragment_to_roomDetailsContainerFragment"
             app:destination="@id/roomDetailsContainerFragment" />
@@ -223,7 +222,7 @@
         android:id="@+id/sendDonationFragment"
         android:name="com.rooms.ui.room.donation.SendDonationFragment"
         android:label="fragment_send_donation"
-        tools:layout="@layout/fragment_send_donation" >
+        tools:layout="@layout/fragment_send_donation">
         <argument
             android:name="donationItem"
             app:argType="com.rooms.ui.room.donation.DonationItems" />
@@ -233,13 +232,17 @@
         android:id="@+id/KYCRegistrationFragment"
         android:name="gg.turnip.streamer.ui.kyc.registration.KYCRegistrationFragment"
         android:label="KYCRegisterFragment"
-        tools:layout="@layout/fragment_kyc_registration_form"/>
+        tools:layout="@layout/fragment_kyc_registration_form" />
 
     <fragment
         android:id="@+id/KYCDetailsFragment"
         android:name="gg.turnip.streamer.ui.kyc.details.KYCDetailsFragment"
         android:label="KYCDetailsFragment"
-        tools:layout="@layout/fragment_kyc_details"/>
+        tools:layout="@layout/fragment_kyc_details" />
+    <fragment
+        android:id="@+id/recordingListFragment"
+        android:name="gg.turnip.streamer.ui.screenRecorder.RecordingListFragment"
+        android:label="RecordingListFragment" />
     <fragment
         android:id="@+id/editProfileFragment"
         android:name="gg.turnip.streamer.ui.user.EditProfileFragment"

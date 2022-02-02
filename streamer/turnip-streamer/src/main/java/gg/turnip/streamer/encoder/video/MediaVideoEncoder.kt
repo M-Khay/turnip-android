@@ -6,7 +6,7 @@ import android.media.MediaFormat
 import gg.turnip.streamer.utils.Log
 import android.view.Surface
 import gg.turnip.streamer.network.RtmpPublisher
-import gg.turnip.streamer.recorder.MediaMP4Recorder
+//import gg.turnip.screenRecorder.recorder.VideoRecorder
 
 /**
  * Detail about bitrate and frame rate can be found at
@@ -17,8 +17,8 @@ class MediaVideoEncoder(
     private val width: Int,
     private val height: Int,
     private val rtmpPublisher: RtmpPublisher,
-    private val presentationTimeStampOffset: Long,
-    private val recorder: MediaMP4Recorder? = null
+    private val presentationTimeStampOffset: Long
+//    private val recorder: VideoRecorder? = null
 ) : MediaCodec.Callback() {
     private val TAG = MediaVideoEncoder::class.java.name
     private var timer = 1L

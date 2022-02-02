@@ -40,6 +40,12 @@
             app:launchSingleTop="true"
             app:popUpTo="@+id/nav_graph"
             app:popUpToInclusive="true" />
+        <action
+            android:id="@+id/action_StreamGameStartFragment_to_screenRecorderFragment"
+            app:destination="@id/screenRecorderFragment" />
+        <action
+            android:id="@+id/action_StreamGameStartFragment_to_recordingOngoingFragment"
+            app:destination="@id/recordingOngoingFragment" />
     </fragment>
 
     <fragment
@@ -84,6 +90,9 @@
         <action
             android:id="@+id/action_ProfileFragment_to_KYCDetailsFragment"
             app:destination="@id/KYCDetailsFragment" />
+        <action
+            android:id="@+id/action_ProfileFragment_to_recordingListFragment"
+            app:destination="@id/recordingListFragment" />
         <action
             android:id="@+id/action_ProfileFragment_to_editProfileFragment"
             app:destination="@id/editProfileFragment" />
@@ -212,6 +221,19 @@
         android:name="gg.turnip.streamer.ui.kyc.details.KYCDetailsFragment"
         android:label="KYCDetailsFragment"
         tools:layout="@layout/fragment_kyc_details"/>
+    <fragment
+        android:id="@+id/screenRecorderFragment"
+        android:name="gg.turnip.streamer.ui.screenRecorder.ScreenRecorderFragment"
+        android:label="ScreenRecorderFragment" />
+    <fragment
+        android:id="@+id/recordingListFragment"
+        android:name="gg.turnip.streamer.ui.screenRecorder.RecordingListFragment"
+        android:label="fragment_recroding_list"
+        tools:layout="@layout/fragment_recroding_list" />
+    <fragment
+        android:id="@+id/recordingOngoingFragment"
+        android:name="gg.turnip.streamer.ui.screenRecorder.RecordingOngoingFragment"
+        android:label="RecordingOngoingFragment" />
     <fragment
         android:id="@+id/editProfileFragment"
         android:name="gg.turnip.streamer.ui.user.EditProfileFragment"

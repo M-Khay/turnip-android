@@ -115,7 +115,7 @@
 
     </style>
 
-    <!--    nomeculature -->
+    <!--    nomenclature -->
     <!-- View(TV)_Background_Color_CornersDP_FontFamily_FontSize-->
 
     <style name="TVBackgroundGrayBlack12dpSpaceMedium16sp" parent="@android:style/TextAppearance">

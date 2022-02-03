@@ -9,6 +9,21 @@ import gg.turnip.realtime.firebaseDatabase.data.WatchPartyPlayerInfo
 
 class RealtimeDatabaseManager {
 
+    fun unsubscribeToAudioRoomChild(channelKey: String?, childEventListener: ChildEventListener) {
+        channelKey?.let {
+            Log.d(TAG, "unsubscribeToAudioRoom: $channelKey")
+            getRoomChildToObserve(it).removeEventListener(childEventListener)
+        }
+    }
+
+    fun subscribeToAudioRoomChild(channelKey: String?, childEventListener: ChildEventListener) {
+        channelKey?.let {
+            getRoomChildToObserve(channelKey).
+            addChildEventListener(childEventListener)
+            Log.d(TAG, "subscribeToAudioRoom: $channelKey")
+        }
+    }
+
     fun unsubscribeToAudioRoom(channelKey: String?, valueEventListener : ValueEventListener) {
         channelKey?.let {
             Log.d(TAG, "unsubscribeToAudioRoom: $channelKey")
@@ -32,8 +47,7 @@ class RealtimeDatabaseManager {
 
     fun subscribeToWatchParty(channelKey: String?, valueEventListener : ValueEventListener) {
         channelKey?.let {
-            getWatchPartyToObserve(channelKey)
-                .addValueEventListener(valueEventListener)
+            getWatchPartyToObserve(channelKey).addValueEventListener(valueEventListener)
         }
     }
 
@@ -68,6 +82,10 @@ class RealtimeDatabaseManager {
             Log.d(TAG, "unSubscribeToRoomChat: $channelKey $clubKey")
             getRoomChatToObserve(channelKey,clubKey).ref.child("message").removeEventListener(childEventListener)
         }
+    }
+
+    private fun getRoomChildToObserve(roomID: String) : Query {
+        return FirebaseDatabase.getInstance().reference.child("channels").child(roomID).child("members").orderByChild("score")
     }
 
     private fun getRoomToObserve(roomID: String) : Query {

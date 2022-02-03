@@ -13,8 +13,11 @@ interface TurnipRealTimeApi {
     fun connectIfNotConnected()
 
     //firebase database
+    fun subscribeToAudioRoomChild(channelKey: String?, childEventListener: ChildEventListener)
+    fun unsubscribeToAudioRoomChild(channelKey: String?, childEventListener: ChildEventListener)
     fun subscribeToAudioRoom(channelKey: String?, valueEventListener : ValueEventListener)
     fun unsubscribeToAudioRoom(channelKey: String?, valueEventListener : ValueEventListener)
+
     fun subscribeToWatchParty(key: String?, valueEventListener : ValueEventListener)
     fun unsubscribeToWatchParty(key: String?, valueEventListener : ValueEventListener)
     fun loginWithFirebaseApp(firebaseToken: String)

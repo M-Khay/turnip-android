@@ -316,6 +316,8 @@
     <string name="slow_more_alert_text">Slow mode is enabled.</string>
     <string name="chat_max_time_limit">Wait %d sec before sending same message</string>
     <string name="set_topic_text">Set a Topic</string>
+    <string name="raised_hands">Raised Hands</string>
+    <string name="react">React</string>
 
 
 </resources>

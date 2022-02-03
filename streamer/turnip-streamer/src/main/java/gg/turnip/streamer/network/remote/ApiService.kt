@@ -7,6 +7,9 @@ import gg.turnip.streamer.network.data.kyc.KYCDetailsResponse
 import gg.turnip.streamer.network.data.kyc.KYCMetaData
 import gg.turnip.streamer.network.data.overlay.GetOverlayUrlRequestBody
 import gg.turnip.streamer.network.data.overlay.GetOverlayUrlResponse
+import gg.turnip.streamer.network.data.recording.CreateRecordingRequest
+import gg.turnip.streamer.network.data.recording.CreateRecordingRequestData
+import gg.turnip.streamer.network.data.recording.CreateRecordingResponse
 import gg.turnip.streamer.network.data.stream.StreamHomeResponse
 import gg.turnip.streamer.network.data.thumbnail.GetThumbnailInfoResponse
 import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatReplyOverlayModel
@@ -154,8 +157,15 @@ interface ApiService {
         @Query("mimeType") mimeType : String,
         @Query("size") size : Long,
         @Query("reason") reason : String): Response<GetOverlayUrlResponse>
+    
+    @POST(ApiConstant.CREATE_RECORDING)
+    suspend fun createRecording(
+        @Body recordingData: CreateRecordingRequest
+    ) : Response<CreateRecordingResponse>
+
+    @POST(ApiConstant.END_RECORDING)
+    suspend fun endRecording(@Path("recordId") recordId: String) : Response<TurnipResponse>
 
     @POST(ApiConstant.LOGOUT)
     suspend fun logoutUser(): Response<ResponseBody>
-
 }

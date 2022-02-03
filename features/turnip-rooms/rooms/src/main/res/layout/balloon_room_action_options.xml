@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:background="@color/turnip_grey_darkest"
+    android:padding="@dimen/sixteen_dp"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <LinearLayout
+        android:id="@+id/interaction"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        app:layout_constraintTop_toTopOf="parent"
+        android:gravity="center"
+        app:layout_constraintStart_toStartOf="parent">
+
+    <ImageView
+        android:layout_width="@dimen/forty_dp"
+        android:layout_height="@dimen/forty_dp"
+        android:background="@drawable/ic_add_emoji_icon"/>
+
+    <TextView
+        android:id="@+id/react_text"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/react"
+        style="@style/Space14spWhiteBold"
+        android:layout_marginStart="@dimen/sixteen_dp"/>
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/raise_hands"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center"
+        app:layout_constraintStart_toStartOf="parent"
+        android:layout_marginTop="@dimen/sixteen_dp"
+        app:layout_constraintTop_toBottomOf="@id/interaction">
+
+    <ImageView
+        android:layout_width="@dimen/forty_dp"
+        android:layout_height="@dimen/forty_dp"
+        app:layout_constraintTop_toBottomOf="@id/interaction"
+        android:background="@drawable/ic_raised_hands_icon"/>
+
+    <TextView
+        android:id="@+id/raised_hands_text"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/raised_hands"
+        style="@style/Space14spWhiteBold"
+        android:layout_marginStart="@dimen/sixteen_dp"/>
+
+    </LinearLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

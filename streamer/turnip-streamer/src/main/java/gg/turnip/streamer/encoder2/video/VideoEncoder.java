@@ -13,6 +13,7 @@ import android.os.HandlerThread;
 import gg.turnip.analytics.AnalyticsApiImpl;
 import gg.turnip.crash_reporting.TurnipCrashReportingApi;
 import gg.turnip.platform.TurnipPlatformApiImpl;
+import gg.turnip.streamer.encoder2.video.exception.VideoEncoderInitializationException;
 import gg.turnip.streamer.utils.Constants;
 import gg.turnip.streamer.utils.Log;
 import android.util.Pair;
@@ -49,6 +50,8 @@ public class VideoEncoder extends BaseEncoder implements GetCameraData, BaseEnco
   private boolean spsPpsSetted = false;
   private boolean forceKey = false;
   private boolean hardwareRotation = false;
+  private TurnipCrashReportingApi reportingApi = TurnipPlatformApiImpl.INSTANCE.getApp().getAPI(TurnipCrashReportingApi.class);
+
 
   //surface to buffer encoder
   private Surface inputSurface;
@@ -103,12 +106,16 @@ public class VideoEncoder extends BaseEncoder implements GetCameraData, BaseEnco
         if (this.formatVideoEncoder == FormatVideoEncoder.YUV420Dynamical) {
           this.formatVideoEncoder = chooseColorDynamically(encoder);
           if (this.formatVideoEncoder == null) {
-            Log.e(TAG, "YUV420 dynamical choose failed");
+            String msg = "YUV420 dynamical choose failed";
+            Log.e(TAG, msg);
+            reportingApi.logException(new VideoEncoderInitializationException(msg));
             return false;
           }
         }
       } else {
-        Log.e(TAG, "Valid encoder not found");
+        String msg = "Valid encoder not found";
+        Log.e(TAG, msg);
+        reportingApi.logException(new VideoEncoderInitializationException(msg));
         return false;
       }
       MediaFormat videoFormat;
@@ -150,6 +157,7 @@ public class VideoEncoder extends BaseEncoder implements GetCameraData, BaseEnco
       return true;
     } catch (IOException | IllegalStateException e) {
       Log.e(TAG, "Create VideoEncoder failed.", e);
+      reportingApi.logException(new VideoEncoderInitializationException(e));
       return false;
     }
   }
@@ -178,7 +186,7 @@ public class VideoEncoder extends BaseEncoder implements GetCameraData, BaseEnco
         public void run() {
           while (running) {
             try {
-              getDataFromEncoder(null, VideoEncoder.this);
+              getDataFromEncoder(null, VideoEncoder.this,1);
             } catch (IllegalStateException e) {
               Log.i(TAG, "Encoding error", e);
             }
@@ -206,7 +214,6 @@ public class VideoEncoder extends BaseEncoder implements GetCameraData, BaseEnco
   @Override
   public void inputBufferNotAvailable(int bufferIndex) {
     long fiveMinutes = 5 * 60 * 1000;
-    TurnipCrashReportingApi reportingApi = TurnipPlatformApiImpl.INSTANCE.getApp().getAPI(TurnipCrashReportingApi.class);
     long currentTime = System.currentTimeMillis();
 
     if (!inputBufferUnavailable) { // once input buffer was available again then don't wait for 5 mins diff, treat it as fresh case
@@ -240,6 +247,9 @@ public class VideoEncoder extends BaseEncoder implements GetCameraData, BaseEnco
   }
 
   public void reset() {
+    reset(this.width, this.height);
+  }
+  public void reset(int width, int height) {
     AnalyticsApiImpl.INSTANCE.track(context, Constants.Analytics.VIDEO_ENCODER_RESET);
     stop();
     prepareVideoEncoder(width, height, fps, bitRate, rotation, hardwareRotation, iFrameInterval,
@@ -603,7 +613,7 @@ public class VideoEncoder extends BaseEncoder implements GetCameraData, BaseEnco
       @Override
       public void onInputBufferAvailable(@NonNull MediaCodec mediaCodec, int inBufferIndex) {
         try {
-          inputAvailable(mediaCodec, inBufferIndex, null);
+          inputAvailable(mediaCodec, inBufferIndex, null,1);
         } catch (IllegalStateException e) {
           Log.i(TAG, "Encoding error", e);
         }
@@ -613,7 +623,7 @@ public class VideoEncoder extends BaseEncoder implements GetCameraData, BaseEnco
       public void onOutputBufferAvailable(@NonNull MediaCodec mediaCodec, int outBufferIndex,
           @NonNull MediaCodec.BufferInfo bufferInfo) {
         try {
-          outputAvailable(mediaCodec, outBufferIndex, bufferInfo);
+          outputAvailable(mediaCodec, outBufferIndex, bufferInfo,1);
         } catch (IllegalStateException e) {
           Log.i(TAG, "Encoding error", e);
         }

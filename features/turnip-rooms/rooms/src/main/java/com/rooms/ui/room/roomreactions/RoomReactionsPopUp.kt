@@ -8,7 +8,7 @@ import com.skydoves.balloon.BalloonAnimation
 import com.skydoves.balloon.createBalloon
 import gg.turnip.streamer.utils.BalloonUtils
 
-class RoomReactionsPopUp : Balloon.Factory() {
+class RoomReactionsPopUp(val admin : Boolean) : Balloon.Factory() {
 
     override fun create(context: Context, lifecycle: LifecycleOwner?) = createBalloon(context) {
         setLayout(R.layout.popup_reaction_options)
@@ -18,7 +18,7 @@ class RoomReactionsPopUp : Balloon.Factory() {
         isRtlSupport(BalloonUtils.isRtlLayout())
         setCornerRadius(10f)
         setElevation(6)
-        setBackgroundDrawableResource(R.drawable.ic_reactions_background)
+        setBackgroundDrawableResource(if (admin) R.drawable.ic_reactions_background_admin else R.drawable.ic_reactions_background)
         setBalloonAnimation(BalloonAnimation.ELASTIC)
         setDismissWhenTouchOutside(true)
         setDismissWhenClicked(true)

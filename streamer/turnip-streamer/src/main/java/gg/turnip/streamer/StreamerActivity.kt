@@ -31,7 +31,7 @@ import gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container.infoba
 import gg.turnip.streamer.utils.*
 import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_PERMISSION
 import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_PERMISSION_READ_EXTERNAL_STORAGE
-import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_SCREEN_CAPTURE
+import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_SCREEN_CAPTURE_FOR_STREAMING
 import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_SELECT_OVERLAY_IMAGE
 import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_SELECT_THUMBNAIL_IMAGE
 import kotlinx.android.synthetic.main.content_main.*
@@ -154,7 +154,7 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
                     .currentState == Lifecycle.State.RESUMED
             ) {
                 if (!it) if (viewModel.rtmpUrl != null) {
-                    val intent = viewModel.dataIntentForScreenCapture
+                    val intent = viewModel.dataIntentForStreamingScreenCapture
                     intent?.apply {
                         putExtra(
                             RTMP_URL,
@@ -204,11 +204,11 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         when (requestCode) {
-            REQUEST_CODE_SCREEN_CAPTURE -> {
+            REQUEST_CODE_SCREEN_CAPTURE_FOR_STREAMING -> {
                 when (resultCode) {
                     Activity.RESULT_OK -> {
                         viewModel.fetchStreamDetails(this)
-                        viewModel.dataIntentForScreenCapture = data!!
+                        viewModel.dataIntentForStreamingScreenCapture = data!!
                     }
                     else -> Config.showErrorBottomSheet(
                         ErrorParam("Error", "Capture permission denied", "OK", null), this

@@ -24,6 +24,7 @@ object Constants {
     const val IS_FIRST_TIME_USER = "isFirstTimeUser"
     const val SHOULD_OPEN_INFOBAR_SETTINGS = "shouldOpenInfoBarSetting"
     const val STREAM_LIVE = "Stream Live"
+    const val RECORDING_ACTIVE = "Recording Active"
     const val TWITCH_URI_PATH = "/twitchOauthRedirect"
     const val YT_URI_PATH = "/googleOauthRedirect"
 

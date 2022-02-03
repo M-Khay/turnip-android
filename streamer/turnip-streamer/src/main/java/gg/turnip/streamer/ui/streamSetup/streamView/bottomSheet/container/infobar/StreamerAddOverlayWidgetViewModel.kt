@@ -253,7 +253,7 @@ class StreamerAddOverlayWidgetViewModel(private val context: Application) : Andr
 
         }catch (e: Exception) {
             TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)?.logException(e)
-            gg.turnip.streamer.utils.Log.d("Exception while reading image", e.message)
+            gg.turnip.streamer.utils.Log.d("Exception while reading image", e.message!!)
         }
 
     }

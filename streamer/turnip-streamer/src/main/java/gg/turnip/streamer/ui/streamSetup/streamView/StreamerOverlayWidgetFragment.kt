@@ -20,6 +20,7 @@ import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.Observer
+import androidx.lifecycle.observe
 import androidx.navigation.fragment.findNavController
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.engine.DiskCacheStrategy
@@ -43,10 +44,8 @@ import gg.turnip.streamer.ui.coachmark.CustomOverlayCoachmark
 import gg.turnip.streamer.ui.overlay.OverlayManager
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.AdditionalPermissionRationalBottomSheet
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.PermissionDescriptionBottomSheet
-import gg.turnip.streamer.utils.Constants
-import gg.turnip.streamer.utils.PermissionHelper
 import gg.turnip.streamer.utils.*
-import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_SCREEN_CAPTURE
+import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_SCREEN_CAPTURE_FOR_STREAMING
 import gg.turnip.streamer.utils.ui.CustomBannerTooltipHelper
 import gg.turnip.streamer.utils.ui.InfoBarTooltipHelper
 import gg.turnip.streamer.utils.ui.InfoTooltip
@@ -437,7 +436,7 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
 
         ScreenCaptureManager.requestPermission(
             requireParentFragment().requireParentFragment(),
-            REQUEST_CODE_SCREEN_CAPTURE
+            REQUEST_CODE_SCREEN_CAPTURE_FOR_STREAMING
         )
     }
 
@@ -600,10 +599,10 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
                 }
         })
 
-        sharedViewModel.overlayUploadLoader.observe(viewLifecycleOwner, {
+        sharedViewModel.overlayUploadLoader.observe(viewLifecycleOwner) {
             if (it) loading_view.visibility = View.VISIBLE
             else loading_view.visibility = View.GONE
-        })
+        }
 
         viewModel.showLoader.observe(viewLifecycleOwner, Observer {
             if (it) loading_view.visibility =

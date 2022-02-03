@@ -85,7 +85,7 @@ fun setBitmapToViewFromURI(context: Context, view: View, imageUri: String): Bitm
         view.upi.visibility = View.GONE
     } catch (e: Exception) {
         TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)?.logException(e)
-        gg.turnip.streamer.utils.Log.d("Exception while reading image", e.message)
+        gg.turnip.streamer.utils.Log.d("Exception while reading image", e.message!!)
     }
         return resultingBitmap?.bitmap
 }
@@ -142,7 +142,7 @@ fun setBitmapToViewFromCustomURI(context: Context, view: View, imageUri: String)
         view.upi.visibility = View.GONE
     } catch (e: Exception) {
         TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)?.logException(e)
-        gg.turnip.streamer.utils.Log.d("Exception while reading image", e.message)
+        gg.turnip.streamer.utils.Log.d("Exception while reading image", e.message!!)
     }
     return resultingBitmap?.bitmap
 }

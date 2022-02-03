@@ -98,7 +98,6 @@
                 android:layout_marginLeft="@dimen/twelve_dp"
                 android:text="@string/remove_club_admin"/>
         </LinearLayout>
-                android:text="@string/remove_club_admin"/>
 
         <LinearLayout
             android:id="@+id/removeFromClub"

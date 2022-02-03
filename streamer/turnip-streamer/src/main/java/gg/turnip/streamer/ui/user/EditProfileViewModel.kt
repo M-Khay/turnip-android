@@ -38,7 +38,7 @@ class EditProfileViewModel(private val context: Application) : AndroidViewModel(
                 )
             }
         } catch (e: Exception) {
-            Log.e("Error", e.message)
+            Log.e("Error", e.message!!)
         }
     }
 }

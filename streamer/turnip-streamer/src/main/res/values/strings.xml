@@ -118,6 +118,8 @@
     <string name="live">LIVE</string>
     <string name="ongoing_live_stream">Ongoing Live Stream</string>
     <string name="looks_like_you_have_an_ongoing_live_stream_end_stream_and_try_again">Looks like you have an ongoing live stream. End stream and try again.</string>
+    <string name="ongoing_recording">Ongoing Recording</string>
+    <string name="recording_ongoing_desc">Looks like you have an ongoing recording. End recording first before you can start a new recording/ streaming..</string>
     <string name="end_stream">End Stream</string>
 
     <string name="your_streaming_accounts">Your Streaming Accounts</string>
@@ -307,5 +309,22 @@
 
     <string name="payments_coming_soon_title">Payments coming soon...</string>
     <string name="payments_coming_soon_sub_title">Accepting payments in a room is not yet available in your region. We will enable it soon.</string>
+
+    <string name="record_quality_title">Recording Resolution</string>
+    <string name="record_quality_sub_title">Higher recording resolution means better quality and higher file size</string>
+
+    <string name="record_bitrate_title">Recording Bitrate</string>
+    <string name="record_bitrate_sub_title">Higher bitrate means larger file size</string>
+
+    <string name="record_frame_rate_title">Frame Rate</string>
+    <string name="record_frame_rate_sub_title">Higher FPS means smoother video but can affect performance</string>
+    <string name="stop_recording_confirmation_dialog_desc">Do you want to stop recording?</string>
+    <string name="stop_recording_confirmation_dialog_title">Stop Recording</string>
+
+    <string name="restart_recorder_msg">The recorder crashed unexpectedly. Should we try to reconnect to the record?</string>
+    <string name="restart_recorder_reconnect_btn">Record</string>
+
+    <string name="cancel_recording">Cancel recording?</string>
+    <string name="cancel_recording_desc">"Are you sure you want to cancel the Recording?"</string>
 
 </resources>

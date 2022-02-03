@@ -41,6 +41,7 @@ import gg.turnip.streamer.network.data.stream.StreamHomeResponse
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.service.StreamService
+import gg.turnip.streamer.service.isStreaming
 import gg.turnip.streamer.utils.*
 import gg.turnip.streamer.utils.Constants.STREAM_ANNOUNCEMENT
 import gg.turnip.tunrip_rooms_api.RoomsApi
@@ -68,9 +69,10 @@ class StreamGameStartFragment() : BaseNavFragment() {
                     StreamService::class.java
                 )
             ) {
-                if (!StreamService.endStreamDone) findNavController().navigate(
+                if (StreamService.streamState.isStreaming()) findNavController().navigate(
                     R.id.action_StreamGameStartFragment_to_StreamOngoingFragment
                 )
+                if(StreamService.recordingRunning) findNavController().navigate(R.id.action_StreamGameStartFragment_to_recordingOngoingFragment)
             }
 
 
@@ -203,9 +205,20 @@ class StreamGameStartFragment() : BaseNavFragment() {
 
             data.liveStreams?.let {
                 start_streaming_tv.text = getString(R.string.like_a_pro)
-                stream_desc.text = getString(R.string.join_x_streamers,it)
-                stream_desc.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_steam_strike,0,0,0)
+                stream_desc.text = getString(R.string.join_x_streamers, it)
+                stream_desc.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                    R.drawable.ic_steam_strike,
+                    0,
+                    0,
+                    0
+                )
             }
+
+            screenRecordContainer.setOnClickListener {
+                if (findNavController().currentDestination?.id == R.id.StreamGameStartFragment)
+                    findNavController().navigate(R.id.action_StreamGameStartFragment_to_screenRecorderFragment)
+            }
+            rootScroll.scrollTo(0,400)
 
         }
     }

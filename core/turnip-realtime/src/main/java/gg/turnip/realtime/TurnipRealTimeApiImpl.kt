@@ -58,6 +58,13 @@ class TurnipRealTimeApiImpl : TurnipRealTimeApi {
         pusherManager?.reconnectIfNotConnected()
     }
 
+    override fun subscribeToAudioRoomChild(
+        channelKey: String?,
+        childEventListener: ChildEventListener
+    ) {
+        firebaseDatabaseManager.subscribeToAudioRoomChild( channelKey, childEventListener)
+    }
+
     override fun subscribeToAudioRoom(
         channelKey: String?,
         valueEventListener: ValueEventListener
@@ -70,6 +77,13 @@ class TurnipRealTimeApiImpl : TurnipRealTimeApi {
         valueEventListener: ValueEventListener
     ) {
         firebaseDatabaseManager.unsubscribeToAudioRoom( channelKey, valueEventListener)
+    }
+
+    override fun unsubscribeToAudioRoomChild(
+        channelKey: String?,
+        childEventListener: ChildEventListener
+    ) {
+        firebaseDatabaseManager.unsubscribeToAudioRoomChild( channelKey, childEventListener)
     }
 
     override fun subscribeToWatchParty(key: String?, valueEventListener: ValueEventListener) {

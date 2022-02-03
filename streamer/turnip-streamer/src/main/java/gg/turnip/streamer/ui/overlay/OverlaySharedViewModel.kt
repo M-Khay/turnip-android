@@ -58,7 +58,7 @@ class OverlaySharedViewModel {
 
             chronometer.base = (baseTime)
         } catch (e: Exception) {
-            Log.e("Exception while showing stream elapsed time inside showElapsedTime()", e.message)
+            Log.e("Exception while showing stream elapsed time inside showElapsedTime()", e.message!!)
         }
 
         chronometer.start()

@@ -1,0 +1,193 @@
+package gg.turnip.screenRecorder.recorder
+
+import android.content.ContentValues
+import android.content.Context
+import android.database.Cursor
+import android.media.MediaCodec
+import android.media.MediaFormat
+import android.media.MediaMuxer
+import android.net.Uri
+import android.os.Environment
+import android.os.Handler
+import android.os.Looper
+import android.os.Message
+import android.provider.MediaStore
+import android.provider.OpenableColumns
+import gg.turnip.screenRecorder.util.Log
+import java.io.File
+import java.io.IOException
+import java.lang.Long
+import java.nio.ByteBuffer
+
+
+class VideoRecorder(val context: Context, looper: Looper) : Handler(looper) {
+
+    private val TAG = VideoRecorder::class.java.name
+    private var muxer: MediaMuxer? = null
+    private var muxerRunning = false
+    private var path: String? = null
+    private val startTime by lazy {
+        System.nanoTime() / 1000
+    }
+
+    data class RecorderData(
+        val byteBuffer: ByteBuffer,
+        val info: MediaCodec.BufferInfo,
+        val trackType: TrackType
+    )
+
+    data class TrackData(val trackType: TrackType, val format: MediaFormat)
+
+    enum class Action(val action: Int) {
+        START(0),
+        STOP(1),
+        WRITE(3),
+        ADD_TRACK(4),
+    }
+
+    enum class TrackType(val type: Int) {
+        VIDEO(0)
+    }
+
+    private val trackMap = mutableMapOf(TrackType.VIDEO to -1)
+
+    init {
+        setupMuxer()
+    }
+
+    private fun setupMuxer() {
+        muxer = try {
+            val folderName = "Video"
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+
+                val contentResolver = context.contentResolver
+
+                val contentValues = ContentValues().apply {
+
+                    put(
+                        MediaStore.MediaColumns.DISPLAY_NAME, "Screen-record-" +
+                                Long.toHexString(System.currentTimeMillis()) + ".mp4"
+                    )
+                    put(
+                        MediaStore.MediaColumns.RELATIVE_PATH,
+                        Environment.DIRECTORY_DCIM + File.separator + folderName
+                    )
+                }
+                val uri =
+                    contentResolver.insert(
+                        MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
+                        contentValues
+                    )
+                path = getFilePath(uri!!)
+                    MediaMuxer(
+                        path!!,
+                        MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4
+                    )
+            } else {
+                val filePath =
+                    Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DCIM + File.separator + folderName)
+                        .toString()
+
+                val outputFile = File(
+                    filePath, "Screen-record-" +
+                            Long.toHexString(System.currentTimeMillis()) + ".mp4"
+                )
+
+                if (outputFile.parentFile.exists().not()) {
+                    outputFile.parentFile.mkdirs()
+                }
+                MediaMuxer(outputFile.canonicalPath, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
+            }
+        } catch (ioe: IOException) {
+            throw java.lang.RuntimeException("MediaMuxer creation failed", ioe)
+        }
+    }
+
+    private fun getFilePath(uri: Uri): String? {
+        var path: String? = null
+        var cursor: Cursor? = context.contentResolver.query(uri, null, null, null, null)
+        if (cursor != null) {
+            cursor.moveToFirst()
+            path = cursor.getString(cursor.getColumnIndex(MediaStore.Images.Media.DATA))
+            cursor.close()
+        }
+        return path
+    }
+
+    private fun startRecordingProcessing() {
+        if (!muxerRunning && isTrackIDsPresent()) {
+            muxer?.start()
+            muxerRunning = true
+            startTime
+            Log.d(TAG, "muxer started")
+        }
+    }
+
+    fun stopRecordingProcessing() :String{
+        if (muxerRunning) {
+            muxerRunning = false
+            muxer?.apply {
+                stop()
+                release()
+            }
+            muxer = null
+            Log.d(TAG, "muxer stopped")
+        }
+        return path!!
+
+    }
+
+    private fun isTrackIDsPresent(): Boolean {
+        val vtrackId = trackMap[TrackType.VIDEO] ?: -1
+        return  vtrackId > -1
+    }
+
+
+    private  fun writeDataProcessing(data: RecorderData) {
+        val RecorderDataCopy = data
+        if (isTrackIDsPresent()) {
+            // if tracks were not added at the time of starting, then recorder will not start. So we need to ensure that it is started before adding data
+            startRecordingProcessing()
+            Log.d(TAG, "WritingData ${RecorderDataCopy.trackType.name} RecorderDataCopy |  pst: ${RecorderDataCopy.info.presentationTimeUs}")
+            trackMap[RecorderDataCopy.trackType]?.let {
+                    muxer?.writeSampleData(it, RecorderDataCopy.byteBuffer, RecorderDataCopy.info)
+                }
+        }
+
+    }
+
+    private fun addTrackProcessing(trackData: TrackData) {
+        muxer?.addTrack(trackData.format).let { trackId ->
+            if (trackId != null) trackMap[trackData.trackType] = trackId
+        }
+    }
+
+    override fun handleMessage(msg: Message) {
+        when (msg.what) {
+            Action.START.action -> startRecordingProcessing()
+            Action.ADD_TRACK.action -> addTrackProcessing(msg.obj as TrackData)
+            Action.WRITE.action -> writeDataProcessing(msg.obj as RecorderData)
+            Action.STOP.action -> stopRecordingProcessing()
+        }
+    }
+
+    fun startRecording() {
+        sendMessage(obtainMessage(Action.START.action))
+    }
+
+    fun addTrack(trackData: TrackData) {
+        sendMessage(obtainMessage(Action.ADD_TRACK.action, trackData))
+    }
+
+    /**
+     * Returns storage path
+     */
+    fun stopRecording(): String? {
+        sendMessage(obtainMessage(Action.STOP.action))
+        return path
+    }
+
+    fun writeData(recordData: RecorderData) {
+        sendMessage(obtainMessage(Action.WRITE.action, recordData))
+    }
+}

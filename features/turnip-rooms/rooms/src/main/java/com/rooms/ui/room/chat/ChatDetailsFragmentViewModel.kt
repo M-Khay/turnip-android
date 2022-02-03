@@ -22,17 +22,14 @@ class ChatDetailsFragmentViewModel (val context: Application) : AndroidViewModel
 
     private val messages : MutableList<RoomChatMessage> = mutableListOf()
 
-    var totalMessagesCount = 0
 
     private val roomChatChildListener: ChildEventListener = object : ChildEventListener {
 
         override fun onChildAdded(snapshot: DataSnapshot, previousChildName: String?) {
             val data = snapshot.getValue(RoomChatMessage::class.java)
-            totalMessagesCount++
             if (data != null && messages.find { it.pushKey == data.pushKey } == null)
                 messages.add(data)
                 roomChatFirebaseData.postValue(messages)
-                Log.d(TAG, "onChildAdded:  $data")
         }
 
         override fun onChildChanged(snapshot: DataSnapshot, previousChildName: String?) {
@@ -61,18 +58,6 @@ class ChatDetailsFragmentViewModel (val context: Application) : AndroidViewModel
     }
 
     fun subscribeToFirebaseDB(channelKey: String?, clubId :String?) {
-        totalMessagesCount = 0
-        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.getCurrentChatCount(channelKey,clubId
-        ) {
-            if (it.isSuccessful) {
-                it.result?.getValue(Int::class.java)?.let { count ->
-                    Log.d(TAG, "onMessagesCount : $count")
-                    if (count > 500) {
-                        totalMessagesCount = count - 500
-                    }
-                }
-            }
-        }
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
                 ?.subscribeToRoomChat(channelKey, clubId, roomChatChildListener)
     }
@@ -89,9 +74,17 @@ class ChatDetailsFragmentViewModel (val context: Application) : AndroidViewModel
     }
 
     fun setRoomOffset(userId: String,roomID: String, clubId: String?) {
-        if (messages.size > 0  && totalMessagesCount > 0) {
-            TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.setReadOffsetForRoom(
-                userId, roomID, clubId, ReadOffsetChat(messages.last().pushKey,totalMessagesCount))
+        if (messages.size > 0 ) {
+            TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.getCurrentChatCount(roomID,clubId
+            ) {
+                if (it.isSuccessful) {
+                    it.result?.getValue(Int::class.java)?.let { count ->
+                        Log.d(TAG, "onMessagesCount : $count")
+                        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.setReadOffsetForRoom(
+                            userId, roomID, clubId, ReadOffsetChat(messages.last().pushKey,count))
+                    }
+                }
+            }
         }
     }
 

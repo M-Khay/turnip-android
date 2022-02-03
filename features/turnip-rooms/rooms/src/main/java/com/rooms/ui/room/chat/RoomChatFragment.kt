@@ -638,12 +638,26 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         if (RoomCommonUtils.hasBypassMaxCharPermission(roomInfo?.permissions))
             character_count.visibility = View.GONE
         else
-            character_count.visibility = View.GONE
+            character_count.visibility = View.VISIBLE
+
         if (character_count.text.isEmpty())
             character_count.text = "0/$CHAT_TEXT_MAX_COUNT"
 
-        if (payments_text.text.isEmpty())
+        if (payments_text.text.isEmpty()) {
             submit_btn.visibility = View.GONE
+            showEnterChatView()
+        } else {
+            submit_btn.visibility = View.VISIBLE
+            showSendChatView()
+        }
+        showChatInputError(false, null)
+        timer_count.visibility = View.GONE
+
+        //enable submit_btn to handle edge case.
+        submit_btn.isEnabled = true
+        submit_btn.isClickable = true
+        roomChatVieModel.setIsSlowModeTimeOver(true)
+
     }
 
     private fun showChatInputError(show: Boolean, errorMessage: String?) {
@@ -699,11 +713,8 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                         if (timer_count.isVisible.not())
                             character_count.visibility = View.VISIBLE
                     }
-                    // only hide submit button if no text is present on screen
-                    if (payments_text.text.isEmpty())
-                        submit_btn.visibility = View.VISIBLE
-                    else
-                        submit_btn.visibility = View.VISIBLE
+
+                    submit_btn.visibility = View.VISIBLE
 
                 }
 
@@ -711,7 +722,11 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                     if (RoomCommonUtils.hasBypassMaxCharPermission(roomInfo?.permissions)) {
                         character_count.visibility = View.GONE
                     } else {
-                        character_count.visibility = View.GONE
+                        if (payments_text.text.isNullOrEmpty() || (timer_count.isVisible)) {
+                            character_count.visibility = View.GONE
+                        } else {
+                            character_count.visibility = View.VISIBLE
+                        }
                     }
                     // only hide submit button if no text is present on screen
                     if (payments_text.text.isEmpty())
@@ -819,7 +834,11 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                     roomChatVieModel.setIsSlowModeTimeOver(true)
                     timer_count.visibility = View.GONE
                     character_count.visibility = View.VISIBLE
-                    showSendChatView()
+                    if (payments_text.text.isEmpty()) {
+                        showEnterChatView()
+                    } else {
+                        showSendChatView()
+                    }
                 }
             }
         }

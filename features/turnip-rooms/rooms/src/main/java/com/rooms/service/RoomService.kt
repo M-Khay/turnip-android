@@ -1,7 +1,10 @@
 package com.rooms.service
 
 import android.annotation.SuppressLint
-import android.app.*
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
@@ -59,6 +62,10 @@ import gg.turnip.streamer.utils.Constants.ROOM_UID
 import gg.turnip.streamer.utils.Prefs
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.disposables.Disposable
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.*
 import kotlin.coroutines.CoroutineContext
 
@@ -80,9 +87,9 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
 
     private val coroutineContext: CoroutineContext get() = Job() + Dispatchers.Default
     private val scope = CoroutineScope(coroutineContext)
-    private var speakerNameLiveData : MutableLiveData<SpeakerData>? = MutableLiveData()
-    private var membersList : Map<String, RoomMemberInfo>? = null
-    private lateinit var repository : ApiClient
+    private var speakerNameLiveData: MutableLiveData<SpeakerData>? = MutableLiveData()
+    private var membersList: Map<String, RoomMemberInfo>? = null
+    private lateinit var repository: ApiClient
     private val _roomDetails: MutableLiveData<StatefulResult<RoomDetailsResponse>> =
         MutableLiveData()
 
@@ -132,7 +139,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
 
         repository = ApiClient(baseContext)
 
-        _roomDetails.observe(this,{
+        _roomDetails.observe(this, {
             if (it is Success<RoomDetailsResponse>) {
                 onRoomDetailsFetched(it)
             }
@@ -208,7 +215,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
                 if (data != null) {
                     val roomId = data.getString(ROOM_ID, null)
                     roomId?.let {
-                        fetchRoomDetails(roomId,baseContext)
+                        fetchRoomDetails(roomId, baseContext)
                     }
                 }
             }
@@ -219,10 +226,14 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
 
     private fun listenForRoomServiceEvents() {
         RoomRxBus.listen(RoomServiceEvent::class.java).subscribe {
-            when(it.eventType){
-                RoomServiceEventType.USER_VOLUME_CHANGED ->{
-                    val userVolumeUpdate : UserVolumeUpdate = Gson().fromJson(it.data, UserVolumeUpdate::class.java)
-                    mRoomManager?.updateUserAudioVolume( userVolumeUpdate.agoraId, userVolumeUpdate.newVolume)
+            when (it.eventType) {
+                RoomServiceEventType.USER_VOLUME_CHANGED -> {
+                    val userVolumeUpdate: UserVolumeUpdate =
+                        Gson().fromJson(it.data, UserVolumeUpdate::class.java)
+                    mRoomManager?.updateUserAudioVolume(
+                        userVolumeUpdate.agoraId,
+                        userVolumeUpdate.newVolume
+                    )
                 }
             }
         }
@@ -267,10 +278,10 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
         joinChannel(authToken, Prefs.getInt(ROOM_UID, 0), clientRole(data))
     }
 
-    private fun joinChannel(authToken : String, uid : Int, role : Int) {
+    private fun joinChannel(authToken: String, uid: Int, role: Int) {
         mRoomManager?.joinChannel(mChannelKey, authToken, uid, role)
         subscribeToPusherEvent()
-        AnalyticsApiImpl.trackOnFirebase(baseContext, Analytics.FA_ENTER_AUDIO_LOBBY,null)
+        AnalyticsApiImpl.trackOnFirebase(baseContext, Analytics.FA_ENTER_AUDIO_LOBBY, null)
         AnalyticsApiImpl.trackOnFacebook(baseContext, Analytics.FA_ENTER_AUDIO_LOBBY)
     }
 
@@ -313,7 +324,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
     }
 
     private fun onPusherEvent(pusherEvent: RoomPusherEvent?) {
-        pusherEvent?.let {
+        pusherEvent?.let { it ->
             when (it.eventType) {
                 EventType.KICK_ROOM.eventName -> {
                     onKickRoom(it)
@@ -325,19 +336,20 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
                 EventType.CLUB_ROLE_CHANGE.eventName -> {
                     //
                 }
-                EventType.UPDATE_PUBLISHER.eventName->{
+                EventType.UPDATE_PUBLISHER.eventName -> {
                     mRoomManager?.changeUserRole(
-                        if(it.payload?.publisher == true)
+                        if (it.payload?.publisher == true)
                             RoomManager.AGORA_CLIENT_ROLE_BROADCASTER
                         else
                             RoomManager.AGORA_CLIENT_ROLE_AUDIENCE
                     )
                     mRoomManager?.muteMic()
                 }
-                EventType.ROOM_TOGGLE_AUDIENCE.eventName ->{
-                    val self = it.payload?.members?.find { it.agoraUid == Prefs.getInt(Constants.ROOM_UID) }
+                EventType.ROOM_TOGGLE_AUDIENCE.eventName -> {
+                    val self =
+                        it.payload?.members?.find { it.agoraUid == Prefs.getInt(Constants.ROOM_UID) }
                     mRoomManager?.changeUserRole(
-                        if(self?.publisher == true)
+                        if (self?.publisher == true)
                             RoomManager.AGORA_CLIENT_ROLE_BROADCASTER
                         else
                             RoomManager.AGORA_CLIENT_ROLE_AUDIENCE
@@ -347,14 +359,68 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
                         mRoomManager?.muteMic()
                     else {
                         val state = mRoomManager?.isMicEnabled()
-                        if(state == false){
+                        if (state == false) {
                             mRoomManager?.muteMic()
-                        }else{
+                        } else {
                             mRoomManager?.unMuteMic()
                         }
                     }
                 }
-                EventType.ROOM_UPDATE_MEMBERS.eventName->{
+
+                EventType.ROOM_TOGGLE_AUDIENCE_V2.eventName -> {
+                    when (it.payload?.hasAudience) {
+                        true -> {
+                            val self = it.payload.speakers?.find { speakerId ->
+                                speakerId == Prefs.getInt(Constants.ROOM_UID)
+                            }
+                            if (self == null) {
+                                mRoomManager?.changeUserRole(RoomManager.AGORA_CLIENT_ROLE_AUDIENCE)
+                                val state = mRoomManager?.isMicEnabled()
+                                if (state == false) {
+                                    mRoomManager?.muteMic()
+                                } else {
+                                    mRoomManager?.unMuteMic()
+                                }
+                            } else {
+//                                mRoomManager?.changeUserRole(RoomManager.AGORA_CLIENT_ROLE_BROADCASTER)
+//                                mRoomManager?.muteMic()
+                            }
+                        }
+                        false -> {
+                            mRoomManager?.changeUserRole(
+                                RoomManager.AGORA_CLIENT_ROLE_BROADCASTER
+                            )
+                            val state = mRoomManager?.isMicEnabled()
+                            if (state == false) {
+                                mRoomManager?.muteMic()
+                            } else {
+                                mRoomManager?.unMuteMic()
+                            }
+                        }
+                        else -> {
+
+                        }
+                    }
+
+//                    mRoomManager?.changeUserRole(
+//                        if(self?.publisher == true)
+//                            RoomManager.AGORA_CLIENT_ROLE_BROADCASTER
+//                        else
+//                            RoomManager.AGORA_CLIENT_ROLE_AUDIENCE
+//                    )
+//
+//                    if (self?.publisher == false)
+//                        mRoomManager?.muteMic()
+//                    else {
+//                        val state = mRoomManager?.isMicEnabled()
+//                        if(state == false){
+//                            mRoomManager?.muteMic()
+//                        }else{
+//                            mRoomManager?.unMuteMic()
+//                        }
+//                    }
+                }
+                EventType.ROOM_UPDATE_MEMBERS.eventName -> {
 //                    mRoomManager?.getUsersAudioOutputVolume()?.keys?.forEach {
 //
 //                    }
@@ -379,7 +445,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
             )
             mRoomManager?.leaveChannel()
             leaveChatChannel()
-            AnalyticsApiImpl.trackOnFirebase(baseContext, Analytics.FA_LEAVE_ROOM,null)
+            AnalyticsApiImpl.trackOnFirebase(baseContext, Analytics.FA_LEAVE_ROOM, null)
             AnalyticsApiImpl.trackOnFacebook(baseContext, Analytics.FA_LEAVE_ROOM)
         }
     }
@@ -546,7 +612,8 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
 
     private fun subscribeToChannelPusher() {
         PusherEventListener.subscribeToRoomEvent(mChannelKey)
-        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.subscribeToAudioRoom(mChannelKey,valueEventListener)
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
+            ?.subscribeToAudioRoom(mChannelKey, valueEventListener)
     }
 
     private fun setUpRawPlaybackAudio() {
@@ -568,7 +635,8 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
             mRoomManager?.resetDefaults()
         }
         if (this::mChannelKey.isInitialized) {
-            TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.unsubscribeToAudioRoom(mChannelKey,valueEventListener)
+            TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
+                ?.unsubscribeToAudioRoom(mChannelKey, valueEventListener)
             unSubscribeToChannelPusher()
             clearRoomInfo()
         }
@@ -579,8 +647,12 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
     }
 
     private fun updateRoomInfo() {
-        TurnipPlatformApiImpl.getApp().getAPI(TurnipAudioApi::class.java)?.updateRoomInfo(RoomData(mChannelName,mThumnailUrl,mChannelKey,mRoomId,
-            getMemberCount()))
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipAudioApi::class.java)?.updateRoomInfo(
+            RoomData(
+                mChannelName, mThumnailUrl, mChannelKey, mRoomId,
+                getMemberCount()
+            )
+        )
     }
 
     private fun clearRoomInfo() {
@@ -622,11 +694,15 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
 
     override fun onProminentSpeakerChanged(uId: Int, volume: Int) {
         if (0 == uId) {
-            speakerNameLiveData?.postValue(SpeakerData("You","",volume,getMemberCount()))
+            speakerNameLiveData?.postValue(SpeakerData("You", "", volume, getMemberCount()))
             Log.d(TAG, "onProminentSpeakerChanged: self")
         } else if (-1 == uId) {
-            speakerNameLiveData?.postValue(SpeakerData("" +
-                    "","",volume,getMemberCount()))
+            speakerNameLiveData?.postValue(
+                SpeakerData(
+                    "" +
+                            "", "", volume, getMemberCount()
+                )
+            )
             Log.d(TAG, "onProminentSpeakerChanged: none")
         } else {
 /*            CoroutineScope(Main).launch {
@@ -639,7 +715,14 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
             if (membersList != null) {
                 val member = membersList?.values?.firstOrNull { it.agoraUid == uId }
                 member?.let {
-                    speakerNameLiveData?.postValue(SpeakerData(it.firstName,it.profilePicUrl,volume,getMemberCount()))
+                    speakerNameLiveData?.postValue(
+                        SpeakerData(
+                            it.firstName,
+                            it.profilePicUrl,
+                            volume,
+                            getMemberCount()
+                        )
+                    )
                 }
             }
         }
@@ -730,32 +813,33 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
     }
 
     private val valueEventListener: ValueEventListener = object : ValueEventListener {
-            override fun onDataChange(snapshot: DataSnapshot) {
-                try {
-                    val data: RoomInfoResponse? = snapshot.getValue(RoomInfoResponse::class.java)
-                    if (mRoomId == data?.roomId) {
-                        membersList = data.members
-                        updateRoomInfo()
-                        onProminentSpeakerChanged(-1,0)
+        override fun onDataChange(snapshot: DataSnapshot) {
+            try {
+                val data: RoomInfoResponse? = snapshot.getValue(RoomInfoResponse::class.java)
+                if (mRoomId == data?.roomId) {
+                    membersList = data.members
+                    updateRoomInfo()
+                    onProminentSpeakerChanged(-1, 0)
 //                        clearUserRoomAudioVolume(data.members)
-                        Log.d(TAG, "onDataChange: members ${membersList?.size}")
-                    }
-                } catch (e: Exception) {
-                    Log.e(TAG, "onDataChange: ${e.localizedMessage}", e)
+                    Log.d(TAG, "onDataChange: members ${membersList?.size}")
                 }
-
+            } catch (e: Exception) {
+                Log.e(TAG, "onDataChange: ${e.localizedMessage}", e)
             }
 
-            override fun onCancelled(error: DatabaseError) {
-                gg.turnip.streamer.utils.Log.e(TAG, "Can't listen to query $error", error.toException())
-            }
         }
+
+        override fun onCancelled(error: DatabaseError) {
+            gg.turnip.streamer.utils.Log.e(TAG, "Can't listen to query $error", error.toException())
+        }
+    }
 
 //    private fun clearUserRoomAudioVolume(membersList: HashMap<String, RoomMemberInfo>?) {
 //
 //        mRoomManager?.clearUserRoomAudioVolumneData(membersList?.keys)
 //    }
 
-    private fun getMemberCount() : Int = if (membersList.isNullOrEmpty()) mRoomManager!!.getMemberCount() else membersList!!.size
+    private fun getMemberCount(): Int =
+        if (membersList.isNullOrEmpty()) mRoomManager!!.getMemberCount() else membersList!!.size
 
 }

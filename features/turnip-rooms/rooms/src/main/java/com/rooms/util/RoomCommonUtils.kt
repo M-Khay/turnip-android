@@ -125,7 +125,18 @@ object RoomCommonUtils {
         if (permissions.isNullOrEmpty()) return false
         return permissions.firstOrNull { it == "deleteChat_room" } != null
     }
-
+    fun hasBypassSlowModePermission(permissions: List<String>?): Boolean {
+        if (permissions.isNullOrEmpty()) return false
+        return permissions.firstOrNull { it == "bypassSlowMode_room" } != null
+    }
+    fun hasBypassMaxCharPermission(permissions: List<String>?): Boolean {
+        if (permissions.isNullOrEmpty()) return false
+        return permissions.firstOrNull { it == "bypassMaxCharLimit_room" } != null
+    }
+    fun hasBypassSameChatTimeoutPermission(permissions: List<String>?): Boolean {
+        if (permissions.isNullOrEmpty()) return false
+        return permissions.firstOrNull { it == "bypassSameChatTimeout_room" } != null
+    }
 
     fun hasFetchMemberPermission(permissions: List<String>): Boolean {
         if (permissions.isNullOrEmpty()) return false

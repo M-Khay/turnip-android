@@ -15,6 +15,7 @@ import com.rooms.firebaseDatabase.data.RoomInfoResponse
 import com.rooms.firebaseDatabase.data.WatchPartyResponse
 import com.rooms.network.data.editroom.EditAudioLobbySettingsRequest
 import com.rooms.network.data.editroom.HostNoteData
+import com.rooms.network.data.editroom.ToggleSlowModelRequest
 import com.rooms.network.data.editroom.UpdateHostNote
 import com.rooms.network.data.registration.DoRegistrationResponse
 import com.rooms.network.data.registration.DoRoomRegistrationRequest
@@ -73,6 +74,10 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
         MutableLiveData()
     val audioLobbySetting: LiveData<StatefulResult<RoomDetailsResponse>> get() = _audioLobbySetting
 
+    private val _chatSettings: MutableLiveData<StatefulResult<RoomDetailsResponse>> =
+        MutableLiveData()
+    val chatSettings: LiveData<StatefulResult<RoomDetailsResponse>> get() = _chatSettings
+
     val roomStatusEvent: MutableLiveData<RoomEvent> = MutableLiveData()
 
     val watchPartyFirebaseDBData: MutableLiveData<WatchPartyResponse> = MutableLiveData()
@@ -103,14 +108,14 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
         context: Context
     ) {
         scope.launch(com.rooms.network.remote.ApiConstant.context) {
-            try{
-            val data =
-                StatefulResponseHandler(_roomRegistrationResponse) {
-                    repository.doRoomRegistration(roomRegistrationRequest)
-                }.handleResponse(
-                    context
-                )
-            Log.d("RoomsDetailsResponse", data.toString())
+            try {
+                val data =
+                    StatefulResponseHandler(_roomRegistrationResponse) {
+                        repository.doRoomRegistration(roomRegistrationRequest)
+                    }.handleResponse(
+                        context
+                    )
+                Log.d("RoomsDetailsResponse", data.toString())
             } catch (e: Exception) {
                 TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
                     ?.logExceptionWithMessage(e, "API : api/v1/order/")
@@ -152,14 +157,14 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
 
     fun updateNoteFromHost(context: Context, text: String, roomId: String) {
         scope.launch(ApiConstant.context) {
-            try{
-            val data =
-                StatefulResponseHandler(_hostNote) {
-                    repository.updateHostNote(roomId, UpdateHostNote(HostNoteData(text)))
-                }.handleResponse(
-                    context
-                )
-            Log.d("HostNoteResponse", data.toString())
+            try {
+                val data =
+                    StatefulResponseHandler(_hostNote) {
+                        repository.updateHostNote(roomId, UpdateHostNote(HostNoteData(text)))
+                    }.handleResponse(
+                        context
+                    )
+                Log.d("HostNoteResponse", data.toString())
             } catch (e: Exception) {
                 TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
                     ?.logExceptionWithMessage(e, "API : /api/v1/rooms/{roomId}")
@@ -170,17 +175,20 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
 
     fun getRoomRegistrationDetails(context: Context, roomId: String) {
         scope.launch(ApiConstant.context) {
-            try{
-            val data =
-                StatefulResponseHandler(_roomRegistrationDetails) {
-                    repository.getRoomRegistrationEntries(roomId)
-                }.handleResponse(
-                    context
-                )
-            Log.d("RoomRegistrationResponse", data.toString())
+            try {
+                val data =
+                    StatefulResponseHandler(_roomRegistrationDetails) {
+                        repository.getRoomRegistrationEntries(roomId)
+                    }.handleResponse(
+                        context
+                    )
+                Log.d("RoomRegistrationResponse", data.toString())
             } catch (e: Exception) {
                 TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
-                    ?.logExceptionWithMessage(e, "API :/api/v1/rooms/{roomId}/registration/responses")
+                    ?.logExceptionWithMessage(
+                        e,
+                        "API :/api/v1/rooms/{roomId}/registration/responses"
+                    )
 
             }
         }
@@ -198,7 +206,7 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
 
     fun deleteRoom(roomId: String, context: Activity) {
         scope.launch(ApiConstant.context) {
-            try{
+            try {
                 val data =
                     StatefulResponseHandler(_roomDeleteResponse) {
                         repository.deleteRoom(roomId)
@@ -214,7 +222,11 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
         }
     }
 
-    fun editAudioLobbySettings(roomId: String,context: Context, editAudioLobbySettingsRequest : EditAudioLobbySettingsRequest) {
+    fun editAudioLobbySettings(
+        roomId: String,
+        context: Context,
+        editAudioLobbySettingsRequest: EditAudioLobbySettingsRequest
+    ) {
         scope.launch(ApiConstant.context) {
             try {
                 val data =
@@ -233,12 +245,29 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
         }
     }
 
-    fun createWatchParty(roomID: String, url : String, title: String) {
+    fun editChatRoomSettings(roomId: String, toggleSlowModelRequest: ToggleSlowModelRequest) {
         scope.launch(ApiConstant.context) {
-            try{
+            try {
+
+                StatefulResponseHandler(_chatSettings) {
+                    repository.toggleSlowModeForChats(roomId, toggleSlowModelRequest)
+                }.handleResponse(
+                    context
+                )
+            } catch (e: Exception) {
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : api/v1/clubs/{clubId}")
+
+            }
+        }
+    }
+
+    fun createWatchParty(roomID: String, url: String, title: String) {
+        scope.launch(ApiConstant.context) {
+            try {
                 val data =
                     StatefulResponseHandler(_addWatchPartyResponse) {
-                        repository.createWatchParty(roomID, CreateWatchPartyRequest(url,title))
+                        repository.createWatchParty(roomID, CreateWatchPartyRequest(url, title))
                     }.handleResponse(
                         context
                     )
@@ -297,8 +326,9 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.unsubscribeToWatchParty(channelKey,watchPartyListener)
     }
 
-    fun updateWatchPartyPlayerInfo(roomId: String,playerInfo: WatchPartyPlayerInfo) {
-        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.updatePlayerInfo(roomId,playerInfo)
+    fun updateWatchPartyPlayerInfo(roomId: String, playerInfo: WatchPartyPlayerInfo) {
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
+            ?.updatePlayerInfo(roomId, playerInfo)
     }
 
     fun getMembersCount() = publisherList.size + audienceList.size
@@ -374,7 +404,7 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
         }
     }
 
-    fun removeMember(roomId: String,userId: String, context: Context) {
+    fun removeMember(roomId: String, userId: String, context: Context) {
         scope.launch(ApiConstant.context) {
             try {
                 val data =
@@ -393,7 +423,7 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
     }
 
 
-    fun banMember(roomId : String,userId: String, context: Context) {
+    fun banMember(roomId: String, userId: String, context: Context) {
         scope.launch(ApiConstant.context) {
             try {
                 val data =

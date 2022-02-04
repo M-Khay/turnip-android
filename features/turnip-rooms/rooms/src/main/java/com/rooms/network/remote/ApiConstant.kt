@@ -47,6 +47,7 @@ object ApiConstant {
     const val RAISE_HAND = "/api/v1/rooms/{roomId}/raise_hand"
     const val UPDATE_ROOM_REACTION = "/api/v1/rooms/{roomId}/interaction"
     const val CREATE_WATCH_PARTY = "/api/v1/rooms/{roomId}/watchParty"
+    const val GET_UPLOAD_URL = "/api/v1/uploadUrl"
 
 
     const val GOOGLE_AUTH = "api/v1/oauth/callback/google"

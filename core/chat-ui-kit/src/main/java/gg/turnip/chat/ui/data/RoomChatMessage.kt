@@ -11,5 +11,10 @@ data class RoomChatMessage(
     val profilePic: String = "",
     val pushKey: String = "",
     val deleted: Boolean = false,
-    val senderId: String = ""
+    val senderId: String = "",
+    val type: String? = null,
+    val objectKey:String? =null,
+    var roomId: String?=null,
+    var clubId: String?= null
+
 )

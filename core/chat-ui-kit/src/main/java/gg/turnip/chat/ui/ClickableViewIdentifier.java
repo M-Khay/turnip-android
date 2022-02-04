@@ -5,5 +5,6 @@ public enum ClickableViewIdentifier {
     Chat,
     Profile,
     QuoteReply,
+    Image
     ;
 }

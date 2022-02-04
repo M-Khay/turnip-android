@@ -4,6 +4,7 @@ import android.util.Log
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.*
 import gg.turnip.realtime.firebaseDatabase.data.ChatMessage
+import gg.turnip.realtime.firebaseDatabase.data.ImageChatMessageData
 import gg.turnip.realtime.firebaseDatabase.data.ReadOffsetChat
 import gg.turnip.realtime.firebaseDatabase.data.WatchPartyPlayerInfo
 
@@ -95,20 +96,58 @@ class RealtimeDatabaseManager {
         ) { error, ref -> Log.d(TAG, "onComplete: $error") }
     }
 
-    private fun getRoomChatToObserve(roomID: String, clubKey: String) : Query {
-        return FirebaseDatabase.getInstance().reference.child("room-chat").child(clubKey).child(roomID)
+    private fun getRoomChatToObserve(roomID: String, clubKey: String): Query {
+        return FirebaseDatabase.getInstance().reference.child("room-chat").child(clubKey)
+            .child(roomID)
+    }
+
+    private fun getRoomImageChatDataToObserve(roomID: String, clubKey: String): Query {
+        return FirebaseDatabase.getInstance().reference.child("room-chat-data").child("images")
+            .child(clubKey).child(roomID)
     }
 
     fun sendMessage(roomID: String?, clubId: String?, message: ChatMessage) {
         if (roomID != null && clubId != null) {
-            val messageRef = getRoomChatToObserve(roomID,clubId).ref
+            val messageRef = getRoomChatToObserve(roomID, clubId).ref
             val ref = messageRef.child("message").ref.push()
-            message.pushKey= ref.key
+            message.pushKey = ref.key
             Log.d(TAG, "sendMessage: $roomID $clubId $message")
-            ref.setValue(message) {
-                    error, reference -> Log.d(TAG, "chat onComplete: $reference $error ")
+            ref.setValue(message) { error, reference ->
+                Log.d(TAG, "chat onComplete: $reference $error ")
             }
-            FirebaseDatabase.getInstance().reference.child("room-chat-meta").child(clubId).child(roomID).child("counter").setValue(ServerValue.increment(1))
+            FirebaseDatabase.getInstance().reference.child("room-chat-meta").child(clubId)
+                .child(roomID).child("counter").setValue(ServerValue.increment(1))
+        }
+    }
+
+    fun sendImageMessage(
+        roomID: String?,
+        clubId: String?,
+        message: ChatMessage,
+        imageMessageData: ImageChatMessageData
+    ) {
+        if (roomID != null && clubId != null) {
+            val messageDataRef = getRoomImageChatDataToObserve(roomID, clubId).ref
+            val ref = messageDataRef.push()
+            message.objectKey = ref.key
+            Log.d(TAG, "sendMessage: $roomID $clubId $message")
+            ref.setValue(imageMessageData) { error, reference ->
+                Log.d(TAG, "chat onComplete: $reference $error ")
+            }
+            sendMessage(roomID, clubId, message)
+        }
+    }
+
+    fun getImageMessageData(
+        roomID: String?,
+        clubId: String?,
+        objectKey: String?,
+        valueEventListener: ValueEventListener
+    )  {
+        if (roomID != null && clubId != null && objectKey!=null) {
+            val snapshot =
+                FirebaseDatabase.getInstance().reference.child("room-chat-data").child("images")
+                    .child(clubId).child(roomID).child(objectKey).addValueEventListener(valueEventListener)
         }
     }
 

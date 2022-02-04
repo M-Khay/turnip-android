@@ -130,7 +130,6 @@ class ChatsListAdapter :
         return messageList?.size ?: 0
     }
 
-
     interface ChatAdapterListener {
         fun onLongPress(pushKey: String)
     }
@@ -188,5 +187,10 @@ class ChatsListAdapter :
         longClickListener = listener
     }
 
+
+    override fun getItemViewType(position: Int): Int {
+        val message: RoomChatMessage = getItem(position)
+        return MessageViewHolderFactory.getViewType(message)
+    }
 
 }

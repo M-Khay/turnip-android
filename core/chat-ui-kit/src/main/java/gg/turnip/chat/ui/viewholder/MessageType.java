@@ -4,27 +4,41 @@ package gg.turnip.chat.ui.viewholder;
  * Represents type of messages.
  */
 public enum MessageType {
-    VIEW_TYPE_USER_MESSAGE_ME(0),
-    VIEW_TYPE_USER_MESSAGE_OTHER(1),
-    VIEW_TYPE_FILE_MESSAGE_ME(2),
-    VIEW_TYPE_FILE_MESSAGE_OTHER(3),
-    VIEW_TYPE_FILE_MESSAGE_IMAGE_ME(4),
-    VIEW_TYPE_FILE_MESSAGE_IMAGE_OTHER(5),
-    VIEW_TYPE_FILE_MESSAGE_VIDEO_ME(6),
-    VIEW_TYPE_FILE_MESSAGE_VIDEO_OTHER(7),
-    VIEW_TYPE_ADMIN_MESSAGE(8),
-    VIEW_TYPE_TIME_LINE(9),
-    VIEW_TYPE_UNKNOWN_MESSAGE_ME(10),
-    VIEW_TYPE_UNKNOWN_MESSAGE_OTHER(11);
+    VIEW_TYPE_USER_MESSAGE_ME("text", 0),
+    VIEW_TYPE_USER_MESSAGE_OTHER("text", 1),
+    VIEW_TYPE_FILE_MESSAGE_ME("file", 2),
+    VIEW_TYPE_FILE_MESSAGE_OTHER("file", 3),
+    VIEW_TYPE_FILE_MESSAGE_IMAGE_ME("image", 4),
+    VIEW_TYPE_FILE_MESSAGE_IMAGE_OTHER("image", 5),
+    VIEW_TYPE_FILE_MESSAGE_VIDEO_ME("video", 6),
+    VIEW_TYPE_FILE_MESSAGE_VIDEO_OTHER("video", 7),
+    VIEW_TYPE_ADMIN_MESSAGE("admin", 8),
+    VIEW_TYPE_TIME_LINE("time_line", 9),
+    VIEW_TYPE_UNKNOWN_MESSAGE_ME("unknown", 10),
+    VIEW_TYPE_UNKNOWN_MESSAGE_OTHER("unknown", 11);
 
+    String type;
     int value;
-    MessageType(int value) {
+
+    MessageType(String type, int value) {
         this.value = value;
+        this.type = type;
     }
 
     public int getValue() {
         return value;
     }
+
+    public static MessageType from(String type) {
+        for (MessageType t : values()) {
+            if (type != null)
+                if (t.type.equalsIgnoreCase(type)) {
+                    return t;
+                }
+        }
+        return VIEW_TYPE_USER_MESSAGE_OTHER;
+    }
+
 
     public static MessageType from(int value) {
         for (MessageType type : values()) {
@@ -34,4 +48,5 @@ public enum MessageType {
         }
         return VIEW_TYPE_ADMIN_MESSAGE;
     }
+
 }

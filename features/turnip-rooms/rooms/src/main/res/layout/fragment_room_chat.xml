@@ -71,18 +71,30 @@
 
         </LinearLayout>
 
+        <ImageView
+            android:id="@+id/upload_image"
+            android:layout_width="@dimen/forty_dp"
+            android:layout_height="@dimen/forty_dp"
+            android:layout_marginEnd="@dimen/sixteen_dp"
+            android:src="@drawable/ic_image_upload_icon"
+            android:visibility="visible"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="@id/reply_in_chat"
+            />
 
 
         <ImageView
             android:id="@+id/pin_place"
             android:layout_width="@dimen/forty_dp"
             android:layout_height="@dimen/forty_dp"
-            android:layout_marginEnd="@dimen/sixteen_dp"
             android:src="@drawable/ic_pinned_note"
             android:visibility="visible"
+            android:layout_marginEnd="@dimen/twelve_dp"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="@id/reply_in_chat"
+            app:layout_constraintEnd_toStartOf="@id/upload_image"
            />
+
+
 
         <ImageView
             android:id="@+id/submit_btn"

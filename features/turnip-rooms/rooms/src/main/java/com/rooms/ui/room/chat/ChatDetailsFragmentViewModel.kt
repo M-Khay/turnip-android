@@ -1,19 +1,56 @@
 package com.rooms.ui.room.chat
 
 import android.app.Application
+import android.content.Context
+import android.graphics.ImageDecoder
+import android.net.Uri
+import android.os.Build
+import android.provider.MediaStore
+import androidx.core.net.toFile
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.google.firebase.database.ChildEventListener
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
+import com.rooms.network.data.roomChat.ChatImageUploadRequest
+import com.rooms.network.data.roomChat.ChatImageUploadUrlResponse
+import com.rooms.network.remote.ApiClient
+import com.rooms.network.remote.data.GoogleAuthParam
 import gg.turnip.chat.ui.data.RoomChatMessage
+import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.realtime.firebaseDatabase.data.ChatMessage
+import gg.turnip.realtime.firebaseDatabase.data.ChatMessageType
+import gg.turnip.realtime.firebaseDatabase.data.ImageChatMessageData
 import gg.turnip.realtime.firebaseDatabase.data.ReadOffsetChat
+import gg.turnip.streamer.network.remote.ApiConstant
+import gg.turnip.streamer.network.remote.ResponseHandler
+import gg.turnip.streamer.network.remote.StatefulResponseHandler
+import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.utils.Log
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import okhttp3.ResponseBody
+import java.io.File
+import kotlin.coroutines.CoroutineContext
 
 class ChatDetailsFragmentViewModel (val context: Application) : AndroidViewModel(context) {
+
+    private val repository = ApiClient(context)
+    private val coroutineContext: CoroutineContext get() = Job() + Dispatchers.Default
+    private val scope = CoroutineScope(coroutineContext)
+
+    val getUploadUrlResponse: LiveData<StatefulResult<ChatImageUploadUrlResponse>>
+        get() = _getUploadUrlResponse
+    private val _getUploadUrlResponse = MutableLiveData<StatefulResult<ChatImageUploadUrlResponse>>()
+
+    val uploadImageResponse: LiveData<StatefulResult<ResponseBody>>
+        get() = _uploadImageResponse
+    private val _uploadImageResponse = MutableLiveData<StatefulResult<ResponseBody>>()
 
     val roomChatFirebaseData: MutableLiveData<MutableList<RoomChatMessage>> = MutableLiveData()
 
@@ -64,7 +101,13 @@ class ChatDetailsFragmentViewModel (val context: Application) : AndroidViewModel
 
     fun sendMessage(roomID: String?, clubId :String?,roomChatMessage: RoomChatMessage) {
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.sendMessage(roomID,clubId,
-            ChatMessage("",roomChatMessage.message,roomChatMessage.sender,roomChatMessage.serverTimestamp,roomChatMessage.clientTimestamp,roomChatMessage.profilePic,false,roomChatMessage.senderId)
+            ChatMessage("",roomChatMessage.message,roomChatMessage.sender,roomChatMessage.serverTimestamp,roomChatMessage.clientTimestamp,roomChatMessage.profilePic,false,roomChatMessage.senderId,type = ChatMessageType.CHAT.value)
+        )
+    }
+    fun sendImageMessage(roomID: String?, clubId :String?,roomChatMessage: RoomChatMessage, imageChatMessageData: ImageChatMessageData) {
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.sendImageMessage(roomID,clubId,
+            ChatMessage("",roomChatMessage.message,roomChatMessage.sender,roomChatMessage.serverTimestamp,roomChatMessage.clientTimestamp,roomChatMessage.profilePic,false,roomChatMessage.senderId,type = ChatMessageType.IMAGE.value),
+            imageChatMessageData
         )
     }
 
@@ -81,6 +124,32 @@ class ChatDetailsFragmentViewModel (val context: Application) : AndroidViewModel
             return messages[pos].pushKey
         }
         return  ""
+    }
+
+
+    fun getUploadUrl(chatImageUploadRequest: ChatImageUploadRequest, context: Context){
+        scope.launch {
+            StatefulResponseHandler(_getUploadUrlResponse) {
+                repository.getUploadUrl(chatImageUploadRequest)
+            }.handleResponse(context)
+        }
+    }
+
+
+    fun uploadImage(uploadUrl:String, imageFile: File) {
+
+        scope.launch(ApiConstant.context) {
+            try {
+                    StatefulResponseHandler(_uploadImageResponse) {
+                        repository.uploadImageChat(
+                            uploadUrl,
+                            imageFile
+                        )
+                    }.handleResponse(context)
+            }catch (e: java.lang.Exception) {
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+            }
+        }
     }
 
     companion object {

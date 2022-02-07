@@ -92,6 +92,11 @@ class AudioLobbyMemberOptionDialogFragment(
             )
         }
 
+        block_container.setOnClickListener {
+            (parentFragment as? RoomAudioLobbyFragment)?.blockUser(user.firstName)
+            dismiss()
+        }
+
 
     }
 

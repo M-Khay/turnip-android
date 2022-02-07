@@ -103,6 +103,28 @@
                 app:layout_constraintStart_toEndOf="@+id/share_icon"
                 app:layout_constraintTop_toTopOf="@+id/share_icon" />
 
+            <TextView
+                android:id="@+id/report_room"
+                style="@style/SpaceSemiBold16spWhiteNormal"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:text="@string/report_room"
+                app:layout_constraintBottom_toBottomOf="@+id/report_icon"
+                app:layout_constraintStart_toEndOf="@+id/report_icon"
+                app:layout_constraintTop_toTopOf="@+id/report_icon" />
+
+            <ImageView
+                android:id="@+id/report_icon"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_marginTop="24dp"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/share_icon"
+                app:srcCompat="@drawable/ic_report" />
+
+
             <ImageView
                 android:id="@+id/delete_icon"
                 android:layout_width="wrap_content"
@@ -110,7 +132,7 @@
                 android:layout_marginStart="16dp"
                 android:layout_marginTop="24dp"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/share_icon"
+                app:layout_constraintTop_toBottomOf="@+id/report_icon"
                 app:srcCompat="@drawable/ic_delete" />
 
             <TextView

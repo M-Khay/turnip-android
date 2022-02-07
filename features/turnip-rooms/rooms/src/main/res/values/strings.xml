@@ -99,6 +99,8 @@
     <string name="create_a_new_room">Create a New Room</string>
     <string name="club_name">Club Name</string>
     <string name="share_club_invite">Share Club Invite</string>
+    <string name="report_club">Report Club</string>
+    <string name="report_room">Report Room</string>
     <string name="share_room_invite">Share Room Invite</string>
     <string name="delete_club_permanently">Delete Club Permanently</string>
     <string name="room_name">Room Name</string>
@@ -117,6 +119,7 @@
 
     <string name="leave_club">Leave Club?</string>
     <string name="confirm_leave_club">On leaving the club, you will loose access to all the club rooms as well.</string>
+    <string name="block_user">They will no longer be able to see your profile or  send you a direct message.</string>
     <string name="leave_club_cta">Leave Club</string>
     <string name="permissions_description">In order to live stream, please allow ‘Turnip’ access to audio. \n Don’t worry, you can turn off your audio before going live.</string>
     <string name="audio_lobby_text">Audio Lobby</string>
@@ -229,6 +232,7 @@
 
     <string name="remove_from_room_text">Remove from Room</string>
     <string name="ban_from_club_text">Ban from Room</string>
+    <string name="block_text">Block</string>
     <string name="report_text">Report</string>
     <string name="move_audience_text">Move back to audience</string>
     <string name="mute_text">Mute</string>

@@ -9,7 +9,6 @@ import androidx.appcompat.widget.AppCompatButton
 import com.example.rooms_ui.R
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.rooms.ui.club.ClubDetailsFragment
-import com.rooms.ui.club.setting.ClubSettingsFragment
 import com.rooms.ui.room.container.RoomDetailsContainerFragment
 
 class DeleteConfirmBottomSheet(private val isDeleteRoom : Boolean) : BottomSheetDialogFragment() {
@@ -33,9 +32,9 @@ class DeleteConfirmBottomSheet(private val isDeleteRoom : Boolean) : BottomSheet
         if (isDeleteRoom.not()) {
             view.findViewById<TextView>(R.id.tvTitle).text = getString(R.string.delete_club)
             view.findViewById<TextView>(R.id.tvDesc).text = getString(R.string.confirm_delete_club)
-            view.findViewById<AppCompatButton>(R.id.delete_confirm).text = getString(R.string.delete_club_confirm)
+            view.findViewById<AppCompatButton>(R.id.block_confirm).text = getString(R.string.delete_club_confirm)
         }
-        view.findViewById<View>(R.id.delete_confirm).setOnClickListener {
+        view.findViewById<View>(R.id.block_confirm).setOnClickListener {
             if (isDeleteRoom) {
                 (parentFragment as? RoomDetailsContainerFragment)?.deleteRoomConfirmed()
             } else {

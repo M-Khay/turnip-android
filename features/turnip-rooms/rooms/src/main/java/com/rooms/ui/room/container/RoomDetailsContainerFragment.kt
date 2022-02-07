@@ -41,10 +41,11 @@ import com.rooms.ui.room.dialog.RoomOptionDialogFragment
 import com.rooms.ui.room.donation.RoomDonationFragment
 import com.rooms.ui.room.info.RoomInfoFragment
 import com.rooms.ui.room.leaderboard.RoomLeaderboardFragment
+import com.rooms.ui.room.report.ReportClubOrRoomFragment
+import com.rooms.ui.room.report.ReportRoomOrClubBottomSheet
 import com.rooms.ui.room.watchparty.utils.CustomUIController
 import com.rooms.ui.settings.DeleteConfirmBottomSheet
 import com.rooms.ui.settings.RoomSettingsFragment
-import com.rooms.util.Constants
 import com.rooms.util.RoomCommonUtils
 import com.turnipstyle.util.RandomUtils
 import gg.turnip.in_app_notification.InAppNotificationApi
@@ -324,7 +325,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
         }
     }
 
-    private fun showInternalNotificationView(text: String?, backgroundColor: Int) {
+     fun showInternalNotificationView(text: String?, backgroundColor: Int) {
         notification_text?.text = text
         notification_text?.setBackgroundColor(resources.getColor(backgroundColor))
         notification_view?.visibility = View.VISIBLE
@@ -535,12 +536,12 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
             room_registration_view?.visibility = View.GONE
         }
 
-        if (RoomCommonUtils.hasEditRoomPermissions(roomInfo?.permissions ?: arrayListOf())) {
+//        if (RoomCommonUtils.hasEditRoomPermissions(roomInfo?.permissions ?: arrayListOf())) {
             settings?.visibility = View.VISIBLE
             settings?.setOnClickListener { onSettingsClicked() }
-        } else {
-            settings?.visibility = View.GONE
-        }
+//        } else {
+//            settings?.visibility = View.GONE
+//        }
 
 
     }
@@ -569,6 +570,18 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
         }
     }
 
+
+    override fun reportRoom() {
+        ReportRoomOrClubBottomSheet.newInstance(object : ReportRoomOrClubBottomSheet.ReportRoomOrClubBottomsheetListener{
+            override fun reportRoomOrClub() {
+                ReportClubOrRoomFragment.newInstance().show(childFragmentManager, tag)
+            }
+
+        }
+
+        ).show(childFragmentManager, tag)
+
+    }
     private fun setupRegisterOrPaymentBottomView(registrationDetails: RegistrationDetails) {
         room_registration_view?.visibility = View.VISIBLE
         if (registrationDetails.registrationRequired) {

@@ -47,5 +47,6 @@ data class RoomEventMetadata(
     val hasAudience: Boolean?,
     val hostNote : String?,
     val kycStatus : String?,
-    val handRaised : Boolean?
+    val handRaised : Boolean?,
+    val speakers:MutableList<Int>?
 )

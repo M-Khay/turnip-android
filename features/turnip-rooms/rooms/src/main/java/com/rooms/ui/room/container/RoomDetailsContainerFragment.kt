@@ -27,6 +27,8 @@ import com.rooms.appState.PusherEventListener
 import com.rooms.firebaseDatabase.data.WatchPartyResponse
 import com.rooms.network.data.editroom.EditAudioLobbySettings
 import com.rooms.network.data.editroom.EditAudioLobbySettingsRequest
+import com.rooms.network.data.editroom.SlowMode
+import com.rooms.network.data.editroom.ToggleSlowModelRequest
 import com.rooms.network.data.pusher.RoomPusherEvent
 import com.rooms.network.data.registration.DoRegistrationResponse
 import com.rooms.network.data.registration.DoRoomRegistrationRequest
@@ -34,6 +36,7 @@ import com.rooms.network.data.roomdetails.*
 import com.rooms.service.RoomService
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.bottomSheetDialog.ChangeAudioLobbySettingsDialogFragment
+import com.rooms.ui.bottomSheetDialog.ChangeChatSettingsDialogFragment
 import com.rooms.ui.room.chat.RoomChatFragment
 import com.rooms.ui.room.details.RoomAudioLobbyFragment
 import com.rooms.ui.room.details.RoomDetailsArgs
@@ -102,10 +105,6 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
         wireObserver()
         wireListeners()
         subscribeToPusherEvent()
-//
-//        if (Prefs.getBoolean(Constants.DONATION_NEW_BADGE, true)) {
-//            newDonationTag.visibility = View.VISIBLE
-//        }
     }
 
 
@@ -412,6 +411,18 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
                     setUpYoutubeView(it)
                 }
             })
+        roomDetailsContainerViewModel.chatSettings.observe(
+            viewLifecycleOwner,
+            Observer {
+                when (it) {
+
+                    is Success<RoomDetailsResponse> -> {
+                        roomDetailsContainerViewModel.updateRoomDetails(it.data)
+
+                    }
+                }
+
+            })
 
     }
 
@@ -557,16 +568,6 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
                 roomType,
                 this
             ).show(childFragmentManager, tag)
-//            findNavController().navigate(
-//                RoomDetailsContainerFragmentDirections.actionRoomDetailsContainerFragmentToRoomSettingsFragment(
-//                    it._id,
-//                    it.name,
-//                    it.thumbnailUrl,
-//                    it.inviteDynamicLink,
-//                    it.permissions.toTypedArray(),
-//                    RoomCommonUtils.isOwner(it.role)
-//                )
-//            )
         }
     }
 
@@ -810,6 +811,16 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
 
     }
 
+    override fun chatSettingsClicked() {
+        roomInfo?.let {
+            ChangeChatSettingsDialogFragment.newInstance(
+                it.slowModeChatInterval > 0,
+                chatSettingListener
+            ).show(childFragmentManager, this.tag)
+        }
+
+    }
+
 
     private val audioRoomSettingListener = object :
         ChangeAudioLobbySettingsDialogFragment.AudioRoomSettingListener {
@@ -828,6 +839,17 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
             }
         }
 
+    }
+
+    private val chatSettingListener = object :
+        ChangeChatSettingsDialogFragment.ChatSettingListener {
+        override fun onDoneClicked(slowModeValue: Boolean) {
+            roomInfo?.let {
+                roomDetailsContainerViewModel.editChatRoomSettings(
+                    it._id, ToggleSlowModelRequest(SlowMode(slowModeValue))
+                )
+            }
+        }
     }
 
     private fun inviteUsingLink() {

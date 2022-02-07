@@ -834,11 +834,13 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     }
 
     fun blockUser(userName: String?) {
-        BlockUserBottomSheet.newInstance(userName?:"user").show(childFragmentManager,tag)
-    }
+        BlockUserBottomSheet.newInstance(userName?:"user", object : BlockUserBottomSheet.BlockUSerBottomSheetListener{
+            override fun showBlockUserNotification(userName: String?) {
+                (parentFragment as RoomDetailsContainerFragment).showInternalNotificationView("$userName is blocked and won’t be able to see your profile or send you a direct message.",R.color.turnipLightYellow )
 
-    fun showBlocklUserNotification(userName: String?){
-        (parentFragment as RoomDetailsContainerFragment).showInternalNotificationView("$userName is blocked and won’t be able to see your profile or send you a direct message.",R.color.turnipLightYellow )
+            }
+
+        }).show(childFragmentManager,tag)
     }
 
     fun changeOtherMemberAudioVolume(uid: String, agorId: Int, volume: Int) {

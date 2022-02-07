@@ -33,6 +33,7 @@ import com.rooms.network.data.pusher.RoomPusherEvent
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.network.data.roomdetails.RoomType
+import com.rooms.ui.bottomSheetDialog.BlockUserBottomSheet
 import com.rooms.ui.bottomSheetDialog.ChatItemLongClickBottomSheet
 import com.rooms.ui.bottomSheetDialog.ChatRoomMemberOptionsDialogFragment
 import com.rooms.ui.main.RoomSharedViewModel
@@ -593,7 +594,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
     override fun onPause() {
         super.onPause()
         roomInfo?.let {
-            roomChatVieModel.setRoomOffset(userId,it._id,it.club?._id)
+            roomChatVieModel.setRoomOffset(userId, it._id, it.club?._id)
         }
     }
 
@@ -838,6 +839,22 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
             }
         }
     }
+
+
+    fun blockUser(userName: String?) {
+        BlockUserBottomSheet.newInstance(
+            userName ?: "user",
+            object : BlockUserBottomSheet.BlockUSerBottomSheetListener {
+                override fun showBlockUserNotification(userName: String?) {
+                    (parentFragment as RoomDetailsContainerFragment).showInternalNotificationView(
+                        "$userName is blocked and won’t be able to see your profile or send you a direct message.",
+                        R.color.turnipLightYellow
+                    )
+
+                }
+            }).show(childFragmentManager, tag)
+    }
+
 
 
 }

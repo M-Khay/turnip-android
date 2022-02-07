@@ -13,11 +13,17 @@ import kotlinx.android.synthetic.main.bottomsheet_block_user.*
 const val USER_NAME= "user_name"
 class BlockUserBottomSheet : BottomSheetDialogFragment() {
 
+    var listener : BlockUSerBottomSheetListener? = null
+    interface BlockUSerBottomSheetListener{
+        fun showBlockUserNotification(userName: String?)
+    }
+
     companion object{
-        fun newInstance(userName : String) = BlockUserBottomSheet().apply {
+        fun newInstance(userName : String, listener: BlockUSerBottomSheetListener) = BlockUserBottomSheet().apply {
             arguments = Bundle().apply {
                 putString(USER_NAME,userName)
             }
+            this.listener = listener
         }
     }
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -46,7 +52,7 @@ class BlockUserBottomSheet : BottomSheetDialogFragment() {
 
 
         block_confirm.setOnClickListener {
-            (parentFragment as? RoomAudioLobbyFragment)?.showBlocklUserNotification(userName)
+            listener?.showBlockUserNotification(userName)
             dismiss()
         }
 

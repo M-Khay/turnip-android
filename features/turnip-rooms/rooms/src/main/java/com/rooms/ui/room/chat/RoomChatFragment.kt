@@ -491,11 +491,6 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
     }
 
-
-    private fun getRoomReadOffset() : Int {
-        return roomChatVieModel.totalMessagesCount
-    }
-
     private fun subscribeToFirebaseForChat() {
         roomChatVieModel.subscribeToFirebaseDB(args!!.roomID, roomInfo?.club?._id)
     }

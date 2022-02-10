@@ -6,11 +6,9 @@ import android.net.Uri
 import android.os.Bundle
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.MutableLiveData
-import com.esafirm.imagepicker.model.Image
 import com.google.firebase.database.ChildEventListener
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
-import com.rooms.network.remote.ApiClient
 import com.rooms.service.ChatImageUploadService
 import com.rooms.util.ImageUtil
 import gg.turnip.chat.ui.data.RoomChatMessage
@@ -20,10 +18,6 @@ import gg.turnip.realtime.firebaseDatabase.data.*
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.Prefs
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlin.coroutines.CoroutineContext
 
 class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(context) {
 
@@ -115,6 +109,7 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
         val resolution = ImageUtil.getImageResolution(selectedImage,context)
         roomChatMessage.imageProperties = ImageProperties(resolution.first,resolution.second,selectedImage.toString())
 
+
         imageMessageKeys =
             TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.sendImageMessage(
                 roomID, clubId,
@@ -133,15 +128,14 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
                 ),
                 imageChatMessageData
             )
-        startImageUploadSeervice(roomID, clubId, selectedImage, roomChatMessage)
+        startImageUploadService(roomID, clubId, selectedImage, roomChatMessage)
     }
 
-    private fun startImageUploadSeervice(
+    private fun startImageUploadService(
         roomId: String?,
         clubId: String?,
         selectedImage: Uri,
-        roomChatMessage: RoomChatMessage
-    ) {
+        roomChatMessage: RoomChatMessage) {
         val uploadImageData = Bundle()
         uploadImageData.putString(ChatImageUploadService.PUSH_KEY, imageMessageKeys?.first)
         uploadImageData.putString(ChatImageUploadService.OBJECT_KEY, imageMessageKeys?.second)
@@ -155,33 +149,33 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
         }.putExtras(uploadImageData))
     }
 
-    fun updateImageMessageData(
-        roomID: String?,
-        clubId: String?,
-        roomChatMessage: RoomChatMessage,
-        imageChatMessageData: ImageChatMessageData
-    ) {
-        roomChatMessage.objectKey = imageMessageKeys?.second
-        roomChatMessage.pushKey = imageMessageKeys?.first
-
-        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
-            ?.updateImageMessageData(
-                roomID, clubId,
-                ChatMessage(
-                    imageMessageKeys?.first,
-                    roomChatMessage.message,
-                    roomChatMessage.sender,
-                    roomChatMessage.serverTimestamp,
-                    roomChatMessage.clientTimestamp,
-                    roomChatMessage.profilePic,
-                    false,
-                    roomChatMessage.senderId,
-                    type = ChatMessageType.IMAGE.value,
-                    imageMessageKeys?.second
-                ),
-                imageChatMessageData
-            )
-    }
+//    fun updateImageMessageData(
+//        roomID: String?,
+//        clubId: String?,
+//        roomChatMessage: RoomChatMessage,
+//        imageChatMessageData: ImageChatMessageData
+//    ) {
+//        roomChatMessage.objectKey = imageMessageKeys?.second
+//        roomChatMessage.pushKey = imageMessageKeys?.first
+//
+//        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
+//            ?.updateImageMessageData(
+//                roomID, clubId,
+//                ChatMessage(
+//                    imageMessageKeys?.first,
+//                    roomChatMessage.message,
+//                    roomChatMessage.sender,
+//                    roomChatMessage.serverTimestamp,
+//                    roomChatMessage.clientTimestamp,
+//                    roomChatMessage.profilePic,
+//                    false,
+//                    roomChatMessage.senderId,
+//                    type = ChatMessageType.IMAGE.value,
+//                    imageMessageKeys?.second
+//                ),
+//                imageChatMessageData
+//            )
+//    }
 
 
     fun setRoomOffset(

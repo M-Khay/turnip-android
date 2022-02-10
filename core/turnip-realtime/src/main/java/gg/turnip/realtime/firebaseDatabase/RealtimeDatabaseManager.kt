@@ -19,80 +19,91 @@ class RealtimeDatabaseManager {
 
     fun subscribeToAudioRoomChild(channelKey: String?, childEventListener: ChildEventListener) {
         channelKey?.let {
-            getRoomChildToObserve(channelKey).
-            addChildEventListener(childEventListener)
+            getRoomChildToObserve(channelKey).addChildEventListener(childEventListener)
             Log.d(TAG, "subscribeToAudioRoom: $channelKey")
         }
     }
 
-    fun unsubscribeToAudioRoom(channelKey: String?, valueEventListener : ValueEventListener) {
+    fun unsubscribeToAudioRoom(channelKey: String?, valueEventListener: ValueEventListener) {
         channelKey?.let {
             Log.d(TAG, "unsubscribeToAudioRoom: $channelKey")
             getRoomToObserve(it).removeEventListener(valueEventListener)
         }
     }
 
-    fun subscribeToAudioRoom(channelKey: String?, valueEventListener : ValueEventListener) {
+    fun subscribeToAudioRoom(channelKey: String?, valueEventListener: ValueEventListener) {
         channelKey?.let {
-            getRoomToObserve(channelKey).
-            addValueEventListener(valueEventListener)
+            getRoomToObserve(channelKey).addValueEventListener(valueEventListener)
             Log.d(TAG, "subscribeToAudioRoom: $channelKey")
         }
     }
 
-    fun unsubscribeToWatchParty(channelKey: String?, valueEventListener : ValueEventListener) {
+    fun unsubscribeToWatchParty(channelKey: String?, valueEventListener: ValueEventListener) {
         channelKey?.let {
             getWatchPartyToObserve(it).removeEventListener(valueEventListener)
         }
     }
 
-    fun subscribeToWatchParty(channelKey: String?, valueEventListener : ValueEventListener) {
+    fun subscribeToWatchParty(channelKey: String?, valueEventListener: ValueEventListener) {
         channelKey?.let {
             getWatchPartyToObserve(channelKey).addValueEventListener(valueEventListener)
         }
     }
 
-    fun subscribeToRoomChat(channelKey: String?,clubKey : String?, childEventListener: ChildEventListener ) {
+    fun subscribeToRoomChat(
+        channelKey: String?,
+        clubKey: String?,
+        childEventListener: ChildEventListener
+    ) {
         if (channelKey != null && clubKey != null) {
             Log.d(TAG, "subscribeToRoomChat: $channelKey $clubKey")
-            getRoomChatToObserve(channelKey,clubKey).ref.child("message").limitToLast(500)
+            getRoomChatToObserve(channelKey, clubKey).ref.child("message").limitToLast(500)
                 .addChildEventListener(childEventListener)
         }
     }
 
-    fun unsubscribeToRoomChat(channelKey: String?,clubKey : String?, childEventListener : ChildEventListener) {
+    fun unsubscribeToRoomChat(
+        channelKey: String?,
+        clubKey: String?,
+        childEventListener: ChildEventListener
+    ) {
         if (channelKey != null && clubKey != null) {
             Log.d(TAG, "unSubscribeToRoomChat: $channelKey $clubKey")
-            getRoomChatToObserve(channelKey,clubKey).ref.child("message").removeEventListener(childEventListener)
+            getRoomChatToObserve(channelKey, clubKey).ref.child("message")
+                .removeEventListener(childEventListener)
         }
     }
 
-    private fun getRoomChildToObserve(roomID: String) : Query {
-        return FirebaseDatabase.getInstance().reference.child("channels").child(roomID).child("members").orderByChild("score")
+    private fun getRoomChildToObserve(roomID: String): Query {
+        return FirebaseDatabase.getInstance().reference.child("channels").child(roomID)
+            .child("members").orderByChild("score")
     }
 
-    private fun getRoomToObserve(roomID: String) : Query {
-        return FirebaseDatabase.getInstance().reference.child("channels").child(roomID).orderByChild("score")
+    private fun getRoomToObserve(roomID: String): Query {
+        return FirebaseDatabase.getInstance().reference.child("channels").child(roomID)
+            .orderByChild("score")
     }
 
-    private fun getWatchPartyToObserve(roomID: String) : Query {
-        return FirebaseDatabase.getInstance().reference.child("channels").child(roomID).child("watchParty")
+    private fun getWatchPartyToObserve(roomID: String): Query {
+        return FirebaseDatabase.getInstance().reference.child("channels").child(roomID)
+            .child("watchParty")
     }
 
-    fun authenticate(token : String) {
+    fun authenticate(token: String) {
         FirebaseAuth.getInstance().signInWithCustomToken(token).addOnCompleteListener {
-           if (it.isSuccessful) {
-               // Sign in success, update UI with the signed-in user's information
-               Log.d(TAG, "signInWithCustomToken:success");
-           } else {
-               Log.w(TAG, "signInWithCustomToken:failure", it.exception);
-           }
+            if (it.isSuccessful) {
+                // Sign in success, update UI with the signed-in user's information
+                Log.d(TAG, "signInWithCustomToken:success");
+            } else {
+                Log.w(TAG, "signInWithCustomToken:failure", it.exception);
+            }
         }
     }
 
-    fun updatePlayerInfo(roomID: String,info: WatchPartyPlayerInfo) {
+    fun updatePlayerInfo(roomID: String, info: WatchPartyPlayerInfo) {
         Log.d(TAG, "updatePlayerInfo: $info")
-        getWatchPartyToObserve(roomID).ref.child("playerInfo").setValue(info
+        getWatchPartyToObserve(roomID).ref.child("playerInfo").setValue(
+            info
         ) { error, ref -> Log.d(TAG, "onComplete: $error") }
     }
 
@@ -106,7 +117,11 @@ class RealtimeDatabaseManager {
             .child(clubKey).child(roomID)
     }
 
-    fun sendMessage(roomID: String?, clubId: String?, message: ChatMessage): Pair<String?,String?>? {
+    fun sendMessage(
+        roomID: String?,
+        clubId: String?,
+        message: ChatMessage
+    ): Pair<String?, String?>? {
         if (roomID != null && clubId != null) {
             val messageRef = getRoomChatToObserve(roomID, clubId).ref
             val ref = messageRef.child("message").ref.push()
@@ -117,7 +132,7 @@ class RealtimeDatabaseManager {
             }
             FirebaseDatabase.getInstance().reference.child("room-chat-meta").child(clubId)
                 .child(roomID).child("counter").setValue(ServerValue.increment(1))
-            return Pair(message.pushKey,message.objectKey)
+            return Pair(message.pushKey, message.objectKey)
         }
         return null
     }
@@ -127,7 +142,7 @@ class RealtimeDatabaseManager {
         clubId: String?,
         message: ChatMessage,
         imageChatMessageData: ImageChatMessageData
-    ):Pair<String?,String?>?  {
+    ): Pair<String?, String?>? {
         if (roomID != null && clubId != null) {
             val messageDataRef = getRoomImageChatDataToObserve(roomID, clubId).ref
             val ref = messageDataRef.push()
@@ -146,30 +161,39 @@ class RealtimeDatabaseManager {
         clubId: String?,
         objectKey: String?,
         valueEventListener: ValueEventListener
-    )  {
-        if (roomID != null && clubId != null && objectKey!=null) {
+    ) {
+        if (roomID != null && clubId != null && objectKey != null) {
             val snapshot =
                 FirebaseDatabase.getInstance().reference.child("room-chat-data").child("images")
-                    .child(clubId).child(roomID).child(objectKey).addValueEventListener(valueEventListener)
+                    .child(clubId).child(roomID).child(objectKey)
+                    .addValueEventListener(valueEventListener)
         }
     }
 
     fun deleteChatMessageNode(roomID: String?, clubId: String?, pushKey: String) {
         if (roomID != null && clubId != null) {
-            getRoomChatToObserve(roomID,clubId).ref.child("message").child(pushKey).child("deleted").setValue(true) {
-                    error, reference -> Log.d(TAG, " deleteChatMessageNode: $reference $error ")
+            getRoomChatToObserve(roomID, clubId).ref.child("message").child(pushKey)
+                .child("deleted").setValue(true) { error, reference ->
+                Log.d(TAG, " deleteChatMessageNode: $reference $error ")
             }
         }
 
     }
 
 
-    fun updateImageMessageStatus(roomID: String?, clubId: String?, pushKey: String, objectKey: String, roomChatMesage:ChatMessage, roomImageChatMessageData: ImageChatMessageData) {
+    fun updateImageMessageData(
+        roomID: String?,
+        clubId: String?,
+        pushKey: String,
+        objectKey: String,
+        roomChatMesage: ChatMessage,
+        roomImageChatMessageData: ImageChatMessageData
+    ) {
         if (roomID != null && clubId != null) {
 
-            getRoomChatToObserve(roomID,clubId).ref.child("message").child(pushKey).removeValue()
+            getRoomChatToObserve(roomID, clubId).ref.child("message").child(pushKey).removeValue()
 //
-            sendImageMessage(roomID,clubId,roomChatMesage,roomImageChatMessageData)
+            sendImageMessage(roomID, clubId, roomChatMesage, roomImageChatMessageData)
 //            getRoomImageChatDataToObserve(roomID,clubId).ref.child(objectKey).setValue(roomImageChatMessageData) {
 //                    error, reference -> Log.d(TAG, " updatedImageMessageData: $reference $error ")
 //            }
@@ -177,13 +201,36 @@ class RealtimeDatabaseManager {
 
     }
 
-    fun updateFailedImageMessageStatus(roomID: String?, clubId: String?, pushKey: String, objectKey: String, roomChatMesage:ChatMessage, roomImageChatMessageData: ImageChatMessageData) {
+    fun updateImageMessageStatus(
+        roomID: String?,
+        clubId: String?,
+        pushKey: String,
+        objectKey: String,
+        roomChatMesage: ChatMessage,
+        roomImageChatMessageData: ImageChatMessageData
+    ) {
+        if (roomID != null && clubId != null) {
+            getRoomChatToObserve(roomID, clubId).ref.child("message").child(pushKey).child("status")
+                .setValue(roomChatMesage.status)
+        }
+
+    }
+
+    fun updateFailedImageMessageStatus(
+        roomID: String?,
+        clubId: String?,
+        pushKey: String,
+        objectKey: String,
+        roomChatMesage: ChatMessage,
+        roomImageChatMessageData: ImageChatMessageData
+    ) {
         if (roomID != null && clubId != null) {
 
-            getRoomChatToObserve(roomID,clubId).ref.child("message").child(pushKey).setValue(roomChatMesage){
-                    error, reference -> Log.d(TAG, " updatedMessageStatus: $reference $error ")
+            getRoomChatToObserve(roomID, clubId).ref.child("message").child(pushKey)
+                .setValue(roomChatMesage) { error, reference ->
+                    Log.d(TAG, " updatedMessageStatus: $reference $error ")
 
-            }
+                }
 
 //            getRoomChatToObserve(roomID,clubId).ref.child("message").child(pushKey).removeValue()
 //
@@ -196,12 +243,18 @@ class RealtimeDatabaseManager {
     }
 
 
-    fun setReadOffsetForRoom(userId: String,roomID: String, clubId: String? , readOffsetChat: ReadOffsetChat) {
+    fun setReadOffsetForRoom(
+        userId: String,
+        roomID: String,
+        clubId: String?,
+        readOffsetChat: ReadOffsetChat
+    ) {
         Log.d(TAG, "setReadOffsetForRoom: $userId $roomID")
         if (clubId != null) {
-            FirebaseDatabase.getInstance().reference.child("room-offset").child(userId).child(clubId).child(roomID)
-                .setValue(readOffsetChat){
-                        error, reference -> Log.d(TAG, " setReadOffsetForRoom: $reference $error ")
+            FirebaseDatabase.getInstance().reference.child("room-offset").child(userId)
+                .child(clubId).child(roomID)
+                .setValue(readOffsetChat) { error, reference ->
+                    Log.d(TAG, " setReadOffsetForRoom: $reference $error ")
                 }
         }
     }

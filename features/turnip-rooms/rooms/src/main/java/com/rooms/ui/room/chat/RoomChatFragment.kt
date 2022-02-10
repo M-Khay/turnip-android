@@ -142,7 +142,8 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
             }
         }
         chatsListAdapter?.setOnRetryClickListener { view, position, data ->
-            roomChatVieModel.sendImageMessage(
+
+            roomChatVieModel.retrySendingImageMessage(
                 args!!.roomID, roomInfo?.club?._id ?: "",
                 data,
                 ImageChatMessageData("", "", ""),

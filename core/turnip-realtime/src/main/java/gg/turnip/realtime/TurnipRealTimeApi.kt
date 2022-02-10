@@ -40,6 +40,7 @@ interface TurnipRealTimeApi {
 
     fun sendImageMessage(roomID: String?, clubId: String?, roomChatMessage: ChatMessage, imageChatMessageData: ImageChatMessageData):Pair<String?,String?>?
     fun updateImageMessageData(roomID: String?, clubId: String?, roomChatMessage: ChatMessage, imageChatMessageData: ImageChatMessageData)
+    fun updateImageMessageStatus(roomID: String?, clubId: String?, roomChatMessage: ChatMessage, imageChatMessageData: ImageChatMessageData)
 
     fun getImageMessageData(roomID: String?,clubId: String?,objectKey :String?,valueEventListener: ValueEventListener)
     fun setReadOffsetForRoom(userId: String,roomID: String, clubId: String? , readOffsetChat: ReadOffsetChat)

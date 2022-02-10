@@ -25,7 +25,6 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
 
     private val messages: MutableList<RoomChatMessage> = mutableListOf()
 
-    private var imageMessageKeys: Pair<String?, String?>? = null
 
     private val roomChatChildListener: ChildEventListener = object : ChildEventListener {
 
@@ -109,6 +108,7 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
         val resolution = ImageUtil.getImageResolution(selectedImage,context)
         roomChatMessage.imageProperties = ImageProperties(resolution.first,resolution.second,selectedImage.toString())
 
+        var imageMessageKeys: Pair<String?, String?>? = null
 
         imageMessageKeys =
             TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.sendImageMessage(
@@ -128,24 +128,44 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
                 ),
                 imageChatMessageData
             )
-        startImageUploadService(roomID, clubId, selectedImage, roomChatMessage)
+        startImageUploadService(roomID, clubId, selectedImage, roomChatMessage,imageMessageKeys?.first!!,imageMessageKeys?.second!!,ChatImageUploadService.Action.UPLOAD_SINGLE_IMAGE)
     }
 
-    private fun startImageUploadService(
+    fun retrySendingImageMessage( roomID: String?,
+                                  clubId: String?,
+                                  roomChatMessage: RoomChatMessage,
+                                  imageChatMessageData: ImageChatMessageData,
+                                  selectedImage: Uri
+    ) {
+        roomChatMessage.roomId = roomID
+        roomChatMessage.clubId = clubId
+        val resolution = ImageUtil.getImageResolution(selectedImage, context)
+        roomChatMessage.imageProperties =
+            ImageProperties(resolution.first, resolution.second, selectedImage.toString())
+        startImageUploadService(roomID, clubId, selectedImage, roomChatMessage,roomChatMessage.pushKey!!,roomChatMessage.objectKey!!,
+            ChatImageUploadService.Action.RETRY_UPLOAD_SINGLE_IMAGE
+        )
+
+    }
+
+        private fun startImageUploadService(
         roomId: String?,
         clubId: String?,
         selectedImage: Uri,
-        roomChatMessage: RoomChatMessage) {
+        roomChatMessage: RoomChatMessage,
+        pushKey: String,
+        objectKey:String,
+        action: ChatImageUploadService.Action){
         val uploadImageData = Bundle()
-        uploadImageData.putString(ChatImageUploadService.PUSH_KEY, imageMessageKeys?.first)
-        uploadImageData.putString(ChatImageUploadService.OBJECT_KEY, imageMessageKeys?.second)
+        uploadImageData.putString(ChatImageUploadService.PUSH_KEY, pushKey)
+        uploadImageData.putString(ChatImageUploadService.OBJECT_KEY, objectKey)
         uploadImageData.putParcelable(ChatImageUploadService.SELECTED_IMAGE_URI, selectedImage)
         uploadImageData.putString(ChatImageUploadService.CLUB_ID, clubId ?: "")
         uploadImageData.putString(ChatImageUploadService.ROOM_ID, roomId ?: "")
         uploadImageData.putSerializable(ChatImageUploadService.ROOM_CHAT_MESSAGE, roomChatMessage)
 
         context.startService(Intent(context, ChatImageUploadService::class.java).apply {
-            this.action = ChatImageUploadService.Action.UPLOAD_SINGLE_IMAGE.name
+            this.action = action.name
         }.putExtras(uploadImageData))
     }
 

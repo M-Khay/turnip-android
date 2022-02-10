@@ -1,13 +1,8 @@
 package com.rooms.ui.room.chat
 
-//import com.app.imagepickerlibrary.ImagePickerActivityClass
-
-import android.app.Activity.RESULT_OK
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
-import android.content.Intent
-import android.graphics.Color
 import android.graphics.Rect
 import android.net.Uri
 import android.os.Bundle
@@ -21,8 +16,6 @@ import android.view.*
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.Toast
-import androidx.core.content.ContextCompat
-import androidx.core.net.toFile
 import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -30,7 +23,6 @@ import androidx.lifecycle.Observer
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.RecyclerView.SCROLL_STATE_IDLE
-import com.bumptech.glide.Glide
 import com.esafirm.imagepicker.features.*
 import com.esafirm.imagepicker.model.Image
 import com.example.rooms_ui.R
@@ -38,7 +30,6 @@ import com.google.android.material.textview.MaterialTextView
 import com.rooms.database.ChatMessages
 import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.network.data.pusher.RoomPusherEvent
-import com.rooms.network.data.roomChat.ChatImageUploadUrlResponse
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.network.data.roomdetails.RoomType
@@ -52,15 +43,11 @@ import com.rooms.ui.room.details.RoomDetailsArgs
 import com.rooms.ui.room.hostnote.RemoveHostNoteBottomSheet
 import com.rooms.ui.room.hostnote.RoomHostNoteBottomSheet
 import com.rooms.ui.room.report.ReportUserDialogFragment
-import com.rooms.ui.settings.RoomSettingsFragment
 import com.rooms.util.*
-//import com.sangcomz.fishbun.adapter.image.impl.CoilAdapter
-//import com.sangcomz.fishbun.adapter.image.impl.GlideAdapter
 import gg.turnip.chat.ui.data.RoomChatMessage
 import gg.turnip.realtime.EventType
 import gg.turnip.realtime.firebaseDatabase.data.ImageChatMessageData
 import gg.turnip.realtime.firebaseDatabase.data.ReadOffsetChat
-import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Prefs
@@ -69,13 +56,6 @@ import kotlinx.android.synthetic.main.fragment_room_audio_lobby.*
 import kotlinx.android.synthetic.main.fragment_room_chat.*
 import kotlinx.android.synthetic.main.fragment_room_chat.locked_state_view
 import kotlinx.android.synthetic.main.room_chat_pinned.*
-import okhttp3.ResponseBody
-import java.io.File
-
-//import com.sangcomz.fishbun.FishBun
-
-
-
 
 
 class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottomSheetListener {
@@ -91,28 +71,37 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
     private val chatList = mutableListOf<ChatMessages>()
     private var chatOffset = 0
 
+    private var imagePickerLauncher: ImagePickerLauncher? = null
 
-    private var imagePickerLauncher : ImagePickerLauncher? = null
-
-    //    var imagePicker : ImagePickerActivityClass? = null
     private var CHAT_TEXT_MAX_COUNT: Int = 0
     var path = ArrayList<Uri>()
     private var shouldSmoothScroll: Boolean = true
 
-    var chatImageUploadUrlResponse : ChatImageUploadUrlResponse? = null
-    private var selectedImage : Image?= null
+    private var selectedImage: Image? = null
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         imagePickerLauncher = registerImagePicker {
             val firstImage = it.firstOrNull() ?: return@registerImagePicker
             selectedImage = firstImage
-            roomChatVieModel.getUploadUrl(ImageUtil.getRequestBodyForChatImageUpload(requireContext(),firstImage.uri,"chatUpload",roomInfo?._id?:"",roomInfo?.club?._id?:"")!!,requireContext())
-
-//        Glide.with(binding.imgFragment)
-//            .load(firstImage.uri)
-//            .into(binding.imgFragment)
+            roomChatVieModel.sendImageMessage(
+                args!!.roomID, roomInfo?.club?._id ?: "",
+                RoomChatMessage(
+                    message = "",
+                    sender = userName,
+                    System.currentTimeMillis(),
+                    System.currentTimeMillis(),
+                    profilePic,
+                    deleted = false,
+                    senderId = Prefs.getString(Constants.USER_ID),
+                    status = "sending"
+                ),
+                ImageChatMessageData("", "", ""),
+                selectedImage?.uri!!
+            )
         }
     }
+
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -150,18 +139,18 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                 )
             }
         }
+        chatsListAdapter?.setOnRetryClickListener { view, position, data ->
+            roomChatVieModel.sendImageMessage(
+                args!!.roomID, roomInfo?.club?._id ?: "",
+                data,
+                ImageChatMessageData("", "", ""),
+                Uri.parse(data.imageProperties?.localUri!!)
+            )
+        }
         chatsRV.adapter = chatsListAdapter
         setupListenerPostListScroll()
         wireObserver()
         wireListener()
-//       imagePicker =  ImagePickerActivityClass(requireContext(), object : ImagePickerActivityClass.OnResult {
-//           override fun returnString(item: Uri?) {
-//                Log.d("Image result", "$item")
-//           }
-//
-//       },requireActivity().getActivityResultRegistry(),fragment = this)
-
-//        imagePicker?.cropOptions(true)
     }
 
     private fun isSelf(data: RoomChatMessage): Boolean {
@@ -272,49 +261,14 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                 ImagePickerConfig {
                     theme = R.style.ImageSelectorTheme
                     mode = ImagePickerMode.SINGLE
-                    returnMode = ReturnMode.NONE // set whether pick action or camera action should return immediate result or not. Only works in single mode for image picker
+                    returnMode =
+                        ReturnMode.NONE // set whether pick action or camera action should return immediate result or not. Only works in single mode for image picker
                     isFolderMode = true // set folder mode (false by default)
                     folderTitle = "Folder" // folder selection title
                     imageTitle = "Tap to select" // image selection title
                     doneButtonText = "DONE" // done button text
                 }
             )
-
-//            imagePicker?.choosePhotoFromGallery()
-//
-//            FishBun.with(this@RoomChatFragment)
-//                .setImageAdapter(CoilAdapter())
-////                .setSelectedImages(path)
-//                .setMaxCount(1)
-//                .setPickerSpanCount(4)
-//                .setActionBarColor(Color.parseColor("#ffffff"), Color.parseColor("#ffffff"), true)
-//                .setActionBarTitleColor(Color.parseColor("#000000"))
-////                .setArrayPaths(path)
-//                .setAlbumSpanCount(1, 2)
-//                .setButtonInAlbumActivity(true)
-//                .hasCameraInPickerPage(true)
-//                .exceptGif(true)
-//                .setReachLimitAutomaticClose(false)
-//                .setHomeAsUpIndicatorDrawable(
-//                    ContextCompat.getDrawable(
-//                        requireContext(),
-//                        R.drawable.ic_back_arrow
-//                    )
-//                )
-//                .setDoneButtonDrawable(
-//                    ContextCompat.getDrawable(
-//                        requireContext(),
-//                        R.drawable.ic_tick_checked
-//                    )
-//                )
-//
-//                .setAllViewTitle("All of your photos")
-//                .setActionBarTitle("FishBun Light")
-//                .textOnImagesSelectionLimitReached("You can't select any more.")
-//                .textOnNothingSelected("I need a photo!")
-//                .startAlbum()
-
-
 
         }
         activity?.window?.decorView?.viewTreeObserver?.addOnGlobalLayoutListener {
@@ -344,7 +298,8 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                         System.currentTimeMillis(),
                         profilePic,
                         deleted = false,
-                        senderId = Prefs.getString(Constants.USER_ID)
+                        senderId = Prefs.getString(Constants.USER_ID),
+                        status = "sent"
                     )
                 )
                 resetSendChatView()
@@ -492,11 +447,11 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         chatsRV.visibility = View.VISIBLE
         chatList.clear()
         chatList.addAll(getChatMessagesForPresentation(list!!))
-            list?.forEach{
-                it.roomId = roomInfo?._id
-                it.clubId = roomInfo?.club?._id
-            }
-        chatsListAdapter?.setItems(list!!)
+        list?.forEach {
+            it.roomId = roomInfo?._id
+            it.clubId = roomInfo?.club?._id
+        }
+        chatsListAdapter?.setItems(list)
         chatsListAdapter?.notifyDataSetChanged()
         val rvLayoutManager = chatsRV.layoutManager as LinearLayoutManager
         if (rvLayoutManager.findLastCompletelyVisibleItemPosition() == -1 || rvLayoutManager.findLastCompletelyVisibleItemPosition() >= chatList.size - 3) {
@@ -528,44 +483,6 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         args = arguments?.getParcelable(ROOM_DETAILS_ARGS)
         TurnipRoomDatabaseClient.instance.chatMessageDao().getAllMessages(args?.roomID ?: "")
             .observe(viewLifecycleOwner, {})
-
-        roomChatVieModel.getUploadUrlResponse.observe(viewLifecycleOwner,{
-        when(it){
-            is Success<ChatImageUploadUrlResponse>->{
-                Log.d("ImageUpload", it.data.toString())
-                chatImageUploadUrlResponse = it.data
-                roomChatVieModel.uploadImage(it.data.data?.uploadUrl?:"",File(selectedImage?.path!!))
-            }
-            is Failed->{
-                Log.d(RoomSettingsFragment.TAG, "error api failed")
-            }
-        }
-        })
-        roomChatVieModel.uploadImageResponse.observe(viewLifecycleOwner,{
-        when(it){
-            is Success<ResponseBody>->{
-                Log.d("ImageUpload", it.data.toString())
-
-//                roomChatVieModel.sendImageMessage()
-                roomChatVieModel.sendImageMessage(
-                    args!!.roomID, roomInfo?.club?._id ?: "",
-                    RoomChatMessage(
-                        message = "",
-                        sender= userName,
-                        System.currentTimeMillis(),
-                        System.currentTimeMillis(),
-                        profilePic,
-                        deleted = false,
-                        senderId = Prefs.getString(Constants.USER_ID)
-                    ),
-                    ImageChatMessageData("Hell is here",chatImageUploadUrlResponse?.data?.uploadUrl?:"asdfa ",chatImageUploadUrlResponse?.data?.uploadUrl?:"asd")
-                )
-            }
-            is Failed->{
-                Log.d(RoomSettingsFragment.TAG, "error api failed")
-            }
-        }
-        })
         roomChatVieModel.roomChatFirebaseData.observe(viewLifecycleOwner,
             { list ->
                 if (list.isNullOrEmpty().not()) {
@@ -700,7 +617,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                         val pos =
                             (chatsRV.layoutManager as? LinearLayoutManager)?.findLastVisibleItemPosition()
                         pos?.let {
-                            setReadOffset(roomChatVieModel.getPushKeyForItem(pos), it)
+                            setReadOffset(roomChatVieModel.getPushKeyForItem(pos) ?: "", it)
                         }
                     }
 
@@ -748,20 +665,6 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         val imm = requireContext().getSystemService(Context.INPUT_METHOD_SERVICE) as
                 InputMethodManager
         imm.hideSoftInputFromWindow(view?.windowToken, 0)
-    }
-
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
-//        imagePicker?.onActivityResult(requestCode, resultCode, data)
-
-        when (requestCode) {
-//            FishBun.FISHBUN_REQUEST_CODE -> if (resultCode === RESULT_OK) {
-//                // path = imageData.getStringArrayListExtra(Define.INTENT_PATH);
-//                // you can get an image path(ArrayList<String>) on <0.6.2
-//                path = data?.getParcelableArrayListExtra(FishBun.INTENT_PATH) ?: arrayListOf()
-//                // you can get an image path(ArrayList<Uri>) on 0.6.2 and later
-            }
-//        }
     }
 
 }

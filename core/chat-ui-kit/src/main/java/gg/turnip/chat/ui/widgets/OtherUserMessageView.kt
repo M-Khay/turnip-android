@@ -1,13 +1,7 @@
 package gg.turnip.chat.ui.widgets
 
 import android.content.Context
-import gg.turnip.chat.ui.data.RoomChatMessage.deleted
-import gg.turnip.chat.ui.data.RoomChatMessage.message
-import gg.turnip.chat.ui.data.RoomChatMessage.sender
-import gg.turnip.chat.ui.data.RoomChatMessage.profilePic
 import gg.turnip.chat.ui.R
-import gg.turnip.chat.ui.widgets.GroupChannelMessageView
-import android.content.res.TypedArray
 import android.util.AttributeSet
 import androidx.databinding.DataBindingUtil
 import android.view.LayoutInflater

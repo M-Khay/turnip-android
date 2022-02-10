@@ -2,7 +2,6 @@ package com.rooms.ui.room.chat
 
 import android.view.LayoutInflater
 import android.view.View
-import android.view.View.OnLongClickListener
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import gg.turnip.chat.ui.ClickableViewIdentifier
@@ -20,6 +19,7 @@ class ChatsListAdapter :
     BaseMessageAdapter<RoomChatMessage, MessageViewHolder>() {
     private val messageList: MutableList<RoomChatMessage> = mutableListOf<RoomChatMessage>()
     private var profileClickListener: OnItemClickListener<RoomChatMessage>? = null
+    private var retrcyClickListener: OnItemClickListener<RoomChatMessage>? = null
     private var listener: OnItemClickListener<RoomChatMessage>? = null
     private var longClickListener: OnItemLongClickListener<RoomChatMessage>? = null
 
@@ -56,7 +56,18 @@ class ChatsListAdapter :
                             listener?.onItemClick(v, messagePosition, getItem(messagePosition))
                         }
                         if (profileClickListener != null && identifier == ClickableViewIdentifier.Profile.name) {
-                            profileClickListener?.onItemClick(v, messagePosition, getItem(messagePosition))
+                            profileClickListener?.onItemClick(
+                                v,
+                                messagePosition,
+                                getItem(messagePosition)
+                            )
+                        }
+                        if (retrcyClickListener != null && identifier == ClickableViewIdentifier.Retry.name) {
+                            retrcyClickListener?.onItemClick(
+                                v,
+                                messagePosition,
+                                getItem(messagePosition)
+                            )
                         }
 
 
@@ -176,6 +187,10 @@ class ChatsListAdapter :
 
     fun setOnProfileClickListener(profileClickListener: OnItemClickListener<RoomChatMessage>?) {
         this.profileClickListener = profileClickListener
+    }
+
+    fun setOnRetryClickListener(retryClickListener: OnItemClickListener<RoomChatMessage>?) {
+        this.retrcyClickListener = retryClickListener
     }
 
     /**

@@ -1,34 +1,29 @@
 package gg.turnip.chat.ui.widgets
 
 import android.content.Context
-import gg.turnip.chat.ui.R
-import gg.turnip.chat.ui.widgets.GroupChannelMessageView
-import android.content.res.TypedArray
 import android.graphics.drawable.Drawable
 import android.os.Looper
 import android.util.AttributeSet
 import android.util.Log
-import androidx.databinding.DataBindingUtil
 import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
-import gg.turnip.chat.ui.data.RoomChatMessage
+import androidx.databinding.DataBindingUtil
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.DataSource
 import com.bumptech.glide.load.engine.GlideException
+import com.bumptech.glide.load.resource.bitmap.CenterCrop
+import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.bumptech.glide.request.RequestListener
 import com.bumptech.glide.request.target.Target
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.ValueEventListener
+import gg.turnip.chat.ui.R
+import gg.turnip.chat.ui.data.RoomChatMessage
 import gg.turnip.chat.ui.databinding.SbViewOtherFileImageMessageComponentBinding
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.realtime.firebaseDatabase.data.ImageChatMessageData
-import java.util.logging.Handler
-import android.widget.LinearLayout
-import com.bumptech.glide.load.resource.bitmap.CenterCrop
-import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 
 
 class OtherImageFileMessageView @JvmOverloads constructor(
@@ -46,33 +41,12 @@ class OtherImageFileMessageView @JvmOverloads constructor(
     }
 
     private fun init(context: Context, attrs: AttributeSet?, defStyle: Int) {
-        val a =
-            context.theme.obtainStyledAttributes(attrs, R.styleable.MessageView_File, defStyle, 0)
-        //        try {
         binding = DataBindingUtil.inflate(
             LayoutInflater.from(getContext()),
             R.layout.sb_view_other_file_image_message_component,
             this,
             true
         )
-        //            int timeAppearance = a.getResourceId(R.styleable.MessageView_File_sb_message_time_text_appearance, R.style.SendbirdCaption4OnLight03);
-//            int nicknameAppearance = a.getResourceId(R.styleable.MessageView_File_sb_message_sender_name_text_appearance, R.style.SendbirdCaption1OnLight02);
-//            int messageBackground = a.getResourceId(R.styleable.MessageView_File_sb_message_other_background, R.drawable.sb_shape_chat_bubble);
-//            int messageBackgroundTint = a.getResourceId(R.styleable.MessageView_File_sb_message_other_background_tint, R.color.sb_message_other_tint_light);
-//            int emojiReactionListBackground = a.getResourceId(R.styleable.MessageView_File_sb_message_emoji_reaction_list_background, R.drawable.sb_shape_chat_bubble_reactions_light);
-//
-//            binding.tvSentAt.setTextAppearance(context, timeAppearance);
-//            binding.tvNickname.setTextAppearance(context, nicknameAppearance);
-//            binding.contentPanel.setBackground(DrawableUtils.setTintList(getContext(), messageBackground, messageBackgroundTint));
-//            binding.emojiReactionListBackground.setBackgroundResource(emojiReactionListBackground);
-//
-//            int bg = SendBirdUIKit.isDarkMode() ? R.drawable.sb_shape_image_message_background_dark : R.drawable.sb_shape_image_message_background;
-//            binding.ivThumbnail.setBackgroundResource(bg);
-//        } finally {
-//            a.recycle();
-
-
-//        }
     }
 
     override fun drawMessage(message: RoomChatMessage) {
@@ -100,16 +74,49 @@ class OtherImageFileMessageView @JvmOverloads constructor(
 
 //        ViewUtils.drawQuotedMessage(binding.quoteReplyPanel, message);
 
-        if (message.deleted == true) {
+        if (message.deleted) {
             binding!!.message.text = binding!!.message.context.getString(R.string.message_deleted)
             binding!!.message.visibility = View.VISIBLE
-            binding!!.ivThumbnail.visibility = View.GONE
-
+            binding!!.ivSentImage.visibility = View.GONE
         } else {
             binding!!.message.visibility = View.GONE
-            binding!!.ivThumbnail.visibility = View.VISIBLE
+            binding!!.ivSentImage.visibility = View.VISIBLE
         }
         binding!!.userName.text = message.sender
+
+        var screenWidthDp = resources.displayMetrics.run { widthPixels }
+        screenWidthDp -=324
+        val screenHeightDp = resources.displayMetrics.run { heightPixels }
+        val imageWidth = message.imageProperties?.width ?: 0
+        var imageHeight = message.imageProperties?.height ?: 0
+
+        if (imageWidth > screenWidthDp) {
+            val factor: Float = (imageWidth.toFloat() / screenWidthDp).toFloat()
+            val scaledHeight = (imageHeight.toFloat() / factor.toFloat()).toFloat()
+            binding!!.ivSentImage.layoutParams.width = screenWidthDp
+            binding!!.ivSentImage.layoutParams.height = scaledHeight.toInt() + 40
+            binding!!.ivThumbnailIcon.layoutParams.width = screenWidthDp
+            binding!!.ivThumbnailIcon.layoutParams.height = scaledHeight.toInt()+ 40
+            binding!!.ivSentImage.visibility = View.GONE
+
+        } else {
+            binding!!.ivSentImage.layoutParams.width = imageWidth
+            binding!!.ivSentImage.layoutParams.height = imageHeight
+        }
+
+        binding!!.ivSentImage.requestLayout();
+        binding!!.ivThumbnailIcon.requestLayout();
+        Log.d(
+            "OriginalSize ImageView",
+            "${message.pushKey} ${binding!!.ivSentImage.width} ${binding!!.ivSentImage.height}"
+        )
+        Log.d("OriginalSize max ", "${screenWidthDp} ${screenHeightDp}")
+
+        Log.d(
+            "OriginalSize stored",
+            "${message.imageProperties?.width} ${message.imageProperties?.height}"
+        )
+
 
         Glide.with(binding!!.userImage.context).load(message.profilePic)
             .transform(CenterCrop(), RoundedCorners(40))
@@ -118,48 +125,74 @@ class OtherImageFileMessageView @JvmOverloads constructor(
                     .transform(CenterCrop(), RoundedCorners(40))
             )
             .into(binding!!.userImage)
-         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.getImageMessageData(message.roomId,message.clubId, message.objectKey,imageDataValueEventListener)
+//        if(message.status == "success") {
+            TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
+                ?.getImageMessageData(
+                    message.roomId,
+                    message.clubId,
+                    message.objectKey,
+                    imageDataValueEventListener
+                )
 
+        if(message.status=="failed"){
+            binding!!.pbImageLoading.visibility = View.GONE
+            binding!!.ivSentImage.visibility = View.GONE
+            binding!!.ivThumbnailIcon.visibility = View.GONE
+            binding!!.tvRetry.visibility = View.VISIBLE
+        }else{
+            binding!!.pbImageLoading.visibility = View.VISIBLE
+            binding!!.ivThumbnailIcon.visibility = View.VISIBLE
+            binding!!.ivSentImage.visibility = View.GONE
+            binding!!.tvRetry.visibility = View.GONE
+        }
     }
-
 
     private val imageDataValueEventListener: ValueEventListener = object : ValueEventListener {
         override fun onDataChange(snapshot: DataSnapshot) {
             try {
                 val data: ImageChatMessageData? =
                     snapshot.getValue(ImageChatMessageData::class.java)
-                android.os.Handler(Looper.getMainLooper()).post {
-                    Glide.with(context).load(data?.thumbnailUrl?.split("?")?.get(0))
-//                        .error(R.drawable.ic_turnip_icon_rounded)
-//                        .placeholder(R.drawable.ic_turnip_icon_rounded)
-//                        .listener(object : RequestListener<Drawable> {
-//                            override fun onLoadFailed(
-//                                e: GlideException?,
-//                                model: Any?,
-//                                target: Target<Drawable>?,
-//                                isFirstResource: Boolean
-//                            ): Boolean {
-//                                Log.d("Error", "&{e.message}")
-//                                return true
-//                            }
-//
-//                            override fun onResourceReady(
-//                                resource: Drawable?,
-//                                model: Any?,
-//                                target: Target<Drawable>?,
-//                                dataSource: DataSource?,
-//                                isFirstResource: Boolean
-//                            ): Boolean {
-////                                TODO("Not yet implemented")
-//
-//                                return true
-//                            }
-////
-//                        })
-                        .override(Target.SIZE_ORIGINAL,Target.SIZE_ORIGINAL)
-                        .into(binding!!.ivThumbnail).getSize { width, height ->
-                                Log.d("OriginalSize", "$width $height")
 
+                Glide.with(context).load(data?.thumbnailUrl?.split("?")?.get(0))
+                    .into(binding!!.ivThumbnailIcon)
+
+                android.os.Handler(Looper.getMainLooper()).post {
+                    Glide.with(context).load(data?.imageUrl?.split("?")?.get(0))
+                        .error(R.drawable.ic_turnip_icon_rounded)
+                        .listener(object : RequestListener<Drawable> {
+                            override fun onLoadFailed(
+                                e: GlideException?,
+                                model: Any?,
+                                target: Target<Drawable>?,
+                                isFirstResource: Boolean
+                            ): Boolean {
+                                Log.d("Error", "&{e.message}")
+                                return true
+                            }
+
+                            override fun onResourceReady(
+                                resource: Drawable?,
+                                model: Any?,
+                                target: Target<Drawable>?,
+                                dataSource: DataSource?,
+                                isFirstResource: Boolean
+                            ): Boolean {
+                                binding!!.ivSentImage.visibility = View.VISIBLE
+                                binding!!.ivSentImage.setImageDrawable(resource)
+
+//                                binding!!.ivThumbnail.layoutParams.height =
+//                                    resource?.intrinsicHeight ?: 0
+//                                binding!!.ivThumbnail.layoutParams.width =
+//                                    resource?.intrinsicWidth ?: 0
+//                                binding!!.ivThumbnailIcon.visibility = View.INVISIBLE
+//                                binding!!.pbImageLoading.visibility = View.INVISIBLE
+
+                                return false
+                            }
+                        })
+//                        .override(Target.SIZE_ORIGINAL, Target.SIZE_ORIGINAL)
+                        .into(binding!!.ivSentImage).getSize { width, height ->
+                            Log.d("OriginalSize image", "$width $height")
                         }
                 }
             } catch (e: Exception) {
@@ -172,7 +205,7 @@ class OtherImageFileMessageView @JvmOverloads constructor(
     }
 
 
-        init {
+    init {
         init(context, attrs, defStyle)
     }
 }

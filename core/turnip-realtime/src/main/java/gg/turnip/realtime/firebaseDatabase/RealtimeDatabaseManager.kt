@@ -106,7 +106,7 @@ class RealtimeDatabaseManager {
             .child(clubKey).child(roomID)
     }
 
-    fun sendMessage(roomID: String?, clubId: String?, message: ChatMessage) {
+    fun sendMessage(roomID: String?, clubId: String?, message: ChatMessage): Pair<String?,String?>? {
         if (roomID != null && clubId != null) {
             val messageRef = getRoomChatToObserve(roomID, clubId).ref
             val ref = messageRef.child("message").ref.push()
@@ -117,25 +117,28 @@ class RealtimeDatabaseManager {
             }
             FirebaseDatabase.getInstance().reference.child("room-chat-meta").child(clubId)
                 .child(roomID).child("counter").setValue(ServerValue.increment(1))
+            return Pair(message.pushKey,message.objectKey)
         }
+        return null
     }
 
     fun sendImageMessage(
         roomID: String?,
         clubId: String?,
         message: ChatMessage,
-        imageMessageData: ImageChatMessageData
-    ) {
+        imageChatMessageData: ImageChatMessageData
+    ):Pair<String?,String?>?  {
         if (roomID != null && clubId != null) {
             val messageDataRef = getRoomImageChatDataToObserve(roomID, clubId).ref
             val ref = messageDataRef.push()
             message.objectKey = ref.key
             Log.d(TAG, "sendMessage: $roomID $clubId $message")
-            ref.setValue(imageMessageData) { error, reference ->
+            ref.setValue(imageChatMessageData) { error, reference ->
                 Log.d(TAG, "chat onComplete: $reference $error ")
             }
-            sendMessage(roomID, clubId, message)
+            return sendMessage(roomID, clubId, message)
         }
+        return null
     }
 
     fun getImageMessageData(
@@ -159,6 +162,39 @@ class RealtimeDatabaseManager {
         }
 
     }
+
+
+    fun updateImageMessageStatus(roomID: String?, clubId: String?, pushKey: String, objectKey: String, roomChatMesage:ChatMessage, roomImageChatMessageData: ImageChatMessageData) {
+        if (roomID != null && clubId != null) {
+
+            getRoomChatToObserve(roomID,clubId).ref.child("message").child(pushKey).removeValue()
+//
+            sendImageMessage(roomID,clubId,roomChatMesage,roomImageChatMessageData)
+//            getRoomImageChatDataToObserve(roomID,clubId).ref.child(objectKey).setValue(roomImageChatMessageData) {
+//                    error, reference -> Log.d(TAG, " updatedImageMessageData: $reference $error ")
+//            }
+        }
+
+    }
+
+    fun updateFailedImageMessageStatus(roomID: String?, clubId: String?, pushKey: String, objectKey: String, roomChatMesage:ChatMessage, roomImageChatMessageData: ImageChatMessageData) {
+        if (roomID != null && clubId != null) {
+
+            getRoomChatToObserve(roomID,clubId).ref.child("message").child(pushKey).setValue(roomChatMesage){
+                    error, reference -> Log.d(TAG, " updatedMessageStatus: $reference $error ")
+
+            }
+
+//            getRoomChatToObserve(roomID,clubId).ref.child("message").child(pushKey).removeValue()
+//
+//            sendImageMessage(roomID,clubId,roomChatMesage,roomImageChatMessageData)
+//            getRoomImageChatDataToObserve(roomID,clubId).ref.child(objectKey).setValue(roomImageChatMessageData) {
+//                    error, reference -> Log.d(TAG, " updatedImageMessageData: $reference $error ")
+//            }
+        }
+
+    }
+
 
     fun setReadOffsetForRoom(userId: String,roomID: String, clubId: String? , readOffsetChat: ReadOffsetChat) {
         Log.d(TAG, "setReadOffsetForRoom: $userId $roomID")

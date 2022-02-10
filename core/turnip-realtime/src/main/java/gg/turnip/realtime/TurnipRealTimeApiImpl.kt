@@ -115,8 +115,17 @@ class TurnipRealTimeApiImpl : TurnipRealTimeApi {
         firebaseDatabaseManager.sendMessage(roomID,clubId,roomChatMessage)
     }
 
-    override fun sendImageMessage(roomID: String?, clubId: String?, roomChatMessage: ChatMessage, imageChatMessageData: ImageChatMessageData) {
-        firebaseDatabaseManager.sendImageMessage(roomID,clubId,roomChatMessage,imageChatMessageData)
+    override fun sendImageMessage(roomID: String?, clubId: String?, roomChatMessage: ChatMessage, imageChatMessageData: ImageChatMessageData) :Pair<String?,String?>?{
+       return firebaseDatabaseManager.sendImageMessage(roomID,clubId,roomChatMessage,imageChatMessageData)
+    }
+
+    override fun updateImageMessageData(
+        roomID: String?,
+        clubId: String?,
+        roomChatMessage: ChatMessage,
+        imageChatMessageData: ImageChatMessageData
+    ){
+        firebaseDatabaseManager.updateImageMessageStatus(roomID,clubId,roomChatMessage.pushKey!!,roomChatMessage.objectKey!!,roomChatMessage,imageChatMessageData)
     }
 
     override fun getImageMessageData(roomID: String?, clubId: String?,objectKey: String?,valueEventListener: ValueEventListener) {

@@ -6,4 +6,4 @@ import androidx.annotation.Keep
 data class ChatImageUploadUrlResponse(val data : UploadUrlData?)
 
 @Keep
-data class UploadUrlData(val uploadUrl : String,val uploadUrlThumbnail : String)
+data class UploadUrlData(val uploadUrl : String?,val uploadUrlThumbnail : String?)

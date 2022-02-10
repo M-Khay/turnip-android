@@ -46,7 +46,6 @@
             android:paddingTop="@dimen/six_dp"
             android:paddingEnd="@dimen/eight_dp"
             android:paddingBottom="@dimen/six_dp"
-            android:visibility="gone"
             app:layout_constrainedWidth="true"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintHorizontal_bias="0"
@@ -116,47 +115,56 @@
         <!--                app:layout_constraintEnd_toEndOf="parent"/>-->
         <!--            android:background="@drawable/sb_shape_image_message_background"-->
 
+
+
         <androidx.appcompat.widget.AppCompatImageView
-            android:id="@+id/ivThumbnail"
+            android:id="@+id/ivThumbnailIcon"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:src="@drawable/chat_bubble_background"
+            android:background="@drawable/chat_bubble_background"            app:layout_constraintEnd_toEndOf="parent"
+            android:paddingStart="@dimen/eight_dp"
+            android:scaleType="fitXY"
+            android:adjustViewBounds="true"
+            app:layout_constrainedWidth="true"
+            android:layout_marginStart="@dimen/twelve_dp"
+            android:layout_marginTop="@dimen/four_dp"
+            android:paddingTop="@dimen/six_dp"
+            android:paddingEnd="@dimen/eight_dp"
+            android:paddingBottom="@dimen/six_dp"
+            app:layout_constraintHorizontal_bias="0"
+            app:layout_constraintStart_toEndOf="@id/userImage"
+            app:layout_constraintTop_toBottomOf="@id/userName"  />
+        <ProgressBar
+            android:id="@+id/pbImageLoading"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/selector_file_message_bubble"
+            android:scaleType="centerInside"
+            app:layout_constraintBottom_toBottomOf="@id/ivThumbnailIcon"
+            app:layout_constraintEnd_toEndOf="@id/ivThumbnailIcon"
+            app:layout_constraintStart_toStartOf="@id/ivThumbnailIcon"
+            app:layout_constraintTop_toTopOf="@id/ivThumbnailIcon" />
+
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/ivSentImage"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/twelve_dp"
             android:adjustViewBounds="true"
+            android:src="@drawable/chat_bubble_background"
             android:background="@drawable/chat_bubble_background"
+            app:layout_constrainedWidth="true"
             android:paddingStart="@dimen/eight_dp"
             android:layout_marginTop="@dimen/four_dp"
             android:paddingTop="@dimen/six_dp"
             android:paddingEnd="@dimen/eight_dp"
-            app:srcCompat="@drawable/ic_profile_placeholder"
-            app:layout_constrainedWidth="true"
             android:paddingBottom="@dimen/six_dp"
             app:layout_constraintEnd_toEndOf="parent"
-            android:src="@drawable/new_feature_coachmark_background"
             app:layout_constraintHorizontal_bias="0"
             app:layout_constraintStart_toEndOf="@id/userImage"
             app:layout_constraintTop_toBottomOf="@id/userName" />
-
-        <androidx.appcompat.widget.AppCompatImageView
-            android:id="@+id/ivThumbnailOveray"
-            android:layout_width="@dimen/sb_size_0"
-            android:layout_height="@dimen/sb_size_0"
-            android:background="@drawable/selector_file_message_bubble"
-            android:scaleType="centerInside"
-            app:layout_constraintBottom_toBottomOf="@id/ivThumbnail"
-            app:layout_constraintEnd_toEndOf="@id/ivThumbnail"
-            app:layout_constraintStart_toStartOf="@id/ivThumbnail"
-            app:layout_constraintTop_toTopOf="@id/ivThumbnail" />
-
-        <androidx.appcompat.widget.AppCompatImageView
-            android:id="@+id/ivThumbnailIcon"
-            android:layout_width="@dimen/sb_size_48"
-            android:layout_height="@dimen/sb_size_48"
-            android:background="@drawable/selector_file_message_bubble"
-            android:scaleType="centerInside"
-            app:layout_constraintBottom_toBottomOf="@id/ivThumbnail"
-            app:layout_constraintEnd_toEndOf="@id/ivThumbnail"
-            app:layout_constraintStart_toStartOf="@id/ivThumbnail"
-            app:layout_constraintTop_toTopOf="@id/ivThumbnail" />
 
         <!--            <com.sendbird.uikit.widgets.EmojiReactionListView-->
         <!--                android:id="@+id/rvEmojiReactionList"-->
@@ -174,6 +182,22 @@
         <!--                app:layout_constraintEnd_toEndOf="@+id/contentBarrier"-->
         <!--                app:layout_constraintBottom_toBottomOf="parent" />-->
 
+        <TextView
+            android:id="@+id/tvRetry"
+            style="@style/SpaceBold16spWhiteNormal"
+            android:layout_width="wrap_content"
+            android:padding="@dimen/twelve_dp"
+            android:background="@drawable/background_round_corner_accent_18dp"
+            android:layout_height="wrap_content"
+            android:visibility="gone"
+            android:layout_marginStart="@dimen/eight_dp"
+            android:layout_marginTop="2dp"
+            app:layout_goneMarginStart="@dimen/twelve_dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toEndOf="@id/userImage"
+            app:layout_constraintTop_toBottomOf="@id/userName"
+            android:text="Retry" />
         <androidx.constraintlayout.widget.Barrier
             android:id="@+id/contentBarrier"
             android:layout_width="wrap_content"

@@ -22,6 +22,7 @@ class RoomOptionDialogFragment(
         fun showRoomMembersList()
         fun audioLobbySettingsClicked()
         fun chatSettingsClicked()
+        fun auditLogClicked()
     }
 
     override fun onCreateView(
@@ -71,6 +72,10 @@ class RoomOptionDialogFragment(
         }
         chat_settings.setOnClickListener {
             listener.chatSettingsClicked()
+            dismiss()
+        }
+        room_audit.setOnClickListener {
+            listener.auditLogClicked()
             dismiss()
         }
     }

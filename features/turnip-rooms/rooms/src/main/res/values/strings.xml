@@ -318,6 +318,7 @@
     <string name="set_topic_text">Set a Topic</string>
     <string name="raised_hands">Raised Hands</string>
     <string name="react">React</string>
+    <string name="audit_log">Audit Log</string>
 
 
 </resources>

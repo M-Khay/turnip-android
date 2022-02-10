@@ -35,6 +35,7 @@ import com.rooms.network.data.registration.DoRoomRegistrationRequest
 import com.rooms.network.data.roomdetails.*
 import com.rooms.service.RoomService
 import com.rooms.ui.BaseNavFragment
+import com.rooms.ui.auditLogs.AuditLogFragmentArgs
 import com.rooms.ui.bottomSheetDialog.ChangeAudioLobbySettingsDialogFragment
 import com.rooms.ui.bottomSheetDialog.ChangeChatSettingsDialogFragment
 import com.rooms.ui.room.chat.RoomChatFragment
@@ -805,6 +806,11 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
             ).show(childFragmentManager, this.tag)
         }
 
+    }
+
+    override fun auditLogClicked() {
+        findNavController().navigate(
+            RoomDetailsContainerFragmentDirections.actionRoomDetailsContainerFragmentToAuditLogFragment(navigationArgs.roomID,false))
     }
 
 

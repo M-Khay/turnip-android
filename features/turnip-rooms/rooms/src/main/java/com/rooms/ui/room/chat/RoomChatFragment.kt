@@ -46,6 +46,7 @@ import com.rooms.ui.room.hostnote.RoomHostNoteBottomSheet
 import com.rooms.ui.room.report.ReportUserDialogFragment
 import com.rooms.util.*
 import gg.turnip.chat.ui.data.RoomChatMessage
+import gg.turnip.chat.ui.viewholder.MessageType
 import gg.turnip.realtime.EventType
 import gg.turnip.realtime.firebaseDatabase.data.ImageChatMessageData
 import gg.turnip.realtime.firebaseDatabase.data.ReadOffsetChat
@@ -150,6 +151,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                 Uri.parse(data.imageProperties?.localUri!!)
             )
         }
+        chatsRV.recycledViewPool.setMaxRecycledViews(MessageType.VIEW_TYPE_FILE_MESSAGE_IMAGE_OTHER.value, 0);
         chatsRV.adapter = chatsListAdapter
         setupListenerPostListScroll()
         wireObserver()

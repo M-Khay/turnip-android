@@ -31,7 +31,7 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
         override fun onChildAdded(snapshot: DataSnapshot, previousChildName: String?) {
             val data = snapshot.getValue(RoomChatMessage::class.java)
             if (data != null && messages.find { it.pushKey == data.pushKey } == null)
-                if (data.status != "sending" || data.senderId == Prefs.getString(Constants.USER_ID)) {
+                if (data.status == "success" || data.status.isNullOrEmpty() || data.senderId == Prefs.getString(Constants.USER_ID)) {
                     messages.add(data)
                     roomChatFirebaseData.postValue(messages)
                     Log.d(TAG, "onChildAdded:  $data")
@@ -41,11 +41,17 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
         override fun onChildChanged(snapshot: DataSnapshot, previousChildName: String?) {
             val data = snapshot.getValue(RoomChatMessage::class.java)
             data?.let { message ->
-                val index = messages.indexOfFirst { it.pushKey == message.pushKey }
-                if (index == -1) {
-                    messages.add(data)
-                } else {
-                    messages[index] = message
+                if (data.status == "success" || data.status.isNullOrEmpty() || data.senderId == Prefs.getString(
+                        Constants.USER_ID
+                    )
+                ) {
+
+                    val index = messages.indexOfFirst { it.pushKey == message.pushKey }
+                    if (index == -1) {
+                        messages.add(data)
+                    } else {
+                        messages[index] = message
+                    }
                 }
             }
             roomChatFirebaseData.postValue(messages)

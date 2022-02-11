@@ -80,7 +80,7 @@ class OtherImageFileMessageView @JvmOverloads constructor(
             binding!!.ivSentImage.visibility = View.GONE
         } else {
             binding!!.message.visibility = View.GONE
-            binding!!.ivSentImage.visibility = View.VISIBLE
+            binding!!.ivSentImage.visibility = View.INVISIBLE
         }
         binding!!.userName.text = message.sender
 
@@ -93,10 +93,10 @@ class OtherImageFileMessageView @JvmOverloads constructor(
         if (imageWidth > screenWidthDp) {
             val factor: Float = (imageWidth.toFloat() / screenWidthDp).toFloat()
             val scaledHeight = (imageHeight.toFloat() / factor.toFloat()).toFloat()
-            binding!!.ivSentImage.layoutParams.width = screenWidthDp
-            binding!!.ivSentImage.layoutParams.height = scaledHeight.toInt() + 40
-            binding!!.ivThumbnailIcon.layoutParams.width = screenWidthDp
-            binding!!.ivThumbnailIcon.layoutParams.height = scaledHeight.toInt()+ 40
+            binding!!.ivSentImage.layoutParams.width = screenWidthDp + 20
+            binding!!.ivSentImage.layoutParams.height = scaledHeight.toInt()+40
+            binding!!.ivThumbnailIcon.layoutParams.width = screenWidthDp +20
+            binding!!.ivThumbnailIcon.layoutParams.height = scaledHeight.toInt()+40
             binding!!.ivSentImage.visibility = View.GONE
 
         } else {
@@ -136,13 +136,13 @@ class OtherImageFileMessageView @JvmOverloads constructor(
 
         if(message.status=="failed"){
             binding!!.pbImageLoading.visibility = View.GONE
-            binding!!.ivSentImage.visibility = View.GONE
-            binding!!.ivThumbnailIcon.visibility = View.GONE
+            binding!!.ivSentImage.visibility = View.INVISIBLE
+            binding!!.ivThumbnailIcon.visibility = View.VISIBLE
             binding!!.tvRetry.visibility = View.VISIBLE
         }else{
             binding!!.pbImageLoading.visibility = View.VISIBLE
             binding!!.ivThumbnailIcon.visibility = View.VISIBLE
-            binding!!.ivSentImage.visibility = View.GONE
+            binding!!.ivSentImage.visibility = View.INVISIBLE
             binding!!.tvRetry.visibility = View.GONE
         }
     }
@@ -178,6 +178,7 @@ class OtherImageFileMessageView @JvmOverloads constructor(
                                 isFirstResource: Boolean
                             ): Boolean {
                                 binding!!.ivSentImage.visibility = View.VISIBLE
+                                binding!!.pbImageLoading.visibility = View.INVISIBLE
                                 binding!!.ivSentImage.setImageDrawable(resource)
 
 //                                binding!!.ivThumbnail.layoutParams.height =

@@ -12,6 +12,7 @@ import gg.turnip.chat.ui.interfaces.OnItemLongClickListener
 import gg.turnip.chat.ui.viewholder.MessageType
 import gg.turnip.chat.ui.viewholder.MessageViewHolder
 import gg.turnip.chat.ui.viewholder.MessageViewHolderFactory
+import gg.turnip.streamer.utils.Log
 import java.util.*
 
 //class ChatsListAdapter(private val chatMessageList: MutableList<ChatMessages>,val  context: Context, val chatAdapterListener: ChatAdapterListener) :
@@ -156,7 +157,7 @@ class ChatsListAdapter :
     public fun setItems(chatMessageList: List<RoomChatMessage>) {
         messageList.clear()
         messageList.addAll(chatMessageList)
-
+            notifyDataSetChanged()
     }
 
 //    override fun getItemId(position: Int): Long {

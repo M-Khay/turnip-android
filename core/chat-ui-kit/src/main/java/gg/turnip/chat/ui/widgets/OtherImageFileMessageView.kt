@@ -10,6 +10,7 @@ import android.view.View
 import androidx.databinding.DataBindingUtil
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.DataSource
+import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.bumptech.glide.load.engine.GlideException
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
@@ -74,14 +75,7 @@ class OtherImageFileMessageView @JvmOverloads constructor(
 
 //        ViewUtils.drawQuotedMessage(binding.quoteReplyPanel, message);
 
-        if (message.deleted) {
-            binding!!.message.text = binding!!.message.context.getString(R.string.message_deleted)
-            binding!!.message.visibility = View.VISIBLE
-            binding!!.ivSentImage.visibility = View.GONE
-        } else {
-            binding!!.message.visibility = View.GONE
-            binding!!.ivSentImage.visibility = View.INVISIBLE
-        }
+
         binding!!.userName.text = message.sender
 
         var screenWidthDp = resources.displayMetrics.run { widthPixels }
@@ -126,6 +120,34 @@ class OtherImageFileMessageView @JvmOverloads constructor(
             )
             .into(binding!!.userImage)
 //        if(message.status == "success") {
+
+
+        if(message.status=="failed"){
+            binding!!.pbImageLoading.visibility = View.GONE
+            binding!!.ivSentImage.visibility = View.INVISIBLE
+            binding!!.ivThumbnailIcon.visibility = View.VISIBLE
+            binding!!.tvRetry.visibility = View.VISIBLE
+        }else if(message.status == "sending") {
+            binding!!.pbImageLoading.visibility = View.VISIBLE
+            binding!!.ivThumbnailIcon.visibility = View.VISIBLE
+            binding!!.tvRetry.visibility = View.GONE
+            Glide.with(context).load(message?.imageProperties?.localUri)
+                .into(binding!!.ivThumbnailIcon)
+
+        }else{
+            binding!!.pbImageLoading.visibility = View.VISIBLE
+            binding!!.ivThumbnailIcon.visibility = View.VISIBLE
+            binding!!.tvRetry.visibility = View.GONE
+        }
+        if (message.deleted) {
+            binding!!.message.text = binding!!.message.context.getString(R.string.message_deleted)
+            binding!!.message.visibility = View.VISIBLE
+            binding!!.ivSentImage.visibility = View.GONE
+            binding!!.pbImageLoading.visibility = View.GONE
+            binding!!.ivThumbnailIcon.visibility = View.GONE
+        } else {
+            binding!!.message.visibility = View.GONE
+            binding!!.ivSentImage.visibility = View.INVISIBLE
             TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
                 ?.getImageMessageData(
                     message.roomId,
@@ -134,16 +156,6 @@ class OtherImageFileMessageView @JvmOverloads constructor(
                     imageDataValueEventListener
                 )
 
-        if(message.status=="failed"){
-            binding!!.pbImageLoading.visibility = View.GONE
-            binding!!.ivSentImage.visibility = View.INVISIBLE
-            binding!!.ivThumbnailIcon.visibility = View.VISIBLE
-            binding!!.tvRetry.visibility = View.VISIBLE
-        }else{
-            binding!!.pbImageLoading.visibility = View.VISIBLE
-            binding!!.ivThumbnailIcon.visibility = View.VISIBLE
-            binding!!.ivSentImage.visibility = View.INVISIBLE
-            binding!!.tvRetry.visibility = View.GONE
         }
     }
 
@@ -191,6 +203,7 @@ class OtherImageFileMessageView @JvmOverloads constructor(
                                 return false
                             }
                         })
+                        .diskCacheStrategy(DiskCacheStrategy.ALL)
 //                        .override(Target.SIZE_ORIGINAL, Target.SIZE_ORIGINAL)
                         .into(binding!!.ivSentImage).getSize { width, height ->
                             Log.d("OriginalSize image", "$width $height")

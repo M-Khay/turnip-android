@@ -1,9 +1,10 @@
 package gg.turnip.realtime.firebaseDatabase.data;
 
-import android.net.Uri
 import androidx.annotation.Keep
 import java.io.Serializable
 
+
+// This is the Object that is pushed onto firebase DB.
 @Keep
 data class ChatMessage(
     var pushKey: String?,
@@ -17,8 +18,7 @@ data class ChatMessage(
     val type:String = ChatMessageType.CHAT.value,
     var objectKey:String? = null,
     var status:String? = null,
-    var imageProperties: ImageProperties? = null
-
+    var objectProperties: ObjectProperties? = null
 )
 
 @Keep
@@ -32,4 +32,11 @@ enum class ChatMessageType(val value: String){
 }
 
 @Keep
-data class ImageProperties(val width: Int =0,val height:Int=0, val localUri: String?= ""): Serializable
+data class ObjectProperties(val width: Int =0, val height:Int=0, val localUri: String?= ""): Serializable
+
+@Keep
+enum class MessageStatus(val value :String){
+    SENDING("sending"),
+    FAILED("failed"),
+    SUCCESS("success")
+}

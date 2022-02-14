@@ -151,7 +151,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                 args!!.roomID, roomInfo?.club?._id ?: "",
                 data,
                 ImageChatMessageData("", "", ""),
-                Uri.parse(data.imageProperties?.localUri!!)
+                Uri.parse(data.objectProperties?.localUri!!)
             )
         }
         chatsRV.recycledViewPool.setMaxRecycledViews(
@@ -494,9 +494,6 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
             it.clubId = roomInfo?.club?._id
         }
         chatsListAdapter?.setItems(list)
-//        chatsListAdapter?.notifyDataSetChanged()
-//        chatsListAdapter?.notif
-
         val rvLayoutManager = chatsRV.layoutManager as LinearLayoutManager
         if (rvLayoutManager.findLastVisibleItemPosition() == -1 || rvLayoutManager.findLastVisibleItemPosition() >= chatList.size - 3) {
             chatsRV.scrollToPosition(list?.size - 1)

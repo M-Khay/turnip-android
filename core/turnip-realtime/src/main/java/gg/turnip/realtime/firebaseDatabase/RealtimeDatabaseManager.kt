@@ -190,13 +190,8 @@ class RealtimeDatabaseManager {
         roomImageChatMessageData: ImageChatMessageData
     ) {
         if (roomID != null && clubId != null) {
-
             getRoomChatToObserve(roomID, clubId).ref.child("message").child(pushKey).removeValue()
-//
             sendImageMessage(roomID, clubId, roomChatMesage, roomImageChatMessageData)
-//            getRoomImageChatDataToObserve(roomID,clubId).ref.child(objectKey).setValue(roomImageChatMessageData) {
-//                    error, reference -> Log.d(TAG, " updatedImageMessageData: $reference $error ")
-//            }
         }
 
     }
@@ -206,12 +201,12 @@ class RealtimeDatabaseManager {
         clubId: String?,
         pushKey: String,
         objectKey: String,
-        roomChatMesage: ChatMessage,
+        chatMessage: ChatMessage,
         roomImageChatMessageData: ImageChatMessageData
     ) {
         if (roomID != null && clubId != null) {
             getRoomChatToObserve(roomID, clubId).ref.child("message").child(pushKey).child("status")
-                .setValue(roomChatMesage.status)
+                .setValue(chatMessage.status)
         }
 
     }
@@ -232,12 +227,6 @@ class RealtimeDatabaseManager {
 
                 }
 
-//            getRoomChatToObserve(roomID,clubId).ref.child("message").child(pushKey).removeValue()
-//
-//            sendImageMessage(roomID,clubId,roomChatMesage,roomImageChatMessageData)
-//            getRoomImageChatDataToObserve(roomID,clubId).ref.child(objectKey).setValue(roomImageChatMessageData) {
-//                    error, reference -> Log.d(TAG, " updatedImageMessageData: $reference $error ")
-//            }
         }
 
     }

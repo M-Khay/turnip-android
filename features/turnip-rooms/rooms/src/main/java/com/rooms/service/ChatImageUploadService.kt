@@ -23,7 +23,7 @@ import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.realtime.firebaseDatabase.data.ChatMessage
 import gg.turnip.realtime.firebaseDatabase.data.ChatMessageType
 import gg.turnip.realtime.firebaseDatabase.data.ImageChatMessageData
-import gg.turnip.realtime.firebaseDatabase.data.ImageProperties
+import gg.turnip.realtime.firebaseDatabase.data.ObjectProperties
 import gg.turnip.streamer.network.remote.ResponseHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -185,7 +185,7 @@ class ChatImageUploadService : LifecycleService() {
 //            chatImageUploadUrlResponse = it
             val request = requestMap[it.data?.requestId]
             request?.chatImageUploadUrlResponse = it
-            val bitmap = requestMap[it.data?.requestId]?.roomChatMessage?.imageProperties?.localUri
+            val bitmap = requestMap[it.data?.requestId]?.roomChatMessage?.objectProperties?.localUri
 
             val thumbnailBitmapFile =
                 ImageUtil.scaleBitmap(Uri.parse(bitmap!!), 1024 * 8, baseContext)
@@ -384,8 +384,8 @@ class ChatImageUploadService : LifecycleService() {
         roomChatMessage.pushKey = requestObject?.pushKey
         val resolution = ImageUtil.getImageResolution(requestObject?.selectedImage, baseContext)
 
-        roomChatMessage.imageProperties =
-            ImageProperties(
+        roomChatMessage.objectProperties =
+            ObjectProperties(
                 resolution.first,
                 resolution.second,
                 requestObject?.selectedImage.toString()
@@ -406,7 +406,7 @@ class ChatImageUploadService : LifecycleService() {
                     type = ChatMessageType.IMAGE.value,
                     requestObject?.objectKey,
                     status = "success",
-                    imageProperties = roomChatMessage.imageProperties
+                    objectProperties = roomChatMessage.objectProperties
                 ),
                 imageChatMessageData
             )
@@ -440,7 +440,7 @@ class ChatImageUploadService : LifecycleService() {
                     type = ChatMessageType.IMAGE.value,
                     requestObject?.objectKey,
                     status = "failed",
-                    imageProperties = roomChatMessage.imageProperties
+                    objectProperties = roomChatMessage.objectProperties
                 ),
                 imageChatMessageData
             )
@@ -477,7 +477,7 @@ class ChatImageUploadService : LifecycleService() {
                     type = ChatMessageType.IMAGE.value,
                     requestObject?.objectKey,
                     status = status,
-                    imageProperties = roomChatMessage.imageProperties
+                    objectProperties = roomChatMessage.objectProperties
                 ),
                 imageChatMessageData
             )

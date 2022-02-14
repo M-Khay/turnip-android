@@ -12,7 +12,6 @@ import gg.turnip.chat.ui.interfaces.OnItemLongClickListener
 import gg.turnip.chat.ui.viewholder.MessageType
 import gg.turnip.chat.ui.viewholder.MessageViewHolder
 import gg.turnip.chat.ui.viewholder.MessageViewHolderFactory
-import gg.turnip.streamer.utils.Log
 import java.util.*
 
 //class ChatsListAdapter(private val chatMessageList: MutableList<ChatMessages>,val  context: Context, val chatAdapterListener: ChatAdapterListener) :
@@ -20,7 +19,7 @@ class ChatsListAdapter :
     BaseMessageAdapter<RoomChatMessage, MessageViewHolder>() {
     private val messageList: MutableList<RoomChatMessage> = mutableListOf<RoomChatMessage>()
     private var profileClickListener: OnItemClickListener<RoomChatMessage>? = null
-    private var retrcyClickListener: OnItemClickListener<RoomChatMessage>? = null
+    private var retryClickListener: OnItemClickListener<RoomChatMessage>? = null
     private var listener: OnItemClickListener<RoomChatMessage>? = null
     private var longClickListener: OnItemLongClickListener<RoomChatMessage>? = null
 
@@ -63,8 +62,8 @@ class ChatsListAdapter :
                                 getItem(messagePosition)
                             )
                         }
-                        if (retrcyClickListener != null && identifier == ClickableViewIdentifier.Retry.name) {
-                            retrcyClickListener?.onItemClick(
+                        if (retryClickListener != null && identifier == ClickableViewIdentifier.Retry.name) {
+                            retryClickListener?.onItemClick(
                                 v,
                                 messagePosition,
                                 getItem(messagePosition)
@@ -191,7 +190,7 @@ class ChatsListAdapter :
     }
 
     fun setOnRetryClickListener(retryClickListener: OnItemClickListener<RoomChatMessage>?) {
-        this.retrcyClickListener = retryClickListener
+        this.retryClickListener = retryClickListener
     }
 
     /**

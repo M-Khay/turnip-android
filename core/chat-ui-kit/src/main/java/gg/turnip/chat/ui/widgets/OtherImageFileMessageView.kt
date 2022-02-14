@@ -81,8 +81,8 @@ class OtherImageFileMessageView @JvmOverloads constructor(
         var screenWidthDp = resources.displayMetrics.run { widthPixels }
         screenWidthDp -=324
         val screenHeightDp = resources.displayMetrics.run { heightPixels }
-        val imageWidth = message.imageProperties?.width ?: 0
-        var imageHeight = message.imageProperties?.height ?: 0
+        val imageWidth = message.objectProperties?.width ?: 0
+        var imageHeight = message.objectProperties?.height ?: 0
 
         if (imageWidth > screenWidthDp) {
             val factor: Float = (imageWidth.toFloat() / screenWidthDp).toFloat()
@@ -108,7 +108,7 @@ class OtherImageFileMessageView @JvmOverloads constructor(
 
         Log.d(
             "OriginalSize stored",
-            "${message.imageProperties?.width} ${message.imageProperties?.height}"
+            "${message.objectProperties?.width} ${message.objectProperties?.height}"
         )
 
 
@@ -131,7 +131,7 @@ class OtherImageFileMessageView @JvmOverloads constructor(
             binding!!.pbImageLoading.visibility = View.VISIBLE
             binding!!.ivThumbnailIcon.visibility = View.VISIBLE
             binding!!.tvRetry.visibility = View.GONE
-            Glide.with(context).load(message?.imageProperties?.localUri)
+            Glide.with(context).load(message?.objectProperties?.localUri)
                 .into(binding!!.ivThumbnailIcon)
 
         }else{

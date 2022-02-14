@@ -1,11 +1,10 @@
 package gg.turnip.chat.ui.data
 
-import android.os.Parcelable
 import androidx.annotation.Keep
-import gg.turnip.realtime.firebaseDatabase.data.ImageProperties
+import gg.turnip.realtime.firebaseDatabase.data.ObjectProperties
 import java.io.Serializable
-import kotlinx.android.parcel.Parcelize
 
+// This is the object used populate client chat list.
 @Keep
 data class RoomChatMessage(
     var message: String = "",
@@ -21,6 +20,6 @@ data class RoomChatMessage(
     var roomId: String?=null,
     var clubId: String?= null,
     var status:String? = null,
-    var imageProperties: ImageProperties? = null
+    var objectProperties: ObjectProperties? = null,
 ): Serializable
 

@@ -33,6 +33,9 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
             if (data != null && messages.find { it.pushKey == data.pushKey } == null)
                 if (data.status == "success" || data.status.isNullOrEmpty() || data.senderId == Prefs.getString(Constants.USER_ID)) {
                     messages.add(data)
+                    // if data.tpye== image
+                    // fetch call for data .
+                    // call back for data comes, find data, and upadte the live data and view will handle.
                     roomChatFirebaseData.postValue(messages)
                     Log.d(TAG, "onChildAdded:  $data")
                 }
@@ -112,7 +115,7 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
         roomChatMessage.roomId = roomID
         roomChatMessage.clubId = clubId
         val resolution = ImageUtil.getImageResolution(selectedImage,context)
-        roomChatMessage.imageProperties = ImageProperties(resolution.first,resolution.second,selectedImage.toString())
+        roomChatMessage.objectProperties = ObjectProperties(resolution.first,resolution.second,selectedImage.toString())
 
         var imageMessageKeys: Pair<String?, String?>? = null
 
@@ -130,7 +133,7 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
                     roomChatMessage.senderId,
                     type = ChatMessageType.IMAGE.value,
                     status = "sending",
-                    imageProperties = roomChatMessage.imageProperties
+                    objectProperties = roomChatMessage.objectProperties
                 ),
                 imageChatMessageData
             )
@@ -146,8 +149,8 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
         roomChatMessage.roomId = roomID
         roomChatMessage.clubId = clubId
         val resolution = ImageUtil.getImageResolution(selectedImage, context)
-        roomChatMessage.imageProperties =
-            ImageProperties(resolution.first, resolution.second, selectedImage.toString())
+        roomChatMessage.objectProperties =
+            ObjectProperties(resolution.first, resolution.second, selectedImage.toString())
         startImageUploadService(roomID, clubId, selectedImage, roomChatMessage,roomChatMessage.pushKey!!,roomChatMessage.objectKey!!,
             ChatImageUploadService.Action.RETRY_UPLOAD_SINGLE_IMAGE
         )
@@ -174,35 +177,6 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
             this.action = action.name
         }.putExtras(uploadImageData))
     }
-
-//    fun updateImageMessageData(
-//        roomID: String?,
-//        clubId: String?,
-//        roomChatMessage: RoomChatMessage,
-//        imageChatMessageData: ImageChatMessageData
-//    ) {
-//        roomChatMessage.objectKey = imageMessageKeys?.second
-//        roomChatMessage.pushKey = imageMessageKeys?.first
-//
-//        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
-//            ?.updateImageMessageData(
-//                roomID, clubId,
-//                ChatMessage(
-//                    imageMessageKeys?.first,
-//                    roomChatMessage.message,
-//                    roomChatMessage.sender,
-//                    roomChatMessage.serverTimestamp,
-//                    roomChatMessage.clientTimestamp,
-//                    roomChatMessage.profilePic,
-//                    false,
-//                    roomChatMessage.senderId,
-//                    type = ChatMessageType.IMAGE.value,
-//                    imageMessageKeys?.second
-//                ),
-//                imageChatMessageData
-//            )
-//    }
-
 
     fun setRoomOffset(
         userId: String,

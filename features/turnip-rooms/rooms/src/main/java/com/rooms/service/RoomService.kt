@@ -834,11 +834,6 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
         }
     }
 
-//    private fun clearUserRoomAudioVolume(membersList: HashMap<String, RoomMemberInfo>?) {
-//
-//        mRoomManager?.clearUserRoomAudioVolumneData(membersList?.keys)
-//    }
-
     private fun getMemberCount(): Int =
         if (membersList.isNullOrEmpty()) mRoomManager!!.getMemberCount() else membersList!!.size
 

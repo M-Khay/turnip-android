@@ -2,6 +2,7 @@ package com.rooms.network.remote
 
 import com.rooms.network.data.audioLobby.ChangeRoomReactionRequest
 import com.rooms.network.data.audioLobby.ChangeUserAudioLobbyRoleRequest
+import com.rooms.network.data.audit.AuditDataResponse
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
 import com.rooms.network.data.clubsettings.UpdateClubDetailsRequest
 import com.rooms.network.data.createroom.CreateRoomResponse
@@ -247,13 +248,15 @@ interface ApiService {
     @GET(ApiConstant.GET_AUDIT_LOGS_ROOM)
     suspend fun fetchAuditLogsRoom(
         @Path("roomId") roomId: String,
-        @Path("number") index: Int
-    ): Response<Any>
+        @Query("page") index: Int,
+        @Query("limit") limit : Int
+    ): Response<AuditDataResponse>
 
-    @GET(ApiConstant.GET_AUDIT_LOGS_ROOM)
+    @GET(ApiConstant.GET_AUDIT_LOGS_CLUB)
     suspend fun fetchAuditLogsClub(
         @Path("clubId") roomId: String,
-        @Path("number") index: Int
-    ): Response<Any>
+        @Query("page") index: Int,
+        @Query("limit") limit : Int
+    ): Response<AuditDataResponse>
 
 }

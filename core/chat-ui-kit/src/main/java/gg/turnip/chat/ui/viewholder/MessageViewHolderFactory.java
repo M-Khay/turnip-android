@@ -85,11 +85,7 @@ public class MessageViewHolderFactory {
 //                break;
             default:
                 // unknown message type
-                if (viewType == MessageType.VIEW_TYPE_UNKNOWN_MESSAGE_ME) {
-                    holder = new MyUserMessageViewHolder(DataBindingUtil.inflate(inflater, R.layout.sb_view_other_user_message, parent, false));
-                } else {
-                    holder = new OtherUserMessageViewHolder(DataBindingUtil.inflate(inflater, R.layout.sb_view_other_user_message, parent, false));
-                }
+                    holder = new UnknownMessageViewHolder(DataBindingUtil.inflate(inflater, R.layout.sb_view_unknown_message_type, parent, false));
         }
         return holder;
     }

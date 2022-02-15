@@ -9,6 +9,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.CountDownTimer
+import android.os.Handler
 import android.text.InputFilter
 import android.text.Spannable
 import android.text.Spanned
@@ -110,7 +111,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
     private val roomChatVieModel: ChatDetailsFragmentViewModel by viewModels(ownerProducer = { requireParentFragment() })
     private var roomInfo: RoomInfo? = null
     private var args: RoomDetailsArgs? = null
-//    private val chatList = mutableListOf<ChatMessages>()
+
     private var chatOffset = 0
 
     private var imagePickerLauncher: ImagePickerLauncher? = null

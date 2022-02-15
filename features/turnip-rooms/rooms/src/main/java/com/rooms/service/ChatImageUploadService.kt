@@ -371,6 +371,7 @@ class ChatImageUploadService : LifecycleService() {
                 ),
                 imageChatMessageData
             )
+        stopSelf(requestId)
     }
 
     fun updateFailedImageMessageData(
@@ -402,6 +403,7 @@ class ChatImageUploadService : LifecycleService() {
                 ),
                 imageChatMessageData
             )
+        stopSelf(requestId)
     }
 
     fun updateImageMessageStatus(

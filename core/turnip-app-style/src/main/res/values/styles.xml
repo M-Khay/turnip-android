@@ -94,6 +94,17 @@
         <item name="android:layout_width">208dp</item>
     </style>
 
+    <style name="EditTextBGGrayBlack12Space14spW208" parent="SpaceBold14spTurnipGrayMedium">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:textSize">@dimen/fourteen_sp</item>
+        <item name="android:background">@drawable/button_grey_bg_rounded_16</item>
+        <item name="android:paddingTop">@dimen/eight_dp</item>
+        <item name="android:paddingBottom">@dimen/eight_dp</item>
+        <item name="android:paddingRight">@dimen/forty_dp</item>
+        <item name="android:paddingLeft">@dimen/forty_dp</item>
+
+    </style>
+
     <style name="AppTextViewTitleStyle" parent="@android:style/TextAppearance">
         <item name="android:textColor">@color/colorTextTitle</item>
         <item name="android:layout_height">wrap_content</item>

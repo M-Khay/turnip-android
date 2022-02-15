@@ -2,7 +2,6 @@ package com.rooms.ui.room.chat
 
 import android.view.LayoutInflater
 import android.view.View
-import android.view.View.OnLongClickListener
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import gg.turnip.chat.ui.ClickableViewIdentifier
@@ -20,6 +19,7 @@ class ChatsListAdapter :
     BaseMessageAdapter<RoomChatMessage, MessageViewHolder>() {
     private val messageList: MutableList<RoomChatMessage> = mutableListOf<RoomChatMessage>()
     private var profileClickListener: OnItemClickListener<RoomChatMessage>? = null
+    private var retryClickListener: OnItemClickListener<RoomChatMessage>? = null
     private var listener: OnItemClickListener<RoomChatMessage>? = null
     private var longClickListener: OnItemLongClickListener<RoomChatMessage>? = null
 
@@ -56,7 +56,18 @@ class ChatsListAdapter :
                             listener?.onItemClick(v, messagePosition, getItem(messagePosition))
                         }
                         if (profileClickListener != null && identifier == ClickableViewIdentifier.Profile.name) {
-                            profileClickListener?.onItemClick(v, messagePosition, getItem(messagePosition))
+                            profileClickListener?.onItemClick(
+                                v,
+                                messagePosition,
+                                getItem(messagePosition)
+                            )
+                        }
+                        if (retryClickListener != null && identifier == ClickableViewIdentifier.Retry.name) {
+                            retryClickListener?.onItemClick(
+                                v,
+                                messagePosition,
+                                getItem(messagePosition)
+                            )
                         }
 
 
@@ -130,7 +141,6 @@ class ChatsListAdapter :
         return messageList?.size ?: 0
     }
 
-
     interface ChatAdapterListener {
         fun onLongPress(pushKey: String)
     }
@@ -146,7 +156,7 @@ class ChatsListAdapter :
     public fun setItems(chatMessageList: List<RoomChatMessage>) {
         messageList.clear()
         messageList.addAll(chatMessageList)
-
+            notifyDataSetChanged()
     }
 
 //    override fun getItemId(position: Int): Long {
@@ -179,6 +189,10 @@ class ChatsListAdapter :
         this.profileClickListener = profileClickListener
     }
 
+    fun setOnRetryClickListener(retryClickListener: OnItemClickListener<RoomChatMessage>?) {
+        this.retryClickListener = retryClickListener
+    }
+
     /**
      * Register a callback to be invoked when the [MessageViewHolder.itemView] is long clicked and held.
      *
@@ -188,5 +202,10 @@ class ChatsListAdapter :
         longClickListener = listener
     }
 
+
+    override fun getItemViewType(position: Int): Int {
+        val message: RoomChatMessage = getItem(position)
+        return MessageViewHolderFactory.getViewType(message)
+    }
 
 }

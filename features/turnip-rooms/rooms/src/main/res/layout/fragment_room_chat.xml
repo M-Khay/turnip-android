@@ -7,7 +7,6 @@
     android:background="@color/turnipGreyDarkest"
     tools:context="com.rooms.ui.room.chat.RoomChatFragment">
 
-
     <include
         android:id="@+id/pin_chat"
         layout="@layout/room_chat_pinned"
@@ -45,6 +44,7 @@
         android:paddingStart="@dimen/sixteen_dp"
         android:paddingBottom="@dimen/sixteen_dp"
         app:layout_constraintBottom_toBottomOf="parent">
+
         <LinearLayout
             android:id="@+id/chat_Input_error_container"
             android:layout_width="wrap_content"
@@ -73,6 +73,16 @@
 
         </LinearLayout>
 
+        <ImageView
+            android:id="@+id/upload_image"
+            android:layout_width="@dimen/forty_dp"
+            android:layout_height="@dimen/forty_dp"
+            android:layout_marginEnd="@dimen/sixteen_dp"
+            android:src="@drawable/ic_image_upload_icon"
+            android:visibility="visible"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="@id/reply_in_chat"
+            />
         <LinearLayout
             android:id="@+id/slow_mode_alert"
             android:layout_width="match_parent"
@@ -96,17 +106,18 @@
 
 
 
-
         <ImageView
             android:id="@+id/pin_place"
             android:layout_width="@dimen/forty_dp"
             android:layout_height="@dimen/forty_dp"
-            android:layout_marginEnd="@dimen/sixteen_dp"
             android:src="@drawable/ic_pinned_note"
             android:visibility="visible"
+            android:layout_marginEnd="@dimen/twelve_dp"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="@id/reply_in_chat"
+            app:layout_constraintEnd_toStartOf="@id/upload_image"
            />
+
+
 
         <ImageView
             android:id="@+id/submit_btn"

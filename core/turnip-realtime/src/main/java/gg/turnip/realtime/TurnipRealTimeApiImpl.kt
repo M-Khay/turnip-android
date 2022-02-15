@@ -7,6 +7,7 @@ import com.google.firebase.database.ValueEventListener
 import gg.turnip.realtime.firebaseDatabase.data.WatchPartyPlayerInfo
 import gg.turnip.realtime.firebaseDatabase.RealtimeDatabaseManager
 import gg.turnip.realtime.firebaseDatabase.data.ChatMessage
+import gg.turnip.realtime.firebaseDatabase.data.ImageChatMessageData
 import gg.turnip.realtime.firebaseDatabase.data.ReadOffsetChat
 import gg.turnip.realtime.pusher.PusherListener
 import gg.turnip.realtime.pusher.PusherManager
@@ -130,6 +131,31 @@ class TurnipRealTimeApiImpl : TurnipRealTimeApi {
 
     override fun sendMessage(roomID: String?, clubId: String?, roomChatMessage: ChatMessage) {
         firebaseDatabaseManager.sendMessage(roomID,clubId,roomChatMessage)
+    }
+
+    override fun sendImageMessage(roomID: String?, clubId: String?, roomChatMessage: ChatMessage, imageChatMessageData: ImageChatMessageData) :Pair<String?,String?>?{
+       return firebaseDatabaseManager.sendImageMessage(roomID,clubId,roomChatMessage,imageChatMessageData)
+    }
+
+    override fun updateImageMessageData(
+        roomID: String?,
+        clubId: String?,
+        roomChatMessage: ChatMessage,
+        imageChatMessageData: ImageChatMessageData
+    ){
+        firebaseDatabaseManager.updateImageMessageData(roomID,clubId,roomChatMessage.pushKey!!,roomChatMessage.objectKey!!,roomChatMessage,imageChatMessageData)
+    }
+ override fun updateImageMessageStatus(
+        roomID: String?,
+        clubId: String?,
+        roomChatMessage: ChatMessage,
+        imageChatMessageData: ImageChatMessageData
+    ){
+        firebaseDatabaseManager.updateImageMessageStatus(roomID,clubId,roomChatMessage.pushKey!!,roomChatMessage.objectKey!!,roomChatMessage,imageChatMessageData)
+    }
+
+    override fun getImageMessageData(roomID: String?, clubId: String?,objectKey: String?,valueEventListener: ValueEventListener) {
+          firebaseDatabaseManager.getImageMessageData(roomID,clubId,objectKey, valueEventListener)
     }
 
     override fun setReadOffsetForRoom(userId: String,roomID: String, clubId: String? , readOffsetChat: ReadOffsetChat) {

@@ -34,6 +34,7 @@ class ApiClient(context: Context) {
         initServices(retrofit)
     }
 
+    // when uploading images to s3 this method returns false.
     private fun isAuthenticatedRequest(url : String) : Boolean = when {
         url.contains(".turnip.gg/")  -> true
         else -> false

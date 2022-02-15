@@ -15,6 +15,7 @@ import com.rooms.network.data.registration.CreateRoomRegistrationRequest
 import com.rooms.network.data.registration.DoRoomRegistrationRequest
 import com.rooms.network.data.registration.EndRegistrationRequest
 import com.rooms.network.data.registration.UpdateItemPriceRequest
+import com.rooms.network.data.roomChat.ChatImageUploadRequest
 import com.rooms.network.data.roomdetails.RaiseHandRequestBody
 import com.rooms.network.data.roomsettings.UpdateRoomInfoRequest
 import com.rooms.network.data.watchparty.CreateWatchPartyRequest
@@ -23,14 +24,15 @@ import com.rooms.network.remote.data.CreateNewRoomRequest
 import com.rooms.network.remote.data.FacebookAuthParam
 import com.rooms.network.remote.data.GoogleAuthParam
 import com.rooms.network.reportUser.ReportUserRequest
+import gg.turnip.streamer.network.data.overlay.GetOverlayUrlRequestBody
 import gg.turnip.streamer.utils.AuthUtils
 import gg.turnip.streamer.utils.Config
-import okhttp3.Interceptor
-import okhttp3.OkHttpClient
+import okhttp3.*
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Response
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
+import java.io.File
 import java.util.concurrent.TimeUnit
 
 class ApiClient(context: Context) {
@@ -80,7 +82,7 @@ class ApiClient(context: Context) {
                             )
                             .addHeader("Accept-Language",Config.getDeviceLocale())
 
-                        if (AuthUtils.isUserTokenPresent()) {
+                        if (AuthUtils.isUserTokenPresent() && isAuthenticatedRequest(original.url().toString())) {
                             requestBuilder.addHeader(
                                 "Authorization", "Bearer ${AuthUtils.getAccessToken()}"
                             )
@@ -210,8 +212,20 @@ class ApiClient(context: Context) {
 
     suspend fun deleteWatchParty(roomId: String) = apiService.deleteWatchParty(roomId)
 
-    suspend fun toggleSlowModeForChats(roomId: String, toggleSlowModelRequest: ToggleSlowModelRequest) = apiService.toggleSlowModeForChats(roomId,toggleSlowModelRequest)
+    suspend fun getUploadUrl(data : ChatImageUploadRequest) = apiService.getUploadUrl(data.mimeType,data.size,data.reason,data.roomId, data.clubId)
 
+    suspend fun uploadImageChat(url: String, file: File): Response<ResponseBody> {
+        val requestFile = RequestBody.create(MediaType.parse("application/octet-stream"), file);
+//        val body = MultipartBody.Part.createFormData("turnip_overlay",file.name,requestFile)
+        return apiService.uploadImageChat(url, requestFile)
+    }
+
+    // when uploading images to s3 this method returns false.
+    private fun isAuthenticatedRequest(url : String) : Boolean = when {
+        url.contains(".turnip.gg/")  -> true
+        else -> false
+    }
+    suspend fun toggleSlowModeForChats(roomId: String, toggleSlowModelRequest: ToggleSlowModelRequest) = apiService.toggleSlowModeForChats(roomId,toggleSlowModelRequest)
     suspend fun fetchAuditLogsRoom(roomId: String, index : Int)  = apiService.fetchAuditLogsRoom(roomId,index)
 
     suspend fun fetchAuditLogsClub(roomId: String, index : Int)  = apiService.fetchAuditLogsClub(roomId,index)

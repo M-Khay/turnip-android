@@ -118,4 +118,12 @@ class ScreenRecorderApiImpl(val context: android.content.Context) : ScreenRecord
 
     override fun isRecording(): Boolean = recorder?.isRecording ?: false
     override fun isRecordingStopped(): Boolean = recorder?.isRunning != true
+
+    override fun pauseRecorder() {
+        recorder?.pauseRecord()
+    }
+
+    override fun resumeRecorder() {
+        recorder?.resumeRecord()
+    }
 }

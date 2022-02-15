@@ -30,8 +30,8 @@
 
     <androidx.cardview.widget.CardView
         android:id="@+id/camera_view_container"
-        android:layout_width="24dp"
-        android:layout_height="24dp"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
         android:layout_marginEnd="@dimen/five_dp"
         android:background="@color/colorWhite"
         android:clickable="false"

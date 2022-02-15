@@ -52,7 +52,12 @@ class OverlayFooterPanelViewModel(
         SCREENSHARE_OFF,
         STOP_STREAM,
         START_STREAM,
-        FORCE_RECONNECT
+        FORCE_RECONNECT,
+        RECORDER_PAUSE,
+        RECORDER_RESUME,
+        RECORDER_STOP,
+        RECORDER_MUTE_MIC,
+        RECORDER_UNMUTE_MIC
     }
 
     fun getInternalAudioPercentage() = internalAudioPercentage

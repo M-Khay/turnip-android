@@ -99,6 +99,7 @@ object AnalyticsApiImpl : AnalyticsApi {
                     name + "  " + property.toString()
         )
         Analytics.with(context).track(name, Properties().putValue(property!!.key, property.value))
+        trackOnFirebase(context, name, property)
     }
 
     override fun trackOnFirebase(context: Context,name: String, property: Property?) {

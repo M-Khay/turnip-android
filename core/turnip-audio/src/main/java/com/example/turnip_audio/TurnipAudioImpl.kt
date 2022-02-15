@@ -81,9 +81,11 @@ class TurnipAudioImpl : TurnipAudioApi {
     }
 
     override fun removeAudioSpeakerListener(listener: AudioSpeakerListener) {
-        speakerListeners.forEachIndexed { index, sourceListener ->
+        val iterator = speakerListeners.iterator()
+        while (iterator.hasNext()) {
+            val sourceListener = iterator.next()
             if (sourceListener == listener) {
-                speakerListeners.removeAt(index)
+                iterator.remove()
             }
         }
     }

@@ -74,7 +74,9 @@ class CustomUIController(
             playerTracker.state != PlayerState.PLAYING,
             true
         ) }
-        enterExitFullscreenButton.setOnClickListener { toggleFullScreen() }
+        enterExitFullscreenButton.setOnClickListener {
+            requestOrientationChange()
+        }
 
         progressSeekbar = playerUi.findViewById(R.id.player_seekbar)
         audioSeekbar = playerUi.findViewById(R.id.audio_seekbar)
@@ -92,6 +94,10 @@ class CustomUIController(
                 it.visibility = if (it.visibility == View.GONE) View.VISIBLE else View.GONE
             }
         }
+    }
+
+    private fun requestOrientationChange() {
+        actions.requestOrientationChange()
     }
 
     private fun setUpActions() {
@@ -170,7 +176,7 @@ class CustomUIController(
             (progressSeekbar!!.progress + 10).toLong(),System.currentTimeMillis()))
     }
 
-    private fun toggleFullScreen() {
+    fun toggleFullScreen() {
         if (fullscreen) youTubePlayerView.exitFullScreen() else youTubePlayerView.enterFullScreen()
         fullscreen = !fullscreen
     }
@@ -406,5 +412,6 @@ class CustomUIController(
     interface VideoCustomActions {
         fun onCloseVideo()
         fun onPlayerStateUpdate(playerInfo : WatchPartyPlayerInfo)
+        fun requestOrientationChange()
     }
 }

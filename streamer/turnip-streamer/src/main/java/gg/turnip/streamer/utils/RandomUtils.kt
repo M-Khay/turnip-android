@@ -2,6 +2,7 @@ package gg.turnip.streamer.utils
 
 import android.content.Context
 import android.content.Intent
+import android.content.res.Resources
 import android.net.Uri
 import android.util.TypedValue
 import kotlin.math.max
@@ -44,5 +45,11 @@ fun spToPx(sp: Float, context: Context): Int = TypedValue.applyDimension(
 fun dpToSp(dp: Float, context: Context): Int =
     (dpToPx(dp, context) / context.resources.displayMetrics.scaledDensity).toInt()
 
+    fun getScreenWidth(): Int {
+        return Resources.getSystem().displayMetrics.widthPixels
+    }
 
+    fun getScreenHeight(): Int {
+        return Resources.getSystem().displayMetrics.heightPixels
+    }
 }

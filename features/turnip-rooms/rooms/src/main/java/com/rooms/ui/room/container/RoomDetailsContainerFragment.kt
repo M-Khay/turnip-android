@@ -1,6 +1,8 @@
 package com.rooms.ui.room.container
 
 import android.content.Intent
+import android.content.pm.ActivityInfo
+import android.content.res.Configuration
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -9,6 +11,7 @@ import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
@@ -52,6 +55,7 @@ import com.rooms.ui.settings.DeleteConfirmBottomSheet
 import com.rooms.ui.settings.RoomSettingsFragment
 import com.rooms.util.RoomCommonUtils
 import com.turnipstyle.util.RandomUtils
+import com.turnipstyle.util.RandomUtils.isLandscapeMode
 import gg.turnip.in_app_notification.InAppNotificationApi
 import gg.turnip.platform.App
 import gg.turnip.realtime.EventType
@@ -63,6 +67,9 @@ import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.ui.overlay.expanded.panel.donationOverlay.DonationEntity
 import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.Prefs
+import gg.turnip.streamer.utils.RandomUtils.dpToPx
+import gg.turnip.streamer.utils.RandomUtils.getScreenHeight
+import gg.turnip.streamer.utils.RandomUtils.getScreenWidth
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.disposables.Disposable
 import kotlinx.android.synthetic.main.bottomview_room_register.*
@@ -108,6 +115,26 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
         subscribeToPusherEvent()
     }
 
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        updateOnOrientation()
+    }
+
+    private fun updateOnOrientation() {
+        val params = youtube_player_view_container.layoutParams
+        if (isLandscapeMode(this)) {
+            info_container.visibility = View.GONE
+            val height = getScreenHeight()
+            val width = getScreenWidth()
+            Log.d(TAG, "updateOnOrientation: height $height width : $width")
+            params.height = height - dpToPx(60f, requireContext())
+        } else {
+            params.height = FrameLayout.LayoutParams.WRAP_CONTENT
+            info_container.visibility = View.VISIBLE
+        }
+        customPlayerUiController?.toggleFullScreen()
+        youtube_player_view_container.layoutParams = params
+    }
 
     private var customPlayerUiController: CustomUIController? = null
 
@@ -124,6 +151,16 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
             )
         }
 
+        override fun requestOrientationChange() {
+            toggleOrientation()
+        }
+
+    }
+
+    fun toggleOrientation() {
+        requireActivity().requestedOrientation =
+            if (isLandscapeMode(this@RoomDetailsContainerFragment))
+                ActivityInfo.SCREEN_ORIENTATION_PORTRAIT else ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
     }
 
     private fun removeWatchParty() {
@@ -170,6 +207,9 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
         Toast.makeText(requireContext(), getString(R.string.watch_party_end), Toast.LENGTH_SHORT)
             .show()
         viewPager.isUserInputEnabled = true
+        if (isLandscapeMode(this)) {
+            toggleOrientation()
+        }
     }
 
     private fun playVideo(youtubeID: String, playerInfo: WatchPartyPlayerInfo?) {

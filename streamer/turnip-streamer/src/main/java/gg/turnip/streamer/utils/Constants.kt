@@ -285,6 +285,9 @@ object Constants {
         const val CUSTOM_OVERLAY_ATTACHED = "Custom overlay attached"
         const val OVERLAY_NOT_PRESENT = "Overlay not present"
         const val ATTACH_CLIENT_OVERLAY = "Attach client overlay"
+        
+        const val START_SCREEN_RECORDER = "Start recording"
+        const val END_SCREEN_RECORDER = "End recording"
 
     }
 

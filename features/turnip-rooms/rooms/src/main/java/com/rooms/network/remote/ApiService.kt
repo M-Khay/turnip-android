@@ -244,5 +244,16 @@ interface ApiService {
         @Url uploadUrl: String,
         @Body image: RequestBody
     ): Response<ResponseBody>
+    @GET(ApiConstant.GET_AUDIT_LOGS_ROOM)
+    suspend fun fetchAuditLogsRoom(
+        @Path("roomId") roomId: String,
+        @Path("number") index: Int
+    ): Response<Any>
+
+    @GET(ApiConstant.GET_AUDIT_LOGS_ROOM)
+    suspend fun fetchAuditLogsClub(
+        @Path("clubId") roomId: String,
+        @Path("number") index: Int
+    ): Response<Any>
 
 }

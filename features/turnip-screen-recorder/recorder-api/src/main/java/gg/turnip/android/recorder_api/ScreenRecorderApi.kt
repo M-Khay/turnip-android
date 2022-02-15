@@ -17,7 +17,8 @@ interface ScreenRecorderApi{
     fun stopRecorder()
     fun isRecording(): Boolean
     fun isRecordingStopped():Boolean
-
+    fun pauseRecorder()
+    fun resumeRecorder()
 }
 
 enum class Status {

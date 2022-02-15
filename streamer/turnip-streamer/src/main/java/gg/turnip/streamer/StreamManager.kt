@@ -61,6 +61,7 @@ class StreamManager(
 
     private var streaming = false
     private var recording = false
+    private var recordingState: Status = Status.STOPPED
     private var recordingStopped = false
     private var context = context
     private var currentOrientation: Int = 90//getOrientation()
@@ -562,8 +563,13 @@ class StreamManager(
         screenRecorder?.initializeRecorder()
         if(setupEncoderAndStartCapture(dimensions, screenCaptureManager, turnipCameraManager, Resolution.gtBitrate(bitrate), fps)) {
             recording = true
+            recordingState = Status.RECORDING
             screenRecorder?.startRecorder( object : RecorderCallbackListener {
                 override fun onStatusChange(status: Status?) {
+                    status?.let {
+                        recordingState = it
+                        Log.d("REcorder", "State updated to: ${it.name}")
+                    }
                 }
 
             })
@@ -579,6 +585,7 @@ class StreamManager(
         stopEncoderAndCapture()
         screenRecorder?.stopRecorder()
         recording = false
+        recordingState = Status.STOPPED
         recordingStopped = true
         return "path"
     }
@@ -588,6 +595,24 @@ class StreamManager(
 
     override fun isRecordingStopped() =
         recordingStopped
+
+    override fun pauseRecording() {
+        screenRecorder?.pauseRecorder()
+    }
+
+    override fun resumeRecording() {
+        screenRecorder?.resumeRecorder()
+    }
+
+    override fun recordingState(): Status = recordingState
+
+    override fun muteRecorder() {
+        microphoneManager.mute()
+    }
+
+    override fun unMuteRecorder() {
+        microphoneManager.unMute()
+    }
 
     override fun muteMic() {
         muteMic = true
@@ -728,7 +753,11 @@ interface RecordAction {
     fun stopRecording(): String?
     fun isRecording(): Boolean
     fun isRecordingStopped(): Boolean
-
+    fun pauseRecording()
+    fun resumeRecording()
+    fun muteRecorder()
+    fun unMuteRecorder()
+    fun recordingState(): Status
 }
 
 interface StreamAction {

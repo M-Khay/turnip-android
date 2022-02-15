@@ -80,7 +80,7 @@
             android:textSize="@dimen/sixteen_sp" />
 
         <androidx.appcompat.widget.AppCompatButton
-            android:id="@+id/delete_confirm"
+            android:id="@+id/block_confirm"
             android:layout_width="match_parent"
             android:layout_height="@dimen/forty_eight_dp"
             android:layout_marginLeft="@dimen/ten_dp"

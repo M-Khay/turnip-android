@@ -29,6 +29,7 @@ import com.rooms.network.data.pusher.RoomPusherEvent
 import com.rooms.network.data.roomList.Room
 import com.rooms.network.data.roomdetails.RoomType
 import com.rooms.network.data.roomhome.Club
+import com.rooms.network.reportUser.ReportUserRequest
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.bottomSheetDialog.LeaveClubDialogFragment
 import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationDialogFragment
@@ -39,6 +40,10 @@ import com.rooms.ui.club.setting.ClubAdminDialogFragment
 import com.rooms.ui.main.RoomSelected
 import com.rooms.ui.main.RoomSharedViewModel
 import com.rooms.ui.room.container.ContainerFragmentPagerAdapter
+import com.rooms.ui.room.report.ReportClubOrRoomFragment
+import com.rooms.ui.room.report.ReportRoomOrClubBottomSheet
+import com.rooms.ui.room.report.ReportUserDialogFragment
+import com.rooms.ui.room.report.RoomUserReportFragment
 import com.rooms.ui.settings.DeleteConfirmBottomSheet
 import com.rooms.ui.settings.RoomSettingsFragment
 import com.rooms.util.Analytics
@@ -192,6 +197,16 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     fun leaveClubCTA() {
         val dialog = LeaveClubDialogFragment.newInstance()
         dialog.show(childFragmentManager, "leave_club_bottom_sheet")
+    }
+
+
+    fun reportClub() {
+        ReportRoomOrClubBottomSheet.newInstance(object : ReportRoomOrClubBottomSheet.ReportRoomOrClubBottomsheetListener{
+            override fun reportRoomOrClub() {
+                ReportClubOrRoomFragment.newInstance().show(childFragmentManager, tag)
+            }
+        }).show(childFragmentManager, tag)
+
     }
 
     fun navigateToSettings() {

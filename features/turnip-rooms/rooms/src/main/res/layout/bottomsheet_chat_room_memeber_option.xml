@@ -100,8 +100,38 @@
 
         <TextView
             android:id="@+id/report_text"
+            style="@style/SpaceBold16spWhiteNormal"
             android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/twelve_dp"
             android:text="@string/report_text"
+            app:layout_constraintBottom_toBottomOf="@id/user_image"
+            app:layout_constraintStart_toEndOf="@id/user_image"
+            app:layout_constraintTop_toTopOf="@id/user_image" />
+
+    </LinearLayout>
+
+
+    <LinearLayout
+        android:id="@+id/block_container"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/twenty_eight_dp"
+        android:orientation="horizontal"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/report_container">
+
+        <ImageView
+            android:id="@+id/block_image"
+            android:layout_width="@dimen/eighteen_dp"
+            android:layout_marginTop="@dimen/two_dp"
+            android:layout_height="@dimen/eighteen_dp"
+            app:srcCompat="@drawable/ic_report" />
+
+        <TextView
+            android:id="@+id/block_text"
+            android:layout_width="wrap_content"
+            android:text="@string/block_text"
             style="@style/SpaceBold16spWhiteNormal"
             android:layout_height="wrap_content"
             app:layout_constraintTop_toTopOf="@id/user_image"
@@ -111,8 +141,6 @@
 
     </LinearLayout>
 
-
-
     <LinearLayout
         android:id="@+id/remove_container"
         android:layout_width="match_parent"
@@ -120,7 +148,7 @@
         android:layout_marginTop="@dimen/twenty_eight_dp"
         android:orientation="horizontal"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/report_container">
+        app:layout_constraintTop_toBottomOf="@id/block_container">
 
         <ImageView
             android:id="@+id/remove_image"

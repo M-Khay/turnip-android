@@ -67,6 +67,11 @@ class ChatRoomMemberOptionsDialogFragment(
             dismiss()
         }
 
+        block_container.setOnClickListener {
+            (parentFragment as? RoomChatFragment)?.blockUser(chatMessage.sender)
+            dismiss()
+        }
+
 
     }
 

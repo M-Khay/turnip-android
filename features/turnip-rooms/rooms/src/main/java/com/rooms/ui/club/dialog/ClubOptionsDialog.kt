@@ -61,6 +61,11 @@ class ClubOptionsDialog(private val permissions: List<String>, private val membe
             dismiss()
         }
 
+        report_club.setOnClickListener {
+            (parentFragment as? ClubDetailsFragment)?.reportClub()
+            dismiss()
+        }
+
         if (!RoomCommonUtils.showClubMemberList(permissions)) {
             members_icon.visibility = View.GONE
             club_members.visibility = View.GONE

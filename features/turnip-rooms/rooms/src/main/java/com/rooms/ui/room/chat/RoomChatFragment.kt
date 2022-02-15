@@ -61,6 +61,10 @@ import kotlinx.android.synthetic.main.fragment_room_audio_lobby.*
 import kotlinx.android.synthetic.main.fragment_room_chat.*
 import kotlinx.android.synthetic.main.fragment_room_chat.locked_state_view
 import kotlinx.android.synthetic.main.room_chat_pinned.*
+import androidx.documentfile.provider.DocumentFile
+
+
+
 
 
 class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottomSheetListener {
@@ -73,7 +77,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
     private val roomChatVieModel: ChatDetailsFragmentViewModel by viewModels(ownerProducer = { requireParentFragment() })
     private var roomInfo: RoomInfo? = null
     private var args: RoomDetailsArgs? = null
-    private val chatList = mutableListOf<ChatMessages>()
+//    private val chatList = mutableListOf<ChatMessages>()
     private var chatOffset = 0
 
     private var imagePickerLauncher: ImagePickerLauncher? = null
@@ -101,7 +105,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                     status = "sending"
                 ),
                 ImageChatMessageData("", "", ""),
-                selectedImage?.uri!!
+                selectedImage?.uri
             )
 
         }
@@ -147,12 +151,16 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         }
         chatsListAdapter?.setOnRetryClickListener { view, position, data ->
 
-            roomChatVieModel.retrySendingImageMessage(
-                args!!.roomID, roomInfo?.club?._id ?: "",
-                data,
-                ImageChatMessageData("", "", ""),
-                Uri.parse(data.objectProperties?.localUri!!)
-            )
+            val sourceFile = DocumentFile.fromSingleUri(requireContext(),  Uri.parse(data.objectProperties?.localUri))
+            val fileExists = sourceFile!!.exists()
+            if(fileExists) {
+                roomChatVieModel.retrySendingImageMessage(
+                    args!!.roomID, roomInfo?.club?._id ?: "",
+                    data,
+                    ImageChatMessageData("", "", ""),
+                    Uri.parse(data.objectProperties?.localUri)
+                )
+            }
         }
         chatsRV.recycledViewPool.setMaxRecycledViews(
             MessageType.VIEW_TYPE_FILE_MESSAGE_IMAGE_OTHER.value,
@@ -483,42 +491,42 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
     }
 
 
-    private fun updateChatList(list: List<RoomChatMessage>?) {
-        val count = chatList.size
+    private fun updateChatList(list: List<RoomChatMessage>) {
+//        val count = chatList.size
         empty_chat_state.visibility = View.GONE
         chatsRV.visibility = View.VISIBLE
-        chatList.clear()
-        chatList.addAll(getChatMessagesForPresentation(list!!))
-        list?.forEach {
-            it.roomId = roomInfo?._id
-            it.clubId = roomInfo?.club?._id
-        }
+//        chatList.clear()
+//        chatList.addAll(getChatMessagesForPresentation(list!!))
+//        list?.forEach {
+//            it.roomId = roomInfo?._id
+//            it.clubId = roomInfo?.club?._id
+//        }
         chatsListAdapter?.setItems(list)
         val rvLayoutManager = chatsRV.layoutManager as LinearLayoutManager
-        if (rvLayoutManager.findLastVisibleItemPosition() == -1 || rvLayoutManager.findLastVisibleItemPosition() >= chatList.size - 3) {
+        if (rvLayoutManager.findLastVisibleItemPosition() == -1 || rvLayoutManager.findLastVisibleItemPosition() >= list.size - 3) {
             chatsRV.scrollToPosition(list?.size - 1)
         }
     }
 
-    private fun getChatMessagesForPresentation(list: List<RoomChatMessage>): Collection<ChatMessages> {
-        val chats: MutableList<ChatMessages> = mutableListOf()
-        var counter = 0
-        list.forEach {
-            chats.add(
-                ChatMessages(
-                    counter++,
-                    args!!.roomID,
-                    it.message,
-                    it.clientTimestamp,
-                    it.profilePic,
-                    it.sender,
-                    it.pushKey,
-                    it.deleted
-                )
-            )
-        }
-        return chats
-    }
+//    private fun getChatMessagesForPresentation(list: List<RoomChatMessage>): Collection<ChatMessages> {
+//        val chats: MutableList<ChatMessages> = mutableListOf()
+//        var counter = 0
+//        list.forEach {
+//            chats.add(
+//                ChatMessages(
+//                    counter++,
+//                    args!!.roomID,
+//                    it.message,
+//                    it.clientTimestamp,
+//                    it.profilePic,
+//                    it.sender,
+//                    it.pushKey,
+//                    it.deleted
+//                )
+//            )
+//        }
+//        return chats
+//    }
 
     private fun wireObserver() {
         args = arguments?.getParcelable(ROOM_DETAILS_ARGS)

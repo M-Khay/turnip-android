@@ -25,6 +25,7 @@ import gg.turnip.chat.ui.databinding.SbViewOtherFileImageMessageComponentBinding
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.realtime.firebaseDatabase.data.ImageChatMessageData
+import gg.turnip.realtime.firebaseDatabase.data.MessageStatus
 
 
 class OtherImageFileMessageView @JvmOverloads constructor(
@@ -79,7 +80,7 @@ class OtherImageFileMessageView @JvmOverloads constructor(
         binding!!.userName.text = message.sender
 
         var screenWidthDp = resources.displayMetrics.run { widthPixels }
-        screenWidthDp -=324
+        screenWidthDp -= 324
         val screenHeightDp = resources.displayMetrics.run { heightPixels }
         val imageWidth = message.objectProperties?.width ?: 0
         var imageHeight = message.objectProperties?.height ?: 0
@@ -88,9 +89,9 @@ class OtherImageFileMessageView @JvmOverloads constructor(
             val factor: Float = (imageWidth.toFloat() / screenWidthDp).toFloat()
             val scaledHeight = (imageHeight.toFloat() / factor.toFloat()).toFloat()
             binding!!.ivSentImage.layoutParams.width = screenWidthDp + 20
-            binding!!.ivSentImage.layoutParams.height = scaledHeight.toInt()+40
-            binding!!.ivThumbnailIcon.layoutParams.width = screenWidthDp +20
-            binding!!.ivThumbnailIcon.layoutParams.height = scaledHeight.toInt()+40
+            binding!!.ivSentImage.layoutParams.height = scaledHeight.toInt() + 40
+            binding!!.ivThumbnailIcon.layoutParams.width = screenWidthDp + 20
+            binding!!.ivThumbnailIcon.layoutParams.height = scaledHeight.toInt() + 40
             binding!!.ivSentImage.visibility = View.GONE
 
         } else {
@@ -122,22 +123,35 @@ class OtherImageFileMessageView @JvmOverloads constructor(
 //        if(message.status == "success") {
 
 
-        if(message.status=="failed"){
-            binding!!.pbImageLoading.visibility = View.GONE
-            binding!!.ivSentImage.visibility = View.INVISIBLE
-            binding!!.ivThumbnailIcon.visibility = View.VISIBLE
-            binding!!.tvRetry.visibility = View.VISIBLE
-        }else if(message.status == "sending") {
-            binding!!.pbImageLoading.visibility = View.VISIBLE
-            binding!!.ivThumbnailIcon.visibility = View.VISIBLE
-            binding!!.tvRetry.visibility = View.GONE
-            Glide.with(context).load(message?.objectProperties?.localUri)
-                .into(binding!!.ivThumbnailIcon)
+        when (message.status) {
+            MessageStatus.FAILED.value -> {
+                binding!!.pbImageLoading.visibility = View.GONE
+                binding!!.ivSentImage.visibility = View.INVISIBLE
+                binding!!.ivThumbnailIcon.visibility = View.VISIBLE
+                binding!!.tvRetry.visibility = View.VISIBLE
+            }
+            MessageStatus.SENDING.value -> {
+                binding!!.pbImageLoading.visibility = View.VISIBLE
+                binding!!.ivThumbnailIcon.visibility = View.VISIBLE
+                binding!!.tvRetry.visibility = View.GONE
+                Glide.with(context).load(message?.objectProperties?.localUri)
+                    .into(binding!!.ivThumbnailIcon)
 
-        }else{
-            binding!!.pbImageLoading.visibility = View.VISIBLE
-            binding!!.ivThumbnailIcon.visibility = View.VISIBLE
-            binding!!.tvRetry.visibility = View.GONE
+            }
+            else -> {
+                binding!!.pbImageLoading.visibility = View.VISIBLE
+                binding!!.ivThumbnailIcon.visibility = View.VISIBLE
+                binding!!.tvRetry.visibility = View.GONE
+                // only fetch for image if it has not been deleted.
+                if (message.deleted.not())
+                    TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
+                        ?.getImageMessageData(
+                            message.roomId,
+                            message.clubId,
+                            message.objectKey,
+                            imageDataValueEventListener
+                        )
+            }
         }
         if (message.deleted) {
             binding!!.message.text = binding!!.message.context.getString(R.string.message_deleted)
@@ -148,13 +162,7 @@ class OtherImageFileMessageView @JvmOverloads constructor(
         } else {
             binding!!.message.visibility = View.GONE
             binding!!.ivSentImage.visibility = View.INVISIBLE
-            TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
-                ?.getImageMessageData(
-                    message.roomId,
-                    message.clubId,
-                    message.objectKey,
-                    imageDataValueEventListener
-                )
+
 
         }
     }

@@ -28,7 +28,7 @@ object ImageUtil {
                     cursor.getLong(sizeIndex)
                 }
             return ChatImageUploadRequest(mimeType?:"", size?:1000,reason , roomId, clubId)
-        } catch (e : java.lang.Exception) {
+        } catch (e : Exception) {
             Log.e("ImageUtil", "getRequestBodyForUpload: ${e.localizedMessage}",e )
         }
         return null
@@ -36,15 +36,25 @@ object ImageUtil {
 
 
     fun getImageResolution(imageUri: Uri?, context: Context): Pair<Int,Int> {
-
-        val bitmap = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            imageUri?.let {
-            ImageDecoder.decodeBitmap(ImageDecoder.createSource(context.contentResolver, imageUri))
+        try {
+            val bitmap = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                imageUri?.let {
+                    ImageDecoder.decodeBitmap(
+                        ImageDecoder.createSource(
+                            context.contentResolver,
+                            imageUri
+                        )
+                    )
+                }
+            } else {
+                MediaStore.Images.Media.getBitmap(context.contentResolver, imageUri)
             }
-        } else {
-            MediaStore.Images.Media.getBitmap(context.contentResolver, imageUri)
+            return Pair(bitmap?.width?:0, bitmap?.height?:0)
+
+        }catch (e: Exception){
+
         }
-        return Pair(bitmap?.width?:0, bitmap?.height?:0)
+        return Pair(0, 0)
     }
 
     fun scaleBitmap(imageUri: Uri, maxBytes: Long,context: Context): File? {

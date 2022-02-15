@@ -20,10 +20,7 @@ import gg.turnip.chat.ui.data.RoomChatMessage
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
-import gg.turnip.realtime.firebaseDatabase.data.ChatMessage
-import gg.turnip.realtime.firebaseDatabase.data.ChatMessageType
-import gg.turnip.realtime.firebaseDatabase.data.ImageChatMessageData
-import gg.turnip.realtime.firebaseDatabase.data.ObjectProperties
+import gg.turnip.realtime.firebaseDatabase.data.*
 import gg.turnip.streamer.network.remote.ResponseHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -48,8 +45,6 @@ class ChatImageUploadService : LifecycleService() {
     private lateinit var repository: ApiClient
     private val scope = CoroutineScope(coroutineContext)
     private val coroutineContext: CoroutineContext get() = Job() + Dispatchers.Default
-
-//    var chatImageUploadUrlResponse: ChatImageUploadUrlResponse? = null
 
     val getUploadUrlResponse: LiveData<ChatImageUploadUrlResponse>
         get() = _getUploadUrlResponse
@@ -122,7 +117,7 @@ class ChatImageUploadService : LifecycleService() {
                         "",
                         ""
                     ),
-                    "sending"
+                    MessageStatus.SENDING.value
                 )
                 getUploadUrl(
                     startId,
@@ -179,10 +174,7 @@ class ChatImageUploadService : LifecycleService() {
 
     private fun wireObserver() {
         getUploadUrlResponse.observe(this, {
-//            when (it) {
-//                is Success<ChatImageUploadUrlResponse> -> {
             Log.d("ImageUpload", it.data.toString())
-//            chatImageUploadUrlResponse = it
             val request = requestMap[it.data?.requestId]
             request?.chatImageUploadUrlResponse = it
             val bitmap = requestMap[it.data?.requestId]?.roomChatMessage?.objectProperties?.localUri
@@ -203,25 +195,9 @@ class ChatImageUploadService : LifecycleService() {
                 File(ImageUtil.getFilePath(Uri.parse(bitmap!!), baseContext)),
                 baseContext
             )
-//                }
-//                is Failed -> {
-//                    Log.d(RoomSettingsFragment.TAG, "error api failed")
-//                    updateFailedImageMessageData( 1, roomId, clubId ?: "",
-//                        roomChatMessage!!,
-//                        ImageChatMessageData(
-//                            "",
-//                            chatImageUploadUrlResponse?.data?.uploadUrl ?: "",
-//                            chatImageUploadUrlResponse?.data?.uploadUrlThumbnail ?: ""
-//                        )
-//                    )
-
-//                }
-//            }
         })
 
         uploadImageResponse.observe(this, {
-//            when (it) {
-//                is Success<Int> -> {
             Log.d("ImageUpload", "$it")
             val requestObject = requestMap[it]
 
@@ -239,19 +215,6 @@ class ChatImageUploadService : LifecycleService() {
             RoomRxBus.publish(
                 ChatImageUploadEvent(requestObject?.roomChatMessage!!, true)
             )
-//                }
-//                is Failed -> {
-//                    updateFailedImageMessageData(1,  roomId, clubId ?: "",
-//                        roomChatMessage!!,
-//                        ImageChatMessageData(
-//                            "",
-//                            chatImageUploadUrlResponse?.data?.uploadUrl ?: "",
-//                            chatImageUploadUrlResponse?.data?.uploadUrlThumbnail ?: ""
-//                        )
-//                    )
-//                    Log.d(RoomSettingsFragment.TAG, "error api failed")
-//                }
-//            }
         })
     }
 
@@ -378,12 +341,10 @@ class ChatImageUploadService : LifecycleService() {
         roomChatMessage: RoomChatMessage,
         imageChatMessageData: ImageChatMessageData
     ) {
-
         val requestObject = requestMap[requestId]
         roomChatMessage.objectKey = requestObject?.objectKey
         roomChatMessage.pushKey = requestObject?.pushKey
         val resolution = ImageUtil.getImageResolution(requestObject?.selectedImage, baseContext)
-
         roomChatMessage.objectProperties =
             ObjectProperties(
                 resolution.first,
@@ -419,12 +380,9 @@ class ChatImageUploadService : LifecycleService() {
         roomChatMessage: RoomChatMessage,
         imageChatMessageData: ImageChatMessageData
     ) {
-
         val requestObject = requestMap[requestId]
-
         roomChatMessage.objectKey = requestObject?.objectKey
         roomChatMessage.pushKey = requestObject?.pushKey
-
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
             ?.updateImageMessageStatus(
                 roomID, clubId,
@@ -439,7 +397,7 @@ class ChatImageUploadService : LifecycleService() {
                     roomChatMessage.senderId,
                     type = ChatMessageType.IMAGE.value,
                     requestObject?.objectKey,
-                    status = "failed",
+                    status = MessageStatus.FAILED.value,
                     objectProperties = roomChatMessage.objectProperties
                 ),
                 imageChatMessageData
@@ -456,12 +414,8 @@ class ChatImageUploadService : LifecycleService() {
     ) {
 
         val requestObject = requestMap[requestId]
-
         roomChatMessage.objectKey = requestObject?.objectKey
         roomChatMessage.pushKey = requestObject?.pushKey
-//        val resolution = ImageUtil.getImageResolution(selectedImage?.uri,baseContext)
-//        roomChatMessage.imageProperties = ImageProperties(resolution.first,resolution.second,selectedImage?.path)
-
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
             ?.updateImageMessageStatus(
                 roomID, clubId,

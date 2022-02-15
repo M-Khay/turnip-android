@@ -1,6 +1,8 @@
 package gg.turnip.realtime
 
+import com.google.android.gms.tasks.OnCompleteListener
 import com.google.firebase.database.ChildEventListener
+import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.ValueEventListener
 import gg.turnip.realtime.firebaseDatabase.data.WatchPartyPlayerInfo
 import gg.turnip.realtime.firebaseDatabase.data.ChatMessage
@@ -29,10 +31,22 @@ interface TurnipRealTimeApi {
         childEventListener: ChildEventListener
     )
 
+    fun subscribeToChatSlowMode(
+        channelKey: String?,
+        clubKey: String?,
+        eventListener: ValueEventListener
+    )
+
     fun unsubscribeToRoomChat(
         channelKey: String?,
         clubKey: String?,
         childEventListener: ChildEventListener
+    )
+
+    fun unsubscribeToChatSlowMode(
+        channelKey: String?,
+        clubKey: String?,
+        childEventListener: ValueEventListener
     )
 
     fun sendMessage(roomID: String?, clubId: String?, roomChatMessage: ChatMessage)
@@ -40,6 +54,8 @@ interface TurnipRealTimeApi {
     fun setReadOffsetForRoom(userId: String,roomID: String, clubId: String? , readOffsetChat: ReadOffsetChat)
 
     fun deleteChatMessageNode(roomID: String?, clubId: String?, pushKey: String)
+
+    fun getCurrentChatCount(channelKey: String?, clubId: String?, onCompleteListener: OnCompleteListener<DataSnapshot?>)
 }
 
 interface TurnipRealTimeEventListener {
@@ -66,7 +82,8 @@ enum class EventType(val eventName: String) {
     SWITCH_TO_AUDIENCE("room.switchToAudience"),
     ROOM_UPDATE_MEMBERS("room.memberListUpdate"),
     ROOM_UPDATE("room.update"),
-    ROOM_TOGGLE_AUDIENCE("room.toggleAudience")
+    ROOM_TOGGLE_AUDIENCE("room.toggleAudience"),
+    ROOM_TOGGLE_AUDIENCE_V2("room.toggleAudiencev2")
 }
 
 enum class ChannelType(val channelName: String) {

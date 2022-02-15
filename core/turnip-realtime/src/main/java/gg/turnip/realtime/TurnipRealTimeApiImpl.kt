@@ -1,6 +1,8 @@
 package gg.turnip.realtime
 
+import com.google.android.gms.tasks.OnCompleteListener
 import com.google.firebase.database.ChildEventListener
+import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.ValueEventListener
 import gg.turnip.realtime.firebaseDatabase.data.WatchPartyPlayerInfo
 import gg.turnip.realtime.firebaseDatabase.RealtimeDatabaseManager
@@ -106,6 +108,22 @@ class TurnipRealTimeApiImpl : TurnipRealTimeApi {
         firebaseDatabaseManager.subscribeToRoomChat(channelKey, clubKey, childEventListener)
     }
 
+    override fun subscribeToChatSlowMode(
+        channelKey: String?,
+        clubKey: String?,
+        eventListener: ValueEventListener
+    ) {
+        firebaseDatabaseManager.subscribeToChatSlowMode(channelKey,clubKey,eventListener)
+    }
+
+    override fun unsubscribeToChatSlowMode(
+        channelKey: String?,
+        clubKey: String?,
+        childEventListener: ValueEventListener
+    ) {
+        firebaseDatabaseManager.unsubscribeToChatSlowMode(channelKey,clubKey,childEventListener)
+    }
+
     override fun unsubscribeToRoomChat(channelKey: String?,clubKey : String?, childEventListener : ChildEventListener) {
         firebaseDatabaseManager.unsubscribeToRoomChat(channelKey,clubKey,childEventListener)
     }
@@ -120,5 +138,9 @@ class TurnipRealTimeApiImpl : TurnipRealTimeApi {
 
     override fun deleteChatMessageNode(roomID: String?, clubId: String?, pushKey: String) {
         firebaseDatabaseManager.deleteChatMessageNode(roomID, clubId, pushKey)
+    }
+
+    override fun getCurrentChatCount(channelKey: String?, clubId: String?, onCompleteListener: OnCompleteListener<DataSnapshot?>){
+        return firebaseDatabaseManager.getCurrentChatCount(channelKey, clubId, onCompleteListener)
     }
 }

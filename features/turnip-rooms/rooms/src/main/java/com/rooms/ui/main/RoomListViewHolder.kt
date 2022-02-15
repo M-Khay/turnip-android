@@ -384,14 +384,9 @@ class ChatRoomsWithClubViewHolder(
 //                .transform(CenterCrop(), RoundedCorners(20))
 //                .into(itemView.findViewById<ImageView>(R.id.club_image))
         }
-//        if (data.memberCount > 0) {
-//            itemView.room_member_count.text =
-//               "${data.memberCount} has joined"
-//        } else {
-//            itemView.room_member_count.text = "No one has joined"
-//        }
-//        itemView.room_member_count.text =
-//            "${data.unReadChatCount} unread messages"
+
+        itemView.room_member_count.text = if (data.unReadChatCount ?: 0 > 0) "${data.unReadChatCount} unread messages" else null
+
 
 //        if (data.details?.prizeMoney != null) {
 //            itemView.event_prize_tv.text = data.details.prizeMoney.toString()
@@ -471,12 +466,7 @@ class ChatRoomsWithoutClubViewHolder(
 
         itemView.room_name.text = roomName
 
-//        if (data.memberCount > 0) {
-//            itemView.room_member_count.text =
-//                "${data.unReadChatCount} unread messages"
-//        } else {
-//            itemView.room_member_count.text = "No one has joined"
-//        }
+        itemView.room_member_count.text = if (data.unReadChatCount ?: 0 > 0)  "${data.unReadChatCount} unread messages" else null
 
 //        if (data.details?.prizeMoney != null) {
 //            itemView.event_prize_tv.text = data.details.prizeMoney.toString()

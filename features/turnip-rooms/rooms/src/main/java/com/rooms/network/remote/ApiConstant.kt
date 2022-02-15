@@ -48,6 +48,10 @@ object ApiConstant {
     const val UPDATE_ROOM_REACTION = "/api/v1/rooms/{roomId}/interaction"
     const val CREATE_WATCH_PARTY = "/api/v1/rooms/{roomId}/watchParty"
 
+    private const val AUDIT_LOG_LIMIT = 20
+    const val GET_AUDIT_LOGS_ROOM = "/api/v1/rooms/{roomId}/activityLog?page={number}&limit=$AUDIT_LOG_LIMIT"
+    const val GET_AUDIT_LOGS_CLUB = "/api/v1/clubs/{clubId}/activityLog?page={number}&limit=$AUDIT_LOG_LIMIT"
+
 
     const val GOOGLE_AUTH = "api/v1/oauth/callback/google"
     const val FACEBOOK_AUTH = "api/v1/oauth/callback/facebook"

@@ -227,4 +227,16 @@ interface ApiService {
         @Path("roomId") roomId: String,
     ): Response<Any>
 
+    @GET(ApiConstant.GET_AUDIT_LOGS_ROOM)
+    suspend fun fetchAuditLogsRoom(
+        @Path("roomId") roomId: String,
+        @Path("number") index: Int
+    ): Response<Any>
+
+    @GET(ApiConstant.GET_AUDIT_LOGS_ROOM)
+    suspend fun fetchAuditLogsClub(
+        @Path("clubId") roomId: String,
+        @Path("number") index: Int
+    ): Response<Any>
+
 }

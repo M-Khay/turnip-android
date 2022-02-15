@@ -226,9 +226,9 @@ class ApiClient(context: Context) {
         else -> false
     }
     suspend fun toggleSlowModeForChats(roomId: String, toggleSlowModelRequest: ToggleSlowModelRequest) = apiService.toggleSlowModeForChats(roomId,toggleSlowModelRequest)
-    suspend fun fetchAuditLogsRoom(roomId: String, index : Int)  = apiService.fetchAuditLogsRoom(roomId,index)
+    suspend fun fetchAuditLogsRoom(roomId: String, index : Int, limit : Int)  = apiService.fetchAuditLogsRoom(roomId,index,limit)
 
-    suspend fun fetchAuditLogsClub(roomId: String, index : Int)  = apiService.fetchAuditLogsClub(roomId,index)
+    suspend fun fetchAuditLogsClub(roomId: String, index : Int,limit: Int)  = apiService.fetchAuditLogsClub(roomId,index,limit)
 
 }
 

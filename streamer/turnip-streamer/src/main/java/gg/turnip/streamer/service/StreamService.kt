@@ -171,6 +171,9 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
 
 
     private fun setupOverlayManager(screenCaptureType: ScreenCaptureType) {
+        if (overlayManager != null)
+            return
+        
         overlayManager = OverlayManager(
             this,
             this,

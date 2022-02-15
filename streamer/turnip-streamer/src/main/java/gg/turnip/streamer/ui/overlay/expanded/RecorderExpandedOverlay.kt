@@ -105,6 +105,7 @@ class RecorderExpandedOverlay(
                     event?.let {
                         if (it.action == MotionEvent.ACTION_UP) {
                             removeOverlay()
+                            removeOverlayWrapper()
                         }
                     }
                     return true
@@ -203,7 +204,10 @@ class RecorderExpandedOverlay(
     private fun wireObserver() {
         viewModel.controllerEvent.observe(lifecycleOwner) {
             when(it) {
-                OverlayFooterPanelViewModel.Controller.RECORDER_STOP -> { removeOverlay() }
+                OverlayFooterPanelViewModel.Controller.RECORDER_STOP -> {
+                    removeOverlay()
+                    removeOverlayWrapper()
+                }
                 OverlayFooterPanelViewModel.Controller.RECORDER_PAUSE -> pauseView?.setImageResource(R.drawable.resume_icon)
                 OverlayFooterPanelViewModel.Controller.RECORDER_RESUME -> pauseView?.setImageResource(R.drawable.pause_icon)
                 OverlayFooterPanelViewModel.Controller.RECORDER_UNMUTE_MIC -> micView?.setImageResource(R.drawable.mic_on)

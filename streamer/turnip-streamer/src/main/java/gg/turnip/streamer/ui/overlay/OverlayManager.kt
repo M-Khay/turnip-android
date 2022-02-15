@@ -420,9 +420,11 @@ TurnipCameraManager.TurnipCameraManagerStateListener{
         if (orientation == Configuration.ORIENTATION_PORTRAIT) {
             expandedOverlay?.removeView()
             recorderExpandedOverlay?.removeOverlay()
+            recorderExpandedOverlay?.removeOverlayWrapper()
         } else if (orientation == Configuration.ORIENTATION_LANDSCAPE) {
             expandedPortraitOverlay?.removeView()
             recorderExpandedOverlay?.removeOverlay()
+            recorderExpandedOverlay?.removeOverlayWrapper()
         }
     }
 
